@@ -178,6 +178,17 @@ test("Epic's manifest executable and launch route survive a catalog folder match
   assert.equal(stored[entry.slug].editions.default.dir, dir);
 });
 
+test("Hand To Hand Wizardry resolves the installed Epic game from the manifest", t => {
+  const { root, write, findExecutable } = fixture(t);
+  const exe = write("relocated/Binaries/play.exe");
+  write("manifests/game.item", JSON.stringify({ AppName: "TestArtifact", DisplayName: "Hand To Hand Wizardry",
+    InstallLocation: path.join(root, "relocated"), LaunchExecutable: "Binaries/play.exe", AppCategories: ["games"] }));
+  const entry = { title: "Hand-to-Hand Wizardry", registryTitles: ["Hand To Hand Wizardry"] };
+  const records = readStoreInventory({ epicManifestRoots: [path.join(root, "manifests")], findExecutable,
+    accept: r => require("./catalogStoreMatch").storeRecordMatchesEntry(entry, r) });
+  assert.deepEqual(records.map(r => r.exe), [exe]);
+});
+
 test("Epic manifests discover relocated games and use the declared executable, not a helper", (t) => {
   const { root, write, findExecutable } = fixture(t);
   const exe = write("custom-location/Binaries/Win64/play.exe");

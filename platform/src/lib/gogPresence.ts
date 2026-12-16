@@ -1,6 +1,7 @@
 // IDs from product_id on the corresponding GOG product pages. A purchase
 // or a library import alone never establishes a playing session.
 const games = new Map<string, [string, string]>([
+  ["norco-act-one", ["norco_act_one", "1882498589"]],
   ["alpha-mission-ii", ["alpha_mission_2", "1630900859"]],
   ["king-of-the-monsters-2-the-next-thing", ["king_of_the_monsters_2_the_next_thing", "1867335796"]],
   ["last-resort", ["last_resort", "2012333384"]],

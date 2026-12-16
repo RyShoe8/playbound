@@ -7,6 +7,20 @@ const read = (slug: string, overrides = {}) =>
   toGame({ slug, title: slug, launcherInstall: { ...recipe, ...overrides } }).launcherInstall;
 
 describe("store detection on external catalog records", () => {
+  it("recognizes the separate NORCO Act One app and the Epic title without altering custom destinations", () => {
+    const url = "https://www.gog.com/en/game/norco_act_one";
+    expect(read("norco-act-one", { url })).toMatchObject({
+      knownExePaths: expect.arrayContaining(["/Applications/NORCO Act One.app"]), registryTitles: ["NORCO Act One"],
+    });
+    expect(read("norco-act-one", { url: "https://www.gog.com/en/game/norco" })?.knownExePaths).toEqual([]);
+    expect(read("hand-to-hand-wizardry", { url: "https://store.epicgames.com/p/hand-to-hand-wizardry-33dd53" })?.registryTitles).toEqual(["Hand To Hand Wizardry"]);
+  });
+  it("keeps the Marble Blast community handoff and recognizes both Gold executable names", () => {
+    const url = "https://marbleblast.com/";
+    expect(read("marble-blast", { url, knownExePaths: ["custom.exe"] })).toMatchObject({
+      kind: "external", url, knownExePaths: ["custom.exe", "MarbleBlast.exe", "MarbleBlastGold.exe"],
+    });
+  });
   it("installs Roblox for the exact Volleyball Legends listing and preserves custom paths", () => {
     const url = "https://www.roblox.com/games/73956553001240/Volleyball-Legends";
     expect(read("volleyball-legends", { url })).toMatchObject({

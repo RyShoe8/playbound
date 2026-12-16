@@ -1,4 +1,59 @@
 {
+  "beyond-all-reason": {
+    "win32": {
+      "requires": "spring-pairs",
+      "game": "Beyond All Reason"
+    },
+    "files": [
+      "*.lua",
+      "*.ssf",
+      "*.slsf"
+    ],
+    "notice": "Windows default local battles only. Requires a matching save and data-only metadata pair. Includes player name. Custom layouts, campaign progress and settings are excluded. Restore with the matching game version and map.",
+    "source": "https://github.com/beyond-all-reason/Beyond-All-Reason/blob/16bd1f4/luaui/Widgets/gui_savegame.lua"
+  },
+  "zero-k": {
+    "win32": {
+      "requires": "spring-pairs",
+      "game": "Zero-K"
+    },
+    "files": [
+      "*.lua",
+      "*.ssf",
+      "*.slsf"
+    ],
+    "notice": "Windows default local battles only. Requires a matching save and data-only metadata pair. Includes player name. Custom layouts, campaign progress and settings are excluded. Restore with the matching game version and map.",
+    "source": "https://github.com/ZeroK-RTS/Zero-K/blob/623b54e/LuaUI/Widgets/gui_savegame.lua"
+  },
+  "unreal-tournament": {
+    "win32": {
+      "requires": "ut99-ladder",
+      "path": "{installDir}/System"
+    },
+    "files": [
+      "User.ini"
+    ],
+    "notice": "Classic Windows System folder only. Transfers the five tournament slots and ladder completion, including saved player names. Keeps local key bindings and preferences. Custom profiles and ambiguous installations are excluded.",
+    "source": "https://github.com/Slipyx/UT99/blob/master/UTMenu/SlotWindow.uc"
+  },
+  "metal-slug-x": {
+    "win32": "%LOCALAPPDATA%/mslugx",
+    "files": [
+      "UserDefault.xml"
+    ],
+    "notice": "Windows versions using mslugx. Backs up UserDefault.xml from the GOG cloud save folder. Restoring also replaces local preferences. Steam achievements and other account data are outside this backup.",
+    "source": "https://remote-config.gog.com/components/galaxy_client/clients/49921540730397265?component_version=2.0.0"
+  },
+  "sandustry": {
+    "win32": "%APPDATA%/sandustry/saves",
+    "linux": "%HOME%/.config/sandustry/saves",
+    "files": [
+      "*.save",
+      "*.save.backup"
+    ],
+    "notice": "Named Sandustry worlds and their .save backups in the default Windows and Linux folders. Settings and blueprint exports are excluded.",
+    "source": "https://steamcommunity.com/app/2764460/discussions/0/587308895728370671/"
+  },
   "cube-2-sauerbraten": {
     "win32": {
       "requires": "sauerbraten-scores",

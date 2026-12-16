@@ -1,7 +1,7 @@
 const fs = require("fs/promises");
 const { constants } = require("fs");
 const path = require("path");
-const { DOMParser, XMLSerializer } = require("@xmldom/xmldom");
+const { MAX_UT99_BYTES, validateUt99Filter, verifiedUt99System, projectUt99Ladder, mergeUt99Ladder } = require("./ut99Ladder");
 const { MAX_JSON_BYTES, validateJsonFieldRule, projectJsonFields, mergeJsonFields } = require("./saveJsonFields");
 const { projectSauerbratenScores, mergeSauerbratenScores } = require("./sauerbratenScores");
 const MAX_QUAKE_BYTES = 1024 * 1024;
@@ -27,6 +27,13 @@ function campaignProgress(text) {
 }
 
 function validateFilter(filter) {
+  if (filter?.directory?.requires === "spring-pairs" &&
+      (Object.keys(filter.directory).length !== 2 || !["Zero-K", "Beyond All Reason"].includes(filter.directory.game) ||
+       Object.keys(filter).some(k => !["directory", "files", "notice"].includes(k)) ||
+       JSON.stringify(filter.files) !== '["*.lua","*.ssf","*.slsf"]')) {
+    throw new Error("Invalid Spring save filter");
+  }
+  if (filter?.directory?.requires === "ut99-ladder") validateUt99Filter(filter);
   if (filter?.directory?.requires === "sauerbraten-scores" &&
       (filter.files?.length !== 1 || filter.files[0] !== "config.cfg" || filter.xml || filter.quakeCvars || filter.jsonFields)) {
     throw new Error("Invalid Sauerbraten score filter");
@@ -113,6 +120,7 @@ async function selectedFiles(root, filter) {
 }
 
 function sanitizeXml(text, rule) {
+  const { DOMParser, XMLSerializer } = require("@xmldom/xmldom");
   // No custom entities, external subsets, or recovery from malformed XML.
   if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw new Error("Unsupported save XML declarations");
   const doc = new DOMParser({ onError: () => { throw new Error("Invalid save XML"); } }).parseFromString(text, "text/xml");
@@ -260,9 +268,17 @@ async function measureFiltered(root, filter, limit = Infinity) {
   return bytes;
 }
 
-async function copyFiltered(from, to, filter) {
+async function readUt99(file) {
+  return (await readBoundedSave(file, MAX_UT99_BYTES)).toString("latin1");
+}
+
+async function copyFiltered(from, to, filter, restoring = false) {
+  const ut99 = filter.directory?.requires === "ut99-ladder";
+  if (ut99 && !restoring && !verifiedUt99System(from)) throw new Error("Unverified UT99 save source");
   let bytes = 0, copied = 0;
   const files = await selectedFiles(from, filter);
+  const spring = filter.directory?.requires === "spring-pairs" ? require("./springSavePairs") : null;
+  if (spring) spring.validatePairs(files);
   const transformedFiles = new Set();
   for (const rel of files) {
     const source = path.join(from, rel), dest = path.join(to, rel);
@@ -274,7 +290,19 @@ async function copyFiltered(from, to, filter) {
       if (transformedFiles.has(rel.toLowerCase())) throw new Error("Ambiguous projected save filenames");
       transformedFiles.add(rel.toLowerCase());
     }
-    if (filter.directory?.requires === "sauerbraten-scores") {
+    if (spring && /\.lua$/i.test(rel)) {
+      // Engines include this file as code. Copy only the bytes we validated.
+      const data = await readBoundedSave(source, 1024 * 1024);
+      spring.validateMetadata(data.toString("latin1"), filter.directory.game);
+      await fs.writeFile(dest, data, { flag: "wx" });
+    } else if (ut99) {
+      if (rel !== "User.ini" || files.length !== 1) throw new Error("Ambiguous UT99 config filename");
+      const text = await readUt99(source);
+      const projected = projectUt99Ladder(text);
+      if (restoring && text !== projected) throw new Error("Invalid UT99 snapshot");
+      if (!projected) continue;
+      await fs.writeFile(dest, projected, { encoding: "latin1", flag: "wx" });
+    } else if (filter.directory?.requires === "sauerbraten-scores") {
       if (rel !== "config.cfg") throw new Error("Unexpected Sauerbraten config filename");
       const projected = projectSauerbratenScores(await readQuakeConfig(source));
       if (!projected) continue;
@@ -303,6 +331,8 @@ async function copyFiltered(from, to, filter) {
 }
 
 async function restoreFiltered(from, target, filter, assertCurrent = () => {}) {
+  const ut99 = filter.directory?.requires === "ut99-ladder";
+  if (ut99 && !verifiedUt99System(target)) throw new Error("Unverified UT99 restore destination");
   // A symlink ancestor could otherwise redirect a write outside the save root.
   for (let current = path.resolve(target); ; current = path.dirname(current)) {
     try { if ((await fs.lstat(current)).isSymbolicLink()) throw new Error("Symlink in save destination"); }
@@ -316,7 +346,7 @@ async function restoreFiltered(from, target, filter, assertCurrent = () => {}) {
   const moved = [], installed = [];
   let rollbackFailed = false;
   try {
-    const result = await copyFiltered(from, staging, filter);
+    const result = await copyFiltered(from, staging, filter, true);
     if (!result.files) throw new Error("Snapshot contains no matching save files");
     const incoming = await selectedFiles(staging, filter);
     // Validate every existing destination ancestor before moving any saves.
@@ -329,6 +359,20 @@ async function restoreFiltered(from, target, filter, assertCurrent = () => {}) {
       }
     }
     const existing = await selectedFiles(target, filter);
+    if (filter.directory?.requires === "spring-pairs") {
+      const spring = require("./springSavePairs");
+      spring.validatePairs(existing);
+      for (const rel of existing) {
+        if (/\.lua$/i.test(rel)) spring.validateMetadata(await readQuakeConfig(path.join(target, rel)), filter.directory.game);
+      }
+    }
+    let localUt99;
+    if (ut99) {
+      if (existing.length !== 1 || existing[0] !== "User.ini") throw new Error("Missing UT99 config");
+      localUt99 = await readUt99(path.join(target, "User.ini"));
+      const staged = path.join(staging, "User.ini");
+      await fs.writeFile(staged, mergeUt99Ladder(localUt99, await readUt99(staged)), "latin1");
+    }
     if (filter.directory?.requires === "sauerbraten-scores") {
       if (existing.some(f => f !== "config.cfg")) throw new Error("Ambiguous Sauerbraten config");
       const local = existing.length ? await readQuakeConfig(path.join(target, "config.cfg")) : "";
@@ -362,6 +406,9 @@ async function restoreFiltered(from, target, filter, assertCurrent = () => {}) {
       if ([...(filter.quakeCvars || []), ...(filter.jsonFields || [])].some(r => r.file.toLowerCase() === rel.toLowerCase()) && !incoming.includes(rel)) continue;
       await fs.mkdir(path.dirname(path.join(backup, rel)), { recursive: true });
       await assertCurrent();
+      if (ut99 && (!verifiedUt99System(target) || await readUt99(path.join(target, rel)) !== localUt99)) {
+        throw new Error("UT99 config changed during restore");
+      }
       await fs.rename(path.join(target, rel), path.join(backup, rel));
       moved.push(rel);
     }

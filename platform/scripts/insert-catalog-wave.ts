@@ -178,8 +178,14 @@ export function hardwarePatch(op: Operation, current: Record<string, unknown>): 
   // only the empty document and guard the parent against concurrent edits.
   const key = "hardwareRequirements.min";
   if (op.kind !== "game" || current.hardwareRequirements !== null ||
-      Object.keys(op.set).length !== 1 || !isRecord(op.set[key]) || op.expected[key] !== null) return op;
-  return { ...op, expected: { hardwareRequirements: null }, set: { hardwareRequirements: { min: op.set[key] } } };
+      !isRecord(op.set[key]) || op.expected[key] !== null) return op;
+  const set = { ...op.set }, expected = { ...op.expected };
+  delete set[key];
+  delete expected[key];
+  if (Object.keys(set).some(k => k === "hardwareRequirements" || k.startsWith("hardwareRequirements."))) {
+    throw new Error("Review the full hardware requirements object when setting multiple tiers under null");
+  }
+  return { ...op, expected: { ...expected, hardwareRequirements: null }, set: { ...set, hardwareRequirements: { min: op.set[key] } } };
 }
 
 export function catalogFieldUpdate(fields: Fields) {

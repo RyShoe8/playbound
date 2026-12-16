@@ -109,6 +109,8 @@ const desktopHints = new Map<string, string[]>([
   ["bfme-arena", ["%APPDATA%\\BFME Competetive Arena\\BfmeFoundationProject_OnlineArena.exe", "BfmeFoundationProject_OnlineArena.exe"]],
   ["hearthstone", ["%PROGRAMFILES(X86)%\\Hearthstone\\Hearthstone.exe", "%PROGRAMFILES%\\Hearthstone\\Hearthstone.exe", "Hearthstone.exe"]],
   ["league-of-legends", ["/Applications/League of Legends.app"]],
+  // https://sites.google.com/view/marbleblastglc/system-requirements (Gold, both builds)
+  ["marble-blast", ["MarbleBlast.exe", "MarbleBlastGold.exe"]],
   ["diablo-hellfire", ["Diablo.exe"]],
   ["disciples-2-gold", ["Disciple.exe", "Discipl2.exe"]],
   ["vintage-story", ["/Applications/Vintagestory.app", "/Applications/Vintage Story.app", "~/.local/share/vintagestory/Vintagestory", "~/ApplicationData/vintagestory/Vintagestory"]],
@@ -159,6 +161,18 @@ function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
         const roots = ["%PROGRAMFILES(X86)%\\GOG Galaxy\\Games", "%PROGRAMFILES%\\GOG Galaxy\\Games", "C:\\GOG Games"];
         merged.knownExePaths = [...new Set([...(merged.knownExePaths ?? []),
           ...roots.map(root => root + "\\" + folder + "\\DOSBOX\\DOSBox.exe")])];
+      }
+      if (game.slug === "norco-act-one" && merged.url === "https://www.gog.com/en/game/norco_act_one") {
+        // GOG macOS build 55434783140973233. The Windows folder is shared
+        // with the full game, so require the Act One title or product ID.
+        merged.knownExePaths = [...new Set([...(merged.knownExePaths ?? []),
+          "/Applications/NORCO Act One.app", "~/Applications/NORCO Act One.app",
+          "/Applications/GOG Galaxy/Games/NORCO Act One.app"])];
+        merged.registryTitles = [...new Set([...(merged.registryTitles ?? []), "NORCO Act One"])];
+      }
+      if (game.slug === "hand-to-hand-wizardry" &&
+          merged.url === "https://store.epicgames.com/p/hand-to-hand-wizardry-33dd53") {
+        merged.registryTitles = [...new Set([...(merged.registryTitles ?? []), "Hand To Hand Wizardry"])];
       }
       const hints = desktopHints.get(game.slug);
       if (hints) merged.knownExePaths = Array.from(new Set([...(merged.knownExePaths ?? []), ...hints]));

@@ -73,8 +73,79 @@ for (const platform of ["win32", "linux", "darwin"]) {
     assert.equal(fs.readFileSync(file, "utf8"), "exec local.cfg");
   });
 }
+test("UT99 only restores tournament progress to an existing classic installation", async t => {
+  const slug = "unreal-tournament";
+  const { win32: directory, files, notice } = definitions[slug];
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-ut99-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const system = path.join(root, "System");
+  const ctx = { platform: "win32", installDir: root, exeDir: system, fixes: { saves: { win32: {
+    path: { directory, files, notice }, verified: "Fixture" } } } };
+  fs.mkdirSync(system);
+  const file = path.join(system, "User.ini");
+  fs.writeFileSync(file, "[Botpack.Ladder]\r\nHasBeatenGame=True\r\n[Engine.Input]\r\nQ=Old\r\n");
+  assert.equal(saveDirFor(slug, ctx), null);
+  fs.writeFileSync(path.join(system, "UnrealTournament.exe"), "fixture");
+  assert.equal(saveDirFor(slug, ctx), system);
+  const saves = createSaveData({ snapshotRoot: path.join(root, "history") });
+  const policy = policyFor(slug, ctx);
+  const snap = await saves.snapshot(slug, "official", system, policy);
+  fs.writeFileSync(file, "[Botpack.Ladder]\r\nHasBeatenGame=False\r\n[Engine.Input]\r\nQ=New\r\n");
+  await saves.restore(slug, "official", system, snap.id, policy);
+  assert.equal(fs.readFileSync(file, "utf8"), "[Botpack.Ladder]\r\nHasBeatenGame=True\r\n[Engine.Input]\r\nQ=New\r\n");
+});
+delete ordinary["unreal-tournament"];
+for (const slug of ["beyond-all-reason", "zero-k"]) {
+  test(slug + " keeps paired saves together and refuses executable metadata", async t => {
+    const { win32: directory, files, notice } = definitions[slug];
+    const bar = slug === "beyond-all-reason";
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-spring-"));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const ctx = { platform: "win32", exeDir: root, fixes: { saves: { win32: {
+      path: { directory, files, notice }, verified: "Fixture" } } } };
+    const dir = path.join(root, bar ? "data" : "", "Saves");
+    fs.mkdirSync(dir, { recursive: true });
+    assert.equal(saveDirFor(slug, ctx), null);
+    fs.writeFileSync(path.join(root, bar ? "Beyond-All-Reason.exe" : "Zero-K.exe"), "fixture");
+    assert.equal(saveDirFor(slug, ctx), dir);
+    assert.equal(saveDirFor(slug, { ...ctx, launchArgs: ["--write-dir=custom"] }), null);
+    assert.equal(saveDirFor(bar ? "zero-k" : "beyond-all-reason", ctx), null);
+    const meta = path.join(dir, "autosave.lua"), world = path.join(dir, "autosave.ssf");
+    const data = 'return {description="Test",gameName="' + directory.game + '",gameVersion="1",engineVersion="1",gameframe=100,totalGameframe=100,map="Test",playerName="Test",date={year=2026,month=12,day=16,hour=6,min=0,sec=0,wday=4,yday=350}}';
+    const saves = createSaveData({ snapshotRoot: path.join(root, "history") });
+    const policy = policyFor(slug, ctx);
+    const save = () => saves.snapshot(slug, "official", dir, policy);
+    fs.writeFileSync(meta, data);
+    await assert.rejects(save(), /Orphan/);
+    fs.writeFileSync(world, "saved");
+    fs.writeFileSync(meta, data + "; unexpected()");
+    await assert.rejects(save(), /metadata/);
+    fs.writeFileSync(meta, data);
+    const snap = await save();
+    assert.equal(snap.files, 2);
+    fs.writeFileSync(world, "new");
+    await saves.restore(slug, "official", dir, snap.id, policy);
+    assert.equal(fs.readFileSync(world, "utf8"), "saved");
+  });
+}
+delete ordinary["zero-k"];
+
+delete ordinary["beyond-all-reason"];
 const cases = { ...ordinary, "skyrim-gog": { ...skyrim, win32: "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" } };
 const examples = {
+  "metal-slug-x": [
+    [
+      "UserDefault.xml"
+    ],
+    "account.xml"
+  ],
+  "sandustry": [
+    [
+      "My factory.save",
+      "autosave.save.backup"
+    ],
+    "meta.json"
+  ],
   "dink-smallwood-hd": [["save1.dat","save2.dat","save3.dat","save4.dat","save5.dat","save6.dat","save7.dat","save8.dat","save9.dat","save10.dat","quicksave.dat","autosave.dat","autosavedb.dat","continue_state.dat"],"save.dat"],
   "nam": [["GAME0.SAV","GAME9.SAV"],"NAM.CFG"],
   "arma-3": [["Player.vars.Arma3Profile","Saved/a3/Missions_F_Oldman/Campaign/Missions/Oldman.Tanoa/continue.Arma3Save"],"Player.Arma3Profile"],

@@ -20,6 +20,12 @@ describe("one-use catalog wave", () => {
     expect(catalogFieldUpdate(patch.set)).toEqual({ $set: { hardwareRequirements: { min } } });
     expect(hardwarePatch(op, { hardwareRequirements: { recommended: min } })).toBe(op);
     expect(hardwarePatch(op, {})).toBe(op);
+    const multi = { ...op, set: { ...op.set, coverImage: "new" }, expected: { ...op.expected, coverImage: "old" } };
+    const combined = hardwarePatch(multi, current);
+    expect(combined.expected).toEqual({ hardwareRequirements: null, coverImage: "old" });
+    expect(combined.set).toEqual({ hardwareRequirements: { min }, coverImage: "new" });
+    expect(multi.set).toHaveProperty(["hardwareRequirements.min"], min);
+    expect(() => hardwarePatch({ ...multi, set: { ...multi.set, "hardwareRequirements.recommended": min } }, current)).toThrow(/multiple tiers/);
   });
   it("unsets only a cleared optional player counter and preserves unrelated edits", () => {
     const clear = { "integrations.playerCounter": null };

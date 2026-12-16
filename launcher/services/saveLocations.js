@@ -304,6 +304,36 @@ function savePathCandidates(value, ctx) {
       return savePathCandidates(value.directory, ctx);
     }
     require("./filteredSaves").validateFilter(value);
+    if (value.directory?.requires === "spring-pairs") {
+      const bar = ctx.slug === "beyond-all-reason";
+      if (value.directory.game !== (bar ? "Beyond All Reason" : "Zero-K") || (!bar && ctx.slug !== "zero-k") || ctx.platform !== "win32" ||
+          ctx.launchArgs.length || !ctx.exeDir || !path.isAbsolute(ctx.exeDir)) return [];
+      const base = path.resolve(ctx.exeDir);
+      const exe = path.join(base, bar ? "Beyond-All-Reason.exe" : "Zero-K.exe");
+      if (ctx.executable && (!path.isAbsolute(ctx.executable) ||
+          path.resolve(ctx.executable).toLowerCase() !== exe.toLowerCase())) return [];
+      try {
+        for (let p = base; ; p = path.dirname(p)) {
+          if (fs.lstatSync(p).isSymbolicLink()) return [];
+          if (path.dirname(p) === p) break;
+        }
+        if (!fs.lstatSync(exe).isFile()) return [];
+        const root = bar ? path.join(base, "data") : base;
+        if (!fs.lstatSync(root).isDirectory()) return [];
+        return [path.join(root, "Saves")];
+      } catch { return []; }
+    }
+    if (value.directory?.requires === "ut99-ladder") {
+      if (ctx.slug !== "unreal-tournament" || ctx.platform !== "win32" ||
+          typeof ctx.installDir !== "string" || !path.isAbsolute(ctx.installDir) || ctx.launchArgs.some(arg =>
+            typeof arg !== "string" || /(?:userini|homedir|ini\s*=|mod\s*=|userdir|configdir|^-ini$)/i.test(arg))) return [];
+      const root = path.resolve(ctx.installDir);
+      const system = path.basename(root).toLowerCase() === "system" ? root : path.join(root, "System");
+      if (ctx.executable && (!path.isAbsolute(ctx.executable) ||
+          path.resolve(ctx.executable).toLowerCase() !== path.join(system, "UnrealTournament.exe").toLowerCase())) return [];
+      if (ctx.actualExeDir && path.resolve(ctx.actualExeDir).toLowerCase() !== system.toLowerCase()) return [];
+      return require("./ut99Ladder").verifiedUt99System(system) ? [system] : [];
+    }
     if (value.directory?.requires === "sauerbraten-scores") {
       const roots = {"win32":"%DOCUMENTS%/My Games/Sauerbraten","linux":"%HOME%/.sauerbraten"};
       if (ctx.slug !== "cube-2-sauerbraten" || !roots[ctx.platform] || roots[ctx.platform] !== value.directory.path ||
@@ -457,6 +487,8 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
   if (rule !== undefined) {
     if (!rule || !rule.verified) return null;
     const c = { ...defaultContext(), ...ctx };
+    if (["spring-pairs", "ut99-ladder"].includes(rule.path?.directory?.requires) &&
+        (rule.include || rule.fallbackPath || (c.launchArgs !== undefined && !Array.isArray(c.launchArgs)))) return null;
     const pathContext = {
       slug: gameSlug, launchArgs: Array.isArray(c.launchArgs) ? c.launchArgs : [],
       platform: c.platform || process.platform, installDir: c.installDir, exeDir: c.exeDir || c.installDir,
@@ -490,6 +522,7 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
     }
     const paths = savePathCandidates(rule.path, pathContext);
     const existing = paths.find(isDirectory);
+    if (rule.path?.directory?.requires === "ut99-ladder") return existing || null;
     if (existing) return existing;
     // XDG configuration chooses the destination before any saves exist. Do not
     // let an existing fallback steal a restore from a configured absolute root.

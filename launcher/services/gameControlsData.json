@@ -7808,9 +7808,22 @@
             "group": "Interface"
           }
         ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "D-pad",
+            "group": "Movement"
+          }
+        ],
+        "sourceUrl": "https://github.com/Bauxitedev/meteorite/blob/master/project.godot#L56-L82",
+        "sourceLabel": "Meteorite | Godot input configuration",
+        "notes": "Partial support only. Use the first pad for movement and keep a mouse handy for aiming and firing."
       }
     ],
-    "unlistedControllerSource": "https://bauxite.itch.io/meteorite",
     "notes": "The developer lists keyboard and mouse. A player reported that a pad handled movement and jumping only. Keep the mouse available for aiming."
   },
   "metal-slug-awakening": {
@@ -11023,6 +11036,198 @@
             "input": "D-pad left"
           }
         ]
+      }
+    ]
+  },
+  "monday-night-combat": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Activate Juice when full",
+            "input": "Left Ctrl",
+            "group": "Combat"
+          },
+          {
+            "action": "Melee attack",
+            "input": "C",
+            "group": "Combat"
+          }
+        ],
+        "sourceUrl": "https://mondaynightcombat.fandom.com/wiki/Juice",
+        "sourceLabel": "Monday Night Combat Wiki | Juice and melee controls on PC"
+      }
+    ]
+  },
+  "umamusume-pretty-derby": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move between on-screen buttons",
+            "input": "WASD",
+            "group": "Interface"
+          },
+          {
+            "action": "Activate the selected button",
+            "input": "Space",
+            "group": "Interface"
+          }
+        ],
+        "sourceUrl": "https://www.reddit.com/r/UmaMusume/comments/1ouocm3/potential_bug_cant_type_in_club_chat_on_pc/",
+        "sourceLabel": "Umamusume: Pretty Derby | PC players on club screen shortcuts"
+      }
+    ]
+  },
+  "double-dragon-trilogy": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Navigate the shop in Double Dragon III",
+            "input": "Arrow Keys",
+            "group": "Interface"
+          },
+          {
+            "action": "Confirm a shop selection in Double Dragon III",
+            "input": "Space",
+            "group": "Interface"
+          }
+        ],
+        "sourceUrl": "https://steamcommunity.com/app/314150/discussions/0/616199347851701346/",
+        "sourceLabel": "Double Dragon Trilogy | Steam discussion of Double Dragon III shops"
+      }
+    ]
+  },
+  "verde-station": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Open messages at the greenhouse terminal",
+            "input": "3",
+            "group": "Interface"
+          },
+          {
+            "action": "Read the first greenhouse message",
+            "input": "1",
+            "group": "Interface"
+          },
+          {
+            "action": "Return to the terminal menu",
+            "input": "0",
+            "group": "Interface"
+          }
+        ],
+        "sourceUrl": "https://steamcommunity.com/app/324120/discussions/1/619574421279566090/",
+        "sourceLabel": "Verde Station | Greenhouse terminal walkthrough and developer reply (Early Access)"
+      }
+    ]
+  },
+  "marble-blast": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "sourceUrl": "https://raw.githubusercontent.com/Whirligig231/quaternion/master/readme.txt",
+        "sourceLabel": "Marble Blast Gold Windows readme",
+        "bindings": [
+          {
+            "action": "Roll forward / back",
+            "input": "W / S",
+            "group": "Movement"
+          },
+          {
+            "action": "Roll left / right",
+            "input": "A / D",
+            "group": "Movement"
+          },
+          {
+            "action": "Jump",
+            "input": "Space",
+            "group": "Movement"
+          },
+          {
+            "action": "Use power-up",
+            "input": "Left mouse",
+            "group": "Interaction"
+          },
+          {
+            "action": "Turn camera",
+            "input": "Mouse or arrow keys",
+            "group": "Camera"
+          },
+          {
+            "action": "Free look",
+            "input": "Right mouse",
+            "group": "Camera"
+          }
+        ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://raw.githubusercontent.com/Whirligig231/quaternion/master/readme.txt",
+        "sourceLabel": "GarageGames Windows gamepad instructions",
+        "bindings": [
+          {
+            "action": "Jump and use power-ups",
+            "input": "Trigger buttons",
+            "group": "Movement"
+          }
+        ],
+        "notes": "Open the console with ~, enter enableJoystick(); and press Enter. Close it with ~. The original layout targets the WingMan RumblePad. Other dual-stick pads can vary. Use disableJoystick(); to switch it off."
+      }
+    ]
+  },
+  "tribes-games": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump",
+            "input": "Space",
+            "group": "Movement"
+          },
+          {
+            "action": "Jetpack",
+            "input": "Right mouse",
+            "group": "Movement"
+          },
+          {
+            "action": "Observer options",
+            "input": "Tab",
+            "group": "Multiplayer"
+          },
+          {
+            "action": "Talk to everyone",
+            "input": "T",
+            "group": "Multiplayer"
+          },
+          {
+            "action": "Talk to your team",
+            "input": "Y",
+            "group": "Multiplayer"
+          },
+          {
+            "action": "Voice menu",
+            "input": "V",
+            "group": "Multiplayer"
+          }
+        ],
+        "sourceUrl": "https://wiki.tribesdepot.com/wiki/Starsiege%3A_Tribes/GriBBsY%27s_Beginner%27s_Guide_to_Tribes",
+        "sourceLabel": "Tribes Depot | Starsiege: Tribes beginner’s guide",
+        "notes": "Original Starsiege: Tribes only. Tap jump before you fire the jets to get more height. Later games and custom configurations use different layouts."
       }
     ]
   }

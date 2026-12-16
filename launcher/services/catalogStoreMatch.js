@@ -58,6 +58,9 @@ function catalogTitleKeys(entry, extra = {}) {
  */
 function storeRecordMatchesEntry(entry, record, extra = {}) {
   if (!entry || !record) return false;
+  if (record.store === "gog" && record.storeId && /^\d{8,12}$/.test(entry.gogPresenceId)) {
+    return String(record.storeId) === String(entry.gogPresenceId);
+  }
   if (record.store === "steam" && extra.steamAppId && String(record.storeId) === String(extra.steamAppId)) return true;
   const keys = catalogTitleKeys(entry, extra);
   if (!keys.size) return false;

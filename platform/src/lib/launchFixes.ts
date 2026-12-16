@@ -146,6 +146,19 @@ const luantiWorldSavePath = z.object({
   directory: luantiWorldSaveSelector,
   notice: z.string().trim().max(300).optional(),
 }).strict();
+const springSavePath = z.object({
+  directory: z.object({ requires: z.literal("spring-pairs"), game: z.enum(["Beyond All Reason", "Zero-K"]) }).strict(),
+  files: z.tuple([z.literal("*.lua"), z.literal("*.ssf"), z.literal("*.slsf")]),
+  notice: z.string().trim().max(300).optional(),
+}).strict();
+const ut99SavePath = z.object({
+  directory: z.object({
+    requires: z.literal("ut99-ladder"),
+    path: z.literal("{installDir}/System"),
+  }).strict(),
+  files: z.tuple([z.literal("User.ini")]),
+  notice: z.string().trim().max(300).optional(),
+}).strict();
 const sauerbratenSavePath = z.object({
   directory: z.object({
     requires: z.literal("sauerbraten-scores"),
@@ -237,7 +250,7 @@ const savePath = z.union([pathOrPaths, z.object({
   parents: pathOrPaths,
   child: shortText.refine(v => !/[:\0]/.test(v) && v.split(/[\\/]/).every(part => part && part !== "." && part !== ".."), "Use a relative child directory without traversal"),
   newestChildMatching: regexText.refine(v => v.length > 0, "A directory pattern is required").optional(),
-}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, luantiWorldSavePath, campaignSavePath, sauerbratenSavePath, filteredSavePath]);
+}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, luantiWorldSavePath, campaignSavePath, sauerbratenSavePath, ut99SavePath, springSavePath, filteredSavePath]);
 
 /** The config writers the launcher knows. Keep in step with launcher/services/launchFixes/writers.js. */
 export const LAUNCH_FIX_WRITERS = [

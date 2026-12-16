@@ -8,6 +8,14 @@ const {
   resolveControlsForGame,
 } = require("./gameControls");
 
+test("offline controls keep the difference between a partial pad layout and keyboard-only documentation", () => {
+  for (const slug of ["monday-night-combat", "verde-station", "double-dragon-trilogy", "umamusume-pretty-derby", "tribes-games"]) {
+    assert.ok(getGameControls(slug).schemes.some(s => s.bindings.length && s.sourceUrl));
+  }
+  assert.match(getGameControls("meteorite").schemes.find(s => s.scheme === "controller").notes, /Partial/);
+  assert.match(getGameControls("marble-blast").schemes.find(s => s.scheme === "controller").notes, /enableJoystick/);
+});
+
 test("resolves curated controls for known games", () => {
   const tmnt = getGameControls("tmnt-rescue-palooza");
   assert.ok(tmnt, "TMNT controls must exist");
