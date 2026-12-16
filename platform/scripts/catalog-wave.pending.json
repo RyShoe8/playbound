@@ -1,11 +1,15 @@
 {
-  "id": "catalog-gamepad-inputs-20261216",
+  "id": "catalog-gamepad-inputs-20261216-merge",
   "operations": [
     {
       "kind": "game",
       "key": "hypersomnia",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [],
+          "unlistedControllerSource": "https://store.steampowered.com/app/2660970/",
+          "notes": "Steam does not list a native controller layout. Plan on mouse aiming and keyboard movement."
+        }
       },
       "set": {
         "controls": {
@@ -74,7 +78,8 @@
               ]
             }
           ],
-          "notes": "Shift and Space both spend stamina. Save enough for a dash back to cover. If you get stuck dragging inventory around instead of aiming, tap the tilde key again."
+          "unlistedControllerSource": "https://store.steampowered.com/app/2660970/",
+          "notes": "Steam does not list a native controller layout. Plan on mouse aiming and keyboard movement. Shift and Space both spend stamina. Save enough for a dash back to cover. If you get stuck dragging inventory around instead of aiming, tap the tilde key again."
         }
       }
     },
