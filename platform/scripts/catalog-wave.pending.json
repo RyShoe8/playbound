@@ -1,4 +1,138 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review33-a",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "ultima-7-complete",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "goggame-1207662623.info",
+                  "child": ".",
+                  "maxParents": 2
+                },
+                "files": [
+                  "GAME*.U7"
+                ],
+                "notice": "The Black Gate and Forge of Virtue on Windows (GOG split installation). Save in a slot before quitting. Serpent Isle, Exult and unsaved progress stay local."
+              },
+              "verified": "GOG Windows depot for 1207662623 (U7.EXE), separate from Serpent Isle 1207662633. https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml lists GAME*.U7 for the DOS game. Synthetic backup, restore and undo only."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "theia-the-crimson-eclipse",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "dynloader.dll",
+                  "maxParents": 0,
+                  "child": "."
+                },
+                "files": [
+                  "Save01.lsd",
+                  "Save01.dyn",
+                  "Save02.lsd",
+                  "Save02.dyn",
+                  "Save03.lsd",
+                  "Save03.dyn",
+                  "Save04.lsd",
+                  "Save04.dyn",
+                  "Save05.lsd",
+                  "Save05.dyn",
+                  "Save06.lsd",
+                  "Save06.dyn",
+                  "Save07.lsd",
+                  "Save07.dyn",
+                  "Save08.lsd",
+                  "Save08.dyn",
+                  "Save09.lsd",
+                  "Save09.dyn",
+                  "Save10.lsd",
+                  "Save10.dyn",
+                  "Save11.lsd",
+                  "Save11.dyn",
+                  "Save12.lsd",
+                  "Save12.dyn",
+                  "Save13.lsd",
+                  "Save13.dyn",
+                  "Save14.lsd",
+                  "Save14.dyn",
+                  "Save15.lsd",
+                  "Save15.dyn"
+                ],
+                "notice": "Windows English v2.08 slots 1–15 with their DynRPG companion files. Close Theia before syncing. Settings and plugins stay local."
+              },
+              "verified": "https://missingseven.itch.io/theia English v2.08 game save naming and dynloader.dll companion format. Synthetic backup, restore and undo only."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "castlevania-simons-destiny",
+      "expected": {
+        "launcherInstall.fixes": {
+          "args": [
+            {
+              "add": [
+                "-iwad",
+                "Castlevania.ipk3"
+              ],
+              "unlessPresent": "-iwad",
+              "platforms": [
+                "win32"
+              ]
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "args": [
+            {
+              "add": [
+                "-iwad",
+                "Castlevania.ipk3"
+              ],
+              "unlessPresent": "-iwad",
+              "platforms": [
+                "win32"
+              ]
+            }
+          ],
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%SAVEDGAMES%/GZDoom/simond.cvania",
+                "files": [
+                  "*.zds"
+                ],
+                "notice": "Windows GZDoom 4.14.2 default Saved Games folder for Simon’s Destiny 1.4 only. Portable builds and custom save paths are excluded. Restore with the same game and engine versions."
+              },
+              "verified": "https://batandy.itch.io/simonsdestiny Castlevania.ipk3 IWADINFO Autoname simond.cvania and https://github.com/ZDoom/gzdoom/tree/g4.14.2/src d_main.cpp, savegamemanager.cpp, i_specialpaths.cpp and version.h. Synthetic backup, restore and undo only."
+            }
+          }
+        }
+      }
+    }
+  ]
 }
