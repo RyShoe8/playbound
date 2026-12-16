@@ -39,6 +39,9 @@
   "unreal-tournament": [
     "UnrealTournament.exe"
   ],
+  "wolfenstein": [
+    "ecwolf.exe"
+  ],
   "vintage-story": [
     "Vintagestory.exe"
   ]

@@ -49,6 +49,11 @@ describe("store detection on external catalog records", () => {
       expect(repaired?.fileName).toMatch(/\.exe$/);
       expect(read(slug)?.url).toBe(recipe.url);
     });
+  it("recognizes the original Diablo client and preserves custom paths", () => {
+    expect(read("diablo-hellfire", { knownExePaths: ["custom.exe"] })).toMatchObject({
+      url: recipe.url, knownExePaths: ["custom.exe", "Diablo.exe"]
+    });
+  });
   it("adds platform hints without dropping user-defined paths", () => {
     expect(read("vintage-story", { knownExePaths: ["custom.exe"] })?.knownExePaths)
       .toEqual(expect.arrayContaining(["custom.exe", "/Applications/Vintagestory.app", "~/.local/share/vintagestory/Vintagestory"]));

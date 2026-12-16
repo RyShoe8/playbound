@@ -160,6 +160,15 @@ it("does not turn an editorial review date into gameplay evidence", () => {
   expect(check(true).detail).not.toContain(qualityBar.lastVerified);
 });
 
+it("tracks the ECWolf client for solo sessions, without counting retail Steam launches", () => {
+  const counter = computeGameIntegrations({
+    game: game({ slug: "wolfenstein", steamAppId: "2270", launcherInstall: {
+      kind: "direct-zip", enabled: true, url: "https://maniacsvault.net/ecwolf/files/ecwolf/1.x/ecwolf-1.4.2_x64.zip", exeHint: "ecwolf"
+    } }), editions: [], modCount: 0
+  }, none).systems.playerCounter;
+  expect(counter.detail).toContain("PlayBound launcher only");
+});
+
 it("reports client presence only for reviewed Windows routes without claiming occupancy", () => {
   const check = (slug: string, exeHint: string) => computeGameIntegrations({
     game: game({ slug, features: ["Multiplayer"], launcherInstall: {

@@ -217,7 +217,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Player counter
   // A browser link or store page cannot report a running process.
   const recipe = game.launcherInstall;
-  const verifiedClient = desktop && multiplayer && recipe?.enabled && windowsGameplayClients(slug)?.length &&
+  // The presence pipeline tracks actual gameplay in solo sessions too.
+  // Keep the reviewed client requirement even for titles with a Steam ID.
+  const verifiedClient = desktop && recipe?.enabled && windowsGameplayClients(slug)?.length &&
     installPlatforms.some(p => p.platform === "windows" && p.status === "live" && p.source === "launcherInstall");
   const launcherCounter = desktop && multiplayer && !dedicated && !game.steamAppId &&
     recipe?.enabled && recipe.kind !== "external" &&

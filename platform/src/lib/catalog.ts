@@ -109,6 +109,7 @@ const desktopHints = new Map<string, string[]>([
   ["bfme-arena", ["%APPDATA%\\BFME Competetive Arena\\BfmeFoundationProject_OnlineArena.exe", "BfmeFoundationProject_OnlineArena.exe"]],
   ["hearthstone", ["%PROGRAMFILES(X86)%\\Hearthstone\\Hearthstone.exe", "%PROGRAMFILES%\\Hearthstone\\Hearthstone.exe", "Hearthstone.exe"]],
   ["league-of-legends", ["/Applications/League of Legends.app"]],
+  ["diablo-hellfire", ["Diablo.exe"]],
   ["disciples-2-gold", ["Disciple.exe", "Discipl2.exe"]],
   ["vintage-story", ["/Applications/Vintagestory.app", "/Applications/Vintage Story.app", "~/.local/share/vintagestory/Vintagestory", "~/ApplicationData/vintagestory/Vintagestory"]],
 ]);
