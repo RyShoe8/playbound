@@ -1,5 +1,5 @@
 {
-  "id": "catalog-review25-a",
+  "id": "catalog-review25-b",
   "operations": [
     {
       "kind": "game",
@@ -66,7 +66,11 @@
         "bestFor": null,
         "notFor": null,
         "thatOneThing": null,
-        "qualityBar": null
+        "qualityBar.verdict": "",
+        "screenshots": [
+          "https://www.techspot.com/images2/downloads/topdownload/2015/11/tribes.png",
+          "https://www.techspot.com/images2/downloads/topdownload/2015/11/tribes-p.webp"
+        ]
       },
       "set": {
         "longDescription": "The first time you see somebody steal the flag in Tribes, you’re probably going to think the defense screwed up. There were three people standing right there. How the hell did nobody stop that guy?\n\nTake a look at the hill behind the base. That’s where the play started.\n\nA good flag runner comes down one side of a valley, carries that speed across the bottom and uses a little jetpack fuel coming up the other side. Get the angle right and you’ll sail through the flag stand fast enough to make the poor guy guarding it look like he went downstairs to get a sandwich. Get it wrong and you’ll arrive at a leisurely walking pace with an empty fuel gauge. Everybody gets a turn at that one.\n\nThis listing points to a collection of games from the Tribes universe. Pick a title before you start downloading. Starsiege: Tribes is the 1998 multiplayer shooter that got people skiing across enormous outdoor maps. Tribes 2 adds its own maps, vehicles and equipment to the mix. If you’d rather learn your way around a jetpack with a story to follow, look into Tribes: Vengeance. Its campaign gives you a chance to get comfortable moving and shooting without a veteran flag runner making a fool out of you every thirty seconds.\n\nThe disc launcher is a wonderful way to find out how well you’ve got that movement figured out. Shoot straight at somebody crossing the valley and your disc is going to arrive at a spot they remember fondly from several seconds ago. Try putting it where they’re about to land. Eventually you’ll catch somebody in midair and spend the next three games trying to do it again.\n\nThere’s plenty to do if the flag run sounds like somebody else’s problem. In the original game, try looking after your base. A working generator keeps the place useful. A teammate who notices it’s gone down, gets inside and repairs it can turn a miserable match around. It’s also a good way to discover how many of your friends will happily fly past a broken generator on their way out to get killed.\n\nOne thing to sort out before game night. The download page is an archive. Each game has its own client, and getting an old installer doesn’t guarantee a working server browser. Ask the group which release, patch and community service they use. For the original game, look for the separate We Still Play Tribes entry on PlayBound. Start there if your goal is getting into the same match tonight.",
@@ -80,10 +84,49 @@
           "Players looking for a story campaign in the original Starsiege: Tribes."
         ],
         "thatOneThing": "A great flag run starts a hill away, and by the time the defense hears you coming you’re already headed home.",
-        "qualityBar": {
-          "verdict": "Tribes is still worth a look for the skiing alone, especially if you’ve got a friend who insists they can defend the flag.",
-          "lastVerified": "2026-12-16"
-        }
+        "qualityBar.verdict": "Tribes is still worth a look for the skiing alone, especially if you’ve got a friend who insists they can defend the flag.",
+        "screenshots": [
+          "https://www.techspot.com/images2/downloads/topdownload/2015/11/tribes.png",
+          "https://www.techspot.com/images2/downloads/topdownload/2015/11/tribes-p.webp",
+          "https://images.igdb.com/igdb/image/upload/t_original/scg8k0.jpg",
+          "https://images.igdb.com/igdb/image/upload/t_original/scg8k3.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "we-still-play-tribes",
+      "expected": {
+        "screenshots": [
+          "https://playt1.vercel.app/img/og.jpg",
+          "https://playt1.com/img/configs/groove-retro-config.jpg"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://playt1.vercel.app/img/og.jpg",
+          "https://playt1.com/img/configs/groove-retro-config.jpg",
+          "https://images.igdb.com/igdb/image/upload/t_original/sc15l7z.jpg",
+          "https://images.igdb.com/igdb/image/upload/t_original/sc15l80.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pokemon-redstone",
+      "expected": {
+        "screenshots": [
+          "/games/pokemon-redstone/screenshot-1.webp",
+          "/games/pokemon-redstone/screenshot-2.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "/games/pokemon-redstone/screenshot-1.webp",
+          "/games/pokemon-redstone/screenshot-2.webp",
+          "https://www.inxanitylabs.com/assets/screenshots/pokemon-redstone/pokemon-redstone.pages.dev/2026-11-28-1.webp",
+          "https://www.inxanitylabs.com/assets/screenshots/pokemon-redstone/pokemon-redstone.pages.dev/2026-11-28-2.webp"
+        ]
       }
     }
   ]
