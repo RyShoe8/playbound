@@ -1916,7 +1916,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=1`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=2`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2336,7 +2336,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=1`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=2`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -12201,10 +12201,12 @@ const saveOperations = require("./services/saveOperations").createSaveOperations
   saveData, cloudSaves, contextFor: saveContextFor, loadSettings, saveSettings,
   worldPicker: {
     tempDir: () => app.getPath("temp"),
-    async pick(extensions) {
+    profiles: () => path.join(app.getPath("documents"), "Rockstar Games", "GTA V", "Profiles"),
+    async pick(extensions, defaultPath) {
       const result = await dialog.showOpenDialog(win, {
-        title: "Choose the saved world to back up", properties: ["openFile"],
-        filters: [{name:"Saved world", extensions}],
+        title: defaultPath ? "Choose a GTA V Legacy Story Mode save (SGTA50000 to SGTA50015)" : "Choose the saved world to back up",
+        properties: ["openFile"], defaultPath,
+        filters: defaultPath ? [] : [{name:"Saved world", extensions}],
       });
       return result.canceled ? null : result.filePaths[0];
     },

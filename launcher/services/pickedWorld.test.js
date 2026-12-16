@@ -44,7 +44,7 @@ async function fixture(t, slug) {
       const files={};
       for(const name of await fs.readdir(src))files[name]=(await fs.readFile(path.join(src,name))).toString("base64");
       assert.equal(Object.keys(files).length,2);
-      assert.ok(Object.keys(files).every(k=>k===".playbound-snapshot.json" || /^world\.(json|ftgd)$/.test(k)));
+      assert.ok(Object.keys(files).every(k=>k===".playbound-snapshot.json" || /^world\.(json|ftgd|story)$/.test(k)));
       for (const bytes of Object.values(files)) {
         assert.ok(!Buffer.from(bytes,"base64").includes("SIBLING_SECRET"));
         assert.ok(!Buffer.from(bytes,"base64").includes(path.basename(file)));
@@ -60,6 +60,34 @@ async function fixture(t, slug) {
     loadSettings:()=>structuredClone(settings),saveSettings:s=>{settings=s;}});
   return {ops,file,root,picker,remotes,switchUser:()=>{settings.launcherToken="second";}};
 }
+
+test("GTA Legacy scopes picks to Story Mode and exports without overwriting",async t=>{
+  const slug="grand-theft-auto-v-legacy";
+  const {ops,root,picker}=await fixture(t,slug);
+  picker.profiles=()=>path.join(root,"GTA V","Profiles");
+  const profile=path.join(picker.profiles(),"abcdef01");
+  await fs.mkdir(profile,{recursive:true});
+  const original=Buffer.alloc(200000,12);
+  const choose=()=>ops.choose(slug,"official","pick");
+  for (const f of [path.join(root,"SGTA50000"),path.join(profile,"SGTA50000.bak"),path.join(profile,"SGTA50016")]){
+    await fs.writeFile(f,original);
+    picker.pick=async()=>f;
+    await assert.rejects(choose(),/Legacy profile/);
+  }
+  const file=path.join(profile,"SGTA50015");
+  await fs.writeFile(file,original);
+  picker.pick=async()=>file;
+  await assert.rejects(ops.choose(slug,"fivem","pick"),/unavailable/);
+  await choose();
+  await ops.captureLaunch(slug);
+  assert.equal((await ops.afterPlay(slug)).cloudStatus,"uploaded");
+  await fs.writeFile(path.join(profile,"SGTA50000"),"existing");
+  picker.destination=async()=>profile;
+  const result=await ops.download(slug);
+  assert.match(result.copyName,/^PlayBound-GTAV-/);
+  assert.deepEqual(await fs.readFile(path.join(profile,result.copyName)),original);
+  assert.equal(await fs.readFile(path.join(profile,"SGTA50000"),"utf8"),"existing");
+});
 
 for (const slug of ["openciv3","freetrain"]) test(slug+" isolates snapshots and recovers copies locally and across devices",async t=>{
   const {ops,file,root,picker,remotes,switchUser}=await fixture(t,slug);

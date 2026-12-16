@@ -12,6 +12,13 @@ test.each(["freetrain","openciv3"])("%s requires explicit file selection and hid
   });
   expect(withSaveDefaults(slug,{enabled:true,kind:"external",fixes:{saves:false}}).fixes?.saves).toBe(false);
 });
+test("Legacy Story Mode needs the second picker on Windows",()=>{
+  const recipe = withSaveDefaults("grand-theft-auto-v-legacy",{enabled:true,kind:"external"});
+  expect(launchFixesSchema.safeParse(recipe.fixes).success).toBe(true);
+  const forVersion = (v:number) => installerRecipeForClient(recipe,new Request("https://playbound.club/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker="+v)).fixes?.saves;
+  expect(forVersion(1)).toBeUndefined();
+  expect(Object.keys(forVersion(2) || {})).toEqual(["win32"]);
+});
 import local from "./data/reviewedSaves.json";
 import steam from "./data/steamSaveDefaults.json";
 import { launchFixesSchema } from "./launchFixes";

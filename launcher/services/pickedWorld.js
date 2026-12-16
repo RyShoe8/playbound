@@ -6,7 +6,8 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { createHash, randomUUID } = require("node:crypto");
 const { createSaveData } = require("./SaveData");
-const formats = { freetrain: ["ftgd", "ftgt"], openciv3: ["json"] };
+const legacy = "grand-theft-auto-v-legacy";
+const formats = { [legacy]: ["story"], freetrain: ["ftgd", "ftgt"], openciv3: ["json"] };
 const hash = text => createHash("sha256").update(text).digest("hex").slice(0,24);
 const slotId = (edition, slot) => "world-" + hash(edition) + "-" + slot;
 const maxBytes = 64 * 1024 * 1024;
@@ -20,13 +21,23 @@ async function verifyDirectory(dir) {
   }
 }
 
-async function readWorld(slug, file, metadataOnly = false) {
-  const ext = path.extname(file).slice(1).toLowerCase();
+async function readWorld(slug, file, metadataOnly = false, profiles, staged = false) {
+  const ext = slug === legacy ? "story" : path.extname(file).slice(1).toLowerCase();
+  if (slug === legacy) {
+    const profile = path.dirname(file);
+    if (staged ? path.basename(file) !== "world.story" :
+        !profiles || path.relative(profiles,path.dirname(profile)) !== "" ||
+        !/^[a-f0-9]{6,16}$/i.test(path.basename(profile)) ||
+        !/^SGTA5(?:000[0-9]|001[0-5])$/i.test(path.basename(file)))
+      throw new Error("Select an SGTA50000 to SGTA50015 file in your GTA V Legacy profile.");
+  }
   if (!formats[slug].includes(ext)) throw new Error("Choose a save for this game.");
   await verifyDirectory(path.dirname(file));
   const initial = await fs.lstat(file);
   if (!initial.isFile() || initial.isSymbolicLink() || initial.nlink !== 1 || initial.size > maxBytes)
     throw new Error("Select a regular save file up to 64 MB.");
+  if (slug === legacy && (initial.size < 65536 || initial.size > 8 * 1024 * 1024))
+    throw new Error("Unexpected Story Mode save size.");
   if (metadataOnly) return {mtime:initial.mtime};
   const handle = await fs.open(file, "r");
   let bytes;
@@ -53,7 +64,7 @@ async function readWorld(slug, file, metadataOnly = false) {
         !/freetrain/i.test(prefix.toString("latin1")) ||
         (ext === "ftgd" ? bytes[2] !== 0 : !prefix.includes("Envelope")))
       throw new Error("Choose a FreeTrain world saved in the current uncompressed format.");
-  } else {
+  } else if (slug === "openciv3") {
     let value;
     try { value = JSON.parse(bytes.toString("utf8").replace(/^\uFEFF/, "")); } catch { /* invalid */ }
     const map = value?.map;
@@ -68,7 +79,7 @@ async function readWorld(slug, file, metadataOnly = false) {
 function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPicker, locations, saveData, cloudSaves, openPath }, createOperations) {
   const launches = new Map();
   function binding(slug, edition, context) {
-    if (!Object.hasOwn(formats, slug)) return null;
+    if ((slug === legacy && edition !== "official") || !Object.hasOwn(formats, slug)) return null;
     const rule = locations.saveRuleFor(slug, context || contextFor(slug, edition));
     if (rule?.path?.directory?.requires !== "picked-world" || rule.path.directory.game !== slug || !rule.verified) return null;
     const settings = loadSettings();
@@ -89,9 +100,9 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     if (!selected) throw new Error("World selection unavailable.");
     let file;
     if (action === "pick") {
-      file = await worldPicker.pick(formats[slug]);
+      file = await worldPicker.pick(formats[slug], slug === legacy ? worldPicker.profiles() : undefined);
       if (!file) return {status:"cancelled"};
-      await readWorld(slug, file);
+      await readWorld(slug, file, false, worldPicker.profiles?.());
     } else if (action !== "unlink" && ![1,2,3,4,5].includes(action)) {
       throw new Error("Invalid world slot.");
     }
@@ -124,11 +135,11 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     try {
       let localUpdatedAt = null;
       if (file && method === "syncStatus") {
-        try { localUpdatedAt = (await readWorld(slug,file,true)).mtime.toISOString(); }
+        try { localUpdatedAt = (await readWorld(slug,file,true,worldPicker.profiles?.())).mtime.toISOString(); }
         catch { /* Remote recovery remains available for missing files. */ }
       }
       if (capture) {
-        const source = await readWorld(slug,file);
+        const source = await readWorld(slug,file,false,worldPicker.profiles?.());
         await fs.writeFile(path.join(stage,"world." + source.ext),source.bytes,{flag:"wx",mode:0o600});
       }
       assertCurrent();
@@ -150,12 +161,19 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
       if ((method === "download" || method === "restore") && result.status === "restored") {
         const files = await fs.readdir(stage);
         if (files.length !== 1) throw new Error("Expected one saved world.");
-        const restored = await readWorld(slug, path.join(stage,files[0]));
+        const restored = await readWorld(slug, path.join(stage,files[0]),false,null,true);
         const folder = await worldPicker.destination();
         if (!folder) return {status:"cancelled"};
         await verifyDirectory(folder);
         assertCurrent();
-        const name = slug + "-slot-" + slot + "-" + randomUUID().slice(0,8) + "." + restored.ext;
+        const name = slug === legacy ? "SGTA50000" : slug + "-slot-" + slot + "-" + randomUUID().slice(0,8) + "." + restored.ext;
+        if (slug === legacy) {
+          // Export in a new subdirectory, never directly into a live slot.
+          const dir = await fs.mkdtemp(path.join(folder,"PlayBound-GTAV-"));
+          assertCurrent();
+          await fs.writeFile(path.join(dir,name),restored.bytes,{flag:"wx",mode:0o600});
+          return {...result, copyName:path.join(path.basename(dir),name)};
+        }
         await fs.writeFile(path.join(folder,name),restored.bytes,{flag:"wx",mode:0o600});
         return {...result, copyName:name};
       }

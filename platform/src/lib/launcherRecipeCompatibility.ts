@@ -4,8 +4,12 @@ import type { LauncherInstall } from "./launcherInstall";
 export function installerRecipeForClient(recipe: LauncherInstall, request: Request): LauncherInstall {
   const params = new URL(request.url).searchParams;
   const capability = params.get("installCapabilities");
-  if (params.get("worldPicker") !== "1" && recipe.fixes?.saves &&
-      Object.values(recipe.fixes.saves).some(value => value?.path?.directory?.requires === "picked-world")) {
+  const picker = params.get("worldPicker");
+  if (recipe.fixes?.saves && Object.values(recipe.fixes.saves).some(value => {
+    const dir = value?.path?.directory;
+    return dir?.requires === "picked-world" && picker !== "2" &&
+      (picker !== "1" || dir.game === "grand-theft-auto-v-legacy");
+  })) {
     const fixes = {...recipe.fixes};
     delete fixes.saves;
     recipe = {...recipe, fixes};

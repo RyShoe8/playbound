@@ -9,12 +9,13 @@ const manifest = "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest
 // an installer, modify a cached seed or replace an admin's platform choices.
 export function withSaveDefaults(slug: string, recipe: LauncherInstall): LauncherInstall {
   if (!recipe.enabled || !recipe.kind) return recipe;
-  if (slug === "freetrain" || slug === "openciv3") {
+  const legacy = slug === "grand-theft-auto-v-legacy";
+  if (slug === "freetrain" || slug === "openciv3" || legacy) {
     if (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes, "saves"))) return recipe;
-    const notice = "Choose your saved world in Library > Cloud Saves. PlayBound backs up only the file linked to the active slot. Restore creates a separate copy. Only open saves you trust.";
-    const rule = {path:{directory:{requires:"picked-world" as const,game:slug as "freetrain" | "openciv3"}, notice},
-      verified: "Native file selection with format checks and isolated restore tests. No automatic folder scan."};
-    const saves = slug === "freetrain" ? {win32:rule} : {win32:rule,linux:rule,darwin:rule};
+    const notice = legacy ? "Windows Story Mode only. Choose SGTA50000 through SGTA50015 from your GTA V profile. Recovery exports a separate file. With GTA and Rockstar closed, copy it into an unused manual slot in the original profile. Never replace an existing save or backup." : "Choose your saved world in Library > Cloud Saves. PlayBound backs up only the file linked to the active slot. Restore creates a separate copy. Only open saves you trust.";
+    const rule = {path:{directory:{requires:"picked-world" as const,game:slug as "freetrain" | "openciv3" | "grand-theft-auto-v-legacy"}, notice},
+      verified: legacy ? "Legacy Windows profile path and slot name checks with isolated export tests. No gameplay verification." : "Native file selection with format checks and isolated restore tests. No automatic folder scan."};
+    const saves = slug === "freetrain" || legacy ? {win32:rule} : {win32:rule,linux:rule,darwin:rule};
     return {...recipe, fixes:{...recipe.fixes, saves}};
   }
   if (!Object.hasOwn(definitions, slug)) return recipe;

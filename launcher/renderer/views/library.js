@@ -1632,7 +1632,7 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
     if (
       !(await brandedConfirm({
         title: world ? "Save a separate copy of slot " + world.slot + "?" : `Replace this PC's ${game.title} saves with the cloud copy?`,
-        body: world ? "Choose a folder for a new file. Open it in the game and link it if you want to continue from this copy." : "Your current saves will be backed up first, so you can undo this.",
+        body: world && game.slug === "grand-theft-auto-v-legacy" ? "Export SGTA50000 in a new folder. Copy it to an unused manual slot in the original profile with GTA and Rockstar closed." : world ? "Choose a folder for a new file. Open it in the game and link it if you want to continue from this copy." : "Your current saves will be backed up first, so you can undo this.",
         confirmLabel: world ? "Choose folder" : "Use cloud saves", eyebrow: "Cloud saves", icon: "download",
       }))
     ) {
@@ -1737,7 +1737,7 @@ async function toggleSavesPanel(block, game, editionSlug) {
         </div>
       </div>
       ${world ? `<section class="picked-world">
-        <div class="library-action-group" role="group" aria-label="World slot">
+        <div class="library-action-group" role="group" aria-label="Backup slot">
           ${[1,2,3,4,5].map(slot => `<button type="button" class="${slot === world.slot ? "btn-primary" : "btn-secondary"} btn-sm" aria-pressed="${slot === world.slot}" data-world="${slot}">Slot ${slot}</button>`).join("")}
         </div>
         <div class="saves-row">
