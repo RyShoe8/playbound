@@ -148,3 +148,14 @@ it("restricts the PlayBound-only count to trackable multiplayer installs", () =>
   expect(counter({ launcherInstall, steamAppId: "123" }).status).toBe("todo");
   expect(counter({}).status).toBe("todo");
 });
+
+it("does not turn an editorial review date into gameplay evidence", () => {
+  const qualityBar = { genuinelyFree: true, finished: true, highQuality: true,
+    standsAlone: true, activelyMaintained: false, lastVerified: "2026-12-16", verdict: "Editorial review" };
+  const check = (activelyMaintained: boolean) => computeGameIntegrations({
+    game: game({ qualityBar: { ...qualityBar, activelyMaintained } }), editions: [], modCount: 0,
+  }, none).systems.tested;
+  expect(check(false).detail).toContain("No session confirmed");
+  expect(check(true).detail).toBe("Tested by PlayBound");
+  expect(check(true).detail).not.toContain(qualityBar.lastVerified);
+});

@@ -248,12 +248,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("todo", `Missing ${readiness.missing.join(", ")}`, "editorial fields")
     : e("live", `Complete (${words(game.longDescription)} word long description)`, "editorial fields");
 
-  // Tested by PlayBound
-  // Nothing goes live without the team testing it, so this is always live.
+  // The release gate applies across the catalog. lastVerified dates the
+  // editorial assessment and must never be presented as a gameplay session.
   systems.tested = e(
     "live",
-    game.qualityBar?.lastVerified ? `Tested by PlayBound ${game.qualityBar.lastVerified}` : "Tested by PlayBound",
-    "qualityBar.lastVerified"
+    game.qualityBar?.activelyMaintained
+      ? "Tested by PlayBound"
+      : "PlayBound requires a playtest before publication. No session confirmed in this assessment.",
+    "qualityBar.activelyMaintained"
   );
 
   // Soundtrack
