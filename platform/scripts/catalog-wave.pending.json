@@ -1,15 +1,4 @@
 {
-  "id": "catalog-review-20261216-freetrain-input",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "freetrain",
-      "expected": {
-        "hasControllerSupport": null
-      },
-      "set": {
-        "hasControllerSupport": false
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
