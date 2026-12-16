@@ -41,6 +41,16 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it("offers check-ins for the published PDoD revival without counting patcher launches", () => {
+    const counter = (status: "draft" | "published") => computeGameIntegrations({
+      game: game({ status, slug: "pokemon-dawn-of-darkness", features: ["Multiplayer"] }),
+      editions: [], modCount: 0,
+    }, none).systems.playerCounter;
+    expect(counter("published").status).toBe("live");
+    expect(JSON.stringify(counter("published"))).toContain("Voluntary");
+    expect(counter("draft").status).toBe("todo");
+  });
+
   it("limits hosted-only counters to supported room queries", () => {
     const reg = { ...none, dedicatedServer: () => ({ title: "Hosted", port: 1234, protocol: "udp" }) };
     const counter = (slug: string) => computeGameIntegrations({

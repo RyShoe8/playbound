@@ -1,5 +1,5 @@
 {
-  "id": "catalog-review28-a",
+  "id": "catalog-review28-b",
   "operations": [
     {
       "kind": "game",
@@ -51,10 +51,6 @@
           {
             "q": "Do I need an account to play Hindstrike Homebrew - retroarch?",
             "a": "No account is required to download or play."
-          },
-          {
-            "q": "Does Hindstrike Homebrew - retroarch have multiplayer?",
-            "a": "No. Hindstrike Homebrew - retroarch is a single-player game, so there is no multiplayer mode to join or host."
           }
         ],
         "qualityBar": null

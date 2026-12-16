@@ -38,7 +38,11 @@ it("refuses anonymous, cross-origin, invalid, throttled and non-public starts", 
   expect(db.updateOne).not.toHaveBeenCalled();
 });
 it("keeps one entry per account and an old tab can only stop its own game", async () => {
-  await POST(post("start"), context());
+  const slug = "pokemon-dawn-of-darkness";
+  const result = await POST(post("start"), context(slug));
+  expect(result.status).toBe(200);
+  expect(db.updateOne.mock.calls[0][1].$set.slug).toBe(slug);
+  expect(db.countDocuments.mock.calls[0][0].slug).toBe(slug);
   expect(db.createIndex).toHaveBeenCalledWith({expiresAt:1},{expireAfterSeconds:0});
   const [selector, update] = db.updateOne.mock.calls[0];
   expect(selector).toEqual({_id:"player"});

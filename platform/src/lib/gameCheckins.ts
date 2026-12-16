@@ -3,6 +3,9 @@
 const supported = new Set([
   "battle-drones", "bigboard", "call-of-duty-mobile", "frontline-zero",
   "gamebuddies-io", "wild-rift", "panzer-marshal", "pixreveal", "pokemon-redstone",
+  // The revival's downloadable client is a patcher. Its process lifetime
+  // cannot tell us whether someone is in the game. https://pdod.dev/
+  "pokemon-dawn-of-darkness",
   "poolsim", "property-rush", "tinywind", "warframe-mobile", "zeldamon",
 ]);
 
