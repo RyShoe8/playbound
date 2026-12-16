@@ -114,7 +114,7 @@ export function Footer() {
 
         <div className="mt-12 border-t border-border/60 pt-6">
           <p className="mb-2 text-sm text-muted-foreground">
-            PlayBound earns a commission when you buy games through our affiliate links at participating stores.
+            PlayBound earns a commission when you buy games or hardware through our affiliate links at participating stores.
           </p>
           <p className="text-xs text-muted-foreground">
             © {year}{" "}
