@@ -29,9 +29,9 @@ const QUIT_HINTS_BY_SLUG = {
   "old-school-runescape":
     "Use in-game Logout or the close button to leave the game.",
   "hindstrike":
-    "Press Escape to pause or exit the mission.",
+    "In RetroArch, open Quick Menu and choose Close Content to stop the game.",
   "hindstrike-homebrew-retroarch":
-    "Press Escape to pause or exit the mission.",
+    "In RetroArch, open Quick Menu and choose Close Content to stop the game.",
   "visual-pinball-x":
     "Press Escape on the host keyboard for the in-game menu, then choose Quit.",
 };

@@ -1,4 +1,108 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review-20261216-retropad",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "hindstrike-homebrew-retroarch",
+      "expected": {
+        "controls.schemes": null,
+        "hasControllerSupport": null
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "SNES D-pad",
+                "input": "Arrow keys"
+              },
+              {
+                "action": "SNES B",
+                "input": "Z"
+              },
+              {
+                "action": "SNES A",
+                "input": "X"
+              },
+              {
+                "action": "SNES Y",
+                "input": "A"
+              },
+              {
+                "action": "SNES X",
+                "input": "S"
+              },
+              {
+                "action": "SNES L",
+                "input": "Q"
+              },
+              {
+                "action": "SNES R",
+                "input": "W"
+              },
+              {
+                "action": "SNES Start",
+                "input": "Enter"
+              },
+              {
+                "action": "SNES Select",
+                "input": "Right Shift"
+              }
+            ],
+            "notes": "Windows RetroArch defaults for player one. These map your keyboard to the SNES pad. Check Settings > Input > RetroPad Binds for your own layout.",
+            "sourceUrl": "https://github.com/libretro/RetroArch/blob/master/config.def.keybinds.h",
+            "sourceLabel": "RetroArch default keyboard bindings"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "SNES D-pad",
+                "input": "D-pad"
+              },
+              {
+                "action": "SNES B",
+                "input": "Bottom face button"
+              },
+              {
+                "action": "SNES A",
+                "input": "Right face button"
+              },
+              {
+                "action": "SNES Y",
+                "input": "Left face button"
+              },
+              {
+                "action": "SNES X",
+                "input": "Top face button"
+              },
+              {
+                "action": "SNES L",
+                "input": "Left shoulder"
+              },
+              {
+                "action": "SNES R",
+                "input": "Right shoulder"
+              },
+              {
+                "action": "SNES Start",
+                "input": "Start / Options"
+              },
+              {
+                "action": "SNES Select",
+                "input": "Select / View"
+              }
+            ],
+            "notes": "RetroArch with Snes9x and a standard RetroPad layout. Follow the button positions if your pad has different letters. Check Quick Menu > Controls > Port 1 Controls for remaps.",
+            "sourceUrl": "https://docs.libretro.com/library/snes9x/",
+            "sourceLabel": "Libretro Snes9x joypad mapping"
+          }
+        ],
+        "hasControllerSupport": true
+      }
+    }
+  ]
 }

@@ -10129,65 +10129,92 @@
         "supported": true,
         "bindings": [
           {
-            "action": "Steer / Pitch / Move",
-            "input": "Arrow Keys / W, A, S, D",
-            "group": "Movement"
+            "action": "SNES D-pad",
+            "input": "Arrow keys"
           },
           {
-            "action": "Primary Gun / Fire",
-            "input": "Space / Z",
-            "group": "Combat"
+            "action": "SNES B",
+            "input": "Z"
           },
           {
-            "action": "Secondary Weapon / Missiles",
-            "input": "X / Left Ctrl",
-            "group": "Combat"
+            "action": "SNES A",
+            "input": "X"
           },
           {
-            "action": "Flares / Special",
-            "input": "C / Left Shift",
-            "group": "Combat"
+            "action": "SNES Y",
+            "input": "A"
           },
           {
-            "action": "Pause / Menu",
-            "input": "Escape / Enter",
-            "group": "Interface"
+            "action": "SNES X",
+            "input": "S"
+          },
+          {
+            "action": "SNES L",
+            "input": "Q"
+          },
+          {
+            "action": "SNES R",
+            "input": "W"
+          },
+          {
+            "action": "SNES Start",
+            "input": "Enter"
+          },
+          {
+            "action": "SNES Select",
+            "input": "Right Shift"
           }
-        ]
+        ],
+        "notes": "Windows RetroArch defaults for player one. These map your keyboard to the SNES pad. Check Settings > Input > RetroPad Binds for your own layout.",
+        "sourceUrl": "https://github.com/libretro/RetroArch/blob/master/config.def.keybinds.h",
+        "sourceLabel": "RetroArch default keyboard bindings"
       },
       {
         "scheme": "controller",
         "supported": true,
         "bindings": [
           {
-            "action": "Steer / Pitch / Move",
-            "input": "Left Stick / D-Pad",
-            "group": "Movement"
+            "action": "SNES D-pad",
+            "input": "D-pad"
           },
           {
-            "action": "Primary Gun / Fire",
-            "input": "A / Cross (or RT)",
-            "group": "Combat"
+            "action": "SNES B",
+            "input": "Bottom face button"
           },
           {
-            "action": "Secondary Weapon / Missiles",
-            "input": "X / Square",
-            "group": "Combat"
+            "action": "SNES A",
+            "input": "Right face button"
           },
           {
-            "action": "Flares / Special",
-            "input": "B / Circle",
-            "group": "Combat"
+            "action": "SNES Y",
+            "input": "Left face button"
           },
           {
-            "action": "Pause / Menu",
-            "input": "Start",
-            "group": "Interface"
+            "action": "SNES X",
+            "input": "Top face button"
+          },
+          {
+            "action": "SNES L",
+            "input": "Left shoulder"
+          },
+          {
+            "action": "SNES R",
+            "input": "Right shoulder"
+          },
+          {
+            "action": "SNES Start",
+            "input": "Start / Options"
+          },
+          {
+            "action": "SNES Select",
+            "input": "Select / View"
           }
-        ]
+        ],
+        "notes": "RetroArch with Snes9x and a standard RetroPad layout. Follow the button positions if your pad has different letters. Check Quick Menu > Controls > Port 1 Controls for remaps.",
+        "sourceUrl": "https://docs.libretro.com/library/snes9x/",
+        "sourceLabel": "Libretro Snes9x joypad mapping"
       }
-    ],
-    "notes": "Local 2-player co-op / versus with controller support. Online multiplayer uses PlayBound Connect Couch Mode."
+    ]
   },
   "hindstrike-homebrew-retroarch": {
     "schemes": [
@@ -10196,65 +10223,92 @@
         "supported": true,
         "bindings": [
           {
-            "action": "Steer / Pitch / Move",
-            "input": "Arrow Keys / W, A, S, D",
-            "group": "Movement"
+            "action": "SNES D-pad",
+            "input": "Arrow keys"
           },
           {
-            "action": "Primary Gun / Fire",
-            "input": "Space / Z",
-            "group": "Combat"
+            "action": "SNES B",
+            "input": "Z"
           },
           {
-            "action": "Secondary Weapon / Missiles",
-            "input": "X / Left Ctrl",
-            "group": "Combat"
+            "action": "SNES A",
+            "input": "X"
           },
           {
-            "action": "Flares / Special",
-            "input": "C / Left Shift",
-            "group": "Combat"
+            "action": "SNES Y",
+            "input": "A"
           },
           {
-            "action": "Pause / Menu",
-            "input": "Escape / Enter",
-            "group": "Interface"
+            "action": "SNES X",
+            "input": "S"
+          },
+          {
+            "action": "SNES L",
+            "input": "Q"
+          },
+          {
+            "action": "SNES R",
+            "input": "W"
+          },
+          {
+            "action": "SNES Start",
+            "input": "Enter"
+          },
+          {
+            "action": "SNES Select",
+            "input": "Right Shift"
           }
-        ]
+        ],
+        "notes": "Windows RetroArch defaults for player one. These map your keyboard to the SNES pad. Check Settings > Input > RetroPad Binds for your own layout.",
+        "sourceUrl": "https://github.com/libretro/RetroArch/blob/master/config.def.keybinds.h",
+        "sourceLabel": "RetroArch default keyboard bindings"
       },
       {
         "scheme": "controller",
         "supported": true,
         "bindings": [
           {
-            "action": "Steer / Pitch / Move",
-            "input": "Left Stick / D-Pad",
-            "group": "Movement"
+            "action": "SNES D-pad",
+            "input": "D-pad"
           },
           {
-            "action": "Primary Gun / Fire",
-            "input": "A / Cross (or RT)",
-            "group": "Combat"
+            "action": "SNES B",
+            "input": "Bottom face button"
           },
           {
-            "action": "Secondary Weapon / Missiles",
-            "input": "X / Square",
-            "group": "Combat"
+            "action": "SNES A",
+            "input": "Right face button"
           },
           {
-            "action": "Flares / Special",
-            "input": "B / Circle",
-            "group": "Combat"
+            "action": "SNES Y",
+            "input": "Left face button"
           },
           {
-            "action": "Pause / Menu",
-            "input": "Start",
-            "group": "Interface"
+            "action": "SNES X",
+            "input": "Top face button"
+          },
+          {
+            "action": "SNES L",
+            "input": "Left shoulder"
+          },
+          {
+            "action": "SNES R",
+            "input": "Right shoulder"
+          },
+          {
+            "action": "SNES Start",
+            "input": "Start / Options"
+          },
+          {
+            "action": "SNES Select",
+            "input": "Select / View"
           }
-        ]
+        ],
+        "notes": "RetroArch with Snes9x and a standard RetroPad layout. Follow the button positions if your pad has different letters. Check Quick Menu > Controls > Port 1 Controls for remaps.",
+        "sourceUrl": "https://docs.libretro.com/library/snes9x/",
+        "sourceLabel": "Libretro Snes9x joypad mapping"
       }
-    ],
-    "notes": "Local 2-player co-op / versus with controller support. Online multiplayer uses PlayBound Connect Couch Mode."
+    ]
   },
   "star-wars-jedi-knight-ii": {
     "schemes": [
