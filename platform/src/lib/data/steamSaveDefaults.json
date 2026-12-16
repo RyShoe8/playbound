@@ -1,0 +1,55 @@
+{
+  "palworld": {
+    "win32": {
+      "requires": "steam-account-root",
+      "path": {
+        "appId": "1623730",
+        "location": {
+          "root": "local-app-data",
+          "path": "Pal/Saved/SaveGames"
+        }
+      }
+    },
+    "files": [
+      "*/Level.sav",
+      "*/LevelMeta.sav",
+      "*/LocalData.sav",
+      "*/WorldOption.sav",
+      "*/Players/*.sav"
+    ],
+    "notice": "Windows Steam worlds for the selected account. Includes local player data. Dedicated servers and Game Pass saves are separate.",
+    "source": "https://findmysave.com/palworld/"
+  },
+  "satisfactory": {
+    "win32": {
+      "requires": "steam-account-root",
+      "path": {
+        "appId": "526870",
+        "location": {
+          "root": "local-app-data",
+          "path": "FactoryGame/Saved/SaveGames"
+        }
+      }
+    },
+    "files": [
+      "*.sav"
+    ],
+    "notice": "Local factory saves and autosaves for the current Windows Steam account. Epic and dedicated server saves are separate.",
+    "source": "https://satisfactory.wiki.gg/wiki/Save_game"
+  },
+  "enshrouded": {
+    "win32": {
+      "steamAccount": {
+        "appId": "1203620",
+        "child": "remote"
+      }
+    },
+    "files": [
+      "world?.ksd",
+      "character?.ksd",
+      "character1?.ksd"
+    ],
+    "notice": "Current Windows Steam Cloud world and character slots only. Let Steam finish syncing first. Local-only saves, rollback files and global settings are excluded.",
+    "source": "https://enshrouded.zendesk.com/hc/en-us/articles/17764283835677-Save-Game-Management"
+  }
+}

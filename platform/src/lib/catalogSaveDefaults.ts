@@ -1,6 +1,8 @@
-import definitions from "./data/reviewedSaves.json";
+import local from "./data/reviewedSaves.json";
+import steam from "./data/steamSaveDefaults.json";
 import type { LauncherInstall } from "./launcherInstall";
 
+const definitions = { ...local, ...steam };
 const manifest = "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1af726921f61ed088c74d7e01f558f85ecf749d7/data/manifest.yaml";
 
 // Resolve after the installer, including external store fallbacks. Never create

@@ -1,9 +1,11 @@
 import { expect, test } from "vitest";
 import { withSaveDefaults } from "./catalogSaveDefaults";
-import definitions from "./data/reviewedSaves.json";
+import local from "./data/reviewedSaves.json";
+import steam from "./data/steamSaveDefaults.json";
 import { launchFixesSchema } from "./launchFixes";
 import { toLauncherCatalogEntry } from "./launcherInstall";
 
+const definitions = { ...local, ...steam };
 const recipe = { enabled: true, kind: "external" as const, steamAppId: "2990" };
 test.each(Object.keys(definitions))("%s sends valid per-platform rules to the launcher", slug => {
   const launcherInstall = withSaveDefaults(slug, { ...recipe, fixes: null });

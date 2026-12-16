@@ -68,10 +68,14 @@ const steamAccountRootSavePath = z.object({
   path: z.object({
     appId: z.string().regex(/^[1-9]\d{0,9}$/).refine(v => Number(v) <= 0xffffffff, "Use a uint32 Steam app ID"),
     location: z.object({
-      root: z.literal("local-low"),
+      root: z.enum(["local-low", "local-app-data"]),
       path: z.string().min(1).max(250).refine(v => v.split("/").every(p => /^[A-Za-z0-9][A-Za-z0-9 _-]*$/.test(p) && !p.endsWith(" ")), "Use exact relative directory segments"),
     }).strict(),
-  }).strict(),
+  }).strict().refine(({ appId, location }) =>
+    location.root === "local-low" ||
+    (appId === "1623730" && location.path === "Pal/Saved/SaveGames") ||
+    (appId === "526870" && location.path === "FactoryGame/Saved/SaveGames"),
+    "Unsupported Steam local data directory"),
 }).strict();
 const verifiedLaunchRootSavePath = z.object({
   requires: z.literal("verified-launch-root"),
