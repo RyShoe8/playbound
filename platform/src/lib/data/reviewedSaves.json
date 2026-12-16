@@ -1,4 +1,50 @@
 {
+  "descent": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "descent/descentr.exe",
+      "child": "descent",
+      "maxParents": 1
+    },
+    "files": [
+      "*.plr",
+      "*.sg0",
+      "*.sg1",
+      "*.sg2",
+      "*.sg3",
+      "*.sg4",
+      "*.sg5",
+      "*.sg6",
+      "*.sg7",
+      "*.sg8",
+      "*.sg9"
+    ],
+    "notice": "Original DOS Descent with descent/descentr.exe. Includes pilot profiles, their preferences and ten single-player slots. Source ports and multiplayer saves are separate.",
+    "source": "https://github.com/videogamepreservation/descent/blob/master/MAIN/STATE.C"
+  },
+  "populous-the-beginning": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "popTB.exe",
+      "child": "Save",
+      "maxParents": 0
+    },
+    "files": [
+      "*.HDR",
+      "*.L00",
+      "*.L78"
+    ],
+    "notice": "Original Populous installation with popTB.exe. Saves use several companion files, so restore the same snapshot together. VirtualStore copies and the Reincarnated launcher are outside this folder.",
+    "source": "https://steamdb.info/app/2616430/ufs/"
+  },
+  "metal-slug-3": {
+    "win32": "%LOCALAPPDATA%/mslug3",
+    "files": [
+      "UserDefault.xml"
+    ],
+    "notice": "On Windows builds using mslug3, mission selection and gallery unlocks share a file with display settings. Restoring it also changes those settings.",
+    "source": "https://steamcommunity.com/app/250180/discussions/0/624075567030727221/"
+  },
   "x-com-ufo-defense": {
     "win32": {
       "ancestor": "{exeDir}",

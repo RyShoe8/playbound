@@ -10,6 +10,9 @@ const definitions = require("../../platform/src/lib/data/reviewedSaves.json");
 const skyrim = definitions["the-elder-scrolls-v-skyrim-special-edition"];
 const cases = { ...definitions, "skyrim-gog": { ...skyrim, win32: "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" } };
 const examples = {
+  "descent": [["PILOT.PLR","PILOT.SG0","PILOT.SG1","PILOT.SG2","PILOT.SG3","PILOT.SG4","PILOT.SG5","PILOT.SG6","PILOT.SG7","PILOT.SG8","PILOT.SG9"],"DESCENT.CFG"],
+  "populous-the-beginning": [["SAVGAM00.HDR","slot.L00","slot.L78"],"options.ini"],
+  "metal-slug-3": [["UserDefault.xml"],"other.xml"],
   "x-com-ufo-defense": [["GAME_1/SAVEINFO.DAT","GAME_2/SAVEINFO.DAT","GAME_3/SAVEINFO.DAT","GAME_4/SAVEINFO.DAT","GAME_5/SAVEINFO.DAT","GAME_6/SAVEINFO.DAT","GAME_7/SAVEINFO.DAT","GAME_8/SAVEINFO.DAT","GAME_9/SAVEINFO.DAT","GAME_10/SAVEINFO.DAT","GAME_10/UNITREF.DAT","GAME_1/LIGLOB.DAT"],"MISSDAT/SAVEINFO.DAT"],
   "crimzon-clover-world-ignition": [["bkeep0000.dat","arcadescore0000.dat","novicescore0002.dat"],"keyboardSetting.dat"],
   "the-king-of-fighters-98-ultimate-match-final-edition": [["~options.bin"],"other.bin"],

@@ -38,5 +38,13 @@
   {
     "hostname": "img.itch.zone",
     "pathname": "/*/original/*"
+  },
+  {
+    "hostname": "blog.openage.dev",
+    "pathname": "/images/news/2023-10/openage_terrain_chunks.png"
+  },
+  {
+    "hostname": "blog.openage.dev",
+    "pathname": "/images/news/2023-08/openage_modpack_units.png"
   }
 ]
