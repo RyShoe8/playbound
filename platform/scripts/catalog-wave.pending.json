@@ -1,5 +1,5 @@
 {
-  "id": "catalog-editorial-20261216",
+  "id": "catalog-editorial-20261216-reviewed",
   "operations": [
     {
       "kind": "game",
@@ -9,7 +9,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-15"
+        }
       },
       "set": {
         "longDescription": "You're at the enemy base. The player who stole your flag is about to land right beside you. You have time to do one useful thing. Touch the other team's flag. Even if you only get it a few feet off its stand, you've bought your side a chance. They need their own flag back on its stand before they can cash in the one they've stolen. For a glorious second, the slowest flag run of your life might be the most important trip anyone makes all evening.\n\nThat's an emergency grab in the original Tribes from 1998. PlayT1 calls its project We Still Play Tribes, a fairly literal description of what you'll find here. It's a community keeping the first game going. The site has free game packages, help getting them running on a modern PC and directions to the people who still put teams together. The name you'll want to remember once you're in is LT, the five versus five format covered in the group's excellent position guides.\n\nA lot of the appeal of Tribes becomes clear on the first good downhill run. You've got jets. You can ski down a slope, carry speed through the bottom and use the next rise to send yourself flying. A hill that looks like a long walk can put you over a base in a hurry. The tricky bit is picking a landing that feeds into another good slope. Land on the wrong side of the ridge and you get a lovely view of the route you meant to take.\n\nTry picking a landmark near the enemy flag. Work out how to approach it from two directions. Then start paying attention to how long each trip takes. Say the scenic route gives you a beautiful exit with plenty of speed. The short one gets you there just as your teammate comes over the hill. Giving the defender two people to watch at once can be worth a slightly awkward getaway. Tell your teammate which way you're coming in.\n\nThere's a whole job here for the person who likes spoiling that defender's evening. PlayT1 calls it light offense. Imagine getting into position early, catching the guard by surprise and winning the fight cleanly. Excellent shooting. Where's your flag runner? Still coming up the far side of the hill. By the time they arrive, your victim has respawned and is ready for them. Hold off a few seconds and that same opening gives your friend a clear run through the stand.\n\nSometimes you get to see the whole thing unfold from the other side. You're guarding home. Two players sweep in and one leaves with your flag. There's an almost irresistible urge to join the chase. Take a second to find out who's already going. The chaser has a very good reason to follow that player all the way across the map. The home defender needs to clear out anyone waiting to steal the flag again and be ready to receive a pass from a returning teammate.\n\nNow both teams have made it home with a flag. Nobody can score. This is where a fast game gets wonderfully fussy about who stands near whom. The player who brought the flag back and the home defender can pass it between them. Imagine being the carrier and seeing trouble heading straight at you. A nearby friend with room to move gives you a way out. Wander off to settle a score and your partner may have nobody to throw to when things get rough.\n\nOver at the other base, three of your teammates can work on getting your flag back. Suppose all three go after the carrier. One pass and they've spent the whole attack chasing the wrong person. Have somebody keep the receiver busy. Even a quick call about which player you're following can save the others a frustrating trip. It's a great little puzzle to watch as a spectator because you can see a perfectly safe pass developing long before the attackers figure it out.\n\nA loose flag out in the hills brings another wrinkle. Why would a defender leave it lying there? Think about where your next runner is heading. They may already be lined up for a grab at the empty stand. With the flag sitting halfway across the map under guard, somebody on your side has to go out there and make a play for it. Suddenly a patch of ground everyone was flying over a minute ago is the busiest place on the map.\n\nGive yourself a little time for setup. PlayT1 distributes what it calls configs, packages containing the game along with a particular setup and a readme. The site recommends Groove's classic config and has a Windows installation guide covering display scaling and compatibility. Read the notes that come with your chosen package. If a friend's screen looks different from yours, finding out which config they use is a good first question.\n\nFor company, the community points new arrivals toward public games on Rosco's Mixtape around eight in the evening Eastern time. Check Discord before planning a night around it. That's a gathering time, and turnout depends on who shows up. A few public rounds are a sensible place to learn the terrain and listen for the names people give familiar positions.\n\nWhen you're ready for an organized match, the Discord group runs pickups for both Base and LT. For LT, ask an admin about roles and the different queues. Ten signups get two captains picking sides, with a voice channel for each team. Bring one route you can repeat and an honest estimate of when you'll reach the flag. Somewhere on the opposite hill there's a player waiting for exactly that information.",
@@ -23,12 +32,14 @@
           "Anyone looking for a solo campaign"
         ],
         "qualityBar": {
-          "verdict": "Come for the speed. Stick around for the strange pleasure of knowing exactly when a teammate needs you to get in somebody's way.",
-          "lastVerified": "2026-12-16",
-          "genuinelyFree": true,
-          "finished": true,
+          "genuinelyFree": false,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Come for the speed. Stick around for the strange pleasure of knowing exactly when a teammate needs you to get in somebody's way.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -136,7 +147,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-15"
+        }
       },
       "set": {
         "longDescription": "The bombardier is ready. The tailgunner is waiting. The pilot has arrived with a backpack too big to fit in the cockpit. Welcome to Tribes 2, a game in which getting three friends and their luggage aboard an aircraft is a small victory in itself. Once you're airborne, somebody still has to decide where you're going.\n\nDynamix gave this team shooter an extraordinary amount of room to move. Look across a valley and you'll see ground worth studying long before anyone comes into view. Follow the slope down, ski across the bottom and use your jets to clear the next rise. A little jump before you fire the jets buys extra distance. After a few attempts you start seeing a string of convenient dips leading all the way to somebody else's front door.\n\nSpend a little time with the training material or a game against bots to get comfortable moving. Choose two landmarks and make the trip in both directions. A gentle slope that let you build speed on the way out can become a dreadful climb on the way back. In Capture the Flag you're going to make that second trip with company, and the people following you will have strong opinions about where you should stop.\n\nBack at the base, the most useful piece of furniture is the Inventory Station. It has one quirk worth knowing before you get there. Choose your equipment first, then step onto the pad. Stand there making up your mind and you can hold up the queue without getting a thing. The original game lets you save up to ten favourite combinations. Give yourself at least one for travelling and another for putting the place back together after a visit from the neighbours.\n\nYour choice of armour determines a good deal of what you can bring. The light Scout carries three weapons. Assault has room for four. A Juggernaut can take five and has exclusive access to the Fusion Mortar. The Scout gets a particularly interesting deal with the Laser Rifle. Equipping it requires an Energy Pack, which also helps the energy supply recover faster. That's useful for getting up to a good lookout and moving on once you've attracted attention.\n\nTry taking a Repair Pack on a tour of your own base. Find the generator. Find another way into the room if there is one. Work out how you'd get back here in a hurry from the flag. The power supply is an obvious target because a successful raid can put the equipment that serves an entire team out of action. Even a damaged generator can leave the power cutting in and out.\n\nThis gives a defender an unusually interesting choice. An intruder has just gone past you on the way out and the base is dark. You've got a fair chance of catching them. You've also got a queue of people who'd really like to change out of their basic Scout equipment. Start fixing the damage and a friend can get the gear to guard the room. Then you can both worry about the return visit.\n\nA Repair Pack can also restore a teammate's health and take care of its owner when there's nobody in range. There's a genuine pleasure in arriving at a battered position, seeing what needs attention and getting a little outpost busy again. Try doing the supply runs yourself sometime. You can carry one deployable device per trip. Each extra piece of equipment on the perimeter represents somebody making a journey out from a station.\n\nOne of the great sights in a vehicle game is a Jericho Mobile Point Base trundling off toward a promising spot. Deployed, it gives your side an inventory station out in the field and a missile turret overhead. Think how much walking that could save on a map where the forward position is several hills from home. Now imagine how conspicuous the whole arrangement looks to the other team. Have someone go with the driver.\n\nThe Thundersword bomber takes that little exercise in delegation into the sky. There are places for a pilot, a bombardier and a tailgunner. The pilot can spend the whole trip concentrating on the approach while a friend handles the bombs and the turret underneath. Get the crew talking early. A perfectly reasonable turn to the person at the controls can take the view the bombardier has been waiting for right out from under them.\n\nIf you're getting a group together, check the map and the server rules before promising anyone a particular ride. Hosts can limit the choices at a Vehicle Station. Community servers also list the modification they're running. A favourite trick learned in one ruleset may take some adjustment on the next server. For a first night, picking a place to meet and learning its quirks together is a good use of everyone's time.\n\nThe PC game is available as freeware. The online route covered here uses TribesNEXT, the community service that supplies accounts, a server directory and ongoing compatibility work. Its download page separates the base game from the patch. The stable patch is labelled RC2a. The project also offers a preview build for people who have trouble running the game on modern systems. Follow the instructions for the build you choose and allow time for the in-game account step before everyone meets.\n\nCheck the server list for the map, game type and bot count as well as the number of players. A handful of friends with a plan can make even a quiet evening worthwhile. Give one person the job of getting the flag home and ask everyone else what they can do to shorten that trip. Somebody will inevitably volunteer to fly. Check the backpack.",
@@ -151,12 +171,14 @@
           "Anyone expecting every server to use identical rules"
         ],
         "qualityBar": {
-          "verdict": "A sprawling team shooter where a well-timed repair can change an entire match. Bring friends and give everyone a turn in the pilot's seat.",
-          "lastVerified": "2026-12-16",
-          "genuinelyFree": true,
-          "finished": true,
+          "genuinelyFree": false,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "A sprawling team shooter where a well-timed repair can change an entire match. Bring friends and give everyone a turn in the pilot's seat.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -200,7 +222,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-13"
+        }
       },
       "set": {
         "longDescription": "You can draw a perfectly good map of the road to a ruin in Moonring. Good luck drawing one of the way out. Leave a dungeon to regroup and the place can rearrange itself before you get back. That puts a delicious little catch in the sensible advice to go home whenever things start looking dicey. How much trouble would you risk to keep a good route through the dark?\n\nAbove ground, Caldera rewards a good memory. The towns stay put. Coastlines make familiar shapes. The long journey out to a place somebody mentioned gets shorter in your head as you learn what lies along the way. Down below, even a very confident explorer has to stop and look. Those two kinds of travel go beautifully together. After a particularly confusing trip underground, the sight of a stretch of road you recognize feels practically luxurious.\n\nThere’s a reason the whole place glows like the inside of an arcade cabinet. Caldera spent decades in darkness before five moons appeared. Each brought a god, and people began having Dreams that called them to a life of devotion. You’re one of the odd people who sleep through all that. This makes you a plausible candidate for the most important job in the world. The Archon represents the gods among mortals, and the office goes to someone Dreamless.\n\nThat leaves you in a wonderfully awkward position when the subject of religion comes up. The gods have real power. You can see what their Gifts do. You also have a good reason to wonder how things worked before they arrived, and who benefits from the arrangement today. You can pursue the Archon’s seat. You can take your objections all the way up to the gods themselves. For quite a while, you can just go around asking people questions.\n\nGive that last activity a little room. A town is a chance to trade and a collection of people who know things you don’t. Listen for a place name that keeps cropping up. Make a note of who mentioned it and what they seemed to think was there. Now you have a reason to follow one road out of town, a question to ask at the other end and somebody to come back to if the story gets stranger. That’s a fine evening’s itinerary.\n\nThe attention you pay to the sky comes in handy underground too. There are 35 divine Gifts, and the phases of the moons affect their use. A favorite trick deserves a second look before you plan an entire expedition around it. Take stock of what you can do today. If you’re headed somewhere dangerous, what will you fall back on when the plan that got you through the last ruin starts looking expensive?\n\nMovement happens a square at a time. With turns to think in, you can leave yourself standing in a doorway for as long as you please while you work out what happens when you step through it. Count the open squares around the spot where you’ll end up. Look at the route back. A monster you could handle easily on the approach can be a real nuisance once it’s standing between you and the exit.\n\nSneaking gives you another reason to study the floor. You can creep across a closed trapdoor. Once you know that, the patch of ground you were going to give a wide berth becomes a possible shortcut. Little discoveries like this have a long life in Moonring. The next dungeon can throw away every corridor you remember and you’ll still know something useful about getting across the room.\n\nThe sea opens up a whole second set of travel plans. You can sail, fight other ships and board them. Take a moment to appreciate what this does to your sense of the map. A stretch of shore that once meant turning around becomes a place to look out from and wonder what you could reach by water. Suddenly the coastal detour on your way to town has a pretty compelling argument in its favor.\n\nSome of the best reasons to stay curious are easy to spoil. There’s a whole system of magic tucked away for people who enjoy working out how the world fits together. Fluttermind even uses your character’s name in generating dungeons. If you like comparing notes with a friend, try swapping discoveries about what you can do with things. Directions to the third door on the left have a fairly short shelf life here.\n\nAll this takes place against a black background so deep that a few bright pixels can make a building look lit from within. The little figures have to do a lot with very few marks. Give a busy screen a moment to settle into recognizable shapes. There’s plenty to listen to while you look. More than fifty pieces of dungeon synth, written with old music trackers, accompany the trip. The music gives even a quiet walk a faint air of impending trouble.\n\nMoonring is a complete, free single-player PC RPG from Fluttermind. It came out in September 2023, and the PC update history includes version 1.0.11, build 958. The Steam edition is the one covered here. The biggest commitment is your attention. Put it down for a fortnight with three half-remembered leads and you may spend the next session trying to remember why you sailed halfway around Caldera.\n\nLeave yourself a little note before you quit. Put down the next person you want to see, the odd thing you found and the question you still can’t answer. Coming back to a mystery you picked out yourself is one of the great pleasures of this peculiar, generous game.",
@@ -215,12 +246,14 @@
           "Anyone who wants cleared dungeons to stay put"
         ],
         "qualityBar": {
-          "verdict": "Give Moonring a question and an evening. Its changing dungeons and very strange gods will happily occupy the rest of the week.",
-          "lastVerified": "2026-12-16",
-          "genuinelyFree": true,
-          "finished": true,
+          "genuinelyFree": false,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Give Moonring a question and an evening. Its changing dungeons and very strange gods will happily occupy the rest of the week.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -232,7 +265,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-07"
+        }
       },
       "set": {
         "longDescription": "A woman needs an antidote. You know where to get it. You also know that if you spend the morning sorting this out again, you’ll be halfway across town when something else you really want to see gets underway. Luckily, there’s a friendly fellow at the exit of the time portal. How much can you reasonably ask a man to do in the first minute of knowing him?\n\nQuite a lot, as it turns out. Galerius is one of the best ideas in The Forgotten City. Once you’ve worked out how to help certain people, you can send him off to do the job on a subsequent trip through the loop. Eventually you can give him a whole list. Off he goes to have an extraordinarily productive day. You’re free to go poke around in somebody else’s business.\n\nThere’s a good deal of business worth poking around in. You’ve traveled some two thousand years into the past to a small Roman settlement where the entire population lives under the Golden Rule. A single sin by any resident brings death to everyone. You can get a pretty good idea of how that goes by looking at the golden figures dotted around town. Some of them seem to have been in the middle of something.\n\nThe obvious first question is who’s going to break the rule. A more interesting one comes up as soon as you’ve heard a few accounts of how people here treat each other. Who gets to decide what counts as a sin? A law with this much power ought to have a very clear definition of wrongdoing. Good luck getting a room full of Romans to agree on one. Especially with an election coming up.\n\nSpend a little time getting to know the candidates and the people who have to live with the result. Listen for the difference between what somebody believes and what they need you to believe. Follow up on a name dropped in passing. A conversation that sounds like a simple endorsement can send you looking into a private arrangement, and suddenly you have a much better question for the person you spoke to ten minutes ago.\n\nThe pleasure of investigating in a loop is getting a second crack at a first impression. Think of a person you’d be willing to trust with a secret. Now imagine finding out later in the day that they have every reason to pass it along. Next time around you can keep quiet, try another confidant or see exactly how far that information travels. Even a conversation that ends badly can save you a great deal of work on the next pass.\n\nYou can choose your character’s background, origin and gender. Then you get to decide how this particular visitor behaves under pressure. Talk your way into someone’s confidence. Offer money. Try a threat. Each approach asks a slightly different question of the person in front of you. When a life hangs in the balance, the temptation to use information you have absolutely no business knowing can get quite strong.\n\nFor a game about revisiting the same streets, it’s generous about letting you set your own pace. Pick one loose end and follow it for a while. If the game seems a little too eager to point you toward the next discovery, the settings let you disable hints and hide quest prompts separately. Try turning off hints first. Keeping a reminder of what you promised someone can be useful after three versions of the same conversation.\n\nWalk the long way between appointments occasionally. The art on a wall, the cut of somebody’s clothes and the relative grandeur of two homes tell you quite a bit about the community. The first-person view gives you time to inspect the place at human height. There’s a particular pleasure in rounding a corner and recognizing a street by the angle of a staircase. Soon you can plot a route through town while the person giving you directions is still talking.\n\nAn occasional excursion asks for a different sort of ingenuity. There’s a golden bow that can turn organic material into gold. Consider a patch of vegetation floating on water. Give it a much more substantial surface and you’ve got somewhere to put your feet. Once you see how that works, ordinary scenery starts looking suspiciously useful. A little practice aiming helps here, and there are stretches where you’ll have to move with some urgency.\n\nThose passages deserve a mention if you usually come to a mystery for a quiet evening with a cup of tea. You’ll get plenty of time to talk and think. You’ll also get some dark, unsettling places to explore, and the occasional demand on your reflexes. Anyone hoping to settle every dispute by winning a fight will have a particularly rough time with the local legal system.\n\nModern Storyteller released this standalone game in 2021. The PC edition runs on its own. The original Skyrim mod supplied the time travel idea, and the team built a Roman city and a new cast around it for this release. No Skyrim installation or acquaintance with the mod is necessary. The base game contains the investigation and its multiple endings. The soundtrack and collector’s extras are separate purchases.\n\nResist the urge to look up the best ending while you still have a theory of your own to try. Go see what happens if you tell the truth to the one person least prepared to hear it. Let a conversation run a little further than good manners suggest. Tomorrow morning Galerius will be there to greet you, and with any luck you’ll have thought of something absolutely outrageous to ask him.",
@@ -247,12 +289,14 @@
           "Anyone who dislikes revisiting conversations"
         ],
         "qualityBar": {
-          "verdict": "A clever Roman mystery where learning whom to trust changes the whole shape of your day. Go in with as few spoilers as possible.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "A clever Roman mystery where learning whom to trust changes the whole shape of your day. Go in with as few spoilers as possible.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -264,7 +308,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-08-29"
+        }
       },
       "set": {
         "longDescription": "How much of your income did you give to charity this year? Take a moment to check your figures. Lord Blackthorn has set the minimum at half, and the penalty for falling short is losing the rest. Welcome back to Britannia, Avatar. Somebody took all those good ideas you had about living a decent life and got busy writing a criminal code.\n\nThe rotten genius of Ultima V is how little work it takes to make a familiar virtue terrifying. Take valor. A brave person might well see the sense in walking away from a pointless fight. Under Blackthorn, a challenge obliges you to fight to the death on pain of exile. Now imagine the sort of fellow who’d be delighted to issue a challenge under those circumstances. He probably thinks the new government is doing a splendid job.\n\nLazarus puts you down in the middle of that mess with a party to assemble and a king to find. The Shadowlords have taken Lord British. Blackthorn, once his friend and entrusted with governing in his absence, has claimed the crown. Your old companions are outlaws in hiding. Getting everybody back around the same table would be an achievement in itself. Then there’s the small matter of what to do about the Shadowlords.\n\nTeam Lazarus rebuilt the adventure in the first Dungeon Siege engine. The English Windows release is the finished version 1.20. You’ll need a fully patched copy of the original Dungeon Siege or its Legends of Aranna package. The Steam release of the first game is one route the team points to. Dungeon Siege II won’t run it. Set aside a little time to get the base game and the separate Lazarus installation sorted before you settle in.\n\nOnce you’re there, let the towns make their own introductions. Yew has a court and a long association with justice. Moonglow has its mages and a particular regard for honesty. Both are fascinating places to visit when the punishment for lying involves losing your tongue. Listen to what people want from a ruler. For somebody trying to keep a shop open with a family to feed, a government promising order has an obvious appeal.\n\nThe team expanded the dialogue, and it pays to take a genuine interest in local affairs. Try going into a town with two questions in mind. What can its people tell you about the king? What would make life a little easier for them this week? Follow the second question for a while. You’ll get a much better idea of what’s at stake in the first one. It also makes a welcome excuse to put off going underground.\n\nBritannia is big enough that getting to the next settlement takes some thought. A direct line on a map can involve a long slog up a hillside or a stretch of poisonous swamp. The swamp happens to be a fine place to find certain herbs. If you have a spellcaster to supply, the miserable route suddenly has something going for it. Check what you have left to deal with poison before deciding how adventurous you feel.\n\nMagic encourages that kind of preparation. Equip a spellbook, open it and take a look at the reagents you’re carrying. Blood moss has an affinity for movement. Black pearl helps project things. The Book of Lore even supplies a little vocabulary for making sense of the syllables in a spell. Learn a few and the strange strings of sounds begin to look like instructions you could almost have worked out yourself.\n\nBookmark the spells you expect to use in a hurry. A right click on the book brings those favorites back up. That small convenience matters when a member of the party has wandered into trouble and you’re trying to remember which page held a particular remedy. Some spells and items also need the manual’s force casting command. Keep that page handy for the first few outings. The interface has a fair bit of history behind it.\n\nA green slime makes a good argument for being selective about your fights. Hit one and you run the risk of turning it into two perfectly healthy slimes. They tend to arrive in company anyway. They carry nothing worth taking. You can do the arithmetic on how much time and effort you’d like to put into clearing a patch of ground you could happily go around. A pack of wolves presents another problem entirely. Watch who gets separated from the group.\n\nTaking to the water comes with a lovely bit of practical bookkeeping. A shipwright sells you a deed to a particular vessel. Find your ship and click its mast to sail. The hold gives you space for supplies and whatever treasure you manage to bring home. Stock up on food before a long voyage and give some thought to who can shoot at a threat from a distance. Being rich and hungry a long way offshore is a very Britannian way to come to grief.\n\nThe Underworld got special attention in the remake, along with an orchestral score that revisits old melodies and adds new ones. Much of the appeal for returning players lies in recognizing a place and then having to look around again. For a newcomer, the illustrated manual does a surprisingly good job as a travel companion. Read the town entries on the way in. Save the bestiary for the evening after something small and green has ruined your plans.\n\nGive Lazarus room for all those little inconveniences. A hungry crew, an empty spellbook slot and a long detour around a marsh make the company feel wonderfully dependent on one another. By the time you’ve brought them safely back to town, Blackthorn’s tidy ideas about how everybody ought to behave sound more ridiculous than ever.",
@@ -279,12 +332,14 @@
           "Anyone put off by supplies and spell ingredients"
         ],
         "qualityBar": {
-          "verdict": "Come for Blackthorn’s appalling laws. Stay for the company, the sea voyages and a Britannia worth getting thoroughly lost in.",
-          "lastVerified": "2026-12-16",
-          "genuinelyFree": true,
-          "finished": true,
+          "genuinelyFree": false,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Come for Blackthorn’s appalling laws. Stay for the company, the sea voyages and a Britannia worth getting thoroughly lost in.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -296,7 +351,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-08-29"
+        }
       },
       "set": {
         "longDescription": "Somewhere on the other side of this war, a perfectly reasonable person is hoping you’ll die soon. They have a family, a home and good reason to believe that your continued existence threatens both. You’re the Avatar, the celebrated hero of Britannia. It’s going to take some explaining to get everybody comfortable in the same room.\n\nThe Ultima 6 Project opens up one of the best predicaments in the series. Twenty years have passed since the trouble with Blackthorn and the Shadowlords. Now Britannia is at war with the gargoyles. The people who remember what you did for the kingdom have a pretty clear idea of what they’d like you to do next. The gargoyles have a prophecy about the end of their world. Your name comes up in it in a particularly unfortunate way.\n\nYou can appreciate the difficulty here even if you’ve never set foot in Britannia. Take the gargoyles seriously and you have to consider the possibility that your friends are cheering you on toward a catastrophe. Dismiss them and you’re betting an entire civilization on the accuracy of your first impression. It’s a terrific reason to take an interest in the history of a place you’ve just arrived in.\n\nTeam Archon spent years rebuilding Origin’s 1990 adventure in Dungeon Siege. The result is a huge party RPG with a taste for mysteries on a much smaller scale too. There’s a murder to solve. There’s pirate treasure to go looking for. There are stretches of coastline where the only pressing question is how far you can sail before you bump into something interesting. That last question has an especially good answer if you’re using the ordinary world map.\n\nThe team published two versions of that map. One shows the world as you can see it on the map in the game. The other includes islands that the first one quietly leaves out. Think carefully before you open the second file. There’s a very particular thrill to finding land in a patch of empty ocean, especially when you’re the one who decided to put a ship out there on a hunch.\n\nOf course, plenty of people will happily spend an afternoon with the big map open next to the game, plotting a grand tour of every island they can reach. The sailing gives both sorts of explorer a reason to care about the shape of Britannia. Try making a little coastal expedition out of a trip between towns. Pick a headland as your turning point and see how often you talk yourself into going just a little farther.\n\nOn land, the sheer number of people can be a bigger navigational problem than the roads. The writers had hundreds of lives to account for. Team Archon’s profile of its dialogue editor describes the work of taking an old script and working out how a person fits into a particular settlement. A shopkeeper has neighbors. A person living well outside town has a reason to be there. A name you hear twice is worth writing down.\n\nKeep the name of the town beside it. The story lets you pull on several threads at once, and a clue that sounded unforgettable on Tuesday can turn into a very long walk the following weekend. When you stumble across a problem that seems to have little bearing on the war, follow it if it interests you. A murder investigation makes a nice change of scale when you’ve spent the evening worrying about the fate of two worlds.\n\nUnderground, the team gives you a welcome choice about how much help you want. Version 1.1 adds optional pins to the dungeon maps. Try leaving them on for the first big descent. Once you’ve got a feel for how the passages fit together, you can switch them off and see how far your own sense of direction takes you. The downloadable map books cover towns, dungeons and the gargoyle lands, so there’s a backup plan for a truly hopeless wrong turn.\n\nThe trip into another world gives the story room to make good on its premise. Think about how much you’ve learned about Britannia simply by wandering through its settlements and hearing people complain. The gargoyles deserve the same courtesy. There’s even a separate evil route through the campaign for anyone curious about how badly the Avatar can behave. It’s a substantial invitation to revisit decisions you may have made very quickly the first time around.\n\nA word about the installation will save some grief. The final release is Team Archon’s version 1.1, published in February 2013. It needs a fully patched copy of the first Dungeon Siege. Legends of Aranna also works. The team points Windows players to the Steam edition of Dungeon Siege for the base game. Anyone upgrading from an earlier version of the project needs to uninstall that version and start a fresh campaign.\n\nLeave time for the separate patch download as well. Team Archon recommends it and explains how to copy the files into the project’s Resources folder. The alternative installer from SirJohn offers a different selection. Look for the camera fix if you go that route. It addresses a fog problem, and the project specifically recommends enabling it. You can also make spell ingredients easier to spot. That’s a small mercy when you’re searching the ground for supplies.\n\nThen put the maps somewhere within reach and give yourself permission to go off course. There’s a beautiful connection between the generosity of this world and the trouble at the heart of the story. Every extra island and every person with a problem gives you another reason to want Britannia to survive. Eventually you’ll have to think about what somebody across the water might be willing to do for exactly the same privilege.",
@@ -311,12 +375,14 @@
           "Anyone who wants a single clear quest route"
         ],
         "qualityBar": {
-          "verdict": "An unusually thoughtful war story with enough space to get happily sidetracked. Install the extra patches and keep the spoiler map closed for a while.",
-          "lastVerified": "2026-12-16",
-          "genuinelyFree": true,
-          "finished": true,
+          "genuinelyFree": false,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "An unusually thoughtful war story with enough space to get happily sidetracked. Install the extra patches and keep the spoiler map closed for a while.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -328,7 +394,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-20"
+        }
       },
       "set": {
         "longDescription": "Dart has one more hit to land. You’ve done this little sequence dozens of times. Then the enemy throws in a counter and your thumb goes straight to the button you’ve spent the last hour teaching it to press. Wrong button. The Legend of Dragoon has a rare talent for making the person holding the controller feel personally responsible for the quality of a swordsman’s work.\n\nSevered Chains gives you a remarkable amount of say in how that relationship works. This community project brings the PlayStation RPG to PC, complete with the peculiar rhythms of its turn-based battles. You can adjust the timing, change the colors of the cues, hide them altogether or let the game handle the sequence. You can also do something fans of the original will appreciate the moment a big fight starts going sideways. You can change the sequence itself in the middle of battle.\n\nFirst, check the discs on your shelf. Severed Chains is a free community port and requires your own legal copy of the North American release of The Legend of Dragoon. The project download contains the software that runs the game. You supply the game data. European and Japanese disc sets are outside the supported setup, and buying a digital console edition alone won’t give you the disc images the installer expects.\n\nThe community published version 3.0 in October 2026. For a regular playthrough, pick the packaged release from the project page. Extract it to a folder you can write to, put your disc backups in the isos folder and follow the setup guide for your system. There’s no PlayStation BIOS to find. Once everything is in place, the adventure runs straight through the old disc changes. Steam Deck users have their own guide.\n\nWith that settled, give Dart a few fights to make his case for manual attacks. The game calls these sequences Additions. His starting Double Slash asks you to time one press. Volcano asks for three, and an enemy can interrupt the pattern with a counter. That makes Double Slash a very comforting thing to have in reserve when the last scrap of an enemy’s health is all that stands between you and a safe trip home.\n\nThe numbers behind the performances make the choice even better. Take two of Dart’s moves at full proficiency. Moon Strike has a hefty damage rating and gives you 20 Spirit Points for a perfect sequence. Madness Hero gives you 204. That’s a tremendous difference if the whole point of your next turn is to get closer to transforming into a Dragoon. Suddenly there’s a very good reason to practice a move with a modest damage rating.\n\nIt’s worth paying attention to the post-battle screen while you’re figuring this out. Severed Chains shows progress toward Dragoon levels along with Spirit Points. Try switching Additions during a fight and watching how quickly the gauge fills. Keeping a steady beat through an awkward sequence feels good. Knowing exactly why you picked it for this particular turn feels even better.\n\nTransforming brings a fresh set of decisions, especially if you open up the optional rules. You can allow a Dragoon to guard, use an item or drop out of the transformation early. Think about the moment when the friend you expected to keep everybody healthy suddenly needs help. Being able to reach into the bag yourself can change how comfortable you feel committing to a transformation in the first place.\n\nFor a first trip through the story, it’s worth leaving most of those rules alone until you know which ones you care about. Try the turn order display if you’re forever wondering who gets to act next. Turn on enemy health bars if you like calculating exactly how much you can risk. If repeated button presses hurt your hands, you can hold a button or automate the mashing and still keep full control over the timing of Additions.\n\nA few of the options quietly change the economics of a long excursion. Allow ten healing potions to stack in a single inventory slot and suddenly there’s room for all the interesting items you used to leave behind. Open up party selection and Dart can take a seat while somebody else leads the way across the world map. You can even try a duo or a solo run. Those are lovely toys for a return visit.\n\nThe scenery deserves a word too. Version 3.0 brought rebuilt graphics and audio systems. Battles and the world map have true widescreen support. The painted areas depend on how much background art exists beyond the old frame, so expect the view to vary as you travel. The team lists 60 frames per second outside battle. Have a look at the restored equipment icons and experiment with the CRT options if you miss the soft edges of an old television.\n\nSave management may do more for your chances of finishing this sprawling adventure than any of the grander changes. Each campaign gets its own group of saves. You can enable saving almost anywhere, and the team offers a conversion guide for old PlayStation and emulator saves. Keep a copy of the originals. A newer Severed Chains save usually won’t travel backward to an older release.\n\nThere’s a great deal here for somebody who remembers the game well enough to attempt an absurd party setup. The sweeter prospect is a player who always loved the idea of Additions and could never quite land the last hit. Widen the timing window a touch. Give Volcano another go. There’s nothing quite like the first time your hands know how the whole thing goes.",
@@ -343,12 +418,14 @@
           "Owners of only European or Japanese discs"
         ],
         "qualityBar": {
-          "verdict": "A generous PC home for The Legend of Dragoon. Bring the right disc images and take a few minutes to tune the battles to your hands.",
-          "lastVerified": "2026-12-16",
-          "genuinelyFree": true,
-          "finished": true,
+          "genuinelyFree": false,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "A generous PC home for The Legend of Dragoon. Bring the right disc images and take a few minutes to tune the battles to your hands.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -360,7 +437,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-12"
+        }
       },
       "set": {
         "longDescription": "Imagine losing a weekend of castle sieges so badly that the other two teams get to come to your house. They march through the border, take your towns one by one and eventually draw your king out to fight in front of the capital. You know the roads around here. You grew up killing things for pocket money in these fields. Now you’re trying to keep an army off them.\n\nThat’s Realm Invasion, one of the great reasons to take an interest in Eden. This volunteer crew runs its own free server for Dark Age of Camelot, a fantasy MMO built around a war between Albion, Midgard and Hibernia. Every so often the team puts the homeland of an entire realm on the line. The first time it happened, in March 2024, Midgard had the dubious honor of hosting.\n\nCheck the calendar before you rally the guild. Eden runs in seasons, and the official site lists December 11, 2026 as the end of Season 3. As of December 16 the next season has no confirmed launch date. This is a good time to plan a group and look at how the last campaign worked. Wait for the team’s opening announcement before promising anybody a Friday night on the frontier.\n\nStart with the most consequential group decision. Which realm are you all going to join? Everybody with an opinion about the best class should bring it up now. The three sides have their own rosters, and the character planner lets you look at the abilities and equipment a particular build will have access to. You can change realms later under Eden’s rules. Loyalty rewards give you a reason to stick with your first love.\n\nFor a little group of friends, it’s worth working backward from a bad evening. Somebody gets separated on the approach to a keep. Your healer is under pressure. Half the group has charged up a hill and disappeared from view. Who can look after the people at the back? Who’s going to call everybody home? Give those jobs to people who actually enjoy them and you’ll have a much better night.\n\nEden gives a new party plenty of opportunities to make these mistakes cheaply. Its leveling route includes ten battlegrounds with limits on who can enter. At levels 35 through 39, for example, you can meet the other realms in Molvik. A quartermaster sells equipment suited to that bracket. Bring the trinkets you collect from kills to the Siege Commander and you can send a Siege Monster lumbering off toward the center keep.\n\nThat’s a fine excuse to practice moving together. It also gives you a common goal when you’ve just met the other members of your party. Eden’s grouping commands can match you with people in your battleground bracket or find company for a few levels of monster hunting. If somebody’s missing tonight, there are town quests, dungeon trips and whole stretches of the Shrouded Isles to explore. You can get to level 50 on your own.\n\nAt the frontier, take a minute to study the war map. Look at who holds each keep and where your realm can still teleport. A connected stretch of friendly territory can get reinforcements to the action quickly. Consider what happens if an enemy takes a key position behind the main group. A few people willing to turn around and defend an apparently quiet corner might save everybody else a very long trip.\n\nThere’s useful work for the person who likes to arrive prepared. Deliver War Supplies to a tower, keep or forward base and the supply commander can offer all sorts of help. Reinforced gates look like a sound investment if you expect company. A forward teleporter has its own appeal when friends are struggling to get back to you. And somewhere on that same shopping list is a thing called a Fireflask Bomb Boar. Good luck maintaining fiscal discipline.\n\nThe big weekend event, For the Realm, puts a score on holding towers, keeps and relics. More developed structures are worth more points. The standings give everyone a reason to care about a siege happening on the far side of the map. Finish last and you could spend roughly the next 36 hours dealing with that invasion. Regular frontier keeps and relics lock for the event, so the whole war can follow you home.\n\nSmaller parties have their own competitions. Arena matches run from two players a side up to eight in a best of three format. For a night away from rival players, the team built challenge dungeons for groups of five and eight in Sobekite and the Kobold Undercity. That range is handy for a guild whose attendance depends on work schedules and who got the children to bed on time.\n\nThen comes the reset. Under the published season rules, everybody starts the next climb at level one with empty bags. A character that reached level 50 or realm rank 2L4 keeps its name. Earned realm points come back when that character reaches 50 again. Crafting skills persist across seasons on the account. Think about how you feel about repeating the climb before you put a month into it. For some groups that opening scramble is the whole attraction.\n\nJoining takes the Dark Age of Camelot client, Eden’s launcher and a Discord account for sign-in. Follow the current setup instructions when the server opens. Then find out which friends are willing to pick a side and show up for each other. The best story you take away from a season may be about the night six familiar names appeared on the road just as you were beginning to think nobody was coming.",
@@ -375,12 +461,14 @@
           "Anyone who dislikes leveling again after a reset"
         ],
         "qualityBar": {
-          "verdict": "A compelling reason to get the guild back together once the next season opens. Check Eden’s announcements before setting a date.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
           "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "A compelling reason to get the guild back together once the next season opens. Check Eden’s announcements before setting a date.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -392,7 +480,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-04"
+        }
       },
       "set": {
         "longDescription": "A goose is returning a toaster to the store. Four people later, a swan is being sworn in as president. Somewhere in between, somebody drew a perfectly reasonable customer service counter that looked exactly like a podium. Gartic Phone lets you go back and find the person responsible. The real treat is hearing them explain that they spent most of their turn getting the little lever on the toaster right.\n\nThis is the telephone game with a drawing wedged between every pair of sentences. In the Normal preset, everybody writes a prompt. Somebody else gets your sentence and draws it. The next person sees the picture and puts what they see into words. Those words go to another artist. By the time everyone gets to see the whole sequence, several people may have done excellent work on entirely different stories.\n\nStart on the Gartic Phone website. You can pick a character and nickname as an anonymous player. Have one friend set up the room, invite the others and get everyone on a voice call. Discord or Zoom will do. Give each person their own view of the game. Sharing a screen full of secret drawings with the whole call is a very efficient way to spoil the evening's first surprise.\n\nThere's a lovely little writing problem at the start of a round. You want a sentence someone can draw and a detail that gives it a chance to go wrong. A nervous accountant is a tough sell in a handful of lines. Give that accountant a calculator and put them on a diving board. Now the artist has two objects to work with and every reason to wonder why they're together.\n\nFor an especially good prompt, give somebody a job they clearly shouldn't have. A shark cuts hair. A snowman demonstrates a fire extinguisher. Grandma parallel parks a pirate ship. These work because a stranger could recognize the action from a few shapes. They're also generous to the person holding the mouse. If all they manage is a triangle full of teeth and some scissors, the next writer still has plenty to say.\n\nDrawing has its own order of operations. Take the pirate ship. Put a tall mast on a curved hull, hang a skull flag from it and squeeze the whole thing between two tiny cars. Check how much room you've left for Grandma. A pair of glasses and a bun might have to carry that part of the story. Spending most of your turn on a beautiful portrait could leave you trying to fit the Atlantic Ocean into a corner.\n\nThen comes the quiet power of the person writing the caption. Say you receive a picture of a whale in a bed with a red cross above it. You could write that a whale is sick. You could also decide you've just seen a marine hospital. The next artist might draw an entire emergency room staffed by dolphins. One choice of noun just hired a dozen extras.\n\nTry to give the picture an honest reading. Random nonsense gets a quick laugh, then leaves a gap in the story nobody can explain. An honest mistake gives the whole room something to investigate. Save questions about suspicious shapes for the reveal. Even a little groan of recognition over voice chat can tip someone off that they're drawing a friend's favorite subject.\n\nThe reveal deserves some breathing room. Read the sentences aloud. Give the artist a chance to identify the mysterious brown rectangle. Let the original writer say what they thought would be obvious. Often a detail survives three redraws after the central idea has vanished. Finding the toaster lever on the front of a presidential lectern is a pretty strong argument for letting the next album wait a moment.\n\nOnce everyone understands the handoff, the presets give you ways to change who gets to be funny. Icebreaker lets people answer a question in pictures. Ask what the office should spend its entire annual budget on. A drawing of a single enormous chair tells you quite a bit about a colleague. Story follows a narrative one sentence at a time, with only the preceding line to guide each writer. Give the people who love dialogue a crack at that one.\n\nKnock-Off asks you to copy a drawing as the clock gets quicker. Watch which features the group decides are essential. A dragon may lose its scales, legs and wings while keeping a magnificent pair of eyebrows. Complement starts with a few lines for somebody else to finish. A pair of loops could become spectacles, bicycle wheels or the nostrils on a cow viewed from an unfortunate angle.\n\nAnimation is worth a round when people have settled in. Give yourselves a modest ambition. A flower opening or a ball bouncing offers the next artist an obvious place to take the movement. Background lets you keep the scenery fixed. Solo gives you five frames of your own to work with, so you can try a tiny cartoon while you're waiting for friends. Masterpiece offers a single untimed turn for anyone still thinking about that unfinished portrait of Grandma.\n\nFor a competitive group, Score rewards keeping the meaning intact through the drawings and descriptions. Suddenly there's a good reason to spend precious drawing time adding a receipt to that toaster. A group that likes clear winners may prefer this setting. Friends who enjoy arguing over whether a blob has a beak can happily spend the evening in Normal.\n\nPeople supply the material here. Agree on the boundaries before inviting a mixed crowd, especially if some of the players have just met. Keep the first prompts easy to picture and the jokes kind. Then pay close attention to the quiet friend who has spent the last several turns politely asking how to draw a goose. They're about to get the floor.",
@@ -407,12 +504,14 @@
           "Parties sharing a single screen with no private views"
         ],
         "qualityBar": {
-          "verdict": "Start with Normal, keep the prompts drawable and leave time for the reveal. The best laugh often comes from a perfectly sensible guess.",
-          "lastVerified": "2026-12-16",
-          "genuinelyFree": true,
-          "finished": true,
+          "genuinelyFree": false,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Start with Normal, keep the prompts drawable and leave time for the reveal. The best laugh often comes from a perfectly sensible guess.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -424,7 +523,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-04"
+        }
       },
       "set": {
         "longDescription": "There's room for just one more rubber duck in the gap. You could paddle straight through and leave your sister to deal with the foam. You could also give her a little shove on the way past. Before you decide, the water changes direction. Now you're the one who needs a favor.\n\nThat's Plughole, a good place to start an evening with Gaming Couch. The whole room can see the fountain, everybody understands what going over the edge means, and a phone in each player's hand provides the means to settle a family dispute dating back to last Christmas.\n\nGaming Couch is a collection of free party games that run in a browser. The site currently carries an alpha badge. You can play the available games now, with room for one to eight players and no subscription or account required. The collection covers a surprising amount of ground in rounds that typically take about a minute. A single evening can involve piloting a rocket, dodging ghosts and making some very poor decisions about gravity.\n\nOpen the site on the screen everyone will watch. A laptop works for a couple of people sitting close together. For eight, give the person at the far end of the sofa a fighting chance and put the game on a TV. Each player scans the QR code on the shared display with their phone. The controls open in the phone's browser. You can leave the app store out of the preparations.\n\nGive everyone a moment to find their character and get a feel for where their thumb sits. A phone has no raised edge around a virtual stick to tell you when you're drifting off it. Look down to find the middle and back up to see what happened. In Plughole, for instance, the stick paddles your duck and a separate Shove button lets you bump a neighbor. Let everybody discover the second one at their own pace.\n\nThe fountain makes an unusually good teacher. A foam ring sweeps across the water, catches any ducks in its path and carries them along. Find a break in the ring and you can slip through. Every few seconds the flow reverses. The openings get tighter and gates appear. Parking beside the safest gap you can see buys you a little time. Eventually the current sends you looking for a new route.\n\nIt's tempting to chase a particular duck around the basin. Check where the next ring will take you first. A gentle nudge near an open edge can do all the work for you. Out in the middle, a successful shove might simply put your rival closer to the next opening. Bots fill the vacant spots in Plughole, so even a lone host can get a look at a busy fountain before the doorbell rings.\n\nIf the first person out keeps getting a long look at everybody else's game, pick Runman Just Run. You steer a runner through a maze with ghosts in pursuit. Getting caught puts you back in the maze as a ghost. Now you get to hunt the survivors. That friend who led the whole pack past your hiding place has just handed you a very specific evening project.\n\nWatch how the maze changes as runners disappear. Two ghosts chasing the same person down a corridor are doing roughly the same job. Send one around the outside and suddenly the runner has to think about the exit. This is a particularly good round for a group with one very accomplished arcade player. Every person they outlast is another potential member of the welcoming committee at the next junction.\n\nCloudburst Volley gives everyone a cannon perched on a drifting cloud. A hammock swings between the guns. Aim left or right, hold to build power and let go to send a cannonball sailing toward the cloth. You have 40 seconds before the moon runs out. The final shots get to land, then the balls left in the hammock count toward the result.\n\nThat last detail makes a delightful mess of the lead. A ball that's sitting comfortably in the hammock is worth a point until somebody knocks it out. You can try to land a delicate shot alongside it or come in hard enough to clear some space. Hitting a rival's cannon throws off their aim, too. Imagine lining up the perfect closing shot while the person next to you quietly turns their barrel in your direction.\n\nFor a different kind of nerves, try Protostellar Impact. Your little asteroid grows by eating smaller bodies. Contact with a larger one ends your round. Gravity pulls you toward the objects around you, which makes a tempting cluster of snacks beside a huge planet a tricky proposition. Think about the way out before heading in. A wide approach gives you time to see how sharply your path is bending.\n\nChowboys King of the Hill rewards the person who can stay inside a moving circle while the other players try to bulldoze them out. There's also a train. Let someone get carried away pursuing a grudge and quietly follow the scoring area as it moves off. A few seconds of peaceful occupation can be worth a memorable collision. Good luck explaining that to the person watching the tracks.\n\nFriends elsewhere can join through a shared screen on a call. The host streams the game over Discord, Zoom or Google Meet, and the remote players use their phones as controllers. They need a good view of that stream throughout the round. A little video delay matters when a hammock is already halfway through its swing. Run a practice round before anyone starts keeping a tally.\n\nGive each guest a pick from the library. Let the winner of the duck round explain the fountain to the next arrival. Keep Runman handy for the moment somebody complains about going out early. By the end of the night, the person who suggested a quiet game of volleyball may have some questions about the cannons.",
@@ -440,12 +548,14 @@
           "Anyone after a long campaign"
         ],
         "qualityBar": {
-          "verdict": "Start with Plughole and hand the next pick to the first duck out. The quick rounds make it easy to find a favorite for the whole sofa.",
-          "lastVerified": "2026-12-16",
-          "genuinelyFree": true,
-          "finished": true,
+          "genuinelyFree": false,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Start with Plughole and hand the next pick to the first duck out. The quick rounds make it easy to find a favorite for the whole sofa.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -457,7 +567,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-03"
+        }
       },
       "set": {
         "longDescription": "Put a keyboard in the middle of the table. Give everybody one key. Somewhere around the sixth person, somebody is going to ask whether the fellow playing the pig can please move his elbow. Party Jousting has already solved the problem of finding enough controllers for game night. Seating arrangements are up to you.\n\nFabian Viking's collection of little arcade contests takes two to sixteen players on Windows. Each person gets one button. Several people can share a keyboard or a controller, and the whole room watches the same screen. The cast includes a pink pig with considerable athletic ambitions, a duck and a sheep whose golf swing deserves a closer look. There's a certain pleasure in watching someone size up a shot with the utmost seriousness while playing as livestock.\n\nStart in Joust. The animals bounce around a small arena, and a tap sends yours up into the air. Watch the arc of a single hop. Take a moment to see where you'll fall, then try tapping just before you reach the spot you want to avoid. A few quick presses can carry you up into trouble as easily as they can get you out of it. Everyone else is trying to stay alive in the same patch of sky.\n\nYour most useful skill early on is keeping track of your own animal. In the lobby, press your button to join and press again to change characters. Give the person furthest from the screen first choice. Six players all discovering how to stay airborne at once can produce a remarkable amount of traffic. It helps to know exactly which small flying object you're supposed to be worrying about.\n\nCoins give you a reason to take a bad route on purpose. Collect three and you get an extra heart. The developer's rules also use coins to settle a tie on wins. That makes the third coin particularly hard to ignore. Imagine you're down to your last heart and a coin appears near a spike. Waiting for the danger to pass might cost you the pickup. Diving for it might end your round right there.\n\nThen somebody gets a bubble shield. The shield bounces hazards away and can send spikes toward other players. Give a shielded animal some room, especially if there's a spike between you. A promising stretch of empty air can get very busy in a hurry. It's also worth learning what a longer press does. Holding your button performs an air trick, and the button can flip a stunned character.\n\nThe dive bomb deserves a little caution. The developer made it easier to cancel in the PC relaunch and set the price of a failed attempt at two lives. That's a hefty bill for a move that looked terrific right up to the point of impact. Try it while you have a cushion. A player who spent the first part of the round collecting coins has earned a little room for theatrics.\n\nGolf gives everybody a chance to sit up straight and pretend to be civilized again. You can hold your button to adjust the aim, then time a pair of taps to start the power meter and choose the strength of the shot. Watch the ball once it's rolling. You get a bump to help it along, and the current version makes you wait a fifth of a second after the shot before you can use it.\n\nA small correction can be more valuable late in the roll. If your ball is already traveling toward a cluster of coins, see how far it gets on its own. Save the extra push for the spot where the ball starts to slow. The lovely thing about one-button golf is that everybody watching has a very precise opinion about when you should press it. See how much advice they offer while lining up their own shots.\n\nCar Ball puts little cars on a soccer pitch with an oversized ball. Give the person who keeps charging into the scrum a few seconds to see where all that contact sends it. There's a good chance the most useful car on the field will be the one arriving a moment late. The recent increase in acceleration gives eager drivers another excellent opportunity to overshoot.\n\nThere's a pegboard game called Bagatelle, too. Send your animal tumbling through the pegs and use bumps to influence its trip down the board. The collection even finds room for a falling-block game built around matching colors. Take a look at those smaller playfields before promising the entire room a puzzle tournament. The number of people who can comfortably read a row of tiny colored pieces from the sofa may settle the question for you.\n\nOne practical check matters more than the player limit on the box. Some keyboards lose presses when several keys go down together. Ask everyone to hold their chosen key at the same time before starting a serious competition. Try different combinations or spread players across the available hardware if somebody keeps getting left out. A friendly accident involving a flying duck is much easier to forgive than a key that never registered.\n\nThe Steam release dates back to March 2016, and its business model has changed along the way. Party Jousting is now a paid game. The developer opened the modes up without requiring the old unlock DLC. Older references to a free download and separate purchases can make planning a party unnecessarily confusing. Experimental modes also have their own beta branch.\n\nOne last detail for friends joining from home. The developer removed the built-in online multiplayer during an engine update. Steam lists Remote Play Together, which lets a host stream the local game to friends. For the most direct version of this particular contest, put a few people within elbow range of the same keyboard. Give the quietest person at the table the pig. See how long the peace lasts.",
@@ -473,12 +592,14 @@
           "Groups with little space around the controls"
         ],
         "qualityBar": {
-          "verdict": "Check that every key registers together, then start with Joust. The current paid collection makes a good excuse to put a keyboard in the middle of the table.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Check that every key registers together, then start with Joust. The current paid collection makes a good excuse to put a keyboard in the middle of the table.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -490,7 +611,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-03"
+        }
       },
       "set": {
         "longDescription": "Two fighters are racing across the street for a bottle of milk. One has a sliver of health left. The other is perfectly healthy and would really like to keep it that way. A third person arrives carrying a baseball bat. In Little Fighter 2, a trip to the dairy aisle can become the deciding moment of a championship.\n\nMarti Wong and Starsky Wong started Little Fighter 2 in 1999. The original is a freeware Windows brawler, and the classic download page offers version 2.0a. The front door at LF2.net now gives top billing to Little Fighter 2 Remastered. Follow the original website link for the game covered here. The two releases have separate downloads, and the old one comes with some very particular ideas about getting friends together.\n\nUp to four people can play on a single computer. You can use keyboards or gamepads and set the controls in the options menu. With computer fighters or a network game, the regular lineup can reach eight characters. For network play the original connects two computers directly by IP address. That means two households with a few people at each machine can make for quite a crowd. Eight friends each sitting at a separate PC will need a different plan.\n\nStart with two people in VS Mode and leave a little space between the fighters. Walk up and down the street. Try to land a punch while your opponent takes a step toward the back of the scene. A fist can travel straight past somebody who looks close enough to shake hands. Learning to line up your feet makes a big difference once the screen fills with bodies.\n\nAttack, jump and defend do much of the work. The fun starts when you put them together with a direction. The original control guide uses letters for the actions, so a D in a move calls for whichever button you've assigned to defend. Get that straight before four people start reaching across the same keyboard. Give everybody a chance to find one special move they can pull off deliberately.\n\nDavis makes a fine first choice. Defend, forward and attack sends an energy blast across the street. Switch the direction to up and you've got his Dragon Punch. Try the blast while an opponent approaches and save the punch for closer company. Keep an eye on the blue bar. You've got a supply of mana to spend, and a few enthusiastic attempts at the big move can leave you relying on ordinary punches.\n\nChange to Woody and try defend, up and jump. His teleport brings you to an enemy. Use down in that sequence and you head toward a friend. Picture a teammate stuck at the far end of a crowd with half a dozen people taking an interest in them. One directional choice can put you beside that teammate. The other can get you into a beautifully timed fight with entirely the wrong person.\n\nJohn gives a pair of players a different puzzle. He can heal himself or somebody else, and either choice takes a substantial helping of mana. He also spends mana on his energy shield and ranged attacks. If your partner is getting knocked around, decide who will make room for the heal. Tell them what you're planning. They may already have their eye on a bottle at the other end of the street.\n\nMilk mostly restores health and tops up a little mana. Beer replenishes mana alone. It's worth knowing the difference when a supply lands between two teammates. Leave the milk for a badly hurt partner and let John have the beer. That small bit of courtesy can pay for a much bigger favor later. In a free-for-all, of course, everyone suddenly develops a tremendous thirst.\n\nA surprising assortment of things can fall into a fight. A baseball looks positively ordinary by the time you've seen a hoe, a boomerang and a boulder. Weapons wear out with use. Pick up a bat and make the most of the extra reach while it lasts. When it breaks, take a second to check who's standing in front of you. Someone who backed off a moment ago may be delighted to renew the acquaintance.\n\nStage Mode gives a regular pair of players five stages to tackle together, with bosses along the way. You can choose a starting stage and difficulty. One person can keep a group busy while the other lines up a special move. Agree on a side to regroup on when you get separated. The Survival Stage added in version 2.0 gives you somewhere to take that partnership once you want to see how long it holds up.\n\nChampionship puts a bracket around the fighting. Enter alone, pair up with a friend or take a computer partner. For a small gathering, draw partners out of a hat and give each pair a minute to work out who does what. A team with two favorite characters and absolutely no plan for sharing the milk has a surprisingly urgent meeting ahead of it.\n\nBattle Mode takes the size of the scuffle to a splendid extreme. Two sides command armies of computer fighters, with the makeup of those armies open to adjustment. Demo Mode goes a step further and lets the computer pick random teams and fight the whole thing out. Leave it running while people get snacks and see how quickly somebody starts rooting for a particular fighter.\n\nThe original also has gameplay recording, another addition from the 2.0 update. Save a close match if you want to work out how a comfortable lead slipped away. Follow the player who stayed out of the biggest brawl. Watch where they stood, when they spent their mana and what they picked up along the way. There may be a perfectly good explanation for the mysterious disappearance of that last bottle.",
@@ -505,12 +635,14 @@
           "Players looking for the Steam remaster"
         ],
         "qualityBar": {
-          "verdict": "Try Davis and Woody in VS, then team up for Stage Mode. The original still gives four people plenty to do around one computer.",
-          "lastVerified": "2026-12-16",
-          "genuinelyFree": true,
-          "finished": true,
+          "genuinelyFree": false,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Try Davis and Woody in VS, then team up for Stage Mode. The original still gives four people plenty to do around one computer.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -522,7 +654,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-12-06"
+        }
       },
       "set": {
         "longDescription": "Halfway up an apartment building, a giant lizard has a decision to make. It could climb to the roof and deliver an atomic butt slam. It could drop back down to the street and kick a car through the lobby. Or it could put a few more punches into this particular floor and see if the top half of the building will fall on the one next door.\n\nThat third option is a good way to lose an evening to Terror of Hemasaurus. Once you've seen one skyscraper lean into its neighbor, every new city block looks like a row of dominoes somebody has gone to considerable trouble to furnish.\n\nLoren Lemcke, the developer behind Super Blood Hockey, gives you a thoroughly disreputable reason to start knocking them over. Humanity is steering the planet toward a climate disaster. The Church of the Holy Lizard has a plan to convince people to take the threat seriously. It involves thawing out enormous creatures and introducing them to a densely populated area. You get to be the demonstration.\n\nThe joke has teeth. Little pixel people run through the streets, get scooped up and meet spectacularly grisly ends. You can toss a person into a helicopter's spinning blades. You can also take time out of your busy day to rescue cats and dogs. The church has a lot to say about the value of life. Its priorities become particularly interesting once you see the objectives.\n\nA word for anyone picking a game for the family. Those big round monster faces belong to a game full of blood, gore, swearing and very dark jokes about people dying. Take that into account before handing out controllers. For a crowd that shares its sense of humor, the little pause while someone figures out exactly what the church wants this time can be as funny as anything that follows.\n\nStart with a tall building and a few ordinary punches. The walls break away in sections. Keep working on one spot and the upper floors begin to depend on a shrinking amount of intact structure. Height and shape matter when the weight shifts. Sometimes you get a satisfying sideways tumble. Sometimes the whole affair folds up into a remarkably tidy pile at your feet.\n\nHere's a useful tip from Lemcke himself. Buildings are strongest at the base. If you're getting nowhere pounding on the ground floor, climb up and try a different spot. Look at the gap between your building and the next one. A big chunk near the top has a long way to swing. Leave enough of it in one piece and it might take a sizable bite out of the property across the street.\n\nPunching also builds the meter for your ultimate ability. That's a good reason to spend a few extra seconds on a stubborn piece of masonry. When the assignment is to bring down a tower in a hurry, look around for a vehicle. A well-placed kick turns a perfectly ordinary car into an express delivery of structural damage. The atomic butt slam gives you another way to make a large hole in a hurry.\n\nThe street doubles as your lunch counter. Eating people restores health, which puts an interesting price on the decision to flatten a crowd. Clear the pavement with a spectacular landing and you may find yourself looking for a snack a little farther down the block. If you're running low, stop for a bite before you climb the next tower. Keep an eye on the helicopters while you're up there. They're within slapping distance more often than their pilots would probably like.\n\nBring a second monster along and you can divide up the work. One player climbs to weaken a tower while the other stays on the road looking for cars. Give your partner a little warning before you send a vehicle into the building they've just spent several seconds arranging. There's a world of difference between hearing a friend yell that the tower is going over and hearing them quietly ask why you kicked the last car away.\n\nThe game supports solo play and local co-op for up to four players total. At four, try calling out a single target and see how quickly everybody develops their own theory of demolition. Friends playing from separate homes can use Steam Remote Play Together. The host runs the game and streams the shared action to the others. There's no built-in network multiplayer, so the quality of that connection matters for everyone joining remotely.\n\nArcade Story Mode gives this wrecking crew a succession of jobs. Some levels care about speed. Others give you a specific use for the traffic or ask you to look out for the animals. That variety helps when a group has settled into a comfortable routine of charging straight through every street. A rescue objective is an excellent excuse to appoint the player with the lightest touch as the designated pet finder.\n\nThe Windows game launched in October 2022 with Hemasaurus, Clocksloth, Salamandrah and Autonomous Hemasaurus. Finishing Arcade Story Mode now unlocks a fifth playable monster, Paingo the pangolin. The same update added a choice of alternate colors at character selection. Give everyone a moment to pick a look they can follow through a shower of bricks.\n\nEndless Mode is a good home for the player who has a theory about how to bring down three buildings with one collapse and needs some time to prove it. There are leaderboards for score and time, and earning achievements opens special options you can eventually take back into the story. Try giving the group one personal challenge, too. Pick the tallest building on the block and call where its roof will land.\n\nIt's a wonderful moment when the roof finally starts to move. For a second, everyone has a reason to stop punching and watch. Then a tiny car sails across the screen, clips the whole thing on the way down and settles the argument about who gets credit.",
@@ -538,12 +679,14 @@
           "Players who dislike dark climate satire"
         ],
         "qualityBar": {
-          "verdict": "Bring a friend who can appreciate a carefully planned collapse. Play the story for Paingo, then let the whole crew loose in Endless Mode.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Bring a friend who can appreciate a carefully planned collapse. Play the story for Paingo, then let the whole crew loose in Endless Mode.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -555,7 +698,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-13"
+        }
       },
       "set": {
         "longDescription": "The worst time to discover you picked the wrong tyres is roughly a second after you set a brilliant qualifying lap. That soft rubber is yours for the rest of the dry weekend. Enjoy the view from the front row. Give some thought to how often you'll be seeing the inside of the pit lane.\n\nGrand Prix Racing Online gives you one car, a driver with opinions and a calendar full of other people's plans. It's a free online management game you can play in a browser. You join a Rookie group and work your way up through Amateur, Pro and Master toward Elite. The races run on Tuesdays and Fridays. Everyone has the same appointment, including the manager who seems to have spent the entire week calculating how to beat you by six seconds.\n\nYou can get your work done well ahead of time. Qualifying and race orders close an hour and a half before the start. Once the race is running, you're a spectator. Watch it live if you enjoy the peculiar tension of waiting for somebody else's tyres to wear out. Come back for the results if you've got dinner plans. The car follows the instructions you left either way.\n\nMost of the fun starts with eight practice laps. That's your entire allowance for getting a feel for a circuit with this particular driver. You put in a setup, send the car out and read the feedback. The driver might want more speed at the end of the straight. A higher gear setting gives you some of that speed at the expense of acceleration. Now you've got a reason to pay attention to how the next lap goes.\n\nChange everything at once and even a big improvement can be a little frustrating. Which change helped? Try leaving the wings alone while you work on the gearing. See where the driver stops complaining, then take a look at the clock. A happy driver and a quick car can be two slightly different things. There's room to find a little more pace if you've kept a lap or two in reserve.\n\nYou pay for each trip out. Practice costs $50,000 a lap and each qualifying run costs twice that. By lap seven you've already spent $350,000. How much more do you expect to learn from lap eight? Once you commit to the first qualifying run, practice is over.\n\nThe two qualifying times are added together to set your place on the grid. The first run commits you to a dry tyre compound. The second puts your starting fuel in the tank. A light load could get you ahead of a rival who'll be carrying a small lake of fuel through the opening corners. That rival will have a lovely clear stretch of road when you peel off for an early stop.\n\nIt helps to think about those choices together. Suppose you expect the soft tyres to last about a third of the race. Filling the tank for half the distance means hauling extra weight around for much of that first stint if the tyres go when you expect. Going too far the other way brings you in for fuel with good rubber left. Either mistake gives you something useful to measure next time.\n\nRead the refuelling orders twice. The number you enter is how much fuel you want on board when you leave the pits. Say you arrive with ten litres left and ask to leave with sixty. You're asking the crew to put in fifty. Keep the distinction in mind when you're looking back at a stop that came several laps earlier than the one in your calculations.\n\nThe weather forecast complicates all that arithmetic. A wet race opens up the wet tyres, and a change in temperature can upset an estimate of how long a dry set will last. Your own results become particularly valuable here. Record the conditions alongside the laps you got out of a set. A bare number in a spreadsheet won't remind you that the track was roasting that afternoon.\n\nThen there's the person in the car. You can give separate instructions for overtaking, defending and pushing on clear track. Ask for a lot and the driver burns through energy faster. At zero, the rest of the race gets driven at a slower pace with no risks. It's quite possible to spend the energy you needed for a late charge fighting over a place you were about to surrender at the first stop anyway.\n\nThe garage has its own version of that problem. Parts wear out, testing adds wear and a shiny upgrade can leave you short of money when several other components need replacing together. Check the whole car before confirming an update. You get one go at changing parts between races. Forget the worn component while admiring your new purchase and you'll be looking at it until the next race is over.\n\nRookie gives you some freedom to make a mess of things. A manager who stays there faces a seasonal reset. The notes you kept about fuel, wear and driver feedback are worth taking into the new season. Once you earn promotion you'll have a much better idea of what you can afford, especially when a tempting driver comes up for hire and the salary looks just about manageable.\n\nGPRO asks for patience in a fairly specific way. You might have a wonderful idea on Wednesday morning and wait until Friday evening to find out whether it works. For anyone who enjoys that interval, there's a whole second race going on between the results screen and the next deadline. It starts with a very satisfying question. How on earth did the car behind you go another four laps?",
@@ -570,12 +722,14 @@
           "Managers who want live pit calls"
         ],
         "qualityBar": {
-          "verdict": "A terrific twice-weekly league for anyone who wants to know exactly where that extra pit stop came from.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "A terrific twice-weekly league for anyone who wants to know exactly where that extra pit stop came from.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -587,7 +741,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-13"
+        }
       },
       "set": {
         "longDescription": "Your best striker has a perfectly reasonable request. He'd like the afternoon off. Unfortunately, you've just found out who you're playing tonight, and the last time you faced them you could have used two of him.\n\nTop Eleven makes a fine little drama out of the hours before kick-off. A football club has to get through a whole season on the legs of the players you've signed. Give the same eleven every important job and eventually you'll be looking at the clock in the Physio Center, wondering whether another six percent of condition will arrive in time.\n\nThis is the ongoing online game from Nordeus, currently branded Top Eleven 2027. The football and soccer titles refer to the same game. It's free to start and puts your club into competition with other managers. You can watch matches in 3D and make changes while they're playing. Your involvement on the pitch comes through the team sheet, the instructions and the occasional urgent intervention from the dugout.\n\nA season lasts 28 days. The League gets going on day three and fits a full home and away schedule into the remaining 26 days. Fourteen clubs means thirteen opponents. That's long enough to develop a healthy grudge against the side that spoiled your opening week and short enough that you might actually remember how they did it when the return fixture comes round.\n\nThe top eight usually move up a level. Nordeus allows occasional adjustments to keep the leagues competitive. A title challenge is great fun, of course. There's also a particularly good game to be had around eighth place. Points come first, followed by goal difference and then wins. At some point an apparently harmless late goal in a match you already had wrapped up might start to bother you.\n\nThat gives your formation screen plenty of business. You can drag players into place and save up to four arrangements. Keep a version of your usual side with an extra body in midfield. Save another with more help for the forward. Now check the bench. An ambitious plan to go wide has a fairly obvious flaw if the only suitable replacement is already on the pitch.\n\nAttending a live match lets you make the substitution yourself. Drag a player from the bench onto the one you want to take off. Easy enough, until you're a goal down and the forward you meant to replace sets up your best chance of the match. You can change tactics during the game too. Give him some company for a few minutes and see what happens.\n\nMiss kick-off and the game can make substitutions automatically. That takes some pressure off the calendar. It also makes the choice of substitutes worth a second look before you close the game. The system will pick what it considers the best available option. Your private plan to save a particular player for tomorrow's fixture is a good reason to handle the change yourself when you can.\n\nTraining involves two kinds of progress that are easy to muddle together. Regular drills work on player attributes. They cover attack, defence, possession and physical and mental work. You earn training points that unlock more drills or improve the ones you have. These sessions also contribute to Teamplay Form, a measure of how ready the squad is to work together.\n\nTeamplay has separate ratings for attack, defence, possession and condition. Special Teamplay drills raise that preparation faster. Each one gets used up, and it contributes nothing to a player's individual attributes. Picture a young midfielder who's going to be central to your plans for several seasons. Regular sessions make sense for his development. With a big match coming up and the whole side short on preparation, spending a Teamplay drill looks considerably more attractive.\n\nIndividual recovery runs on a real clock. Players regain six percent condition every three hours. The Physio Center shows how long remains until the next increase. Two recovery ticks mean twelve percentage points, which can change your mind about who starts. Rest boosters let you hurry things along. They're available to buy, and the mobile game also offers opportunities to earn them by watching videos.\n\nFor a more permanent answer to an exhausted first team, there's the auction house. You bid in real time against managers from across the level system. The cash price scales to each manager's level. A much richer club can appear in your auction and face a very different bill for the same player. Take a breath before deciding that a high level next to a rival's name means the contest is over.\n\nIt's worth going in with a specific vacancy in mind. A second reliable option in a busy position can give you a choice every day for the rest of the season. Another glamorous signing up front might spend most of that time watching your favourite striker. The Youth Academy gives you a longer project to follow, and the campus lets you put some of the club's attention into facilities like the training centre and treatment wing.\n\nThere are weekend competitions for Associations if you want some company. There are also events, a Special Sponsor pass and a shop with optional purchases, including paid random items. The game is quite willing to offer you ways to speed things up. Anyone who finds a countdown particularly persuasive should decide early how much a few hours of saved recovery time are worth.\n\nThe nicest reason to come back tomorrow is the second meeting with a difficult opponent. You've had time to sign someone, rehearse a different shape and give the striker his afternoon off. Somewhere out there, another manager has had exactly the same amount of time to think about you.",
@@ -602,12 +765,14 @@
           "Anyone who dislikes timed recovery or paid boosts"
         ],
         "qualityBar": {
-          "verdict": "A lively online football league with a rewarding daily routine. Check the fixture times and the shop before getting attached to the badge.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "A lively online football league with a rewarding daily routine. Check the fixture times and the shop before getting attached to the badge.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -619,7 +784,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-13"
+        }
       },
       "set": {
         "longDescription": "Halfway down the home straight, you can see daylight between your runner and the rest of the field. Then the camera picks up someone moving very quickly on the outside. All you can do now is yell at the screen and try to remember how many times you skipped stamina training.\n\nUmamusume Pretty Derby puts you in charge of athletes who inherit the names and sporting histories of famous racehorses. They have ears, tails, school friends and ambitions of their own. They race on foot in front of enormous crowds. The winner gets a starring role in a concert afterwards. Somewhere between picking a training partner and hearing the commentator call a familiar name, the whole arrangement starts to make excellent sporting sense.\n\nThe English release from Cygames arrived on Steam in June 2025. It's a free online game with a growing selection of runners and Career scenarios. Cygames lists Windows 11 as the minimum operating system for that version. Up to eighteen runners can share the track, and a whole afternoon of careful planning can come down to whether one of them finds enough room to get around the others.\n\nStart with a single Career. Pick a trainee and look at the races coming up on her calendar. In the URA Finale scenario, individual goals make a useful introduction to each runner. Sakura Bakushin O has a particular gift for short distances. Her calendar includes an outright win at the Hakodate Sprint Stakes. Having a quick athlete is a lovely start. Getting her ready to win on a particular day is the job.\n\nBefore the first turn, you choose experienced runners to serve as Legacies. They can pass on useful qualities to the new trainee. You also assemble a deck of six support cards, five of your own and one borrowed. These cards determine much of the company your trainee keeps during practice. A good friend with a useful card can do quite a lot for a new account.\n\nNow look around the training facilities. There's speed, stamina, power, guts and wit. Each activity shows what you stand to gain, and the faces beside it tell you who'll be there. You might have come in with a perfectly sensible plan to work on speed. Three of your chosen training partners have apparently agreed to meet over at power. Nobody thought to tell you.\n\nGoing along has several benefits. Power helps with acceleration and getting up hills. The session gives you some stamina too. Most importantly early on, spending time with those partners builds friendship. Get a regular support's friendship gauge into the orange and she can offer particularly productive training when she appears at her specialty. Look for the rainbow effect. That little gathering you joined months ago can pay off just before a big race.\n\nThere are days when a tempting practice session comes with an alarming chance of failure. Most workouts drain energy, and tired athletes can have a miserable time trying to squeeze in one more. Rest gives back a variable amount. Wit training usually restores a little energy while helping the runner use her skills more reliably. With an important goal close at hand, a quiet day studying can look like a stroke of genius.\n\nMood complicates the schedule in a delightful way. A happy runner gets more out of practice and performs better in races. An outing can lift her spirits. That might mean a walk or a trip to karaoke. Give up a turn to improve her mood early enough and you've helped a whole series of future sessions. Leave it until the eve of a race and you're making a much narrower bet.\n\nRace selection gives you another excuse to meddle. Extra starts can bring in fans and skill points. Check the surface and distance first. A lovely prize for a dirt race will be little comfort to a turf specialist having a dreadful afternoon. And each optional start takes a turn you might have spent building a friendship or resting before the next compulsory appearance.\n\nRead the conditions on skills before spending those points. Some require a particular distance or running style. A skill for a runner who likes to lead can sit there doing absolutely nothing for someone waiting near the back. It's worth taking a minute to imagine where your trainee ought to be as she comes around the final bend. Buy something she has a decent chance of using when she gets there.\n\nOnce the field is away, the runners handle the race themselves. Watch where yours settles and when she begins to make up ground. A runner stuck behind a wall of rivals has a different problem from one who gets a clear run and fades halfway home. One finish can be unlucky. See the same thing a few times and you've got a pretty good excuse to try a different approach.\n\nA completed Career leaves you with a Veteran, a particular version of that runner with the skills and stats she earned. You can put her to work in Team Trials or draw on her as a Legacy. Train the same character again and you can keep both results. It's especially satisfying to go back to an early favourite once you've got stronger supports and a better idea of what went wrong the first time.\n\nThe collection side calls for a little discipline. Trainees and support cards have separate randomized Scouts. Spending your currency on a new face gives you another story to follow. Investing in supports can affect the next dozen Careers. Purchases are optional, and the borrowed slot is useful, though it covers just one place in the deck. Anyone who likes to collect absolutely everyone should take that split seriously.\n\nThere's a great deal of pleasure here for people who can happily spend an evening trying to get one athlete through one awkward race. Eventually the camera swings around, the challenger starts closing and your runner finds a little more speed. You'll have plenty of time during the concert to decide which training session deserves the credit.",
@@ -634,12 +808,14 @@
           "Anyone avoiding randomized character and card draws"
         ],
         "qualityBar": {
-          "verdict": "An absorbing sports sim with wonderfully theatrical finishes. The two separate scouting pools deserve a careful look before you spend.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "An absorbing sports sim with wonderfully theatrical finishes. The two separate scouting pools deserve a careful look before you spend.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -651,7 +827,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-22"
+        }
       },
       "set": {
         "longDescription": "Two streets need the same shop. There's a perfect spot at the end of the first one, right on the corner, with enough space for a very handsome building. Move the preview a little closer to the second street and suddenly a whole row of houses can use it too. How attached were you to that corner?\n\nMetropolis 1998 gives the humble local business a starring role in city planning. People want particular things near home. You can look at a building, see which businesses its residents need and work out where to put one. A short walk along a street can reveal more about why a neighbourhood has stopped growing than a long look at the skyline.\n\nThe year in the title is a clue to the art direction. Yesbox Studios is building a new game with the tiny windows, busy intersections and deliciously legible rooftops of an old isometric city sim. There's a free playable alpha demo on Steam. The developer also published the May 2026 alpha on itch.io, with a limit on map size. Steam currently lists the Early Access launch for the first quarter of 2027.\n\nThe May build gives you a growth challenge, population unlocks and a Creative mode. A small map is particularly well suited to answering questions about where people live and work. You can still remember why you built that awkward stretch of road when it comes time to figure out who's using it.\n\nStart with the houses. Residential zones can fill in automatically, and you can choose different densities. Offices also have automatic zoning. That takes a lot of the work out of establishing a few occupied blocks. Other businesses and industry in the alpha call for individual blueprints. Slow down a little when you get to those. This is where the game starts asking some unusually precise questions about your plans.\n\nPick a business to place and look at the surrounding buildings. The preview can show which ones want that particular service and which already have it. Residential customers have to fall within its reach. That gives you a handy way to compare two sites before committing to either. A location surrounded by homes can be a poor choice if somebody has already taken care of everyone on that side of town.\n\nTry building a second residential pocket just beyond the first. You might find a spot between them that serves customers on both sides. Now imagine expanding again in the same direction. Suddenly the edge of town looks like an attractive place to reserve some space. There's a small pleasure in leaving a conspicuous hole in a row of buildings and knowing exactly what you intend to do with it.\n\nThe effects travel quite a way. Satisfying residents helps their homes level up. The businesses serving them can improve as their customers do. Offices and industry supplying those businesses have a stake in their success too. If you're wondering why a supplier seems to be going nowhere, follow its customers back through town. The answer might have something to do with the household at the other end of the chain.\n\nYou can follow the people too. Residents have jobs and schedules. They move around inside buildings, go to sleep and head out to work. Some businesses stay open around the clock with several shifts of workers. Pick a busy section of road and watch it at different hours. A quiet stretch in the afternoon can tell you very little about what happens when a shift ends.\n\nSwitching viewpoints helps. The overhead camera gives you a clean look at the shape of the streets. The angled view is lovely for watching lights come on and seeing how your new building sits beside its neighbours. Overlays colour the city according to the information you're looking for. Warning icons give you somewhere to start when a particular property looks suspiciously quiet.\n\nUtilities can explain a lot of those warnings. In the alpha, pipes and poles serve roads and buildings. Connected roads alone won't carry a service indefinitely down a new subdivision. Check coverage as you expand. Leave a building without utilities for eight hours of game time and the alpha can show it looking abandoned. A row of shabby houses makes quite a memorable reminder to check the plumbing.\n\nOnce everyone has water, you have a very good excuse to spend forty minutes on a roof. The building editor lets you get into individual rooms and objects, and there's an option to place roof pieces manually. Save a design as a blueprint and you can bring it out again across town. Recolour a few objects, change the roof and you've got the beginnings of a local architectural tradition.\n\nThere are smaller ways to make a place feel deliberate. Add trees and streetlights to a road. Keep the original terrain when laying out a zone. Let the map's little patches of vegetation suggest where to leave a green space between streets. Zoom back in after dark and see which windows are lit. It's easy to imagine spending an entire Creative session on one particularly photogenic block.\n\nA word of caution for anyone already reaching for the municipal accounts. The public alpha introduced financial breakdowns while the economy was still inactive. In October the developer reported getting the economy into the development build, along with work on pollution, parking lots and emergency services. Those updates describe progress toward release. Expecting the May demo to deliver a fully balanced financial simulation would make for a disappointing evening.\n\nThe best reason to download this build is a much smaller experiment. Put down a few homes and let the residents tell you what's missing. Give them a business they can reach. Follow someone through the front door, then pull back far enough to see what changed around it. You may find yourself leaving room for a little shop on every corner from here on out.",
@@ -666,12 +851,14 @@
           "Players who want unrestricted map sizes in the demo"
         ],
         "qualityBar": {
-          "verdict": "Try the free alpha for its shop placement puzzle and building tools. The economic game is still taking shape ahead of Early Access.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
           "finished": false,
           "activelyMaintained": false,
-          "highQuality": false
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Try the free alpha for its shop placement puzzle and building tools. The economic game is still taking shape ahead of Early Access.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -683,7 +870,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-30"
+        }
       },
       "set": {
         "longDescription": "Somewhere in Mossport, a witch has gone to the post office to buy a breakup card. There are several designs to choose from. There's seasonal stock. Somebody in this seaside town has thought long and hard about the appropriate stationery for ending a relationship in October.\n\nThat wonderfully specific bit of municipal life comes from Chucklefish's preview of dating in Witchbrook. The studio has announced a January 28, 2027 launch on PC and consoles. This is a look ahead at the game the team has shown so far. If you're already planning a move to Mossport, you have a little while to decide what kind of student you're going to be.\n\nYou arrive with a place at Witchbrook College and a cottage left to you by your aunt. Shadbrook Cottage could use a good clean. It also comes with Fable, a feathered familiar who takes an enthusiastic interest in the household finances. Classes cost money, and you've inherited a particularly good location for someone willing to go into business supplying the neighbours with magical goods.\n\nYour first professional qualifications sound quite reassuring. You can learn to make tea, incense and salves. The developers have shown dried sage going onto a crafting grid and coming out as tea. A request for peppermint tea might send you over to Market Row. Somebody on Marble Road wants uplifting incense. Each order has a destination, a due date and a payment attached.\n\nGive a student a list like that and the town map takes on a whole new importance. Imagine getting two requests ready on the same morning. Do you head straight out on your moped or see what else you could take along? Eventually you can earn a broom licence and make deliveries by air. It's an excellent practical argument for paying attention in school.\n\nRegular customers are worth getting to know. Completing their orders improves your business relationships and can unlock perks. The business ledger tracks income, deliveries and tips. Sunday brings a change of venue with a market where you can stock a stall and make deals with locals. Anyone who enjoys laying out a little selection of wares for sale will have a weekly occasion to look forward to.\n\nThe money takes you back to college. Pay for more classes and the range of things you can do for people grows. The prospectus includes alchemy, potions, astrology, rituals and tarot. Professor Carlyle leads your coven, the group of fellow witches you'll live and study with. Even the college's ghostly Chancellor has picked up a student nickname. They call him the Deadmaster.\n\nSome of the most interesting schoolwork starts out in town. The college posts assignments during the week. You might need to meet a resident, figure out what's troubling them and consult the library before you can help. One example on the board comes from a man called Clement who needs someone to read the stars for him. At least he's provided his address.\n\nCompleting assignments earns merits. You can spend them at the college shop, and you'll need merits to get into exams. Passing depends on how much your witch has learned in the relevant subjects. For magical medicine, the developers give the example of a paper covering herbal teas, salves and herbology. Suddenly all those afternoons spent working on the tea business look like time well spent.\n\nThe cleverest part of the proposed school system is how it handles knowing a little about something. Find a herb in the forest and you might get its description in your knowledge collection. How long does it take to grow? For that entry you may need to raise it yourself several times. The collection tells you what's required to get the information to stick.\n\nUntil then, there's a perfectly good library with books you can borrow. Remember the return dates. You can also join your coven for a study session and try a mock exam. It's a useful way to find the gaps before you go in for the real thing. Every exam in a grade needs a passing mark before you can move up.\n\nThat next grade opens up classes, spells and activities. Even parts of the countryside have academic requirements. The Thorn Woods are reserved for witches who've reached Journeyman rank. Closer to home, one of the earliest uses for a wand is moving heavy furniture. Given the condition of the cottage, that may be the spell that gets the biggest workout in the first week.\n\nThere's room outside for a herb garden or a wildflower meadow. Indoors, the people behind the game have clearly given some thought to furniture shopping. Harbour Home is a local source of bargains. It's easy to picture the dilemma of a newly solvent witch passing the shop window on the way to pay for another class.\n\nThe social calendar has its own demands. Residents follow schedules that can take them to work, the library or the Swine & Spirits. Friendships with your covenmates open up their stories. Should you want to take things further, the post office also sells cards for asking someone out and going steady. You can choose a gift and somewhere to go together. Picking the right card suddenly sounds like the easy part.\n\nFor a day away from all those obligations, there's birdwatching, a cooking competition and the summer Moss Stock festival at Parasol Sands. Taking care of your witch's wellbeing brings bonuses. The studio also lists solo play and online co-op for up to four people, with shared business activities and the opportunity to race brooms through the park.\n\nThe big question for launch is how comfortably all those appointments fit together. A morning of deliveries, a library book due back and a date that evening could make for a lovely busy day. The detail worth remembering is that growing a herb can count towards an education. For anyone who has ever lost a whole afternoon to the garden in a life sim, that sounds like a very good school.",
@@ -698,12 +894,14 @@
           "Anyone who would happily leave exams in the past"
         ],
         "qualityBar": {
-          "verdict": "A promising January prospect for life sim fans. The most interesting magic so far is what a few ordinary errands can do for your education.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
           "finished": false,
           "activelyMaintained": false,
-          "highQuality": false
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "A promising January prospect for life sim fans. The most interesting magic so far is what a few ordinary errands can do for your education.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -715,7 +913,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-13"
+        }
       },
       "set": {
         "longDescription": "How sure are you that the book was on the armchair? Sure enough to mention it to somebody else? That's going to be a problem. You're the only person on the station.\n\nVerde Station gives you a year of solitude in space and a very human difficulty with remembering where things belong. You see the place in first person. You can walk around, pick things up, poke through cupboards and spend time at the computer terminals. Fairly soon you're in the uncomfortable position of having to decide how much of what you see and hear you can trust.\n\nThat's a good place to stop reading if you're already interested. Duelboot recommends going in with as little advance information as possible. The game is free on Steam, and you only get one chance to go in cold. For anyone still on the fence, it's possible to explain a lot of the appeal without giving away what happens aboard the station.\n\nStart with the kitchen. There's a table, a place for the dishes, cabinets you can open and machinery to deal with meals. The cabinet doors have labels. Read a few and see if you can work out where your next meal is coming from.\n\nA kitchen tells you a surprising amount about the person expected to use it. How much trouble does it take to get a meal? What would you want within reach if you had to eat here every day for a year? The room has to make sense as part of somebody's daily routine. Once you've formed an opinion about how that routine works, even a small inconvenience has the potential to feel personal.\n\nThe greenhouse offers another good excuse to linger. There are plants, pipes and a chair where somebody might reasonably sit down with a book. Look at the floor around the plants. Look at the connections between things. Try standing at the entrance and taking in the room as a whole. Then crouch beside something that caught your eye. The change in perspective can be surprisingly useful in a place this familiar.\n\nYou have a fair amount of freedom with small objects. Pick one up for a closer look. Put it down somewhere convenient or throw it across the room if that's how you'd like to conduct yourself on an expensive space station. There's a particular hazard to the second approach. Once you've been through a room like a bored terrier, good luck remembering which bits of the mess were there when you arrived.\n\nThe computers ask for a different sort of attention. You can type commands, read messages and investigate what the station has to tell you about itself. A terminal feels wonderfully authoritative in a room full of things you've just been picking up and dropping. It has a screen. It has a keyboard. It probably knows what it's talking about. Give that last assumption a little thought.\n\nIt's worth keeping the sound on. There's a background hum to the station and music in the greenhouse. The walk from one space into another gives you a chance to hear how the character of a room changes once you leave it. With so little company, a familiar sound can become part of your mental map just as readily as the furniture.\n\nThere's no combat here. Duelboot also describes the game as having no formal puzzles. You may have to think through how something works, and there's plenty to investigate if you enjoy digging around in a computer. Anyone waiting for a succession of elaborate mechanical locks is going to spend a long time looking expectantly at perfectly ordinary doors.\n\nA word about those doors. There's some room to go back, usually only a room or two depending on where you are. If you particularly want to finish reading something, do it while you're there. A locked door that beeps when you try it can be working exactly as intended. That small restriction gives the decision to leave a familiar space a little extra weight.\n\nDuelboot built a fixed central story with smaller reactions to the way you play. Some objects respond to the attention you give them. Other differences are subtle enough that the developer expects people to catch them on a second or third trip. Trying to account for every possible variation on your first visit sounds like an excellent way to make yourself miserable.\n\nHere's a more enjoyable experiment. Have a friend play separately and agree to wait until you're both finished before talking about it. Ask which room they spent the longest in. Find out what they read and which object they remember most clearly. Resist the temptation to lead with your grand theory. You want to hear what they noticed before you've told them what you think was important.\n\nThere's a practical wrinkle to picking up the game today. It first appeared on Steam in September 2014 and came out of Early Access that December. Duelboot released version 1.1 for Windows, Mac and Linux in January 2015. In May 2019 the developer made the game permanently free without adding microtransactions. Official support ended with that change, something to bear in mind if you're trying to run an older game on a modern machine.\n\nVerde Station is an especially good pick for someone who likes the first few minutes of arriving at an unfamiliar place. You open the wrong cupboard. You work out what the equipment does. You decide where you'd sit if you had an hour to yourself. Given a whole year, you could get to know every last thing in these rooms. You might even be able to say with complete confidence where you left that book.",
@@ -730,12 +937,14 @@
           "Anyone hoping to manage a space colony"
         ],
         "qualityBar": {
-          "verdict": "A free, compact mystery for curious people. Leave the walkthrough closed until you have a theory of your own.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "A free, compact mystery for curious people. Leave the walkthrough closed until you have a theory of your own.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -747,7 +956,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-08-29"
+        }
       },
       "set": {
         "longDescription": "Eight people are sitting in the back of a perfectly good aircraft. Somebody has to get out first. You can see the bottom of the ramp, a little patch of grass and precious little else. The person nearest the door has been with you since January. Suddenly you have strong opinions about the order in which everyone got on the plane.\n\nThat's a pretty good introduction to the 1994 X-COM. Give a soldier a name you recognize and see how quickly the fate of the entire planet takes second place to getting that one particular person home. The game gives you ample financial justification for this sort of attachment. Experienced staff are hard to replace. Try telling yourself that's the only reason you care.\n\nUFO Defense puts you in charge of an international organization with a wonderfully broad job description. Watch the skies. Investigate sightings. Recover whatever survives an encounter with a flying saucer. Figure out how the visitors got here and what they're up to. Keep enough governments happy to make payroll next month. You get a globe, a starting budget and considerable freedom to make some very expensive mistakes.\n\nThe first comes surprisingly early. Where should the base go? Spin the Earth around and consider how much ocean there is. Your radar has a limited reach. So do your aircraft. A location that puts several funding countries within easy reach looks awfully good when you consider what a second installation will cost. Then a report arrives from the other side of the world and you get to contemplate the limits of your little circle.\n\nTime passes continuously on this globe, the Geoscape. You can hurry through a quiet afternoon in seconds. Slow things down when a contact appears and there's a lovely little chase to manage. Your interceptor has to get there, keep up and get home on the fuel in its tanks. The object can change direction. It might land. It might disappear from tracking altogether. An aircraft already halfway across the sea represents a fairly substantial commitment to a guess you made a minute ago.\n\nGetting a crash site on the map gives the transport crew somewhere to go. Check the light before you send them. The globe turns, night falls and an easy trip can put the squad down in darkness. Packing flares takes a moment at base. Remembering them halfway down the ramp is a particularly authentic way to learn what the equipment screen was for.\n\nDown here the clock works differently. Each soldier gets a personal allowance of time units every turn. Walking spends some. Turning to look in another direction costs a little too. Even getting something out of a backpack takes time. You can ask the game to hold some units in reserve, a small mercy when you're trying to keep track of eight separate people across several floors of a building.\n\nTry a simple errand. Someone needs to get around a farmhouse to see what's behind it. The shortest route takes them straight to the corner. Now check how much time is left to look around it. Suddenly stopping a few steps short makes sense. There's an entire alien turn coming up, and a soldier with time in hand has a chance to react to movement. That chance depends on the people involved. You'll learn exactly how much comfort to take from the word chance.\n\nThe camera lets you peel back the upper floors of buildings. Get comfortable doing that early. It's easy to spend an age accounting for every last inch of a field while a perfectly good upstairs room sits outside your mental picture of the place. The most deliciously uncomfortable stretch of a mission often comes when almost everything is quiet and you still haven't had the all clear.\n\nThen there's the ride home. A soldier can survive an encounter and spend days recovering. Check that recovery estimate against the names available for the next flight. If two of your regulars are in hospital, a recruit may get a very abrupt introduction to the job. Keeping a few spare beds occupied starts to look like sound management.\n\nThe most interesting passenger might be something the squad brought back. Scientists can investigate recovered objects and engineers can put discoveries into production. A live alien needs somewhere suitable to stay. Getting containment built means finding room on the base plan, paying for construction and waiting for the work to finish. You can have a brilliant research opportunity arrive well before you're equipped to take advantage of it.\n\nThere's a satisfying rhythm to deciding what gets the lab's attention. One project promises something useful for the next landing. Another might explain a mystery that's been sitting in your files for weeks. More scientists would help, assuming there's space for them to work and sleep. Start adding up salaries, aircraft leases and facility maintenance and you can see why the monthly funding report deserves its own little ceremony.\n\nCivilian emergencies make a mess of that careful planning. A terror site can appear when the transport is far away or the best people are still recovering. Civilians have their own ideas about where to go. You'll have to live with the results of sending whoever happens to be available. A campaign gets much more interesting once you accept that some months are going to look terrible on paper.\n\nOne practical recommendation for this single-player Steam release is to keep the original manual handy. Its opening walkthrough translates a lot of tiny pictures into things you actually want to do. Spend a few minutes learning the inventory, the floor controls and the button for getting everyone out of a bad situation. The interface assumes a degree of familiarity that a new director of planetary defense can hardly be expected to possess.\n\nEventually you'll look at a transport full of recruits and see a dozen small decisions from the last few months sitting there together. There's the replacement for someone you lost, the kit you finally got into production and the veteran who's just been cleared to fly again. The ramp comes down. Now who's going first?",
@@ -761,12 +979,14 @@
           "Anyone looking for a cooperative campaign"
         ],
         "qualityBar": {
-          "verdict": "Give the manual an evening and the squad a few names. This is a superb long campaign for anyone willing to live with a messy month.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Give the manual an evening and the squad a few names. This is a superb long campaign for anyone willing to live with a messy month.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -810,7 +1030,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-07"
+        }
       },
       "set": {
         "longDescription": "The most expensive thing you can do in NAM is take a perfectly reasonable walk across a field. You can see the other side. You've picked out a building you recognize. The whole trip ought to take about six seconds. A moment later you're looking at a very different health total and wondering how long ago you saved.\n\nTNT Team's 1998 first-person shooter has a real gift for making a short distance feel enormous. On paper the assignment sounds familiar. You're Marine Sergeant Alan Westmoreland, nicknamed the Bear, caught up in a Viet Cong raid. Somewhere beyond the immediate confusion there's a way through the level. Establishing what's happening in the first few yards can keep you plenty busy.\n\nThis is the NAM published on Steam by Ziggurat under app number 329650. It belongs to a fascinating little branch of the Duke Nukem 3D family tree. TNT Team had made a Vietnam conversion called Platoon. Work on a follow-up grew into a commercial release using the Build engine. That ancestry explains a lot about the way NAM moves, the way its environments look and a few of its stranger habits.\n\nIf you've spent enough time wandering around Build games, you probably have an instinct for how a room works. You notice a raised ledge, a suspiciously inviting opening and the little patch of floor where the designer has left something nice. Give the same designer a riverbank and several dozen trees and the conversation gets considerably harder to follow.\n\nConsider what a tree has to accomplish here. It has to suggest a dense stretch of jungle, give the eye something to measure distance against and leave enough space for the player to make sense of a moving picture. Get several layers of foliage on the screen and it's easy to lose track of which objects are close together. A tiny shift in viewpoint can suddenly separate two shapes that looked like a single mass of green.\n\nThe result is a game with a peculiar relationship to speed. The controls invite you to scoot around with the enthusiasm of a tourist who has just spotted the last bus home. The scenery demands a long look. So much of the experience depends on how much you enjoy that disagreement. Some people will find the tension delicious. Others will have had quite enough of squinting at vegetation by the end of Base Camp.\n\nThe campaign has two tours of duty. The first takes in Hill 104, Contact Lost and Huey Down on the way to Search and Destroy. The second opens with the remarkably cheerful title Good Morning and winds up at Showdown in Saigon. Along the way there's a level called Platoonium, a nice indication of how close the team's modding days still were.\n\nChanging the scenery changes the sort of attention the game asks for. Out among the rice paddies there's all that open ground. In the swamps the water and vegetation compete for your eye. Go underground and a tunnel can shrink the whole world to a small illuminated patch in the middle of the screen. A familiar doorway becomes surprisingly welcome after an extended trip through the trees.\n\nOne particularly good piece of old PC game design lives in the inventory. The medical kit carries a supply of health that you can draw on in installments. Suppose you're at eighty and have a full kit. Topping up to a hundred spends twenty points and leaves the rest for later. There's something reassuring about being able to do that arithmetic in a game where the cause of the last twenty points of damage may still be a mystery.\n\nThe night vision goggles have a battery of their own. You can switch them on and off, which creates a funny little argument with yourself every time you enter a dark stretch. How long is this tunnel likely to go on? How dark is the next room going to be? The game has found a way to make even the ability to get a decent look at the scenery feel like a finite luxury.\n\nExpect some fairly abrupt interruptions. Ambushes, traps and air strikes are part of the level design. The first trip through a section can feel like paying an admission fee to find out what the designer had in mind. Keep a couple of saves going. There's a particular kind of misery in discovering that your only convenient save preserves a magnificent view and almost no health.\n\nIt's also worth knowing what the store's thirty-four levels mean before you plan a long weekend. That figure covers single-player and multiplayer material together. The two solo tours account for fourteen named maps. Several familiar locations turn up again in the multiplayer listings, where the objective and the company would have given them a different character.\n\nThe original game had an ambitious social side. Gruntmatch was the free-for-all, capture the flag divided the players into teams and Fireteam gave people different jobs to do together. The publisher still describes play for up to eight. Steam lists single-player in the feature panel. If you're buying this particular release today, make the decision on the solo campaign. The old network modes are a piece of its history and there's no promise of a modern Steam matchmaking service here.\n\nThe setting deserves a word too. NAM takes a real war and puts it through the conventions of a late nineties action game. Its interest lies in danger, surprise and getting one American character through a sequence of hostile places. Anyone coming to the subject for historical context or a range of Vietnamese perspectives will need to look elsewhere.\n\nThe strongest reason to visit is the chance to see a familiar engine coping with a very unusual assignment. You can almost feel a team of mod makers discovering what happens when they take the walls out of a shooter. Sometimes the answer is a genuinely unsettling expanse of countryside. Sometimes it's an exasperated trip back to the last save. That field still looks like an awfully short walk.",
@@ -825,12 +1054,14 @@
           "Anyone seeking a historical account of the Vietnam War"
         ],
         "qualityBar": {
-          "verdict": "A fascinating, uneven detour for Build fans. The two solo tours reward curiosity and a healthy tolerance for reloading.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "A fascinating, uneven detour for Build fans. The two solo tours reward curiosity and a healthy tolerance for reloading.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -842,7 +1073,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-15"
+        }
       },
       "set": {
         "longDescription": "You can tell a lot about a friendship by what happens when a medical kit appears in Xeno Crisis. There's a brief consultation, usually conducted at considerable volume. Somebody makes a convincing case for having less health. Somebody else has already walked over it. Both parties have taken their eyes off the small creatures pouring across the floor.\n\nOutpost 88 has gone quiet. Two marines have arrived to find the survivors and get to the bottom of a very bad day at a research colony. There's a dropship, an airlock and just enough time to get comfortable with the way your little character moves. Then the first room fills up and the immediate future becomes a matter of finding somewhere to stand.\n\nBitmap Bureau originally built this top-down arcade game for the Sega Mega Drive and Genesis. The Steam edition arrived in October 2019. You can play the whole thing alone or bring a second person along for local co-op. Get at least one controller ready for two players. Steam also lists Remote Play Together, a useful option if your regular arcade partner lives several hundred miles from the sofa.\n\nThe basic arrangement is beautifully easy to explain to a guest. Clear the room to move on. Get through an area and there's a boss waiting. Beat it and you get to spend the dog tags you've collected on the way. Seven areas separate the landing party from an explanation for the state of the place. You should probably order the pizza before attempting to see all seven.\n\nChoosing a character gives you a small head start on deciding how you'd like to play. John Marsh can carry more ammunition. Sarah Ridley is quicker on her feet. A little extra speed sounds like an obvious choice until you've had the experience of needing a fresh supply in a room where every available route to the pickup looks absolutely dreadful.\n\nThat's the wonderful nuisance at the center of Xeno Crisis. Your regular supply runs down. Crates appear as it gets low, and collecting one involves going to a particular place on the screen at a particular time. You might have been perfectly happy going around the outside of the room in a big circle. Now there's an errand to run in the middle of it.\n\nThe evasive roll makes those errands possible. It has a remarkably satisfying second layer to learn. You can interrupt a roll early, which gives you a say in where you'll come to a stop. Imagine a gap opening between two creatures. A full roll gets you through the gap and deposits you squarely in the path of a third. Cut it short and there's a little pocket of empty floor just big enough for a marine. For the next half second, that's home.\n\nSome of the local wildlife turns movement into a game of its own. The Ovulum is harmless until disturbed. Then you've got a collection of little worms to deal with. Rolling over them works beautifully. The common Xenoid comes straight at you, a simple behavior that gets considerably more interesting when several of them have picked different starting points. The Haemedon has the deeply inconsiderate habit of bursting through the floor.\n\nLearning those habits pays off across attempts. The rooms are arranged afresh each run, so an excellent memory for the way you went last time will only get you so far. Recognizing what a creature is about to do can buy you enough time to make a decision. You'll start seeing where the empty space is going to be a moment from now. That's a particularly lovely feeling in a game this busy.\n\nThere are people to rescue along the way. Each one earns a bonus, and the manual gives a tantalizing hint about what happens if you get everyone in a room. Suddenly there's a reason to care about the far corner even when the way out is close. In a two-player game, try agreeing on who's making that trip before you both set off in the same direction.\n\nWhen the shopping break comes, take a proper look at what the upgrades do. A health boost raises your ceiling. An elixir gives you another chance to get up where you fell. Extra carrying capacity buys a little more time between supply runs. Speed improves both your running pace and the distance of your roll. That last detail can be quite a surprise if you've spent the previous area getting the length of a roll down to the pixel.\n\nThere's a useful question to ask after a short run. What were you trying to reach when everything went wrong? If the answer keeps coming back to a pickup you could see perfectly well on the other side of the room, the next shopping trip has a pretty clear purpose. Giving a failed attempt that much influence over the next one makes it very easy to start again.\n\nThe scenery does its share of the work. There are gloomy storage spaces, outdoor stretches and a laboratory deep into the trip. Henk Nieborg's pixel art gives individual creatures wonderfully specific silhouettes. Look at how much personality comes through in something small enough to disappear under a crowd of its relatives. Savaged Regime's FM soundtrack was composed for the Mega Drive's YM2612 sound chip, and it gives even a very brief expedition a tremendous sense of occasion.\n\nTwo difficulty levels give you some latitude, though the basic demand on your attention stays high. This is a good candidate for a regular short session with someone who enjoys comparing notes after a defeat. There's enough to learn about movement alone to keep those conversations going for a while.\n\nEventually the two of you might get so good at reading a room that nobody has to say a word when the medical kit appears. That's an excellent time to invite a third friend over to watch. They'll want to know why you're both yelling about a box.",
@@ -858,12 +1098,14 @@
           "Anyone who struggles to follow crowded screens"
         ],
         "qualityBar": {
-          "verdict": "A terrific two-player arcade pick with enough depth in a single evasive roll to keep a solo player busy. Bring at least one controller for co-op.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "A terrific two-player arcade pick with enough depth in a single evasive roll to keep a solo player busy. Bring at least one controller for co-op.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -875,7 +1117,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-13"
+        }
       },
       "set": {
         "longDescription": "Tina has quit halfway through writing the Steam page. You can go and check. She gets as far as the lawn of a very expensive house before the prospect of another shift in the lighting department becomes too much for her. She leaves a short explanation, signs her name and joins the strike.\n\nSpare a thought for the person who has to finish that sentence. There's a fair chance it's going to be you.\n\nDr. Langeskov takes about fifteen to twenty minutes to play. Crows Crows Crows released it for free in December 2015. William Pugh directed it. If you've got a pair of headphones and a little time before the next thing on your calendar, this is an excellent place to stop reading and go see what all the fuss is about.\n\nStill here? Fair enough. There's a genuinely interesting question hiding in this very silly game. How do you tell a joke when the person responsible for delivering the punchline might spend the next forty seconds looking at a piece of paper on the floor?\n\nFirst you give them a terrific reason to look at the paper. Something has gone badly wrong at work. The clues are everywhere. People have written notices, made signs and gone to considerable trouble to explain why they would like to be somewhere else. Take a minute to read what the departing staff have left behind. You'll get a pretty good picture of the kind of employer who thinks a copywriter could probably handle a tiger.\n\nThen you give someone else an urgent reason to get you moving. English comedian Simon Amstell plays the increasingly anxious voice in charge of proceedings. There's already a person playing the grand European jewel robbery you came here to enjoy. That person is expecting an evening of exquisitely timed entertainment. The people responsible for providing it have just walked out. Would you mind helping with one or two small things?\n\nAnd so begins one of the more convincing first days at a new job in video games. You'll walk around backstage in first person, trying to identify the particular bit of equipment somebody is talking about. There's a lever. There are switches. There are several perfectly good reasons to wonder whether the instructions you've just received could have been a little more specific.\n\nA favorite trick here is how quickly an ordinary object can acquire social significance. Picture a switch on a wall. In most circumstances you might give it a curious click to see what happens. Now imagine a man has spent the last few seconds explaining how important it is that something happen at exactly the right moment. Putting your finger anywhere near the mouse suddenly feels like accepting a surprising amount of personal responsibility.\n\nYou have a little control over the temperature of this relationship. Follow instructions promptly and there's the pleasure of being an exceptionally useful stranger in a crisis. Take your time and listen to the effort involved in getting a reluctant volunteer to cooperate. The route through the building is fairly tightly prescribed. There's plenty of room along it to develop a reputation as a difficult colleague.\n\nAmstell is especially good at the pause during which a polite person decides how much of an inconvenience they're prepared to admit you're causing. He's also got the harder half of a double act. His partner is someone sitting at a computer, possibly eating toast, who has yet to agree that the performance has even begun. Give him a few seconds to fill the silence now and then.\n\nThe other player is a beautiful bit of economy. They're a fiction, safely occupied somewhere beyond the scenery. You can imagine exactly what sort of adventure they're having because the opening pitch has already sold it to you. A priceless object. A mansion in the dark. A very talented thief somewhere out there in the summer night. The more convincingly you can picture it, the funnier it gets to be stuck in a service area worrying about the lights.\n\nAnyone who's worked backstage at a school play will recognize the peculiar scale of the emergency. From the seats, an effect going off a little late might register as an odd pause. Behind the curtain it's the worst thing that's happened to anyone since the last odd pause. The game gets an impressive amount of comedy out of the distance between those two experiences.\n\nThere's a little sting to it as well. The staff have legitimate complaints. You're wandering past the evidence while doing their jobs for free. It's easy to understand how you got talked into it. Somebody sounded overwhelmed and asked nicely. Even a person entirely sympathetic to the strike might find it hard to leave the next poor soul alone with the wildlife.\n\nThe Steam release is single-player and includes achievements and commentary. A later update also scattered pretzels around the building. On a return visit you can give yourself the unofficial position of snack inspector and see how much of the scenery escaped your attention the first time. There's a practical benefit to knowing roughly where the story is going. You can finally concentrate on the small print.\n\nIt's a lovely game to show somebody else in person. Let them have the mouse. Give them the same amount of information you had going in. Resist the overwhelming urge to point at the right thing when they're looking directly past it. There's a professional comedian on duty to deal with that situation, and you're about to find out how good he is.\n\nAnyone planning an elaborate burglary with friends should take the single-player label seriously. The great attraction here is a short, carefully staged comedy that lets you set the pace of a conversation without saying a word. It fits comfortably into a lunch break. Just make sure nobody at work gets any ideas about combining departments.",
@@ -891,12 +1142,14 @@
           "Anyone who dislikes being hurried along by a narrator"
         ],
         "qualityBar": {
-          "verdict": "Set aside twenty minutes, turn up the dialogue and give the man on the other end of the instructions an occasional reason to worry.",
-          "lastVerified": "2026-12-16",
-          "genuinelyFree": true,
-          "finished": true,
+          "genuinelyFree": false,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Set aside twenty minutes, turn up the dialogue and give the man on the other end of the instructions an occasional reason to worry.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -908,7 +1161,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-09-23"
+        }
       },
       "set": {
         "longDescription": "Four people have agreed to play The Battle for Middle-earth on Friday. One remembers defending Helm's Deep. One has spent years getting good at The Rise of the Witch-king. The third wants to play a map somebody made about towers. The fourth has just asked which game everyone is talking about. It's Wednesday. You've made an excellent start.\n\nBFME Arena exists for precisely this group of people. It's a community service for playing The Battle for Middle-earth, its sequel and The Rise of the Witch-king online. It brings together a Windows launcher, places to find a match and a remarkably extensive public record of what happened to everyone who found one. For an old strategy series with a long history of community patches, getting those things under one roof is a considerable achievement.\n\nStart with the All In One Launcher linked on the Arena site. It has the Arena and Workshop built in and handles switching between patches. A free account works across the site, launcher and Arena. You can sign up with an email address, Google or Discord. Give everyone a chance to get the launcher running and pick a game before the appointed hour. Friday nights are short.\n\nThe most useful question to ask the group is what people remember doing. A friend who talks fondly about Moria might be delighted to learn that the first game's Good campaign has a cooperative outing here. Moria is the opening mission. The Evil campaign starts at Isengard. Both eventually get around to Helm's Deep, where opinions on the ideal condition of the walls are likely to differ.\n\nThe co-op pages give those evenings a pleasant sense of continuity. Finish a mission and there's another to unlock. You can look up the community's clear times, see how many groups got through a particular mission and come back for a better personal best. There's even a chart showing how far people make it through each campaign. It takes a special kind of strategy enthusiast to find the fate of Middle-earth interesting as a series of attendance figures. The temptation to get one mission further is surprisingly strong.\n\nFor a less structured evening, open Custom Games and look for Custom Maps. Each of the three games has its own collection. The map cards tell you how many people can play and what sort of arrangement you're getting into. That little bit of information is especially valuable when two friends arrive together and a third says they'll be along in about twenty minutes.\n\nTake the first game's selection. The Last Survivor gives two to four people a cooperative tower survival challenge with several difficulty choices. Double Team Tower Wars accommodates the same head count for a competitive game. Get enough people together and the big battle on Pelennor Fields takes four to eight. A single extra person turning up can be an excellent excuse to change the entire plan for the evening.\n\nPick a map and the Arena uses the settings its author intended. You can invite friends directly into the queue. Once enough people have joined, there's an option to start. If nobody has a strong preference, let the Arena pick a random map or take a look at which games are already forming. The latter is particularly useful when the group consists of you and a hopeful message in a very quiet chat.\n\nThere's a serious competitive scene here too. A rank belongs to a particular combination of game, patch and mode. A record in one versus one on the first game's 2.22 patch tells you something quite specific about that player. Move over to The Rise of the Witch-king on 2.02 and there's a separate ladder with its own regulars. When somebody recommends a particular version, ask which queue they play in. You'll have a much easier time finding them.\n\nThat division matters when you're looking for a match on your own. A busy evening across the whole service can still leave a particular queue quiet. Check who's online and see what people are actually playing. The community Discord is another place to arrange something in advance, especially if your heart is set on a particular mod or team size.\n\nA defeat comes with a useful souvenir. Arena automatically uploads game replays. You can watch them in the client or download them from the site. Search by player name and narrow the results by game, version, match type and team size. It's quite possible to follow a single player's progress through a series of tournament games, then look up what they do in an ordinary quickmatch.\n\nTry picking one question before watching a replay. When did the other player find the money for that hero? Go back to the first few minutes and watch what they chose to build. Look for the moment you committed to a second expensive project of your own. A decision that felt inevitable halfway through a match can look rather extravagant when you know what's going to turn up at the gate.\n\nThe patch library helps with another familiar argument. Was that unit even available to that faction in the version you remember? Everyone can browse the rosters for heroes, units, buildings, upgrades and spells. Detailed numerical cards and full comparisons between versions are supporter features. The launcher, online play, ladders, replays and tournaments are free. Keep that distinction in mind if you're mainly coming here to study balance changes.\n\nFor the friend organizing Friday, the custom map browser might still be the biggest attraction. Send around a couple of names, agree on the game and find out who's interested in taking the same side. If everyone has a wonderful time, the next session practically arranges itself. If there are strong disagreements about exactly what happened at Helm's Deep, someone has been considerate enough to keep the recording.",
@@ -924,12 +1186,14 @@
           "Groups counting on an instant match in a niche queue"
         ],
         "qualityBar": {
-          "verdict": "An excellent starting point for a Middle-earth reunion on Windows. Pick a game and patch together, then let the map browser settle the evening’s plans.",
-          "lastVerified": "2026-12-16",
-          "genuinelyFree": true,
-          "finished": true,
+          "genuinelyFree": false,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "An excellent starting point for a Middle-earth reunion on Windows. Pick a game and patch together, then let the map browser settle the evening’s plans.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -937,16 +1201,27 @@
       "kind": "game",
       "key": "sandustry",
       "expected": {
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-08-26"
+        }
       },
       "set": {
         "qualityBar": {
-          "verdict": "Try the Sandustry demo for the moment your gold operation starts drinking the reservoir dry. Figuring out where the water went is half the fun of building this factory.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Try the Sandustry demo for the moment your gold operation starts drinking the reservoir dry. Figuring out where the water went is half the fun of building this factory.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -987,7 +1262,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": false,
+          "finished": false,
+          "activelyMaintained": false,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-12-07"
+        }
       },
       "set": {
         "longDescription": "Somewhere in the paperwork at the end of a Defilade match is an explanation for what happened to that village. You remember taking it. You remember looking away for about a minute. Now the other side owns it again. Press Analyse and you can follow the routes of the squads involved, check when the flag changed hands and read what the opposing computer general had in mind. The general has even left sticky notes.\n\nThat wonderfully nosy feature suits an RTS where everybody seems to have an opinion about their job. You give orders to groups of soldiers. The people in those groups make plenty of smaller decisions as the match runs. They find places to shelter, tend to injured companions and work out how to get them back. A few seconds spent watching one group can explain why the tidy arrangement you had in mind has come apart.\n\nWatch a medical team for a particularly good example. Two medics can carry a wounded soldier on a stretcher. If one medic dies, the survivor can put it down and drag the casualty. A rescue that goes wrong can prompt another soldier to try pulling someone back with a rope. By the time the camera returns to the group, several people may be tied up in the consequences of a single injury.\n\nRBGames gives you a lot of freedom over how much of this to see. Pull the camera all the way back and the whole map fits on screen. Nearby units collect into numbered symbols you can select together. Color shows the ground each side holds, with the brightest edge along the front. Smoke and fires are still visible out there. Move in close enough and you can hear individual voices calling for help.\n\nThe jump in scale can make a first match quite a handful. A small Skirmish is a good place to get acquainted. The single-player setup offers seats from one against one through three against three. Give yourself a computer teammate if you fancy some company. Each allied bot has its own people, bases and money. You get to see what someone else does with a share of the map while keeping charge of your own affairs.\n\nGive the opposing seat to Echelon, the default general in Skirmish and Frontlines at the Early Access launch. Echelon sends squads out in pairs and takes an interest in flags that change hands behind it. That last habit gives you something specific to look up in the report. Did the group that retook the village turn around to do it? Start at the moment the color changed and follow the lines back.\n\nThere’s a good evening of tinkering in those seats alone. Change the general in one seat and leave the others alone. Try DEM, another personality in the launch build. Or adjust AI Supply, which lets you vary how much support the computer gets. It’s worth keeping track of which setting you changed. Otherwise the next report may leave you wondering whether your new rival had a better idea or simply had more money to spend.\n\nFrontlines gives all this activity a longer stretch of time to unfold. RBGames puts a typical war at about an hour. Supplies arrive by lorry, the boundary between the sides shifts and a game begun at dusk can run into night. The map generator includes an Eastern Front Village setting with seven villages on Large and ten on Extra Large. Each gets a flag. That’s an ambitious number of little places to keep in your head.\n\nFor a single objective, pick Defend. You get a headquarters on a generated map and time to prepare before the waves arrive. Start Now lets an impatient group skip the wait. Big red arrows mark the direction each wave is coming from. In cooperative play everyone joins the west, and the game increases the strength of the waves as friends join. Agree on who gets to press Start Now before someone discovers the button.\n\nA December update gave this mode a lovely wrinkle. The geography can change during a wave. In version 0.1.242 the computer can lay a new bridge across a river, even on a map that already has a perfectly good crossing. From the second wave onward you might see an extra route appear well away from the first one. A familiar map can acquire a new connection just as you think you understand it.\n\nChanges to the scenery run deeper than that. Soldiers can occupy buildings and rooftops. Trees can still provide cover after they fall. Trenches have timber walls and plank floors, and parts of the line can collapse during a battle. Look back at a patch of ground you remember from the opening minutes and you may have to work out all over again where the people on it have gone.\n\nThere’s a human cost to the close view. Wounded soldiers cry out, bodies remain on the ground and the game depicts blood and prisoners. Anyone expecting the distance of a board game should know how much of the presentation depends on hearing and seeing individual casualties.\n\nDefilade entered paid Steam Early Access on December 15, 2026. A separate demo preceded it. The modes and report described here refer to the Early Access release and its first patches. The launch notes acknowledged crashes and long pauses when loading some matches. Lobby search arrived in an early update. Check the build your friends have before planning a multiplayer night, especially if someone installed the demo earlier.\n\nLeave a little time after the match for the individual portraits in the report. They show ranks and promotions alongside a record of where people fell. After an hour spent moving numbered symbols around ten villages, you can go back to one corner of the map and put faces to the group that held it. That’s a surprisingly personal way to end a very large game.",
@@ -1003,12 +1287,14 @@
           "Groups looking for a finished campaign"
         ],
         "qualityBar": {
-          "verdict": "Start with a small Skirmish and save time for the report. Reading the other general’s plans is a terrific reason to give this busy Early Access RTS a look.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": false,
-          "finished": true,
+          "finished": false,
           "activelyMaintained": false,
-          "highQuality": true
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Start with a small Skirmish and save time for the report. Reading the other general’s plans is a terrific reason to give this busy Early Access RTS a look.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -1052,7 +1338,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": true,
+          "finished": false,
+          "activelyMaintained": true,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-10-25"
+        }
       },
       "set": {
         "longDescription": "Six little chances to get out of trouble. That’s your allowance of chaff on a mission in Sky Lance. Spend one and take a quick look at the radar under your pilot’s portrait. Still red? Somewhere on that busy screen a guided missile has decided it likes you just fine.\n\nEagle Software has packed a surprising amount of cockpit business into a vertical arcade shooter. There’s an instrument that tilts as you bank, a sweeping radar display and a gauge for the strain of a maneuver. Even the afterburner gets a little light. Above all this, a portrait reminds you who agreed to fly the thing. There are three volunteers.\n\nRook gets the silver and blue jet, Kira flies the olive one and Blaze has a taste for crimson. Their aircraft handle differently, and each comes with its own regular fire and super bomb. Picking a pilot changes several things at once. A good way to get acquainted is to take each one over the opening stretch of mountains. Try making the same long sweep across the screen and see where you end up when you want to turn back.\n\nThink about which parts of the view you want to keep an eye on during that turn. Holding left or right takes the bank all the way to 45 degrees. The little attitude indicator mirrors it. Hold A and the plane keeps firing, leaving you free to concentrate on the movement. With a little practice the hands can take care of a familiar stretch while the eyes wander down to the instruments.\n\nB is the button that takes some getting used to. On its own it gives you afterburner. Add a direction and the plane has an opinion about what sort of stunt you ordered. Left and right give you a barrel roll. Up produces a high-G climb. Down sends you into a Split-S dive. A thumb still leaning on the stick from the last turn can make quite a difference to what happens next.\n\nThe other two face buttons draw on limited supplies. C handles the pilot’s super bomb. D spends a heavy missile. Press B and D together for chaff. That combination deserves a moment of attention on the controller you actually plan to use. PlayBound runs the arcade cartridge through the Geolith core in RetroArch, so the letters here refer to the Neo Geo controls. Check where those two buttons landed on your pad.\n\nHere’s the wrinkle with that red radar. Each time you release chaff, the game checks the guided missiles individually. One can follow a decoy while another stays interested in your plane. A red scope and the word LOCKED tell you there’s still a problem. A single release can have several different results at once, and there goes one of your six.\n\nThe odds change as the trip goes on. Later routes make it harder to shake a lock. Newer seekers start appearing on route four. Difficulty matters too, and the bosses are especially reluctant to be fooled on the standard setting. Anyone hoarding the entire supply for the big encounter at the end of a mission has an interesting decision to reconsider on the next flight.\n\nYou have plenty of time to form such habits. Sky Lance stretches across seven long routes. The mountains give way to a coast, followed by a convoy in a valley. Then comes the open sea. A forest outpost and an armored column stand between you and the final citadel. Watch the roads while there’s still land under the wings. There’s traffic down there. Out over the water the cast expands to include gunboats and submarines.\n\nEach route has three command targets along the way. Each gets escorts, a radar site and a smaller boss of its own. The display keeps track of your route and target, which is handy given how many encounters on a single flight have the trappings of a grand finale. When a smaller boss goes down its health bar disappears. The explosions can keep working their way along the wreck in a succession of smoke and shock rings.\n\nAfter the waves run out, the flight carries on into an open space at the end of the route. Eagle Software has given these meetings some wonderfully theatrical settings. There’s deep water for a warship and a stretch of empty desert for a tank fortress. A clearing in the forest and a plain of lava also get a turn. For the last boss the developers went with an entire castle.\n\nThe painted scenery does a lot of work here. Even a passing cloud has a small place in the history of the game. An early correction made the cloud overhead stay on course when the player banked. It’s easy to imagine how distracting it would be to have a cloud apparently taking steering instructions from the same stick.\n\nThat correction is part of the v2 preview in PlayBound. The cartridge came out with Eagle Software’s NeoGeoSDK 1.7.7 prerelease in October 2026. The two version numbers belong to different things. Sky Lance v2 kept the first public set’s gameplay and difficulty. Its big repair addressed a timing problem that could leave the aircraft and terrain black on some systems. The developers also moved important information inward for older television screens and gave enemy bullets priority when drawing a busy scene.\n\nPlayBound includes the open EagleBIOS with its arcade package. The release notes still describe v2 as unfinished, with physical arcade and console hardware awaiting confirmation. If you’re following development, check the suffix on the cartridge when comparing notes with another player.\n\nFor a first score challenge, pick one pilot and see how far you can get with enough attention left to read the target counter. Then swap pilots. The mountains will be familiar by now. The interesting question is whether you still want to turn in exactly the same place.",
@@ -1067,12 +1362,14 @@
           "Anyone who prefers a simple two-button shooter"
         ],
         "qualityBar": {
-          "verdict": "A promising Neo Geo preview with a busy cockpit and seven substantial routes. Give all three pilots a turn before settling on your favorite.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": true,
           "finished": false,
-          "activelyMaintained": false,
-          "highQuality": true
+          "activelyMaintained": true,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "A promising Neo Geo preview with a busy cockpit and seven substantial routes. Give all three pilots a turn before settling on your favorite.",
+          "lastVerified": "2026-12-16"
         }
       }
     },
@@ -1084,7 +1381,16 @@
         "whyWePickedIt": null,
         "bestFor": null,
         "notFor": null,
-        "qualityBar": null
+        "qualityBar": {
+          "genuinelyFree": true,
+          "finished": false,
+          "activelyMaintained": true,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "",
+          "lastVerified": "2026-08-14"
+        }
       },
       "set": {
         "longDescription": "In the first Grand Theft Auto there was a junction where a long vehicle could slow down for a red light, roll through it anyway and pick up speed on the other side. One of the people rebuilding the game spotted the quirk and wrote down the decision to leave it out. Somewhere a truck driver has finally run out of excuses.\n\nCarnage3D is an open source project led by codenamecpp that recreates the workings of the original top-down Grand Theft Auto. A surprising amount of the job involves teaching ordinary people how to get through a perfectly ordinary day. Somebody has to stop at the lights, leave room for cross traffic and find the road again after a collision. You can probably guess who’s going to make that last part difficult.\n\nThere’s an important bit of housekeeping before you head downtown. Carnage3D needs the original game’s data. The developers support files from the first GTA’s demo or the full game. If you’re setting up the engine yourself, you can point it to those resources with the -gtadata launch option. The choice of files determines where you can go. Keep that in mind if a friend seems to have a much more generous selection of cities.\n\nThe project’s December 11, 2026 Windows prerelease carries the tag test_4. Its city list gives the demo one destination, Liberty City. The full data adds San Andreas and Vice City. You’ll find familiar names like Gangsta Bang and Heist Almighty in the city definitions. The project is still in early development. A name in that list tells you very little about how much of a favorite mission is playable. For now, the streets themselves are the best reason to visit.\n\nStart on foot and take a moment to get your bearings. Left and right turn your character. Up runs forward and Down walks backward. A turn that leaves you facing the wrong way can send you jogging cheerfully away from the car you wanted. The same handful of keys takes on a second job when you get in. Up accelerates, Down reverses and the side arrows steer. Space gives you the handbrake.\n\nThe overhead view makes a small driving challenge easy to arrange. Pick a block with a couple of busy corners and try to get around it without touching another car. On the first trip, follow the flow and see where the queue forms. On the second, try to beat your time. A patch of pavement starts looking awfully convenient once the car ahead settles in for a long wait.\n\nThat detour has an audience. Pedestrians can panic and scream when a car comes up onto the pavement. Fences and posts have collision in this release, so a little strip of scenery can bring an ambitious shortcut to an abrupt end. A car knocked out of its lane will try to make its way back to the road. Leave a gap and you might find somebody else already has plans for it.\n\nThe traffic is young enough that you can see the work going on behind it. The contributor who brought over the basic movement code flagged some very specific things to watch for, including cars wobbling as they try to settle into the middle of a lane. Later changes added junction light cycles and rules for giving way. Sit near a crossing for a minute and you have a pretty good seat for watching those systems interact.\n\nThen try getting across town on something with two wheels. Riders can come off their bikes. Cars can sink in water. On foot, you can slide underneath a large vehicle or vault over a smaller car. Those details give the rows of little vehicles some welcome individuality. The size and shape of whatever happens to be passing can change the outcome of a very short journey.\n\nA second player gives the whole exercise a purpose. The project supports local split screen for up to four people. Its documented launch option for a pair is -numplayers 2. Agree on a meeting place, take separate vehicles and see who can get there with the least embarrassing story. Leave the other views visible and there’s a fair chance the room will already know exactly what happened at the last corner.\n\nYou can also share a ride. The default first player keyboard layout assigns Enter to getting in as the driver and F to joining as a passenger. On an Xbox-style pad those jobs go to X and A. Having a passenger along gives somebody the very important job of pointing out the turn you missed. There’s a separate input configuration template in the project for anyone sorting out who gets which controller.\n\nIf you’re curious about how much of a city lives in a few lines of text, have a look at the project’s city documentation. The development version describes how to weight the mix of cars on the road. Give taxis a weight of two and a little Bug a weight of one and the game favors taxis two to one between those models. One small edit could give a neighborhood a very different rush hour.\n\nThe same document explains where extra players go when a map supplies too few starting spots. They appear next to the first player. It even spells out which surfaces make a legal place to start. These are details from the development tree, so check the files that came with your build before editing anything.\n\nThere’s a peculiar pleasure in learning how much thought goes into keeping an old arcade city moving. Give the traffic a few minutes to go about its business. Then invite three friends to meet you at the same intersection and see how long the arrangements hold.",
@@ -1099,12 +1405,14 @@
           "Anyone expecting a standalone game with all the city files included"
         ],
         "qualityBar": {
-          "verdict": "Bring GTA 1 data and a little curiosity. Carnage3D makes a fascinating place to watch traffic, borrow a car and cause a small municipal crisis with friends.",
-          "lastVerified": "2026-12-16",
           "genuinelyFree": true,
           "finished": false,
-          "activelyMaintained": false,
-          "highQuality": false
+          "activelyMaintained": true,
+          "standsAlone": false,
+          "highQuality": false,
+          "wontDisappear": false,
+          "verdict": "Bring GTA 1 data and a little curiosity. Carnage3D makes a fascinating place to watch traffic, borrow a car and cause a small municipal crisis with friends.",
+          "lastVerified": "2026-12-16"
         }
       }
     }
