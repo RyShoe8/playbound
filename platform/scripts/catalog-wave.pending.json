@@ -1,4 +1,219 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review26-a",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "marble-blast",
+      "set": {
+        "coverImage": "https://images.igdb.com/igdb/image/upload/t_original/co5azg.jpg",
+        "screenshots": [
+          "https://images.igdb.com/igdb/image/upload/t_original/sciybo.jpg",
+          "https://images.igdb.com/igdb/image/upload/t_original/sciybp.jpg",
+          "https://images.igdb.com/igdb/image/upload/t_original/sciybq.jpg"
+        ],
+        "hardwareRequirements.min": {
+          "os": [
+            "windows"
+          ],
+          "cpuText": "Pentium II 400 MHz",
+          "gpuText": "OpenGL or DirectX compatible 3D accelerator",
+          "notes": "Original Windows 98 release minimums. 64 MB RAM and DirectX-compatible sound. Source: https://www.pcgamingwiki.com/wiki/Marble_Blast_Gold"
+        },
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://raw.githubusercontent.com/Whirligig231/quaternion/master/readme.txt",
+              "sourceLabel": "Marble Blast Gold Windows readme",
+              "bindings": [
+                {
+                  "action": "Roll forward / back",
+                  "input": "W / S",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Roll left / right",
+                  "input": "A / D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Use power-up",
+                  "input": "Left mouse",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Turn camera",
+                  "input": "Mouse or arrow keys",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Free look",
+                  "input": "Right mouse",
+                  "group": "Camera"
+                }
+              ]
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "sourceUrl": "https://raw.githubusercontent.com/Whirligig231/quaternion/master/readme.txt",
+              "sourceLabel": "GarageGames Windows gamepad instructions",
+              "bindings": [
+                {
+                  "action": "Jump and use power-ups",
+                  "input": "Trigger buttons",
+                  "group": "Movement"
+                }
+              ],
+              "notes": "Open the console with ~, enter enableJoystick(); and press Enter. Close it with ~. The original layout targets the WingMan RumblePad. Other dual-stick pads can vary. Use disableJoystick(); to switch it off."
+            }
+          ]
+        }
+      },
+      "expected": {
+        "coverImage": null,
+        "screenshots": null,
+        "hardwareRequirements.min": null,
+        "controls": null
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tribes-games",
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jetpack",
+                  "input": "Right mouse",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Observer options",
+                  "input": "Tab",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Talk to everyone",
+                  "input": "T",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Talk to your team",
+                  "input": "Y",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Voice menu",
+                  "input": "V",
+                  "group": "Multiplayer"
+                }
+              ],
+              "sourceUrl": "https://wiki.tribesdepot.com/wiki/Starsiege%3A_Tribes/GriBBsY%27s_Beginner%27s_Guide_to_Tribes",
+              "sourceLabel": "Tribes Depot | Starsiege: Tribes beginner’s guide",
+              "notes": "Original Starsiege: Tribes only. Tap jump before you fire the jets to get more height. Later games and custom configurations use different layouts."
+            }
+          ]
+        }
+      },
+      "expected": {
+        "controls": null
+      }
+    },
+    {
+      "kind": "game",
+      "key": "meteorite",
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "verified": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W, A, S, D / Arrow keys",
+                "group": "Movement"
+              },
+              {
+                "action": "Aim / fire",
+                "input": "Mouse / Left Mouse",
+                "group": "Combat"
+              },
+              {
+                "action": "Interact",
+                "input": "E / Space",
+                "group": "Interaction"
+              },
+              {
+                "action": "Pause / back",
+                "input": "Esc",
+                "group": "Interface"
+              }
+            ]
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "D-pad",
+                "group": "Movement"
+              }
+            ],
+            "sourceUrl": "https://github.com/Bauxitedev/meteorite/blob/master/project.godot#L56-L82",
+            "sourceLabel": "Meteorite | Godot input configuration",
+            "notes": "Partial support only. Use the first pad for movement and keep a mouse handy for aiming and firing."
+          }
+        ]
+      },
+      "expected": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "verified": true,
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W, A, S, D / Arrow keys",
+                "group": "Movement"
+              },
+              {
+                "action": "Aim / fire",
+                "input": "Mouse / Left Mouse",
+                "group": "Combat"
+              },
+              {
+                "action": "Interact",
+                "input": "E / Space",
+                "group": "Interaction"
+              },
+              {
+                "action": "Pause / back",
+                "input": "Esc",
+                "group": "Interface"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }
