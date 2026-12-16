@@ -1,5 +1,5 @@
 {
-  "id": "catalog-review26-a",
+  "id": "catalog-review26-b",
   "operations": [
     {
       "kind": "game",
@@ -11,14 +11,6 @@
           "https://images.igdb.com/igdb/image/upload/t_original/sciybp.jpg",
           "https://images.igdb.com/igdb/image/upload/t_original/sciybq.jpg"
         ],
-        "hardwareRequirements.min": {
-          "os": [
-            "windows"
-          ],
-          "cpuText": "Pentium II 400 MHz",
-          "gpuText": "OpenGL or DirectX compatible 3D accelerator",
-          "notes": "Original Windows 98 release minimums. 64 MB RAM and DirectX-compatible sound. Source: https://www.pcgamingwiki.com/wiki/Marble_Blast_Gold"
-        },
         "controls": {
           "schemes": [
             {
@@ -74,13 +66,23 @@
               "notes": "Open the console with ~, enter enableJoystick(); and press Enter. Close it with ~. The original layout targets the WingMan RumblePad. Other dual-stick pads can vary. Use disableJoystick(); to switch it off."
             }
           ]
+        },
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows"
+            ],
+            "cpuText": "Pentium II 400 MHz",
+            "gpuText": "OpenGL or DirectX compatible 3D accelerator",
+            "notes": "Original Windows 98 release minimums. 64 MB RAM and DirectX-compatible sound. Source: https://www.pcgamingwiki.com/wiki/Marble_Blast_Gold"
+          }
         }
       },
       "expected": {
         "coverImage": null,
         "screenshots": null,
-        "hardwareRequirements.min": null,
-        "controls": null
+        "controls": null,
+        "hardwareRequirements": null
       }
     },
     {
