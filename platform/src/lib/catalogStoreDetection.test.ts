@@ -20,6 +20,28 @@ describe("store detection on external catalog records", () => {
       expect(read(slug)).toMatchObject({ steamAppId, url: recipe.url });
       expect(read(slug, { steamAppId: "77" })?.steamAppId).toBe("77");
     });
+  it.each(["all-walls-must-fall","core-keeper","defilade","descent","dont-starve-together","dr-langeskov-the-tiger-and-the-terribly-cursed-emerald-a-whirlwind-heist","fountains","loria","lovers-in-a-dangerous-spacetime","monday-night-combat","party-jousting","relic-hunters-zero-remix","starbound","stardew-valley","sudden-strike-2-gold","terraria","terror-of-hemasaurus","the-forgotten-city","ultimate-chicken-horse","umamusume-pretty-derby","verde-station","x-com-ufo-defense"])("provides a client manifest for %s", slug => {
+    const game = toGame({ slug, title: slug, platforms: ["Windows"], launchMethods: ["install"] });
+    expect(game.launcherInstall?.steamAppId).toMatch(/^\d+$/);
+    if (slug === "relic-hunters-zero-remix" || slug === "lovers-in-a-dangerous-spacetime") {
+      expect(game.launcherInstall?.url).toMatch(/gog/);
+      expect(game.launcherInstall?.knownExePaths?.length).toBeGreaterThan(0);
+      return;
+    }
+    expect(game.launcherInstall?.url).toContain("/app/" + game.launcherInstall?.steamAppId + "/");
+  });
+  it("respects platform boundaries, disabled installs and conflicting IDs", () => {
+    const doc = { slug: "party-jousting", title: "Party Jousting", platforms: ["Windows"] };
+    expect(toGame({ ...doc, platforms: ["macOS"] }).launcherInstall?.steamAppId).toBeFalsy();
+    expect(toGame({ ...doc, steamAppId: "123" }).launcherInstall?.steamAppId).toBeFalsy();
+    expect(toGame({ ...doc, launcherInstall: { enabled: false } }).launcherInstall?.enabled).toBeFalsy();
+    expect(toGame({ ...doc, launchMethods: ["browser"] }).launcherInstall?.steamAppId).toBeFalsy();
+  });
+  it("keeps GOG purchase pages while detecting the Steam alternative", () => {
+    const website = "https://www.gog.com/en/game/xcom_ufo_defense";
+    expect(toGame({ slug: "x-com-ufo-defense", title: "X-COM", platforms: ["Windows"], website }).launcherInstall)
+      .toMatchObject({ url: website, steamAppId: "7760" });
+  });
   it("never borrows a PC app ID for mobile", () => {
     expect(read("warframe-mobile")?.steamAppId).toBeFalsy();
   });

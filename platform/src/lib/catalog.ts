@@ -51,6 +51,41 @@ const externalSteamClients = new Map([
   ["necesse", "1169040"],
 ]);
 
+// Explicit retail clients, independent of popularity IDs and server tools.
+// The fallback only applies where the store ships every listed desktop build.
+const retailClients = new Map<string, { id: string; systems: string[] }>([
+  ["all-walls-must-fall", "628290", "windows macos linux"],
+  ["core-keeper", "1621690", "windows linux"],
+  ["defilade", "5246700", "windows macos"],
+  ["descent", "273570", "windows macos linux"],
+  ["dont-starve-together", "322330", "windows macos linux"],
+  ["dr-langeskov-the-tiger-and-the-terribly-cursed-emerald-a-whirlwind-heist", "409160", "windows macos"],
+  ["fountains", "1841240", "windows macos linux"],
+  ["loria", "946660", "windows macos linux"],
+  ["lovers-in-a-dangerous-spacetime", "252110", "windows macos linux"],
+  ["monday-night-combat", "63200", "windows"],
+  ["party-jousting", "437900", "windows"],
+  ["relic-hunters-zero-remix", "382490", "windows macos linux"],
+  ["starbound", "211820", "windows macos linux"],
+  ["stardew-valley", "413150", "windows macos linux"],
+  ["sudden-strike-2-gold", "612520", "windows"],
+  ["terraria", "105600", "windows macos linux"],
+  ["terror-of-hemasaurus", "1016180", "windows"],
+  ["the-forgotten-city", "874260", "windows"],
+  ["ultimate-chicken-horse", "386940", "windows macos linux"],
+  ["umamusume-pretty-derby", "3224770", "windows"],
+  ["verde-station", "324120", "windows macos linux"],
+  ["x-com-ufo-defense", "7760", "windows"],
+].map(([slug, id, systems]) => [slug, { id, systems: systems.split(" ") }] as const));
+
+function retailClient(game: Game) {
+  const client = retailClients.get(game.slug);
+  if (!client || (game.steamAppId && String(game.steamAppId) !== client.id)) return;
+  const desktop = game.platforms.map(p => p.toLowerCase().replace(/^(mac|os x)$/, "macos"))
+    .filter(p => ["windows", "macos", "linux"].includes(p));
+  if (desktop.length && desktop.every(p => client.systems.includes(p))) return client;
+}
+
 function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
   const fromDoc = doc?.launcherInstall as LauncherInstall | null | undefined;
   const seed = seedBySlug.get(game.slug)?.launcherInstall || launcherInstallBySlug[game.slug];
@@ -63,7 +98,7 @@ function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
           seed.knownExePaths?.length && seed.knownExePaths.every(name => /^[a-z0-9_. -]+\.exe$/i.test(name))) {
         merged.knownExePaths = [...seed.knownExePaths];
       }
-      const steamId = externalSteamClients.get(game.slug);
+      const steamId = externalSteamClients.get(game.slug) ?? retailClient(game)?.id;
       if (steamId && !merged.steamAppId && (!game.steamAppId || String(game.steamAppId) === steamId) &&
           !/^(?:steam:|https?:\/\/store\.steampowered\.com\/app\/)/i.test(merged.url ?? "")) {
         merged.steamAppId = steamId;
@@ -192,7 +227,21 @@ function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
     }
     return { ...game, launcherInstall: merged };
   }
-  if (seed) return repairControllerClaims(repairBrowserOnlyFromSeed({ ...game, launcherInstall: withStoredLauncherFixes(seed, fromDoc) }));
+  const client = retailClient(game);
+  if (seed) {
+    const recipe = withStoredLauncherFixes(seed, fromDoc);
+    const launcherInstall = client && recipe.kind === "external" && !recipe.steamAppId &&
+      /^(?:goggalaxy:|https:\/\/(?:www\.)?gog\.com\/)/i.test(recipe.url ?? "")
+      ? { ...recipe, steamAppId: client.id } : recipe;
+    return repairControllerClaims(repairBrowserOnlyFromSeed({ ...game, launcherInstall }));
+  }
+  if (client && !fromDoc?.kind && fromDoc?.enabled !== false && game.launchMethods.includes("install")) {
+    const url = /^https:\/\/(?:www\.)?gog\.com\/(?:[a-z-]+\/)?game\/[\w-]+/i.test(game.website)
+      ? game.website : "https://store.steampowered.com/app/" + client.id + "/";
+    return { ...game, launcherInstall: withStoredLauncherFixes({
+      enabled: true, kind: "external", url, steamAppId: client.id,
+    }, fromDoc) };
+  }
   return repairControllerClaims(repairBrowserOnlyFromSeed(game));
 }
 

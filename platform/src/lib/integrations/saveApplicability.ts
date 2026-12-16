@@ -42,10 +42,24 @@ const accountProgress = new Set([
   "the-spike-cross",
   "rainbow-six-siege",
   "warframe-mobile",
-  "where-winds-meet"
+  "where-winds-meet",
+  // Confirmed account/server progression in the edition research notes
+  // for these clients. Never sync tokens, identity keys or preferences.
+  "everquest",
+  "old-school-runescape",
+  "space-station-14",
+  "star-wars-galaxies",
+  "valorant",
+  "war-thunder",
+  "wolfenstein-enemy-territory",
+  // https://www.warframe.com/en/crossprogression
+  "warframe",
+  // https://www.marvelrivals.com/announcements/20250924/40955_1261246.html
+  "marvel-rivals",
 ]);
 const sessionOnly = new Set([
   "8bit-killer",
+  "mrboom",
   "red-eclipse",
   "regular-human-basketball",
   "renegade-x",
@@ -53,6 +67,9 @@ const sessionOnly = new Set([
 ]);
 
 export function saveExclusion(slug: string): string | null {
+  if (slug === "pixreveal" || slug === "gamebuddies-io") {
+    return "Browser play uses browser or provider storage, outside launcher file sync.";
+  }
   if (accountProgress.has(slug)) return "Progress belongs to the account or server. No client world to sync.";
   if (sessionOnly.has(slug)) return "No persistent player progress to back up.";
   return null;
