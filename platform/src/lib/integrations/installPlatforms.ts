@@ -90,6 +90,20 @@ function present(value: string | null | undefined): boolean {
   return Boolean(value && String(value).trim());
 }
 
+// A real executable hint or Steam ID cannot repair a placeholder handoff.
+// Keep store protocol links valid and check the selected platform separately.
+function hasDestination(value: string | null | undefined): boolean {
+  if (!value?.trim()) return false;
+  try {
+    const url = new URL(value);
+    if (!["https:", "http:", "steam:", "goggalaxy:", "com.epicgames.launcher:", "roblox:"].includes(url.protocol)) return false;
+    const host = url.hostname.toLowerCase().replace(/\.$/, "");
+    return Boolean(host) && !/(^|\.)example\.(com|net|org)$/.test(host);
+  } catch {
+    return false;
+  }
+}
+
 /** What one recipe offers on one desktop platform. */
 export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform: "windows" | "macos" | "linux"): Verdict | null {
   if (!recipe || recipe.enabled === false || !recipe.kind) return null;
@@ -102,7 +116,7 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
     return { status: "live", detail: "Install through Flathub; requires Flatpak. Detects existing packages and preserves saved data on uninstall" };
   }
   if (kind === "external") {
-    if (!present(recipe.url)) return { status: "failed", detail: "External install has no destination" };
+    if (!hasDestination(recipe.url)) return { status: "failed", detail: "External install needs a real store or publisher URL" };
     const steam = /^\d+$/.test(recipe.steamAppId ?? "") ||
       /^https?:\/\/store\.steampowered\.com\/app\/\d+(?:\/|$)/i.test(recipe.url ?? "") ||
       /^steam:\/\/(?:install|store|run|rungameid)\/\d+/i.test(recipe.url ?? "");
@@ -119,7 +133,7 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
 
   if (platform === "windows") {
     if (FILE_KINDS.has(kind)) {
-      return present(recipe.url)
+      return hasDestination(recipe.url)
         ? { status: "live", detail: `${kind} download` }
         : { status: "failed", detail: `${kind} recipe has no Windows URL` };
     }
@@ -129,7 +143,7 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
         : { status: "failed", detail: "GitHub recipe has no repo" };
     }
     if (kind === "itch-zip") {
-      return present(recipe.url) || present(recipe.uploadId)
+      return hasDestination(recipe.url) || present(recipe.uploadId)
         ? { status: "live", detail: "itch.io download" }
         : { status: "failed", detail: "itch recipe has no page or upload ID" };
     }
@@ -141,6 +155,7 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   const osUrl = platform === "macos" ? recipe.urlMac || recipe.urlMacX64 : recipe.urlLinux || recipe.urlLinuxArm64;
   const osPattern = platform === "macos" ? recipe.assetPatternMac : recipe.assetPatternLinux;
   const label = INSTALL_PLATFORM_LABELS[platform];
+  if (present(osUrl) && !hasDestination(osUrl)) return { status: "failed", detail: "Replace the platform download placeholder URL" };
   if (present(osUrl)) {
     if (platform === "linux" && /^https:\/\/packages\.debian\.org\/stable\/[a-z0-9][a-z0-9+.-]{1,79}$/.test(osUrl!)) {
       return { status: "live", detail: "Debian/Ubuntu package installation with system authentication; other distributions require their software manager and Locate" };
@@ -151,14 +166,14 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
       ? { status: "live", detail: `Windows package through ${runtime.preferredRunners.join(" / ")}; a compatible runner must be installed` }
       : { status: "live", detail: `${label} download` };
   }
-  if (recipe.needsDosBox && kind === "direct-zip" && present(recipe.url)) {
+  if (recipe.needsDosBox && kind === "direct-zip" && hasDestination(recipe.url)) {
     return { status: "live", detail: "Shared DOS game package; launched through managed DOSBox" };
   }
   // These file formats have concrete managed RetroArch cores on all desktops.
   // Do not infer an emulator from a generic ZIP or a fuzzy executable hint.
   const retroImage = /\.(?:adf|neo|gb|gbc|gba|nes|sfc|smc|gen)$/i;
   const imageTarget = [recipe.fileName, ...(recipe.knownExePaths ?? [])].some((p) => p && retroImage.test(p));
-  if (imageTarget && ["direct-zip", "direct-7z", "itch-zip"].includes(kind) && present(recipe.url)) {
+  if (imageTarget && ["direct-zip", "direct-7z", "itch-zip"].includes(kind) && hasDestination(recipe.url)) {
     return { status: "live", detail: "Shared game image; launched through managed RetroArch" };
   }
   if (kind === "github-jar" && present(recipe.repo)) return { status: "live", detail: "Java build runs on every OS" };
@@ -197,8 +212,8 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     }
     if (platform === "android" || platform === "ios") {
       const url = platform === "android" ? game.androidStoreUrl : game.iosStoreUrl;
-      const store = present(url) || editionsFor(platform).some((e) => e.installMethod === "mobile_store" && present(platform === "android" ? e.installConfig?.mobile_store?.androidUrl : e.installConfig?.mobile_store?.iosUrl));
-      if (!store && present(game.website) && (game.launchMethods ?? []).includes("browser")) {
+      const store = hasDestination(url) || editionsFor(platform).some((e) => e.installMethod === "mobile_store" && hasDestination(platform === "android" ? e.installConfig?.mobile_store?.androidUrl : e.installConfig?.mobile_store?.iosUrl));
+      if (!store && hasDestination(game.website) && (game.launchMethods ?? []).includes("browser")) {
         return { platform, status: "live", detail: "Browser play; no mobile-store installation required", source: "launchMethods / website" };
       }
       return store
@@ -210,7 +225,7 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     const candidates: Array<Verdict & { source: string }> = [];
     // The install endpoint falls back to an external publisher/store handoff.
     // Keep explicit disabled recipes disabled, just as the endpoint does.
-    const effectiveRecipe = game.launcherInstall ?? (present(game.website)
+    const effectiveRecipe = game.launcherInstall ?? (hasDestination(game.website)
       ? { enabled: true, kind: "external", url: game.website } : null);
     const fromGame = desktopRecipeVerdict(effectiveRecipe, platform);
     if (fromGame) candidates.push({ ...fromGame, source: game.launcherInstall ? "launcherInstall" : "website install fallback" });
@@ -229,7 +244,7 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
       if (edition.installMethod === "official_download") {
         const od = edition.installConfig?.official_download;
         const url = od?.platformUrls?.[platform] ?? (platform === "windows" ? od?.url : undefined);
-        if (present(url)) candidates.push({ status: "live", detail: `Official download (${edition.name} edition)`, source: "edition installConfig" });
+        if (hasDestination(url)) candidates.push({ status: "live", detail: `Official download (${edition.name} edition)`, source: "edition installConfig" });
       }
     }
     const pick = best(candidates);

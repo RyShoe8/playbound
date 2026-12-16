@@ -13,10 +13,10 @@ describe("checkInstallPlatforms", () => {
     expect(desktopRecipeVerdict(recipe, "windows")?.detail).toBe("direct-installer download");
   });
   it("labels Linux Flathub packages with their prerequisite", () => {
-    expect(desktopRecipeVerdict({ kind: "direct-installer", url: "https://example.com/setup.exe", urlLinux: "https://dl.flathub.org/repo/appstream/org.hedgewars.Hedgewars.flatpakref" }, "linux")?.detail).toContain("requires Flatpak");
+    expect(desktopRecipeVerdict({ kind: "direct-installer", url: "https://publisher.example/setup.exe", urlLinux: "https://dl.flathub.org/repo/appstream/org.hedgewars.Hedgewars.flatpakref" }, "linux")?.detail).toContain("requires Flatpak");
   });
   it("recognizes mobile browser games without inventing store installations", () => {
-    const game = { platforms: ["Android", "iOS"], website: "https://example.com/play", launchMethods: ["browser", "install"] };
+    const game = { platforms: ["Android", "iOS"], website: "https://publisher.example/play", launchMethods: ["browser", "install"] };
     expect(checkInstallPlatforms(game).map((r) => r.status)).toEqual(["live", "live"]);
     expect(checkInstallPlatforms({ ...game, website: "" }).every((r) => r.status === "failed")).toBe(true);
   });
@@ -28,7 +28,7 @@ describe("checkInstallPlatforms", () => {
   });
 
   it("recognizes shared DOS data but not a Windows installer that declares DOSBox", () => {
-    const recipe = { kind: "direct-zip", needsDosBox: true, url: "https://example.com/dos.zip" };
+    const recipe = { kind: "direct-zip", needsDosBox: true, url: "https://publisher.example/dos.zip" };
     expect(desktopRecipeVerdict(recipe, "macos")?.status).toBe("live");
     expect(desktopRecipeVerdict(recipe, "linux")?.status).toBe("live");
     expect(desktopRecipeVerdict({ ...recipe, kind: "direct-installer" }, "linux")?.status).toBe("failed");
@@ -36,12 +36,12 @@ describe("checkInstallPlatforms", () => {
 
   it("recognizes configured emulator images without treating arbitrary ZIPs as ROMs", () => {
     expect(desktopRecipeVerdict({ kind: "itch-zip", url: "https://example.itch.io/game", fileName: "game.adf" }, "linux")?.status).toBe("live");
-    expect(desktopRecipeVerdict({ kind: "direct-zip", url: "https://example.com/game.zip", knownExePaths: ["game.neo"] }, "macos")?.status).toBe("live");
-    expect(desktopRecipeVerdict({ kind: "direct-zip", url: "https://example.com/game.zip", exeHint: "game.neo|game.exe" }, "macos")?.status).toBe("failed");
+    expect(desktopRecipeVerdict({ kind: "direct-zip", url: "https://publisher.example/game.zip", knownExePaths: ["game.neo"] }, "macos")?.status).toBe("live");
+    expect(desktopRecipeVerdict({ kind: "direct-zip", url: "https://publisher.example/game.zip", exeHint: "game.neo|game.exe" }, "macos")?.status).toBe("failed");
   });
 
   it("labels an explicit Windows compatibility route without claiming a native build", () => {
-    const verdict = desktopRecipeVerdict({ kind: "direct-zip", url: "https://example.com/windows.zip", urlLinux: "https://example.com/windows.zip", fixes: { compatibility: { linux: { preferredRunners: ["proton", "wine"] } } } }, "linux");
+    const verdict = desktopRecipeVerdict({ kind: "direct-zip", url: "https://publisher.example/windows.zip", urlLinux: "https://publisher.example/windows.zip", fixes: { compatibility: { linux: { preferredRunners: ["proton", "wine"] } } } }, "linux");
     expect(verdict?.status).toBe("live");
     expect(verdict?.detail).toContain("compatible runner must be installed");
   });
@@ -139,5 +139,15 @@ describe("checkInstallPlatforms", () => {
 it("uses an explicit Linux Flatpak before the base Windows store handoff", () => {
   const recipe = { kind: "external", url: "https://example.org/", urlLinux:"https://dl.flathub.org/repo/appstream/org.srb2.SRB2.flatpakref" };
   expect(desktopRecipeVerdict(recipe, "linux")?.detail).toContain("Flatpak");
-  expect(desktopRecipeVerdict(recipe, "windows")?.status).toBe("todo");
+  expect(desktopRecipeVerdict(recipe, "windows")?.status).toBe("failed");
+});
+
+it("rejects placeholder handoffs even when an executable hint or Steam ID is set", () => {
+  const external = { kind: "external", steamAppId: "63200", exeHint: "mnc.exe" };
+  for (const url of ["https://example.com", "https://www.EXAMPLE.net./demo", "invalid", "javascript:void(0)", "file:///tmp/setup"]) {
+    expect(desktopRecipeVerdict({ ...external, url }, "windows")?.status).toBe("failed");
+  }
+  expect(desktopRecipeVerdict({ ...external, url: "steam://install/63200" }, "windows")?.status).toBe("live");
+  const game = { platforms: ["Windows"], launcherInstall: { ...external, url: "https://example.com/" } };
+  expect(checkInstallPlatforms(game, [{ name: "Steam", installMethod: "steam", installConfig: { steam: { appId: "63200" } } }])[0].source).toBe("edition installConfig.steam");
 });
