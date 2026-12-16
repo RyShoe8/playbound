@@ -24,16 +24,6 @@
     ],
     "notice": "Windows save slots in ProjectDisco. Graphics and input configuration stay local."
   },
-  "unfortunate-spacemen": {
-    "win32": "%LOCALAPPDATA%/UnfortunateSpacemen/Saved/SaveGames",
-    "files": [
-      "PlayerProgression_*.sav",
-      "Spaceman_Customization_*.sav",
-      "MonsterLoadout*.sav",
-      "SpacemanLoadout*.sav"
-    ],
-    "notice": "Local progression, customization and loadouts. Online account data and keyboard bindings are separate."
-  },
   "the-forgotten-city": {
     "win32": "%LOCALAPPDATA%/ModernStoryteller01/Saved/SaveGames",
     "files": [

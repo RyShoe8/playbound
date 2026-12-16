@@ -11,7 +11,6 @@ const examples = {
   "lovers-in-a-dangerous-spacetime": [["save.dat"],"settings.dat"],
   "valheim": [["worlds_local/Test.db","worlds_local/Test.fwl","worlds_local/Test/Test_main.db2","worlds_local/Test/1.chunk","characters_local/Viking.fch"],"characters_cloud/Other.fch"],
   "all-walls-must-fall": [["run.sav"],"config.ini"],
-  "unfortunate-spacemen": [["PlayerProgression_1.sav","Spaceman_Customization_1.sav","MonsterLoadout1.sav","SpacemanLoadout2.sav"],"DefaultInput.ini"],
   "the-forgotten-city": [["Profile.sav","slot1.sav"],"settings.ini"],
   "terror-of-hemasaurus": [["data.sav"],"other.sav"],
   "moonring": [["player.sav","game.sav","map/level.dat"],"../moonring_options.sav"],

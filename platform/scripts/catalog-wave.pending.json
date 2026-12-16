@@ -1,4 +1,336 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-control-guides-20261216",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "city-of-heroes-homecoming",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "sourceUrl": "https://homecoming.wiki/wiki/Options_Window",
+              "sourceLabel": "Homecoming Wiki",
+              "notes": "These are Modern defaults. Check Options > Keymapping if you came back with a Classic profile.",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move forward with camera",
+                  "input": "W"
+                },
+                {
+                  "action": "Back up",
+                  "input": "S"
+                },
+                {
+                  "action": "Strafe left or right",
+                  "input": "A / D"
+                },
+                {
+                  "action": "Turn left or right",
+                  "input": "Q / E"
+                },
+                {
+                  "action": "Jump or fly up",
+                  "input": "Space"
+                },
+                {
+                  "action": "Descend in flight",
+                  "input": "X"
+                },
+                {
+                  "action": "Follow target",
+                  "input": "F"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "theotown",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "sourceUrl": "https://store.steampowered.com/news/posts/?appids=1084020&enddate=1559990297&feed=steam_community_announcements",
+              "sourceLabel": "TheoTown keyboard and mouse update",
+              "notes": "Building a whole neighborhood? Cycle through the toolbar with Tab while keeping the map centered on your block.",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Scroll map",
+                  "input": "W A S D / Arrow keys"
+                },
+                {
+                  "action": "Rotate view",
+                  "input": "Q / E"
+                },
+                {
+                  "action": "Zoom in or out",
+                  "input": "Page Up / Page Down"
+                },
+                {
+                  "action": "Minimap",
+                  "input": "M"
+                },
+                {
+                  "action": "Simulation speed",
+                  "input": "1 to 5"
+                },
+                {
+                  "action": "Budget",
+                  "input": "0"
+                },
+                {
+                  "action": "Next tool",
+                  "input": "Tab"
+                },
+                {
+                  "action": "Previous tool",
+                  "input": "Shift + Tab"
+                },
+                {
+                  "action": "Deletion selector",
+                  "input": "Delete"
+                },
+                {
+                  "action": "Game menu",
+                  "input": "Esc"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pokemmo",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "sourceUrl": "https://defkey.com/poke-mmo-shortcuts",
+              "sourceLabel": "PokeMMO keyboard shortcuts",
+              "notes": "A and B refer to handheld buttons. On the default PC layout, use Z to talk and X to back out.",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Walk",
+                  "input": "Arrow keys"
+                },
+                {
+                  "action": "Confirm or interact (A)",
+                  "input": "Z"
+                },
+                {
+                  "action": "Back or cancel (B)",
+                  "input": "X"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "regular-human-basketball",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "sourceUrl": "https://steamcommunity.com/app/661940/discussions/0/1746720717331497566/",
+              "sourceLabel": "Powerhoof developer keyboard layouts",
+              "notes": "Each player gets one set of directional keys. Try WASD and the arrows first. If someone stops moving when everyone presses a key, connect a second keyboard or controller.",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Arrow layout",
+                  "input": "Arrow keys"
+                },
+                {
+                  "action": "Letter layout",
+                  "input": "W A S D"
+                },
+                {
+                  "action": "Alternate letter layout",
+                  "input": "U H J K"
+                },
+                {
+                  "action": "Number pad layout",
+                  "input": "Numpad"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ultimate-chicken-horse",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "sourceUrl": "https://www.trueachievements.com/game/ultimate-chicken-horse/walkthrough/2",
+              "sourceLabel": "Ultimate Chicken Horse Xbox controls",
+              "notes": "Xbox labels. Hold sprint into the jump when a gap looks just a little too wide.",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Jump",
+                  "input": "A"
+                },
+                {
+                  "action": "Sprint",
+                  "input": "X / RT"
+                },
+                {
+                  "action": "Select a piece",
+                  "input": "A"
+                }
+              ]
+            },
+            {
+              "scheme": "keyboard",
+              "sourceUrl": "https://cleverendeavourgames.freshdesk.com/support/solutions/articles/32000028882-all-game-controls",
+              "sourceLabel": "Clever Endeavour controls",
+              "notes": "These keys cover a running jump. Check the control diagram for block rotation and alternate layouts.",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Jump",
+                  "input": "Space"
+                },
+                {
+                  "action": "Sprint",
+                  "input": "Shift"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "no-one-lives-forever-browser",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "sourceUrl": "https://playnolf.com/",
+              "sourceLabel": "No One Lives Forever browser port",
+              "notes": "Click inside the game to focus it. Pause and open Controls > Customize to change the layout.",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "W A S D"
+                },
+                {
+                  "action": "Look",
+                  "input": "Mouse"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space"
+                },
+                {
+                  "action": "Use",
+                  "input": "E / Right mouse"
+                },
+                {
+                  "action": "Pause",
+                  "input": "Esc"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "baseball-9",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "touch",
+              "sourceUrl": "https://baseball9.io/",
+              "sourceLabel": "Baseball 9 touch controls",
+              "notes": "Pick the kind of hit before the pitch. Once the ball leaves the pitcher's hand, timing the swing is up to you.",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Choose a batting approach",
+                  "input": "Tap Contact, Power, L-Bunt or R-Bunt"
+                },
+                {
+                  "action": "Swing",
+                  "input": "Tap Swing as the pitch arrives"
+                },
+                {
+                  "action": "Choose a pitch",
+                  "input": "Tap Pitch and select a pitch type"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-jedi-knight-jedi-academy",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "no-more-room-in-hell",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    }
+  ]
 }
