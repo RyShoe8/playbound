@@ -1,4 +1,222 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review32-a",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "robo-army",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "NeoGeo.exe",
+                  "child": "Data",
+                  "maxParents": 0
+                },
+                "files": [
+                  "~savegame.bin",
+                  "~localsav.bin"
+                ],
+                "notice": "Native GOG NeoGeo.exe build 57061954389548930 only. Opaque native progress/local-save payloads may include packed game options. Data/~options.bin and account/client files excluded. Default executable working directory required. Managed RetroArch/FBNeo is a different runtime and is not covered."
+              },
+              "verified": "GOG depot metadata matches the Super Sidekicks NeoGeo.exe SHA-256 adb7d6b84844f3a8abd052e14afd012b84d3e102373dad756bc23a0b260548a5. See cloud-completion-J research for loader paths. Synthetic filtered restore and undo tested. No gameplay test."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ninja-masters-haoh-ninpo-cho",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "NeoGeo.exe",
+                  "child": "Data",
+                  "maxParents": 0
+                },
+                "files": [
+                  "~savegame.bin",
+                  "~localsav.bin"
+                ],
+                "notice": "Native GOG NeoGeo.exe build 57062047283944245 only. Opaque native progress/local-save payloads may include packed game options. Data/~options.bin and account/client files excluded. Default executable working directory required. Managed RetroArch/FBNeo is a different runtime and is not covered."
+              },
+              "verified": "GOG depot metadata matches the Super Sidekicks NeoGeo.exe SHA-256 adb7d6b84844f3a8abd052e14afd012b84d3e102373dad756bc23a0b260548a5. See cloud-completion-J research for loader paths. Synthetic filtered restore and undo tested. No gameplay test."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openz",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%HOME%/AppData/LocalLow/OpenZ/OpenZ",
+                "files": [
+                  "highscores.json"
+                ],
+                "notice": "Windows mission results and high scores only. Close OpenZ before syncing. Unit editor exports and settings stay on this PC."
+              },
+              "verified": "OpenZ v1.5 and v1.6 ProjectSettings.asset and https://github.com/playopenz/OpenZ/blob/v1.6/source/Assets/OpenZ/Scripts/UI/OzHighScores.cs. Synthetic backup, restore and undo tested. No gameplay test."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sandustry",
+      "expected": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "verified": true,
+              "bindings": [
+                {
+                  "action": "Move / select",
+                  "input": "W, A, S, D / Left Mouse",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Mine / place",
+                  "input": "Left / Right Mouse",
+                  "group": "Building"
+                },
+                {
+                  "action": "Rotate selection",
+                  "input": "R",
+                  "group": "Building"
+                },
+                {
+                  "action": "Inventory",
+                  "input": "I",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Pause / menu",
+                  "input": "Esc",
+                  "group": "Interface"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move / select",
+                  "input": "W, A, S, D / Left Mouse",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Mine / place",
+                  "input": "Left / Right Mouse",
+                  "group": "Building"
+                },
+                {
+                  "action": "Rotate selection",
+                  "input": "R",
+                  "group": "Building"
+                },
+                {
+                  "action": "Inventory",
+                  "input": "I",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Pause / menu",
+                  "input": "Esc",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Hover",
+                  "input": "Shift",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Open radial menu",
+                  "input": "E",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Undo",
+                  "input": "Ctrl + Z",
+                  "group": "Building"
+                },
+                {
+                  "action": "Select",
+                  "input": "C",
+                  "group": "Building"
+                },
+                {
+                  "action": "Delete",
+                  "input": "X",
+                  "group": "Building"
+                },
+                {
+                  "action": "Picker",
+                  "input": "F",
+                  "group": "Building"
+                },
+                {
+                  "action": "Ruler",
+                  "input": "V",
+                  "group": "Building"
+                },
+                {
+                  "action": "Hotbar slots",
+                  "input": "1–9, 0",
+                  "group": "Building"
+                },
+                {
+                  "action": "Resize grabber",
+                  "input": "Ctrl + Mouse Wheel",
+                  "group": "Building"
+                }
+              ],
+              "sourceUrl": "https://sandustry.hunt-games.com/controls/",
+              "sourceLabel": "Sandustry shortcut bar and grabber controls",
+              "notes": "Use the picker to grab the building under your cursor. Shrink the grabber with Ctrl and the mouse wheel when a spill is right next to a machine."
+            }
+          ]
+        }
+      }
+    }
+  ]
 }
