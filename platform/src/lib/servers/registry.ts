@@ -42,6 +42,7 @@ import {
 } from "./providers/openmohaa";
 import {
   fetchSteamConcurrentPlayers,
+  fetchSupremeCommanderGoldPlayers,
   fetchTombRaider123Players,
   fetchVillagersAndHeroesPlayers,
   fetchAsphaltLegendsUnitePlayers,
@@ -425,6 +426,10 @@ const providers: Record<string, ServerProvider> = {
   // Newly catalogued commercial classics. These are exact Steam App IDs, so
   // the rows are labelled Steam-only and are never presented as the whole
   // cross-store population. See docs/player-counts.md.
+  "supreme-commander-gold-edition": {
+    slug: "supreme-commander-gold-edition",
+    fetchServers: fetchSupremeCommanderGoldPlayers,
+  },
   "stronghold-crusader-hd": {
     slug: "stronghold-crusader-hd",
     fetchServers: () =>

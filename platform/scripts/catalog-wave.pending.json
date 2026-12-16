@@ -1,4 +1,15 @@
 {
-  "id": null,
-  "operations": []
+  "id": "cod-mobile-remove-modern-warfare-reference-20261216",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "call-of-duty-mobile",
+      "expected": {
+        "steamAppId": "2000950"
+      },
+      "set": {
+        "steamAppId": null
+      }
+    }
+  ]
 }
