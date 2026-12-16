@@ -1,209 +1,30 @@
 {
-  "id": "catalog-save-slots-20261216",
+  "id": "catalog-save-slots-20261216-remaining",
   "operations": [
-    {
-      "kind": "game",
-      "key": "7-days-to-die",
-      "expected": {
-        "launcherInstall.fixes": null
-      },
-      "set": {
-        "launcherInstall.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": "%APPDATA%/7DaysToDie",
-                "files": [
-                  "Saves/**/*",
-                  "GeneratedWorlds/**/*"
-                ],
-                "notice": "Local player saves and generated worlds at the standard location. Custom user directories, remote server caches and mods are excluded. Large worlds can exceed cloud limits."
-              },
-              "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
-            },
-            "darwin": {
-              "path": {
-                "directory": "%HOME%/Library/Application Support/7DaysToDie",
-                "files": [
-                  "Saves/**/*",
-                  "GeneratedWorlds/**/*"
-                ],
-                "notice": "Local player saves and generated worlds at the standard location. Custom user directories, remote server caches and mods are excluded. Large worlds can exceed cloud limits."
-              },
-              "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
-            },
-            "linux": {
-              "path": {
-                "directory": "%HOME%/.local/share/7DaysToDie",
-                "files": [
-                  "Saves/**/*",
-                  "GeneratedWorlds/**/*"
-                ],
-                "notice": "Local player saves and generated worlds at the standard location. Custom user directories, remote server caches and mods are excluded. Large worlds can exceed cloud limits."
-              },
-              "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
-            }
-          }
-        }
-      }
-    },
-    {
-      "kind": "game",
-      "key": "project-zomboid",
-      "expected": {
-        "launcherInstall.fixes": null
-      },
-      "set": {
-        "launcherInstall.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": "%HOME%/Zomboid/Saves",
-                "files": [
-                  "Apocalypse/**/*",
-                  "Builder/**/*",
-                  "Survivor/**/*",
-                  "Sandbox/**/*"
-                ],
-                "notice": "Standard solo modes only. Reinstall the same mods and game build before loading a save. Multiplayer caches, server files and challenge modes are excluded."
-              },
-              "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
-            },
-            "darwin": {
-              "path": {
-                "directory": "%HOME%/Zomboid/Saves",
-                "files": [
-                  "Apocalypse/**/*",
-                  "Builder/**/*",
-                  "Survivor/**/*",
-                  "Sandbox/**/*"
-                ],
-                "notice": "Standard solo modes only. Reinstall the same mods and game build before loading a save. Multiplayer caches, server files and challenge modes are excluded."
-              },
-              "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
-            },
-            "linux": {
-              "path": {
-                "directory": "%HOME%/Zomboid/Saves",
-                "files": [
-                  "Apocalypse/**/*",
-                  "Builder/**/*",
-                  "Survivor/**/*",
-                  "Sandbox/**/*"
-                ],
-                "notice": "Standard solo modes only. Reinstall the same mods and game build before loading a save. Multiplayer caches, server files and challenge modes are excluded."
-              },
-              "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
-            }
-          }
-        }
-      }
-    },
-    {
-      "kind": "game",
-      "key": "kenshi",
-      "expected": {
-        "launcherInstall.fixes": null
-      },
-      "set": {
-        "launcherInstall.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": "%LOCALAPPDATA%/Kenshi/save",
-                "files": [
-                  "*/*.save",
-                  "*/platoon/**/*",
-                  "*/zone/**/*",
-                  "*/portraits/**/*",
-                  "*/quick.save.bak",
-                  "*/screen.png"
-                ],
-                "notice": "Standard local save slots. Install-folder saves from older versions and custom save roots are excluded. Keep your mod list and load order consistent."
-              },
-              "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
-            }
-          }
-        }
-      }
-    },
-    {
-      "kind": "game",
-      "key": "the-sims-4",
-      "expected": {
-        "launcherInstall.fixes": null
-      },
-      "set": {
-        "launcherInstall.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": "%DOCUMENTS%/Electronic Arts/The Sims 4/saves",
-                "files": [
-                  "Slot_*.save",
-                  "Slot_*.save.ver?"
-                ],
-                "notice": "Household saves and their numbered recovery copies. Reinstall your packs and custom content first. Mods and Tray files are separate."
-              },
-              "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
-            },
-            "darwin": {
-              "path": {
-                "directory": "%HOME%/Documents/Electronic Arts/The Sims 4/saves",
-                "files": [
-                  "Slot_*.save",
-                  "Slot_*.save.ver?"
-                ],
-                "notice": "Household saves and their numbered recovery copies. Reinstall your packs and custom content first. Mods and Tray files are separate."
-              },
-              "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
-            }
-          }
-        }
-      }
-    },
-    {
-      "kind": "game",
-      "key": "fallout-4-game-of-the-year-edition",
-      "expected": {
-        "launcherInstall.fixes": null
-      },
-      "set": {
-        "launcherInstall.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": "%DOCUMENTS%/My Games/Fallout4/Saves",
-                "files": [
-                  "*.fos",
-                  "*.f4se"
-                ],
-                "notice": "Standard Windows Fallout 4 saves and F4SE companion files. Mod manager profiles, custom directories and VR saves are excluded. Restore the same mods before loading."
-              },
-              "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
-            }
-          }
-        }
-      }
-    },
     {
       "kind": "game",
       "key": "deponia",
       "expected": {
-        "launcherInstall.fixes": null
+        "launcherInstall": null
       },
       "set": {
-        "launcherInstall.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": "%LOCALAPPDATA%/Daedalic Entertainment/Deponia/Savegames",
-                "files": [
-                  "*.dat"
-                ],
-                "notice": "Original standalone Deponia save slots only. The Complete Journey and sequels use separate folders."
-              },
-              "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
+        "launcherInstall": {
+          "enabled": true,
+          "kind": "external",
+          "url": "https://store.steampowered.com/app/214340/",
+          "steamAppId": "214340",
+          "fixes": {
+            "saves": {
+              "win32": {
+                "path": {
+                  "directory": "%LOCALAPPDATA%/Daedalic Entertainment/Deponia/Savegames",
+                  "files": [
+                    "*.dat"
+                  ],
+                  "notice": "Original standalone Deponia save slots only. The Complete Journey and sequels use separate folders."
+                },
+                "verified": "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7 and game documentation reviewed. Synthetic filtered snapshot and restore tested. No in-game restore test."
+              }
             }
           }
         }
