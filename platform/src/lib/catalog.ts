@@ -102,6 +102,11 @@ const nativePackages = new Map(Object.entries({
   }
 }));
 const desktopHints = new Map<string, string[]>([
+  // https://us.forums.blizzard.com/en/starcraft/t/solved-fix-menu-slowness-on-newer-macs-m-series/3862
+  ["starcraft", ["/Applications/StarCraft/x86_64/StarCraft.app"]],
+  // The Arena package spells its AppData directory "Competetive".
+  // https://github.com/dginovker/bfme-linux-fix/blob/main/README.md
+  ["bfme-arena", ["%APPDATA%\\BFME Competetive Arena\\BfmeFoundationProject_OnlineArena.exe", "BfmeFoundationProject_OnlineArena.exe"]],
   ["hearthstone", ["%PROGRAMFILES(X86)%\\Hearthstone\\Hearthstone.exe", "%PROGRAMFILES%\\Hearthstone\\Hearthstone.exe", "Hearthstone.exe"]],
   ["league-of-legends", ["/Applications/League of Legends.app"]],
   ["disciples-2-gold", ["Disciple.exe", "Discipl2.exe"]],

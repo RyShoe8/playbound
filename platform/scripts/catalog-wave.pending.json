@@ -1,4 +1,1211 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-hunts-20261216",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "eden-daoc-net-fight-for-your-realm",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://www.darkageofcamelot.com/control-and-movement/",
+              "sourceLabel": "Dark Age of Camelot • Control and Movement",
+              "notes": "Eden uses the DAoC client. Type /keyboard to check your current layout if you've changed profiles.",
+              "bindings": [
+                {
+                  "action": "Move forward / backward",
+                  "input": "W / S",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Turn left / right",
+                  "input": "A / D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Strafe left / right",
+                  "input": "Q / E",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Dive",
+                  "input": "Z",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Sprint",
+                  "input": "V",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Auto-run",
+                  "input": "Num Lock",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Face target",
+                  "input": "F",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Follow target",
+                  "input": "Shift + F",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Stick to target",
+                  "input": "Shift + V",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Pan camera",
+                  "input": "Hold Left Mouse and drag",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Look and steer",
+                  "input": "Hold Right Mouse and drag",
+                  "group": "Camera"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bfme-arena",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Select all your buildings",
+                  "input": "J",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Select matching completed buildings",
+                  "input": "Double-click a completed building",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Select matching units or buildings",
+                  "input": "E",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Toggle planning mode",
+                  "input": "Z",
+                  "group": "Interface"
+                }
+              ],
+              "sourceUrl": "https://bfmeladder.com/news/patch-2-02-v9-9-4-released?lang=en",
+              "sourceLabel": "BFME Arena · Rise of the Witch-king 2.02 v9.9.4 patch notes",
+              "notes": "These shortcuts apply to Rise of the Witch-king on Arena’s 2.02 v9.9.4 patch. If J already had a binding, assign building selection in Options > Mouse & Controls > General Controls."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "lovers-in-a-dangerous-spacetime",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Arrow keys",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Use station / fire",
+                  "input": "M",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Command space-pet in solo play",
+                  "input": "N",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Back / cancel",
+                  "input": "B",
+                  "group": "Interface"
+                }
+              ],
+              "sourceUrl": "https://defkey.com/lovers-in-a-dangerous-spacetime-shortcuts",
+              "sourceLabel": "DefKey · Lovers in a Dangerous Spacetime PC keyboard layout",
+              "notes": "Move to the station you need before pressing M. The space-pet command is for solo flights."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "syndicate-wars",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Select active agent",
+                  "input": "1–4 or click the agent’s number",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Walk to destination",
+                  "input": "Left Mouse on ground",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Run to destination",
+                  "input": "Double-click with Left Mouse",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Fire selected weapon",
+                  "input": "Right Mouse on target",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Add a follower",
+                  "input": "Left Mouse on Team Selector Bar",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Group everyone behind active agent",
+                  "input": "Right Mouse on Team Selector Bar",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Toggle thermal imaging",
+                  "input": "Left Mouse on Thermal Imaging button",
+                  "group": "Interface"
+                }
+              ],
+              "sourceUrl": "https://www.gamesdatabase.org/Media/SYSTEM/Microsoft_DOS/manual/Formated/Syndicate_Wars_-_Electronic_Arts.pdf#page=12",
+              "sourceLabel": "Bullfrog · Syndicate Wars DOS manual, Team Selector and Agent Control",
+              "notes": "In the original DOS game, select a leader first. Right-click the team bar to have the other three agents follow that leader’s movement and targeting."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wing-commander-35th-anniversary-edition",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Maneuver",
+                  "input": "Arrow keys",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Sharp turn",
+                  "input": "Shift + Arrow key",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Afterburners",
+                  "input": "Tab",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Increase / decrease speed",
+                  "input": "+ / -",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Forward / left / right / rear view",
+                  "input": "F1 / F2 / F3 / F4",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Target ship",
+                  "input": "T",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Toggle target lock",
+                  "input": "L",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle guns",
+                  "input": "G",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle missiles and mines",
+                  "input": "W",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Fire guns",
+                  "input": "Space",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Launch missile or drop mine",
+                  "input": "Enter",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Show damage",
+                  "input": "D",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Communications",
+                  "input": "C",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Open navigation display / map",
+                  "input": "N / press N again",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Engage autopilot",
+                  "input": "A",
+                  "group": "Movement"
+                }
+              ],
+              "sourceUrl": "https://download.wcnews.com/files/anniversary/EXTRAS/WC/Wing_Commander_Reference_Card.pdf",
+              "sourceLabel": "Wing Commander 35th Anniversary Edition · Included PC reference card, pages 2–5",
+              "notes": "The original PC reference card is included with the anniversary release. Wait for the autopilot light before pressing A."
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Steer",
+                  "input": "Left Stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Afterburners",
+                  "input": "X",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Increase / decrease speed",
+                  "input": "Right Stick up / down",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Roll",
+                  "input": "LB + Right Stick left / right",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Autopilot",
+                  "input": "Click Left Stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Fire guns",
+                  "input": "RT or A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Fire missile",
+                  "input": "LT",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle target",
+                  "input": "RB",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Lock target",
+                  "input": "LB + RB",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle guns",
+                  "input": "LB + A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle missile",
+                  "input": "Y",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Navigation map",
+                  "input": "B",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Communications",
+                  "input": "View",
+                  "group": "Interface"
+                }
+              ],
+              "sourceUrl": "https://download.wcnews.com/files/anniversary/EXTRAS/WC/Wing_Commander_Controller_Setup_and_Mappings.pdf",
+              "sourceLabel": "Wing Commander 35th Anniversary Edition · Wcdx controller setup and mappings",
+              "notes": "Wcdx uses Xbox labels. Connect the pad before launch and leave Steam Input disabled for Xbox controllers."
+            },
+            {
+              "scheme": "flightstick",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Pitch / yaw",
+                  "input": "Stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Roll",
+                  "input": "Twist stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Adjust speed",
+                  "input": "Throttle",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Fire guns",
+                  "input": "Button 1",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Fire missile",
+                  "input": "Button 3",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle target",
+                  "input": "Button 4",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Lock target",
+                  "input": "Button 5",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Communications",
+                  "input": "Button 6",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Autopilot",
+                  "input": "Button 7",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Look around",
+                  "input": "Hat switch",
+                  "group": "Camera"
+                }
+              ],
+              "sourceUrl": "https://download.wcnews.com/files/anniversary/EXTRAS/WC/Wing_Commander_Joystick_Setup_and_Mappings.pdf",
+              "sourceLabel": "Wing Commander 35th Anniversary Edition · Wcdx joystick setup and mappings",
+              "notes": "These are Wcdx defaults using the printed numbers on a traditional flight stick. WCAT has separate profiles."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bombanana",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Interact",
+                  "input": "Left Mouse",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Zoom",
+                  "input": "Right Mouse",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Open emote wheel",
+                  "input": "E",
+                  "group": "Multiplayer"
+                }
+              ],
+              "notes": "Use the emote wheel to signal teammates when your role can't speak.",
+              "sourceUrl": "https://gemelog.jp/en/games/bombanana/first-switches/",
+              "sourceLabel": "Gemelog, BOMBANANA! PC control prompts from versions 1.0.1 and 1.1.0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "free-online-party-games-to-play-in-your-browser-with-friends-gaming-couch",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "touch",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Aim the cannon",
+                  "input": "Move the on-screen stick left or right",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Charge a shot",
+                  "input": "Hold Cannon",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Fire the cannonball",
+                  "input": "Release Cannon",
+                  "group": "Interaction"
+                }
+              ],
+              "notes": "These phone controls apply to Cloudburst Volley. Watch the hammock on the shared screen as you charge your shot.",
+              "sourceUrl": "https://gamingcouch.com/games/cloudburst-volley",
+              "sourceLabel": "Gaming Couch, Cloudburst Volley official play guide"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shooting-game-kari",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move ship",
+                  "input": "W, A, S, D or Arrow keys",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Wide shot",
+                  "input": "Ctrl, Z or Left Mouse",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Straight shot",
+                  "input": "Alt, X or Right Mouse",
+                  "group": "Combat"
+                }
+              ],
+              "notes": "The two shot types have separate buttons. Use either the keyboard or the mouse to fire.",
+              "sourceUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2088520/ss_f65fc5647a22dbd5bae6e661e0c2e1eef8e3d1bd.1920x1080.jpg?t=1664197661",
+              "sourceLabel": "SAEKI Soft, Shooting Game KARI Steam release, Stage 1 control panel"
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move ship",
+                  "input": "Left Stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Wide shot",
+                  "input": "A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Straight shot",
+                  "input": "B",
+                  "group": "Combat"
+                }
+              ],
+              "notes": "The Steam version shows these Xbox-style prompts beside the playfield.",
+              "sourceUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2088520/ss_f65fc5647a22dbd5bae6e661e0c2e1eef8e3d1bd.1920x1080.jpg?t=1664197661",
+              "sourceLabel": "SAEKI Soft, Shooting Game KARI Steam release, Stage 1 control panel"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bastante-bueno-lucha-libre",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "D-pad",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Run",
+                  "input": "Right Trigger",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Backstep",
+                  "input": "Left Bumper",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Enter or leave the ring",
+                  "input": "Left Trigger",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Quick strike",
+                  "input": "X",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Strong strike",
+                  "input": "Y",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Attempt grapple",
+                  "input": "A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Perform a grapple move",
+                  "input": "A, X, Y or B while grappling",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Irish whip",
+                  "input": "Right Trigger while grappling",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Block or counter a strike",
+                  "input": "Right Bumper",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Counter a grapple",
+                  "input": "Left Bumper",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Pin a grounded opponent",
+                  "input": "B",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Perform finisher",
+                  "input": "Left Stick Up while grappling",
+                  "group": "Combat",
+                  "note": "Wait for ESPECIAL to flash."
+                },
+                {
+                  "action": "Taunt",
+                  "input": "Tilt Left Stick",
+                  "group": "Interaction"
+                }
+              ],
+              "notes": "Use the D-pad to walk. When your Spirit meter fills and flashes, tilt the left stick to enter Especial.",
+              "sourceUrl": "https://ue4luchador.itch.io/bastante-bueno-lucha-libre",
+              "sourceLabel": "UE4Luchador - BBLL v1.4 Player's Guide, pages 1 and 3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "freetrain",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Lay track",
+                  "input": "Lay rail tool, then click the start and end points on the map",
+                  "group": "Building"
+                },
+                {
+                  "action": "Build a station",
+                  "input": "Click Build station on the toolbar",
+                  "group": "Building"
+                },
+                {
+                  "action": "Start placing a train",
+                  "input": "Click Place trains on the toolbar",
+                  "group": "Building"
+                },
+                {
+                  "action": "Set a timetable",
+                  "input": "In Diagram settings, click a point, platform or station",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Open train trading",
+                  "input": "Click Buy or sell trains on the toolbar",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Pause the simulation",
+                  "input": "Select Pause under Timer",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Change simulation speed",
+                  "input": "Select Slow, Normal, Fast or Ultra under Timer",
+                  "group": "Interface"
+                }
+              ],
+              "sourceUrl": "https://mirror.playbound.club/games/freetrain/20070604/freetrain-windows-32bit.zip",
+              "sourceLabel": "FreeTrain 20070604 - packaged construction prompts and train timetable tooltips"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "soldier-of-fortune-platinum-edition",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move forward",
+                  "input": "W or Up Arrow",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Move back",
+                  "input": "S or Down Arrow",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Strafe left",
+                  "input": "A or Comma",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Strafe right",
+                  "input": "D or Period",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "E or Slash",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Crouch",
+                  "input": "C or Right Alt",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Use or open",
+                  "input": "Space",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Turn left or right",
+                  "input": "Mouse or Left / Right Arrow",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Center view",
+                  "input": "End",
+                  "group": "Camera"
+                }
+              ],
+              "notes": "The PC manual lists several presets. On the default layout, Space opens doors and E jumps.",
+              "sourceUrl": "https://www.scribd.com/document/173686007/Soldier-of-Fortune-Manual-PC",
+              "sourceLabel": "Raven Software and Activision - Soldier of Fortune PC manual, Controlling the Action"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "grand-prix-racing-online-a-free-online-f1-manager-game",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Apply the selected part changes",
+                  "input": "Click Update Car",
+                  "group": "Vehicle",
+                  "note": "Review the total cost first. You can only update the car once between races."
+                },
+                {
+                  "action": "Run a practice lap",
+                  "input": "Enter the setup, select tyres and choose Practice",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Commit to the first qualifying lap",
+                  "input": "Select Qualify and choose driver risk",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Reuse the first qualifying setup in Q2",
+                  "input": "Click Get settings from Qualify 1",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Set fuel for the opening stint",
+                  "input": "Enter starting fuel before driving Q2",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Set the pit strategy",
+                  "input": "Choose fuel and tyres for each stop in Race Setup & Strategy",
+                  "group": "Vehicle",
+                  "note": "Enter the fuel level you want when leaving the pits."
+                }
+              ],
+              "notes": "These are the classic browser game's on-screen controls. Finish practice before you commit to Q1. Once you run that lap, your driver cannot take another practice lap.",
+              "sourceUrl": "https://www.gpro.net/gb/GPRORules.asp",
+              "sourceLabel": "GPRO | Official rules, car preparation and qualifying"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "monster-hunter-frontier",
+      "expected": {
+        "controls": null,
+        "website": "https://www.mhtahiti.com/",
+        "license": "Free / Open Source",
+        "description": "Monster Hunter Frontier Z is Capcom's expansive online action RPG set in the Monster Hunter universe, featuring hundreds of unique monsters, distinct weapon styles, and massive multi-hunter raids, kept alive through the Tahiti community project.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install the PlayBound Launcher, then find Monster Hunter Frontier and press Install. The launcher downloads the official release, unpacks it and creates a shortcut. This is the fastest route and it never uses third-party mirrors.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Alternatively, download Monster Hunter Frontier directly from the official site at https://www.mhtahiti.com/. Always download from the official source — third-party mirrors of free games are a common malware vector.",
+            "command": null
+          },
+          {
+            "platform": "windows",
+            "text": "Run the downloaded installer and follow the prompts. If Windows SmartScreen warns about an unrecognised publisher, that is normal for open-source projects without a paid code-signing certificate — choose More info, then Run anyway.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Monster Hunter Frontier free?",
+            "a": "Yes. Monster Hunter Frontier is released under Free / Open Source and costs nothing to download or play. It meets PlayBound's value criterion: no trial masquerading as a full game, no paywalled core content, and no paid competitive advantage. Optional cosmetics and premium extras are allowed."
+          },
+          {
+            "q": "How big is the Monster Hunter Frontier download?",
+            "a": "About 15.0 GB. The minimum system requirements are See official site."
+          },
+          {
+            "q": "What platforms does Monster Hunter Frontier run on?",
+            "a": "Windows."
+          },
+          {
+            "q": "Do I need an account to play Monster Hunter Frontier?",
+            "a": "No account is required to download or play."
+          },
+          {
+            "q": "Does Monster Hunter Frontier have multiplayer?",
+            "a": "Yes. Monster Hunter Frontier has multiplayer. Its multiplayer runs through the game's own online service or menus, so PlayBound Connect parties and PlayBound dedicated servers are not available for it. The game can run its own dedicated servers. There is no subscription and no paid multiplayer tier."
+          }
+        ],
+        "launcherInstall.kind": "external",
+        "launcherInstall.url": "https://www.mhtahiti.com/",
+        "launcherInstall.repo": null,
+        "launcherInstall.assetPattern": null,
+        "launcherInstall.exeHint": null,
+        "launcherInstall.registryTitles": null,
+        "launcherInstall.note": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "W, A, S, D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Look around",
+                  "input": "Mouse",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Use selected item",
+                  "input": "Q",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Guard",
+                  "input": "R",
+                  "group": "Combat",
+                  "note": "Requires a weapon that can guard."
+                },
+                {
+                  "action": "Recall item presets 1–4 at the box",
+                  "input": "F / Ctrl / C / Shift",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Open Hunter Guide tasks in town",
+                  "input": "Shift + C",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Open chat",
+                  "input": "Insert",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Change chat mode",
+                  "input": "Shift + Arrow keys",
+                  "group": "Multiplayer"
+                }
+              ],
+              "notes": "These defaults come from the Taiwanese Frontier Z PC client. Community servers may ship different presets. At an item box, register your usual supplies in the first slot to recall them with F.",
+              "sourceUrl": "https://fist-mirror.github.io/guide/index.html#02c",
+              "sourceLabel": "Fist's Monster Hunter Frontier Z guide | Controls, Menus & Chat (archive)"
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Attack",
+                  "input": "Right Stick",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Move camera",
+                  "input": "D-pad",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Recall item presets 1–4 at the box",
+                  "input": "L1 / L2 / R1 / R2",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Open Hunter Guide tasks in town",
+                  "input": "R1 + R2",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Open chat",
+                  "input": "Hold L2 + R2",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Whisper to a player",
+                  "input": "Square while facing the player",
+                  "group": "Multiplayer"
+                }
+              ],
+              "notes": "The Taiwanese Frontier Z client's original layout puts attacks on the right stick. These inputs use PlayStation button names. Check the active preset if the stick moves your camera.",
+              "sourceUrl": "https://fist-mirror.github.io/guide/index.html#02c",
+              "sourceLabel": "Fist's Monster Hunter Frontier Z guide | Controls, Menus & Chat (archive)"
+            }
+          ]
+        },
+        "website": "https://github.com/Mogapedia/mhf-outpost",
+        "license": "Proprietary game / community launcher",
+        "description": "Pick a weapon, meet your crew in Mezeporta and get ready to chase a monster that can flatten the lot of you. Capcom’s Frontier hunts live on through community servers, so agree on a server before anyone rolls a hunter.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Ask your hunting party which Erupe server they use and whether it supports MHF Outpost. Your hunter stays with that server.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Press Install in PlayBound to run the Windows setup for MHF Launcher. The launcher itself contains no game data.",
+            "command": null
+          },
+          {
+            "platform": "windows",
+            "text": "Open MHF Launcher, select your server and follow its account and client setup instructions. Only use game files you’re authorized to access. Finish any updates before choosing your hunter.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Monster Hunter Frontier free?",
+            "a": "MHF Outpost is a free community launcher. Capcom’s game remains proprietary. Check your chosen server’s access requirements first."
+          },
+          {
+            "q": "How big is the Monster Hunter Frontier download?",
+            "a": "The Windows setup installs the launcher. The size of the game and patches depends on your server’s client version."
+          },
+          {
+            "q": "What platforms does Monster Hunter Frontier run on?",
+            "a": "PlayBound offers the Windows launcher. The Outpost project also documents Linux through Wine."
+          },
+          {
+            "q": "Do I need an account to play Monster Hunter Frontier?",
+            "a": "Use the account instructions from the community server you choose. Your hunter belongs to that server."
+          },
+          {
+            "q": "Does Monster Hunter Frontier have multiplayer?",
+            "a": "Yes. Start a PlayBound party, agree on a community server, world and land, then meet at Mezeporta Plaza. One hunter posts a quest and the others join in game."
+          }
+        ],
+        "launcherInstall.kind": "github-installer",
+        "launcherInstall.url": null,
+        "launcherInstall.repo": "Mogapedia/mhf-outpost",
+        "launcherInstall.assetPattern": "^MHF\\.Launcher_[0-9]+\\.[0-9]+\\.[0-9]+_x64-setup\\.exe$",
+        "launcherInstall.exeHint": "mhf-launcher-app.exe",
+        "launcherInstall.registryTitles": [
+          "MHF Launcher"
+        ],
+        "launcherInstall.note": "Installs MHF Outpost for Windows. Choose a compatible community server and complete client setup there. The installer contains no game data."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "drift-legends-2",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Accelerate",
+                  "input": "W",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Brake",
+                  "input": "S",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Steer left / right",
+                  "input": "A / D",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Handbrake",
+                  "input": "Space",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Headlights",
+                  "input": "F",
+                  "group": "Vehicle"
+                }
+              ],
+              "notes": "These are the PC keyboard inputs used by the guide. On AZERTY, use Z for gas and Q to steer left.",
+              "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=3544305085",
+              "sourceLabel": "Drift Legends 2 · Steam Community wheel setup guide, steps 3–6"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "nam",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Jump",
+                  "input": "A",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Duck",
+                  "input": "Z",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Crawl forward / backward",
+                  "input": "Z + Up / Down Arrow",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Open / use",
+                  "input": "Space",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Use medikit",
+                  "input": "M",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Use night vision goggles",
+                  "input": "N",
+                  "group": "Inventory"
+                }
+              ],
+              "notes": "These keys refer to the original 1998 PC game. The medikit and goggles have dedicated shortcuts.",
+              "sourceUrl": "https://rtcmsite.neocities.org/knowledge-base/build-games/nam",
+              "sourceLabel": "RTCM · NAM (1998) gameplay and inventory reference"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "steel-legions",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "View map and mission objectives",
+                  "input": "M",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Drive to a destination",
+                  "input": "Click a location on the map",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Start a mission",
+                  "input": "Hover over your HQ and click Start Mission",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Open tank upgrades",
+                  "input": "Click the tank icon at bottom center, then Upgrade Tank",
+                  "group": "Vehicle"
+                }
+              ],
+              "notes": "Open the map to check your objective. Click a destination on the map to send your tank there.",
+              "sourceUrl": "https://forum.steellegions.com/threads/a-guide-for-newbies.145/",
+              "sourceLabel": "Steel Legions forum · A guide for Newbies and map travel reply"
+            }
+          ]
+        }
+      }
+    }
+  ]
 }

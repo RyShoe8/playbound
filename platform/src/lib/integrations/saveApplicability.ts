@@ -109,6 +109,14 @@ export function saveExclusion(slug: string): string | null {
   if (slug === "cityrt" || slug === "pixreveal" || slug === "gamebuddies-io") {
     return "Browser play uses browser or provider storage, outside launcher file sync.";
   }
+  // https://github.com/Mezeporta/Erupe#saveutil
+  if (slug === "monster-hunter-frontier") {
+    return "Hunters live on the community server. Ask its operator about character transfers. Launcher backups cannot migrate a hunter.";
+  }
+  // https://steamcommunity.com/app/3224770/discussions/0/597404578618610367/
+  if (slug === "umamusume-pretty-derby") {
+    return "Trainer progress belongs to your account. Use Data Link in the game to continue on another device.";
+  }
   if (accountProgress.has(slug)) return "Progress belongs to the account or server. No client world to sync.";
   if (sessionOnly.has(slug)) return "No persistent player progress to back up.";
   return null;

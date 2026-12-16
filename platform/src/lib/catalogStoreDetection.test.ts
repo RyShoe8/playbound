@@ -57,3 +57,10 @@ describe("store detection on external catalog records", () => {
     expect(read("warframe-mobile")?.steamAppId).toBeFalsy();
   });
 });
+
+it("preserves manual paths alongside publisher-specific app locations", () => {
+  expect(read("starcraft", { knownExePaths: ["StarCraft.exe"] })?.knownExePaths)
+    .toEqual(["StarCraft.exe", "/Applications/StarCraft/x86_64/StarCraft.app"]);
+  expect(read("bfme-arena")?.knownExePaths)
+    .toContain("%APPDATA%\\BFME Competetive Arena\\BfmeFoundationProject_OnlineArena.exe");
+});

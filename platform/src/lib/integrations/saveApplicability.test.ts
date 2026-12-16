@@ -4,6 +4,8 @@ import { saveExclusion } from "./saveApplicability";
 describe("desktop save portability", () => {
   it("distinguishes sandboxed progress from an account or a single match", () => {
     expect(saveExclusion("baseball-9")).toContain("sandbox");
+    expect(saveExclusion("monster-hunter-frontier")).toContain("community server");
+    expect(saveExclusion("umamusume-pretty-derby")).toContain("Data Link");
     expect(saveExclusion("cityrt")).toContain("browser");
     expect(saveExclusion("asphalt-legends")).toContain("account");
     expect(saveExclusion("teeworlds")).toContain("No persistent");
