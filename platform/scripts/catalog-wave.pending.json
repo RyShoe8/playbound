@@ -1,4 +1,38 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-srb2-luanti-gallery-20261216",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "luanti",
+      "expected": {
+        "screenshots": [
+          "https://www.luanti.org/media/gallery/1.jpg",
+          "https://www.luanti.org/media/gallery/2.jpg"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://www.luanti.org/media/gallery/1.jpg",
+          "https://www.luanti.org/media/gallery/2.jpg",
+          "https://www.luanti.org/media/gallery/3.jpg",
+          "https://www.luanti.org/media/gallery/4.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "srb2",
+      "expected": {
+        "screenshots": null
+      },
+      "set": {
+        "screenshots": [
+          "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-2_orig.png",
+          "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-3_orig.png",
+          "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-4_orig.png",
+          "https://dl.flathub.org/media/org/srb2/SRB2/b6e007c29eff63b36ba4ca1d949d083d/screenshots/image-5_orig.png"
+        ]
+      }
+    }
+  ]
 }
