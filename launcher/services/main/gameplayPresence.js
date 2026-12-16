@@ -21,6 +21,7 @@ function runnerActive() {
 
 async function presenceGame(launches, probe = runnerActive) {
   for (const [slug, launch] of launches) {
+    if (launch.gameplayClients && !matchesClient(launch.gameplayClients, launch.executable)) continue;
     if (slug !== frontier) return slug;
     if (await probe() && launches.get(slug) === launch) return slug;
   }
@@ -36,4 +37,39 @@ function presenceFields(payload, playing) {
   return { status, gameId: id };
 }
 
-module.exports = { gameImages, presenceGame, presenceFields };
+// A store handoff is not a game. Require a catalog client and let the
+// existing process watcher own start and end. Never expose a local import.
+function matchesClient(clients, exe) {
+  if (!Array.isArray(clients) || typeof exe !== "string") return false;
+  const name = require("node:path").win32.basename(exe).toLowerCase();
+  return clients.some(client => typeof client === "string" && client.toLowerCase() === name);
+}
+
+function createStorePresence(notify) {
+  const sessions = new Map();
+  return {
+    current: () => sessions.values().next().value || null,
+    watch(slug, clients, exe) {
+      if (!matchesClient(clients, exe)) return null;
+      const key = Symbol();
+      return {
+        start() {
+          if (sessions.has(key)) return;
+          sessions.set(key, slug);
+          notify();
+        },
+        end() {
+          if (sessions.delete(key)) notify();
+        },
+      };
+    },
+  };
+}
+
+// A failed process lookup may delay cleanup elsewhere, but it cannot
+// establish a launch. The watcher already tolerates a transient miss.
+function confirmedStoreProcess(result) {
+  return result?.certain === true && result.running === true;
+}
+
+module.exports = { confirmedStoreProcess, gameImages, presenceGame, presenceFields, matchesClient, createStorePresence };

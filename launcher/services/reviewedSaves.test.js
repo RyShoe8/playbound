@@ -10,6 +10,9 @@ const definitions = require("../../platform/src/lib/data/reviewedSaves.json");
 const skyrim = definitions["the-elder-scrolls-v-skyrim-special-edition"];
 const cases = { ...definitions, "skyrim-gog": { ...skyrim, win32: "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" } };
 const examples = {
+  "crimzon-clover-world-ignition": [["bkeep0000.dat","arcadescore0000.dat","novicescore0002.dat"],"keyboardSetting.dat"],
+  "the-king-of-fighters-98-ultimate-match-final-edition": [["~options.bin"],"other.bin"],
+  "the-king-of-fighters-2002-unlimited-match": [["~settings.bin"],"other.bin"],
   "s-t-a-l-k-e-r-shadow-of-chernobyl": [
     [
       "quicksave.sav",

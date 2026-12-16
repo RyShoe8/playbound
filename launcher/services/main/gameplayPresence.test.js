@@ -20,3 +20,50 @@ test("stale checks cannot attach to another launch and ordinary games need no pr
   assert.equal(await presenceGame(launches, () => assert.fail()), "openra");
   assert.deepEqual(gameImages("openra"), []);
 });
+
+const { createStorePresence } = require("./gameplayPresence");
+const { watchStoreLaunch } = require("../storeLaunchWatch");
+test("verified store sessions only count between observed start and confirmed exit", () => {
+  const updates = [];
+  const store = createStorePresence(() => updates.push(store.current()));
+  const clients = ["Jazz2.exe"];
+  for (const exe of ["GalaxyClient.exe", "steam.exe", "Jazz2.exe.bak", "", null]) {
+    assert.equal(store.watch("jazz", clients, exe), null);
+  }
+  assert.equal(store.watch("custom", undefined, "Jazz2.exe"), null);
+  const session = store.watch("jazz", clients, "C:/GOG Games/Jazz/JAZZ2.EXE");
+  let tick, now = 0, running = false;
+  watchStoreLaunch({ schedule: f => { tick = f; }, now: () => now,
+    isRunning: () => running, onStart: session.start, onEnd: session.end });
+  tick();
+  assert.deepEqual(updates, []);
+  running = true; tick(); tick();
+  assert.deepEqual(updates, ["jazz"]);
+  running = false; tick();
+  now = 5000; tick();
+  assert.deepEqual(updates, ["jazz", null]);
+});
+test("overlapping store watches cannot clear each other", () => {
+  const store = createStorePresence(() => {});
+  const watch = () => store.watch("game", ["game.exe"], "game.exe");
+  const a = watch(), b = watch();
+  a.start(); b.start(); a.end();
+  assert.equal(store.current(), "game");
+  b.end();
+  assert.equal(store.current(), null);
+});
+test("direct sessions exclude publisher launchers and dedicated servers", async () => {
+  const current = executable => presenceGame(new Map([["vintage-story", {
+    executable, gameplayClients: ["Vintagestory.exe"]
+  }]]));
+  assert.equal(await current("VintagestoryServer.exe"), null);
+  assert.equal(await current("setup.exe"), null);
+  assert.equal(await current("C:/Games/Vintagestory.exe"), "vintage-story");
+});
+
+test("a failed process lookup never establishes a store session", () => {
+  const { confirmedStoreProcess } = require("./gameplayPresence");
+  assert.equal(confirmedStoreProcess({ running: false, certain: false }), false);
+  assert.equal(confirmedStoreProcess({ running: true, certain: false }), false);
+  assert.equal(confirmedStoreProcess({ running: true, certain: true }), true);
+});

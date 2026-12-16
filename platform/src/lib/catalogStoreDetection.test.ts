@@ -64,3 +64,13 @@ it("preserves manual paths alongside publisher-specific app locations", () => {
   expect(read("bfme-arena")?.knownExePaths)
     .toContain("%APPDATA%\\BFME Competetive Arena\\BfmeFoundationProject_OnlineArena.exe");
 });
+
+it("sends exact game clients independently of installer and store hints", async () => {
+  const { toLauncherCatalogEntry } = await import("./launcherInstall");
+  const entry = (slug: string) => toLauncherCatalogEntry({
+    slug, title: slug, tagline: slug, sizeMB: 0, art: { from: "#000", to: "#fff" },
+    launcherInstall: { ...recipe, kind: "external", exeHint: "setup.exe" }
+  });
+  expect(entry("battlefield-1942-anthology")?.gameplayClients).toEqual(["BF1942.exe"]);
+  expect(entry("unknown")?.gameplayClients).toBeUndefined();
+});

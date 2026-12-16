@@ -1,3 +1,4 @@
+import { windowsGameplayClients } from "../gameplayClients";
 import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
 import { supportsController } from "@/lib/controller/support";
 /**
@@ -216,6 +217,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Player counter
   // A browser link or store page cannot report a running process.
   const recipe = game.launcherInstall;
+  const verifiedClient = desktop && multiplayer && recipe?.enabled && windowsGameplayClients(slug)?.length &&
+    installPlatforms.some(p => p.platform === "windows" && p.status === "live" && p.source === "launcherInstall");
   const launcherCounter = desktop && multiplayer && !dedicated && !game.steamAppId &&
     recipe?.enabled && recipe.kind !== "external" &&
     (recipe.exeHint?.trim() || recipe.knownExePaths?.some(path => path.trim())) &&
@@ -225,6 +228,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("live", "Live player count", "servers/registry.ts (code)")
     : dedicated && hasHostedOccupancy(slug)
       ? e("live", "Reported occupancy on public PlayBound rooms only. No global count.", "communityHosting/playerQuery")
+    : verifiedClient
+      ? e("live", "PlayBound launcher only. Signed-in Windows players running a recognized game executable. No server occupancy or global count.", "Presence / gameplayClients")
     : launcherCounter
       ? e("live", "PlayBound launcher only. Counts signed-in players with a recent gameplay heartbeat. No global count.", "Presence / liveActivity")
     : game.steamAppId

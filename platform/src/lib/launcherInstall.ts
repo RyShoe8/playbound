@@ -1,3 +1,4 @@
+import { windowsGameplayClients } from "./gameplayClients";
 import type { LaunchFixes } from "@/lib/launchFixes";
 
 /** Catalog fixes remain authoritative even when installation uses a fallback recipe. */
@@ -170,6 +171,8 @@ export type LauncherInstall = {
 
 /** Shape returned to the Electron launcher (catalog row). */
 export type LauncherCatalogEntry = {
+  /** Reviewed Windows game images for presence only. Never an install or launch path. */
+  gameplayClients?: string[];
   slug: string;
   title: string;
   blurb: string;
@@ -392,6 +395,8 @@ export function toLauncherCatalogEntry(input: {
     hasServerBrowser: hasServerBrowser(input),
     isMultiplayer: supportsMultiplayer(input),
   };
+  const clients = windowsGameplayClients(input.slug);
+  if (clients?.length && li.enabled) entry.gameplayClients = clients;
   const cover = absoluteMediaUrl(input.coverImage, input.origin || "https://playbound.club");
   if (cover) entry.coverImage = cover;
   if (li.repo) entry.repo = li.repo;

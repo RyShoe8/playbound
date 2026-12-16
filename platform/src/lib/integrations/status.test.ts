@@ -159,3 +159,14 @@ it("does not turn an editorial review date into gameplay evidence", () => {
   expect(check(true).detail).toBe("Tested by PlayBound");
   expect(check(true).detail).not.toContain(qualityBar.lastVerified);
 });
+
+it("reports client presence only for reviewed Windows routes without claiming occupancy", () => {
+  const check = (slug: string, exeHint: string) => computeGameIntegrations({
+    game: game({ slug, features: ["Multiplayer"], launcherInstall: {
+      kind: "external", enabled: true, url: "https://www.gog.com/", exeHint,
+    } }), editions: [], modCount: 0
+  }, { ...none, dedicatedServer: () => ({ title: "Hosted", port: 1234, protocol: "udp" }) }).systems.playerCounter;
+  expect(check("vintage-story", "Vintagestory.exe").detail).toContain("No server occupancy");
+  expect(check("vintage-story", "").status).toBe("todo");
+  expect(check("unknown", "Game.exe").status).toBe("todo");
+});

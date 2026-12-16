@@ -144,7 +144,7 @@ const { CATALOG_LIVE_STATS_TTL_MS, CATALOG_TTL_MS, DEFAULT_API_BASE, DEFAULT_EDI
 const { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamAppIdFor, steamBaseDir } = require("./services/main/steam");
 const { epicStoreOpenUrl } = require("./services/epicLauncher");
 const { SOLARUS_REPAIR_SLUGS, elevationRemembered, findDirContainingFile, flattenWadFiles, flightGearAddonLaunchArgs, isAuriePatched, isBaseGameReady, isExecutableLocked, isFlightGearAircraftMod, listUninstallRegistryDump, looksLikeElevationRefusal, maybeRepairWolfensteinEtInstall, maybeRepairZeldaMudoraInstall, modUsesUserDataFolder, persistEditionExe, prepareClassicDosInstall, rememberElevation, removeEditionModPatch, resolveInsideGameDir, resolveModTargetDir, runAuriePatcher } = require("./services/main/gameFixes");
-const { gameImages, presenceGame, presenceFields } = require("./services/main/gameplayPresence");
+const { confirmedStoreProcess, createStorePresence, gameImages, presenceGame, presenceFields } = require("./services/main/gameplayPresence");
 const { hintProcessNames, isAnyImageRunning, killGameImageNames, killProcessesUnderDirs, probeImagesRunning, saveContextFor: buildSaveContext, snapshotSavesAfterPlay } = require("./services/main/processes");
 const { collectGameUninstallDirs, findUninstallerBinary, healFormerGamesDirsFromInstalls, isBaseGameInstallDir, isCatalogKnownInstallDir, isPlayBoundManagedInstallDir, isPlayBoundManagedModDir, isProtectedSaveDirectory, isUnsafeUninstallDir, listModSlugsForBaseGame, playBoundGamesRoots, rememberFormerGamesDir, removeDirWithRetries, removeFileWithRetries, resolveEditionUninstallDir, sameFsPath } = require("./services/main/uninstall");
 const { MANUAL_DOWNLOAD_URL, UPDATE_FAILURE_LIMIT, clearStaleUpdaterCache, clearUpdateFailures, isCacheCorruptionError, manualDownloadMessage, recordUpdateFailure, updateBreakerTripped } = require("./services/main/updater");
@@ -4738,6 +4738,7 @@ function notifyPlayBoundControlsState(active) {
   }
 }
 
+const storePresence = createStorePresence(() => void beatLauncherPresence());
 let cancelStoreControlsWatch = null;
 async function applyControllerConfig(slug, installDir, opts = {}) {
   // Detach control ownership, but keep monitoring the store game until it exits.
@@ -8696,10 +8697,16 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       partyId: join?.partyId || opts?.partyId, version: info.version,
       editionSlug: info.editionSlug || edSlug,
     });
+    const tracked = process.platform === "win32" && entry && !info.custom
+      ? storePresence.watch(slug, entry.gameplayClients, info.exe) : null;
     const stop = require("./services/storeLaunchWatch").watchStoreLaunch({
-      isRunning: () => !!info.exe && isAnyImageRunning([normalizeProcessImageName(info.exe)]),
-      onStart: () => void telemetry.editionLaunched(storeInfo),
+      isRunning: () => !!info.exe && confirmedStoreProcess(probeImagesRunning([normalizeProcessImageName(info.exe)])),
+      onStart: () => {
+        tracked?.start();
+        void telemetry.editionLaunched(storeInfo);
+      },
       onEnd: (seen) => {
+        tracked?.end();
         if (seen) void telemetry.editionExited(storeInfo);
         if (cancelStoreControlsWatch === stop) {
           gamepadBridge.deactivatePlayBoundControls();
@@ -10323,6 +10330,8 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
 
   activeLaunches.set(slug, {
     child,
+    gameplayClients: process.platform === "win32" ? entry?.gameplayClients : undefined,
+    executable: exePath,
     inputMode: opts.inputMode,
     editionSlug: opts.editionSlug,
     imageNames,
@@ -15368,7 +15377,7 @@ function schedulePresenceRetry() {
 async function beatLauncherPresence() {
   const settings = loadSettings();
   if (!settings.launcherToken) return;
-  const playingSlug = await presenceGame(activeLaunches);
+  const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
   const installingSlug = activeInstallTask?.slug || null;
   const body = {
     status: playingSlug ? "playing" : installingSlug ? "installing" : "online",
@@ -15427,9 +15436,11 @@ ipcMain.handle("get-playing-game", () => playingGameSlug());
 
 ipcMain.handle("presence-heartbeat", async (_event, payload = {}) => {
   try {
-    const playingSlug = await presenceGame(activeLaunches);
+    const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
+    const reported = payload.gameId && catalogEntry(payload.gameId)?.gameplayClients && payload.status === "playing"
+      ? { ...payload, gameId: playingSlug, status: playingSlug ? "playing" : "online" } : payload;
     const body = {
-      ...presenceFields(payload, playingSlug),
+      ...presenceFields(reported, playingSlug),
       page: payload.page || "/launcher",
       sessionId: presenceSessionId,
     };

@@ -1,4 +1,43 @@
 {
+  "crimzon-clover-world-ignition": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "CrimzonClover_WI.exe",
+      "child": "data",
+      "maxParents": 0
+    },
+    "files": [
+      "bkeep0000.dat",
+      "arcadescore000?.dat",
+      "novicescore000?.dat"
+    ],
+    "notice": "World Ignition progress and local score tables only. Keyboard bindings, graphics settings, replays and the last entered name stay on this PC.",
+    "source": "https://www.pcgamingwiki.com/wiki/Crimzon_Clover%3A_World_Ignition#Save_game_data_location"
+  },
+  "the-king-of-fighters-98-ultimate-match-final-edition": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "KingOfFighters98UM.exe",
+      "child": "Data",
+      "maxParents": 0
+    },
+    "files": [
+      "~options.bin"
+    ],
+    "notice": "Windows KOF 98 UM stores settings and saves together in ~options.bin. Restoring also changes your settings. Requires the original game executable alongside Data."
+  },
+  "the-king-of-fighters-2002-unlimited-match": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "KingOfFighters2002UM.exe",
+      "child": "Data",
+      "maxParents": 0
+    },
+    "files": [
+      "~settings.bin"
+    ],
+    "notice": "Windows KOF 2002 UM stores settings and saves together in ~settings.bin. Restoring also changes your settings. Requires the original game executable alongside Data."
+  },
   "s-t-a-l-k-e-r-shadow-of-chernobyl": {
     "win32": "%DOCUMENTS%/Stalker-SHOC/savedgames",
     "files": [
