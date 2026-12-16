@@ -12,6 +12,15 @@ describe("curated online services and local co-op", () => {
     expect(getOfficialPartySteps(slug, "dedicated")).toEqual([]);
   });
 
+  it("keeps shared-screen Jazz and edition-specific Minecraft instructions available", () => {
+    expect(hostModesFor("jazz-jackrabbit-2-collection")).toEqual(["self", "couch"]);
+    expect(getVirtualLanConfig("jazz-jackrabbit-2-collection")?.inGameSteps?.join(" ")).toContain("JJ2+");
+    const guide = getVirtualLanConfig("minecraft")?.inGameSteps?.join(" ");
+    expect(guide).toContain("Java");
+    expect(guide).toContain("Bedrock");
+    expect(getOfficialPartySteps("minecraft","self","bedrock")).toEqual([]);
+  });
+
   it("supplies native lobby instructions only for the active connection mode", () => {
     expect(getOfficialPartySteps("ballisticng", null).length).toBeGreaterThan(0);
     for (const mode of ["couch", "self", "public", "dedicated"] as const) {

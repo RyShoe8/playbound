@@ -3,6 +3,14 @@
 const accountProgress = new Set([
   // https://villagersandheroes.com/forums/threads/how-to-play-cross-platform-if-you-are-a-steam-player.7709/
   "villagers-and-heroes",
+  // Cloud testing TR-E inspected the official client and account FAQ.
+  "steel-legions",
+  // https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/649-progress-restoration-synchronization-between-two-devices/
+  "asphalt-legends",
+  // https://wiki.star-conflict.com/index.php?title=Account_management
+  "star-conflict",
+  // https://github.com/ACEmulator/ACE/blob/master/Source/ACE.Server/Command/Handlers/AdminCommands.cs
+  "asherons-call",
   // https://forums.pokemmo.com/index.php?%2Ftopic%2F54946-basic-questions-of-a-newie-please-help-this-newie%2F=&comment=1094471&do=findComment
   "pokemmo",
   // https://www.worldofseabattle.com/steam-news
@@ -74,6 +82,12 @@ const accountProgress = new Set([
 const sessionOnly = new Set([
   // https://www.bzflag.org/getting-started/
   "bzflag",
+  // https://assault.cubers.net/docs/introduction.html (bot matches and network play)
+  "assaultcube",
+  // https://www.teeworlds.com/ (match scores, no campaign)
+  "teeworlds",
+  // https://openspades.yvt.jp/ (network client)
+  "openspades",
   // https://wiki.unvanquished.net/wiki/Gameplay
   "unvanquished",
   // https://wiki.mechlivinglegends.net/index.php?title=Score
@@ -87,7 +101,12 @@ const sessionOnly = new Set([
 ]);
 
 export function saveExclusion(slug: string): string | null {
-  if (slug === "pixreveal" || slug === "gamebuddies-io") {
+  // TR-E inspected CityRT's desktop shell and Baseball 9's Play Games PC route.
+  // The mobile sandbox can contain offline progress. Never promise provider sync.
+  if (slug === "baseball-9") {
+    return "Local progress is inside the mobile app or Google Play Games sandbox. Back up your team in game.";
+  }
+  if (slug === "cityrt" || slug === "pixreveal" || slug === "gamebuddies-io") {
     return "Browser play uses browser or provider storage, outside launcher file sync.";
   }
   if (accountProgress.has(slug)) return "Progress belongs to the account or server. No client world to sync.";

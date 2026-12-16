@@ -1,0 +1,15 @@
+import { describe, expect, it } from "vitest";
+import { saveExclusion } from "./saveApplicability";
+
+describe("desktop save portability", () => {
+  it("distinguishes sandboxed progress from an account or a single match", () => {
+    expect(saveExclusion("baseball-9")).toContain("sandbox");
+    expect(saveExclusion("cityrt")).toContain("browser");
+    expect(saveExclusion("asphalt-legends")).toContain("account");
+    expect(saveExclusion("teeworlds")).toContain("No persistent");
+  });
+  it.each(["minecraft", "veloren", "unfortunate-spacemen", "unknown"])(
+    "keeps missing or unresolved payloads visible for %s",
+    slug => expect(saveExclusion(slug)).toBeNull()
+  );
+});

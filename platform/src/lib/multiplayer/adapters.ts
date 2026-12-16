@@ -170,6 +170,12 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "warfork": ["Warfork","Choose a server and share its name and game type.","Open the in-game browser and join that server."],
   "warframe-mobile": ["Warframe Mobile","Check that cross-platform play is enabled when mixing devices.","Invite the other Tenno to your squad before selecting a mission."],
   "widelands": ["Widelands","Use the same version and matching add-ons. One player hosts a game in the Internet lobby.","Share the room name and join it from the lobby. Pick starting positions before launching."],
+  // https://www.playtyr.com/patch-notes/tyr-patch-notes-2026-02-28
+  "tyr": ["Tyr", "Have the leader create a custom game and choose the map.", "Share the invite code in party chat. Join by code and check teams before the leader starts."],
+  // https://tinywind.io/wiki/briefing
+  "tinywind": ["TinyWind", "Open PvP Cove and select Duel Arena.", "Ranked duels use matchmaking. You can compare results here, but the game chooses your opponent."],
+  // https://docs.jj2.plus/guide_joinserver.php
+  "jazz-jackrabbit-2-collection": ["Jazz Jackrabbit 2 Collection", "Launch the same JJ2+ version. Have one player start a listed Internet game.", "Share the server name in party chat and join it from the Internet Play list."],
   "poolsim": ["PoolSim","Choose Online and invite a friend instead of entering matchmaking.","Send the invitation link to your opponent in a private party. Open it in a browser to join the same table."],
   "theotown": ["TheoTown","Pick an online region with space for each builder. Share its name and agree on neighboring plots.","Open the same region and claim separate plots. Each player builds their own city and syncs changes with the region."],
   "umamusume-pretty-derby": ["Umamusume: Pretty Derby","Use the same regional service. Open Room Match and have one trainer host a race with the agreed conditions.","Share the Race ID in party chat. Choose Join in Room Match, enter that ID and register eligible runners before the deadline."],
@@ -181,6 +187,23 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
 
 // Only clients with direct addressing. NetBird cannot forward LAN broadcasts.
 const optionalLan = new Map<string, string[]>([
+  // https://wiki.uqm.stack.nl/Netplay_howto
+  ["the-ur-quan-masters", [
+    "Match game versions. In Super Melee, set the remote side to Net. The leader waits for an incoming connection and shares their NetBird IPv4 address and port.",
+    "The other player enters that address in Host, matches the port and selects Connect to remote host."
+  ]],
+  ["jazz-jackrabbit-2-collection", [
+    "Use matching JJ2+ builds. Start a network game and share the host's NetBird IPv4 address and game port privately.",
+    "Join by IP in JJ2+. If the server is missing from the list, launch JJ2+ with -connect followed by the address and port, for example -connect <address>:<port>."
+  ]],
+  ["star-wars-empire-at-war-gold-pack", [
+    "Use matching LAN-capable builds. Choose the same game or expansion and mods. Host a LAN game and share the leader's NetBird IPv4 address.",
+    "Join by Direct IP using that address. If your build only offers Steam multiplayer, switch the party to In-game lobby."
+  ]],
+  ["minecraft", [
+    "Match editions. In Java, open the world to LAN and share the NetBird IPv4 address and the port printed in chat. For Bedrock on Windows, use a running Bedrock server and its port.",
+    "In Java, choose Multiplayer and Direct Connection, then enter address:port. In Bedrock, choose Play, Servers, Add Server and enter the address and port separately."
+  ]],
   // https://github.com/widelands/widelands/blob/master/src/ui/fsmenu/netsetup_lan.cc
   ["widelands", [
     "Match Widelands versions and add-ons. In Multiplayer, open the LAN screen, enter a player name and host a game. Send the host's NetBird IPv4 address to the party.",

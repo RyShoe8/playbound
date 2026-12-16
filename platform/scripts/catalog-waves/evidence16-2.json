@@ -1,0 +1,42 @@
+{
+  "populous-the-beginning": {
+    "supported": false,
+    "sourceUrl": "https://www.gog.com/forum/general/ps1_ps2_vs_pc_gog_versions/page1",
+    "reason": "Post 8 in the GOG discussion explicitly identifies the PC version of Populous: The Beginning as keyboard and mouse only. The PlayStation version supports a gamepad."
+  },
+  "s-t-a-l-k-e-r-call-of-pripyat": {
+    "supported": false,
+    "sourceUrl": "https://gamicality.com/game/s-t-a-l-k-e-r-call-of-pripyat/",
+    "reason": "Gamicality confirms that unmodded Call of Pripyat lacks controller support. Its Steam Deck setup uses a community input layout."
+  },
+  "s-t-a-l-k-e-r-clear-sky": {
+    "supported": false,
+    "sourceUrl": "https://gamicality.com/game/s-t-a-l-k-e-r-clear-sky/",
+    "reason": "Gamicality's edition comparison lists no controller support for the original Clear Sky and full support for the Enhanced Edition."
+  },
+  "s-t-a-l-k-e-r-shadow-of-chernobyl": {
+    "supported": false,
+    "sourceUrl": "https://gamicality.com/game/s-t-a-l-k-e-r-shadow-of-chernobyl/",
+    "reason": "Gamicality explicitly reports no controller support in the original Shadow of Chernobyl. The Enhanced Edition added native gamepad controls on PC."
+  },
+  "swat-4-gold-edition": {
+    "supported": false,
+    "sourceUrl": "https://steamdeckhq.com/news/classics-on-deck-5-swat-4-transformers/",
+    "reason": "Steam Deck HQ tested the GOG Gold Edition, reported no built-in controller support and used a community keyboard and mouse layout."
+  },
+  "sandustry": {
+    "supported": false,
+    "sourceUrl": "https://www.reddit.com/r/SandustryGame/comments/1vneoil/please_leave_a_review/",
+    "reason": "A player in the publisher's Early Access launch thread explicitly reports that Sandustry lacks controller support on Steam Deck. Other players in the thread request that it be added."
+  },
+  "shadow-warrior-classic-complete": {
+    "supported": true,
+    "sourceUrl": "https://github.com/commercial-game-sources/shadow_warrior/blob/master/source/CONFIG.C#L432-L473",
+    "reason": "The original DOS game's CONFIG_SetupGamePad maps physical buttons and digital axes directly to game actions. This is legacy gamepad support and does not imply modern XInput compatibility."
+  },
+  "space-station-14": {
+    "supported": false,
+    "sourceUrl": "https://github.com/space-wizards/RobustToolbox/blob/e4144eca1b30fd8d019c823ab7208151cfafe6ca/Robust.Client/Graphics/Clyde/Windowing/Sdl3.RawEvent.cs#L24-L77",
+    "reason": "The RobustToolbox revision used by Space Station 14 initializes SDL video and events only. Its input dispatcher forwards keyboard, text and mouse events and drops gamepad button and axis events."
+  }
+}

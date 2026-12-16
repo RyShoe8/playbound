@@ -1,4 +1,26 @@
 {
+  "the-elder-scrolls-v-skyrim-special-edition": {
+    "win32": "%DOCUMENTS%/My Games/Skyrim Special Edition/Saves",
+    "files": ["*.ess", "*.skse"],
+    "notice": "Steam save slots and SKSE co-saves only. Restore your mod list and load order separately."
+  },
+  "theotown": {
+    "win32": "%HOME%/TheoTown/regions",
+    "files": [
+      "*/*.city",
+      "*/region.json"
+    ],
+    "notice": "Local Windows regions only. Reinstall the same plugins before opening a restored city. Single maps and online regions are outside this backup.",
+    "source": "https://forum.theotown.com/viewtopic.php?t=28958"
+  },
+  "poppy-playtime": {
+    "win32": "%LOCALAPPDATA%/Poppy_Playtime/Saved/SaveGames",
+    "files": [
+      "Chap1Checkpoint.sav"
+    ],
+    "notice": "Chapter 1 checkpoint only. Later chapters store progress separately and are not included.",
+    "source": "https://www.pcgamingwiki.com/wiki/Poppy_Playtime"
+  },
   "lovers-in-a-dangerous-spacetime": {
     "win32": "%DOCUMENTS%/LoversInADangerousSpacetime",
     "darwin": "%HOME%/Library/Application Support/LoversInADangerousSpacetime",

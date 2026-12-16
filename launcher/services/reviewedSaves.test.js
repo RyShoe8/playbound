@@ -7,7 +7,13 @@ const { saveDirFor, policyFor } = require("./saveLocations");
 const { createSaveData } = require("./SaveData");
 const definitions = require("../../platform/src/lib/data/reviewedSaves.json");
 
+const skyrim = definitions["the-elder-scrolls-v-skyrim-special-edition"];
+const cases = { ...definitions, "skyrim-gog": { ...skyrim, win32: "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" } };
 const examples = {
+  "skyrim-gog": [["Save1.ess","Save1.skse"],"steam_api.ini"],
+  "the-elder-scrolls-v-skyrim-special-edition": [["Save1.ess","Save1.skse","Autosave1.ess"],"Skyrim.ini"],
+  theotown: [["default/region.json","default/0_2.city","My second town/7_4.city"],"default/plugin.lua"],
+  "poppy-playtime": [["Chap1Checkpoint.sav"],"Options.sav"],
   "ultimate-chicken-horse": [["saveData.uch"],"other.uch"],
   "lincity-ng": [["quicksave.scn.gz","9_currentGameNG.scn.gz","1_Y00011_Tech003_Cash+452K_P01234.gz"],"config.xml"],
   "chris-sawyers-locomotion": [["Single Player Saved Games/Rail.SV5","Two Player Saved Games/Friends.SV5"],"Data/GAME.CFG"],
@@ -25,7 +31,7 @@ const examples = {
   "ark-survival-ascended": [["TheIsland_WP/TheIsland_WP.ark","TheIsland_WP/LocalPlayer.arkprofile","TheIsland_WP/123.arktribe"],"GameUserSettings.ini"],
 };
 
-for (const [slug, { files, notice, source: _source, ...dirs }] of Object.entries(definitions)) {
+for (const [slug, { files, notice, source: _source, ...dirs }] of Object.entries(cases)) {
   for (const [platform, directory] of Object.entries(dirs)) {
     test(slug + " filtered restore on " + platform, async t => {
       const [take, exclude] = examples[slug];

@@ -12,8 +12,18 @@ export function withSaveDefaults(slug: string, recipe: LauncherInstall): Launche
   const { fixes } = recipe;
   if (fixes && (!Object.keys(fixes).length || Object.hasOwn(fixes, "saves"))) return recipe;
   const { files, notice, source, ...directories } = { source: manifest, ...definitions[slug as keyof typeof definitions] };
+  if (slug === "the-elder-scrolls-v-skyrim-special-edition") {
+    const url = recipe.url ?? "";
+    const gog = /^https:\/\/(?:www\.)?gog\.com\/(?:[a-z]{2}\/)?game\/the_elder_scrolls_v_skyrim_special_edition(?:[/?#]|$)/i.test(url);
+    const steamRoute = /^https:\/\/store\.steampowered\.com\/app\/489830(?:[/?#]|$)/i.test(url) || (!url && String(recipe.steamAppId) === "489830");
+    if (!gog && !steamRoute) return recipe;
+    if (gog) {
+      directories.win32 = "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves";
+    }
+  }
+  const label = directories.win32 === "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" ? notice.replace("Steam", "GOG") : notice;
   const verified = source + " - Synthetic filtered snapshot and restore tested. No in-game restore test.";
   const saves = Object.fromEntries(Object.entries(directories).map(([platform, directory]) =>
-    [platform, { path: { directory, files, notice }, verified }]));
+    [platform, { path: { directory, files, notice: label }, verified }]));
   return { ...recipe, fixes: { ...fixes, saves } };
 }
