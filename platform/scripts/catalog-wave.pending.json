@@ -1,4 +1,21 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-solarus-20261216-a",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "expected": {
+        "launcherInstall.urlMac": null,
+        "launcherInstall.urlMacX64": null,
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.note": "Installs the official Solarus 2.1.4 Windows runtime plus the complete Mystery of Solarus DX 1.12.3 quest in data/. The launcher runs solarus-run.exe with the quest path, so it plays in one click. Windows only for now; macOS and Linux are untested."
+      },
+      "set": {
+        "launcherInstall.urlMac": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-macos-arm64.dmg",
+        "launcherInstall.urlMacX64": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-macos-x64.dmg",
+        "launcherInstall.urlLinux": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-linux-x64.tar.gz",
+        "launcherInstall.note": "Installs Mystery of Solarus DX 1.12.3 with Solarus 2.1.4. PlayBound loads the quest from data/ on Windows x64, macOS (Apple silicon or Intel) and Linux x64 (AppImage). Native macOS and Linux gameplay has not been tested."
+      }
+    }
+  ]
 }
