@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Register and restore only the immutable, manifest-verified customer runtime publications."""
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -42,10 +43,19 @@ def inventory(root):
 def register(name):
     root = PUBLISHED / name
     receipt = json.loads((RECEIPTS / (name + ".json")).read_bytes())
-    key = "artifacts/server-masters/v1/isolated/" + name + "/" + digest(root / "profile.json") + "/linux.tar.zst"
+    profile = root / "profile.json"
+    fingerprint = digest(profile)
+    if "steamFiles" in receipt:
+        if name != "playbound-isolated-cs2-data-v1":
+            raise ValueError("Unexpected split publication")
+        fingerprint = hashlib.sha256(b"steam-split-v1:" + profile.read_bytes()).hexdigest()
+    key = "artifacts/server-masters/v1/isolated/" + name + "/" + fingerprint + "/linux.tar.zst"
     if receipt["key"] != key or not re.fullmatch("[0-9a-f]{64}", receipt["sha256"]) or receipt["bytes"] < 1:
         raise ValueError("Unexpected object identity")
     record = dict(key=key, sha256=receipt["sha256"], bytes=receipt["bytes"], files=inventory(root))
+    if "steamFiles" in receipt:
+        record["steamFiles"] = receipt["steamFiles"]
+        steam_paths(record)
     REGISTRY.mkdir(mode=0o700, exist_ok=True)
     with (REGISTRY / (name + ".json")).open("x") as output:
         json.dump(record, output)
@@ -63,13 +73,86 @@ def signed_download(record):
     return result["url"]
 
 
+def steam_paths(record):
+    paths = record.get("steamFiles", [])
+    if not isinstance(paths, list) or len(paths) > 4096 or len(set(paths)) != len(paths):
+        raise ValueError("Invalid Steam object list")
+    for rel in paths:
+        if not re.fullmatch(r"game/[A-Za-z0-9_./+-]+", rel) or ".." in Path(rel).parts or str(Path(rel)) != rel:
+            raise ValueError("Invalid Steam object path")
+        mode, size, checksum = record["files"][rel]
+        if mode not in (0o444, 0o555) or not 0 < size <= 2**32 or not re.fullmatch("[0-9a-f]{64}", checksum):
+            raise ValueError("Invalid Steam object identity")
+    return set(paths)
+
+
+def copy_verified_asset(source, target, row):
+    """Copy bytes, never permissions or links, from an optional local Steam cache."""
+    mode, size, checksum = row
+    if not source.is_absolute():
+        raise ValueError("Expected absolute path")
+    try:
+        fd = os.open("/", os.O_DIRECTORY | os.O_RDONLY)
+        try:
+            for part in source.parts[1:-1]:
+                child = os.open(part, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd)
+                os.close(fd)
+                fd = child
+            raw = os.open(source.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+        finally:
+            os.close(fd)
+    except OSError:
+        return False
+    with os.fdopen(raw, "rb") as handle:
+        info = os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size != size or info.st_nlink != 1:
+            return False
+        sha = hashlib.sha256()
+        left = size
+        with target.open("xb") as out:
+            while left:
+                chunk = handle.read(min(left, 1024 * 1024))
+                if not chunk:
+                    break
+                sha.update(chunk)
+                out.write(chunk)
+                left -= len(chunk)
+        if left or sha.hexdigest() != checksum:
+            target.unlink()
+            return False
+        target.chmod(mode)
+        return True
+
+
+def restore_steam_file(root, rel, row):
+    mode, size, checksum = row
+    obj = dict(key=f"artifacts/server-masters/v1/steam/{checksum[:2]}/{checksum}", bytes=size)
+    target = root / rel
+    if copy_verified_asset(Path("/opt/playbound-host/games/counter-strike-2") / rel, target, row):
+        return
+    url = signed_download(obj)
+    if any(c in url for c in '"\\\r\n'):
+        raise ValueError("Invalid Steam object URL")
+    with target.open("xb") as out:
+        subprocess.run(["curl", "-q", "--config", "-", "--proto", "=https", "--fail", "--silent",
+                        "--max-filesize", str(size), "--max-time", "300"],
+                       input=('url = "' + url + '"\n').encode(), stdout=out, check=True)
+    if target.stat().st_size != size or digest(target) != checksum:
+        raise ValueError("Steam asset failed verification")
+    target.chmod(mode)
+
+
 def restore(name):
     record = json.loads((REGISTRY / (name + ".json")).read_bytes())
+    external = steam_paths(record)
+    if external and name != "playbound-isolated-cs2-data-v1":
+        raise ValueError("Steam references on unexpected volume")
     CACHE.mkdir(mode=0o755, exist_ok=True)
     target = CACHE / name
     if target.is_dir():
         return
-    if shutil.disk_usage(CACHE).free < sum(v[1] or 0 for v in record["files"].values()) + 2**30:
+    reserve = (16 if external else 1) * 1024**3
+    if shutil.disk_usage(CACHE).free < sum(v[1] or 0 for v in record["files"].values()) + reserve:
         raise RuntimeError("Insufficient local cache space")
     with tempfile.TemporaryDirectory(dir=CACHE) as stage:
         root = Path(stage) / "tree"
@@ -128,8 +211,14 @@ def restore(name):
             while decoder.stdout.read(65536):
                 pass
             task.join()
-            if decoder.wait() or curl.wait() or transport != [(record["bytes"],record["sha256"])] or seen != record["files"].keys():
+            if decoder.wait() or curl.wait() or transport != [(record["bytes"],record["sha256"])] or seen != record["files"].keys() - external:
                 raise ValueError("Incomplete or incorrect archive")
+            if external:
+                def fetch(rel):
+                    restore_steam_file(root, rel, record["files"][rel])
+                with ThreadPoolExecutor(max_workers=4) as workers:
+                    for _ in workers.map(fetch, sorted(external)):
+                        pass
             for rel, row in record["files"].items():
                 if rel != "." and row[1] is None:
                     (root / rel).chmod(row[0])

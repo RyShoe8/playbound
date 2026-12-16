@@ -24,6 +24,12 @@ For reviewed legacy distributions and installer media, use `pb-restore-rogly-por
 
 ## Existing game-host nodes
 
+Use `python3 -I tools/install-cs2-customer-assets.py --defaults-only` on a trusted operator node with the matching Steam configuration files to seed or verify the seven approved defaults without loading the full CS2 volume.
+
+The hourly sweep can unmount a publication when less than 96 GiB is free and the mount and cache are at least an hour old. It checks signed object metadata, process references and mount namespaces, leaves the automount enabled and never forces an unmount. It verifies the local inventory before deletion. Ordinary game folders and Steam test installations outside the volume cache have separate lifecycles.
+
+For CS2, deploy the split-volume reader on every receiving node before importing the new registry. The publisher's `--cs2-reuse-steam` mode requires the reviewed publication mounted under `/srv/verified-publications`. Keep referenced Steam objects for the full life of the registry. Restore copies matching local files or retrieves the individual objects from Rogly and checks every digest. Budget the entire unpacked inventory plus 16 GiB of local headroom. Supply the seven reviewed private configuration defaults separately. A registered volume alone does not enable rentals.
+
 The authenticated agent serializes component eviction with room starts and updates. Use `POST /updates` with action `evict-cached-master` and the installation key for a registered executable or JAR. For Steam depot data, use `evict-depot-assets` with the installation key and an optional retained update's rollback ID. The agent verifies the file again before releasing it. The layout index also identifies exact duplicate upstream files in other installations using SHA-256 and the immutable runtime manifests. The agent can release these with `evict-layout-assets`. Ordinary starts and update workers restore evicted files. A partially completed restore retains its local marker for retry.
 
 The component publishing service checks installed builds daily. The catalog service records completed archives. For immutable publications with a new manifest, archive the new tree, validate its receipt, and activate the new version. A successful inventory scan alone does not constitute a verified archive. Monitor the per-family receipts and service results. During an upstream outage, a warm installation can continue serving. A cold start requires a successful verified download.

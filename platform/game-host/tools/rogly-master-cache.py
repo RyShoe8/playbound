@@ -99,7 +99,7 @@ WantedBy=multi-user.target
         raise
 
 
-def runtime_uses_cache(name):
+def runtime_uses_cache(name, *, allow_public_mount=False):
     roots = [str(v.CACHE/name), str(v.PUBLISHED/name)]
     namespaces = set()
     for proc in Path("/proc").glob("[0-9]*"):
@@ -109,6 +109,10 @@ def runtime_uses_cache(name):
                 namespaces.add(namespace)
                 for line in (proc/"mountinfo").read_text().splitlines():
                     fields = line.split()
+                    # A normal publication is inherited by unrelated services.
+                    # A customer bind at any other destination must block eviction.
+                    if allow_public_mount and fields[3] == roots[0] and fields[4] == roots[1]:
+                        continue
                     if any(fields[3] == root or fields[3].startswith(root + "/") for root in roots):
                         return True
             for ref in (proc/"cwd", proc/"exe", *(proc/"fd").glob("*")):
@@ -127,20 +131,48 @@ def runtime_uses_cache(name):
     return False
 
 
-def release(name, immediate=False):
+def idle_mount(name, mount, record):
+    # Direct systemd automounts can stay mounted indefinitely even when
+    # nobody has files open. Never force or lazily detach a busy filesystem.
+    if shutil.disk_usage(v.CACHE).free >= 96 * 1024**3:
+        return False
+    since = run("systemctl", "show", "-p", "ActiveEnterTimestampMonotonic", "--value", mount)
+    if not since.isdecimal() or int(since) <= 0 or time.monotonic() - int(since)/1e6 < 3600:
+        return False
+    if runtime_uses_cache(name, allow_public_mount=True):
+        return False
+    try:
+        v.signed_download(record)
+    except Exception:
+        print("Retaining cache, Rogly object unavailable:", name, flush=True)
+        return False
+    if runtime_uses_cache(name, allow_public_mount=True):
+        return False
+    # The automount stays enabled. A concurrent start can re-trigger it.
+    try:
+        return subprocess.run(["systemctl", "--job-mode=fail", "stop", mount], timeout=120).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
+def release(name, immediate=False, *, sweep=False):
     cache = v.CACHE / name
     if not cache.exists():
         return
     mount, auto, _ = names(name)
     if subprocess.run(["systemctl","is-active","--quiet",auto]).returncode:
         return
-    # A bind mount can be starting while its hydrate unit is still finishing.
-    # Leave all occupied or transitioning mount units in place.
-    if run("systemctl","show","-p","ActiveState","--value",mount) != "inactive":
-        return
     if not immediate and time.time() - cache.stat().st_ctime < 3600:
         return
     record = json.loads((v.REGISTRY / (name + ".json")).read_bytes())
+    state = run("systemctl","show","-p","ActiveState","--value",mount)
+    if state == "active" and sweep:
+        if not idle_mount(name, mount, record):
+            return
+    elif state != "inactive":
+        return
+    if subprocess.run(["systemctl","is-active","--quiet",auto]).returncode:
+        return
     if v.inventory(cache) != record["files"]:
         raise RuntimeError("Local cache differs from verified publication: " + name)
     if run("systemctl","show","-p","ActiveState","--value",mount) != "inactive":
@@ -164,8 +196,8 @@ def locked(action,name):
             v.restore(name)
         elif action in ("activate","provision"):
             activate(name,fresh=action=="provision")
-        elif action in ("release","release-now"):
-            release(name,action=="release-now")
+        elif action in ("release","release-now","sweep"):
+            release(name,action=="release-now",sweep=action=="sweep")
         else:
             raise ValueError("Unexpected action")
 
@@ -173,6 +205,6 @@ def locked(action,name):
 if __name__=="__main__":
     if sys.argv[1:]==["sweep"]:
         for f in sorted(v.REGISTRY.glob("*.json")):
-            locked("release",f.stem)
+            locked("sweep",f.stem)
     else:
         locked(*sys.argv[1:])

@@ -330,6 +330,13 @@ class RuntimeBoundaries(unittest.TestCase):
                     self.assertIn('/game-data/Servers/PlayBound',command)
                 if game=='trackmania':self.assertIn('/server/runtime/Packs',command)
                 self.assertEqual('/cs2-defaults' in command, game == 'counter-strike-2')
+                if game == 'counter-strike-2':
+                    for prefix in ('/game-data', '/runtime'):
+                        for leaf in ('cfg','logs'):
+                            slot = command.index(prefix+'/game/csgo/'+leaf)
+                            self.assertEqual(command[slot-2:slot], ['--bind','/fixture/data/private-'+leaf])
+                    slot = command.index('/server/.steam/sdk64/steamclient.so')
+                    self.assertEqual(command[slot-2:slot], ['--ro-bind','/proc/self/fd/9/linux64/steamclient.so'])
                 if helper=='source':self.assertIn('/fixture/data/private-cfg',command)
 
     def test_dst_keeps_private_cluster_and_fixed_port_triple(self):

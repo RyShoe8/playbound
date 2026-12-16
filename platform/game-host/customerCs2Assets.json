@@ -3,17 +3,17 @@
     {
       "path": "game/bin/built_from_cl.txt",
       "bytes": 10,
-      "sha256": "6b81db1b1f932495928d6699f5ccf7769f77bd898c0edc7820e8fc730df47cdf"
+      "sha256": "5b67f8ec393bf1e2d230c361595afb3d1b088d1efa60bcf824d242ec45000eb6"
     },
     {
       "path": "game/bin/content_built_from_cl.txt",
       "bytes": 8,
-      "sha256": "2afb9aba7bd184e9ddfe2996efbb45a20eafe5cde2df4859b98d76c0889c4e8d"
+      "sha256": "096540bd58908bc3a1b3bf281b0a28ede509788070523d890843bbc6d0977c81"
     },
     {
       "path": "game/bin/linuxsteamrt64/cs2",
       "bytes": 155548,
-      "sha256": "e288ab2928fb59987843541493659fa93ea3cd3e729f66cfd0bb914344999dbe"
+      "sha256": "a8a299b270218ffc4cfb83eaa6c2037df5837e3bbd93f541801babf33ff5ef13"
     },
     {
       "path": "game/bin/linuxsteamrt64/fltlnx64.flt",
@@ -27,8 +27,8 @@
     },
     {
       "path": "game/bin/linuxsteamrt64/libanimationsystem.so",
-      "bytes": 15438136,
-      "sha256": "4c2047bee98aed96ca4dce08388a96aa9ab8b67bbd71e345efe1a55a57164623"
+      "bytes": 15431576,
+      "sha256": "7866df754b2ccfbd58a1c9124a7678eeafab387911b39e9660b5362aa2c02947"
     },
     {
       "path": "game/bin/linuxsteamrt64/libavcodec.so.58",
@@ -57,13 +57,13 @@
     },
     {
       "path": "game/bin/linuxsteamrt64/libengine2.so",
-      "bytes": 10469840,
-      "sha256": "6c4c9b08d530d7c4214e5465cb8bf62470f1f8a7fcdef091e7a5d2367f617e66"
+      "bytes": 11044736,
+      "sha256": "aae5ad5982d2350ac452a4f536a2ae1723a4d074db163b0bf4edd3e67b1fd402"
     },
     {
       "path": "game/bin/linuxsteamrt64/libfilesystem_stdio.so",
-      "bytes": 3105416,
-      "sha256": "77b6de429f9da62cea18221ce0baf6d65357ff0279d787c5b6940ea7fd25e610"
+      "bytes": 3108744,
+      "sha256": "d2207e5853253bdc17e8474275995ae6a3960050f1ca54ae88592f336b1e285e"
     },
     {
       "path": "game/bin/linuxsteamrt64/libfontconfig.so.1",
@@ -78,22 +78,22 @@
     {
       "path": "game/bin/linuxsteamrt64/libinputsystem.so",
       "bytes": 513732,
-      "sha256": "a44f5e858abd222413d49c6ef0e9b0d554f403c0cf842aa7fabd135a63d2e60c"
+      "sha256": "52e332b2ff8cc6c7c74fe5dae52fe68f37f75bcc5d01c0059ddf67c367df5289"
     },
     {
       "path": "game/bin/linuxsteamrt64/liblocalize.so",
       "bytes": 648856,
-      "sha256": "74f7e73e9ac5bde868adf92851ba6ff77b505e8f70c4f730c2399f88c3d13649"
+      "sha256": "64c6c03bb155a9b94d31670a5dcb4ebdc17ead0abbcd380d289f5e948d00a8ce"
     },
     {
       "path": "game/bin/linuxsteamrt64/libmaterialsystem2.so",
-      "bytes": 1795744,
-      "sha256": "67e74a92446095f454517e32a002ec642aeb43074176809f5df764347a3c84ae"
+      "bytes": 1796256,
+      "sha256": "1d79fa0a136d751b8443bee890d07a37e1e3534856f7cbaec40cc6b91332e67c"
     },
     {
       "path": "game/bin/linuxsteamrt64/libmeshsystem.so",
       "bytes": 2011620,
-      "sha256": "364c07765e2f198a9d7f5d8f1b5eb7779a57f8aba49d6094ec24a0330001e6af"
+      "sha256": "4101be770c0a6ccdff319b7267580aa759092315f1a081b9d94820bfd01d1793"
     },
     {
       "path": "game/bin/linuxsteamrt64/libmpg123.so.0",
@@ -102,8 +102,8 @@
     },
     {
       "path": "game/bin/linuxsteamrt64/libnetworksystem.so",
-      "bytes": 4864756,
-      "sha256": "fe3594a3775bf3d633add4dc66b1a0a3fd97a35a163b16b4433a850d564dc63b"
+      "bytes": 4823572,
+      "sha256": "e813a864a63db9fd48570b71dc0e5f6bc93528ad68ccc858f927b0e3cbc78489"
     },
     {
       "path": "game/bin/linuxsteamrt64/libogg.so.0",
@@ -122,23 +122,23 @@
     },
     {
       "path": "game/bin/linuxsteamrt64/libpanorama.so",
-      "bytes": 7025168,
-      "sha256": "15d91d6171b03ca206aa5d09c5f6d13eaff6a002bda205aaaf3ba1c4bcda75a1"
+      "bytes": 7026128,
+      "sha256": "5f8f40b28867865853ab197d47c71a604431b27ce92f81e5e80eb1bcc8e70e77"
     },
     {
       "path": "game/bin/linuxsteamrt64/libpanorama_text_pango.so",
-      "bytes": 3202756,
-      "sha256": "284b52bfa8e5c46445d98eb325c0d0bc7aebcfa5d1784341ad1d9e650ce83989"
+      "bytes": 3202820,
+      "sha256": "de7510fa7ea090c33c145c94064db81e0021c19bbd2964fdd76302a394cb6951"
     },
     {
       "path": "game/bin/linuxsteamrt64/libpanoramauiclient.so",
-      "bytes": 4878328,
-      "sha256": "9f4972924a81345f2819a7257534d12c91230963520b9ffcfbf8c8c33b63bf1f"
+      "bytes": 4871320,
+      "sha256": "26db0bcad0ef29ad8c0f5e1b10996c58200a3b131bce38604c077ef27c1c696e"
     },
     {
       "path": "game/bin/linuxsteamrt64/libparticles.so",
-      "bytes": 8612056,
-      "sha256": "ab9c8a80a18b6971f21ab9156c959163758e0460f6726059ae4002ce1534d383"
+      "bytes": 8604728,
+      "sha256": "8d576848812e93556812aa7f8a6495ceac1589ae72f74085215cc7d025e69815"
     },
     {
       "path": "game/bin/linuxsteamrt64/libphonon.so",
@@ -147,43 +147,43 @@
     },
     {
       "path": "game/bin/linuxsteamrt64/libpulse_system.so",
-      "bytes": 2357916,
-      "sha256": "f2120aa59d9a91204c4f7b18bd1786e6618f03f7e4ac99665640b4e2acec7c0e"
+      "bytes": 2358716,
+      "sha256": "0af4c47f4defce281df9e7490a52ee4e0de5d4ab748d48ee510eece9c3e17fa4"
     },
     {
       "path": "game/bin/linuxsteamrt64/librendersystemempty.so",
-      "bytes": 3679168,
-      "sha256": "114afbcbce8b2cde30848589ad86d4880820e17b2c0f2f05fa107c7310ddf3b1"
+      "bytes": 3679424,
+      "sha256": "d49f40e8872aee68269945ea3756d09aa7c5e1c8d070c93269fce0ccf3c70700"
     },
     {
       "path": "game/bin/linuxsteamrt64/librendersystemvulkan.so",
-      "bytes": 9199068,
-      "sha256": "7b02b2ef83ef383b2efe489e5f8632aab72b7959e662fb7f1cebcb56b85701a1"
+      "bytes": 9199516,
+      "sha256": "ac26ffb6ab9aec18fad99228648ef2722abda9f0bb5f81c24a4a8e07415cc431"
     },
     {
       "path": "game/bin/linuxsteamrt64/libresourcesystem.so",
-      "bytes": 800584,
-      "sha256": "3c079251beb83b9d96193958940db4a63805af5eb938d2ea98d7ebb89a2220a6"
+      "bytes": 800200,
+      "sha256": "55b7892420ade244dc8530c278603796ecb0dd3edf6c2de7a3493232b40449aa"
     },
     {
       "path": "game/bin/linuxsteamrt64/libscenefilecache.so",
-      "bytes": 3936472,
-      "sha256": "3426af635527ad1fe5a7c3b03e636f9df0205a4898f84a14ae622ef4751b0c90"
+      "bytes": 3936600,
+      "sha256": "c392232d2832f1a257630ac119c8ba04130581597078b1829e01175e4ac7557b"
     },
     {
       "path": "game/bin/linuxsteamrt64/libscenesystem.so",
       "bytes": 10777468,
-      "sha256": "51cfcd206cb37afa4e9c2ef932a7544cca8c039399653ba4092455f96755135e"
+      "sha256": "67cbabe4b1aa9839a42eeabcfb66d04aa005dbbf767a1818d50c015fef060ffd"
     },
     {
       "path": "game/bin/linuxsteamrt64/libschemasystem.so",
       "bytes": 713948,
-      "sha256": "a36cc9c49f7564ec009ed6b7c35a1cff1125765c5f279439099d0a81b31ffbb7"
+      "sha256": "df48de5070fb259e92c0d41dacccc6a7084eba65c6da3f6b945aafa054e8af19"
     },
     {
       "path": "game/bin/linuxsteamrt64/libsoundsystem.so",
-      "bytes": 7969684,
-      "sha256": "92011b55c7fbc3f61e3d3a4cb1f94e0dd01ed92882c2e6f22a3d074092b96676"
+      "bytes": 7955316,
+      "sha256": "2c95047e435ccf9f2199c2592891638a8c9e966eddf01d60cd54566c95512947"
     },
     {
       "path": "game/bin/linuxsteamrt64/libsteam_api.so",
@@ -192,13 +192,13 @@
     },
     {
       "path": "game/bin/linuxsteamrt64/libsteamaudio.so",
-      "bytes": 4770468,
-      "sha256": "1dec248e1fa49e0b03b2513b4466783d42392e878ac0b4fde12458832d4e92de"
+      "bytes": 4764548,
+      "sha256": "49be64fabe0b58e6a5d246a74f8a309d6e8e2652deb16253fb7f96139c7d624b"
     },
     {
       "path": "game/bin/linuxsteamrt64/libsteamnetworkingsockets.so",
-      "bytes": 5692434,
-      "sha256": "2469e44c92126fea06f03578f09ee82c4229ea1c4617d4d25dcc7ea7958cae2c"
+      "bytes": 5700658,
+      "sha256": "464f59ee1eda3fb677c56498139a8bff3f8bbd7af639cf7b84e9cf167c7b01e3"
     },
     {
       "path": "game/bin/linuxsteamrt64/libswscale.so.5",
@@ -207,8 +207,8 @@
     },
     {
       "path": "game/bin/linuxsteamrt64/libtier0.so",
-      "bytes": 5028700,
-      "sha256": "5e2ac91894daaab117b05196d3d4b79f4dba6be2143b5de78f49c149c95354c4"
+      "bytes": 5028764,
+      "sha256": "d0b77c7c5631591197e0148d9e18aaed3c34e737fe8af65aad5e8698e834bd24"
     },
     {
       "path": "game/bin/linuxsteamrt64/libv8.so",
@@ -248,12 +248,12 @@
     {
       "path": "game/bin/linuxsteamrt64/libv8system.so",
       "bytes": 480560,
-      "sha256": "fb8927cc56291c04437df91909fa917eee8b372e66d6c7f2fe9644506a4c1b9a"
+      "sha256": "d22609c4bd02fbec8ab31f4043850c09527cf2ea336553c911927432229be7a2"
     },
     {
       "path": "game/bin/linuxsteamrt64/libvconcomm.so",
       "bytes": 494128,
-      "sha256": "e0a2ce2f08bed4de6b7c5b56426bf1c74e4a93b0a93d59b0de66430555e3ff07"
+      "sha256": "0033f7c42b66ed277668ae7e56d5d54e1921e86dbb3351b4de2191e3ed94b25e"
     },
     {
       "path": "game/bin/linuxsteamrt64/libvideo.so",
@@ -278,7 +278,7 @@
     {
       "path": "game/bin/linuxsteamrt64/libvphysics2.so",
       "bytes": 5739752,
-      "sha256": "05af113d104a573c7e8c6ba8195f0acf8bbe177295e75b14109423c90b0b17ff"
+      "sha256": "cc0ae6882e39679c9b95dd06eebea5900dea6ca9781cdf4ac8f52617f48e1001"
     },
     {
       "path": "game/bin/linuxsteamrt64/libvpx.so.6",
@@ -288,12 +288,12 @@
     {
       "path": "game/bin/linuxsteamrt64/libvscript.so",
       "bytes": 1296400,
-      "sha256": "f536cca26ec08417f27ccb836cb660b699882647abf17e9e7619a5f38e0a8e2d"
+      "sha256": "d47c688df6abb222c791124c44df8a4d68b0bcba33937daf3719787b928b1b0b"
     },
     {
       "path": "game/bin/linuxsteamrt64/libworldrenderer.so",
-      "bytes": 4570212,
-      "sha256": "be380c87f64cd26d1a75bcbd4f542d7bb099eb96ebde6343be3d2f33a4343758"
+      "bytes": 4561380,
+      "sha256": "1dafebc09691a60e7cfa0a460eeac30efd312d363515a41a8588802733d518b1"
     },
     {
       "path": "game/bin/linuxsteamrt64/steam_appid.txt",
@@ -303,12 +303,12 @@
     {
       "path": "game/bin/win64/csgo.signatures",
       "bytes": 10347,
-      "sha256": "8d4f2abfad0003958ef5bf113b962df61f47bfcedcd65a4d1f3afc18f06ad5d4"
+      "sha256": "619f7e7730dfacf7a64c0c6fecc4f82e64ac745b27d3c20d3365d6156ddd2cb6"
     },
     {
       "path": "game/bin/win64/vpk.signatures",
-      "bytes": 8941,
-      "sha256": "628feda214556de06cc4ed50e6e73d7f1eb55d5bf3b31eaba1ec646e6d1f0a2f"
+      "bytes": 8666,
+      "sha256": "39e5bbf8c85adbf6bf65a4688800f3b0490528147c4e9f4b3b8ae6b58a77a3aa"
     },
     {
       "path": "game/core/gameinfo.gi",
@@ -352,13 +352,13 @@
     },
     {
       "path": "game/core/pak01_005.vpk",
-      "bytes": 90175716,
-      "sha256": "75dff2126fa09ca3efba452b0d753bdb03a259b879510f89424ed4f8f4d62872"
+      "bytes": 90207372,
+      "sha256": "64869d9465e72d15f222f9ea471068f4b97bcd78e295ab19973bfaca33dd83ee"
     },
     {
       "path": "game/core/pak01_dir.vpk",
-      "bytes": 85103,
-      "sha256": "27bb66b9073f96455edf1657120778253ec4dac451b82bdb0d3757e45050da44"
+      "bytes": 85464,
+      "sha256": "2ddb25b69b50fd8d1347741f8f22269d5b622927c98d8f0d6ef3c832b0cc27f2"
     },
     {
       "path": "game/core/panorama/fonts/conf.d/20-aliases-default-win.conf",
@@ -11422,28 +11422,28 @@
     },
     {
       "path": "game/csgo/bin/linuxsteamrt64/libclient.so",
-      "bytes": 74190520,
-      "sha256": "f5bc0f6f890f484f2da9dbd8a927bbff699ecaac5779557bc80342c48d9e010b"
+      "bytes": 73967288,
+      "sha256": "32b5ce50f494b586793b6e680891e0cb30da3e7400cff1fed04a582c093a8845"
     },
     {
       "path": "game/csgo/bin/linuxsteamrt64/libhost.so",
-      "bytes": 3184412,
-      "sha256": "4223f89f82446d39377119ff3e319357df888201ce573d28301fc81249d67a99"
+      "bytes": 3176892,
+      "sha256": "1ab8300ab6a721df582663acf02d40db92a4d74c540606f094fc0b9b2f6e5488"
     },
     {
       "path": "game/csgo/bin/linuxsteamrt64/libmatchmaking.so",
-      "bytes": 3775044,
-      "sha256": "f20889be0b221b0bcb1a281a6b1757d46d76a96f11ff3fad850cba640e87ba79"
+      "bytes": 3764196,
+      "sha256": "a235cbb3e2dfcd79f0fe326bb36c5d639506ba8e4502c44652a6dd74fab90c8a"
     },
     {
       "path": "game/csgo/bin/linuxsteamrt64/libserver.so",
-      "bytes": 41726328,
-      "sha256": "d73f5d3b360fce87708451a239f8961399b34a2f7e4354326a5948c8676cfad2"
+      "bytes": 41630264,
+      "sha256": "39a9bd7851e719cb55035ad29de597e8001a25249ab3ca8f484534873af9d0ed"
     },
     {
       "path": "game/csgo/gameinfo.gi",
-      "bytes": 26056,
-      "sha256": "bfcb4f966b63cd19bfc22bc6d5e82a0e31d69e2631f7a8bd0355db16b8c0d930"
+      "bytes": 26580,
+      "sha256": "02e72922d01d0af34eed62a32c98c4e1ab9a7af5fe1a59f4d2d562fbbe449485"
     },
     {
       "path": "game/csgo/gameinfo_branchspecific.gi",
@@ -11496,11 +11496,6 @@
       "sha256": "68dc5128bbf0cd87c2744aa622c3dbcbcc8b4398f8934b912c2e0a3bb4404c26"
     },
     {
-      "path": "game/csgo/maps/cs_shelter.vpk",
-      "bytes": 576843514,
-      "sha256": "876d9fe6f31f43136da0625989cb4b7307f4ea6671b0ab5e531dfc6b436ce3c3"
-    },
-    {
       "path": "game/csgo/maps/de_ancient.vpk",
       "bytes": 405482447,
       "sha256": "6e54d22ff86709d71843b52febbfe6fcd48633a20b6a2b25c6ffbdf0b796d712"
@@ -11531,11 +11526,6 @@
       "sha256": "4fb2db89d360291bd62ca4e8b01b620cd3fc640a758bd0984401e0bedcf7ee53"
     },
     {
-      "path": "game/csgo/maps/de_boulder.vpk",
-      "bytes": 841228704,
-      "sha256": "e9ba22ae98c9fb73109234e882846fb46b1c5ea5157cea0f8fe3488956ba5667"
-    },
-    {
       "path": "game/csgo/maps/de_cache.vpk",
       "bytes": 308788626,
       "sha256": "a53d4294883fb2c51025cfa3d4208fa396494f9492ebd51ea7138e8a231aefcd"
@@ -11544,6 +11534,11 @@
       "path": "game/csgo/maps/de_cache_vanity.vpk",
       "bytes": 17078099,
       "sha256": "072a4c16fd4972c333856b83662958527a4f5bddb666aaa796471a1d4cab98b9"
+    },
+    {
+      "path": "game/csgo/maps/de_cbble.vpk",
+      "bytes": 270654478,
+      "sha256": "c01d5132d4d42c9844fda926dc1968c0c19f5c19e00cdd82766ddb3def553cab"
     },
     {
       "path": "game/csgo/maps/de_debris.vpk",
@@ -11566,14 +11561,9 @@
       "sha256": "d249ccedfeb0e5f5566c74e315dd506c9d8b75b0f8427c58cc38f367dfdba25c"
     },
     {
-      "path": "game/csgo/maps/de_fachwerk.vpk",
-      "bytes": 633345009,
-      "sha256": "8b0bf2627377a507709dbff3edd20698d8685ea850eceedce2086a5d93663ef9"
-    },
-    {
       "path": "game/csgo/maps/de_inferno.vpk",
-      "bytes": 453401552,
-      "sha256": "bfe3d8a996feb43962b11a51acd76068fd001f793fa750f7df5cf7d9d23a9d89"
+      "bytes": 437734435,
+      "sha256": "21b8b4f47b267a31904c628f3b6e444c0cbc52e6fc1fde82a09104c82a9c6bc1"
     },
     {
       "path": "game/csgo/maps/de_inferno_vanity.vpk",
@@ -11749,6 +11739,11 @@
       "path": "game/csgo/maps/prefabs/de_cache/de_cache_sky.vpk",
       "bytes": 22647681,
       "sha256": "887f5d07a326022d500f2ecb4db07062e0f8926afb073ad1abd41c9eb940d418"
+    },
+    {
+      "path": "game/csgo/maps/prefabs/de_cbble/de_cbble_skybox.vpk",
+      "bytes": 10281814,
+      "sha256": "71e9dbf0ef03ae58186d365cf088356254256a57473fe68b56002c73ac93878b"
     },
     {
       "path": "game/csgo/maps/prefabs/de_dust2/de_dust2_skybox.vpk",
@@ -12292,8 +12287,8 @@
     },
     {
       "path": "game/csgo/pak01_036.vpk",
-      "bytes": 119854432,
-      "sha256": "776aa54c62c9a11b3b302ae70910bcbba7344e327caa739bb94b1b4552d72c06"
+      "bytes": 104886175,
+      "sha256": "b3592a041ff43f0eb758be7fc82090c46cd04d6a4edce26291b26bee296ce890"
     },
     {
       "path": "game/csgo/pak01_037.vpk",
@@ -12607,8 +12602,8 @@
     },
     {
       "path": "game/csgo/pak01_099.vpk",
-      "bytes": 106429009,
-      "sha256": "0db6f7a19a4402085b4198253fd409b00ed81eb50ae85c611ba63c9b5049c9f8"
+      "bytes": 117493211,
+      "sha256": "8b26cdf2cec0ad19f78462bc45544043761addc4c1e91a54a2c0ca35e77e3040"
     },
     {
       "path": "game/csgo/pak01_100.vpk",
@@ -12902,8 +12897,8 @@
     },
     {
       "path": "game/csgo/pak01_158.vpk",
-      "bytes": 103986280,
-      "sha256": "6ee31c225bdef1c13c5dec665fa0cd2c9c724e0acbe99f6a55a3e491f95a4210"
+      "bytes": 101096008,
+      "sha256": "e85e0ede781c32624555eb9ba51aedc9b57a98444a566ca90432d063c27ecc5f"
     },
     {
       "path": "game/csgo/pak01_159.vpk",
@@ -12912,8 +12907,8 @@
     },
     {
       "path": "game/csgo/pak01_160.vpk",
-      "bytes": 118623600,
-      "sha256": "cb50e2f956395d9c31188bf7b46975ef37ab6b7396b8a4a8685d3fb2e30be455"
+      "bytes": 100364267,
+      "sha256": "bb0013d7f844982072e18f1c9d602eb8e5e5b3086ebdb94d98ff63bf725dcfd4"
     },
     {
       "path": "game/csgo/pak01_161.vpk",
@@ -13462,8 +13457,8 @@
     },
     {
       "path": "game/csgo/pak01_270.vpk",
-      "bytes": 104911145,
-      "sha256": "154a2c2ada8068f0f6e0526c789d484b6e6d7200a27e5c319b426d1491792a70"
+      "bytes": 105387402,
+      "sha256": "142d009d681059d5927dc76c3dcf8673d10d0c62973cc9b106ad9db9eb107c23"
     },
     {
       "path": "game/csgo/pak01_271.vpk",
@@ -13967,8 +13962,8 @@
     },
     {
       "path": "game/csgo/pak01_371.vpk",
-      "bytes": 104830224,
-      "sha256": "31ee8773784a64a3d08eeb6abf336fffa25209f99040fdee55e55b02730a1e51"
+      "bytes": 104857929,
+      "sha256": "7165634272df578e925fc0267fb8e4ffe6bbedeea9753e7c9d89d238f74f70d7"
     },
     {
       "path": "game/csgo/pak01_372.vpk",
@@ -14072,8 +14067,8 @@
     },
     {
       "path": "game/csgo/pak01_392.vpk",
-      "bytes": 95907961,
-      "sha256": "142949402e1549105aa452beddb695bc18500f77d0d617ce69094b094f7b049e"
+      "bytes": 99686704,
+      "sha256": "911b0b2e9f0b6d0a0006e4727c083e47d78bf2245f95a9476fc126521709d230"
     },
     {
       "path": "game/csgo/pak01_393.vpk",
@@ -14567,8 +14562,8 @@
     },
     {
       "path": "game/csgo/pak01_491.vpk",
-      "bytes": 100733991,
-      "sha256": "2a563a862b669948dc25204475f2e4c0827a2da567ec89c3b064dceb77cbd18f"
+      "bytes": 100819047,
+      "sha256": "f9d51b8c52dbc63594ff3a70c2ea3949562142efc0fb6e30b9c7c4fa93e0a75f"
     },
     {
       "path": "game/csgo/pak01_492.vpk",
@@ -14592,8 +14587,8 @@
     },
     {
       "path": "game/csgo/pak01_496.vpk",
-      "bytes": 104856089,
-      "sha256": "1893df1ba608f7400f5bbc1638080e1fe4bd3175ecef219ab5650ddbad4d4be6"
+      "bytes": 106573122,
+      "sha256": "437e194cf4858b5fe094dc8f4cc55dfeb09aac822988580ee2346df057225443"
     },
     {
       "path": "game/csgo/pak01_497.vpk",
@@ -14607,8 +14602,8 @@
     },
     {
       "path": "game/csgo/pak01_499.vpk",
-      "bytes": 111148292,
-      "sha256": "1633ea86c21d8839771b03b30299f3040ccb971c907744c1ed97b532e6bae201"
+      "bytes": 105338067,
+      "sha256": "b5d7fb0e289784293eb926481c82e071b86e3343aafa818229879f27c61ef26c"
     },
     {
       "path": "game/csgo/pak01_500.vpk",
@@ -14617,13 +14612,13 @@
     },
     {
       "path": "game/csgo/pak01_501.vpk",
-      "bytes": 102306601,
-      "sha256": "c85f6b1b8570b8146e44efbedd137ecca0362b774e4cec9fbb8e42020dfc59a6"
+      "bytes": 104832527,
+      "sha256": "087e4b7f50bc64fd8df3515f038fe88d5effc6c476c3899ac1eedf18a28eb289"
     },
     {
       "path": "game/csgo/pak01_502.vpk",
-      "bytes": 99618250,
-      "sha256": "f42799aa20148f38699bd676099ec4428a6463f4588e4abcf14c9c6544719865"
+      "bytes": 103323780,
+      "sha256": "e2abf615d85b8fbfaf3771d749c1f5a807d969fca05d6eb5945c82a048b5bead"
     },
     {
       "path": "game/csgo/pak01_503.vpk",
@@ -14632,13 +14627,223 @@
     },
     {
       "path": "game/csgo/pak01_504.vpk",
-      "bytes": 25261608,
-      "sha256": "93a3b8e9a16caf8383b8773ef7ec0afa249ebf00026c3f50aa751d22c991d964"
+      "bytes": 105007336,
+      "sha256": "22b7f5d7eac7d47df50051d9c5deb8cc7dc284011020f0b40ee84b794d8285dd"
+    },
+    {
+      "path": "game/csgo/pak01_505.vpk",
+      "bytes": 104999148,
+      "sha256": "8de3d221679a97753268e824381ca4b7577413084d571d2514279acfecc31b5e"
+    },
+    {
+      "path": "game/csgo/pak01_506.vpk",
+      "bytes": 104775395,
+      "sha256": "92f1edc5f6b7db9b6a351c9408da6ae7adb727e9b5c1ff84d7ddfcca2093f5d1"
+    },
+    {
+      "path": "game/csgo/pak01_507.vpk",
+      "bytes": 104718434,
+      "sha256": "89226f1aff5b3c665a28152edda4bc6255715d77c86c08f70d736301e45108cb"
+    },
+    {
+      "path": "game/csgo/pak01_508.vpk",
+      "bytes": 105081316,
+      "sha256": "e2fcb9c615cacecb32ea2cc32fc0fcfa748e85a2d754a9e3c4e26ffaa5440c58"
+    },
+    {
+      "path": "game/csgo/pak01_509.vpk",
+      "bytes": 105106733,
+      "sha256": "955e38e1c37f33cd5e753185f11afff2e70c5b73bcd337f2de45e42da8de708e"
+    },
+    {
+      "path": "game/csgo/pak01_510.vpk",
+      "bytes": 104758880,
+      "sha256": "3ba3035b7a1b3aabb94c43cec456240cbe007b6ea887dd4e9b0792dc07adf855"
+    },
+    {
+      "path": "game/csgo/pak01_511.vpk",
+      "bytes": 104691922,
+      "sha256": "540278d4e745812fb6cdd92a3123c92d7f30de5a38e1b9630ecc2fa6970e7f2e"
+    },
+    {
+      "path": "game/csgo/pak01_512.vpk",
+      "bytes": 104889961,
+      "sha256": "a428b9cf055e9e3839c746f07c1616c78ede9f1ae1993cefe7fa8872fbc2fc90"
+    },
+    {
+      "path": "game/csgo/pak01_513.vpk",
+      "bytes": 104720011,
+      "sha256": "fac63868e44541ebf86ab165214122bd3c50f64009eecc9bd2624cceabf9b393"
+    },
+    {
+      "path": "game/csgo/pak01_514.vpk",
+      "bytes": 106547437,
+      "sha256": "833280db1c02c2fbaa03c82cd9432c88da6cc06499982fde50c3490cb96deb93"
+    },
+    {
+      "path": "game/csgo/pak01_515.vpk",
+      "bytes": 104159139,
+      "sha256": "800eac36c39c1c0e43af56eada0b3b8a86b8a65f15d6b8c8954638483d2bd3f7"
+    },
+    {
+      "path": "game/csgo/pak01_516.vpk",
+      "bytes": 105299765,
+      "sha256": "3924201d87f23c584bc17a382c3b639e2ca5d4572f1465eefc8c1562e9b1ab5f"
+    },
+    {
+      "path": "game/csgo/pak01_517.vpk",
+      "bytes": 105591827,
+      "sha256": "86288852e60259c62a7638014d0b9bb34d4832dd4dbf0ee934280adc22b9ae8e"
+    },
+    {
+      "path": "game/csgo/pak01_518.vpk",
+      "bytes": 103578203,
+      "sha256": "a58cb0eae789aef90c94d3e0fa2ac46e3c00ff5d5f60072c75bc2b927fead61c"
+    },
+    {
+      "path": "game/csgo/pak01_519.vpk",
+      "bytes": 106392578,
+      "sha256": "1fe2dc1d59788772c73da5794be3ea89b7408778188b0e922e9b1f5148465b8e"
+    },
+    {
+      "path": "game/csgo/pak01_520.vpk",
+      "bytes": 103603473,
+      "sha256": "05ba673616c89cf4eb1d2a53c0eeb32441bfcdf711af6c40256685fd4c666e42"
+    },
+    {
+      "path": "game/csgo/pak01_521.vpk",
+      "bytes": 105004225,
+      "sha256": "c2c9151b552a45df79010ea46d394ea48cd20a9db5676a18efb521072d630121"
+    },
+    {
+      "path": "game/csgo/pak01_522.vpk",
+      "bytes": 104966111,
+      "sha256": "cd57511bc6acd627533acac0c3bfa14aab90710d4762288e29af5016b9297b34"
+    },
+    {
+      "path": "game/csgo/pak01_523.vpk",
+      "bytes": 102706367,
+      "sha256": "f7f0034a9a9d517baadf4adfb420d6033ef0814e51968d0dcda6a83ac702cb4b"
+    },
+    {
+      "path": "game/csgo/pak01_524.vpk",
+      "bytes": 105523284,
+      "sha256": "63cb2e0a5711e70f42452fbf22fdc0217801a4767e41977b28b97924cc596636"
+    },
+    {
+      "path": "game/csgo/pak01_525.vpk",
+      "bytes": 104544330,
+      "sha256": "01e987b594c26a9bc988cd6f7a45dc8bf80efb040c25a76e2e27af408a2557cb"
+    },
+    {
+      "path": "game/csgo/pak01_526.vpk",
+      "bytes": 105925476,
+      "sha256": "a7807956e579f093c0c039fee26e104677da38544b79574812789c8179a9ba4d"
+    },
+    {
+      "path": "game/csgo/pak01_527.vpk",
+      "bytes": 107451307,
+      "sha256": "35da3fc9a8387203a97180b02ac9ff0a20678bbd1e5bd534d58803af9b665053"
+    },
+    {
+      "path": "game/csgo/pak01_528.vpk",
+      "bytes": 105557757,
+      "sha256": "a6a50051519519a85aa84543573fafe31a4b57921e8bcb32b919774ec203959b"
+    },
+    {
+      "path": "game/csgo/pak01_529.vpk",
+      "bytes": 110127411,
+      "sha256": "95cac749672411b3c1473bf3ed370be28207bdd694ee986ebf5160ddeeb6b905"
+    },
+    {
+      "path": "game/csgo/pak01_530.vpk",
+      "bytes": 103614653,
+      "sha256": "62d029b971b017b3c22ad6c0fa88b0bf73f567c4c38776d58357d0da3c712d21"
+    },
+    {
+      "path": "game/csgo/pak01_531.vpk",
+      "bytes": 108229855,
+      "sha256": "93e9922ea6b9638652b44faca72d60f64bb97dbf7f6b4b662a7ad6447d7a2677"
+    },
+    {
+      "path": "game/csgo/pak01_532.vpk",
+      "bytes": 104692749,
+      "sha256": "105de5be5e71b3ebc5817d4ae7182ea61046303ce9d508cb30e63c7202142f9c"
+    },
+    {
+      "path": "game/csgo/pak01_533.vpk",
+      "bytes": 105353587,
+      "sha256": "69d06ac0cd141afdaeaeab9459a301020d4b0ca0e2f489392fe466effd343d5e"
+    },
+    {
+      "path": "game/csgo/pak01_534.vpk",
+      "bytes": 110307962,
+      "sha256": "369667d837008d8b94179fd46b3cec10681505c4ac6d128fc97a9673ef43e73c"
+    },
+    {
+      "path": "game/csgo/pak01_535.vpk",
+      "bytes": 110631618,
+      "sha256": "c39d9e796ac0a00dabdd989b6cae9e22e271d6a095f895c88e965781efef7d63"
+    },
+    {
+      "path": "game/csgo/pak01_536.vpk",
+      "bytes": 102551626,
+      "sha256": "7ac5d0033aac7b792366c28f44933ff8a15ea57548b0c3bfc2caf7a0c09ae3b1"
+    },
+    {
+      "path": "game/csgo/pak01_537.vpk",
+      "bytes": 107240106,
+      "sha256": "5d32726143879db7fefc1db28dfb131090c7ba38fa5ea9f6a59f25e056ccb6eb"
+    },
+    {
+      "path": "game/csgo/pak01_538.vpk",
+      "bytes": 104540618,
+      "sha256": "d49b1eff173d0616733d007dad3c062816c9eacaaa88978a9ac164063cd80f77"
+    },
+    {
+      "path": "game/csgo/pak01_539.vpk",
+      "bytes": 105629598,
+      "sha256": "41ba7a7e9c4d00f26ee6e2f3adb53a78a7115a11b64452201b7d05a15288ff51"
+    },
+    {
+      "path": "game/csgo/pak01_540.vpk",
+      "bytes": 105076260,
+      "sha256": "b77b31bc305a23f6c59e75f27d687b27b736cd2c97fee8232d33b64527d4ee0f"
+    },
+    {
+      "path": "game/csgo/pak01_541.vpk",
+      "bytes": 107450106,
+      "sha256": "e8da46ccbe25ef39abf2baa1f51d31fb963ae8649508cd124c5a894b217dd83e"
+    },
+    {
+      "path": "game/csgo/pak01_542.vpk",
+      "bytes": 108025743,
+      "sha256": "5c9e4a88f44dcbe28981fef91e7a2ac300fa970316e5ce7f6d72fd0a59c6d547"
+    },
+    {
+      "path": "game/csgo/pak01_543.vpk",
+      "bytes": 103804122,
+      "sha256": "3937356c7f65bb5728f772fed86f39ea892c95d7f684a95c3ad88c33988a21a6"
+    },
+    {
+      "path": "game/csgo/pak01_544.vpk",
+      "bytes": 104447027,
+      "sha256": "28435997f393f6a105efbc36d3d0a408d7da67b0541fa33db0f2ba63a4485dee"
+    },
+    {
+      "path": "game/csgo/pak01_545.vpk",
+      "bytes": 99637610,
+      "sha256": "0f40cfc114972f1615709a4c3aba3ca4460ac790efdece00ba561c6458e77903"
+    },
+    {
+      "path": "game/csgo/pak01_546.vpk",
+      "bytes": 5905428,
+      "sha256": "ad655d6a9cb349d0c6ddf72d47afffaa0d5012fae1161a8efb83d0bf83a398cc"
     },
     {
       "path": "game/csgo/pak01_dir.vpk",
-      "bytes": 7706712,
-      "sha256": "d219493f5ba3205e544ec5320e109c390d3dd55ce37c0e7ced2f732f19210953"
+      "bytes": 8181738,
+      "sha256": "40b7509fc7c784aa64d80532a3fd773323dbd881f484c572bb1326671eff7339"
     },
     {
       "path": "game/csgo/panorama/fonts/fonts.conf",
@@ -15052,208 +15257,48 @@
     },
     {
       "path": "game/csgo/shaders_vulkan_000.vpk",
-      "bytes": 110113298,
-      "sha256": "8dea5caad45077c95e3bb76f65896b6bb9913a2596aa5047a275711b5ac88a95"
+      "bytes": 112642931,
+      "sha256": "80a442c11b53775ac893bd671004e9ebf0976f8b049ede50bae01b2a4293c048"
     },
     {
       "path": "game/csgo/shaders_vulkan_001.vpk",
-      "bytes": 125646348,
-      "sha256": "ae8e34563c909e3b66d1b0d0984e4c0c4ec79d1fb5b565f0c5904d94c4cb8faf"
+      "bytes": 118732632,
+      "sha256": "9e73ada32d7e578f0b23dc925e92b04579fd694ef5b2aca4e14309837bdece2e"
     },
     {
       "path": "game/csgo/shaders_vulkan_002.vpk",
-      "bytes": 105215922,
-      "sha256": "f4a470ad448b5b82029908fcabdf4236a2e94bef652e04bdcc6aa3a38f932666"
+      "bytes": 330897636,
+      "sha256": "415d2dcc01d44fa3456c990681094d43f8a8cb4bd6f00ce6b4b38cb61da0c3f6"
     },
     {
       "path": "game/csgo/shaders_vulkan_003.vpk",
-      "bytes": 303670574,
-      "sha256": "24efecd81546ad2c5010735b30a0069ce28010eb630204e646a6e1572062dd4a"
+      "bytes": 173238965,
+      "sha256": "22f62f10753463fe257970a2d8bb3b9801a1f5b0ede4daf64b7a24512356a2b9"
     },
     {
       "path": "game/csgo/shaders_vulkan_004.vpk",
-      "bytes": 23545661,
-      "sha256": "9d7c6cf054ee6ed23b30165de0e9c94ff9ba74272e21e269ac5843d2ad3ede3f"
+      "bytes": 173238965,
+      "sha256": "22f62f10753463fe257970a2d8bb3b9801a1f5b0ede4daf64b7a24512356a2b9"
+    },
+    {
+      "path": "game/csgo/shaders_vulkan_005.vpk",
+      "bytes": 104925248,
+      "sha256": "17161aad33cc19e6842d3aab8461e2ff242300783be6598833e8e5e22681f72e"
+    },
+    {
+      "path": "game/csgo/shaders_vulkan_006.vpk",
+      "bytes": 11266,
+      "sha256": "e911d5009315565fbd0e9b49ea3725548c9154585f5e47584e5a3d947d3f28b7"
     },
     {
       "path": "game/csgo/shaders_vulkan_dir.vpk",
-      "bytes": 41884,
-      "sha256": "f24e94a80c79f256f81dc0f15a84f922bb0b8ab8c79e24c1ebb379b0df63e18e"
+      "bytes": 51180,
+      "sha256": "5b85090cfa4d5c07f377062cc116a4a82d17da418f9a95a45fda5ce17d227900"
     },
     {
       "path": "game/csgo/steam.inf",
       "bytes": 190,
-      "sha256": "84ecb3a030f289b9029191df8ab803cccdf6cd4fda97d4127011fb55d635830c"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_000.vpk",
-      "bytes": 182648578,
-      "sha256": "3383388901b11acaf2cc81713cf0d98e470cefcb82706fcb1a574a4ca3a27176"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_001.vpk",
-      "bytes": 107052112,
-      "sha256": "920802db47409110f3cf8d531bef841bccdddc647c10f1401df390781ce71639"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_002.vpk",
-      "bytes": 106101480,
-      "sha256": "70d83b50f15f835f95becd622b6c8d5ed1ea566f71b6cafcc36c4a91f8efd371"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_003.vpk",
-      "bytes": 105126974,
-      "sha256": "84f9073806d29c60505e20adc517747e56cfd4a8545f0f1680227398779c715b"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_004.vpk",
-      "bytes": 104909952,
-      "sha256": "00c538372b4f3f8751fef3fe82732f69eef186e8d4307001cb3ad6348e5045ce"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_005.vpk",
-      "bytes": 109995824,
-      "sha256": "8152f6fd2ccfb24c8011c8f5f5ff5be9dad957bf3f285550cdaa531254697266"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_006.vpk",
-      "bytes": 105276701,
-      "sha256": "2043d889dc029fae7d27768627980067f3161d39f6c25fce3614432948326beb"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_007.vpk",
-      "bytes": 106544143,
-      "sha256": "9ae46525b94723a97a9fbbd11cc6bc64766f8e3610bbfd9f7dd44155fbd3f04a"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_008.vpk",
-      "bytes": 106683273,
-      "sha256": "2faeb87da94b95034051d5c6df9080cf46f9053fdb0b4d58b86c82ccb1c534d0"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_009.vpk",
-      "bytes": 109384382,
-      "sha256": "a9600e30043ae67335cb90c5ed32dbaed67bde5dcef41b96b19ff5197d1b878a"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_010.vpk",
-      "bytes": 106183080,
-      "sha256": "d224a9186baa74202d957569fed4691272c7c2d33873411727d1fb48c63c89a4"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_011.vpk",
-      "bytes": 105355608,
-      "sha256": "a8bff8ff9ce9826e821a10e50bf39eb5c1ca571a7971d132567fdbb52826c96c"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_012.vpk",
-      "bytes": 107835069,
-      "sha256": "e5a55beeae02e87872ec7054f206257a3bf95f2488e1ec10f46a92989131e762"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_013.vpk",
-      "bytes": 9717887,
-      "sha256": "1bcf3e16ba3ce83e34af53c78007e3b64c75746e36c7a09299b548feaba77f02"
-    },
-    {
-      "path": "game/csgo_community_addons/cs_shelter/cs_shelter_dir.vpk",
-      "bytes": 95707,
-      "sha256": "6888c08a1acec03969103cc1c42a754dd05abdbfbe5e2ccdf4e5564c2cb040c6"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_000.vpk",
-      "bytes": 106176134,
-      "sha256": "1c816e30094560989425c9b225f50dda6884b91c67fd1fe85421d3fe6b234544"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_001.vpk",
-      "bytes": 120335782,
-      "sha256": "6de68d22dc5ed9f5e4bd36895bbd8b34ae38e7d737228f079e04723e062e1c8e"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_002.vpk",
-      "bytes": 105318487,
-      "sha256": "6f8704c60771db37e9d5f11d69559706ffb7b68533ae1e3d22c7f2e78a46964b"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_003.vpk",
-      "bytes": 107610491,
-      "sha256": "08e859554d83906d9adb1c79b90ba1ecd39dfca4f861ce9fa3ac5efc252539cf"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_004.vpk",
-      "bytes": 105318873,
-      "sha256": "a74bc4a7a825404da53ffd22d8ada5cde43e3306abdb58944e72fa4b3de14c5e"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_005.vpk",
-      "bytes": 105543046,
-      "sha256": "ec4e06cde8210df71297b053e94716f936cac015d9ce937736468a436e9390c2"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_006.vpk",
-      "bytes": 109881148,
-      "sha256": "a63ea4c940cc86ca9330521ac33a76df94b874a4e1cb6cb2d7c3b11ecff049db"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_007.vpk",
-      "bytes": 105483944,
-      "sha256": "b2d884f5a1ec5b825d000a946914b329051bfbd094d4b66f2251394389299ef0"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_008.vpk",
-      "bytes": 109563580,
-      "sha256": "139537ebb7245fa70d8e263023810ca4727679700be6bf8680ef5726eba8e909"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_009.vpk",
-      "bytes": 106297180,
-      "sha256": "0ad224aeeefa406d3506b7c22295d8c23ccb9e5379c17d2e0b1d8d80dd47cf48"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_010.vpk",
-      "bytes": 109877427,
-      "sha256": "61c4592ba0f7543381396258913a7638cdbbc5028b9c2fe822bbe0bd83443629"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_011.vpk",
-      "bytes": 105056283,
-      "sha256": "459bf1941db5a03ef1e085fffc863ce4ee5d72490b0be64ca4a843765669b4e9"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_012.vpk",
-      "bytes": 104917996,
-      "sha256": "17aebfa5e91c3e8d5234202e9376e159c194ba63955f59712bbebe92ad4642ec"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_013.vpk",
-      "bytes": 109126936,
-      "sha256": "e0f64e6400b3049570d4af1278ebb79eb6ca244cc85ae8c86bab8506816aadf2"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_014.vpk",
-      "bytes": 108726784,
-      "sha256": "c1b0aded8a54bb727a0308e1d4bf1b4f6136ef3e94bd0798aec060b64980006c"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_015.vpk",
-      "bytes": 104982049,
-      "sha256": "db2ff6c8af65d2d59e713c9ef7dc58d0eb9c12347be8a06ec38ebcdf6b5b2769"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_016.vpk",
-      "bytes": 105354037,
-      "sha256": "1ecd71ca22ad55be04ba859ac640d5a61558e8b004e2741f5a18e45b836279ed"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_017.vpk",
-      "bytes": 37953211,
-      "sha256": "9dda51276ed99e562a5be84327d6fe0f14c9e2d0d46c26a3e5f037c149bc3081"
-    },
-    {
-      "path": "game/csgo_community_addons/de_boulder/de_boulder_dir.vpk",
-      "bytes": 186011,
-      "sha256": "833cfeefec568cbb73ecca94e93130192f142bb02af333f753f3bd9aa1e62668"
+      "sha256": "45091654ce32e061d567d5c430f1dca0c0d08e87100878a3d2432913b92c4147"
     },
     {
       "path": "game/csgo_community_addons/de_debris/de_debris_000.vpk",
@@ -15324,106 +15369,6 @@
       "path": "game/csgo_community_addons/de_eldorado/de_eldorado_dir.vpk",
       "bytes": 38350,
       "sha256": "7f952376329c78f66cb13058a3fb8ed2d976148b78c039658a9d7288f17f7020"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_000.vpk",
-      "bytes": 108563999,
-      "sha256": "0e65f0057c0c9b0449d8bb6407a21e246deff7631d5d4498da02b649212ee836"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_001.vpk",
-      "bytes": 107760754,
-      "sha256": "688b7d634d8a963534d72fef7186d2ff06b0d09c7b1e7f1942f00bfe8ab35b5f"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_002.vpk",
-      "bytes": 108318548,
-      "sha256": "fc02f72217b884069dc3dbd0832bd87390dc964489e3324f1e3125dab66d6372"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_003.vpk",
-      "bytes": 107754156,
-      "sha256": "312e31a9c39728483afaa584cbe9a9c054f18b0200dd04c10473cb747dc53ebb"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_004.vpk",
-      "bytes": 108337537,
-      "sha256": "723187f1938666aebf3ad6ba5764005b82f44185efdeaa1a210bce6c9908fae2"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_005.vpk",
-      "bytes": 109881539,
-      "sha256": "72a2cdf9739aed9db5fd41cbc684b167fa403f23aefd563cb2cd43298acbfb3f"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_006.vpk",
-      "bytes": 107091610,
-      "sha256": "eed31de744266756b44c9dbad5236134edf307e7bca58bc9fe1ce858249070a2"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_007.vpk",
-      "bytes": 105344253,
-      "sha256": "2e79893aef9e12ac0ac01ac5b9bafa59d2a3e0dca3740bc9c349944caf31f40b"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_008.vpk",
-      "bytes": 104924396,
-      "sha256": "44503f8a8ff75306f3dcf2398d4cec5238fb55046fa5cbef6f2c2665fc708308"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_009.vpk",
-      "bytes": 107314006,
-      "sha256": "1b2cdb953cae6b2d1a3502de2a4ff2a2f70216c09be754cb031c72582b92c455"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_010.vpk",
-      "bytes": 106671597,
-      "sha256": "aa2b728ce0874411a5807285cb9ac8f6dfc4a8aa566a2e2edb16ea95f894249f"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_011.vpk",
-      "bytes": 106337325,
-      "sha256": "1872c295e15321653bbe20a8cbc4b4a6a5ffddaa311a3a0e0c42401bf7e396d8"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_012.vpk",
-      "bytes": 109328538,
-      "sha256": "66a3e5286727006e04ba1cefd351fa9f887d6ac8c422e2fd68a2b11408c2f550"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_013.vpk",
-      "bytes": 107659846,
-      "sha256": "99ee72bee864659e285680847ba7843bf73cf77237c2ef17303d1d015ba3eae9"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_014.vpk",
-      "bytes": 106331041,
-      "sha256": "ecc86a2c8987a3929bca27609d0c31e9f2e3f1a94e86f5e2d44e26f79aa86740"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_015.vpk",
-      "bytes": 104918092,
-      "sha256": "8ba4ee833602ceee29792cdf1e3b496dd5d66d8c522366c170d711c9de8ae187"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_016.vpk",
-      "bytes": 104860485,
-      "sha256": "ab72ec9ae7267229f4153ff0f9d2f532c70c92254f31cd695516d521da5dd078"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_017.vpk",
-      "bytes": 108619724,
-      "sha256": "234399601b765a2a333baf89c41ad8147cec0969827a247b205e5605c13afd31"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_018.vpk",
-      "bytes": 116243,
-      "sha256": "19d49713e529fe2d097474ab4a6e1e80fc8165846deec733ebbcb7d7a514b8ff"
-    },
-    {
-      "path": "game/csgo_community_addons/de_fachwerk/de_fachwerk_dir.vpk",
-      "bytes": 142398,
-      "sha256": "2ce030684493a9b520b296fa5f0cba21c6592d0234e9101374e59cfe4ba57dbb"
     },
     {
       "path": "game/csgo_community_addons/de_poseidon/de_poseidon_000.vpk",
@@ -15524,6 +15469,11 @@
       "path": "game/thirdpartylegalnotices.txt",
       "bytes": 473822,
       "sha256": "b7ac857b7027903fdd3ced4fcbf8ebda52ccbbb6de7f6ce288510081c7ef52f1"
+    },
+    {
+      "path": "linux64/steamclient.so",
+      "bytes": 46728928,
+      "sha256": "e74b17cd7849882c73fee6ab59124a533e48b63340d1ce37be0ce469bbb92dc2"
     }
   ]
 }

@@ -8,8 +8,8 @@ import stat
 import sys
 
 if __name__=='__main__':
-    if len(sys.argv)!=1 or os.getuid()!=0 or os.geteuid()!=0 or os.environ.get('SUDO_USER'):
-        raise SystemExit('Direct root operator required; no arguments accepted')
+    if sys.argv[1:] not in ([], ['--defaults-only']) or os.getuid()!=0 or os.geteuid()!=0 or os.environ.get('SUDO_USER'):
+        raise SystemExit('Direct root operator required. Optional argument: --defaults-only')
     here=Path(__file__).resolve().parent
     helper=here/'install-xonotic-customer-assets.py';info=helper.lstat()
     if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_nlink!=1 or info.st_mode&0o022:
@@ -39,5 +39,9 @@ if __name__=='__main__':
                 item.chmod(0o444)
             cfg.chmod(0o555)
             cfg.rename(defaults)
+    if sys.argv[1:] == ['--defaults-only']:
+        source.reviewed_defaults(defaults)
+        print('Verified CS2 configuration defaults')
+        sys.exit(0)
     print(json.dumps(module.promote(Path('/opt/playbound-host/games/counter-strike-2'),
         Path('/usr/local/libexec/playbound-isolated-cs2-data-v1'),json.loads(profile.read_text()),'counter-strike-2')))

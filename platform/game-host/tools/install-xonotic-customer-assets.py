@@ -81,9 +81,20 @@ def promote(source, destination, manifest, game='xonotic'):
             # Flatten this single reviewed upstream alias from its pinned target.
             # Never follow a source symlink or accept a caller-selected mapping.
             source_name = 'lib/lib64/libunistring.so.2' if game=='re-volt-rvgl' and row['path']=='lib/libunistring.so.2' else 'bf1942_lnxded.static' if game=='battlefield-1942-anthology' and row['path']=='bf1942_lnxded' else 'mods/bf1942/settings/'+row['path'][len('settings-seed/'):] if game=='battlefield-1942-anthology' and row['path'].startswith('settings-seed/') else '/opt/playbound-host/games/trackmania/'+row['path'] if game=='trackmania' and row['path'].startswith('UserData/') else row['path']
-            with os.fdopen(open_file(source/source_name),'rb') as original:
+            # CS2 ships no SDK64 library. Use the same pinned SteamCMD library
+            # as the validated Linux host, without importing the Steam home.
+            source_path = source/source_name
+            if game == 'counter-strike-2' and row['path'] == 'linux64/steamclient.so':
+                source_path = Path('/var/lib/playbound-host/steamcmd/linux64/steamclient.so')
+            with os.fdopen(open_file(source_path),'rb') as original:
                 before=os.fstat(original.fileno())
-                if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or before.st_mode&0o7022 or before.st_size!=row['bytes']:
+                # Steam installs some files 0775. Permit that mode only on a
+                # read-only CS2 source mount. The SHA-256 and inode checks below
+                # still cover every byte before atomic publication.
+                reject = 0o7022
+                if game == 'counter-strike-2' and os.fstatvfs(original.fileno()).f_flag & os.ST_RDONLY:
+                    reject = 0o7002
+                if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or before.st_mode&reject or before.st_size!=row['bytes']:
                     raise ValueError('Unsafe Xonotic asset source')
                 digest=hashlib.sha256();remaining=row['bytes']
                 target=temporary/row['path']
