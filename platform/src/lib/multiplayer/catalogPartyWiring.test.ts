@@ -75,3 +75,10 @@ it("uses the Minecraft edition selected by the party", () => {
   expect(getOfficialPartySteps("minecraft", null, "java").join(" ")).toContain("Direct Connection");
   expect(getOfficialPartySteps("minecraft", null, "bedrock").join(" ")).toContain("Bedrock port");
 });
+
+it("keeps native parties usable even when PlayBound rentals are deferred", () => {
+  expect(getOfficialPartySteps("dayz", null).join(" ")).toContain("DayZ launcher");
+  expect(getOfficialPartySteps("grand-theft-auto-v-legacy", null).join(" ")).toContain("GTA Online");
+  expect(getOfficialPartySteps("grand-theft-auto-v-legacy", null, "fivem").join(" ")).toContain("cfx.re");
+  expect(getOfficialPartySteps("grand-theft-auto-v-legacy", "dedicated", "fivem")).toEqual([]);
+});

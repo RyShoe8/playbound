@@ -10818,10 +10818,25 @@
         ],
         "notes": "Default PC bindings.",
         "sourceUrl": "https://rust.fandom.com/wiki/Controls"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://rust.facepunch.com/news/printed_and_polished",
+        "bindings": [
+          {
+            "action": "Navigate inventory and crafting",
+            "input": "Stick cursor"
+          },
+          {
+            "action": "Navigate menus with directional buttons",
+            "input": "D-pad (enable in Gamepad options)"
+          }
+        ],
+        "notes": "Enable Steam Input for Rust and select the official layout. Check Steam's controller layout for your current bindings."
       }
     ],
-    "unlistedControllerSource": "https://store.steampowered.com/app/252490/",
-    "notes": "The PC store page does not list native gamepad support. A Steam Input layout can map keyboard and mouse actions. Keep a keyboard nearby for text entry."
+    "notes": "Use Facepunch's Steam Input layout for core gameplay. Keep a keyboard nearby for text and actions without gamepad bindings."
   },
   "satisfactory": {
     "schemes": [
@@ -10920,6 +10935,94 @@
         ],
         "notes": "Classic PC layout with Xbox button labels. Other in-game layouts move jump and interact.",
         "sourceUrl": "https://valheim.gamecore.wiki/en/tutorials/controls/"
+      }
+    ]
+  },
+  "factorio": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "sourceUrl": "https://wiki.factorio.com/Controls",
+        "notes": "Default PC controls.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Open character screen or confirm",
+            "input": "E"
+          },
+          {
+            "action": "Build or open entity",
+            "input": "Left mouse"
+          },
+          {
+            "action": "Mine",
+            "input": "Right mouse"
+          },
+          {
+            "action": "Pick item under cursor",
+            "input": "Q"
+          },
+          {
+            "action": "Rotate clockwise",
+            "input": "R"
+          },
+          {
+            "action": "Rotate counterclockwise",
+            "input": "Shift + R"
+          },
+          {
+            "action": "Place ghost",
+            "input": "Shift + Left mouse"
+          }
+        ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://wiki.factorio.com/Controls",
+        "notes": "Button names follow the Nintendo layout used in the Factorio guide. Follow the prompts for your pad.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          },
+          {
+            "action": "Toggle free cursor",
+            "input": "Press right stick"
+          },
+          {
+            "action": "Open character screen",
+            "input": "X"
+          },
+          {
+            "action": "Build or open entity",
+            "input": "A"
+          },
+          {
+            "action": "Mine",
+            "input": "Y"
+          },
+          {
+            "action": "Pick item under cursor",
+            "input": "B"
+          },
+          {
+            "action": "Rotate clockwise",
+            "input": "D-pad right"
+          },
+          {
+            "action": "Rotate counterclockwise",
+            "input": "D-pad left"
+          }
+        ]
       }
     ]
   }
