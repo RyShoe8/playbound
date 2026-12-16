@@ -1,3 +1,5 @@
+import { GameCheckin } from "@/components/GameCheckin";
+import { hasCheckins } from "@/lib/gameCheckins";
 import { GameActivity } from "@/components/GameActivity";
 import { CompletionTimes } from "@/components/CompletionTimes";
 import { Suspense } from "react";
@@ -889,6 +891,7 @@ async function OverviewTab({
       </div>
 
       <aside className="min-w-0 space-y-4">
+        {hasCheckins(game.slug) && <GameCheckin key={game.slug} slug={game.slug} />}
         <CompletionTimes gameSlug={game.slug} />
         <Suspense fallback={<GameActivityAsideFallback />}>
           <GameActivityAside gameSlug={game.slug} />

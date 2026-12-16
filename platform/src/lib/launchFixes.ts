@@ -146,6 +146,14 @@ const luantiWorldSavePath = z.object({
   directory: luantiWorldSaveSelector,
   notice: z.string().trim().max(300).optional(),
 }).strict();
+const sauerbratenSavePath = z.object({
+  directory: z.object({
+    requires: z.literal("sauerbraten-scores"),
+    path: z.enum(["%DOCUMENTS%/My Games/Sauerbraten","%HOME%/.sauerbraten"]),
+  }).strict(),
+  files: z.tuple([z.literal("config.cfg")]),
+  notice: z.string().trim().max(300).optional(),
+}).strict();
 const campaignSavePath = z.object({
   directory: z.object({
     requires: z.literal("xonotic-campaign"),
@@ -229,7 +237,7 @@ const savePath = z.union([pathOrPaths, z.object({
   parents: pathOrPaths,
   child: shortText.refine(v => !/[:\0]/.test(v) && v.split(/[\\/]/).every(part => part && part !== "." && part !== ".."), "Use a relative child directory without traversal"),
   newestChildMatching: regexText.refine(v => v.length > 0, "A directory pattern is required").optional(),
-}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, luantiWorldSavePath, campaignSavePath, filteredSavePath]);
+}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, luantiWorldSavePath, campaignSavePath, sauerbratenSavePath, filteredSavePath]);
 
 /** The config writers the launcher knows. Keep in step with launcher/services/launchFixes/writers.js. */
 export const LAUNCH_FIX_WRITERS = [

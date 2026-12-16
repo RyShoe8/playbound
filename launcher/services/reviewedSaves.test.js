@@ -8,7 +8,30 @@ const { createSaveData } = require("./SaveData");
 const definitions = require("../../platform/src/lib/data/reviewedSaves.json");
 
 const skyrim = definitions["the-elder-scrolls-v-skyrim-special-edition"];
-const { xonotic, ...ordinary } = definitions;
+const { xonotic, "cube-2-sauerbraten": cube, ...ordinary } = definitions;
+for (const platform of ["win32", "linux"]) {
+  test("Cube 2 saves only scores and merges with local preferences on " + platform, async t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-scores-"));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const filter = { directory: cube[platform], files: cube.files };
+    const ctx = { platform, home: root, documents: root, fixes: { saves: { [platform]: { path: filter, verified: "Fixture" } } } };
+    const slug = "cube-2-sauerbraten";
+    const dir = saveDirFor(slug, ctx);
+    assert.ok(dir && dir.startsWith(root));
+    assert.equal(saveDirFor(slug, { ...ctx, launchArgs: ["-qoverride"] }), null);
+    assert.equal(saveDirFor("other", ctx), null);
+    fs.mkdirSync(dir, {recursive:true});
+    const file = path.join(dir, "config.cfg");
+    fs.writeFileSync(file, 'name "private"\nbestscore_foo = [20]\n');
+    const saves = createSaveData({ snapshotRoot: path.join(root, "history") });
+    const options = policyFor(slug, ctx);
+    const snap = await saves.snapshot(slug, "official", dir, options);
+    assert.equal(snap.files, 1);
+    fs.writeFileSync(file, 'name "local"\nbestscore_foo = [30]\n');
+    await saves.restore(slug, "official", dir, snap.id, options);
+    assert.equal(fs.readFileSync(file, "utf8"), 'name "local"\nbestscore_foo = [20]\n');
+  });
+}
 for (const platform of ["win32", "linux", "darwin"]) {
   test("Xonotic campaign progress only on " + platform, async t => {
     const { copyFiltered, restoreFiltered } = require("./filteredSaves");

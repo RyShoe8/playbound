@@ -1,4 +1,19 @@
 {
+  "cube-2-sauerbraten": {
+    "win32": {
+      "requires": "sauerbraten-scores",
+      "path": "%DOCUMENTS%/My Games/Sauerbraten"
+    },
+    "linux": {
+      "requires": "sauerbraten-scores",
+      "path": "%HOME%/.sauerbraten"
+    },
+    "files": [
+      "config.cfg"
+    ],
+    "notice": "Single-player best times only in the default Sauerbraten profile. Restore keeps your faster times, key bindings and settings.",
+    "source": "https://svn.code.sf.net/p/sauerbraten/code/src/fpsgame/monster.cpp"
+  },
   "dink-smallwood-hd": {
     "win32": "%LOCALAPPDATA%/DinkSmallwoodHD/dink",
     "files": [

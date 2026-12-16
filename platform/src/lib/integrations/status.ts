@@ -1,3 +1,4 @@
+import { hasCheckins } from "../gameCheckins";
 import { isNonDedicatedCatalogGame } from "../gameHost/nonDedicatedCatalog";
 import { windowsGameplayClients } from "../gameplayClients";
 import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
@@ -242,6 +243,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       ? e("live", (slug === "minecraft" ? "Bedrock only. " : "") + "PlayBound launcher only. Signed-in Windows players running a recognized game executable. No server occupancy or global count.", "Presence / gameplayClients")
     : launcherCounter
       ? e("live", "PlayBound launcher only. Counts signed-in players with a recent gameplay heartbeat. No global count.", "Presence / liveActivity")
+    : hasCheckins(slug) && game.status === "published" && systems.install.status === "live"
+      ? e("live", "Voluntary PlayBound player check-ins over the past 15 minutes. No automatic telemetry or global count.", "GameCheckin")
     : game.steamAppId
       ? e("todo", `Steam app ${game.steamAppId} has no counter yet`, "steamAppId")
       : multiplayer

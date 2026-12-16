@@ -304,6 +304,12 @@ function savePathCandidates(value, ctx) {
       return savePathCandidates(value.directory, ctx);
     }
     require("./filteredSaves").validateFilter(value);
+    if (value.directory?.requires === "sauerbraten-scores") {
+      const roots = {"win32":"%DOCUMENTS%/My Games/Sauerbraten","linux":"%HOME%/.sauerbraten"};
+      if (ctx.slug !== "cube-2-sauerbraten" || !roots[ctx.platform] || roots[ctx.platform] !== value.directory.path ||
+          (ctx.launchArgs || []).some(arg => /^-[qx]/i.test(arg))) return [];
+      return expandPath(value.directory.path, ctx);
+    }
     if (value.directory?.requires === "xonotic-campaign") {
       const roots = {
         "win32": "%SAVEDGAMES%/xonotic/data/data",

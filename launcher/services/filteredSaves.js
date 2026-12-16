@@ -3,6 +3,7 @@ const { constants } = require("fs");
 const path = require("path");
 const { DOMParser, XMLSerializer } = require("@xmldom/xmldom");
 const { MAX_JSON_BYTES, validateJsonFieldRule, projectJsonFields, mergeJsonFields } = require("./saveJsonFields");
+const { projectSauerbratenScores, mergeSauerbratenScores } = require("./sauerbratenScores");
 const MAX_QUAKE_BYTES = 1024 * 1024;
 
 function validRelative(value) {
@@ -26,6 +27,10 @@ function campaignProgress(text) {
 }
 
 function validateFilter(filter) {
+  if (filter?.directory?.requires === "sauerbraten-scores" &&
+      (filter.files?.length !== 1 || filter.files[0] !== "config.cfg" || filter.xml || filter.quakeCvars || filter.jsonFields)) {
+    throw new Error("Invalid Sauerbraten score filter");
+  }
   if (filter?.directory?.requires === "xonotic-campaign" &&
       (filter.files?.length !== 1 || filter.files[0] !== "campaign.cfg" || filter.xml || filter.quakeCvars || filter.jsonFields)) {
     throw new Error("Invalid Xonotic campaign filter");
@@ -269,7 +274,12 @@ async function copyFiltered(from, to, filter) {
       if (transformedFiles.has(rel.toLowerCase())) throw new Error("Ambiguous projected save filenames");
       transformedFiles.add(rel.toLowerCase());
     }
-    if (filter.directory?.requires === "xonotic-campaign") {
+    if (filter.directory?.requires === "sauerbraten-scores") {
+      if (rel !== "config.cfg") throw new Error("Unexpected Sauerbraten config filename");
+      const projected = projectSauerbratenScores(await readQuakeConfig(source));
+      if (!projected) continue;
+      await fs.writeFile(dest, projected, "latin1");
+    } else if (filter.directory?.requires === "xonotic-campaign") {
       if (rel !== "campaign.cfg") throw new Error("Unexpected Xonotic campaign filename");
       const projected = campaignProgress(await readQuakeConfig(source));
       if (!projected) continue;
@@ -319,6 +329,12 @@ async function restoreFiltered(from, target, filter, assertCurrent = () => {}) {
       }
     }
     const existing = await selectedFiles(target, filter);
+    if (filter.directory?.requires === "sauerbraten-scores") {
+      if (existing.some(f => f !== "config.cfg")) throw new Error("Ambiguous Sauerbraten config");
+      const local = existing.length ? await readQuakeConfig(path.join(target, "config.cfg")) : "";
+      const staged = path.join(staging, "config.cfg");
+      await fs.writeFile(staged, mergeSauerbratenScores(local, await readQuakeConfig(staged)), "latin1");
+    }
     if (filter.directory?.requires === "xonotic-campaign") {
       for (const file of existing) {
         if (file !== "campaign.cfg") throw new Error("Unexpected Xonotic campaign filename");
