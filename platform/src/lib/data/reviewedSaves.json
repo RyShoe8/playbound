@@ -1,4 +1,29 @@
 {
+  "airtime": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "drivec/airtime/airtime.exe",
+      "child": "drivec/airtime",
+      "maxParents": 2
+    },
+    "linux": {
+      "ancestor": "{exeDir}",
+      "marker": "drivec/airtime/airtime.exe",
+      "child": "drivec/airtime",
+      "maxParents": 2
+    },
+    "darwin": {
+      "ancestor": "{exeDir}",
+      "marker": "drivec/airtime/airtime.exe",
+      "child": "drivec/airtime",
+      "maxParents": 3
+    },
+    "files": [
+      "PROFILE.INI"
+    ],
+    "notice": "Airtime 0.12.0 desktop packages only. Includes your driver name, car, unlocks, records and championship progress. Close the game before restoring. Custom AIRTIME_SAVE locations, replays and DOSBox settings are excluded.",
+    "source": "https://github.com/maitchison/airtime-releases/releases/tag/v0.12.0"
+  },
   "earth-2140-trilogy": {
     "win32": "%APPDATA%/Earth 2140/save",
     "files": [
