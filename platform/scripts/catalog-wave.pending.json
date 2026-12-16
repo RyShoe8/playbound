@@ -1,4 +1,37 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-gallery-runtime-20261216-interaction",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "ironwolf",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Show pointer",
+                  "input": "Hold F",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Interact or grab",
+                  "input": "Left Mouse",
+                  "group": "Interaction"
+                }
+              ],
+              "notes": "Non-VR interaction tip. Hold F while aiming at the object. Click when the pointer turns into a cog.",
+              "sourceUrl": "https://steamcommunity.com/app/552080/discussions/0/3808407060881399262/",
+              "sourceLabel": "Ionized Studios • Non-VR interaction guide (developer reply)"
+            }
+          ]
+        }
+      }
+    }
+  ]
 }

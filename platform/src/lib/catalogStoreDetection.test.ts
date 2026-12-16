@@ -49,6 +49,15 @@ describe("store detection on external catalog records", () => {
       expect(repaired?.fileName).toMatch(/\.exe$/);
       expect(read(slug)?.url).toBe(recipe.url);
     });
+  it("limits SWOS detection to the purchased GOG game", () => {
+    const url = "https://www.gog.com/en/game/sensible_world_of_soccer_9697";
+    const swos = read("sensible-world-of-soccer", { url, knownExePaths: ["custom.exe"] });
+    expect(swos?.url).toBe(url);
+    expect(swos?.knownExePaths).toContain("custom.exe");
+    expect(swos?.knownExePaths).toContain("C:\\GOG Games\\Sensible World of Soccer 96-97\\DOSBOX\\DOSBox.exe");
+    expect(swos?.knownExePaths).not.toContain("DOSBox.exe");
+    expect(read("sensible-world-of-soccer")?.knownExePaths).toEqual([]);
+  });
   it("recognizes the original Diablo client and preserves custom paths", () => {
     expect(read("diablo-hellfire", { knownExePaths: ["custom.exe"] })).toMatchObject({
       url: recipe.url, knownExePaths: ["custom.exe", "Diablo.exe"]

@@ -9129,6 +9129,14 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   // bindings written before it reads them, so a HOTAS works on first launch.
   await require("./services/flightAdapters").autoApplyFlightDevices(slug, info.dir, { appData: app.getPath("appData") });
 
+  const swos = slug === "sensible-world-of-soccer" && process.platform === "win32" &&
+    !opts?.modLaunch && (!edSlug || edSlug === "official")
+    ? require("./services/gogSwos").resolveSwos(launchPath) : null;
+  if (swos) {
+    launchPath = swos.binary;
+    args = swos.args;
+  }
+
   if (slug === "shadow-warrior-classic-complete" && process.platform === "win32") {
     const gogLaunch = require("./services/gogShadowWarrior").resolveGogShadowWarriorLaunch(launchPath);
     if (gogLaunch?.error) throw new Error(gogLaunch.error);
@@ -9364,6 +9372,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     if (opts.modLaunch.executable) launchPath = opts.modLaunch.executable;
   }
   let spawnOpts = { inputMode: opts?.inputMode, env: launchEnv, editionSlug: info.editionSlug || edSlug, retroArchSaveLaunch };
+  if (swos) spawnOpts.cwd = swos.cwd;
   if (opts?.modLaunch?.executable) spawnOpts.cwd = path.dirname(opts.modLaunch.executable);
 
   const steamRuntime = steamRuntimeForLaunch(

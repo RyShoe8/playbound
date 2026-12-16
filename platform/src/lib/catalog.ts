@@ -144,6 +144,15 @@ function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
           merged.urlLinux = "https://dl.flathub.org/repo/appstream/" + native.linux + ".flatpakref";
         }
       }
+      if (game.slug === "sensible-world-of-soccer" &&
+          /^https:\/\/(?:www\.)?gog\.com\/(?:[a-z-]+\/)?game\/sensible_world_of_soccer_9697(?:[/?#]|$)/i.test(merged.url ?? "")) {
+        const folder = "Sensible World of Soccer 96-97";
+        merged.registryTitles = [...new Set([...(merged.registryTitles ?? []), folder, "Sensible World of Soccer 96/97"])];
+        // Never match a bare DOSBox.exe from some other GOG package.
+        const roots = ["%PROGRAMFILES(X86)%\\GOG Galaxy\\Games", "%PROGRAMFILES%\\GOG Galaxy\\Games", "C:\\GOG Games"];
+        merged.knownExePaths = [...new Set([...(merged.knownExePaths ?? []),
+          ...roots.map(root => root + "\\" + folder + "\\DOSBOX\\DOSBox.exe")])];
+      }
       const hints = desktopHints.get(game.slug);
       if (hints) merged.knownExePaths = Array.from(new Set([...(merged.knownExePaths ?? []), ...hints]));
       // Empty CMS defaults can shadow curated store detection. Keep the
