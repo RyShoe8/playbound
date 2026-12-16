@@ -1,3 +1,4 @@
+import { withSaveDefaults } from "./catalogSaveDefaults";
 import { PLAY_END_MATCH } from "./admin/gameplayEvents";
 import { mapSoundtrack } from "@/lib/soundtrack";
 import { cache } from "react";
@@ -109,6 +110,13 @@ const desktopHints = new Map<string, string[]>([
 const placeholderInstallers = new Set(["cube-2-sauerbraten", "glest-and-glest-advanced-engine", "megaglest"]);
 
 function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
+  const resolved = resolveLauncherInstall(game, doc);
+  if (!resolved.launcherInstall) return resolved;
+  const launcherInstall = withSaveDefaults(resolved.slug, resolved.launcherInstall);
+  return launcherInstall === resolved.launcherInstall ? resolved : { ...resolved, launcherInstall };
+}
+
+function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
   const fromDoc = doc?.launcherInstall as LauncherInstall | null | undefined;
   const seed = seedBySlug.get(game.slug)?.launcherInstall || launcherInstallBySlug[game.slug];
   if (fromDoc?.enabled && fromDoc?.kind) {

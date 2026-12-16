@@ -1,0 +1,130 @@
+{
+  "lovers-in-a-dangerous-spacetime": {
+    "win32": "%DOCUMENTS%/LoversInADangerousSpacetime",
+    "darwin": "%HOME%/Library/Application Support/LoversInADangerousSpacetime",
+    "linux": "%XDG_DATA_HOME%/LoversInADangerousSpacetime",
+    "files": [
+      "save.dat"
+    ],
+    "notice": "Local campaign progress only. Your controller and display preferences stay on this device."
+  },
+  "valheim": {
+    "win32": "%HOME%/AppData/LocalLow/IronGate/Valheim",
+    "linux": "%XDG_CONFIG_HOME%/unity3d/IronGate/Valheim",
+    "files": [
+      "worlds_local/**/*",
+      "characters_local/*.fch"
+    ],
+    "notice": "Local worlds and characters only. Move Steam Cloud saves to local storage in Manage Saves first. Large worlds may exceed the backup limit."
+  },
+  "all-walls-must-fall": {
+    "win32": "%LOCALAPPDATA%/ProjectDisco/Saved/SaveGames",
+    "files": [
+      "*.sav"
+    ],
+    "notice": "Windows save slots in ProjectDisco. Graphics and input configuration stay local."
+  },
+  "unfortunate-spacemen": {
+    "win32": "%LOCALAPPDATA%/UnfortunateSpacemen/Saved/SaveGames",
+    "files": [
+      "PlayerProgression_*.sav",
+      "Spaceman_Customization_*.sav",
+      "MonsterLoadout*.sav",
+      "SpacemanLoadout*.sav"
+    ],
+    "notice": "Local progression, customization and loadouts. Online account data and keyboard bindings are separate."
+  },
+  "the-forgotten-city": {
+    "win32": "%LOCALAPPDATA%/ModernStoryteller01/Saved/SaveGames",
+    "files": [
+      "*.sav"
+    ],
+    "notice": "Standard Windows profile and save slots. Microsoft Store and Game Pass installations use a different location."
+  },
+  "terror-of-hemasaurus": {
+    "win32": "%APPDATA%/Digerati/TerrorOfHemasaurus",
+    "files": [
+      "data.sav"
+    ],
+    "notice": "Progress and settings share data.sav. Restoring it replaces both."
+  },
+  "moonring": {
+    "win32": "%APPDATA%/moonring/data/save",
+    "files": [
+      "**/*"
+    ],
+    "notice": "The local Moonring save folder travels together, including player and map data. Options stay local."
+  },
+  "flatout-2": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "FlatOut2.exe",
+      "child": "Savegame",
+      "maxParents": 0
+    },
+    "files": [
+      "player*.sav"
+    ],
+    "notice": "FlatOut 2 player profiles in the game folder. Windows VirtualStore copies are separate."
+  },
+  "jazz-jackrabbit-2-collection": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "Jazz2.exe",
+      "child": ".",
+      "maxParents": 0
+    },
+    "files": [
+      "SAVEGAME.???"
+    ],
+    "notice": "Original game saves beside Jazz2.exe. Source ports and other installations have separate progress."
+  },
+  "star-wars-jedi-knight-jedi-academy": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "jasp.exe",
+      "child": "base/saves",
+      "maxParents": 0
+    },
+    "darwin": "%HOME%/Library/Application Support/Jedi Academy/base/saves",
+    "linux": "%XDG_DATA_HOME%/openjk/base/saves",
+    "files": [
+      "*.sav"
+    ],
+    "notice": "Single-player saves for original Jedi Academy on Windows and macOS or OpenJK on Linux. Mod folders are separate."
+  },
+  "swat-4-gold-edition": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "Content/System/Swat4.exe",
+      "child": ".",
+      "maxParents": 2
+    },
+    "files": [
+      "Content/System/Campaign.ini",
+      "ContentExpansion/System/Campaign.ini"
+    ],
+    "notice": "Original and Stetchkov Syndicate campaigns in the same Gold installation. VirtualStore copies are separate."
+  },
+  "supreme-commander-gold-edition": {
+    "win32": "%LOCALAPPDATA%/Gas Powered Games/SupremeCommander/savegames",
+    "files": [
+      "**/*"
+    ],
+    "notice": "Original Supreme Commander savegames only. Forged Alliance stores its progress separately."
+  },
+  "ark-survival-ascended": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "Binaries/Win64/ArkAscended.exe",
+      "child": "Saved/SavedArksLocal",
+      "maxParents": 2
+    },
+    "files": [
+      "**/*.ark",
+      "**/*.arkprofile",
+      "**/*.arktribe"
+    ],
+    "notice": "Local Ascended maps, survivors and tribes in SavedArksLocal. Reinstall matching mods before loading. Large saves can exceed the backup limit."
+  }
+}

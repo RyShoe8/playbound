@@ -1,0 +1,73 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const os = require("node:os");
+const fs = require("node:fs");
+const { saveDirFor, policyFor } = require("./saveLocations");
+const { createSaveData } = require("./SaveData");
+const definitions = require("../../platform/src/lib/data/reviewedSaves.json");
+
+const examples = {
+  "lovers-in-a-dangerous-spacetime": [["save.dat"],"settings.dat"],
+  "valheim": [["worlds_local/Test.db","worlds_local/Test.fwl","worlds_local/Test/Test_main.db2","worlds_local/Test/1.chunk","characters_local/Viking.fch"],"characters_cloud/Other.fch"],
+  "all-walls-must-fall": [["run.sav"],"config.ini"],
+  "unfortunate-spacemen": [["PlayerProgression_1.sav","Spaceman_Customization_1.sav","MonsterLoadout1.sav","SpacemanLoadout2.sav"],"DefaultInput.ini"],
+  "the-forgotten-city": [["Profile.sav","slot1.sav"],"settings.ini"],
+  "terror-of-hemasaurus": [["data.sav"],"other.sav"],
+  "moonring": [["player.sav","game.sav","map/level.dat"],"../moonring_options.sav"],
+  "flatout-2": [["player001.sav"],"options.cfg"],
+  "jazz-jackrabbit-2-collection": [["SAVEGAME.000","SAVEGAME.001"],"JAZZ2.CFG"],
+  "star-wars-jedi-knight-jedi-academy": [["quick.sav"],"jaconfig.cfg"],
+  "swat-4-gold-edition": [["Content/System/Campaign.ini","ContentExpansion/System/Campaign.ini"],"Content/System/Swat4.ini"],
+  "supreme-commander-gold-edition": [["mission.scsave"],"../Game.prefs"],
+  "ark-survival-ascended": [["TheIsland_WP/TheIsland_WP.ark","TheIsland_WP/LocalPlayer.arkprofile","TheIsland_WP/123.arktribe"],"GameUserSettings.ini"],
+};
+
+for (const [slug, { files, notice, ...dirs }] of Object.entries(definitions)) {
+  for (const [platform, directory] of Object.entries(dirs)) {
+    test(slug + " filtered restore on " + platform, async t => {
+      const [take, exclude] = examples[slug];
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-save-"));
+      t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+      const base = path.join(root, "user");
+      const rule = { path: { directory, files, notice }, verified: "Fixture only" };
+      const ctx = {
+        platform, fixes: { saves: { [platform]: rule } },
+        home: base, appData: base, localAppData: base, documents: base,
+        installDir: base, exeDir: base, xdgDataHome: "", xdgConfigHome: "",
+      };
+      if (directory.marker) {
+        const marker = path.join(base, directory.marker);
+        ctx.exeDir = path.dirname(marker);
+        fs.mkdirSync(ctx.exeDir, { recursive: true });
+        assert.equal(saveDirFor(slug, ctx), null);
+        fs.writeFileSync(marker, "fixture");
+      }
+      const dir = saveDirFor(slug, ctx);
+      const relative = directory.marker ? directory.child : directory
+        .replace("%XDG_DATA_HOME%", ".local/share").replace("%XDG_CONFIG_HOME%", ".config")
+        .replace(/^%[A-Z]+%\//, "");
+      assert.equal(dir, path.join(base, relative));
+      if (platform !== "win32") assert.equal(saveDirFor(slug, { ...ctx, executable: "game.exe" }), null);
+      const { filter } = policyFor(slug, ctx);
+      assert.ok(filter);
+      const write = value => {
+        for (const name of [...take, exclude]) {
+          const file = path.join(dir, name);
+          assert.ok(file.startsWith(base + path.sep));
+          fs.mkdirSync(path.dirname(file), { recursive: true });
+          fs.writeFileSync(file, value);
+        }
+      };
+      write("old");
+      const saves = createSaveData({ snapshotRoot: path.join(root, "snapshot") });
+      const snap = await saves.snapshot(slug, "official", dir, { filter });
+      assert.equal(snap.files, take.length);
+      write("new");
+      await saves.restore(slug, "official", dir, snap.id, { filter });
+      for (const name of [...take, exclude]) {
+        assert.equal(fs.readFileSync(path.join(dir, name), "utf8"), name === exclude ? "new" : "old");
+      }
+    });
+  }
+}
