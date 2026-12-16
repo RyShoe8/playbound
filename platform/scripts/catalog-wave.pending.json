@@ -1,11 +1,22 @@
 {
-  "id": "catalog-native-input-hardware-20261216",
+  "id": "catalog-native-input-hardware-20261216-merge",
   "operations": [
     {
       "kind": "game",
       "key": "star-wars-jedi-knight-ii",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The PC version has an Enable Joystick option. Turn it on, then assign your controls. This is legacy joystick input. Keep a keyboard handy for Force powers and check your axes before the first mission.",
+              "sourceUrl": "https://cdn.akamai.steamstatic.com/steam/apps/6030/manuals/Jedi_Outcast_Manual.pdf",
+              "sourceLabel": "Jedi Outcast PC manual · Enable Joystick"
+            }
+          ]
+        }
       },
       "set": {
         "controls": {
@@ -87,6 +98,14 @@
                   "group": "Combat"
                 }
               ]
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The PC version has an Enable Joystick option. Turn it on, then assign your controls. This is legacy joystick input. Keep a keyboard handy for Force powers and check your axes before the first mission.",
+              "sourceUrl": "https://cdn.akamai.steamstatic.com/steam/apps/6030/manuals/Jedi_Outcast_Manual.pdf",
+              "sourceLabel": "Jedi Outcast PC manual · Enable Joystick"
             }
           ],
           "notes": "The saber follows your footwork. Strafe as you swing for a horizontal cut. Once Kyle gets Force Jump, hold Space to climb higher."
