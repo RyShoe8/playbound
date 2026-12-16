@@ -1,11 +1,18 @@
 {
-  "id": "catalog-runtime-specs-20261216",
+  "id": "catalog-runtime-specs-20261216-reviewed",
   "operations": [
     {
       "kind": "game",
       "key": "1942",
       "expected": {
-        "hardwareRequirements": null
+        "hardwareRequirements": {
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://retrodnagames.itch.io/amiga-1942",
+            "verifiedAt": "2026-11-09",
+            "enteredBy": null
+          }
+        }
       },
       "set": {
         "hardwareRequirements": {
@@ -16,7 +23,7 @@
             "cpuText": "Intel Pentium 4 or later with SSE2",
             "gpuText": "OpenGL 2.x or Direct3D 11 GPU",
             "ramMB": 32,
-            "notes": "Windows 10. PlayBound uses the PUAE core. The game targets a PAL OCS Amiga and also runs on ECS and AGA. The Windows figures are for RetroArch only. PUAE emulation needs additional resources."
+            "notes": "Windows 10. PlayBound uses the PUAE core. The game targets a PAL OCS Amiga and also runs on ECS and AGA. The Windows figures are for RetroArch only. PUAE emulation needs additional resources. Amiga requirements from https://retrodnagames.itch.io/amiga-1942"
           },
           "recommended": {
             "os": [
