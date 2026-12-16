@@ -1,42 +1,4 @@
 {
-  "id": "catalog-review34-c",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "metropolis-1998",
-      "expected": {
-        "integrations.playerCounter": null,
-        "launcherInstall.fixes": null
-      },
-      "set": {
-        "integrations.playerCounter": {
-          "provider": "steam-concurrent",
-          "appId": 2728140,
-          "label": "Metropolis 1998 Demo"
-        },
-        "launcherInstall.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": {
-                  "ancestor": "{exeDir}",
-                  "marker": "Metropolis1998.exe",
-                  "child": "Data/Saves",
-                  "maxParents": 0
-                },
-                "files": [
-                  "*.db",
-                  "*.db-wal",
-                  "*.db-journal",
-                  "*.db-shm"
-                ],
-                "notice": "Windows demo only. Make a manual save and close the game before syncing. Autosaves, blueprints and preferences stay local. Restore with the same demo build."
-              },
-              "verified": "YesBox identifies Data/Saves/save.db at https://yesbox.itch.io/metropolis1998/comments?before=33. Steam demo app 2728140 launches Metropolis1998.exe. Depot 2728141 manifest 2475932382605491020 separates Data/Saves/Autosaves from the manual save folder. Synthetic snapshot, restore and undo only."
-            }
-          }
-        }
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
