@@ -461,6 +461,32 @@ export const launchFixesSchema = z
       z.union([shortText, z.array(shortText).min(1).max(10), z.object({ paths: z.array(shortText).min(1).max(10), fallback: shortText.optional() }).strict()])
     ).optional(),
     uninstallSettleMs: z.number().int().positive().max(30000).optional(),
+    /**
+     * Data the player brings that PlayBound cannot ship (Gallean's asset
+     * pack). Before launch the launcher checks searchDirs for fileName; if it
+     * is missing it installs a matching file (or a .zip holding it) from the
+     * player's Downloads folder into dest, or offers pageUrl / a file picker.
+     */
+    requiredFiles: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/).max(60),
+            label: z.string().trim().min(1).max(80),
+            description: z.string().trim().min(1).max(600).optional(),
+            fileName: regexText,
+            downloadName: regexText.optional(),
+            searchDirs: perPlatform(z.array(shortText).min(1).max(5)).optional(),
+            dest: perPlatform(shortText),
+            pageUrl: z.string().trim().url().max(400).startsWith("https://").optional(),
+            platforms: platformList,
+            editions: editionList,
+          })
+          .strict()
+      )
+      .max(3)
+      .refine((list) => new Set(list.map((rule) => rule.id)).size === list.length, "Each required file needs its own id")
+      .optional(),
   })
   .strict();
 
