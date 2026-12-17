@@ -178,8 +178,16 @@ export function isAutomaticHostingCandidate(profile: { key: string; gameSlug: st
 // These methods are selected by the actual hosted game, then recorded on the
 // profile only after a live response. A running process alone is not proof.
 
+export function installationPaused(reason?: string | null) {
+  return reason === "Shared installation maintenance is queued or running; new starts are paused";
+}
+
 async function recordHostingAction(event: string, server: { gameSlug: string; editionSlug?: string | null; profileKey: string; name?: string }, reason?: string | null) {
   try {
+    if (event === "community_server_failed" && installationPaused(reason)) {
+      event = "community_server_maintenance_wait";
+      reason = "INSTALLATION_MAINTENANCE";
+    }
     await saveEvent({ event, properties: {
       source: "website", area: "hosting", gameSlug: server.gameSlug,
       editionSlug: server.editionSlug || null, profileKey: server.profileKey,
@@ -471,7 +479,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         if (desiredSettings?.maxPlayers != null) server.maxPlayerCount = desiredSettings.maxPlayers;
         server.playerCount = null;
         server.playerCountCheckedAt = null;
-        server.runtimeState = restarted.status === "failed" ? "failed" : "pending";
+        server.runtimeState = restarted.status === "failed" ? (installationPaused(restarted.error) ? "stopped" : "failed") : "pending";
         server.decisionReason = restarted.status === "failed" ? restarted.error : "APPLYING_PLAYER_LIMIT";
         if (restarted.status === "failed") server.desiredState = "stopped";
         await server.save();
@@ -634,6 +642,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       server.linkedEventId = due.eventId;
       server.protectedUntil = due.protectedUntil;
       await server.save();
+      const previousAttempts = server.recoveryAttempts;
       if (bound && !alreadyRunning.has(String(bound._id))) {
         server.recoveryAttempts = (server.recoveryAttempts || 0) + 1;
         server.nextRecoveryAt = new Date(now.getTime() + Math.min(120, 15 * 2 ** (server.recoveryAttempts - 1)) * 60_000);
@@ -647,6 +656,15 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         name: server.name,
         settings: managedRoomSettings(dueProfile.recipeSlug || dueProfile.gameSlug, config),
       });
+      if (started.status === "failed" && installationPaused(started.error)) {
+        server.runtimeState = "stopped";
+        server.decisionReason = "INSTALLATION_MAINTENANCE";
+        server.recoveryAttempts = previousAttempts;
+        server.nextRecoveryAt = null;
+        await server.save();
+        await recordHostingAction("community_server_maintenance_wait", server, server.decisionReason);
+        return { action: "waiting", reason: server.decisionReason };
+      }
       if (started.status === "failed") {
         server.runtimeState = "failed";
         server.decisionReason = started.error;
@@ -797,6 +815,15 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         name: server.name,
         settings: recoverySettings,
       });
+      if (result.status === "failed" && installationPaused(result.error)) {
+        server.runtimeState = "stopped";
+        server.decisionReason = "INSTALLATION_MAINTENANCE";
+        server.recoveryAttempts = Math.max(0, server.recoveryAttempts - 1);
+        server.nextRecoveryAt = null;
+        await server.save();
+        await recordHostingAction("community_server_maintenance_wait", server, server.decisionReason);
+        return { action: "waiting", reason: server.decisionReason };
+      }
       if (result.status === "failed") {
         server.runtimeState = "failed";
         server.decisionReason = result.error;

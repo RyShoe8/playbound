@@ -501,8 +501,10 @@ export function deriveVirtualEdition(game: Game): Edition {
     id: `${VIRTUAL_PREFIX}${game.slug}`,
     gameSlug: game.slug,
     slug: "official",
-    name: "Official",
-    shortDescription: game.tagline,
+    name: game.slug === "quake-ii-enhanced" ? "Quake II Enhanced (2023)" : "Official",
+    shortDescription: game.slug === "quake-ii-enhanced"
+      ? "The 2023 remaster with cross-play and split-screen co-op. Choose Original for classic PlayBound servers."
+      : game.tagline,
     description: game.longDescription || game.description,
 
     type: "official",

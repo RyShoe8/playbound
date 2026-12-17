@@ -59,6 +59,21 @@ async function prepareMV(dir,record) {
   return client;
 }
 
+// A store scan can find the multiplayer binary first. Select per launch
+// without changing which executable an explicit campaign or mod uses.
+function officialExecutable(record, multiplayer) {
+  const file = multiplayer ? "jk2mp.exe" : "jk2sp.exe";
+  const roots = [record?.exe && path.dirname(record.exe), record?.dir].filter(Boolean);
+  for (const root of roots) {
+    for (const dir of [root, path.join(root, "GameData")]) {
+      const exe = path.join(dir, file);
+      if (fs.statSync(exe, {throwIfNoEntry:false})?.isFile() &&
+          fs.statSync(path.join(dir, "base", "assets0.pk3"), {throwIfNoEntry:false})?.isFile()) return exe;
+    }
+  }
+  throw Error("Locate the Jedi Outcast GameData folder containing " + file + " and base/assets0.pk3.");
+}
+
 function locate(record, override) {
   const roots = override ? [override] : [record?.exe && path.dirname(record.exe), record?.dir];
   for (const root of roots.filter(Boolean)) {
@@ -236,4 +251,4 @@ async function localArchive(pack,downloads) {
   } catch { /* An unavailable Downloads directory must not block normal installation. */ }
   return null;
 }
-module.exports={packState,setEnabled,textureMenu,textureSlug,base,get,loadsWithGame,prepareMV,campaign,installCampaign,recipe,locate,launch,remove,place,localArchive};
+module.exports={officialExecutable,packState,setEnabled,textureMenu,textureSlug,base,get,loadsWithGame,prepareMV,campaign,installCampaign,recipe,locate,launch,remove,place,localArchive};

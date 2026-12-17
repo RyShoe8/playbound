@@ -1893,21 +1893,24 @@ async function renderGameDetailView(slug, opts = {}) {
 
   const actions = document.getElementById("detail-actions");
   if (detail.installed) {
+    const outcast = slug === "star-wars-jedi-knight-ii" && window.playbound.platform.getOS() === "windows" &&
+      ["official", "base"].includes(detail.installedEditionSlug || "official");
     actions.innerHTML = `
-      <button class="btn-success" id="act-play">Play Now</button>
+      <button class="btn-success" id="act-play">${outcast ? "Single Player" : "Play Now"}</button>
+      ${outcast ? '<button class="btn-secondary" id="act-jk2-mp">Multiplayer</button>' : ""}
       <button class="btn-secondary" id="act-folder">${window.playbound.platform.getOS() === "macos" ? "Open in Finder" : "Open Folder"}</button>
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
       <button class="btn-danger" id="act-uninstall">Uninstall</button>
       ${gamePlayHintHtml(slug)}
     `;
-    document.getElementById("act-play").addEventListener("click", async () => {
+    const launchInstalled = async (multiplayer) => {
       try {
         const launched = await maybeOfferPhoneControllerThenPlay(
           detail,
           async (launchOpts) => {
             setStatus("Checking Java / launching…");
-            const res = await window.playbound.play(slug, null, null, launchOpts);
+            const res = await window.playbound.play(slug, null, outcast ? detail.installedEditionSlug : null, multiplayer ? { ...launchOpts, jk2Multiplayer: true } : launchOpts);
             startGameSession(slug, detail.title || slug, res?.editionSlug || null);
             maybeShowLaunchGuidance(res, {
               title: detail.title || slug,
@@ -1921,7 +1924,9 @@ async function renderGameDetailView(slug, opts = {}) {
       } catch (err) {
         setStatus(err.message || String(err), true);
       }
-    });
+    };
+    document.getElementById("act-play").addEventListener("click", () => launchInstalled(false));
+    document.getElementById("act-jk2-mp")?.addEventListener("click", () => launchInstalled(true));
     document.getElementById("act-folder").addEventListener("click", () => {
       if (detail.installedPath) window.playbound.openFolder(detail.installedPath);
     });

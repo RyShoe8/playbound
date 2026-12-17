@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  deriveVirtualEdition,
   listedEditionsFromStored,
   listEditionsForGames,
   listStoredPublicEditionChips,
@@ -174,4 +175,10 @@ describe("the base game beside its editions", () => {
     const listed = listedEditionsFromStored(alienSwarm, [official, reactiveDrop]);
     expect(listed.filter((e) => e.slug === "official")).toHaveLength(1);
   });
+});
+
+it("distinguishes Enhanced from the classic Quake II edition without changing its identity", () => {
+  const game = { ...seedGames[0], slug: "quake-ii-enhanced" };
+  expect(deriveVirtualEdition(game)).toMatchObject({ name: "Quake II Enhanced (2023)", slug: "official", isDefault: true });
+  expect(deriveVirtualEdition({...game,slug:"other"}).name).toBe("Official");
 });

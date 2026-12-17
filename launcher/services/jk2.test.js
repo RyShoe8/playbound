@@ -128,3 +128,17 @@ test("the texture switch survives reloads, handles saves and uninstalls disabled
   assert.deepEqual(fs.readdirSync(menu),["save.cfg"]);
   await assert.rejects(jk.setEnabled("jk2-the-ladder",info,true),/not a managed/);
 });
+
+test("regular play uses the campaign even when detection recorded multiplayer", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),"pb-jk-mode-"));
+  t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  const dir = path.join(root,"GameData");
+  fs.mkdirSync(path.join(dir,"base"), { recursive: true });
+  for (const name of ["jk2sp.exe","jk2mp.exe","base/assets0.pk3"]) fs.writeFileSync(path.join(dir,name),"game");
+  const record = { dir: root, exe: path.join(dir,"jk2mp.exe") };
+  assert.equal(jk.officialExecutable(record, false),path.join(dir,"jk2sp.exe"));
+  assert.equal(jk.officialExecutable({dir:root}, true),record.exe);
+  fs.unlinkSync(path.join(dir,"jk2sp.exe"));
+  assert.throws(() => jk.officialExecutable(record, false),/jk2sp/);
+  assert.equal(jk.officialExecutable(record, true),record.exe);
+});

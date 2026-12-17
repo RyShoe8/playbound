@@ -8740,6 +8740,11 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     join = null; // xrRazom accepts the Connect IP in its menu, not as a launch flag.
   }
   if (slug === jk2.base && ["official", "base"].includes(edSlug)) {
+    if (process.platform === "win32" && !opts?.modLaunch && info) {
+      const multiplayer = Boolean(join?.host || opts?.partyId || opts?.jk2Multiplayer);
+      const exe = jk2.officialExecutable(info, multiplayer);
+      info = { ...info, exe, dir: path.dirname(exe) };
+    }
     const textures = state.__mods__?.[jk2.textureSlug];
     if (jk2.packState(jk2.textureSlug, textures).packEnabled)
       await jk2.textureMenu(textures, true).catch(err => console.warn("JK2 Mods menu:", err.message));
@@ -8758,7 +8763,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     if(!["official","base","jk2mv"].includes(edSlug)) throw Error("Select Jedi Outcast or JK2MV to join a server.");
     if(edSlug==="jk2mv"){
       if(!info?.exe || !fs.existsSync(info.exe))throw Error("Install JK2MV before joining with this edition.");
-    }else{
+    }else if (process.platform !== "win32" || !info) {
       const mp=path.join(jk2.locate(info || game),"jk2mp.exe");
       if(!fs.existsSync(mp))throw Error("Locate the Jedi Outcast multiplayer executable before joining.");
       opts={...opts,modLaunch:{args:[],executable:mp}};

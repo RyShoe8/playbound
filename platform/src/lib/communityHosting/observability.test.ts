@@ -21,3 +21,10 @@ it("files a managed-server provisioning failure in the existing Bugs feed", asyn
   expect(String(bugs[0].description)).toContain("Game: openra");
   expect(String(bugs[0].description)).toContain("PROCESS_EXITED");
 });
+
+it("distinguishes a scheduled installation hold from an actual server failure", async () => {
+  const { installationPaused } = await import("./reconcile");
+  expect(installationPaused("Shared installation maintenance is queued or running; new starts are paused")).toBe(true);
+  expect(installationPaused("Shared installation maintenance failed")).toBe(false);
+  expect(installationPaused("PROCESS_EXITED")).toBe(false);
+});

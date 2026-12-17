@@ -68,6 +68,12 @@ if (process.argv[2] === "--catalog") {
   if (!relative || !relative.split("/").every(validInstallationComponent)) continue;
   try {
     const dir = path.join(root, slug), file = path.join(dir, relative);
+    // The installation registry also includes staging-only targets.
+    // Never archive staging builds as if they were production installations.
+    if (!fs.existsSync(dir) && slug === "minecraft-java" && fs.existsSync(path.join(root, "..", "staging", slug, relative))) {
+      console.log(JSON.stringify({ slug, skipped: "staging only" }));
+      continue;
+    }
     const previousFile = process.env.STATE_DIRECTORY && path.join(process.env.STATE_DIRECTORY,"component-"+slug+".json");
     if (!fs.existsSync(file) && previousFile && fs.existsSync(previousFile)) continue;
     const build = verifyInstallation(dir, slug);

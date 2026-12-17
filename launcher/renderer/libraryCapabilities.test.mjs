@@ -104,3 +104,13 @@ test("installed payload preserves canonical multiplayer and unknown values", () 
   assert.equal(games.find((g) => g.slug === "imported").hasControllerSupport, true);
   assert.equal(games.find((g) => g.slug === "imported").controllerSupport, "Partial controller support");
 });
+
+test("save management appears once per installed edition", () => {
+  assert.doesNotMatch(source, /Cloud saves & backups|const cloudButton = saveEdition/);
+  assert.equal((source.match(/if \(!cloudButton\) (?:rowMenuItems|menuItems)\.push\(localBackupAction/g) || []).length, 2);
+  const {context,calls} = harness();
+  const action = context.localBackupAction("card", {}, {slug:"campaign"});
+  assert.equal(action.label,"Local backups");
+  action.onClick();
+  assert.equal(calls[0][2],"campaign");
+});

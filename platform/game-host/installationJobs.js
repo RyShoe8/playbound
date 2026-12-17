@@ -7,8 +7,8 @@ import { fork, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { INSTALLATION_TARGETS, installationDependencies, verifyInstallation } from "./installationTargets.js";
-import { coldMaster, coldLayout, releaseLayout, masterReceipt, rememberEviction, restoreMaster } from "./coldMasterCache.js";
-import { releaseSteamAssets } from "./steamMasterCache.js";
+import { coldMaster, coldLayout, releaseLayout, masterReceipt, rememberEviction, restoreMaster, restoreMasterFile } from "./coldMasterCache.js";
+import { releaseSteamAssets, restoreSteamAssets } from "./steamMasterCache.js";
 import { hostingReadiness } from "./hostingReadiness.js";
 import { isSameProcess, processIdentity } from "./managedRegistry.js";
 
@@ -51,7 +51,19 @@ export async function scanInstallation(key, gamesRoot = "/opt/playbound-host/gam
   } catch { throw new Error("Cannot verify installation processes; update remains paused"); }
 }
 
-export function createInstallationCoordinator({ stateDir, gamesRoot, rooms, gameSlugs = () => [], scan = scanInstallation, launch, sameProcess = isSameProcess }) {
+// Only the trusted coordinator holds the archive credential. Restore both
+// sides before forking the isolated worker; never pass that secret to SteamCMD.
+async function prepareMasters(root, job) {
+  await restoreMaster(root, job.key);
+  if (job.rollbackId) {
+    if (!UUID.test(job.rollbackId) || !Object.hasOwn(INSTALLATION_TARGETS, job.key))
+      throw Error("Invalid rollback identity");
+    const rollback = path.join(root, ".pb-rollback-" + job.key + "-" + job.rollbackId);
+    await restoreSteamAssets(rollback, restoreMasterFile);
+  }
+}
+
+export function createInstallationCoordinator({ prepare = prepareMasters, stateDir, gamesRoot, rooms, gameSlugs = () => [], scan = scanInstallation, launch, sameProcess = isSameProcess }) {
   const store = createInstallationStore(stateDir);
   const pending = new Map();
   const cooling = new Set();
@@ -168,6 +180,20 @@ export function createInstallationCoordinator({ stateDir, gamesRoot, rooms, game
           store.write({ ...job, message: "Waiting for the other installation update or recovery to finish" });
           continue;
         }
+        store.write({ ...job, message: "Restoring private installation files before update" });
+        try {
+          await prepare(gamesRoot, job);
+        } catch (error) {
+          if (store.read(job.id).status !== "waiting") continue;
+          const reason = String(error?.message || "");
+          const detail = /^(Private server master signing failed: [0-9]{3}|Insufficient disk to restore this server installation|Private master unavailable|Private master download failed)$/.test(reason)
+            ? reason : "Check archive availability and file integrity";
+          store.write({ ...job, status: "failed", message: "Private installation restore failed. " + detail + ". The active build was preserved." });
+          continue;
+        }
+        // Cancellation can race a long restore. Waiting jobs still block starts.
+        job = store.read(job.id);
+        if (job.status !== "waiting") continue;
         store.write({ ...job, status: "launching", message: "Starting isolated update worker" });
         try {
           if (launch) await launch(job, store);

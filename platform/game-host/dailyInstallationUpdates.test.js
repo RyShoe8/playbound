@@ -52,7 +52,7 @@ test("Java discovery uses the dedicated asset and tracks a mutable tag by digest
   }
 });
 
-function fixture(t) {
+function fixture(t, prepare) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-daily-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const gamesRoot = path.join(root, "games"), stateDir = path.join(root, "state");
@@ -62,7 +62,7 @@ function fixture(t) {
   const install = (build = "100", branch = "") => fs.writeFileSync(manifest, `"appid" "232250" "StateFlags" "4" "buildid" "${build}" ${branch ? `"BetaKey" "${branch}"` : ""}`);
   install(); fs.writeFileSync(path.join(current, "srcds_linux64"), "fixture", { mode: 0o755 });
   const running = [], launches = [];
-  const coordinator = createInstallationCoordinator({ stateDir, gamesRoot, rooms: () => running, scan: async () => 0, launch: async (job) => launches.push(job) });
+  const coordinator = createInstallationCoordinator({ prepare, stateDir, gamesRoot, rooms: () => running, scan: async () => 0, launch: async (job) => launches.push(job) });
   let clock = 1_000_000, calls = 0, version = "200", fail = false;
   const latest = async () => { calls++; if (fail) throw new Error("private error never exposed"); return version; };
   const daily = () => createDailyInstallationUpdates({ stateDir, coordinator, latest, now: () => clock });
@@ -248,4 +248,29 @@ test("every installation without daily discovery has an explicit manual limitati
   const missing = Object.keys(INSTALLATION_TARGETS).filter(key => !automaticInstallationUpdate(key));
   assert.deepEqual(Object.keys(manual).sort(), missing.sort());
   for (const reason of Object.values(manual)) assert.match(reason, /^Manual: .{60,}/);
+});
+
+test("restore cached server files before the credential-free worker launches", async t => {
+  const order = [];
+  const f = fixture(t, async (_, job) => { order.push(job.key); assert.equal(f.launches.length, 0); });
+  f.coordinator.queue("team-fortress-2", "update", "test");
+  await f.coordinator.tick();
+  assert.deepEqual(order, ["team-fortress-2"]);
+  assert.equal(f.launches.length, 1);
+});
+test("archive failure is actionable and cannot leak a signed URL or start an update", async t => {
+  const f = fixture(t, async () => { throw Error("private url"); });
+  const job = f.coordinator.queue("team-fortress-2", "update", "test");
+  await f.coordinator.tick();
+  assert.equal(f.launches.length, 0);
+  assert.equal(f.store.read(job.id).status, "failed");
+  assert.match(f.store.read(job.id).message, /restore failed/);
+  assert.doesNotMatch(f.store.read(job.id).message, /private url/);
+});
+test("cancelling during restore never launches the worker", async t => {
+  const f = fixture(t, async (_, job) => f.coordinator.cancel(job.id));
+  const job = f.coordinator.queue("team-fortress-2", "update", "test");
+  await f.coordinator.tick();
+  assert.equal(f.launches.length, 0);
+  assert.equal(f.store.read(job.id).status, "cancelled");
 });

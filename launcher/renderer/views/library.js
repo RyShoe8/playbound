@@ -1227,7 +1227,9 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
       });
     }
 
-    const launchEdition = async (ed) => {
+    const outcastBase = ed => game.slug === "star-wars-jedi-knight-ii" &&
+      window.playbound.platform.getOS() === "windows" && ["base", "official"].includes(ed.slug);
+    const launchEdition = async (ed, multiplayer = false) => {
       const curEd = ed.installedRecord;
       const catEd = ed.catalogRecord;
       const pickList = (...cands) => {
@@ -1256,7 +1258,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
           detail,
           async (launchOpts) => {
             setStatus(`Checking Java / launching ${game.title} (${ed.name})…`);
-            const res = await window.playbound.play(game.slug, null, ed.slug, launchOpts);
+            const res = await window.playbound.play(game.slug, null, ed.slug, multiplayer ? { ...launchOpts, jk2Multiplayer: true } : launchOpts);
             startGameSession(game.slug, game.title, res?.editionSlug || ed.slug);
             maybeShowLaunchGuidance(res, {
               title: game.title,
@@ -1274,13 +1276,10 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
 
     if (allEditions.length > 1) {
       const partyBtn = buildStartPartyButton(game, { ...opts, editions: allEditions });
-      const saveEdition = allEditions.find((ed) => ed.isInstalled && ed.slug === game.editionSlug) || allEditions.find((ed) => ed.isInstalled);
-      const cloudButton = saveEdition ? buildCloudSavesButton(block, game, saveEdition) : null;
-      if (partyBtn || cloudButton) {
+      if (partyBtn) {
         const group = document.createElement("div");
         group.className = "library-action-group";
-        if (partyBtn) group.appendChild(partyBtn);
-        if (cloudButton) group.appendChild(cloudButton);
+        group.appendChild(partyBtn);
         actions.appendChild(group);
         head.appendChild(actions);
       }
@@ -1365,6 +1364,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
           if (edOnlineBtn) rowActions.appendChild(edOnlineBtn);
 
           const rowMenuItems = [];
+          if (outcastBase(ed)) rowMenuItems.push({ label: "Multiplayer", onClick: () => launchEdition(ed, true) });
           rowMenuItems.push({
             label: "Open folder",
             onClick: () => {
@@ -1373,10 +1373,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
               else setStatus("No folder recorded for this install.", true);
             },
           });
-          rowMenuItems.push({
-            label: "Cloud saves & backups",
-            onClick: () => toggleSavesPanel(block, game, ed.slug),
-          });
+          if (!cloudButton) rowMenuItems.push(localBackupAction(block, game, ed));
           if (game.slug === "openciv3") {
             rowMenuItems.push({
               label: "Display settings",
@@ -1468,11 +1465,9 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
               else setStatus("No folder recorded for this install.", true);
             },
           },
-          {
-            label: "Cloud saves & backups",
-            onClick: () => toggleSavesPanel(block, game, ed.slug),
-          },
         ];
+        if (outcastBase(ed)) menuItems.unshift({ label: "Multiplayer", onClick: () => launchEdition(ed, true) });
+        if (!cloudButton) menuItems.push(localBackupAction(block, game, ed));
         if (game.slug === "openciv3") {
           menuItems.push({
             label: "Display settings",
@@ -2052,6 +2047,10 @@ const MULTIPLAYER_PATTERNS = [
   /\branked ladder\b/i,
   /\bmatchmaking\b/i,
 ];
+
+function localBackupAction(block, game, edition) {
+  return { label: "Local backups", onClick: () => toggleSavesPanel(block, game, edition.slug) };
+}
 
 function buildCloudSavesButton(block, game, edition, compact = false) {
   const supported = edition?.installedRecord?.cloudSavesSupported ?? game.cloudSavesSupported;
