@@ -198,6 +198,7 @@ test("actual playGameInner appends scenario args to edition args and leaves a la
     steamAppIdFor: () => null, steamAppIdFromLibraryPath: () => null, GES_SLUG: "unrelated",
     spawnWithElevationFallback: async (...args) => { calls.push(args); },
     resolveControlsForGame: () => null, resolveQuitHint: () => null,
+    jk2: { base: "unrelated" }, ensureRequiredLaunchFiles: async () => {}, flatpakInstall: { WRAPPER: "unrelated" },
   };
   const begin = source.indexOf("async function playGameInner(");
   vm.createContext(context);

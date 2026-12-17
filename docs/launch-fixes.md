@@ -28,6 +28,7 @@ Every key is optional.
 | `configs` | Run a config writer before launch | `[{ "writer": "json-merge", "path": "%LOCALAPPDATA%/Game/settings.json", "params": { "set": { "fullscreen": true } } }]` |
 | `modsDir` | Where the game's mods go | `"%APPDATA%/OpenTTD"` |
 | `uninstallSettleMs` | Wait after the vendor uninstaller before cleaning up | `4000` |
+| `requiredFiles` | A file the player must bring (PlayBound can't ship it): checked before launch, installed from Downloads or a picked file into `dest`, else the launcher opens `pageUrl` | `[{ "id": "galleanAssetPack", "label": "Gallean asset pack", "fileName": "\\.galleanpack$", "downloadName": "galleanpack.*\\.zip$", "dest": "%LOCALAPPDATA%/Gallean/Assets", "pageUrl": "https://…" }]` |
 
 `exeHint` holds file names separated by `|`, never a regular expression:
 write `solarus-run.exe`, not `solarus-run\.exe` or `^solarus-run\.exe$`. The
