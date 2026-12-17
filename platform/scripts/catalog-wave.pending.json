@@ -1,15 +1,4 @@
 {
-  "id": "catalog-review-20261216-sandustry-input",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "sandustry",
-      "expected": {
-        "hasControllerSupport": null
-      },
-      "set": {
-        "hasControllerSupport": false
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
