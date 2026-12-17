@@ -6,7 +6,7 @@ import type { ControlSchemeBlock } from "./types";
 const keyboard: ControlSchemeBlock = { scheme: "keyboard", supported: true,
   bindings: [{ action: "Example", input: "E" }] };
 function game(slug: string, ...extra: ControlSchemeBlock[]) {
-  return { slug, features: ["Controller Support"], hasControllerSupport: true,
+  return { slug, features: ["Controller Support", "PlayBound Controller Support", "Mods"], hasControllerSupport: true,
     controls: { schemes: [keyboard, ...extra] } } as Game;
 }
 
@@ -28,6 +28,8 @@ describe("catalog input guidance", () => {
       expect(guided.controls?.schemes.find(b => b.scheme === "controller")?.bindings.length).toBeGreaterThan(1);
     } else {
       expect(guided.hasControllerSupport).not.toBe(true);
+      expect(guided.features).toEqual(["Mods"]);
+      expect(base.features).toHaveLength(3);
       expect(guided.controls?.schemes.some(s => s.scheme === "controller")).toBe(false);
     }
     if (device === "manual") expect(guided.controls?.manualLayout?.length).toBeGreaterThan(1);

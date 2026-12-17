@@ -850,7 +850,7 @@ export function withInputGuide(game: Game): Game {
   return {
     ...game,
     hasControllerSupport: mode === "manual" ? undefined : !external,
-    features: external ? (game.features ?? []).filter(f => !/^controller support$/i.test(f)) : game.features,
+    features: external ? (game.features ?? []).filter(f => !/^(?:playbound )?controller support$/i.test(f)) : game.features,
     controls: { ...game.controls, schemes, notes: overall, guideMode: mode, manualLayout: mode === "manual" ? bindings : undefined },
   };
 }
