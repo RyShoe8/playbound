@@ -56,6 +56,7 @@ import { spawnAniv, waitForAniv, anivStatus, queryAnivLogs, retainAnivLogs } fro
 import { isWorldBackupGame } from "./dedicatedDataBackups.js";
 import { runWorldBackup, runIsolatedWorldBackup, runIsolatedFileOperation } from "./worldBackupRunner.js";
 import { manageDedicatedFiles } from "./dedicatedFiles.js";
+import { deleteSavedWorldFolders, validSavedWorldId } from "./savedWorldFolders.js";
 import { createInstallationCoordinator } from "./installationJobs.js";
 import { createDailyInstallationUpdates } from "./dailyInstallationUpdates.js";
 import { createInstallationFailureReporter } from "./installationFailureReports.js";
@@ -1715,6 +1716,18 @@ const server = http.createServer(async (req, res) => {
       } catch (error) {
         // Filesystem errors contain absolute paths. Never send those to clients.
         json(res, 409, { error: error?.code ? error.code === "ENOENT" ? "No saved files exist at this location yet" : "The file operation could not complete" : String(error?.message || "The file operation failed") });
+      }
+      return;
+    }
+
+    // Party saved worlds the platform expired (unused past retention).
+    const savedWorldMatch = url.pathname.match(/^\/saved-worlds\/([A-Za-z0-9_-]{1,64})$/);
+    if (req.method === "DELETE" && savedWorldMatch && validSavedWorldId(savedWorldMatch[1])) {
+      try {
+        const removed = deleteSavedWorldFolders(savedWorldMatch[1], { hostHome: process.env.HOME || "/var/lib/playbound-host", rooms: [...rooms.values()] });
+        json(res, 200, { ok: true, removed });
+      } catch (error) {
+        json(res, error?.code === "WORLD_IN_USE" ? 409 : 500, { error: error?.code === "WORLD_IN_USE" ? error.message : "The saved world could not be deleted" });
       }
       return;
     }

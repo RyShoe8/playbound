@@ -424,6 +424,21 @@ export async function listHostRooms(): Promise<
   }
 }
 
+/**
+ * Delete an expired party world's save folder on the host. True when it is
+ * gone (or the host is not configured), false when the host refused or was
+ * unreachable, so the caller keeps the record and retries later.
+ */
+export async function deleteSavedWorldOnHost(savedWorldId: string): Promise<boolean> {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(savedWorldId)) return false;
+  try {
+    const res = await hostFetch(`/saved-worlds/${savedWorldId}`, { method: "DELETE" }, 30_000);
+    return res === null || res.ok;
+  } catch {
+    return false;
+  }
+}
+
 async function hostFetch(
   path: string,
   init: RequestInit,
