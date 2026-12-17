@@ -1,4 +1,5 @@
 import { escapeHtml } from "./shared.js";
+import { ACHIEVEMENT_ICONS } from "./achievementIcons.js";
 
 function rows(values) {
   return `<dl class="play-facts">${values
@@ -6,16 +7,107 @@ function rows(values) {
     .join("")}</dl>`;
 }
 
-function badgeCard(b) {
-  const progress =
-    b.progress && !b.unlocked
-      ? `<progress aria-label="${escapeHtml(b.name)}" value="${Number(b.value)}" max="${Number(b.goal)}"></progress>`
+const GROUPS = [
+  { id: "firsts", label: "First steps", glyph: "rocket" },
+  { id: "playtime", label: "Playtime", glyph: "timer" },
+  { id: "habits", label: "Habits", glyph: "sparkle" },
+  { id: "parties", label: "Parties", glyph: "party" },
+];
+const TIERS = ["bronze", "silver", "gold", "platinum"];
+const TIER_LABEL = { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum" };
+
+function glyphSvg(name, className) {
+  const art = ACHIEVEMENT_ICONS[name] || ACHIEVEMENT_ICONS.star;
+  return `<svg class="${className}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${art}</svg>`;
+}
+
+// Older API responses carry only an emoji icon; file them like the new ones.
+function normalize(b) {
+  return {
+    ...b,
+    glyph: ACHIEVEMENT_ICONS[b.glyph] ? b.glyph : "star",
+    tier: TIERS.includes(b.tier) ? b.tier : "bronze",
+    group: GROUPS.some((g) => g.id === b.group) ? b.group : "habits",
+  };
+}
+
+function medal(b) {
+  return `<div class="ach-medal">${glyphSvg(b.glyph, "ach-glyph")}${
+    b.unlocked ? "" : glyphSvg("lock", "ach-lock")
+  }</div>`;
+}
+
+function fraction(b) {
+  return Math.max(0, Math.min(1, Number(b.value) / Math.max(1, Number(b.goal))));
+}
+
+function bar(b) {
+  return `<div class="ach-bar" role="progressbar" aria-label="${escapeHtml(b.name)}" aria-valuemin="0" aria-valuemax="${Number(b.goal)}" aria-valuenow="${Math.min(Number(b.value), Number(b.goal))}"><span style="width:${(fraction(b) * 100).toFixed(1)}%"></span></div>`;
+}
+
+function badgeCard(b, personal) {
+  const showBar = personal && !b.unlocked && Number(b.goal) > 1;
+  return `<li class="ach-card" data-state="${b.unlocked ? "earned" : "locked"}" data-group="${b.group}" data-tier="${b.tier}">
+    ${medal(b)}
+    <div class="ach-body">
+      <div class="ach-name"><h4>${escapeHtml(b.name)}</h4><span class="ach-tier">${TIER_LABEL[b.tier]}</span></div>
+      <p>${escapeHtml(b.description)}</p>
+      <div class="ach-status"><span>${b.unlocked ? "✓ Unlocked" : "Locked"}</span><span>${escapeHtml(b.progress || "")}</span></div>
+      ${showBar ? bar(b) : ""}
+    </div></li>`;
+}
+
+/** The closest locked badge, by share of its goal reached. */
+export function nextAchievement(badges) {
+  let best = null;
+  for (const b of badges) {
+    if (b.unlocked) continue;
+    if (!best || fraction(b) > fraction(best)) best = b;
+  }
+  return best;
+}
+
+export function achievementsHtml(data) {
+  const personal = !!data.personal;
+  const badges = data.badges.map(normalize);
+  const earned = badges.filter((b) => b.unlocked).length;
+  const summary = personal ? `${earned} of ${badges.length} unlocked` : "Sign in to track your progress";
+  const tiers = TIERS.map((t) => {
+    const all = badges.filter((b) => b.tier === t);
+    return all.length
+      ? `<li data-tier="${t}"><b>${all.filter((b) => b.unlocked).length}/${all.length}</b> ${TIER_LABEL[t]}</li>`
       : "";
-  return `<li class="play-badge ${b.unlocked ? "earned" : ""}">
-    <span aria-hidden="true">${escapeHtml(b.icon)}</span>
-    <div><strong>${escapeHtml(b.name)}</strong><p>${escapeHtml(b.description)}</p>
-    <small>${b.unlocked ? "✓ Unlocked" : "Locked"}${b.progress ? " · " + escapeHtml(b.progress) : ""}</small>
-    ${progress}</div></li>`;
+  }).join("");
+  const next = personal ? nextAchievement(badges) : null;
+  const nextHtml = next
+    ? `<div class="ach-next" data-group="${next.group}" data-tier="${next.tier}">${medal(next)}<div>
+        <span class="ach-next-label">Next up</span>
+        <div class="ach-status" style="margin-top:2px"><strong>${escapeHtml(next.name)}</strong><span>${escapeHtml(next.progress || "")}</span></div>
+        <p class="ach-sub" style="margin-top:0">${escapeHtml(next.description)}</p>
+        ${Number(next.goal) > 1 ? bar(next) : ""}
+      </div></div>`
+    : "";
+  const groups = GROUPS.map((g) => {
+    const list = badges.filter((b) => b.group === g.id);
+    if (!list.length) return "";
+    return `<section class="ach-group" data-group="${g.id}">
+      <h3 class="ach-group-title">${glyphSvg(g.glyph, "ach-group-icon")}${g.label}<span>${list.filter((b) => b.unlocked).length} / ${list.length}</span></h3>
+      <ul class="ach-grid">${list.map((b) => badgeCard(b, personal)).join("")}</ul>
+    </section>`;
+  }).join("");
+  return `<div class="ach">
+    <header class="ach-hero">
+      <div class="ach-ring" style="--p:${badges.length ? (earned / badges.length).toFixed(3) : 0}"><div><strong>${personal ? earned : "–"}</strong><span>of ${badges.length}</span></div></div>
+      <div>
+        <h2>Achievements</h2>
+        <p class="ach-sub">${summary} · Across all editions</p>
+        <ul class="ach-tiers">${tiers}</ul>
+      </div>
+      ${nextHtml}
+    </header>
+    ${groups}
+    <p class="ach-foot">Each party counts once when two signed-in members launch this game together. Playtime updates after a session ends.</p>
+  </div>`;
 }
 
 // Hold the original nodes across the request. Switching games discards them.
@@ -52,9 +144,7 @@ export async function mountGameActivity(container, slug) {
     </section>`;
     slot.querySelector("button").onclick = () =>
       container.querySelector('[data-tab="achievements"]')?.click();
-    awards.innerHTML = `<div class="play-awards"><strong>${summary} · Across all editions</strong>${bar}
-      <ul>${badges.map(badgeCard).join("")}</ul>
-      <p>Each party counts once when two signed-in members launch this game together. Playtime updates after a session ends.</p></div>`;
+    awards.innerHTML = achievementsHtml(data);
   } catch {
     if (slot.activityRequest !== request) return;
     awards.textContent = "Achievements are temporarily unavailable. Reopen this game to retry.";

@@ -106,29 +106,31 @@ import {
   GameWhyIssueLink,
 } from "./GamePageIslands";
 
-const tabs = [
+/**
+ * The game page subnav, in its one fixed order (Ryan, Dec 17 2026):
+ * Overview, Editions, Mods, Media, Controls, Install, Reviews, Achievements,
+ * then the rest. The launcher's game page uses the same order
+ * (launcher/renderer/views/detail.js). Servers is a link to the filtered
+ * server browser, not a tab, but it takes its place in the same row.
+ */
+const GAME_NAV_ORDER = [
   "overview",
-  "media",
   "editions",
-  "install",
-  "controls",
   "mods",
-  "guides",
+  "media",
+  "controls",
+  "install",
+  "reviews",
   "achievements",
+  "servers",
+  "guides",
   "news",
   "discussion",
-  "reviews",
 ] as const;
-type Tab = (typeof tabs)[number];
+type NavKey = (typeof GAME_NAV_ORDER)[number];
 
-/** Controls stays on the game hub; Servers opens the filtered browser. */
-const PROMOTED_ROUTES = [
-  { key: "controls", label: "controls", href: (slug: string) => `/games/${slug}?tab=controls` },
-  { key: "servers", label: "servers", href: (slug: string) => `/multiplayer?game=${encodeURIComponent(slug)}` },
-] as const;
-
-/** Tabs that remain as query params — low search value, app-like content. */
-const PARAM_TABS = tabs;
+const tabs = GAME_NAV_ORDER.filter((k): k is Exclude<NavKey, "servers"> => k !== "servers");
+type Tab = Exclude<NavKey, "servers">;
 
 type GamePageProps = {
   params: Promise<{ slug: string }>;
@@ -376,110 +378,56 @@ export async function GamePageFrame({
       <nav className="new-game-tabs no-scrollbar sticky top-0 z-20 flex gap-1 overflow-x-auto border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
         <ScrollActiveTab activeKey={tab} />
         <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
-        <Link
-          href={`/games/${game.slug}`}
-          data-tab="overview"
-          className={cn(
-            "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
-            tab === "overview"
-              ? "border-primary text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          )}
-        >
-          overview
-        </Link>
-
-        {/* Second, right after Overview. Hidden when the game has no screenshots or
-            trailers, but still reachable (and active) by URL. */}
-        {(hasMedia(game) || tab === "media") && (
+        {GAME_NAV_ORDER.filter((key) => {
+          // Hide tabs that could only ever say "nothing here". An explicitly
+          // opened tab stays visible, and old links to hidden tabs still work.
+          if (key === tab) return true;
+          switch (key) {
+            case "editions":
+              // Only for games that actually have a choice; the generated
+              // Official edition alone is not one.
+              return choosable;
+            case "mods":
+              return gameMods.length > 0;
+            case "media":
+              return hasMedia(game);
+            case "controls":
+              return hasControls(game.controls);
+            case "servers":
+              return hasServerBrowser(game.slug);
+            case "news":
+              return Boolean(game.githubRepo);
+            default:
+              return true;
+          }
+        }).map((key) => (
           <Link
-            href={`/games/${game.slug}?tab=media`}
-            data-tab="media"
+            key={key}
+            href={
+              key === "overview"
+                ? `/games/${game.slug}`
+                : key === "servers"
+                  ? `/multiplayer?game=${encodeURIComponent(game.slug)}`
+                  : `/games/${game.slug}?tab=${key}`
+            }
+            data-tab={key}
             className={cn(
               "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
-              tab === "media"
+              tab === key
                 ? "border-primary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
-            media
-          </Link>
-        )}
-
-        {/* After Media: the ways to play this game. Only for games that actually have
-            a choice — the generated Official edition alone is not one. */}
-        {(choosable || tab === "editions") && (
-          <Link
-            href={`/games/${game.slug}?tab=editions`}
-            data-tab="editions"
-            className={cn(
-              "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
-              tab === "editions"
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
-            editions
-          </Link>
-        )}
-
-        <Link
-          href={`/games/${game.slug}?tab=install`}
-          data-tab="install"
-          className={cn(
-            "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
-            tab === "install"
-              ? "border-primary text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          )}
-        >
-          {/* A browser game has nothing to install, and the hero already says
-              Play. The tab still holds the how-to-play steps, FAQ and specs,
-              so it is relabelled rather than hidden; the ?tab=install param
-              stays put so existing links and rankings do not move. */}
-          {isBrowserGame(game) ? "play" : "install"}
-        </Link>
-
-        {/* Controls tab and the filtered server browser. */}
-        {PROMOTED_ROUTES.filter((r) => {
-          if (r.key === "servers" && !hasServerBrowser(game.slug)) return false;
-          // Keep an explicitly opened empty tab visible, but do not advertise missing bindings.
-          if (r.key === "controls" && !hasControls(game.controls) && tab !== "controls") return false;
-          return true;
-        }).map((r) => (
-          <Link
-            key={r.key}
-            href={r.href(game.slug)}
-            data-tab={r.key}
-            className={cn("border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors", tab === r.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
-          >
-            {r.label}
-          </Link>
-        ))}
-
-        {PARAM_TABS.filter((t) => t !== "overview" && t !== "install" && t !== "media" && t !== "editions" && t !== "controls")
-          .filter((t) => {
-            // Hide tabs that could only ever say "nothing here". Old links to them still work.
-            if (t === "mods" && gameMods.length === 0) return false;
-            if (t === "news" && !game.githubRepo) return false;
-            return true;
-          })
-          .map((t) => (
-          <Link
-            key={t}
-            href={`/games/${game.slug}?tab=${t}`}
-            data-tab={t}
-            className={cn(
-              "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
-              tab === t
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {t === "mods" ? modNounFor(game.slug).many : t}
-            {(t === "discussion" || t === "reviews") && (
+            {key === "mods"
+              ? modNounFor(game.slug).many
+              : key === "install" && isBrowserGame(game)
+                ? // A browser game has nothing to install; the tab keeps the
+                  // how-to-play steps, so it is relabelled, not hidden.
+                  "play"
+                : key}
+            {(key === "discussion" || key === "reviews") && (
               <Suspense fallback={null}>
-                <GameTabCount gameSlug={game.slug} kind={t} />
+                <GameTabCount gameSlug={game.slug} kind={key} />
               </Suspense>
             )}
           </Link>

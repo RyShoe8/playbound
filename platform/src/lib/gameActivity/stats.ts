@@ -1,3 +1,5 @@
+import type { AchievementIconName } from "./achievementIcons";
+
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
 export type Play = {
@@ -144,39 +146,95 @@ export function personal(starts: Play[], ends: Play[], today: number, fallbackOf
   };
 }
 
+/** Badge rank, shown as the medallion ring: bronze, silver, gold, platinum. */
+export type AchievementTier = "bronze" | "silver" | "gold" | "platinum";
+/** Section a badge is listed under on the achievements tab. */
+export type AchievementGroup = "firsts" | "playtime" | "habits" | "parties";
+
+export const ACHIEVEMENT_GROUPS: { id: AchievementGroup; label: string; glyph: AchievementIconName }[] = [
+  { id: "firsts", label: "First steps", glyph: "rocket" },
+  { id: "playtime", label: "Playtime", glyph: "timer" },
+  { id: "habits", label: "Habits", glyph: "sparkle" },
+  { id: "parties", label: "Parties", glyph: "party" },
+];
+
+type BadgeSpec = {
+  glyph: AchievementIconName;
+  /** Emoji kept for launchers released before the badge artwork; newer clients draw `glyph`. */
+  icon: string;
+  tier: AchievementTier;
+  group: AchievementGroup;
+  name: string;
+  description: string;
+};
+
 export function awards(p: ReturnType<typeof personal> | null, parties: number, saved: boolean) {
-  function badge(icon: string, name: string, description: string, value: number, goal = 1, unit = "") {
-    return { icon, name, description, value, goal, unit, unlocked: value >= goal };
+  function badge(spec: BadgeSpec, value: number, goal = 1, unit = "") {
+    return { ...spec, value, goal, unit, unlocked: value >= goal };
   }
   const hours = (p?.total || 0) / HOUR;
   return [
-    badge("🐣", "Newb", "Launch this game", Number(!!p?.sessions)),
-    ...(
-      [
-        ["🍼", "Still a Newb", 1],
-        ["🛟", "Semi Newb", 10],
-        ["👌", "You're Okay", 50],
-        ["😎", "Pretty Good", 100],
-        ["🤌", "Nice", 250],
-        ["👾", "Leet H4x", 500],
-      ] as const
-    ).map(([icon, name, n]) =>
-      badge(icon, name, `Play for ${n} hour${n === 1 ? "" : "s"}`, hours, n, "hours"),
+    badge(
+      { glyph: "rocket", icon: "🚀", tier: "bronze", group: "firsts", name: "Newb", description: "Launch this game" },
+      Number(!!p?.sessions),
     ),
-    badge("🔥", "Streak", "Play on two consecutive days", p?.best || 0, 2, "days"),
-    badge("🪩", "In The Club", "Launch a non-default edition", Number(!!p?.triedEdition)),
-    badge("💾", "Safekeeper", "Back up or upload a save", Number(saved)),
-    badge("🦉", "Night Owl", "Play between midnight and 5 am local time", Number(!!p?.night)),
     ...(
       [
-        ["🥳", "Partier", 1],
-        ["🕺", "Clubber", 25],
-        ["🎧", "Raver", 50],
-        ["🐯", "Charlie Sheen", 100],
-        ["🎸", "Mick Jagger", 250],
+        ["hourglassLow", "⏳", "bronze", "Still a Newb", 1],
+        ["hourglassMedium", "⌛", "bronze", "Semi Newb", 10],
+        ["hourglassHigh", "⏱️", "silver", "You're Okay", 50],
+        ["medal", "🏅", "silver", "Pretty Good", 100],
+        ["trophy", "🏆", "gold", "Nice", 250],
+        ["crown", "👑", "platinum", "Leet H4x", 500],
       ] as const
-    ).map(([icon, name, n]) =>
-      badge(icon, name, `Play together in ${n} ${n === 1 ? "party" : "parties"}`, parties, n, "parties"),
+    ).map(([glyph, icon, tier, name, n]) =>
+      badge(
+        { glyph, icon, tier, group: "playtime", name, description: `Play for ${n} hour${n === 1 ? "" : "s"}` },
+        hours,
+        n,
+        "hours",
+      ),
+    ),
+    badge(
+      { glyph: "fire", icon: "🔥", tier: "silver", group: "habits", name: "Streak", description: "Play on two consecutive days" },
+      p?.best || 0,
+      2,
+      "days",
+    ),
+    badge(
+      { glyph: "editions", icon: "📚", tier: "bronze", group: "firsts", name: "In The Club", description: "Launch a non-default edition" },
+      Number(!!p?.triedEdition),
+    ),
+    badge(
+      { glyph: "save", icon: "💾", tier: "bronze", group: "firsts", name: "Safekeeper", description: "Back up or upload a save" },
+      Number(saved),
+    ),
+    badge(
+      { glyph: "night", icon: "🦉", tier: "silver", group: "habits", name: "Night Owl", description: "Play between midnight and 5 am local time" },
+      Number(!!p?.night),
+    ),
+    ...(
+      [
+        ["confetti", "🎉", "bronze", "Partier", 1],
+        ["disco", "🪩", "silver", "Clubber", 25],
+        ["headphones", "🎧", "silver", "Raver", 50],
+        ["champagne", "🍾", "gold", "Charlie Sheen", 100],
+        ["mic", "🎤", "platinum", "Mick Jagger", 250],
+      ] as const
+    ).map(([glyph, icon, tier, name, n]) =>
+      badge(
+        {
+          glyph,
+          icon,
+          tier,
+          group: "parties",
+          name,
+          description: `Play together in ${n} ${n === 1 ? "party" : "parties"}`,
+        },
+        parties,
+        n,
+        "parties",
+      ),
     ),
   ];
 }
