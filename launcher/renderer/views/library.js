@@ -100,6 +100,7 @@ function ensureLibraryShell() {
     <section hidden id="library-owned" class="pb-owned library-add-panel"></section>
     <div id="library-add-panel" class="library-add-panel hidden"></div>
     <div class="section-header library-toolbar">
+      <input type="search" id="library-search" class="library-search" placeholder="Jump to a game…" aria-label="Jump to a game in your library" autocomplete="off" spellcheck="false" />
       <select id="library-source" aria-label="Library source"><option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>${["Steam","GOG","Epic","Xbox","Flatpak"].map(store => `<option value="custom-${store.toLowerCase()}-">${store}</option>`).join("")}</select>
       <select id="library-genre" aria-label="Filter by genre"><option value="">All genres</option></select>
     </div>
@@ -117,6 +118,40 @@ function ensureLibraryShell() {
     libraryPage = 0;
     if (librarySnapshot) paintLibraryList(container.querySelector("#library-list"), librarySnapshot);
   }
+  // Typing narrows the list as you go; Enter jumps to the first match and
+  // Escape clears the box. Ctrl/Cmd+F on the Library view focuses it.
+  const search = container.querySelector("#library-search");
+  let searchTimer;
+  search.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(filterChanged, 120);
+  });
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && search.value) {
+      e.preventDefault();
+      search.value = "";
+      clearTimeout(searchTimer);
+      filterChanged();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      filterChanged();
+      const first = container.querySelector("#library-list .library-game-block");
+      if (!first) return;
+      first.scrollIntoView({ block: "center", behavior: "smooth" });
+      first.classList.remove("is-jump-target");
+      void first.offsetWidth;
+      first.classList.add("is-jump-target");
+      (first.querySelector(".library-card-actions button:not([disabled])") || first.querySelector("button:not([disabled])"))?.focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "f" || e.shiftKey || e.altKey) return;
+    if (!container.isConnected || !container.classList.contains("active")) return;
+    e.preventDefault();
+    search.focus();
+    search.select();
+  });
   document.getElementById("btn-library-add")?.addEventListener("click", () => {
     void toggleLibraryAddPanel();
   });
@@ -136,9 +171,15 @@ export function libraryGenres(rows) {
   return [...new Set(rows.flatMap(row => row.genres || []))].sort((a, b) => a.localeCompare(b));
 }
 
+/** Lowercase letters and digits only, so "half life" finds "Half-Life". */
+export function librarySearchKey(text) {
+  return String(text || "").toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
 /** Search, source and genre narrow the list; it always reads A–Z by title. */
 export function filterLibraryRows(rows, { query = "", source = "", genre = "" } = {}) {
-  return rows.filter(row => row.title.toLowerCase().includes(query) &&
+  const key = librarySearchKey(query);
+  return rows.filter(row => (!key || librarySearchKey(row.title).includes(key)) &&
     (source === "catalog" ? !row.slug.startsWith("custom-") : row.slug.startsWith(source)) &&
     (!genre || (row.genres || []).includes(genre)))
     .sort((a, b) => a.title.localeCompare(b.title));
@@ -347,7 +388,8 @@ function paintLibraryList(list, snapshot) {
   const sectionRows = rows.filter(row => row.local || showingOwned);
   const genreSelect = document.querySelector("#library-genre");
   const genre = syncGenreOptions(genreSelect, sectionRows);
-  const matches = filterLibraryRows(sectionRows, { source, genre });
+  const query = document.querySelector("#library-search")?.value || "";
+  const matches = filterLibraryRows(sectionRows, { query, source, genre });
   libraryPage = Math.max(0, Math.min(libraryPage, Math.ceil(matches.length / pageSize) - 1));
   const start = libraryPage * pageSize;
   layoutLibraryColumns(list, matches.slice(start, start + pageSize).map(row => row.build()));

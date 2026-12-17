@@ -12129,6 +12129,25 @@ textarea.input-text {
 .launch-option input { margin-top: 3px; flex-shrink: 0; }
 
 .library-toolbar { flex-wrap: wrap; justify-content: flex-start; gap: 10px; }
+.library-search {
+  flex: 1 1 260px;
+  max-width: 420px;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.library-search::placeholder { color: var(--text-dim); }
+.library-search:focus { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 2px var(--accent-glow); }
+.library-game-block.is-jump-target { animation: library-jump-flash 1.2s ease-out; }
+@keyframes library-jump-flash {
+  0% { box-shadow: 0 0 0 2px var(--accent); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}
 .library-count { display: inline-block; font-size: 0.875rem; font-weight: 500; color: var(--text-muted); letter-spacing: normal; }
 
 .library-thumb { position: relative; }
