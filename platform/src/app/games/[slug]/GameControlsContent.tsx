@@ -21,7 +21,8 @@ export async function GameControlsContent({ game }: { game: Game }) {
     <ControlTypeSwitcher key={game.slug} options={[
     ...(playBoundProfile ? [{ id: "playbound", label: "PlayBound Controls", content: <section className="rounded-xl border border-primary/30 bg-primary/5 p-5">
       <h3 className="text-lg font-semibold">PlayBound Controls layout</h3>
-      <p className="mt-1 text-sm text-muted-foreground">This is PlayBound&apos;s tested controller-to-keyboard layout for Windows, separate from the game&apos;s original bindings. It activates when you choose PlayBound Controls at launch.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Choose Controller at launch on Windows to use this keyboard and mouse layout.</p>
+      {playBoundProfile.notes && <p className="mt-2 text-sm">{playBoundProfile.notes}</p>}
       <dl className="mt-4 grid gap-2 sm:grid-cols-2">{playBoundProfile.bindings.map((binding) => (
         <div key={`${binding.physicalInput}:${binding.actionId}`} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 text-sm">
           <dt><kbd className="font-mono text-xs font-semibold">{binding.physicalInput.replaceAll("_", " ")}</kbd></dt>

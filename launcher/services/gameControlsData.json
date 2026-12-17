@@ -10550,10 +10550,82 @@
       {
         "scheme": "controller",
         "supported": true,
-        "bindings": [],
-        "notes": "The PC version has an Enable Joystick option. Turn it on, then assign your controls. This is legacy joystick input. Keep a keyboard handy for Force powers and check your axes before the first mission.",
-        "sourceUrl": "https://cdn.akamai.steamstatic.com/steam/apps/6030/manuals/Jedi_Outcast_Manual.pdf",
-        "sourceLabel": "Jedi Outcast PC manual · Enable Joystick"
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Aim / move cursor",
+            "input": "Right stick"
+          },
+          {
+            "action": "Attack / menu click",
+            "input": "RT / R2"
+          },
+          {
+            "action": "Alternate attack",
+            "input": "LT / L2"
+          },
+          {
+            "action": "Jump",
+            "input": "A / Cross"
+          },
+          {
+            "action": "Crouch",
+            "input": "B / Circle"
+          },
+          {
+            "action": "Use",
+            "input": "X / Square"
+          },
+          {
+            "action": "Lightsaber",
+            "input": "Y / Triangle"
+          },
+          {
+            "action": "Use Force power",
+            "input": "LB / L1"
+          },
+          {
+            "action": "Cycle saber style",
+            "input": "RB / R1"
+          },
+          {
+            "action": "Walk / run",
+            "input": "Left stick click / L3"
+          },
+          {
+            "action": "Use inventory item",
+            "input": "Right stick click / R3"
+          },
+          {
+            "action": "Next Force power",
+            "input": "d-pad up"
+          },
+          {
+            "action": "Previous Force power",
+            "input": "d-pad down"
+          },
+          {
+            "action": "Previous weapon",
+            "input": "d-pad left"
+          },
+          {
+            "action": "Next weapon",
+            "input": "d-pad right"
+          },
+          {
+            "action": "Datapad / scores",
+            "input": "Back / Create"
+          },
+          {
+            "action": "Menu",
+            "input": "Start / Options"
+          }
+        ],
+        "notes": "Keep Enable Joystick off. Move with the left stick and aim with the right. R2 attacks or clicks menus, L2 uses alt fire. Cross jumps, Circle crouches, Square interacts, Triangle selects saber. L1 uses Force, R1 cycles stance. D-pad up/down changes powers, left/right changes weapons.",
+        "sourceLabel": "PlayBound Controls — Jedi Outcast 1.0.0"
       }
     ]
   },
