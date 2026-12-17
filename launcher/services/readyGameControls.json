@@ -616,6 +616,65 @@
         "notes": "The Windows build reads joystick input through WinMM. Check the game’s input settings before starting an episode. Modern pad compatibility and button assignments are untested.",
         "sourceUrl": "https://www.moddb.com/mods/resident-evil-containment/downloads/resident-evil-containment",
         "sourceLabel": "Containment 1.3 · REC.exe joystick input"
+      },
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Step forward",
+            "input": "W",
+            "group": "Movement"
+          },
+          {
+            "action": "Step back",
+            "input": "S",
+            "group": "Movement"
+          },
+          {
+            "action": "Turn left",
+            "input": "A",
+            "group": "Movement"
+          },
+          {
+            "action": "Turn right",
+            "input": "D",
+            "group": "Movement"
+          },
+          {
+            "action": "Run",
+            "input": "L",
+            "group": "Movement"
+          },
+          {
+            "action": "Aim",
+            "input": "J",
+            "group": "Combat"
+          },
+          {
+            "action": "Fire",
+            "input": "K",
+            "group": "Combat"
+          },
+          {
+            "action": "Change target",
+            "input": "3",
+            "group": "Combat"
+          },
+          {
+            "action": "Options",
+            "input": "O",
+            "group": "Interface"
+          },
+          {
+            "action": "Status",
+            "input": "I",
+            "group": "Interface"
+          }
+        ],
+        "notes": "Standalone v1.3 defaults from Data/config.ini. Hold J to aim, then press K to fire. If you changed the layout, your local settings take precedence.",
+        "sourceUrl": "https://www.moddb.com/mods/resident-evil-containment/downloads/resident-evil-containment",
+        "sourceLabel": "Containment 1.3 - Data/config.ini Key_Def"
       }
     ],
     "notes": "For standalone v1.3, connect your controller before launching an episode. In Windows, run joy.cpl and open Properties to check which buttons and axes respond. Then check the episode controls in game. If a press registers twice, try one input mapper at a time. The original Resident Evil button layout may differ."

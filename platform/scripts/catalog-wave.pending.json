@@ -1,4 +1,271 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-inputs-20261216-vgx3-flight-options",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "hand-to-hand-wizardry",
+      "expected": {
+        "controls.schemes": null
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "sourceUrl": "https://vfs-gdpg.itch.io/hand-to-hand-wizardry",
+            "sourceLabel": "Guanlong Studio Windows build, VGX3 gameplay input map",
+            "notes": "Check Keybinds in the pause menu. Keep E handy for interactions and use the number row to pick a hand directly.",
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "WASD or arrow keys",
+                "group": "Movement"
+              },
+              {
+                "action": "Look",
+                "input": "Move mouse",
+                "group": "Camera"
+              },
+              {
+                "action": "Fire",
+                "input": "Left mouse",
+                "group": "Combat"
+              },
+              {
+                "action": "Melee",
+                "input": "Right mouse",
+                "group": "Combat"
+              },
+              {
+                "action": "Jump",
+                "input": "Space",
+                "group": "Movement"
+              },
+              {
+                "action": "Interact",
+                "input": "E",
+                "group": "Interaction"
+              },
+              {
+                "action": "Potion",
+                "input": "Q",
+                "group": "Inventory"
+              },
+              {
+                "action": "Beer",
+                "input": "F",
+                "group": "Inventory"
+              },
+              {
+                "action": "Cycle weapons",
+                "input": "Mouse wheel",
+                "group": "Inventory"
+              },
+              {
+                "action": "Select hotbar slot",
+                "input": "1 to 5",
+                "group": "Inventory"
+              },
+              {
+                "action": "Pause",
+                "input": "Esc",
+                "group": "Interface"
+              }
+            ]
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "sourceUrl": "https://vfs-gdpg.itch.io/hand-to-hand-wizardry",
+            "sourceLabel": "Guanlong Studio Windows build, VGX3 gameplay input map",
+            "notes": "Partial support in the VFS Windows build. Keep the keyboard and mouse nearby for interacting, melee, items and changing hands. The Epic build has not been independently tested.",
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick",
+                "group": "Movement"
+              },
+              {
+                "action": "Look",
+                "input": "Right stick",
+                "group": "Camera"
+              },
+              {
+                "action": "Fire",
+                "input": "RT / R2",
+                "group": "Combat"
+              },
+              {
+                "action": "Jump",
+                "input": "A / Cross",
+                "group": "Movement"
+              },
+              {
+                "action": "Pause",
+                "input": "Start / Options",
+                "group": "Interface"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "super-nova-strike",
+      "expected": {
+        "controls.schemes": null
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "touch",
+            "supported": true,
+            "sourceUrl": "https://borgmobile.com/apps/super-nova-strike",
+            "sourceLabel": "Borg Mobile flight options",
+            "notes": "Open Flight Options to switch steering modes. Try Relative if your thumb keeps hiding incoming fire.",
+            "bindings": [
+              {
+                "action": "Steer in Relative mode",
+                "input": "Drag anywhere on the playfield",
+                "group": "Flight"
+              },
+              {
+                "action": "Steer in Direct mode",
+                "input": "Move your finger toward your destination",
+                "group": "Flight"
+              },
+              {
+                "action": "Change steering",
+                "input": "Tap Relative or Direct in Flight Options",
+                "group": "Interface"
+              },
+              {
+                "action": "Reduce screen shake and damage flashes",
+                "input": "Tap Reduced effects",
+                "group": "Interface"
+              },
+              {
+                "action": "Adjust game volume",
+                "input": "Drag the volume slider",
+                "group": "Interface"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil-containment",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": false
+        },
+        "hardwareRequirements.min": null,
+        "controls.schemes": [
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [],
+            "notes": "The Windows build reads joystick input through WinMM. Check the game’s input settings before starting an episode. Modern pad compatibility and button assignments are untested.",
+            "sourceUrl": "https://www.moddb.com/mods/resident-evil-containment/downloads/resident-evil-containment",
+            "sourceLabel": "Containment 1.3 · REC.exe joystick input"
+          }
+        ]
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "picked-world",
+                  "game": "resident-evil-containment"
+                },
+                "notice": "Choose an existing savedatN.dat in Data/savedata or its episode0 to episode4 folders. Link one slot per episode. Recovery exports Recovered-slot.dat separately. Close the game and keep your original before renaming the copy to match that slot."
+              },
+              "verified": "Standalone v1.3 REC.exe checksum and shipped Save_folder configuration. Selected slot only. In-game loading unverified."
+            }
+          }
+        },
+        "hardwareRequirements.min": {
+          "os": [
+            "windows"
+          ],
+          "storageMB": 561,
+          "notes": "Standalone v1.3 contains 587,550,177 bytes of files. Allow at least 1.1 GiB during download and extraction. The developer does not publish minimum CPU, GPU or RAM specifications."
+        },
+        "controls.schemes": [
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [],
+            "notes": "The Windows build reads joystick input through WinMM. Check the game’s input settings before starting an episode. Modern pad compatibility and button assignments are untested.",
+            "sourceUrl": "https://www.moddb.com/mods/resident-evil-containment/downloads/resident-evil-containment",
+            "sourceLabel": "Containment 1.3 · REC.exe joystick input"
+          },
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Step forward",
+                "input": "W",
+                "group": "Movement"
+              },
+              {
+                "action": "Step back",
+                "input": "S",
+                "group": "Movement"
+              },
+              {
+                "action": "Turn left",
+                "input": "A",
+                "group": "Movement"
+              },
+              {
+                "action": "Turn right",
+                "input": "D",
+                "group": "Movement"
+              },
+              {
+                "action": "Run",
+                "input": "L",
+                "group": "Movement"
+              },
+              {
+                "action": "Aim",
+                "input": "J",
+                "group": "Combat"
+              },
+              {
+                "action": "Fire",
+                "input": "K",
+                "group": "Combat"
+              },
+              {
+                "action": "Change target",
+                "input": "3",
+                "group": "Combat"
+              },
+              {
+                "action": "Options",
+                "input": "O",
+                "group": "Interface"
+              },
+              {
+                "action": "Status",
+                "input": "I",
+                "group": "Interface"
+              }
+            ],
+            "notes": "Standalone v1.3 defaults from Data/config.ini. Hold J to aim, then press K to fire. If you changed the layout, your local settings take precedence.",
+            "sourceUrl": "https://www.moddb.com/mods/resident-evil-containment/downloads/resident-evil-containment",
+            "sourceLabel": "Containment 1.3 - Data/config.ini Key_Def"
+          }
+        ]
+      }
+    }
+  ]
 }

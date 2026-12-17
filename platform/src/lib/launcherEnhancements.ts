@@ -376,7 +376,7 @@ export function deriveGameEnhancements(input: {
     out,
     "cloud_saves",
     saveApplies,
-    [["marble-blast","wings-of-dawn","norco-act-one"].includes(game.slug)
+    [["marble-blast","wings-of-dawn","norco-act-one","resident-evil-containment"].includes(game.slug)
       ? "Choose your progress in Library > Cloud Saves. Recovery exports a separate copy."
       : ["minecraft","gemrb","veloren","dont-starve-together"].includes(game.slug)
       ? "Link one folder in Library > Cloud Saves. Close the game before backing up. Recovery exports a separate folder. Check your cloud storage limit for larger worlds."

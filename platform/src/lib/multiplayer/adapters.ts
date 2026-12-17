@@ -117,6 +117,12 @@ export interface GameMultiplayerAdapter {
 /** Native services still need join guidance, without pretending a server was provisioned. */
 // Keep the label and the native join instructions together. These never provision a room.
 const nativeLobbies: Record<string, [string, ...string[]]> = {
+  // https://www.beyondallreason.info/faq/can-i-host-a-server-by-myself
+  "beyond-all-reason": ["Beyond All Reason","Open Multiplayer and join an empty battle. Share its name with your party.",
+    "Everyone joins that battle before the host enters !lock in battle chat. Wait for the map download and ready up."],
+  // https://zero-k.info/mediawiki/Game_Lobby
+  "zero-k": ["Zero-K","Choose Multiplayer, Custom Game, then Host Game. Set a password and share the room name and password privately.",
+    "Friends open Custom Game and join that room. Check teams and wait for all map and game downloads before starting."],
   "7-days-to-die": ["7 Days to Die","Launch the same game version and install the server's required mods.","Open Join a Game. Use Connect to IP with the host and port shared in your party."],
   "among-us": ["Among Us","Choose one region and have one player create a private online room.","Share the code in party chat. Everyone joins by code in that region."],
   "ark-survival-ascended": ["ARK: Survival Ascended","Launch ARK: Survival Ascended on the same build as the host.","Open Join Game, choose Unofficial and search for the session name. Allow time for the server's required mods to download."],
@@ -952,9 +958,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     adapterType: "direct-ip",
     protocol: "udp",
     client: {
-      launchArguments: ["-connect", "{host}:{port}"],
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Launch Marathon 2 with matching scenario files. One player chooses Gather Network Game.",
+        "Friends choose Join Network Game and select the gatherer or enter the host address. The gatherer accepts the players and starts the match.",
+      ],
     },
-    notes: "Aleph One peer host with CLI -connect for up to 8 players.",
+    notes: "Aleph One uses a player gatherer for up to eight players, including when a relay hub is used.",
   },
 
   alephone: {
@@ -1474,38 +1484,6 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       launchArguments: ["-autostart={host}:{port}"],
     },
     notes: "Pyrogenesis headless host with -autostart CLI connection.",
-  },
-
-  "beyond-all-reason": {
-    gameSlug: "beyond-all-reason",
-    title: "Beyond All Reason",
-    tier: "tier1_improved",
-    adapterType: "virtual-lan",
-    protocol: "udp",
-    virtualLan: {
-      inGameSteps: [
-        "Host: Multiplayer → Host Custom Battle",
-        "Friends: Multiplayer → Custom Battles → Join host's room",
-        "Ready Up → Start Game",
-      ],
-    },
-    notes: "Recoil/Spring lobby over Virtual LAN. Join via in-game Custom Battles or Direct IP.",
-  },
-
-  "zero-k": {
-    gameSlug: "zero-k",
-    title: "Zero-K",
-    tier: "tier1_improved",
-    adapterType: "virtual-lan",
-    protocol: "udp",
-    virtualLan: {
-      inGameSteps: [
-        "Host: Multiplayer → Host Custom Room",
-        "Friends: Multiplayer → Custom Battles → Join host's room",
-        "Ready Up → Start Game",
-      ],
-    },
-    notes: "Spring RTS lobby over Virtual LAN. Join via in-game Custom Battles or Direct IP.",
   },
 
   flightgear: {

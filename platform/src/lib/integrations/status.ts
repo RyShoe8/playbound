@@ -152,7 +152,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   systems.cloudSaves = !desktop
     ? e("na", "Not a desktop install")
     : enhancementKeys.has("cloud_saves")
-      ? e("live", slug==="marble-blast" ? "Gold scores only. Manual text merge on recovery."
+      ? e("live", slug==="resident-evil-containment" ? "Windows v1.3 only. Link a savedatN.dat file and restore separately to the same episode. In-game loading unverified."
+        : slug==="marble-blast" ? "Gold scores only. Manual text merge on recovery."
         : slug==="wings-of-dawn" ? "EX17 campaign only. Keep the pilot and rename the exported file."
         : slug==="norco-act-one" ? "Manual backup of one selected demo slot. Shares storage with the full game."
         : ["minecraft","gemrb","veloren","dont-starve-together"].includes(slug)
@@ -246,6 +247,10 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       ["hawken-hawkening", "planetside-2", "project-celeste", "pokemon-blaze-online", "pokemmo"].includes(slug) &&
       isNonDedicatedCatalogGame(slug)) {
     systems.dedicatedServer = e("na", "Players join the operator's service. No rentable server package for this client.", "Official adapter / nonDedicatedCatalog");
+  } else if (adapter.registered && isNonDedicatedCatalogGame(slug) && slug==="marathon-2" && adapter.adapterType==="direct-ip") {
+    systems.dedicatedServer = e("na", "A player gathers the match. An Aleph One hub relays traffic and cannot start an unattended match.", "https://alephone.lhowon.org/");
+  } else if (adapter.registered && isNonDedicatedCatalogGame(slug) && slug==="beyond-all-reason" && adapter.adapterType==="official") {
+    systems.dedicatedServer = e("na", "The supported lobby allocates its own battle servers. Join an empty battle together and lock it after everyone arrives.", "https://www.beyondallreason.info/faq/can-i-host-a-server-by-myself");
   } else if (adapter.adapterType === "managed-server" || DEDICATED_TAGS.test(tagText)) {
     const remaining: Record<string, string> = {
       "marathon-2": "Aleph One offers a standalone network hub. A player must still gather the game. Verify hub selection, session ownership and party joins before offering this as hosting.",

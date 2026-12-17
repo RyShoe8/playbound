@@ -79,6 +79,25 @@ test("recovery rejects altered score text and foreign campaign headers",async t=
   await assert.rejects(readWorld("wings-of-dawn",csg,false,null,true),/campaign/);
 });
 
+test("Containment requires a matching v1.3 install and exports only an isolated DAT copy",async t=>{
+  const slug="resident-evil-containment";
+  const {root}=await fixture(t,slug);
+  const dir=path.join(root,"Data","savedata","episode2");
+  await fs.mkdir(dir,{recursive:true});
+  const file=path.join(dir,"savedat1.dat");
+  await fs.writeFile(file,Buffer.alloc(1024,7));
+  await fs.writeFile(path.join(root,"Data","REC.exe"),Buffer.alloc(3416064));
+  await assert.rejects(readWorld(slug,file,false,root),/reviewed/);
+  await assert.rejects(readWorld(slug,path.join(dir,"config.ini"),false,root),/savedatN/);
+  await assert.rejects(readWorld(slug,path.join(dir,"..","episode9","savedat1.dat"),false,root),/savedatN/);
+  const stage=path.join(root,"world.rec");
+  await fs.copyFile(file,stage);
+  assert.deepEqual((await readWorld(slug,stage,false,null,true)).bytes,await fs.readFile(file));
+  assert.equal(require("./campaignSlots").recoveryName(slug,"rec"),"Recovered-slot.dat");
+  await fs.writeFile(stage,"MZ".padEnd(256));
+  await assert.rejects(readWorld(slug,stage,false,null,true),/Invalid/);
+});
+
 async function fixture(t, slug) {
   const root = await fs.mkdtemp(path.join(require("os").tmpdir(),"pb-pick-"));
   t.after(()=>fs.rm(root,{recursive:true,force:true}));

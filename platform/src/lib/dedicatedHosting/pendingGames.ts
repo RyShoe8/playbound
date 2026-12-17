@@ -61,7 +61,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "aneurism-iv",
     title: "ANEURISM IV",
-    requirement: "Steam authentication and isolated network startup are configured. Customer hosting still needs a private runtime identity and filesystem boundary before multiple customer rooms are enabled.",
+    requirement: "Customer rooms require the private runtime helper, a separate Steam login token per concurrent server and verified recovery. Community credentials cannot be shared.",
   },
   {
     gameSlug: "risk-of-rain-2",

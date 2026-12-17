@@ -2,6 +2,14 @@ import { expect, test } from "vitest";
 import { withSaveDefaults } from "./catalogSaveDefaults";
 import { installerRecipeForClient } from "./launcherRecipeCompatibility";
 
+test("Containment keeps the selected episode slot off older clients",()=>{
+  const fixes=launchFixesSchema.parse({"saves":{"win32":{"path":{"directory":{"requires":"picked-world","game":"resident-evil-containment"},"notice":"Choose an existing savedatN.dat in Data/savedata or its episode0 to episode4 folders. Link one slot per episode. Recovery exports Recovered-slot.dat separately. Close the game and keep your original before renaming the copy to match that slot."},"verified":"Standalone v1.3 REC.exe checksum and shipped Save_folder configuration. Selected slot only. In-game loading unverified."}}});
+  const recipe={enabled:true,kind:"direct-zip" as const,fixes};
+  const feed=(v:number)=>installerRecipeForClient(recipe,new Request("https://playbound.club/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker="+v));
+  expect(feed(6).fixes?.saves).toBeUndefined();
+  expect(feed(7).fixes?.saves).toEqual(fixes.saves);
+});
+
 test.each([
   ["marble-blast","external","https://marbleblast.com/",["win32"]],
   ["norco-act-one","external","https://www.gog.com/en/game/norco_act_one",["win32","darwin"]],

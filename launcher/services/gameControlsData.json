@@ -10843,9 +10843,144 @@
     "notes": "The GOG Classic Complete release does not list native gamepad support. A DOSBox or PlayBound keyboard mapping is separate from support in other releases."
   },
   "hand-to-hand-wizardry": {
-    "schemes": [],
-    "unlistedControllerSource": "https://vfs-gdpg.itch.io/hand-to-hand-wizardry",
-    "notes": "The developer page does not list native gamepad controls. Plan on mouse and keyboard for the playtest."
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "sourceUrl": "https://vfs-gdpg.itch.io/hand-to-hand-wizardry",
+        "sourceLabel": "Guanlong Studio Windows build, VGX3 gameplay input map",
+        "notes": "Check Keybinds in the pause menu. Keep E handy for interactions and use the number row to pick a hand directly.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "WASD or arrow keys",
+            "group": "Movement"
+          },
+          {
+            "action": "Look",
+            "input": "Move mouse",
+            "group": "Camera"
+          },
+          {
+            "action": "Fire",
+            "input": "Left mouse",
+            "group": "Combat"
+          },
+          {
+            "action": "Melee",
+            "input": "Right mouse",
+            "group": "Combat"
+          },
+          {
+            "action": "Jump",
+            "input": "Space",
+            "group": "Movement"
+          },
+          {
+            "action": "Interact",
+            "input": "E",
+            "group": "Interaction"
+          },
+          {
+            "action": "Potion",
+            "input": "Q",
+            "group": "Inventory"
+          },
+          {
+            "action": "Beer",
+            "input": "F",
+            "group": "Inventory"
+          },
+          {
+            "action": "Cycle weapons",
+            "input": "Mouse wheel",
+            "group": "Inventory"
+          },
+          {
+            "action": "Select hotbar slot",
+            "input": "1 to 5",
+            "group": "Inventory"
+          },
+          {
+            "action": "Pause",
+            "input": "Esc",
+            "group": "Interface"
+          }
+        ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://vfs-gdpg.itch.io/hand-to-hand-wizardry",
+        "sourceLabel": "Guanlong Studio Windows build, VGX3 gameplay input map",
+        "notes": "Partial support in the VFS Windows build. Keep the keyboard and mouse nearby for interacting, melee, items and changing hands. The Epic build has not been independently tested.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick",
+            "group": "Movement"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick",
+            "group": "Camera"
+          },
+          {
+            "action": "Fire",
+            "input": "RT / R2",
+            "group": "Combat"
+          },
+          {
+            "action": "Jump",
+            "input": "A / Cross",
+            "group": "Movement"
+          },
+          {
+            "action": "Pause",
+            "input": "Start / Options",
+            "group": "Interface"
+          }
+        ]
+      }
+    ]
+  },
+  "super-nova-strike": {
+    "schemes": [
+      {
+        "scheme": "touch",
+        "supported": true,
+        "sourceUrl": "https://borgmobile.com/apps/super-nova-strike",
+        "sourceLabel": "Borg Mobile flight options",
+        "notes": "Open Flight Options to switch steering modes. Try Relative if your thumb keeps hiding incoming fire.",
+        "bindings": [
+          {
+            "action": "Steer in Relative mode",
+            "input": "Drag anywhere on the playfield",
+            "group": "Flight"
+          },
+          {
+            "action": "Steer in Direct mode",
+            "input": "Move your finger toward your destination",
+            "group": "Flight"
+          },
+          {
+            "action": "Change steering",
+            "input": "Tap Relative or Direct in Flight Options",
+            "group": "Interface"
+          },
+          {
+            "action": "Reduce screen shake and damage flashes",
+            "input": "Tap Reduced effects",
+            "group": "Interface"
+          },
+          {
+            "action": "Adjust game volume",
+            "input": "Drag the volume slider",
+            "group": "Interface"
+          }
+        ]
+      }
+    ]
   },
   "dangerous-land": {
     "schemes": [],

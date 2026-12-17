@@ -2,8 +2,9 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const norco = "norco-act-one", marble = "marble-blast", wings = "wings-of-dawn";
+const containment = "resident-evil-containment";
 const names = ["s_0","s_1","s_2","auto"];
-const formats = { [norco]:names.map(n=>"act"+n), [marble]:["scores"], [wings]:["csg"] };
+const formats = { [containment]:["rec"], [norco]:names.map(n=>"act"+n), [marble]:["scores"], [wings]:["csg"] };
 const fail = msg => { throw new Error(msg); };
 
 // FreeSpace VP v2: read only the fixed-size directory, never extract assets.
@@ -53,6 +54,23 @@ async function campaign(root,file,verify) {
 
 async function identify(slug,file,root,verify) {
   const name=path.basename(file);
+  if (slug===containment) {
+    const dir=path.dirname(file);
+    const episode=/^episode[0-4]$/i.test(path.basename(dir));
+    const saves=episode ? path.dirname(dir) : dir;
+    const data=path.dirname(saves);
+    if (!root || !/^savedat(?:0|[1-9]\d?)\.dat$/i.test(name) ||
+        path.basename(saves).toLowerCase()!=="savedata" || path.basename(data).toLowerCase()!=="data" ||
+        ![data,path.dirname(data)].some(d=>path.relative(root,d)===""))
+      fail("Choose one savedatN.dat from this install's Data/savedata folder or an episode0 to episode4 subfolder.");
+    await verify(dir);
+    const exe=path.join(data,"REC.exe");
+    const stat=await fs.lstat(exe);
+    if (!stat.isFile() || stat.size!==3416064 || stat.nlink!==1 ||
+        require("node:crypto").createHash("sha256").update(await fs.readFile(exe)).digest("hex")!=="c5a929b72c2bdcc7a0b0573a8fe291bce9c0f596cdef2cc196e987a3c273394d")
+      fail("Choose the reviewed Resident Evil Containment v1.3 installation.");
+    return "rec";
+  }
   if (slug===norco) {
     const parent=path.dirname(file);
     if (!root || ![root,path.join(root,"SaveData")].some(p=>path.relative(p,parent)==="") || !names.includes(name))
@@ -78,6 +96,8 @@ function project(slug,bytes,staged) {
     if (!lines.length || (staged && !data.equals(bytes))) fail("No supported Gold score records or invalid backup.");
     return data;
   }
+  if (slug===containment && (bytes.length<32 || bytes.length>4*1024*1024 || bytes.toString("latin1",0,2)==="MZ"))
+    fail("Invalid Containment save.");
   if (slug===wings && (bytes.length<16 || bytes.toString("latin1",0,4)!=="CSG_" || bytes[4]>8))
     fail("Choose a supported FreeSpace Open campaign save.");
   if (slug===norco && (!bytes.length || bytes.toString("latin1",0,2)==="MZ"))
@@ -85,6 +105,7 @@ function project(slug,bytes,staged) {
   return bytes;
 }
 function recoveryName(slug,ext) {
+  if (slug===containment) return "Recovered-slot.dat";
   return slug===marble ? "MarbleBlast-scores.txt" : slug===norco ? ext.slice(3) : "Recovered.csg";
 }
-module.exports={formats,identify,project,recoveryName,norco,wings,marble,names};
+module.exports={formats,identify,project,recoveryName,norco,wings,marble,names,containment};

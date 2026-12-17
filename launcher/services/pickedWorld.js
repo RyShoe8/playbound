@@ -119,7 +119,8 @@ async function readWorld(slug, file, metadataOnly = false, profiles, staged = fa
 
 function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPicker, locations, saveData, cloudSaves, openPath }, createOperations) {
   const launches = new Map();
-  const rootFor = slug => slug === campaign.wings ? contextFor(slug,"official").installDir : slug === campaign.norco || slug === vampire || slug === spacemen ? worldPicker.saveDir?.(slug) : slug === shock ? worldPicker.shockDir?.() : slug === legacy ? worldPicker.profiles() : undefined;
+  const rootFor = slug => slug===campaign.containment ? (contextFor(slug,"official").exeDir || contextFor(slug,"official").installDir) :
+    slug === campaign.wings ? contextFor(slug,"official").installDir : slug === campaign.norco || slug === vampire || slug === spacemen ? worldPicker.saveDir?.(slug) : slug === shock ? worldPicker.shockDir?.() : slug === legacy ? worldPicker.profiles() : undefined;
   function binding(slug, edition, context) {
     if (((Object.hasOwn(campaign.formats,slug) || slug === legacy || slug === shock || slug === vampire || slug === spacemen) && edition !== "official") || !Object.hasOwn(formats, slug)) return null;
     const rule = locations.saveRuleFor(slug, context || contextFor(slug, edition));
@@ -212,7 +213,7 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
       const result = await ops[method](slug,scope,...args);
       assertCurrent();
       if (method === "list") return {...result, saveDir:null, saveDirExists:Boolean(file),
-        world:{slot, notice:selected.notice, manual:slug===campaign.norco, ...(folders.supports(slug) ? {folder:true} : {}), name:file ? path.basename(file) : null}, restoreNotice:selected.notice};
+        world:{slot, notice:selected.notice, manual:slug===campaign.norco, ...(folders.supports(slug) ? {folder:true} : {}), name:file ? (slug===campaign.containment ? path.join(path.basename(path.dirname(file)),path.basename(file)) : path.basename(file)) : null}, restoreNotice:selected.notice};
       if (method==="syncStatus" && result.signedIn && slug===campaign.norco && file) {
         result.decision={action:result.remote?"conflict":"upload",reason:"Confirm this is still your Act One slot before uploading. The full game shares these saves."};
       } else if (method === "syncStatus" && result.signedIn && !localUpdatedAt) {

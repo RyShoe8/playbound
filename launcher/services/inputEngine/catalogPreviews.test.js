@@ -8,7 +8,7 @@ const {BUTTON} = require("../couch/protocol");
 const {VK} = require("./vkCodes");
 const {getGameControls} = require("../gameControls");
 const {controllerSupportFor} = require("../gameControllerConfig");
-const games = ["poco","steel-legions","world-of-sea-battle","bfme-arena","norco-act-one","tribes-games","eden-daoc-net-fight-for-your-realm"];
+const games = ["resident-evil-containment","poco","steel-legions","world-of-sea-battle","bfme-arena","norco-act-one","tribes-games","eden-daoc-net-fight-for-your-realm"];
 for (const slug of games) test(slug + " accepts explicit Preview only and releases every binding",async()=>{
   const installed = {exe:slug==="tribes-games"?"C:/Tribes/Tribes.exe":"C:/Games/game.exe"};
   const get = (id,ed) => catalogPreview(id,ed,installed);
@@ -34,7 +34,7 @@ for (const slug of games) test(slug + " accepts explicit Preview only and releas
     assert.deepEqual(tick(frame),[]);
     assert.deepEqual(tick({}),[{...cmd,action:"up"}]);
   }
-  assert.ok(tick({rx:1}).some(c=>c.cmd==="mouseMove" && c.dx>0));
+  assert.equal(tick({rx:1}).some(c=>c.cmd==="mouseMove" && c.dx>0),slug!=="resident-evil-containment");
   engine.releaseAll();
   assert.deepEqual(tick({}),[]);
 });

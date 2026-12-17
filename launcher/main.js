@@ -1918,7 +1918,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=6`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=7`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2338,7 +2338,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=6`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=7`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -12333,6 +12333,11 @@ const saveOperations = require("./services/saveOperations").createSaveOperations
           message:"Which slot belongs to Act One?",detail:"The full game uses this location too. Choose only your demo save. Backups are manual.",
           buttons:["Cancel",...slots.map(file=>path.relative(defaultPath,file))],defaultId:0,cancelId:0});
         return slots[choice.response-1] || null;
+      }
+      if (slug===campaign.containment) {
+        const result=await dialog.showOpenDialog(win,{properties:["openFile"],defaultPath,
+          title:"Choose your savedatN.dat in Data/savedata for the current episode",filters:[{name:"Containment slot",extensions:["dat"]}]});
+        return result.canceled ? null : result.filePaths[0];
       }
       if (slug===campaign.marble || slug===campaign.wings) {
         const gold=slug===campaign.marble;

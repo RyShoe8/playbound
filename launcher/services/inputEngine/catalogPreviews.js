@@ -10,6 +10,13 @@ const move = [
 const cursor = [["RT","mouse:left","Click or hold to drag"]];
 const menu = ["START","Escape","Menu"];
 const specs = {
+  // Standalone v1.3 Data/config.ini Key_Def. Bind keys, not assumed WinMM buttons.
+  "resident-evil-containment": {
+    title:"Resident Evil Containment", speed:0,
+    help:"Use the left stick for tank movement. Hold LT and press RT to fire. LB switches targets. Disable any overlapping native joystick bindings first.",
+    keys:[...move,["LT","J","Aim"],["RT","K","Fire"],["LB","3","Change target"],
+      ["B","L","Run"],["Y","I","Status"],["START","O","Options"]],
+  },
   // https://bfmeladder.com/news/patch-2-02-v9-9-4-released?lang=en
   // https://bfme.fandom.com/wiki/Game_controls_%28PC%29
   "bfme-arena": {
@@ -78,7 +85,7 @@ function catalogPreview(slug, edition, installed) {
     actions:spec.keys.map(([id,key,label])=>({id,label,output:key.startsWith("mouse:")
       ? {type:"mouseButton",button:key.slice(6)} : {type:"key",vk:key}})),
     bindings:spec.keys.map(([id])=>({actionId:id,physicalInput:id})),
-    stickMouseSettings:{...require("./responseCurve").DEFAULT_SETTINGS,enabled:true,sensitivity:spec.speed},
+    stickMouseSettings:{...require("./responseCurve").DEFAULT_SETTINGS,enabled:spec.speed>0,sensitivity:spec.speed||1},
   };
 }
 module.exports = { catalogPreview };

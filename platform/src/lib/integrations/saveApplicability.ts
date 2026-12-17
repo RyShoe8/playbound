@@ -105,6 +105,7 @@ const sessionOnly = new Set([
 // These games still need work. Never use these notes to infer support or
 // bypass a missing file rule. Reviewed against the catalog builds only.
 const saveReviewNotes = new Map<string, string>([
+  ["hand-to-hand-wizardry", "VFS VGX3 uses in-session respawn checkpoints. Verify persistence on the Epic build before syncing. Never back up Unity settings as game progress."],
   ["1942", "RetroDNA saves high scores on disk. Identify a score-only file or delta for the installed Amiga version. Never upload the original disk image."],
   ["defilade", "Check the installed build and Frontline resume file after quitting to the menu. Do not assume all modes save mid-match."],
   ["poco", "Look under LocalLow/Micah Boursier for the current Windows build. Confirm the game-specific subfolder and progress files before linking. Exclude other titles and Unity logs."],

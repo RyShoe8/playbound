@@ -134,7 +134,7 @@ const CLIENT_CONNECT_ARGS = {
   "0ad": ["-autostart={host}:{port}"],
   keeperfx: ["-connect", "{host}:{port}"],
   "marathon": ["-connect", "{host}:{port}"],
-  "marathon-2": ["-connect", "{host}:{port}"],
+  "marathon-2": null,
   "marathon-infinity": ["-connect", "{host}:{port}"],
   "aleph-one": ["-connect", "{host}:{port}"],
   alephone: ["-connect", "{host}:{port}"],
@@ -150,7 +150,7 @@ const CLIENT_CONNECT_ARGS = {
    * to 5029, and --join takes host[:port] only when it differs.
    */
   wolfenstein: ["--join", "{host}"],
-  "beyond-all-reason": ["--connect={host}:{port}"],
+  "beyond-all-reason": null,
   /*
    * Zero-K joins from its own lobby, not from a flag.
    *

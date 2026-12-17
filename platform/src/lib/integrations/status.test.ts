@@ -41,6 +41,14 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it.each([["marathon-2","direct-ip"],["beyond-all-reason","official"]] as const)("keeps %s party-only and respects explicit hosting evidence",(slug,adapterType)=>{
+    const input={game:game({slug,tags:["Dedicated Servers"]}),editions:[],modCount:0};
+    const registry={...none,adapter:()=>({registered:true,adapterType})};
+    const status=(over:Partial<RegistryLookups>)=>computeGameIntegrations(input,{...registry,...over}).systems.dedicatedServer.status;
+    expect(status({})).toBe("na");
+    expect(status({pendingDedicated:()=>"Verification pending"})).toBe("blocked");
+    expect(status({dedicatedServer:()=>({title:"Test",port:4567,protocol:"udp"})})).toBe("live");
+  });
   it("labels internal counts honestly and requires a working install", () => {
     const counter = (over: Partial<Game>) => computeGameIntegrations({
       game: game({slug:"frontline-zero", status:"draft", features:["Multiplayer"], ...over}),
