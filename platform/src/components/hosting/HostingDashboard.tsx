@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { HostingSupport } from "@/components/hosting/HostingSupport";
 import { HostingAdmins } from "@/components/hosting/HostingAdmins";
@@ -433,6 +434,7 @@ function StartPartyOnPlan({ free }: { free: number }) {
   const [slots, setSlots] = useState<number>(() => sizes.includes(8) ? 8 : sizes.at(-1) || 0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
   if (sizes.length === 0) {
     return <span className="text-xs text-muted-foreground">Start a party: no free slots right now. Stop a server first.</span>;
   }
@@ -457,7 +459,7 @@ function StartPartyOnPlan({ free }: { free: number }) {
           setError(null);
           try {
             const data = await api("/api/parties", { method: "POST", body: JSON.stringify({ subscriptionSlots: slots, visibility: "friends" }) });
-            window.location.href = `/party/${data.party.id}`;
+            router.push(`/party/${data.party.id}`);
           } catch (err) {
             setError(err instanceof Error ? err.message : "Could not start the party");
             setBusy(false);
