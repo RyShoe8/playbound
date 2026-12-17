@@ -21,10 +21,13 @@ def fresh_candidate(server_id, root=None, legacy=None):
     return not (root / server_id).exists() and not (root / server_id).is_symlink() and not (legacy / ('pb-' + server_id)).exists() and not (legacy / ('pb-' + server_id)).is_symlink()
 
 
-def initialize(server_id, runtime, identities):
-    if not fresh_candidate(server_id):
+def initialize(server_id, runtime, identities, game='arma-cold-war-assault-remastered'):
+    if game not in ('star-wars-jedi-knight-ii','arma-cold-war-assault-remastered'):
+        raise ValueError('Unsupported fresh server')
+    parent_path = LEGACY if game=='arma-cold-war-assault-remastered' else Path('/var/lib/playbound-host/star-wars-jedi-knight-ii-servers')
+    if not fresh_candidate(server_id, legacy=parent_path):
         raise ValueError('ARMA data already exists; fresh enrollment refused')
-    parent = LEGACY.lstat()
+    parent = parent_path.lstat()
     service_uid = pwd.getpwnam('playbound').pw_uid
     if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != service_uid or parent.st_mode & 0o077:
         raise ValueError('Unsafe ARMA legacy parent')
@@ -35,7 +38,7 @@ def initialize(server_id, runtime, identities):
     if not 40000 <= uid <= 40255:
         raise ValueError('Invalid private ARMA UID')
     server_root = ROOT / server_id
-    source = LEGACY / ('pb-' + server_id)
+    source = parent_path / ('pb-' + server_id)
     # Exclusive creation makes interrupted provisioning fail closed. The
     # operator can inspect a partial tree; no retry may overwrite game data.
     server_root.mkdir(mode=0o711)
@@ -48,7 +51,7 @@ def initialize(server_id, runtime, identities):
     source_info = source.lstat()
     data_info = data.lstat()
     value = {
-        'version': 1, 'serverId': server_id, 'gameSlug': 'arma-cold-war-assault-remastered',
+        'version': 1, 'serverId': server_id, 'gameSlug': game,
         'origin': 'fresh', 'phase': 'active', 'uid': uid,
         'activationInode': [data_info.st_dev, data_info.st_ino],
         'sealedSourceInode': [source_info.st_dev, source_info.st_ino],

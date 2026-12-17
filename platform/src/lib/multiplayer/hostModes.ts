@@ -259,6 +259,7 @@ export function canUsePublicServer(gameSlug: string): boolean {
  * the alternative.
  */
 export function hostModesFor(gameSlug: string, editionSlug?: string | null): PartyHostMode[] {
+  if(gameSlug==="star-wars-jedi-knight-ii" && editionSlug && !["base","official","jk2mv"].includes(editionSlug))return [];
   // Original speaks Quake II's 1997 protocol. The parent adapter describes
   // Enhanced's own online rooms, which this client cannot join.
   if (gameSlug === "quake-ii-enhanced" && editionSlug === "original") return ["dedicated"];

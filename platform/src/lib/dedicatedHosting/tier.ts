@@ -82,6 +82,18 @@ export function preservedPackagePrices(previous: HostingTier, incoming: HostingT
  * build must not touch the database. The row is created by the first admin
  * save (saveTier).
  */
+function withOutcast(tier: HostingTier): HostingTier {
+  if(tier.key!==BASIC_TIER_KEY)return tier;
+  // Existing admin selections, including disabled profiles, take precedence.
+  const games=[...tier.games];
+  for(const edition of ["base","jk2mv"]){
+    const profileKey="star-wars-jedi-knight-ii:"+edition;
+    if(!games.some(g=>g.profileKey===profileKey)) games.push({profileKey,enabled:true,
+      newServerCreationEnabled:true,existingServerStartEnabled:true,supportedRegions:["us-central"],allowedMods:[]});
+  }
+  return {...tier,games};
+}
+
 async function getStoredTier(key: string): Promise<HostingTier> {
   await dbConnect();
   const doc = await DedicatedHostingTier.findOne({ key }).lean();
@@ -92,7 +104,7 @@ async function getStoredTier(key: string): Promise<HostingTier> {
     tier.regions = tier.regions.map((region) => region.key === "us-central" && region.latitude == null && region.longitude == null
       ? { ...region, latitude: 32.7767, longitude: -96.7970 }
       : region);
-    return tier;
+    return withOutcast(tier);
   }
   // Materialise schema defaults without saving, so the shape is always complete.
   const draft = new DedicatedHostingTier(key === BASIC_TIER_KEY ? BASIC_DEFAULTS : {
@@ -101,7 +113,7 @@ async function getStoredTier(key: string): Promise<HostingTier> {
     salesEnabled: false,
     games: [],
   }).toObject();
-  return JSON.parse(JSON.stringify(draft)) as HostingTier;
+  return withOutcast(JSON.parse(JSON.stringify(draft)) as HostingTier);
 }
 
 /** Every lower plan's games are available on higher plans, even before those
@@ -170,7 +182,7 @@ export function slotCapEnforced(recipeSlug: string): boolean {
 /** Any whole number of purchased slots is valid, up to the game's verified cap. */
 export function allowedSlotSizes(tier: HostingTier, _game: TierGame, purchasedSlots: number, gameMaxPlayers?: number | null): number[] {
   const cap = gameMaxPlayers && gameMaxPlayers > 0 ? gameMaxPlayers : purchasedSlots;
-  const max = Math.min(tier.maxSlotsSold, purchasedSlots, cap);
+  const max = Math.min(tier.maxSlotsSold, purchasedSlots, cap, _game.profileKey.startsWith("star-wars-jedi-knight-ii:") ? 32 : Infinity);
   return Array.from({ length: Math.max(0, Math.floor(max)) }, (_, i) => i + 1);
 }
 

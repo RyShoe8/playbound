@@ -161,7 +161,6 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "star-conflict": ["Star Conflict","Exchange pilot names in the party and have everyone return to the hangar.","Invite the other pilots to a squad. Check ship ranks and agree on a mode before the leader queues."],
   "star-trek-online": ["Star Trek Online","Meet on the same map and check the instance number.","Invite the other captains to your team before starting a mission."],
   "star-wars-empire-at-war-gold-pack": ["Star Wars: Empire at War Gold Pack","Use the same multiplayer service and pick either Empire at War or Forces of Corruption. Match active mods.","On Steam, create an online game and share the lobby name. Join the same lobby and choose sides."],
-  "star-wars-jedi-knight-ii": ["Star Wars Jedi Knight II","Launch Jedi Outcast multiplayer with the same patch and mods.","Share the server address and join the same server from the multiplayer browser."],
   "star-wars-jedi-knight-jedi-academy": ["Star Wars Jedi Knight: Jedi Academy","Start Jedi Academy multiplayer on matching versions.","Select the same server in the browser and check that everyone has the required maps."],
   "steel-legions": ["Steel Legions","Use the same server and empire to play on the same side.","Share your position and mission in party chat. Meet on the map before starting the objective."],
   "supreme-commander-gold-edition": ["Supreme Commander Gold Edition","Choose Supreme Commander or Forged Alliance together. Use the same service and match mods.","Create a multiplayer game and send the lobby name. Join that lobby, pick factions and ready up."],
@@ -1267,6 +1266,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       "Dedicated teeworlds_srv on the VPS or local PC. In-game listen server and dedicated hosting verified. Client joins with a quoted connect command.",
   },
 
+  "star-wars-jedi-knight-ii": {
+    gameSlug:"star-wars-jedi-knight-ii", title:"Jedi Outcast / JK2MV", tier:"tier1_improved",
+    adapterType:"managed-server", protocol:"quake",
+    host:{port:28070,protocol:"udp",binaryHint:"jk2mvded",argsTemplate:["+set","dedicated","1","+set","net_port","{port}","+map","ffa_bespin"]},
+    client:{launchArguments:["+connect","{host}:{port}"]},
+    notes:"Requires Jedi Outcast multiplayer 1.04 or JK2MV. Story campaigns are single-player only.",
+  },
   openarena: {
     gameSlug: "openarena",
     title: "OpenArena",

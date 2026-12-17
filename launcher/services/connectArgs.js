@@ -125,6 +125,7 @@ const CLIENT_CONNECT_ARGS = {
   bzflag: ["{host}:{port}"],
   // Quake-lineage engines all inherit the same console command.
   xonotic: ["+connect", "{host}:{port}"],
+  "star-wars-jedi-knight-ii": ["+connect", "{host}:{port}"],
   openarena: ["+connect", "{host}:{port}"],
   unvanquished: ["+connect", "{host}:{port}"],
 
@@ -321,6 +322,7 @@ const DEFAULT_GAME_PORTS = {
   "soccer-brawl": 55435,
   /* ECWolf's own default; --join takes host[:port] and omits it when default. */
   wolfenstein: 5029,
+  "star-wars-jedi-knight-ii": 28070,
   openarena: 27960,
   "wolfenstein-enemy-territory": 27960,
   xonotic: 26000,
@@ -386,6 +388,7 @@ const DEFAULT_GAME_PROTOCOLS = {
   /* STK uses ENet; TCP connect to 2759 never succeeds. */
   supertuxkart: "udp",
   bombsquad: "udp",
+  "star-wars-jedi-knight-ii": "udp",
   openarena: "udp",
   xonotic: "udp",
   "wolfenstein-enemy-territory": "udp",

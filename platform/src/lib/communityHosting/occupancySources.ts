@@ -27,6 +27,7 @@ export const QUERY_BY_GAME: Record<string, string> = {
   xonotic: "agent-local",
   "red-eclipse": "agent-local",
   openarena: "agent-local",
+  "star-wars-jedi-knight-ii": "agent-local",
   "wolfenstein-enemy-territory": "agent-local",
   unvanquished: "agent-local",
   "medal-of-honor-allied-assault": "agent-local",

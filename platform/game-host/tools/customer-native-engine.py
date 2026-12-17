@@ -37,6 +37,8 @@ ENGINES = {
 }
 
 def sealed_engine_for(game):
+    if game == 'star-wars-jedi-knight-ii':
+        return None, '/game-data/linux-amd64/jk2mvded'
     if game == 'arma-cold-war-assault-remastered':
         return None, '/game-data/PoseidonServer'
     if game == 're-volt-rvgl':

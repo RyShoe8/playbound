@@ -745,7 +745,7 @@ export function queryTes3mp(room) {
 /* â”€â”€ Dispatch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 const QUAKE3_GAMES = new Set([
-  "xonotic", "openarena", "wolfenstein-enemy-territory", "unvanquished", "medal-of-honor-allied-assault",
+  "xonotic", "openarena", "star-wars-jedi-knight-ii", "wolfenstein-enemy-territory", "unvanquished", "medal-of-honor-allied-assault",
 ]);
 // Unturned's first UDP port is its server-list query port (the next port is
 // gameplay). It responds to Steam server queries despite not being a Source game.

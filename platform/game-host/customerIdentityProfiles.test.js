@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { CUSTOMER_IDENTITY_GAMES, CUSTOMER_IDENTITY_PROFILES, CUSTOMER_IDENTITY_PORTS, supportsCustomerIdentity, supportsCustomerIdentityProfile } from "./customerIdentityProfiles.js";
 import { installationKey } from "./installationTargets.js";
-import { hostingReadiness } from "./hostingReadiness.js";
+import { hostingReadiness, MANUAL_IDENTITY_MASTERS } from "./hostingReadiness.js";
 import { customerResourceLimits } from "./customerResourceLimits.js";
 
 const source = name => fs.readFileSync(new URL(name, import.meta.url), "utf8");
@@ -12,7 +12,7 @@ test("implemented identities have installation, resource, readiness and root por
   const migration = source("./tools/customer-data-migration.py");
   const resources = source("./tools/customer-resources.py");
   for (const game of CUSTOMER_IDENTITY_GAMES) {
-    const key = installationKey(game) || (game === "arma-cold-war-assault-remastered" ? game : null);
+    const key = installationKey(game) || (MANUAL_IDENTITY_MASTERS.includes(game) ? game : null);
     assert.ok(key, game);
     assert.equal(hostingReadiness(key).identityProfile, `${game}-unix-v1`);
     assert.ok(customerResourceLimits(game).memoryMiB >= 256);

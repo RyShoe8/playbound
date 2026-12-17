@@ -3160,6 +3160,7 @@ async function unpackLoneInnerArchive(archivePath, destDir) {
  * Basenames are enough: findExecutable matches the hint against file names.
  */
 function exeHintFor(entry) {
+  if(process.platform==="win32" && entry?.slug==="star-wars-jedi-knight-ii" && entry.editionSlug==="jk2mv")return "jk2mvmp.exe";
   // A per-platform or corrected hint from the catalog's fixes wins.
   const fixedHint = normalizeExeHint(catalogFixes.exeHint(fixesForEntry(entry), process.platform));
   if (fixedHint) return fixedHint;
@@ -6155,6 +6156,17 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
       entry.hasControllerSupport ?? editionMeta?.hasControllerSupport ?? undefined,
   };
 
+  const story = slug===jk2.base && jk2.campaign(editionExtra.editionSlug);
+  if (story) {
+    if (process.platform!=="win32" || entry.overlayUrl!==story.url) throw Error("Check your Outcast edition and update PlayBound.");
+    const game=loadState()[slug];
+    const source=jk2.locate(game?.editions?.official || game?.editions?.base || (!game?.editionSlug && game));
+    const dir=editionInstallDir(slug,editionExtra.editionSlug);
+    const installed=await withOutcastZip(story,zip=>jk2.installCampaign(story,source,dir,zip,sevenZipBinary()));
+    markInstalled(slug,{...installed,...editionExtra});
+    sendProgress({phase:"done",slug});
+    return {status:"installed",...installed,editionSlug:editionExtra.editionSlug};
+  }
   if (entry.kind === "locate-then-zip") {
     return installLocateThenZip(slug, entry, editionExtra);
   }
@@ -6581,9 +6593,11 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
     if (downloadDir !== defaultTempDir) {
       await fsp.rm(downloadDir, { recursive: true, force: true }).catch(() => {});
     }
-    if (entry.unwrapSingleRoot) {
+    const mv=process.platform==="win32" && slug===jk2.base && editionExtra.editionSlug==="jk2mv";
+    if (entry.unwrapSingleRoot || mv) {
       await unwrapSingleRootDirectory(stagingDir);
     }
+    if(mv) await jk2.prepareMV(stagingDir,loadState()[slug]);
 
     if (entry.overlayUrl) {
       sendProgress({ phase: "downloading", addon: "Game Assets" });
@@ -8060,7 +8074,58 @@ async function resolveModDownloadSigningIn(install) {
   }
 }
 
+const jk2 = require("./services/jk2");
+
+async function installOutcast(pack, install, override) {
+  if (process.platform !== "win32") throw Error("This Jedi Outcast installer requires Windows.");
+  const baseGame=loadState()[jk2.base];
+  const game=jk2.locate(baseGame?.editions?.official || baseGame?.editions?.base || baseGame,override);
+  return withOutcastZip(pack,async zip=>{
+    const files=await jk2.place(pack,game,zip,sevenZipBinary());
+    return recordOutcastMod(pack,install,files);
+  });
+}
+
+async function withOutcastZip(pack,apply) {
+  const temp=await fsp.mkdtemp(path.join(app.getPath("temp"),"pb-jkhub-"));
+  const zip=path.join(temp,pack.filename);
+  try {
+    const cached=await jk2.localArchive(pack,app.getPath("downloads"));
+    if (!cached) {
+      sendProgress({phase:"downloading",received:0,total:pack.bytes});
+      await require("./services/jkHubDownload")(pack,zip,sendProgress);
+    }
+    sendProgress({phase:"extracting"});
+    return await apply(cached || zip);
+  } finally {
+    await fsp.rm(temp,{recursive:true,force:true}).catch(()=>{});
+  }
+}
+
+async function recordOutcastMod(pack,install,files) {
+    const {slug}=pack;
+    const version=pack.sha256.slice(0,12), installationId=crypto.randomUUID();
+    try {
+      const state=loadState();
+      state.__mods__ ??= {};
+      state.__mods__[slug]={...files,baseGameSlug:jk2.base,version,title:install.title,
+        installedAt:new Date().toISOString(),installationId};
+      saveState(state);
+    } catch(err) {
+      await jk2.remove(pack,files);
+      throw err;
+    }
+    void reportModInstallTelemetry(slug);
+    await syncLibrary(slug,"install",version,{kind:"mod",baseGameSlug:jk2.base,installationId}).catch(()=>{});
+    sendProgress({phase:"done"});
+    return {status:"installed",version,dir:files.dir,baseGameSlug:jk2.base,exe:null,portable:false};
+}
+
 async function placeModFiles(slug, install, baseDirOverride) {
+  const pack=jk2.recipe(slug,install);
+  if(pack) return installOutcast(pack,install,baseDirOverride);
+  if(install.baseGameSlug===jk2.base && /^https:\/\/jkhub\.org\//i.test(install.url||""))
+    throw Error("Update PlayBound for this JKHub package.");
   const modLaunchConfig = require("./services/modLaunchConfig").validateLaunchConfig(install.launchConfig);
   const dl = await resolveModDownloadSigningIn(install);
   let targetDir = resolveModTargetDir(
@@ -8504,6 +8569,26 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   void telemetry.launchAttempted({ ...launchInfo(), phase: join?.host ? "join" : "play" });
 
   let info = game.editions?.[edSlug] || null;
+  const story=slug===jk2.base && jk2.campaign(edSlug);
+  if(story) {
+    if(join?.host || !info?.dir) throw Error("Install this single-player campaign and launch it without a server.");
+    opts={...opts,modLaunch:jk2.launch(story,path.join(info.dir,story.folder))};
+  }
+  if(slug===jk2.base && edSlug==="jk2mv" && process.platform==="win32" && info?.exe){
+    const exe=await jk2.prepareMV(path.dirname(info.exe),game);
+    info={...info,exe};
+    opts={...opts,modLaunch:{args:[],executable:exe}};
+  }
+  if (slug===jk2.base && join?.host) {
+    if(!["official","base","jk2mv"].includes(edSlug)) throw Error("Select Jedi Outcast or JK2MV to join a server.");
+    if(edSlug==="jk2mv"){
+      if(!info?.exe || !fs.existsSync(info.exe))throw Error("Install JK2MV before joining with this edition.");
+    }else{
+      const mp=path.join(jk2.locate(info || game),"jk2mp.exe");
+      if(!fs.existsSync(mp))throw Error("Locate the Jedi Outcast multiplayer executable before joining.");
+      opts={...opts,modLaunch:{args:[],executable:mp}};
+    }
+  }
   if (info?.version==="source-build" && Object.hasOwn(sourceBuilds.instructions,slug)) {
     const located=await sourceBuilds.locate(slug,path.dirname(info.exe));
     if (located.exe!==info.exe) throw Error("Locate your compiled project again.");
@@ -8793,6 +8878,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
 
   // Prefer connectArgs stored on the edition install; fall back to catalog entry.
   let connectArgs = Array.isArray(info.connectArgs) ? info.connectArgs : null;
+  if(slug===jk2.base && join?.host) connectArgs=["+connect","{host}:{port}"];
   const entry = game.custom ? null : await ensureCatalogEntry(slug, true);
   if (!connectArgs && Array.isArray(entry?.connectArgs)) connectArgs = entry.connectArgs;
   // Steam must own its Proton selection and prefix. Do not start the Windows
@@ -10722,6 +10808,12 @@ async function playMod(slug) {
   if (info.rollback?.interrupted) throw new Error("This mod update was interrupted. Restore the previous version from its backup controls before playing.");
   let liveInstall;
   try { liveInstall = await fetchModInstall(slug, 2000); } catch { /* Offline: use installed metadata. */ }
+  const outcast=jk2.get(slug);
+  if(outcast && info.jk2Files && info.baseGameSlug===jk2.base) {
+    const modLaunch=jk2.launch(outcast,info.dir);
+    const result=await playGame(jk2.base,null,"official",{modLaunch});
+    return {...result,portable:false,baseGameSlug:jk2.base,slug,title:info.title||slug};
+  }
   const modLaunch = require("./services/modLaunchConfig");
   if (liveInstall) {
     info = modLaunch.refreshLaunchConfig(info, liveInstall);
@@ -11770,6 +11862,8 @@ async function uninstallMod(slug) {
   const state = loadState();
   if (!state.__mods__ || !state.__mods__[slug]) return { status: "not-installed" };
   const info = state.__mods__[slug];
+  const outcast=jk2.get(slug);
+  if(outcast && info.jk2Files && info.baseGameSlug===jk2.base) await jk2.remove(outcast,info);
   const externalInstallerWarning = info.installerManagedExternally
     ? "Removed from PlayBound. This patch's installer does not provide a verified automatic rollback; reinstall the original game files to undo it."
     : null;
@@ -11813,7 +11907,7 @@ async function uninstallMod(slug) {
   }
 
   const portableDir =
-    info.dir &&
+    !info.jk2Files && info.dir &&
     (info.portable || isPlayBoundManagedModDir(slug, info.dir)) &&
     !isBaseGameInstallDir(baseGameSlug, info.dir)
       ? info.dir

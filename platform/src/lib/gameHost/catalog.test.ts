@@ -11,6 +11,12 @@ import {
 } from "./catalog";
 
 describe("game host catalog", () => {
+  it("shares the Outcast engine with JK2MV but excludes single-player campaigns",()=>{
+    for(const ed of [null,"official","base","jk2mv"])
+      expect(getPartyHostableGame("star-wars-jedi-knight-ii",ed)?.defaultPort).toBe(28070);
+    for(const ed of ["the-dark-alliance","nemesis-of-katarn","a-plot-is-brewing-in-the-outer-rim","unknown"])
+      expect(getPartyHostableGame("star-wars-jedi-knight-ii",ed)).toBeNull();
+  });
   it("limits Arma 3 staging rooms to the correct engine and keeps FDF on CWA", () => {
     try {
       vi.stubEnv("PLAYBOUND_ARMA3_STAGING", "0");

@@ -1616,6 +1616,25 @@ const TES3MP: ServerSettingProfile = {
   ],
 };
 
+const outcastMaps=[
+  "ffa_bespin","ffa_deathstar","ffa_imperial","ffa_ns_hideout","ffa_ns_streets","ffa_raven","ffa_yavin",
+  "duel_bay","duel_carbon","duel_jedi","duel_pit","duel_bespin","duel_hangar","duel_temple","duel_training",
+  "ctf_bespin","ctf_imperial","ctf_ns_streets","ctf_yavin",
+].map(value=>({value,label:value.split("_").map(part=>part==="ffa" || part==="ctf" ? part.toUpperCase() : part[0].toUpperCase()+part.slice(1)).join(" ")}));
+const OUTCAST: ServerSettingProfile={
+  slug:"star-wars-jedi-knight-ii", controlChannel:"rcon-quake3",
+  maps:{options:outcastMaps,changeCommand:"map {value}",rotation:"quake3-vstr"},
+  settings:[
+    {key:"map",label:"Starting arena",feature:"map",type:"enum",default:"ffa_bespin",options:outcastMaps,apply:"restart",backend:"startup",help:"Choose a duel or CTF map to start its matching mode."},
+    {key:"g_gametype",label:"FFA arena rules",feature:"gameMode",type:"enum",default:0,options:[{value:0,label:"Free for all"},{value:5,label:"Team free for all"}],apply:"restart",backend:"startup"},
+    {key:"sv_maxclients",label:"Player slots",feature:"slots",type:"number",default:12,min:2,max:32,apply:"restart",backend:"startup"},
+    {key:"fraglimit",label:"Frag limit",type:"number",default:20,min:0,max:200,apply:"live",backend:"rcon"},
+    {key:"capturelimit",label:"Capture limit",type:"number",default:8,min:0,max:99,apply:"live",backend:"rcon"},
+    {key:"timelimit",label:"Time limit (minutes)",feature:"timeLimit",type:"number",default:0,min:0,max:180,apply:"live",backend:"rcon"},
+    {key:"g_friendlyFire",label:"Friendly fire",feature:"friendlyFire",type:"boolean",default:false,apply:"live",backend:"rcon"},
+  ]
+};
+
 export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfile>> = {
   "red-eclipse": {
     slug: "red-eclipse",
@@ -1725,6 +1744,7 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
   bzflag: BZFLAG,
   "0ad": ZERO_AD,
   unvanquished: UNVANQUISHED,
+  "star-wars-jedi-knight-ii": OUTCAST,
   openarena: OPENARENA,
   xonotic: XONOTIC,
   "team-fortress-2": TEAM_FORTRESS_2,

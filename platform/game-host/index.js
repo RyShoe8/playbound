@@ -754,6 +754,7 @@ function stopRoom(room) {
       }
     }, shutdownWaitMs).unref();
   }
+  if (room.gameSlug === "star-wars-jedi-knight-ii") recipes[room.gameSlug]?.cleanup(room.port,room.cwd);
   portReservations.release(room.gameSlug, room.port);
   rooms.delete(room.roomId);
   if (room.communityServerId) {
@@ -1039,11 +1040,15 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     if (gameSlug === "aneurism-iv" && communityServerId && managedJobs.get(communityServerId)?.status === "stopped") return {error:"ANEURISM startup was canceled"};
     const port = await portReservations.allocate(recipe, gameSlug);
     if (!port) return { error: lastError };
+    const releaseAttempt = () => {
+      if (gameSlug === "star-wars-jedi-knight-ii") recipe.cleanup(port);
+      portReservations.release(gameSlug, port);
+    };
 
     try {
       validateCustomerPreparation({ gameSlug, customerOwned: ctx.customerOwned, communityServerId, home: process.env.HOME || "/var/lib/playbound-host", identityProfile });
     } catch {
-      portReservations.release(gameSlug, port);
+      releaseAttempt();
       return { error: "Customer runtime data paths could not be validated. The server was not prepared or launched." };
     }
 
@@ -1051,7 +1056,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       try {
         await recipe.prepareSpawn(port, ctx);
       } catch (err) {
-        portReservations.release(gameSlug, port);
+        releaseAttempt();
         const message = err instanceof Error ? err.message : String(err);
         lastError = `Could not prepare ${gameSlug} server directory: ${message}`;
         continue;
@@ -1075,18 +1080,18 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
           ? recipe.cwd(port, ctx)
           : recipe.cwd || path.dirname(binary);
     } catch (error) {
-      portReservations.release(gameSlug, port);
+      releaseAttempt();
       throw error;
     }
     if (shuttingDown || (gameSlug === "aneurism-iv" && managedJobs.get(communityServerId)?.canceled)) {
-      portReservations.release(gameSlug, port);
+      releaseAttempt();
       return { error: "Agent is shutting down or startup was canceled" };
     }
     let isolated;
     try {
       isolated = customerIsolationLaunch({ gameSlug, customerOwned: ctx.customerOwned, communityServerId, binary, args, home: hostHome, resourceLimits, identityProfile, settings: ctx.settings, startupPort:port, serverName:ctx.name, rconPassword:ctx.rconPassword, editionSlug:ctx.editionSlug, mod:ctx.mod });
     } catch {
-      portReservations.release(gameSlug, port);
+      releaseAttempt();
       return { error: "Customer runtime isolation could not be prepared. The server was not launched." };
     }
     let inputIdentity;
@@ -1118,7 +1123,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     let child;
     try { child = spawnGame(); }
     catch (error) {
-      portReservations.release(gameSlug, port);
+      releaseAttempt();
       throw error;
     }
 

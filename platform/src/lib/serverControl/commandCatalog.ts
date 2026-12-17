@@ -124,6 +124,11 @@ const byProfile: Record<string, { channel: ControlChannel; choices: ServerComman
     { id: "ref-putallies", label: "Players: Move to Allies", description: "Move a connected player to the Allies by client number.", command: "ref putallies", input: { label: "Client number", placeholder: "0", maxLength: 3 } },
     { id: "ref-putaxis", label: "Players: Move to Axis", description: "Move a connected player to the Axis by client number.", command: "ref putaxis", input: { label: "Client number", placeholder: "0", maxLength: 3 } },
   ] },
+  "star-wars-jedi-knight-ii": { channel:"rcon-quake3",choices:[
+    {id:"jk2-mode",label:"Current game mode",description:"Read the active Jedi Outcast rule set.",command:"g_gametype"},
+    {id:"jk2-score",label:"Frag limit",description:"Show the current frag limit.",command:"fraglimit"},
+    {id:"jk2-restart",label:"Restart match",description:"Reset the score on this map.",command:"map_restart 0"},
+  ] },
   openarena: { channel: "rcon-quake3", choices: [
     { id: "fraglimit", label: "Match: Frag limit", description: "Show the frag limit; zero means unlimited.", command: "fraglimit" },
     { id: "bot-minplayers", label: "Match: Bot fill", description: "Show how many player slots the game tries to fill with bots. Change this from Settings.", command: "bot_minplayers" },

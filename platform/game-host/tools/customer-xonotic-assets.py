@@ -75,11 +75,12 @@ def write_asset_cache(directory, game, root, profile_digest, files):
 
 def open_assets(root=None, game='xonotic', cache_root=None):
     fixed_root = root is None
-    if game not in OPENRA_BINARIES and game not in ('red-eclipse','xonotic','wolfenstein-enemy-territory','medal-of-honor-allied-assault','freeciv','warzone-2100','bombsquad','bombsquad-python','terraria','factorio','unvanquished','rimworld-together','space-station-14','triplea','necesse','veloren','barotrauma','dont-starve-together','morrowind','team-fortress-2','counter-strike-2','trackmania','unturned','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','battlefield-1942-anthology','core-keeper','re-volt-rvgl','aneurism-iv','arma-cold-war-assault-remastered'):raise ValueError('Unsupported immutable asset family')
+    if game not in OPENRA_BINARIES and game not in ('star-wars-jedi-knight-ii','red-eclipse','xonotic','wolfenstein-enemy-territory','medal-of-honor-allied-assault','freeciv','warzone-2100','bombsquad','bombsquad-python','terraria','factorio','unvanquished','rimworld-together','space-station-14','triplea','necesse','veloren','barotrauma','dont-starve-together','morrowind','team-fortress-2','counter-strike-2','trackmania','unturned','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','battlefield-1942-anthology','core-keeper','re-volt-rvgl','aneurism-iv','arma-cold-war-assault-remastered'):raise ValueError('Unsupported immutable asset family')
     if root is None and game in OPENRA_BINARIES:
         root=Path('/usr/local/libexec/playbound-isolated-'+game+'-data-v1')
     if root is None:
         root=Path({'xonotic':str(ROOT),
+                   'star-wars-jedi-knight-ii':'/usr/local/libexec/playbound-isolated-jk2-data-v1',
                    'red-eclipse':'/usr/local/libexec/playbound-isolated-red-eclipse-data-v200',
                    'wolfenstein-enemy-territory':'/usr/local/libexec/playbound-isolated-etlegacy-data-285',
                    'medal-of-honor-allied-assault':'/usr/local/libexec/playbound-isolated-openmohaa-data-v1',
@@ -142,6 +143,7 @@ def open_assets(root=None, game='xonotic', cache_root=None):
     if game=='unvanquished':pattern=r'(?:daemonded|nacl_loader|nacl_helper_bootstrap|irt_core-amd64\.nexe|pkg/[A-Za-z0-9_.-]{1,100}\.dpk)'
     if game=='factorio':pattern=r'(?:bin/x64/factorio|data/(?:[A-Za-z0-9_+.,@ -]{1,100}/){0,15}[A-Za-z0-9_+.,@ -]{1,100})'
     if game=='terraria':pattern=r'(?:[A-Za-z0-9_+.,@ -]{1,100}/){0,3}[A-Za-z0-9_+.,@ -]{1,100}'
+    if game=='star-wars-jedi-knight-ii':pattern=r'(?:linux-amd64/jk2mvded|base/assets(?:[0125]|mv2?)[.]pk3)'
     parent=os.open('/',os.O_RDONLY|os.O_DIRECTORY)
     try:
         for component in root.parts[1:]:
@@ -179,6 +181,8 @@ def open_assets(root=None, game='xonotic', cache_root=None):
                 if (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):raise ValueError('Asset changed')
                 return before.st_size,cached_digest if use_cache else digest.hexdigest(),content,stamp
         _,profile_digest,content,_=read_file('profile.json',1024*1024 if game=='red-eclipse' else 4*1024*1024 if game=='arma-cold-war-assault-remastered' else 16*1024*1024 if game=='goldeneye-source' else 64*1024 if game=='deus-ex-goty-edition' else 8*1024*1024 if game=='open-fortress' else 4*1024*1024 if game in ('veloren','dont-starve-together','unturned') else 1024*1024 if game in ('factorio','openra','space-station-14','barotrauma','morrowind','team-fortress-2','counter-strike-2','trackmania','unturned','counter-strike-source','open-fortress','battlefield-1942-anthology','core-keeper','re-volt-rvgl','aneurism-iv') else 512*1024 if game in ('freeciv','warzone-2100','bombsquad','bombsquad-python') else 32768)
+        if game=='star-wars-jedi-knight-ii' and profile_digest!='cc0db1eedbeb4d1fb6206f925b691a5697367bee89f69bf07ca9ba8554b902ec':
+            raise ValueError('Outcast master differs from the reviewed Rogly publication')
         rows=json.loads(content)['files']
         cache_directory=Path(cache_root) if cache_root is not None else CACHE_ROOT if fixed_root and game in CACHED_FAMILIES else None
         cached=read_asset_cache(cache_directory,game,root,profile_digest) if cache_directory is not None else None

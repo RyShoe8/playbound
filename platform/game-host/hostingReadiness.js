@@ -49,7 +49,14 @@ const RESTORE_ACCEPTED = Object.freeze({
   "crystallized-nexus": " Needs the 2 GiB allocation; verified running its own mod (cn).",
 });
 
+// Private masters do not have anonymous installation update handlers.
+export const MANUAL_IDENTITY_MASTERS=Object.freeze(["arma-cold-war-assault-remastered","star-wars-jedi-knight-ii"]);
 export function hostingReadiness(key) {
+  if (key==="star-wars-jedi-knight-ii") return {
+    identityProfile:key+"-unix-v1", isolation:"operator_rollout",
+    reason:"Jedi Outcast and JK2MV use the shared pinned Rogly master. Private restart, RCON and public UDP status verified. Enroll each node with the read-only JK2 runtime. Customer gameplay has not been live-tested.",
+    executableContentEnabled:false, contentReason:"Only the verified Outcast and JK2MV master is permitted."
+  };
   if (key === "arma-cold-war-assault-remastered") return {
     identityProfile: `${key}-unix-v1`, isolation: "operator_rollout",
     reason: "Fresh private-UID provisioning, native query, same-process agent recovery, settings restart and stop passed for the base game and six approved packs. Requires the root-published licensed 3.05 bundle and explicit tier selection. Tested at 1 GiB RAM with a separate 4 GiB address-space floor. Engine/content updates require operator publication; world backups and in-game console controls are unsupported.",

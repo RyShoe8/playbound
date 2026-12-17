@@ -5,6 +5,7 @@ import type { InstallationCoverageRow, InstallationUpdateSnapshot } from "./inst
 type Gap = Pick<InstallationCoverageRow, "category" | "reason">;
 const ARCHIVE: Gap = { category: "archive", reason: "Needs a verified archive handler, installation baseline and save-preserving staged update/rollback." };
 const GAPS: Record<string, Gap> = {
+  "star-wars-jedi-knight-ii": { category:"private-runtime", reason:"Manual updates. Verify the JK2MV dedicated release with all four licensed Outcast packs and both client protocols before replacing the shared master." },
   "quake-ii-original": { category: "private-runtime", reason: "Manual updates: the original Quake II client protocol and licensed GOG PAK assets must remain paired with the reviewed Yamagi server. Replace the server only after a matching client join test and a rollback copy." },
   "arma-cold-war-assault-remastered": { category: "private-runtime", reason: "Manual updates: the licensed Remastered engine and retail assets must be updated together from the owner's GOG/Steam installation. Verify the client protocol and each selected mod before replacing the server. No anonymous retail download or automatic mod upgrade is configured." },
   "vintage-story": ARCHIVE,

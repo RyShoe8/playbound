@@ -14,6 +14,7 @@ import { coldMaster, coldLayout } from "./coldMasterCache.js";
 import { createDedicatedRecipes } from "./dedicatedRecipes.js";
 import { tournamentRecipe } from "./ut99.js";
 import { openSpadesRecipe } from "./openSpades.js";
+import { outcastRecipe } from "./jediOutcast.js";
 import { sourceRecipes } from "./sourceRooms.js";
 import { createArma3Recipe } from "./arma3.js";
 import { createCwrRecipe } from "./armaCwr.js";
@@ -233,6 +234,7 @@ const RECIPE_SETTING_TYPES = {
   "warzone-2100": typesOf(WARZONE_DEFAULT_SETTINGS),
   teeworlds: typesOf(TEEWORLDS_DEFAULT_SETTINGS),
   "wolfenstein-enemy-territory": { sv_maxclients: "number" },
+  "star-wars-jedi-knight-ii": { map:"string", maxPlayers:"number", sv_maxclients:"number", g_gametype:"number", fraglimit:"number", timelimit:"number", capturelimit:"number", g_friendlyFire:"boolean" },
   openarena: { sv_maxclients: "number" },
   supertuxkart: { mode: "number", difficulty: "number", "max-players": "number" },
   "space-station-14": { "game.soft_max_players": "number", "game.lobbyenabled": "boolean" },
@@ -1347,6 +1349,7 @@ export const recipes = {
       ctx?.settings?.map || "stormkeep",
     ],
   },
+  "star-wars-jedi-knight-ii": outcastRecipe(GAMES_ROOT),
   openarena: {
     // Quake 3 engine, same as ET: takes rcon on its own UDP port. index.js
     // generates a per-room password when a recipe declares this.

@@ -39,7 +39,7 @@ export const PLAYER_LIMIT_RECIPES = new Set([
   "aneurism-iv",
   "counter-strike-2", "hypersomnia", "luanti", "morrowind", "teeworlds", "openttd",
   "assaultcube", "medal-of-honor-allied-assault", "warzone-2100", "bzflag", "mindustry", "hurry-curry", "deus-ex-goty-edition",
-  "supertuxkart", "xonotic", "openarena", "0-ad", "0ad", "bombsquad",
+  "supertuxkart", "xonotic", "openarena", "star-wars-jedi-knight-ii", "0-ad", "0ad", "bombsquad",
   "wolfenstein-enemy-territory", "team-fortress-2", "unvanquished",
   "hedgewars", "freedoom", "veloren", "freeciv",
   // Paid Dedicated plan games (game-host/dedicatedRecipes.js).

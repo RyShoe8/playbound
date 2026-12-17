@@ -167,6 +167,7 @@ export const HOSTABLE_GAMES: Record<string, HostableGame> = {
     portEnd: 26020,
     protocol: "udp",
   },
+  "star-wars-jedi-knight-ii": { slug:"star-wars-jedi-knight-ii", title:"Jedi Outcast / JK2MV", defaultPort:28070, portEnd:28089, protocol:"udp" },
   openarena: {
     slug: "openarena",
     title: "OpenArena",
@@ -417,6 +418,7 @@ export function getPartyHostableGame(gameSlug: string, editionSlug?: string | nu
       return { slug: gameSlug, title: "Arma 3", defaultPort: 2402, portEnd: 2425, protocol: "udp" };
     }
   }
+  if (gameSlug === "star-wars-jedi-knight-ii" && editionSlug && !["base","official","jk2mv"].includes(editionSlug)) return null;
   if (gameSlug === "quake-ii-enhanced") return editionSlug === "original" ? getHostableGame("quake-ii-original") : null;
   if (gameSlug === "arma-cold-war-assault-remastered" && editionSlug && !["official", "base", "fdfmod", "csla-ii"].includes(editionSlug)) return null;
   // Old parties omitted the default edition. That remains Zandronum, not a

@@ -41,6 +41,7 @@ import { zerokMods } from "./zerokMods";
 import { keeperfxMods } from "./keeperfxMods";
 import { catalogWaveAug2026Mods } from "./catalogWaveAug2026Mods";
 import { deusExMods } from "./deusExMods";
+import { jediOutcastMods } from "./jediOutcastMods";
 import { battlefield1942Mods } from "./battlefield1942Mods";
 import { totalConversionsWave } from "./totalConversionsWave";
 
@@ -89,6 +90,7 @@ export const mods: ModSeed[] = [
   ...catalogWaveAug2026Mods,
   ...deusExMods,
   ...battlefield1942Mods,
+  ...jediOutcastMods,
   ...totalConversionsWave,
 ].map((m) =>
   COVER_OVERRIDES[m.slug] ? { ...m, coverImage: COVER_OVERRIDES[m.slug] } : m
