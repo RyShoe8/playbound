@@ -32,7 +32,6 @@ const limitsSchema = z
     partyBoostEnabled: z.boolean().optional(),
     partyBoostSeats: z.number().int().min(0).max(64).optional(),
     partyBoostPoolReservePercent: z.number().int().min(0).max(100).optional(),
-    partyServerIdleMinutes: z.number().int().min(1).max(1440).optional(),
     savedWorldRetentionDays: z.number().int().min(1).max(3650).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: "Nothing to update" });
@@ -55,7 +54,6 @@ export async function GET() {
         partyBoostEnabled: false,
         partyBoostSeats: 4,
         partyBoostPoolReservePercent: 20,
-        partyServerIdleMinutes: 10,
         savedWorldRetentionDays: 30,
       },
       usage,

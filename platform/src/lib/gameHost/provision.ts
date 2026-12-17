@@ -58,8 +58,16 @@ type PartyLike = Document & {
   hosted?: PartyHostFields;
   members?: Array<{ userId: unknown }>;
   savedWorldId?: unknown;
+  hostingSource?: string | null;
+  keepWorld?: boolean | null;
   save: () => Promise<unknown>;
 };
+
+/** Pure: should this party's room run on (and create) a saved world? */
+export function keepsPartyWorld(party: { hostingSource?: string | null; keepWorld?: boolean | null; savedWorldId?: unknown }): boolean {
+  if (party.hostingSource !== "subscription") return true;
+  return party.keepWorld === true || Boolean(party.savedWorldId);
+}
 
 function ensureHosted(party: PartyLike): PartyHostFields {
   if (!party.hosted) {
@@ -157,9 +165,10 @@ export async function provisionPartyHost(party: PartyLike): Promise<boolean> {
       ? party.openRaMod || null
       : null;
   // Persistent world for games that keep saves; created on first start.
+  // A party on a hosting plan keeps a world only when the leader opted in.
   let saveKey: string | null = null;
   try {
-    saveKey = await resolvePartyWorld(party);
+    saveKey = keepsPartyWorld(party) ? await resolvePartyWorld(party) : null;
     if (saveKey && String(party.savedWorldId || "") !== saveKey) party.savedWorldId = saveKey;
   } catch (err) {
     console.warn("[provision] saved world lookup failed:", err);

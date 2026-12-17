@@ -245,9 +245,13 @@ export type PartyCapacity = {
     /** Who added it, when active. */
     holderUsername?: string | null;
   };
+  /** Saved worlds nobody plays for this many days are deleted. */
+  savedWorldRetentionDays?: number;
 };
 
 export type PartyPayload = {
+  /** Leader opted in to keeping a hosting-plan party's world. */
+  keepWorld?: boolean;
   importedSlug?: string | null;
   id: string;
   capacity: PartyCapacity;

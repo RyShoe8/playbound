@@ -17,7 +17,7 @@ import DedicatedSubscription from "@/lib/models/DedicatedSubscription";
 import DedicatedCapacityHold from "@/lib/models/DedicatedCapacityHold";
 import { listManagedHostRooms, sendRoomCommand, stopManagedHostRoom } from "@/lib/gameHost/client";
 import { managedQueryKind, queryManagedOccupancy } from "@/lib/communityHosting/playerQuery";
-import { reconcileAllocations, releaseSlots, RUNNABLE_STATUSES } from "./entitlement";
+import { reconcileAllocations, releaseEndedPartySlots, releaseSlots, RUNNABLE_STATUSES } from "./entitlement";
 import { launchRoom } from "./servers";
 import { recordActivity } from "./access";
 import { applyLiveState } from "./liveControl";
@@ -43,6 +43,10 @@ export function shouldStopUnboundedIdleServer(input: {
 
 export async function reconcileDedicatedServers(now = new Date()) {
   await dbConnect();
+  // Parties on a plan's slots give them back when they end, whatever ended them.
+  await releaseEndedPartySlots().catch((error) => {
+    console.warn("[dedicated-hosting] party slot release failed:", error instanceof Error ? error.message : error);
+  });
   await reconcileDedicatedCapacityReservations(now).catch((error) => {
     // The subscription is still counted directly by inventory and free-hosting
     // reservation logic. A mirror write failure must not stop paid recovery.

@@ -49,8 +49,8 @@ describe("the route", () => {
      * without a deploy.
      */
     const fields = (ROUTE.match(/^\s{4}\w+: z\./gm) || []).length;
-    expect(fields).toBe(8);
-    for (const f of ["partyBoostEnabled", "partyBoostSeats", "partyBoostPoolReservePercent", "partyServerIdleMinutes", "savedWorldRetentionDays"]) {
+    expect(fields).toBe(7);
+    for (const f of ["partyBoostEnabled", "partyBoostSeats", "partyBoostPoolReservePercent", "savedWorldRetentionDays"]) {
       expect(ROUTE).toMatch(new RegExp(`${f}: z\\.`));
     }
     expect(ROUTE).toMatch(/freePartySlotPool: z\.number\(\)/);

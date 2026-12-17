@@ -32,8 +32,6 @@ export interface IPlatformLimits extends Document {
    * while fewer than this many pool seats are free; boosts already held stay.
    */
   partyBoostPoolReservePercent: number;
-  /** Minutes an empty party server on a hosting plan runs before it stops. */
-  partyServerIdleMinutes: number;
   /** Saved worlds nobody has played for this many days are deleted. */
   savedWorldRetentionDays: number;
   createdAt: Date;
@@ -49,7 +47,6 @@ const PlatformLimitsSchema = new Schema<IPlatformLimits>(
     partyBoostEnabled: { type: Boolean, default: false },
     partyBoostSeats: { type: Number, default: 4, min: 0, max: 64 },
     partyBoostPoolReservePercent: { type: Number, default: 20, min: 0, max: 100 },
-    partyServerIdleMinutes: { type: Number, default: 10, min: 1, max: 1440 },
     savedWorldRetentionDays: { type: Number, default: 30, min: 1, max: 3650 },
   },
   { timestamps: true }

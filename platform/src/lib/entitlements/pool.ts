@@ -45,8 +45,7 @@ export async function getPlatformLimits() {
     partyBoostEnabled?: boolean;
     partyBoostSeats?: number;
     partyBoostPoolReservePercent?: number;
-    partyServerIdleMinutes?: number;
-    savedWorldRetentionDays?: number;
+      savedWorldRetentionDays?: number;
     /* Earlier names for the free cap, read so a live document is not lost. */
     freePartyHardCap?: number;
     partyHardCap?: number;
@@ -64,7 +63,6 @@ export async function getPlatformLimits() {
     partyBoostEnabled: limits.partyBoostEnabled === true,
     partyBoostSeats: limits.partyBoostSeats ?? 4,
     partyBoostPoolReservePercent: limits.partyBoostPoolReservePercent ?? 20,
-    partyServerIdleMinutes: limits.partyServerIdleMinutes ?? 10,
     savedWorldRetentionDays: limits.savedWorldRetentionDays ?? 30,
   };
 }
@@ -186,6 +184,7 @@ export async function getPartySlotContext(opts: {
     boostCandidate: boost.candidate,
     /** Username-free id of whoever holds this party's boost. */
     boostHolderId: boost.holderId,
+    savedWorldRetentionDays: limits.savedWorldRetentionDays,
     pool: status,
   };
 }

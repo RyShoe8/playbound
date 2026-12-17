@@ -91,6 +91,7 @@ export function PartyView({
     setGame,
     setHostMode,
     setSavedWorld,
+    setKeepWorld,
     setName,
     setEdition,
   } = usePartyStore();
@@ -540,6 +541,30 @@ export function PartyView({
                     }}
                   />
                   {worldError ? <p className="mt-1 text-xs text-destructive">{worldError}</p> : null}
+                  {party.capacity?.source === "subscription" ? (
+                    <label className="mt-2 flex items-start gap-2 text-xs">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5"
+                        checked={party.keepWorld === true}
+                        disabled={worldBusy}
+                        onChange={async (e) => {
+                          setWorldBusy(true);
+                          setWorldError(await setKeepWorld(party.id, e.target.checked));
+                          setWorldBusy(false);
+                        }}
+                      />
+                      <span>
+                        Save this world
+                        {party.keepWorld ? (
+                          <span className="block text-muted-foreground">
+                            Saved to your worlds. Worlds you don&apos;t play for{" "}
+                            {party.capacity?.savedWorldRetentionDays ?? 30} days are deleted.
+                          </span>
+                        ) : null}
+                      </span>
+                    </label>
+                  ) : null}
                 </div>
               )}
 

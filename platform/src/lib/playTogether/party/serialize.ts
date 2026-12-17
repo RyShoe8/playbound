@@ -79,7 +79,10 @@ export async function partyPayloadForDoc(
      */
     getPartySlotContext({ leaderId: String(doc.leaderId), memberCount: members.length, party: capacitySource(doc) }),
   ]);
-  return serializeParty(doc, people, gameTitle, describeCapacity(slotCtx));
+  return serializeParty(doc, people, gameTitle, {
+    ...describeCapacity(slotCtx),
+    savedWorldRetentionDays: slotCtx.savedWorldRetentionDays,
+  });
 }
 
 /** Leader plus roster, deduped — the set every payload needs names and OS for. */
@@ -125,6 +128,7 @@ function serializeParty(
         holderUsername: boost?.userId ? nameById.get(String(boost.userId)) || "A subscriber" : null,
       },
     },
+    keepWorld: doc.keepWorld === true,
     leaderId,
     leaderUsername: nameById.get(leaderId) || "Player",
     name: normalizePartyName(doc.name),
@@ -428,7 +432,7 @@ export async function serializePartyDocs(
         d,
         people,
         titleBySlug.get(String(d.gameSlug)) || null,
-        describeCapacity(ctx)
+        { ...describeCapacity(ctx), savedWorldRetentionDays: ctx.savedWorldRetentionDays }
       );
     })
   );

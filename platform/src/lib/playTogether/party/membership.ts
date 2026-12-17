@@ -19,8 +19,10 @@ import { releasePartyLan } from "@/lib/virtualLan/provision";
 import { defaultHostMode, isValidHostMode, type PartyHostMode } from "@/lib/multiplayer/hostModes";
 import { requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
 import { capacitySource, getPartySlotContext } from "@/lib/entitlements/pool";
+import { subscriptionsHeldBy } from "@/lib/entitlements/subscriber";
 import { baseSeats, canSeatAnother, joinNeedsBoost } from "@/lib/entitlements/slots";
 import { claimBoost, rebalanceBoost } from "@/lib/playTogether/party/boost";
+import { allocatePartySlots, releasePartySlots } from "@/lib/dedicatedHosting/entitlement";
 import { canJoinParty, canLeaveParty, canRemoveMember, nextLeader, derivePartyStatus } from "@/lib/playTogether/partyRules";
 import { SKIP_VOICE, acceptedFriendIds, ensureLeaderMembership, findActiveLeaderParty, isMongoDuplicateKey, leaveOtherActiveParties, releaseActiveMembership, releasePartyMemberships, reserveActiveMembership, toRuleParty } from "./people";
 import { hashPartyPassword, partyPayloadForDoc } from "./serialize";
@@ -51,6 +53,12 @@ export async function createParty(opts: {
    * `leaderOs` note on the Party schema.
    */
   leaderOs?: string | null;
+  /**
+   * Run this party on the creator's hosting subscription, holding this many
+   * of its slots until the party ends. The creator must own the plan or be
+   * one of its admins. Zero or absent: free community hosting.
+   */
+  subscriptionSlots?: number | null;
 }): Promise<
   | ({ party: PartyPayload; status: 201 | 200; existing?: boolean } & PartyVoiceFollowup)
   | { error: string; status: 400 | 404 }
@@ -136,10 +144,23 @@ export async function createParty(opts: {
   // The leader occupies the first seat. Joins already consult the shared
   // pool; creation must do the same or a zero/full pool can still create
   // one-person parties and their dedicated VPS rooms.
-  const openingSeat = canSeatAnother(
-    await getPartySlotContext({ leaderId: opts.userId, memberCount: 0, fresh: true })
-  );
-  if (!openingSeat.ok) return { error: openingSeat.reason || "Party slots are full", status: 400 };
+  const wantSlots = Math.floor(Number(opts.subscriptionSlots) || 0);
+  let planSub: { subscriptionId: string } | null = null;
+  if (wantSlots > 0) {
+    const held = (await subscriptionsHeldBy([opts.userId])).get(opts.userId);
+    if (!held) return { error: "You need an active PlayBound Hosting subscription to host a party on your slots", status: 400 };
+    const free = Math.max(0, held.slotCapacity - held.allocatedSlots);
+    if (wantSlots > free) {
+      return { error: `Not enough free slots: this party needs ${wantSlots} and ${free} ${free === 1 ? "is" : "are"} free.`, status: 400 };
+    }
+    planSub = held;
+  } else {
+    // The plan covers the leader's own seat; only a community party needs the pool.
+    const openingSeat = canSeatAnother(
+      await getPartySlotContext({ leaderId: opts.userId, memberCount: 0, fresh: true })
+    );
+    if (!openingSeat.ok) return { error: openingSeat.reason || "Party slots are full", status: 400 };
+  }
 
   const now = new Date();
   const partyObjectId = new Types.ObjectId();
@@ -221,6 +242,17 @@ export async function createParty(opts: {
   }
 
   const createdId = String(doc._id);
+  if (planSub) {
+    const held = await allocatePartySlots(planSub.subscriptionId, createdId, wantSlots);
+    if (held.ok) {
+      // The party's own size limit has to fit what the plan seats.
+      await Party.updateOne({ _id: doc._id, maxSize: { $lt: wantSlots } }, { $set: { maxSize: Math.min(wantSlots, PARTY_STRUCTURAL_MAX) } });
+      doc = (await Party.findById(doc._id)) ?? doc;
+    } else {
+      // Lost a race for the last slots: the party still exists, on community hosting.
+      console.warn(`[party] ${createdId} could not hold plan slots: ${held.error}`);
+    }
+  }
   try {
     await setPresenceParty(opts.userId, {
       partyId: createdId,
@@ -605,6 +637,7 @@ export async function leaveParty(
       userId,
       reason: "empty",
     });
+    await releasePartySlots(partyId).catch((err) => console.warn(`[party] slot release for ${partyId}:`, err instanceof Error ? err.message : err));
   } else {
     await rebalanceBoost(partyId);
   }

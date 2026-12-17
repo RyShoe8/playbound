@@ -316,6 +316,12 @@ const PartySchema = new Schema(
     subscriptionId: { type: Schema.Types.ObjectId, ref: "DedicatedSubscription", default: null },
     subscriptionServerId: { type: Schema.Types.ObjectId, ref: "CommunityServer", default: null },
     subscriptionSlots: { type: Number, default: 0, min: 0 },
+    /*
+     * Opt-in: keep this party's world in the leader's saved worlds. Parties on
+     * a hosting plan do not keep worlds unless the leader asks; community
+     * parties keep the existing automatic behaviour.
+     */
+    keepWorld: { type: Boolean, default: false },
 
     /*
      * Party Boost held by this party. Claimed only when a join needs one of its
@@ -481,6 +487,7 @@ export type PartyDoc = {
   subscriptionId?: Types.ObjectId | null;
   subscriptionServerId?: Types.ObjectId | null;
   subscriptionSlots?: number;
+  keepWorld?: boolean;
   boost?: {
     userId: Types.ObjectId;
     subscriptionId: Types.ObjectId;

@@ -67,7 +67,6 @@ export default async function ConnectPartiesPage() {
             partyBoostEnabled: limits.partyBoostEnabled,
             partyBoostSeats: limits.partyBoostSeats,
             partyBoostPoolReservePercent: limits.partyBoostPoolReservePercent,
-            partyServerIdleMinutes: limits.partyServerIdleMinutes,
             savedWorldRetentionDays: limits.savedWorldRetentionDays,
           }}
           initialUsage={usage}

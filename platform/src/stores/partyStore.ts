@@ -65,6 +65,7 @@ interface PartyState {
   setHostMode: (partyId: string, hostMode: string) => Promise<void>;
   /** Pick the saved world a PlayBound server runs; null = new world. Returns an error message. */
   setSavedWorld: (partyId: string, worldId: string | null) => Promise<string | null>;
+  setKeepWorld: (partyId: string, keep: boolean) => Promise<string | null>;
   setPublicServer: (
     partyId: string,
     server: {
@@ -632,6 +633,23 @@ export const usePartyStore = create<PartyState>((set, get) => ({
     } catch (err) {
       console.error("Failed to set saved world", err);
       return "Could not change the world";
+    }
+  },
+
+  setKeepWorld: async (partyId, keep) => {
+    try {
+      const res = await fetch(`/api/parties/${partyId}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ keepWorld: keep }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return data.error || "Could not change that setting";
+      set((s) => ({ activeParty: applyPartyUpdate(s.activeParty, data.party) }));
+      return null;
+    } catch (err) {
+      console.error("Failed to set keep world", err);
+      return "Could not change that setting";
     }
   },
 

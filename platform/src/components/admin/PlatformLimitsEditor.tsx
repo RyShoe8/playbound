@@ -17,7 +17,6 @@ type Limits = {
   partyBoostEnabled?: boolean;
   partyBoostSeats?: number;
   partyBoostPoolReservePercent?: number;
-  partyServerIdleMinutes?: number;
   savedWorldRetentionDays?: number;
 };
 
@@ -164,19 +163,6 @@ export function PlatformLimitsEditor({
             max={100}
             value={limits.partyBoostPoolReservePercent ?? 20}
             onChange={(e) => set("partyBoostPoolReservePercent", Number(e.target.value))}
-            className="w-40 rounded-lg border border-border bg-background px-3 py-2"
-          />
-        </Field>
-
-        <Field
-          label="Empty party server shutdown (minutes)"
-          hint="A party server running on a hosting subscription's slots stops after it has been empty this long, and its slots go back to the plan."
-        >
-          <input
-            type="number"
-            min={1}
-            value={limits.partyServerIdleMinutes ?? 10}
-            onChange={(e) => set("partyServerIdleMinutes", Number(e.target.value))}
             className="w-40 rounded-lg border border-border bg-background px-3 py-2"
           />
         </Field>
