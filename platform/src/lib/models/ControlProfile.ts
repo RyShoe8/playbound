@@ -31,8 +31,9 @@ const ControlProfileActionSchema = new Schema(
     output: {
       type: new Schema(
         {
-          type: { type: String, enum: ["key", "mouseButton"], required: true },
+          type: { type: String, enum: ["key", "mouseButton", "mouseWheel"], required: true },
           /** Required when type is "key" — a name from launcher/services/inputEngine/vkCodes.js (e.g. "W", "Space"). */
+          delta: { type: Number, enum: [-120, 120] },
           vk: { type: String, default: null },
           /** Required when type is "mouseButton". */
           button: { type: String, enum: ["left", "right", "middle"], default: null },
@@ -96,6 +97,7 @@ const ControlProfileSchema = new Schema(
     contexts: { type: [ControlProfileContextSchema], default: [] },
     stickMouseSettings: { type: StickMouseSettingsSchema, default: () => ({}) },
 
+    supplementsNativePad: { type: Boolean },
     testedControllers: { type: [String], default: [] },
     antiCheatCompatibility: {
       type: String,

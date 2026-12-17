@@ -43,6 +43,30 @@ describe("controlProfileSchema", () => {
     expect(result.status).toBe("testing");
     expect(result.stickMouseSettings?.enabled).toBe(false);
   });
+  it.each(["visual-pinball-x", "holocure"])("keeps native input active for %s", slug => {
+    const raw = readFileSync(join(process.cwd(), "../launcher/services/inputEngine/profiles", slug + ".json"), "utf8");
+    expect(controlProfileSchema.parse(JSON.parse(raw)).supplementsNativePad).toBe(true);
+  });
+
+  it("accepts one wheel notch per press in either direction", () => {
+    const check = (delta?: number) => controlProfileSchema.safeParse({ ...baseProfile(),
+      actions: [{ id: "interact", label: "Scroll", output: { type: "mouseWheel", delta } }] }).success;
+    expect(check(120)).toBe(true);
+    expect(check(-120)).toBe(true);
+    expect(check()).toBe(false);
+    expect(check(0)).toBe(false);
+    expect(check(999)).toBe(false);
+  });
+
+  it("rejects unreachable layers and ambiguous actions", () => {
+    const p = baseProfile();
+    const layer = { name: "Shift", trigger: "LB", bindings: p.bindings };
+    for (const contexts of [[layer, layer], [{ ...layer, trigger: "RT" }], [{ ...layer, trigger: "LEFT_UP" }]]) {
+      expect(controlProfileSchema.safeParse({ ...p, contexts }).success).toBe(false);
+    }
+    expect(controlProfileSchema.safeParse({ ...p, actions: [...p.actions, ...p.actions] }).success).toBe(false);
+  });
+
   it("accepts a minimal valid profile", () => {
     const result = controlProfileSchema.safeParse(baseProfile());
     expect(result.success).toBe(true);

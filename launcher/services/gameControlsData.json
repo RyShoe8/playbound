@@ -10625,6 +10625,7 @@
           }
         ],
         "notes": "Keep Enable Joystick off. Move with the left stick and aim with the right. R2 attacks or clicks menus, L2 uses alt fire. Cross jumps, Circle crouches, Square interacts, Triangle selects saber. L1 uses Force, R1 cycles stance. D-pad up/down changes powers, left/right changes weapons.",
+        "sourceUrl": "https://playbound.club/api/launcher/control-profile/star-wars-jedi-knight-ii",
         "sourceLabel": "PlayBound Controls — Jedi Outcast 1.0.0"
       }
     ]

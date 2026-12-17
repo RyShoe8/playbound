@@ -12,11 +12,15 @@ import { PHYSICAL_BUTTON_NAMES, VK_NAMES, MOUSE_BUTTON_NAMES } from "./vocab";
 
 const actionOutputSchema = z
   .object({
-    type: z.enum(["key", "mouseButton"]),
+    type: z.enum(["key", "mouseButton", "mouseWheel"]),
+    delta: z.union([z.literal(120), z.literal(-120)]).nullish(),
     vk: z.enum(VK_NAMES).nullable().optional(),
     button: z.enum(MOUSE_BUTTON_NAMES).nullable().optional(),
   })
   .superRefine((val, ctx) => {
+    if (val.type === "mouseWheel" && !val.delta) {
+      ctx.addIssue({ code: "custom", message: "Select a wheel direction", path: ["delta"] });
+    }
     if (val.type === "key" && !val.vk) {
       ctx.addIssue({ code: "custom", message: "A key output needs a vk name", path: ["vk"] });
     }
@@ -75,6 +79,7 @@ export const controlProfileSchema = z
     // that omits this entirely — no need for a fabricated empty object here.
     stickMouseSettings: stickMouseSettingsSchema.optional(),
 
+    supplementsNativePad: z.boolean().optional(),
     testedControllers: z.array(z.string().trim().max(80)).max(20).default([]),
     antiCheatCompatibility: z.enum(["verified", "unknown", "incompatible"]).default("unknown"),
     status: z.enum(["draft", "testing", "verified"]).default("draft"),
@@ -86,6 +91,18 @@ export const controlProfileSchema = z
   })
   .superRefine((val, ctx) => {
     const actionIds = new Set(val.actions.map((a) => a.id));
+
+    if (actionIds.size !== val.actions.length) {
+      ctx.addIssue({ code: "custom", message: "Action IDs must be unique", path: ["actions"] });
+    }
+    const triggers = new Set<string>();
+    val.contexts.forEach(({ trigger }, i) => {
+      // The engine checks a button bit for layers. Analog axes have no bit.
+      if (trigger.startsWith("LEFT_") || trigger === "LT" || trigger === "RT" || triggers.has(trigger)) {
+        ctx.addIssue({ code: "custom", message: "Use a distinct digital button for each layer", path: ["contexts", i, "trigger"] });
+      }
+      triggers.add(trigger);
+    });
 
     // A binding pointing at an action that doesn't exist is silently
     // unreachable in the launcher — better to reject it at save time than

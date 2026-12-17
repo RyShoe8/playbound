@@ -6,7 +6,7 @@
   "platform": "windows",
   "inputStrategy": "keyboard_mouse",
   "supplementsNativePad": true,
-  "status": "testing",
+  "status": "verified",
   "antiCheatCompatibility": "verified",
   "testedControllers": [],
   "notes": "VPX 10.8.0 sees XInput triggers as axes, not buttons. LT and RT synthesize its default left/right Shift flipper keys. Native XInput stays active for X nudge and right-stick analog plunger.",
