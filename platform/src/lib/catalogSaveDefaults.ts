@@ -9,6 +9,21 @@ const manifest = "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest
 // an installer, modify a cached seed or replace an admin's platform choices.
 export function withSaveDefaults(slug: string, recipe: LauncherInstall): LauncherInstall {
   if (!recipe.enabled || !recipe.kind) return recipe;
+  if (slug === "castlevania-revamped" || slug === "unfortunate-spacemen") {
+    if (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes, "saves"))) return recipe;
+    const simon = slug === "castlevania-revamped";
+    if (simon ? recipe.kind !== "direct-zip" ||
+        recipe.url !== "https://archive.org/download/castlevania-revamped/Castlevania%20ReVamped%20%28Windows%29.zip"
+      : recipe.kind !== "external" || (recipe.steamAppId && String(recipe.steamAppId) !== "408900") ||
+        (recipe.url ? !/^(?:https:\/\/store\.steampowered\.com\/app\/408900(?:[/?#]|$)|steam:\/\/(?:run|install|rungameid)\/408900$)/i.test(recipe.url)
+          : String(recipe.steamAppId) !== "408900")) return recipe;
+    const notice = simon
+      ? "Windows only. Link Simon0.sav, Simon1.sav, Simon2.sav or SimonRush.sav. Original saves work only on the PC that created them. Recovery exports a copy. Close the game and keep your current file before replacing it. Performance Edition UNI files are separate."
+      : "Windows only. Choose PlayerProgression_<SteamID64>.sav for the active Steam account in UnfortunateSpacemen/Saved/SaveGames. Only matching Unreal saves qualify. Steam manages XP and rank. Recovery exports a separate copy. Keep your original before replacing it with the game closed.";
+    const rule = { path: { directory: { requires: "picked-world" as const, game: slug }, notice },
+      verified: "Windows file selection and isolated export tested with fixtures. No gameplay verification." } as const;
+    return { ...recipe, fixes: { ...recipe.fixes, saves: { win32: rule } } };
+  }
   const legacy = slug === "grand-theft-auto-v-legacy";
   const shock = slug === "shock-troopers";
   if (shock && (recipe.kind !== "external" ||

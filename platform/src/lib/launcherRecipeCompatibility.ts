@@ -7,7 +7,9 @@ export function installerRecipeForClient(recipe: LauncherInstall, request: Reque
   const picker = params.get("worldPicker");
   if (recipe.fixes?.saves && Object.values(recipe.fixes.saves).some(value => {
     const dir = value?.path?.directory;
-    if (dir?.requires !== "picked-world" || picker === "3") return false;
+    if (dir?.requires !== "picked-world" || picker === "4") return false;
+    if (dir.game === "castlevania-revamped" || dir.game === "unfortunate-spacemen") return true;
+    if (picker === "3") return false;
     return dir.game === "shock-troopers" || picker !== "2" &&
       (picker !== "1" || dir.game === "grand-theft-auto-v-legacy");
   })) {

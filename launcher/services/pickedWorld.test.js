@@ -44,7 +44,7 @@ async function fixture(t, slug) {
       const files={};
       for(const name of await fs.readdir(src))files[name]=(await fs.readFile(path.join(src,name))).toString("base64");
       assert.equal(Object.keys(files).length,2);
-      assert.ok(Object.keys(files).every(k=>k===".playbound-snapshot.json" || /^world\.(json|ftgd|story|xml)$/.test(k)));
+      assert.ok(Object.keys(files).every(k=>k===".playbound-snapshot.json" || /^world\.(json|ftgd|story|xml|sav|simon[0-3])$/.test(k)));
       for (const bytes of Object.values(files)) {
         assert.ok(!Buffer.from(bytes,"base64").includes("SIBLING_SECRET"));
         assert.ok(!Buffer.from(bytes,"base64").includes(path.basename(file)));
@@ -59,6 +59,51 @@ async function fixture(t, slug) {
   const ops=createSaveOperations({saveData,cloudSaves,contextFor:()=>context,worldPicker:picker,
     loadSettings:()=>structuredClone(settings),saveSettings:s=>{settings=s;}});
   return {ops,file,root,picker,remotes,switchUser:()=>{settings.launcherToken="second";}};
+}
+
+for (const slug of ["castlevania-revamped","unfortunate-spacemen"]) {
+  test(slug + " limits automatic backup to a linked file and recovers separately",async t=>{
+    const {root,picker,ops}=await fixture(t,slug);
+    const simon=slug==="castlevania-revamped";
+    const dir=path.join(root,"profile");
+    await fs.mkdir(dir);
+    picker.saveDir=()=>dir;
+    const choose=()=>ops.choose(slug,"official","pick");
+    picker.steamOwner=()=>"123";
+    const name=simon?"Simon2.sav":"PlayerProgression_76561197960265851.sav";
+    const file=path.join(dir,name);
+    picker.pick=async()=>path.join(root,name);
+    await assert.rejects(choose(),/save folder/);
+    if (!simon) {
+      picker.pick=async()=>path.join(dir,"PlayerProgression_76561197960265852.sav");
+      await assert.rejects(choose(),/Steam account/);
+    }
+    for (const bad of simon?["Castlevania_Options.sav","UNI_Simon2.sav","Simon3.sav"]:["Settings.sav","Credentials.sav","game.ini"]) {
+      picker.pick=async()=>path.join(dir,bad);
+      await assert.rejects(choose());
+    }
+    picker.pick=async()=>file;
+    await fs.writeFile(file, "bad");
+    await assert.rejects(choose());
+    const bytes=(simon?"Simon":"GVAS").padEnd(500,"x");
+    await fs.writeFile(file,bytes);
+    await fs.writeFile(path.join(dir,"Other.sav"),"SIBLING_SECRET");
+    await choose();
+    await ops.captureLaunch(slug);
+    assert.equal((await ops.afterPlay(slug)).cloudStatus,"uploaded");
+    await fs.writeFile(file,"current");
+    picker.destination=async()=>dir;
+    const result=await ops.download(slug);
+    assert.equal(path.basename(result.copyName),name);
+    assert.equal(await fs.readFile(path.join(dir,result.copyName),"utf8"),bytes);
+    if (!simon) {
+      await ops.captureLaunch(slug);
+      picker.steamOwner=()=>"124";
+      await assert.rejects(ops.afterPlay(slug),/Account or world changed/);
+      assert.equal((await ops.list(slug)).world.name,null);
+    }
+    assert.equal(await fs.readFile(file,"utf8"),"current");
+  });
 }
 
 test("GOG Shock Troopers requires progress and exports to a new folder",async t=>{

@@ -12,6 +12,24 @@ test.each(["freetrain","openciv3"])("%s requires explicit file selection and hid
   });
   expect(withSaveDefaults(slug,{enabled:true,kind:"external",fixes:{saves:false}}).fixes?.saves).toBe(false);
 });
+test.each([
+  ["castlevania-revamped","https://archive.org/download/castlevania-revamped/Castlevania%20ReVamped%20%28Windows%29.zip"],
+  ["unfortunate-spacemen","steam://run/408900"],
+])("%s needs the Windows file picker v4 and a matching release", (slug,url) => {
+  const source = {enabled:true, kind: slug === "castlevania-revamped" ? "direct-zip" as const : "external" as const, url};
+  const result = withSaveDefaults(slug,source);
+  expect(launchFixesSchema.safeParse(result.fixes).success).toBe(true);
+  expect(withSaveDefaults(slug,{...source,url:url+"9"})).toMatchObject({url:url+"9"});
+  expect(withSaveDefaults(slug,{...source,url:url+"9"}).fixes).toBeUndefined();
+  expect(withSaveDefaults(slug,{...source,fixes:{saves:false}}).fixes?.saves).toBe(false);
+  for (const version of [1,2,3,4]) {
+    const req = new Request("https://playbound.club/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker="+version);
+    const saves=installerRecipeForClient(result,req).fixes?.saves;
+    if (version === 4) expect(saves).toMatchObject({win32:{path:{directory:{game:slug}}}});
+    else expect(saves).toBeUndefined();
+  }
+});
+
 test("Legacy Story Mode needs the second picker on Windows",()=>{
   const recipe = withSaveDefaults("grand-theft-auto-v-legacy",{enabled:true,kind:"external"});
   expect(launchFixesSchema.safeParse(recipe.fixes).success).toBe(true);

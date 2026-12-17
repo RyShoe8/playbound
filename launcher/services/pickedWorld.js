@@ -8,7 +8,11 @@ const { createHash, randomUUID } = require("node:crypto");
 const { createSaveData } = require("./SaveData");
 const legacy = "grand-theft-auto-v-legacy";
 const shock = "shock-troopers";
-const formats = { [shock]: ["xml"], [legacy]: ["story"], freetrain: ["ftgd", "ftgt"], openciv3: ["json"] };
+const vampire = "castlevania-revamped";
+const spacemen = "unfortunate-spacemen";
+// File names from objGame/Create_0.gml. Do not mix in options or portable UNI files.
+const slots = ["Simon0.sav", "Simon1.sav", "Simon2.sav", "SimonRush.sav"];
+const formats = { [vampire]: slots.map((_, i) => "simon" + i), [spacemen]: ["sav"], [shock]: ["xml"], [legacy]: ["story"], freetrain: ["ftgd", "ftgt"], openciv3: ["json"] };
 const hash = text => createHash("sha256").update(text).digest("hex").slice(0,24);
 const slotId = (edition, slot) => "world-" + hash(edition) + "-" + slot;
 const maxBytes = 64 * 1024 * 1024;
@@ -23,7 +27,20 @@ async function verifyDirectory(dir) {
 }
 
 async function readWorld(slug, file, metadataOnly = false, profiles, staged = false) {
-  const ext = slug === legacy ? "story" : path.extname(file).slice(1).toLowerCase();
+  let ext = slug === legacy ? "story" : path.extname(file).slice(1).toLowerCase();
+  if (slug === vampire || slug === spacemen) {
+    const name = path.basename(file);
+    if (staged ? name !== "world." + ext : !profiles || !path.isAbsolute(profiles) ||
+        path.relative(profiles, path.dirname(file)) !== "")
+      throw new Error("Choose a file directly inside the game's save folder.");
+    if (!staged && slug === vampire) {
+      const index = slots.findIndex(slot => slot.toLowerCase() === name.toLowerCase());
+      if (index < 0) throw new Error("Choose an original Simon save, excluding settings and UNI files.");
+      ext = formats[vampire][index];
+    }
+    if (slug === spacemen && /config|settings|preferences|credentials|token/i.test(name))
+      throw new Error("Select a game save instead of a settings file.");
+  }
   if (slug === legacy) {
     const profile = path.dirname(file);
     if (staged ? path.basename(file) !== "world.story" :
@@ -62,6 +79,9 @@ async function readWorld(slug, file, metadataOnly = false, profiles, staged = fa
     check(await fs.lstat(file));
   } finally { await handle.close(); }
 
+  if (slug === vampire && bytes.length < 32) throw new Error("Incomplete Simon save.");
+  if (slug === spacemen && (bytes.length < 32 || bytes.toString("latin1", 0, 4) !== "GVAS"))
+    throw new Error("Select a standard Unreal save from Unfortunate Spacemen.");
   if (slug === shock) {
     // GOG client 49845890570543093 syncs shocktro. Require game progress
     // keys documented at videogames.supertran.net/2019/01/shock-troopers-pc-2016.html.
@@ -92,18 +112,19 @@ async function readWorld(slug, file, metadataOnly = false, profiles, staged = fa
 
 function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPicker, locations, saveData, cloudSaves, openPath }, createOperations) {
   const launches = new Map();
-  const rootFor = slug => slug === shock ? worldPicker.shockDir?.() : slug === legacy ? worldPicker.profiles() : undefined;
+  const rootFor = slug => slug === vampire || slug === spacemen ? worldPicker.saveDir?.(slug) : slug === shock ? worldPicker.shockDir?.() : slug === legacy ? worldPicker.profiles() : undefined;
   function binding(slug, edition, context) {
-    if (((slug === legacy || slug === shock) && edition !== "official") || !Object.hasOwn(formats, slug)) return null;
+    if (((slug === legacy || slug === shock || slug === vampire || slug === spacemen) && edition !== "official") || !Object.hasOwn(formats, slug)) return null;
     const rule = locations.saveRuleFor(slug, context || contextFor(slug, edition));
     if (rule?.path?.directory?.requires !== "picked-world" || rule.path.directory.game !== slug || !rule.verified) return null;
     const settings = loadSettings();
     const account = hash(settings.launcherToken || "offline");
-    const key = hash(JSON.stringify([account, slug, edition]));
+    const owner = slug === spacemen ? worldPicker.steamOwner?.() : null;
+    const key = hash(JSON.stringify(owner ? [account, slug, edition, owner] : [account, slug, edition]));
     const saved = settings.worldPicks?.[key] || {};
     const slot = saved.slot || 1;
     const file = saved.files?.[slot] || null;
-    return { key, slot, file, account, notice:rule.path.notice };
+    return { key, slot, file, account, owner, notice:rule.path.notice };
   }
   function current(slug, edition, selected) {
     const now = binding(slug, edition);
@@ -115,8 +136,13 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     if (!selected) throw new Error("World selection unavailable.");
     let file;
     if (action === "pick") {
-      file = await worldPicker.pick(formats[slug], rootFor(slug));
+      file = await worldPicker.pick(slug === vampire ? ["sav"] : formats[slug], rootFor(slug), slug);
       if (!file) return {status:"cancelled"};
+      if (slug === spacemen) {
+        const match = /^PlayerProgression_(\d{17})\.sav$/i.exec(path.basename(file));
+        if (!selected.owner || !match || require("./steamAccountSaves").accountIdFromSteamId64(match[1]) !== selected.owner)
+          throw new Error("Select PlayerProgression_<your SteamID64>.sav for your current Steam account. Other formats cannot be linked.");
+      }
       await readWorld(slug, file, false, rootFor(slug));
     } else if (action !== "unlink" && ![1,2,3,4,5].includes(action)) {
       throw new Error("Invalid world slot.");
@@ -141,7 +167,9 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
 
   async function run(method, slug, edition, selected, args) {
     const { account, slot, file } = selected;
-    const scope = slotId(edition, slot);
+    if (slug === spacemen && !selected.owner)
+      throw new Error("Sign in to Steam on this PC before managing Unfortunate Spacemen saves.");
+    const scope = slotId(slug === spacemen ? edition + ":" + selected.owner : edition, slot);
     const data = createSaveData({snapshotRoot:saveData.gameRoot(slug,"picked-" + account)});
     const assertCurrent = () => current(slug, edition, selected);
     const capture = ["snapshot","upload","afterPlay"].includes(method);
@@ -181,6 +209,13 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
         if (!folder) return {status:"cancelled"};
         await verifyDirectory(folder);
         assertCurrent();
+        if (slug === vampire || slug === spacemen) {
+          const name = slug === vampire ? slots[formats[vampire].indexOf(restored.ext)] : "PlayerProgression_" + (76561197960265728n + BigInt(selected.owner)) + ".sav";
+          const dir = await fs.mkdtemp(path.join(folder, "PlayBound-" + slug + "-"));
+          assertCurrent();
+          await fs.writeFile(path.join(dir, name), restored.bytes, {flag:"wx", mode:0o600});
+          return {...result, copyName:path.join(path.basename(dir), name)};
+        }
         const name = slug === shock ? "UserDefault.xml" : slug === legacy ? "SGTA50000" : slug + "-slot-" + slot + "-" + randomUUID().slice(0,8) + "." + restored.ext;
         if (slug === legacy || slug === shock) {
           // Export in a new subdirectory, never directly into a live slot.

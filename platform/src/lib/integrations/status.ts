@@ -152,7 +152,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   systems.cloudSaves = !desktop
     ? e("na", "Not a desktop install")
     : enhancementKeys.has("cloud_saves")
-      ? e("live", "Save location known; launcher backs saves up", "fixes.saves / launcher saveLocations")
+      ? e("live", slug === "castlevania-revamped"
+        ? "Windows file picker. Original Simon saves recover on the same PC only. Recovery exports a separate copy."
+        : slug === "unfortunate-spacemen"
+          ? "Windows file picker for a matching SteamID64 progression slot. Steam manages XP and rank. Verify the installed file format."
+          : "Save location known; launcher backs saves up", "fixes.saves / launcher saveLocations")
       : exclusion
         ? e("na", exclusion, "cloud-save-rollout-inventory")
         : e("todo", saveReviewNote(slug), "fixes.saves");

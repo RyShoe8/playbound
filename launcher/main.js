@@ -1916,7 +1916,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=3`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=4`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2336,7 +2336,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=3`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=4`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -12231,7 +12231,19 @@ const saveOperations = require("./services/saveOperations").createSaveOperations
     tempDir: () => app.getPath("temp"),
     profiles: () => path.join(app.getPath("documents"), "Rockstar Games", "GTA V", "Profiles"),
     shockDir: () => process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA,"shocktro"),
-    async pick(extensions, defaultPath) {
+    steamOwner: () => {
+      try { return require("./services/steamAccountSaves").captureSteamAccount()?.accountId || null; }
+      catch { return null; }
+    },
+    saveDir: slug => process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA,
+      slug === "castlevania-revamped" ? "Castlevania_ReVamped" : "UnfortunateSpacemen/Saved/SaveGames"),
+    async pick(extensions, defaultPath, slug) {
+      if (extensions.includes("sav")) {
+        const title = slug === "castlevania-revamped" ? "Choose an original Simon save from this PC" : "Choose your Unfortunate Spacemen save";
+        const result = await dialog.showOpenDialog(win, { title, properties: ["openFile"], defaultPath,
+          filters: [{ name: "Game saves", extensions }] });
+        return result.canceled ? null : result.filePaths[0];
+      }
       const result = await dialog.showOpenDialog(win, {
         title: extensions.includes("xml") ? "Choose your Shock Troopers UserDefault.xml" : defaultPath ? "Choose a GTA V Legacy Story Mode save (SGTA50000 to SGTA50015)" : "Choose the saved world to back up",
         properties: ["openFile"], defaultPath,

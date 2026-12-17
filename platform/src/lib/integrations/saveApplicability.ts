@@ -105,6 +105,13 @@ const sessionOnly = new Set([
 // These games still need work. Never use these notes to infer support or
 // bypass a missing file rule. Reviewed against the catalog builds only.
 const saveReviewNotes = new Map<string, string>([
+  ["1942", "RetroDNA saves high scores on disk. Identify a score-only file or delta for the installed Amiga version. Never upload the original disk image."],
+  ["defilade", "Check the installed build and Frontline resume file after quitting to the menu. Do not assume all modes save mid-match."],
+  ["poco", "Look under LocalLow/Micah Boursier for the current Windows build. Confirm the game-specific subfolder and progress files before linking. Exclude other titles and Unity logs."],
+  ["verde-station", "Check VerdeStation.exe for resume points after relaunch. Verify whether progress persists separately from Unity settings."],
+  ["shooting-game-kari", "Check ShootingGameKari.exe for persistent score and unlock files. Keep the Steam release separate from the older game with the same name."],
+  ["monday-night-combat", "HostileGame/Config holds settings. Verify Blitz unlocks and the current Steam profile before including any progress files."],
+  ["drift-legends-2", "Verify the Steam 3664010 garage and career writer. Do not reuse the first game or mobile profile paths."],
   ["alpha-mission-ii", "Verify progress files for GOG 1630900859. The alpham2.zip arcade set uses separate FinalBurn Neo memory."],
   ["garou-mark-of-the-wolves", "Check the current Code Mystics build under %LOCALAPPDATA%/garou. Keep older DotEmu files and the garou.zip arcade save separate."],
   ["hindstrike-homebrew-retroarch", "Confirm whether the selected SNES release writes battery-backed saves. Emulator save states are separate."],
