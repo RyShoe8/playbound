@@ -1,4 +1,95 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review-20261216-webp-galleries",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "a-10-flight-simulator",
+      "expected": {
+        "screenshots": [
+          "https://playbound.club/games/a-10-flight-simulator/hangar.jpg",
+          "https://playbound.club/games/a-10-flight-simulator/flight-training.jpg",
+          "https://playbound.club/games/a-10-flight-simulator/title-screen.jpg"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://playbound.club/games/a-10-flight-simulator/hangar.webp",
+          "https://playbound.club/games/a-10-flight-simulator/flight-training.webp",
+          "https://playbound.club/games/a-10-flight-simulator/title-screen.webp"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "next-gen-chess",
+      "expected": {
+        "screenshots": [
+          "https://playbound.club/games/next-gen-chess/opening-history.jpg",
+          "https://playbound.club/games/next-gen-chess/move-guide.jpg",
+          "https://playbound.club/games/next-gen-chess/board-editor.jpg"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://playbound.club/games/next-gen-chess/opening-history.webp",
+          "https://playbound.club/games/next-gen-chess/move-guide.webp",
+          "https://playbound.club/games/next-gen-chess/board-editor.webp"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "property-rush",
+      "expected": {
+        "screenshots": [
+          "https://playboardit.com/play/highroad/board.webp",
+          "https://playboardit.com/play/highroad/lobby.webp",
+          "https://playbound.club/games/property-rush/cairo-auction.jpg"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://playboardit.com/play/highroad/board.webp",
+          "https://playboardit.com/play/highroad/lobby.webp",
+          "https://playbound.club/games/property-rush/cairo-auction.webp"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "grid-leader",
+      "expected": {
+        "screenshots": [
+          "https://playbound.club/games/grid-leader/race120.png",
+          "https://playbound.club/games/grid-leader/race875.png",
+          "https://playbound.club/games/grid-leader/qualify1700.png"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://playbound.club/games/grid-leader/race120.webp",
+          "https://playbound.club/games/grid-leader/race875.webp",
+          "https://playbound.club/games/grid-leader/qualify1700.webp"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "skylance",
+      "expected": {
+        "screenshots": [
+          "https://wiki.neo-source.com/games/previews/skylance.png",
+          "https://playbound.club/games/skylance/v2-overflight.jpg",
+          "https://wiki.neo-source.com/games/titles/skylance.png"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://wiki.neo-source.com/games/previews/skylance.png",
+          "https://playbound.club/games/skylance/v2-overflight.webp",
+          "https://wiki.neo-source.com/games/titles/skylance.png"
+        ]
+      }
+    }
+  ]
 }
