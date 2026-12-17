@@ -13,7 +13,8 @@ const spacemen = "unfortunate-spacemen";
 // File names from objGame/Create_0.gml. Do not mix in options or portable UNI files.
 const slots = ["Simon0.sav", "Simon1.sav", "Simon2.sav", "SimonRush.sav"];
 const folders = require("./worldFolders");
-const formats = { ...Object.fromEntries(folders.games.map(id => [id, ["pbworld"]])), [vampire]: slots.map((_, i) => "simon" + i), [spacemen]: ["sav"], [shock]: ["xml"], [legacy]: ["story"], freetrain: ["ftgd", "ftgt"], openciv3: ["json"] };
+const campaign = require("./campaignSlots");
+const formats = { ...campaign.formats, ...Object.fromEntries(folders.games.map(id => [id, ["pbworld"]])), [vampire]: slots.map((_, i) => "simon" + i), [spacemen]: ["sav"], [shock]: ["xml"], [legacy]: ["story"], freetrain: ["ftgd", "ftgt"], openciv3: ["json"] };
 const hash = text => createHash("sha256").update(text).digest("hex").slice(0,24);
 const slotId = (edition, slot) => "world-" + hash(edition) + "-" + slot;
 const maxBytes = 64 * 1024 * 1024;
@@ -28,7 +29,12 @@ async function verifyDirectory(dir) {
 }
 
 async function readWorld(slug, file, metadataOnly = false, profiles, staged = false) {
+  const special = Object.hasOwn(campaign.formats,slug);
   let ext = slug === legacy ? "story" : path.extname(file).slice(1).toLowerCase();
+  if (special) {
+    if (!staged) ext = await campaign.identify(slug,file,profiles,verifyDirectory);
+    else if (path.basename(file)!=="world."+ext) throw new Error("Invalid backup name.");
+  }
   if (slug === vampire || slug === spacemen) {
     const name = path.basename(file);
     if (staged ? name !== "world." + ext : !profiles || !path.isAbsolute(profiles) ||
@@ -108,14 +114,14 @@ async function readWorld(slug, file, metadataOnly = false, profiles, staged = fa
         ![map.tiles, value.players, value.unitPrototypes].every(a => Array.isArray(a) && a.length && a[0] && typeof a[0] === "object"))
       throw new Error("Choose an OpenCiv3 game save, not a rules or settings file.");
   }
-  return { ext, bytes, mtime: initial.mtime };
+  return { ext, bytes:special ? campaign.project(slug,bytes,staged) : bytes, mtime: initial.mtime };
 }
 
 function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPicker, locations, saveData, cloudSaves, openPath }, createOperations) {
   const launches = new Map();
-  const rootFor = slug => slug === vampire || slug === spacemen ? worldPicker.saveDir?.(slug) : slug === shock ? worldPicker.shockDir?.() : slug === legacy ? worldPicker.profiles() : undefined;
+  const rootFor = slug => slug === campaign.wings ? contextFor(slug,"official").installDir : slug === campaign.norco || slug === vampire || slug === spacemen ? worldPicker.saveDir?.(slug) : slug === shock ? worldPicker.shockDir?.() : slug === legacy ? worldPicker.profiles() : undefined;
   function binding(slug, edition, context) {
-    if (((slug === legacy || slug === shock || slug === vampire || slug === spacemen) && edition !== "official") || !Object.hasOwn(formats, slug)) return null;
+    if (((Object.hasOwn(campaign.formats,slug) || slug === legacy || slug === shock || slug === vampire || slug === spacemen) && edition !== "official") || !Object.hasOwn(formats, slug)) return null;
     const rule = locations.saveRuleFor(slug, context || contextFor(slug, edition));
     if (rule?.path?.directory?.requires !== "picked-world" || rule.path.directory.game !== slug || !rule.verified) return null;
     const settings = loadSettings();
@@ -132,6 +138,11 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     if (!now || now.key !== selected.key || now.slot !== selected.slot || now.file !== selected.file)
       throw new Error("Account or world changed. Reopen Cloud Saves.");
   }
+  async function isFolder(slug,file) {
+    if (slug!==campaign.norco) return folders.supports(slug);
+    await campaign.identify(slug,file,rootFor(slug),verifyDirectory);
+    return (await fs.lstat(file)).isDirectory();
+  }
   async function choose(slug, edition, action) {
     const selected = binding(slug, edition);
     if (!selected) throw new Error("World selection unavailable.");
@@ -144,7 +155,7 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
         if (!selected.owner || !match || require("./steamAccountSaves").accountIdFromSteamId64(match[1]) !== selected.owner)
           throw new Error("Select PlayerProgression_<your SteamID64>.sav for your current Steam account. Other formats cannot be linked.");
       }
-      if (folders.supports(slug)) await folders.scan(slug,file,verifyDirectory);
+      if (await isFolder(slug,file)) await folders.scan(slug,file,verifyDirectory);
       else await readWorld(slug, file, false, rootFor(slug));
     } else if (action !== "unlink" && ![1,2,3,4,5].includes(action)) {
       throw new Error("Invalid world slot.");
@@ -179,12 +190,12 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     const stage = await fs.mkdtemp(path.join(worldPicker.tempDir(), "pb-world-"));
     try {
       let localUpdatedAt = null;
-      if (file && method === "syncStatus") {
+      if (file && method === "syncStatus" && slug!==campaign.norco) {
         try { localUpdatedAt = (folders.supports(slug) ? await folders.scan(slug,file,verifyDirectory) :
           await readWorld(slug,file,true,rootFor(slug))).mtime.toISOString(); }
         catch { /* Remote recovery remains available for missing files. */ }
       }
-      if (capture && folders.supports(slug)) {
+      if (capture && await isFolder(slug,file)) {
         await folders.pack(slug,file,path.join(stage,"world.pbworld"),verifyDirectory,worldPicker.assertClosed);
       } else if (capture) {
         const source = await readWorld(slug,file,false,rootFor(slug));
@@ -195,21 +206,23 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
       const ops = createOperations({
         contextFor:()=>context, loadSettings, saveSettings, locations, openPath,
         saveData:data, cloudSaves:cloudSaves.withSaveData(data),
-        stagedWorld:{dir:stage, assertCurrent, localUpdatedAt, files:formats[slug].map(ext=>"world."+ext)},
+        stagedWorld:{dir:stage, assertCurrent, localUpdatedAt, files:formats[slug].map(ext=>"world."+ext).concat(slug===campaign.norco ? ["world.pbworld"] : [])},
       });
       if (method === "afterPlay") await ops.captureLaunch(slug,scope,context);
       const result = await ops[method](slug,scope,...args);
       assertCurrent();
       if (method === "list") return {...result, saveDir:null, saveDirExists:Boolean(file),
-        world:{slot, ...(folders.supports(slug) ? {folder:true} : {}), name:file ? path.basename(file) : null}, restoreNotice:selected.notice};
-      if (method === "syncStatus" && result.signedIn && !localUpdatedAt) {
+        world:{slot, notice:selected.notice, manual:slug===campaign.norco, ...(folders.supports(slug) ? {folder:true} : {}), name:file ? path.basename(file) : null}, restoreNotice:selected.notice};
+      if (method==="syncStatus" && result.signedIn && slug===campaign.norco && file) {
+        result.decision={action:result.remote?"conflict":"upload",reason:"Confirm this is still your Act One slot before uploading. The full game shares these saves."};
+      } else if (method === "syncStatus" && result.signedIn && !localUpdatedAt) {
         result.decision = result.remote ? {action:"download", reason:"A cloud copy is available for this slot."}
           : {action:"noop",reason:"Choose a world file on this device to start syncing."};
       }
       if ((method === "download" || method === "restore") && result.status === "restored") {
         const files = await fs.readdir(stage);
         if (files.length !== 1) throw new Error("Expected one saved world.");
-        if (folders.supports(slug)) {
+        if (folders.supports(slug) || (slug===campaign.norco && files[0]==="world.pbworld")) {
           if (files[0] !== "world.pbworld") throw new Error("Expected a world backup.");
           const folder = await worldPicker.destination();
           if (!folder) return {status:"cancelled"};
@@ -221,8 +234,8 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
         if (!folder) return {status:"cancelled"};
         await verifyDirectory(folder);
         assertCurrent();
-        if (slug === vampire || slug === spacemen) {
-          const name = slug === vampire ? slots[formats[vampire].indexOf(restored.ext)] : "PlayerProgression_" + (76561197960265728n + BigInt(selected.owner)) + ".sav";
+        if (slug === vampire || slug === spacemen || Object.hasOwn(campaign.formats,slug)) {
+          const name = Object.hasOwn(campaign.formats,slug) ? campaign.recoveryName(slug,restored.ext) : slug === vampire ? slots[formats[vampire].indexOf(restored.ext)] : "PlayerProgression_" + (76561197960265728n + BigInt(selected.owner)) + ".sav";
           const dir = await fs.mkdtemp(path.join(folder, "PlayBound-" + slug + "-"));
           assertCurrent();
           await fs.writeFile(path.join(dir, name), restored.bytes, {flag:"wx", mode:0o600});
@@ -258,7 +271,7 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
         const prior = launches.get(id);
         launches.delete(id);
         if (prior || selected) {
-          if (!prior || !selected) return {status:"no-saves"};
+          if (!prior || !selected || slug===campaign.norco) return {status:"no-saves"};
           current(slug,edition,prior);
         }
       }

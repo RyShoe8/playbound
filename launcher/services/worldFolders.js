@@ -14,6 +14,7 @@ const fail = message => { throw new Error(message); };
 function classify(slug, name, dir) {
   if (name.length > 240 || name.split("/").some(s => !/^[a-zA-Z0-9_-][\w.-]*$/.test(s) ||
       /\.$/.test(s) || /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(s))) return false;
+  if (slug === "norco-act-one") return !dir && /^[\w-]+(?:\.(?:gor[a-z0-9]*|json|png|dat|sav|bin))?$/i.test(name);
   if (slug === "gemrb") return !dir &&
     /^(?:(?:baldur|icewind|torment|icewind2)\.(?:gam|sav|wmp|bmp)|worldmap\d*\.wmp|portrait[0-9]+\.bmp|portrt[0-9]+\.bmp|baldur[0-9]+\.wmp)$/i.test(name);
   if (slug === "veloren") return dir ? /^(saves|terrain)$/.test(name) :
@@ -45,6 +46,7 @@ function skip(slug, name) {
 function validate(slug, files) {
   const names = files.map(f => f.name);
   if (files.some(f=>!f.size && /^(?:level\.dat|meta\.ron|map\.bin|saves\/db\.sqlite|db\/CURRENT|.*\.(?:gam|sav)|(?:Master|Caves)\/save\/shardindex)$/i.test(f.name))) fail("Incomplete save data.");
+  if (slug==="norco-act-one" && files.length<=128 && files.some(f=>f.size && !/\.png$/i.test(f.name))) return "NORCO";
   const has = n => names.includes(n);
   if (slug === "minecraft") {
     const java = names.some(n=>/^(?:dimensions\/minecraft\/overworld\/)?region\/r\./.test(n));

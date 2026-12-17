@@ -9,6 +9,18 @@ const manifest = "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest
 // an installer, modify a cached seed or replace an admin's platform choices.
 export function withSaveDefaults(slug: string, recipe: LauncherInstall): LauncherInstall {
   if (!recipe.enabled || !recipe.kind) return recipe;
+  if (slug==="marble-blast" || slug==="norco-act-one" || slug==="wings-of-dawn") {
+    if (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes,"saves"))) return recipe;
+    const [kind,url,notice] = {
+      "marble-blast":["external","https://marbleblast.com/", "Gold only. Choose marble/client/prefs.cs. Only supported HighScores and LevelTime entries are backed up. Recovery exports text. With Gold closed, keep a copy of your original and manually merge the score lines."],
+      "norco-act-one":["external","https://www.gog.com/en/game/norco_act_one","Manual only. Close NORCO and select your Act One slot. The full game shares these slots. Check before every upload. Recovery exports a separate copy. Keep the original before copying back to the same slot."],
+      "wings-of-dawn":["direct-7z","https://www.moddb.com/mods/wings-of-dawn/downloads/wings-of-dawn2","EX17 only. Choose your pilot.campaign.csg in data/players. Pilot profiles stay local. Rename Recovered.csg to the original filename for that pilot and campaign. Keep a copy of the original first."],
+    }[slug];
+    if (recipe.kind!==kind || recipe.url!==url) return recipe;
+    const rule={path:{directory:{requires:"picked-world",game:slug},notice},
+      verified:"Explicit selection and separate recovery tested with synthetic saves. In-game loading unverified."} as const;
+    return {...recipe,fixes:{...recipe.fixes,saves:{win32:rule,...(slug==="norco-act-one"?{darwin:rule}:slug==="wings-of-dawn"?{linux:rule}:{})}}};
+  }
   if (slug === "veloren" || slug === "minecraft" || slug === "gemrb" || slug === "dont-starve-together") {
     if (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes,"saves"))) return recipe;
     const url = recipe.url ?? "";

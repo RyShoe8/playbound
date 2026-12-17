@@ -2,6 +2,21 @@ import { expect, test } from "vitest";
 import { withSaveDefaults } from "./catalogSaveDefaults";
 import { installerRecipeForClient } from "./launcherRecipeCompatibility";
 
+test.each([
+  ["marble-blast","external","https://marbleblast.com/",["win32"]],
+  ["norco-act-one","external","https://www.gog.com/en/game/norco_act_one",["win32","darwin"]],
+  ["wings-of-dawn","direct-7z","https://www.moddb.com/mods/wings-of-dawn/downloads/wings-of-dawn2",["win32","linux"]],
+] as const)("%s exposes only reviewed builds and clients", (slug,kind,url,platforms)=>{
+  const src={enabled:true,kind,url};
+  const recipe=withSaveDefaults(slug,src);
+  expect(launchFixesSchema.safeParse(recipe.fixes).success).toBe(true);
+  expect(withSaveDefaults(slug,{...src,fixes:{saves:false}}).fixes?.saves).toBe(false);
+  expect(withSaveDefaults(slug,{...src,url:"https://example.org"}).fixes).toBeUndefined();
+  const client=(v:number)=>installerRecipeForClient(recipe,new Request("https://playbound.club/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker="+v)).fixes?.saves;
+  expect(client(5)).toBeUndefined();
+  expect(Object.keys(client(6)||{})).toEqual(platforms);
+});
+
 test.each(["freetrain","openciv3"])("%s requires explicit file selection and hides it from older launchers",slug=>{
   const recipe = withSaveDefaults(slug,{enabled:true,kind:"direct-zip"});
   expect(launchFixesSchema.safeParse(recipe.fixes).success).toBe(true);

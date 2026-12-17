@@ -152,7 +152,10 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   systems.cloudSaves = !desktop
     ? e("na", "Not a desktop install")
     : enhancementKeys.has("cloud_saves")
-      ? e("live", ["minecraft","gemrb","veloren","dont-starve-together"].includes(slug)
+      ? e("live", slug==="marble-blast" ? "Gold scores only. Manual text merge on recovery."
+        : slug==="wings-of-dawn" ? "EX17 campaign only. Keep the pilot and rename the exported file."
+        : slug==="norco-act-one" ? "Manual backup of one selected demo slot. Shares storage with the full game."
+        : ["minecraft","gemrb","veloren","dont-starve-together"].includes(slug)
         ? "Link a local world or campaign folder. Recovery creates a separate copy. In-game restores remain unverified."
         : slug === "castlevania-revamped"
         ? "Windows file picker. Original Simon saves recover on the same PC only. Recovery exports a separate copy."

@@ -1918,7 +1918,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=5`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=6`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2338,7 +2338,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=5`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=6`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -12300,7 +12300,7 @@ const saveOperations = require("./services/saveOperations").createSaveOperations
       return result.canceled ? null : result.filePaths[0];
     },
     async assertClosed(slug) {
-      const names = {minecraft:["java","javaw","Minecraft.Windows"], gemrb:["gemrb"],
+      const names = {"norco-act-one":["norco"],minecraft:["java","javaw","Minecraft.Windows"], gemrb:["gemrb"],
         veloren:["veloren-voxygen","veloren-server-cli"],
         "dont-starve-together":["dontstarve_steam","dontstarve_steam_x64","dontstarve_dedicated_server_nullrenderer","dontstarve_dedicated_server_nullrenderer_x64"]}[slug];
       const {assertNativeProcessClosed} = require("./services/nativeSaveProcessProbe");
@@ -12315,9 +12315,32 @@ const saveOperations = require("./services/saveOperations").createSaveOperations
       try { return require("./services/steamAccountSaves").captureSteamAccount()?.accountId || null; }
       catch { return null; }
     },
-    saveDir: slug => process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA,
+    saveDir: slug => slug==="norco-act-one" ? path.join(app.getPath("home"), process.platform==="darwin"
+      ? "Library/Application Support/com.GeographyOfRobots.norco" : "AppData/LocalLow/GeographyOfRobots/norco") : process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA,
       slug === "castlevania-revamped" ? "Castlevania_ReVamped" : "UnfortunateSpacemen/Saved/SaveGames"),
     async pick(extensions, defaultPath, slug) {
+      const campaign = require("./services/campaignSlots");
+      if (slug===campaign.norco) {
+        const slots=[];
+        for (const dir of [defaultPath,path.join(defaultPath,"SaveData")]) {
+          for (const name of campaign.names) {
+            const file=path.join(dir,name);
+            if (await require("node:fs/promises").lstat(file).catch(()=>null)) slots.push(file);
+          }
+        }
+        if (!slots.length) throw new Error("Save in Act One first, then close the game and try again.");
+        const choice=await dialog.showMessageBox(win,{type:"question",title:"PlayBound | NORCO Act One",
+          message:"Which slot belongs to Act One?",detail:"The full game uses this location too. Choose only your demo save. Backups are manual.",
+          buttons:["Cancel",...slots.map(file=>path.relative(defaultPath,file))],defaultId:0,cancelId:0});
+        return slots[choice.response-1] || null;
+      }
+      if (slug===campaign.marble || slug===campaign.wings) {
+        const gold=slug===campaign.marble;
+        const result=await dialog.showOpenDialog(win,{properties:["openFile"],
+          title:gold ? "Choose Marble Blast Gold's marble/client/prefs.cs" : "Choose your Wings of Dawn campaign in data/players",
+          filters:[{name:gold?"Gold preferences":"Campaign save",extensions:[gold?"cs":"csg"]}]});
+        return result.canceled ? null : result.filePaths[0];
+      }
       if (extensions.includes("sav")) {
         const title = slug === "castlevania-revamped" ? "Choose an original Simon save from this PC" : "Choose your Unfortunate Spacemen save";
         const result = await dialog.showOpenDialog(win, { title, properties: ["openFile"], defaultPath,

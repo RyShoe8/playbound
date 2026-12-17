@@ -10,6 +10,75 @@ const game = turnNumber => JSON.stringify({turnNumber, players:[{}],unitPrototyp
   map:{tilesWide:10,tilesTall:4,tiles:[{}]}});
 const train = Buffer.from("UC\0" + "FreeTrain.Core".padEnd(128,"-"));
 
+for (const slug of ["marble-blast","norco-act-one","wings-of-dawn"]) {
+  test(slug+" rejects unrelated data and exports separately",async t=>{
+    const {root,picker,ops}=await fixture(t,slug);
+    const gold=slug==="marble-blast", demo=slug==="norco-act-one";
+    const dir=path.join(root,gold?"marble/client":demo?"norco":"data/players");
+    await fs.mkdir(dir,{recursive:true});
+    picker.saveDir=()=>dir;
+    const file=path.join(dir,gold?"prefs.cs":demo?"s_0":"Pilot.WoD.csg");
+    const choose=()=>ops.choose(slug,"official","pick");
+    picker.pick=async()=>path.join(root,"settings.json");
+    await assert.rejects(choose());
+    picker.pick=async()=>file;
+    await fs.writeFile(file,"");
+    await assert.rejects(choose());
+    const progress=gold?'$pref::HighScoresMarbleDataMissionsBeginner1mis0 = "1234\\tAmy";\n$pref::LevelTime1 = 500;\n':
+      demo?'{"progress":"demo"}':"CSG_\x08".padEnd(128,"a");
+    await fs.writeFile(file,progress+(gold?'$pref::token = "SIBLING_SECRET";\n$pref::LevelTime1 = "100"; exec("SIBLING_SECRET");\n':""));
+    if (!gold && !demo) {
+      await fs.writeFile(path.join(root,"Fs2_open_Wings_of_Dawn-EX17-SSE2.exe"),"");
+      await assert.rejects(choose(),/not found/);
+      const vp=Buffer.alloc(17+3*44);
+      vp.write("VPVP");vp.writeUInt32LE(2,4);vp.writeUInt32LE(17,8);vp.writeUInt32LE(3,12);
+      ["data","missions","WoD.fc2"].forEach((name,i)=>vp.write(name,25+44*i));
+      vp.writeUInt32LE(16,105);vp.writeUInt32LE(1,109);
+      await fs.writeFile(path.join(root,"mod.vp"),vp);
+    }
+    await choose();
+    await ops.captureLaunch(slug);
+    const after=await ops.afterPlay(slug);
+    if (demo) {
+      assert.equal(after.status,"no-saves");
+      assert.equal((await ops.upload(slug)).status,"uploaded");
+    } else assert.equal(after.cloudStatus,"uploaded");
+    await fs.writeFile(file,"current");
+    const result=await ops.download(slug);
+    assert.equal(path.basename(result.copyName),gold?"MarbleBlast-scores.txt":demo?"s_0":"Recovered.csg");
+    assert.equal(await fs.readFile(path.join(root,result.copyName),"utf8"),progress);
+    assert.equal(await fs.readFile(file,"utf8"),"current");
+  });
+}
+
+test("Act One supports folder slots and excludes neighboring full-game saves",async t=>{
+  const slug="norco-act-one";
+  const {root,picker,ops}=await fixture(t,slug);
+  const slot=path.join(root,"s_2");
+  await fs.mkdir(slot);
+  picker.saveDir=()=>root;
+  picker.pick=async()=>slot;
+  picker.assertClosed=async()=>{};
+  await fs.writeFile(path.join(root,"auto"),"SIBLING_SECRET");
+  await fs.writeFile(path.join(slot,"progress.gorsave"),"demo");
+  await ops.choose(slug,"official","pick");
+  await ops.upload(slug);
+  const result=await ops.download(slug);
+  assert.equal(await fs.readFile(path.join(root,result.copyName,"progress.gorsave"),"utf8"),"demo");
+  await fs.writeFile(path.join(slot,"run.cmd"),"bad");
+  await assert.rejects(ops.upload(slug),/Unsupported file/);
+});
+
+test("recovery rejects altered score text and foreign campaign headers",async t=>{
+  const {root}=await fixture(t,"marble-blast");
+  const file=path.join(root,"world.scores");
+  await fs.writeFile(file,'$pref::LevelTime1 = 500;\nexec("bad");\n');
+  await assert.rejects(readWorld("marble-blast",file,false,null,true),/invalid backup/);
+  const csg=path.join(root,"world.csg");
+  await fs.writeFile(csg,"PLR_".padEnd(128,"x"));
+  await assert.rejects(readWorld("wings-of-dawn",csg,false,null,true),/campaign/);
+});
+
 async function fixture(t, slug) {
   const root = await fs.mkdtemp(path.join(require("os").tmpdir(),"pb-pick-"));
   t.after(()=>fs.rm(root,{recursive:true,force:true}));
@@ -18,7 +87,7 @@ async function fixture(t, slug) {
   await fs.writeFile(path.join(root,"settings.json"),"SIBLING_SECRET");
   const saveData = createSaveData({snapshotRoot:path.join(root,"history")});
   let settings = {launcherToken:"first"};
-  const context = {platform:"win32",fixes:{saves:{win32:{
+  const context = {installDir:root,platform:"win32",fixes:{saves:{win32:{
     path:{directory:{requires:"picked-world",game:slug},notice:"pick"}, verified:"fixture"}}}};
   const blobs = new Map(), remotes = new Map();
   const response = body=>({ok:true,json:async()=>body});
@@ -44,7 +113,7 @@ async function fixture(t, slug) {
       const files={};
       for(const name of await fs.readdir(src))files[name]=(await fs.readFile(path.join(src,name))).toString("base64");
       assert.equal(Object.keys(files).length,2);
-      assert.ok(Object.keys(files).every(k=>k===".playbound-snapshot.json" || /^world\.(json|ftgd|story|xml|sav|pbworld|simon[0-3])$/.test(k)));
+      assert.ok(Object.keys(files).every(k=>k===".playbound-snapshot.json" || /^world\.(json|ftgd|story|scores|csg|act(?:auto|s_[012])|xml|sav|pbworld|simon[0-3])$/.test(k)));
       for (const bytes of Object.values(files)) {
         assert.ok(!Buffer.from(bytes,"base64").includes("SIBLING_SECRET"));
         assert.ok(!Buffer.from(bytes,"base64").includes(path.basename(file)));
