@@ -3,7 +3,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
 const dst = "dont-starve-together";
-const games = ["minecraft", "gemrb", "veloren", dst];
+const games = ["poco", "minecraft", "gemrb", "veloren", dst];
 const supports = slug => games.includes(slug);
 const limit = 1024 ** 3;
 const maxFiles = 25000;
@@ -14,6 +14,12 @@ const fail = message => { throw new Error(message); };
 function classify(slug, name, dir) {
   if (name.length > 240 || name.split("/").some(s => !/^[a-zA-Z0-9_-][\w.-]*$/.test(s) ||
       /\.$/.test(s) || /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(s))) return false;
+  // The publisher folder contains other games. The picker checks the exact
+  // Poco root. Never accept scripts, Unity cache files or arbitrary siblings.
+  if (slug === "poco") {
+    if (dir) return /^saves?$/i.test(name);
+    return /^(?:saves?\/)?(?:poco[-_]?)?(?:save(?:game|data|file|slot)?|slot|progress|autosave|game(?:data|save))[-_]?\d{0,4}(?:\.(?:json|sav|es3|dat|bin))?$/i.test(name);
+  }
   if (slug === "norco-act-one") return !dir && /^[\w-]+(?:\.(?:gor[a-z0-9]*|json|png|dat|sav|bin))?$/i.test(name);
   if (slug === "gemrb") return !dir &&
     /^(?:(?:baldur|icewind|torment|icewind2)\.(?:gam|sav|wmp|bmp)|worldmap\d*\.wmp|portrait[0-9]+\.bmp|portrt[0-9]+\.bmp|baldur[0-9]+\.wmp)$/i.test(name);
@@ -38,12 +44,18 @@ function classify(slug, name, dir) {
 }
 
 function skip(slug, name) {
+  if (slug === "poco") return /^(?:Player(?:-prev)?\.log|Unity|Crashes|output_log\.txt|settings\.json)$/i.test(name);
   if (slug === dst) return !/^(Master|Caves)(?:\/save(?:\/|$)|$)/.test(name);
   if (slug === "veloren") return /^(?:server_config|logs|screenshots|client_config|server_logs)$/.test(name);
   return slug === "minecraft" && /^(session\.lock|db\/(?:LOCK|LOG(?:\.old)?))$/.test(name);
 }
 
 function validate(slug, files) {
+  if (slug === "poco") {
+    if (!files.length || files.length > 64 || files.some(f => !f.size || f.size > 16 * 1024 * 1024))
+      fail("No supported Poco save set. Save first, close Poco and check the files in its folder.");
+    return "Poco";
+  }
   const names = files.map(f => f.name);
   if (files.some(f=>!f.size && /^(?:level\.dat|meta\.ron|map\.bin|saves\/db\.sqlite|db\/CURRENT|.*\.(?:gam|sav)|(?:Master|Caves)\/save\/shardindex)$/i.test(f.name))) fail("Incomplete save data.");
   if (slug==="norco-act-one" && files.length<=128 && files.some(f=>f.size && !/\.png$/i.test(f.name))) return "NORCO";

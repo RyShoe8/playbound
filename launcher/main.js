@@ -1918,7 +1918,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=7`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=8`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2338,7 +2338,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=7`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=8`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -12289,18 +12289,21 @@ function assertLuantiWorldsClosed(slug) {
 function assertNativeSaveClosed(slug, runtime) {
     if (!runtime?.executable || activeLaunches.has(slug)) throw new Error("Close the game before accessing its saves");
 }
+function pocoSaveRoot() {
+  return process.platform === "win32" ? path.join(app.getPath("home"),"AppData","LocalLow","Micah Boursier","Poco") : undefined;
+}
 const saveOperations = require("./services/saveOperations").createSaveOperations({
   saveData, cloudSaves, contextFor: saveContextFor, loadSettings, saveSettings,
   worldPicker: {
     tempDir: () => app.getPath("temp"),
     async pickFolder(slug) {
-      const title = { minecraft: "Choose one Java or Bedrock world with level.dat", veloren: "Choose one Veloren singleplayer_worlds folder with meta.ron",
+      const title = { poco: "Link Poco saves in LocalLow / Micah Boursier / Poco", minecraft: "Choose one Java or Bedrock world with level.dat", veloren: "Choose one Veloren singleplayer_worlds folder with meta.ron",
         gemrb: "Choose one campaign slot containing the GAM and SAV files", "dont-starve-together": "Choose your Cluster folder containing Master and any Caves shard" }[slug];
-      const result = await dialog.showOpenDialog(win,{ title, properties:["openDirectory"], buttonLabel:"Link save folder" });
+      const result = await dialog.showOpenDialog(win,{ title, ...(slug==="poco" ? {defaultPath:pocoSaveRoot()} : {}), properties:["openDirectory"], buttonLabel:"Link save folder" });
       return result.canceled ? null : result.filePaths[0];
     },
     async assertClosed(slug) {
-      const names = {"norco-act-one":["norco"],minecraft:["java","javaw","Minecraft.Windows"], gemrb:["gemrb"],
+      const names = {poco:["Poco"],"norco-act-one":["norco"],minecraft:["java","javaw","Minecraft.Windows"], gemrb:["gemrb"],
         veloren:["veloren-voxygen","veloren-server-cli"],
         "dont-starve-together":["dontstarve_steam","dontstarve_steam_x64","dontstarve_dedicated_server_nullrenderer","dontstarve_dedicated_server_nullrenderer_x64"]}[slug];
       const {assertNativeProcessClosed} = require("./services/nativeSaveProcessProbe");
@@ -12315,7 +12318,7 @@ const saveOperations = require("./services/saveOperations").createSaveOperations
       try { return require("./services/steamAccountSaves").captureSteamAccount()?.accountId || null; }
       catch { return null; }
     },
-    saveDir: slug => slug==="norco-act-one" ? path.join(app.getPath("home"), process.platform==="darwin"
+    saveDir: slug => slug==="poco" ? pocoSaveRoot() : slug==="norco-act-one" ? path.join(app.getPath("home"), process.platform==="darwin"
       ? "Library/Application Support/com.GeographyOfRobots.norco" : "AppData/LocalLow/GeographyOfRobots/norco") : process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA,
       slug === "castlevania-revamped" ? "Castlevania_ReVamped" : "UnfortunateSpacemen/Saved/SaveGames"),
     async pick(extensions, defaultPath, slug) {
@@ -16525,7 +16528,7 @@ ipcMain.handle("get-playbound-controls-availability", async (_event, slug, editi
   // launch dialog keeps its ordinary Controller choice and this activates
   // underneath it, so it is not offered as an alternative control scheme.
   if (profile?.supplementsNativePad && slug !== "visual-pinball-x") return { available: false };
-  return { available: Boolean(profile), preview: Boolean(profile?.status === "testing"), supplementsNativePad: Boolean(profile?.supplementsNativePad), name: profile?.name || null, assurance: profile?.assurance || null, reason: reason || null };
+  return { available: Boolean(profile), preview: Boolean(profile?.status === "testing"), previewHelp: profile?.status === "testing" && typeof profile.notes === "string" ? profile.notes.slice(0,300) : null, supplementsNativePad: Boolean(profile?.supplementsNativePad), name: profile?.name || null, assurance: profile?.assurance || null, reason: reason || null };
 });
 ipcMain.handle("get-overlay-shortcut", () => ({
   accelerator: overlayShortcut(),

@@ -4,7 +4,7 @@ const path = require("node:path");
 const { RETROARCH_VERSION, coreForSlug, coreForExtension, isRetroImage } = require("./ManagedRetroArch");
 const { getNetplayConfig } = require("./retroArchNetplay");
 const { currentSaveLaunchArgs } = require("./saveLaunchContext");
-const LIBRARIES = { gambatte: "Gambatte", fbneo: "FinalBurn Neo" };
+const LIBRARIES = { snes9x: "Snes9x", gambatte: "Gambatte", fbneo: "FinalBurn Neo" };
 
 // Consolidates F's binding contract with the actual main launch adapter. The
 // catalog and trusted runtime descriptor both use `driverName` (final F4 contract).
@@ -30,6 +30,8 @@ async function bindManagedRetroArchSave(rule, launch, options) {
 function prepareManagedRetroArchSaveLaunch({ slug, romPath, core, managedRoot, runtimeBinary, corePath, args, platform = process.platform }) {
   const nextArgs = [...args];
   if (platform !== "win32" || !LIBRARIES[core]) return { args: nextArgs, descriptor: null };
+  if (core === "snes9x" && (slug !== "hindstrike-homebrew-retroarch" || !require("./arcadeContent").hindStrikeFile(romPath)))
+    return { args: nextArgs, descriptor: null };
   if (!nextArgs.some(arg => ["-c", "--config"].includes(arg))) {
     const config = path.join(path.dirname(runtimeBinary), "retroarch.cfg");
     try {

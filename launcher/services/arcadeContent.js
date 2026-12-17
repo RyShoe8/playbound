@@ -28,9 +28,13 @@ function locateFilter(slug) {
   return null;
 }
 
+function hindStrikeFile(file) {
+  return typeof file === "string" && /^hind[ _-]?strike(?:[ _-]+[(\[][a-z0-9 _-]+[)\]])*\.(?:sfc|smc)$/i.test(path.win32.basename(file));
+}
+
 function validateSelection(slug, file) {
   if (slug === "hindstrike-homebrew-retroarch") {
-    if (!/^hind[ _-]?strike(?:[ _-]+[(\[].*?[)\]])*\.(?:sfc|smc)$/i.test(path.win32.basename(file))) {
+    if (!hindStrikeFile(file)) {
       throw new Error("Choose your own Hind Strike .sfc or .smc file.");
     }
   } else if (Object.hasOwn(drivers, slug) && !archiveDriver(slug, file)) {
@@ -43,6 +47,15 @@ function validateSelection(slug, file) {
 function arcadeSaveRule(slug, ctx) {
   if ((ctx.platform || process.platform) !== "win32") return undefined;
   const launch = ctx.retroArchLaunch;
+  if (slug === "hindstrike-homebrew-retroarch") {
+    if (!hindStrikeFile(launch?.romPath ?? ctx.executable) ||
+        (launch && (launch.core !== "snes9x" || (ctx.executable !== launch.runtimeBinary && ctx.executable !== launch.romPath)))) return undefined;
+    return {
+      verified: "https://docs.libretro.com/library/snes9x/ (cartridge battery save, when written)",
+      path: { requires: "effective-retroarch", path: { core: "snes9x" } },
+      notice: "Only an existing Snes9x battery save for the selected Hind Strike file can be backed up. A build without saved progress has nothing to sync. Emulator states are excluded.",
+    };
+  }
   const driverName = archiveDriver(slug, launch?.romPath ?? ctx.executable);
   if (!driverName || (launch && (launch.core !== "fbneo" || launch.driverName !== driverName ||
       (ctx.executable !== launch.runtimeBinary && ctx.executable !== launch.romPath)))) return undefined;
@@ -53,4 +66,4 @@ function arcadeSaveRule(slug, ctx) {
   };
 }
 
-module.exports = { drivers, archiveDriver, locateFilter, validateSelection, arcadeSaveRule };
+module.exports = { drivers, archiveDriver, hindStrikeFile, locateFilter, validateSelection, arcadeSaveRule };

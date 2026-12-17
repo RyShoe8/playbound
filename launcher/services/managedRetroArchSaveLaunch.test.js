@@ -20,7 +20,7 @@ async function fixture(t, slug = "soccer-brawl", core = "fbneo", stem = "socbraw
   fs.mkdirSync(path.join(current, "cores"), { recursive: true }); fs.mkdirSync(game);
   fs.mkdirSync(path.join(current, "saves"));
   const binary = path.join(current, "retroarch.exe"), corePath = path.join(current, "cores", core + "_libretro.dll");
-  const rom = path.join(game, stem + (core === "fbneo" ? ".zip" : ".gb"));
+  const rom = path.join(game, stem + (core === "fbneo" ? ".zip" : core === "snes9x" ? ".sfc" : ".gb"));
   for (const file of [binary, corePath, rom]) fs.writeFileSync(file, "synthetic metadata marker; never executed");
   const config = path.join(current, "retroarch.cfg");
   fs.writeFileSync(config, ['savefile_directory = ":/saves"', 'auto_overrides_enable = "false"',
@@ -38,7 +38,7 @@ async function fixture(t, slug = "soccer-brawl", core = "fbneo", stem = "socbraw
   return { root, runtimeRoot, binary, corePath, rom, config, append, runtime, selector, info, current: currentLaunch, contextFor, operations, saveData, slug };
 }
 
-for (const [slug, core, stem] of [["soccer-brawl", "fbneo", "socbrawl"], ["baseball-stars-2", "fbneo", "bstars2"], ["deadeus", "gambatte", "My licensed game"],
+for (const [slug, core, stem] of [["soccer-brawl", "fbneo", "socbrawl"], ["baseball-stars-2", "fbneo", "bstars2"], ["deadeus", "gambatte", "My licensed game"], ["hindstrike-homebrew-retroarch","snes9x","Hind Strike"],
   ...Object.entries(require("./arcadeContent").drivers).map(([id, driver]) => [id, "fbneo", driver])]) {
   test(`${slug}: actual managed descriptor and current manual context agree; after-play/restore select only resolver payload`, windowsOnly, async t => {
     const f = await fixture(t, slug, core, stem);

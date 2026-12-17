@@ -9,6 +9,18 @@ const manifest = "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest
 // an installer, modify a cached seed or replace an admin's platform choices.
 export function withSaveDefaults(slug: string, recipe: LauncherInstall): LauncherInstall {
   if (!recipe.enabled || !recipe.kind) return recipe;
+  // https://steamcommunity.com/app/3454610/discussions/0/591772542952309122/
+  if (slug === "poco") {
+    if (recipe.kind !== "external" || (recipe.steamAppId && String(recipe.steamAppId) !== "3454610") ||
+        recipe.url !== "https://store.steampowered.com/app/3454610/Poco/" ||
+        (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes,"saves")))) return recipe;
+    const rule = {
+      path: { directory: { requires: "picked-world", game: "poco" },
+        notice: "Windows Steam build. After saving, close Poco and link AppData/LocalLow/Micah Boursier/Poco. Only recognized save files qualify. Unsupported layouts stop backup. Recovery exports a separate folder. Keep the original." },
+      verified: "Folder reported in Steam discussion 591772542952309122. Synthetic backup and recovery tests only. File names and gameplay restore unverified.",
+    } as const;
+    return {...recipe, fixes:{...recipe.fixes,saves:{win32:rule}}};
+  }
   if (slug==="marble-blast" || slug==="norco-act-one" || slug==="wings-of-dawn") {
     if (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes,"saves"))) return recipe;
     const [kind,url,notice] = {

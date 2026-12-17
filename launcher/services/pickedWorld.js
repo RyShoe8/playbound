@@ -120,9 +120,9 @@ async function readWorld(slug, file, metadataOnly = false, profiles, staged = fa
 function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPicker, locations, saveData, cloudSaves, openPath }, createOperations) {
   const launches = new Map();
   const rootFor = slug => slug===campaign.containment ? (contextFor(slug,"official").exeDir || contextFor(slug,"official").installDir) :
-    slug === campaign.wings ? contextFor(slug,"official").installDir : slug === campaign.norco || slug === vampire || slug === spacemen ? worldPicker.saveDir?.(slug) : slug === shock ? worldPicker.shockDir?.() : slug === legacy ? worldPicker.profiles() : undefined;
+    slug === campaign.wings ? contextFor(slug,"official").installDir : slug === "poco" || slug === campaign.norco || slug === vampire || slug === spacemen ? worldPicker.saveDir?.(slug) : slug === shock ? worldPicker.shockDir?.() : slug === legacy ? worldPicker.profiles() : undefined;
   function binding(slug, edition, context) {
-    if (((Object.hasOwn(campaign.formats,slug) || slug === legacy || slug === shock || slug === vampire || slug === spacemen) && edition !== "official") || !Object.hasOwn(formats, slug)) return null;
+    if (((Object.hasOwn(campaign.formats,slug) || slug === "poco" || slug === legacy || slug === shock || slug === vampire || slug === spacemen) && edition !== "official") || !Object.hasOwn(formats, slug)) return null;
     const rule = locations.saveRuleFor(slug, context || contextFor(slug, edition));
     if (rule?.path?.directory?.requires !== "picked-world" || rule.path.directory.game !== slug || !rule.verified) return null;
     const settings = loadSettings();
@@ -139,6 +139,19 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     if (!now || now.key !== selected.key || now.slot !== selected.slot || now.file !== selected.file)
       throw new Error("Account or world changed. Reopen Cloud Saves.");
   }
+  function checkLinkedFile(slug,file,owner) {
+    if (slug === spacemen) {
+      // Steam 408900 also syncs loadouts, customizations and input.
+      // Recheck even a remembered link before reading a single byte.
+      const match = /^PlayerProgression_(\d{17})\.sav$/i.exec(path.basename(file));
+      if (!owner || !match || require("./steamAccountSaves").accountIdFromSteamId64(match[1]) !== owner)
+        throw new Error("Select PlayerProgression_<your SteamID64>.sav for your current Steam account. Other formats cannot be linked.");
+    }
+    if (slug !== "poco") return;
+    const root = rootFor(slug);
+    if (!root || !path.isAbsolute(root) || !path.isAbsolute(file) || path.relative(root,file) !== "")
+      throw new Error("Choose only AppData/LocalLow/Micah Boursier/Poco on this PC.");
+  }
   async function isFolder(slug,file) {
     if (slug!==campaign.norco) return folders.supports(slug);
     await campaign.identify(slug,file,rootFor(slug),verifyDirectory);
@@ -151,11 +164,7 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     if (action === "pick") {
       file = folders.supports(slug) ? await worldPicker.pickFolder(slug) : await worldPicker.pick(slug === vampire ? ["sav"] : formats[slug], rootFor(slug), slug);
       if (!file) return {status:"cancelled"};
-      if (slug === spacemen) {
-        const match = /^PlayerProgression_(\d{17})\.sav$/i.exec(path.basename(file));
-        if (!selected.owner || !match || require("./steamAccountSaves").accountIdFromSteamId64(match[1]) !== selected.owner)
-          throw new Error("Select PlayerProgression_<your SteamID64>.sav for your current Steam account. Other formats cannot be linked.");
-      }
+      checkLinkedFile(slug,file,selected.owner);
       if (await isFolder(slug,file)) await folders.scan(slug,file,verifyDirectory);
       else await readWorld(slug, file, false, rootFor(slug));
     } else if (action !== "unlink" && ![1,2,3,4,5].includes(action)) {
@@ -188,6 +197,7 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     const assertCurrent = () => current(slug, edition, selected);
     const capture = ["snapshot","upload","afterPlay"].includes(method);
     if (capture && !file) return {status:"no-saves"};
+    if (file && (capture || method === "syncStatus")) checkLinkedFile(slug,file,selected.owner);
     const stage = await fs.mkdtemp(path.join(worldPicker.tempDir(), "pb-world-"));
     try {
       let localUpdatedAt = null;

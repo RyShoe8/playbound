@@ -8,9 +8,9 @@ const {BUTTON} = require("../couch/protocol");
 const {VK} = require("./vkCodes");
 const {getGameControls} = require("../gameControls");
 const {controllerSupportFor} = require("../gameControllerConfig");
-const games = ["resident-evil-containment","poco","steel-legions","world-of-sea-battle","bfme-arena","norco-act-one","tribes-games","eden-daoc-net-fight-for-your-realm"];
+const games = ["sport-animals","tung","resident-evil-containment","poco","steel-legions","world-of-sea-battle","bfme-arena","norco-act-one","tribes-games","eden-daoc-net-fight-for-your-realm"];
 for (const slug of games) test(slug + " accepts explicit Preview only and releases every binding",async()=>{
-  const installed = {exe:slug==="tribes-games"?"C:/Tribes/Tribes.exe":"C:/Games/game.exe"};
+  const installed = {exe:slug==="sport-animals"?"C:/Games/Sport Animals.exe":slug==="tung"?"C:/Games/TUNG.exe":slug==="tribes-games"?"C:/Tribes/Tribes.exe":"C:/Games/game.exe"};
   const get = (id,ed) => catalogPreview(id,ed,installed);
   const opts={platform:"win32",hasControlsHost:true,slug,bundledProfile:get,fetchProfile:async()=>null};
   assert.equal((await resolveControlsAvailability(opts)).profile,null);
@@ -37,6 +37,16 @@ for (const slug of games) test(slug + " accepts explicit Preview only and releas
   assert.equal(tick({rx:1}).some(c=>c.cmd==="mouseMove" && c.dx>0),slug!=="resident-evil-containment");
   engine.releaseAll();
   assert.deepEqual(tick({}),[]);
+});
+test("custom previews reject launchers and mismatched store identities",()=>{
+  for(const [slug,exe,id] of [["sport-animals","Sport Animals.exe","3950190"],["tung","TUNG.exe","4341400"]]){
+    const target={exe:"C:/Games/"+exe,store:"steam",storeId:id};
+    const profile=catalogPreview(slug,null,target);
+    assert.ok(profile.notes.includes("W/A/S/D"));
+    assert.equal(profile.actions.some(a=>a.output.vk==="R"),false);
+    for(const change of [{exe:"C:/Games/setup.exe"},{store:"epic"},{storeId:"1"}])
+      assert.equal(catalogPreview(slug,null,{...target,...change}),null);
+  }
 });
 test("native and preview-only releases stay distinct",()=>{
   assert.equal(catalogPreview("tribes-games","official",{exe:"C:/Games/Tribes2.exe"}),null);

@@ -30,7 +30,13 @@ test("Hind Strike uses SNES content only", () => {
   const slug = "hindstrike-homebrew-retroarch";
   for (const ext of locateFilter(slug).extensions) {
     assert.equal(coreForExtension(ext), "snes9x");
-    validateSelection(slug, "Hind Strike (USA)."+ext);
+    const executable="Hind Strike (USA)."+ext;
+    validateSelection(slug, executable);
+    const ctx={platform:"win32", executable, fixes:null};
+    assert.deepEqual(saves.effectiveRetroArchRuleFor(slug,ctx),{core:"snes9x"});
+    for(const file of ["other.sfc","Hind Strike.exe","Hind Strike.srm"])
+      assert.equal(saves.effectiveRetroArchRuleFor(slug,{...ctx,executable:file}) == null,true);
+    assert.equal(saves.supportsCloudSaves(slug,{...ctx,fixes:{saves:false}}),false);
   }
   for (const f of ["other.sfc","hindstrike.zip","hindstrike.sfc.cmd"]) assert.throws(()=>validateSelection(slug, f));
 });

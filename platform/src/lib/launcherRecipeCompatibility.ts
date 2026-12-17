@@ -7,14 +7,16 @@ export function installerRecipeForClient(recipe: LauncherInstall, request: Reque
   const picker = params.get("worldPicker");
   if (recipe.fixes?.saves && Object.values(recipe.fixes.saves).some(value => {
     const dir = value?.path?.directory;
-    if (dir?.requires !== "picked-world" || picker === "7") return false;
+    if (dir?.requires !== "picked-world" || picker === "8") return false;
+    if (dir.game === "poco" || dir.game === "unfortunate-spacemen") return true;
+    if (picker === "7") return false;
     if (dir.game === "resident-evil-containment") return true;
     if (picker === "6") return false;
     if (["marble-blast","norco-act-one","wings-of-dawn"].includes(dir.game)) return true;
     if (picker === "5") return false;
     if (["veloren","gemrb","minecraft","dont-starve-together"].includes(dir.game)) return true;
     if (picker === "4") return false;
-    if (dir.game === "castlevania-revamped" || dir.game === "unfortunate-spacemen") return true;
+    if (dir.game === "castlevania-revamped") return true;
     if (picker === "3") return false;
     return dir.game === "shock-troopers" || picker !== "2" &&
       (picker !== "1" || dir.game === "grand-theft-auto-v-legacy");

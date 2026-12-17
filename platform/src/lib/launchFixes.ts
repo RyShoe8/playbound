@@ -145,7 +145,7 @@ const luantiWorldSaveSelector = z.object({
 const pickedWorldSavePath = z.object({
   directory: z.object({
     requires: z.literal("picked-world"),
-    game: z.enum(["freetrain","openciv3","grand-theft-auto-v-legacy","shock-troopers","castlevania-revamped","unfortunate-spacemen","veloren","gemrb","minecraft","dont-starve-together","marble-blast","norco-act-one","wings-of-dawn","resident-evil-containment"]),
+    game: z.enum(["poco","freetrain","openciv3","grand-theft-auto-v-legacy","shock-troopers","castlevania-revamped","unfortunate-spacemen","veloren","gemrb","minecraft","dont-starve-together","marble-blast","norco-act-one","wings-of-dawn","resident-evil-containment"]),
   }).strict(),
   notice: z.string().trim().max(300),
 }).strict();

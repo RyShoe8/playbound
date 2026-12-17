@@ -2,6 +2,19 @@ import { expect, test } from "vitest";
 import { withSaveDefaults } from "./catalogSaveDefaults";
 import { installerRecipeForClient } from "./launcherRecipeCompatibility";
 
+test("Poco requires the Steam release, an enabled recipe and folder picker v8",()=>{
+  const recipe = {enabled:true, kind:"external" as const,url:"https://store.steampowered.com/app/3454610/Poco/"};
+  const result=withSaveDefaults("poco",recipe);
+  expect(launchFixesSchema.safeParse(result.fixes).success).toBe(true);
+  const get=(v:number)=>installerRecipeForClient(result,new Request("https://playbound.club/?installCapabilities=platform-routes-v2&worldPicker="+v));
+  expect(get(7).fixes?.saves).toBeUndefined();
+  expect(get(8).fixes?.saves).toMatchObject({win32:{path:{directory:{game:"poco"}}}});
+  for(const over of [{enabled:false},{url:"https://example.org"},{steamAppId:"123"},{fixes:{saves:false as const}}]){
+    const other={...recipe,...over};
+    expect(withSaveDefaults("poco",other)).toBe(other);
+  }
+});
+
 test("Containment keeps the selected episode slot off older clients",()=>{
   const fixes=launchFixesSchema.parse({"saves":{"win32":{"path":{"directory":{"requires":"picked-world","game":"resident-evil-containment"},"notice":"Choose an existing savedatN.dat in Data/savedata or its episode0 to episode4 folders. Link one slot per episode. Recovery exports Recovered-slot.dat separately. Close the game and keep your original before renaming the copy to match that slot."},"verified":"Standalone v1.3 REC.exe checksum and shipped Save_folder configuration. Selected slot only. In-game loading unverified."}}});
   const recipe={enabled:true,kind:"direct-zip" as const,fixes};
@@ -38,17 +51,17 @@ test.each(["freetrain","openciv3"])("%s requires explicit file selection and hid
 test.each([
   ["castlevania-revamped","https://archive.org/download/castlevania-revamped/Castlevania%20ReVamped%20%28Windows%29.zip"],
   ["unfortunate-spacemen","steam://run/408900"],
-])("%s needs the Windows file picker v4 and a matching release", (slug,url) => {
+])("%s needs a compatible Windows file picker and a matching release", (slug,url) => {
   const source = {enabled:true, kind: slug === "castlevania-revamped" ? "direct-zip" as const : "external" as const, url};
   const result = withSaveDefaults(slug,source);
   expect(launchFixesSchema.safeParse(result.fixes).success).toBe(true);
   expect(withSaveDefaults(slug,{...source,url:url+"9"})).toMatchObject({url:url+"9"});
   expect(withSaveDefaults(slug,{...source,url:url+"9"}).fixes).toBeUndefined();
   expect(withSaveDefaults(slug,{...source,fixes:{saves:false}}).fixes?.saves).toBe(false);
-  for (const version of [1,2,3,4]) {
+  for (const version of [1,2,3,4,5,6,7,8]) {
     const req = new Request("https://playbound.club/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker="+version);
     const saves=installerRecipeForClient(result,req).fixes?.saves;
-    if (version === 4) expect(saves).toMatchObject({win32:{path:{directory:{game:slug}}}});
+    if (version >= (slug === "unfortunate-spacemen" ? 8 : 4)) expect(saves).toMatchObject({win32:{path:{directory:{game:slug}}}});
     else expect(saves).toBeUndefined();
   }
 });

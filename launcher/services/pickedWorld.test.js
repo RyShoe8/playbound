@@ -51,6 +51,36 @@ for (const slug of ["marble-blast","norco-act-one","wings-of-dawn"]) {
   });
 }
 
+test("Poco links the Steam game folder only and recovers an isolated copy",async t=>{
+  const slug="poco";
+  const {root,picker,ops}=await fixture(t,slug);
+  const folder=path.join(root,"Micah Boursier","Poco");
+  await fs.mkdir(folder,{recursive:true});
+  picker.saveDir=()=>folder;
+  picker.assertClosed=async()=>{};
+  picker.pickFolder=async()=>path.dirname(folder);
+  const link=()=>ops.choose(slug,"official","pick");
+  await assert.rejects(link(),/Micah Boursier/);
+  picker.pickFolder=async()=>folder;
+  await fs.writeFile(path.join(folder,"Player.log"),"SIBLING_SECRET");
+  await fs.writeFile(path.join(folder,"settings.json"),"SIBLING_SECRET");
+  await assert.rejects(link(),/No supported/);
+  const file=path.join(folder,"save1.json");
+  await fs.writeFile(file,'{"chapter":2}');
+  await link();
+  await ops.upload(slug);
+  await fs.writeFile(file,'{"chapter":3}');
+  const result=await ops.download(slug);
+  const copy=path.join(root,result.copyName);
+  assert.deepEqual(await fs.readdir(copy),["save1.json"]);
+  assert.equal(await fs.readFile(path.join(copy,"save1.json"),"utf8"),'{"chapter":2}');
+  assert.equal(await fs.readFile(file,"utf8"),'{"chapter":3}');
+  await fs.writeFile(path.join(folder,"token.json"),"SIBLING_SECRET");
+  await assert.rejects(ops.upload(slug),/Unsupported file/);
+  picker.saveDir=()=>path.dirname(folder);
+  await assert.rejects(ops.upload(slug),/Micah Boursier/);
+});
+
 test("Act One supports folder slots and excludes neighboring full-game saves",async t=>{
   const slug="norco-act-one";
   const {root,picker,ops}=await fixture(t,slug);
@@ -146,8 +176,24 @@ async function fixture(t, slug) {
   const picker={pick:async()=>file,destination:async()=>root,tempDir:()=>root};
   const ops=createSaveOperations({saveData,cloudSaves,contextFor:()=>context,worldPicker:picker,
     loadSettings:()=>structuredClone(settings),saveSettings:s=>{settings=s;}});
-  return {ops,file,root,picker,remotes,switchUser:()=>{settings.launcherToken="second";}};
+  return {ops,file,root,picker,remotes,changeLink:name=>{Object.values(settings.worldPicks)[0].files[1]=name;},switchUser:()=>{settings.launcherToken="second";}};
 }
+
+test("Spacemen rechecks stale link ownership before sync and upload", async t=>{
+  const slug="unfortunate-spacemen";
+  const {root,picker,ops,changeLink}=await fixture(t,slug);
+  picker.saveDir=()=>root;
+  picker.steamOwner=()=>"123";
+  const own=path.join(root,"PlayerProgression_76561197960265851.sav");
+  await fs.writeFile(own,"GVAS".padEnd(64,"x"));
+  picker.pick=async()=>own;
+  await ops.choose(slug,"official","pick");
+  for (const file of ["PlayerProgression_76561197960265852.sav","PlayerProgression_123.sav","Spaceman_Customization_76561197960265851.sav"]) {
+    changeLink(path.join(root,file));
+    await assert.rejects(ops.syncStatus(slug),/Steam account/);
+    await assert.rejects(ops.upload(slug),/Steam account/);
+  }
+});
 
 for (const slug of ["castlevania-revamped","unfortunate-spacemen"]) {
   test(slug + " limits automatic backup to a linked file and recovers separately",async t=>{

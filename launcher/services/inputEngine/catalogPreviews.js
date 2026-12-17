@@ -10,6 +10,19 @@ const move = [
 const cursor = [["RT","mouse:left","Click or hold to drag"]];
 const menu = ["START","Escape","Menu"];
 const specs = {
+  // Suggested bindings for user setup, not claims about native defaults.
+  // https://store.steampowered.com/news/app/3950190/view/1813041031192158
+  "sport-animals": {
+    title:"Sport Animals", exe:"sport animals.exe", steam:"3950190", speed:1,
+    help:"Custom layout. In Settings > Binds, assign movement to W/A/S/D, then put your preferred actions on Space (A), E (X) and Left Shift (LB). Right stick moves the mouse. RT clicks. Try it in the tutorial first.",
+    keys:[...move,...cursor,["A","Space","Custom Space action"],["X","E","Custom E action"],["LB","LeftShift","Custom Shift action"],menu],
+  },
+  // https://store.steampowered.com/news/app/4341400/view/1840944183789428
+  tung: {
+    title:"TUNG", exe:"tung.exe", steam:"4341400", speed:1,
+    help:"Partial keyboard layout. Check the intro for movement keys. Left stick sends W/A/S/D, right stick moves the mouse, RT clicks and A sends Space. Restart stays on the keyboard so an accidental button press won't reset a run.",
+    keys:[...move,...cursor,["A","Space","Space"],menu],
+  },
   // Standalone v1.3 Data/config.ini Key_Def. Bind keys, not assumed WinMM buttons.
   "resident-evil-containment": {
     title:"Resident Evil Containment", speed:0,
@@ -74,6 +87,8 @@ const specs = {
 function catalogPreview(slug, edition, installed) {
   if (!Object.hasOwn(specs,slug) || (edition && edition !== "official")) return null;
   const spec = specs[slug];
+  if (spec.steam && ((installed?.store && installed.store !== "steam") ||
+      (installed?.storeId && String(installed.storeId) !== spec.steam))) return null;
   const exe = installed?.exe;
   if (typeof exe !== "string" || !path.win32.isAbsolute(exe) || !/\.exe$/i.test(exe)) return null;
   if (spec.exe && path.win32.basename(exe).toLowerCase() !== spec.exe) return null;

@@ -179,6 +179,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("na", "Not a desktop install")
     : enhancementKeys.has("cloud_saves")
       ? e("live", slug==="resident-evil-containment" ? "Windows v1.3 only. Link a savedatN.dat file and restore separately to the same episode. In-game loading unverified."
+        : slug==="poco" ? "Steam Windows folder picker available for recognized saves. Verify actual file names and in-game restore."
         : slug==="marble-blast" ? "Gold scores only. Manual text merge on recovery."
         : slug==="wings-of-dawn" ? "EX17 campaign only. Keep the pilot and rename the exported file."
         : slug==="norco-act-one" ? "Manual backup of one selected demo slot. Shares storage with the full game."
