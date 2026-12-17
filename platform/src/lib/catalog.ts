@@ -1,3 +1,4 @@
+import { withInputGuide } from "./controls/inputGuides";
 import { withSaveDefaults } from "./catalogSaveDefaults";
 import { PLAY_END_MATCH } from "./admin/gameplayEvents";
 import { mapSoundtrack } from "@/lib/soundtrack";
@@ -367,7 +368,7 @@ function repairBrowserOnlyFromSeed(game: Game): Game {
  * cannot deliver a playable gamepad experience.
  */
 function repairControllerClaims(game: Game): Game {
-  if (game.slug !== "space-station-14") return game;
+  if (game.slug !== "space-station-14") return withInputGuide(game);
   const features = (game.features || []).filter(
     (f) => String(f).toLowerCase() !== "controller support"
   );

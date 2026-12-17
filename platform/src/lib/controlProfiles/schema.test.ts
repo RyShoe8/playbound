@@ -1,3 +1,5 @@
+import { createRequire } from "node:module";
+import { VK_NAMES } from "./vocab";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -22,6 +24,10 @@ function baseProfile() {
 }
 
 describe("controlProfileSchema", () => {
+  it("matches every virtual key the launcher can emit", () => {
+    const { VK } = createRequire(import.meta.url)("../../../../launcher/services/inputEngine/vkCodes.js");
+    expect([...VK_NAMES].sort()).toEqual(Object.keys(VK).sort());
+  });
   it("accepts the Enemy Territory controller preview as a keyboard-and-mouse profile", () => {
     const profile = JSON.parse(readFileSync(join(process.cwd(), "../launcher/services/inputEngine/profiles/wolfenstein-enemy-territory.json"), "utf8"));
     const result = controlProfileSchema.parse(profile);

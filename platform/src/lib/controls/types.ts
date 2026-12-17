@@ -73,6 +73,7 @@ export type ControlBinding = {
 
 /** Everything known about one input method for one game. */
 export type ControlSchemeBlock = {
+  layout?: "Suggested layout" | "Launcher configuration" | "Default layout" | "Manual layout";
   scheme: ControlScheme;
   /**
    * Whether the game supports this input method at all.
@@ -99,6 +100,8 @@ export type ControlSchemeBlock = {
 };
 
 export type GameControls = {
+  guideMode?: string;
+  manualLayout?: ControlBinding[];
   schemes: ControlSchemeBlock[];
   /** Reviewed listing that makes no claim about native gamepad support. */
   unlistedControllerSource?: string;

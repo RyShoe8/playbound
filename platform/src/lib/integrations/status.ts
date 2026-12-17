@@ -211,6 +211,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     systems.controls = e("todo", "Document gameplay bindings", "controls");
   } else if (mapped) {
     systems.controls = e("live", "PlayBound Controls mapping available on Windows via keyboard and mouse.", "ControlProfile");
+  } else if (game.controls?.guideMode === "manual" && game.controls.manualLayout?.some(b => b.input && b.action)) {
+    systems.controls = e("live", "Keyboard controls and manual remapping guide. No automatic gamepad mapping.", "controls / manualLayout");
+  } else if (["flightstick", "wheel", "touch"].includes(game.controls?.guideMode || "")) {
+    const device = game.controls?.guideMode;
+    const documented = game.controls?.schemes.some(s => s.scheme === device && s.supported && s.bindings?.some(b => b.action && b.input));
+    systems.controls = documented
+      ? e("live", "Device guide: " + device + ". Separate from gamepad support.", "controls")
+      : e("todo", "Document " + device + " bindings", "controls");
   } else if (needsMapping) {
     systems.controls = e("todo", "Guide references PlayBound Controls but no live mapping is available", "ControlProfile");
   } else if (controller || pad?.supported) {
@@ -219,7 +227,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       ? e("todo", "Controller support claimed without gamepad bindings or a live mapping", "controls")
       : game.hasControllerSupport === false
         ? e("todo", "Controller guide conflicts with the game support flag", "controls")
-        : e("live", "Gamepad bindings documented" + autoConfig + (pad.notes ? ". " + pad.notes : ""), "controls");
+        : e("live", (pad.layout || "Gamepad bindings documented") + autoConfig + (pad.notes ? ". " + pad.notes : ""), "controls");
   } else {
     systems.controls = controllerAnswered
       ? e("live", "Bindings documented, no native controller support", "controls / hasControllerSupport")

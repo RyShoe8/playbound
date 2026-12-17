@@ -165,6 +165,11 @@ export function showLaunchGuidanceModal(opts = {}) {
     ? controls.schemes.filter((s) => s && (s.bindings?.length || s.notes || s.supported === false))
     : [];
 
+  if (controls?.manualLayout?.length) {
+    schemes.push({ scheme: "Manual layout", bindings: controls.manualLayout,
+      notes: "Suggested one-to-one assignments only. Check the game’s rules before using a remapper." });
+  }
+
   if (schemes.length > 0) {
     const tabsHtml = schemes
       .map((s, idx) => {
@@ -238,8 +243,8 @@ export function showLaunchGuidanceModal(opts = {}) {
 
         return `
           <div class="guidance-scheme-panel ${idx === 0 ? "" : "hidden"}" data-scheme-panel="${escapeHtml(s.scheme)}">
-            ${groupsHtml}
             ${noteHtml}
+            ${groupsHtml}
           </div>
         `;
       })
