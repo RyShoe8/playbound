@@ -177,7 +177,7 @@ function toMod(doc: LeanMod): CatalogModPublic {
       ? (doc.installSteps as InstallStep[])
       : undefined,
     faq: (doc.faq as GameFaq[])?.length ? (doc.faq as GameFaq[]) : undefined,
-    createdAt: doc.createdAt ? new Date(doc.createdAt as Date).toISOString() : undefined,
+    createdAt: doc.createdAt ? new Date(doc.createdAt as Date).toISOString() : seed?.addedAt,
     updatedAt: (doc as { updatedAt?: Date }).updatedAt
       ? new Date((doc as { updatedAt: Date }).updatedAt).toISOString()
       : undefined,
@@ -313,6 +313,7 @@ function seedToModPublic(seed: (typeof seedMods)[number]): CatalogModPublic {
     platforms: seed.platforms,
     installSteps: seed.installSteps,
     faq: seed.faq,
+    createdAt: seed.addedAt,
     tags: [],
   };
 }

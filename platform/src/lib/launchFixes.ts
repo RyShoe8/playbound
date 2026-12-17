@@ -68,10 +68,14 @@ const steamAccountRootSavePath = z.object({
   path: z.object({
     appId: z.string().regex(/^[1-9]\d{0,9}$/).refine(v => Number(v) <= 0xffffffff, "Use a uint32 Steam app ID"),
     location: z.object({
-      root: z.literal("local-low"),
+      root: z.enum(["local-low", "local-app-data"]),
       path: z.string().min(1).max(250).refine(v => v.split("/").every(p => /^[A-Za-z0-9][A-Za-z0-9 _-]*$/.test(p) && !p.endsWith(" ")), "Use exact relative directory segments"),
     }).strict(),
-  }).strict(),
+  }).strict().refine(({ appId, location }) =>
+    location.root === "local-low" ||
+    (appId === "1623730" && location.path === "Pal/Saved/SaveGames") ||
+    (appId === "526870" && location.path === "FactoryGame/Saved/SaveGames"),
+    "Unsupported Steam local data directory"),
 }).strict();
 const verifiedLaunchRootSavePath = z.object({
   requires: z.literal("verified-launch-root"),
@@ -138,8 +142,44 @@ const luantiWorldSaveSelector = z.object({
     distribution: z.literal("luanti-5.18.1-win64-zip"),
   }).strict(),
 }).strict();
+const pickedWorldSavePath = z.object({
+  directory: z.object({
+    requires: z.literal("picked-world"),
+    game: z.enum(["poco","freetrain","openciv3","grand-theft-auto-v-legacy","shock-troopers","castlevania-revamped","unfortunate-spacemen","veloren","gemrb","minecraft","dont-starve-together","marble-blast","norco-act-one","wings-of-dawn","resident-evil-containment"]),
+  }).strict(),
+  notice: z.string().trim().max(300),
+}).strict();
 const luantiWorldSavePath = z.object({
   directory: luantiWorldSaveSelector,
+  notice: z.string().trim().max(300).optional(),
+}).strict();
+const springSavePath = z.object({
+  directory: z.object({ requires: z.literal("spring-pairs"), game: z.enum(["Beyond All Reason", "Zero-K"]) }).strict(),
+  files: z.tuple([z.literal("*.lua"), z.literal("*.ssf"), z.literal("*.slsf")]),
+  notice: z.string().trim().max(300).optional(),
+}).strict();
+const ut99SavePath = z.object({
+  directory: z.object({
+    requires: z.literal("ut99-ladder"),
+    path: z.literal("{installDir}/System"),
+  }).strict(),
+  files: z.tuple([z.literal("User.ini")]),
+  notice: z.string().trim().max(300).optional(),
+}).strict();
+const sauerbratenSavePath = z.object({
+  directory: z.object({
+    requires: z.literal("sauerbraten-scores"),
+    path: z.enum(["%DOCUMENTS%/My Games/Sauerbraten","%HOME%/.sauerbraten"]),
+  }).strict(),
+  files: z.tuple([z.literal("config.cfg")]),
+  notice: z.string().trim().max(300).optional(),
+}).strict();
+const campaignSavePath = z.object({
+  directory: z.object({
+    requires: z.literal("xonotic-campaign"),
+    path: z.enum(["%SAVEDGAMES%/xonotic/data/data","%HOME%/.xonotic/data/data","%HOME%/Library/Application Support/xonotic/data/data"]),
+  }).strict(),
+  files: z.tuple([z.literal("campaign.cfg")]),
   notice: z.string().trim().max(300).optional(),
 }).strict();
 const filteredSavePath = z.object({
@@ -217,7 +257,7 @@ const savePath = z.union([pathOrPaths, z.object({
   parents: pathOrPaths,
   child: shortText.refine(v => !/[:\0]/.test(v) && v.split(/[\\/]/).every(part => part && part !== "." && part !== ".."), "Use a relative child directory without traversal"),
   newestChildMatching: regexText.refine(v => v.length > 0, "A directory pattern is required").optional(),
-}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, luantiWorldSavePath, filteredSavePath]);
+}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, pickedWorldSavePath, luantiWorldSavePath, campaignSavePath, sauerbratenSavePath, ut99SavePath, springSavePath, filteredSavePath]);
 
 /** The config writers the launcher knows. Keep in step with launcher/services/launchFixes/writers.js. */
 export const LAUNCH_FIX_WRITERS = [

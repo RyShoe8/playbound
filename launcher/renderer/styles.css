@@ -6960,6 +6960,23 @@ textarea.input-text {
  * time-first because "which backup" is a question about when, not
  * about ids or byte counts.
  */
+.library-saves-panel .picked-world {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-block: 10px;
+  background: rgba(56, 189, 248, .05);
+}
+.library-saves-panel .picked-world .library-action-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 5px;
+}
+.picked-world [data-world][aria-pressed="true"] { background: #38bdf8; color: #071522; }
+.picked-world .saves-row { display: flex; flex-wrap: wrap; }
+.picked-world .saves-row-main { flex: 1 1 150px; }
 .library-saves-panel {
   margin-top: 8px;
   padding: 10px 12px;

@@ -124,6 +124,11 @@ const byProfile: Record<string, { channel: ControlChannel; choices: ServerComman
     { id: "ref-putallies", label: "Players: Move to Allies", description: "Move a connected player to the Allies by client number.", command: "ref putallies", input: { label: "Client number", placeholder: "0", maxLength: 3 } },
     { id: "ref-putaxis", label: "Players: Move to Axis", description: "Move a connected player to the Axis by client number.", command: "ref putaxis", input: { label: "Client number", placeholder: "0", maxLength: 3 } },
   ] },
+  "star-wars-jedi-knight-ii": { channel:"rcon-quake3",choices:[
+    {id:"jk2-mode",label:"Current game mode",description:"Read the active Jedi Outcast rule set.",command:"g_gametype"},
+    {id:"jk2-score",label:"Frag limit",description:"Show the current frag limit.",command:"fraglimit"},
+    {id:"jk2-restart",label:"Restart match",description:"Reset the score on this map.",command:"map_restart 0"},
+  ] },
   openarena: { channel: "rcon-quake3", choices: [
     { id: "fraglimit", label: "Match: Frag limit", description: "Show the frag limit; zero means unlimited.", command: "fraglimit" },
     { id: "bot-minplayers", label: "Match: Bot fill", description: "Show how many player slots the game tries to fill with bots. Change this from Settings.", command: "bot_minplayers" },
@@ -158,6 +163,8 @@ const byProfile: Record<string, { channel: ControlChannel; choices: ServerComman
     { id: "start-warmup", label: "Match: Start warmup", description: "Move the server into warmup. This interrupts the current match.", command: "mp_warmup_start" },
     { id: "end-warmup", label: "Match: End warmup", description: "End warmup and begin the match.", command: "mp_warmup_end" },
   ] },
+  "fistful-of-frags": { channel: "rcon-source", exclude: ["next-map"], choices: [] },
+  "no-more-room-in-hell": { channel: "rcon-source", exclude: ["next-map"], choices: [] },
   "counter-strike-source": { channel: "rcon-source", choices: [
     { id: "bot-quota", label: "Match: Bot fill", description: "Show the current bot quota.", command: "bot_quota" },
     { id: "round-time", label: "Match: Round time", description: "Show the round time in minutes.", command: "mp_roundtime" },

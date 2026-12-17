@@ -2,16 +2,35 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("distinguishes supported source layouts from general repository links",()=>{
+    for(const [slug,url] of [["openage","https://github.com/SFTtech/openage/blob/v0.6.0/doc/building.md"],["carnage3d","https://github.com/codenamecpp/carnage3d/releases/tag/test_4"]]) {
+      const game={slug,platforms:["Linux","macOS"],launcherInstall:{enabled:true,kind:"external",url}};
+      expect(checkInstallPlatforms(game).every(r=>r.detail.includes("Manual build"))).toBe(true);
+      expect(checkInstallPlatforms({...game,slug:"other"}).every(r=>r.status==="todo")).toBe(true);
+    }
+  });
+  it("recognizes the exact Baseball 9 Google Play Games route, not the generic store", () => {
+    const game = {slug:"baseball-9",platforms:["Windows"],launcherInstall:{enabled:true,kind:"external",url:"https://play.google.com/pc-store/games/details?id=us.kr.baseballnine"}};
+    expect(checkInstallPlatforms(game)[0].detail).toContain("shortcut");
+    expect(checkInstallPlatforms({...game,slug:"other"})[0].status).toBe("todo");
+    game.launcherInstall.url+="2";
+    expect(checkInstallPlatforms(game)[0].status).toBe("todo");
+  });
+  it("recognizes launcher-expanded Linux home paths, excluding app bundles", () => {
+    const recipe = { kind: "external", url: "https://www.vintagestory.at/" };
+    expect(desktopRecipeVerdict({ ...recipe, knownExePaths: ["~/.local/share/vintagestory/Vintagestory"] }, "linux")?.status).toBe("live");
+    expect(desktopRecipeVerdict({ ...recipe, knownExePaths: ["~/Applications/Vintagestory.app"] }, "linux")?.status).toBe("todo");
+  });
   it("recognizes a Linux Steam override without replacing the Windows installer", () => {
     const recipe = { kind: "direct-installer", url: "https://publisher.example/game.msi", urlLinux: "https://store.steampowered.com/app/230410/Warframe/" };
     expect(desktopRecipeVerdict(recipe, "linux")?.detail).toContain("Steam");
     expect(desktopRecipeVerdict(recipe, "windows")?.detail).toBe("direct-installer download");
   });
   it("labels Linux Flathub packages with their prerequisite", () => {
-    expect(desktopRecipeVerdict({ kind: "direct-installer", url: "https://example.com/setup.exe", urlLinux: "https://dl.flathub.org/repo/appstream/org.hedgewars.Hedgewars.flatpakref" }, "linux")?.detail).toContain("requires Flatpak");
+    expect(desktopRecipeVerdict({ kind: "direct-installer", url: "https://publisher.example/setup.exe", urlLinux: "https://dl.flathub.org/repo/appstream/org.hedgewars.Hedgewars.flatpakref" }, "linux")?.detail).toContain("requires Flatpak");
   });
   it("recognizes mobile browser games without inventing store installations", () => {
-    const game = { platforms: ["Android", "iOS"], website: "https://example.com/play", launchMethods: ["browser", "install"] };
+    const game = { platforms: ["Android", "iOS"], website: "https://publisher.example/play", launchMethods: ["browser", "install"] };
     expect(checkInstallPlatforms(game).map((r) => r.status)).toEqual(["live", "live"]);
     expect(checkInstallPlatforms({ ...game, website: "" }).every((r) => r.status === "failed")).toBe(true);
   });
@@ -23,7 +42,7 @@ describe("checkInstallPlatforms", () => {
   });
 
   it("recognizes shared DOS data but not a Windows installer that declares DOSBox", () => {
-    const recipe = { kind: "direct-zip", needsDosBox: true, url: "https://example.com/dos.zip" };
+    const recipe = { kind: "direct-zip", needsDosBox: true, url: "https://publisher.example/dos.zip" };
     expect(desktopRecipeVerdict(recipe, "macos")?.status).toBe("live");
     expect(desktopRecipeVerdict(recipe, "linux")?.status).toBe("live");
     expect(desktopRecipeVerdict({ ...recipe, kind: "direct-installer" }, "linux")?.status).toBe("failed");
@@ -31,12 +50,12 @@ describe("checkInstallPlatforms", () => {
 
   it("recognizes configured emulator images without treating arbitrary ZIPs as ROMs", () => {
     expect(desktopRecipeVerdict({ kind: "itch-zip", url: "https://example.itch.io/game", fileName: "game.adf" }, "linux")?.status).toBe("live");
-    expect(desktopRecipeVerdict({ kind: "direct-zip", url: "https://example.com/game.zip", knownExePaths: ["game.neo"] }, "macos")?.status).toBe("live");
-    expect(desktopRecipeVerdict({ kind: "direct-zip", url: "https://example.com/game.zip", exeHint: "game.neo|game.exe" }, "macos")?.status).toBe("failed");
+    expect(desktopRecipeVerdict({ kind: "direct-zip", url: "https://publisher.example/game.zip", knownExePaths: ["game.neo"] }, "macos")?.status).toBe("live");
+    expect(desktopRecipeVerdict({ kind: "direct-zip", url: "https://publisher.example/game.zip", exeHint: "game.neo|game.exe" }, "macos")?.status).toBe("failed");
   });
 
   it("labels an explicit Windows compatibility route without claiming a native build", () => {
-    const verdict = desktopRecipeVerdict({ kind: "direct-zip", url: "https://example.com/windows.zip", urlLinux: "https://example.com/windows.zip", fixes: { compatibility: { linux: { preferredRunners: ["proton", "wine"] } } } }, "linux");
+    const verdict = desktopRecipeVerdict({ kind: "direct-zip", url: "https://publisher.example/windows.zip", urlLinux: "https://publisher.example/windows.zip", fixes: { compatibility: { linux: { preferredRunners: ["proton", "wine"] } } } }, "linux");
     expect(verdict?.status).toBe("live");
     expect(verdict?.detail).toContain("compatible runner must be installed");
   });
@@ -84,10 +103,10 @@ describe("checkInstallPlatforms", () => {
     expect(rows.map((r) => r.status)).toEqual(["live", "failed"]);
   });
 
-  it("keeps non-Windows Steam edition registration and GOG handoff-only records under review", () => {
-    const [mac] = checkInstallPlatforms({ platforms: ["macOS"] }, [{ name: "Steam", installMethod: "steam", installConfig: { steam: { appId: "123" } } }]);
-    expect(mac.status).toBe("todo");
-    expect(mac.detail).toMatch(/edition-specific automatic detection/);
+  it("detects Steam editions on Mac and Linux but keeps GOG handoff-only records under review", () => {
+    const [mac, linux] = checkInstallPlatforms({ platforms: ["macOS", "Linux"] }, [{ name: "Steam", installMethod: "steam", installConfig: { steam: { appId: "123" } } }]);
+    expect([mac.status, linux.status]).toEqual(["live","live"]);
+    expect(mac.detail).toMatch(/library detection/);
     const [gog] = checkInstallPlatforms({ platforms: ["Windows"] }, [{ name: "GOG", installMethod: "gog", installConfig: { gog: { productUrl: "https://www.gog.com/en/game/example" } } }]);
     expect(gog.status).toBe("todo");
     expect(gog.detail).toMatch(/purchase\/install handoff/);
@@ -129,4 +148,20 @@ describe("checkInstallPlatforms", () => {
     const rows = checkInstallPlatforms({ platforms: ["Web", "Android", "iOS"], browserPlayable: true, androidStoreUrl: "https://play.google.com/x" });
     expect(rows.map((r) => r.status)).toEqual(["live", "live", "failed"]);
   });
+});
+
+it("uses an explicit Linux Flatpak before the base Windows store handoff", () => {
+  const recipe = { kind: "external", url: "https://example.org/", urlLinux:"https://dl.flathub.org/repo/appstream/org.srb2.SRB2.flatpakref" };
+  expect(desktopRecipeVerdict(recipe, "linux")?.detail).toContain("Flatpak");
+  expect(desktopRecipeVerdict(recipe, "windows")?.status).toBe("failed");
+});
+
+it("rejects placeholder handoffs even when an executable hint or Steam ID is set", () => {
+  const external = { kind: "external", steamAppId: "63200", exeHint: "mnc.exe" };
+  for (const url of ["https://example.com", "https://www.EXAMPLE.net./demo", "invalid", "javascript:void(0)", "file:///tmp/setup"]) {
+    expect(desktopRecipeVerdict({ ...external, url }, "windows")?.status).toBe("failed");
+  }
+  expect(desktopRecipeVerdict({ ...external, url: "steam://install/63200" }, "windows")?.status).toBe("live");
+  const game = { platforms: ["Windows"], launcherInstall: { ...external, url: "https://example.com/" } };
+  expect(checkInstallPlatforms(game, [{ name: "Steam", installMethod: "steam", installConfig: { steam: { appId: "63200" } } }])[0].source).toBe("edition installConfig.steam");
 });

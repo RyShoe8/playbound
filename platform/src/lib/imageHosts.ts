@@ -10,7 +10,9 @@
  * unoptimized, as CoverImage used to, served ~130 of 156 catalog covers —
  * the ones on Vercel Blob, GOG and Steam — at their full original size.
  */
-export const OPTIMIZED_IMAGE_HOSTS: readonly string[] = [
+import catalogImagePaths from "./catalogImagePaths.json";
+
+const generalHosts = [
   "**.public.blob.vercel-storage.com",
   "cdn.cloudflare.steamstatic.com",
   "shared.akamai.steamstatic.com",
@@ -38,6 +40,23 @@ export const OPTIMIZED_IMAGE_HOSTS: readonly string[] = [
   "mechlivinglegends.net",
 ];
 
+export const OPTIMIZED_IMAGE_HOSTS: readonly string[] = [
+  ...generalHosts,
+  ...catalogImagePaths.map(rule => rule.hostname),
+];
+
+// Only these seven CDN paths are approved. An unrelated GitHub image must
+// still bypass optimization, even when the hostname itself matches.
+function pathMatches(pattern: string, pathname: string): boolean {
+  const parts = pattern.split("/");
+  const actual = pathname.split("/");
+  for (let i = 0; i < parts.length; i++) {
+    if (parts[i] === "**") return i === parts.length - 1;
+    if (parts[i] === "*" ? !actual[i] : parts[i] !== actual[i]) return false;
+  }
+  return parts.length === actual.length;
+}
+
 function hostMatches(pattern: string, host: string): boolean {
   if (pattern === host) return true;
   if (pattern.startsWith("**.")) return host.endsWith(pattern.slice(2));
@@ -53,9 +72,10 @@ export function canOptimizeImage(src: string | null | undefined): boolean {
   if (!src) return false;
   if (!/^https?:\/\//i.test(src)) return true; // local or relative asset
   try {
-    const { protocol, hostname } = new URL(src);
+    const { protocol, hostname, pathname } = new URL(src);
     if (protocol !== "https:") return false;
-    return OPTIMIZED_IMAGE_HOSTS.some((pattern) => hostMatches(pattern, hostname));
+    return generalHosts.some(pattern => hostMatches(pattern, hostname)) ||
+      catalogImagePaths.some(rule => rule.hostname === hostname && pathMatches(rule.pathname, pathname));
   } catch {
     return false;
   }

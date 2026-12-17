@@ -12,7 +12,6 @@ const NON_DEDICATED_SLUGS = new Set([
   "hawken-hawkening",
   "marathon-2",
   "monster-hunter-frontier",
-  "openspades",
   "planetside-2",
   "pokemmo",
   "pokemon-blaze-online",
@@ -30,7 +29,7 @@ const NON_DEDICATED_SLUGS = new Set([
 const NON_DEDICATED_TITLES = new Set([
   "Asheron's Call", "Beyond All Reason", "City of Heroes", "Dragon's Dogma Online",
   "Final Fantasy XI", "Hawken", "Hawken: Hawkening", "Marathon 2",
-  "Monster Hunter Frontier", "OpenSpades", "PlanetSide 2", "PokeMMO",
+  "Monster Hunter Frontier", "PlanetSide 2", "PokeMMO",
   "Pokémon Blaze Online", "Project Celeste", "Renegade X",
   "Quake II (Original)",
   "S.T.A.L.K.E.R.: Call of Pripyat", "S.T.A.L.K.E.R.: Clear Sky",

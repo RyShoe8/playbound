@@ -8,6 +8,7 @@ import {
   setPartyGame,
   setPartyHostMode,
   setPartySavedWorld,
+  setPartyKeepWorld,
   setPartyCouchSession,
   setPartyPublicServer,
   setPartyEdition,
@@ -94,6 +95,13 @@ export async function PATCH(req: Request, ctx: RouteContext) {
 
     // The leader's launcher publishes its couch join code here, and clears it
     // with null when the session ends.
+    if (typeof body.keepWorld === "boolean") {
+      const result = await setPartyKeepWorld(id, userId, body.keepWorld);
+      if ("error" in result) {
+        return NextResponse.json({ error: result.error }, { status: result.status });
+      }
+      return NextResponse.json({ party: result.party });
+    }
     if (body.couchSession !== undefined) {
       const result = await setPartyCouchSession(id, userId, body.couchSession);
       if ("error" in result) {

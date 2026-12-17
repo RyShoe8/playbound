@@ -14,7 +14,7 @@ import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { activeOffers, bestPurchase, cardSale, offerSale } from "@/lib/access/offers";
 import { withStoreAffiliate, type StoreAffiliateMap } from "@/lib/access/storeUrls";
 import { withOutboundUtm } from "@/lib/utm";
-import type { PhysicalCopy } from "@/lib/commerce/marketplaceSearch";
+import { ebaySearchLink, type PhysicalCopy } from "@/lib/commerce/marketplaceSearch";
 
 export type { StoreAffiliateMap };
 
@@ -50,6 +50,7 @@ export type LauncherCommerce = {
   physicalCopies: PhysicalCopy[];
   /** Mac releases (and PC/Mac hybrids); what the macOS launcher shows. */
   physicalCopiesMac: PhysicalCopy[];
+  ebaySearch?: Record<"pc" | "mac", ReturnType<typeof ebaySearchLink>>;
   requires: Array<{
     label: string;
     slug: string | null;
@@ -128,6 +129,10 @@ export function toLauncherCommerce(
     sources: sources.map((offer) => toOffer(offer, game.slug, affiliates, access)),
     physicalCopies,
     physicalCopiesMac,
+    ...(game.title?.trim() && (!physicalCopies.length || !physicalCopiesMac.length) ? { ebaySearch: {
+      pc: ebaySearchLink({ slug: game.slug, title: game.title }, "pc", affiliates, "launcher"),
+      mac: ebaySearchLink({ slug: game.slug, title: game.title }, "mac", affiliates, "launcher"),
+    } } : {}),
     requires: (t.requires || [])
       .filter((r) => r.slug && r.slug !== game.slug)
       .map((r) => ({

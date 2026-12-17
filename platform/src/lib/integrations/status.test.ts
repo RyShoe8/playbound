@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Edition } from "@/lib/editionTypes";
 import type { Game } from "@/lib/data/types";
 import { computeGameIntegrations, type RegistryLookups } from "./status";
 
@@ -40,6 +41,88 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it.each([["marathon-2","direct-ip"],["beyond-all-reason","official"]] as const)("keeps %s party-only and respects explicit hosting evidence",(slug,adapterType)=>{
+    const input={game:game({slug,tags:["Dedicated Servers"]}),editions:[],modCount:0};
+    const registry={...none,adapter:()=>({registered:true,adapterType})};
+    const status=(over:Partial<RegistryLookups>)=>computeGameIntegrations(input,{...registry,...over}).systems.dedicatedServer.status;
+    expect(status({})).toBe("na");
+    expect(status({pendingDedicated:()=>"Verification pending"})).toBe("blocked");
+    expect(status({dedicatedServer:()=>({title:"Test",port:4567,protocol:"udp"})})).toBe("live");
+  });
+  it("labels internal counts honestly and requires a working install", () => {
+    const counter = (over: Partial<Game>) => computeGameIntegrations({
+      game: game({slug:"frontline-zero", status:"draft", features:["Multiplayer"], ...over}),
+      editions:[], modCount:0,
+    },none).systems.playerCounter;
+    expect(counter({}).detail).toContain("Admin-only");
+    expect(counter({launcherInstall:undefined,website:undefined}).status).toBe("todo");
+  });
+
+  it("offers check-ins for the published PDoD revival without counting patcher launches", () => {
+    const counter = (status: "draft" | "published") => computeGameIntegrations({
+      game: game({ status, slug: "pokemon-dawn-of-darkness", features: ["Multiplayer"] }),
+      editions: [], modCount: 0,
+    }, none).systems.playerCounter;
+    expect(counter("published").status).toBe("live");
+    expect(JSON.stringify(counter("published"))).toContain("Voluntary");
+    expect(counter("draft").status).toBe("todo");
+  });
+
+  it("limits hosted-only counters to supported room queries", () => {
+    const reg = { ...none, dedicatedServer: () => ({ title: "Hosted", port: 1234, protocol: "udp" }) };
+    const counter = (slug: string) => computeGameIntegrations({
+      game: game({ slug, features: ["Multiplayer"] }), editions: [], modCount: 0,
+    }, reg).systems.playerCounter;
+    expect(counter("assaultcube").status).toBe("live");
+    expect(counter("demo").status).toBe("todo");
+  });
+
+  it("requires a usable base profile and documented bindings before crediting mapped controls", () => {
+    const mapped = { base: true, editionSlugs: [] };
+    const input = { game: game({ controls: { schemes: [{ scheme: "keyboard", supported: true, bindings: [{ action: "Jump", input: "Space" }] }] } }), editions: [], modCount: 0 };
+    const check = (base: boolean) => computeGameIntegrations({
+      ...input, controlProfiles: { base, editionSlugs: ["other"] },
+    }, none).systems.controls;
+    expect(check(false).status).toBe("todo");
+    expect(check(true)).toMatchObject({ status: "live", source: "ControlProfile" });
+    expect(computeGameIntegrations({ ...input, game: game(), controlProfiles: mapped }, none).systems.controls.status).toBe("todo");
+  });
+
+  it("keeps unlisted inputs separate from unsupported and tested layouts", () => {
+    const controls = { unlistedControllerSource: "https://example.com/listing", schemes: [] };
+    const check = (over: Partial<Game>) => computeGameIntegrations({
+      game: game({ controls, ...over }), editions: [], modCount: 0,
+    }, none).systems.controls;
+    expect(check({})).toMatchObject({ status: "blocked", source: controls.unlistedControllerSource });
+    expect(check({ hasControllerSupport: true }).status).toBe("todo");
+    const documented = { ...controls, schemes: [{ scheme: "touch" as const, supported: true, bindings: [{ action: "Move", input: "Tap" }] }] };
+    expect(check({ controls: documented }).status).toBe("blocked");
+    expect(check({ controls: documented, hasControllerSupport: false }).status).toBe("live");
+  });
+
+  it("limits the session checkpoint finding to the inspected VFS upload", () => {
+    const check = (uploadId: string, editions: Edition[] = []) => computeGameIntegrations({
+      game: game({ slug: "hand-to-hand-wizardry", launcherInstall: {
+        enabled: true, kind: "itch-zip", url: "https://vfs-gdpg.itch.io/hand-to-hand-wizardry", uploadId,
+      } }), editions, modCount: 0,
+    }, none).systems;
+    expect(check("21108051").cloudSaves.status).toBe("na");
+    expect(check("21108051").install.status).toBe("live");
+    expect(check("21108052").cloudSaves.status).toBe("todo");
+    expect(check("21108051", [{slug:"epic"} as Edition]).cloudSaves.status).toBe("todo");
+  });
+
+  it("distinguishes the Gradius source tree from a future playable package", () => {
+    const review = (kind: "external" | "direct-zip") => computeGameIntegrations({
+      game: game({ slug: "gradius", launcherInstall: { enabled: true, kind, url: "https://github.com/luisfae/GradiusRemake" } }),
+      editions: [], modCount: 0,
+    }, none);
+    expect(review("external").systems.media.status).toBe("blocked");
+    expect(review("external").systems.install.status).toBe("blocked");
+    expect(review("direct-zip").systems.install.status).toBe("live");
+    expect(review("direct-zip").systems.media.status).toBe("todo");
+  });
+
   it("marks multiplayer systems not applicable for a single-player game", () => {
     const r = computeGameIntegrations({ game: game(), editions: [], modCount: 0 }, none);
     for (const s of ["multiplayer", "party", "lan", "couch", "dedicatedServer"] as const) {
@@ -108,4 +191,119 @@ describe("catalog integrations", () => {
     const r = computeGameIntegrations({ game: g, editions: [], modCount: 0 }, reg);
     expect(r.systems.playerCounter.source).toBe("catalog integrations");
   });
+});
+
+it("keeps provider-managed progress distinct from launcher backups and unreviewed games", () => {
+  const check = (slug:string) => computeGameIntegrations({game:game({slug}),editions:[],modCount:0},none).systems.cloudSaves;
+  expect(check("albion-online").status).toBe("na");
+  expect(check("8bit-killer").status).toBe("na");
+  expect(check("demo").status).toBe("todo");
+  expect(check("tyr")).toMatchObject({status: "na", detail: expect.stringContaining("SLVR")});
+  expect(check("tyr-mod").status).toBe("todo");
+  for (const slug of ["castlevania-revamped", "norco-act-one", "gemrb", "openciv3",
+    "marble-blast", "dont-starve-together", "veloren", "unfortunate-spacemen",
+    "wings-of-dawn", "shock-troopers", "earth-2140-trilogy", "slapshot-rebound"]) {
+    expect(check(slug).status).toBe("todo");
+    expect(check(slug).detail).not.toEqual(check("demo").detail);
+  }
+});
+
+it("restricts the PlayBound-only count to trackable multiplayer installs", () => {
+  const g = game({ features: ["Multiplayer"] });
+  const counter = (over: Partial<Game>) => computeGameIntegrations({
+    game: { ...g, ...over }, editions: [], modCount: 0,
+  }, none).systems.playerCounter;
+  const launcherInstall = { ...g.launcherInstall!, exeHint: "game.exe" };
+  expect(counter({ launcherInstall }).detail).toContain("PlayBound launcher only");
+  expect(counter({ launcherInstall: { ...launcherInstall, enabled: false } }).status).toBe("todo");
+  expect(counter({ launcherInstall, steamAppId: "123" }).status).toBe("todo");
+  expect(counter({}).status).toBe("todo");
+});
+
+it("does not turn an editorial review date into gameplay evidence", () => {
+  const qualityBar = { genuinelyFree: true, finished: true, highQuality: true,
+    standsAlone: true, activelyMaintained: false, lastVerified: "2026-12-16", verdict: "Editorial review" };
+  const check = (activelyMaintained: boolean) => computeGameIntegrations({
+    game: game({ qualityBar: { ...qualityBar, activelyMaintained } }), editions: [], modCount: 0,
+  }, none).systems.tested;
+  expect(check(false).detail).toContain("No session confirmed");
+  expect(check(true).detail).toBe("Tested by PlayBound");
+  expect(check(true).detail).not.toContain(qualityBar.lastVerified);
+});
+
+it("requires a configured Windows edition for publisher-only clients", () => {
+  const check = (editions: Edition[]) => computeGameIntegrations({
+    game: game({ slug: "valorant", features: ["Multiplayer"], launcherInstall: undefined }), editions, modCount: 0,
+  }, none).systems.playerCounter.status;
+  const riot = { name: "Riot", installMethod: "official_download",
+    installConfig: { official_download: { url: "https://playvalorant.com/install.exe" } } } as Edition;
+  expect(check([riot])).toBe("live");
+  expect(check([])).toBe("todo");
+  expect(check([{ ...riot, status: "archived" }])).toBe("todo");
+});
+
+it("limits the session-only Glest result to the original 3.2.2 Windows installer", () => {
+  const slug = "glest-and-glest-advanced-engine";
+  const classic = {
+    enabled: true, kind: "direct-installer" as const, exeHint: "glest.exe",
+    url: "https://sourceforge.net/projects/glest/files/glest%20installer%20win32/3.2.2/glest_3.2.2.exe/download",
+  };
+  const check = (changes: Partial<Game> = {}, editions: Edition[] = []) =>
+    computeGameIntegrations({game:game({slug, launcherInstall:classic, ...changes}), editions, modCount:0},none).systems.cloudSaves;
+  expect(check()).toMatchObject({status:"na", detail:expect.stringContaining("Classic Glest 3.2.2")});
+  expect(check({launcherInstall:{...classic,url:"https://example.org/gae.exe"}}).status).toBe("todo");
+  expect(check({platforms:["Windows","Linux"]}).status).toBe("todo");
+  expect(check({}, [{slug:"gae",isDefault:true} as Edition]).status).toBe("todo");
+});
+
+it("reports the classic Quake II server only when the Original edition is present", () => {
+  const slug = "quake-ii-enhanced";
+  const check = (editions: Edition[]) => computeGameIntegrations({
+    game: game({slug, tags:["Dedicated Servers"]}), editions, modCount:0,
+  }, {...none, dedicatedServer: (gameSlug, edition) => gameSlug === slug && edition === "original"
+    ? {title:"Quake II Original",protocol:"udp",port:27981} : null}).systems.dedicatedServer;
+  const original = {gameSlug:slug,slug:"original"} as Edition;
+  expect(check([original]).detail).toContain("Original edition only on UDP 27981");
+  expect(check([{...original,status:"archived"}])).toHaveProperty("status","todo");
+  expect(check([{...original,slug:"quake-ii-rtx"}])).toHaveProperty("status","todo");
+});
+
+it("keeps real hosting gaps visible and separates service-only worlds", () => {
+  const check = (slug: string, pending = false) => computeGameIntegrations({
+    game: game({ slug, tags: ["Dedicated Servers"] }), editions: [], modCount: 0,
+  }, { ...none, adapter: () => ({ registered: true, adapterType: "official" }),
+    pendingDedicated: () => pending ? "Needs testing" : null }).systems.dedicatedServer.status;
+  expect(check("hawken-hawkening")).toBe("na");
+  expect(check("hawken-hawkening", true)).toBe("blocked");
+  expect(check("planetside-2")).toBe("na");
+  expect(check("planetside-2", true)).toBe("blocked");
+  expect(check("openspades")).toBe("todo");
+  for (const slug of ["final-fantasy-xi", "dragons-dogma-online", "star-wars-galaxies"]) {
+    expect(check(slug)).toBe("na");
+    expect(check(slug, true)).toBe("blocked");
+    expect(computeGameIntegrations({ game: game({ slug, tags: ["Dedicated Servers"] }), editions: [], modCount: 0 }, none).systems.dedicatedServer.status).toBe("todo");
+  }
+  expect(check("starcraft")).toBe("todo");
+  expect(computeGameIntegrations({ game: game({ slug: "starcraft", tags: ["Dedicated Servers"] }), editions: [], modCount: 0 },
+    { ...none, adapter: () => ({ registered: true, adapterType: "direct-ip" }) }).systems.dedicatedServer.status).toBe("na");
+});
+
+it("tracks the ECWolf client for solo sessions, without counting retail Steam launches", () => {
+  const counter = computeGameIntegrations({
+    game: game({ slug: "wolfenstein", steamAppId: "2270", launcherInstall: {
+      kind: "direct-zip", enabled: true, url: "https://maniacsvault.net/ecwolf/files/ecwolf/1.x/ecwolf-1.4.2_x64.zip", exeHint: "ecwolf"
+    } }), editions: [], modCount: 0
+  }, none).systems.playerCounter;
+  expect(counter.detail).toContain("PlayBound launcher only");
+});
+
+it("reports client presence only for reviewed Windows routes without claiming occupancy", () => {
+  const check = (slug: string, exeHint: string) => computeGameIntegrations({
+    game: game({ slug, features: ["Multiplayer"], launcherInstall: {
+      kind: "external", enabled: true, url: "https://www.gog.com/", exeHint,
+    } }), editions: [], modCount: 0
+  }, { ...none, dedicatedServer: () => ({ title: "Hosted", port: 1234, protocol: "udp" }) }).systems.playerCounter;
+  expect(check("vintage-story", "Vintagestory.exe").detail).toContain("No server occupancy");
+  expect(check("vintage-story", "").status).toBe("todo");
+  expect(check("unknown", "Game.exe").status).toBe("todo");
 });

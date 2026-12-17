@@ -1,3 +1,4 @@
+import { withSaveDefaults } from "./catalogSaveDefaults";
 import { PLAY_END_MATCH } from "./admin/gameplayEvents";
 import { mapSoundtrack } from "@/lib/soundtrack";
 import { cache } from "react";
@@ -42,11 +43,155 @@ export { collections,  };
 
 type LeanGame = Record<string, unknown>;
 
+// Client app IDs only. Never infer an install ID from a population counter:
+// a mobile title can reference its desktop sibling there.
+const externalSteamClients = new Map([
+  ["ballisticng", "473770"],
+  ["barotrauma", "602960"],
+  ["factorio", "427520"],
+  ["necesse", "1169040"],
+]);
+
+// Explicit retail clients, independent of popularity IDs and server tools.
+// The fallback only applies where the store ships every listed desktop build.
+const retailClients = new Map<string, { id: string; systems: string[] }>([
+  ["all-walls-must-fall", "628290", "windows macos linux"],
+  ["core-keeper", "1621690", "windows linux"],
+  ["defilade", "5246700", "windows macos"],
+  ["descent", "273570", "windows macos linux"],
+  ["dont-starve-together", "322330", "windows macos linux"],
+  ["dr-langeskov-the-tiger-and-the-terribly-cursed-emerald-a-whirlwind-heist", "409160", "windows macos"],
+  ["fountains", "1841240", "windows macos linux"],
+  ["loria", "946660", "windows macos linux"],
+  ["lovers-in-a-dangerous-spacetime", "252110", "windows macos linux"],
+  ["monday-night-combat", "63200", "windows"],
+  ["party-jousting", "437900", "windows"],
+  ["relic-hunters-zero-remix", "382490", "windows macos linux"],
+  ["starbound", "211820", "windows macos linux"],
+  ["stardew-valley", "413150", "windows macos linux"],
+  ["sudden-strike-2-gold", "612520", "windows"],
+  ["terraria", "105600", "windows macos linux"],
+  ["terror-of-hemasaurus", "1016180", "windows"],
+  ["the-forgotten-city", "874260", "windows"],
+  ["ultimate-chicken-horse", "386940", "windows macos linux"],
+  ["umamusume-pretty-derby", "3224770", "windows"],
+  ["verde-station", "324120", "windows macos linux"],
+  ["x-com-ufo-defense", "7760", "windows"],
+].map(([slug, id, systems]) => [slug, { id, systems: systems.split(" ") }] as const));
+
+function retailClient(game: Game) {
+  const client = retailClients.get(game.slug);
+  if (!client || (game.steamAppId && String(game.steamAppId) !== client.id)) return;
+  const desktop = game.platforms.map(p => p.toLowerCase().replace(/^(mac|os x)$/, "macos"))
+    .filter(p => ["windows", "macos", "linux"].includes(p));
+  if (desktop.length && desktop.every(p => client.systems.includes(p))) return client;
+}
+
+// Keep curated Windows handoffs intact. These projects also publish
+// universal Mac bundles and stable Flathub packages.
+const nativePackages = new Map(Object.entries({
+  "cataclysm-dda": {
+    "app": "Cataclysm.app",
+    "linux": "org.cataclysmdda.CataclysmDDA",
+    "mac": "CleverRaven/Cataclysm-DDA/releases/download/0.I-1/cdda-osx-with-graphics-universal-2026-09-19-2324.dmg"
+  },
+  "srb2": {
+    "app": "Sonic Robo Blast 2.app",
+    "linux": "org.srb2.SRB2",
+    "mac": "STJr/SRB2/releases/download/SRB2_release_2.2.15/SRB2-2.2.15-macOS-Installer.dmg"
+  }
+}));
+const desktopHints = new Map<string, string[]>([
+  // https://us.forums.blizzard.com/en/starcraft/t/solved-fix-menu-slowness-on-newer-macs-m-series/3862
+  ["starcraft", ["/Applications/StarCraft/x86_64/StarCraft.app"]],
+  // The Arena package spells its AppData directory "Competetive".
+  // https://github.com/dginovker/bfme-linux-fix/blob/main/README.md
+  ["bfme-arena", ["%APPDATA%\\BFME Competetive Arena\\BfmeFoundationProject_OnlineArena.exe", "BfmeFoundationProject_OnlineArena.exe"]],
+  ["hearthstone", ["%PROGRAMFILES(X86)%\\Hearthstone\\Hearthstone.exe", "%PROGRAMFILES%\\Hearthstone\\Hearthstone.exe", "Hearthstone.exe"]],
+  ["league-of-legends", ["/Applications/League of Legends.app"]],
+  // https://sites.google.com/view/marbleblastglc/system-requirements (Gold, both builds)
+  ["marble-blast", ["MarbleBlast.exe", "MarbleBlastGold.exe"]],
+  ["diablo-hellfire", ["Diablo.exe"]],
+  ["disciples-2-gold", ["Disciple.exe", "Discipl2.exe"]],
+  ["vintage-story", ["/Applications/Vintagestory.app", "/Applications/Vintage Story.app", "~/.local/share/vintagestory/Vintagestory", "~/ApplicationData/vintagestory/Vintagestory"]],
+]);
+const placeholderInstallers = new Set(["cube-2-sauerbraten", "glest-and-glest-advanced-engine", "megaglest"]);
+
 function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
+  const resolved = resolveLauncherInstall(game, doc);
+  if (!resolved.launcherInstall) return resolved;
+  const launcherInstall = withSaveDefaults(resolved.slug, resolved.launcherInstall);
+  return launcherInstall === resolved.launcherInstall ? resolved : { ...resolved, launcherInstall };
+}
+
+function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
   const fromDoc = doc?.launcherInstall as LauncherInstall | null | undefined;
   const seed = seedBySlug.get(game.slug)?.launcherInstall || launcherInstallBySlug[game.slug];
   if (fromDoc?.enabled && fromDoc?.kind) {
     const merged: LauncherInstall = { ...fromDoc };
+    if (merged.kind === "external") {
+      // Only upgrade the original experience link. An explicit custom client,
+      // alternative store or disabled acquisition must keep its own settings.
+      if (game.slug === "volleyball-legends" &&
+          merged.url === "https://www.roblox.com/games/73956553001240/Volleyball-Legends" &&
+          !merged.exeHint && !merged.knownExePaths?.length && !merged.steamAppId) {
+        Object.assign(merged, launcherInstallBySlug["volleyball-legends"]);
+      }
+      if (placeholderInstallers.has(game.slug) && seed?.kind === "direct-installer" &&
+          /^https?:\/\/(?:www\.)?example\.com\/?$/i.test(merged.url ?? "") &&
+          !merged.knownExePaths?.length && !merged.exeHint && !merged.steamAppId) {
+        Object.assign(merged, seed);
+      }
+      if (game.slug === "starcraft" && merged.kind === "external" && !merged.steamAppId &&
+          !merged.urlLinux && !merged.urlLinuxArm64 && merged.url === "https://download.battle.net/en-us/desktop") {
+        merged.urlLinux = "https://lutris.net/games/starcraft/";
+      }
+      const native = nativePackages.get(game.slug);
+      if (native && !merged.steamAppId) {
+        if (!merged.urlMac && !merged.urlMacX64) {
+          merged.urlMac = "https://github.com/" + native.mac;
+          merged.knownExePaths = [...new Set([...(merged.knownExePaths ?? []),
+            "/Applications/" + native.app, "~/Applications/" + native.app])];
+        }
+        if (!merged.urlLinux && !merged.urlLinuxArm64) {
+          merged.urlLinux = "https://dl.flathub.org/repo/appstream/" + native.linux + ".flatpakref";
+        }
+      }
+      if (game.slug === "sensible-world-of-soccer" &&
+          /^https:\/\/(?:www\.)?gog\.com\/(?:[a-z-]+\/)?game\/sensible_world_of_soccer_9697(?:[/?#]|$)/i.test(merged.url ?? "")) {
+        const folder = "Sensible World of Soccer 96-97";
+        merged.registryTitles = [...new Set([...(merged.registryTitles ?? []), folder, "Sensible World of Soccer 96/97"])];
+        // Never match a bare DOSBox.exe from some other GOG package.
+        const roots = ["%PROGRAMFILES(X86)%\\GOG Galaxy\\Games", "%PROGRAMFILES%\\GOG Galaxy\\Games", "C:\\GOG Games"];
+        merged.knownExePaths = [...new Set([...(merged.knownExePaths ?? []),
+          ...roots.map(root => root + "\\" + folder + "\\DOSBOX\\DOSBox.exe")])];
+      }
+      if (game.slug === "norco-act-one" && merged.url === "https://www.gog.com/en/game/norco_act_one") {
+        // GOG macOS build 55434783140973233. The Windows folder is shared
+        // with the full game, so require the Act One title or product ID.
+        merged.knownExePaths = [...new Set([...(merged.knownExePaths ?? []),
+          "/Applications/NORCO Act One.app", "~/Applications/NORCO Act One.app",
+          "/Applications/GOG Galaxy/Games/NORCO Act One.app"])];
+        merged.registryTitles = [...new Set([...(merged.registryTitles ?? []), "NORCO Act One"])];
+      }
+      if (game.slug === "hand-to-hand-wizardry" &&
+          merged.url === "https://store.epicgames.com/p/hand-to-hand-wizardry-33dd53") {
+        merged.registryTitles = [...new Set([...(merged.registryTitles ?? []), "Hand To Hand Wizardry"])];
+      }
+      const hints = desktopHints.get(game.slug);
+      if (hints) merged.knownExePaths = Array.from(new Set([...(merged.knownExePaths ?? []), ...hints]));
+      // Empty CMS defaults can shadow curated store detection. Keep the
+      // destination and all explicit hints, including third-party overrides.
+      if (seed?.kind === "external" && !merged.knownExePaths?.length && !merged.exeHint &&
+          seed.knownExePaths?.length && seed.knownExePaths.every(name => /^[a-z0-9_. -]+\.exe$/i.test(name))) {
+        merged.knownExePaths = [...seed.knownExePaths];
+      }
+      const steamId = externalSteamClients.get(game.slug) ?? retailClient(game)?.id;
+      if (steamId && !merged.steamAppId && (!game.steamAppId || String(game.steamAppId) === steamId) &&
+          !/^(?:steam:|https?:\/\/store\.steampowered\.com\/app\/)/i.test(merged.url ?? "")) {
+        merged.steamAppId = steamId;
+      }
+    }
     if (!merged.connectArgs?.length && seed?.connectArgs?.length) {
       merged.connectArgs = seed.connectArgs;
     }
@@ -170,7 +315,21 @@ function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
     }
     return { ...game, launcherInstall: merged };
   }
-  if (seed) return repairControllerClaims(repairBrowserOnlyFromSeed({ ...game, launcherInstall: withStoredLauncherFixes(seed, fromDoc) }));
+  const client = retailClient(game);
+  if (seed) {
+    const recipe = withStoredLauncherFixes(seed, fromDoc);
+    const launcherInstall = client && recipe.kind === "external" && !recipe.steamAppId &&
+      /^(?:goggalaxy:|https:\/\/(?:www\.)?gog\.com\/)/i.test(recipe.url ?? "")
+      ? { ...recipe, steamAppId: client.id } : recipe;
+    return repairControllerClaims(repairBrowserOnlyFromSeed({ ...game, launcherInstall }));
+  }
+  if (client && !fromDoc?.kind && fromDoc?.enabled !== false && game.launchMethods.includes("install")) {
+    const url = /^https:\/\/(?:www\.)?gog\.com\/(?:[a-z-]+\/)?game\/[\w-]+/i.test(game.website)
+      ? game.website : "https://store.steampowered.com/app/" + client.id + "/";
+    return { ...game, launcherInstall: withStoredLauncherFixes({
+      enabled: true, kind: "external", url, steamAppId: client.id,
+    }, fromDoc) };
+  }
   return repairControllerClaims(repairBrowserOnlyFromSeed(game));
 }
 

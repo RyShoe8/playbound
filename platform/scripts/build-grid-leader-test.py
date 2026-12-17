@@ -30,6 +30,19 @@ def replace_once(path: Path, old: str, new: str) -> None:
     path.write_text(text.replace(old, new), encoding="utf-8")
 
 
+def restore_lap_clock(source: Path) -> None:
+    # The original Python 2 clock uses 60 ticks/s and displays hundredths.
+    # Python 3 true division sends long decimals into the fixed-width HUD.
+    for module, ticks in (
+        ("tracksession.py", "lapTimeTicks"),
+        ("logicalcarrepresentation.py", "ticks"),
+        ("qualifyingsession.py", 'qualifyingDetails["laptimeticks"]'),
+    ):
+        replace_once(source / module, f"seconds={ticks}/60", f"seconds={ticks}//60")
+        replace_once(source / module, f"milliseconds=({ticks}%60)*5/3",
+                     f"milliseconds=({ticks}%60)*5//3")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -54,6 +67,7 @@ def main() -> None:
 
         replace_once(source / "trackgeometry.py", 'print "approximate length",approximateLength',
                      'print("approximate length", approximateLength)')
+        restore_lap_clock(source)
         config = source / "Config.prc"
         replace_once(config, "load-display pandadx9", "load-display pandagl")
         replace_once(config, "audio-library-name p3fmod_audio", "audio-library-name p3openal_audio")

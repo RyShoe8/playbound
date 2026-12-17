@@ -13,7 +13,7 @@ The public server packages are under `/opt/playbound-host/games/<slug>` and owne
 - Vintage Story has a recipe but no file on the VPS: its official current server archive is behind a Vintage Story game-account login. Do not guess a versioned CDN URL.
 - SteamCMD reported success for anonymous Starbound app 211820 and Risk of Rain 2 tool 1180760 but delivered **no server executable** (only manifests and `EmptySteamDepot` for Risk of Rain 2). Neither is provisioned.
 
-The VPS UFW rules for the draft recipe port ranges are installed. Contabo's separate firewall, if enabled, must also admit the same ranges before client testing. Future full `install.sh` runs derive UFW ranges from the recipes. The changed agent modules were copied to `/opt/playbound-host/agent` and the agent was restarted on September 30; the prior agent is backed up at `/opt/playbound-host/agent-pre-paid-20260930`. Health reported 14 recovered rooms and all ten installed paid packages. Do not run the full installer solely to refresh these drafts: it also restarts other services.
+The [network supervisor](../platform/game-host/network/README.md) now grants temporary access to running rooms. Review the provider firewall separately when introducing new port assignments. The following history predates dynamic leases. The changed agent modules were copied to `/opt/playbound-host/agent` and the agent was restarted on September 30; the prior agent is backed up at `/opt/playbound-host/agent-pre-paid-20260930`. Health reported 14 recovered rooms and all ten installed paid packages. Do not run the full installer solely to refresh these drafts: it also restarts other services.
 
 ## Recipe state
 

@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { managedRecipes, managedConfig } from "./managedRooms.js";
+import { CUSTOMER_IDENTITY_PORTS } from "./customerIdentityProfiles.js";
+
+for (const [slug,recipe] of Object.entries(managedRecipes("/opt/playbound-host/games"))) {
+  test(slug+" customer contract enforces identity, port stride and credentials",()=>{
+    const ctx={managed:true,customerOwned:true,name:"New Room",identityProfile:slug+"-unix-v1",rconPassword:"a".repeat(24),settings:{maxPlayers:6}};
+    const [first,last]=CUSTOMER_IDENTITY_PORTS[slug];
+    for (let port=first;port<=last;port+=recipe.portStride) {
+      const args=recipe.args(port,ctx);
+      assert.deepEqual(args,[]);
+      const config=managedConfig(slug,port,ctx,recipe.binaries[0],args);
+      assert.equal(config.maxPlayers,6);
+      assert.equal(config.rconPassword,recipe.rcon ? ctx.rconPassword : undefined);
+    }
+    for(const patch of [{customerOwned:false},{managed:false},{testSpawn:true},{identityProfile:null},{mod:"alien"},{settings:{map:"../x"}},{settings:{maxPlayers:99}}])
+      assert.throws(()=>recipe.args(first,{...ctx,...patch}));
+    if(recipe.rcon) assert.throws(()=>recipe.args(first,{...ctx,rconPassword:""}));
+    if(recipe.portStride===2) assert.throws(()=>recipe.args(first+1,ctx));
+    assert.throws(()=>recipe.args(last+1,ctx));
+    assert.throws(()=>managedConfig(slug,first,ctx,"/other",[]));
+    assert.throws(()=>managedConfig(slug,first,ctx,recipe.binaries[0],["-exec"]));
+  });
+}

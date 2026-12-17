@@ -30,7 +30,7 @@ async function saveFingerprint(directory) {
   return digest.digest("hex");
 }
 
-function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, saveSettings,
+function createSaveOperations({ worldPicker, stagedWorld, saveData, cloudSaves, contextFor, loadSettings, saveSettings,
   locations = defaultLocations, captureSteamAccount = steam.captureSteamAccount,
   resolveSteamAccountSave = steam.resolveSteamAccountSave, openPath = async () => {}, luanti = null, assertNativeSaveClosed = null, beforeNativeSaveCheck = null, nativeSaveDependencies = {} }) {
   const launches = new Map();
@@ -39,6 +39,14 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
     ? locations.saveRuleFor(slug, context) : locations.policyFor(slug, context).filter);
   async function prepare(slug, edition, launchContext) {
     const context = { ...(launchContext || contextFor(slug, edition)) };
+    if (stagedWorld) {
+      stagedWorld.assertCurrent();
+      const ownership = {assertCurrent:stagedWorld.assertCurrent};
+      const filter = {files:stagedWorld.files};
+      return {context, saveDir:stagedWorld.dir, data:saveData, cloud:cloudSaves, ownership,
+        syncKey:key(slug,edition), options:{filter,...ownership},
+        policy:{...locations.policyFor(slug,context),filter,only:null}};
+    }
     const platform = context.platform || process.platform;
     const rule = locations.steamAccountRuleFor(slug, context);
     const rootRule = locations.verifiedLaunchRuleFor?.(slug, context);
@@ -173,7 +181,16 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
     saveSettings(settings);
   }
   async function list(slug, edition = "official") {
-    const op = await prepare(slug, edition);
+    let op;
+    try { op = await prepare(slug, edition); }
+    catch (error) {
+      // Listing is read-only. If Windows will not say where Saved Games is,
+      // still show the history; backup and restore keep failing closed.
+      if (error?.code !== "SAVED_GAMES_UNKNOWN") throw error;
+      const snapshots = await saveData.list(slug, edition, {});
+      return { supported: true, saveDir: null, saveDirExists: false, saveDirUnknown: true, restoreNotice: null,
+        snapshots: snapshots.map(s => ({ id: s.id, createdAt: s.createdAt || null, files: s.files ?? null, bytes: s.bytes ?? null, reason: s.reason || null })) };
+    }
     if (!locations.supportsCloudSaves(slug, op.context)) return { supported: false, noLocalSaves: locations.noLocalSavesReason(slug), snapshots: [] };
     const snapshots = await op.data.list(slug, edition, op.ownership);
     return { supported: true, saveDir: op.saveDir, saveDirExists: Boolean(op.saveDir && fs.existsSync(op.saveDir)),
@@ -203,7 +220,7 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
     const remote = await cloudSaves.listRemote(slug, edition, op.ownership);
     const timestampFilter = op.luantiBinding ? { directory: op.saveDir,
       files: require("./luantiWorldSaves").FILES.map(file => `*/${file}`) } : op.policy.filter;
-    const localUpdatedAt = (op.saveDir && await cloudSaves.newestMtime(fsp, path, op.saveDir, { filter: timestampFilter })) || local?.createdAt || null;
+    const localUpdatedAt = stagedWorld ? stagedWorld.localUpdatedAt : (op.saveDir && await cloudSaves.newestMtime(fsp, path, op.saveDir, { filter: timestampFilter })) || local?.createdAt || null;
     await op.ownership.beforeAssert?.();
     op.ownership.assertCurrent?.();
     const lastSyncedAt = settings.saveSyncedAt?.[op.syncKey] || null;
@@ -219,7 +236,7 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
   async function download(slug, edition = "official", snapshotId = null) {
     const op = await prepare(slug, edition); requireDirectory(op);
     const result = await op.cloud.download(slug, edition, op.saveDir, snapshotId, op.options);
-    if (result.status === "restored") await markSynced(op, result.snapshotId);
+    if (!stagedWorld && result.status === "restored") await markSynced(op, result.snapshotId);
     return result;
   }
   async function openFolder(slug, edition = "official") {
@@ -278,7 +295,10 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
     if (result.status === "uploaded") await markSynced({ ...op, ownership: { ...op.ownership, assertCurrent } }, result.snapshotId, fingerprint);
     return { ...captured, cloudStatus: result.status };
   }
-  return { list, snapshot, restore, syncStatus, upload, download, openFolder, captureLaunch, afterPlay };
+  const operations = { list, snapshot, restore, syncStatus, upload, download, openFolder, captureLaunch, afterPlay };
+  if (!worldPicker) return operations;
+  return require("./pickedWorld").withWorldPicker(operations,
+    { contextFor, loadSettings, saveSettings, worldPicker, locations, saveData, cloudSaves, openPath }, createSaveOperations);
 }
 
 module.exports = { createSaveOperations };

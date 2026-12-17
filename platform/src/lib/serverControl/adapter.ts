@@ -32,6 +32,7 @@ export type ServerStatus =
   | "unknown";
 
 export interface ServerRuntimeState {
+  networkAccess?: string;
   status: ServerStatus;
   gameSlug: string;
   host: string | null;

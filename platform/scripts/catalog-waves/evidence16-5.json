@@ -1,0 +1,26 @@
+{
+  "skylance": {
+    "coverImage": "https://raw.githubusercontent.com/eaglesoftware777/neogeosdk/eaf914b843534ef2a9c9870c6d421a2391109784/games/skylance/artbox/redrawn/title-v2.png",
+    "sourceUrl": "https://github.com/eaglesoftware777/neogeosdk/blob/eaf914b843534ef2a9c9870c6d421a2391109784/games/skylance/artbox/redrawn/title-v2.png"
+  },
+  "super-nova-strike": {
+    "coverImage": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/80/94/3e/80943e19-f011-e1a2-8b13-01d89bf0afa9/AppIcon-1x_U007emarketing-0-7-0-85-220-0.png/1024x1024bb.jpg",
+    "screenshots": [
+      "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/4e/4e/9b/4e4e9b40-1623-7c01-310f-8dc57ae994da/Image_Sequence_043_0000.jpg/2400x2400bb.jpg",
+      "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d6/ca/12/d6ca12ed-8a7c-7364-ad79-4eb93888c5f4/Image_Sequence_050_0000.jpg/2400x2400bb.jpg",
+      "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/28/87/38/28873894-e74e-e0ef-6798-f092d4d342b9/Image_Sequence_048_0000.jpg/2400x2400bb.jpg",
+      "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/72/da/75/72da7537-66c7-f83a-7f85-3f95ab355cd3/Image_Sequence_052_0000.jpg/2400x2400bb.jpg",
+      "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e6/ad/0d/e6ad0d88-d88f-a71c-71bc-53b9f8666985/Image_Sequence_047_0000.jpg/2400x2400bb.jpg",
+      "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/02/9f/7f/029f7f7a-49c5-9855-765c-68e67e203497/Image_Sequence_049_0000.jpg/2400x2400bb.jpg"
+    ],
+    "sourceUrl": "https://apps.apple.com/us/app/super-nova-strike/id6739474148"
+  },
+  "carnage3d": {
+    "screenshots": [
+      "https://raw.githubusercontent.com/codenamecpp/carnage3d/99216a4595cc6ac0effd908ce9b0e1a970c6618b/screenshots/SplitScreenTest.png",
+      "https://github.com/user-attachments/assets/984bc926-10c5-4b91-a1ec-0dd9cb3817c9",
+      "https://github.com/user-attachments/assets/2ecc61af-4399-4572-8276-f3a145798e6c"
+    ],
+    "sourceUrl": "https://github.com/codenamecpp/carnage3d"
+  }
+}

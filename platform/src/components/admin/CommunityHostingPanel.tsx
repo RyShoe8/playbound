@@ -1,16 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { CommunityPlayersCard, type Population } from "./CommunityPlayersCard";
+import { ConnectManager } from "./ConnectManager";
+import { useRef, useCallback, useEffect, useState } from "react";
 import type { HostingSettings } from "@/lib/communityHosting/settings";
 import type { ProfileSettings } from "@/lib/communityHosting/profileSettings";
 import InstallationUpdates from "./InstallationUpdates";
 
-type Profile = ProfileSettings & { key: string; gameSlug: string; editionSlug?: string | null; recipeSlug?: string | null; sampleCount?: number; envelope?: { cpuCores?: number; ramBytes?: number; measuredThroughPlayers?: number }; lastSampleAt?: string | null };
+type Profile = ProfileSettings & { removalOnly?: boolean; waitingFor?: string | null; key: string; gameSlug: string; editionSlug?: string | null; recipeSlug?: string | null; sampleCount?: number; envelope?: { cpuCores?: number; ramBytes?: number; measuredThroughPlayers?: number }; lastSampleAt?: string | null };
 type Server = { _id: string; name: string; gameSlug: string; editionSlug?: string | null; desiredState: string; runtimeState: string; playerCount?: number | null; maxPlayers?: number | null; bots?: number | null; playerCountCheckedAt?: string | null; decisionReason?: string | null; resources?: { available: boolean; cpuCores?: number | null; rssBytes?: number }; reservedEnvelope?: { cpuCores: number; ramBytes: number } | null };
 type Reservation = { sourceKey: string; profileKey: string; state: string; warmupAt: string };
 
 const BOT_FILL_GAMES = new Set(["xonotic", "openarena", "team-fortress-2", "counter-strike-2", "unvanquished"]);
 type Data = {
+  population?: Population;
   asOf: string;
   config: HostingSettings;
   profiles: Profile[];
@@ -35,44 +38,46 @@ function usageLabel(p: Profile): string {
 
 async function saveProfile(p: Profile, change: Partial<ProfileSettings>) {
   const next: ProfileSettings = {
-    verification: p.verification, blockedReason: p.blockedReason || null,
+    verification: p.verification === "verified" || p.verification === "blocked" ? p.verification : "testing", blockedReason: p.blockedReason || null,
     queryKind: p.queryKind, queryVerified: p.queryVerified, joinVerified: p.joinVerified,
-    enabled: p.enabled, rotationEligible: p.rotationEligible, weight: 1,
+    enabled: p.enabled, rotationEligible: p.rotationEligible, weight: p.weight ?? 1,
     minimumOnlineMinutes: p.minimumOnlineMinutes ?? null, idleMinutes: p.idleMinutes ?? null,
     cooldownMinutes: p.cooldownMinutes ?? null, ...change,
   };
   const response = await fetch(`/api/admin/connect/game-servers/community-hosting/profile/${encodeURIComponent(p.key)}`, {
-    method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(next),
+    method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(next.enabled ? next : { enabled: false }),
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.error || "Could not save");
 }
 
-/** One row: tick to make this game or edition available for community hosting. */
-function ProfileRow({ profile, label, onSaved }: { profile: Profile; label: string; onSaved: () => Promise<void> }) {
+/** Each edition can enter or leave rotation independently. */
+function ProfileRow({ profile, label, game, onSaved }: { profile: Profile; label: string; game: string; onSaved: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   async function toggle(on: boolean) {
-    setBusy(true); setStatus("");
-    try { await saveProfile(profile, { enabled: on, rotationEligible: on }); await onSaved(); }
+    setBusy(true); setStatus("Saving…");
+    try { await saveProfile(profile, { enabled: on, rotationEligible: on }); await onSaved(); setStatus(""); }
     catch (error) { setStatus(error instanceof Error ? error.message : "Could not save"); }
     finally { setBusy(false); }
   }
   const isEdition = Boolean(profile.editionSlug);
-  const supportsBots = BOT_FILL_GAMES.has(profile.recipeSlug || profile.gameSlug);
-  return <label className={`flex items-center gap-2 py-0.5 ${isEdition ? "pl-4 text-xs" : ""}`}>
-    <input type="checkbox" checked={profile.enabled} disabled={busy} onChange={(e) => void toggle(e.target.checked)} />
-    <span className={isEdition ? "text-muted-foreground hover:text-foreground" : "font-normal"}>{label}</span>
-    {supportsBots && (
-      <span
-        className="inline-flex items-center gap-0.5 rounded bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400"
-        title="Supports automated bot fill (bots fill empty slots and leave as players join)"
-      >
-        🤖 bots
-      </span>
-    )}
-    <span className="ml-auto text-xs tabular-nums text-muted-foreground">{status || usageLabel(profile)}</span>
-  </label>;
+  const waiting = !profile.enabled && profile.waitingFor === "Waiting for VPS readiness";
+  const action = profile.enabled ? "Remove from rotation" : "Add to rotation";
+  return (
+    <div className={`flex flex-wrap items-center justify-between gap-2 border-t border-border/60 py-3 ${isEdition ? "pl-3" : ""}`}>
+      <div className="min-w-0 flex-1 basis-36">
+        <p className="font-medium">{label}</p>
+        <p className="text-xs text-muted-foreground">{profile.removalOnly ? "No longer eligible for automatic hosting" : profile.waitingFor || usageLabel(profile)}</p>
+      </div>
+      <button type="button" disabled={busy || waiting} onClick={() => void toggle(!profile.enabled)}
+        aria-label={(waiting ? "VPS not ready" : action) + " · " + game + " · " + label}
+        className={`rounded-lg border px-3 py-2 text-sm font-medium disabled:opacity-50 ${profile.enabled ? "border-red-400/40 text-red-300 hover:bg-red-500/10" : "border-primary/50 hover:bg-primary/15"}`}>
+        {busy ? "Saving…" : waiting ? "VPS not ready" : action}
+      </button>
+      {status && !busy && <p className="w-full text-sm text-red-300" role="alert">{status}</p>}
+    </div>
+  );
 }
 
 /** Games as cards with their editions underneath, like the nightly planner. */
@@ -80,11 +85,12 @@ function ProfileChecklist({ profiles, titles, editionNames, onSaved }: { profile
   const bySlug = new Map<string, Profile[]>();
   for (const p of profiles) bySlug.set(p.gameSlug, [...(bySlug.get(p.gameSlug) || []), p]);
   const games = [...bySlug.entries()].sort(([a], [b]) => (titles[a] || a).localeCompare(titles[b] || b));
-  return <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+  if (!games.length) return <p className="text-sm text-muted-foreground">No games in this selection. Try another list or clear your search.</p>;
+  return <div className="mt-2 grid grid-cols-1 gap-2 lg:grid-cols-2">
     {games.map(([slug, rows]) => {
       const gameHasBots = BOT_FILL_GAMES.has(slug) || rows.some((p) => BOT_FILL_GAMES.has(p.recipeSlug || p.gameSlug));
       return (
-        <div key={slug} className="rounded-lg border border-border px-2 py-1.5 text-sm">
+        <div key={slug} className="rounded-lg border border-border p-3 text-sm">
           <div className="flex items-center justify-between gap-1">
             <p className="font-medium">{titles[slug] || slug}</p>
             {gameHasBots && (
@@ -104,7 +110,7 @@ function ProfileChecklist({ profiles, titles, editionNames, onSaved }: { profile
             const bLabel = b.editionSlug ? editionNames[`${slug}:${b.editionSlug}`] || b.editionSlug : "Base game";
             return aLabel.localeCompare(bLabel);
           }).map((p) =>
-            <ProfileRow key={p.key} profile={p} label={p.editionSlug ? editionNames[`${slug}:${p.editionSlug}`] || p.editionSlug : "Base game"} onSaved={onSaved} />)}
+            <ProfileRow game={titles[slug] || slug} key={p.key} profile={p} label={p.editionSlug ? editionNames[`${slug}:${p.editionSlug}`] || p.editionSlug : "Base game"} onSaved={onSaved} />)}
         </div>
       );
     })}
@@ -113,20 +119,30 @@ function ProfileChecklist({ profiles, titles, editionNames, onSaved }: { profile
 
 export function CommunityHostingPanel() {
   const [data, setData] = useState<Data | null>(null);
-  const [config, setConfig] = useState<HostingSettings | null>(null);
+  const [draft, setConfig] = useState<HostingSettings | null>(null);
+  const config = draft ?? data?.config;
+  const [tab, setTab] = useState("Overview");
+  const [pending, setPending] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const request = useRef(0);
+  const [rotationList, setRotationList] = useState("In rotation");
+  const listFor = (p: Profile) => p.enabled ? "In rotation" : p.waitingFor === "Waiting for VPS readiness" ? "Waiting for VPS" : "Available to add";
+  const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [calibrating, setCalibrating] = useState(false);
   const load = useCallback(async () => {
-    const response = await fetch("/api/admin/connect/game-servers/community-hosting", { cache: "no-store" });
+    const id = ++request.current;
+    const response = await fetch("/api/admin/connect/game-servers/community-hosting", { cache: "no-store", signal: AbortSignal.timeout(30000) });
     if (!response.ok) throw new Error("Could not load Community Hosting settings");
     const next = await response.json() as Data;
+    if (id !== request.current) return;
     setData(next);
-    setConfig(next.config);
+    setLoadError("");
   }, []);
   useEffect(() => {
-    const timer = setTimeout(() => void load().catch((error) => setMessage(error.message)), 0);
-    const refresh = setInterval(() => void load().catch((error) => setMessage(error.message)), 60_000);
+    const timer = setTimeout(() => void load().catch((error) => setLoadError(error.message)), 0);
+    const refresh = setInterval(() => void load().catch((error) => setLoadError(error.message)), 60_000);
     return () => { clearTimeout(timer); clearInterval(refresh); };
   }, [load]);
 
@@ -155,10 +171,12 @@ export function CommunityHostingPanel() {
   }
 
   function section<K extends keyof HostingSettings>(key: K, value: HostingSettings[K]) {
-    setConfig((current) => current ? { ...current, [key]: value } : current);
+    setMessage("");
+    setConfig((prev) => { const current = prev ?? data?.config; return current ? { ...current, [key]: value } : null; });
   }
   function field<K extends "safety" | "budget" | "monitoring" | "rotation" | "node">(group: K, key: keyof HostingSettings[K], value: number | string | boolean) {
-    setConfig((current) => current ? { ...current, [group]: { ...current[group], [key]: value } } : current);
+    setMessage("");
+    setConfig((prev) => { const current = prev ?? data?.config; return current ? { ...current, [group]: { ...current[group], [key]: value } } : null; });
   }
   function numberField(label: string, group: "safety" | "budget" | "monitoring" | "rotation", key: string, opts?: { unit?: string; gb?: boolean; step?: number; help?: string }) {
     if (!config) return null;
@@ -200,7 +218,7 @@ export function CommunityHostingPanel() {
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || "Could not save hosting settings");
-      setConfig(body.config); setMessage("Hosting settings saved; the next reconciliation will use them.");
+      request.current++; setData(current => current && ({ ...current, config: body.config })); setConfig(null); setMessage("Hosting settings saved; the next reconciliation will use them.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save hosting settings"); }
     finally { setSaving(false); }
   }
@@ -208,7 +226,8 @@ export function CommunityHostingPanel() {
   async function serverAction(server: Server, action: "start" | "stop" | "restart") {
     const force = action !== "start" && (server.playerCount === null || (server.playerCount ?? 0) > 0);
     if (force && !window.confirm(`${server.name}: the player count is ${server.playerCount === null ? "unknown" : server.playerCount}. ${action} may disconnect players. Continue?`)) return;
-    setMessage("");
+    setPending(server._id);
+    setMessage("Sending " + action + "…");
     try {
       const response = await fetch(`/api/admin/connect/game-servers/community-hosting/${encodeURIComponent(server._id)}`, {
         method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, force }),
@@ -218,12 +237,36 @@ export function CommunityHostingPanel() {
       setMessage(`${server.name}: ${body.state?.status || action}`);
       await load();
     } catch (error) { setMessage(error instanceof Error ? error.message : `Could not ${action} server`); }
+    finally { setPending(""); }
   }
 
-  return <section className="space-y-4 rounded-xl border border-border bg-card p-5" aria-label="Community Hosting">
-    <InstallationUpdates />
-    <div><h2 className="text-lg font-semibold">Community Hosting</h2><p className="text-sm text-muted-foreground">Automatic hosting is off until the node and verified game profiles are ready. Changes here do not edit the game catalog.</p></div>
-    {config && <>
+  const occupancy = Object.fromEntries((data?.servers ?? []).map(s => [s._id, { players: s.playerCount ?? null, maxPlayers: s.maxPlayers ?? null, bots: s.bots }]));
+  const overview = tab === "Overview";
+  return <div className="min-w-0 space-y-4 [&_button:enabled]:cursor-pointer [&_button:disabled]:cursor-not-allowed [&_input[type=checkbox]]:size-4 [&_input[type=checkbox]]:accent-primary">
+    <nav aria-label="Server tools" className="flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1">
+      {["Overview", "Game tests", "Community servers", "Game rotation", "Updates", "Settings"].map(name =>
+        <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}
+          className="rounded-lg px-4 py-2.5 text-sm font-medium hover:bg-secondary aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+          {name}{name === "Settings" && draft ? " • Unsaved" : ""}
+        </button>)}
+    </nav>
+    {loadError && <div role="alert">{loadError} <button className="underline" onClick={() => void load().catch(e => setLoadError(e.message))}>Retry</button></div>}
+    {overview && <div className="grid gap-3 lg:grid-cols-2">
+      <CommunityPlayersCard population={data?.population} />
+      <div className="rounded-xl border bg-card p-4 text-sm">
+        <h2 className="mb-3 text-lg font-semibold">{data?.config.node.regionLabel || "Game host"}</h2>
+        <p>Agent · {data ? data.agent.ok ? "Connected" : data.agent.error || "Unavailable" : "Checking…"}</p>
+        <p>Automatic hosting · {data ? data.config.enabled ? "Enabled" : "Off" : "Checking…"}</p>
+        <p>Games and editions enabled · {data?.profiles.filter(p => p.enabled).length ?? "—"}</p>
+      </div>
+    </div>}
+    <div hidden={!overview && tab !== "Game tests"}>
+      <ConnectManager games={tab === "Game tests"} occupancy={occupancy} refreshHosting={() => load().catch(e => setLoadError(e.message))} />
+    </div>
+    {tab === "Updates" && <InstallationUpdates />}
+    {!overview && tab !== "Game tests" && tab !== "Updates" && <section className="space-y-4 rounded-xl border bg-card p-4">
+    {!data && !loadError && <p role="status">Loading hosting details…</p>}
+    {tab === "Settings" && config && <fieldset disabled={saving} className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center gap-4 text-sm">
         <label className="flex items-center gap-2"><input type="checkbox" checked={config.enabled} onChange={(e) => section("enabled", e.target.checked)} />Enable automatic hosting</label>
         <label className="flex items-center gap-2"><input type="checkbox" checked={config.node.enabled} onChange={(e) => field("node", "enabled", e.target.checked)} />Node enabled</label>
@@ -268,18 +311,36 @@ export function CommunityHostingPanel() {
         </div>
       </details>
       <p className="text-xs text-muted-foreground">Current VPS: CPU {data?.metrics?.cpu?.usagePercent ?? "unknown"}% · free RAM {data?.metrics?.memory?.freeBytes ? (data.metrics.memory.freeBytes / GIB).toFixed(1) : "unknown"} GB · metrics {data?.metrics?.collectedAt || "unavailable"}. Agent: {data?.agent.ok ? "reachable" : data?.agent.error || "unavailable"}.</p>
-      <button type="button" disabled={saving} onClick={save} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">Save hosting settings</button>
-    </>}
-    {message && <p role="status" className="text-sm">{message}</p>}
-    <div><h3 className="font-semibold">Games for automatic hosting</h3><p className="text-xs text-muted-foreground">Usage includes headroom from settled process measurements after a five-minute warmup. Three samples are required; startup tests and unknown player counts do not establish normal usage. Unobserved player loads remain unverified.</p>
+      <button type="button" disabled={saving} onClick={save} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : "Save hosting settings"}</button>
+      {draft && <button className="ml-3 text-sm underline" onClick={() => setConfig(null)}>Discard changes</button>}
+    </fieldset>}
+    {tab !== "Community servers" && message && <p role="status" className="sticky top-2 z-10 rounded-lg border bg-secondary p-3 text-sm">{message}</p>}
+    {tab === "Game rotation" && data && <div>
+      <h3 className="text-lg font-semibold">Game rotation</h3>
+      <p className="mt-1 text-sm text-muted-foreground">Changes save immediately. Removing a game prevents future automatic starts. To stop a running server, use Community servers.</p>
+      <div className="my-3 flex flex-wrap gap-2">
+        {["In rotation", "Available to add", "Waiting for VPS"].map(active => (
+          <button key={String(active)} type="button" aria-pressed={rotationList === active} onClick={() => setRotationList(active)}
+            className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-secondary aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+            {active} ({data.profiles.filter(p => listFor(p) === active).length})
+          </button>
+        ))}
+      </div>
+      <details className="mb-3 text-sm"><summary className="cursor-pointer">Resource estimates and calibration</summary><p className="text-xs text-muted-foreground">Usage includes headroom from settled process measurements after a five-minute warmup. Three samples are required; startup tests and unknown player counts do not establish normal usage. Unobserved player loads remain unverified.</p>
       <button type="button" disabled={calibrating} onClick={() => void recalibrate()} className="my-2 rounded-full border border-border px-3 py-1.5 text-sm disabled:opacity-50">{calibrating ? "Recalibrating…" : "Recalibrate resource estimates"}</button>
       <p className="text-xs text-muted-foreground">Archives previous estimates, removes obsolete readings, and samples existing runtimes. After calibration: at most one reading per game/edition per day, retained for 30 days. Game selections, settings, reservations, and tier limits stay intact.</p>
-      <div className="text-sm">{data?.profiles.length ? <ProfileChecklist profiles={data.profiles} titles={data.titles || {}} editionNames={data.editionNames || {}} onSaved={load} /> : <p className="text-muted-foreground">No published catalog games with ready dedicated-server files yet.</p>}</div>
-    </div>
+      </details>
+      <input type="search" aria-label="Filter rotation games" placeholder="Find a game or edition…" className="my-3 w-full rounded-lg border bg-background px-3 py-2 text-sm" value={query} onChange={e => setQuery(e.target.value)} />
+      <div className="text-sm">{data?.profiles.length ? <ProfileChecklist profiles={data.profiles.filter(p => listFor(p) === rotationList && [p.key, data.titles?.[p.gameSlug], data.editionNames?.[p.key]].join(" ").toLowerCase().includes(query.trim().toLowerCase()))} titles={data.titles || {}} editionNames={data.editionNames || {}} onSaved={load} /> : <p className="text-muted-foreground">No published catalog games with ready dedicated-server files yet.</p>}</div>
+    </div>}
+    {tab === "Community servers" && data && <>
     <div><h3 className="font-semibold">Community servers</h3><div className="mt-2 space-y-1 text-sm">{data?.servers.length ? data.servers.map((s) => {
       const botsLabel = s.bots ? ` (${s.bots} bot${s.bots === 1 ? "" : "s"})` : "";
-      return <div key={s._id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-1"><span>{s.name} · {data?.titles?.[s.gameSlug] || s.gameSlug}{s.editionSlug ? ` (${data?.editionNames?.[`${s.gameSlug}:${s.editionSlug}`] || s.editionSlug})` : ""}</span><span>{s.runtimeState} · {s.playerCount == null || !s.playerCountCheckedAt || new Date(data.asOf).getTime() - new Date(s.playerCountCheckedAt).getTime() > 30 * 60_000 ? "players unknown" : `${s.playerCount} / ${s.maxPlayers ?? "?"} players${botsLabel}`} · {s.decisionReason || "—"}{s.reservedEnvelope && <span className="block text-xs text-muted-foreground">Reserved: {s.reservedEnvelope.cpuCores.toFixed(2)} cores · {(s.reservedEnvelope.ramBytes / GIB).toFixed(2)} GB. Measured: {s.resources?.available && s.resources.cpuCores != null ? `${s.resources.cpuCores.toFixed(2)} cores · ${((s.resources.rssBytes || 0) / GIB).toFixed(2)} GB` : "unavailable; full allowance held"}.</span>}</span><span className="flex gap-2"><button type="button" className="underline" onClick={() => void serverAction(s, "start")}>Start</button><button type="button" className="underline" onClick={() => void serverAction(s, "restart")}>Restart</button><button type="button" className="underline" onClick={() => void serverAction(s, "stop")}>Stop</button></span></div>;
+      return <div key={s._id} className="grid items-center gap-3 border-b border-border py-4 lg:grid-cols-[1fr_1.4fr_auto]"><span>{s.name} · {data?.titles?.[s.gameSlug] || s.gameSlug}{s.editionSlug ? ` (${data?.editionNames?.[`${s.gameSlug}:${s.editionSlug}`] || s.editionSlug})` : ""}</span><span>{s.runtimeState} · {s.playerCount == null || !s.playerCountCheckedAt || new Date(data.asOf).getTime() - new Date(s.playerCountCheckedAt).getTime() > 30 * 60_000 ? "players unknown" : `${s.playerCount} / ${s.maxPlayers ?? "?"} players${botsLabel}`} · {s.decisionReason || "—"}{s.reservedEnvelope && <span className="block text-xs text-muted-foreground">Reserved: {s.reservedEnvelope.cpuCores.toFixed(2)} cores · {(s.reservedEnvelope.ramBytes / GIB).toFixed(2)} GB. Measured: {s.resources?.available && s.resources.cpuCores != null ? `${s.resources.cpuCores.toFixed(2)} cores · ${((s.resources.rssBytes || 0) / GIB).toFixed(2)} GB` : "unavailable; full allowance held"}.</span>}</span><span className="flex gap-2"><button type="button" disabled={Boolean(pending)} className="rounded-lg border px-3 py-2 hover:bg-secondary disabled:opacity-50" onClick={() => void serverAction(s, "start")}>Start</button><button type="button" disabled={Boolean(pending)} className="rounded-lg border px-3 py-2 hover:bg-secondary disabled:opacity-50" onClick={() => void serverAction(s, "restart")}>Restart</button><button type="button" disabled={Boolean(pending)} className="rounded-lg border px-3 py-2 hover:bg-secondary disabled:opacity-50" onClick={() => void serverAction(s, "stop")}>Stop</button></span></div>;
     }) : <p className="text-muted-foreground">No managed servers.</p>}</div></div>
     <div><h3 className="font-semibold">Upcoming capacity reservations</h3><div className="mt-2 space-y-1 text-sm">{data?.reservations.length ? data.reservations.map((r) => <p key={r.sourceKey}>{r.profileKey} · {r.state} · warmup {new Date(r.warmupAt).toLocaleString()}</p>) : <p className="text-muted-foreground">No reservations.</p>}</div></div>
-  </section>;
+    {message && <p role="status" className="sticky bottom-3 rounded-lg border bg-secondary p-3 text-sm">{message}</p>}
+    </>}
+  </section>}
+  </div>;
 }

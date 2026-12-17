@@ -30,6 +30,8 @@ while read -r slug appid; do
   install_app "$slug" "$appid" || failures=$((failures + 1))
 done <<'APPS'
 counter-strike-source 232330
+fistful-of-frags 295230
+no-more-room-in-hell 317670
 unturned 1110390
 core-keeper 1963720
 barotrauma 1026340

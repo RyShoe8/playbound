@@ -4978,10 +4978,7 @@ const facts: Game[] = [
     complete: true,
     art: { from: "#1e1b4b", to: "#38bdf8", icon: "Rocket" },
     coverImage: "https://images.igdb.com/igdb/image/upload/t_cover_big/co2054.webp",
-    screenshots: [
-      "https://images.igdb.com/igdb/image/upload/t_screenshot_huge/sc86m4.webp",
-      "https://images.igdb.com/igdb/image/upload/t_screenshot_huge/sc86m5.webp",
-    ],
+    screenshots: [],
     videos: ["https://www.youtube.com/watch?v=0k73R1hHqH4"],
     systemRequirements: {
       min: "1.0 GHz CPU · 512 MB RAM · DirectX 9.0c / OpenGL 2.0 GPU · 100 MB storage",

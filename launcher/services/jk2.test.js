@@ -1,0 +1,72 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const os=require("node:os");
+const jk=require("./jk2");
+const packages=require("./jk2Packages.json");
+
+test("GOG Jedi Outcast and Jedi Academy are distinct",()=>{
+  const {storeRecordMatchesEntry}=require("./catalogStoreMatch");
+  const entry={slug:jk.base,title:"Star Wars: Jedi Knight II"};
+  assert.ok(storeRecordMatchesEntry(entry,{store:"gog",storeId:"1428935917"}));
+  assert.ok(storeRecordMatchesEntry(entry,{title:"Star Wars: Jedi Knight II - Jedi Outcast"}));
+  assert.ok(!storeRecordMatchesEntry(entry,{store:"gog",title:"Star Wars Jedi Knight: Jedi Academy"}));
+});
+
+test("only reuse verified local packages",async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"jk-cache-"));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const pack={filename:"test.zip",bytes:3,sha256:require("node:crypto").createHash("sha256").update("abc").digest("hex")};
+  const file=path.join(dir,pack.filename);
+  fs.writeFileSync(file,"xyz");
+  assert.equal(await jk.localArchive(pack,dir),null);
+  fs.writeFileSync(file,"abc");
+  assert.equal(await jk.localArchive(pack,dir),file);
+});
+
+test("all Outcast packages have matching platform settings and distinct destinations",()=>{
+  const catalog=fs.readFileSync(path.resolve(__dirname,"../../platform/src/lib/data/jediOutcastMods.ts"),"utf8");
+  const seen=new Set();
+  assert.equal(packages.length,25);
+  for(const p of packages){
+    const install={baseGameSlug:jk.base,url:p.url,archiveSha256:p.sha256,downloadKind:"direct-zip",installRelativePath:"GameData/"+p.folder};
+    assert.equal(jk.recipe(p.slug,install),p);
+    assert.throws(()=>jk.recipe(p.slug,{...install,baseGameSlug:"jedi-academy"}));
+    assert.throws(()=>jk.recipe(p.slug,{...install,url:"https://example.com"}));
+    assert.ok(catalog.includes(p.sha256)&&catalog.includes(p.url)&&catalog.includes(p.slug));
+    for(const name of p.pk3){
+      assert.match(name,/\.pk3$/i);
+      const target=p.folder+"/"+path.basename(name).toLowerCase();
+      assert.ok(!seen.has(target));
+      seen.add(target);
+    }
+  }
+});
+
+test("real JKHub ZIPs with disposable GOG layout",{skip:!process.env.JK2_ZIPS,timeout:600000},async t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-jk2-"));
+  t.after(()=>fs.rmSync(root,{force:true,recursive:true}));
+  const game=path.join(root,"GameData");
+  fs.mkdirSync(path.join(game,"base"),{recursive:true});
+  assert.throws(()=>jk.locate(null,root));
+  for(const name of ["jk2sp.exe","jk2mp.exe","base/assets0.pk3"])fs.writeFileSync(path.join(game,name),"original");
+  assert.equal(jk.locate(null,root),fs.realpathSync(game));
+  assert.equal(jk.locate({exe:path.join(game,"jk2sp.exe")}),fs.realpathSync(game));
+  const records=[];
+  for(const p of packages) {
+    const zip=path.join(process.env.JK2_ZIPS,p.filename);
+    const info=await jk.place(p,game,zip,process.env.JK2_7Z);
+    assert.equal(Object.keys(info.jk2Files).length,p.pk3.length);
+    assert.equal(path.basename(jk.launch(p,info.dir).executable),p.mp?"jk2mp.exe":"jk2sp.exe");
+    records.push([p,info]);
+    t.diagnostic(p.slug);
+  }
+  const first=packages[0];
+  await assert.rejects(jk.place(first,game,path.join(process.env.JK2_ZIPS,first.filename),process.env.JK2_7Z),/already exists/);
+  fs.writeFileSync(path.join(game,first.folder,"ladder.pk3"),"changed");
+  for(const [p,info] of records)await jk.remove(p,info);
+  assert.deepEqual(fs.readdirSync(path.join(game,"base")),["assets0.pk3"]);
+  assert.equal(fs.readFileSync(path.join(game,first.folder,"ladder.pk3"),"utf8"),"changed");
+});

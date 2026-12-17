@@ -75,3 +75,52 @@ test('manual snapshots restore only selected owner and payload; account switch c
   f.select(2);
   await assert.rejects(f.ops.restore('synthetic', 'official', a.id), /not found/);
 });
+
+// Exercise the exact production selectors with a fake client and two users.
+const rules = require('../../platform/src/lib/data/steamSaveDefaults.json');
+for (const [slug, examples, excluded] of [
+  ['palworld', ['World/Level.sav','World/LevelMeta.sav','World/Players/1.sav','World/WorldOption.sav','World/LocalData.sav'], 'World/backup/world/old/Level.sav'],
+  ['satisfactory', ['Factory.sav','Factory_autosave_0.sav'], 'preferences.ini'],
+  ['enshrouded', ['character0.ksd','character15.ksd','world9.ksd'], 'global.ksd'],
+]) {
+  test(slug + ' snapshot and restore stay within the selected Steam account', async t => {
+    const f = fixture(t);
+    const localAppData = path.join(f.home, 'custom-local');
+    const { win32: directory, files } = rules[slug];
+    const rule = directory.path || directory.steamAccount;
+    const expected = n => rule.location
+      ? path.join(localAppData, ...rule.location.path.split('/'), id(n))
+      : path.join(f.root, 'steam', 'userdata', String(n), rule.appId, rule.child);
+    f.context.localAppData = localAppData;
+    f.context.fixes.saves.win32.path = { directory, files };
+    const binding = f.capture();
+    const ctx = { ...f.context, steamAccountBinding: binding };
+    assert.equal(locations.saveDirFor(slug, ctx), expected(1));
+    if (rule.location) {
+      assert.equal(steam.resolveSteamAccountSave(binding, { ...rule, appId: '123' }, ctx), null);
+      assert.equal(steam.resolveSteamAccountSave(binding, rule, { ...ctx, localAppData: 'relative' }), null);
+    }
+    const write = (n, name, value) => {
+      const target = path.join(expected(n), name);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, value);
+    };
+    for (const name of [...examples, excluded]) {
+      write(1, name, 'initial');
+      write(2, name, 'other');
+    }
+    const snap = await f.ops.snapshot(slug);
+    assert.equal(snap.files, examples.length);
+    for (const name of [...examples, excluded]) write(1, name, 'updated');
+    await f.ops.restore(slug, 'official', snap.id);
+    for (const name of [...examples, excluded]) {
+      assert.equal(fs.readFileSync(path.join(expected(1), name), 'utf8'), name === excluded ? 'updated' : 'initial');
+    }
+    f.select(2);
+    assert.equal(locations.saveDirFor(slug, ctx), null);
+    await assert.rejects(f.ops.restore(slug, 'official', snap.id), /not found/);
+    for (const name of [...examples, excluded]) {
+      assert.equal(fs.readFileSync(path.join(expected(2), name), 'utf8'), 'other');
+    }
+  });
+}

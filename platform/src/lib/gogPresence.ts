@@ -1,0 +1,19 @@
+// IDs from product_id on the corresponding GOG product pages. A purchase
+// or a library import alone never establishes a playing session.
+const games = new Map<string, [string, string]>([
+  ["norco-act-one", ["norco_act_one", "1882498589"]],
+  ["alpha-mission-ii", ["alpha_mission_2", "1630900859"]],
+  ["king-of-the-monsters-2-the-next-thing", ["king_of_the_monsters_2_the_next_thing", "1867335796"]],
+  ["last-resort", ["last_resort", "2012333384"]],
+  ["robo-army", ["robo_army", "1459016986"]],
+  ["samurai-shodown-iv-amakusas-revenge", ["samurai_shodown_iv_amakusas_revenge", "1494927564"]],
+  ["sengoku-2", ["sengoku_2", "1574833832"]],
+  ["syndicate-wars", ["syndicate_wars", "1207659193"]],
+  ["top-hunter-roddy-and-cathy", ["top_hunter_roddy_cathy", "1635944408"]],
+]);
+
+export function gogPresenceProduct(slug: string, recipe?: { enabled?: boolean; kind?: string; url?: string | null } | null) {
+  const game = games.get(slug);
+  if (!game || !recipe?.enabled || recipe.kind !== "external") return;
+  if (recipe.url === "https://www.gog.com/en/game/" + game[0]) return game[1];
+}

@@ -12,6 +12,11 @@ import { provisionableMaster } from "./provisionPrivateMaster.js";
 
 import { coldMaster, coldLayout } from "./coldMasterCache.js";
 import { createDedicatedRecipes } from "./dedicatedRecipes.js";
+import { managedRecipes } from "./managedRooms.js";
+import { tournamentRecipe } from "./ut99.js";
+import { openSpadesRecipe } from "./openSpades.js";
+import { outcastRecipe } from "./jediOutcast.js";
+import { sourceRecipes } from "./sourceRooms.js";
 import { createArma3Recipe } from "./arma3.js";
 import { createCwrRecipe } from "./armaCwr.js";
 import fs from "node:fs";
@@ -193,6 +198,10 @@ function etStartupSettings(settings) {
 
 /** Games with spawn-time defaults of their own. */
 const RECIPE_DEFAULT_SETTINGS = {
+  "fistful-of-frags": { map: "fof_depot", maxPlayers: 20, mp_timelimit: 0 },
+  "no-more-room-in-hell": { map: "nmo_broadway", maxPlayers: 8, mp_timelimit: 0 },
+  "unreal-tournament": { map: "DM-Deck16][", maxPlayers: 12 },
+  openspades: { map: "classicgen", gameMode: "ctf", maxPlayers: 16 },
   "arma-3": {},
   "warzone-2100": WARZONE_DEFAULT_SETTINGS,
   teeworlds: TEEWORLDS_DEFAULT_SETTINGS,
@@ -212,6 +221,10 @@ function typesOf(values) {
  * is why its list is one key long despite the game declaring five settings.
  */
 const RECIPE_SETTING_TYPES = {
+  "fistful-of-frags": { maxPlayers: "number", map: "string", mp_timelimit: "number" },
+  "no-more-room-in-hell": { maxPlayers: "number", map: "string", mp_timelimit: "number" },
+  "unreal-tournament": { map: "string", maxPlayers: "number" },
+  openspades: { map: "string", gameMode: "string", maxPlayers: "number" },
   "arma-3": { maxPlayers: "number", password: "string" },
   "arma-cold-war-assault-remastered": { maxPlayers: "number", mission: "string", difficulty: "string", password: "string", voiceOverNet: "boolean", votePercent: "number", voteMissionPlayers: "number" },
   "battlefield-1942-anthology": { map: "string", gameMode: "string", botSkill: "number" },
@@ -222,6 +235,7 @@ const RECIPE_SETTING_TYPES = {
   "warzone-2100": typesOf(WARZONE_DEFAULT_SETTINGS),
   teeworlds: typesOf(TEEWORLDS_DEFAULT_SETTINGS),
   "wolfenstein-enemy-territory": { sv_maxclients: "number" },
+  "star-wars-jedi-knight-ii": { map:"string", maxPlayers:"number", sv_maxclients:"number", g_gametype:"number", fraglimit:"number", timelimit:"number", capturelimit:"number", g_friendlyFire:"boolean" },
   openarena: { sv_maxclients: "number" },
   supertuxkart: { mode: "number", difficulty: "number", "max-players": "number" },
   "space-station-14": { "game.soft_max_players": "number", "game.lobbyenabled": "boolean" },
@@ -1164,8 +1178,8 @@ export const recipes = {
     stdin: (port, ctx) => `config name ${ctx.name}\nconfig port ${port}\n${ctx.managed ? `playerlimit ${managedPlayerLimit(ctx)}\n` : ""}host\n`,
   },
   ysoccer: {
-    portStart: 54555,
-    portEnd: 54575,
+    portStart: 24500,
+    portEnd: 24520,
     protocol: "both",
     binaries: [
       path.join(GAMES_ROOT, "ysoccer", "ysoccer-server.jar"),
@@ -1336,6 +1350,7 @@ export const recipes = {
       ctx?.settings?.map || "stormkeep",
     ],
   },
+  "star-wars-jedi-knight-ii": outcastRecipe(GAMES_ROOT),
   openarena: {
     // Quake 3 engine, same as ET: takes rcon on its own UDP port. index.js
     // generates a per-room password when a recipe declares this.
@@ -2073,7 +2088,11 @@ recipes["cs2"] = recipes["counter-strike-2"];
 recipes["counterstrike2"] = recipes["counter-strike-2"];
 recipes["csgo"] = recipes["counter-strike-2"];
 
-// Staging only until licensed server assets, real joins and isolation pass.
+// Only the UID helper can start these rooms. Staging overrides retain loopback-only recipes.
+Object.assign(recipes, managedRecipes(GAMES_ROOT));
+if (process.env.PLAYBOUND_UT99_STAGING === "1") recipes["unreal-tournament"] = tournamentRecipe(GAMES_ROOT);
+if (process.env.PLAYBOUND_OPENSPADES_STAGING === "1") recipes.openspades = openSpadesRecipe(GAMES_ROOT);
+if (process.env.PLAYBOUND_SOURCE_STAGING === "1") Object.assign(recipes, sourceRecipes(GAMES_ROOT));
 if (process.env.PLAYBOUND_ARMA3_STAGING === "1") {
   recipes["arma-3"] = createArma3Recipe({ gamesRoot: GAMES_ROOT, homeRoot: HOST_HOME, playerLimit: managedPlayerLimit });
 }

@@ -211,7 +211,7 @@ export function promptPlayControllerChoice(opts = {}) {
     tag: preview ? "Testing" : enhancedOnly ? "Enhanced" : "Gamepad", tagBrand: enhancedOnly,
     sub: supplementsNativePad ? "Triggers control the flippers; the game's own pad support handles the plunger and nudge. This layout is still being tested."
       : starter ? "A suggested mapping onto the game's keyboard and mouse controls. Check the bindings in Controls before playing; it has not been verified for this game."
-      : preview ? "PlayBound maps your controller to this game's keyboard and mouse controls. This layout is still being tested."
+      : preview ? (opts.previewHelp || "PlayBound maps your controller to this game's keyboard and mouse controls. This layout is still being tested.")
       : enhancedOnly ? "PlayBound maps your controller to this game's keyboard and mouse controls."
       : "Use an Xbox, PlayStation, Switch Pro or USB controller with the game's own controller support.",
   });
@@ -544,12 +544,14 @@ export async function maybeOfferPhoneControllerThenPlay(detail, playFn, slug) {
   const gameSlug = detail?.gameSlug || slug || detail?.slug;
   let enhancedAvailable = false;
   let enhancedPreview = false;
+  let previewHelp = "";
   let enhancedStarter = false;
   let enhancedSupplemental = false;
   try {
     const availability = await pb()?.getPlayBoundControlsAvailability?.(gameSlug, detail?.editionSlug || null);
     enhancedAvailable = Boolean(availability?.available);
     enhancedPreview = enhancedAvailable && Boolean(availability?.preview);
+    if (enhancedPreview && typeof availability?.previewHelp === "string") previewHelp = availability.previewHelp.trim();
     enhancedStarter = availability?.assurance === "starter";
     enhancedSupplemental = enhancedAvailable && Boolean(availability?.supplementsNativePad);
     if (!enhancedAvailable && availability?.reason) console.info(`[playbound-controls] no controls popup for ${gameSlug}: ${availability.reason}`);
@@ -575,6 +577,7 @@ export async function maybeOfferPhoneControllerThenPlay(detail, playFn, slug) {
     title: detail?.title || detail?.editionName || "This game",
     playBoundControlsOnly: enhancedAvailable,
     playBoundControlsPreview: enhancedPreview,
+    previewHelp,
     playBoundControlsStarter: enhancedStarter,
     supplementsNativePad: enhancedSupplemental,
     flightstick: hasFlightstick,

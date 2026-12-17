@@ -17,6 +17,9 @@ app.commandLine.appendSwitch(
   "PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests,WebRtcHideLocalIpsWithMdns"
 );
 
+const sourceBuilds = require("./services/sourceBuilds");
+const baseballNine = require("./services/baseballNine");
+const starcraftLutris = require("./services/starcraftLutris");
 const { selectDownloadUrl, isPortableArchive } = require("./services/downloadSelection");
 const { sourceForgeRedirect } = require("./services/sourceForgeDownload");
 const flatpakInstall = require("./services/flatpakInstall");
@@ -144,6 +147,7 @@ const { CATALOG_LIVE_STATS_TTL_MS, CATALOG_TTL_MS, DEFAULT_API_BASE, DEFAULT_EDI
 const { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamAppIdFor, steamBaseDir } = require("./services/main/steam");
 const { epicStoreOpenUrl } = require("./services/epicLauncher");
 const { SOLARUS_REPAIR_SLUGS, elevationRemembered, findDirContainingFile, flattenWadFiles, flightGearAddonLaunchArgs, isAuriePatched, isBaseGameReady, isExecutableLocked, isFlightGearAircraftMod, listUninstallRegistryDump, looksLikeElevationRefusal, maybeRepairWolfensteinEtInstall, maybeRepairZeldaMudoraInstall, modUsesUserDataFolder, persistEditionExe, prepareClassicDosInstall, rememberElevation, removeEditionModPatch, resolveInsideGameDir, resolveModTargetDir, runAuriePatcher } = require("./services/main/gameFixes");
+const { clientTargets, confirmedStoreProcess, createStorePresence, gameImages, presenceGame, presenceFields } = require("./services/main/gameplayPresence");
 const { hintProcessNames, isAnyImageRunning, killGameImageNames, killProcessesUnderDirs, probeImagesRunning, saveContextFor: buildSaveContext, snapshotSavesAfterPlay } = require("./services/main/processes");
 const { collectGameUninstallDirs, findUninstallerBinary, healFormerGamesDirsFromInstalls, isBaseGameInstallDir, isCatalogKnownInstallDir, isPlayBoundManagedInstallDir, isPlayBoundManagedModDir, isProtectedSaveDirectory, isUnsafeUninstallDir, listModSlugsForBaseGame, playBoundGamesRoots, rememberFormerGamesDir, removeDirWithRetries, removeFileWithRetries, resolveEditionUninstallDir, sameFsPath } = require("./services/main/uninstall");
 const { MANUAL_DOWNLOAD_URL, UPDATE_FAILURE_LIMIT, clearStaleUpdaterCache, clearUpdateFailures, isCacheCorruptionError, manualDownloadMessage, recordUpdateFailure, updateBreakerTripped } = require("./services/main/updater");
@@ -1914,7 +1918,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=8`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2169,6 +2173,8 @@ async function autoUpdateInstalledEditions() {
     const game = ensureGameInstallRecord(raw);
     for (const [editionSlug, installed] of Object.entries(game.editions || {})) {
       if (activeLaunches.has(slug) || !exeOnDisk(installed) || !isPlayBoundManagedInstallDir(slug, installed.dir)) continue;
+      // Don't replace an untested build's only recovery copy with another update.
+      if (installed.rollback?.dir && fs.existsSync(installed.rollback.dir)) continue;
       let entry;
       try {
         const editionEntry = catalogEntryFromEdition(await resolveEditionForInstall(slug, editionSlug));
@@ -2332,7 +2338,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=8`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -3154,6 +3160,7 @@ async function unpackLoneInnerArchive(archivePath, destDir) {
  * Basenames are enough: findExecutable matches the hint against file names.
  */
 function exeHintFor(entry) {
+  if(process.platform==="win32" && entry?.slug==="star-wars-jedi-knight-ii" && entry.editionSlug==="jk2mv")return "jk2mvmp.exe";
   // A per-platform or corrected hint from the catalog's fixes wins.
   const fixedHint = normalizeExeHint(catalogFixes.exeHint(fixesForEntry(entry), process.platform));
   if (fixedHint) return fixedHint;
@@ -3831,7 +3838,7 @@ function notifyInstallDetected(slug) {
  * record points at a dedicated-server binary.
  */
 function recordSteamEditionInstalls(slug, editions) {
-  if (process.platform !== "win32" || !slug || !Array.isArray(editions)) return 0;
+  if (!slug || !Array.isArray(editions)) return 0;
   let recorded = 0;
   let roots = null;
   for (const edition of editions) {
@@ -3843,9 +3850,10 @@ function recordSteamEditionInstalls(slug, editions) {
     try {
       roots = roots || steamLibraryRoots();
       const steam = steamAppState(appId, roots);
-      if (!steam.installed || !steam.contentDir) continue;
+      if (!steam.installed || !steam.contentDir || !isAllowedExecutablePath(steam.contentDir)) continue;
       const exe = findExecutable(steam.contentDir, steamEditions.editionExeHint(edition));
       if (!exe || steamEditions.isDedicatedServerExe(exe) || !isAllowedExecutablePath(exe)) continue;
+      if (!pathUnderRoot(fs.realpathSync(exe), fs.realpathSync(steam.contentDir))) continue;
       const recipe = edition.installConfig?.playbound_installer || {};
       markInstalledFromExe(slug, {
         slug,
@@ -3893,6 +3901,17 @@ function watchSteamEditionInstall(slug, edition) {
 }
 
 function markInstalledFromExe(slug, entry, exe, version) {
+  if (version === "google-play-game" && baseballNine.applies(slug, entry)) {
+    markInstalled(slug, {version, exe, dir:path.dirname(exe), importedExisting:true, editionSlug:DEFAULT_EDITION_SLUG});
+    void syncAllInstalledGames({force:true});
+    return {status:"installed",exe,version,editionSlug:DEFAULT_EDITION_SLUG};
+  }
+  if (version === "lutris" && starcraftLutris.applies(entry)) {
+    markInstalled(slug, { version, exe, dir: path.dirname(exe), importedExisting: true,
+      editionSlug: entry.editionSlug, editionName: entry.editionName, editionType: entry.editionType });
+    void syncAllInstalledGames({force:true});
+    return {status:"installed", exe, version, editionSlug:entry.editionSlug};
+  }
   rememberLocatedRoot(exe);
   const dir = resolveInstallDir(entry, exe);
   markInstalled(slug, {
@@ -4080,7 +4099,29 @@ function startInstallerPoll(slug, entry, version, onComplete) {
   const DEEP_EVERY_N_TICKS = 8; // ~12s between deep checks at a 1.5s tick
   let tick = 0;
 
+  let nextLutrisCheck = started + 30000;
   const tryKnownPath = ({ deep }) => {
+    if (baseballNine.applies(slug, entry)) {
+      if (deep && !discoveryInFlight) {
+        discoveryInFlight=true;
+        void baseballNine.discover(app,shell).then(file=>{
+          if(file && generation===installerPollGeneration) markInstalledFromExe(slug,entry,file,"google-play-game");
+        }).catch(()=>{}).finally(()=>{discoveryInFlight=false;});
+      }
+      return false;
+    }
+    if (version === "lutris" && starcraftLutris.applies(entry)) {
+      if (!discoveryInFlight && Date.now() >= nextLutrisCheck) {
+        nextLutrisCheck = Date.now() + 30000;
+        discoveryInFlight = true;
+        void starcraftLutris.discover().then(found => {
+          if (!found || generation !== installerPollGeneration) return;
+          markInstalledFromExe(slug, entry, found.exe, version);
+        }).catch(err => console.warn("Lutris detection failed:", err.message))
+          .finally(() => { discoveryInFlight = false; });
+      }
+      return false;
+    }
     let known = findKnownPathOnly(entry);
     if (!known) {
       known = findExeInSlugGamesDir(entry);
@@ -4701,7 +4742,8 @@ function bundledControlProfile(slug, editionSlug = null) {
   if (file) return JSON.parse(JSON.stringify(require(file)));
   const game = loadState()[slug];
   const installed = editionSlug ? game?.editions?.[editionSlug] : game;
-  return require("./services/storeControlProfiles").storeControlProfile(installed, slug, editionSlug);
+  return require("./services/storeControlProfiles").storeControlProfile(installed, slug, editionSlug)
+    || require("./services/inputEngine/catalogPreviews").catalogPreview(slug, editionSlug, installed || (!game?.editions ? game : null));
 }
 
 async function playBoundControlsResolution(slug, editionSlug, allowPreview = false) {
@@ -4734,6 +4776,7 @@ function notifyPlayBoundControlsState(active) {
   }
 }
 
+const storePresence = createStorePresence(() => void beatLauncherPresence());
 let cancelStoreControlsWatch = null;
 async function applyControllerConfig(slug, installDir, opts = {}) {
   // Detach control ownership, but keep monitoring the store game until it exits.
@@ -5954,7 +5997,9 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
   if (editionMeta) {
     const fromEdition = catalogEntryFromEdition(editionMeta);
     if (fromEdition) {
+      const baseLutris = starcraftLutris.applies(entry) && editionMeta.editionSlug === DEFAULT_EDITION_SLUG;
       entry = { ...(entry || {}), ...fromEdition };
+      if (baseLutris && entry.kind === "external" && !entry.urlLinux) entry.urlLinux = "https://lutris.net/games/starcraft/";
     } else if (!entry?.kind || (entry.kind === "external" && !entry.knownExePaths?.length)) {
       // Use an edition's own hand-off only when its parent game has no
       // installable or detectable PlayBound recipe. A game-level package is the one
@@ -6028,8 +6073,34 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
 
   require("./services/installAddons").assertRequiredArchitecture(entry);
 
+  entry = require("./services/downloadSelection").nativePackageRoute(entry);
   const platformSteam = require("./services/downloadSelection").platformSteamRoute(entry);
   if (platformSteam) entry = { ...entry, kind: "external", url: platformSteam.url, steamAppId: platformSteam.appId };
+  if (sourceBuilds.applies(slug,{...entry,editionSlug:editionSlug || entry.editionSlug})) {
+    sendProgress({phase:"external-handoff",slug,title:entry.title,
+      message:"Build the project and configure your original game assets. Use Locate to select the compiled project folder."});
+    await openExternalInstallHandoff(sourceBuilds.instructions[slug],slug);
+    return {status:"installer-opened",editionSlug:DEFAULT_EDITION_SLUG};
+  }
+  if (baseballNine.applies(slug,{...entry,editionSlug:editionSlug || entry.editionSlug})) {
+    const file=await baseballNine.discover(app,shell);
+    if(file) return markInstalledFromExe(slug,entry,file,"google-play-game");
+    sendProgress({phase:"external-handoff",slug,title:entry.title,
+      message:"Install Baseball 9 in Google Play Games and create its desktop shortcut. PlayBound will look for that game shortcut."});
+    await openExternalInstallHandoff(baseballNine.store,slug);
+    startInstallerPoll(slug,entry,"google-play-game");
+    return {status:"installer-opened",editionSlug:DEFAULT_EDITION_SLUG};
+  }
+  if (slug === "starcraft" && starcraftLutris.applies({...entry, editionSlug: editionSlug || entry.editionSlug})) {
+    const route = {...entry, editionSlug: editionSlug || entry.editionSlug || DEFAULT_EDITION_SLUG};
+    const found = await starcraftLutris.discover();
+    if (found) return markInstalledFromExe(slug, route, found.exe, "lutris");
+    sendProgress({phase:"external-handoff", slug, title:entry.title,
+      message:"Use the Battle.net installer in Lutris, then install StarCraft inside Battle.net. PlayBound will check for the game."});
+    await openExternalInstallHandoff(route.urlLinux, slug);
+    startInstallerPoll(slug, route, "lutris");
+    return {status:"installer-opened", editionSlug:route.editionSlug};
+  }
   if (entry.kind === "external") {
     sendProgress({ phase: "external-handoff", slug, title: entry.title || slug,
       message: `Opening the store for ${entry.title || slug}… PlayBound will watch for the completed install.` });
@@ -6085,6 +6156,17 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
       entry.hasControllerSupport ?? editionMeta?.hasControllerSupport ?? undefined,
   };
 
+  const story = slug==="star-wars-jedi-knight-ii" && jk2.campaign(editionExtra.editionSlug);
+  if (story) {
+    if (process.platform!=="win32" || entry.overlayUrl!==story.url) throw Error("Check your Outcast edition and update PlayBound.");
+    const game=loadState()[slug];
+    const source=jk2.locate(game?.editions?.official || game?.editions?.base || (!game?.editionSlug && game));
+    const dir=editionInstallDir(slug,editionExtra.editionSlug);
+    const installed=await withOutcastZip(story,zip=>jk2.installCampaign(story,source,dir,zip,sevenZipBinary()));
+    markInstalled(slug,{...installed,...editionExtra});
+    sendProgress({phase:"done",slug});
+    return {status:"installed",...installed,editionSlug:editionExtra.editionSlug};
+  }
   if (entry.kind === "locate-then-zip") {
     return installLocateThenZip(slug, entry, editionExtra);
   }
@@ -6511,9 +6593,11 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
     if (downloadDir !== defaultTempDir) {
       await fsp.rm(downloadDir, { recursive: true, force: true }).catch(() => {});
     }
-    if (entry.unwrapSingleRoot) {
+    const mv=process.platform==="win32" && slug==="star-wars-jedi-knight-ii" && editionExtra.editionSlug==="jk2mv";
+    if (entry.unwrapSingleRoot || mv) {
       await unwrapSingleRootDirectory(stagingDir);
     }
+    if(mv) await jk2.prepareMV(stagingDir,loadState()[slug]);
 
     if (entry.overlayUrl) {
       sendProgress({ phase: "downloading", addon: "Game Assets" });
@@ -7713,12 +7797,61 @@ async function locateGameExecutable(slug, opts = {}) {
   const entry = (await ensureCatalogEntry(slug)) || catalogEntry(slug);
   if (!entry) throw new Error(`Unknown game: ${slug}`);
 
+  if (sourceBuilds.applies(slug,entry)) {
+    if (opts.scanOnly) return {status:"not-found"};
+    const selected=await dialog.showOpenDialog(win,{title:"Locate your compiled "+entry.title+" project folder",
+      properties:["openDirectory"],buttonLabel:"Use this build"});
+    if(selected.canceled || !selected.filePaths.length) return {status:"cancelled"};
+    const located=await sourceBuilds.locate(slug,selected.filePaths[0]);
+    rememberLocatedRoot(located.exe);
+    markInstalled(slug,{...located,version:"source-build",importedExisting:true,editionSlug:DEFAULT_EDITION_SLUG});
+    void syncAllInstalledGames({force:true});
+    return {status:"installed",exe:located.exe,version:"source-build",editionSlug:DEFAULT_EDITION_SLUG};
+  }
+  if (baseballNine.applies(slug,entry)) {
+    const file=await baseballNine.discover(app,shell);
+    if(file) return markInstalledFromExe(slug,entry,file,"google-play-game");
+    if(opts.scanOnly) return {status:"not-found"};
+    if(!app.getApplicationNameForProtocol(baseballNine.uri)) throw new Error("Install Google Play Games on PC first.");
+    const result=await dialog.showOpenDialog(win,{title:"Select the Baseball 9 shortcut created by Google Play Games",
+      properties:["openFile"],filters:[{name:"Game shortcut",extensions:["url","lnk"]}]});
+    if(result.canceled || !result.filePaths.length) return {status:"cancelled"};
+    if(!await baseballNine.valid(result.filePaths[0],shell)) throw new Error("Choose the Baseball 9 game shortcut created by Google Play Games.");
+    return markInstalledFromExe(slug,entry,result.filePaths[0],"google-play-game");
+  }
+  if (slug === "starcraft" && starcraftLutris.applies(entry)) {
+    const found = await starcraftLutris.discover();
+    if (found) return markInstalledFromExe(slug, {...entry, editionSlug: DEFAULT_EDITION_SLUG}, found.exe, "lutris");
+    if (opts?.scanOnly) return {status:"not-found"};
+    throw new Error("Open the native Linux version of Lutris. Install StarCraft in its Battle.net prefix using the default game folder, then try Locate again.");
+  }
   if (!opts?.skipScan) {
     const known = findKnownExecutable(entry) || await discoverPostInstallerExecutable(entry);
     if (known) {
       return markInstalledFromExe(slug, entry, known, "located");
     }
     if (opts?.scanOnly) return { status: "not-found" };
+  }
+
+  // Let the owner select the archive directly. A generic folder scan could
+  // otherwise choose an unrelated utility in the same directory.
+  const arcade = require("./services/arcadeContent");
+  const filter = process.platform === "win32" && arcade.locateFilter(slug);
+  if (filter) {
+    const result = await dialog.showOpenDialog(win, {
+      title: `Locate ${entry.title} - ${filter.name}`,
+      filters: [{ name: "Game files", extensions: [...filter.extensions, "exe"] }, filter],
+      properties: ["openFile"],
+    });
+    const file = result.filePaths[0];
+    if (result.canceled || !file) return { status: "cancelled" };
+    if (/\.exe$/i.test(file)) return markInstalledFromExe(slug, entry, file, "located");
+    arcade.validateSelection(slug, file);
+    rememberLocatedRoot(file);
+    markInstalled(slug, { version: "located", exe: file, dir: path.dirname(file), importedExisting: true,
+      editionSlug: DEFAULT_EDITION_SLUG });
+    void syncAllInstalledGames({ force: true });
+    return { status: "installed", exe: file, version: "located", editionSlug: DEFAULT_EDITION_SLUG };
   }
 
   const folder = await dialog.showOpenDialog(win, {
@@ -7941,7 +8074,58 @@ async function resolveModDownloadSigningIn(install) {
   }
 }
 
+const jk2 = require("./services/jk2");
+
+async function installOutcast(pack, install, override) {
+  if (process.platform !== "win32") throw Error("This Jedi Outcast installer requires Windows.");
+  const baseGame=loadState()[jk2.base];
+  const game=jk2.locate(baseGame?.editions?.official || baseGame?.editions?.base || baseGame,override);
+  return withOutcastZip(pack,async zip=>{
+    const files=await jk2.place(pack,game,zip,sevenZipBinary());
+    return recordOutcastMod(pack,install,files);
+  });
+}
+
+async function withOutcastZip(pack,apply) {
+  const temp=await fsp.mkdtemp(path.join(app.getPath("temp"),"pb-jkhub-"));
+  const zip=path.join(temp,pack.filename);
+  try {
+    const cached=await jk2.localArchive(pack,app.getPath("downloads"));
+    if (!cached) {
+      sendProgress({phase:"downloading",received:0,total:pack.bytes});
+      await require("./services/jkHubDownload")(pack,zip,sendProgress);
+    }
+    sendProgress({phase:"extracting"});
+    return await apply(cached || zip);
+  } finally {
+    await fsp.rm(temp,{recursive:true,force:true}).catch(()=>{});
+  }
+}
+
+async function recordOutcastMod(pack,install,files) {
+    const {slug}=pack;
+    const version=pack.sha256.slice(0,12), installationId=crypto.randomUUID();
+    try {
+      const state=loadState();
+      state.__mods__ ??= {};
+      state.__mods__[slug]={...files,baseGameSlug:jk2.base,version,title:install.title,
+        installedAt:new Date().toISOString(),installationId};
+      saveState(state);
+    } catch(err) {
+      await jk2.remove(pack,files);
+      throw err;
+    }
+    void reportModInstallTelemetry(slug);
+    await syncLibrary(slug,"install",version,{kind:"mod",baseGameSlug:jk2.base,installationId}).catch(()=>{});
+    sendProgress({phase:"done"});
+    return {status:"installed",version,dir:files.dir,baseGameSlug:jk2.base,exe:null,portable:false};
+}
+
 async function placeModFiles(slug, install, baseDirOverride) {
+  const pack = slug.startsWith("jk2-") && jk2.recipe(slug,install);
+  if(pack) return installOutcast(pack,install,baseDirOverride);
+  if(install.baseGameSlug==="star-wars-jedi-knight-ii" && /^https:\/\/jkhub\.org\//i.test(install.url||""))
+    throw Error("Update PlayBound for this JKHub package.");
   const modLaunchConfig = require("./services/modLaunchConfig").validateLaunchConfig(install.launchConfig);
   const dl = await resolveModDownloadSigningIn(install);
   let targetDir = resolveModTargetDir(
@@ -8385,6 +8569,37 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   void telemetry.launchAttempted({ ...launchInfo(), phase: join?.host ? "join" : "play" });
 
   let info = game.editions?.[edSlug] || null;
+  const story=slug==="star-wars-jedi-knight-ii" && jk2.campaign(edSlug);
+  if(story) {
+    if(join?.host || !info?.dir) throw Error("Install this single-player campaign and launch it without a server.");
+    opts={...opts,modLaunch:jk2.launch(story,path.join(info.dir,story.folder))};
+  }
+  if(slug==="star-wars-jedi-knight-ii" && edSlug==="jk2mv" && process.platform==="win32" && info?.exe){
+    const exe=await jk2.prepareMV(path.dirname(info.exe),game);
+    info={...info,exe};
+    opts={...opts,modLaunch:{args:[],executable:exe}};
+  }
+  if (slug==="star-wars-jedi-knight-ii" && join?.host) {
+    if(!["official","base","jk2mv"].includes(edSlug)) throw Error("Select Jedi Outcast or JK2MV to join a server.");
+    if(edSlug==="jk2mv"){
+      if(!info?.exe || !fs.existsSync(info.exe))throw Error("Install JK2MV before joining with this edition.");
+    }else{
+      const mp=path.join(jk2.locate(info || game),"jk2mp.exe");
+      if(!fs.existsSync(mp))throw Error("Locate the Jedi Outcast multiplayer executable before joining.");
+      opts={...opts,modLaunch:{args:[],executable:mp}};
+    }
+  }
+  if (info?.version==="source-build" && Object.hasOwn(sourceBuilds.instructions,slug)) {
+    const located=await sourceBuilds.locate(slug,path.dirname(info.exe));
+    if (located.exe!==info.exe) throw Error("Locate your compiled project again.");
+    info={...info,...located};
+  }
+  if (slug==="baseball-9" && info?.version==="google-play-game") {
+    if(process.platform!=="win32" || opts?.modLaunch || !app.getApplicationNameForProtocol(baseballNine.uri) ||
+        !await baseballNine.valid(info.exe,shell)) throw new Error("Locate your Baseball 9 shortcut again in Google Play Games.");
+    await shell.openExternal(baseballNine.uri);
+    return {status:"launched",slug,editionSlug:edSlug,manualConnect:false,connect:null};
+  }
   if (slug === "arma-cold-war-assault-remastered") {
     const cwr = require("./services/armaCwr");
     info = cwr.launchInfo(cwr.editionInstall(game, edSlug), edSlug, cwrModSlugs);
@@ -8663,17 +8878,26 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
 
   // Prefer connectArgs stored on the edition install; fall back to catalog entry.
   let connectArgs = Array.isArray(info.connectArgs) ? info.connectArgs : null;
+  if(slug==="star-wars-jedi-knight-ii" && join?.host) connectArgs=["+connect","{host}:{port}"];
   const entry = game.custom ? null : await ensureCatalogEntry(slug, true);
   if (!connectArgs && Array.isArray(entry?.connectArgs)) connectArgs = entry.connectArgs;
   // Steam must own its Proton selection and prefix. Do not start the Windows
   // executable in a fresh PlayBound Wine prefix after a Linux store install.
   const steamRoute = require("./services/downloadSelection").platformSteamRoute(entry);
   const importedSteamId = info.custom && info.store === "steam" && /^\d+$/.test(String(info.storeId || "")) ? String(info.storeId) : null;
-  const steamLaunchId = importedSteamId || (process.platform === "linux" && steamRoute && steamAppIdFromLibraryPath(info.exe) === steamRoute.appId ? steamRoute.appId : null);
+  // A detected Steam edition may use a different app from its parent.
+  // Use the installed copy's manifest so Steam selects its Mac or Linux runtime.
+  const detectedEditionId = process.platform !== "win32" && info.version === "steam" &&
+    !join?.host && !info.launchArgs?.length && steamAppIdFromLibraryPath(info.exe);
+  const steamLaunchId = importedSteamId || detectedEditionId || (process.platform === "linux" && steamRoute && steamAppIdFromLibraryPath(info.exe) === steamRoute.appId ? steamRoute.appId : null);
   const epicLaunchUrl = info.store === "epic" ? require("./services/epicLauncher").installedEpicLaunchUrl(info) : null;
   const eaLaunchUrl = info.store === "ea" ? require("./services/eaInventory").installedEaLaunchUrl(info) : null;
-  if ((steamLaunchId || epicLaunchUrl || eaLaunchUrl) && !opts?.modLaunch) {
-    if (epicLaunchUrl || eaLaunchUrl) {
+  const viaLutris = process.platform === "linux" && slug === "starcraft" && info.version === "lutris";
+  if (viaLutris || ((steamLaunchId || epicLaunchUrl || eaLaunchUrl) && !opts?.modLaunch)) {
+    if (viaLutris) {
+      if (opts?.modLaunch) throw new Error("This Lutris installation only launches the base game.");
+      await starcraftLutris.launch(info.exe);
+    } else if (epicLaunchUrl || eaLaunchUrl) {
       // Constructed only from the validated installed record; general external links
       // still cannot invoke storefront launch commands.
       await shell.openExternal(epicLaunchUrl || eaLaunchUrl);
@@ -8687,10 +8911,17 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       partyId: join?.partyId || opts?.partyId, version: info.version,
       editionSlug: info.editionSlug || edSlug,
     });
+    const targets = process.platform === "win32" && !info.custom ? clientTargets(slug, entry?.gameplayClients) : undefined;
+    const storeExe = (targets && gameImages(slug, targets)[0]) || info.exe;
+    const tracked = targets ? storePresence.watch(slug, targets, storeExe) : null;
     const stop = require("./services/storeLaunchWatch").watchStoreLaunch({
-      isRunning: () => !!info.exe && isAnyImageRunning([normalizeProcessImageName(info.exe)]),
-      onStart: () => void telemetry.editionLaunched(storeInfo),
+      isRunning: () => !!storeExe && confirmedStoreProcess(probeImagesRunning([normalizeProcessImageName(storeExe)])),
+      onStart: () => {
+        tracked?.start();
+        void telemetry.editionLaunched(storeInfo);
+      },
       onEnd: (seen) => {
+        tracked?.end();
         if (seen) void telemetry.editionExited(storeInfo);
         if (cancelStoreControlsWatch === stop) {
           gamepadBridge.deactivatePlayBoundControls();
@@ -8913,7 +9144,11 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
    * opening a browser tab.
    */
   if (slug === "volleyball-legends") {
-    await safeOpenExternal("roblox://experiences/start?placeId=73956553001240");
+    try {
+      await safeOpenExternal("roblox://placeId=73956553001240", { skipUtm: true });
+    } catch {
+      await safeOpenExternal("https://www.roblox.com/games/start?placeId=73956553001240", { skipUtm: true });
+    }
     const settings = loadSettings();
     if (!settings.recentlyPlayed) settings.recentlyPlayed = {};
     settings.recentlyPlayed[slug] = { lastPlayed: new Date().toISOString() };
@@ -8939,7 +9174,11 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
    * folder already on disk, so copies installed under the old behaviour correct
    * themselves on the next Play instead of needing a reinstall.
    */
-  {
+  // An explicitly located arcade image can share a folder with a store
+  // wrapper. Never replace that selection with a nearby Windows program.
+  const selectedArcadeImage = info.importedExisting && /\.(zip|sfc|smc)$/i.test(launchPath) &&
+    require("./services/arcadeContent").locateFilter(slug);
+  if (!selectedArcadeImage && info.version!=="source-build") {
     const knownBases = (entry?.knownExePaths || [])
       .map((raw) => {
         try {
@@ -8978,7 +9217,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
    * start_protected_game.exe sits beside the recorded executable, it is the
    * entry point and the recorded one is wrong.
    */
-  if (process.platform === "win32" && info.dir && launchPath) {
+  if (!selectedArcadeImage && process.platform === "win32" && info.dir && launchPath) {
     const current = path.basename(launchPath).toLowerCase();
     if (current !== "start_protected_game.exe") {
       /*
@@ -9048,6 +9287,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   }
 
   let retroArchSaveLaunch = null;
+  let managedRom = null;
   const isRom =
     require("./services/ManagedRetroArch").isRetroImage(launchPath) || /\.zip$/i.test(launchPath);
   if (isRom) {
@@ -9059,13 +9299,16 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
      * extension alone. When the slug is registered in SLUG_CORE_OVERRIDES the
      * launcher knows the exact core regardless of the file extension.
      */
-    const core = coreForSlug(slug) || coreForExtension(ext) || "gambatte";
+    const arcade = require("./services/arcadeContent");
+    if (arcade.locateFilter(slug)) arcade.validateSelection(slug, launchPath);
+    const core = arcade.archiveDriver(slug, launchPath) ? "fbneo" : coreForSlug(slug) || coreForExtension(ext) || "gambatte";
     sendProgress({ phase: "retroarch", message: `Preparing RetroArch (${core})…` });
     const runtime = await managedRetroArch.ensureCore(core);
     if (!runtime.ok || !runtime.binary || !runtime.corePath) {
       throw new Error(runtime.error || `Could not prepare RetroArch core for ${ext}.`);
     }
     const romFile = launchPath;
+    managedRom = { core, file: path.basename(romFile).toLowerCase() };
     launchPath = runtime.binary;
     const skyLanceOwn = slug === "skylance"
       ? await require("./services/sklyanceRetroArch").prepareSklyanceRetroArch(managedRetroArch.root(), path.dirname(romFile))
@@ -9100,7 +9343,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     } else {
       args = [...skyLanceArgs, "-L", runtime.corePath, romFile, "-f", ...args];
     }
-    if (saveLocations.effectiveRetroArchRuleFor(slug, { platform: process.platform, fixes: launchCatalogFixes })) {
+    if (saveLocations.effectiveRetroArchRuleFor(slug, { platform: process.platform, fixes: launchCatalogFixes, executable: romFile })) {
       const prepared = require("./services/managedRetroArchSaveLaunch").prepareManagedRetroArchSaveLaunch({
         slug, romPath: romFile, core, managedRoot: managedRetroArch.root(), runtimeBinary: runtime.binary, corePath: runtime.corePath, args,
       });
@@ -9112,6 +9355,14 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   // Flight devices: any game with a flight adapter gets a known stick's
   // bindings written before it reads them, so a HOTAS works on first launch.
   await require("./services/flightAdapters").autoApplyFlightDevices(slug, info.dir, { appData: app.getPath("appData") });
+
+  const swos = slug === "sensible-world-of-soccer" && process.platform === "win32" &&
+    !opts?.modLaunch && (!edSlug || edSlug === "official")
+    ? require("./services/gogSwos").resolveSwos(launchPath) : null;
+  if (swos) {
+    launchPath = swos.binary;
+    args = swos.args;
+  }
 
   if (slug === "shadow-warrior-classic-complete" && process.platform === "win32") {
     const gogLaunch = require("./services/gogShadowWarrior").resolveGogShadowWarriorLaunch(launchPath);
@@ -9347,7 +9598,8 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     // over the base game's executable or modify its installed app bundle.
     if (opts.modLaunch.executable) launchPath = opts.modLaunch.executable;
   }
-  let spawnOpts = { inputMode: opts?.inputMode, env: launchEnv, editionSlug: info.editionSlug || edSlug, retroArchSaveLaunch };
+  let spawnOpts = { inputMode: opts?.inputMode, env: launchEnv, editionSlug: info.editionSlug || edSlug, retroArchSaveLaunch, managedRom, custom: info.custom };
+  if (swos) spawnOpts.cwd = swos.cwd;
   if (opts?.modLaunch?.executable) spawnOpts.cwd = path.dirname(opts.modLaunch.executable);
 
   const steamRuntime = steamRuntimeForLaunch(
@@ -10238,6 +10490,9 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
   }
   exePath = ensureUnixExecutable(exePath);
   const isJar = /\.jar$/i.test(exePath);
+  const gogId = catalogEntry(slug)?.gogPresenceId;
+  const verifiedGog = gogId ? process.platform === "win32" && !opts.custom &&
+    await require("./services/main/gogPresence").verifiedGogLaunch(gogId, exePath, args) : undefined;
   const EARLY_WATCH_MS = 2000;
   const BOOTSTRAP_GRACE_MS = Math.max(0, Number(opts.bootstrapGraceMs) || 0);
   const successImages = Array.isArray(opts.successImages)
@@ -10298,6 +10553,8 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
   const extraWatch = Array.isArray(opts.extraWatchImages)
     ? opts.extraWatchImages.map(normalizeProcessImageName).filter(Boolean)
     : [];
+  const gameplayClients = process.platform === "win32" && !opts.custom
+    ? clientTargets(slug, entry?.gameplayClients) : undefined;
   const imageNames = [
     ...new Set(
       [
@@ -10306,6 +10563,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
         ...(wrapDos ? ["dosbox-staging.exe", "dosbox.exe"] : []),
         ...hintProcessNames(entryExeHint(entry)),
         ...extraWatch,
+        ...gameImages(slug, gameplayClients),
         ...successImages,
       ].filter(Boolean)
     ),
@@ -10313,6 +10571,11 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
 
   activeLaunches.set(slug, {
     child,
+    custom: Boolean(opts.custom),
+    managedRom: opts.managedRom,
+    verifiedGog,
+    gameplayClients,
+    executable: exePath,
     inputMode: opts.inputMode,
     editionSlug: opts.editionSlug,
     imageNames,
@@ -10545,6 +10808,12 @@ async function playMod(slug) {
   if (info.rollback?.interrupted) throw new Error("This mod update was interrupted. Restore the previous version from its backup controls before playing.");
   let liveInstall;
   try { liveInstall = await fetchModInstall(slug, 2000); } catch { /* Offline: use installed metadata. */ }
+  const outcast = info?.jk2Files && jk2.get(slug);
+  if(outcast && info.jk2Files && info.baseGameSlug===jk2.base) {
+    const modLaunch=jk2.launch(outcast,info.dir);
+    const result=await playGame(jk2.base,null,"official",{modLaunch});
+    return {...result,portable:false,baseGameSlug:jk2.base,slug,title:info.title||slug};
+  }
   const modLaunch = require("./services/modLaunchConfig");
   if (liveInstall) {
     info = modLaunch.refreshLaunchConfig(info, liveInstall);
@@ -10766,7 +11035,9 @@ async function confirmAndUninstallGame(slug, editionSlug = null) {
     cancelId: 1,
     title: "Uninstall game",
     message: editionSlug ? `Uninstall ${title} — ${editionSlug}?` : `Uninstall ${title}?`,
-    detail: steamManaged
+    detail: target.version === "lutris" && slug === "starcraft"
+      ? "Removes the library entry only. Use Battle.net inside Lutris to uninstall StarCraft."
+      : steamManaged
       ? "Steam will open its uninstall confirmation. PlayBound will also remove the game from this library."
       : systemManaged
       ? "Removes the PlayBound library entry. The Linux system package and your saves remain installed; use your software manager to remove the package."
@@ -11591,6 +11862,8 @@ async function uninstallMod(slug) {
   const state = loadState();
   if (!state.__mods__ || !state.__mods__[slug]) return { status: "not-installed" };
   const info = state.__mods__[slug];
+  const outcast = info?.jk2Files && jk2.get(slug);
+  if(outcast && info.jk2Files && info.baseGameSlug===jk2.base) await jk2.remove(outcast,info);
   const externalInstallerWarning = info.installerManagedExternally
     ? "Removed from PlayBound. This patch's installer does not provide a verified automatic rollback; reinstall the original game files to undo it."
     : null;
@@ -11634,7 +11907,7 @@ async function uninstallMod(slug) {
   }
 
   const portableDir =
-    info.dir &&
+    !info.jk2Files && info.dir &&
     (info.portable || isPlayBoundManagedModDir(slug, info.dir)) &&
     !isBaseGameInstallDir(baseGameSlug, info.dir)
       ? info.dir
@@ -12110,8 +12383,86 @@ function assertLuantiWorldsClosed(slug) {
 function assertNativeSaveClosed(slug, runtime) {
     if (!runtime?.executable || activeLaunches.has(slug)) throw new Error("Close the game before accessing its saves");
 }
+function pocoSaveRoot() {
+  return process.platform === "win32" ? path.join(app.getPath("home"),"AppData","LocalLow","Micah Boursier","Poco") : undefined;
+}
 const saveOperations = require("./services/saveOperations").createSaveOperations({
   saveData, cloudSaves, contextFor: saveContextFor, loadSettings, saveSettings,
+  worldPicker: {
+    tempDir: () => app.getPath("temp"),
+    async pickFolder(slug) {
+      const title = { poco: "Link Poco saves in LocalLow / Micah Boursier / Poco", minecraft: "Choose one Java or Bedrock world with level.dat", veloren: "Choose one Veloren singleplayer_worlds folder with meta.ron",
+        gemrb: "Choose one campaign slot containing the GAM and SAV files", "dont-starve-together": "Choose your Cluster folder containing Master and any Caves shard" }[slug];
+      const result = await dialog.showOpenDialog(win,{ title, ...(slug==="poco" ? {defaultPath:pocoSaveRoot()} : {}), properties:["openDirectory"], buttonLabel:"Link save folder" });
+      return result.canceled ? null : result.filePaths[0];
+    },
+    async assertClosed(slug) {
+      const names = {poco:["Poco"],"norco-act-one":["norco"],minecraft:["java","javaw","Minecraft.Windows"], gemrb:["gemrb"],
+        veloren:["veloren-voxygen","veloren-server-cli"],
+        "dont-starve-together":["dontstarve_steam","dontstarve_steam_x64","dontstarve_dedicated_server_nullrenderer","dontstarve_dedicated_server_nullrenderer_x64"]}[slug];
+      const {assertNativeProcessClosed} = require("./services/nativeSaveProcessProbe");
+      await Promise.all(names.map(name => assertNativeProcessClosed({
+        platform:process.platform, executable:process.platform==="win32" ? name+".exe" :
+          process.platform==="linux" ? name.slice(0,15) : name,
+      })));
+    },
+    profiles: () => path.join(app.getPath("documents"), "Rockstar Games", "GTA V", "Profiles"),
+    shockDir: () => process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA,"shocktro"),
+    steamOwner: () => {
+      try { return require("./services/steamAccountSaves").captureSteamAccount()?.accountId || null; }
+      catch { return null; }
+    },
+    saveDir: slug => slug==="poco" ? pocoSaveRoot() : slug==="norco-act-one" ? path.join(app.getPath("home"), process.platform==="darwin"
+      ? "Library/Application Support/com.GeographyOfRobots.norco" : "AppData/LocalLow/GeographyOfRobots/norco") : process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA,
+      slug === "castlevania-revamped" ? "Castlevania_ReVamped" : "UnfortunateSpacemen/Saved/SaveGames"),
+    async pick(extensions, defaultPath, slug) {
+      const campaign = require("./services/campaignSlots");
+      if (slug===campaign.norco) {
+        const slots=[];
+        for (const dir of [defaultPath,path.join(defaultPath,"SaveData")]) {
+          for (const name of campaign.names) {
+            const file=path.join(dir,name);
+            if (await require("node:fs/promises").lstat(file).catch(()=>null)) slots.push(file);
+          }
+        }
+        if (!slots.length) throw new Error("Save in Act One first, then close the game and try again.");
+        const choice=await dialog.showMessageBox(win,{type:"question",title:"PlayBound | NORCO Act One",
+          message:"Which slot belongs to Act One?",detail:"The full game uses this location too. Choose only your demo save. Backups are manual.",
+          buttons:["Cancel",...slots.map(file=>path.relative(defaultPath,file))],defaultId:0,cancelId:0});
+        return slots[choice.response-1] || null;
+      }
+      if (slug===campaign.containment) {
+        const result=await dialog.showOpenDialog(win,{properties:["openFile"],defaultPath,
+          title:"Choose your savedatN.dat in Data/savedata for the current episode",filters:[{name:"Containment slot",extensions:["dat"]}]});
+        return result.canceled ? null : result.filePaths[0];
+      }
+      if (slug===campaign.marble || slug===campaign.wings) {
+        const gold=slug===campaign.marble;
+        const result=await dialog.showOpenDialog(win,{properties:["openFile"],
+          title:gold ? "Choose Marble Blast Gold's marble/client/prefs.cs" : "Choose your Wings of Dawn campaign in data/players",
+          filters:[{name:gold?"Gold preferences":"Campaign save",extensions:[gold?"cs":"csg"]}]});
+        return result.canceled ? null : result.filePaths[0];
+      }
+      if (extensions.includes("sav")) {
+        const title = slug === "castlevania-revamped" ? "Choose an original Simon save from this PC" : "Choose your Unfortunate Spacemen save";
+        const result = await dialog.showOpenDialog(win, { title, properties: ["openFile"], defaultPath,
+          filters: [{ name: "Game saves", extensions }] });
+        return result.canceled ? null : result.filePaths[0];
+      }
+      const result = await dialog.showOpenDialog(win, {
+        title: extensions.includes("xml") ? "Choose your Shock Troopers UserDefault.xml" : defaultPath ? "Choose a GTA V Legacy Story Mode save (SGTA50000 to SGTA50015)" : "Choose the saved world to back up",
+        properties: ["openFile"], defaultPath,
+        filters: extensions.includes("xml") ? [{name:"Shock Troopers profile",extensions}] : defaultPath ? [] : [{name:"Saved world", extensions}],
+      });
+      return result.canceled ? null : result.filePaths[0];
+    },
+    async destination() {
+      const result = await dialog.showOpenDialog(win, {
+        title: "Choose a folder for the recovered copy", properties: ["openDirectory","createDirectory"],
+      });
+      return result.canceled ? null : result.filePaths[0];
+    },
+  },
   openPath: dir => shell.openPath(dir),
   assertNativeSaveClosed,
   beforeNativeSaveCheck: async (slug, runtime) => {
@@ -12179,6 +12530,9 @@ for (const [channel, method] of Object.entries({
       : saveOperations[method](slug, edition);
   });
 }
+handleSaveOperation("choose-world", async (_event, slug, edition, action) => {
+  return saveOperations.choose(slug, edition || DEFAULT_EDITION_SLUG, action);
+});
 ipcMain.handle("uninstall-mod", (_event, slug) => uninstallMod(slug));
 ipcMain.handle("create-shortcut", (_event, slug) => createGameShortcut(slug));
 ipcMain.handle("get-openciv3-display", async () => {
@@ -13890,7 +14244,7 @@ ipcMain.on("gamepad-bridge-frame", (_event, frame) => gamepadBridge.applyInputFr
 ipcMain.handle("get-controller-support", (_event, slug, editionSlug = null) => {
   try {
     const { controllerSupportFor } = require("./services/gameControllerConfig");
-    const known = controllerSupportFor(slug);
+    const known = controllerSupportFor(slug, editionSlug);
     const game = loadState()[slug];
     const installed = editionSlug ? game?.editions?.[editionSlug] : game;
     return known.kind !== "unknown" ? known : require("./services/storeControllerSupport").storeControllerSupport(installed) || known;
@@ -15358,7 +15712,7 @@ function schedulePresenceRetry() {
 async function beatLauncherPresence() {
   const settings = loadSettings();
   if (!settings.launcherToken) return;
-  const playingSlug = playingGameSlug();
+  const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
   const installingSlug = activeInstallTask?.slug || null;
   const body = {
     status: playingSlug ? "playing" : installingSlug ? "installing" : "online",
@@ -15417,11 +15771,12 @@ ipcMain.handle("get-playing-game", () => playingGameSlug());
 
 ipcMain.handle("presence-heartbeat", async (_event, payload = {}) => {
   try {
-    const playingSlug = playingGameSlug();
+    const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
+    const reported = payload.gameId && (catalogEntry(payload.gameId)?.gogPresenceId || clientTargets(payload.gameId, catalogEntry(payload.gameId)?.gameplayClients)) && payload.status === "playing"
+      ? { ...payload, gameId: playingSlug, status: playingSlug ? "playing" : "online" } : payload;
     const body = {
-      status: payload.status || (playingSlug ? "playing" : "online"),
+      ...presenceFields(reported, playingSlug),
       page: payload.page || "/launcher",
-      gameId: payload.gameId || playingSlug,
       sessionId: presenceSessionId,
     };
     const path = presenceSessionId ? "/api/presence/heartbeat" : "/api/presence/start";
@@ -16267,7 +16622,7 @@ ipcMain.handle("get-playbound-controls-availability", async (_event, slug, editi
   // launch dialog keeps its ordinary Controller choice and this activates
   // underneath it, so it is not offered as an alternative control scheme.
   if (profile?.supplementsNativePad && slug !== "visual-pinball-x") return { available: false };
-  return { available: Boolean(profile), preview: Boolean(profile?.status === "testing"), supplementsNativePad: Boolean(profile?.supplementsNativePad), name: profile?.name || null, assurance: profile?.assurance || null, reason: reason || null };
+  return { available: Boolean(profile), preview: Boolean(profile?.status === "testing"), previewHelp: profile?.status === "testing" && typeof profile.notes === "string" ? profile.notes.slice(0,300) : null, supplementsNativePad: Boolean(profile?.supplementsNativePad), name: profile?.name || null, assurance: profile?.assurance || null, reason: reason || null };
 });
 ipcMain.handle("get-overlay-shortcut", () => ({
   accelerator: overlayShortcut(),

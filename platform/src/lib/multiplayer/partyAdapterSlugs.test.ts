@@ -13,6 +13,12 @@ describe("party adapter slugs", () => {
     expect([...PARTY_ADAPTER_SLUGS].sort()).toEqual(expected);
   });
 
+  it("offers native-party guidance even without multiplayer tags", () => {
+    expect(supportsOnlineMultiplayer({ slug: "among-us" })).toBe(true);
+    expect(supportsOnlineMultiplayer({ slug: "among-us", multiplayer: false })).toBe(false);
+    expect(supportsOnlineMultiplayer({ slug: "resident-evil" })).toBe(false);
+  });
+
   it("mirrors every couch-capable game", () => {
     expect([...COUCH_PARTY_SLUGS].sort()).toEqual(couchCapableGameSlugs());
   });

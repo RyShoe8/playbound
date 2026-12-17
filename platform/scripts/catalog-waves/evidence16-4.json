@@ -1,0 +1,68 @@
+{
+  "bfme-arena": {
+    "coverImage": "https://bfmeladder.com/pwa/og-image.jpg",
+    "sourceUrl": "https://bfmeladder.com/"
+  },
+  "cube-2-sauerbraten": {
+    "coverImage": "https://images.igdb.com/igdb/image/upload/t_original/co2hqh.jpg",
+    "screenshots": [
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w51.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w53.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w4z.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w4y.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w50.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/sc6w52.jpg"
+    ],
+    "sourceUrl": "https://buttonmasher.org/games/cube-2-sauerbraten"
+  },
+  "gartic-phone-the-telephone-game": {
+    "coverImage": "https://images.igdb.com/igdb/image/upload/t_original/cobw2s.jpg",
+    "screenshots": [
+      "https://images.igdb.com/igdb/image/upload/t_original/scyjdi.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/scyjdj.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/scyjdh.jpg"
+    ],
+    "sourceUrl": "https://buttonmasher.org/games/gartic-phone"
+  },
+  "hindstrike-homebrew-retroarch": {
+    "coverImage": "https://images.igdb.com/igdb/image/upload/t_original/co2u2t.jpg",
+    "sourceUrl": "https://buttonmasher.org/games/hind-strike"
+  },
+  "marble-blast": {
+    "screenshots": [
+      "https://raw.githubusercontent.com/Vanilagy/MarbleBlast/6deead07ce80cde47541edae70c9256dc0e40314/screenshots/tube_treasure.png",
+      "https://raw.githubusercontent.com/Vanilagy/MarbleBlast/6deead07ce80cde47541edae70c9256dc0e40314/screenshots/twisting.png",
+      "https://raw.githubusercontent.com/Vanilagy/MarbleBlast/6deead07ce80cde47541edae70c9256dc0e40314/screenshots/whirl.png",
+      "https://raw.githubusercontent.com/Vanilagy/MarbleBlast/6deead07ce80cde47541edae70c9256dc0e40314/screenshots/natural_selection.png",
+      "https://raw.githubusercontent.com/Vanilagy/MarbleBlast/6deead07ce80cde47541edae70c9256dc0e40314/screenshots/king_of_the_marble.png"
+    ],
+    "sourceUrl": "https://github.com/Vanilagy/MarbleBlast/tree/6deead07ce80cde47541edae70c9256dc0e40314/screenshots"
+  },
+  "monster-hunter-frontier": {
+    "coverImage": "https://images.igdb.com/igdb/image/upload/t_original/co406t.jpg",
+    "screenshots": [
+      "https://www.4gamer.net/shots/mhf/070112_001.jpg",
+      "https://www.4gamer.net/shots/mhf/070112_003.jpg",
+      "https://www.4gamer.net/shots/mhf/070112_005.jpg",
+      "https://www.4gamer.net/shots/mhf/070112_007.jpg",
+      "https://www.4gamer.net/shots/mhf/070112_009.jpg",
+      "https://www.4gamer.net/shots/mhf/070112_011.jpg"
+    ],
+    "sourceUrl": "https://www.4gamer.net/shots/mhf/shot01.shtml"
+  },
+  "tribes-2": {
+    "coverImage": "https://images.igdb.com/igdb/image/upload/t_original/co2rqz.jpg",
+    "screenshots": [
+      "https://images.igdb.com/igdb/image/upload/t_original/scg8k1.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/scg8k0.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/scg8k3.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/scg8k7.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/scg8k6.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/scg8k2.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/scg8k5.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/scg8k4.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_original/scg8k8.jpg"
+    ],
+    "sourceUrl": "https://buttonmasher.org/games/tribes-2"
+  }
+}

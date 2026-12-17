@@ -10,13 +10,14 @@ const CATEGORY = { "os-package": "OS packages", archive: "Archive / image", "cus
 export default function InstallationUpdates() {
   const [data, setData] = useState<(InstallationUpdateSnapshot & { canWrite: boolean; coverage?: InstallationCoverageRow[] }) | null>(null);
   const [message, setMessage] = useState("");
+  const [search, setSearch] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     const response = await fetch(ENDPOINT, { cache: "no-store" });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Could not load updates");
     setData(result);
-    setMessage("");
   }, []);
   useEffect(() => {
     const timer = setTimeout(() => void load().catch((error) => setMessage(error.message)), 0);
@@ -25,13 +26,14 @@ export default function InstallationUpdates() {
   const hasActive = data?.jobs.some((job) => !FINISHED.has(job.status));
   const gaps = data?.coverage?.filter((entry) => entry.category !== "supported") || [];
   useEffect(() => {
-    if (!hasActive) return;
+    if (busy || !hasActive) return;
     const timer = setInterval(() => void load().catch((error) => setMessage(error.message)), 15_000);
     return () => clearInterval(timer);
-  }, [hasActive, load]);
+  }, [busy, hasActive, load]);
 
   async function act(action: InstallationUpdateAction, target: string, name: string) {
     if (action !== "cancel" && !window.confirm(`Queue ${action} for ${name}? All servers sharing this installation must be stopped before it runs. Existing games will keep running; new starts will pause.`)) return;
+    setNotice("Sending request for " + name + "…");
     setBusy(true);
     setMessage("");
     try {
@@ -42,14 +44,15 @@ export default function InstallationUpdates() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not queue update");
       setData(result);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Update unavailable"); }
+      setNotice(name + (action === "cancel" ? " · Cancellation requested" : " · " + action + " queued"));
+    } catch (error) { setNotice(""); setMessage(error instanceof Error ? error.message : "Update unavailable"); }
     finally { setBusy(false); }
   }
 
   return <section className="min-w-0 space-y-3 rounded-xl border border-border p-4" aria-label="Shared installation updates">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="font-semibold">Shared installation updates</h3>
-      <button type="button" disabled={busy} className="rounded border px-3 py-1 text-sm disabled:opacity-50" onClick={() => void load().catch((error) => setMessage(error.message))}>Refresh updates</button>
+      <button type="button" disabled={busy} className="rounded border px-3 py-1 text-sm disabled:opacity-50" onClick={() => { setBusy(true); setMessage(""); setNotice("Refreshing…"); void load().then(() => setNotice("Updates refreshed")).catch(error => { setNotice(""); setMessage(error.message); }).finally(() => setBusy(false)); }}>Refresh updates</button>
     </div>
     <p className="text-sm text-muted-foreground">Queue an update, then stop affected servers when players are finished. Updates wait for every affected party and hosted server to stop. They run on the VPS, preserve saves, and retain the previous installation for rollback. Servers are not automatically restarted.</p>
     <p className="text-xs text-muted-foreground">Actions update the named installation. Separate edition and mod packages may still need their own handler; see Update coverage below. Retained and partial copies consume disk space; insufficient space blocks the update.</p>
@@ -58,9 +61,12 @@ export default function InstallationUpdates() {
       <p className="text-xs text-muted-foreground">{data.daily.completedAt ? `Last completed ${new Date(data.daily.completedAt).toLocaleString()}. ` : "First check is running. "}Next check {new Date(data.daily.nextCheckAt).toLocaleString()}. New supported builds are queued automatically; running games are never interrupted. Pinned/custom builds require review.</p>
       {data.daily.message && <p className="text-xs text-muted-foreground">{data.daily.message}</p>}
     </div>}
+    <input type="search" aria-label="Search installations" placeholder="Search installations…" value={search} onChange={e => setSearch(e.target.value)} className="w-full rounded-lg border bg-background px-3 py-2" />
+    {notice && <p role="status" className="sticky top-2 z-10 rounded-lg bg-secondary p-3 text-sm">{notice}</p>}
     {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
     {!data && !message && <p className="text-sm">Loading installations…</p>}
-    {data?.targets.map((target) => {
+    {data && !data.targets.some(t => t.name.toLowerCase().includes(search.trim().toLowerCase())) && <p>No matching installations.</p>}
+    {data?.targets.filter(t => t.name.toLowerCase().includes(search.trim().toLowerCase())).map((target) => {
       const active = data.jobs.find((job) => job.key === target.key && !FINISHED.has(job.status));
       const daily = data.daily?.targets[target.key];
       const dailyJob = daily?.status === "queued" ? data.jobs.find((job) => job.id === daily.jobId) : undefined;

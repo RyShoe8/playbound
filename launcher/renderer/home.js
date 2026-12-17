@@ -93,16 +93,23 @@ function syncHomeAccount() {
   if (heading) heading.textContent = username ? `Good to see you, ${username}.` : 'Find your next game night.';
 }
 api.syncHomeAccount = syncHomeAccount;
-async function loadHome() {
+async function loadHome(updatedCatalog) {
   const current = ++generation;
+  let initialSelection;
   syncHomeAccount();
-  const catalogRequest = cacheInvoke('catalog', 60000, () => window.playbound.getCatalog());
+  // Catalog updates already contain the fresh list. Reading the renderer cache
+  // here could repaint the bundled catalog over a successful background sync.
+  const catalogRequest = Array.isArray(updatedCatalog)
+    ? Promise.resolve(updatedCatalog)
+    : window.playbound.getCatalog();
   // Paint native catalog immediately; slower editorial/network sections fill in later.
   void catalogRequest.then(raw => {
     if (current !== generation || !views.home.querySelector('.site-home-layout')) return;
     const catalog = filterCatalogGames(Array.isArray(raw) ? raw : raw?.games || []);
     const selected = homepageSelections(catalog, null);
+    initialSelection = selected;
     paintFeature(selected.released[0]);
+    paint('home-newest', selected.newest.map(game => createGameCard(game)));
     document.getElementById('home-popular-grid').innerHTML = '<p class="view-sub">Loading this week’s most popular games…</p>';
   }).catch(() => {});
   const stillHere = () => current === generation && views.home.querySelector('.site-home-layout');
@@ -144,7 +151,7 @@ async function loadHome() {
         }
       } else feedRetried = false;
       const selected = homepageSelections(catalog, feed);
-      paintFeature(selected.released[0]);
+      if (selected.released[0] !== initialSelection?.released[0]) paintFeature(selected.released[0]);
       document.querySelector('#home-popular-grid').previousElementSibling.querySelector('h2').textContent = 'Most Popular · Last 14 Days';
       const failed = !feed;
       paint('home-popular', feed ? (Array.isArray(feed.popularEditions) ? selected.popularEditions.map(({game,edition}) => {
@@ -157,7 +164,10 @@ async function loadHome() {
         ...mod,
         baseGameTitle: catalog.find(game => game.slug === mod.baseGameSlug)?.title || mod.baseGameTitle,
       })), failed);
-      paint('home-newest', selected.newest.map(game => createGameCard(game)), failed);
+      if (!initialSelection || selected.newest.length !== initialSelection.newest.length ||
+          selected.newest.some((game, i) => game !== initialSelection.newest[i])) {
+        paint('home-newest', selected.newest.map(game => createGameCard(game)), failed);
+      }
       paint('home-editions', selected.editions.map(({game, edition}) => {
         const card = createGameCard({...game, title: edition.name || game.title, coverImage: edition.coverImage || game.coverImage, editions: []});
         card.addEventListener('click', event => { event.stopImmediatePropagation(); api.openEditionDetail?.(game.slug, edition.slug); }, { capture: true }); return card;
@@ -167,7 +177,7 @@ async function loadHome() {
   ];
   await Promise.all(sections);
 }
-export function paintHomeGrids() { if (views.home?.querySelector('.site-home-layout')) void loadHome(); }
+export function paintHomeGrids(catalog) { if (views.home?.querySelector('.site-home-layout')) void loadHome(catalog); }
 export async function renderHomeView() { ensureHomeShell(); await loadHome(); }
 api.renderHomeView = renderHomeView;
 api.paintHomeGrids = paintHomeGrids;

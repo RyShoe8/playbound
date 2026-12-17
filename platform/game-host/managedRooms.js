@@ -1,0 +1,54 @@
+import { createRequire } from "node:module";
+import path from "node:path";
+import { utMaps } from "./ut99.js";
+
+const source = createRequire(import.meta.url)("./sourceRooms.json");
+const profiles = {
+  openspades: {port:32887, end:32905, stride:2, maps:["classicgen","random"], cap:32, binary:"lib/piqueserver/__main__.py"},
+  "unreal-tournament": {port:27770, end:27788, stride:2, maps:utMaps, cap:16, binary:"System/ucc-bin"},
+  ...Object.fromEntries(Object.entries(source).map(([key, spec]) => [key, {...spec, end:spec.port+9, stride:1}])),
+};
+export const managedGames = Object.freeze(Object.keys(profiles));
+
+function check(slug, port, ctx) {
+  const spec = profiles[slug];
+  if (!ctx.customerOwned || !ctx.managed || ctx.identityProfile !== slug+"-unix-v1" || ctx.testSpawn ||
+      ctx.mod || (ctx.editionSlug && !["base","official"].includes(ctx.editionSlug)) ||
+      !Number.isInteger(port) || port<spec.port || port>spec.end || (port-spec.port)%spec.stride)
+    throw Error("Isolated managed room required");
+  const s = ctx.settings || {};
+  const map = s.map ?? spec.maps[0];
+  const maxPlayers = s.maxPlayers ?? s.sv_maxplayers ?? spec.cap;
+  if (!spec.maps.includes(map) || !Number.isInteger(maxPlayers) || maxPlayers<2 || maxPlayers>spec.cap)
+    throw Error("Invalid managed map or player limit");
+  const config = {name:String(ctx.name || "PlayBound").replace(/[^A-Za-z0-9 ._-]/g,"").trim().slice(0,30)||"PlayBound", map, maxPlayers};
+  if (spec.game) {
+    const limit = s.mp_timelimit ?? 0;
+    if (!Number.isInteger(limit) || limit<0 || limit>600 || !/^[A-Za-z0-9_-]{24,64}$/.test(ctx.rconPassword || ""))
+      throw Error("Missing console credential or invalid time limit");
+    Object.assign(config, {mp_timelimit:limit, rconPassword:ctx.rconPassword});
+  } else if (slug==="openspades") {
+    config.gameMode = s.gameMode ?? "ctf";
+    if (!["ctf","tc"].includes(config.gameMode)) throw Error("Invalid OpenSpades mode");
+  }
+  return config;
+}
+
+export function managedRecipes(root) {
+  return Object.fromEntries(managedGames.map(slug => {
+    const spec = profiles[slug];
+    return [slug, {
+      portStart:spec.port, portEnd:spec.end + Number(slug==="unreal-tournament"),
+      portSpan:slug==="unreal-tournament"?2:1, portStride:spec.stride, protocol:"udp",
+      binaries:[path.join(root,slug,spec.binary)], startupReadyTimeoutMs:90000,
+      cwd:()=>"/", args(port,ctx){ check(slug,port,ctx); return []; },
+      ...(spec.game ? {rcon:"source", afterStartCommands:ctx=>["mp_timelimit "+(ctx.settings?.mp_timelimit??0)]} : {}),
+    }];
+  }));
+}
+
+export function managedConfig(slug, port, ctx, binary, args) {
+  if (!managedGames.includes(slug) || binary!==path.join("/opt/playbound-host/games",slug,profiles[slug].binary) ||
+      !Array.isArray(args) || args.length) throw Error("Unexpected customer engine");
+  return check(slug,port,ctx);
+}

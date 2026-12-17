@@ -42,14 +42,17 @@ describe("the route", () => {
     expect(ROUTE).toMatch(/maxFreePartySize: z\.number\(\)\.int\(\)\.min\(2\)/);
   });
 
-  it("exposes exactly two settings, and no more", () => {
+  it("exposes the free pool, Party Boost and party-server settings, and no more", () => {
     /*
-     * Free seats, free party size and the launcher update switch. Subscribers need no setting — they are
-     * bounded by what they bought plus whatever the pool has spare — and
-     * party size is not something a player picks.
+     * Free seats, free party size, the launcher update switch, and the Party
+     * Boost / party-server knobs that keep hosting economics adjustable
+     * without a deploy.
      */
     const fields = (ROUTE.match(/^\s{4}\w+: z\./gm) || []).length;
-    expect(fields).toBe(3);
+    expect(fields).toBe(7);
+    for (const f of ["partyBoostEnabled", "partyBoostSeats", "partyBoostPoolReservePercent", "savedWorldRetentionDays"]) {
+      expect(ROUTE).toMatch(new RegExp(`${f}: z\\.`));
+    }
     expect(ROUTE).toMatch(/freePartySlotPool: z\.number\(\)/);
     expect(ROUTE).toMatch(/maxFreePartySize: z\.number\(\)/);
   });
@@ -104,11 +107,9 @@ describe("the screen", () => {
     expect(EDITOR).toMatch(/Nobody will be\s+removed/);
   });
 
-  it("says the free cap binds free parties only", () => {
-    // Otherwise an admin reads it as a limit on subscribers too and sets it
-    // high to avoid capping paying customers, defeating the point.
-    expect(EDITOR).toMatch(/without a subscription/i);
-    expect(EDITOR).toMatch(/Subscribers are limited by the slots they bought/);
+  it("says the free size is a base that Party Boost adds to", () => {
+    expect(EDITOR).toMatch(/Base size of a party on free community hosting/);
+    expect(EDITOR).toMatch(/Party Boost adds its seats on top/);
   });
 
   it("says how to turn free parties off, without a separate switch for it", () => {

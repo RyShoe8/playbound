@@ -2055,7 +2055,7 @@ function buildPartyViewHtml(party) {
                */
               party.hostMode === "self"
                 ? party.leaderUsername || "Party leader"
-                : party.hostModes.find((o) => o.mode === party.hostMode)?.label ||
+                : party.hostModes.find((o) => o.mode === (party.hostMode || "native"))?.label ||
                   (party.hostMode === "public" ? "Public server" : "PlayBound server")
             )}</p>`
           : ""
@@ -2105,7 +2105,7 @@ function buildPartyViewHtml(party) {
            ${hostModes
              .map(
                (o) =>
-                 `<option value="${escapeHtml(o.mode)}"${party.hostMode === o.mode ? " selected" : ""}>${escapeHtml(
+                 `<option value="${escapeHtml(o.mode)}"${(party.hostMode || "native") === o.mode ? " selected" : ""}>${escapeHtml(
                    o.label
                  )}</option>`
              )
@@ -2940,7 +2940,8 @@ async function fillPartyOnlineCount(slot, force = false) {
   try {
     const data = await loadPartyServers(slug, force);
     const servers = Array.isArray(data?.servers) ? data.servers : [];
-    const players = servers.reduce((n, s) => n + (Number(s.players) || 0), 0);
+    const totals = servers.filter(s => String(s.id).startsWith("steam-concurrent:"));
+    const players = (totals.length ? totals : servers).reduce((n, s) => n + (Number(s.players) || 0), 0);
     const text =
       !players && servers.every((s) => s.players == null)
         ? ""
@@ -3090,7 +3091,8 @@ async function fillPartyPublicServerPicker(slot, force = false) {
   const listEl = el.querySelector(".party-public-server-list");
   try {
     const data = await loadPartyServers(slug, force);
-    const servers = Array.isArray(data?.servers) ? data.servers : [];
+    const rowsFromApi = Array.isArray(data?.servers) ? data.servers : [];
+    const servers = rowsFromApi.filter(s => s.port > 0 && s.gameType !== "steam-concurrent" && !String(s.id).startsWith("steam-concurrent:"));
     const players = servers.reduce((n, s) => n + (Number(s.players) || 0), 0);
     const sorted = [...servers].sort((a, b) => (b.players || 0) - (a.players || 0));
 
@@ -3783,6 +3785,26 @@ function wirePartyView(slot, party) {
           blurPartyFocus();
         } else {
           pendingJoin = null;
+          if (updated.couch?.enabled && isLeader) {
+            const game = (await ensurePartyGames()).find(g => g.slug === updated.gameSlug);
+            const room = browserPartyUrl(game);
+            if (room) {
+              if (!confirm("Stream local play? Guests can see your full display, hear system audio and control your keyboard and mouse. Close private windows first. Only share with people you trust.")) {
+                setStatus("Screen sharing cancelled.");
+                return;
+              }
+              await window.playbound.openExternal(room);
+              if (await maybeStartPartyCouch(partyId, updated)) {
+                const stream = await ensureHostDisplayStream(true);
+                if (stream) await pushHostDisplayToPeers();
+                setStatus(!stream ? "Could not capture your display. Check screen recording permissions." :
+                  updated.gameSlug === "panzer-marshal" ? "Choose a scenario and turn off AI for both sides. Take turns on this screen." :
+                  updated.gameSlug === "poolsim" ? "Choose Pass & Play. Take turns shooting on this screen." :
+                  "Game opened. Guests can join through the party.", !stream);
+              }
+              return;
+            }
+          }
           await maybeStartPartyCouch(partyId, updated);
           await launchPartyGame(updated);
         }
@@ -4358,6 +4380,7 @@ async function maybeStartPartyCouch(partyId, party) {
       joinCode: session.joinCode,
       joinUrl: session.joinUrl || "",
     });
+    return true;
   } catch (err) {
     await window.playbound
       .setPartyCouchSession(partyId, {

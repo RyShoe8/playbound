@@ -1,3 +1,8 @@
+import { gogPresenceProduct } from "../gogPresence";
+import { hasCheckins, hasInternalCheckins } from "../gameCheckins";
+import { isNonDedicatedCatalogGame } from "../gameHost/nonDedicatedCatalog";
+import { windowsGameplayClients } from "../gameplayClients";
+import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
 import { supportsController } from "@/lib/controller/support";
 /**
  * Compute a game's integration report from what exists today.
@@ -9,6 +14,7 @@ import { supportsController } from "@/lib/controller/support";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { editorialReadiness, ensureDerivedGameFields } from "@/lib/enrich";
+import { saveExclusion, saveReviewNote } from "./saveApplicability";
 import { hasControls } from "@/lib/controls/types";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { deriveGameEnhancements } from "@/lib/launcherEnhancements";
@@ -26,6 +32,7 @@ import {
 export type AdapterInfo = {
   /** False when the game has no entry and the default ("official") was returned. */
   registered: boolean;
+  optionalLan?: boolean;
   adapterType: "playbound-native" | "managed-server" | "direct-ip" | "virtual-lan" | "official";
   notes?: string;
 };
@@ -35,7 +42,7 @@ export type RegistryLookups = {
   inPartyList(slug: string): boolean;
   canUseCouch(slug: string): boolean;
   /** Port/protocol when PlayBound can run a dedicated server for this game. */
-  dedicatedServer(slug: string): { title: string; port: number; protocol: string } | null;
+  dedicatedServer(slug: string, editionSlug?: string): { title: string; port: number; protocol: string } | null;
   pendingDedicated(slug: string): string | null;
   savedWorlds(slug: string): boolean;
   hasPlayerCounter(slug: string): boolean;
@@ -45,6 +52,7 @@ export type IntegrationInput = {
   game: Game & { status?: string; integrations?: CatalogIntegrations | null };
   editions: Edition[];
   modCount: number;
+  controlProfiles?: import("@/lib/launcherEnhancements").ControlProfileCoverage;
 };
 
 const COUCH_TAGS = /hot[-\s]?seat|split[-\s]?screen|local (co[-\s]?op|multiplayer)|couch/i;
@@ -73,7 +81,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const desktop = isDesktopInstallGame(game);
   const adapter = reg.adapter(slug);
   const enhancementKeys = new Set(
-    deriveGameEnhancements({ game, editions, controlProfiles: null }).map((x) => x.key)
+    deriveGameEnhancements({ game, editions, controlProfiles: input.controlProfiles }).map((x) => x.key)
   );
   const systems = {} as Record<IntegrationSystem, IntegrationEntry>;
 
@@ -90,6 +98,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("todo", `Missing ${missingBasics.join(", ")}`, "catalog fields")
     : e("live", "Title, tagline, description, developer, platforms and size set", "catalog fields");
 
+  // A repository handoff is useful for following the author, but it is
+  // not a Windows release. Re-evaluate automatically on a recipe change.
+  const gradiusSource = slug === "gradius" &&
+    game.launcherInstall?.kind === "external" &&
+    game.launcherInstall.url === "https://github.com/luisfae/GradiusRemake";
   // Media
   const shots = game.screenshots?.length ?? 0;
   systems.media = !game.coverImage
@@ -97,6 +110,10 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : shots < 3
       ? e("todo", `Cover set, ${shots} screenshot${shots === 1 ? "" : "s"} (want 3+)`, "screenshots")
       : e("live", `Cover, ${shots} screenshots${game.videos?.length ? `, ${game.videos.length} video${game.videos.length === 1 ? "" : "s"}` : ""}`, "coverImage / screenshots");
+
+  if (gradiusSource && systems.media.status === "todo") {
+    systems.media = e("blocked", "Waiting for cover and gameplay captures of the luisfae project. Original NES footage and other remakes do not match.", "coverImage / screenshots");
+  }
 
   // Hardware
   const hw = game.hardwareRequirements as { min?: unknown; recommended?: unknown } | null | undefined;
@@ -108,6 +125,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
 
   // One-click install, per platform
   const installPlatforms = checkInstallPlatforms(game, editions);
+  if (gradiusSource) {
+    for (const route of installPlatforms) {
+      if (route.platform === "windows" && route.status === "todo") {
+        route.status = "blocked";
+        route.detail = "The developer supplies Godot source only. Wait for a Windows build before configuring install and detection.";
+      }
+    }
+  }
   if (!installPlatforms.length) {
     systems.install = e("todo", "No platforms listed", "platforms");
   } else {
@@ -128,11 +153,46 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : e("na", desktop ? "None recorded" : "Not a desktop install");
 
   // Cloud saves
+  // sources21-0.json traces classic Glest's New Game and BattleEnd flows.
+  // The combined catalog title also names GAE, which has its own save system.
+  const installer = game.launcherInstall;
+  const classicGlest = slug === "glest-and-glest-advanced-engine" &&
+    installer?.enabled && installer.kind === "direct-installer" &&
+    installer.url === "https://sourceforge.net/projects/glest/files/glest%20installer%20win32/3.2.2/glest_3.2.2.exe/download" &&
+    installer.exeHint === "glest.exe" && !installer.urlLinux && !installer.urlMac &&
+    !installer.urlLinuxArm64 && !installer.urlMacX64 &&
+    game.platforms?.length === 1 && game.platforms[0].toLowerCase() === "windows" &&
+    editions.every(ed => ed.virtual);
+  // Inspected VGX3 Windows package from VFS. Checkpoints keep a scene
+  // transform for respawn. Do not treat Unity preferences as save files.
+  const vfsCheckpoints = slug === "hand-to-hand-wizardry" &&
+    installer?.enabled && installer.kind === "itch-zip" &&
+    installer.url === "https://vfs-gdpg.itch.io/hand-to-hand-wizardry" &&
+    installer.uploadId === "21108051" && game.platforms?.length === 1 &&
+    game.platforms[0].toLowerCase() === "windows" && editions.every(ed => ed.virtual);
+  const exclusion = vfsCheckpoints
+    ? "VFS VGX3 Windows upload 21108051 uses session checkpoints. No durable campaign save identified for backup. Recheck other builds separately."
+    : classicGlest
+    ? "Classic Glest 3.2.2 ends each match at the results screen. There is no resumable match to sync. Glest Advanced Engine is a separate release."
+    : saveExclusion(slug);
   systems.cloudSaves = !desktop
     ? e("na", "Not a desktop install")
     : enhancementKeys.has("cloud_saves")
-      ? e("live", "Save location known; launcher backs saves up", "fixes.saves / launcher saveLocations")
-      : e("todo", "No save location recorded", "fixes.saves");
+      ? e("live", slug==="resident-evil-containment" ? "Windows v1.3 only. Link a savedatN.dat file and restore separately to the same episode. In-game loading unverified."
+        : slug==="poco" ? "Steam Windows folder picker available for recognized saves. Verify actual file names and in-game restore."
+        : slug==="marble-blast" ? "Gold scores only. Manual text merge on recovery."
+        : slug==="wings-of-dawn" ? "EX17 campaign only. Keep the pilot and rename the exported file."
+        : slug==="norco-act-one" ? "Manual backup of one selected demo slot. Shares storage with the full game."
+        : ["minecraft","gemrb","veloren","dont-starve-together"].includes(slug)
+        ? "Link a local world or campaign folder. Recovery creates a separate copy. In-game restores remain unverified."
+        : slug === "castlevania-revamped"
+        ? "Windows file picker. Original Simon saves recover on the same PC only. Recovery exports a separate copy."
+        : slug === "unfortunate-spacemen"
+          ? "Windows file picker for a matching SteamID64 progression slot. Steam manages XP and rank. Verify the installed file format."
+          : "Save location known; launcher backs saves up", "fixes.saves / launcher saveLocations")
+      : exclusion
+        ? e("na", exclusion, "cloud-save-rollout-inventory")
+        : e("todo", saveReviewNote(slug), "fixes.saves");
 
   // Controls. Documented bindings alone are not a controller answer: most
   // control batches recorded only the keyboard scheme, which used to show
@@ -145,12 +205,25 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("todo", controller ? "Controller supported, no bindings documented" : "No bindings documented", "controls")
     : controller
       ? e("live", `Bindings documented, controller supported${autoConfig}`, "controls")
-      : controllerAnswered
-        ? e("live", "Bindings documented, no controller support", "controls / hasControllerSupport")
-        : e("todo", "Bindings documented, controller support not recorded", "hasControllerSupport");
+      : input.controlProfiles?.base && enhancementKeys.has("controller_profile")
+        ? e("live", "Bindings documented. Verified PlayBound Controls mapping on Windows via keyboard and mouse.", "ControlProfile")
+        : controllerAnswered
+          ? e("live", "Bindings documented, no native controller support", "controls / hasControllerSupport")
+          : e("todo", "Bindings documented, controller support not recorded", "hasControllerSupport");
 
+  const listing = game.controls?.unlistedControllerSource;
+  if (systems.controls.status === "todo" && !controller && !controllerAnswered && listing?.startsWith("https://")) {
+    const detail = hasControls(game.controls)
+      ? "Bindings documented. Native controller support is unlisted and unverified."
+      : "Native controller support is unlisted. Default gameplay bindings still need verification.";
+    systems.controls = e("blocked", detail, listing);
+  }
+
+  const couch = reg.canUseCouch(slug);
   // Multiplayer type
-  if (!multiplayer && !adapter.registered) {
+  if (couch && !adapter.registered) {
+    systems.multiplayer = e("live", "Shared screen via PlayBound Connect", "couchGames");
+  } else if (!multiplayer && !adapter.registered) {
     systems.multiplayer = e("na", "Single-player", "features / tags");
   } else if (adapter.registered) {
     systems.multiplayer = e("live", `Adapter: ${adapter.adapterType}`, "MULTIPLAYER_ADAPTERS (code)");
@@ -160,8 +233,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const managed = adapter.registered && adapter.adapterType !== "official";
 
   // Party
-  const couch = reg.canUseCouch(slug);
-  if (reg.inPartyList(slug) || managed || couch) {
+  if (game.integrations?.party?.enabled === false) {
+    systems.party = e("blocked", "Party disabled by catalog configuration", "catalog integrations");
+  } else if (reg.inPartyList(slug) || managed || couch) {
     systems.party = e("live", couch && !managed ? "Party via couch streaming" : "Start Party available", "PARTY_ADAPTER_SLUGS (code)");
   } else if (multiplayer) {
     systems.party = adapter.registered
@@ -172,7 +246,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   }
 
   // LAN
-  if (adapter.adapterType === "virtual-lan") {
+  if (adapter.adapterType === "virtual-lan" || adapter.optionalLan) {
     systems.lan = e("live", "Virtual LAN over Connect", "MULTIPLAYER_ADAPTERS.virtualLan (code)");
   } else if (LAN_TAGS.test(tagText) && !managed) {
     systems.lan = e("todo", "Tagged LAN, but no virtual LAN wiring", "tags");
@@ -190,19 +264,68 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Dedicated server
   const dedicated = reg.dedicatedServer(slug);
   const pending = reg.pendingDedicated(slug);
+  // Classic Quake II uses q2ded. Enhanced and RTX do not speak that protocol.
+  const original = slug === "quake-ii-enhanced" && editions.some(ed => ed.slug === "original" && ed.gameSlug === slug)
+    ? reg.dedicatedServer(slug, "original") : null;
   if (dedicated) {
     systems.dedicatedServer = e("live", `PlayBound server on ${dedicated.protocol.toUpperCase()} ${dedicated.port}${reg.savedWorlds(slug) ? ", saved worlds" : ""}`, "HOSTABLE_GAMES (code)");
   } else if (pending) {
     systems.dedicatedServer = e("blocked", pending, "PENDING_DEDICATED_GAMES (code)");
+  } else if (original) {
+    systems.dedicatedServer = e("live", `Original edition only on ${original.protocol.toUpperCase()} ${original.port}. Enhanced and RTX clients cannot join this server.`, "Original edition / getPartyHostableGame");
+  } else if (adapter.registered && adapter.adapterType === "official" && isNonDedicatedCatalogGame(slug) &&
+      ["dragons-dogma-online", "final-fantasy-xi", "star-wars-galaxies"].includes(slug)) {
+    systems.dedicatedServer = e("na", adapter.notes ?? "This catalog client joins a community-operated world through its own launcher.", "Official adapter / nonDedicatedCatalog");
+  } else if (adapter.registered && adapter.adapterType === "direct-ip" && slug === "starcraft" && isNonDedicatedCatalogGame(slug)) {
+    systems.dedicatedServer = e("na", "StarCraft uses peer-hosted matches over LAN or Battle.net. A match does not require a PlayBound rental.", "StarCraft adapter / nonDedicatedCatalog");
+  } else if (adapter.registered && adapter.adapterType === "official" &&
+      ["hawken-hawkening", "planetside-2", "project-celeste", "pokemon-blaze-online", "pokemmo"].includes(slug) &&
+      isNonDedicatedCatalogGame(slug)) {
+    systems.dedicatedServer = e("na", "Players join the operator's service. No rentable server package for this client.", "Official adapter / nonDedicatedCatalog");
+  } else if (adapter.registered && isNonDedicatedCatalogGame(slug) && slug==="marathon-2" && adapter.adapterType==="direct-ip") {
+    systems.dedicatedServer = e("na", "A player gathers the match. An Aleph One hub relays traffic and cannot start an unattended match.", "https://alephone.lhowon.org/");
+  } else if (adapter.registered && isNonDedicatedCatalogGame(slug) && slug==="beyond-all-reason" && adapter.adapterType==="official") {
+    systems.dedicatedServer = e("na", "The supported lobby allocates its own battle servers. Join an empty battle together and lock it after everyone arrives.", "https://www.beyondallreason.info/faq/can-i-host-a-server-by-myself");
   } else if (adapter.adapterType === "managed-server" || DEDICATED_TAGS.test(tagText)) {
-    systems.dedicatedServer = e("todo", "Has a dedicated server, not hosted by PlayBound", "tags / adapter");
+    const remaining: Record<string, string> = {
+      "marathon-2": "Aleph One offers a standalone network hub. A player must still gather the game. Verify hub selection, session ownership and party joins before offering this as hosting.",
+      "zero-k": "The standalone engine requires a battle script. Wire the lobby, match settings, game and map revisions before starting a room.",
+      "beyond-all-reason": "The current party flow uses a custom battle. Verify a compatible lobby host, engine, game and map set for managed battles.",
+    };
+    systems.dedicatedServer = e("todo", remaining[slug] ?? "Has a dedicated server, not hosted by PlayBound", "tags / adapter");
   } else {
     systems.dedicatedServer = e("na", multiplayer ? "No dedicated server binary known" : "Single-player");
   }
 
   // Player counter
+  // A browser link or store page cannot report a running process.
+  const recipe = game.launcherInstall;
+  // The presence pipeline tracks actual gameplay in solo sessions too.
+  // Keep the reviewed client requirement even for titles with a Steam ID.
+  const verifiedClient = desktop && windowsGameplayClients(slug)?.length &&
+    installPlatforms.some(p => p.platform === "windows" && p.status === "live" && (
+      (recipe?.enabled && p.source === "launcherInstall") ||
+      (p.source === "edition installConfig" && (slug === "valorant" || slug === "dragons-dogma-online"))
+    ));
+  const launcherCounter = desktop && multiplayer && !dedicated && !game.steamAppId &&
+    recipe?.enabled && recipe.kind !== "external" &&
+    (recipe.exeHint?.trim() || recipe.knownExePaths?.some(path => path.trim())) &&
+    installPlatforms.some(p => p.status === "live" && p.source === "launcherInstall" &&
+      ["windows", "macos", "linux"].includes(p.platform));
   systems.playerCounter = reg.hasPlayerCounter(slug)
     ? e("live", "Live player count", "servers/registry.ts (code)")
+    : dedicated && hasHostedOccupancy(slug)
+      ? e("live", "Reported occupancy on public PlayBound rooms only. No global count.", "communityHosting/playerQuery")
+    : desktop && gogPresenceProduct(slug, recipe) && installPlatforms.some(p => p.platform === "windows" && p.status === "live")
+      ? e("live", "Signed-in Windows launcher sessions matching the GOG product manifest and running primary game process only.", "Presence / GOG play task")
+    : verifiedClient
+      ? e("live", (slug === "minecraft" ? "Bedrock only. " : "") + "PlayBound launcher only. Signed-in Windows players running a recognized game executable. No server occupancy or global count.", "Presence / gameplayClients")
+    : launcherCounter
+      ? e("live", "PlayBound launcher only. Counts signed-in players with a recent gameplay heartbeat. No global count.", "Presence / liveActivity")
+    : hasInternalCheckins(slug, game.status) && systems.install.status === "live"
+      ? e("live", "Admin-only voluntary check-ins during internal play sessions. No public count, Steam total or automatic tracking.", "GameCheckin / admin status")
+    : hasCheckins(slug) && ["published", "ready", "testing"].includes(game.status ?? "") && systems.install.status === "live"
+      ? e("live", (game.status === "published" ? "" : "Private tester preview. ") + "Voluntary PlayBound player check-ins over the past 15 minutes. No automatic telemetry or global count.", "GameCheckin")
     : game.steamAppId
       ? e("todo", `Steam app ${game.steamAppId} has no counter yet`, "steamAppId")
       : multiplayer
@@ -224,12 +347,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("todo", `Missing ${readiness.missing.join(", ")}`, "editorial fields")
     : e("live", `Complete (${words(game.longDescription)} word long description)`, "editorial fields");
 
-  // Tested by PlayBound
-  // Nothing goes live without the team testing it, so this is always live.
+  // The release gate applies across the catalog. lastVerified dates the
+  // editorial assessment and must never be presented as a gameplay session.
   systems.tested = e(
     "live",
-    game.qualityBar?.lastVerified ? `Tested by PlayBound ${game.qualityBar.lastVerified}` : "Tested by PlayBound",
-    "qualityBar.lastVerified"
+    game.qualityBar?.activelyMaintained
+      ? "Tested by PlayBound"
+      : "PlayBound requires a playtest before publication. No session confirmed in this assessment.",
+    "qualityBar.activelyMaintained"
   );
 
   // Soundtrack

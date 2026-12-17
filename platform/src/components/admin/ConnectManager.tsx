@@ -226,7 +226,7 @@ function hostedLabel(party: ConnectAdminPartyRow) {
   return parts.join(" · ");
 }
 
-export function ConnectManager({ view = "game-servers" }: { view?: "game-servers" | "parties" }) {
+export function ConnectManager({ view = "game-servers", games = false, occupancy = {}, refreshHosting }: { games?: boolean; refreshHosting?: () => Promise<void>; occupancy?: Record<string, { players: number | null; maxPlayers: number | null; bots?: number | null }>; view?: "game-servers" | "parties" }) {
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -236,10 +236,9 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
   const [testingSlug, setTestingSlug] = useState<string | null>(null);
   const [testStatus, setTestStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Player counts for community servers, keyed by CommunityServer id. Read
-  // from Community Hosting, which queries each game's own server list.
-  const [occupancy, setOccupancy] = useState<Record<string, { players: number | null; maxPlayers: number | null; bots?: number | null }>>({});
-
+  const [lastTest, setLastTest] = useState("");
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
   const isParties = view === "parties";
   const isServers = view === "game-servers";
 
@@ -248,30 +247,17 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
     else setRefreshing(true);
     setError(null);
     try {
-      const [res, hosting] = await Promise.all([
-        fetch("/api/admin/connect/overview", { cache: "no-store" }),
-        isServers
-          ? fetch("/api/admin/connect/game-servers/community-hosting", { cache: "no-store" }).catch(() => null)
-          : Promise.resolve(null),
-      ]);
+      const res = await fetch("/api/admin/connect/overview", { cache: "no-store", signal: AbortSignal.timeout(30000) });
       const json = (await res.json()) as OverviewData;
       if (!res.ok) throw new Error("Failed to load Connect overview");
       setData(json);
-      if (hosting?.ok) {
-        const body = (await hosting.json().catch(() => null)) as {
-          servers?: Array<{ _id: string; playerCount?: number | null; maxPlayers?: number | null; bots?: number | null }>;
-        } | null;
-        setOccupancy(Object.fromEntries((body?.servers || []).map((srv) => [
-          String(srv._id), { players: srv.playerCount ?? null, maxPlayers: srv.maxPlayers ?? null, bots: srv.bots ?? null },
-        ])));
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load");
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [isServers]);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => void load(), 0);
@@ -279,16 +265,20 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
   }, [load]);
 
   async function runEnsureMissing() {
+    setLastTest("");
     setEnsureBusy(true);
+    setError(null);
+    setTestStatus("Checking missing server files…");
     try {
       const res = await fetch("/api/admin/connect/ensure-missing", { method: "POST" });
       const json = await res.json();
-      if (!res.ok) {
-        setError(json.message || "Ensure missing games failed");
-      }
+      if (!res.ok || !json.ok) throw new Error(json.message || json.error || "Install failed");
+      const failed = Object.entries(json.results ?? {}).filter(([, row]) => (row as {ok?: boolean}).ok === false);
+      setTestStatus(failed.length ? "Installation failed for " + failed.map(([key]) => key).join(", ") : json.message || "Server file check complete.");
       await load(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ensure failed");
+      setTestStatus(null);
+      setError(err instanceof Error ? err.message : "Install failed");
     } finally {
       setEnsureBusy(false);
     }
@@ -297,6 +287,7 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
   async function runTestSpawn(gameSlug: string) {
     setTestBusy(true);
     setTestingSlug(gameSlug);
+    setLastTest(gameSlug);
     setTestStatus(`Starting ${gameSlug}…`);
     setError(null);
     try {
@@ -330,6 +321,7 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
   }
 
   async function runTestAll() {
+    setLastTest("");
     setTestAllBusy(true);
     setTestStatus("Testing all installed games…");
     setError(null);
@@ -383,33 +375,37 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
     totalPlayers: 0,
   };
 
+  const visibleGames = (data?.games ?? []).filter(game =>
+    (game.title + " " + game.slug).toLowerCase().includes(search.trim().toLowerCase()) &&
+    (filter === "all" || (filter === "ready" ? game.ready : filter === "failed" ? data?.lastSpawnTest?.[game.slug]?.ok === false : !game.ready))
+  ).sort((a,b) => a.title.localeCompare(b.title));
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          onClick={() => void load(true)}
+          onClick={() => { void load(true); void refreshHosting?.(); }}
           disabled={refreshing}
           className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-secondary disabled:opacity-50"
         >
           <RefreshCw className={`size-4 ${refreshing ? "animate-spin" : ""}`} />
           Refresh
         </button>
-        {isServers ? (
+        {isServers && games ? (
           <>
             <button
               type="button"
               onClick={() => void runEnsureMissing()}
-              disabled={ensureBusy || !data?.configured}
+              disabled={ensureBusy || testBusy || testAllBusy || !data?.configured}
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
             >
               <Server className="size-4" />
-              {ensureBusy ? "Ensuring…" : "Ensure missing games"}
+              {ensureBusy ? "Installing…" : "Install missing server files"}
             </button>
             <button
               type="button"
               onClick={() => void runTestAll()}
-              disabled={testAllBusy || testBusy || !data?.configured}
+              disabled={testAllBusy || testBusy || ensureBusy || !data?.configured}
               className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-secondary disabled:opacity-50"
             >
               {testAllBusy ? (
@@ -426,8 +422,8 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
             VPS <span className="font-mono text-foreground">{data.host}</span>
           </span>
         )}
-        {isServers && testStatus && (
-          <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+        {games && testStatus && (
+          <span role="status" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
             {(testBusy || testAllBusy) && <Loader2 className="size-4 animate-spin" />}
             {testStatus}
           </span>
@@ -460,7 +456,7 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
           </div>
         ))}
 
-      {isParties ? (
+      {!games && (isParties ? (
       <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -618,11 +614,12 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
           </div>
         )}
       </div>
-      )}
+      ))}
 
+      {isServers && data && !data.configured && <p role="alert">Configure the game host to install or test server files.</p>}
       {isServers && !data?.configured ? null : isServers ? (
         <>
-          {!metrics && agentOutdated ? (
+          {!games && !metrics && agentOutdated ? (
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
               <p className="font-semibold">Restore VPS usage stats</p>
               <p className="mt-1 text-muted-foreground">
@@ -638,7 +635,7 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
             </div>
           ) : null}
 
-          {metrics ? (
+          {!games && metrics ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard title="CPU" icon={Cpu}>
               <p className="text-2xl font-bold">
@@ -705,15 +702,22 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
           </div>
           ) : null}
 
-          <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
+          {games && <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">Dedicated games on VPS</h2>
               <p className="text-xs text-muted-foreground">
-                Every dedicated-server game, including unpublished titles and games awaiting a VPS recipe · dot = last spawn test · icon = files on disk
+                {visibleGames.length} of {data?.games?.length} games · includes unpublished games
               </p>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {(data?.games ?? []).slice().sort((a, b) => a.title.localeCompare(b.title)).map((game) => {
+            <div className="mb-4 flex flex-wrap gap-2">
+              <input type="search" aria-label="Search dedicated games" placeholder="Search games…" className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm" value={search} onChange={e => setSearch(e.target.value)} />
+              <select aria-label="Server file status" value={filter} onChange={e => setFilter(e.target.value)} className="rounded-lg border bg-background px-3 py-2 text-sm">
+                <option value="all">All games</option><option value="ready">Ready</option><option value="missing">Needs setup</option><option value="failed">Failed test</option>
+              </select>
+            </div>
+            {!visibleGames.length && <p>No games match these filters.</p>}
+            <div className="grid gap-2 xl:grid-cols-2">
+              {visibleGames.map((game) => {
                 const Icon = game.ready ? CheckCircle2 : game.installed ? AlertTriangle : XCircle;
                 const tone = game.ready
                   ? "text-emerald-400"
@@ -730,10 +734,12 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
                     <Icon className={`size-4 shrink-0 ${tone}`} />
                     <SpawnStatusDot entry={spawnEntry} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{game.title}</p>
+                      <p className="break-words text-sm font-medium">{game.title}</p>
                       <p className="text-xs text-muted-foreground">
                         {!game.hasRecipe ? "Recipe needed" : game.archived ? "Available from Rogly" : game.ready ? "Ready for a start test" : game.installed ? "Binary only" : "Files missing"}
                       </p>
+                      {lastTest === game.slug && testStatus && <p role="status" className="text-sm break-words">{testStatus}</p>}
+                      {lastTest !== game.slug && spawnEntry && <p className="text-xs">{spawnEntry.ok ? "Test passed" : spawnEntry.error || "Test failed"}</p>}
                       {spawnEntry?.ok && Number.isFinite(spawnEntry.resources?.rssBytes) && (spawnEntry.resources?.rssBytes ?? 0) > 0 &&
                         Number.isFinite(spawnEntry.resources?.cpuCores) && (
                         <p className="text-xs text-muted-foreground" title="Short startup observation; not a settled resource baseline">
@@ -758,20 +764,20 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
                       type="button"
                       onClick={() => void runTestSpawn(game.slug)}
                       title={game.slug === "aneurism-iv" ? "Test through its persistent community server; this game uses a private Steam token" : undefined}
-                      disabled={testBusy || testAllBusy || !game.hasRecipe || (!game.installed && !game.archived) || isTesting || game.slug === "aneurism-iv"}
+                      disabled={ensureBusy || testBusy || testAllBusy || !game.hasRecipe || (!game.installed && !game.archived) || isTesting || game.slug === "aneurism-iv"}
                       className="shrink-0 rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-secondary disabled:opacity-50"
                     >
                       {isTesting ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
-                        game.archived ? "Restore & test" : "Test"
+                        game.slug === "aneurism-iv" ? "Community only" : !game.hasRecipe || (!game.installed && !game.archived) ? "Unavailable" : game.archived ? "Restore & test" : "Test"
                       )}
                     </button>
                   </div>
                 );
               })}
             </div>
-          </div>
+          </div>}
         </>
       ) : null}
     </div>

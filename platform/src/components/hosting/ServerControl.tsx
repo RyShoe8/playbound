@@ -195,6 +195,16 @@ export function ServerControl({ serverId }: { serverId: string }) {
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">{server.name}</h1>
+            <p className="mt-1 text-sm text-muted-foreground" role="status">
+              {control.status.status==="stopped" ? "Server offline · Public access closed"
+                : control.status.status==="pending" ? "Starting server · Preparing network access"
+                : !running ? "Checking server status…"
+                : control.status.networkAccess==="open" ? "Ready for players · Network protection active"
+                : control.status.networkAccess==="relay" ? "Connected through the game’s relay"
+                : control.status.networkAccess==="quarantined" ? "Public access paused by an administrator. Contact hosting support."
+                : control.status.networkAccess==="unbound" ? "Waiting for the game to accept connections. Network access will retry automatically."
+                : "Checking network access…"}
+            </p>
             <p className="text-sm text-muted-foreground">
               {server.gameTitle}
               {server.editionSlug ? ` • ${server.editionSlug}` : ""} · {server.slots} slots · {ROLE_LABELS[control.role]}

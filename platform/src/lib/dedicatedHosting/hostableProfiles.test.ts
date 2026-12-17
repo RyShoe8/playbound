@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { hostableProfileStubs, readyGameHostSlugs, readyPublishedHostableCatalog } from "./hostableProfiles";
 
 describe("hostable profile stubs", () => {
+  it("admits JK2MV alongside Outcast and rejects campaign profiles even if tagged as servers",()=>{
+    const gameSlug="star-wars-jedi-knight-ii";
+    const editions=["jk2mv","the-dark-alliance","nemesis-of-katarn","a-plot-is-brewing-in-the-outer-rim"].map(slug=>({
+      gameSlug,slug,features:slug==="jk2mv"?[]:["Dedicated Servers"]
+    }));
+    const ready=readyPublishedHostableCatalog([{slug:gameSlug,title:"Jedi Outcast",status:"published"}],editions,[],new Set([gameSlug]));
+    expect(ready.editions.map(e=>e.slug)).toEqual(["jk2mv"]);
+    expect(hostableProfileStubs([],editions,[gameSlug]).map(p=>p.key)).toEqual([gameSlug+":base",gameSlug+":jk2mv"]);
+  });
   it("offers only the Original Quake II client for its classic dedicated server", () => {
     const gameSlug = "quake-ii-enhanced";
     const editions = [

@@ -125,6 +125,7 @@ const CLIENT_CONNECT_ARGS = {
   bzflag: ["{host}:{port}"],
   // Quake-lineage engines all inherit the same console command.
   xonotic: ["+connect", "{host}:{port}"],
+  "star-wars-jedi-knight-ii": ["+connect", "{host}:{port}"],
   openarena: ["+connect", "{host}:{port}"],
   unvanquished: ["+connect", "{host}:{port}"],
 
@@ -134,7 +135,7 @@ const CLIENT_CONNECT_ARGS = {
   "0ad": ["-autostart={host}:{port}"],
   keeperfx: ["-connect", "{host}:{port}"],
   "marathon": ["-connect", "{host}:{port}"],
-  "marathon-2": ["-connect", "{host}:{port}"],
+  "marathon-2": null,
   "marathon-infinity": ["-connect", "{host}:{port}"],
   "aleph-one": ["-connect", "{host}:{port}"],
   alephone: ["-connect", "{host}:{port}"],
@@ -150,7 +151,7 @@ const CLIENT_CONNECT_ARGS = {
    * to 5029, and --join takes host[:port] only when it differs.
    */
   wolfenstein: ["--join", "{host}"],
-  "beyond-all-reason": ["--connect={host}:{port}"],
+  "beyond-all-reason": null,
   /*
    * Zero-K joins from its own lobby, not from a flag.
    *
@@ -199,6 +200,8 @@ const CLIENT_CONNECT_ARGS = {
 
   // Source / Valve Engines
   "team-fortress-2": ["+connect", "{host}:{port}"],
+  "fistful-of-frags": ["+connect", "{host}:{port}"],
+  "no-more-room-in-hell": ["+connect", "{host}:{port}"],
   "counter-strike-2": ["+connect", "{host}:{port}"],
   "counter-strike-source": ["+connect", "{host}:{port}"],
   // These dedicated clients join from their own multiplayer/address menus.
@@ -319,6 +322,7 @@ const DEFAULT_GAME_PORTS = {
   "soccer-brawl": 55435,
   /* ECWolf's own default; --join takes host[:port] and omits it when default. */
   wolfenstein: 5029,
+  "star-wars-jedi-knight-ii": 28070,
   openarena: 27960,
   "wolfenstein-enemy-territory": 27960,
   xonotic: 26000,
@@ -384,6 +388,7 @@ const DEFAULT_GAME_PROTOCOLS = {
   /* STK uses ENet; TCP connect to 2759 never succeeds. */
   supertuxkart: "udp",
   bombsquad: "udp",
+  "star-wars-jedi-knight-ii": "udp",
   openarena: "udp",
   xonotic: "udp",
   "wolfenstein-enemy-territory": "udp",

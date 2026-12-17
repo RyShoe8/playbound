@@ -40,6 +40,7 @@ type Recipe = {
 };
 
 export type InstallCheckGame = {
+  slug?: string;
   platforms?: string[] | null;
   launcherInstall?: Recipe | null;
   browserPlayable?: boolean | null;
@@ -90,6 +91,20 @@ function present(value: string | null | undefined): boolean {
   return Boolean(value && String(value).trim());
 }
 
+// A real executable hint or Steam ID cannot repair a placeholder handoff.
+// Keep store protocol links valid and check the selected platform separately.
+function hasDestination(value: string | null | undefined): boolean {
+  if (!value?.trim()) return false;
+  try {
+    const url = new URL(value);
+    if (!["https:", "http:", "steam:", "goggalaxy:", "com.epicgames.launcher:", "roblox:"].includes(url.protocol)) return false;
+    const host = url.hostname.toLowerCase().replace(/\.$/, "");
+    return Boolean(host) && !/(^|\.)example\.(com|net|org)$/.test(host);
+  } catch {
+    return false;
+  }
+}
+
 /** What one recipe offers on one desktop platform. */
 export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform: "windows" | "macos" | "linux"): Verdict | null {
   if (!recipe || recipe.enabled === false || !recipe.kind) return null;
@@ -98,17 +113,20 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   if (platformUrl && /^https:\/\/store\.steampowered\.com\/app\/\d+(?:\/|$)/i.test(platformUrl)) {
     return { status: "live", detail: "Platform-specific Steam install and library detection; Linux launch uses Steam's selected compatibility runtime" };
   }
+  if (platform === "linux" && /^https:\/\/dl\.flathub\.org\/repo\/appstream\/[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_-]*){2,}\.flatpakref$/.test(platformUrl || recipe.urlLinuxArm64 || "")) {
+    return { status: "live", detail: "Install through Flathub; requires Flatpak. Detects existing packages and preserves saved data on uninstall" };
+  }
   if (kind === "external") {
-    if (!present(recipe.url)) return { status: "failed", detail: "External install has no destination" };
+    if (!hasDestination(recipe.url)) return { status: "failed", detail: "External install needs a real store or publisher URL" };
     const steam = /^\d+$/.test(recipe.steamAppId ?? "") ||
       /^https?:\/\/store\.steampowered\.com\/app\/\d+(?:\/|$)/i.test(recipe.url ?? "") ||
-      /^steam:\/\/(?:install|run|rungameid)\/\d+/i.test(recipe.url ?? "");
+      /^steam:\/\/(?:install|store|run|rungameid)\/\d+/i.test(recipe.url ?? "");
     if (steam) return { status: "live", detail: "Install through Steam (purchase if required); detect the installed copy from Steam's library" };
     const hints = platform === "windows"
       ? present(recipe.exeHint) || Boolean(recipe.knownExePaths?.length || recipe.registryTitles?.length)
       : platform === "macos"
         ? /\.app(?:\||$)/i.test(recipe.exeHint ?? "") || Boolean(recipe.knownExePaths?.some((p) => p.includes(".app")))
-        : Boolean(recipe.knownExePaths?.some((p) => p.startsWith("/") && !p.includes(".app")));
+        : Boolean(recipe.knownExePaths?.some((p) => (p.startsWith("/") || p.startsWith("~/")) && !p.includes(".app")));
     return hints
       ? { status: "live", detail: "Install through the store/publisher (purchase if required); installed-copy detection configured, with Locate fallback" }
       : { status: "todo", detail: "Store/publisher install handoff exists; verify installed-copy detection for this platform (Locate is available)" };
@@ -116,7 +134,7 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
 
   if (platform === "windows") {
     if (FILE_KINDS.has(kind)) {
-      return present(recipe.url)
+      return hasDestination(recipe.url)
         ? { status: "live", detail: `${kind} download` }
         : { status: "failed", detail: `${kind} recipe has no Windows URL` };
     }
@@ -126,7 +144,7 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
         : { status: "failed", detail: "GitHub recipe has no repo" };
     }
     if (kind === "itch-zip") {
-      return present(recipe.url) || present(recipe.uploadId)
+      return hasDestination(recipe.url) || present(recipe.uploadId)
         ? { status: "live", detail: "itch.io download" }
         : { status: "failed", detail: "itch recipe has no page or upload ID" };
     }
@@ -138,12 +156,10 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   const osUrl = platform === "macos" ? recipe.urlMac || recipe.urlMacX64 : recipe.urlLinux || recipe.urlLinuxArm64;
   const osPattern = platform === "macos" ? recipe.assetPatternMac : recipe.assetPatternLinux;
   const label = INSTALL_PLATFORM_LABELS[platform];
+  if (present(osUrl) && !hasDestination(osUrl)) return { status: "failed", detail: "Replace the platform download placeholder URL" };
   if (present(osUrl)) {
     if (platform === "linux" && /^https:\/\/packages\.debian\.org\/stable\/[a-z0-9][a-z0-9+.-]{1,79}$/.test(osUrl!)) {
       return { status: "live", detail: "Debian/Ubuntu package installation with system authentication; other distributions require their software manager and Locate" };
-    }
-    if (platform === "linux" && /^https:\/\/dl\.flathub\.org\/repo\/appstream\/[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_-]*){2,}\.flatpakref$/.test(osUrl!)) {
-      return { status: "live", detail: "Install through Flathub; requires Flatpak. Detects existing packages and preserves saved data on uninstall" };
     }
     const profiles = recipe.fixes?.compatibility as Record<string, { preferredRunners?: string[] }> | undefined;
     const runtime = profiles?.[platform === "macos" ? "darwin" : "linux"];
@@ -151,14 +167,14 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
       ? { status: "live", detail: `Windows package through ${runtime.preferredRunners.join(" / ")}; a compatible runner must be installed` }
       : { status: "live", detail: `${label} download` };
   }
-  if (recipe.needsDosBox && kind === "direct-zip" && present(recipe.url)) {
+  if (recipe.needsDosBox && kind === "direct-zip" && hasDestination(recipe.url)) {
     return { status: "live", detail: "Shared DOS game package; launched through managed DOSBox" };
   }
   // These file formats have concrete managed RetroArch cores on all desktops.
   // Do not infer an emulator from a generic ZIP or a fuzzy executable hint.
   const retroImage = /\.(?:adf|neo|gb|gbc|gba|nes|sfc|smc|gen)$/i;
   const imageTarget = [recipe.fileName, ...(recipe.knownExePaths ?? [])].some((p) => p && retroImage.test(p));
-  if (imageTarget && ["direct-zip", "direct-7z", "itch-zip"].includes(kind) && present(recipe.url)) {
+  if (imageTarget && ["direct-zip", "direct-7z", "itch-zip"].includes(kind) && hasDestination(recipe.url)) {
     return { status: "live", detail: "Shared game image; launched through managed RetroArch" };
   }
   if (kind === "github-jar" && present(recipe.repo)) return { status: "live", detail: "Java build runs on every OS" };
@@ -197,8 +213,8 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     }
     if (platform === "android" || platform === "ios") {
       const url = platform === "android" ? game.androidStoreUrl : game.iosStoreUrl;
-      const store = present(url) || editionsFor(platform).some((e) => e.installMethod === "mobile_store" && present(platform === "android" ? e.installConfig?.mobile_store?.androidUrl : e.installConfig?.mobile_store?.iosUrl));
-      if (!store && present(game.website) && (game.launchMethods ?? []).includes("browser")) {
+      const store = hasDestination(url) || editionsFor(platform).some((e) => e.installMethod === "mobile_store" && hasDestination(platform === "android" ? e.installConfig?.mobile_store?.androidUrl : e.installConfig?.mobile_store?.iosUrl));
+      if (!store && hasDestination(game.website) && (game.launchMethods ?? []).includes("browser")) {
         return { platform, status: "live", detail: "Browser play; no mobile-store installation required", source: "launchMethods / website" };
       }
       return store
@@ -210,15 +226,26 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     const candidates: Array<Verdict & { source: string }> = [];
     // The install endpoint falls back to an external publisher/store handoff.
     // Keep explicit disabled recipes disabled, just as the endpoint does.
-    const effectiveRecipe = game.launcherInstall ?? (present(game.website)
+    const effectiveRecipe = game.launcherInstall ?? (hasDestination(game.website)
       ? { enabled: true, kind: "external", url: game.website } : null);
-    const fromGame = desktopRecipeVerdict(effectiveRecipe, platform);
+    const baseball = platform === "windows" && game.slug === "baseball-9" && effectiveRecipe?.enabled &&
+      effectiveRecipe.kind === "external" && /^https:\/\/play\.google\.com\/(?:pc-store\/games|store\/apps)\/details\?id=us\.kr\.baseballnine$/.test(effectiveRecipe.url || "");
+    const localBuild = effectiveRecipe?.enabled && effectiveRecipe.kind==="external" && !effectiveRecipe.steamAppId &&
+      ((game.slug==="openage" && effectiveRecipe.url==="https://github.com/SFTtech/openage/blob/v0.6.0/doc/building.md") ||
+        (game.slug==="carnage3d" && platform!=="windows" && effectiveRecipe.url==="https://github.com/codenamecpp/carnage3d/releases/tag/test_4"));
+    const fromGame = localBuild
+      ? {status:"live" as const, detail:"Manual build required. Locate verifies the compiled project folder. Configure your original game data first."}
+      : baseball
+      ? {status:"live" as const,detail:"Google Play Games on PC. Create the Baseball 9 shortcut after installing. PlayBound recognizes the package link and opens it through Google Play."}
+      : platform === "linux" && game.slug === "starcraft" &&
+      effectiveRecipe?.enabled && effectiveRecipe.kind === "external" && !effectiveRecipe.steamAppId &&
+      effectiveRecipe.urlLinux === "https://lutris.net/games/starcraft/"
+      ? { status: "live" as const, detail: "Native Lutris required. Detects Battle.net and StarCraft in the same default Wine game folder and uses Lutris to launch it." }
+      : desktopRecipeVerdict(effectiveRecipe, platform);
     if (fromGame) candidates.push({ ...fromGame, source: game.launcherInstall ? "launcherInstall" : "website install fallback" });
     for (const edition of editionsFor(platform)) {
       if (edition.installMethod === "steam" && /^\d+$/.test(edition.installConfig?.steam?.appId ?? "")) {
-        candidates.push({ status: platform === "windows" ? "live" : "todo", detail: platform === "windows"
-          ? `Steam install and library detection (${edition.name} edition; purchase if required)`
-          : `Steam install available (${edition.name}); edition-specific automatic detection currently requires Windows, so verify Locate on this platform`, source: "edition installConfig.steam" });
+        candidates.push({ status: "live", detail: `Steam install and library detection (${edition.name} edition; purchase if required)`, source: "edition installConfig.steam" });
       }
       if (edition.installMethod === "gog" || edition.installMethod === "epic") {
         const url = edition.installMethod === "gog" ? edition.installConfig?.gog?.productUrl : edition.installConfig?.epic?.productSlug;
@@ -231,7 +258,7 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
       if (edition.installMethod === "official_download") {
         const od = edition.installConfig?.official_download;
         const url = od?.platformUrls?.[platform] ?? (platform === "windows" ? od?.url : undefined);
-        if (present(url)) candidates.push({ status: "live", detail: `Official download (${edition.name} edition)`, source: "edition installConfig" });
+        if (hasDestination(url)) candidates.push({ status: "live", detail: `Official download (${edition.name} edition)`, source: "edition installConfig" });
       }
     }
     const pick = best(candidates);

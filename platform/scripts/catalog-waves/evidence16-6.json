@@ -1,0 +1,22 @@
+{
+  "all-walls-must-fall": {
+    "supported": false,
+    "sourceUrl": "https://steamcommunity.com/app/628290/discussions/0/1776010325126713380/#c1776010325126805549",
+    "reason": "Developer Eyes explicitly says the PC game has no controller support. It uses the mouse with optional keyboard shortcuts."
+  },
+  "asherons-call": {
+    "supported": false,
+    "sourceUrl": "https://www.bartleskeet.com/archives/acpedia/site/m/Developer_Chat_-_2000-06-15.html",
+    "reason": "In a June 2000 Q&A about the original PC client, Turbine described gamepad movement as unimplemented and suggested mapping joystick inputs to keyboard keys."
+  },
+  "meteorite": {
+    "supported": true,
+    "sourceUrl": "https://github.com/Bauxitedev/meteorite/blob/1cf2ffd8cc86242d9641cba1792a4c5c39e1139a/project.godot#L59-L91",
+    "reason": "Partial native support only. Bauxite's Meteorite binds gamepad buttons 12 through 15 to the four movement actions used by scripts/player.gd. Looking around still requires mouse motion, so a gamepad alone cannot handle the full game."
+  },
+  "dangerous-land": {
+    "supported": false,
+    "sourceUrl": "https://steamcommunity.com/app/2348440/discussions/0/632293158191945983/#c632293266018031732",
+    "reason": "In a January 2025 Steam reply, Dangerous Land developer Randin said there were no plans to add controller support to the PC game."
+  }
+}

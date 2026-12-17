@@ -38,6 +38,12 @@ import { updateSteamInstallation } from "./steamInstallationUpdate.js";
 
 const GIB = 1024 ** 3;
 
+/** A system error code (ENOENT, EACCES, ...) tells operators where to look without leaking paths. */
+export function failureCode(error) {
+  const code = error && typeof error === "object" ? error.code : null;
+  return typeof code === "string" && /^[A-Z][A-Z0-9_]{1,31}$/.test(code) ? ` (${code})` : "";
+}
+
 function fullyVerify(directory, key) {
   const result = verifyInstallation(directory, key);
   if (key === "open-fortress") recordOpenFortressVerification(directory, result);
@@ -368,10 +374,13 @@ export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run =
   } catch (error) {
     // Once activation began, uncertainty must keep starts blocked for inspection.
     const uncertain = activated || (job.status === "activating" && !fs.existsSync(activePath));
+    // The job message reaches telemetry, so it never carries raw paths. Keep
+    // the full error in the agent journal for diagnosis.
+    console.error(`[installation-update] ${job.key} ${job.action} ${job.id} failed:`, error);
     phase(uncertain ? "interrupted" : "failed", uncertain
       ? "Activation needs operator inspection. New starts remain blocked; the rollback copy is retained."
-      : error instanceof Error && /^(ANEURISM|HX|Open Fortress|Paired runtime|Reviewed component|Not enough|An affected|SS14|Unvanquished|OpenMoHAA|ET Legacy|FlightGear|RimWorld|Xonotic|Native package|Legacy|SteamCMD|Mindustry|OpenRA|OpenHV|OpenE2140|Hypersomnia|AssaultCube|Factorio|Terraria|Update command|Update stopped|Cannot verify|Barotrauma|Unexpected Barotrauma|Invalid Barotrauma)/.test(error.message)
-        ? error.message : "Update failed before activation; the previous installation was preserved");
+      : error instanceof Error && /^(ANEURISM|HX|Open Fortress|Paired runtime|Reviewed component|Not enough|An affected|SS14|Unvanquished|OpenMoHAA|ET Legacy|FlightGear|RimWorld|Xonotic|Native package|Legacy|SteamCMD|Mindustry|OpenRA|OpenHV|OpenE2140|Hypersomnia|AssaultCube|Factorio|Terraria|Update command|Update stopped|Cannot verify|Barotrauma|Unexpected Barotrauma|Invalid Barotrauma|Steam installation|Steam metadata|Required server executable|Installation must|Invalid installation|Rollback)/.test(error.message)
+        ? error.message : `Update failed before activation${failureCode(error)}; the previous installation was preserved`);
     // Retain partial staging files for diagnosis. Never recurse into customer save links.
   }
 }

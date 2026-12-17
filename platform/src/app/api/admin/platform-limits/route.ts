@@ -29,6 +29,10 @@ const limitsSchema = z
      */
     maxFreePartySize: z.number().int().min(2).max(PARTY_STRUCTURAL_MAX).optional(),
     launcherAutoUpdates: z.boolean().optional(),
+    partyBoostEnabled: z.boolean().optional(),
+    partyBoostSeats: z.number().int().min(0).max(64).optional(),
+    partyBoostPoolReservePercent: z.number().int().min(0).max(100).optional(),
+    savedWorldRetentionDays: z.number().int().min(1).max(3650).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: "Nothing to update" });
 
@@ -43,7 +47,15 @@ export async function GET() {
       getPoolStatus(),
     ]);
     return NextResponse.json({
-      limits: limits ?? { singletonKey: "default", freePartySlotPool: 200, maxFreePartySize: 8 },
+      limits: limits ?? {
+        singletonKey: "default",
+        freePartySlotPool: 200,
+        maxFreePartySize: 8,
+        partyBoostEnabled: false,
+        partyBoostSeats: 4,
+        partyBoostPoolReservePercent: 20,
+        savedWorldRetentionDays: 30,
+      },
       usage,
     });
   } catch (err) {

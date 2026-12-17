@@ -1,0 +1,318 @@
+[
+  {
+    "slug": "jk2-the-ladder",
+    "url": "https://jkhub.org/files/file/4205-the-ladder/",
+    "filename": "ladder_music.zip",
+    "sha256": "cb694c98b42f93f33b6fd93244273d85e6f9df403f3730296debb79e2decfeea",
+    "pk3": [
+      "ladder.pk3"
+    ],
+    "bytes": 12406085,
+    "folder": "pb4205",
+    "map": "ladder",
+    "mp": false
+  },
+  {
+    "slug": "jk2-the-dark-alliance",
+    "url": "https://jkhub.org/files/file/3867-the-dark-alliance/",
+    "filename": "sp_darkalliance.zip",
+    "sha256": "457c52e214ac56126be603009b686550906f70c3882cc79c33f475da464f1d27",
+    "pk3": [
+      "darkalliance.pk3"
+    ],
+    "bytes": 18336879,
+    "folder": "pb3867",
+    "mp": false
+  },
+  {
+    "slug": "jk2-the-mainframe",
+    "url": "https://jkhub.org/files/file/3866-the-mainframe/",
+    "filename": "mainframe_20.zip",
+    "sha256": "0f05c67c7d6744a6a0b148fb05c6647eb21337f7b31b1ca17325bc0501e8b498",
+    "pk3": [
+      "Mainframe 2.0.pk3"
+    ],
+    "bytes": 6817557,
+    "folder": "pb3866",
+    "map": "part_1",
+    "mp": false
+  },
+  {
+    "slug": "jk2-nemesis-of-katarn",
+    "url": "https://jkhub.org/files/file/536-nemesis-of-katarn/",
+    "filename": "nemesisofkatarn.zip",
+    "sha256": "e5822f2de2859965e80b9f6c96eddc5a8649a63cb35dc5279815c909e67d806a",
+    "pk3": [
+      "nemesisofkatarn/JSFMd3.pk3",
+      "nemesisofkatarn/models.pk3",
+      "nemesisofkatarn/nemesisofkatarn.pk3",
+      "nemesisofkatarn/PrequelSabers7.pk3",
+      "nemesisofkatarn/saber.pk3",
+      "nemesisofkatarn/ss mod.pk3"
+    ],
+    "bytes": 85459924,
+    "folder": "pb536",
+    "mp": false
+  },
+  {
+    "slug": "jk2-a-plot-is-brewing-in-the-outer-rim",
+    "url": "https://jkhub.org/files/file/2293-a-plot-is-brewing-in-the-outer-rim/",
+    "filename": "apibitor.zip",
+    "sha256": "219294c77d2ed91bb6a28dfdca48812a7757f816cf031e83f46d9bf3e93b2417",
+    "pk3": [
+      "scroll.pk3",
+      "strip.pk3",
+      "xx_Prisoner.pk3",
+      "zzz_ammocount.pk3",
+      "apibitor.pk3"
+    ],
+    "bytes": 129595151,
+    "folder": "pb2293",
+    "map": "lev1",
+    "mp": false
+  },
+  {
+    "slug": "jk2-mercenary-kyle",
+    "url": "https://jkhub.org/files/file/2414-mercenary-kyle/",
+    "filename": "ib_merc_kyle.zip",
+    "sha256": "6fb0e1336446c3e23fca98875552430480630fb44da0b7c84a0db907700bbdec",
+    "pk3": [
+      "ib-merc_kyle.pk3"
+    ],
+    "bytes": 2910493,
+    "folder": "base",
+    "mp": true
+  },
+  {
+    "slug": "jk2-hapslashs-improved-stormtrooper",
+    "url": "https://jkhub.org/files/file/1124-hapslashs-improved-stormtrooper/",
+    "filename": "hapstrooper.zip",
+    "sha256": "8acb56c13039965adc29dc7bfd865f00e0c79fadac213456f3d398a70db5ca99",
+    "pk3": [
+      "Haps_Stormtrooper.pk3"
+    ],
+    "bytes": 1565378,
+    "folder": "base",
+    "mp": false
+  },
+  {
+    "slug": "jk2-han-solo",
+    "url": "https://jkhub.org/files/file/827-han-solo/",
+    "filename": "mc_hansolo.zip",
+    "sha256": "d842af201e5ede5008e6417e244d55abcaa68976a2ea27ec6c13b1a72ae02826",
+    "pk3": [
+      "mc_hansolo.pk3"
+    ],
+    "bytes": 2482688,
+    "folder": "base",
+    "mp": true
+  },
+  {
+    "slug": "jk2-mara-jade",
+    "url": "https://jkhub.org/files/file/3865-mara-jade/",
+    "filename": "mara_jade.zip",
+    "sha256": "1265e5d0d8336b70bd3680e9b31b91129ded375c8b5c31ea7a458f5bbe63b96e",
+    "pk3": [
+      "mara_jade.pk3"
+    ],
+    "bytes": 7606744,
+    "folder": "base",
+    "mp": true
+  },
+  {
+    "slug": "jk2-jar-jar-binks",
+    "url": "https://jkhub.org/files/file/831-jar-jar-binks/",
+    "filename": "mc_jarjar.zip",
+    "sha256": "3e4175986d9de8a45d416638a05c61c897699053375b931c4794f0daeaafc351",
+    "pk3": [
+      "mc_jarjar.pk3"
+    ],
+    "bytes": 1719911,
+    "folder": "base",
+    "mp": true
+  },
+  {
+    "slug": "jk2-sith-stalker",
+    "url": "https://jkhub.org/files/file/625-sith-stalker/",
+    "filename": "ds_sith_stalkerjo.1.zip",
+    "sha256": "0c690e9e9f5346d3eb33625ef662bd2677798bbd9b40db2b98408d9c49530274",
+    "pk3": [
+      "DS_Sith_Stalker_JO.pk3"
+    ],
+    "bytes": 8681026,
+    "folder": "base",
+    "mp": true
+  },
+  {
+    "slug": "jk2-shaak-ti-vm",
+    "url": "https://jkhub.org/files/file/572-shaak-ti-vm/",
+    "filename": "shaak_ti_vm.zip",
+    "sha256": "826c6da1adb9310a30deff5482fe2c727f10bab41a9d2e9d1d3faaaa8bb747d2",
+    "pk3": [
+      "ShaakTiVM.pk3"
+    ],
+    "bytes": 532408,
+    "folder": "base",
+    "mp": true
+  },
+  {
+    "slug": "jk2-haps-imperial-officer",
+    "url": "https://jkhub.org/files/file/2801-haps-imperial-officer/",
+    "filename": "Haps_Imperial.zip",
+    "sha256": "e08c185437520bf38b2feb1c54a4c888d8d79cf67618868d029c058f57f56138",
+    "pk3": [
+      "HS-imperial_npc.pk3",
+      "HS_imperial.pk3"
+    ],
+    "bytes": 2738343,
+    "folder": "base",
+    "mp": false
+  },
+  {
+    "slug": "jk2-seventh-sister",
+    "url": "https://jkhub.org/files/file/2791-seventh-sister/",
+    "filename": "SeventhSister.zip",
+    "sha256": "f38cd0cbb8639ce3b97adc6fe028d337a1eee41ee6d57304e57990f6c62cfd4f",
+    "pk3": [
+      "Seventh Sister.pk3"
+    ],
+    "bytes": 6007217,
+    "folder": "base",
+    "mp": true
+  },
+  {
+    "slug": "jk2-lord-desann-jk2",
+    "url": "https://jkhub.org/files/file/3553-lord-desann-jk2/",
+    "filename": "desannJK2_tompa.zip",
+    "sha256": "355926f4452adb4526483ccb9f4e79d3607080d4d5672eba3100dd7a96de9d23",
+    "pk3": [
+      "zz_zLordDesannJK2T.pk3"
+    ],
+    "bytes": 4610876,
+    "folder": "base",
+    "mp": false
+  },
+  {
+    "slug": "jk2-zarah",
+    "url": "https://jkhub.org/files/file/3109-zarah/",
+    "filename": "Zarah_by_vezonia.zip",
+    "sha256": "01fef1424a5c4ba048f06ab16403cc93e6da868488be9777c1818c24e128acf3",
+    "pk3": [
+      "Zarah_by_vezonia.pk3"
+    ],
+    "bytes": 35601601,
+    "folder": "base",
+    "mp": true
+  },
+  {
+    "slug": "jk2-leela-civilian",
+    "url": "https://jkhub.org/files/file/992-leela-civilian/",
+    "filename": "leelaciv.zip",
+    "sha256": "9aba4cf446c798827e508a0c0d0fc7bbfea6752c80b5ea8bbe85c90d9e837c05",
+    "pk3": [
+      "leela_civ.pk3"
+    ],
+    "bytes": 4112318,
+    "folder": "base",
+    "mp": true
+  },
+  {
+    "slug": "jk2-jacen-solo",
+    "url": "https://jkhub.org/files/file/2727-jacen-solo/",
+    "filename": "jsolo.zip",
+    "sha256": "963c9ca7e9a352988574189fac470907b864540cb7f000105b1142494d859d7c",
+    "pk3": [
+      "jacen_solosaber.pk3",
+      "jsolo.pk3"
+    ],
+    "bytes": 1070354,
+    "folder": "base",
+    "mp": true
+  },
+  {
+    "slug": "jk2-imperial-base-officers",
+    "url": "https://jkhub.org/files/file/3264-imperial-base-officers/",
+    "filename": "B24-Imperial_Base_Officers.zip",
+    "sha256": "e325819fb1d50a6242d286f1c50b4327c5217c89eed5ba4e3e6f6beefbed0321",
+    "pk3": [
+      "B24-Imperial_Base_Officers.pk3"
+    ],
+    "bytes": 1707907,
+    "folder": "base",
+    "mp": false
+  },
+  {
+    "slug": "jk2-enhanced-skins",
+    "url": "https://jkhub.org/files/file/2231-enhanced_skins/",
+    "filename": "Enhanced_Skins.zip",
+    "sha256": "2e2e92fff73aa24495232fc244748e00a8f4acfb6a523ac9b66dcdac814d98b3",
+    "pk3": [
+      "Enhanced_Skins.pk3"
+    ],
+    "bytes": 49961709,
+    "folder": "base",
+    "mp": false
+  },
+  {
+    "slug": "jk2-dark-forces-ii-kyle-katarn-with-jacket-jkjo-version",
+    "url": "https://jkhub.org/files/file/3263-dark-forces-ii-kyle-katarn-with-jacket-jkjo-version/",
+    "filename": "GPChannelsDF2KyleJO.zip",
+    "sha256": "52ddeeeaf75367d131f4b9e8b9a5f306fa5d3aea6d613b40f3456d54df6bac58",
+    "pk3": [
+      "GPKyle.pk3"
+    ],
+    "bytes": 2963907,
+    "folder": "base",
+    "mp": false
+  },
+  {
+    "slug": "jk2-ultimateweapons-for-jk2",
+    "url": "https://jkhub.org/files/file/2322-ultimateweapons-for-jk2/",
+    "filename": "ultimateweapons_jk2_fixed.zip",
+    "sha256": "dc96c2a38fdc4ac3306dec0adbe797dd7132a75f697a2e2cccc1a3c163db0143",
+    "pk3": [
+      "UltimateWeapons_JK2.pk3"
+    ],
+    "bytes": 16844263,
+    "folder": "base",
+    "mp": false
+  },
+  {
+    "slug": "jk2-hq-levelshots-for-jk2",
+    "url": "https://jkhub.org/files/file/1681-hq-levelshots-for-jk2/",
+    "filename": "HQLevelshotsJK2_(c).zip",
+    "sha256": "e8b1fbed2f98836d4a14cd0273c3006d1883d3eace2cebec70d7145b553b1693",
+    "pk3": [
+      "HQLevelshotsJK2.pk3"
+    ],
+    "bytes": 11089576,
+    "folder": "base",
+    "mp": false
+  },
+  {
+    "slug": "jk2-jk-ii-fx-mod",
+    "url": "https://jkhub.org/files/file/3973-jk-ii-fx-mod/",
+    "filename": "JKIIFX_v3.0-Nov23.zip",
+    "sha256": "65ad52550814018d5ec2232ad029acd2b5b82297845217dc4999eccb40ea4765",
+    "pk3": [
+      "assets8_Fx.pk3"
+    ],
+    "bytes": 51430870,
+    "folder": "base",
+    "mp": false
+  },
+  {
+    "slug": "jk2-jk2-enhanced-texture-pack",
+    "url": "https://jkhub.org/files/file/4084-jk2-enhanced-texture-pack/",
+    "filename": "JK2_Enhanced_Texture_Pack.zip",
+    "sha256": "25bdac7be8fb6e1f517c21cfe7129e66205daa59f601f563002b0657f1575a2a",
+    "pk3": [
+      "JK2_Enhanced_Texture_Pack/AssetsBespin-Cairn-Hoth-Doom.pk3",
+      "JK2_Enhanced_Texture_Pack/AssetsImp-Kejim.pk3",
+      "JK2_Enhanced_Texture_Pack/AssetsYavin-Narshadaa.pk3"
+    ],
+    "bytes": 2949112792,
+    "folder": "base",
+    "mp": false
+  }
+]

@@ -56,6 +56,7 @@ import { spawnAniv, waitForAniv, anivStatus, queryAnivLogs, retainAnivLogs } fro
 import { isWorldBackupGame } from "./dedicatedDataBackups.js";
 import { runWorldBackup, runIsolatedWorldBackup, runIsolatedFileOperation } from "./worldBackupRunner.js";
 import { manageDedicatedFiles } from "./dedicatedFiles.js";
+import { deleteSavedWorldFolders, validSavedWorldId } from "./savedWorldFolders.js";
 import { createInstallationCoordinator } from "./installationJobs.js";
 import { createDailyInstallationUpdates } from "./dailyInstallationUpdates.js";
 import { createInstallationFailureReporter } from "./installationFailureReports.js";
@@ -88,7 +89,9 @@ if (!SECRET) {
 }
 
 /** @type {Map<string, Room>} */
+import { createNetwork } from "./roomNetwork.js";
 const rooms = new Map();
+const roomNetwork = createNetwork(rooms);
 /** partyId â†’ roomId */
 const byParty = new Map();
 /** communityServerId â†’ roomId; independent of Party. */
@@ -712,6 +715,7 @@ async function waitForServerPort(port, protocol, child, timeoutMs) {
 
 function stopRoom(room) {
   if (!room) return 0;
+  roomNetwork.close(room);
   const pid = room.child?.pid || room.pid;
   const unixIdentity = Boolean(room.identityProfile);
   if (unixIdentity) room.stopPromise = stopIdentityRuntime({ ...room, pid });
@@ -754,7 +758,9 @@ function stopRoom(room) {
       }
     }, shutdownWaitMs).unref();
   }
+  if (room.gameSlug === "star-wars-jedi-knight-ii") recipes[room.gameSlug]?.cleanup(room.port,room.cwd);
   portReservations.release(room.gameSlug, room.port);
+  roomNetwork.close(room);
   rooms.delete(room.roomId);
   if (room.communityServerId) {
     if (byManaged.get(room.communityServerId) === room.roomId) byManaged.delete(room.communityServerId);
@@ -1039,11 +1045,15 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     if (gameSlug === "aneurism-iv" && communityServerId && managedJobs.get(communityServerId)?.status === "stopped") return {error:"ANEURISM startup was canceled"};
     const port = await portReservations.allocate(recipe, gameSlug);
     if (!port) return { error: lastError };
+    const releaseAttempt = () => {
+      if (gameSlug === "star-wars-jedi-knight-ii") recipe.cleanup(port);
+      portReservations.release(gameSlug, port);
+    };
 
     try {
       validateCustomerPreparation({ gameSlug, customerOwned: ctx.customerOwned, communityServerId, home: process.env.HOME || "/var/lib/playbound-host", identityProfile });
     } catch {
-      portReservations.release(gameSlug, port);
+      releaseAttempt();
       return { error: "Customer runtime data paths could not be validated. The server was not prepared or launched." };
     }
 
@@ -1051,7 +1061,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       try {
         await recipe.prepareSpawn(port, ctx);
       } catch (err) {
-        portReservations.release(gameSlug, port);
+        releaseAttempt();
         const message = err instanceof Error ? err.message : String(err);
         lastError = `Could not prepare ${gameSlug} server directory: ${message}`;
         continue;
@@ -1075,24 +1085,24 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
           ? recipe.cwd(port, ctx)
           : recipe.cwd || path.dirname(binary);
     } catch (error) {
-      portReservations.release(gameSlug, port);
+      releaseAttempt();
       throw error;
     }
     if (shuttingDown || (gameSlug === "aneurism-iv" && managedJobs.get(communityServerId)?.canceled)) {
-      portReservations.release(gameSlug, port);
+      releaseAttempt();
       return { error: "Agent is shutting down or startup was canceled" };
     }
     let isolated;
     try {
       isolated = customerIsolationLaunch({ gameSlug, customerOwned: ctx.customerOwned, communityServerId, binary, args, home: hostHome, resourceLimits, identityProfile, settings: ctx.settings, startupPort:port, serverName:ctx.name, rconPassword:ctx.rconPassword, editionSlug:ctx.editionSlug, mod:ctx.mod });
     } catch {
-      portReservations.release(gameSlug, port);
+      releaseAttempt();
       return { error: "Customer runtime isolation could not be prepared. The server was not launched." };
     }
     let inputIdentity;
     const spawnGame = () => {
       const launchMode=runtimeLaunchMode({isolated,communityServerId,gameSlug});
-      if (launchMode === "aniv") return spawnAniv(port, ctx, {cwd,env:spawnEnv});
+      if (launchMode === "aniv") return spawnAniv(port, {...ctx,resourceLimits}, {cwd,env:spawnEnv});
       if (launchMode === "rimworld") return spawnRimworld(binary, args, { cwd, env: spawnEnv });
       // Give every room its own process group so wrappers and their children
       // stop together. Without this, an AppImage can orphan a live server.
@@ -1118,7 +1128,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     let child;
     try { child = spawnGame(); }
     catch (error) {
-      portReservations.release(gameSlug, port);
+      releaseAttempt();
       throw error;
     }
 
@@ -1130,7 +1140,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       customerOwned: ctx.customerOwned,
       isolationProfile: isolated?.profile || null,
       resourceScope: isolated && child.pid ? resourceScope(communityServerId, child.pid) : null,
-      resourceLimits: isolated?.resourceLimits || null,
+      resourceLimits: isolated?.resourceLimits || (ctx.customerOwned && gameSlug==="aneurism-iv" ? resourceLimits : null),
       identityProfile: isolated?.identityProfile || null,
       networkProfile: isolated?.networkProfile || null,
       editionSlug: editionSlug || null,
@@ -1194,6 +1204,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     const attachExitHandler = (proc) => {
       proc.on("exit", (code) => {
         console.log(`[${gameSlug}:${port}] exited ${code}`);
+        if(room.child===proc)void roomNetwork.close(room);
         // A deliberate stop removes the room first, so this is the check for it.
         if (rooms.get(roomId) !== room) return;
 
@@ -1240,6 +1251,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
           next.stdout?.on("data", pushLog);
           next.stderr?.on("data", pushLog);
           attachExitHandler(next);
+          if (!testSpawn) roomNetwork.restart(room,next);
           if (recipe.stdin) {
             try {
               next.stdin?.write(recipe.stdin(port, ctx));
@@ -1322,6 +1334,13 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       }
     }
 
+    if (!testSpawn) {
+      try { await roomNetwork.open(room); }
+      catch (error) {
+        stopRoom(room);
+        return {error:"Network access could not be activated. Retry or contact hosting support."};
+      }
+    }
     if (communityServerId) persistManagedRooms();
     else persistPartyRooms();
     // Commands some recipes need once the game is up (ET's Omni-bot fill).
@@ -1360,7 +1379,10 @@ const activeSpawnTests = new Map();
 function runTestSpawn(gameSlug) {
   const existing = activeSpawnTests.get(gameSlug);
   if (existing) return existing;
-  const task = testGameLifecycle(gameSlug).finally(() => activeSpawnTests.delete(gameSlug));
+  const task = testGameLifecycle(gameSlug).finally(() => {
+    activeSpawnTests.delete(gameSlug);
+    if (!byParty.has(testPartyId(gameSlug))) recipes[gameSlug]?.cleanupTestConfig?.();
+  });
   activeSpawnTests.set(gameSlug, task);
   return task;
 }
@@ -1463,6 +1485,7 @@ function publicRoom(room) {
     resourceScope: room.resourceScope || null,
     resourceLimits: room.resourceLimits || null,
     identityProfile: room.identityProfile || null,
+    networkAccess: roomNetwork.state(room),
     networkProfile: room.networkProfile || null,
     gameSlug: room.gameSlug,
     name: room.name,
@@ -1513,6 +1536,17 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
+    if (url.pathname === "/network" && ["GET","POST"].includes(req.method)) {
+      try {
+        const input=req.method==="GET"?{action:"status"}:await readBody(req);
+        if (!["status","sync","block","release"].includes(input?.action)) {
+          json(res,400,{error:"Invalid action"}); return;
+        }
+        const report=input.action==="status"?await roomNetwork.status():await roomNetwork.sync(input.action,input.key);
+        json(res,report?.ok?200:503,report||{error:"Unavailable"});
+      } catch {json(res,503,{error:"Network supervisor unavailable"});}
+      return;
+    }
     if (req.method === "GET" && url.pathname === "/updates") {
       json(res, 200, { ...installationUpdates.snapshot(), daily: dailyInstallationUpdates.snapshot() });
       return;
@@ -1686,6 +1720,18 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // Party saved worlds the platform expired (unused past retention).
+    const savedWorldMatch = url.pathname.match(/^\/saved-worlds\/([A-Za-z0-9_-]{1,64})$/);
+    if (req.method === "DELETE" && savedWorldMatch && validSavedWorldId(savedWorldMatch[1])) {
+      try {
+        const removed = deleteSavedWorldFolders(savedWorldMatch[1], { hostHome: process.env.HOME || "/var/lib/playbound-host", rooms: [...rooms.values()] });
+        json(res, 200, { ok: true, removed });
+      } catch (error) {
+        json(res, error?.code === "WORLD_IN_USE" ? 409 : 500, { error: error?.code === "WORLD_IN_USE" ? error.message : "The saved world could not be deleted" });
+      }
+      return;
+    }
+
     const worldBackupMatch = url.pathname.match(/^\/managed\/([a-fA-F0-9]{24})\/world-backups$/);
     if (req.method === "POST" && worldBackupMatch) {
       // Lower-cased: the room registry is keyed by the platform's lower-case id.
@@ -1740,10 +1786,12 @@ const server = http.createServer(async (req, res) => {
       if (room) {
         const pid = room.pid;
         const identity = room.processIdentity;
+        await roomNetwork.close(room);
         const save = recipes[room.gameSlug]?.saveBeforeManagedStop;
         if (save && isSameProcess(pid, identity)) {
           try { await save(room); }
           catch {
+            await roomNetwork.open(room).catch(()=>{});
             json(res, 503, { error: "World save unconfirmed. The server is still running. Retry the stop." });
             return;
           }
@@ -2196,6 +2244,7 @@ process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 
 Promise.resolve().then(() => stopOrphanedPartyRooms()).then(() => recoverManagedRooms()).then(() => {
+  roomNetwork.recover();
   const checkUpdates = () => {
     if (!shuttingDown) void installationUpdates.tick().catch(() => console.error("Installation update coordinator needs inspection"));
   };

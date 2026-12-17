@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Lock, RefreshCw, Users } from "lucide-react";
+import { activityTotals } from "@/lib/servers/populationSummary";
 import type { GameServer } from "@/lib/servers/types";
 import { usePartyStore } from "@/stores/partyStore";
 
@@ -150,7 +151,7 @@ export function PartyGameOnlineCount({ gameSlug }: { gameSlug: string }) {
       <p className="mt-1.5 text-xs text-muted-foreground">{"Checking who's online…"}</p>
     ) : null;
   }
-  const players = sumPlayers(servers);
+  const { players } = activityTotals(servers);
   if (players <= 0 && servers.every((s) => s.players == null)) return null;
   return (
     <p className="mt-1.5 text-xs text-muted-foreground flex items-center gap-1">
@@ -197,7 +198,8 @@ export function PartyPublicServerPicker({
    */
   const showList = gate === null || gate === "ready";
   const setPublicServer = usePartyStore((s) => s.setPublicServer);
-  const { servers, error, loading, refresh } = useGameServers(showList ? gameSlug : null);
+  const { servers: rows, error, loading, refresh } = useGameServers(showList ? gameSlug : null);
+  const servers = useMemo(() => rows?.filter(row => row.port > 0 && row.gameType !== "steam-concurrent" && !row.id?.startsWith("steam-concurrent:")) ?? null, [rows]);
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 

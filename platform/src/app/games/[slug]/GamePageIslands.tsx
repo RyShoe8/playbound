@@ -1,9 +1,12 @@
 import { physicalCopiesByPlatform } from "@/lib/commerce/physicalCopies";
 import Link from "next/link";
 import { toHomeCardGame } from "@/lib/discoverListing";
-import { getServerSession } from "next-auth/next";
+import { cache } from "react";
+import { gamePageSession } from "./session";
+import { GameActivityDisplay } from "./GameLive";
+import { hasChoosableEditions } from "@/lib/editionTypes";
+import { relatedGames } from "@/lib/relatedGames";
 import { Play, Users } from "lucide-react";
-import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import Review from "@/lib/models/Review";
@@ -13,7 +16,6 @@ import { getDiscoveryContext } from "@/lib/access/discover";
 import { filterGamesByMode } from "@/lib/access/discoveryMode";
 import { getDiscordPresence } from "@/lib/discordPresence";
 import {
-  getGameLiveStats,
   getGameTopPlayers,
   getEditionLiveStats,
 } from "@/lib/liveActivity";
@@ -30,8 +32,6 @@ import { bestPurchase } from "@/lib/access/offers";
 import { directPurchaseRequired, isBaseGameRequirement } from "@/lib/access/resolver";
 import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
 import { Badge } from "@/components/ui/bits";
-import { PlayingNowBadge } from "@/components/ActivityStats";
-import { ActivityStatsCard } from "@/components/ActivityStatsCard";
 import { CommunityCard } from "@/components/discussion/CommunityCard";
 import { CompatibleMoreLikeThis } from "@/components/CompatibleGameCardGrid";
 import { EditionsSection } from "@/components/editions/EditionsSection";
@@ -63,11 +63,11 @@ async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-async function resolveInitiallyInLibrary(slug: string): Promise<{
+const resolveInitiallyInLibrary = cache(async function resolveInitiallyInLibrary(slug: string): Promise<{
   signedIn: boolean;
   initiallyInLibrary: boolean;
 }> {
-  const session = await getServerSession(authOptions);
+  const session = await gamePageSession();
   if (!session?.user?.id) return { signedIn: false, initiallyInLibrary: false };
   try {
     await dbConnect();
@@ -81,29 +81,12 @@ async function resolveInitiallyInLibrary(slug: string): Promise<{
   } catch {
     return { signedIn: true, initiallyInLibrary: false };
   }
-}
+});
 
 function Pulse({ className }: { className?: string }) {
   return <div className={`animate-pulse rounded bg-muted/50 ${className ?? ""}`} />;
 }
 
-/** Hero playing-now — master / telemetry work streams after first paint. */
-export async function GameHeroPlayingNow({ slug }: { slug: string }) {
-  const liveStats = await getGameLiveStats(slug).catch(() => null);
-  if (!liveStats) return null;
-  return (
-    <PlayingNowBadge
-      count={liveStats.playingNow}
-      className="border-white/15 bg-black/40 text-white"
-    />
-  );
-}
-
-export function GameHeroPlayingNowFallback() {
-  return <Pulse className="h-6 w-28 rounded-full" />;
-}
-
-/** Hero chip when this device already has an installed library row. */
 export async function GameHeroInLibraryBadge({ slug }: { slug: string }) {
   const { signedIn, initiallyInLibrary } = await resolveInitiallyInLibrary(slug);
   if (!signedIn || !initiallyInLibrary) return null;
@@ -215,6 +198,7 @@ export async function GameEditionsBlock({
   game: Game;
   editions: Edition[];
 }) {
+  if (!hasChoosableEditions(editions)) return null;
   const settled = await Promise.allSettled(
     editions.map((e) => getEditionLiveStats(game.slug, e.slug))
   );
@@ -251,11 +235,7 @@ export async function GameSimilarBlock({ game }: { game: Game }) {
     listGames({ includeTesting }),
     getDiscoveryContext(),
   ]);
-  const similar = filterGamesByMode(
-    allGames.filter((g) => g.slug !== game.slug && g.genres.some((genre) => game.genres.includes(genre))),
-    mode,
-    tiers
-  ).slice(0, 20);
+  const similar = relatedGames(game, filterGamesByMode(allGames, mode, tiers));
   if (similar.length === 0) return null;
   return (
     <section>
@@ -285,31 +265,8 @@ export function GameSimilarFallback() {
 }
 
 export async function GameActivityAside({ gameSlug }: { gameSlug: string }) {
-  const [liveStats, topPlayers] = await Promise.all([
-    getGameLiveStats(gameSlug).catch(() => null),
-    getGameTopPlayers(gameSlug).catch(() => []),
-  ]);
-  if (!liveStats) return null;
-  const installTotal = liveStats.installsAllTime ?? 0;
-  return (
-    <ActivityStatsCard
-      playingNow={liveStats.playingNow}
-      topPlayers={topPlayers}
-      rows={[
-        { label: "Players this month", value: liveStats.playersThisMonth },
-        ...(liveStats.multiplayerPlayers > 0
-          ? [{ label: "On multiplayer servers", value: liveStats.multiplayerPlayers }]
-          : []),
-        ...(liveStats.serverCount > 0
-          ? [{ label: "Live servers", value: liveStats.serverCount }]
-          : []),
-        ...(installTotal > 0 ? [{ label: "Installs", value: installTotal }] : []),
-        ...(liveStats.installsThisMonth > 0
-          ? [{ label: "Installs this month", value: liveStats.installsThisMonth }]
-          : []),
-      ]}
-    />
-  );
+  const topPlayers = await getGameTopPlayers(gameSlug).catch(() => []);
+  return <GameActivityDisplay topPlayers={topPlayers} />;
 }
 
 export function GameActivityAsideFallback() {

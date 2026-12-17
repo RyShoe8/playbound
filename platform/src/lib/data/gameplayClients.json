@@ -1,0 +1,72 @@
+{
+  "valorant": [
+    "VALORANT-Win64-Shipping.exe"
+  ],
+  "dragons-dogma-online": [
+    "DDO.exe"
+  ],
+  "project-reality-bf2": [
+    "PRBF2.exe"
+  ],
+  "minecraft": [
+    "Minecraft.Windows.exe"
+  ],
+  "soccer-brawl": [
+    "retroarch.exe"
+  ],
+  "super-sidekicks": [
+    "retroarch.exe"
+  ],
+  "reticulating-splines": [
+    "ReticulatingSplines.exe"
+  ],
+  "battlefield-1942-anthology": [
+    "BF1942.exe"
+  ],
+  "diablo-hellfire": [
+    "Diablo.exe",
+    "Hellfire.exe"
+  ],
+  "disciples-2-gold": [
+    "Discipl2.exe"
+  ],
+  "f-e-a-r-platinum": [
+    "FEAR.exe",
+    "FEARMP.exe",
+    "FEARXP.exe",
+    "FEARXP2.exe"
+  ],
+  "hearthstone": [
+    "Hearthstone.exe"
+  ],
+  "heroes-of-might-and-magic-3-complete": [
+    "Heroes3.exe"
+  ],
+  "jazz-jackrabbit-2-collection": [
+    "Jazz2.exe"
+  ],
+  "openspades": [
+    "OpenSpades.exe"
+  ],
+  "re-volt-rvgl": [
+    "rvgl.exe"
+  ],
+  "sonic-robo-blast-2-kart": [
+    "srb2kart.exe"
+  ],
+  "swat-4-gold-edition": [
+    "Swat4.exe"
+  ],
+  "unreal-tournament": [
+    "UnrealTournament.exe"
+  ],
+  "wolfenstein": [
+    "ecwolf.exe"
+  ],
+  "vintage-story": [
+    "Vintagestory.exe"
+  ],
+  "hurrican": [
+    "Hurrican.exe"
+  ]
+}

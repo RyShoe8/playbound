@@ -11,6 +11,7 @@
  */
 
 /** When a change takes effect, and therefore what it costs the people playing. */
+import sourceRooms from "../../../game-host/sourceRooms.json";
 import rimworldDifficulty from "../../../game-host/rimworldDifficulty.json";
 
 export type ApplyMode =
@@ -1102,6 +1103,26 @@ const COUNTER_STRIKE_2: ServerSettingProfile = {
   ],
 };
 
+function sourceRoomProfile(slug: keyof typeof sourceRooms): ServerSettingProfile {
+  const { maps, cap } = sourceRooms[slug];
+  const options = maps.map(value => {
+    const [prefix, ...words] = value.split("_");
+    const mode = prefix === "nmo" ? "Objective - " : prefix === "nms" ? "Survival - " : "";
+    return { value, label: mode + words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ") };
+  });
+  return {
+    slug, controlChannel: "rcon-source",
+    maps: { options, changeCommand: "changelevel {value}", rotation: null },
+    settings: [
+      { key: "map", label: "Starting map", feature: "map", type: "enum",
+        default: maps[0], options, apply: "restart", backend: "startup" },
+      { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number",
+        default: cap, min: 2, max: cap, apply: "restart", backend: "startup" },
+      SOURCE_TIME_LIMIT,
+    ],
+  };
+}
+
 const COUNTER_STRIKE_SOURCE: ServerSettingProfile = {
   slug: "counter-strike-source",
   controlChannel: "rcon-source",
@@ -1595,6 +1616,25 @@ const TES3MP: ServerSettingProfile = {
   ],
 };
 
+const outcastMaps=[
+  "ffa_bespin","ffa_deathstar","ffa_imperial","ffa_ns_hideout","ffa_ns_streets","ffa_raven","ffa_yavin",
+  "duel_bay","duel_carbon","duel_jedi","duel_pit","duel_bespin","duel_hangar","duel_temple","duel_training",
+  "ctf_bespin","ctf_imperial","ctf_ns_streets","ctf_yavin",
+].map(value=>({value,label:value.split("_").map(part=>part==="ffa" || part==="ctf" ? part.toUpperCase() : part[0].toUpperCase()+part.slice(1)).join(" ")}));
+const OUTCAST: ServerSettingProfile={
+  slug:"star-wars-jedi-knight-ii", controlChannel:"rcon-quake3",
+  maps:{options:outcastMaps,changeCommand:"map {value}",rotation:"quake3-vstr"},
+  settings:[
+    {key:"map",label:"Starting arena",feature:"map",type:"enum",default:"ffa_bespin",options:outcastMaps,apply:"restart",backend:"startup",help:"Choose a duel or CTF map to start its matching mode."},
+    {key:"g_gametype",label:"FFA arena rules",feature:"gameMode",type:"enum",default:0,options:[{value:0,label:"Free for all"},{value:5,label:"Team free for all"}],apply:"restart",backend:"startup"},
+    {key:"sv_maxclients",label:"Player slots",feature:"slots",type:"number",default:12,min:2,max:32,apply:"restart",backend:"startup"},
+    {key:"fraglimit",label:"Frag limit",type:"number",default:20,min:0,max:200,apply:"live",backend:"rcon"},
+    {key:"capturelimit",label:"Capture limit",type:"number",default:8,min:0,max:99,apply:"live",backend:"rcon"},
+    {key:"timelimit",label:"Time limit (minutes)",feature:"timeLimit",type:"number",default:0,min:0,max:180,apply:"live",backend:"rcon"},
+    {key:"g_friendlyFire",label:"Friendly fire",feature:"friendlyFire",type:"boolean",default:false,apply:"live",backend:"rcon"},
+  ]
+};
+
 export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfile>> = {
   "red-eclipse": {
     slug: "red-eclipse",
@@ -1704,11 +1744,35 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
   bzflag: BZFLAG,
   "0ad": ZERO_AD,
   unvanquished: UNVANQUISHED,
+  "star-wars-jedi-knight-ii": OUTCAST,
   openarena: OPENARENA,
   xonotic: XONOTIC,
   "team-fortress-2": TEAM_FORTRESS_2,
   "open-fortress": OPEN_FORTRESS,
   "counter-strike-2": COUNTER_STRIKE_2,
+  "unreal-tournament": {
+    slug: "unreal-tournament",
+    settings: [
+      { key: "map", label: "Map and game mode", feature: "map", type: "enum", default: "DM-Deck16][",
+        options: ["DM-Deck16][","DM-Agony","DM-Codex","DM-Conveyor","DM-Barricade","CTF-Face","CTF-Coret","CTF-Gauntlet","CTF-LavaGiant","CTF-November"].map(value=>({value,label:value})),
+        apply: "restart", backend: "startup" },
+      { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number", default: 12,
+        min: 2, max: 16, apply: "restart", backend: "startup" },
+    ],
+  },
+  openspades: {
+    slug: "openspades",
+    settings: [
+      { key: "map", label: "Map generator", feature: "map", type: "enum", default: "classicgen",
+        options: [{value:"classicgen",label:"Classic"},{value:"random",label:"Random"}], apply: "restart", backend: "config-file" },
+      { key: "gameMode", label: "Game mode", feature: "gameMode", type: "enum", default: "ctf",
+        options: [{value:"ctf",label:"Capture the Flag"},{value:"tc",label:"Territory Control"}], apply: "restart", backend: "config-file" },
+      { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number", default: 16,
+        min: 2, max: 32, apply: "restart", backend: "config-file" },
+    ],
+  },
+  "fistful-of-frags": sourceRoomProfile("fistful-of-frags"),
+  "no-more-room-in-hell": sourceRoomProfile("no-more-room-in-hell"),
   "counter-strike-source": COUNTER_STRIKE_SOURCE,
   "goldeneye-source": GOLDENEYE_SOURCE,
   "medal-of-honor-allied-assault": MEDAL_OF_HONOR_ALLIED_ASSAULT,

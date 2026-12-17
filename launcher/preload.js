@@ -76,6 +76,7 @@ contextBridge.exposeInMainWorld("playbound", {
   openModRollbackBackup: (slug) => ipcRenderer.invoke("open-mod-rollback-backup", slug),
   createShortcut: (slug) => ipcRenderer.invoke("create-shortcut", slug),
   // Save backups. Local and versioned; see services/SaveData.js.
+  savesChooseWorld: (slug, editionSlug, action) => ipcRenderer.invoke("saves-choose-world", slug, editionSlug || null, action),
   savesList: (slug, editionSlug) => ipcRenderer.invoke("saves-list", slug, editionSlug || null),
   savesSnapshot: (slug, editionSlug) => ipcRenderer.invoke("saves-snapshot", slug, editionSlug || null),
   savesRestore: (slug, editionSlug, snapshotId) =>

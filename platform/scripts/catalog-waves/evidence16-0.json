@@ -1,0 +1,37 @@
+{
+  "3d-city": {
+    "supported": false,
+    "sourceUrl": "https://github.com/lo-th/3d.city/blob/60fc6de2451ac6cf4df211a7cdae6c55c97e73c7/src/city3d/View.js",
+    "reason": "3D.City handles camera and building input through mouse, touch and keyboard events. The shipped MainGame.module.js has no browser Gamepad API input path."
+  },
+  "cube-2-sauerbraten": {
+    "supported": false,
+    "sourceUrl": "https://deb.debian.org/debian/pool/main/c/cube2/cube2_0.0.20201229+dfsg.orig.tar.xz",
+    "reason": "The stock Sauerbraten client initializes SDL for audio, video and timers only. In engine/main.cpp the input loop handles keyboard and mouse events without initializing or reading joysticks or game controllers."
+  },
+  "dayz": {
+    "supported": false,
+    "sourceUrl": "https://feedback.bistudio.com/T199396",
+    "reason": "Bohemia closed the PC controller request on May 25, 2026, stating that PC controller support was not planned. Some inputs may register, but the PC release has no supported gamepad layout."
+  },
+  "dota-2": {
+    "supported": false,
+    "sourceUrl": "https://help.steampowered.com/en/wizard/HelpWithGameIssue/?appid=353370&issueid=361&nodeid=13&return_nodeid=9",
+    "reason": "Valve names Dota 2 as a game without direct gamepad support. Its experimental controller mode uses Steam Input, which is excluded here."
+  },
+  "fistful-of-frags": {
+    "supported": true,
+    "sourceUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=425081046",
+    "reason": "Partial support. The built-in Source joystick settings read Xbox 360 buttons and analog axes directly. Players must configure the bindings and still need a mouse for menus."
+  },
+  "frontline-zero": {
+    "supported": false,
+    "sourceUrl": "https://www.frontlinezero.com/engine/index.js?v=7a5c63cfa77e",
+    "reason": "The official 556 Games browser build handles orders and camera input with mouse, keyboard and touch handlers. None of the scripts in build e599b3995bba reads the browser Gamepad API."
+  },
+  "gartic-phone-the-telephone-game": {
+    "supported": false,
+    "sourceUrl": "https://garticphone.com/_next/static/chunks/pages/draw-8c2deba40293f272.js",
+    "reason": "The official drawing client tracks pointer, mouse and touch movement for strokes. The shared client and game pages in build emNcQA6pxB4d-v2xixNbP have no Gamepad API input path."
+  }
+}

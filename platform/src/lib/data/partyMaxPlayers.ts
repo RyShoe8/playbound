@@ -6,6 +6,9 @@
  */
 export const partyMaxPlayersBySlug: Readonly<Record<string, number>> = {
   "bang-average-football": 4,
+  "syndicate-wars": 8,
+  tinywind: 2,
+  "the-ur-quan-masters": 2,
   bombanana: 3,
   librecorsa: 16,
   "property-rush": 6,
@@ -43,6 +46,7 @@ export const partyMaxPlayersBySlug: Readonly<Record<string, number>> = {
   "xonotic": 32,
   "unvanquished": 32,
   "openarena": 16,
+  "star-wars-jedi-knight-ii": 12,
   "red-eclipse": 16,
   "warsow": 16,
   "sauerbraten": 32,

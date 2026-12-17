@@ -1,0 +1,52 @@
+{
+  "glest-and-glest-advanced-engine": {
+    "supported": false,
+    "sourceUrl": "https://downloads.sourceforge.net/glestae/glestae-src-0.3.93.tar.bz2",
+    "reason": "Glest 3.2.2 and Glest Advanced Engine 0.3.93 both dispatch keyboard and mouse input in their Win32 and SDL window handlers. Neither engine processes gamepad buttons or axes."
+  },
+  "hypersomnia": {
+    "supported": false,
+    "sourceUrl": "https://github.com/TeamHypersomnia/Hypersomnia/blob/master/docs/pages/todo/todo_future.md#L11-L14",
+    "reason": "The developers list gamepad controls as future work. The current PC input system maps keyboard and mouse events only."
+  },
+  "mechwarrior-living-legends": {
+    "supported": true,
+    "sourceUrl": "https://wiki.mechlivinglegends.net/index.php?title=Desynched",
+    "reason": "The MWLL troubleshooting guide confirms that the PC game accepts XInput devices such as Xbox 360 pads directly. Its emulator instructions cover other devices."
+  },
+  "medal-of-honor-allied-assault": {
+    "supported": false,
+    "sourceUrl": "https://manuals.plus/m/d7c456e7c9178e292e3f0ea5adaa8e7b09278f04295bf0e628c0fbca6f1abbf0",
+    "reason": "The Allied Assault section reproduces EA’s statement that the original PC game cannot detect or configure gamepads. This applies to the retail game, excluding OpenMoHAA."
+  },
+  "megaglest": {
+    "supported": false,
+    "sourceUrl": "https://github.com/MegaGlest/megaglest-source/blob/3.13.0/source/shared_lib/sources/platform/sdl/window.cpp#L206-L469",
+    "reason": "MegaGlest 3.13.0 dispatches mouse, keyboard and text events to gameplay. The SDL event loop has no handler for gamepad buttons or axes."
+  },
+  "microsoft-allegiance": {
+    "supported": true,
+    "sourceUrl": "https://github.com/FreeAllegiance/Allegiance/blob/master/src/engine/dinput.cpp#L1549-L1559",
+    "reason": "Allegiance explicitly accepts DirectInput gamepads and registers them as joystick input streams for the game’s controls."
+  },
+  "opensc2k": {
+    "supported": false,
+    "sourceUrl": "https://github.com/OpenSC2K/OpenSC2K/blob/v0.4.0/game/src/application/input/control_binding.gd#L3-L9",
+    "reason": "OpenSC2K 0.4.0 restricts gameplay bindings to two device types, KEY and MOUSE. Its binding system cannot assign a gamepad button or axis."
+  },
+  "openspades": {
+    "supported": false,
+    "sourceUrl": "https://github.com/yvt/openspades/blob/v0.1.3/Sources/Gui/SDLRunner.cpp#L112-L176",
+    "reason": "OpenSpades 0.1.3 routes keyboard, text and mouse events to the game view. Its SDL event handler discards unhandled event types, including controller input."
+  },
+  "openz": {
+    "supported": true,
+    "sourceUrl": "https://github.com/playopenz/OpenZ/blob/main/source/Assets/OpenZ/Scripts/View/OzTouch.Gamepad.cs#L7-L44",
+    "reason": "OpenZ reads Unity’s Gamepad.current directly. Its built-in controls use a stick to move the pointer and pad buttons to issue commands on Xbox and PlayStation layouts."
+  },
+  "panzer-marshal": {
+    "supported": false,
+    "sourceUrl": "https://raw.githubusercontent.com/nicupavel/panzermarshal/master/js/openpanzer.js",
+    "reason": "The Panzer Marshal desktop app packages this game code. Its map and interface use mouse, touch and keyboard handlers with no Gamepad API polling or controller events."
+  }
+}

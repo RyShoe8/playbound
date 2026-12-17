@@ -9,6 +9,12 @@ import {
 import { games } from "@/lib/data/games";
 
 describe("PlayBound Multiplayer Adapter Framework", () => {
+  it.each([["zero-k","Host Game"],["beyond-all-reason","!lock"],["marathon-2","Gather Network Game"]])("uses the documented in-game join path for %s",(slug,step)=>{
+    const adapter=getMultiplayerAdapter(slug);
+    expect(adapter.client?.inGameSteps?.join(" ")).toContain(step);
+    expect(adapter.client?.launchArguments).toBeUndefined();
+    expect(adapter.adapterType).toBe(slug==="marathon-2"?"direct-ip":"official");
+  });
   it("keeps Testing games on their actual session transport without fabricated dedicated servers", () => {
     const city = getMultiplayerAdapter("reticulating-splines");
     expect(city.virtualLan?.hostPort).toBe(20000);

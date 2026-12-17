@@ -1321,7 +1321,19 @@ const NO_CONFIG_NEEDED = {
   "war-thunder": { kind: "native", note: "Native controller, HOTAS, and flightstick configuration wizard." },
   "team-fortress-2": { kind: "native", note: "Native Steam controller / gamepad input stack." },
   "genshin-impact": { kind: "native", note: "Native controller support with dedicated button overlays." },
-  "counter-strike-2": { kind: "native", note: "Native Steam Input and controller support." },
+  "counter-strike-2": { kind: "unsupported", note: "Use keyboard and mouse or select a Steam Input keyboard layout. The PlayBound mapping is a preview." },
+  dayz: { kind: "unsupported", note: "Use keyboard and mouse on PC. The PlayBound keyboard mapping is a preview." },
+  rust: { kind: "native", inputStrategy: "steam_input", verified: false, note: "Enable Steam Input and use Facepunch's layout. Some actions still require keyboard or mouse." },
+  "grand-theft-auto-v-legacy": { kind: "native", note: "GTA V supports a pad. FiveM server menus and custom commands may require a keyboard." },
+  factorio: { kind: "native", note: "Select Controller in Settings > Controls. Use the on-screen prompts for your pad." },
+  "project-zomboid": { kind: "native", note: "Partial support. Keep a keyboard available for server login and chat." },
+  satisfactory: { kind: "native", note: "Partial support. Keep a keyboard available for text input." },
+  palworld: { kind: "native", note: "Use the in-game gamepad controls." },
+  valheim: { kind: "native", note: "Use the in-game gamepad controls." },
+  "ark-survival-evolved": { kind: "native", note: "Use the in-game gamepad controls." },
+  "ark-survival-ascended": { kind: "native", note: "Use the in-game gamepad controls." },
+  enshrouded: { kind: "native", note: "Use the in-game gamepad controls." },
+  "7-days-to-die": { kind: "native", note: "Use the in-game gamepad controls." },
   "quake-champions": { kind: "native", note: "Native controller support." },
   holocure: { kind: "native", note: "Native twin-stick and controller mapping." },
   "hurry-curry": {
@@ -1353,7 +1365,9 @@ const NO_CONFIG_NEEDED = {
     note: "GZDoom and Zandronum feature native XInput and DirectInput controller detection with built-in analog sticks and triggers.",
   },
   enlisted: { kind: "native", note: "Native controller support for infantry and vehicles." },
-  "world-of-sea-battle": { kind: "native", note: "Native gamepad steering and broadside firing." },
+  "world-of-sea-battle": { kind: "unknown", note: "Native gamepad coverage is unclear. Use keyboard and mouse or opt into the Windows preview." },
+  wreckage: { kind: "native", note: "Standalone Wreckage includes XInput bindings. Right bumper zooms and left bumper sprints." },
+  "norco-act-one": { kind: "unsupported", note: "The original Act One demo uses a mouse. The full game received its own gamepad update later." },
   "asphalt-legends": { kind: "native", note: "Native arcade gamepad and steering support." },
   marathon: { kind: "native", note: "Aleph One source port binds controllers natively." },
   "marathon-1": { kind: "native", note: "Aleph One source port binds controllers natively." },
@@ -1486,7 +1500,12 @@ function supportsControllerConfig(gameSlug) {
  * One call so a caller has a single branch rather than checking two maps and
  * inferring the third case from both being empty.
  */
-function controllerSupportFor(gameSlug) {
+function controllerSupportFor(gameSlug, editionSlug = null) {
+  if (gameSlug === "minecraft") {
+    return ["bedrock", "minecraft-bedrock"].includes(editionSlug)
+      ? { kind: "native", note: "Minecraft for Windows supports gamepads." }
+      : { kind: "unsupported", note: "Choose Bedrock for native gamepad controls. Vanilla Java uses keyboard and mouse." };
+  }
   if (GAMES[gameSlug]) {
     return {
       kind: "config",

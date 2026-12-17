@@ -13,6 +13,7 @@ import type {
 } from "@/lib/editionTypes";
 import type { HardwareRequirementsBlock } from "@/lib/hardware/types";
 import type { InstallStep } from "@/lib/data/types";
+import { outcastCampaigns } from "./jediOutcastMods";
 import { DEUS_EX_HX_URL } from "@/lib/data/deusExMods";
 import {
   ARENA_GAMEFILES_FILE,
@@ -79,6 +80,24 @@ export type EditionSeed = {
 };
 
 export const editions: EditionSeed[] = [
+  ...outcastCampaigns.map((p, i): EditionSeed => ({
+    gameSlug: "star-wars-jedi-knight-ii", slug: p.slug.slice(4), name: p.title,
+    type: "community", status: "active", visibility: "public", sortOrder: 40+i,
+    isStandalone: false, shortDescription: p.description.split(". ")[0]+".",
+    description: p.description, developerName: p.author, credits: [{name:p.author,role:"Campaign creator",url:p.url}],
+    links: { website:p.url }, platforms:["Windows"], features:["Singleplayer","Story Campaign"],
+    tags:["Singleplayer","Campaign"], releaseYear:p.year, version:p.sha256.slice(0,12),
+    whyWePickedIt: [
+      "The Mainframe hands you a lightsaber problem. Its sequel gives that fight a proper story, with a prologue and an ending to bookend three chapters.",
+      "The carbon freezing chamber gets all the attention. We like that you have to work your way through the guts of Cloud City to get there.",
+      "Kyle without the Force? Try six maps without a lightsaber, either. You start looking at the ammo counter an awful lot more often.",
+    ][i],
+    installMethod:"playbound_installer", installConfig:{playbound_installer:{
+      kind:"locate-then-zip", requiresBaseDir:true, overlayUrl:p.url, overlayFileName:p.slug+".zip",
+      baseExeHint:"jk2sp", exeHint:"^jk2sp[.]exe$", knownExePaths:["jk2sp.exe"],
+      versionLabel:p.sha256.slice(0,12), note:"Install Jedi Outcast first. PlayBound verifies the JKHub archive and sets up a private campaign folder.",
+    }},
+  })),
   {
     gameSlug: "quake-ii-enhanced",
     slug: "original",

@@ -32,6 +32,12 @@ export type ModSeed = {
   platforms?: ("Windows" | "macOS" | "Linux")[];
   installSteps?: InstallStep[];
   faq?: GameFaq[];
+  /**
+   * When the mod joined the catalog (ISO time). Seed mods have no database
+   * createdAt, so without this they sort as the oldest mods and never reach
+   * "Newest Mods" on the home pages. Set it on every new seed batch.
+   */
+  addedAt?: string;
 };
 
 /** Preserve the supplied project copy. Padding is not editorial readiness. */

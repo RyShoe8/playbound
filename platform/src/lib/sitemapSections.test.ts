@@ -14,6 +14,13 @@ describe("sitemap sections", () => {
     expect(index.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
   });
 
+  it("lists a renamed edition once with its latest real change", () => {
+    const url = "https://playbound.club/games/holocure/editions/multiplayer-mod";
+    const xml = renderUrlset([{ url }, { url, lastModified: "2026-10-01" }, { url, lastModified: "2026-09-01" }]);
+    expect(xml.match(/<loc>/g)).toHaveLength(1);
+    expect(xml).toContain("2026-10-01T00:00:00.000Z");
+  });
+
   it("escapes URLs and omits fields that are not set", () => {
     const xml = renderUrlset([
       { url: "https://example.com/a?x=1&y=2", changeFrequency: "weekly", priority: 0.8, lastModified: "2026-10-01" },

@@ -26,7 +26,7 @@ function catalogSaveRule(slug, ctx = {}) {
   // installation just because it shares the same game slug.
   if ((ctx.platform || process.platform) !== "win32" && /\.(exe|com)$/i.test(ctx.executable || "")) return false;
   const fixes = ctx.fixes === undefined ? catalogResolver(slug, ctx) : ctx.fixes;
-  if (!fixes || !Object.prototype.hasOwnProperty.call(fixes, "saves")) return undefined;
+  if (!fixes || !Object.prototype.hasOwnProperty.call(fixes, "saves")) return require("./arcadeContent").arcadeSaveRule(slug, ctx);
   // A missing platform or false is an explicit opt-out, never a legacy fallback.
   return forPlatform(fixes.saves, ctx.platform || process.platform) || false;
 }
@@ -213,15 +213,12 @@ function resolveManagedFbneoSaveDir(c) {
   return path.join(preferredParent, "saves", "fbneo");
 }
 
-/**
- * Games with no local saves to protect.
- *
- * Recorded rather than left absent so nobody adds them later assuming an
- * oversight. In each of these, progress lives on someone else's server: there
- * is nothing on disk that restoring could bring back, and pretending otherwise
- * would be a worse promise than saying nothing.
- */
+/** Explain why a game has no portable save PlayBound can safely back up. */
 const NO_LOCAL_SAVES = {
+  "grid-leader": "Grid Leader reads the bundled high-score table and updates it in memory. Race results do not produce a save file.",
+  "carnage3d": "Carnage3D test_4 starts a fresh scenario. The local configuration and original GTA files are outside save sync.",
+  "sven-co-op": "Sven Co-op has no campaign save or quicksave, even when playing solo. Server plugins can manage their own progress.",
+  "no-more-room-in-hell": "The base game tracks inventory and conditions during a match. Map transitions do not create a resumable local campaign.",
   "asherons-call": "MMORPG character data and inventory are stored server-side on ACEmulator worlds; local data is launcher configs and Decal plugin settings.",
   "wolfenstein-enemy-territory": "Pure multiplayer objective shooter; local data is configs (etconfig.cfg) and demos rather than persistent save games.",
   "team-fortress-2": "Item inventory, loadouts, and stats are stored server-side on Steam / Valve servers; local data is configs, custom HUDs, and demos.",
@@ -244,10 +241,8 @@ const NO_LOCAL_SAVES = {
   warframe: "Account progress is server-side.",
   "villagers-and-heroes": "Account progress is server-side.",
   "asphalt-legends": "Live-service account progress is server-side.",
-  xonotic: "Keeps configs and demos, not save games.",
+  librecorsa: "LibreCorsa stores progress alongside your driver identity key in its browser profile. PlayBound leaves that profile private. Use the in-game export options for your identity key and best laps.",
   unvanquished: "Keeps configs and demos, not save games.",
-  "beyond-all-reason": "Matches are server-side; local data is replays and settings.",
-  "zero-k": "Matches are server-side; local data is replays and settings.",
 };
 
 /**
@@ -308,11 +303,58 @@ function savePathCandidates(value, ctx) {
   if (!value || typeof value !== "object") return [];
   if (value.directory !== undefined) {
     // Luanti's adapter owns the sanitized payload; this is not a file filter.
+    if (value.directory?.requires === "picked-world") return [];
     if (value.directory?.requires === "luanti-worlds") {
       if (Object.keys(value).some(key => !["directory", "notice"].includes(key))) return [];
       return savePathCandidates(value.directory, ctx);
     }
     require("./filteredSaves").validateFilter(value);
+    if (value.directory?.requires === "spring-pairs") {
+      const bar = ctx.slug === "beyond-all-reason";
+      if (value.directory.game !== (bar ? "Beyond All Reason" : "Zero-K") || (!bar && ctx.slug !== "zero-k") || ctx.platform !== "win32" ||
+          ctx.launchArgs.length || !ctx.exeDir || !path.isAbsolute(ctx.exeDir)) return [];
+      const base = path.resolve(ctx.exeDir);
+      const exe = path.join(base, bar ? "Beyond-All-Reason.exe" : "Zero-K.exe");
+      if (ctx.executable && (!path.isAbsolute(ctx.executable) ||
+          path.resolve(ctx.executable).toLowerCase() !== exe.toLowerCase())) return [];
+      try {
+        for (let p = base; ; p = path.dirname(p)) {
+          if (fs.lstatSync(p).isSymbolicLink()) return [];
+          if (path.dirname(p) === p) break;
+        }
+        if (!fs.lstatSync(exe).isFile()) return [];
+        const root = bar ? path.join(base, "data") : base;
+        if (!fs.lstatSync(root).isDirectory()) return [];
+        return [path.join(root, "Saves")];
+      } catch { return []; }
+    }
+    if (value.directory?.requires === "ut99-ladder") {
+      if (ctx.slug !== "unreal-tournament" || ctx.platform !== "win32" ||
+          typeof ctx.installDir !== "string" || !path.isAbsolute(ctx.installDir) || ctx.launchArgs.some(arg =>
+            typeof arg !== "string" || /(?:userini|homedir|ini\s*=|mod\s*=|userdir|configdir|^-ini$)/i.test(arg))) return [];
+      const root = path.resolve(ctx.installDir);
+      const system = path.basename(root).toLowerCase() === "system" ? root : path.join(root, "System");
+      if (ctx.executable && (!path.isAbsolute(ctx.executable) ||
+          path.resolve(ctx.executable).toLowerCase() !== path.join(system, "UnrealTournament.exe").toLowerCase())) return [];
+      if (ctx.actualExeDir && path.resolve(ctx.actualExeDir).toLowerCase() !== system.toLowerCase()) return [];
+      return require("./ut99Ladder").verifiedUt99System(system) ? [system] : [];
+    }
+    if (value.directory?.requires === "sauerbraten-scores") {
+      const roots = {"win32":"%DOCUMENTS%/My Games/Sauerbraten","linux":"%HOME%/.sauerbraten"};
+      if (ctx.slug !== "cube-2-sauerbraten" || !roots[ctx.platform] || roots[ctx.platform] !== value.directory.path ||
+          (ctx.launchArgs || []).some(arg => /^-[qx]/i.test(arg))) return [];
+      return expandPath(value.directory.path, ctx);
+    }
+    if (value.directory?.requires === "xonotic-campaign") {
+      const roots = {
+        "win32": "%SAVEDGAMES%/xonotic/data/data",
+        "linux": "%HOME%/.xonotic/data/data",
+        "darwin": "%HOME%/Library/Application Support/xonotic/data/data"
+      };
+      if (ctx.slug !== "xonotic" || !roots[ctx.platform] || roots[ctx.platform] !== value.directory.path ||
+          (ctx.launchArgs || []).some(arg => /^-(?:userdir|nohome|game|basedir|mygames|savedgames)(?:=|$)/i.test(arg))) return [];
+      return expandPath(value.directory.path, ctx);
+    }
     return savePathCandidates(value.directory, ctx);
   }
   if (value.steamAccount !== undefined) {
@@ -450,7 +492,10 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
   if (rule !== undefined) {
     if (!rule || !rule.verified) return null;
     const c = { ...defaultContext(), ...ctx };
+    if (["spring-pairs", "ut99-ladder"].includes(rule.path?.directory?.requires) &&
+        (rule.include || rule.fallbackPath || (c.launchArgs !== undefined && !Array.isArray(c.launchArgs)))) return null;
     const pathContext = {
+      slug: gameSlug, launchArgs: Array.isArray(c.launchArgs) ? c.launchArgs : [],
       platform: c.platform || process.platform, installDir: c.installDir, exeDir: c.exeDir || c.installDir,
       actualExeDir: c.exeDir,
       executable: c.executable,
@@ -482,6 +527,7 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
     }
     const paths = savePathCandidates(rule.path, pathContext);
     const existing = paths.find(isDirectory);
+    if (rule.path?.directory?.requires === "ut99-ladder") return existing || null;
     if (existing) return existing;
     // XDG configuration chooses the destination before any saves exist. Do not
     // let an existing fallback steal a restore from a configured absolute root.

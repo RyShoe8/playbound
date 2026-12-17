@@ -15,6 +15,7 @@ export function anivStatus(room) {
   try {
     const status = JSON.parse(fs.readFileSync(path.join(room.cwd, "aniv-status.json"), "utf8"));
     if (status.pid !== room.pid || !Number.isFinite(status.updatedAt) || Date.now()-status.updatedAt > 8000 || status.updatedAt > Date.now()+2000) return null;
+    if (room.customerOwned && status.ready && (status.privateRuntime!==true || !Number.isSafeInteger(status.runtimeUid) || status.runtimeUid<=0)) return null;
     return status;
   } catch { return null; }
 }
@@ -53,7 +54,17 @@ export async function retainAnivLogs() {
   if (!Number.isInteger(data?.trimmed) || data.trimmed < 0) throw new Error("Invalid ANEURISM log retention response");
   return data.trimmed;
 }
+// Older helpers only know "run". Never let them start a customer under the shared account.
+export function anivAction(config) {
+  if (config.customerOwned===false) return "run";
+  const limits=config.resourceLimits;
+  if (config.customerOwned!==true || !Number.isInteger(limits?.cpuMillis) ||
+      limits.cpuMillis<250 || limits.cpuMillis>6000 || !Number.isInteger(limits.memoryMiB) ||
+      limits.memoryMiB<256 || limits.memoryMiB>8192) throw new Error("Invalid ANEURISM customer allocation");
+  return "run-customer";
+}
 export function spawnAniv(port, ctx, options) {
+  anivAction(ctx);
   const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "run", String(port), ctx.partyId], {
     ...options, detached: true, stdio: ["pipe", "pipe", "pipe"],
   });
@@ -68,7 +79,7 @@ async function supervise() {
   const directory = anivDirectory(id);
   let input = "";
   for await (const chunk of process.stdin) { input += chunk; if (input.length > 4096) throw new Error("Server settings are too large"); }
-  const helper = spawn("/usr/bin/sudo", ["-n", ANIV_HELPER, "run", slot, id], {stdio:["pipe","pipe","pipe"]});
+  const helper = spawn("/usr/bin/sudo", ["-n", ANIV_HELPER, anivAction(JSON.parse(input)), slot, id], {stdio:["pipe","pipe","pipe"]});
   helper.stdin.end(input);
   let pending = "";
   let stopping = false;

@@ -5,6 +5,12 @@ const { storeControllerRecipe } = require("./storeControllerPack");
 const { compileStoreProfile } = require("./inputEngine/storeProfileTemplates");
 const normalizedTitle = value => String(value || "").replace(/[™®]/g, "").trim().toLowerCase();
 function storeControlProfile(record, slug, editionSlug = null) {
+  // Catalog installs can omit store metadata. Never override a different
+  // store identity or apply these previews to a custom edition.
+  if (!record?.store && !record?.storeId && (!editionSlug || ["base", "official"].includes(editionSlug))) {
+    const steamId = slug === "counter-strike-2" ? "730" : slug === "dayz" ? "221100" : null;
+    if (steamId) record = { store: "steam", storeId: steamId };
+  }
   if (!record) return null;
   const match = index.find(entry => {
     if (record.store === "steam") return entry.steamIds.includes(String(record.storeId));

@@ -376,7 +376,13 @@ export function deriveGameEnhancements(input: {
     out,
     "cloud_saves",
     saveApplies,
-    [`The launcher backs up supported ${game.title} save files after every session. Sign in with a free PlayBound account to upload them and restore them after a reinstall or on another PC.`, ...new Set(saveNotices)].join(" "),
+    [["marble-blast","wings-of-dawn","norco-act-one","resident-evil-containment"].includes(game.slug)
+      ? "Choose your progress in Library > Cloud Saves. Recovery exports a separate copy."
+      : ["poco","minecraft","gemrb","veloren","dont-starve-together"].includes(game.slug)
+      ? "Link one folder in Library > Cloud Saves. Close the game before backing up. Recovery exports a separate folder. Check your cloud storage limit for larger worlds."
+      : game.slug === "castlevania-revamped" || game.slug === "unfortunate-spacemen"
+      ? "Choose a save in Library > Cloud Saves on Windows. PlayBound backs up that file after play and exports a separate copy for recovery."
+      : `The launcher backs up supported ${game.title} save files after every session. Sign in with a free PlayBound account to upload them and restore them after a reinstall or on another PC.`, ...new Set(saveNotices)].join(" "),
     savePlatforms.length ? { platforms: savePlatforms } : {}
   );
 

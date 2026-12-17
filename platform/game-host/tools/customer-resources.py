@@ -14,6 +14,10 @@ import sys
 import time
 
 PROFILES = {
+    'openspades': (1, 1024 ** 3, 128),
+    'unreal-tournament': (1, 1024 ** 3, 128),
+    'fistful-of-frags': (1, 1024 ** 3, 128),
+    'no-more-room-in-hell': (1, 1024 ** 3, 128),
     'arma-cold-war-assault-remastered': (1, 1024 ** 3, 128),
     'teeworlds': (1, 1024 ** 3, 128),
     'bzflag': (1, 1024 ** 3, 128),
@@ -21,6 +25,7 @@ PROFILES = {
     'openttd': (1, 1024 ** 3, 128),
     'luanti': (2, 2 * 1024 ** 3, 128),
     'openarena': (1, 1024 ** 3, 128),
+    'star-wars-jedi-knight-ii': (1, 1024 ** 3, 128),
     'battle-for-wesnoth': (1, 1024 ** 3, 128),
     'supertuxkart': (1, 1024 ** 3, 128),
     '0-ad': (2, 2 * 1024 ** 3, 128),

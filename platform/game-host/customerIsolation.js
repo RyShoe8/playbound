@@ -12,6 +12,7 @@ import { identityMigrationMetadata } from "./customerMigration.js";
 import { NATIVE_PACKAGE_PROFILES, verifyNativePackageInstallation } from "./nativePackageUpdates.js";
 
 export { CUSTOMER_IDENTITY_GAMES } from "./customerIdentityProfiles.js";
+import { managedGames, managedConfig } from "./managedRooms.js";
 import { CUSTOMER_IDENTITY_GAMES, supportsCustomerIdentity } from "./customerIdentityProfiles.js";
 export const TEEWORLDS_ISOLATION = "teeworlds-bwrap-v1";
 export const CUSTOMER_ISOLATION_GAMES = Object.freeze(["teeworlds", "bzflag", "hedgewars", "openttd", "luanti"]);
@@ -37,7 +38,7 @@ function unlinkedAncestors(filename) {
 function freshIdentityCandidate(id, home, game = "re-volt-rvgl") {
   if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host") return false;
   const exists = (filename) => { try { fs.lstatSync(filename); return true; } catch (error) { if (error.code === "ENOENT") return false; throw error; } };
-  return !exists(path.join(home, game === CWR_SLUG ? "arma-cwr-servers" : "rvgl-servers", `pb-${id}`)) &&
+  return !exists(path.join(home, (managedGames.includes(game) || game === "star-wars-jedi-knight-ii") ? game+"-servers" : game === CWR_SLUG ? "arma-cwr-servers" : "rvgl-servers", `pb-${id}`)) &&
     !exists(path.join("/var/lib/playbound-customer-runtime", id));
 }
 
@@ -45,7 +46,7 @@ export function validateCustomerPreparation({ gameSlug, customerOwned, community
   if (customerOwned && (supportsCustomerIdentity(gameSlug) && !CUSTOMER_ISOLATION_GAMES.includes(gameSlug)) && identityProfile) {
     if (identityProfile !== `${gameSlug}-unix-v1` ||
         (identityMigrationMetadata(id,home)?.identityProfile !== identityProfile &&
-         !(["re-volt-rvgl", CWR_SLUG].includes(gameSlug) && freshIdentityCandidate(id, home, gameSlug)))) throw new Error("Customer identity migration is not ready");
+         !([...managedGames,"star-wars-jedi-knight-ii","re-volt-rvgl", CWR_SLUG].includes(gameSlug) && freshIdentityCandidate(id, home, gameSlug)))) throw new Error("Customer identity migration is not ready");
     return;
   }
   if (!customerOwned || !CUSTOMER_ISOLATION_GAMES.includes(gameSlug)) return;
@@ -310,6 +311,27 @@ export function redEclipseIdentityConfiguration({ communityServerId: id, binary,
 }
 
 function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, home, resourceLimits, identityProfile, settings, startupPort, serverName, rconPassword, editionSlug, mod }) {
+  if (managedGames.includes(gameSlug)) {
+    const config=managedConfig(gameSlug,startupPort,{identityProfile, settings, name:serverName, rconPassword,
+      managed:true, customerOwned:true, editionSlug, mod},binary,args);
+    return {profile:gameSlug+"-bwrap-v1", resourceLimits,identityProfile,
+      identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(config)},
+      binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
+  }
+  if (gameSlug === "star-wars-jedi-knight-ii") {
+    if (identityProfile !== gameSlug+"-unix-v1" || binary !== "/opt/playbound-host/games/"+gameSlug+"/linux-amd64/jk2mvded" ||
+        !Number.isInteger(startupPort) || startupPort<28070 || startupPort>28089 || mod ||
+        (editionSlug && !["base","official","jk2mv"].includes(editionSlug)) ||
+        !/^[A-Za-z0-9_-]{24,64}$/.test(rconPassword || "")) throw Error("Invalid Outcast identity contract");
+    const s=settings || {};
+    const config={name:String(serverName||"PlayBound").replace(/[^a-zA-Z0-9 ._-]/g,"").slice(0,48)||"PlayBound",
+      rconPassword, map:s.map??"ffa_bespin", maxPlayers:s.maxPlayers??s.sv_maxclients??12,
+      g_gametype:s.g_gametype??0,fraglimit:s.fraglimit??20,timelimit:s.timelimit??0,
+      capturelimit:s.capturelimit??8,g_friendlyFire:s.g_friendlyFire??false};
+    return {profile:gameSlug+"-bwrap-v1", resourceLimits,identityProfile,
+      identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(config)},
+      binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
+  }
   if (gameSlug === "red-eclipse") {
     if (identityProfile !== "red-eclipse-unix-v1" || identityMigrationMetadata(id, home)?.identityProfile !== identityProfile) throw new Error("Red Eclipse migration is required");
     const configuration = redEclipseIdentityConfiguration({ communityServerId: id, binary, args, home, settings, startupPort, serverName });

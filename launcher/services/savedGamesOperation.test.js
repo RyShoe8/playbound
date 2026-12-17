@@ -32,3 +32,26 @@ test("Saved Games redirection during restore staging fails before live mutation"
   current = null;
   await assert.rejects(operations.snapshot("example"), /Cannot resolve/);
 });
+
+test("an unresolvable Saved Games folder still lists history but blocks backups", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-knownfolder-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const live = path.join(root, "live");
+  fs.mkdirSync(path.join(live, "Example"), { recursive: true });
+  fs.writeFileSync(path.join(live, "Example/slot.sav"), "data");
+  let current = live;
+  t.mock.method(known, "windowsSavedGames", () => {
+    if (!current) throw Object.assign(new Error("Cannot resolve Windows Saved Games folder"), { code: "SAVED_GAMES_UNKNOWN" });
+    return current;
+  });
+  const contextFor = () => ({ platform: "win32", fixes: { saves: { win32: { path: { directory: "%SAVEDGAMES%/Example", files: ["*.sav"] }, verified: "synthetic" } } } });
+  const operations = createSaveOperations({ saveData: createSaveData({ snapshotRoot: path.join(root, "history") }), cloudSaves: {}, contextFor, loadSettings: () => ({}), saveSettings() {} });
+  const snapshot = await operations.snapshot("example");
+  current = null;
+  const listed = await operations.list("example");
+  assert.equal(listed.saveDirUnknown, true);
+  assert.equal(listed.saveDir, null);
+  assert.deepEqual(listed.snapshots.map(s => s.id), [snapshot.id]);
+  await assert.rejects(operations.snapshot("example"), /Cannot resolve/);
+  await assert.rejects(operations.restore("example", "official", snapshot.id), /Cannot resolve/);
+});

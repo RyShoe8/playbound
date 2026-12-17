@@ -1,3 +1,4 @@
+import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
 import { PLAY_END_MATCH } from "./admin/gameplayEvents";
 /**
  * Shared live-activity snapshots for public UI.
@@ -15,6 +16,8 @@ import { getPlayerCountForGame, hasServerProvider, listServersForGame } from "@/
 import { listAllJoinableCommunityServers } from "@/lib/communityHosting/discovery";
 import type { GameServer } from "@/lib/servers/types";
 import { fetchHoloCurePlayers } from "@/lib/servers/providers/steam-concurrent";
+import Presence from "./models/Presence";
+import { launcherCountPipeline, mergeLauncherCounts } from "./launcherCounts";
 import dbConnect from "@/lib/db";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import EditionModel from "@/lib/models/Edition";
@@ -24,6 +27,25 @@ import { createSingleFlight } from "@/lib/singleFlight";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 
 const singleFlight = createSingleFlight();
+
+type LauncherCount = { _id: string; players: number };
+const cachedLauncherCounts = unstable_cache(
+  () => refreshOnce("launcher-counts", async () => {
+    await dbConnect();
+    return Presence.aggregate<LauncherCount>(launcherCountPipeline(Date.now())).exec();
+  }),
+  ["launcher-counts-v1"],
+  { revalidate: 60 }
+);
+
+async function launcherCounts(): Promise<LauncherCount[]> {
+  try {
+    return await cachedLauncherCounts();
+  } catch {
+    // A heartbeat outage must not take server and telemetry counts offline.
+    return [];
+  }
+}
 
 /*
  * A background refresh can outlive a Vercel freeze: the pool's wait expires on
@@ -106,6 +128,7 @@ export type CatalogLiveStats = {
 };
 
 export type EntityLiveStats = {
+  launcherPlayers?: number;
   playingNow: number;
   multiplayerPlayers: number;
   platformPlayers: number;
@@ -420,7 +443,7 @@ export async function countActivePlatformPlayersByGame(): Promise<Map<string, nu
     }
   }
 
-  return counts;
+  return mergeLauncherCounts(counts, await launcherCounts());
 }
 
 async function countPlayersThisMonth(scope: Scope = {}): Promise<number> {
@@ -462,7 +485,7 @@ async function computeCatalogLiveStats(): Promise<CatalogLiveStats> {
   // serverless Mongo pool during cold cache refreshes.
   const hostedSnapshot = listAllJoinableCommunityServers(games);
   const multiplayer = games.filter(
-    (g) => g.launchMethods.includes("server") || hasServerProvider(g.slug)
+    (g) => g.launchMethods.includes("server") || hasServerProvider(g.slug) || hasHostedOccupancy(g.slug)
   );
 
   const [settled, platformByGame, editionCountBySlug, externalEntries] = await Promise.all([
@@ -581,16 +604,20 @@ async function countGameInstalls(gameSlug: string): Promise<{ month: number; all
 
 async function computeGameLiveStats(slug: string): Promise<EntityLiveStats> {
   const extFn = EXTERNAL_CONCURRENT_PROVIDERS[slug];
-  const [mp, platformPlayers, playersThisMonth, installs, externalPlayers] = await Promise.all([
+  const [mp, recentPlayers, playersThisMonth, installs, externalPlayers, playing] = await Promise.all([
     multiplayerForGame(slug),
     countActivePlatformPlayers({ gameSlug: slug }),
     countPlayersThisMonth({ gameSlug: slug }),
     countGameInstalls(slug),
     extFn ? withTimeout(extFn(), MULTIPLAYER_FANOUT_MS, 0) : Promise.resolve(0),
+    launcherCounts(),
   ]);
+  const launcherPlayers = playing.find(row => row._id === slug)?.players ?? 0;
+  const platformPlayers = Math.max(recentPlayers, launcherPlayers);
   const asOf = new Date().toISOString();
   const totalLive = mp.players + platformPlayers + externalPlayers;
   return {
+    launcherPlayers,
     multiplayerPlayers: mp.players,
     platformPlayers: platformPlayers + externalPlayers,
     playingNow: totalLive,

@@ -299,6 +299,10 @@ describe("coverage of the games PlayBound hosts", () => {
    * to write is what this catches.
    */
   const READY_BUT_NOT_HOSTED: Record<string, string> = {
+    "unreal-tournament": "Private UT99 staging only. Pending tenant isolation.",
+    openspades: "Private Piqueserver only. Not enrolled for customer hosting.",
+    "fistful-of-frags": "Loopback-only Source staging until tenant isolation and public joins pass.",
+    "no-more-room-in-hell": "Loopback-only Source staging until tenant isolation and public joins pass.",
     "zero-k":
       "Assessed and found to have nothing a server can change — battles are configured in Zero-K's lobby. The profile records that; PlayBound stopped provisioning Zero-K rooms once it turned out spring-dedicated takes a start script rather than the flags the recipe passed.",
     "re-volt-rvgl":

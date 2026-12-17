@@ -73,6 +73,7 @@ export const gameControlsSchema = z
   .object({
     schemes: z.array(controlSchemeBlockSchema).max(CONTROL_SCHEMES.length).default([]),
     notes: optionalText(800),
+    unlistedControllerSource: z.string().url().max(500).startsWith("https://").optional(),
   })
   .superRefine((val, ctx) => {
     const seen = new Set<string>();

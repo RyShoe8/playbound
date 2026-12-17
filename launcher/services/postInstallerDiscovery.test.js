@@ -86,6 +86,11 @@ function pollHarness() {
   let resolveSearch;
   const registered = [];
   const context = {
+    app: {}, shell: {},
+    baseballNine: {
+      applies: (slug, game) => require("./baseballNine").applies(slug, game, "win32"),
+      discover: () => new Promise(resolve => { resolveSearch = resolve; }),
+    },
     installerPollGeneration: 0, installerPollSlug: null, installerPollOnComplete: null,
     stopInstallerPoll() { context.installerPollGeneration++; context.installerPollSlug = null; context.installerPollOnComplete = null; },
     stopExeScan() {}, markPendingInstall() {}, isDarkModSlug: () => false,
@@ -99,6 +104,19 @@ function pollHarness() {
   vm.createContext(context);
   vm.runInContext(source.slice(begin, end), context);
   return { context, registered, resolve: (value) => resolveSearch(value) };
+}
+for (const cancel of [false, true]) {
+  test("Google Play shortcut discovery respects install cancellation: " + cancel, async () => {
+    const h = pollHarness();
+    h.context.discoverPostInstallerExecutable = () => assert.fail("Google Play must not scan generic executables");
+    const game = {slug:"baseball-9", kind:"external", url:require("./baseballNine").store};
+    h.context.startInstallerPoll(game.slug, game, "google-play-game");
+    if (cancel) h.context.stopInstallerPoll();
+    h.resolve("C:/Desktop/BASEBALL 9.url");
+    await new Promise(setImmediate);
+    assert.equal(h.registered.length, cancel ? 0 : 1);
+    if (!cancel) assert.equal(h.registered[0][3], "google-play-game");
+  });
 }
 test("an asynchronous discovery result after cancellation cannot resurrect an install", async () => {
   const h = pollHarness();

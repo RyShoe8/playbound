@@ -49,9 +49,9 @@ export function readyPublishedHostableCatalog(
   const storedKeys = new Set(stored.map((profile) => profile.key));
   const eligibleEditions = editions.filter((edition) => allowed.has(edition.gameSlug) &&
     readySlugs.has(getPartyHostableGame(edition.gameSlug, edition.slug)?.slug || edition.gameSlug) &&
-    (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced"].includes(edition.gameSlug) || Boolean(getPartyHostableGame(edition.gameSlug, edition.slug))) &&
+    (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced", "star-wars-jedi-knight-ii"].includes(edition.gameSlug) || Boolean(getPartyHostableGame(edition.gameSlug, edition.slug))) &&
     !edition.isDefault && edition.slug !== "official" && edition.slug !== "base" &&
-    (edition.features?.includes("Dedicated Servers") || storedKeys.has(`${edition.gameSlug}:${edition.slug}`) || (edition.gameSlug === "openra" && OPENRA_HOSTED_EDITIONS.has(edition.slug)) || (edition.gameSlug === "rimworld" && edition.slug === "rimworld-together") || (edition.gameSlug === "deus-ex-goty-edition" && ["hx-coop", "playbound-hx-coop"].includes(edition.slug)) || (edition.gameSlug === "soldier-of-fortune-platinum-edition" && edition.slug === "openmerc")));
+    ((edition.gameSlug === "star-wars-jedi-knight-ii" && edition.slug === "jk2mv") || edition.features?.includes("Dedicated Servers") || storedKeys.has(`${edition.gameSlug}:${edition.slug}`) || (edition.gameSlug === "openra" && OPENRA_HOSTED_EDITIONS.has(edition.slug)) || (edition.gameSlug === "rimworld" && edition.slug === "rimworld-together") || (edition.gameSlug === "deus-ex-goty-edition" && ["hx-coop", "playbound-hx-coop"].includes(edition.slug)) || (edition.gameSlug === "soldier-of-fortune-platinum-edition" && edition.slug === "openmerc")));
   return { games: eligibleGames, editions: eligibleEditions };
 }
 export type ProfileStub = {
@@ -75,7 +75,7 @@ export function hostableProfileStubs(stored: StoredProfileRef[], editions: Editi
   for (const slug of slugs) {
     if (!["rimworld", "deus-ex-goty-edition", "quake-ii-enhanced"].includes(slug)) add(slug, null);
     // "official"/"base" editions are the base game, already added above.
-    for (const edition of editions) if (edition.gameSlug === slug && edition.slug !== "official" && edition.slug !== "base" && (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced"].includes(slug) || getPartyHostableGame(slug, edition.slug))) add(slug, edition.slug);
+    for (const edition of editions) if (edition.gameSlug === slug && edition.slug !== "official" && edition.slug !== "base" && (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced", "star-wars-jedi-knight-ii"].includes(slug) || getPartyHostableGame(slug, edition.slug))) add(slug, edition.slug);
   }
   return stubs;
 }

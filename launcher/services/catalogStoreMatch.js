@@ -41,6 +41,7 @@ function withoutThe(key) {
 function catalogTitleKeys(entry, extra = {}) {
   const keys = new Set();
   const names = [entry?.title, ...(entry?.registryTitles || []), ...(extra.storeFolderNames || [])];
+  if (entry?.slug === "star-wars-jedi-knight-ii") names.push("Star Wars: Jedi Knight II - Jedi Outcast");
   for (const name of names) {
     const key = norm(name);
     // Short keys are not distinctive enough to claim an install with.
@@ -58,7 +59,12 @@ function catalogTitleKeys(entry, extra = {}) {
  */
 function storeRecordMatchesEntry(entry, record, extra = {}) {
   if (!entry || !record) return false;
+  if (record.store === "gog" && record.storeId && /^\d{8,12}$/.test(entry.gogPresenceId)) {
+    return String(record.storeId) === String(entry.gogPresenceId);
+  }
   if (record.store === "steam" && extra.steamAppId && String(record.storeId) === String(extra.steamAppId)) return true;
+  if (entry.slug === "star-wars-jedi-knight-ii" && record.store === "gog" && record.storeId)
+    return String(record.storeId) === "1428935917";
   const keys = catalogTitleKeys(entry, extra);
   if (!keys.size) return false;
   const candidates = [record.title, record.dir && path.basename(String(record.dir).replace(/[\\/]+$/, ""))];

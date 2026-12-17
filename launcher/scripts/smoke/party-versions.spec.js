@@ -14,6 +14,8 @@ for (const mode of ['matched', 'still-different', 'sync-failed']) {
       if (process.platform === 'linux' && process.env.CI) args.push('--no-sandbox');
       application = await _electron.launch({ args, env });
       const page = await application.firstWindow();
+      // Bootstrap navigates to Home. Wait for the catalog before changing views.
+      await expect(page.locator('#home-newest-grid')).toContainText('Smoke Fixture Game');
       await page.locator('[data-view="friends"]').click();
       const versions = page.locator('.party-sync-versions');
       await expect(versions).toContainText('Fixture Mod 1.0 (host 2.0)');
@@ -34,12 +36,13 @@ for (const mode of ['matched', 'still-different', 'sync-failed']) {
       }
       const events = fs.readFileSync(path.join(root, 'party-version-events.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
       const install = events.findIndex(e => e.event === 'install');
-      const sync = events.findIndex(e => e.event === 'sync-start');
+      // Startup can sync the library too. Check the sync triggered after installing.
+      const sync = events.findIndex((e, i) => i > install && e.event === 'sync-start');
       expect(install).toBeGreaterThanOrEqual(0);
       expect(sync).toBeGreaterThan(install);
       expect(events[sync].installed).toBe(true);
       if (mode !== 'sync-failed') {
-        const finish = events.findIndex(e => e.event === 'sync-finished');
+        const finish = events.findIndex((e, i) => i > sync && e.event === 'sync-finished' && e.published);
         expect(finish).toBeGreaterThan(sync);
         expect(events.slice(finish + 1).some(e => e.event === 'party-read' && e.published)).toBe(true);
       }

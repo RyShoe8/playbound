@@ -745,10 +745,15 @@ export function queryTes3mp(room) {
 /* â”€â”€ Dispatch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
 const QUAKE3_GAMES = new Set([
-  "xonotic", "openarena", "wolfenstein-enemy-territory", "unvanquished", "medal-of-honor-allied-assault",
+  "xonotic", "openarena", "star-wars-jedi-knight-ii", "wolfenstein-enemy-territory", "unvanquished", "medal-of-honor-allied-assault",
 ]);
 // Unturned's first UDP port is its server-list query port (the next port is
 // gameplay). It responds to Steam server queries despite not being a Source game.
+import { sendRoomRcon } from "./rcon.js";
+import { tournamentOccupancy } from "./ut99.js";
+import { openSpadesOccupancy } from "./openSpades.js";
+import { parseSourcePlayers } from "./sourceRooms.js";
+
 const A2S_GAMES = new Set(["arma-3", "counter-strike-2", "counter-strike-source", "team-fortress-2", "unturned", "goldeneye-source", "open-fortress", "core-keeper"]);
 // TCP games with no usable query protocol: counted by established connections.
 const TCP_CLIENT_GAMES = new Set(["freeciv", "battle-for-wesnoth", "triplea", "hedgewars", "warzone-2100", "ysoccer", "terraria"]);
@@ -758,7 +763,7 @@ export const LOCAL_QUERY_GAMES = new Set([
   "minecraft-java", "minecraft-bedrock", "minecraft", "7-days-to-die", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse",
   "deus-ex-goty-edition",
   "soldier-of-fortune-platinum-edition",
-  ...QUAKE3_GAMES, ...A2S_GAMES, "mindustry", "assaultcube", "space-station-14", "morrowind",
+  ...QUAKE3_GAMES, ...A2S_GAMES, "unreal-tournament", "openspades", "fistful-of-frags", "no-more-room-in-hell", "mindustry", "assaultcube", "space-station-14", "morrowind",
   "openttd", "bzflag", "teeworlds", "veloren", "supertuxkart", "flightgear", "freedoom", "bombsquad",
   ...TCP_CLIENT_GAMES,
   "rimworld-together",
@@ -835,6 +840,16 @@ export async function queryRoomOccupancy(room) {
   if (slug === "rimworld-together") {
     const snapshot = await rimworldOccupancy(room);
     return snapshot ? { players: snapshot.players.length, maxPlayers: snapshot.maxPlayers, bots: 0 } : null;
+  }
+  if (slug === "unreal-tournament") return tournamentOccupancy(room.port);
+  if (slug === "openspades") return openSpadesOccupancy(room.port);
+  if (slug === "fistful-of-frags" || slug === "no-more-room-in-hell") {
+    // Private Source rooms can ignore loopback A2S queries.
+    if (room.rcon === "source" && room.rconPassword) {
+      const counts = await sendRoomRcon(room, "status").then(parseSourcePlayers).catch(() => null);
+      if (counts) return counts;
+    }
+    return queryA2sOccupancy(room.port, { anyApp: true });
   }
   if (A2S_GAMES.has(slug)) {
     const anyApp = slug !== "counter-strike-2";

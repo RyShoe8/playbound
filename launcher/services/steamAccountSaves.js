@@ -139,8 +139,11 @@ function resolveSteamAccountSave(binding, descriptor, context = {}) {
   const platform = context.platform || process.platform;
   if (!binding || platform !== "win32" || !validAppId(appId)) return null;
   if (location) {
+    const localPath = appId === "1623730" ? "Pal/Saved/SaveGames"
+      : appId === "526870" ? "FactoryGame/Saved/SaveGames" : null;
+    const allowLocal = location.root === "local-app-data" && localPath && location.path === localPath;
     if (Object.keys(descriptor).sort().join(",") !== "appId,location" ||
-        Object.keys(location).sort().join(",") !== "path,root" || location.root !== "local-low" ||
+        Object.keys(location).sort().join(",") !== "path,root" || (location.root !== "local-low" && !allowLocal) ||
         typeof location.path !== "string" || location.path.length > 250 ||
         !location.path.split("/").every(p => /^[A-Za-z0-9][A-Za-z0-9 _-]*$/.test(p) && !p.endsWith(" "))) return null;
   } else if (!validChild(child)) return null;
@@ -153,7 +156,11 @@ function resolveSteamAccountSave(binding, descriptor, context = {}) {
     // Only the captured account's exact SteamID64 child, never a wildcard or
     // legacy unowned directory. Unknown selectors fail closed in older clients.
     const steamId64 = String(INDIVIDUAL_BASE + BigInt(current.accountId));
-    directory = path.join(home, "AppData", "LocalLow", ...location.path.split("/"), steamId64);
+    const parent = location.root === "local-app-data"
+      ? context.localAppData ?? context.roots?.LOCALAPPDATA ?? process.env.LOCALAPPDATA
+      : path.join(home, "AppData", "LocalLow");
+    if (typeof parent !== "string" || !path.isAbsolute(parent) || parent.includes("\0")) return null;
+    directory = path.join(parent, ...location.path.split("/"), steamId64);
   } else {
     directory = path.join(current.steamRoot, "userdata", current.accountId, appId, ...child.split("/"));
   }

@@ -1,3 +1,5 @@
+import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
+import { activityTotals } from "./populationSummary";
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 import { fetchSrb2Servers, fetchSrb2PlayerCount, fetchSrb2KartServers, fetchSrb2KartPlayerCount } from "./providers/srb2";
@@ -24,6 +26,7 @@ import {
   fetchHorizonXiPlayerCount,
   fetchHorizonXiServers,
 } from "./providers/horizonxi";
+import { fetchSteamServerList } from "./providers/steam-server-list";
 import { fetchTeamFortress2Servers } from "./providers/team-fortress-2";
 import { fetchSpaceStation14Servers } from "./providers/space-station-14";
 import { fetchStarCraftServers } from "./providers/starcraft";
@@ -40,6 +43,7 @@ import {
 } from "./providers/openmohaa";
 import {
   fetchSteamConcurrentPlayers,
+  fetchSupremeCommanderGoldPlayers,
   fetchTombRaider123Players,
   fetchVillagersAndHeroesPlayers,
   fetchAsphaltLegendsUnitePlayers,
@@ -199,6 +203,19 @@ const providers: Record<string, ServerProvider> = {
   "team-fortress-2": {
     slug: "team-fortress-2",
     fetchServers: fetchTeamFortress2Servers,
+  },
+  // Steam lists game AppIDs here, not the dedicated server depot IDs.
+  "fistful-of-frags": {
+    slug: "fistful-of-frags",
+    fetchServers: () => fetchSteamServerList({ appId: 265630, label: "Fistful of Frags", defaultGameDir: "fof", includeConcurrentTotal: true }),
+  },
+  "no-more-room-in-hell": {
+    slug: "no-more-room-in-hell",
+    fetchServers: () => fetchSteamServerList({ appId: 224260, label: "No More Room in Hell", defaultGameDir: "nmrih", includeConcurrentTotal: true }),
+  },
+  "counter-strike-source": {
+    slug: "counter-strike-source",
+    fetchServers: () => fetchSteamServerList({ appId: 240, label: "Counter-Strike: Source", defaultGameDir: "cstrike", includeConcurrentTotal: true }),
   },
   // Steam concurrent only
   "villagers-and-heroes": {
@@ -423,6 +440,10 @@ const providers: Record<string, ServerProvider> = {
   // Newly catalogued commercial classics. These are exact Steam App IDs, so
   // the rows are labelled Steam-only and are never presented as the whole
   // cross-store population. See docs/player-counts.md.
+  "supreme-commander-gold-edition": {
+    slug: "supreme-commander-gold-edition",
+    fetchServers: fetchSupremeCommanderGoldPlayers,
+  },
   "stronghold-crusader-hd": {
     slug: "stronghold-crusader-hd",
     fetchServers: () =>
@@ -597,9 +618,7 @@ async function loadSnapshot(slug: string): Promise<SnapshotRow | null> {
   });
 }
 
-function sumServers(servers: readonly GameServer[]): Totals {
-  return { players: servers.reduce((sum, s) => sum + (Number(s.players) || 0), 0), servers: servers.length };
-}
+
 
 /**
  * Fetch one provider live and store the result. Only the cron calls this: a
@@ -620,7 +639,7 @@ export async function refreshServerListSnapshot(slug: string): Promise<{ slug: s
     const stored = servers.slice(0, MAX_SERVERS * 5);
     await ServerListSnapshot.updateOne(
       { slug },
-      { $set: { servers: stored, playerCount, totals: playerCount ?? sumServers(servers), error: null, fetchedAt, okAt: fetchedAt } },
+      { $set: { servers: stored, playerCount, totals: playerCount ?? activityTotals(servers), error: null, fetchedAt, okAt: fetchedAt } },
       { upsert: true }
     );
     return { slug, ok: true, servers: servers.length };
@@ -716,7 +735,13 @@ export async function getPlayerCountForGame(
 ): Promise<{ players: number; servers: number }> {
   await ensureCatalogIntegrations();
   const provider = providerFor(slug);
-  if (!provider) return { players: 0, servers: 0 };
+  if (!provider) {
+    if (!hasHostedOccupancy(slug)) return { players: 0, servers: 0 };
+    // Discovery applies public visibility and community enablement. Reuse
+    // the caller's batch (including an empty batch) without another poll.
+    const rooms = await listServersForGame(slug, hostedSnapshot);
+    return activityTotals(rooms.servers);
+  }
   const summary = await loadSummaries().then(rows => rows.get(slug)).catch(() => undefined);
   if (summary?.playerCount) return summary.playerCount;
   const hosted = hostedSnapshot
@@ -725,8 +750,5 @@ export async function getPlayerCountForGame(
   if (summary?.totals && hosted.length === 0) return summary.totals;
   const result = await listServersForGame(slug, hosted);
   const servers = result.servers ?? [];
-  return {
-    players: servers.reduce((sum, s) => sum + (Number(s.players) || 0), 0),
-    servers: servers.length,
-  };
+  return activityTotals(servers);
 }

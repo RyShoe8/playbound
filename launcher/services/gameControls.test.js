@@ -8,6 +8,26 @@ const {
   resolveControlsForGame,
 } = require("./gameControls");
 
+test("offline HUD prompts stay scoped to the documented slots and player", () => {
+  const [tools] = getGameControls("fountains").schemes;
+  assert.deepEqual(tools.bindings.map(b => b.input), ["L1", "R1", "D-pad Left / Right"]);
+  const [pilot] = getGameControls("2045-drone-aces").schemes;
+  assert.match(pilot.notes, /Player two/);
+  assert.deepEqual(pilot.bindings.map(b => [b.action, b.input]), [["Evade", "B"], ["Nova", "Y"]]);
+  for (const entry of [tools, pilot]) {
+    assert.equal(entry.scheme, "controller");
+    assert.ok(entry.sourceUrl);
+  }
+});
+
+test("offline controls keep the difference between a partial pad layout and keyboard-only documentation", () => {
+  for (const slug of ["monday-night-combat", "verde-station", "double-dragon-trilogy", "umamusume-pretty-derby", "tribes-games"]) {
+    assert.ok(getGameControls(slug).schemes.some(s => s.bindings.length && s.sourceUrl));
+  }
+  assert.match(getGameControls("meteorite").schemes.find(s => s.scheme === "controller").notes, /Partial/);
+  assert.match(getGameControls("marble-blast").schemes.find(s => s.scheme === "controller").notes, /enableJoystick/);
+});
+
 test("resolves curated controls for known games", () => {
   const tmnt = getGameControls("tmnt-rescue-palooza");
   assert.ok(tmnt, "TMNT controls must exist");

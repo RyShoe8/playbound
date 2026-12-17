@@ -11,6 +11,56 @@ import {
  * Used by seed:launcher-install and as fallback when Mongo has no recipe yet.
  */
 export const launcherInstallBySlug: Record<string, LauncherInstall> = {
+  openage: {
+    enabled:true, kind:"external",
+    url:"https://github.com/SFTtech/openage/blob/v0.6.0/doc/building.md",
+    note:"Engine preview. Compile openage, convert supported Age of Empires assets and complete the first run. Use Locate to select your project folder.",
+  },
+  "cube-2-sauerbraten": {
+    "enabled": true,
+    "kind": "direct-installer",
+    "url": "https://sourceforge.net/projects/sauerbraten/files/sauerbraten/2020_11_29/sauerbraten_2020_12_21_windows.exe/download",
+    "fileName": "sauerbraten_2020_12_21_windows.exe",
+    "exeHint": "sauerbraten.exe",
+    "knownExePaths": [
+      "%PROGRAMFILES%\\Sauerbraten\\bin64\\sauerbraten.exe",
+      "%PROGRAMFILES(X86)%\\Sauerbraten\\bin64\\sauerbraten.exe",
+      "sauerbraten.exe"
+    ],
+    "registryTitles": [
+      "Sauerbraten"
+    ]
+  },
+  "glest-and-glest-advanced-engine": {
+    "enabled": true,
+    "kind": "direct-installer",
+    "url": "https://sourceforge.net/projects/glest/files/glest%20installer%20win32/3.2.2/glest_3.2.2.exe/download",
+    "fileName": "glest_3.2.2.exe",
+    "exeHint": "glest.exe",
+    "knownExePaths": [
+      "%PROGRAMFILES%\\Glest_3.2.2\\glest.exe",
+      "%PROGRAMFILES(X86)%\\Glest_3.2.2\\glest.exe",
+      "glest.exe"
+    ],
+    "registryTitles": [
+      "Glest"
+    ]
+  },
+  "megaglest": {
+    "enabled": true,
+    "kind": "direct-installer",
+    "url": "https://github.com/MegaGlest/megaglest-source/releases/download/3.13.0/MegaGlest-Installer-3.13.0_windows_64bit.exe",
+    "fileName": "MegaGlest-Installer-3.13.0_windows_64bit.exe",
+    "exeHint": "megaglest.exe",
+    "knownExePaths": [
+      "%PROGRAMFILES%\\MegaGlest\\megaglest.exe",
+      "%PROGRAMFILES(X86)%\\MegaGlest\\megaglest.exe",
+      "megaglest.exe"
+    ],
+    "registryTitles": [
+      "MegaGlest"
+    ]
+  },
   "shadow-warrior-classic-complete": {
     enabled: true,
     kind: "external",

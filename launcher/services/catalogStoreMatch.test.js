@@ -13,6 +13,12 @@ test("a store install matches its catalog game by title, ignoring case, punctuat
   assert.ok(storeRecordMatchesEntry(zelda, { title: "Legend of Zelda Mystery of Solarus DX" }));
 });
 
+test("the NORCO full game cannot claim Act One via its GOG folder or title", () => {
+  const game = { title: "NORCO Act One", gogPresenceId: "1882498589" };
+  assert.ok(storeRecordMatchesEntry(game, { store: "gog", storeId: 1882498589, title: "NORCO" }));
+  assert.equal(storeRecordMatchesEntry(game, { store: "gog", storeId: 1234567890, title: game.title }), false);
+});
+
 test("sequels, prefixes and short names never claim an install", () => {
   const thief = { slug: "thief-gold", title: "Thief Gold" };
   assert.equal(storeRecordMatchesEntry(thief, { store: "gog", title: "Thief II: The Metal Age", dir: "C:/GOG Games/Thief 2" }), false);

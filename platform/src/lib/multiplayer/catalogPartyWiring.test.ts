@@ -1,10 +1,41 @@
 import { describe, expect, it } from "vitest";
 import { getMultiplayerAdapter, getVirtualLanConfig, getOfficialPartySteps } from "./adapters";
 import { couchOnlyGameSlugs, hostModesFor, resolvedHostMode } from "./hostModes";
-import { COUCH_PARTY_SLUGS } from "./partyAdapterSlugs";
+import { COUCH_PARTY_SLUGS, guidedPartySlugs, isPartyAdapterSlug } from "./partyAdapterSlugs";
 import { partyMaxPlayersBySlug } from "@/lib/data/partyMaxPlayers";
 
 describe("curated online services and local co-op", () => {
+  it.each([...guidedPartySlugs])("offers %s with actual native steps and no managed-room prompts", slug => {
+    expect(isPartyAdapterSlug(slug)).toBe(true);
+    expect(getOfficialPartySteps(slug, null).length).toBeGreaterThan(0);
+    expect(getOfficialPartySteps(slug, "couch")).toEqual([]);
+    expect(getOfficialPartySteps(slug, "dedicated")).toEqual([]);
+  });
+
+  it.each(["fistful-of-frags", "no-more-room-in-hell", "counter-strike-source"])("offers public server selection for %s", slug => {
+    expect(hostModesFor(slug)).toContain("public");
+    if (slug !== "counter-strike-source") expect(hostModesFor(slug)).not.toContain("dedicated");
+  });
+
+  it("uses the same DOSBox tunnel port on both peers and retains the Frags server browser", () => {
+    expect(isPartyAdapterSlug("syndicate-wars")).toBe(true);
+    expect(hostModesFor("syndicate-wars")).toContain("self");
+    const instructions = getVirtualLanConfig("syndicate-wars")?.inGameSteps?.join(" ");
+    expect(instructions).toContain("IPXNET STARTSERVER 22133");
+    expect(instructions).toContain("IPXNET CONNECT <host-ip> 22133");
+    expect(hostModesFor("fistful-of-frags")).toContain("self");
+    expect(getOfficialPartySteps("fistful-of-frags", null).join(" ")).toContain("server browser");
+  });
+
+  it("keeps shared-screen Jazz and edition-specific Minecraft instructions available", () => {
+    expect(hostModesFor("jazz-jackrabbit-2-collection")).toEqual(["self", "couch"]);
+    expect(getVirtualLanConfig("jazz-jackrabbit-2-collection")?.inGameSteps?.join(" ")).toContain("JJ2+");
+    const guide = getVirtualLanConfig("minecraft")?.inGameSteps?.join(" ");
+    expect(guide).toContain("Java");
+    expect(guide).toContain("Bedrock");
+    expect(getOfficialPartySteps("minecraft","self","bedrock")).toEqual([]);
+  });
+
   it("supplies native lobby instructions only for the active connection mode", () => {
     expect(getOfficialPartySteps("ballisticng", null).length).toBeGreaterThan(0);
     for (const mode of ["couch", "self", "public", "dedicated"] as const) {
@@ -65,4 +96,20 @@ describe("curated online services and local co-op", () => {
       expect(getVirtualLanConfig(slug)).toBeNull();
     },
   );
+});
+
+it.each(["7-days-to-die", "ark-survival-evolved", "ark-survival-ascended", "enshrouded", "palworld", "project-zomboid", "rust", "satisfactory", "valheim"])("explains how to join a native %s party", slug => {
+  expect(getOfficialPartySteps(slug, null)).toHaveLength(2);
+  expect(getOfficialPartySteps(slug, "dedicated")).toEqual([]);
+});
+it("uses the Minecraft edition selected by the party", () => {
+  expect(getOfficialPartySteps("minecraft", null, "java").join(" ")).toContain("Direct Connection");
+  expect(getOfficialPartySteps("minecraft", null, "bedrock").join(" ")).toContain("Bedrock port");
+});
+
+it("keeps native parties usable even when PlayBound rentals are deferred", () => {
+  expect(getOfficialPartySteps("dayz", null).join(" ")).toContain("DayZ launcher");
+  expect(getOfficialPartySteps("grand-theft-auto-v-legacy", null).join(" ")).toContain("GTA Online");
+  expect(getOfficialPartySteps("grand-theft-auto-v-legacy", null, "fivem").join(" ")).toContain("cfx.re");
+  expect(getOfficialPartySteps("grand-theft-auto-v-legacy", "dedicated", "fivem")).toEqual([]);
 });

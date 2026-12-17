@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { HostingSupport } from "@/components/hosting/HostingSupport";
 import { HostingAdmins } from "@/components/hosting/HostingAdmins";
@@ -50,6 +51,8 @@ type Me = {
   games?: Game[];
   servers: Server[];
   shared?: Array<Server & { role: string }>;
+  parties?: Array<{ id: string; name: string; gameSlug: string | null; slots: number; members: number }>;
+  boost?: { enabled: boolean; seats: number; inUse: { partyId: string; holderUsername: string } | null };
 };
 
 const VISIBILITY_LABEL = { public: "Public", unlisted: "Unlisted", private: "Hidden" } as const;
@@ -195,6 +198,39 @@ export function HostingDashboard() {
         ))}
       </section>
 
+      {me.parties?.length ? (
+        <section className="space-y-2" aria-label="Parties on your slots">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Parties on your slots</h2>
+          {me.parties.map((p) => (
+            <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+              <div>
+                <p className="font-semibold">{p.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  Party · {p.slots} slots · {p.members} {p.members === 1 ? "player" : "players"} · slots come back when the party ends
+                </p>
+              </div>
+              <Link href={`/party/${p.id}`} className="rounded-lg border border-border px-3 py-1.5 text-sm font-semibold hover:bg-secondary">
+                Open party
+              </Link>
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      {me.boost?.enabled ? (
+        <p className="flex items-center gap-2 text-sm">
+          <span aria-hidden className="text-primary">⚡</span>
+          {me.boost.inUse ? (
+            <span>
+              Party Boost in use by {me.boost.inUse.holderUsername} ·{" "}
+              <Link href={`/party/${me.boost.inUse.partyId}`} className="text-primary hover:underline">open party</Link>
+            </span>
+          ) : (
+            <span>Party Boost available · adds {me.boost.seats} seats to any party you or your admins join</span>
+          )}
+        </p>
+      ) : null}
+
       {sharedSection}
 
       <section className="rounded-xl border border-border bg-card p-5">
@@ -213,14 +249,17 @@ export function HostingDashboard() {
             }
           />
         ) : (
-          <button
-            type="button"
-            disabled={atLimit}
-            onClick={() => setCreating(true)}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-          >
-            + Create Server
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={atLimit}
+              onClick={() => setCreating(true)}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              + Create Server
+            </button>
+            <StartPartyOnPlan free={free} />
+          </div>
         )}
         {atLimit ? (
           <p className="mt-2 text-xs text-muted-foreground">
@@ -379,6 +418,58 @@ function CreateServer({
           Cancel
         </button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Start a party that runs on this plan's free slots.
+ *
+ * Opens the normal party screen afterwards; the only choice here is how many
+ * slots the party holds, in the plan's 4-slot steps. The slots come back when
+ * the party ends.
+ */
+function StartPartyOnPlan({ free }: { free: number }) {
+  const sizes = [4, 8, 12, 16, 20, 24, 28, 32].filter((n) => n <= free);
+  const [slots, setSlots] = useState<number>(() => sizes.includes(8) ? 8 : sizes.at(-1) || 0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  if (sizes.length === 0) {
+    return <span className="text-xs text-muted-foreground">Start a party: no free slots right now. Stop a server first.</span>;
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <label className="flex items-center gap-2 text-sm">
+        <span className="sr-only">Party slots</span>
+        <select
+          value={slots}
+          onChange={(e) => setSlots(Number(e.target.value))}
+          className="rounded-lg border border-border bg-background px-2 py-2 text-sm"
+        >
+          {sizes.map((n) => <option key={n} value={n}>{n} slots</option>)}
+        </select>
+      </label>
+      <button
+        type="button"
+        disabled={busy}
+        className="rounded-lg border border-primary/50 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
+        onClick={async () => {
+          setBusy(true);
+          setError(null);
+          try {
+            const data = await api("/api/parties", { method: "POST", body: JSON.stringify({ subscriptionSlots: slots, visibility: "friends" }) });
+            router.push(`/party/${data.party.id}`);
+          } catch (err) {
+            setError(err instanceof Error ? err.message : "Could not start the party");
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? "Starting…" : "Start a Party"}
+      </button>
+      <span className="text-xs text-muted-foreground">{free} slots free</span>
+      {error ? <span className="text-xs text-destructive">{error}</span> : null}
     </div>
   );
 }

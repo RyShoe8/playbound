@@ -63,6 +63,45 @@ def signed_download(record):
     return result["url"]
 
 
+def archive_chunks(record):
+    """Resume at the first undelivered byte. Curl rejects ignored resume requests."""
+    total = record["bytes"]
+    offset = 0
+    for attempt in range(10):
+        try:
+            url = signed_download(record)
+        except OSError:
+            continue
+        if any(c in url for c in '"\\\r\n'):
+            raise ValueError("Invalid URL encoding")
+        command = ["curl", "-q", "--config", "-", "--silent", "--fail", "--proto", "=https",
+                   "--connect-timeout", "15", "--max-time", "300", "--speed-limit", "32768", "--speed-time", "20"]
+        if offset:
+            command += ["--continue-at", str(offset)]
+        with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
+            try:
+                proc.stdin.write(('url = "' + url + '"\n').encode())
+                proc.stdin.close()
+                while chunk := proc.stdout.read(1024*1024):
+                    offset += len(chunk)
+                    if offset > total:
+                        raise ValueError("Archive exceeds expected size")
+                    yield chunk
+            finally:
+                if not proc.stdout.closed:
+                    proc.stdout.close()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+        if offset == total:
+            if proc.returncode:
+                raise ValueError("Incomplete archive response")
+            return
+    raise ValueError("Archive retries exhausted")
+
+
 def restore(name):
     record = json.loads((REGISTRY / (name + ".json")).read_bytes())
     CACHE.mkdir(mode=0o755, exist_ok=True)
@@ -74,25 +113,14 @@ def restore(name):
     with tempfile.TemporaryDirectory(dir=CACHE) as stage:
         root = Path(stage) / "tree"
         root.mkdir()
-        # curl handles the exact presigned query string. Supply it over stdin so it
-        # never appears in the process list or diagnostic output.
-        url = signed_download(record)
-        if any(c in url for c in '"\\\r\n'):
-            raise ValueError("Invalid URL encoding")
-        curl = subprocess.Popen(["curl", "-q", "--config", "-", "--fail", "--silent", "--proto", "=https",
-            "--max-time", "3600", "--speed-limit", "1024", "--speed-time", "120"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-        curl.stdin.write(('url = "' + url + '"\n').encode())
-        curl.stdin.close()
         decoder = subprocess.Popen(["zstd", "-qdc"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         transport = []
         def download():
             h = hashlib.sha256()
             size = 0
             try:
-                while chunk := curl.stdout.read(1024 * 1024):
+                for chunk in archive_chunks(record):
                     size += len(chunk)
-                    if size > record["bytes"]:
-                        raise ValueError("Archive exceeds expected size")
                     h.update(chunk)
                     decoder.stdin.write(chunk)
                 transport.append((size, h.hexdigest()))
@@ -128,7 +156,7 @@ def restore(name):
             while decoder.stdout.read(65536):
                 pass
             task.join()
-            if decoder.wait() or curl.wait() or transport != [(record["bytes"],record["sha256"])] or seen != record["files"].keys():
+            if decoder.wait() or transport != [(record["bytes"],record["sha256"])] or seen != record["files"].keys():
                 raise ValueError("Incomplete or incorrect archive")
             for rel, row in record["files"].items():
                 if rel != "." and row[1] is None:
@@ -136,10 +164,9 @@ def restore(name):
             root.rename(target)
             target.chmod(record["files"]["."][0])
         finally:
-            for proc in (curl, decoder):
-                if proc.poll() is None:
-                    proc.kill()
-                proc.wait()
+            if decoder.poll() is None:
+                decoder.kill()
+            decoder.wait()
             task.join()
 
 

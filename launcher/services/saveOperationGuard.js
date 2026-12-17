@@ -1,4 +1,4 @@
-const MUTATIONS = new Set(["snapshot", "restore", "upload", "download", "after-play"]);
+const MUTATIONS = new Set(["choose-world", "snapshot", "restore", "upload", "download", "after-play"]);
 
 // Editions can share a save directory, so serialize by game, not edition.
 function createSaveOperationGuard({ isRunning }) {

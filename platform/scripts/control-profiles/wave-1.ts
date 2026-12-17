@@ -38,8 +38,9 @@ const recipes: Array<{ slug: string; bindings: Spec[]; mouse: boolean; note: str
   { slug: "tinywind", mouse: false, note: "Move with the left stick; A confirms, Start opens pause/back.", bindings: [
     ...wasd, ["confirm", "Interact / confirm", "Space", "A"], ["pause", "Pause / back", "Escape", "START"],
   ] },
-  { slug: "8bit-killer", mouse: true, note: "Right stick aims; RT fires. Built from the curated Windows keyboard layout.", bindings: [
-    ...shooter, ["use", "Use / open", "E", "X"], ["weapon1", "Weapon slot 1", "1", "Y"],
+  { slug: "8bit-killer", mouse: true, note: "Right stick aims. RT fires, X activates, A shows status and Start changes screen mode. Based on readme.txt in the official Windows download.", bindings: [
+    ...wasd, ["fire", "Fire", "mouse:left", "RT"], ["status", "Status screen", "Space", "A"],
+    ["use", "Activate", "mouse:right", "X"], ["display", "Change screen mode", "Enter", "START"],
   ] },
   { slug: "meteorite", mouse: true, note: "Right stick aims; RT fires. A uses Space, X uses E.", bindings: [
     ...shooter, ["interact", "Interact", "E", "X"],
@@ -105,7 +106,7 @@ export const testingControlProfiles = recipes.map(({ slug, bindings, mouse, note
   gameSlug: slug,
   editionSlug: null,
   name: "PlayBound Preview",
-  version: "0.1.0",
+  version: slug === "8bit-killer" ? "0.1.1" : "0.1.0",
   platform: "windows" as const,
   inputStrategy: "keyboard_mouse" as const,
   status: "testing" as const,

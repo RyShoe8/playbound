@@ -7,7 +7,7 @@ describe("dedicated server catalog exclusions", () => {
     ["city-of-heroes", "City of Heroes"], ["dragons-dogma-online", "Dragon's Dogma Online"],
     ["final-fantasy-xi", "Final Fantasy XI"], ["hawken-hawkening", "Hawken: Hawkening"],
     ["marathon-2", "Marathon 2"], ["monster-hunter-frontier", "Monster Hunter Frontier"],
-    ["openspades", "OpenSpades"], ["planetside-2", "PlanetSide 2"],
+    ["planetside-2", "PlanetSide 2"],
     ["pokemmo", "PokeMMO"], ["pokemon-blaze-online", "Pokémon Blaze Online"],
     ["project-celeste", "Project Celeste"],
     ["quake-ii", "Quake II (Original)"],
@@ -21,7 +21,7 @@ describe("dedicated server catalog exclusions", () => {
   });
 
   it("keeps real dedicated games visible", () => {
-    for (const slug of ["openra", "factorio", "counter-strike-2", "openarena", "quake-ii-enhanced", "red-eclipse"]) {
+    for (const slug of ["openspades", "openra", "factorio", "counter-strike-2", "openarena", "quake-ii-enhanced", "red-eclipse"]) {
       expect(isNonDedicatedCatalogGame(slug)).toBe(false);
     }
     expect(isNonDedicatedCatalogGame("quake-ii-enhanced", "Quake II Enhanced")).toBe(false);

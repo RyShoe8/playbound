@@ -120,6 +120,9 @@ test("new peer-hosted games expose the address and port their launch path needs"
 });
 
 test("new party dedicated games either join directly or show the server address", () => {
+  for (const slug of ["fistful-of-frags", "no-more-room-in-hell"]) {
+    assert.deepEqual(CLIENT_CONNECT_ARGS[slug], ["+connect", "{host}:{port}"]);
+  }
   assert.deepEqual(CLIENT_CONNECT_ARGS["counter-strike-source"], ["+connect", "{host}:{port}"]);
   assert.deepEqual(CLIENT_CONNECT_ARGS["f-e-a-r-platinum"], ["+join", "{host}:{port}"]);
   assert.equal(defaultGamePort("f-e-a-r-platinum"), 27888);

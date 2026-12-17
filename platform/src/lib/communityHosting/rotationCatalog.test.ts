@@ -1,0 +1,35 @@
+import { afterEach, expect, it } from "vitest";
+import { setCatalogIntegrations } from "@/lib/integrations/overlay";
+import { rotationCatalog } from "./rotationCatalog";
+
+const game = (slug: string) => ({slug, title: slug, status: "published"});
+const edition = (gameSlug: string, slug: string) => ({gameSlug, slug, status: "active", visibility: "public"});
+afterEach(() => setCatalogIntegrations([]));
+
+it("includes dedicated-only and catalog integrations independently of party hosting", () => {
+  setCatalogIntegrations([["new-game", {dedicatedServer:{port:2000,portEnd:2010,protocol:"udp"}}]]);
+  const rows = rotationCatalog(["battlefield-1942-anthology","red-eclipse","new-game"].map(game),[],[],[],new Set(["red-eclipse","new-game"]));
+  expect(rows.get("red-eclipse:base")?.ready).toBe(true);
+  expect(rows.get("new-game:base")?.ready).toBe(true);
+  expect(rows.get("battlefield-1942-anthology:base")?.ready).toBe(false);
+});
+
+it("checks edition-specific readiness and does not offer unsupported base games", () => {
+  const rows = rotationCatalog(["rimworld","quake-ii-enhanced","team-fortress-2","openra"].map(game),
+    [edition("rimworld","rimworld-together"),edition("team-fortress-2","open-fortress"),edition("openra","ra2")],
+    [edition("quake-ii-enhanced","original")], [],new Set(["rimworld-together","quake-ii-original","team-fortress-2","openra"]));
+  expect(rows.get("quake-ii-enhanced:original")?.ready).toBe(true);
+  expect(rows.get("rimworld:rimworld-together")?.ready).toBe(true);
+  expect(rows.has("rimworld:base")).toBe(false);
+  expect(rows.has("quake-ii-enhanced:base")).toBe(false);
+  expect(rows.get("team-fortress-2:open-fortress")?.ready).toBe(false);
+  expect(rows.get("openra:ra2")?.ready).toBe(true);
+});
+
+it("honors database removals, blocked integrations and publication status", () => {
+  setCatalogIntegrations([["openra",{status:{dedicatedServer:{status:"blocked",detail:"Unavailable"}}}]]);
+  const original = edition("quake-ii-enhanced","original");
+  const rows = rotationCatalog([game("openra"),game("quake-ii-enhanced"),{...game("terraria"),status:"testing"}],
+    [{...original,suppressesSeed:true}],[original],[],new Set(["quake-ii-original","openra","terraria"]));
+  expect(rows.size).toBe(0);
+});

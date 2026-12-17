@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { LocalTime } from "@/components/LocalTime";
 
@@ -46,17 +46,20 @@ export function ConnectStreamingManager() {
   const [toggling, setToggling] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const latest = useRef(0);
   const load = useCallback(async () => {
+    const request = ++latest.current;
     try {
       const res = await fetch("/api/admin/connect/streaming", { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to load");
+      if (request !== latest.current) return;
       setEnabled(Boolean(data.settings?.streamingMetricsEnabled));
       setSessions(Array.isArray(data.sessions) ? data.sessions : []);
       setMessage(typeof data.message === "string" ? data.message : null);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load");
+      if (request === latest.current) setError(err instanceof Error ? err.message : "Failed to load");
     } finally {
       setLoading(false);
     }
@@ -68,14 +71,15 @@ export function ConnectStreamingManager() {
   }, [load]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || toggling) return;
     const id = window.setInterval(() => {
       void load();
     }, 3000);
     return () => window.clearInterval(id);
-  }, [enabled, load]);
+  }, [enabled, load, toggling]);
 
   async function toggle(next: boolean) {
+    latest.current++;
     setToggling(true);
     try {
       const res = await fetch("/api/admin/connect/streaming-settings", {

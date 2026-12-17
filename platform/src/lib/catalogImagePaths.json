@@ -1,0 +1,86 @@
+[
+  {
+    "hostname": "poolsim.com",
+    "pathname": "/help-guide/cuesim/table.webp"
+  },
+  {
+    "hostname": "poolsim.com",
+    "pathname": "/help-guide/cuesim/view-tv.webp"
+  },
+  {
+    "hostname": "poolsim.com",
+    "pathname": "/help-guide/cuesim/match.webp"
+  },
+  {
+    "hostname": "dwrhhrhtsklskquipcci.supabase.co",
+    "pathname": "/storage/v1/object/public/blog-images/inline/tierbattle.webp"
+  },
+  {
+    "hostname": "dwrhhrhtsklskquipcci.supabase.co",
+    "pathname": "/storage/v1/object/public/blog-images/inline/bluffalo.webp"
+  },
+  {
+    "hostname": "dwrhhrhtsklskquipcci.supabase.co",
+    "pathname": "/storage/v1/object/public/blog-images/inline/canvas-chaos.webp"
+  },
+  {
+    "hostname": "static.simonwillison.net",
+    "pathname": "/static/2026/battledrones-v8.jpg"
+  },
+  {
+    "hostname": "static.simonwillison.net",
+    "pathname": "/static/2026/agent-v-agent.jpg"
+  },
+  {
+    "hostname": "static.simonwillison.net",
+    "pathname": "/static/2026/battledrones-v5.jpg"
+  },
+  {
+    "hostname": "images.igdb.com",
+    "pathname": "/igdb/image/upload/**"
+  },
+  {
+    "hostname": "is1-ssl.mzstatic.com",
+    "pathname": "/image/thumb/**"
+  },
+  {
+    "hostname": "www.4gamer.net",
+    "pathname": "/shots/mhf/**"
+  },
+  {
+    "hostname": "bfmeladder.com",
+    "pathname": "/pwa/og-image.jpg"
+  },
+  {
+    "hostname": "raw.githubusercontent.com",
+    "pathname": "/codenamecpp/carnage3d/*/screenshots/**"
+  },
+  {
+    "hostname": "github.com",
+    "pathname": "/user-attachments/assets/984bc926-10c5-4b91-a1ec-0dd9cb3817c9"
+  },
+  {
+    "hostname": "github.com",
+    "pathname": "/user-attachments/assets/2ecc61af-4399-4572-8276-f3a145798e6c"
+  },
+  {
+    "hostname": "sc2.sourceforge.net",
+    "pathname": "/screenshots/*"
+  },
+  {
+    "hostname": "blog.openage.dev",
+    "pathname": "/images/news/2022-11/presenter_test_full.png"
+  },
+  {
+    "hostname": "img.itch.zone",
+    "pathname": "/*/original/*"
+  },
+  {
+    "hostname": "blog.openage.dev",
+    "pathname": "/images/news/2023-10/openage_terrain_chunks.png"
+  },
+  {
+    "hostname": "blog.openage.dev",
+    "pathname": "/images/news/2023-08/openage_modpack_units.png"
+  }
+]

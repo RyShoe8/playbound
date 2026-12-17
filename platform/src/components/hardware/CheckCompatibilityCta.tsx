@@ -17,6 +17,7 @@ type Props = {
   /** Guest primary label */
   guestLabel?: string;
   className?: string;
+  wrapperClassName?: string;
   /** Fired when the deep link handoff reports the launcher opened. */
   onLauncherOpened?: () => void;
   /** Override status hint (e.g. parent is polling for profile). */
@@ -31,6 +32,7 @@ type Props = {
 export function CheckCompatibilityCta({
   gameSlug,
   surface,
+  wrapperClassName = "mt-3 space-y-2",
   signedInLabel = "Open PlayBound to sync your PC",
   guestLabel = "Get the launcher",
   className = "mt-3 inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground hover:brightness-110",
@@ -81,7 +83,7 @@ export function CheckCompatibilityCta({
 
   if (status === "authenticated") {
     return (
-      <div className="mt-3 space-y-2">
+      <div className={wrapperClassName}>
         <button type="button" disabled={busy} onClick={tryOpenLauncher} className={className}>
           {signedInLabel}
         </button>
@@ -96,7 +98,7 @@ export function CheckCompatibilityCta({
   }
 
   return (
-    <div className="mt-3 space-y-2">
+    <div className={wrapperClassName}>
       <Link
         href="/launcher"
         onClick={trackClick}

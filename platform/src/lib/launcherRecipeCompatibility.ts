@@ -2,7 +2,29 @@ import type { LauncherInstall } from "./launcherInstall";
 
 /** Query capability keeps CDN variants separate without user-specific caching. */
 export function installerRecipeForClient(recipe: LauncherInstall, request: Request): LauncherInstall {
-  const capability = new URL(request.url).searchParams.get("installCapabilities");
+  const params = new URL(request.url).searchParams;
+  const capability = params.get("installCapabilities");
+  const picker = params.get("worldPicker");
+  if (recipe.fixes?.saves && Object.values(recipe.fixes.saves).some(value => {
+    const dir = value?.path?.directory;
+    if (dir?.requires !== "picked-world" || picker === "8") return false;
+    if (dir.game === "poco" || dir.game === "unfortunate-spacemen") return true;
+    if (picker === "7") return false;
+    if (dir.game === "resident-evil-containment") return true;
+    if (picker === "6") return false;
+    if (["marble-blast","norco-act-one","wings-of-dawn"].includes(dir.game)) return true;
+    if (picker === "5") return false;
+    if (["veloren","gemrb","minecraft","dont-starve-together"].includes(dir.game)) return true;
+    if (picker === "4") return false;
+    if (dir.game === "castlevania-revamped") return true;
+    if (picker === "3") return false;
+    return dir.game === "shock-troopers" || picker !== "2" &&
+      (picker !== "1" || dir.game === "grand-theft-auto-v-legacy");
+  })) {
+    const fixes = {...recipe.fixes};
+    delete fixes.saves;
+    recipe = {...recipe, fixes};
+  }
   if (capability === "platform-routes-v2") return recipe;
   if (capability === "platform-routes-v1") {
     if (!recipe.fixes?.macUnrealAssets) return recipe;

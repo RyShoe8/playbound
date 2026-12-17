@@ -1,5 +1,12 @@
 # Adding a dedicated-server game or edition
 
+## Public access and room leases
+
+- Define the allocation in `platform/game-host/network/room-ports.json` alongside the recipe. Give every alias its own matching entry. A hosted edition inherits its resolved recipe. Document which protocols and offsets handle gameplay, discovery and queries. Keep RCON, web administration, credentials, local status ports and client-only source sockets private.
+- Match the first port, last port, allocation stride, slot limits, customer bind policy and launcher connection arguments. Reserve all auxiliary ports. Avoid infrastructure, SSH, TURN and ephemeral ranges. A relay-only game uses an empty public array. Staging and test launches must stay private.
+- Run `node --test roomNetwork.test.js portReadiness.test.js` and `python3 -B network/test_leases.py` from `platform/game-host`. Add fixtures for the title's primary and secondary ports, overlap, invalid values, startup, stop, recovery and quarantine. Keep gameplay verification separate from configuration checks.
+- Provision each new node with `network/install.sh` and the version-matched agent. Keep permanent game ranges out of UFW. See [the operator guide](../platform/game-host/network/README.md) for renewal, drift handling and recovery.
+
 This checklist is mandatory whenever adding, enabling, or materially changing
 dedicated hosting. Apply it to **every offered game and relevant edition**,
 including community, customer-owned, party-hosted, and launcher self-hosted

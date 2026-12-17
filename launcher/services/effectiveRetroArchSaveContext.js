@@ -8,6 +8,7 @@ const MAX_CONFIG_BYTES = 1024 * 1024;
 const KEYS = new Set(['savefile_directory', 'rgui_config_directory', 'auto_overrides_enable',
   'sort_savefiles_enable', 'sort_savefiles_by_content_enable', 'savefiles_in_content_dir']);
 const CORES = Object.freeze({ gambatte: { name: 'Gambatte', extensions: ['.gb', '.gbc'] },
+  snes9x: { name: 'Snes9x', extensions: ['.sfc', '.smc'] },
   fbneo: { name: 'FinalBurn Neo', extensions: ['.zip'] } });
 class ContextError extends Error { constructor(code) { super(code); this.code = code; } }
 const fail = code => { throw new ContextError(code); };
@@ -230,7 +231,7 @@ async function resolveEffectiveRetroArchSaveContext(input, { createDirectories =
     } else {
       if (!await inspect(root, 'directory', true)) fail('SAVE_DIRECTORY_NOT_READY');
     }
-    const files = input.core === 'gambatte' ? [basename + '.srm'] : [input.driverName + '.fs', input.driverName + '.memcard'];
+    const files = input.core !== 'fbneo' ? [basename + '.srm'] : [input.driverName + '.fs', input.driverName + '.memcard'];
     for (const name of files) await inspect(path.join(root, name), 'file', true);
     const identity = { core: input.core, coreLibraryName: profile.name, contentBasename: basename,
       runtimeVersion: input.runtimeVersion, driverName: input.driverName || null };

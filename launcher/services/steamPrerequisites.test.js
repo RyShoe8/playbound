@@ -86,3 +86,9 @@ assert.deepStrictEqual(steamRuntimeForLaunch("steam", "D:\\Games\\AlienSwarm.exe
 }
 
 console.log("steamPrerequisites tests passed");
+
+for (const [id, dir] of [["999", "Game"], ["218", "../another"], ["218", ".."], ["218", "nested/sub"]]) {
+  const io = fakeIo({ [manifest]: `"appid" "${id}" "StateFlags" "4" "installdir" "${dir}"` },
+    [path.join(root, "steamapps", "common", dir)]);
+  assert.strictEqual(steamAppState("218", [root], io).installed, false);
+}

@@ -114,7 +114,147 @@ export interface GameMultiplayerAdapter {
   notes?: string;
 }
 
+/** Native services still need join guidance, without pretending a server was provisioned. */
+// Keep the label and the native join instructions together. These never provision a room.
+const nativeLobbies: Record<string, [string, ...string[]]> = {
+  // https://www.beyondallreason.info/faq/can-i-host-a-server-by-myself
+  "beyond-all-reason": ["Beyond All Reason","Open Multiplayer and join an empty battle. Share its name with your party.",
+    "Everyone joins that battle before the host enters !lock in battle chat. Wait for the map download and ready up."],
+  // https://zero-k.info/mediawiki/Game_Lobby
+  "zero-k": ["Zero-K","Choose Multiplayer, Custom Game, then Host Game. Set a password and share the room name and password privately.",
+    "Friends open Custom Game and join that room. Check teams and wait for all map and game downloads before starting."],
+  "7-days-to-die": ["7 Days to Die","Launch the same game version and install the server's required mods.","Open Join a Game. Use Connect to IP with the host and port shared in your party."],
+  "among-us": ["Among Us","Choose one region and have one player create a private online room.","Share the code in party chat. Everyone joins by code in that region."],
+  "ark-survival-ascended": ["ARK: Survival Ascended","Launch ARK: Survival Ascended on the same build as the host.","Open Join Game, choose Unofficial and search for the session name. Allow time for the server's required mods to download."],
+  "ark-survival-evolved": ["ARK: Survival Evolved","Launch ARK: Survival Evolved and select the map used by the server.","In Join ARK, find the host's session under Unofficial. Share its exact session name with the party."],
+  "arma-3": ["Arma 3","Share the server address and required mod preset.","Use the Arma 3 launcher to join the same server with the matching mods."],
+  "dayz": ["DayZ","Share the server name, region and address with the party. Check that everyone is on the same branch.","Find the same server in the DayZ launcher and let it set up the required mods before joining."],
+  "descent": ["Descent","For a DXX-Rebirth match, use the same engine version and mission files.","Create a network game on the Online Tracker. Share the game name and join it from the tracker."],
+  "diablo-hellfire": ["Diablo + Hellfire","For multiplayer, launch the original Diablo game on matching versions.","Agree on a connection method in Multiplayer. The retail Hellfire expansion has no standard multiplayer menu."],
+  "eden-daoc-net-fight-for-your-realm": ["Eden: Dark Age of Camelot","Choose the same realm before making characters. Share character names with your party.","Meet in the same starting area and invite the other characters to your group."],
+  "enshrouded": ["Enshrouded","Have the host share the server name and access password privately with the party.","Open Play, then Join, and search for that server. Use the password for your assigned role."],
+  "eve-online": ["EVE Online","Share the solar system and a meeting station in party chat.","Invite the other pilots to your fleet and confirm the destination before undocking."],
+  "fishing-planet": ["Fishing Planet","Add each other in Fishing Planet and pick a waterway everyone has unlocked.","Create a Friends Only room. Friends should select that room at the same waterway before choosing a fishing spot."],
+  "fistful-of-frags": ["Fistful Of Frags","Choose a server and share its name and map.","Find it in the server browser and join the same match."],
+  "goose-goose-duck": ["Goose Goose Duck","Have one player create a private game.","Send the room code to the party and use it to join."],
+  "grand-theft-auto-v-legacy": ["Grand Theft Auto V Legacy","Enter GTA Online on the Legacy version. Have the host create an invite-only session.","Use the in-game friends list to invite the party. Enhanced and Legacy use separate sessions."],
+  "hearthstone": ["Hearthstone","Add your opponent as a Battle.net friend in the same region.","Challenge them from the friends list and agree on a format."],
+  "marvel-rivals": ["Marvel Rivals","Open the friends panel and add your teammates using their in-game names.","Invite them to your team and agree on a mode before queuing."],
+  "mechwarrior-living-legends": ["MechWarrior: Living Legends","Use the same MWLL release. Pick a server with enough open slots and post its name and map.","Open the server browser, locate that match and join. Check team assignments before spawning."],
+  "microsoft-allegiance": ["Microsoft Allegiance","Open the same FreeAllegiance lobby and agree on a mission with room for everyone.","Select that mission and request a team. Confirm team assignments before launching."],
+  "monster-hunter-frontier": ["Monster Hunter Frontier","Check that everyone uses the same community server and compatible client. Meet in the same world and land.","Agree on a quest at Mezeporta Plaza. Have one hunter post it and the others join before departing."],
+  "no-more-room-in-hell": ["No More Room In Hell","Choose an open server with enough free slots.","Share the server name and map, then join from the in-game server browser."],
+  "omega-strikers": ["Omega Strikers","Invite teammates from the in-game friends list.","Wait for everyone to join the group before queuing."],
+  "openspades": ["OpenSpades","Share the same server listing with your party.","Open the server browser and check the map before joining."],
+  "palworld": ["Palworld","Share the dedicated server address and game port with the party.","Open Join Multiplayer Game and enter the address and port. For a player-hosted co-op world, use the host's invitation code instead."],
+  "pokemon-dawn-of-darkness": ["Pokemon Dawn of Darkness","Log into the same game world. Share trainer names in the party.","Pick a town everyone has reached and meet at its Pokemon Center. This party coordinates players in the shared world."],
+  "populous-reincarnated": ["Populous Reincarnated","Sign into the Reincarnated Matchmaker. Share the hut number with your party.","Double-click an open position in that hut. Agree on teams and a map before the host starts."],
+  "project-reality-bf2": ["Project Reality: BF2","Start the same Project Reality release and join the same server.","Check the server rules before joining the same squad."],
+  "project-zomboid": ["Project Zomboid","Use the same Project Zomboid branch as the server. Open Join and add the server to Favorites using its address and port.","Use your own character account credentials and the server password if required. Accept the server's Workshop downloads before entering the world."],
+  "risk-of-rain-2": ["Risk Of Rain 2","Have one player create a multiplayer lobby.","Invite the group through the platform friends list. Match crossplay settings and mods."],
+  "rust": ["Rust","Copy the host and port shared by your party.","On PC, open the F1 console and enter client.connect followed by that address and port."],
+  "ryzom": ["Ryzom","Share your character names and agree on a meeting place.","Invite the other characters to your team once everyone is in the same area."],
+  "s-t-a-l-k-e-r-clear-sky": ["S.T.A.L.K.E.R.: Clear Sky","Match patch versions and multiplayer mods. Pick a reachable Clear Sky server and share its name and current map.","Open Multiplayer and join the same server. Check team assignments in the match."],
+  "satisfactory": ["Satisfactory","Open Server Manager, select Add Server, and enter the host's address and port.","Select that server and choose Join Game. Use the player password if the factory is private."],
+  "seven-kingdoms-ancient-adversaries": ["Seven Kingdoms: Ancient Adversaries","Use the same 7KAA version and sign in through the 7kfans.com multiplayer service.","Have one player create a listed game. Share the game name and join it through that service."],
+  "sky-children-of-the-light": ["Sky: Children of the Light","Exchange a Sky Code privately and accept the friendship in Sky.","Meet at Home. Select your friend in the Friend Constellation and travel to them once their area is accessible to you."],
+  "star-conflict": ["Star Conflict","Exchange pilot names in the party and have everyone return to the hangar.","Invite the other pilots to a squad. Check ship ranks and agree on a mode before the leader queues."],
+  "star-trek-online": ["Star Trek Online","Meet on the same map and check the instance number.","Invite the other captains to your team before starting a mission."],
+  "star-wars-empire-at-war-gold-pack": ["Star Wars: Empire at War Gold Pack","Use the same multiplayer service and pick either Empire at War or Forces of Corruption. Match active mods.","On Steam, create an online game and share the lobby name. Join the same lobby and choose sides."],
+  "star-wars-jedi-knight-jedi-academy": ["Star Wars Jedi Knight: Jedi Academy","Start Jedi Academy multiplayer on matching versions.","Select the same server in the browser and check that everyone has the required maps."],
+  "steel-legions": ["Steel Legions","Use the same server and empire to play on the same side.","Share your position and mission in party chat. Meet on the map before starting the objective."],
+  "supreme-commander-gold-edition": ["Supreme Commander Gold Edition","Choose Supreme Commander or Forged Alliance together. Use the same service and match mods.","Create a multiplayer game and send the lobby name. Join that lobby, pick factions and ready up."],
+  "sven-co-op": ["Sven Co Op","Choose a server with enough free slots for the group.","Share the server name and map and join it from the server browser."],
+  "swat-4-gold-edition": ["SWAT 4 Gold Edition","Agree on SWAT 4 or The Stetchkov Syndicate and match game versions and mods.","Share the reachable server address privately. Choose Join Game, then Direct IP, and enter the address."],
+  "the-ur-quan-masters": ["The Ur-Quan Masters","Use matching netplay builds. In Super Melee, make the remote side a network player.","One player waits for an incoming connection. The other enters the agreed host and port, then selects Connect to remote host."],
+  "ultimate-chicken-horse": ["Ultimate Chicken Horse","Host an online lobby and share the invitation code privately.","Use the code to join the same lobby before choosing a level."],
+  "unmech3": ["UnMech3","Update UnMech3 on every PC and finish importing the required original MechWarrior 3 assets.","Open multiplayer and agree on the same available match and map. Check that everyone has connected before starting."],
+  "unreal-tournament": ["Unreal Tournament","Agree on a game version and share the server address with the party.","Use Open Location in the original Unreal Tournament client to enter the address."],
+  "valheim": ["Valheim","Open Start Game, select your character, and choose Join Game.","Add the server by its address and port, or enter the join code from a crossplay host. Use the world password when prompted."],
+  "villagers-and-heroes": ["Villagers And Heroes","Choose characters on the same server.","Meet in the same zone and invite the other players to a group."],
+  "warfork": ["Warfork","Choose a server and share its name and game type.","Open the in-game browser and join that server."],
+  "warframe-mobile": ["Warframe Mobile","Check that cross-platform play is enabled when mixing devices.","Invite the other Tenno to your squad before selecting a mission."],
+  "widelands": ["Widelands","Use the same version and matching add-ons. One player hosts a game in the Internet lobby.","Share the room name and join it from the lobby. Pick starting positions before launching."],
+  // https://www.playtyr.com/patch-notes/tyr-patch-notes-2026-02-28
+  "tyr": ["Tyr", "Have the leader create a custom game and choose the map.", "Share the invite code in party chat. Join by code and check teams before the leader starts."],
+  // https://tinywind.io/wiki/briefing
+  "tinywind": ["TinyWind", "Open PvP Cove and select Duel Arena.", "Ranked duels use matchmaking. You can compare results here, but the game chooses your opponent."],
+  // https://docs.jj2.plus/guide_joinserver.php
+  "jazz-jackrabbit-2-collection": ["Jazz Jackrabbit 2 Collection", "Launch the same JJ2+ version. Have one player start a listed Internet game.", "Share the server name in party chat and join it from the Internet Play list."],
+  "poolsim": ["PoolSim","Choose Online and invite a friend instead of entering matchmaking.","Send the invitation link to your opponent in a private party. Open it in a browser to join the same table."],
+  "theotown": ["TheoTown","Pick an online region with space for each builder. Share its name and agree on neighboring plots.","Open the same region and claim separate plots. Each player builds their own city and syncs changes with the region."],
+  "umamusume-pretty-derby": ["Umamusume: Pretty Derby","Use the same regional service. Open Room Match and have one trainer host a race with the agreed conditions.","Share the Race ID in party chat. Choose Join in Room Match, enter that ID and register eligible runners before the deadline."],
+  "sport-animals": ["Sport Animals","Pick the same sport and open an online lobby. Tell the group which lobby you joined.","Invite friends through the game or join the same public lobby. Confirm everyone is present before starting."],
+  "defilade": ["Defilade","Agree on the map and co-op mode. Have one player host and share the match details.","Join the same match and confirm everyone is on the west side for co-op. Finish preparations together before starting the waves."],
+  "drift-legends-2": ["Drift Legends 2","Use compatible builds with live online rooms. Agree on the same room and track.","Meet in that room and confirm the other drivers are visible. Ghost competitions compare recorded runs instead."],
+  minecraft: ["Minecraft", ...minecraftPartySteps()],
+};
+
+// Only clients with direct addressing. NetBird cannot forward LAN broadcasts.
+const optionalLan = new Map<string, string[]>([
+  ["among-us", [
+    "Everyone: use the same game version and wait for PlayBound Connect before opening Local.",
+    "Host: in Local, choose Create Game and stay in the lobby.",
+    "Friends: open Local and select the host's name. If discovery fails, switch to an online party and share a private code in the same region.",
+  ]],
+  // https://wiki.uqm.stack.nl/Netplay_howto
+  ["the-ur-quan-masters", [
+    "Match game versions. In Super Melee, set the remote side to Net. The leader waits for an incoming connection and shares their NetBird IPv4 address and port.",
+    "The other player enters that address in Host, matches the port and selects Connect to remote host."
+  ]],
+  // https://steamcommunity.com/app/265630/discussions/0/3176729019413931607/
+  ["fistful-of-frags", [
+    "Enable the developer console in Keyboard settings under Advanced. The host chooses Create Server, selects a map and sets a password before starting.",
+    "Share the host's NetBird IPv4 address and password privately. Guests open the console and run connect <host-ip> using that address. Include :port for a custom server port.",
+    "If the server limits LAN clients to the same subnet, use the public server browser together instead."
+  ]],
+  ["jazz-jackrabbit-2-collection", [
+    "Use matching JJ2+ builds. Start a network game and share the host's NetBird IPv4 address and game port privately.",
+    "Join by IP in JJ2+. If the server is missing from the list, launch JJ2+ with -connect followed by the address and port, for example -connect <address>:<port>."
+  ]],
+  ["star-wars-empire-at-war-gold-pack", [
+    "Use matching LAN-capable builds. Choose the same game or expansion and mods. Host a LAN game and share the leader's NetBird IPv4 address.",
+    "Join by Direct IP using that address. If your build only offers Steam multiplayer, switch the party to In-game lobby."
+  ]],
+  ["minecraft", [
+    "Match editions. In Java, open the world to LAN and share the NetBird IPv4 address and the port printed in chat. For Bedrock on Windows, use a running Bedrock server and its port.",
+    "In Java, choose Multiplayer and Direct Connection, then enter address:port. In Bedrock, choose Play, Servers, Add Server and enter the address and port separately."
+  ]],
+  // https://github.com/widelands/widelands/blob/master/src/ui/fsmenu/netsetup_lan.cc
+  ["widelands", [
+    "Match Widelands versions and add-ons. In Multiplayer, open the LAN screen, enter a player name and host a game. Send the host's NetBird IPv4 address to the party.",
+    "Guests enter a player name and type the host's NetBird address in the LAN hostname field. Choose Join Game even if the list is empty, then pick a starting position.",
+  ]],
+  // https://github.com/dxx-rebirth/dxx-rebirth#multiplayer
+  ["descent", [
+    "Use D1X-Rebirth on every PC with the same Descent mission. Host a UDP game and share your NetBird IPv4 address and game port (default 42424).",
+    "Choose Join Game Manually in the multiplayer menu. Enter the host's NetBird address and matching port instead of waiting for the game to appear in the local list.",
+  ]],
+  // https://swat4docs.gitlab.io/docs/nav/hostserver.html
+  ["swat-4-gold-edition", ["Use the same maps and launch either SWAT 4 or The Stetchkov Syndicate together. The leader hosts a LAN game and shares their NetBird IPv4 address and game port (normally 10480).","In Join Game, choose Direct IP and enter the leader's NetBird address and game port."]],
+  // https://www.pcgamingwiki.com/wiki/Jedi_Academy
+  ["star-wars-jedi-knight-jedi-academy", ["Start the multiplayer client with matching mods. The leader creates a non-dedicated LAN server and shares their NetBird IPv4 address and port.","Open the multiplayer console and enter /connect address:port using the leader's NetBird details."]],
+  // https://www.pcgamingwiki.com/wiki/Ut1999
+  ["unreal-tournament", ["Use matching Unreal Tournament (1999) builds. The leader starts a multiplayer game and shares their NetBird IPv4 address and port (normally 7777).","Choose Multiplayer > Open Location and enter the leader's NetBird address and port."]],
+  // https://www.pcgamingwiki.com/wiki/Supreme_Commander%3A_Forged_Alliance
+  ["supreme-commander-gold-edition", ["Everyone must launch the same game. For Forged Alliance, the leader hosts under Multiplayer > LAN and shares their NetBird IPv4 address.","Use Direct Connect with the leader's NetBird address. Match the host's patch, map and mods before readying up."]],
+  // https://7kfans.com/play.html
+  ["seven-kingdoms-ancient-adversaries", ["Use matching 7KAA builds. One player creates a multiplayer game and shares their NetBird IPv4 address.","Choose a direct connection and enter the leader's NetBird address. Choose your kingdom before the leader starts."]],
+  // https://device.report/m/d80f930b4afb24c5f45e3a770cbe71fe5c16822777d1ec27ed042e2a4cd52867
+  ["s-t-a-l-k-e-r-clear-sky", ["Match patches and mods. The leader creates a local multiplayer game with Public Server off and shares their NetBird IPv4 address and port.","In Multiplayer choose Direct IP and enter the leader's NetBird details. Enter the server password if prompted."]],
+]);
+
+const guidedParties = Object.fromEntries(
+  Object.entries(nativeLobbies).map(([gameSlug, [title, ...inGameSteps]]) => [gameSlug, {
+    gameSlug, title,
+    ...(optionalLan.has(gameSlug) && { virtualLan: { inGameSteps: optionalLan.get(gameSlug), ...(gameSlug === "among-us" && {requiresBroadcast:true}) } }),
+    tier: "tier3_official", adapterType: "official", protocol: "official",
+    client: { inGameJoinPrompt: true, inGameSteps },
+  } satisfies GameMultiplayerAdapter])
+);
+
 export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
+  ...guidedParties,
   "blastlane-racers": {
     gameSlug: "blastlane-racers",
     title: "Blastlane Racers",
@@ -521,6 +661,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
   },
   trackmania: {
     gameSlug: "trackmania", title: "Trackmania", tier: "tier3_official",
+    virtualLan: { requiresBroadcast: true, inGameSteps: [
+      "Host: use an account with local server access. In Local, choose Local Network, create a server and select the tracks.",
+      "Friends: wait for Connect, then open Local Network and select the host's server. Check that your access level allows local network play.",
+    ] },
     adapterType: "official", protocol: "official",
     client: { inGameJoinPrompt: true, inGameSteps: ["Find the PlayBound Trackmania room in-game after its dedicated-server account has been configured"] },
   },
@@ -570,7 +714,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     tier: "tier2_automated_server",
     adapterType: "managed-server",
     protocol: "custom",
-    host: { port: 54555, protocol: "both" },
+    host: { port: 24500, protocol: "both" },
     client: {
       launchArguments: ["--connect={host}", "--tcp-port={port}", "--udp-port={port}"],
       inGameSteps: [
@@ -813,9 +957,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     adapterType: "direct-ip",
     protocol: "udp",
     client: {
-      launchArguments: ["-connect", "{host}:{port}"],
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Launch Marathon 2 with matching scenario files. One player chooses Gather Network Game.",
+        "Friends choose Join Network Game and select the gatherer or enter the host address. The gatherer accepts the players and starts the match.",
+      ],
     },
-    notes: "Aleph One peer host with CLI -connect for up to 8 players.",
+    notes: "Aleph One uses a player gatherer for up to eight players, including when a relay hub is used.",
   },
 
   alephone: {
@@ -1118,6 +1266,13 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       "Dedicated teeworlds_srv on the VPS or local PC. In-game listen server and dedicated hosting verified. Client joins with a quoted connect command.",
   },
 
+  "star-wars-jedi-knight-ii": {
+    gameSlug:"star-wars-jedi-knight-ii", title:"Jedi Outcast / JK2MV", tier:"tier1_improved",
+    adapterType:"managed-server", protocol:"quake",
+    host:{port:28070,protocol:"udp",binaryHint:"jk2mvded",argsTemplate:["+set","dedicated","1","+set","net_port","{port}","+map","ffa_bespin"]},
+    client:{launchArguments:["+connect","{host}:{port}"]},
+    notes:"Requires Jedi Outcast multiplayer 1.04 or JK2MV. Story campaigns are single-player only.",
+  },
   openarena: {
     gameSlug: "openarena",
     title: "OpenArena",
@@ -1335,38 +1490,6 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       launchArguments: ["-autostart={host}:{port}"],
     },
     notes: "Pyrogenesis headless host with -autostart CLI connection.",
-  },
-
-  "beyond-all-reason": {
-    gameSlug: "beyond-all-reason",
-    title: "Beyond All Reason",
-    tier: "tier1_improved",
-    adapterType: "virtual-lan",
-    protocol: "udp",
-    virtualLan: {
-      inGameSteps: [
-        "Host: Multiplayer → Host Custom Battle",
-        "Friends: Multiplayer → Custom Battles → Join host's room",
-        "Ready Up → Start Game",
-      ],
-    },
-    notes: "Recoil/Spring lobby over Virtual LAN. Join via in-game Custom Battles or Direct IP.",
-  },
-
-  "zero-k": {
-    gameSlug: "zero-k",
-    title: "Zero-K",
-    tier: "tier1_improved",
-    adapterType: "virtual-lan",
-    protocol: "udp",
-    virtualLan: {
-      inGameSteps: [
-        "Host: Multiplayer → Host Custom Room",
-        "Friends: Multiplayer → Custom Battles → Join host's room",
-        "Ready Up → Start Game",
-      ],
-    },
-    notes: "Spring RTS lobby over Virtual LAN. Join via in-game Custom Battles or Direct IP.",
   },
 
   flightgear: {
@@ -1711,6 +1834,25 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       inGameJoinPrompt: true,
     },
     notes: "Direct IP / LAN multiplayer connection.",
+  },
+
+  // DOS release. https://www.dosbox.com/wiki/Connectivity
+  "syndicate-wars": {
+    gameSlug: "syndicate-wars",
+    title: "Syndicate Wars",
+    tier: "tier1_improved",
+    adapterType: "virtual-lan",
+    protocol: "custom",
+    client: { inGameJoinPrompt: true },
+    virtualLan: {
+      requiresBroadcast: false,
+      inGameSteps: [
+        "Use the same DOS release. In each DOSBox configuration set ipx=true under [ipx]. Restart DOSBox and run the network command before the game starts.",
+        "Host runs IPXNET STARTSERVER 22133 at the DOSBox prompt and shares their NetBird IPv4 address in the party.",
+        "Guests run IPXNET CONNECT <host-ip> 22133 with that address. Check IPXNET STATUS, then launch Syndicate Wars on each PC and join the same IPX network game."
+      ],
+    },
+    notes: "Manual IPX over UDP with DOSBox. Connect supplies the private route. No automatic edits to the GOG configuration.",
   },
 
   "dungeon-keeper-gold": {
@@ -3194,7 +3336,7 @@ export function getMultiplayerTier(gameSlug: string): MultiplayerTier {
  */
 export function getVirtualLanConfig(gameSlug: string): VirtualLanConfig | null {
   const adapter = getMultiplayerAdapter(gameSlug);
-  if (adapter.adapterType === "official") return null;
+  if (adapter.adapterType === "official") return adapter.virtualLan ?? null;
   if (adapter.adapterType === "virtual-lan" || adapter.adapterType === "direct-ip") {
     return adapter.virtualLan || {};
   }
@@ -3216,22 +3358,34 @@ export function getHostedInGameSteps(gameSlug: string): string[] {
   return adapter.client?.inGameSteps || [];
 }
 
-/** Native services still need join guidance, without pretending a server was provisioned. */
+function minecraftPartySteps(edition?: string | null): string[] {
+  if (edition === "bedrock" || edition === "minecraft-bedrock") return ["Launch Minecraft for Windows (Bedrock Edition) on PC.", "Open Play, then Servers. Add the host's address and Bedrock port as separate fields, save, and join."];
+  if (edition === "java" || edition === "minecraft-java") return ["Launch Java Edition using the server's Minecraft version and mod loader.", "Choose Multiplayer, then Direct Connection. Enter the server address, including the port supplied by the host."];
+  return ["Agree on Java Edition or Bedrock Edition with your party. Use a server that supports that edition.", "On Java, enter the address in Multiplayer. On Bedrock for Windows, add the address and port under Play → Servers."];
+}
+
 export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
   if (hostMode !== null) return [];
   if (gameSlug === "resident-evil" && editionSlug !== "shattered") return [];
   const adapter = getMultiplayerAdapter(gameSlug);
-  return adapter.adapterType === "official" ? adapter.client?.inGameSteps ?? [] : [];
+  if (adapter.adapterType !== "official") return [];
+  if (gameSlug === "minecraft") return minecraftPartySteps(editionSlug);
+  if (gameSlug === "grand-theft-auto-v-legacy" && editionSlug === "fivem") {
+    return ["Open FiveM with your licensed GTA V installation. Share the same server listing or cfx.re join link.", "Join through FiveM. Complete that server's entry requirements and wait for its resources to load."];
+  }
+  if (adapter.client?.inGameSteps?.length) return adapter.client.inGameSteps;
+  return [];
 }
 
 export function isVirtualLanGame(gameSlug: string): boolean {
-  return getMultiplayerAdapter(gameSlug).adapterType === "virtual-lan";
+  const adapter = getMultiplayerAdapter(gameSlug);
+  return adapter.adapterType === "virtual-lan" || (adapter.adapterType === "official" && !!adapter.virtualLan?.inGameSteps?.length);
 }
 
 /** Every game Connect reaches by putting the party on one shared segment. */
 export function listVirtualLanGames(): GameMultiplayerAdapter[] {
   const slugs = new Set([...Object.keys(MULTIPLAYER_ADAPTERS), ...catalogIntegrationEntries().map(([slug]) => slug)]);
-  return [...slugs].map(getMultiplayerAdapter).filter((a) => a.adapterType === "virtual-lan");
+  return [...slugs].filter(isVirtualLanGame).map(getMultiplayerAdapter);
 }
 
 /**

@@ -29,9 +29,9 @@ const QUIT_HINTS_BY_SLUG = {
   "old-school-runescape":
     "Use in-game Logout or the close button to leave the game.",
   "hindstrike":
-    "Press Escape to pause or exit the mission.",
+    "In RetroArch, open Quick Menu and choose Close Content to stop the game.",
   "hindstrike-homebrew-retroarch":
-    "Press Escape to pause or exit the mission.",
+    "In RetroArch, open Quick Menu and choose Close Content to stop the game.",
   "visual-pinball-x":
     "Press Escape on the host keyboard for the in-game menu, then choose Quit.",
 };
@@ -70,6 +70,11 @@ function resolveControlsForGame(slug, catalogEntry = null, editionSlug = null) {
   // Standalone engines can have an existing controls record under their
   // original game slug. Do not substitute the DOS interface for the remake.
   if (slug === "simcity-2000" && editionSlug === "opensc2k") return getGameControls(editionSlug);
+  if (slug === "minecraft" && ["java", "minecraft-java"].includes(editionSlug)) {
+    const controls = getGameControls(slug);
+    return { schemes: (controls?.schemes || []).filter(row => row.scheme === "keyboard"),
+      notes: "Vanilla Java Edition uses keyboard and mouse. Bedrock gamepad bindings do not apply." };
+  }
   // 1. Entry controls if available
   if (catalogEntry?.controls && Array.isArray(catalogEntry.controls.schemes) &&
       (catalogEntry.controls.schemes.length > 0 || catalogEntry.controls.notes)) {

@@ -13,6 +13,7 @@
 import { Types } from "mongoose";
 import dbConnect from "@/lib/db";
 import DedicatedSubscription from "@/lib/models/DedicatedSubscription";
+import Party from "@/lib/models/Party";
 import CommunityServer from "@/lib/models/CommunityServer";
 
 /** Statuses whose servers may run. past_due keeps running through the payment grace period. */
@@ -77,6 +78,83 @@ export async function releaseSlots(serverId: string): Promise<void> {
   );
 }
 
+const LIVE_PARTY_STATUSES = ["forming", "ready", "launching", "playing"] as const;
+
+/**
+ * Hold `slots` of a plan for a party that runs on it.
+ *
+ * The same conditional increment as a server start, so a party and a server
+ * racing for the last slots cannot both get them. The party records what it
+ * holds (`subscriptionSlots`), which is what reconcile sums and what release
+ * gives back. Idempotent: a party that already holds slots is not charged
+ * twice.
+ */
+export async function allocatePartySlots(subscriptionId: string, partyId: string, slots: number): Promise<AllocationResult> {
+  await dbConnect();
+  if (!Number.isInteger(slots) || slots <= 0) return { ok: false, code: "INSUFFICIENT_SLOTS", error: "Choose how many slots this party uses" };
+  const claimed = await Party.findOneAndUpdate(
+    { _id: partyId, status: { $in: [...LIVE_PARTY_STATUSES] }, $or: [{ subscriptionSlots: 0 }, { subscriptionSlots: { $exists: false } }] },
+    { $set: { hostingSource: "subscription", subscriptionId: new Types.ObjectId(subscriptionId), subscriptionSlots: slots } },
+    { new: true }
+  );
+  if (!claimed) return { ok: false, code: "ALREADY_HELD", error: "This party already uses hosting slots" };
+  const updated = await DedicatedSubscription.findOneAndUpdate(
+    {
+      _id: subscriptionId,
+      status: { $in: [...RUNNABLE_STATUSES] },
+      $expr: { $lte: [{ $add: ["$allocatedSlots", slots] }, { $min: ["$slotCapacity", { $ifNull: ["$scheduledChange.targetSlots", "$slotCapacity"] }] }] },
+    },
+    { $inc: { allocatedSlots: slots } },
+    { new: true }
+  );
+  if (updated) return { ok: true };
+  await Party.updateOne(
+    { _id: partyId, subscriptionSlots: slots },
+    { $set: { hostingSource: "community", subscriptionId: null, subscriptionSlots: 0 } }
+  );
+  const sub = await DedicatedSubscription.findById(subscriptionId).lean();
+  if (!sub) return { ok: false, code: "NOT_FOUND", error: "Subscription not found" };
+  if (!(RUNNABLE_STATUSES as readonly string[]).includes(String(sub.status))) {
+    return { ok: false, code: "NOT_RUNNABLE", error: "Your hosting subscription is not active" };
+  }
+  const free = Math.max(0, Math.min(Number(sub.slotCapacity), Number(sub.scheduledChange?.targetSlots) || Number(sub.slotCapacity)) - Number(sub.allocatedSlots));
+  return {
+    ok: false,
+    code: "INSUFFICIENT_SLOTS",
+    error: `Not enough free slots: this party needs ${slots} and ${free} ${free === 1 ? "is" : "are"} free.`,
+  };
+}
+
+/**
+ * Give a party's plan slots back. Idempotent, and safe on a party that never
+ * held any. The party keeps `hostingSource` so its history says where it ran.
+ */
+export async function releasePartySlots(partyId: string): Promise<void> {
+  await dbConnect();
+  const party = (await Party.findOneAndUpdate(
+    { _id: partyId, subscriptionSlots: { $gt: 0 } },
+    { $set: { subscriptionSlots: 0 } },
+    { new: false }
+  ).lean()) as { subscriptionId?: unknown; subscriptionSlots?: number } | null;
+  const slots = Number(party?.subscriptionSlots) || 0;
+  if (!party?.subscriptionId || slots <= 0) return;
+  await DedicatedSubscription.updateOne(
+    { _id: party.subscriptionId, allocatedSlots: { $gte: slots } },
+    { $inc: { allocatedSlots: -slots } }
+  );
+}
+
+/** Release slots held by parties that have ended. Run from the hosting reconcile. */
+export async function releaseEndedPartySlots(): Promise<number> {
+  await dbConnect();
+  const ended = (await Party.find({ subscriptionSlots: { $gt: 0 }, status: { $nin: [...LIVE_PARTY_STATUSES] } })
+    .select({ _id: 1 })
+    .limit(500)
+    .lean()) as Array<{ _id: unknown }>;
+  for (const p of ended) await releasePartySlots(String(p._id));
+  return ended.length;
+}
+
 /**
  * Recompute every subscription's `allocatedSlots` from the servers that hold
  * slots. Repairs a total left wrong by a crash between the server and
@@ -84,11 +162,19 @@ export async function releaseSlots(serverId: string): Promise<void> {
  */
 export async function reconcileAllocations(): Promise<number> {
   await dbConnect();
-  const held = await CommunityServer.aggregate<{ _id: Types.ObjectId; total: number }>([
-    { $match: { ownerType: "user", slotsHeld: true, dedicatedSubscriptionId: { $ne: null } } },
-    { $group: { _id: "$dedicatedSubscriptionId", total: { $sum: "$allocatedSlots" } } },
+  const [held, parties] = await Promise.all([
+    CommunityServer.aggregate<{ _id: Types.ObjectId; total: number }>([
+      { $match: { ownerType: "user", slotsHeld: true, dedicatedSubscriptionId: { $ne: null } } },
+      { $group: { _id: "$dedicatedSubscriptionId", total: { $sum: "$allocatedSlots" } } },
+    ]),
+    // Live parties running on a plan hold slots too; ended ones have released theirs.
+    Party.aggregate<{ _id: Types.ObjectId; total: number }>([
+      { $match: { hostingSource: "subscription", subscriptionId: { $ne: null }, status: { $in: [...LIVE_PARTY_STATUSES] } } },
+      { $group: { _id: "$subscriptionId", total: { $sum: "$subscriptionSlots" } } },
+    ]),
   ]);
-  const totals = new Map(held.map((h) => [String(h._id), h.total]));
+  const totals = new Map<string, number>();
+  for (const h of [...held, ...parties]) totals.set(String(h._id), (totals.get(String(h._id)) || 0) + h.total);
   let fixed = 0;
   const subs = await DedicatedSubscription.find({}).select({ allocatedSlots: 1 }).lean();
   for (const sub of subs) {

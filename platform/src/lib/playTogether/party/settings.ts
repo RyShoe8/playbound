@@ -167,7 +167,7 @@ export async function setPartyGame(
 export async function setPartyHostMode(
   partyId: string,
   leaderId: string,
-  hostMode: string
+  requestedMode: string
 ): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
   const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can change where the game is hosted");
   if ("error" in loaded) return loaded;
@@ -175,7 +175,10 @@ export async function setPartyHostMode(
 
   const slug = String(doc.gameSlug || "");
   if (!slug) return { error: "Pick a game first", status: 400 };
-  if (!isValidHostMode(slug, hostMode, doc.editionSlug)) {
+  // Native lobbies use the existing null default. Never persist a UI sentinel.
+  const hostMode = requestedMode === "native" && defaultHostMode(slug, doc.editionSlug) === null &&
+    (isValidHostMode(slug, "couch", doc.editionSlug) || isValidHostMode(slug, "self", doc.editionSlug)) ? null : requestedMode;
+  if (hostMode !== null && !isValidHostMode(slug, hostMode, doc.editionSlug)) {
     return { error: "That hosting option is not available for this game", status: 400 };
   }
   if (doc.hostMode !== hostMode) {
@@ -250,6 +253,35 @@ export async function setPartySavedWorld(
     await doc.save();
   }
   return { party: await partyPayloadForDoc(provisionPartyConnectInBackground(doc, doc.toObject())), status: 200 };
+}
+
+/**
+ * Opt a party on a hosting plan into keeping its world.
+ *
+ * Leader-only, before launch: the room is started on the saved world or not
+ * at all, so changing it mid-game would split the save. Worlds nobody plays
+ * for the retention window are deleted; the screen says so when this is on.
+ */
+export async function setPartyKeepWorld(
+  partyId: string,
+  leaderId: string,
+  keep: boolean
+): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
+  const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can choose whether to save the world");
+  if ("error" in loaded) return loaded;
+  const doc = loaded.doc;
+  if (!supportsSavedWorlds(String(doc.gameSlug || ""))) {
+    return { error: "This game does not keep saved worlds", status: 400 };
+  }
+  if (doc.status === "playing" || doc.status === "launching") {
+    return { error: "Choose whether to save the world before you start the game", status: 400 };
+  }
+  if (Boolean(doc.keepWorld) !== keep) {
+    doc.keepWorld = keep;
+    doc.lastActivity = new Date();
+    await doc.save();
+  }
+  return { party: await partyPayloadForDoc(doc.toObject()), status: 200 };
 }
 
 /**

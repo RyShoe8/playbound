@@ -1,0 +1,56 @@
+"""Offline contracts only. No game binary, service or socket is started."""
+import json
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+
+room=runpy.run_path(str(Path(__file__).with_name('customer-managed-rooms.py')))
+
+class ManagedRooms(unittest.TestCase):
+    def test_all_games(self):
+        for game,(port,last,stride,cap) in room['LIMITS'].items():
+            with self.subTest(game=game), tempfile.TemporaryDirectory() as temp:
+                root=Path(temp)/'master'
+                work=Path(temp)/'private'
+                work.mkdir()
+                c={'name':'Friends','maxPlayers':cap}
+                if game in room['SOURCE']:
+                    folder,engine,maps=room['SOURCE'][game]
+                    definitions=json.loads((Path(__file__).parents[1]/'sourceRooms.json').read_text())
+                    self.assertEqual(maps,definitions[game]['maps'])
+                    c.update(map=maps[0],mp_timelimit=24,rconPassword='x'*24)
+                    (root/folder/'maps').mkdir(parents=True)
+                    (root/folder/'maps'/(maps[0]+'.bsp')).touch()
+                    (root/folder/'cfg').mkdir()
+                    (root/folder/'cfg/server.cfg').write_text('original')
+                elif game=='unreal-tournament':
+                    c.update(map='CTF-Face')
+                    (root/'System').mkdir(parents=True)
+                    (root/'Maps').mkdir()
+                    (root/'Maps/CTF-Face.unr').touch()
+                    (root/'System/Default.ini').write_text('[Engine.GameInfo]\nServerName=Old\nAdminPassword=unsafe')
+                else:
+                    c.update(map='random',gameMode='tc')
+                    (root/'lib/piqueserver/config/maps').mkdir(parents=True)
+                    (root/'lib/piqueserver/config/maps/random.txt').touch()
+                for patch in ({'maxPlayers':True},{'maxPlayers':cap+1},{'map':'../../../bad'},{'script':'code'}):
+                    self.assertRaises(ValueError,room['encode'],game,port,{**c,**patch})
+                self.assertRaises(ValueError,room['encode'],game,last+1,c)
+                if stride==2:self.assertRaises(ValueError,room['encode'],game,port+1,c)
+                cwd,args,env=room['launch'](game,last,c,root,work)
+                self.assertNotIn('x'*24,repr([args,env]))
+                if game in room['SOURCE']:
+                    self.assertIn('sv_lan 0',(cwd/folder/'cfg/playbound-private.cfg').read_text())
+                    self.assertFalse((root/folder/'cfg/playbound-private.cfg').exists())
+                    self.assertIn(str(last+1000),args)
+                elif game=='unreal-tournament':
+                    self.assertIn('Botpack.CTFGame',args[2])
+                    self.assertNotIn('unsafe',(cwd/'PlayBound.ini').read_text())
+                else:
+                    cfg=json.loads((work/'config.json').read_text())
+                    self.assertEqual(cfg['status_server']['host'],'127.0.0.1')
+                    self.assertEqual(cfg['status_server']['port'],last-1)
+                    self.assertEqual(cfg['network_interface'],'0.0.0.0')
+
+if __name__=='__main__':unittest.main()

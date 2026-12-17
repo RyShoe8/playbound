@@ -80,6 +80,11 @@ export async function POST(req: Request) {
       // default, so an unknown value here is safe rather than rejected.
       hostMode: typeof hostMode === "string" ? hostMode : null,
       savedWorldId: typeof savedWorldId === "string" && savedWorldId ? savedWorldId : null,
+      // Host on the creator's hosting plan; createParty checks they hold one.
+      subscriptionSlots:
+        Number.isInteger(body.subscriptionSlots) && body.subscriptionSlots > 0 && body.subscriptionSlots <= 512
+          ? body.subscriptionSlots
+          : null,
       /*
        * This request is the only point in a party's life where a User-Agent
        * exists — every later provisioning step runs server-side on the party's

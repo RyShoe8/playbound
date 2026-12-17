@@ -32,3 +32,19 @@ describe("optimizable image hosts", () => {
     expect(canOptimizeImage("/games/openra/cover.webp")).toBe(true);
   });
 });
+
+it("limits optimized artwork to reviewed paths even on shared hosts", () => {
+  expect(canOptimizeImage("https://images.igdb.com/igdb/image/upload/t_original/co2hqh.jpg")).toBe(true);
+  expect(canOptimizeImage("https://github.com/user-attachments/assets/984bc926-10c5-4b91-a1ec-0dd9cb3817c9")).toBe(true);
+  expect(canOptimizeImage("https://github.com/user-attachments/assets/other")).toBe(false);
+  expect(canOptimizeImage("https://raw.githubusercontent.com/codenamecpp/carnage3d/main/screenshots/test.png")).toBe(true);
+  expect(canOptimizeImage("https://raw.githubusercontent.com/other/repo/main/screenshots/test.png")).toBe(false);
+});
+
+it("limits publisher galleries to original images and the reviewed openage screenshot", () => {
+  expect(canOptimizeImage("https://sc2.sourceforge.net/screenshots/melee3.png")).toBe(true);
+  expect(canOptimizeImage("https://sc2.sourceforge.net/graphics/logo.jpg")).toBe(false);
+  expect(canOptimizeImage("https://blog.openage.dev/images/news/2022-11/presenter_test_full.png")).toBe(true);
+  expect(canOptimizeImage("https://img.itch.zone/aW1hZ2UvMjI0ODY4Mi8xMzMyNTY5MC5qcGc=/original/ech46B.jpg")).toBe(true);
+  expect(canOptimizeImage("https://img.itch.zone/foo/other/bar.png")).toBe(false);
+});

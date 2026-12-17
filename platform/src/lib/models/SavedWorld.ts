@@ -14,11 +14,18 @@ const SavedWorldSchema = new Schema(
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
     memberIds: { type: [Schema.Types.ObjectId], ref: "User", default: [], index: true },
     lastPlayedAt: { type: Date, default: null },
+    /*
+     * Worlds kept from a party on a hosting plan (opt-in) are deleted once
+     * nobody has played them for the retention window. Older worlds predate
+     * that rule and are never deleted automatically.
+     */
+    expiresWhenUnused: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
 
 SavedWorldSchema.index({ memberIds: 1, gameSlug: 1, lastPlayedAt: -1 });
+SavedWorldSchema.index({ expiresWhenUnused: 1, lastPlayedAt: 1 }, { partialFilterExpression: { expiresWhenUnused: true } });
 
 export type SavedWorldDoc = InferSchemaType<typeof SavedWorldSchema>;
 

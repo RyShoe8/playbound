@@ -18,10 +18,12 @@ export function assembleHostingInventory(
 ): HostingInventoryGame[] {
   const byGame = new Map(games.filter((game) => !isPendingDedicatedGame(game.slug)).map((game) => [game.slug, { gameSlug: game.slug, title: game.title, editions: [] as string[] }]));
   for (const edition of editions) {
+    if (edition.gameSlug === "star-wars-jedi-knight-ii" && edition.slug !== "jk2mv") continue;
     const game = byGame.get(edition.gameSlug);
     if (game && !edition.isDefault && edition.slug !== "official" && edition.slug !== "base") game.editions.push(edition.slug);
   }
   for (const profile of profiles) {
+    if (profile.gameSlug === "star-wars-jedi-knight-ii" && profile.editionSlug !== "jk2mv") continue;
     const game = byGame.get(profile.gameSlug);
     if (game && profile.editionSlug && profile.editionSlug !== "base" && profile.editionSlug !== "official") game.editions.push(profile.editionSlug);
   }

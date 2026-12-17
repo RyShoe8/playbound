@@ -1,3 +1,4 @@
+import { verifiedVideos } from "@/lib/videoMetadata";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -128,6 +129,7 @@ export default async function GearProductPage({
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <JsonLd
         data={graph(
+          verifiedVideos(gear.title, gear.videos),
           gearProductSchema({
             slug: gear.slug,
             title: gear.title,

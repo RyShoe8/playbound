@@ -64,7 +64,22 @@ export async function fetchRimworldBrowser(): Promise<unknown[]> {
   return data.servers;
 }
 
+export async function hostNetwork(action: "status"|"sync"|"block"|"release"="status",key?:string):Promise<NetworkReport>{
+  const response=await hostFetch("/network", action==="status"?{method:"GET",cache:"no-store"}:
+    {method:"POST",body:JSON.stringify({action,key})},action==="status"?3500:12000);
+  if (!response?.ok) throw Error("Game host network service unavailable");
+  const data=await response.json();
+  if(!data?.ok || !Array.isArray(data.rooms) || !Array.isArray(data.history))throw Error("Incomplete network snapshot");
+  return data;
+}
+export type NetworkReport = {
+  updated:number; expires:number; blocked:string[]; orphans:number; rateDrops?:Record<string,number>;
+  rooms:Array<{key:string;game:string;port:number;ports:string[];limits?:string[];reserved:number;kind:string;state:string}>;
+  history:Array<{code:string;key:string;detail:string;at:number}>;
+};
+
 export type GameHostRoom = {
+  networkAccess?: string;
   roomId: string;
   partyId: string;
   communityServerId?: string | null;
@@ -74,7 +89,7 @@ export type GameHostRoom = {
   resources?: { available: boolean; rssBytes?: number; cpuCores?: number | null; sampleIntervalMs?: number; scope?: string; collectedAt?: string };
   resourceScope?: string | null;
   resourceLimits?: CustomerResourceLimits | null;
-  identityProfile?: "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | null;
+  identityProfile?: "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "no-more-room-in-hell-unix-v1" | null;
   networkProfile?: "public-game-v1" | null;
   host: string;
   port: number;
@@ -169,7 +184,7 @@ export async function requestManagedHostRoom(opts: {
   customerOwned?: boolean;
   resourceLimits?: CustomerResourceLimits;
   /** Internal staged handoff; normal customer creation does not opt in. */
-  identityProfile?: "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1";
+  identityProfile?: "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "no-more-room-in-hell-unix-v1";
 }): Promise<ManagedHostStatus | { status: "failed"; error: string }> {
   try {
     const res = await hostFetch("/managed", { method: "POST", body: JSON.stringify(opts) });
@@ -177,8 +192,21 @@ export async function requestManagedHostRoom(opts: {
     const data = (await res.json()) as ManagedHostStatus;
     return res.ok ? data : { status: "failed", error: data.error || `Game host returned ${res.status}` };
   } catch (error) {
+    // The agent accepted the request but the connection dropped before its
+    // answer arrived (undici reports this as "terminated"). The room may be
+    // starting, so leave it pending: the next reconcile reads the agent's state.
+    if (managedStartInterrupted(error)) return { status: "pending", error: "Connection to the game host was interrupted; waiting for its state" };
     return { status: "failed", error: error instanceof Error ? error.message : "Game host unreachable" };
   }
+}
+
+/** A response cut off mid-flight, not a refused or timed-out request. */
+export function managedStartInterrupted(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const cause = (error as Error & { cause?: { code?: unknown; message?: unknown } }).cause;
+  const code = typeof cause?.code === "string" ? cause.code : "";
+  return error.message === "terminated" || /^(UND_ERR_SOCKET|ECONNRESET|EPIPE)$/.test(code) ||
+    /other side closed|socket hang up/i.test(typeof cause?.message === "string" ? cause.message : "");
 }
 
 export async function stopManagedHostRoom(communityServerId: string): Promise<{ ok: boolean; error?: string }> {
@@ -393,6 +421,21 @@ export async function listHostRooms(): Promise<
       ok: false,
       error: err instanceof Error ? err.message : "Game host unreachable",
     };
+  }
+}
+
+/**
+ * Delete an expired party world's save folder on the host. True when it is
+ * gone (or the host is not configured), false when the host refused or was
+ * unreachable, so the caller keeps the record and retries later.
+ */
+export async function deleteSavedWorldOnHost(savedWorldId: string): Promise<boolean> {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(savedWorldId)) return false;
+  try {
+    const res = await hostFetch(`/saved-worlds/${savedWorldId}`, { method: "DELETE" }, 30_000);
+    return res === null || res.ok;
+  } catch {
+    return false;
   }
 }
 

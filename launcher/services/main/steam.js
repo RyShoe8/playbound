@@ -180,7 +180,7 @@ function steamAppIdFor(entry) {
   if (/^\d+$/.test(direct)) return direct;
   for (const url of [entry?.url, entry?.links?.steam, entry?.editionLinks?.steam]) {
     const m = String(url || "").match(/store\.steampowered\.com\/app\/(\d+)/i) ||
-      String(url || "").match(/steam:\/\/(?:install|run|rungameid)\/(\d+)/i);
+      String(url || "").match(/steam:\/\/(?:install|store|run|rungameid)\/(\d+)/i);
     if (m) return m[1];
   }
   return null;

@@ -100,8 +100,8 @@ export const HOSTABLE_GAMES: Record<string, HostableGame> = {
   ysoccer: {
     slug: "ysoccer",
     title: "YSoccer",
-    defaultPort: 54555,
-    portEnd: 54575,
+    defaultPort: 24500,
+    portEnd: 24520,
     protocol: "both",
   },
   hedgewars: {
@@ -167,6 +167,7 @@ export const HOSTABLE_GAMES: Record<string, HostableGame> = {
     portEnd: 26020,
     protocol: "udp",
   },
+  "star-wars-jedi-knight-ii": { slug:"star-wars-jedi-knight-ii", title:"Jedi Outcast / JK2MV", defaultPort:28070, portEnd:28089, protocol:"udp" },
   openarena: {
     slug: "openarena",
     title: "OpenArena",
@@ -351,6 +352,10 @@ export const HOSTABLE_SLUG_ALIASES: Record<string, string> = {
  * Slugs are the catalog slugs — confirm them in /admin before enabling a game.
  */
 export const DEDICATED_ONLY_GAMES: Record<string, HostableGame> = {
+  "openspades": { slug: "openspades", title: "OpenSpades", defaultPort: 32887, portEnd: 32905, protocol: "udp" },
+  "unreal-tournament": { slug: "unreal-tournament", title: "Unreal Tournament (1999)", defaultPort: 27770, portEnd: 27789, protocol: "udp" },
+  "fistful-of-frags": { slug: "fistful-of-frags", title: "Fistful of Frags", defaultPort: 27650, portEnd: 27659, protocol: "udp" },
+  "no-more-room-in-hell": { slug: "no-more-room-in-hell", title: "No More Room in Hell", defaultPort: 27660, portEnd: 27669, protocol: "udp" },
   "red-eclipse": { slug: "red-eclipse", title: "Red Eclipse", defaultPort: 28801, portEnd: 28839, protocol: "udp" },
   "quake-ii-original": { slug: "quake-ii-original", title: "Quake II (Original)", defaultPort: 27981, portEnd: 27999, protocol: "udp" },
   "open-fortress": { slug: "open-fortress", title: "Open Fortress", defaultPort: 27150, portEnd: 27169, protocol: "udp" },
@@ -417,6 +422,7 @@ export function getPartyHostableGame(gameSlug: string, editionSlug?: string | nu
       return { slug: gameSlug, title: "Arma 3", defaultPort: 2402, portEnd: 2425, protocol: "udp" };
     }
   }
+  if (gameSlug === "star-wars-jedi-knight-ii" && editionSlug && !["base","official","jk2mv"].includes(editionSlug)) return null;
   if (gameSlug === "quake-ii-enhanced") return editionSlug === "original" ? getHostableGame("quake-ii-original") : null;
   if (gameSlug === "arma-cold-war-assault-remastered" && editionSlug && !["official", "base", "fdfmod", "csla-ii"].includes(editionSlug)) return null;
   // Old parties omitted the default edition. That remains Zandronum, not a
@@ -431,6 +437,13 @@ export function getPartyHostableGame(gameSlug: string, editionSlug?: string | nu
   // (Wine-hosted SoF.exe or openMerc-ded); they cannot join each other.
   if (gameSlug === "soldier-of-fortune-platinum-edition" && editionSlug && !["openmerc", "official", "base"].includes(editionSlug)) return null;
   return getHostableGame(gameSlug);
+}
+
+/** Same dedicated capability for Integration Status and community rotation.
+ * Party hosting deliberately covers a smaller set of installations. */
+export function dedicatedIntegration(gameSlug: string, editionSlug?: string | null) {
+  return getPartyHostableGame(gameSlug, editionSlug) ??
+    (Object.hasOwn(DEDICATED_ONLY_GAMES, gameSlug) ? DEDICATED_ONLY_GAMES[gameSlug] : null);
 }
 
 export type PartyHostedPayload = {

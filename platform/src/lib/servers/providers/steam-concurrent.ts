@@ -315,3 +315,13 @@ export function fetchStarTrekOnlinePlayers(): Promise<GameServer[]> {
 export function fetchQuakeIIPlayers(): Promise<GameServer[]> {
   return fetchSteamConcurrentPlayers(2320, { label: "Quake II" });
 }
+
+// Gold includes two separately running Steam apps. If either endpoint fails,
+// let the registry use its stale fallback instead of reporting a partial total.
+export async function fetchSupremeCommanderGoldPlayers(): Promise<GameServer[]> {
+  const rows = await Promise.all([
+    fetchSteamConcurrentPlayers(9350, { label: "Supreme Commander" }),
+    fetchSteamConcurrentPlayers(9420, { label: "Supreme Commander: Forged Alliance" }),
+  ]);
+  return rows.flat();
+}

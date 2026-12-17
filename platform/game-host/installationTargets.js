@@ -46,6 +46,8 @@ export const INSTALLATION_TARGETS = Object.freeze({
   satisfactory: { name: "Satisfactory", appId: 1690800, binaries: ["FactoryServer.sh", "Engine/Binaries/Linux/FactoryServer-Linux-Shipping"] },
   "team-fortress-2": { name: "Team Fortress 2", appId: 232250, binaries: ["srcds_linux64"] },
   unturned: { name: "Unturned", appId: 1110390, binaries: ["Unturned_Headless.x86_64"] },
+  "fistful-of-frags": { name: "Fistful of Frags", appId: 295230, binaries: ["srcds_linux64"], files: ["fof/bin/linux64/server_srv.so", "bin/linux64/engine_srv.so", "fof/maps/fof_depot.bsp"] },
+  "no-more-room-in-hell": { name: "No More Room in Hell", appId: 317670, binaries: ["srcds_linux"], files: ["nmrih/bin/server_srv.so", "bin/engine_srv.so", "nmrih/maps/nmo_broadway.bsp"] },
   "counter-strike-source": { name: "Counter-Strike: Source", appId: 232330, binaries: ["srcds_linux"] },
   "core-keeper": { name: "Core Keeper", appId: 1963720, binaries: ["CoreKeeperServer"] },
   "dont-starve-together": { name: "Don't Starve Together", appId: 343050, binaries: ["bin64/dontstarve_dedicated_server_nullrenderer_x64"] },

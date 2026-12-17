@@ -25,6 +25,9 @@ function steamAppState(appId, libraryRoots, io = fs) {
 
     const stateFlags = Number(acfValue(text, "StateFlags") || 0);
     const installDir = acfValue(text, "installdir");
+    const manifestId = acfValue(text, "appid");
+    if ((manifestId && manifestId !== id) || !installDir || installDir === "." || installDir === ".." ||
+        /[\\/:\0]/.test(installDir)) continue;
     const downloaded = Number(acfValue(text, "BytesDownloaded") || 0);
     const total = Number(acfValue(text, "BytesToDownload") || 0);
     if (total > 0) bestProgress = Math.max(bestProgress || 0, Math.min(1, downloaded / total));

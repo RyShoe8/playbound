@@ -54,6 +54,10 @@ def syscall(command, attribute):
 # Fixed future engine layouts. The runtime supervisor selects these from a
 # reviewed game profile; HTTP callers cannot supply extra ports or bytecode.
 AUXILIARY_PROFILES = {
+    'unreal-tournament': (27770,27788,2,((1,socket.IPPROTO_UDP),)),
+    'openspades': (32887,32905,2,((-1,socket.IPPROTO_TCP),)),
+    'fistful-of-frags': (27650,27659,1,((1000,socket.IPPROTO_UDP),)),
+    'no-more-room-in-hell': (27660,27669,1,((1000,socket.IPPROTO_UDP),)),
     'red-eclipse': (28801,28839,2,((1,socket.IPPROTO_UDP),)),
     # Remastered's dedicated transport also creates a client peer with bind(0).
     # Permit only an OS-assigned UDP socket; no caller-selected extra listener.

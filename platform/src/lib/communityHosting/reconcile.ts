@@ -7,11 +7,8 @@ import CommunityServer from "@/lib/models/CommunityServer";
 import CapacityReservation from "@/lib/models/CapacityReservation";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 import AutomatedEventConfig from "@/lib/models/AutomatedEventConfig";
-import CatalogGame from "@/lib/models/CatalogGame";
-import Edition from "@/lib/models/Edition";
 import { fetchGameHostHealth, fetchGameHostMetrics, listManagedHostRooms, requestManagedHostRoom, stopManagedHostRoom } from "@/lib/gameHost/client";
-import { readyPublishedHostableCatalog } from "@/lib/dedicatedHosting/hostableProfiles";
-import { profileRecipeSlug } from "./profileRecipe";
+import { loadRotationCatalog } from "./loadRotationCatalog";
 import { canRetireEmptyServer, canScaleDownEmptyServer, paidScaleDownRank, placementDecision, runningReservationEnvelope, type ResourceEnvelope } from "./capacity";
 import { managedQueryKind, QUERY_BY_GAME, queryManagedOccupancy, expectedRegistryMod } from "./playerQuery";
 import { recordResourceSample } from "./samples";
@@ -42,7 +39,7 @@ export const PLAYER_LIMIT_RECIPES = new Set([
   "aneurism-iv",
   "counter-strike-2", "hypersomnia", "luanti", "morrowind", "teeworlds", "openttd",
   "assaultcube", "medal-of-honor-allied-assault", "warzone-2100", "bzflag", "mindustry", "hurry-curry", "deus-ex-goty-edition",
-  "supertuxkart", "xonotic", "openarena", "0-ad", "0ad", "bombsquad",
+  "supertuxkart", "xonotic", "openarena", "openspades", "unreal-tournament", "fistful-of-frags", "no-more-room-in-hell", "star-wars-jedi-knight-ii", "0-ad", "0ad", "bombsquad",
   "wolfenstein-enemy-territory", "team-fortress-2", "unvanquished",
   "hedgewars", "freedoom", "veloren", "freeciv",
   // Paid Dedicated plan games (game-host/dedicatedRecipes.js).
@@ -170,12 +167,12 @@ export function communityRuntimeReservation(
 
 const LEASE_MS = 2 * 60_000;
 
-export function isAutomaticHostingCandidate(profile: { key: string; gameSlug: string; enabled: boolean; queryVerified?: boolean; queryKind?: string }) {
+export function isAutomaticHostingCandidate(profile: { key: string; gameSlug: string; recipeSlug?: string; enabled: boolean; queryVerified?: boolean; queryKind?: string }) {
   if (!profile.enabled) return false;
   // One base-game identity shares the operator's Steam token. The normal real
   // player query now applies; no query-free enrollment exception is needed.
   if (profile.gameSlug === "aneurism-iv" && profile.key !== "aneurism-iv:base") return false;
-  return Boolean((profile.queryVerified && profile.queryKind && profile.queryKind !== "none") || QUERY_BY_GAME[profile.gameSlug]);
+  return Boolean((profile.queryVerified && profile.queryKind && profile.queryKind !== "none") || QUERY_BY_GAME[profile.recipeSlug || profile.gameSlug]);
 }
 
 // These methods are selected by the actual hosted game, then recorded on the
@@ -342,16 +339,11 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
     ]);
     const readySlugs = new Set(health.configured ? Object.entries(health.health.gameStatus || {})
       .filter(([, status]) => status.ready).map(([slug]) => slug) : []);
-    const [catalogGames, catalogEditions] = await Promise.all([
-      CatalogGame.find({ slug: { $in: [...readySlugs] } }).select("slug title status published").lean(),
-      Edition.find({ gameSlug: { $in: [...readySlugs] }, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } })
-        .select("gameSlug slug features isDefault").lean(),
-    ]);
-    const eligible = readyPublishedHostableCatalog(catalogGames, catalogEditions, rawProfiles, readySlugs);
-    const eligibleKeys = new Set([...eligible.games.map((game) => `${game.slug}:base`),
-      ...eligible.editions.map((edition) => `${edition.gameSlug}:${edition.slug}`)]);
-    const profiles = rawProfiles.filter((profile) => eligibleKeys.has(profile.key))
-      .map((profile) => ({ ...profile, recipeSlug: profileRecipeSlug(profile) }));
+    const eligible = await loadRotationCatalog(rawProfiles, readySlugs);
+    const profiles = rawProfiles.flatMap(profile => {
+      const choice = eligible.get(profile.key);
+      return choice?.ready ? [{ ...profile, recipeSlug: choice.recipeSlug }] : [];
+    });
     const profileByKey = new Map(profiles.map((p) => [p.key, p]));
     await syncReservations(now, config.node.regionKey, profiles);
     const active = await CommunityServer.find({
@@ -392,7 +384,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         }
         continue;
       }
-      const queryKind = managedQueryKind(server.gameSlug, profile);
+      const queryKind = managedQueryKind(profile?.recipeSlug || server.gameSlug, profile);
       const occupancy = queryKind
         ? await queryManagedOccupancy({ queryKind, host: room.host, port: room.port, communityServerId: String(server._id), expectedMod: expectedRegistryMod(server.gameSlug,server.editionSlug) })
         : null;

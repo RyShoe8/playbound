@@ -5,6 +5,8 @@ import { clearMyHardwareProfile, getMyHardwareProfile } from "@/lib/hardware/cli
 import { useTelemetry } from "@/lib/telemetry";
 import { CheckCompatibilityCta } from "@/components/hardware/CheckCompatibilityCta";
 
+const profileAction = "inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border px-4 py-2 text-center text-sm font-bold leading-5 disabled:opacity-60";
+
 type ProfileView = {
   collectedAt: string;
   updatedAt?: string | null;
@@ -190,18 +192,19 @@ export function HardwareProfileCard() {
         </ul>
       </details>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 grid max-w-md grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-start gap-2">
         <CheckCompatibilityCta
+          wrapperClassName="min-w-0 space-y-2"
           surface="profile"
           signedInLabel="Refresh in launcher"
           guestLabel="Get the launcher"
-          className="inline-flex h-10 items-center rounded-full border border-border bg-secondary px-5 text-sm font-bold hover:bg-secondary/70"
+          className={`${profileAction} bg-secondary hover:bg-secondary/70`}
         />
         <button
           type="button"
           disabled={busy}
           onClick={() => void removeProfile()}
-          className="h-10 rounded-full border border-border px-5 text-sm font-bold text-destructive hover:bg-destructive/10 disabled:opacity-60"
+          className={`${profileAction} text-destructive hover:bg-destructive/10`}
         >
           {busy ? "Removing…" : "Delete profile"}
         </button>

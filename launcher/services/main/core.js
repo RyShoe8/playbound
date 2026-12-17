@@ -1992,7 +1992,8 @@ async function promoteStagingDir(stagingDir, gameDir, siblingEditionNames) {
     }
     try {
       const disk = fs.statfsSync(path.dirname(gameDir));
-      if (Number(disk.bavail) * Number(disk.bsize) > ROLLBACK_MIN_FREE_BYTES) {
+      if (Number(disk.bavail) * Number(disk.bsize) > ROLLBACK_MIN_FREE_BYTES &&
+          !(await require("../identicalInstall").identicalInstall(backupDir, gameDir))) {
         const rollbackDir = `${gameDir}.playbound-rollback`;
         await fsp.rm(rollbackDir, { recursive: true, force: true });
         await fsp.rename(backupDir, rollbackDir);

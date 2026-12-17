@@ -31,3 +31,12 @@ describe("GameCommerce marketplace", () => {
     expect(html).not.toContain("available to play free");
   });
 });
+
+it("keeps tracked eBay search available without claiming a price or inventory", () => {
+  const html = renderToStaticMarkup(<GameCommerce game={{...game, title: "A & B"}} affiliates={affiliates} marketplaceOnly />);
+  expect(html).toContain("Search eBay for PC copies");
+  expect(html).toContain("_nkw=A+%26+B+PC+game");
+  expect(html).toContain("campid=test-account");
+  expect(html).toContain('rel="sponsored noopener noreferrer"');
+  expect(html).not.toContain("Includes listed US shipping");
+});

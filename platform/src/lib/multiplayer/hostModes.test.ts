@@ -1,8 +1,30 @@
 import { describe, it, expect } from "vitest";
+
+it("keeps LAN discovery opt-in for Among Us and Trackmania", () => {
+  for (const slug of ["among-us", "trackmania"]) {
+    expect(hostModesFor(slug)).toContain("self");
+    expect(getMultiplayerAdapter(slug).virtualLan?.requiresBroadcast).toBe(true);
+    expect(lanPayloadFromDoc(slug, "self")).toMatchObject({ enabled:true, requiresHostReady:false });
+    expect(lanPayloadFromDoc(slug, null).enabled).toBe(false);
+  }
+  expect(defaultHostMode("among-us")).toBeNull();
+  expect(getOfficialPartySteps("among-us", null).join(" ")).toContain("code");
+  expect(hostModesFor("trackmania")).toContain("dedicated");
+});
+
+it("keeps native PoolSim rooms and ARK hosting alongside optional local play", () => {
+  expect(hostModesFor("panzer-marshal")).toEqual(["couch"]);
+  expect(defaultHostMode("panzer-marshal")).toBe("couch");
+  expect(defaultHostMode("poolsim")).toBeNull();
+  expect(hostModeOptions("poolsim").map(o => o.mode)).toEqual(["native", "couch"]);
+  expect(hostModeOptions("ark-survival-ascended").find(o => o.mode === "couch")?.hint).toContain("second pad");
+  expect(defaultHostMode("ark-survival-ascended")).not.toBe("couch");
+});
 import {
   findOrphanedAdapters,
   getConnectArgsTemplate,
   getDefaultGamePort,
+  getOfficialPartySteps,
   getHostedInGameSteps,
   getMultiplayerAdapter,
   MULTIPLAYER_ADAPTERS,
@@ -24,7 +46,24 @@ import {
 } from "./hostModes";
 import { lanPayloadFromDoc } from "@/lib/virtualLan/provision";
 
+it.each(["the-ur-quan-masters","star-wars-empire-at-war-gold-pack","descent","widelands","swat-4-gold-edition","star-wars-jedi-knight-jedi-academy","unreal-tournament","supreme-commander-gold-edition","seven-kingdoms-ancient-adversaries","s-t-a-l-k-e-r-clear-sky"])("keeps %s native until LAN is selected", slug => {
+  expect(defaultHostMode(slug)).toBeNull();
+  expect(hostModeOptions(slug).filter(x => x.available).map(x => x.mode)).toEqual(["native", "self"]);
+  expect(lanPayloadFromDoc(slug, null).enabled).toBe(false);
+  expect(getOfficialPartySteps(slug, null)).toHaveLength(2);
+  expect(getOfficialPartySteps(slug, "self")).toEqual([]);
+  const lan = lanPayloadFromDoc(slug, "self");
+  expect(lan.enabled).toBe(true);
+  expect(lan.requiresHostReady).toBe(false);
+  expect(lan.steps.join(" ")).toContain("NetBird");
+});
+
 describe("host mode configuration", () => {
+  it("keeps native lobbies selectable alongside streaming without storing a new host mode", () => {
+    expect(hostModeOptions("double-dragon-trilogy").map(o => o.mode)).toEqual(["native", "couch"]);
+    expect(defaultHostMode("double-dragon-trilogy")).toBeNull();
+    expect(isValidHostMode("double-dragon-trilogy", "native")).toBe(false);
+  });
   it("offers LAN-capable games a party network and only ready dedicated recipes a VPS room", () => {
     for (const slug of ["battlefield-1942-anthology", "aneurism-iv", "stardew-valley", "starbound", "necesse", "dont-starve-together", "factorio", "terraria", "vintage-story", "counter-strike-source", "barotrauma", "unturned"]) {
       expect(hostModesFor(slug)).toContain("self");
@@ -120,9 +159,9 @@ describe("host mode configuration", () => {
     expect(publicLobbyPortFor("teeworlds")).toEqual({ port: 8303, protocol: "udp" });
   });
 
-  it("gives a VPS-only game just the dedicated mode", () => {
+  it("keeps YSoccer dedicated by default and offers local streaming separately", () => {
     // YSoccer runs a KryoNet dedicated server and its client only connects.
-    expect(hostModesFor("ysoccer")).toEqual(["dedicated"]);
+    expect(hostModesFor("ysoccer")).toEqual(["couch", "dedicated"]);
     expect(canSelfHost("ysoccer")).toBe(false);
   });
 
@@ -155,7 +194,8 @@ describe("host mode configuration", () => {
 
   it("only offers a picker when there is a real choice", () => {
     // One option is not a choice; the UI hides the control in that case.
-    expect(hostModeOptions("ysoccer").length).toBe(1);
+    expect(hostModeOptions("streets-of-rage-remake").length).toBe(1);
+    expect(hostModeOptions("ysoccer").length).toBe(2);
     expect(hostModeOptions("warzone-2100").length).toBe(3);
   });
 

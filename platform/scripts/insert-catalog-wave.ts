@@ -59,7 +59,9 @@ export function expectedFilter(expected: Record<string, unknown>, current: Recor
     // Any concurrent change still fails this compare-and-set.
     const guard = isEmptyValue(value) ? stored ?? null
       : value !== null && typeof value === "object" && stored !== undefined ? stored : value;
-    return [field, guard];
+    // Mongoose casts arrays under Mixed paths to implicit $in. An empty
+    // list would never match and a partial overlap could pass the guard.
+    return [field, Array.isArray(guard) ? { $eq: guard } : guard];
   }));
 }
 
@@ -171,6 +173,49 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
   if (problems.length) throw new Error(`Catalog wave schema validation failed before writes:\n${problems.join("\n")}`);
 }
 
+// Optional integration children must be absent when cleared. A literal null
+// invalidates the strict integration schema, hiding unrelated sibling settings.
+export function hardwarePatch(op: Operation, current: Record<string, unknown>): Operation {
+  // Mongo cannot set a dotted subfield under an explicit null. Initialize
+  // only the empty document and guard the parent against concurrent edits.
+  const key = "hardwareRequirements.min";
+  if (op.kind !== "game" || current.hardwareRequirements !== null ||
+      !isRecord(op.set[key]) || op.expected[key] !== null) return op;
+  const set = { ...op.set }, expected = { ...op.expected };
+  delete set[key];
+  delete expected[key];
+  if (Object.keys(set).some(k => k === "hardwareRequirements" || k.startsWith("hardwareRequirements."))) {
+    throw new Error("Review the full hardware requirements object when setting multiple tiers under null");
+  }
+  return { ...op, expected: { ...expected, hardwareRequirements: null }, set: { ...set, hardwareRequirements: { min: op.set[key] } } };
+}
+
+// The editor displays an empty list for both null controls and an object
+// without schemes. Only the former needs a guarded parent initialization.
+export function controlsPatch(op: Operation, current: Record<string, unknown>): Operation {
+  const key = "controls.schemes";
+  const schemes = op.set[key];
+  if (op.kind !== "game" || current.controls !== null || !Array.isArray(schemes) ||
+      !isEmptyValue(op.expected[key])) return op;
+  const set = { ...op.set }, expected = { ...op.expected };
+  delete set[key];
+  delete expected[key];
+  if (Object.keys(set).some(k => k === "controls" || k.startsWith("controls."))) {
+    throw new Error("Review all controls together when initializing multiple fields under null");
+  }
+  return { ...op, expected: { ...expected, controls: null }, set: { ...set, controls: { schemes } } };
+}
+
+export function catalogFieldUpdate(fields: Fields) {
+  if (fields["integrations.playerCounter"] !== null) return { $set: fields };
+  const rest = { ...fields };
+  delete rest["integrations.playerCounter"];
+  return {
+    ...(Object.keys(rest).length ? { $set: rest } : {}),
+    $unset: { "integrations.playerCounter": 1 as const },
+  };
+}
+
 async function main() {
   const command = process.argv[2];
   if ((command !== "--check" && command !== "--apply") || process.argv.length !== 3) {
@@ -223,7 +268,7 @@ async function main() {
       stale.push(`${op.kind}:${op.key} changed since review at [${changed.join(", ")}]; stored ${JSON.stringify(stored)}`);
       continue;
     }
-    pending.push({ op, current });
+    pending.push({ op: controlsPatch(hardwarePatch(op, current), current), current });
   }
   if (stale.length > 0) {
     for (const line of stale) console.error(`Error: ${line}`);
@@ -232,7 +277,7 @@ async function main() {
 
   for (const { op, current } of pending) {
     const filter = { ...filterFor(op), ...expectedFilter(op.expected, current) };
-    const update = { $set: op.set };
+    const update = catalogFieldUpdate(op.set);
     const options = { upsert: false, runValidators: true, timestamps: false };
     const result = op.kind === "game"
       ? await CatalogGame.updateOne(filter, update, options)

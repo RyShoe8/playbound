@@ -211,7 +211,7 @@ echo "==> copy agent"
 # rather than a glob, so a newly added file stays invisible until someone adds
 # it — and the agent then dies at startup importing a module that was never
 # copied. platform/src/lib/gameHost/chain.test.ts checks the two agree.
-cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/masterHedgewars.js" "$AGENT_SRC/recipes.js" "$AGENT_SRC/ensureGame.js" \
+cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/roomNetwork.js" "$AGENT_SRC/masterHedgewars.js" "$AGENT_SRC/recipes.js" "$AGENT_SRC/ensureGame.js" \
   "$AGENT_SRC/deusExHx.js" \
   "$AGENT_SRC/hxRuntimeFiles.js" \
   "$AGENT_SRC/crystallizedNexusUpdates.js" \
@@ -228,7 +228,7 @@ cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/masterHedgew
   "$AGENT_SRC/startLock.js" "$AGENT_SRC/downloadStream.js" "$AGENT_SRC/s3ArchiveTransfer.js" "$AGENT_SRC/s3ArchiveJobs.js" "$AGENT_SRC/s3ArchiveWorker.js" "$AGENT_SRC/moddbResolve.js" "$AGENT_SRC/moddbResolveWorker.cjs" \
   "$AGENT_SRC/managedRegistry.js" "$AGENT_SRC/managedLogs.js" "$AGENT_SRC/customerIsolation.js" "$AGENT_SRC/customerIdentityProfiles.js" "$AGENT_SRC/runtimeLaunchMode.js" "$AGENT_SRC/customerMigration.js" "$AGENT_SRC/customerRuntime.js" "$AGENT_SRC/customerResourceLimits.js" "$AGENT_SRC/portReadiness.js" "$AGENT_SRC/processMetrics.js" "$AGENT_SRC/a2sQuery.js" "$AGENT_SRC/playerQueries.js" \
   "$AGENT_SRC/communityHostingTick.js" "$AGENT_SRC/rvglDisplay.js" \
-  "$AGENT_SRC/dedicatedDataBackups.js" "$AGENT_SRC/worldBackupRunner.js" "$AGENT_SRC/dedicatedDataBackupsWorker.js" "$AGENT_SRC/dedicatedFiles.js" \
+  "$AGENT_SRC/dedicatedDataBackups.js" "$AGENT_SRC/worldBackupRunner.js" "$AGENT_SRC/dedicatedDataBackupsWorker.js" "$AGENT_SRC/dedicatedFiles.js" "$AGENT_SRC/savedWorldFolders.js" \
   "$AGENT_SRC/installationTargets.js" "$AGENT_SRC/hostingReadiness.js" "$AGENT_SRC/installationJobs.js" "$AGENT_SRC/coldMasterCache.js" "$AGENT_SRC/steamMasterCache.js" "$AGENT_SRC/provisionPrivateMaster.js" "$AGENT_SRC/dailyInstallationUpdates.js" "$AGENT_SRC/manualInstallationUpdates.json" "$AGENT_SRC/installationFailureReports.js" "$AGENT_SRC/etlegacyUpdates.js" "$AGENT_SRC/etlegacyArchive.py" "$AGENT_SRC/etlegacyReleases.json" "$AGENT_SRC/etlegacyManagedFiles.txt" "$AGENT_SRC/openmohaaUpdates.js" "$AGENT_SRC/openmohaaArchive.py" "$AGENT_SRC/openmohaaRelease.json" "$AGENT_SRC/unvanquishedUpdates.js" "$AGENT_SRC/unvanquishedArchive.py" "$AGENT_SRC/unvanquishedReleases.json" "$AGENT_SRC/installationUpdateWorker.js" "$AGENT_SRC/steamInstallationUpdate.js" "$AGENT_SRC/mindustryUpdates.js" "$AGENT_SRC/githubReleaseAssets.js" "$AGENT_SRC/openraUpdates.js" "$AGENT_SRC/openhvUpdates.js" "$AGENT_SRC/openRaAppImageUpdates.js" "$AGENT_SRC/openE2140Updates.js" "$AGENT_SRC/appImageInstallation.js" "$AGENT_SRC/sshArtifactSignature.js" "$AGENT_SRC/hypersomniaUpdates.js" "$AGENT_SRC/assaultcubeUpdates.js" "$AGENT_SRC/nativeArchive.py" "$AGENT_SRC/factorioUpdates.js" "$AGENT_SRC/factorioArchive.py" "$AGENT_SRC/terrariaUpdates.js" "$AGENT_SRC/terrariaArchive.py" "$AGENT_SRC/terraria1458.json" "$AGENT_SRC/nativePackageUpdates.js" "$AGENT_SRC/nativePackageProfiles.json" "$AGENT_SRC/packageNativeArchive.py" "$AGENT_SRC/rimworldUpdates.js" "$AGENT_SRC/rimworldSourceBuild.py" "$AGENT_SRC/rimworldBuild.json" "$AGENT_SRC/rimworldPackages.lock.json" "$AGENT_SRC/reviewedSourceArchive.py" "$AGENT_SRC/fgmsUpdates.js" "$AGENT_SRC/fgmsSourceBuild.py" "$AGENT_SRC/fgmsBuild.json" "$AGENT_SRC/xonoticUpdates.js" "$AGENT_SRC/xonoticArchive.py" "$AGENT_SRC/xonotic086.json" \
   "$AGENT_SRC/gameEnvironment.js" "$AGENT_SRC/customerRedEclipseAssets.json" \
   "$AGENT_SRC/reviewedJavaUpdates.js" "$AGENT_SRC/reviewedJavaProfiles.json" "$AGENT_SRC/customerJavaProfiles.json" "$AGENT_SRC/customerHurryAssets.json" "$AGENT_SRC/customerAssaultCubeAssets.json" "$AGENT_SRC/customerAssaultCubeEngine.json" "$AGENT_SRC/customerXonoticEngine.json" "$AGENT_SRC/customerXonoticAssets.json" "$AGENT_SRC/customerEtlegacyAssets.json" "$AGENT_SRC/customerEtlegacyEngine.json" "$AGENT_SRC/customerOpenMohaaAssets.json" "$AGENT_SRC/customerOpenMohaaEngine.json" "$AGENT_SRC/customerFreedoomAssets.json" "$AGENT_SRC/customerFreedoomEngine.json" "$AGENT_SRC/customerFreecivEngine.json" "$AGENT_SRC/customerFreecivAssets.json" "$AGENT_SRC/customerWarzoneEngine.json" "$AGENT_SRC/customerWarzoneAssets.json" "$AGENT_SRC/customerHypersomniaEngine.json" "$AGENT_SRC/customerTerrariaAssets.json" "$AGENT_SRC/customerFactorioAssets.json" "$AGENT_SRC/customerFactorioEngine.json" "$AGENT_SRC/customerUnvanquishedAssets.json" "$AGENT_SRC/customerOpenRaAssets.json" "$AGENT_SRC/customerRimworldAssets.json" "$AGENT_SRC/customerSs14Assets.json" "$AGENT_SRC/customerTripleaBundle.json" "$AGENT_SRC/customerNecesseAssets.json" "$AGENT_SRC/customerVelorenAssets.json" "$AGENT_SRC/customerBarotraumaAssets.json" "$AGENT_SRC/customerMorrowindAssets.json" "$AGENT_SRC/customerBombsquadAssets.json" "$AGENT_SRC/customerBombsquadEngine.json" "$AGENT_SRC/customerBombsquadPythonAssets.json" "$AGENT_SRC/customerUnturnedAssets.json" "$AGENT_SRC/customerTrackmaniaAssets.json" "$AGENT_SRC/customerTf2Assets.json" "$AGENT_SRC/customerCssAssets.json" "$AGENT_SRC/customerOpenFortressAssets.json" "$AGENT_SRC/customerBattlefieldAssets.json" "$AGENT_SRC/customerCs2Assets.json" "$AGENT_SRC/customerDstAssets.json" "$AGENT_SRC/reviewedJavaArchive.py" \
@@ -237,7 +237,7 @@ cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/masterHedgew
   "$AGENT_SRC/pairedRuntimeUpdates.js" "$AGENT_SRC/pairedRuntimeArchive.py" "$AGENT_SRC/pairedRuntimeProfiles.json" "$AGENT_SRC/pairedRuntimeEnroll.js" \
   "$AGENT_SRC/reviewedComponentUpdates.js" "$AGENT_SRC/reviewedComponentProfiles.json" "$AGENT_SRC/reviewedComponentArchive.py" \
   "$AGENT_SRC/aneurismUpdateCompatibility.js" "$AGENT_SRC/projectZomboidStaging.js" "$AGENT_SRC/minecraftJavaQuery.js" "$AGENT_SRC/bedrockRuntime.js" "$AGENT_SRC/nativeConsoleQuery.js" "$AGENT_SRC/arkEvolvedStaging.js" "$AGENT_SRC/palworldStaging.js" "$AGENT_SRC/valheimReadiness.js" "$AGENT_SRC/satisfactoryReadiness.js" \
-  "$AGENT_SRC/dedicatedRecipes.js" "$AGENT_SRC/arma3.js" "$AGENT_SRC/armaCwr.js" "$AGENT_SRC/armaCwrQuery.js" "$AGENT_SRC/barotraumaRuntime.js" "$AGENT_SRC/rimworldControl.js" "$AGENT_SRC/rimworldDifficulty.json" "$AGENT_SRC/anivControl.js" \
+  "$AGENT_SRC/dedicatedRecipes.js" "$AGENT_SRC/arma3.js" "$AGENT_SRC/ut99.js" "$AGENT_SRC/openSpades.js" "$AGENT_SRC/jediOutcast.js" "$AGENT_SRC/managedRooms.js" "$AGENT_SRC/sourceRooms.js" "$AGENT_SRC/sourceRooms.json" "$AGENT_SRC/armaCwr.js" "$AGENT_SRC/armaCwrQuery.js" "$AGENT_SRC/barotraumaRuntime.js" "$AGENT_SRC/rimworldControl.js" "$AGENT_SRC/rimworldDifficulty.json" "$AGENT_SRC/anivControl.js" \
   "$AGENT_SRC/package.json" "$AGENT_DIR/"
 install -d "$AGENT_DIR/tools"
 install -m 0644 "$AGENT_SRC/tools/seven-days-observer.py" "$AGENT_SRC/tools/PlayBoundOccupancy.cs" "$AGENT_DIR/tools/"
@@ -985,23 +985,8 @@ echo "==> firewall"
 ufw allow OpenSSH || true
 ufw allow 8741/tcp comment "playbound-game-host" || true
 
-# Game listen ranges come from recipes.js so the firewall and the host agent
-# cannot disagree. That drift was not hypothetical: OpenRA was listed as UDP
-# while its server speaks TCP, so the dedicated process came up healthy and
-# every client's handshake was dropped by the firewall.
-# (Ranges must also be open in the Contabo panel if it has its own firewall.)
-while read -r range proto slug; do
-  ufw allow "${range}/${proto}" comment "${slug}" || true
-done < <(node --input-type=module -e '
-  const { pathToFileURL } = await import("node:url");
-  const { recipes } = await import(pathToFileURL(process.argv[1]).href);
-  for (const [slug, r] of Object.entries(recipes)) {
-    const protos = r.protocol === "both" ? ["tcp", "udp"] : [r.protocol];
-    const range = r.portStart === r.portEnd ? String(r.portStart) : r.portStart + ":" + r.portEnd;
-    for (const proto of protos) console.log(range + " " + proto + " " + slug);
-  }
-' "$AGENT_DIR/recipes.js")
-
+# Leases are restricted to active rooms. Do not pre-open recipe ranges.
+bash "$AGENT_SRC/network/install.sh"
 ufw allow 3478/udp comment "coturn-stun" || true
 ufw allow 3478/tcp comment "coturn-turn" || true
 ufw allow 49152:50152/udp comment "coturn-relay" || true

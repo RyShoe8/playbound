@@ -24,6 +24,8 @@ const STEAM_LIST_URL = "https://api.steampowered.com/IGameServersService/GetServ
 export type SteamServerListRow = {
   addr?: string;
   gameport?: number;
+  password?: boolean | number;
+  private?: boolean | number;
   steamid?: string;
   name?: string;
   appid?: number;
@@ -74,14 +76,22 @@ function parseSteamAddr(addr: string | undefined): { host: string; port: number 
  */
 export function mapSteamServerListRows(
   rows: SteamServerListRow[],
-  defaultGameDir = "tf"
+  defaultGameDir = "tf",
+  appId?: number
 ): GameServer[] {
   const mapped: GameServer[] = [];
   const seen = new Set<string>();
 
   for (const row of rows) {
+    if (!row || (appId !== undefined && row.appid != null && row.appid !== appId)) continue;
     const endpoint = parseSteamAddr(row.addr);
-    if (!endpoint) continue;
+    if (!endpoint || endpoint.port > 65535 || !Number.isInteger(endpoint.port)) continue;
+    // Unturned accepts direct joins at its query port. Source uses gameport
+    // when the server advertises a separate gameplay endpoint.
+    if (defaultGameDir !== "unturned" && row.gameport) {
+      if (!Number.isInteger(row.gameport) || row.gameport < 1 || row.gameport > 65535) continue;
+      endpoint.port = row.gameport;
+    }
     const id = `${endpoint.host}:${endpoint.port}`;
     if (seen.has(id)) continue;
     seen.add(id);
@@ -96,8 +106,7 @@ export function mapSteamServerListRows(
       map: row.map ? String(row.map) : null,
       gameType: row.gamedir || defaultGameDir,
       location: null,
-      // Steam GetServerList does not always expose password; treat VAC-only as open.
-      protected: false,
+      protected: row.password === true || row.password === 1 || row.private === true || row.private === 1,
     });
   }
 
@@ -130,11 +139,21 @@ export async function fetchSteamServerList(opts: {
   const { appId, label, defaultGameDir, includeConcurrentTotal, serverListOnly } = opts;
   const concurrent = () => fetchSteamConcurrentPlayers(appId, { label });
 
-  const concurrentPromise = serverListOnly ? Promise.resolve([]) : concurrent();
+  // Observe a failed count immediately, even while server discovery is still
+  // pending. A failed aggregate must not discard a valid list of rooms.
+  const total = serverListOnly ? null : concurrent().then(
+    rows => ({ rows }), error => ({ error })
+  );
+  const fallback = async () => {
+    const result = await total;
+    if (!result) return [];
+    if ("error" in result) throw result.error;
+    return result.rows;
+  };
   const key = steamApiKey();
   if (!key) {
     if (serverListOnly) throw new Error(`${label} public server discovery requires STEAM_WEB_API_KEY`);
-    return concurrentPromise;
+    return fallback();
   }
 
   const url = new URL(STEAM_LIST_URL);
@@ -159,13 +178,14 @@ export async function fetchSteamServerList(opts: {
     };
     const rows = Array.isArray(data?.response?.servers) ? data.response.servers : [];
     if (serverListOnly && !Array.isArray(data?.response?.servers)) throw new Error("Invalid Steam server-list response");
-    if (rows.length === 0) return concurrentPromise;
+    if (rows.length === 0) return fallback();
 
-    const servers = await attachGeo(mapSteamServerListRows(rows, defaultGameDir));
+    const servers = await attachGeo(mapSteamServerListRows(rows, defaultGameDir, appId));
+    if (!servers.length) return fallback();
     if (!includeConcurrentTotal) return servers;
     // Total first, community servers under it.
-    const concurrentTotal = await concurrentPromise;
-    return [...concurrentTotal, ...servers];
+    const result = await total;
+    return result && "rows" in result ? [...result.rows, ...servers] : servers;
   } catch (err) {
     if (serverListOnly) throw new Error(`${label} public server list unavailable`, { cause: err });
     // A busy Steam list endpoint is expected occasionally, and the concurrent
@@ -177,6 +197,6 @@ export async function fetchSteamServerList(opts: {
         err instanceof Error ? err.message : err
       );
     }
-    return concurrentPromise;
+    return fallback();
   }
 }

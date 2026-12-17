@@ -8,12 +8,17 @@
  * startup setting must change the arguments when its value changes, for party
  * rooms and managed (Community / Dedicated) rooms alike.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+vi.hoisted(()=>{
+  vi.stubEnv("PLAYBOUND_UT99_STAGING", "1");
+  vi.stubEnv("PLAYBOUND_OPENSPADES_STAGING", "1");
+  vi.stubEnv("PLAYBOUND_SOURCE_STAGING", "1");
+});
 import { SERVER_SETTING_PROFILES, type ServerSettingDefinition } from "./settings";
 import * as recipesModule from "../../../game-host/recipes.js";
 
 const { recipes, acceptedSettingsFor } = recipesModule as {
-  recipes: Record<string, { args?: (port: number, ctx: Record<string, unknown>, binary?: string) => string[] }>;
+  recipes: Record<string, { portStart: number; args?: (port: number, ctx: Record<string, unknown>, binary?: string) => string[] }>;
   acceptedSettingsFor: (slug: string, settings: Record<string, unknown>) => Record<string, unknown>;
 };
 
@@ -44,9 +49,11 @@ describe("declared server settings reach the server", () => {
         expect(accepted, `${slug}.${def.key} is dropped by the agent`).toHaveProperty(def.key);
         if (def.backend !== "startup" || !recipe.args || def.feature === "slots") continue;
         for (const managed of [false, true]) {
-          const ctx = { name: "t", partyId: "party-12345678", managed, settings: { maxPlayers: 8 } as Record<string, unknown> };
-          const before = recipe.args(27000, ctx, "/bin/true").join(" ");
-          const after = recipe.args(27000, { ...ctx, settings: { ...ctx.settings, [def.key]: value } }, "/bin/true").join(" ");
+          const testSpawn = slug === "unreal-tournament" || slug === "fistful-of-frags" || slug === "no-more-room-in-hell";
+          const port = testSpawn ? recipe.portStart : 27000;
+          const ctx = { testSpawn, name: "t", partyId: "party-12345678", managed, settings: { maxPlayers: 8 } as Record<string, unknown> };
+          const before = recipe.args(port, ctx, "/bin/true").join(" ");
+          const after = recipe.args(port, { ...ctx, settings: { ...ctx.settings, [def.key]: value } }, "/bin/true").join(" ");
           expect(after, `${slug}.${def.key} does not change the ${managed ? "managed" : "party"} command line`).not.toBe(before);
         }
       }

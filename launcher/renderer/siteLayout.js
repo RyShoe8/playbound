@@ -1,14 +1,23 @@
 export function homepageSelections(catalog, feed) {
   const bySlug = new Map(catalog.map(game => [game.slug, game]));
   const resolve = slugs => (slugs || []).map(slug => bySlug.get(slug)).filter(Boolean);
+  // The homepage feed and catalog refresh independently. Use publication
+  // dates even when the feed predates a newly published game.
+  const rank = new Map((feed?.released || []).map((slug, i) => [slug, i]));
+  const year = new Date().getFullYear();
+  const date = game => Date.parse(game.publishedAt || game.createdAt || "") || 0;
+  const released = catalog.filter(game =>
+    !game.testing && (!game.status || game.status === "published") &&
+    (!game.releaseYear || game.releaseYear <= year) &&
+    (!feed?.released || rank.has(game.slug) || game.publishedAt)
+  ).sort((a,b) => date(b) - date(a) ||
+    (rank.get(a.slug) ?? Infinity) - (rank.get(b.slug) ?? Infinity) ||
+    (a.title || "").localeCompare(b.title || ""));
   return {
-    released: feed ? resolve(feed.released) : catalog.filter(game => !game.releaseYear || game.releaseYear <= new Date().getFullYear()).sort((a, b) => {
-      const date = game => Date.parse(game.publishedAt || game.createdAt || "") || 0;
-      return date(b) - date(a) || a.title?.localeCompare(b.title || "") || 0;
-    }),
+    released,
     popular: feed ? resolve(feed.popular).slice(0, 12) : catalog.slice(0, 12),
     popularEditions: (feed?.popularEditions || []).filter(item => bySlug.has(item.gameSlug)).slice(0,12).map(item => ({...item,game:bySlug.get(item.gameSlug)})),
-    newest: feed ? resolve(feed.released).slice(0, 12) : [],
+    newest: released.slice(0, 12),
     editions: (feed?.editions || []).filter(item => bySlug.has(item.gameSlug)).slice(0, 8).map(item => ({...item, game: bySlug.get(item.gameSlug)})),
     mods: (feed?.mods || []).filter(mod => bySlug.has(mod.baseGameSlug)).slice(0, 8),
   };

@@ -11,13 +11,63 @@ function plain(html: string) {
 
 const words = (s: string) => s.replace(/[™®]/g, "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
 
-function matchesGame(title: string, target: string) {
-  const parts = words(title);
+// Seller names must identify the same release. Catalog search aliases also
+// include engines and related games, so they are not purchase equivalents.
+const sellerNames: Record<string, string[]> = {
+  battlefield1942anthology: ["Battlefield 1942 World War II Anthology", "Battlefield 1942 WWII Anthology", "Battlefield 1942 WW2 Anthology"],
+  starwarsjediknightii: ["Jedi Knight II Jedi Outcast", "Star Wars Jedi Outcast", "Jedi Outcast"],
+  starwarsknightsoftheoldrepublic: ["Knights of the Old Republic", "Star Wars KOTOR"],
+  starwarsknightsoftheoldrepubliciithesithlords: ["Knights of the Old Republic II", "Star Wars KOTOR II", "KOTOR II The Sith Lords"],
+  theelderscrollsiiimorrowind: ["Morrowind", "TES III Morrowind"],
+  theelderscrollsiidaggerfall: ["Daggerfall", "TES II Daggerfall"],
+  theelderscrollsarena: ["Elder Scrolls Arena", "TES Arena"],
+  heroesofmightandmagiciiicomplete: ["Heroes of Might Magic III Complete", "HOMM III Complete"],
+  medalofhonoralliedassaultwarchest: ["MOHAA War Chest", "Medal of Honor Allied Assault War Chest"],
+  thief2themetalage: ["Thief II", "Thief The Metal Age"],
+  deusexgotyedition: ["Deus Ex GOTY", "Deus Ex Game of the Year"],
+  groundcontrol2operationexodus: ["Ground Control II"],
+  starwarsgalacticbattlegroundssaga: ["Galactic Battlegrounds Saga"],
+  tombraider123: ["Tomb Raider I II III", "Tomb Raider 1 2 and 3"],
+  finalfantasyxi: ["Final Fantasy XI Online", "FFXI Online"],
+  tomclancysrainbowsixsiege: ["Rainbow Six Siege"],
+  thelordoftheringsonline: ["Lord of the Rings Online"],
+  starwarsknightsoftheoldrepublic2thesithlords: ["Knights of the Old Republic II", "Star Wars KOTOR II"],
+  theelderscrolls3morrowind: ["Morrowind", "TES III Morrowind"],
+  theelderscrolls2daggerfall: ["Daggerfall", "TES II Daggerfall"],
+  simcity4deluxeedition: ["SimCity 4 Deluxe"],
+  disciples2gold: ["Disciples II Gold Edition"],
+  systemshock2: ["System Shock II"],
+  starcraft: ["Star Craft"],
+  rollercoastertycoon: ["Roller Coaster Tycoon"],
+};
+
+const roman = ["", "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv", "xvi"];
+function normalizedWords(text: string) {
+  return words(text.replace(/&/g, " and ").replace(/\bgame\s+of\s+the\s+year\b/gi, "GOTY"))
+    .map(w => roman.indexOf(w) >= 2 && w !== "x" ? String(roman.indexOf(w)) : w);
+}
+
+
+export function marketplaceNames(game: string) {
+  const title = game.replace(/[™®©]/g, "").trim();
+  const alt = title.replace(/\b(?:[2-9]|1[0-6]|ii|iii|iv|v|vi|vii|viii|ix|xi|xii|xiii|xiv|xv|xvi)\b/gi,
+    n => /^\d+$/.test(n) ? roman[Number(n)].toUpperCase() : String(roman.indexOf(n.toLowerCase())));
+  const key = words(game).join("");
+  const variants = Object.hasOwn(sellerNames, key) ? sellerNames[key] : [];
+  return [...new Set([title, ...variants, alt, title.replace(/&/g, "and")])];
+}
+
+// Prepare once per search rather than once per eBay result.
+export const gameTarget = (game: string) => [...new Set(marketplaceNames(game).map(n => normalizedWords(n).join("")).filter(Boolean))];
+
+function matchesGame(parts: string[], target: string) {
   for (let i = 0; i < parts.length; i++) {
     let found = "";
     for (let j = i; j < parts.length && found.length < target.length; j++) {
       found += parts[j];
-      if (found === target && !/^(?:[0-9]{1,3}|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(parts[j + 1] || "")) return true;
+      // The seller may repeat a shortened title later ("StarCraft II ... Star Craft").
+      // A later occurrence must not undo the first title's sequel marker.
+      if (found === target) return !/^(?:[0-9]{1,3}|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(parts[j + 1] || "");
     }
   }
   return false;
@@ -33,23 +83,32 @@ const PLATFORM_WORDS: Record<CopyPlatform, RegExp> = {
 
 /**
  * A listing title that names this game, says it is for the platform, and is
- * not a key, a box or manual on its own, a console copy or a bundle. `target`
- * is the game title squashed by words().join(""). A "PC/Mac" hybrid disc
+ * not a key, a box or manual on its own, a console copy or a bundle. The targets identify the same physical release. A "PC/Mac" hybrid disc
  * matches both.
  */
-export function isPhysicalCopy(title: string, target: string, platform: CopyPlatform = "pc") {
-  if (!target || !matchesGame(title, target)) return false;
+export function isPhysicalCopy(title: string, targets: string[], platform: CopyPlatform = "pc") {
+  const parts = normalizedWords(title);
+  if (!targets.some(target => matchesGame(parts, target))) return false;
+  const target = targets[0];
+  if (/\b(?:disc|disk|cd)\s*(?:#?\d+|one|two|three|four)\s+only\b|\bmissing\s+(?:disc|disk|cd)\b/i.test(title)) return false;
   if (!PLATFORM_WORDS[platform].test(title)) return false;
-  return !/\b(key|code|digital|download|account|steam|guide|manual only|case only|box only|empty box|artwork only|expansion pack|strategy guide|no (disc|game|cd)|replacement|repro|poster|soundtrack|lot|choose|pick|xbox|playstation|ps[1-5]|nintendo|switch)\b/i.test(title);
+  // Some standalone expansion discs omit the word "expansion" entirely.
+  const normalized = parts.join("");
+  if (target === "leagueoflegends" && normalized.includes("wildrift")) return false;
+  if (target === "warframe" && parts.includes("mobile")) return false;
+  if (target === "theelderscrolls3morrowind" && /bloodmoon|tribunal/.test(normalized) && !parts.includes("goty")) return false;
+  if (target === "starwarsknightsoftheoldrepublic" && normalized.includes("sithlords")) return false;
+  if (target === "starcraft" && /broodwar|wingsofliberty|heartoftheswarm|legacyofthevoid/.test(normalized)) return false;
+  if (target === "rollercoastertycoon" && /corkscrewfollies|addedattractions|loopylandscapes|wackyworlds|timetwister/.test(normalized)) return false;
+  if (/\b(expansion|add[ -]?on|requires (?:the )?(?:original|base) game)\b/i.test(title)) return false;
+  return !/\b(key|code|digital|download|account|steam|guide|manual only|case only|box only|empty box|artwork only|strategy guide|construction set|level editor|bonus disc|making of|demo disc|no (disc|game|cd)|replacement|repro|poster|soundtrack|lot|choose|pick|xbox|playstation|ps[1-5]|nintendo|switch)\b/i.test(title);
 }
 
-export const isPhysicalPcCopy = (title: string, target: string) => isPhysicalCopy(title, target, "pc");
-
-export const gameTarget = (game: string) => words(game).join("");
+export const isPhysicalPcCopy = (title: string, targets: string[]) => isPhysicalCopy(title, targets, "pc");
 
 /** Buy It Now PC listings with an explicit US delivery cost. Never used for access tiers. */
 export function parsePhysicalCopies(html: string, game: string): Listing[] {
-  const target = words(game).join("");
+  const target = gameTarget(game);
   if (!target) return [];
   const items = new Map<string, Listing>();
   for (const chunk of html.split(/<li\b[^>]*\bclass=["']?s-card\b/i).slice(1)) {
@@ -74,7 +133,19 @@ export function physicalCopyLink(
   slug: string, item: Listing, affiliates: StoreAffiliateMap = {},
   medium: OutboundUtmMedium = "website"
 ): PhysicalCopy {
-  const url = new URL("https://www.ebay.com/itm/" + item.id);
+  return { ...item, ...trackedEbayLink(new URL("https://www.ebay.com/itm/" + item.id), slug, affiliates, medium) };
+}
+
+export function ebaySearchLink(game: { slug: string; title: string }, platform: CopyPlatform,
+  affiliates: StoreAffiliateMap = {}, medium: OutboundUtmMedium = "website") {
+  const url = new URL("https://www.ebay.com/sch/i.html");
+  url.searchParams.set("_nkw", marketplaceNames(game.title)[0] + (platform === "mac" ? " Mac game" : " PC game"));
+  url.searchParams.set("_sacat", "139973");
+  url.searchParams.set("LH_BIN", "1");
+  return trackedEbayLink(url, game.slug, affiliates, medium);
+}
+
+function trackedEbayLink(url: URL, slug: string, affiliates: StoreAffiliateMap, medium: OutboundUtmMedium) {
   const stamp = affiliates.eBay;
   const affiliate = Boolean(stamp?.template?.trim() || ebayCampaignId(stamp?.id));
   if (affiliate) {
@@ -86,7 +157,6 @@ export function physicalCopyLink(
     url.searchParams.set("customid", `playbound-${medium}-${slug}`.slice(0, 256));
   }
   return {
-    ...item,
     affiliate,
     url: withStoreAffiliate(withOutboundUtm(url.toString(), {
       campaign: "game_get", content: slug, medium,

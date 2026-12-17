@@ -1,3 +1,4 @@
+import catalogImagePaths from "./src/lib/catalogImagePaths.json";
 import type { NextConfig } from "next";
 import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 
@@ -151,6 +152,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "shared.akamai.steamstatic.com" },
       { protocol: "https", hostname: "steamcdn-a.akamaihd.net" },
       { protocol: "https", hostname: "opengraph.githubassets.com" },
+      ...catalogImagePaths.map(rule => ({ protocol: "https" as const, ...rule })),
       { protocol: "https", hostname: "avatars.githubusercontent.com" },
       { protocol: "https", hostname: "repository-images.githubusercontent.com" },
       { protocol: "https", hostname: "cdn.microlink.io" },

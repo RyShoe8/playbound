@@ -1,0 +1,520 @@
+{
+  "airtime": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "drivec/airtime/airtime.exe",
+      "child": "drivec/airtime",
+      "maxParents": 2
+    },
+    "linux": {
+      "ancestor": "{exeDir}",
+      "marker": "drivec/airtime/airtime.exe",
+      "child": "drivec/airtime",
+      "maxParents": 2
+    },
+    "darwin": {
+      "ancestor": "{exeDir}",
+      "marker": "drivec/airtime/airtime.exe",
+      "child": "drivec/airtime",
+      "maxParents": 3
+    },
+    "files": [
+      "PROFILE.INI"
+    ],
+    "notice": "Airtime 0.12.0 desktop packages only. Includes your driver name, car, unlocks, records and championship progress. Close the game before restoring. Custom AIRTIME_SAVE locations, replays and DOSBox settings are excluded.",
+    "source": "https://github.com/maitchison/airtime-releases/releases/tag/v0.12.0"
+  },
+  "earth-2140-trilogy": {
+    "win32": "%APPDATA%/Earth 2140/save",
+    "files": [
+      "*"
+    ],
+    "notice": "Native Windows Earth 2140 only. Backs up files directly inside the Windows save directory. DOS saves, OpenE2140 data and game.ini are separate. Restore using the same game build.",
+    "source": "https://www.pcgamingwiki.com/wiki/Earth_2140#Save_game_data_location"
+  },
+  "fistful-of-frags": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "sdk/hl2_win64.exe",
+      "child": "fof/fof_scripts/saves",
+      "maxParents": 1
+    },
+    "linux": {
+      "ancestor": "{exeDir}",
+      "marker": "sdk/hl2.sh",
+      "child": "fof/fof_scripts/saves",
+      "maxParents": 1
+    },
+    "files": [
+      "*.*"
+    ],
+    "notice": "Steam client only. Syncs files in the Fistful of Frags save folder. Close the game and let Steam Cloud finish before restoring. Server data and game settings are separate.",
+    "source": "https://steamdb.info/app/265630/ufs/"
+  },
+  "beyond-all-reason": {
+    "win32": {
+      "requires": "spring-pairs",
+      "game": "Beyond All Reason"
+    },
+    "files": [
+      "*.lua",
+      "*.ssf",
+      "*.slsf"
+    ],
+    "notice": "Windows default local battles only. Requires a matching save and data-only metadata pair. Includes player name. Custom layouts, campaign progress and settings are excluded. Restore with the matching game version and map.",
+    "source": "https://github.com/beyond-all-reason/Beyond-All-Reason/blob/16bd1f4/luaui/Widgets/gui_savegame.lua"
+  },
+  "zero-k": {
+    "win32": {
+      "requires": "spring-pairs",
+      "game": "Zero-K"
+    },
+    "files": [
+      "*.lua",
+      "*.ssf",
+      "*.slsf"
+    ],
+    "notice": "Windows default local battles only. Requires a matching save and data-only metadata pair. Includes player name. Custom layouts, campaign progress and settings are excluded. Restore with the matching game version and map.",
+    "source": "https://github.com/ZeroK-RTS/Zero-K/blob/623b54e/LuaUI/Widgets/gui_savegame.lua"
+  },
+  "unreal-tournament": {
+    "win32": {
+      "requires": "ut99-ladder",
+      "path": "{installDir}/System"
+    },
+    "files": [
+      "User.ini"
+    ],
+    "notice": "Classic Windows System folder only. Transfers the five tournament slots and ladder completion, including saved player names. Keeps local key bindings and preferences. Custom profiles and ambiguous installations are excluded.",
+    "source": "https://github.com/Slipyx/UT99/blob/master/UTMenu/SlotWindow.uc"
+  },
+  "metal-slug-x": {
+    "win32": "%LOCALAPPDATA%/mslugx",
+    "files": [
+      "UserDefault.xml"
+    ],
+    "notice": "Windows versions using mslugx. Backs up UserDefault.xml from the GOG cloud save folder. Restoring also replaces local preferences. Steam achievements and other account data are outside this backup.",
+    "source": "https://remote-config.gog.com/components/galaxy_client/clients/49921540730397265?component_version=2.0.0"
+  },
+  "sandustry": {
+    "win32": "%APPDATA%/sandustry/saves",
+    "linux": "%HOME%/.config/sandustry/saves",
+    "files": [
+      "*.save",
+      "*.save.backup"
+    ],
+    "notice": "Named Sandustry worlds and their .save backups in the default Windows and Linux folders. Settings and blueprint exports are excluded.",
+    "source": "https://steamcommunity.com/app/2764460/discussions/0/587308895728370671/"
+  },
+  "cube-2-sauerbraten": {
+    "win32": {
+      "requires": "sauerbraten-scores",
+      "path": "%DOCUMENTS%/My Games/Sauerbraten"
+    },
+    "linux": {
+      "requires": "sauerbraten-scores",
+      "path": "%HOME%/.sauerbraten"
+    },
+    "files": [
+      "config.cfg"
+    ],
+    "notice": "Single-player best times only in the default Sauerbraten profile. Restore keeps your faster times, key bindings and settings.",
+    "source": "https://svn.code.sf.net/p/sauerbraten/code/src/fpsgame/monster.cpp"
+  },
+  "dink-smallwood-hd": {
+    "win32": "%LOCALAPPDATA%/DinkSmallwoodHD/dink",
+    "files": [
+      "save1.dat",
+      "save2.dat",
+      "save3.dat",
+      "save4.dat",
+      "save5.dat",
+      "save6.dat",
+      "save7.dat",
+      "save8.dat",
+      "save9.dat",
+      "save10.dat",
+      "quicksave.dat",
+      "autosave.dat",
+      "autosavedb.dat",
+      "continue_state.dat"
+    ],
+    "notice": "Dink HD on Windows. Includes base-game slots, quicksave, autosave and resume state. Use the same game version for resume states. DMODs and preferences stay local.",
+    "source": "https://raw.githubusercontent.com/SethRobinson/RTDink/9bb96cd355387a753d2cce560eeff0c64c1ef674/source/dink/dink.cpp"
+  },
+  "xonotic": {
+    "win32": {
+      "requires": "xonotic-campaign",
+      "path": "%SAVEDGAMES%/xonotic/data/data"
+    },
+    "linux": {
+      "requires": "xonotic-campaign",
+      "path": "%HOME%/.xonotic/data/data"
+    },
+    "darwin": {
+      "requires": "xonotic-campaign",
+      "path": "%HOME%/Library/Application Support/xonotic/data/data"
+    },
+    "files": [
+      "campaign.cfg"
+    ],
+    "notice": "Default Xonotic campaign progress only. Custom user directories, other game modes and modified campaign configs are excluded.",
+    "source": "https://github.com/Xonotic/xonotic-data.pk3dir/blob/xonotic-v0.8.6/qcsrc/server/campaign.qc#L135-L235"
+  },
+  "nam": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "NAM/NAM.EXE",
+      "child": "NAM",
+      "maxParents": 1
+    },
+    "files": [
+      "GAME*.SAV"
+    ],
+    "notice": "Steam DOSBox version only, with NAM/NAM.EXE in the install. Includes local save slots. Settings, mods and source ports are excluded. Layout verified against Steam depot 329655.",
+    "source": "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1af726921f61ed088c74d7e01f558f85ecf749d7/data/manifest.yaml"
+  },
+  "arma-3": {
+    "win32": "%DOCUMENTS%/Arma 3",
+    "files": [
+      "*.vars.Arma3Profile",
+      "Saved/**/*.Arma3Save"
+    ],
+    "notice": "Default Windows profile only. Includes scenario variables and single-player mission saves. Other Profiles, custom profile paths, editor projects and server data are excluded.",
+    "source": "https://community.bistudio.com/wiki/Profile"
+  },
+  "sensible-world-of-soccer": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "ENGLISH.EXE",
+      "child": ".",
+      "maxParents": 1
+    },
+    "files": [
+      "*.CAR"
+    ],
+    "notice": "GOG 96/97 DOSBox career files only, stored alongside ENGLISH.EXE. Custom mounts, tactics and emulator state are excluded.",
+    "source": "https://community.swosunited.com/forum/pc/18127-save-career-and-transfer-to-another-pc"
+  },
+  "megaglest": {
+    "win32": "%APPDATA%/megaglest/saved",
+    "linux": "%HOME%/.megaglest/saved",
+    "files": [
+      "megaglest-saved_????????_??????.xml"
+    ],
+    "notice": "Default MegaGlest saved matches only. Custom data roots, replays and save thumbnails are excluded.",
+    "source": "https://github.com/MegaGlest/megaglest-source/blob/3.13.0/source/glest_game/game/game.cpp#L6444-L6542"
+  },
+  "descent": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "descent/descentr.exe",
+      "child": "descent",
+      "maxParents": 1
+    },
+    "files": [
+      "*.plr",
+      "*.sg0",
+      "*.sg1",
+      "*.sg2",
+      "*.sg3",
+      "*.sg4",
+      "*.sg5",
+      "*.sg6",
+      "*.sg7",
+      "*.sg8",
+      "*.sg9"
+    ],
+    "notice": "Original DOS Descent with descent/descentr.exe. Includes pilot profiles, their preferences and ten single-player slots. Source ports and multiplayer saves are separate.",
+    "source": "https://github.com/videogamepreservation/descent/blob/master/MAIN/STATE.C"
+  },
+  "populous-the-beginning": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "popTB.exe",
+      "child": "Save",
+      "maxParents": 0
+    },
+    "files": [
+      "*.HDR",
+      "*.L00",
+      "*.L78"
+    ],
+    "notice": "Original Populous installation with popTB.exe. Saves use several companion files, so restore the same snapshot together. VirtualStore copies and the Reincarnated launcher are outside this folder.",
+    "source": "https://steamdb.info/app/2616430/ufs/"
+  },
+  "metal-slug-3": {
+    "win32": "%LOCALAPPDATA%/mslug3",
+    "files": [
+      "UserDefault.xml"
+    ],
+    "notice": "On Windows builds using mslug3, mission selection and gallery unlocks share a file with display settings. Restoring it also changes those settings.",
+    "source": "https://steamcommunity.com/app/250180/discussions/0/624075567030727221/"
+  },
+  "x-com-ufo-defense": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "XCOM/UFOEXE/GEOSCAPE.EXE",
+      "child": "XCOM",
+      "maxParents": 2
+    },
+    "files": [
+      "GAME_1/*.DAT",
+      "GAME_2/*.DAT",
+      "GAME_3/*.DAT",
+      "GAME_4/*.DAT",
+      "GAME_5/*.DAT",
+      "GAME_6/*.DAT",
+      "GAME_7/*.DAT",
+      "GAME_8/*.DAT",
+      "GAME_9/*.DAT",
+      "GAME_10/*.DAT"
+    ],
+    "notice": "The original DOS version in the Windows XCOM folder. Includes all ten campaign slots and their tactical data. Excludes temporary missions, DOSBox settings and OpenXcom saves.",
+    "source": "https://www.ufopaedia.org/Saved_Game_Files"
+  },
+  "crimzon-clover-world-ignition": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "CrimzonClover_WI.exe",
+      "child": "data",
+      "maxParents": 0
+    },
+    "files": [
+      "bkeep0000.dat",
+      "arcadescore000?.dat",
+      "novicescore000?.dat"
+    ],
+    "notice": "World Ignition progress and local score tables only. Keyboard bindings, graphics settings, replays and the last entered name stay on this PC.",
+    "source": "https://www.pcgamingwiki.com/wiki/Crimzon_Clover%3A_World_Ignition#Save_game_data_location"
+  },
+  "the-king-of-fighters-98-ultimate-match-final-edition": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "KingOfFighters98UM.exe",
+      "child": "Data",
+      "maxParents": 0
+    },
+    "files": [
+      "~options.bin"
+    ],
+    "notice": "Windows KOF 98 UM stores settings and saves together in ~options.bin. Restoring also changes your settings. Requires the original game executable alongside Data."
+  },
+  "the-king-of-fighters-2002-unlimited-match": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "KingOfFighters2002UM.exe",
+      "child": "Data",
+      "maxParents": 0
+    },
+    "files": [
+      "~settings.bin"
+    ],
+    "notice": "Windows KOF 2002 UM stores settings and saves together in ~settings.bin. Restoring also changes your settings. Requires the original game executable alongside Data."
+  },
+  "s-t-a-l-k-e-r-shadow-of-chernobyl": {
+    "win32": "%DOCUMENTS%/Stalker-SHOC/savedgames",
+    "files": [
+      "*.sav",
+      "*.dds"
+    ],
+    "notice": "Classic GOG Windows saves and slot previews in Documents. Steam, Enhanced Edition and custom save paths use separate folders."
+  },
+  "s-t-a-l-k-e-r-clear-sky": {
+    "win32": "%DOCUMENTS%/Stalker-STCS/savedgames",
+    "files": [
+      "*.sav",
+      "*.dds"
+    ],
+    "notice": "Classic GOG Windows saves and slot previews in Documents. Steam, Enhanced Edition and custom save paths use separate folders."
+  },
+  "s-t-a-l-k-e-r-call-of-pripyat": {
+    "win32": "%DOCUMENTS%/Stalker-COP/savedgames",
+    "files": [
+      "*.sav",
+      "*.dds"
+    ],
+    "notice": "Classic GOG Windows saves and slot previews in Documents. Steam, Enhanced Edition and custom save paths use separate folders."
+  },
+  "the-elder-scrolls-v-skyrim-special-edition": {
+    "win32": "%DOCUMENTS%/My Games/Skyrim Special Edition/Saves",
+    "files": ["*.ess", "*.skse"],
+    "notice": "Steam save slots and SKSE co-saves only. Restore your mod list and load order separately."
+  },
+  "theotown": {
+    "win32": "%HOME%/TheoTown/regions",
+    "files": [
+      "*/*.city",
+      "*/region.json"
+    ],
+    "notice": "Local Windows regions only. Reinstall the same plugins before opening a restored city. Single maps and online regions are outside this backup.",
+    "source": "https://forum.theotown.com/viewtopic.php?t=28958"
+  },
+  "poppy-playtime": {
+    "win32": "%LOCALAPPDATA%/Poppy_Playtime/Saved/SaveGames",
+    "files": [
+      "Chap1Checkpoint.sav"
+    ],
+    "notice": "Chapter 1 checkpoint only. Later chapters store progress separately and are not included.",
+    "source": "https://www.pcgamingwiki.com/wiki/Poppy_Playtime"
+  },
+  "lovers-in-a-dangerous-spacetime": {
+    "win32": "%DOCUMENTS%/LoversInADangerousSpacetime",
+    "darwin": "%HOME%/Library/Application Support/LoversInADangerousSpacetime",
+    "linux": "%XDG_DATA_HOME%/LoversInADangerousSpacetime",
+    "files": [
+      "save.dat"
+    ],
+    "notice": "Local campaign progress only. Your controller and display preferences stay on this device."
+  },
+  "valheim": {
+    "win32": "%HOME%/AppData/LocalLow/IronGate/Valheim",
+    "linux": "%XDG_CONFIG_HOME%/unity3d/IronGate/Valheim",
+    "files": [
+      "worlds_local/**/*",
+      "characters_local/*.fch"
+    ],
+    "notice": "Local worlds and characters only. Move Steam Cloud saves to local storage in Manage Saves first. Large worlds may exceed the backup limit."
+  },
+  "all-walls-must-fall": {
+    "win32": "%LOCALAPPDATA%/ProjectDisco/Saved/SaveGames",
+    "files": [
+      "*.sav"
+    ],
+    "notice": "Windows save slots in ProjectDisco. Graphics and input configuration stay local."
+  },
+  "the-forgotten-city": {
+    "win32": "%LOCALAPPDATA%/ModernStoryteller01/Saved/SaveGames",
+    "files": [
+      "*.sav"
+    ],
+    "notice": "Standard Windows profile and save slots. Microsoft Store and Game Pass installations use a different location."
+  },
+  "terror-of-hemasaurus": {
+    "win32": "%APPDATA%/Digerati/TerrorOfHemasaurus",
+    "files": [
+      "data.sav"
+    ],
+    "notice": "Progress and settings share data.sav. Restoring it replaces both."
+  },
+  "moonring": {
+    "win32": "%APPDATA%/moonring/data/save",
+    "files": [
+      "**/*"
+    ],
+    "notice": "The local Moonring save folder travels together, including player and map data. Options stay local."
+  },
+  "flatout-2": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "FlatOut2.exe",
+      "child": "Savegame",
+      "maxParents": 0
+    },
+    "files": [
+      "player*.sav"
+    ],
+    "notice": "FlatOut 2 player profiles in the game folder. Windows VirtualStore copies are separate."
+  },
+  "jazz-jackrabbit-2-collection": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "Jazz2.exe",
+      "child": ".",
+      "maxParents": 0
+    },
+    "files": [
+      "SAVEGAME.???"
+    ],
+    "notice": "Original game saves beside Jazz2.exe. Source ports and other installations have separate progress."
+  },
+  "star-wars-jedi-knight-jedi-academy": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "jasp.exe",
+      "child": "base/saves",
+      "maxParents": 0
+    },
+    "darwin": "%HOME%/Library/Application Support/Jedi Academy/base/saves",
+    "linux": "%XDG_DATA_HOME%/openjk/base/saves",
+    "files": [
+      "*.sav"
+    ],
+    "notice": "Single-player saves for original Jedi Academy on Windows and macOS or OpenJK on Linux. Mod folders are separate."
+  },
+  "swat-4-gold-edition": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "Content/System/Swat4.exe",
+      "child": ".",
+      "maxParents": 2
+    },
+    "files": [
+      "Content/System/Campaign.ini",
+      "ContentExpansion/System/Campaign.ini"
+    ],
+    "notice": "Original and Stetchkov Syndicate campaigns in the same Gold installation. VirtualStore copies are separate."
+  },
+  "supreme-commander-gold-edition": {
+    "win32": "%LOCALAPPDATA%/Gas Powered Games/SupremeCommander/savegames",
+    "files": [
+      "**/*"
+    ],
+    "notice": "Original Supreme Commander savegames only. Forged Alliance stores its progress separately."
+  },
+  "ark-survival-ascended": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "Binaries/Win64/ArkAscended.exe",
+      "child": "Saved/SavedArksLocal",
+      "maxParents": 2
+    },
+    "files": [
+      "**/*.ark",
+      "**/*.arkprofile",
+      "**/*.arktribe"
+    ],
+    "notice": "Local Ascended maps, survivors and tribes in SavedArksLocal. Reinstall matching mods before loading. Large saves can exceed the backup limit."
+  },
+  "ultimate-chicken-horse": {
+    "win32": "%HOME%/AppData/LocalLow/Clever Endeavour Games/Ultimate Chicken Horse",
+    "darwin": "%HOME%/Library/Application Support/Clever Endeavour Games/Ultimate Chicken Horse",
+    "linux": {
+      "ancestor": "{exeDir}",
+      "marker": "UltimateChickenHorse.x86_64",
+      "child": "UltimateChickenHorse_Data",
+      "maxParents": 0
+    },
+    "files": [
+      "saveData.uch"
+    ],
+    "notice": "Only saveData.uch is backed up. Let Steam Cloud finish syncing before restoring a different copy.",
+    "source": "https://cleverendeavourgames.freshdesk.com/support/solutions/articles/32000028894-how-can-i-manually-transfer-my-save-file-between-computers-"
+  },
+  "lincity-ng": {
+    "win32": "%APPDATA%/lincity-ng",
+    "darwin": "%HOME%/Library/Application Support/lincity-ng",
+    "linux": "%XDG_DATA_HOME%/lincity-ng",
+    "files": [
+      "quicksave.scn.gz",
+      "9_currentGameNG.scn.gz",
+      "?_Y*_Tech*_Cash*_P*.gz"
+    ],
+    "notice": "Current LinCity-NG numbered cities, autosave and quicksave. Custom data directories and old .lincity-ng folders are excluded.",
+    "source": "https://raw.githubusercontent.com/lincity-ng/lincity-ng/1e74e55179e863516e76cef32fa98b3969711fcb/src/lincity-ng/MainMenu.cpp"
+  },
+  "chris-sawyers-locomotion": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "Locomotion.exe",
+      "child": ".",
+      "maxParents": 0
+    },
+    "files": [
+      "Single Player Saved Games/*.SV5",
+      "Two Player Saved Games/*.SV5"
+    ],
+    "notice": "Original Locomotion SV5 saves in the install folder. OpenLoco and Windows VirtualStore saves use separate paths.",
+    "source": "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1af726921f61ed088c74d7e01f558f85ecf749d7/data/manifest.yaml"
+  }
+}

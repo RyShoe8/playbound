@@ -4,7 +4,7 @@ const path = require("node:path");
 const { RETROARCH_VERSION, coreForSlug, coreForExtension, isRetroImage } = require("./ManagedRetroArch");
 const { getNetplayConfig } = require("./retroArchNetplay");
 const { currentSaveLaunchArgs } = require("./saveLaunchContext");
-const LIBRARIES = { gambatte: "Gambatte", fbneo: "FinalBurn Neo" };
+const LIBRARIES = { snes9x: "Snes9x", gambatte: "Gambatte", fbneo: "FinalBurn Neo" };
 
 // Consolidates F's binding contract with the actual main launch adapter. The
 // catalog and trusted runtime descriptor both use `driverName` (final F4 contract).
@@ -30,6 +30,8 @@ async function bindManagedRetroArchSave(rule, launch, options) {
 function prepareManagedRetroArchSaveLaunch({ slug, romPath, core, managedRoot, runtimeBinary, corePath, args, platform = process.platform }) {
   const nextArgs = [...args];
   if (platform !== "win32" || !LIBRARIES[core]) return { args: nextArgs, descriptor: null };
+  if (core === "snes9x" && (slug !== "hindstrike-homebrew-retroarch" || !require("./arcadeContent").hindStrikeFile(romPath)))
+    return { args: nextArgs, descriptor: null };
   if (!nextArgs.some(arg => ["-c", "--config"].includes(arg))) {
     const config = path.join(path.dirname(runtimeBinary), "retroarch.cfg");
     try {
@@ -40,7 +42,7 @@ function prepareManagedRetroArchSaveLaunch({ slug, romPath, core, managedRoot, r
   const netplay = getNetplayConfig(slug);
   const driverName = core === "fbneo" && netplay?.core === core &&
     path.basename(romPath).toLowerCase() === netplay.romFile?.toLowerCase()
-    ? path.parse(netplay.romFile).name : undefined;
+    ? path.parse(netplay.romFile).name : require("./arcadeContent").archiveDriver(slug, romPath) || undefined;
   if (core === "fbneo" && !driverName) return { args: nextArgs, descriptor: null };
   return { args: nextArgs, descriptor: { platform, managedRoot, runtimeVersion: RETROARCH_VERSION, runtimeBinary, corePath,
     romPath, core, coreLibraryName: LIBRARIES[core], ...(driverName ? { driverName } : {}), args: nextArgs } };
@@ -58,7 +60,7 @@ function currentManagedRetroArchSaveLaunch({ slug, executable, info, entry, edit
     romPath = sibling;
   }
   if (!isRetroImage(romPath) && !/\.zip$/i.test(romPath)) return null;
-  const core = coreForSlug(slug) || coreForExtension(path.extname(romPath));
+  const core = require("./arcadeContent").archiveDriver(slug, romPath) ? "fbneo" : coreForSlug(slug) || coreForExtension(path.extname(romPath));
   if (!LIBRARIES[core]) return null;
   const extra = currentSaveLaunchArgs({ info, entry, editionSlug, platform });
   if (!extra) return null;

@@ -528,8 +528,8 @@ def main():
     if CONTROL.stat().st_uid != 0 or CONTROL.is_symlink():
         raise ValueError('Invalid control directory ownership')
     os.chmod(CONTROL, 0o700)
-    if len(sys.argv) != 4 or sys.argv[1] not in ('run', 'stop', 'query', 'logs', 'retain-logs'):
-        raise ValueError('Expected run|stop|query|logs|retain-logs, isolation slot, server identity')
+    if len(sys.argv) != 4 or sys.argv[1] not in ('run', 'run-customer', 'stop', 'query', 'logs', 'retain-logs'):
+        raise ValueError('Expected run|run-customer|stop|query|logs|retain-logs, isolation slot, server identity')
     action, slot, server_id = sys.argv[1], int(sys.argv[2]), sys.argv[3]
     identity(server_id)
     placement(slot)
@@ -565,7 +565,10 @@ def main():
         line = sys.stdin.readline(4097)
         if len(line) > 4096:
             raise ValueError('Server settings are too large')
-        supervise(slot, server_id, json.loads(line))
+        request = json.loads(line)
+        if not isinstance(request, dict) or request.get('customerOwned', False) is not (action == 'run-customer'):
+            raise ValueError('Mismatched ANEURISM launch mode')
+        supervise(slot, server_id, request)
 
 
 if __name__ == '__main__':

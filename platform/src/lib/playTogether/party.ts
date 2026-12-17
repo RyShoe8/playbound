@@ -16,7 +16,7 @@
 export { toPublicPartyPayload } from "./party/serialize";
 export type { PublicPartyPayload } from "./party/serialize";
 export { createParty, joinParty, leaveParty, dropOfflinePartyMembers, removeMember, transferLeadership } from "./party/membership";
-export { setPartyGame, setPartyHostMode, setPartySavedWorld, setPartyCouchSession, setPartyPublicServer, setPartyEdition, setPartyOpenRaMod, setPartyName, setVisibility, setReady } from "./party/settings";
+export { setPartyGame, setPartyHostMode, setPartySavedWorld, setPartyKeepWorld, setPartyCouchSession, setPartyPublicServer, setPartyEdition, setPartyOpenRaMod, setPartyName, setVisibility, setReady } from "./party/settings";
 export { joinPartyGame, exitPartyGame, launchParty, markSelfHostReady, endParty } from "./party/session";
 export { getParty, listPartiesForUser, listDiscoverableParties, listOpenPublicParties, countOpenPublicParties } from "./party/queries";
 export { checkConfigSync } from "./party/configSync";

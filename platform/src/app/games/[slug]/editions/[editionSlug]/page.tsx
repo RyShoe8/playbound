@@ -1,3 +1,4 @@
+import { verifiedVideos } from "@/lib/videoMetadata";
 import { GameActivity } from "@/components/GameActivity";
 import { CompletionTimes } from "@/components/CompletionTimes";
 import { GameSoundtrack } from "@/components/GameSoundtrack";
@@ -319,6 +320,7 @@ export default async function EditionPage({
             { name: edition.name, path: pageBase },
           ]),
           faqSchema(edition.faq ?? []),
+          tab === "media" ? verifiedVideos(edition.branding.videos?.length ? edition.name : game.title, videos) : null,
           // Who made this edition, so search engines can attribute the software.
           edition.developerName || edition.license || edition.releaseYear
             ? {

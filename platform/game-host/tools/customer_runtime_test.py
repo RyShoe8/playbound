@@ -261,13 +261,13 @@ class RuntimeBoundaries(unittest.TestCase):
 
     def test_ysoccer_has_fixed_java_runtime_and_bounded_heap(self):
         module.select_game('ysoccer')
-        self.assertEqual(module.config_bytes('{}',54575),b'{}')
-        with self.assertRaises(ValueError):module.config_bytes('{"jvm":"-agentlib:payload"}',54575)
-        command=module.command(Path('/fixture/data'),7,54575,1536,8,{})
+        self.assertEqual(module.config_bytes('{}',24520),b'{}')
+        with self.assertRaises(ValueError):module.config_bytes('{"jvm":"-agentlib:payload"}',24520)
+        command=module.command(Path('/fixture/data'),7,24520,1536,8,{})
         self.assertIn('-Xmx512m',command)
         self.assertIn('-XX:ActiveProcessorCount=1',command)
         self.assertIn('/engine.jar',command)
-        self.assertEqual(command[-4:],['-jar','/engine.jar','54575','54575'])
+        self.assertEqual(command[-4:],['-jar','/engine.jar','24520','24520'])
 
     def test_openfortress_requires_separate_dependency_descriptor_and_sdk_mounts(self):
         import json

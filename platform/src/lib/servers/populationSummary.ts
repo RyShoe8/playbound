@@ -1,4 +1,19 @@
-import type { ServerListResult } from "./types";
+import type { GameServer, ServerListResult } from "./types";
+
+/** Activity totals allow partial counts. A Steam counter is never a joinable server. */
+export function activityTotals(servers: readonly GameServer[]) {
+  let steam = 0, counters = 0, players = 0;
+  for (const row of servers) {
+    const count = Number.isSafeInteger(row.players) && row.players! > 0 ? row.players! : 0;
+    if (row.id?.startsWith("steam-concurrent:")) {
+      counters++;
+      steam += count;
+    } else {
+      players += count;
+    }
+  }
+  return { players: counters ? steam : players, servers: servers.length - counters };
+}
 
 /** Steam concurrency overlaps hosted rooms; never add those populations. */
 export function populationSummary(result: ServerListResult) {
