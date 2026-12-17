@@ -88,7 +88,9 @@ if (!SECRET) {
 }
 
 /** @type {Map<string, Room>} */
+import { createNetwork } from "./roomNetwork.js";
 const rooms = new Map();
+const roomNetwork = createNetwork(rooms);
 /** partyId â†’ roomId */
 const byParty = new Map();
 /** communityServerId â†’ roomId; independent of Party. */
@@ -712,6 +714,7 @@ async function waitForServerPort(port, protocol, child, timeoutMs) {
 
 function stopRoom(room) {
   if (!room) return 0;
+  roomNetwork.close(room);
   const pid = room.child?.pid || room.pid;
   const unixIdentity = Boolean(room.identityProfile);
   if (unixIdentity) room.stopPromise = stopIdentityRuntime({ ...room, pid });
@@ -756,6 +759,7 @@ function stopRoom(room) {
   }
   if (room.gameSlug === "star-wars-jedi-knight-ii") recipes[room.gameSlug]?.cleanup(room.port,room.cwd);
   portReservations.release(room.gameSlug, room.port);
+  roomNetwork.close(room);
   rooms.delete(room.roomId);
   if (room.communityServerId) {
     if (byManaged.get(room.communityServerId) === room.roomId) byManaged.delete(room.communityServerId);
@@ -1199,6 +1203,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     const attachExitHandler = (proc) => {
       proc.on("exit", (code) => {
         console.log(`[${gameSlug}:${port}] exited ${code}`);
+        if(room.child===proc)void roomNetwork.close(room);
         // A deliberate stop removes the room first, so this is the check for it.
         if (rooms.get(roomId) !== room) return;
 
@@ -1245,6 +1250,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
           next.stdout?.on("data", pushLog);
           next.stderr?.on("data", pushLog);
           attachExitHandler(next);
+          if (!testSpawn) roomNetwork.restart(room,next);
           if (recipe.stdin) {
             try {
               next.stdin?.write(recipe.stdin(port, ctx));
@@ -1327,6 +1333,13 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       }
     }
 
+    if (!testSpawn) {
+      try { await roomNetwork.open(room); }
+      catch (error) {
+        stopRoom(room);
+        return {error:"Network access could not be activated. Retry or contact hosting support."};
+      }
+    }
     if (communityServerId) persistManagedRooms();
     else persistPartyRooms();
     // Commands some recipes need once the game is up (ET's Omni-bot fill).
@@ -1471,6 +1484,7 @@ function publicRoom(room) {
     resourceScope: room.resourceScope || null,
     resourceLimits: room.resourceLimits || null,
     identityProfile: room.identityProfile || null,
+    networkAccess: roomNetwork.state(room),
     networkProfile: room.networkProfile || null,
     gameSlug: room.gameSlug,
     name: room.name,
@@ -1521,6 +1535,17 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
+    if (url.pathname === "/network" && ["GET","POST"].includes(req.method)) {
+      try {
+        const input=req.method==="GET"?{action:"status"}:await readBody(req);
+        if (!["status","sync","block","release"].includes(input?.action)) {
+          json(res,400,{error:"Invalid action"}); return;
+        }
+        const report=input.action==="status"?await roomNetwork.status():await roomNetwork.sync(input.action,input.key);
+        json(res,report?.ok?200:503,report||{error:"Unavailable"});
+      } catch {json(res,503,{error:"Network supervisor unavailable"});}
+      return;
+    }
     if (req.method === "GET" && url.pathname === "/updates") {
       json(res, 200, { ...installationUpdates.snapshot(), daily: dailyInstallationUpdates.snapshot() });
       return;
@@ -1748,10 +1773,12 @@ const server = http.createServer(async (req, res) => {
       if (room) {
         const pid = room.pid;
         const identity = room.processIdentity;
+        await roomNetwork.close(room);
         const save = recipes[room.gameSlug]?.saveBeforeManagedStop;
         if (save && isSameProcess(pid, identity)) {
           try { await save(room); }
           catch {
+            await roomNetwork.open(room).catch(()=>{});
             json(res, 503, { error: "World save unconfirmed. The server is still running. Retry the stop." });
             return;
           }
@@ -2204,6 +2231,7 @@ process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 
 Promise.resolve().then(() => stopOrphanedPartyRooms()).then(() => recoverManagedRooms()).then(() => {
+  roomNetwork.recover();
   const checkUpdates = () => {
     if (!shuttingDown) void installationUpdates.tick().catch(() => console.error("Installation update coordinator needs inspection"));
   };

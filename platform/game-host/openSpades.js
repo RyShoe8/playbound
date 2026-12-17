@@ -53,7 +53,7 @@ export function openSpadesRecipe(gamesRoot) {
 }
 
 export async function openSpadesOccupancy(port) {
-  if (port!==spadesPort) return null;
+  if (!Number.isInteger(port) || port<spadesPort || port>32905 || (port-spadesPort)%2) return null;
   try {
     const r=await fetch("http://127.0.0.1:"+ (port-1) +"/json",{redirect:"error",signal:AbortSignal.timeout(2000)});
     if (!r.ok) return null;

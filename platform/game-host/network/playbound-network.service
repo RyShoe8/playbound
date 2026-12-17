@@ -1,0 +1,26 @@
+[Unit]
+Description=PlayBound game port leases
+After=network.target ufw.service
+Before=playbound-game-host.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -B /etc/playbound-network/leases.py
+Restart=always
+RestartSec=2
+User=root
+Group=playbound
+RuntimeDirectory=playbound-network
+RuntimeDirectoryMode=0750
+StateDirectory=playbound-network
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW CAP_DAC_READ_SEARCH CAP_SYS_PTRACE
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

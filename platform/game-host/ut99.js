@@ -3,7 +3,7 @@ import path from "node:path";
 import dgram from "node:dgram";
 
 export const utPort = 27770;
-const maps = ["DM-Deck16][","DM-Agony","DM-Codex","DM-Conveyor","DM-Barricade","CTF-Face","CTF-Coret","CTF-Gauntlet","CTF-LavaGiant","CTF-November"];
+export const utMaps = ["DM-Deck16][","DM-Agony","DM-Codex","DM-Conveyor","DM-Barricade","CTF-Face","CTF-Coret","CTF-Gauntlet","CTF-LavaGiant","CTF-November"];
 
 export function tournamentRecipe(gamesRoot) {
   const root = path.join(gamesRoot,"unreal-tournament");
@@ -12,8 +12,8 @@ export function tournamentRecipe(gamesRoot) {
   let created = false;
   function settings(port,ctx) {
     if (port!==utPort || !ctx.testSpawn || ctx.customerOwned) throw Error("Private UT staging only");
-    const {map=maps[0], maxPlayers=12}=ctx.settings||{};
-    if (!maps.includes(map) || !Number.isInteger(maxPlayers) || maxPlayers<2 || maxPlayers>16) throw Error("Invalid UT settings");
+    const {map=utMaps[0], maxPlayers=12}=ctx.settings||{};
+    if (!utMaps.includes(map) || !Number.isInteger(maxPlayers) || maxPlayers<2 || maxPlayers>16) throw Error("Invalid UT settings");
     return {map,maxPlayers};
   }
   return {
@@ -57,7 +57,7 @@ export function parseUTInfo(data) {
 }
 
 export async function tournamentOccupancy(port) {
-  if (port!==utPort) return null;
+  if (!Number.isInteger(port) || port<utPort || port>27788 || (port-utPort)%2) return null;
   return new Promise(resolve=>{
     const socket=dgram.createSocket("udp4");
     let finished=false;

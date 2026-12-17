@@ -3,7 +3,7 @@ import { getTier } from "./tier";
 import { unitEnvelope } from "./resourceEnvelope";
 import type { CustomerResourceLimits } from "@/lib/gameHost/client";
 
-const SCOPED_RECIPES = new Set(["star-wars-jedi-knight-ii", "teeworlds", "bzflag", "hedgewars", "openttd", "luanti", "re-volt-rvgl", "arma-cold-war-assault-remastered"]);
+const SCOPED_RECIPES = new Set(["openspades", "unreal-tournament", "fistful-of-frags", "no-more-room-in-hell", "star-wars-jedi-knight-ii", "teeworlds", "bzflag", "hedgewars", "openttd", "luanti", "re-volt-rvgl", "arma-cold-war-assault-remastered"]);
 
 /** Use the same plan envelope inventory reserves, never customer-editable settings. */
 export async function customerRuntimeAllocation(server: { dedicatedSubscriptionId?: unknown; allocatedSlots: number }, recipe: string): Promise<CustomerResourceLimits | undefined> {

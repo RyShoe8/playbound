@@ -50,8 +50,13 @@ const RESTORE_ACCEPTED = Object.freeze({
 });
 
 // Private masters do not have anonymous installation update handlers.
-export const MANUAL_IDENTITY_MASTERS=Object.freeze(["arma-cold-war-assault-remastered","star-wars-jedi-knight-ii"]);
+export const MANUAL_IDENTITY_MASTERS=Object.freeze(["arma-cold-war-assault-remastered","star-wars-jedi-knight-ii","openspades","unreal-tournament"]);
 export function hostingReadiness(key) {
+  if (["openspades", "unreal-tournament", "fistful-of-frags", "no-more-room-in-hell"].includes(key)) return {
+    identityProfile:key+"-unix-v1", isolation:"operator_rollout",
+    reason:"Requires a pinned Rogly installation and per-room Unix identity. Customer gameplay has not been live-tested.",
+    executableContentEnabled:false, contentReason:"Only operator-enrolled game files may execute."
+  };
   if (key==="star-wars-jedi-knight-ii") return {
     identityProfile:key+"-unix-v1", isolation:"operator_rollout",
     reason:"Jedi Outcast and JK2MV use the shared pinned Rogly master. Private restart, RCON and public UDP status verified. Enroll each node with the read-only JK2 runtime. Customer gameplay has not been live-tested.",

@@ -12,6 +12,7 @@ import { provisionableMaster } from "./provisionPrivateMaster.js";
 
 import { coldMaster, coldLayout } from "./coldMasterCache.js";
 import { createDedicatedRecipes } from "./dedicatedRecipes.js";
+import { managedRecipes } from "./managedRooms.js";
 import { tournamentRecipe } from "./ut99.js";
 import { openSpadesRecipe } from "./openSpades.js";
 import { outcastRecipe } from "./jediOutcast.js";
@@ -1177,8 +1178,8 @@ export const recipes = {
     stdin: (port, ctx) => `config name ${ctx.name}\nconfig port ${port}\n${ctx.managed ? `playerlimit ${managedPlayerLimit(ctx)}\n` : ""}host\n`,
   },
   ysoccer: {
-    portStart: 54555,
-    portEnd: 54575,
+    portStart: 24500,
+    portEnd: 24520,
     protocol: "both",
     binaries: [
       path.join(GAMES_ROOT, "ysoccer", "ysoccer-server.jar"),
@@ -2087,7 +2088,8 @@ recipes["cs2"] = recipes["counter-strike-2"];
 recipes["counterstrike2"] = recipes["counter-strike-2"];
 recipes["csgo"] = recipes["counter-strike-2"];
 
-// Staging only until licensed server assets, real joins and isolation pass.
+// Only the UID helper can start these rooms. Staging overrides retain loopback-only recipes.
+Object.assign(recipes, managedRecipes(GAMES_ROOT));
 if (process.env.PLAYBOUND_UT99_STAGING === "1") recipes["unreal-tournament"] = tournamentRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_OPENSPADES_STAGING === "1") recipes.openspades = openSpadesRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_SOURCE_STAGING === "1") Object.assign(recipes, sourceRecipes(GAMES_ROOT));

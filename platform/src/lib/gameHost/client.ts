@@ -64,7 +64,22 @@ export async function fetchRimworldBrowser(): Promise<unknown[]> {
   return data.servers;
 }
 
+export async function hostNetwork(action: "status"|"sync"|"block"|"release"="status",key?:string):Promise<NetworkReport>{
+  const response=await hostFetch("/network", action==="status"?{method:"GET",cache:"no-store"}:
+    {method:"POST",body:JSON.stringify({action,key})},action==="status"?3500:12000);
+  if (!response?.ok) throw Error("Game host network service unavailable");
+  const data=await response.json();
+  if(!data?.ok || !Array.isArray(data.rooms) || !Array.isArray(data.history))throw Error("Incomplete network snapshot");
+  return data;
+}
+export type NetworkReport = {
+  updated:number; expires:number; blocked:string[]; orphans:number;
+  rooms:Array<{key:string;game:string;port:number;ports:string[];reserved:number;kind:string;state:string}>;
+  history:Array<{code:string;key:string;detail:string;at:number}>;
+};
+
 export type GameHostRoom = {
+  networkAccess?: string;
   roomId: string;
   partyId: string;
   communityServerId?: string | null;
@@ -74,7 +89,7 @@ export type GameHostRoom = {
   resources?: { available: boolean; rssBytes?: number; cpuCores?: number | null; sampleIntervalMs?: number; scope?: string; collectedAt?: string };
   resourceScope?: string | null;
   resourceLimits?: CustomerResourceLimits | null;
-  identityProfile?: "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | null;
+  identityProfile?: "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "no-more-room-in-hell-unix-v1" | null;
   networkProfile?: "public-game-v1" | null;
   host: string;
   port: number;
@@ -169,7 +184,7 @@ export async function requestManagedHostRoom(opts: {
   customerOwned?: boolean;
   resourceLimits?: CustomerResourceLimits;
   /** Internal staged handoff; normal customer creation does not opt in. */
-  identityProfile?: "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1";
+  identityProfile?: "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "no-more-room-in-hell-unix-v1";
 }): Promise<ManagedHostStatus | { status: "failed"; error: string }> {
   try {
     const res = await hostFetch("/managed", { method: "POST", body: JSON.stringify(opts) });

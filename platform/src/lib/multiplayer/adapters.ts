@@ -714,7 +714,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     tier: "tier2_automated_server",
     adapterType: "managed-server",
     protocol: "custom",
-    host: { port: 54555, protocol: "both" },
+    host: { port: 24500, protocol: "both" },
     client: {
       launchArguments: ["--connect={host}", "--tcp-port={port}", "--udp-port={port}"],
       inGameSteps: [

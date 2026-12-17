@@ -9,6 +9,12 @@ Use an unprivileged staging node with private networking and a fresh GAME_HOST_G
 | openspades | PLAYBOUND_OPENSPADES_STAGING=1 | Piqueserver 1.4.2, Linux x86-64, Python 3.12 | UDP 32887, localhost status on TCP 32886, Classic CTF at 12 slots and Random Territory Control at 8 |
 | unreal-tournament | PLAYBOUND_UT99_STAGING=1 | LinuxGSM UT99 469b i386 | UDP 27770, query 27771, Deck16 DeathMatchPlus at 12 slots and Face CTFGame at 8 |
 
+## Managed deployment, 17 December 2026
+
+The four managed recipes now use separate Unix identities and per-room workspaces. The original staging flags below remain reserved for local-only runs. The published Rogly trees were restored, pinned and enrolled on the PlayBound node. The agent hands verified room sockets to the network supervisor. No customer gameplay or external join was tested during this migration.
+
+For a new node, restore the approved portable inventory as the hosting account to an empty directory. Run `tools/prepare-room-inventory.py DIRECTORY` as that account, review the four resulting SHA-256 digests against ROOM_PINS, then run `tools/enroll-room-inventory.py DIRECTORY` as the operator with the current root helpers installed. Link each unused game cache location to its corresponding immutable directory. Keep the deployment private until the hashes match. Updating a Steam download alone cannot replace the pinned installation.
+
 ## Concurrent isolation check
 
 Private staging on 16 December restored all four masters from Rogly. Each game
@@ -19,9 +25,7 @@ copy under its own private /tmp. Both instances passed the modes and capacity
 checks above. Both Source pairs answered authenticated console commands and
 changed levels. The final No More Room in Hell restore used the resumable reader.
 
-These are temporary service boundaries. Keep rentals disabled until the managed
-agent enforces equivalent isolation, a second client joins, and persistent
-room data survives recovery. Never hand the cloud download service environment
+These staging results do not establish customer joins or recovery. Never hand the cloud download service environment
 to a game process.
 
 ## Updating the masters

@@ -1,3 +1,4 @@
+import { NetworkPanel } from "@/components/admin/NetworkPanel";
 import type { Metadata } from "next";
 import { AdminHostingPanel } from "@/components/admin/AdminHostingPanel";
 
@@ -16,6 +17,7 @@ export default function AdminHostingPage() {
           server. Separate from the PlayBound subscription and from automatic Community Servers.
         </p>
       </div>
+      <NetworkPanel />
       <AdminHostingPanel />
     </div>
   );

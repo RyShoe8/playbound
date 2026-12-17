@@ -77,6 +77,7 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
       const resources = room.resources;
       return {
         status: room.status === "pending" ? "pending" : "running",
+        networkAccess: room.networkAccess,
         gameSlug: ref.gameSlug, host: room.host, port: room.port, name: room.name || ref.name,
         startedAt: room.processStartedAt || room.createdAt ? new Date(room.processStartedAt || room.createdAt!) : null, error: null,
         ...(resources?.available ? { resources: {

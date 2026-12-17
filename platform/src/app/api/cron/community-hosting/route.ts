@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { reportFirewallIncidents } from "@/lib/gameHost/networkIncidents";
 import { NextResponse } from "next/server";
 import { cronAuthorized } from "@/lib/cronAuth";
 import { reconcileCommunityHosting } from "@/lib/communityHosting/reconcile";
@@ -39,7 +40,9 @@ function authorized(req: Request): boolean {
 export async function POST(req: Request) {
   if (!authorized(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    return NextResponse.json({ ok: true, ...(await runReconcile()) });
+    const result=await runReconcile();
+    await reportFirewallIncidents().catch(()=>console.warn("[hosting] Network incident delivery deferred"));
+    return NextResponse.json({ ok: true, ...result });
   } catch (error) {
     console.error("[community-hosting] reconcile failed", error);
     if (isDatabaseAvailabilityError(error)) {

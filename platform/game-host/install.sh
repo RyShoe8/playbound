@@ -211,7 +211,7 @@ echo "==> copy agent"
 # rather than a glob, so a newly added file stays invisible until someone adds
 # it — and the agent then dies at startup importing a module that was never
 # copied. platform/src/lib/gameHost/chain.test.ts checks the two agree.
-cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/masterHedgewars.js" "$AGENT_SRC/recipes.js" "$AGENT_SRC/ensureGame.js" \
+cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/roomNetwork.js" "$AGENT_SRC/masterHedgewars.js" "$AGENT_SRC/recipes.js" "$AGENT_SRC/ensureGame.js" \
   "$AGENT_SRC/deusExHx.js" \
   "$AGENT_SRC/hxRuntimeFiles.js" \
   "$AGENT_SRC/crystallizedNexusUpdates.js" \
@@ -237,7 +237,7 @@ cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/masterHedgew
   "$AGENT_SRC/pairedRuntimeUpdates.js" "$AGENT_SRC/pairedRuntimeArchive.py" "$AGENT_SRC/pairedRuntimeProfiles.json" "$AGENT_SRC/pairedRuntimeEnroll.js" \
   "$AGENT_SRC/reviewedComponentUpdates.js" "$AGENT_SRC/reviewedComponentProfiles.json" "$AGENT_SRC/reviewedComponentArchive.py" \
   "$AGENT_SRC/aneurismUpdateCompatibility.js" "$AGENT_SRC/projectZomboidStaging.js" "$AGENT_SRC/minecraftJavaQuery.js" "$AGENT_SRC/bedrockRuntime.js" "$AGENT_SRC/nativeConsoleQuery.js" "$AGENT_SRC/arkEvolvedStaging.js" "$AGENT_SRC/palworldStaging.js" "$AGENT_SRC/valheimReadiness.js" "$AGENT_SRC/satisfactoryReadiness.js" \
-  "$AGENT_SRC/dedicatedRecipes.js" "$AGENT_SRC/arma3.js" "$AGENT_SRC/ut99.js" "$AGENT_SRC/openSpades.js" "$AGENT_SRC/jediOutcast.js" "$AGENT_SRC/sourceRooms.js" "$AGENT_SRC/sourceRooms.json" "$AGENT_SRC/armaCwr.js" "$AGENT_SRC/armaCwrQuery.js" "$AGENT_SRC/barotraumaRuntime.js" "$AGENT_SRC/rimworldControl.js" "$AGENT_SRC/rimworldDifficulty.json" "$AGENT_SRC/anivControl.js" \
+  "$AGENT_SRC/dedicatedRecipes.js" "$AGENT_SRC/arma3.js" "$AGENT_SRC/ut99.js" "$AGENT_SRC/openSpades.js" "$AGENT_SRC/jediOutcast.js" "$AGENT_SRC/managedRooms.js" "$AGENT_SRC/sourceRooms.js" "$AGENT_SRC/sourceRooms.json" "$AGENT_SRC/armaCwr.js" "$AGENT_SRC/armaCwrQuery.js" "$AGENT_SRC/barotraumaRuntime.js" "$AGENT_SRC/rimworldControl.js" "$AGENT_SRC/rimworldDifficulty.json" "$AGENT_SRC/anivControl.js" \
   "$AGENT_SRC/package.json" "$AGENT_DIR/"
 install -d "$AGENT_DIR/tools"
 install -m 0644 "$AGENT_SRC/tools/seven-days-observer.py" "$AGENT_SRC/tools/PlayBoundOccupancy.cs" "$AGENT_DIR/tools/"
@@ -985,23 +985,8 @@ echo "==> firewall"
 ufw allow OpenSSH || true
 ufw allow 8741/tcp comment "playbound-game-host" || true
 
-# Game listen ranges come from recipes.js so the firewall and the host agent
-# cannot disagree. That drift was not hypothetical: OpenRA was listed as UDP
-# while its server speaks TCP, so the dedicated process came up healthy and
-# every client's handshake was dropped by the firewall.
-# (Ranges must also be open in the Contabo panel if it has its own firewall.)
-while read -r range proto slug; do
-  ufw allow "${range}/${proto}" comment "${slug}" || true
-done < <(node --input-type=module -e '
-  const { pathToFileURL } = await import("node:url");
-  const { recipes } = await import(pathToFileURL(process.argv[1]).href);
-  for (const [slug, r] of Object.entries(recipes)) {
-    const protos = r.protocol === "both" ? ["tcp", "udp"] : [r.protocol];
-    const range = r.portStart === r.portEnd ? String(r.portStart) : r.portStart + ":" + r.portEnd;
-    for (const proto of protos) console.log(range + " " + proto + " " + slug);
-  }
-' "$AGENT_DIR/recipes.js")
-
+# Leases are restricted to active rooms. Do not pre-open recipe ranges.
+bash "$AGENT_SRC/network/install.sh"
 ufw allow 3478/udp comment "coturn-stun" || true
 ufw allow 3478/tcp comment "coturn-turn" || true
 ufw allow 49152:50152/udp comment "coturn-relay" || true

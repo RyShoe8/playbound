@@ -22,9 +22,9 @@ def fresh_candidate(server_id, root=None, legacy=None):
 
 
 def initialize(server_id, runtime, identities, game='arma-cold-war-assault-remastered'):
-    if game not in ('star-wars-jedi-knight-ii','arma-cold-war-assault-remastered'):
+    if game not in ('openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell','star-wars-jedi-knight-ii','arma-cold-war-assault-remastered'):
         raise ValueError('Unsupported fresh server')
-    parent_path = LEGACY if game=='arma-cold-war-assault-remastered' else Path('/var/lib/playbound-host/star-wars-jedi-knight-ii-servers')
+    parent_path = LEGACY if game=='arma-cold-war-assault-remastered' else Path('/var/lib/playbound-host')/(game+'-servers')
     if not fresh_candidate(server_id, legacy=parent_path):
         raise ValueError('ARMA data already exists; fresh enrollment refused')
     parent = parent_path.lstat()

@@ -4,26 +4,6 @@ import { catalogIntegrations } from "@/lib/integrations/overlay";
  * These are informational listings, never tier profiles or server choices. */
 export const PENDING_DEDICATED_GAMES = [
   {
-    gameSlug: "unreal-tournament",
-    title: "Unreal Tournament (1999)",
-    requirement: "Private Deathmatch and Capture the Flag staging only. Verify patch compatibility, remote joins and customer isolation. Updates require manual review.",
-  },
-  {
-    gameSlug: "openspades",
-    title: "OpenSpades",
-    requirement: "Private Piqueserver staging only. Confirm remote joins and isolated customer rooms. Package updates require operator review.",
-  },
-  {
-    gameSlug: "fistful-of-frags",
-    title: "Fistful of Frags",
-    requirement: "Private staging only. Verify Steam registration, remote joins, per-room isolation and restore before rentals.",
-  },
-  {
-    gameSlug: "no-more-room-in-hell",
-    title: "No More Room in Hell",
-    requirement: "Private staging only. Verify Steam registration, remote joins, per-room isolation and restore before rentals.",
-  },
-  {
     gameSlug: "arma-3",
     title: "Arma 3",
     requirement: "Anonymous SteamCMD rejected app 233780. Provision the server using an authorized account, then test a mission with matching keys and mods.",

@@ -14,6 +14,10 @@ import sys
 import time
 
 PROFILES = {
+    'openspades': (1, 1024 ** 3, 128),
+    'unreal-tournament': (1, 1024 ** 3, 128),
+    'fistful-of-frags': (1, 1024 ** 3, 128),
+    'no-more-room-in-hell': (1, 1024 ** 3, 128),
     'arma-cold-war-assault-remastered': (1, 1024 ** 3, 128),
     'teeworlds': (1, 1024 ** 3, 128),
     'bzflag': (1, 1024 ** 3, 128),
