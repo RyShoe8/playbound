@@ -30,6 +30,25 @@ test.each([
   }
 });
 
+test.each([
+  ["minecraft","external","https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc"],
+  ["veloren","direct-installer","https://gitlab.com/veloren/airshipper/-/releases/v0.17.0/downloads/binaries/windows-installer-x86_64"],
+  ["gemrb","direct-zip","https://downloads.sourceforge.net/project/gemrb/Releases/0.9.5/gemrb-win32-v0.9.5.zip"],
+  ["dont-starve-together","external","http://www.dontstarvegame.com"],
+] as const)("%s requires the folder-capable client", (slug,kind,url)=>{
+  const src={enabled:true,kind,url,steamAppId:slug==="dont-starve-together"?"322330":undefined};
+  const result=withSaveDefaults(slug,src);
+  expect(launchFixesSchema.safeParse(result.fixes).success).toBe(true);
+  expect(withSaveDefaults(slug,{...src,fixes:{saves:false}}).fixes?.saves).toBe(false);
+  expect(withSaveDefaults(slug,{...src,url:"https://example.com",steamAppId:"1"}).fixes).toBeUndefined();
+  for(const version of [1,2,3,4,5]){
+    const req=new Request("https://playbound.club/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker="+version);
+    const saves=installerRecipeForClient(result,req).fixes?.saves;
+    if(version===5)expect(saves).toMatchObject({win32:{path:{directory:{game:slug}}},linux:{},darwin:{}});
+    else expect(saves).toBeUndefined();
+  }
+});
+
 test("Legacy Story Mode needs the second picker on Windows",()=>{
   const recipe = withSaveDefaults("grand-theft-auto-v-legacy",{enabled:true,kind:"external"});
   expect(launchFixesSchema.safeParse(recipe.fixes).success).toBe(true);

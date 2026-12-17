@@ -152,7 +152,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   systems.cloudSaves = !desktop
     ? e("na", "Not a desktop install")
     : enhancementKeys.has("cloud_saves")
-      ? e("live", slug === "castlevania-revamped"
+      ? e("live", ["minecraft","gemrb","veloren","dont-starve-together"].includes(slug)
+        ? "Link a local world or campaign folder. Recovery creates a separate copy. In-game restores remain unverified."
+        : slug === "castlevania-revamped"
         ? "Windows file picker. Original Simon saves recover on the same PC only. Recovery exports a separate copy."
         : slug === "unfortunate-spacemen"
           ? "Windows file picker for a matching SteamID64 progression slot. Steam manages XP and rank. Verify the installed file format."

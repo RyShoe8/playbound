@@ -228,7 +228,16 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     // Keep explicit disabled recipes disabled, just as the endpoint does.
     const effectiveRecipe = game.launcherInstall ?? (hasDestination(game.website)
       ? { enabled: true, kind: "external", url: game.website } : null);
-    const fromGame = platform === "linux" && game.slug === "starcraft" &&
+    const baseball = platform === "windows" && game.slug === "baseball-9" && effectiveRecipe?.enabled &&
+      effectiveRecipe.kind === "external" && /^https:\/\/play\.google\.com\/(?:pc-store\/games|store\/apps)\/details\?id=us\.kr\.baseballnine$/.test(effectiveRecipe.url || "");
+    const localBuild = effectiveRecipe?.enabled && effectiveRecipe.kind==="external" && !effectiveRecipe.steamAppId &&
+      ((game.slug==="openage" && effectiveRecipe.url==="https://github.com/SFTtech/openage/blob/v0.6.0/doc/building.md") ||
+        (game.slug==="carnage3d" && platform!=="windows" && effectiveRecipe.url==="https://github.com/codenamecpp/carnage3d/releases/tag/test_4"));
+    const fromGame = localBuild
+      ? {status:"live" as const, detail:"Manual build required. Locate verifies the compiled project folder. Configure your original game data first."}
+      : baseball
+      ? {status:"live" as const,detail:"Google Play Games on PC. Create the Baseball 9 shortcut after installing. PlayBound recognizes the package link and opens it through Google Play."}
+      : platform === "linux" && game.slug === "starcraft" &&
       effectiveRecipe?.enabled && effectiveRecipe.kind === "external" && !effectiveRecipe.steamAppId &&
       effectiveRecipe.urlLinux === "https://lutris.net/games/starcraft/"
       ? { status: "live" as const, detail: "Native Lutris required. Detects Battle.net and StarCraft in the same default Wine game folder and uses Lutris to launch it." }

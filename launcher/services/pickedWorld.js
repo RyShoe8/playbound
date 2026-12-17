@@ -12,7 +12,8 @@ const vampire = "castlevania-revamped";
 const spacemen = "unfortunate-spacemen";
 // File names from objGame/Create_0.gml. Do not mix in options or portable UNI files.
 const slots = ["Simon0.sav", "Simon1.sav", "Simon2.sav", "SimonRush.sav"];
-const formats = { [vampire]: slots.map((_, i) => "simon" + i), [spacemen]: ["sav"], [shock]: ["xml"], [legacy]: ["story"], freetrain: ["ftgd", "ftgt"], openciv3: ["json"] };
+const folders = require("./worldFolders");
+const formats = { ...Object.fromEntries(folders.games.map(id => [id, ["pbworld"]])), [vampire]: slots.map((_, i) => "simon" + i), [spacemen]: ["sav"], [shock]: ["xml"], [legacy]: ["story"], freetrain: ["ftgd", "ftgt"], openciv3: ["json"] };
 const hash = text => createHash("sha256").update(text).digest("hex").slice(0,24);
 const slotId = (edition, slot) => "world-" + hash(edition) + "-" + slot;
 const maxBytes = 64 * 1024 * 1024;
@@ -136,14 +137,15 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     if (!selected) throw new Error("World selection unavailable.");
     let file;
     if (action === "pick") {
-      file = await worldPicker.pick(slug === vampire ? ["sav"] : formats[slug], rootFor(slug), slug);
+      file = folders.supports(slug) ? await worldPicker.pickFolder(slug) : await worldPicker.pick(slug === vampire ? ["sav"] : formats[slug], rootFor(slug), slug);
       if (!file) return {status:"cancelled"};
       if (slug === spacemen) {
         const match = /^PlayerProgression_(\d{17})\.sav$/i.exec(path.basename(file));
         if (!selected.owner || !match || require("./steamAccountSaves").accountIdFromSteamId64(match[1]) !== selected.owner)
           throw new Error("Select PlayerProgression_<your SteamID64>.sav for your current Steam account. Other formats cannot be linked.");
       }
-      await readWorld(slug, file, false, rootFor(slug));
+      if (folders.supports(slug)) await folders.scan(slug,file,verifyDirectory);
+      else await readWorld(slug, file, false, rootFor(slug));
     } else if (action !== "unlink" && ![1,2,3,4,5].includes(action)) {
       throw new Error("Invalid world slot.");
     }
@@ -178,10 +180,13 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     try {
       let localUpdatedAt = null;
       if (file && method === "syncStatus") {
-        try { localUpdatedAt = (await readWorld(slug,file,true,rootFor(slug))).mtime.toISOString(); }
+        try { localUpdatedAt = (folders.supports(slug) ? await folders.scan(slug,file,verifyDirectory) :
+          await readWorld(slug,file,true,rootFor(slug))).mtime.toISOString(); }
         catch { /* Remote recovery remains available for missing files. */ }
       }
-      if (capture) {
+      if (capture && folders.supports(slug)) {
+        await folders.pack(slug,file,path.join(stage,"world.pbworld"),verifyDirectory,worldPicker.assertClosed);
+      } else if (capture) {
         const source = await readWorld(slug,file,false,rootFor(slug));
         await fs.writeFile(path.join(stage,"world." + source.ext),source.bytes,{flag:"wx",mode:0o600});
       }
@@ -196,7 +201,7 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
       const result = await ops[method](slug,scope,...args);
       assertCurrent();
       if (method === "list") return {...result, saveDir:null, saveDirExists:Boolean(file),
-        world:{slot, name:file ? path.basename(file) : null}, restoreNotice:selected.notice};
+        world:{slot, ...(folders.supports(slug) ? {folder:true} : {}), name:file ? path.basename(file) : null}, restoreNotice:selected.notice};
       if (method === "syncStatus" && result.signedIn && !localUpdatedAt) {
         result.decision = result.remote ? {action:"download", reason:"A cloud copy is available for this slot."}
           : {action:"noop",reason:"Choose a world file on this device to start syncing."};
@@ -204,6 +209,13 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
       if ((method === "download" || method === "restore") && result.status === "restored") {
         const files = await fs.readdir(stage);
         if (files.length !== 1) throw new Error("Expected one saved world.");
+        if (folders.supports(slug)) {
+          if (files[0] !== "world.pbworld") throw new Error("Expected a world backup.");
+          const folder = await worldPicker.destination();
+          if (!folder) return {status:"cancelled"};
+          assertCurrent();
+          return {...result, ...await folders.recover(slug,path.join(stage,files[0]),folder,verifyDirectory,assertCurrent)};
+        }
         const restored = await readWorld(slug, path.join(stage,files[0]),false,null,true);
         const folder = await worldPicker.destination();
         if (!folder) return {status:"cancelled"};

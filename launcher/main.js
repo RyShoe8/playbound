@@ -17,6 +17,8 @@ app.commandLine.appendSwitch(
   "PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests,WebRtcHideLocalIpsWithMdns"
 );
 
+const sourceBuilds = require("./services/sourceBuilds");
+const baseballNine = require("./services/baseballNine");
 const starcraftLutris = require("./services/starcraftLutris");
 const { selectDownloadUrl, isPortableArchive } = require("./services/downloadSelection");
 const { sourceForgeRedirect } = require("./services/sourceForgeDownload");
@@ -1916,7 +1918,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=4`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=5`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2336,7 +2338,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=4`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=5`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -3898,6 +3900,11 @@ function watchSteamEditionInstall(slug, edition) {
 }
 
 function markInstalledFromExe(slug, entry, exe, version) {
+  if (version === "google-play-game" && baseballNine.applies(slug, entry)) {
+    markInstalled(slug, {version, exe, dir:path.dirname(exe), importedExisting:true, editionSlug:DEFAULT_EDITION_SLUG});
+    void syncAllInstalledGames({force:true});
+    return {status:"installed",exe,version,editionSlug:DEFAULT_EDITION_SLUG};
+  }
   if (version === "lutris" && starcraftLutris.applies(entry)) {
     markInstalled(slug, { version, exe, dir: path.dirname(exe), importedExisting: true,
       editionSlug: entry.editionSlug, editionName: entry.editionName, editionType: entry.editionType });
@@ -4093,6 +4100,15 @@ function startInstallerPoll(slug, entry, version, onComplete) {
 
   let nextLutrisCheck = started + 30000;
   const tryKnownPath = ({ deep }) => {
+    if (baseballNine.applies(slug, entry)) {
+      if (deep && !discoveryInFlight) {
+        discoveryInFlight=true;
+        void baseballNine.discover(app,shell).then(file=>{
+          if(file && generation===installerPollGeneration) markInstalledFromExe(slug,entry,file,"google-play-game");
+        }).catch(()=>{}).finally(()=>{discoveryInFlight=false;});
+      }
+      return false;
+    }
     if (version === "lutris" && starcraftLutris.applies(entry)) {
       if (!discoveryInFlight && Date.now() >= nextLutrisCheck) {
         nextLutrisCheck = Date.now() + 30000;
@@ -6059,6 +6075,21 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
   entry = require("./services/downloadSelection").nativePackageRoute(entry);
   const platformSteam = require("./services/downloadSelection").platformSteamRoute(entry);
   if (platformSteam) entry = { ...entry, kind: "external", url: platformSteam.url, steamAppId: platformSteam.appId };
+  if (sourceBuilds.applies(slug,{...entry,editionSlug:editionSlug || entry.editionSlug})) {
+    sendProgress({phase:"external-handoff",slug,title:entry.title,
+      message:"Build the project and configure your original game assets. Use Locate to select the compiled project folder."});
+    await openExternalInstallHandoff(sourceBuilds.instructions[slug],slug);
+    return {status:"installer-opened",editionSlug:DEFAULT_EDITION_SLUG};
+  }
+  if (baseballNine.applies(slug,{...entry,editionSlug:editionSlug || entry.editionSlug})) {
+    const file=await baseballNine.discover(app,shell);
+    if(file) return markInstalledFromExe(slug,entry,file,"google-play-game");
+    sendProgress({phase:"external-handoff",slug,title:entry.title,
+      message:"Install Baseball 9 in Google Play Games and create its desktop shortcut. PlayBound will look for that game shortcut."});
+    await openExternalInstallHandoff(baseballNine.store,slug);
+    startInstallerPoll(slug,entry,"google-play-game");
+    return {status:"installer-opened",editionSlug:DEFAULT_EDITION_SLUG};
+  }
   if (slug === "starcraft" && starcraftLutris.applies({...entry, editionSlug: editionSlug || entry.editionSlug})) {
     const route = {...entry, editionSlug: editionSlug || entry.editionSlug || DEFAULT_EDITION_SLUG};
     const found = await starcraftLutris.discover();
@@ -7752,6 +7783,28 @@ async function locateGameExecutable(slug, opts = {}) {
   const entry = (await ensureCatalogEntry(slug)) || catalogEntry(slug);
   if (!entry) throw new Error(`Unknown game: ${slug}`);
 
+  if (sourceBuilds.applies(slug,entry)) {
+    if (opts.scanOnly) return {status:"not-found"};
+    const selected=await dialog.showOpenDialog(win,{title:"Locate your compiled "+entry.title+" project folder",
+      properties:["openDirectory"],buttonLabel:"Use this build"});
+    if(selected.canceled || !selected.filePaths.length) return {status:"cancelled"};
+    const located=await sourceBuilds.locate(slug,selected.filePaths[0]);
+    rememberLocatedRoot(located.exe);
+    markInstalled(slug,{...located,version:"source-build",importedExisting:true,editionSlug:DEFAULT_EDITION_SLUG});
+    void syncAllInstalledGames({force:true});
+    return {status:"installed",exe:located.exe,version:"source-build",editionSlug:DEFAULT_EDITION_SLUG};
+  }
+  if (baseballNine.applies(slug,entry)) {
+    const file=await baseballNine.discover(app,shell);
+    if(file) return markInstalledFromExe(slug,entry,file,"google-play-game");
+    if(opts.scanOnly) return {status:"not-found"};
+    if(!app.getApplicationNameForProtocol(baseballNine.uri)) throw new Error("Install Google Play Games on PC first.");
+    const result=await dialog.showOpenDialog(win,{title:"Select the Baseball 9 shortcut created by Google Play Games",
+      properties:["openFile"],filters:[{name:"Game shortcut",extensions:["url","lnk"]}]});
+    if(result.canceled || !result.filePaths.length) return {status:"cancelled"};
+    if(!await baseballNine.valid(result.filePaths[0],shell)) throw new Error("Choose the Baseball 9 game shortcut created by Google Play Games.");
+    return markInstalledFromExe(slug,entry,result.filePaths[0],"google-play-game");
+  }
   if (slug === "starcraft" && starcraftLutris.applies(entry)) {
     const found = await starcraftLutris.discover();
     if (found) return markInstalledFromExe(slug, {...entry, editionSlug: DEFAULT_EDITION_SLUG}, found.exe, "lutris");
@@ -8451,6 +8504,17 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   void telemetry.launchAttempted({ ...launchInfo(), phase: join?.host ? "join" : "play" });
 
   let info = game.editions?.[edSlug] || null;
+  if (info?.version==="source-build" && Object.hasOwn(sourceBuilds.instructions,slug)) {
+    const located=await sourceBuilds.locate(slug,path.dirname(info.exe));
+    if (located.exe!==info.exe) throw Error("Locate your compiled project again.");
+    info={...info,...located};
+  }
+  if (slug==="baseball-9" && info?.version==="google-play-game") {
+    if(process.platform!=="win32" || opts?.modLaunch || !app.getApplicationNameForProtocol(baseballNine.uri) ||
+        !await baseballNine.valid(info.exe,shell)) throw new Error("Locate your Baseball 9 shortcut again in Google Play Games.");
+    await shell.openExternal(baseballNine.uri);
+    return {status:"launched",slug,editionSlug:edSlug,manualConnect:false,connect:null};
+  }
   if (slug === "arma-cold-war-assault-remastered") {
     const cwr = require("./services/armaCwr");
     info = cwr.launchInfo(cwr.editionInstall(game, edSlug), edSlug, cwrModSlugs);
@@ -9028,7 +9092,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   // wrapper. Never replace that selection with a nearby Windows program.
   const selectedArcadeImage = info.importedExisting && /\.(zip|sfc|smc)$/i.test(launchPath) &&
     require("./services/arcadeContent").locateFilter(slug);
-  if (!selectedArcadeImage) {
+  if (!selectedArcadeImage && info.version!=="source-build") {
     const knownBases = (entry?.knownExePaths || [])
       .map((raw) => {
         try {
@@ -12229,6 +12293,22 @@ const saveOperations = require("./services/saveOperations").createSaveOperations
   saveData, cloudSaves, contextFor: saveContextFor, loadSettings, saveSettings,
   worldPicker: {
     tempDir: () => app.getPath("temp"),
+    async pickFolder(slug) {
+      const title = { minecraft: "Choose one Java or Bedrock world with level.dat", veloren: "Choose one Veloren singleplayer_worlds folder with meta.ron",
+        gemrb: "Choose one campaign slot containing the GAM and SAV files", "dont-starve-together": "Choose your Cluster folder containing Master and any Caves shard" }[slug];
+      const result = await dialog.showOpenDialog(win,{ title, properties:["openDirectory"], buttonLabel:"Link save folder" });
+      return result.canceled ? null : result.filePaths[0];
+    },
+    async assertClosed(slug) {
+      const names = {minecraft:["java","javaw","Minecraft.Windows"], gemrb:["gemrb"],
+        veloren:["veloren-voxygen","veloren-server-cli"],
+        "dont-starve-together":["dontstarve_steam","dontstarve_steam_x64","dontstarve_dedicated_server_nullrenderer","dontstarve_dedicated_server_nullrenderer_x64"]}[slug];
+      const {assertNativeProcessClosed} = require("./services/nativeSaveProcessProbe");
+      await Promise.all(names.map(name => assertNativeProcessClosed({
+        platform:process.platform, executable:process.platform==="win32" ? name+".exe" :
+          process.platform==="linux" ? name.slice(0,15) : name,
+      })));
+    },
     profiles: () => path.join(app.getPath("documents"), "Rockstar Games", "GTA V", "Profiles"),
     shockDir: () => process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA,"shocktro"),
     steamOwner: () => {

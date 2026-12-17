@@ -44,7 +44,7 @@ async function fixture(t, slug) {
       const files={};
       for(const name of await fs.readdir(src))files[name]=(await fs.readFile(path.join(src,name))).toString("base64");
       assert.equal(Object.keys(files).length,2);
-      assert.ok(Object.keys(files).every(k=>k===".playbound-snapshot.json" || /^world\.(json|ftgd|story|xml|sav|simon[0-3])$/.test(k)));
+      assert.ok(Object.keys(files).every(k=>k===".playbound-snapshot.json" || /^world\.(json|ftgd|story|xml|sav|pbworld|simon[0-3])$/.test(k)));
       for (const bytes of Object.values(files)) {
         assert.ok(!Buffer.from(bytes,"base64").includes("SIBLING_SECRET"));
         assert.ok(!Buffer.from(bytes,"base64").includes(path.basename(file)));
@@ -105,6 +105,81 @@ for (const slug of ["castlevania-revamped","unfortunate-spacemen"]) {
     assert.equal(await fs.readFile(file,"utf8"),"current");
   });
 }
+
+const folders = require("./worldFolders");
+const worlds = [
+  ["minecraft", ["level.dat","region/r.-1.0.mca","DIM-1/poi/r.0.0.mca","data/map_1.dat"]],
+  ["minecraft", ["level.dat","dimensions/minecraft/overworld/region/r.0.0.mca",
+    "dimensions/minecraft/the_nether/data/minecraft/raids.dat","data/minecraft/maps/1.dat",
+    "players/data/00000000-0000-0000-0000-000000000001.dat"]],
+  ["minecraft", ["level.dat","levelname.txt","db/CURRENT","db/MANIFEST-000002","db/000004.ldb"]],
+  ["gemrb", ["BALDUR.GAM","BALDUR.SAV","BALDUR.BMP","PORTRT0.BMP","WORLDMAP.WMP"]],
+  ["veloren", ["meta.ron","map.bin","saves/db.sqlite","terrain/chunk_-1_2.dat"]],
+  ["dont-starve-together", ["Master/save/shardindex","Master/save/session/DEADBEEF/0000000001","Caves/save/shardindex","Caves/save/session/ABCD/0000000004.meta","Caves/save/session/ABCD/0000000004"]],
+];
+for (const [slug,files] of worlds) {
+  test(slug+" "+files[1]+" selected folder round-trips without replacing live files",async t=>{
+    const {root,picker,ops,switchUser}=await fixture(t,slug);
+    const dir=path.join(root,"player");
+    for(const name of files){
+      const file=path.join(dir,name);
+      await fs.mkdir(path.dirname(file),{recursive:true});
+      await fs.writeFile(file,name);
+    }
+    if(slug==="dont-starve-together") {
+      await fs.writeFile(path.join(dir,"cluster_token.txt"),"SIBLING_SECRET");
+      await fs.writeFile(path.join(dir,"Master","server.ini"),"SIBLING_SECRET");
+    }
+    picker.pickFolder=async()=>dir;
+    picker.assertClosed=async()=>{throw Error("still running")};
+    await ops.choose(slug,"official","pick");
+    assert.equal((await ops.list(slug)).world.folder,true);
+    await assert.rejects(ops.snapshot(slug),/still running/);
+    picker.assertClosed=async()=>{};
+    await ops.captureLaunch(slug);
+    assert.equal((await ops.afterPlay(slug)).cloudStatus,"uploaded");
+    await fs.writeFile(path.join(dir,files[0]),"current");
+    const result=await ops.download(slug);
+    for(const name of files)assert.equal(await fs.readFile(path.join(root,result.copyName,name),"utf8"),name);
+    assert.equal(await fs.readFile(path.join(dir,files[0]),"utf8"),"current");
+    await assert.rejects(fs.stat(path.join(root,result.copyName,"cluster_token.txt")));
+    await ops.captureLaunch(slug);
+    switchUser();
+    await assert.rejects(ops.afterPlay(slug),/Account or world changed/);
+  });
+}
+test("folder rules refuse partial worlds, database journals, links and changes",async t=>{
+  const {root}=await fixture(t,"veloren");
+  const dir=path.join(root,"world");
+  await fs.mkdir(path.join(dir,"saves"),{recursive:true});
+  const file=path.join(dir,"map.bin");
+  const check=()=>folders.scan("veloren",dir,async()=>{});
+  await assert.rejects(check(),/Incomplete/);
+  for(const name of ["saves/db.sqlite","meta.ron","map.bin","saves/db.sqlite-wal"]) await fs.writeFile(path.join(dir,name),"x");
+  await assert.rejects(check(),/Unsupported/);
+  await fs.unlink(path.join(dir,"saves/db.sqlite-wal"));
+  await fs.link(file,path.join(root,"copy"));
+  await assert.rejects(check(),/regular/);
+  await fs.unlink(path.join(root,"copy"));
+  let n=0;
+  await assert.rejects(folders.pack("veloren",dir,path.join(root,"world.pbworld"),async()=>{},async()=>{
+    if (++n===2) await fs.writeFile(file,"changed");
+  }),/changed/);
+});
+test("reject corrupt content, traversal, duplicate entries and mismatched games",async t=>{
+  const {root}=await fixture(t,"gemrb");
+  const file=path.join(root,"world.pbworld");
+  const recover=()=>folders.recover("gemrb",file,root,async()=>{},()=>{});
+  for(const [slug,names] of [["minecraft",["BALDUR.GAM","BALDUR.SAV"]],["gemrb",["../BALDUR.GAM","BALDUR.SAV"]],
+    ["gemrb",["BALDUR.GAM","BALDUR.SAV","baldur.sav"]],["gemrb",["BALDUR.GAM","BALDUR.SAV"]]]){
+    const entries=names.map(name=>({name,size:1,digest:"0".repeat(64)}));
+    const table=Buffer.from(JSON.stringify({slug,files:entries,version:1}));
+    const end=Buffer.alloc(4);end.writeUInt32LE(table.length);
+    await fs.writeFile(file,Buffer.concat([Buffer.alloc(names.length),table,end]));
+    await assert.rejects(recover());
+    assert.equal((await fs.readdir(root)).some(f=>f.startsWith("PlayBound-")),false);
+  }
+});
 
 test("GOG Shock Troopers requires progress and exports to a new folder",async t=>{
   const slug="shock-troopers";

@@ -1632,7 +1632,7 @@ async function renderCloudRow(panel, game, editionSlug, refresh, world) {
     if (
       !(await brandedConfirm({
         title: world ? "Save a separate copy of slot " + world.slot + "?" : `Replace this PC's ${game.title} saves with the cloud copy?`,
-        body: world && ["castlevania-revamped", "unfortunate-spacemen"].includes(game.slug) ? (game.slug === "castlevania-revamped" ? "Export a copy for the original PC only. Your current save stays in place." : "Export a separate copy for the current Steam account. Close the game and keep your original before replacing it.") : world && game.slug === "shock-troopers" ? "Export UserDefault.xml into a new folder. It includes preferences. Keep your original file before restoring it with the game and Galaxy closed." : world && game.slug === "grand-theft-auto-v-legacy" ? "Export SGTA50000 in a new folder. Copy it to an unused manual slot in the original profile with GTA and Rockstar closed." : world ? "Choose a folder for a new file. Open it in the game and link it if you want to continue from this copy." : "Your current saves will be backed up first, so you can undo this.",
+        body: world?.folder ? "Choose a location for the recovered folder. Keep your original and use the same game version and mods." : world && ["castlevania-revamped", "unfortunate-spacemen"].includes(game.slug) ? (game.slug === "castlevania-revamped" ? "Export a copy for the original PC only. Your current save stays in place." : "Export a separate copy for the current Steam account. Close the game and keep your original before replacing it.") : world && game.slug === "shock-troopers" ? "Export UserDefault.xml into a new folder. It includes preferences. Keep your original file before restoring it with the game and Galaxy closed." : world && game.slug === "grand-theft-auto-v-legacy" ? "Export SGTA50000 in a new folder. Copy it to an unused manual slot in the original profile with GTA and Rockstar closed." : world ? "Choose a folder for a new file. Open it in the game and link it if you want to continue from this copy." : "Your current saves will be backed up first, so you can undo this.",
         confirmLabel: world ? "Choose folder" : "Use cloud saves", eyebrow: "Cloud saves", icon: "download",
       }))
     ) {
@@ -1742,10 +1742,10 @@ async function toggleSavesPanel(block, game, editionSlug) {
         </div>
         <div class="saves-row">
           <div class="saves-row-main" style="overflow-wrap:anywhere">
-            <strong>${world.name ? escapeHtml(world.name) : "No file linked on this device"}</strong>
-            <div class="saves-sub">${world.name ? "Unlink to stop automatic backups. Your files stay where they are." : "Save in the game first, then choose that file here. You can also recover a backup below."}</div>
+            <strong>${world.name ? escapeHtml(world.name) : world.folder ? "No folder linked on this device" : "No file linked on this device"}</strong>
+            <div class="saves-sub">${world.name ? "Unlink to stop automatic backups. Your files stay where they are." : world.folder ? "Close the game and choose one save folder. Recovery creates a new folder and leaves the original alone." : "Save in the game first, then choose that file here. You can also recover a backup below."}</div>
           </div>
-          <button type="button" class="btn-secondary btn-sm" data-world="${world.name ? "unlink" : "pick"}">${world.name ? "Unlink" : "Choose file"}</button>
+          <button type="button" class="btn-secondary btn-sm" data-world="${world.name ? "unlink" : "pick"}">${world.name ? "Unlink" : world.folder ? "Choose folder" : "Choose file"}</button>
         </div>
       </section>` : ""}
       <div class="saves-cloud" data-state="loading">Checking cloud saves…</div>
@@ -1806,7 +1806,7 @@ async function toggleSavesPanel(block, game, editionSlug) {
         if (
           !(await brandedConfirm({
             title: `Restore ${game.title} saves from ${formatSaveWhen(when)}?`,
-            body: world ? "Choose a folder for a new copy. Your original file and link will stay unchanged." : "Your current saves will be backed up first, so you can undo this.",
+            body: world?.folder ? "Export a new folder. Your current world stays in place." : world ? "Choose a folder for a new copy. Your original file and link will stay unchanged." : "Your current saves will be backed up first, so you can undo this.",
             confirmLabel: "Restore saves", eyebrow: "Cloud saves", icon: "download",
           }))
         ) {

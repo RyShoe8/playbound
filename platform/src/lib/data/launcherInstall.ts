@@ -11,6 +11,11 @@ import {
  * Used by seed:launcher-install and as fallback when Mongo has no recipe yet.
  */
 export const launcherInstallBySlug: Record<string, LauncherInstall> = {
+  openage: {
+    enabled:true, kind:"external",
+    url:"https://github.com/SFTtech/openage/blob/v0.6.0/doc/building.md",
+    note:"Engine preview. Compile openage, convert supported Age of Empires assets and complete the first run. Use Locate to select your project folder.",
+  },
   "cube-2-sauerbraten": {
     "enabled": true,
     "kind": "direct-installer",

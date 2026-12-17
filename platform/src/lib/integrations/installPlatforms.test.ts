@@ -2,6 +2,20 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("distinguishes supported source layouts from general repository links",()=>{
+    for(const [slug,url] of [["openage","https://github.com/SFTtech/openage/blob/v0.6.0/doc/building.md"],["carnage3d","https://github.com/codenamecpp/carnage3d/releases/tag/test_4"]]) {
+      const game={slug,platforms:["Linux","macOS"],launcherInstall:{enabled:true,kind:"external",url}};
+      expect(checkInstallPlatforms(game).every(r=>r.detail.includes("Manual build"))).toBe(true);
+      expect(checkInstallPlatforms({...game,slug:"other"}).every(r=>r.status==="todo")).toBe(true);
+    }
+  });
+  it("recognizes the exact Baseball 9 Google Play Games route, not the generic store", () => {
+    const game = {slug:"baseball-9",platforms:["Windows"],launcherInstall:{enabled:true,kind:"external",url:"https://play.google.com/pc-store/games/details?id=us.kr.baseballnine"}};
+    expect(checkInstallPlatforms(game)[0].detail).toContain("shortcut");
+    expect(checkInstallPlatforms({...game,slug:"other"})[0].status).toBe("todo");
+    game.launcherInstall.url+="2";
+    expect(checkInstallPlatforms(game)[0].status).toBe("todo");
+  });
   it("recognizes launcher-expanded Linux home paths, excluding app bundles", () => {
     const recipe = { kind: "external", url: "https://www.vintagestory.at/" };
     expect(desktopRecipeVerdict({ ...recipe, knownExePaths: ["~/.local/share/vintagestory/Vintagestory"] }, "linux")?.status).toBe("live");

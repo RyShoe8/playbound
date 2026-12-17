@@ -9,6 +9,26 @@ const manifest = "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest
 // an installer, modify a cached seed or replace an admin's platform choices.
 export function withSaveDefaults(slug: string, recipe: LauncherInstall): LauncherInstall {
   if (!recipe.enabled || !recipe.kind) return recipe;
+  if (slug === "veloren" || slug === "minecraft" || slug === "gemrb" || slug === "dont-starve-together") {
+    if (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes,"saves"))) return recipe;
+    const url = recipe.url ?? "";
+    const matches = {
+      minecraft: recipe.kind === "external" && /^https:\/\/(www\.)?minecraft\.net\//i.test(url),
+      veloren: recipe.kind === "direct-installer" && url.startsWith("https://gitlab.com/veloren/airshipper/"),
+      gemrb: recipe.kind === "direct-zip" && url.startsWith("https://downloads.sourceforge.net/project/gemrb/"),
+      "dont-starve-together": recipe.kind === "external" && String(recipe.steamAppId) === "322330",
+    };
+    if (!matches[slug]) return recipe;
+    const notice = {
+      minecraft: "Select one vanilla Java or Bedrock world containing level.dat. Use separate slots for each edition. Modded worlds and custom packs are unsupported. Close Minecraft before backup. Recovery exports a new folder for the same edition.",
+      veloren: "Close Voxygen and select one local world with meta.ron, map.bin, terrain and saves/db.sqlite. Custom terrain paths and open database journals are unsupported. Online characters remain on their server. Recovery exports a new folder.",
+      gemrb: "Choose one save or mpsave slot with a matching GAM and SAV pair. Close GemRB first. Recover into a new folder using the same game, campaign and mods. Keep a separate slot for each game.",
+      "dont-starve-together": "Select your own local Cluster folder after closing the game and both shards. Includes Master and any Caves saves. Tokens, settings and mods stay local. Recover into a new folder and use the same mods and account.",
+    }[slug];
+    const rule = {path:{directory:{requires:"picked-world",game:slug},notice},
+      verified:"Explicit folder selection, file allowlists and isolated recovery tested with synthetic saves. No gameplay verification."} as const;
+    return {...recipe,fixes:{...recipe.fixes,saves:{win32:rule,linux:rule,darwin:rule}}};
+  }
   if (slug === "castlevania-revamped" || slug === "unfortunate-spacemen") {
     if (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes, "saves"))) return recipe;
     const simon = slug === "castlevania-revamped";
