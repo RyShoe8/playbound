@@ -48,8 +48,8 @@ for (const variant of ["zip", "7z", "source"]) test(`manual ${variant} update ke
     snapshotModFiles: update.snapshotModFiles, mergeModFiles: update.mergeModFiles, restoreModFiles: update.restoreModFiles,
   };
   vm.createContext(context);
-  vm.runInContext(["modRollbackRoot", "takeModRollback", "placeModFiles"].map(extract).join("\n"), context);
-  await context.placeModFiles("mod", { baseGameSlug: "base" }, null);
+  vm.runInContext(["modRollbackRoot", "takeModRollback", "placeModFilesInner"].map(extract).join("\n"), context);
+  await context.placeModFilesInner("mod", { baseGameSlug: "base" }, null);
   assert.equal(state.__mods__.mod.version, "2");
   assert.equal(state.__mods__.mod.rollback.fromVersion, "1");
   assert.equal(fs.readFileSync(path.join(target, relative, "mod.dat"), "utf8"), "new version");

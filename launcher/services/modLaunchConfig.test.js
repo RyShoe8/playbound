@@ -141,10 +141,10 @@ test("actual installation records launch metadata without selecting helper execu
     loadState: () => structuredClone(state), saveState: next => { state = structuredClone(next); },
     reportModInstallTelemetry: () => {}, syncLibrary: async () => {},
   };
-  const begin = source.indexOf("async function placeModFiles(");
+  const begin = source.indexOf("async function placeModFilesInner(");
   vm.createContext(context);
   vm.runInContext(source.slice(begin, source.indexOf("\n}", begin) + 2), context);
-  await context.placeModFiles("mod", { title: "Scenario", baseGameSlug: "base", launchConfig: config(".") }, null);
+  await context.placeModFilesInner("mod", { title: "Scenario", baseGameSlug: "base", launchConfig: config(".") }, null);
   assert.deepEqual(state.__mods__.mod.launchConfig, config("."));
   assert.equal(state.__mods__.mod.exe, undefined);
   assert.equal(state.__mods__.mod.portable, undefined);

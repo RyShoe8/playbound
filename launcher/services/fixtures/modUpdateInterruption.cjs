@@ -49,7 +49,7 @@ function contextFor(root, stage) {
   };
   vm.createContext(context);
   vm.runInContext(extract(fs.readFileSync(path.join(launcher, "services/main/core.js"), "utf8"), "saveState"), context);
-  vm.runInContext(["modRollbackRoot", "takeModRollback", "settleModRollback", "placeModFiles", "playGameInner", "playMod"].map(name => extract(source, name)).join("\n"), context);
+  vm.runInContext(["modRollbackRoot", "takeModRollback", "settleModRollback", "placeModFilesInner", "playGameInner", "playMod"].map(name => extract(source, name)).join("\n"), context);
   return context;
 }
 if (require.main === module) {
@@ -62,6 +62,6 @@ if (require.main === module) {
   fs.writeFileSync(path.join(target, "player.sav"), "keep-progress");
   const context = contextFor(root, stage);
   context.saveState({ __mods__: { mod: { title: "Fixture mod", baseGameSlug: "base", dir: target, version: "1", fileStamps: stamps } } });
-  context.placeModFiles("mod", { baseGameSlug: "base" }, null).catch(error => { console.error(error); process.exitCode = 1; });
+  context.placeModFilesInner("mod", { baseGameSlug: "base" }, null).catch(error => { console.error(error); process.exitCode = 1; });
 }
 module.exports = { contextFor };
