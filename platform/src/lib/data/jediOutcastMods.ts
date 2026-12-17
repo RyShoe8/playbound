@@ -279,6 +279,9 @@ const packages = [
   }
 ];
 
+/** When this batch was added (commit b959599), for "Newest Mods" ordering. */
+const ADDED_AT = "2026-12-17T06:33:06.000Z";
+
 const campaigns = new Set(["jk2-the-dark-alliance", "jk2-nemesis-of-katarn", "jk2-a-plot-is-brewing-in-the-outer-rim"]);
 export const outcastCampaigns = packages.filter(p => campaigns.has(p.slug));
 export const jediOutcastMods: ModSeed[] = packages.filter(p => !campaigns.has(p.slug)).map(p => ({
@@ -296,4 +299,5 @@ export const jediOutcastMods: ModSeed[] = packages.filter(p => !campaigns.has(p.
   website: p.url, directUrl: p.url, downloadKind: "direct-zip",
   archiveSha256: p.sha256, installRelativePath: "GameData/" + p.folder,
   platforms: ["Windows"], managedBy: "admin", published: true,
+  addedAt: ADDED_AT,
 }));
