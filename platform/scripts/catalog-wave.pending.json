@@ -5,36 +5,6 @@
       "kind": "game",
       "key": "openage",
       "expected": {
-        "faq": [
-          {
-            "q": "Is openage a complete playable Age of Empires replacement?",
-            "a": "No. The current project documentation says gameplay is basically non-functional while the simulation is being rebuilt. This listing remains in Testing."
-          },
-          {
-            "q": "Do I need to own Age of Empires?",
-            "a": "Yes. openage does not ship Microsoft’s graphics and sounds, so conversion requires assets from a supported original or Definitive Edition release."
-          },
-          {
-            "q": "Why is there no one-click Windows install?",
-            "a": "The latest releases have no packaged Windows assets and the developers currently recommend building from source. PlayBound will not pin an obsolete installer and call it current."
-          },
-          {
-            "q": "Does openage support multiplayer?",
-            "a": "Multiplayer is a project goal, but the current engine is not ready for ordinary multiplayer matches or PlayBound parties."
-          },
-          {
-            "q": "What platforms can developers build openage on?",
-            "a": "The project targets Windows, macOS, Linux, and BSD, but current users should expect a developer-oriented source build rather than a consumer installer."
-          },
-          {
-            "q": "Is openage actively maintained?",
-            "a": "Yes. The repository and release history remain active, but active development does not mean the current engine is ready for normal play."
-          },
-          {
-            "q": "Does openage have multiplayer?",
-            "a": "Yes. openage has multiplayer. Its multiplayer runs through the game's own online service or menus, so PlayBound Connect parties and PlayBound dedicated servers are not available for it."
-          }
-        ],
         "tags": [
           "age-of-empires",
           "c-plus-plus",
@@ -56,32 +26,6 @@
         ]
       },
       "set": {
-        "faq": [
-          {
-            "q": "Is openage a complete playable Age of Empires replacement?",
-            "a": "No. The current project documentation says gameplay is basically non-functional while the simulation is being rebuilt. This listing remains in Testing."
-          },
-          {
-            "q": "Do I need to own Age of Empires?",
-            "a": "Yes. openage does not ship Microsoft’s graphics and sounds, so conversion requires assets from a supported original or Definitive Edition release."
-          },
-          {
-            "q": "Why is there no one-click Windows install?",
-            "a": "The latest releases have no packaged Windows assets and the developers currently recommend building from source. PlayBound will not pin an obsolete installer and call it current."
-          },
-          {
-            "q": "Does openage support multiplayer?",
-            "a": "Multiplayer is a project goal, but the current engine is not ready for ordinary multiplayer matches or PlayBound parties."
-          },
-          {
-            "q": "What platforms can developers build openage on?",
-            "a": "The project targets Windows, macOS, Linux, and BSD, but current users should expect a developer-oriented source build rather than a consumer installer."
-          },
-          {
-            "q": "Is openage actively maintained?",
-            "a": "Yes. The repository and release history remain active, but active development does not mean the current engine is ready for normal play."
-          }
-        ],
         "tags": [
           "age-of-empires",
           "c-plus-plus",
