@@ -45,27 +45,32 @@ describe("media lives in its own tab, second after Overview", () => {
     expect(overviewTab()).not.toMatch(/<MediaTab game=\{game\} \/>/);
   });
 
-  it("the tab order is Overview, Media, Editions, Install, then the rest", () => {
-    const order = [...PAGE.matchAll(/data-tab="(overview|media|editions|install)"/g)].map((m) => m[1]);
-    expect(order.slice(0, 4)).toEqual(["overview", "media", "editions", "install"]);
-    const list = PAGE.slice(PAGE.indexOf("const tabs = ["), PAGE.indexOf("] as const;"));
-    const at = (name: string) => list.indexOf(`"${name}"`);
-    expect(at("media")).toBeGreaterThan(at("overview"));
-    expect(at("editions")).toBeGreaterThan(at("media"));
-    expect(at("install")).toBeGreaterThan(at("editions"));
-  });
-
-  it("Media and Editions are not listed a second time with the trailing tabs", () => {
-    expect(PAGE).toMatch(/t !== "install" && t !== "media" && t !== "editions"/);
+  it("the subnav order is Overview, Editions, Mods, Media, Controls, Install, Reviews, Achievements, then the rest", () => {
+    const list = PAGE.slice(PAGE.indexOf("const GAME_NAV_ORDER = ["), PAGE.indexOf("] as const;", PAGE.indexOf("const GAME_NAV_ORDER")));
+    const keys = [...list.matchAll(/"(\w+)"/g)].map((m) => m[1]);
+    expect(keys.slice(0, 8)).toEqual([
+      "overview",
+      "editions",
+      "mods",
+      "media",
+      "controls",
+      "install",
+      "reviews",
+      "achievements",
+    ]);
+    expect(keys).toEqual(expect.arrayContaining(["servers", "guides", "news", "discussion"]));
+    // One row, rendered from the list: no tab is hand-placed outside it.
+    expect([...PAGE.matchAll(/data-tab="/g)]).toHaveLength(0);
+    expect(PAGE).toContain("GAME_NAV_ORDER.filter((key) =>");
   });
 
   it("the Editions tab only appears for games that have a real choice of edition", () => {
-    expect(PAGE).toMatch(/\(choosable \|\| tab === "editions"\)/);
+    expect(PAGE).toMatch(/case "editions":[\s\S]{0,200}return choosable;/);
     expect(PAGE).toMatch(/\{tab === "editions" && \(/);
   });
 
   it("the tab is gated on there being media, so it never opens onto nothing", () => {
-    expect(PAGE).toMatch(/hasMedia\(game\) \|\| tab === "media"/);
+    expect(PAGE).toMatch(/case "media":\s*return hasMedia\(game\);/);
     expect(PAGE).toMatch(/function hasMedia\(game: Game\): boolean/);
   });
 
@@ -134,10 +139,10 @@ describe("controls on the game page", () => {
   });
 });
 
-describe("controls sits straight after Install", () => {
-  it("is listed before servers in the promoted routes", () => {
-    const list = PAGE.slice(PAGE.indexOf("const PROMOTED_ROUTES = ["), PAGE.indexOf("] as const;", PAGE.indexOf("const PROMOTED_ROUTES")));
-    expect(list.indexOf('key: "controls"')).toBeGreaterThan(-1);
-    expect(list.indexOf('key: "controls"')).toBeLessThan(list.indexOf('key: "servers"'));
+describe("controls sits straight before Install", () => {
+  it("is listed right before install, and servers comes after achievements", () => {
+    const list = PAGE.slice(PAGE.indexOf("const GAME_NAV_ORDER = ["), PAGE.indexOf("] as const;", PAGE.indexOf("const GAME_NAV_ORDER")));
+    expect(list.indexOf('"controls"')).toBeLessThan(list.indexOf('"install"'));
+    expect(list.indexOf('"servers"')).toBeGreaterThan(list.indexOf('"achievements"'));
   });
 });

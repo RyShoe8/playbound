@@ -92,20 +92,27 @@ import { GameHardwareCompatibility } from "@/components/hardware/GameHardwareCom
 
 type Params = Promise<{ slug: string; editionSlug: string }>;
 
-const tabs = [
+/**
+ * Same fixed order as the game page subnav (Overview, Editions, Mods, Media,
+ * Controls, Install, Reviews, Achievements, then the rest), minus the tabs an
+ * edition page does not have. Servers is a link, not a tab.
+ */
+const EDITION_NAV_ORDER = [
   "overview",
-  "install",
   "mods",
-  "guides",
+  "media",
+  "install",
+  "reviews",
   "achievements",
+  "servers",
+  "guides",
   "news",
   "discussion",
-  "reviews",
-  "media",
 ] as const;
-type Tab = (typeof tabs)[number];
+type NavKey = (typeof EDITION_NAV_ORDER)[number];
 
-const PARAM_TABS = tabs;
+const tabs = EDITION_NAV_ORDER.filter((k): k is Exclude<NavKey, "servers"> => k !== "servers");
+type Tab = Exclude<NavKey, "servers">;
 
 /** Servers deep-link with edition gameType filter when the browser supports it. */
 function serversHref(gameSlug: string, editionSlug: string) {
@@ -436,47 +443,25 @@ export default async function EditionPage({
       {/* ── Sticky tab nav ───────────────────────────────────────── */}
       <nav className="no-scrollbar sticky top-0 z-20 flex gap-1 overflow-x-auto border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
         <ScrollActiveTab activeKey={tab} />
-        <Link
-          href={pageBase}
-          data-tab="overview"
-          className={cn(
-            "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
-            tab === "overview"
-              ? "border-primary text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          )}
-        >
-          overview
-        </Link>
-
-        <Link
-          href={`${pageBase}?tab=install`}
-          data-tab="install"
-          className={cn(
-            "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
-            tab === "install"
-              ? "border-primary text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          )}
-        >
-          install
-        </Link>
-
-        <Link
-          href={serversHref(game.slug, edition.slug)}
-          data-tab="servers"
-          className="border-b-2 border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize text-muted-foreground transition-colors hover:text-foreground"
-        >
-          servers
-        </Link>
-
-        {PARAM_TABS.filter((t) => t !== "overview" && t !== "install").map((t) => {
+        {EDITION_NAV_ORDER.map((t) => {
+          if (t === "servers") {
+            return (
+              <Link
+                key={t}
+                href={serversHref(game.slug, edition.slug)}
+                data-tab="servers"
+                className="border-b-2 border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize text-muted-foreground transition-colors hover:text-foreground"
+              >
+                servers
+              </Link>
+            );
+          }
           const count =
             t === "discussion" ? discussionCount : t === "reviews" ? reviewCount : null;
           return (
             <Link
               key={t}
-              href={`${pageBase}?tab=${t}`}
+              href={t === "overview" ? pageBase : `${pageBase}?tab=${t}`}
               data-tab={t}
               className={cn(
                 "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
