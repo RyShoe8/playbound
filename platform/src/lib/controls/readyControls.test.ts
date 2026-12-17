@@ -17,7 +17,10 @@ describe("Ready-game control documentation", () => {
   });
 
   it("keeps generic shooter inputs out of games whose defaults remain unknown", () => {
-    expect(bundled.tung.schemes).toEqual([]);
+    expect(bundled.tung.schemes).toHaveLength(1);
+    expect(bundled.tung.schemes[0].scheme).toBe("keyboard");
+    expect(bundled.tung.schemes[0].bindings.map((b: {input:string}) => b.input)).toEqual(["Move the mouse", "R"]);
+    expect(bundled.tung.schemes[0].sourceUrl).toContain("1840944183789428");
     expect(gameControlsSchema.parse(bundled.tung).unlistedControllerSource).toContain("/4341400/");
   });
 

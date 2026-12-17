@@ -1,4 +1,46 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review-20261216-tung-containment",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "tung",
+      "expected": {
+        "controls.schemes": []
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Look around",
+                "input": "Move the mouse",
+                "group": "Camera"
+              },
+              {
+                "action": "Restart a speedrun",
+                "input": "R",
+                "group": "Interface",
+                "note": "Speedrunning mode only. This starts the run over."
+              }
+            ],
+            "sourceUrl": "https://store.steampowered.com/news/app/4341400/view/1840944183789428",
+            "sourceLabel": "TUNG developer update - speedrun restart and intro controls",
+            "notes": "Check the controls shown at the start of the maze. Tune mouse sensitivity in Settings before starting a timed run. The restart shortcut was documented before the full release."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil-containment",
+      "expected": {
+        "controls.notes": "This standalone build has its own controls. Use its configuration rather than the original Resident Evil layout."
+      },
+      "set": {
+        "controls.notes": "For standalone v1.3, connect your controller before launching an episode. In Windows, run joy.cpl and open Properties to check which buttons and axes respond. Then check the episode controls in game. If a press registers twice, try one input mapper at a time. The original Resident Evil button layout may differ."
+      }
+    }
+  ]
 }

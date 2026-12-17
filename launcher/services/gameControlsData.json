@@ -2662,48 +2662,283 @@
       {
         "scheme": "keyboard",
         "supported": true,
-        "verified": true,
+        "sourceUrl": "https://www.magicgameworld.com/world-of-sea-battle-pc-controls-complete-default-keyboard-layout/",
+        "sourceLabel": "World of Sea Battle PC controls",
         "bindings": [
           {
-            "action": "Steer",
-            "input": "A / D",
-            "group": "Vehicle"
-          },
-          {
-            "action": "Set sail / speed",
+            "action": "Sail forward / back",
             "input": "W / S",
             "group": "Vehicle"
           },
           {
-            "action": "Aim camera and guns",
-            "input": "Mouse",
+            "action": "Rudder left / right",
+            "input": "A / D",
+            "group": "Vehicle"
+          },
+          {
+            "action": "Repair at sea",
+            "input": "R",
+            "group": "Vehicle"
+          },
+          {
+            "action": "Spyglass",
+            "input": "E",
             "group": "Camera"
           },
           {
-            "action": "Fire broadside",
-            "input": "Left Mouse",
-            "group": "Combat"
+            "action": "Interact",
+            "input": "Space",
+            "group": "Interaction"
           },
           {
-            "action": "Aim / alternate fire",
+            "action": "Fire a single cannon shot",
             "input": "Right Mouse",
             "group": "Combat"
           },
           {
-            "action": "Interact",
-            "input": "E",
-            "group": "Interaction"
+            "action": "Round / heated / bar shot",
+            "input": "1 / 2 / 3",
+            "group": "Combat"
           },
           {
-            "action": "Map",
+            "action": "Grapeshot / Saxon / heavy shot",
+            "input": "4 / 5 / 6",
+            "group": "Combat"
+          },
+          {
+            "action": "Fire swivel gun",
+            "input": "Q",
+            "group": "Combat"
+          },
+          {
+            "action": "Switch swivel guns / barrels",
+            "input": "7 / 8",
+            "group": "Combat"
+          },
+          {
+            "action": "Throw gunpowder barrel",
+            "input": "B",
+            "group": "Combat"
+          },
+          {
+            "action": "Mortar aim",
+            "input": "Left Shift",
+            "group": "Combat"
+          },
+          {
+            "action": "Change firing mode",
+            "input": "Left Alt",
+            "group": "Combat"
+          },
+          {
+            "action": "Consumable slots 1 / 2 / 3",
+            "input": "X / C / V",
+            "group": "Combat"
+          },
+          {
+            "action": "Extra consumable slot",
+            "input": "F",
+            "group": "Combat"
+          },
+          {
+            "action": "Ship perk",
+            "input": "J",
+            "group": "Combat"
+          },
+          {
+            "action": "Show mouse cursor",
+            "input": "Left Ctrl",
+            "group": "Interface"
+          },
+          {
+            "action": "World map",
             "input": "M",
+            "group": "Interface"
+          },
+          {
+            "action": "Hold",
+            "input": "T",
+            "group": "Interface"
+          },
+          {
+            "action": "Command squadron or NPC",
+            "input": "Z",
+            "group": "Interface"
+          },
+          {
+            "action": "Quest panel",
+            "input": "L",
+            "group": "Interface"
+          },
+          {
+            "action": "Logbook",
+            "input": "Tab",
+            "group": "Interface"
+          },
+          {
+            "action": "Hide the interface",
+            "input": "F4",
+            "group": "Interface"
+          },
+          {
+            "action": "Show / hide chat",
+            "input": "P",
+            "group": "Interface"
+          },
+          {
+            "action": "Open chat input",
+            "input": "Enter",
+            "group": "Interface"
+          },
+          {
+            "action": "Screenshot",
+            "input": "F11",
             "group": "Interface"
           }
         ]
       }
-    ],
-    "unlistedControllerSource": "https://store.steampowered.com/app/2948190/",
-    "notes": "Steam does not list native gamepad support. Plan on mouse and keyboard for sailing and port menus."
+    ]
+  },
+  "bfme-arena": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "sourceUrl": "https://bfmeladder.com/news/patch-2-02-v9-9-4-released?lang=en",
+        "sourceLabel": "BFME Arena 2.02 command hotkeys",
+        "bindings": [
+          {
+            "action": "Select all your buildings",
+            "input": "J",
+            "group": "Building"
+          },
+          {
+            "action": "Select matching completed buildings",
+            "input": "Double-click a completed building",
+            "group": "Building"
+          },
+          {
+            "action": "Select matching units or buildings",
+            "input": "E",
+            "group": "Building"
+          },
+          {
+            "action": "Toggle planning mode",
+            "input": "Z",
+            "group": "Building"
+          }
+        ]
+      }
+    ]
+  },
+  "steel-legions": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "sourceUrl": "https://forum.steellegions.com/threads/a-guide-for-newbies.145/",
+        "sourceLabel": "Steel Legions community guide",
+        "bindings": [
+          {
+            "action": "View map and mission objectives",
+            "input": "M",
+            "group": "Interface"
+          },
+          {
+            "action": "Open tank upgrades",
+            "input": "Click the tank icon and choose Upgrade Tank",
+            "group": "Interface"
+          },
+          {
+            "action": "Drive to a destination",
+            "input": "Click a location on the map",
+            "group": "Vehicle"
+          },
+          {
+            "action": "Start a mission",
+            "input": "Hover over HQ and click Start Mission",
+            "group": "Interaction"
+          }
+        ]
+      }
+    ]
+  },
+  "eden-daoc-net-fight-for-your-realm": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "sourceUrl": "https://www.darkageofcamelot.com/control-and-movement/",
+        "sourceLabel": "Dark Age of Camelot movement defaults",
+        "bindings": [
+          {
+            "action": "Move forward / backward",
+            "input": "W / S",
+            "group": "Movement"
+          },
+          {
+            "action": "Turn left / right",
+            "input": "A / D",
+            "group": "Movement"
+          },
+          {
+            "action": "Strafe left / right",
+            "input": "Q / E",
+            "group": "Movement"
+          },
+          {
+            "action": "Jump",
+            "input": "Space",
+            "group": "Movement"
+          },
+          {
+            "action": "Dive",
+            "input": "Z",
+            "group": "Movement"
+          },
+          {
+            "action": "Sprint",
+            "input": "V",
+            "group": "Movement"
+          },
+          {
+            "action": "Auto-run",
+            "input": "Num Lock",
+            "group": "Movement"
+          },
+          {
+            "action": "Face target",
+            "input": "F",
+            "group": "Movement"
+          },
+          {
+            "action": "Follow target",
+            "input": "Shift + F",
+            "group": "Movement"
+          },
+          {
+            "action": "Stick to target",
+            "input": "Shift + V",
+            "group": "Movement"
+          },
+          {
+            "action": "Pan camera",
+            "input": "Hold Left Mouse and drag",
+            "group": "Camera"
+          },
+          {
+            "action": "Look and steer",
+            "input": "Hold Right Mouse and drag",
+            "group": "Camera"
+          },
+          {
+            "action": "Check current bindings",
+            "input": "Type /keyboard",
+            "group": "Interface"
+          }
+        ]
+      }
+    ]
   },
   "star-trek-online": {
     "schemes": [

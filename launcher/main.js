@@ -4725,7 +4725,8 @@ function bundledControlProfile(slug, editionSlug = null) {
   if (file) return JSON.parse(JSON.stringify(require(file)));
   const game = loadState()[slug];
   const installed = editionSlug ? game?.editions?.[editionSlug] : game;
-  return require("./services/storeControlProfiles").storeControlProfile(installed, slug, editionSlug);
+  return require("./services/storeControlProfiles").storeControlProfile(installed, slug, editionSlug)
+    || require("./services/inputEngine/catalogPreviews").catalogPreview(slug, editionSlug, installed || (!game?.editions ? game : null));
 }
 
 async function playBoundControlsResolution(slug, editionSlug, allowPreview = false) {

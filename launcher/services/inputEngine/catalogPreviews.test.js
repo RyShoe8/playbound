@@ -1,0 +1,51 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {catalogPreview} = require("./catalogPreviews");
+const {createInputEngine} = require("./index");
+const {resolveControlsAvailability} = require("../controlsAvailability");
+const {BUTTON} = require("../couch/protocol");
+const {VK} = require("./vkCodes");
+const {getGameControls} = require("../gameControls");
+const {controllerSupportFor} = require("../gameControllerConfig");
+const games = ["poco","steel-legions","world-of-sea-battle","bfme-arena","norco-act-one","tribes-games","eden-daoc-net-fight-for-your-realm"];
+for (const slug of games) test(slug + " accepts explicit Preview only and releases every binding",async()=>{
+  const installed = {exe:slug==="tribes-games"?"C:/Tribes/Tribes.exe":"C:/Games/game.exe"};
+  const get = (id,ed) => catalogPreview(id,ed,installed);
+  const opts={platform:"win32",hasControlsHost:true,slug,bundledProfile:get,fetchProfile:async()=>null};
+  assert.equal((await resolveControlsAvailability(opts)).profile,null);
+  assert.equal((await resolveControlsAvailability({...opts,allowPreview:true,couchDisqualifies:true})).profile,null);
+  assert.equal(get(slug,"other"),null);
+  assert.equal(catalogPreview(slug,null,{exe:"https://example.org"}),null);
+  const {profile}=await resolveControlsAvailability({...opts,allowPreview:true});
+  assert.equal(profile.status,"testing");
+  assert.deepEqual(profile.testedControllers,[]);
+  const idle={buttons:0,lx:0,ly:0,rx:0,ry:0,lt:0,rt:0};
+  const engine=createInputEngine(profile);
+  const tick=frame=>engine.tick({...idle,...frame},1/60);
+  assert.deepEqual(tick({}),[]);
+  assert.equal(new Set(profile.bindings.map(b=>b.physicalInput)).size,profile.bindings.length);
+  for (const {physicalInput:input,actionId} of profile.bindings){
+    const frame=({LEFT_UP:{ly:-1},LEFT_DOWN:{ly:1},LEFT_LEFT:{lx:-1},LEFT_RIGHT:{lx:1},LT:{lt:1},RT:{rt:1}})[input] || {buttons:BUTTON[input]};
+    const o=profile.actions.find(a=>a.id===actionId).output;
+    const cmd=o.type==="key"?{cmd:"key",vk:VK[o.vk]}:{cmd:"mouseButton",button:o.button};
+    if(o.type==="key")assert.ok(cmd.vk);
+    assert.deepEqual(tick(frame),[{...cmd,action:"down"}]);
+    assert.deepEqual(tick(frame),[]);
+    assert.deepEqual(tick({}),[{...cmd,action:"up"}]);
+  }
+  assert.ok(tick({rx:1}).some(c=>c.cmd==="mouseMove" && c.dx>0));
+  engine.releaseAll();
+  assert.deepEqual(tick({}),[]);
+});
+test("native and preview-only releases stay distinct",()=>{
+  assert.equal(catalogPreview("tribes-games","official",{exe:"C:/Games/Tribes2.exe"}),null);
+  assert.equal(controllerSupportFor("world-of-sea-battle").kind,"unknown");
+  assert.equal(controllerSupportFor("wreckage").kind,"native");
+  const [keyboard,pad]=getGameControls("wreckage").schemes;
+  assert.equal(keyboard.bindings.find(b=>b.action==="Reload").input,"R");
+  assert.equal(pad.bindings.find(b=>b.action==="Zoom").input,"RB");
+  assert.equal(getGameControls("norco-act-one").schemes[1].supported,false);
+  assert.equal(getGameControls("resident-evil-containment").schemes[0].bindings.length,0);
+  assert.deepEqual(getGameControls("tung").schemes[0].bindings.map(b=>b.input),["Move the mouse","R"]);
+});
