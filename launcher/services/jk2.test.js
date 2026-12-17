@@ -70,3 +70,25 @@ test("real JKHub ZIPs with disposable GOG layout",{skip:!process.env.JK2_ZIPS,ti
   assert.deepEqual(fs.readdirSync(path.join(game,"base")),["assets0.pk3"]);
   assert.equal(fs.readFileSync(path.join(game,first.folder,"ladder.pk3"),"utf8"),"changed");
 });
+
+test("base-folder packs launch the plain game; separate mod folders select fs_game",t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-jk2-launch-"));
+  t.after(()=>fs.rmSync(root,{force:true,recursive:true}));
+  const game=path.join(root,"GameData");
+  for(const name of ["jk2sp.exe","jk2mp.exe","base/assets0.pk3"]){
+    fs.mkdirSync(path.dirname(path.join(game,name)),{recursive:true});
+    fs.writeFileSync(path.join(game,name),"x");
+  }
+  const texture=jk.get("jk2-jk2-enhanced-texture-pack"), ladder=jk.get("jk2-the-ladder");
+  for(const p of [texture,ladder]){
+    fs.mkdirSync(path.join(game,p.folder),{recursive:true});
+    for(const n of p.pk3)fs.writeFileSync(path.join(game,p.folder,path.basename(n)),"x");
+  }
+  assert.ok(jk.loadsWithGame(texture.slug));
+  assert.ok(!jk.loadsWithGame(ladder.slug));
+  assert.ok(!jk.loadsWithGame("not-a-pack"));
+  const plain=jk.launch(texture,path.join(game,"base"));
+  assert.equal(path.basename(plain.executable),"jk2sp.exe");
+  assert.deepEqual(plain.args,[]);
+  assert.deepEqual(jk.launch(ladder,path.join(game,ladder.folder)).args,["+set","fs_game",ladder.folder,"+map","ladder"]);
+});

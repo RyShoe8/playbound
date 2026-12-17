@@ -10918,7 +10918,9 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
 }
 
 /** Launch a catalog mod: portable clients use their own exe; content mods open the base game. */
-async function playMod(slug) {
+async function playMod(slug, launchOpts = null) {
+  // Input choices from the "How do you want to play?" sheet, as for the base game's Play.
+  const inputOpts = launchOpts && typeof launchOpts === "object" ? launchOpts : {};
   const state = loadState();
   const mods = state.__mods__ && typeof state.__mods__ === "object" ? state.__mods__ : {};
   let info = mods[slug];
@@ -10929,7 +10931,7 @@ async function playMod(slug) {
   const outcast = info?.jk2Files && jk2.get(slug);
   if(outcast && info.jk2Files && info.baseGameSlug===jk2.base) {
     const modLaunch=jk2.launch(outcast,info.dir);
-    const result=await playGame(jk2.base,null,"official",{modLaunch});
+    const result=await playGame(jk2.base,null,"official",{...inputOpts,modLaunch});
     return {...result,portable:false,baseGameSlug:jk2.base,slug,title:info.title||slug};
   }
   const modLaunch = require("./services/modLaunchConfig");
@@ -10951,12 +10953,12 @@ async function playMod(slug) {
         registerDownloadHostFromUrl, downloadTo, verifyChecksumSha256, extractDmg, extractZip, findExecutable,
       });
     }
-    const result = await playGame(info.baseGameSlug, null, null, { modLaunch: configured });
+    const result = await playGame(info.baseGameSlug, null, null, { ...inputOpts, modLaunch: configured });
     return { ...result, portable: false, baseGameSlug: info.baseGameSlug, slug, title: info.title || slug };
   }
   if (info.baseGameSlug === "arma-cold-war-assault-remastered") {
     // Content packs may ship helper EXEs; always launch the actual game.
-    const result = await playGame(info.baseGameSlug, null, "official", { cwrModSlugs: [slug] });
+    const result = await playGame(info.baseGameSlug, null, "official", { ...inputOpts, cwrModSlugs: [slug] });
     return { ...result, portable: false, baseGameSlug: info.baseGameSlug, slug, title: info.title || slug };
   }
 
@@ -10968,7 +10970,7 @@ async function playMod(slug) {
   if (info.baseGameSlug === "visual-pinball-x") {
     const table = info.dir ? findFirstVpxTable(info.dir) : null;
     if (!table) throw new Error("This table's .vpx file is missing. Reinstall the table.");
-    const result = await playGame("visual-pinball-x", null, null, { vpxTable: table });
+    const result = await playGame("visual-pinball-x", null, null, { ...inputOpts, vpxTable: table });
     return { ...result, portable: false, baseGameSlug: "visual-pinball-x", slug, title: info.title || result?.title || slug };
   }
 
@@ -11008,7 +11010,7 @@ async function playMod(slug) {
 
   const base = info.baseGameSlug;
   if (!base) throw new Error("Mod has no base game to launch");
-  const result = await playGame(base);
+  const result = launchOpts ? await playGame(base, null, null, inputOpts) : await playGame(base);
   return { ...result, portable: false, baseGameSlug: base, slug, title: info.title || result?.title || slug };
 }
 
@@ -11955,6 +11957,7 @@ function listInstalledMods() {
       dir: info.dir || null,
       exe: info.exe || null,
       portable: Boolean(info.portable),
+      loadsWithBaseGame: jk2.loadsWithGame(slug),
       installedAt: info.installedAt || null,
     });
   }
@@ -12168,7 +12171,7 @@ ipcMain.handle("dismiss-pending-install", (_event, slug) => dismissPendingInstal
 ipcMain.handle("play", (_event, slug, join, editionSlug, opts) =>
   playGame(slug, join || null, editionSlug || null, opts || null)
 );
-ipcMain.handle("play-mod", (_event, slug) => playMod(slug));
+ipcMain.handle("play-mod", (_event, slug, opts) => playMod(slug, opts || null));
 ipcMain.handle("get-game-controls", (_event, slug) =>
   resolveControlsForGame(slug, catalogEntry(slug))
 );
@@ -16051,6 +16054,7 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
         ...m,
         installed: Boolean(modsBag[m.slug]),
         installedPath: modsBag[m.slug]?.dir || null,
+        loadsWithBaseGame: jk2.loadsWithGame(m.slug),
       }))
     : [];
 
@@ -16136,6 +16140,7 @@ ipcMain.handle("get-mod-detail", async (_event, slug) => {
     installed: Boolean(info),
     installedPath: info?.dir || null,
     version: info?.version || null,
+    loadsWithBaseGame: jk2.loadsWithGame(slug),
   };
 });
 

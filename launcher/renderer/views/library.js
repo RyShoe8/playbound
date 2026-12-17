@@ -26,7 +26,7 @@ import {
   resizedImageUrl,
   modsLabel,
 } from "../shared.js";
-import { maybeOfferPhoneControllerThenPlay } from "../phoneController.js";
+import { maybeOfferPhoneControllerThenPlay, playModWithInputChoice } from "../phoneController.js";
 
 let librarySnapshot;
 let libraryPage = 0;
@@ -2344,12 +2344,14 @@ function buildModsDisclosure(gameMods, modTitles) {
     const modPlay = document.createElement("button");
     modPlay.type = "button";
     modPlay.className = "btn-primary btn-sm btn-mod-play";
-    modPlay.textContent = "Play";
+    modPlay.textContent = mod.loadsWithBaseGame ? "Play game" : "Play";
+    if (mod.loadsWithBaseGame) modPlay.title = "Always on. Loads every time you play the game.";
     modPlay.addEventListener("click", async (e) => {
       e.stopPropagation();
       try {
         setStatus(`Launching ${title}…`);
-        const res = await window.playbound.playMod(mod.slug);
+        const res = await playModWithInputChoice(mod.slug, mod.baseGameSlug);
+        if (!res) return;
         maybeShowLaunchGuidance(res, {
           title: title || mod.title || mod.slug,
           slug: mod.slug,

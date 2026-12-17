@@ -516,6 +516,22 @@ function showPhoneJoinBanner(state) {
 }
 
 /**
+ * Play a mod through the same "How do you want to play?" sheet as its base
+ * game, so a content mod that opens the game gets the same input choices.
+ * Returns the launch result, or null if the player cancelled.
+ */
+export async function playModWithInputChoice(modSlug, baseGameSlug) {
+  if (!baseGameSlug) return window.playbound.playMod(modSlug);
+  let result = null;
+  const launched = await maybeOfferPhoneControllerThenPlay(
+    { slug: baseGameSlug, gameSlug: baseGameSlug },
+    async (launchOpts) => { result = await window.playbound.playMod(modSlug, launchOpts); },
+    baseGameSlug,
+  );
+  return launched === false ? null : result;
+}
+
+/**
  * Run before launch. Prompts the player if the game supports a controller.
  * Returns false if the user cancelled.
  */
