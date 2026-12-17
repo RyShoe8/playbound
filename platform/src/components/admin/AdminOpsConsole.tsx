@@ -33,7 +33,8 @@ export function AdminOpsConsole({
   const [range, setRange] = useState("24h");
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
+  const [error, setError] = useState("");
+  const load = useCallback(async (signal: AbortSignal) => {
     const params = new URLSearchParams();
     params.set("family", family);
     params.set("limit", "80");
@@ -42,25 +43,36 @@ export function AdminOpsConsole({
     const hours = range === "1h" ? 1 : range === "7d" ? 168 : 24;
     params.set("from", new Date(now - hours * 60 * 60 * 1000).toISOString());
     try {
-      const res = await fetch(`/api/admin/telemetry?${params.toString()}`);
-      if (!res.ok) return;
+      const res = await fetch(`/api/admin/telemetry?${params.toString()}`, { signal });
+      if (!res.ok) throw new Error("Could not refresh events (HTTP " + res.status + ")");
       const data = (await res.json()) as {
         items?: OpsItem[];
         usernames?: Record<string, string>;
         total?: number;
       };
+      if (signal.aborted) return;
+      setError('');
       setItems(Array.isArray(data.items) ? data.items : []);
       setUsernames(data.usernames || {});
       setTotal(Number(data.total) || 0);
+    } catch (err) {
+      if (!signal.aborted) setError(err instanceof Error ? err.message : "Events unavailable");
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   }, [family, gameSlug, range]);
 
   useEffect(() => {
-    void load();
-    const timer = setInterval(() => void load(), 5000);
-    return () => clearInterval(timer);
+    const controller = new AbortController();
+    async function refresh() {
+      await load(controller.signal);
+      if (!controller.signal.aborted) timer = setTimeout(refresh, 5000);
+    }
+    let timer = setTimeout(refresh, 0);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
   }, [load]);
 
   /*
@@ -89,6 +101,7 @@ export function AdminOpsConsole({
 
   return (
     <div className="space-y-4">
+      {error && <p role="alert">{error} · Retrying automatically</p>}
       <div className="flex flex-wrap items-center gap-2">
         {(["all", "launcher", "party", "servers"] as const).map((f) => (
           <button
