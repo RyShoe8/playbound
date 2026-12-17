@@ -59,7 +59,9 @@ export function expectedFilter(expected: Record<string, unknown>, current: Recor
     // Any concurrent change still fails this compare-and-set.
     const guard = isEmptyValue(value) ? stored ?? null
       : value !== null && typeof value === "object" && stored !== undefined ? stored : value;
-    return [field, guard];
+    // Mongoose casts arrays under Mixed paths to implicit $in. An empty
+    // list would never match and a partial overlap could pass the guard.
+    return [field, Array.isArray(guard) ? { $eq: guard } : guard];
   }));
 }
 

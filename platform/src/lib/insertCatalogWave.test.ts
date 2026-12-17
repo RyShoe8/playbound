@@ -3,6 +3,15 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { controlsPatch, hardwarePatch, catalogFieldUpdate, expectedFilter, isEmptyValue, parseWave } from "../../scripts/insert-catalog-wave";
 
+it("keeps exact array equality when Mongoose casts nested Mixed fields", async () => {
+  const Game=(await import("./models/CatalogGame")).default;
+  for (const schemes of [[], [{ scheme:"controller", supported:true, bindings:[] }]]) {
+    const guard=expectedFilter({"controls.schemes":schemes},{controls:{schemes}});
+    const query=Game.updateOne(guard,{$set:{"controls.schemes":[]}});
+    expect(query.cast(Game)).toEqual({"controls.schemes":{$eq:schemes}});
+  }
+});
+
 const pendingPath = resolve(process.cwd(), "scripts/catalog-wave.pending.json");
 const workflowPath = resolve(process.cwd(), "../.github/workflows/apply-catalog-wave.yml");
 const operation = {
