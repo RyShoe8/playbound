@@ -15,12 +15,12 @@
 
 const USER_AGENT = "Mozilla/5.0 PlayBound";
 
-/** https://www.moddb.com/<mods|addons|games|engines>/<slug>/downloads/<file-slug> */
+/** https://www.moddb.com/<mods|addons|games|engines>/<slug>/<downloads|addons>/<file-slug> */
 function isModdbFilePage(rawUrl) {
   try {
     const u = new URL(String(rawUrl));
     return u.protocol === "https:" && /^(www\.)?moddb\.com$/i.test(u.hostname) &&
-      /^\/(mods|addons|games|engines)\/[^/]+\/downloads\/[^/]+\/?$/i.test(u.pathname);
+      /^\/(mods|addons|games|engines)\/[^/]+\/(downloads|addons)\/[^/]+\/?$/i.test(u.pathname);
   } catch {
     return false;
   }
@@ -34,7 +34,7 @@ function cell(html, label) {
 function parseModdbFilePage(html) {
   const filename = cell(html, "Filename");
   const md5 = cell(html, "MD5 Hash").toLowerCase();
-  const startId = String(html).match(/\/downloads\/start\/(\d+)/i)?.[1] || null;
+  const startId = String(html).match(/\/(?:downloads|addons)\/start\/(\d+)/i)?.[1] || null;
   return { filename, md5: /^[a-f0-9]{32}$/.test(md5) ? md5 : null, startId };
 }
 
@@ -103,7 +103,8 @@ async function resolveModdbDownload(pageUrl, fetchImpl = defaultFetch(), redirec
   const { filename, md5, startId } = parseModdbFilePage(await pageRes.text());
   if (!startId) throw new Error("ModDB file page has no download link");
 
-  const startUrl = `https://www.moddb.com/downloads/start/${startId}`;
+  const section = new URL(pageUrl).pathname.split("/")[3];
+  const startUrl = `https://www.moddb.com/${section}/start/${startId}`;
   const startRes = await fetchImpl(startUrl, { headers });
   if (!startRes.ok) throw new Error(`ModDB download page returned ${startRes.status}`);
   const mirror = new URL(mirrorPath(await startRes.text()), "https://www.moddb.com").toString();

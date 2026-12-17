@@ -113,7 +113,7 @@ export async function GET(req: Request) {
                 ...(g.slug === "rimworld" && publicActiveEditions.some(e => e.slug === "rimworld-together") ? { isMultiplayer: true, multiplayer: true, hasServerBrowser: true } : {}),
                 status: g.status || "published",
                 testing: g.status === "testing" || g.status === "ready",
-                maxPlayers: typeof g.maxPlayers === "number" ? g.maxPlayers : null,
+                maxPlayers: g.slug === "stalker-anomaly" ? 5 : typeof g.maxPlayers === "number" ? g.maxPlayers : null,
                 platforms: Array.isArray(g.platforms) ? g.platforms : [],
                 browserPlayable: Boolean(g.browserPlayable),
                 steamDeck: Boolean(g.steamDeck),

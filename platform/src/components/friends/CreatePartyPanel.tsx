@@ -47,7 +47,7 @@ export function CreatePartyPanel({
   const [password, setPassword] = useState("");
   const [wantVoice, setWantVoice] = useState(true);
   const [selectedFriends, setSelectedFriends] = useState<Set<string>>(new Set());
-  const partyEditionSlug = editionSlug || requiredPartyEditionSlug(gameSlug);
+  const partyEditionSlug = gameSlug === "stalker-anomaly" ? requiredPartyEditionSlug(gameSlug) : editionSlug || requiredPartyEditionSlug(gameSlug);
 
   /*
    * Only offered when the game genuinely supports more than one; a picker with

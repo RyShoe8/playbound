@@ -4311,7 +4311,7 @@ async function prepareVirtualLan(party, lan) {
 
     const steps = Array.isArray(lan.steps) && lan.steps.length ? ` Then: ${lan.steps.join(" → ")}.` : "";
     setStatus(
-      res?.pointed
+      party.gameSlug === "stalker-anomaly" ? `PlayBound Connect is ready.${steps}` : res?.pointed
         ? `On the party network as "${res.adapterName}".${steps}`
         : `On the party network as "${res.adapterName}". Pick that adapter in-game.${steps}`
     );
@@ -4322,6 +4322,7 @@ async function prepareVirtualLan(party, lan) {
     return {
       ok: true,
       isLeader: Boolean(res?.isLeader),
+      hostAddress: typeof res?.hostAddress === "string" ? res.hostAddress : null,
       peerAddresses: Array.isArray(res?.peerAddresses) ? res.peerAddresses : [],
     };
   } finally {
@@ -4571,6 +4572,10 @@ async function launchPartyGame(party) {
    * either way and silence would read as a dead button.
    */
   const lan = party.lan || {};
+  if (slug === "stalker-anomaly" && (party.editionSlug !== "xrrazom-slim" || !lan.enabled || party.hostMode !== "self")) {
+    setStatus("Choose xrRazom Slim and wait for PlayBound Connect before launching.", true);
+    return;
+  }
   let lanReady = null;
   if (lan.enabled) {
     lanReady = await prepareVirtualLan(party, lan);
@@ -4713,7 +4718,7 @@ async function launchPartyGame(party) {
       detail,
       async (launchOpts) => {
         launchOpts = { ...launchOpts, partyId: party.id };
-        setStatus("Checking Java / launching…");
+        setStatus(slug === "stalker-anomaly" ? "Launching xrRazom Slim…" : "Checking Java / launching…");
         const edition = party.editionSlug || party.installedEditionSlug || null;
         let launchConnect = peerConnect;
         let localServerStarted = false;
@@ -4744,7 +4749,9 @@ async function launchPartyGame(party) {
           slug === "arma-cold-war-assault-remastered" ? { ...launchOpts, cwrModSlugs: party.configSync?.modSlugs || party.modSlugs || [] } : launchOpts
         );
         startGameSession(slug, party.gameTitle || slug, res?.editionSlug || party.editionSlug || null);
-        if (isLeader && party.hostMode === "self") {
+        if (isLeader && slug === "stalker-anomaly") {
+          setStatus("In xrRazom Hosting, enable Host session on game start, turn off Host via Steam ID and load your game.");
+        } else if (isLeader && party.hostMode === "self") {
           /*
            * A game with a dedicated server PlayBound can start gets one, and
            * the launcher owns it — that is what makes the room controllable
@@ -4844,7 +4851,15 @@ async function launchPartyGame(party) {
           const peerAddress = peerConnect?.host
             ? `${peerConnect.host}${peerConnect.port ? `:${peerConnect.port}` : ""}`
             : null;
-          if (res?.manualConnect && peerAddress) {
+          if (slug === "stalker-anomaly" && peerConnect?.host) {
+            const ip = peerConnect.host;
+            try {
+              await window.playbound.clipboardWrite(ip);
+              setStatus("PlayBound Connect IP copied. Choose Connect to Session, paste " + ip + " and select Join.");
+            } catch {
+              setStatus("Choose Connect to Session and enter the PlayBound Connect IP " + ip + ".");
+            }
+          } else if (res?.manualConnect && peerAddress) {
             void window.playbound.clipboardWrite?.(peerAddress);
             setStatus(`Copied ${peerAddress} — join the host from the game's multiplayer menu.`);
           } else {

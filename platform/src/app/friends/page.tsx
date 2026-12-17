@@ -44,7 +44,7 @@ export default async function FriendsPage() {
           steamDeck: g.steamDeck,
           launcherInstall: g.launcherInstall,
           status: g.status,
-          maxPlayers: g.maxPlayers ?? null,
+          maxPlayers: g.slug === "stalker-anomaly" ? 5 : g.maxPlayers ?? null,
           /*
            * Carried so the party picker can drop singleplayer games. Passed
            * rather than precomputed here because this same list also feeds

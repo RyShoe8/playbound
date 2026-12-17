@@ -38,6 +38,8 @@ export async function setPartyGame(
   const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can change the game");
   if ("error" in loaded) return loaded;
   const doc = loaded.doc;
+  if (slug === "stalker-anomaly" && doc.members.length > 5)
+    return { error: "xrRazom supports five players including the host.", status: 400 };
 
   /*
    * Switching games mid-session is the normal way a party moves on: play one
@@ -105,6 +107,7 @@ export async function setPartyGame(
    */
   const editions = await listEditionsForGame(game);
   doc.editionSlug = preferredPartyEditionSlug(editions, doc.editionSlug, slug);
+  if (slug === "stalker-anomaly") doc.maxSize = Math.min(doc.maxSize || 5, 5);
   if (switchingGame) doc.hostMode = defaultHostMode(slug, doc.editionSlug);
   /*
    * openRaMod only applies to stock OpenRA Official. Leaving it set when the
@@ -440,6 +443,8 @@ export async function setPartyEdition(
   if (!game) return { error: "Game not found", status: 404 };
 
   const slug = typeof editionSlug === "string" ? editionSlug.trim() : "";
+  if (doc.gameSlug === "stalker-anomaly" && slug !== "xrrazom-slim")
+    return { error: "Choose xrRazom Slim for an Anomaly party.", status: 400 };
   if (slug) {
     const editions = await listEditionsForGame(game);
     if (!editions.some((edition) => edition.slug === slug)) {

@@ -69,7 +69,7 @@ type MultiplayerInput = {
  * editions or the Start Party button never appears for them.
  */
 export function isEditionDrivenPartyGame(slug?: string | null): boolean {
-  return slug === "rimworld" || slug === "daggerfall" || slug === "resident-evil";
+  return slug === "stalker-anomaly" || slug === "rimworld" || slug === "daggerfall" || slug === "resident-evil";
 }
 
 /** Card CTA: local-only play must not be advertised as an online party. */
@@ -157,6 +157,7 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
     // The parent links to the community sites. Parties launch a selected
     // edition's installed client (or the manually located Dogma Rising copy).
     if (game.slug === "dragons-dogma-online" && game.editions?.some(editionSupportsPartyPlay)) return true;
+    if (game.slug === "stalker-anomaly") return Boolean(game.editions?.some(e => e.slug === "xrrazom-slim" && editionSupportsPartyPlay(e)));
     if (game.slug === "resident-evil" && game.editions?.some(editionSupportsPartyPlay)) return true;
     // GOG is the acquisition step; after the player installs Platinum and
     // locates FEAR.exe, PlayBound starts FEARMP.exe for a LAN party.
@@ -178,6 +179,7 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
 }
 
 export type EditionMultiplayerInput = {
+  slug?: string;
   features?: string[];
   tags?: string[];
   type?: string;

@@ -81,7 +81,7 @@ export async function GET(req: Request) {
         platformPlayerCount: stats.platformPlayers || 0,
         isMmo,
         supportsDirectJoin: game.launchMethods.includes("server"),
-        supportsParty: supportsLauncherParty({ ...game, editions: game.slug === "rimworld" ? await listEditionsForGame(game) : [] }),
+        supportsParty: supportsLauncherParty({ ...game, editions: ["rimworld", "stalker-anomaly"].includes(game.slug) ? await listEditionsForGame(game) : [] }),
         score: openPartyCount * 20 + usersLooking * 10 + (stats.multiplayerPlayers || 0),
         updatedAt: new Date().toISOString(),
       };

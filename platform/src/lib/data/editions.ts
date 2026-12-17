@@ -79,6 +79,8 @@ export type EditionSeed = {
   verificationNote?: string | null;
 };
 
+const xrRazomPage = "https://www.moddb.com/mods/stalker-anomaly/addons/xrrazom-stalker-anomaly-co-op-slim";
+
 export const editions: EditionSeed[] = [
   ...outcastCampaigns.map((p, i): EditionSeed => ({
     gameSlug: "star-wars-jedi-knight-ii", slug: p.slug.slice(4), name: p.title,
@@ -767,6 +769,98 @@ export const editions: EditionSeed[] = [
       },
       provenance: { source: "playbound_verified" },
     },
+  },
+  {
+    gameSlug: "stalker-anomaly",
+    slug: "xrrazom-slim",
+    name: "xrRazom — Co-op Slim",
+    version: "1.5",
+    type: "community",
+    status: "active",
+    visibility: "public",
+    sortOrder: 15,
+    isDefault: false,
+    isStandalone: false,
+    platforms: ["Windows"],
+    longDescription: `There’s a very particular conversation you’re going to have the first time you come across an artifact with a buddy in S.T.A.L.K.E.R. Anomaly. One of you has a detector. One of you has a decent suit. Neither of you wants to go in there. And the guy who was going to split the money with you fifty-fifty a minute ago has suddenly got some very interesting ideas about how much a good lookout is worth.
+
+That’s the appeal of xrRazom in a nutshell. Anomaly already gives you a ridiculous number of little decisions to make on the way to doing whatever the hell it was you left camp to do. Now you get to hear somebody else make a strong case for the absolute worst one.
+
+Harbingerr’s co-op mod lets a host and up to four friends play through Anomaly together. You’ve got all three storylines to work with, although we’d put the big plans on hold for an evening. Take a job close to the Rookie Village. Figure out who can hit anything with the gun they picked. See how much of the money you make goes right back to the trader in exchange for the medical supplies you used earning it. If you can get everybody back to Cordon in roughly the condition they left in, we’d call that a pretty productive night.
+
+## Who’s got the quest item?
+
+Anybody who’s played an RPG with friends knows the guy who gets to the quest giver while you’re still going through somebody’s pockets. He clicks through six pages of dialogue, takes a job on behalf of the entire group and immediately asks what you’re supposed to be doing.
+
+Well, good news. You get the host’s quest log. Your friends can advance a job and the game keeps track of quest items across the group. There’s some real incentive to divide up the work here. If you’ve got somebody who actually enjoys figuring out what goes into repairing a rifle, let them loose at a workbench. The tools there and the recipes you’ve learned are shared. Your pack, position, rank and standing with the locals are personal. You can be on the same job and have very different opinions about whether it’s a good idea to walk through the front gate.
+
+The little addition we’d get everybody to set up right away is the ping. Go to the xrRazom section at the bottom of the keybinds menu and give it a button. If you’ve ever had somebody tell you they spotted movement over by “that busted concrete building” in a former Soviet industrial complex, you’ll understand why.
+
+## Leave yourself a breadcrumb
+
+You can also right-click the PDA map and leave a mark with a color, an icon and a note. Everybody gets the same marks. Follow one and you can use it like a task. We’d save those for things you’ll care about an hour from now. The stash you had to leave behind because you were already hauling half a gun shop. A way around an anomaly field. The exact spot where the guy with the detector said he was absolutely positive you could get through.
+
+That last one might come in handy if you turn on the wounded state. The host can let players pick each other up and decide whether a rescue costs a medkit. We like the idea of making it cost something. You’ve got a guy on the ground, somebody’s got to get to him and now would be a really good time to find out who was carrying the medicine. Get close to another player and you can send an item straight out of your inventory. You can send money too, which should settle at least one of the arguments you’ve had since breakfast.
+
+## Five people, one save
+
+Pick the person who usually makes it to game night to host. Their computer keeps the campaign, including the individual characters of the people who join. Everybody should pick a distinct name in the Player tab of the co-op settings and stick with it. Changing your name tells the host you’re a different stalker. If you come back tomorrow and your gear appears to have gone missing, check the spelling before you panic.
+
+Somebody can show up halfway through a campaign and choose a loadout. If a friend drops out, they can usually get back in by returning to the menu and rejoining. The host needs to save before calling it a night. You’ll need that person back to pick up where you left off.
+
+## Getting everybody into the same Zone
+
+We picked Slim because getting five people to agree on an Anomaly mod list could very easily take up your entire Friday night. You get the modified engine and co-op animations. The Full Bundle adds a mod configuration menu, Food, Drug and Drinks Animations and Ukrainian translation and voices. Start with the same clean Anomaly 1.5.3 and Slim 1.5 setup across the group. Add extras together later. If somebody gets turned away, look for cfg-diff in the log. It’ll point you at the file you disagree on.
+
+For a PlayBound Connect party, quit Steam on every PC before you launch. Closing the Steam window can leave it running in the tray. Use Exit. The game decides which network to use at startup, and you want LAN for this. Have the leader turn on hosting when the game starts and leave Steam ID hosting off. Once they’ve loaded in, the rest of you can paste the leader’s Connect address into Connect to Session.
+
+One last suggestion. If you recruit an AI companion, agree on who’s giving the orders. He’ll take them from anybody in the party and follow whoever spoke last. You’ve got enough trouble getting the humans to go in the same direction.`,
+    faq: [
+      { q: "Do we all need Call of Pripyat?", a: "PlayBound Connect uses LAN with Steam closed. The separate Steam networking option requires every player to own Call of Pripyat on Steam." },
+      { q: "Can we join a GAMMA campaign?", a: "Use the same Slim installation for the whole party. GAMMA uses its own mod manager and needs separate setup." },
+      { q: "Can anybody reopen the save?", a: "The host keeps the world and player data. Have the same person host next time and keep your player names consistent." },
+    ],
+    developerName: "Harbingerr",
+    branding: { heroImage: "https://media.moddb.com/images/downloads/1/315/314090/anomaly_splash_v1.5_1920x1440.png" },
+    credits: [
+      { name: "Harbingerr", role: "xrRazom creator", url: xrRazomPage },
+      { name: "themrdemonized and contributors", role: "Anomaly modded executables" },
+      { name: "Chemzs and Nazerttop", role: "xAGNA animations" },
+      { name: "xrMPE team", role: "Animations and inspiration" },
+      { name: "Leer", role: "Rescue, passenger and outfit animations" },
+    ],
+    links: { website: xrRazomPage },
+    releaseYear: 2026,
+    features: ["Online Co-op", "LAN", "Multiplayer", "Story Campaign"],
+    tags: ["Co-op", "Survival", "Open World"],
+    aliases: ["xrRazom", "STALKER Anomaly Co-op Slim"],
+    shortDescription: "Take up to four friends into the Zone. Play all three Anomaly storylines together over LAN or Steam.",
+    description: "You know that friend who insists he knows a shortcut? Give him the keys. The rest of you can pile into the car, watch it take damage and spend the ride deciding who gets out first. In xrRazom, even crossing into the next map is something you can do together.\n\nThe host keeps the world and everyone’s progress. Mark a stash on the shared PDA map, pass a buddy the ammo he forgot to buy or drag the expedition back from the brink with a rescue. Slim includes the co-op engine and animations. Pick it for a small, matching setup across the group.",
+    whyWePickedIt: "You can both give orders to the same companion. He listens to whoever spoke last. Good luck agreeing on who’s in charge.",
+    bestFor: ["Two to five stalkers playing a campaign together", "LAN nights"],
+    notFor: ["Always-on dedicated servers", "Mixing different mod lists"],
+    verificationLevel: "community_verified",
+    verificationNote: "Author-documented release. Gameplay and multiplayer joins have not been verified by PlayBound.",
+    requirements: { notes: "Requires clean standalone Anomaly 1.5.3 on Windows and space for a separate copy. Each Steam player needs Call of Pripyat on Steam. LAN works with Steam closed." },
+    installMethod: "playbound_installer",
+    installConfig: { playbound_installer: {
+      kind: "locate-then-zip", requiresBaseDir: true,
+      baseExeHint: "AnomalyLauncher", exeHint: "AnomalyLauncher",
+      knownExePaths: ["AnomalyLauncher.exe"],
+      overlayUrl: xrRazomPage, overlayFileName: "xrRazom-1.5-Slim.zip",
+      versionLabel: "1.5",
+      note: "Install or locate clean Anomaly 1.5.3 first. PlayBound sets up Slim in a separate folder. Use the same mods on every PC.",
+    } },
+    firstPlaySteps: [
+      { platform: "windows", text: "Use standalone Anomaly 1.5.3 as your base. Leave your GAMMA folder alone." },
+      { platform: "windows", text: "For a PlayBound Connect party, quit Steam completely on every PC before launch. Connect uses LAN." },
+      { platform: "windows", text: "Set a unique, consistent name under Settings → xrRazom Co-op → Player. The host uses it to find your character. Bind tag and chat under Control → Keybinds." },
+    ],
+    multiplayerGamingSteps: [
+      { platform: "windows", text: "Host: start a PlayBound Connect party on your PC. Under xrRazom Co-op → Hosting, enable Host session on game start and turn off Host via Steam ID. Start or load a game." },
+      { platform: "windows", text: "Friends: choose Connect to Session, paste the host’s PlayBound Connect IP and click Join. If rejected, compare the cfg-diff log and match your mods." },
+      { platform: "windows", text: "Have the host save before quitting. Return with the same player names next time." },
+    ],
   },
   {
     gameSlug: "stalker-anomaly",

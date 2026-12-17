@@ -5541,6 +5541,16 @@ async function installGame(slug, targetDir, editionSlug, selectedAddons) {
   const existing = gameInstallJobs.get(key);
   if (existing) return existing;
 
+  // Party invites can reach Install before the player has the free base.
+  // Queue it before the edition acquires a queue slot to avoid a deadlock.
+  if (process.platform === "win32" && slug === "stalker-anomaly" && editionSlug === "xrrazom-slim") {
+    const base = require("./services/xrRazom").standalone(loadState()[slug]);
+    if (!base) {
+      const result = await installGame(slug, null, "official");
+      if (result?.status !== "installed") return result;
+    }
+  }
+
   if ((await offerDaggerfallBaseFirst(slug, editionSlug)) === "cancel") {
     // The choice happens before a queue task exists, so no normal terminal
     // progress event will clear an install status started by the renderer.
@@ -6076,6 +6086,17 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
     );
   }
 
+  if (slug === "stalker-anomaly" && editionSlug === "xrrazom-slim" && !editionMeta?.installConfig?.playbound_installer) {
+    throw new Error("Refresh the catalog before installing xrRazom Slim.");
+  }
+  if (slug === "stalker-anomaly" && process.platform === "win32" &&
+      (editionSlug || editionMeta?.editionSlug || "official") === "official" && entry.kind === "external") {
+    entry = { ...entry, kind: "direct-7z", unwrapSingleRoot: true,
+      url: "https://www.moddb.com/mods/stalker-anomaly/downloads/stalker-anomaly-153",
+      checksumMd5: "d6bce51a4e6d98f9610ef0aa967ba964", versionLabel: "1.5.3",
+      exeHint: "AnomalyLauncher", approxSize: "9.07 GB" };
+  }
+
   if (entry.url && String(entry.url).includes("sahaquiel.us")) {
     entry.kind = "external";
     entry.url = "https://www.projectquarm.com/";
@@ -6168,6 +6189,26 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
       entry.hasControllerSupport ?? editionMeta?.hasControllerSupport ?? undefined,
   };
 
+  if (slug === "stalker-anomaly" && editionExtra.editionSlug === "xrrazom-slim") {
+    const slim = require("./services/xrRazom");
+    if (process.platform !== "win32" || entry.overlayUrl !== slim.page)
+      throw new Error("This edition requires Windows and the xrRazom Slim install recipe.");
+    const base = slim.standalone(loadState()[slug]);
+    const dir = editionInstallDir(slug, editionExtra.editionSlug);
+    const info = await slim.install(base?.dir || (base?.exe && path.dirname(base.exe)), dir, {
+      progress: phase => sendProgress({ phase, slug, addon: "xrRazom Slim" }),
+      download: (url, dest) => {
+        registerDownloadHostFromUrl(url);
+        return downloadTo(url, dest, 3, null, 175414077);
+      },
+      verify: verifyChecksumSha256, extract: extractArchive, promote: promoteStagingDir,
+    });
+    markInstalled(slug, { ...info, ...editionExtra });
+    sendProgress({ phase: "done", slug });
+    void reportInstall(slug);
+    void telemetry.editionInstalled(editionInfoFor(slug, { version: info.version, ...editionExtra }));
+    return { status: "installed", ...info, editionSlug: editionExtra.editionSlug };
+  }
   const story = slug==="star-wars-jedi-knight-ii" && jk2.campaign(editionExtra.editionSlug);
   if (story) {
     if (process.platform!=="win32" || entry.overlayUrl!==story.url) throw Error("Check your Outcast edition and update PlayBound.");
@@ -6300,6 +6341,10 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
 
   sendProgress({ phase: "resolving" });
   const dl = await resolveDownload(entry);
+  if (slug === "stalker-anomaly" && entry.url === "https://www.moddb.com/mods/stalker-anomaly/downloads/stalker-anomaly-153") {
+    if (dl.name !== "Anomaly-1.5.3-Full.2.7z") throw new Error("Anomaly download changed. Refresh PlayBound before installing.");
+    registerDownloadHostFromUrl(dl.url);
+  }
 
   const defaultTempDir = path.join(app.getPath("temp"), "playbound-launcher");
   const tempFree = getAvailableDiskSpace(defaultTempDir);
@@ -8687,6 +8732,13 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   void telemetry.launchAttempted({ ...launchInfo(), phase: join?.host ? "join" : "play" });
 
   let info = game.editions?.[edSlug] || null;
+  if (slug === "stalker-anomaly" && opts?.partyId) {
+    if (edSlug !== "xrrazom-slim" || !info?.dir || !fs.existsSync(path.join(info.dir, "xrRazom-release.txt")))
+      throw new Error("Install xrRazom Slim before joining this PlayBound Connect party.");
+    if (probeImagesRunning(["steam.exe"]).running)
+      throw new Error("Exit Steam completely, then launch again. xrRazom uses LAN for PlayBound Connect.");
+    join = null; // xrRazom accepts the Connect IP in its menu, not as a launch flag.
+  }
   const story=slug==="star-wars-jedi-knight-ii" && jk2.campaign(edSlug);
   if(story) {
     if(join?.host || !info?.dir) throw Error("Install this single-player campaign and launch it without a server.");

@@ -71,7 +71,7 @@ export async function createParty(opts: {
   }
   const game = gameSlug ? await getGame(gameSlug, { includeTesting: true }) : null;
   if (gameSlug && !game) return { error: "Game not found", status: 404 };
-  const partyEditionSlug = opts.editionSlug || requiredPartyEditionSlug(gameSlug);
+  const partyEditionSlug = gameSlug === "stalker-anomaly" ? requiredPartyEditionSlug(gameSlug) : opts.editionSlug || requiredPartyEditionSlug(gameSlug);
 
   if (opts.availabilityMatch && await Party.exists({ status: { $ne: "ended" }, "members.userId": opts.userId })) {
     return { error: "You already have a party", status: 400 };
@@ -146,6 +146,7 @@ export async function createParty(opts: {
   // one-person parties and their dedicated VPS rooms.
   const wantSlots = Math.floor(Number(opts.subscriptionSlots) || 0);
   let planSub: { subscriptionId: string } | null = null;
+  if (gameSlug === "stalker-anomaly" && wantSlots > 5) return { error: "xrRazom supports five players including the host.", status: 400 };
   if (wantSlots > 0) {
     const held = (await subscriptionsHeldBy([opts.userId])).get(opts.userId);
     if (!held) return { error: "You need an active PlayBound Hosting subscription to host a party on your slots", status: 400 };
@@ -203,7 +204,7 @@ export async function createParty(opts: {
       passwordSalt,
       passwordHash,
       voiceEnabled: wantVoice,
-      maxSize: Math.min(Math.max(opts.maxSize || PARTY_MAX_SIZE, 2), PARTY_STRUCTURAL_MAX),
+      maxSize: Math.min(Math.max(opts.maxSize || PARTY_MAX_SIZE, 2), gameSlug === "stalker-anomaly" ? 5 : PARTY_STRUCTURAL_MAX),
       /*
        * Validated against the game rather than trusted: a mode the game does
        * not support would otherwise provision an overlay for a room that
@@ -304,6 +305,8 @@ export async function joinParty(
   if (!doc) return { error: "Party not found", status: 404 };
 
   const rp = toRuleParty(doc.toObject());
+  if (doc.gameSlug === "stalker-anomaly" && rp.members.length >= 5 && !rp.members.some(m => m.userId === userId))
+    return { error: "xrRazom already has five players.", status: 403 };
   const friendIds = await acceptedFriendIds(userId);
   const isFriend = friendIds.includes(rp.leaderId) ||
     rp.members.some((m) => friendIds.includes(m.userId));
@@ -436,7 +439,9 @@ export async function joinParty(
       _id: doc._id,
       status: { $nin: ["ended", "launching", "playing"] },
       "members.userId": { $nin: userIdObj ? [userId, userIdObj] : [userId] },
-      $expr: { $lt: [{ $size: "$members" }, "$maxSize"] },
+      $expr: { $lt: [{ $size: "$members" }, { $cond: [
+        { $eq: ["$gameSlug", "stalker-anomaly"] }, { $min: ["$maxSize", 5] }, "$maxSize",
+      ] }] },
     },
     {
       $push: {

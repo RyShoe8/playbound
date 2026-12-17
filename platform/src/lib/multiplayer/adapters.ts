@@ -554,6 +554,16 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     adapterType: "virtual-lan", protocol: "udp",
     virtualLan: { inGameSteps: ["Host: start a LAN game in ANEURISM IV", "Friends: join the host from the LAN menu"] },
   },
+  "stalker-anomaly": {
+    gameSlug: "stalker-anomaly", title: "S.T.A.L.K.E.R. Anomaly — xrRazom Slim",
+    tier: "tier1_improved", adapterType: "virtual-lan", protocol: "udp",
+    virtualLan: { inGameSteps: [
+      "Everyone: install xrRazom Slim 1.5 with matching mods, quit Steam completely and join PlayBound Connect before launching.",
+      "Set a unique name in Settings → xrRazom Co-op → Player. Keep it for this campaign.",
+      "Host: under Hosting enable Host session on game start, disable Host via Steam ID, then start or load a game. Save before quitting.",
+      "Friends: wait for the host to load, choose Connect to Session and paste the host’s PlayBound Connect IP. Select Join.",
+    ] },
+  },
   "stardew-valley": {
     gameSlug: "stardew-valley", title: "Stardew Valley", tier: "tier1_improved",
     adapterType: "virtual-lan", protocol: "udp",

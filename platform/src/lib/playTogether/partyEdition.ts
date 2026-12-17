@@ -11,6 +11,7 @@ export type PartyEditionOption = {
 };
 
 const REQUIRED_PARTY_EDITIONS: Readonly<Record<string, string>> = {
+  "stalker-anomaly": "xrrazom-slim",
   freedoom: "zandronum",
   rimworld: "rimworld-together",
   // Daggerfall Online is the networked client; the other Daggerfall editions are singleplayer.
