@@ -49,9 +49,12 @@ export default async function AdminGamesPage() {
       {/* Rows and search live in a client component so filtering is instant.
           A Map cannot cross the server/client boundary, so counts are passed
           as a plain object. */}
+      {editionCounts === null && (
+        <p role="status" className="text-sm text-amber-500">Edition counts are temporarily unavailable. Refresh to retry or open Editions to check a game.</p>
+      )}
       <AdminGamesTable
         games={rows}
-        editionCounts={Object.fromEntries(editionCounts)}
+        editionCounts={Object.fromEntries(editionCounts ?? [])}
         modCounts={Object.fromEntries(modCounts)}
         editionControllerSupport={editionControllerSupport}
         healthWindowDays={HEALTH_WINDOW_DAYS}

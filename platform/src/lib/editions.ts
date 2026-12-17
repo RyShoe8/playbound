@@ -1081,32 +1081,26 @@ export async function listAllEditions(includeHidden = true): Promise<Edition[]> 
   }
 }
 
-async function computeEditionCounts(): Promise<[string, number][]> {
+/** Count exactly the records managed by listAllEditionsForGame, without virtual defaults. */
+export function adminEditionCounts(snapshot: Record<string, StoredEditionState>): Map<string, number> {
   const counts = new Map<string, number>();
-  for (const s of seedEditions) {
-    counts.set(s.gameSlug, (counts.get(s.gameSlug) || 0) + 1);
+  const slugs = new Set([...Object.keys(snapshot), ...seedEditions.map(seed => seed.gameSlug)]);
+  for (const slug of slugs) {
+    const bucket = snapshot[slug];
+    const rows = mergeStoredAndSeedEditions(slug, bucket?.editions ?? [], new Set(bucket?.occupiedSeedSlugs));
+    if (rows.length) counts.set(slug, rows.length);
   }
-  try {
-    await dbConnect();
-    const rows = await EditionModel.aggregate<{ _id: string; count: number }>([
-      { $group: { _id: "$gameSlug", count: { $sum: 1 } } },
-    ]);
-    for (const r of rows) {
-      counts.set(r._id, r.count);
-    }
-  } catch (err) {
-    console.error("[editions] counts failed:", err);
-  }
-  return Array.from(counts.entries());
+  return counts;
 }
 
-/** How many editions each of the given games has stored, for admin lists. */
-export async function editionCountsByGame(): Promise<Map<string, number>> {
-  const entries = await unstable_cache(computeEditionCounts, ["admin-edition-counts"], {
-    revalidate: 60,
-    tags: ["editions"],
-  })();
-  return new Map(entries);
+export async function editionCountsByGame(): Promise<Map<string, number> | null> {
+  try {
+    return adminEditionCounts(await loadStoredEditionSnapshot());
+  } catch (err) {
+    // The shared snapshot retries rejected reads. Never cache a partial tally as zero.
+    console.error("[editions] counts failed:", err);
+    return null;
+  }
 }
 
 async function editionControllerSupportByGameUncached(): Promise<Record<string, boolean>> {

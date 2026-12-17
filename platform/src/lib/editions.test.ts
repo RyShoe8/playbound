@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  adminEditionCounts,
   deriveVirtualEdition,
   listedEditionsFromStored,
   listEditionsForGames,
@@ -10,6 +11,33 @@ import {
 import type { Game } from "@/lib/data/types";
 import { games as seedGames } from "@/lib/data/games";
 import type { Edition } from "@/lib/editionTypes";
+
+describe("admin edition badges", () => {
+  const bucket = (gameSlug: string, ...slugs: string[]) => ({
+    occupiedSeedSlugs: slugs,
+    editions: slugs.map(slug => ({ slug, gameSlug, name: slug } as Edition)),
+  });
+
+  it("shows database-only editions without adding a virtual Official", () => {
+    const counts = adminEditionCounts({
+      "resident-evil": bucket("resident-evil", "shattered", "bio-crisis"),
+      "disciples-2-gold": bucket("disciples-2-gold", "gallean"),
+    });
+    expect(counts.get("resident-evil")).toBe(2);
+    expect(counts.get("disciples-2-gold")).toBe(1);
+  });
+
+  it("merges seeds, respects deletions and omits retired rows", () => {
+    const seeds = adminEditionCounts({}).get("holocure")!;
+    expect(seeds).toBeGreaterThan(0);
+    expect(adminEditionCounts({ holocure: bucket("holocure", "custom") }).get("holocure")).toBe(seeds + 1);
+    expect(adminEditionCounts({ holocure: bucket("holocure", "official") }).get("holocure")).toBe(seeds);
+    const deleted = { editions: [], occupiedSeedSlugs: ["official"] };
+    expect(adminEditionCounts({ holocure: deleted }).get("holocure") ?? 0).toBe(seeds - 1);
+    const retired = adminEditionCounts({ openra: bucket("openra", "opene2140") });
+    expect(retired.get("openra")).toBe(adminEditionCounts({}).get("openra"));
+  });
+});
 
 describe("seed edition deletion", () => {
   it("parses the synthetic id used by the admin edit and delete routes", () => {
