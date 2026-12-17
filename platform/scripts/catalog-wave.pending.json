@@ -1,4 +1,113 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review-20261216-playable-galleries",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "1942",
+      "expected": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/amiga-1942/amiga-1942-carrier.png",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/amiga-1942/amiga-1942-title.png"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/amiga-1942/amiga-1942-carrier.png",
+          "https://www.amigafrance.com/wp-content/uploads/hm_bbpui/71851/bbpjbn9jhetaflbgbt1s75isn2fenbyd.png",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/amiga-1942/amiga-1942-title.png"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "a-10-flight-simulator",
+      "expected": {
+        "screenshots": [
+          "https://a10.jeffbeene.com/ogimage.jpg",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/a-10-flight-simulator/shot-d8722918ae36312d.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://playbound.club/games/a-10-flight-simulator/hangar.jpg",
+          "https://playbound.club/games/a-10-flight-simulator/flight-training.jpg",
+          "https://playbound.club/games/a-10-flight-simulator/title-screen.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "next-gen-chess",
+      "expected": {
+        "screenshots": [
+          "https://ngchess.com/img/og-card.png?v=2026-06-28"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://playbound.club/games/next-gen-chess/opening-history.jpg",
+          "https://playbound.club/games/next-gen-chess/move-guide.jpg",
+          "https://playbound.club/games/next-gen-chess/board-editor.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "property-rush",
+      "expected": {
+        "screenshots": [
+          "https://playboardit.com/play/highroad/board.webp",
+          "https://playboardit.com/play/highroad/lobby.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://playboardit.com/play/highroad/board.webp",
+          "https://playboardit.com/play/highroad/lobby.webp",
+          "https://playbound.club/games/property-rush/cairo-auction.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "grid-leader",
+      "expected": {
+        "screenshots": []
+      },
+      "set": {
+        "screenshots": [
+          "https://playbound.club/games/grid-leader/race120.png",
+          "https://playbound.club/games/grid-leader/race875.png",
+          "https://playbound.club/games/grid-leader/qualify1700.png"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "skylance",
+      "expected": {
+        "screenshots": []
+      },
+      "set": {
+        "screenshots": [
+          "https://wiki.neo-source.com/games/previews/skylance.png",
+          "https://playbound.club/games/skylance/v2-overflight.jpg",
+          "https://wiki.neo-source.com/games/titles/skylance.png"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "gradius",
+      "expected": {
+        "screenshots": [
+          "https://images.igdb.com/igdb/image/upload/t_screenshot_huge/sc86m4.webp",
+          "https://images.igdb.com/igdb/image/upload/t_screenshot_huge/sc86m5.webp"
+        ]
+      },
+      "set": {
+        "screenshots": []
+      }
+    }
+  ]
 }
