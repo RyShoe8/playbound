@@ -40,7 +40,7 @@ contextBridge.exposeInMainWorld("playbound", {
     }
     return ipcRenderer.invoke("play", slug, join || null, editionSlug || null, opts || null);
   },
-  playMod: (slug) => ipcRenderer.invoke("play-mod", slug),
+  playMod: (slug, opts) => ipcRenderer.invoke("play-mod", slug, opts || null),
   /**
    * Whether this game can be joined from the command line.
    *

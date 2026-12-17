@@ -41,7 +41,7 @@ import {
   toggleQueuePopover,
   modsLabel,
 } from "../shared.js";
-import { maybeOfferPhoneControllerThenPlay } from "../phoneController.js";
+import { maybeOfferPhoneControllerThenPlay, playModWithInputChoice } from "../phoneController.js";
 
 /** Sort state for game-detail servers table */
 const detailServersSort = { sort: "players", sortDir: "desc" };
@@ -2174,7 +2174,9 @@ async function renderGameDetailView(slug, opts = {}) {
               ? `
                 <div style="display:flex;gap:6px;width:100%;align-items:center;justify-content:space-between">
                   <div style="display:flex;gap:6px">
-                    <button class="btn-primary btn-sm btn-mod-play" type="button">Play</button>
+                    <button class="btn-primary btn-sm btn-mod-play" type="button"${
+                      mod.loadsWithBaseGame ? ` title="Always on. Loads every time you play ${escapeHtml(detail.title || "the game")}."` : ""
+                    }>${mod.loadsWithBaseGame ? "Play game" : "Play"}</button>
                     ${mod.installedPath ? `<button class="btn-secondary btn-sm btn-mod-folder" type="button">Folder</button>` : ""}
                   </div>
                   <div style="display:flex;gap:6px">
@@ -2208,7 +2210,8 @@ async function renderGameDetailView(slug, opts = {}) {
       card.querySelector(".btn-mod-play")?.addEventListener("click", async () => {
         try {
           setStatus(`Launching ${mod.title}…`);
-          const res = await window.playbound.playMod(mod.slug);
+          const res = await playModWithInputChoice(mod.slug, slug);
+          if (!res) return;
           maybeShowLaunchGuidance(res, {
             title: mod.title || mod.slug,
             slug: mod.slug,
@@ -2619,7 +2622,7 @@ async function renderModDetailView(slug) {
 
   if (detail.installed && (!external || sourceNotice)) {
     actions.innerHTML = `
-      <button class="btn-success" id="mod-act-play">Play</button>
+      <button class="btn-success" id="mod-act-play">${detail.loadsWithBaseGame ? "Play game" : "Play"}</button>
       ${
         detail.installedPath
           ? `<button class="btn-secondary" id="mod-act-folder">${
@@ -2628,11 +2631,13 @@ async function renderModDetailView(slug) {
           : ""
       }
       <button class="btn-danger" id="mod-act-uninstall">Uninstall</button>
+      ${detail.loadsWithBaseGame ? `<p class="view-sub">Always on. This pack loads every time you play ${escapeHtml(baseTitle || "the game")}, so it won't appear in the game's own Mods menu.</p>` : ""}
     `;
     document.getElementById("mod-act-play")?.addEventListener("click", async () => {
       try {
         setStatus(`Launching ${detail.title}…`);
-        const res = await window.playbound.playMod(slug);
+        const res = await playModWithInputChoice(slug, detail.baseGame?.slug || detail.baseGameSlug);
+        if (!res) return;
         maybeShowLaunchGuidance(res, {
           title: detail.title || slug,
           slug,

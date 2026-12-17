@@ -7,6 +7,8 @@ const run = require("node:util").promisify(require("node:child_process").execFil
 const packages = require("./jk2Packages.json");
 const base = "star-wars-jedi-knight-ii";
 const get = slug => packages.find(p => p.slug === slug);
+/** True for packs that sit in base/ and so load every time Jedi Outcast starts. */
+const loadsWithGame = slug => get(slug)?.folder === "base";
 
 function recipe(slug, install) {
   const p = get(slug);
@@ -81,7 +83,8 @@ function launch(p, dir) {
     throw Error("Jedi Outcast mod files are missing. Reinstall this mod.");
   const executable = path.join(game,p.mp?"jk2mp.exe":"jk2sp.exe");
   if (!fs.existsSync(executable)) throw Error("Missing "+path.basename(executable));
-  const args = ["+set","fs_game",p.folder];
+  // Packs in base/ load with the game automatically. fs_game only selects a separate mod folder.
+  const args = p.folder==="base" ? [] : ["+set","fs_game",p.folder];
   if (p.map) args.push("+map",p.map);
   return {executable,args};
 }
@@ -132,4 +135,4 @@ async function localArchive(pack,downloads) {
   } catch { /* An unavailable Downloads directory must not block normal installation. */ }
   return null;
 }
-module.exports={base,get,prepareMV,campaign,installCampaign,recipe,locate,launch,remove,place,localArchive};
+module.exports={base,get,loadsWithGame,prepareMV,campaign,installCampaign,recipe,locate,launch,remove,place,localArchive};
