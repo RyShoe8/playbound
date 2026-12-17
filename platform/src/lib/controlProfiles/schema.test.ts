@@ -104,9 +104,9 @@ describe("controlProfileSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("does not publish an untested or anti-cheat-unknown profile", () => {
+  it("allows live mappings before hardware testing but requires compatibility review", () => {
     expect(controlProfileSchema.safeParse({ ...baseProfile(), status: "verified" }).success).toBe(false);
-    expect(controlProfileSchema.safeParse({ ...baseProfile(), status: "verified", antiCheatCompatibility: "verified" }).success).toBe(false);
+    expect(controlProfileSchema.safeParse({ ...baseProfile(), status: "verified", antiCheatCompatibility: "verified", testedControllers: [] }).success).toBe(true);
   });
 
   it("rejects a context binding that references an unknown action, same as a base binding", () => {

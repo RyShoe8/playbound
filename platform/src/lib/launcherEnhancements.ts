@@ -97,7 +97,7 @@ export const ENHANCEMENT_COPY: Record<EnhancementKey, { title: string; pitch: st
   },
   controller_profile: {
     title: "PlayBound Controls",
-    pitch: "Play keyboard-and-mouse games with a controller, using a profile we have tested.",
+    pitch: "Play keyboard-and-mouse games with a controller, using a PlayBound layout.",
   },
   controller_autoconfig: {
     title: "Controller set up for you",
@@ -437,7 +437,7 @@ export function deriveGameEnhancements(input: {
       out,
       "controller_profile",
       collect(game, editions, () => profiles.base, (e) => editionSet.has(e.slug)),
-      `A tested PlayBound Controls profile maps your controller to ${game.title}'s keyboard and mouse controls. Switch it on from the launch screen.`,
+      `A PlayBound Controls profile maps your controller to ${game.title}'s keyboard and mouse controls. Switch it on from the launch screen.`,
       { platforms: ["Windows"] }
     );
   }

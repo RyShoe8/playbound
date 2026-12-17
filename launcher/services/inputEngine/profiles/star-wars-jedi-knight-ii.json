@@ -1,0 +1,266 @@
+{
+  "gameSlug": "star-wars-jedi-knight-ii",
+  "editionSlug": null,
+  "name": "Jedi Outcast — PlayBound Controls",
+  "version": "1.0.0",
+  "platform": "windows",
+  "inputStrategy": "keyboard_mouse",
+  "status": "verified",
+  "antiCheatCompatibility": "verified",
+  "testedControllers": [],
+  "notes": "Keep Enable Joystick off. Move with the left stick and aim with the right. R2 attacks or clicks menus, L2 uses alt fire. Cross jumps, Circle crouches, Square interacts, Triangle selects saber. L1 uses Force, R1 cycles stance. D-pad up/down changes powers, left/right changes weapons.",
+  "actions": [
+    {
+      "id": "left_up",
+      "label": "Forward",
+      "output": {
+        "type": "key",
+        "vk": "W"
+      }
+    },
+    {
+      "id": "left_down",
+      "label": "Back",
+      "output": {
+        "type": "key",
+        "vk": "S"
+      }
+    },
+    {
+      "id": "left_left",
+      "label": "Strafe left",
+      "output": {
+        "type": "key",
+        "vk": "A"
+      }
+    },
+    {
+      "id": "left_right",
+      "label": "Strafe right",
+      "output": {
+        "type": "key",
+        "vk": "D"
+      }
+    },
+    {
+      "id": "rt",
+      "label": "Attack / menu click",
+      "output": {
+        "type": "mouseButton",
+        "button": "left"
+      }
+    },
+    {
+      "id": "lt",
+      "label": "Alternate attack",
+      "output": {
+        "type": "mouseButton",
+        "button": "right"
+      }
+    },
+    {
+      "id": "a",
+      "label": "Jump",
+      "output": {
+        "type": "key",
+        "vk": "Space"
+      }
+    },
+    {
+      "id": "b",
+      "label": "Crouch",
+      "output": {
+        "type": "key",
+        "vk": "C"
+      }
+    },
+    {
+      "id": "x",
+      "label": "Use",
+      "output": {
+        "type": "key",
+        "vk": "E"
+      }
+    },
+    {
+      "id": "y",
+      "label": "Lightsaber",
+      "output": {
+        "type": "key",
+        "vk": "1"
+      }
+    },
+    {
+      "id": "lb",
+      "label": "Use Force power",
+      "output": {
+        "type": "key",
+        "vk": "F"
+      }
+    },
+    {
+      "id": "rb",
+      "label": "Cycle saber style",
+      "output": {
+        "type": "key",
+        "vk": "L"
+      }
+    },
+    {
+      "id": "ls",
+      "label": "Walk / run",
+      "output": {
+        "type": "key",
+        "vk": "LeftShift"
+      }
+    },
+    {
+      "id": "rs",
+      "label": "Use inventory item",
+      "output": {
+        "type": "key",
+        "vk": "Enter"
+      }
+    },
+    {
+      "id": "dpad_up",
+      "label": "Next Force power",
+      "output": {
+        "type": "key",
+        "vk": "X"
+      }
+    },
+    {
+      "id": "dpad_down",
+      "label": "Previous Force power",
+      "output": {
+        "type": "key",
+        "vk": "Z"
+      }
+    },
+    {
+      "id": "dpad_left",
+      "label": "Previous weapon",
+      "output": {
+        "type": "key",
+        "vk": "Q"
+      }
+    },
+    {
+      "id": "dpad_right",
+      "label": "Next weapon",
+      "output": {
+        "type": "key",
+        "vk": "R"
+      }
+    },
+    {
+      "id": "back",
+      "label": "Datapad / scores",
+      "output": {
+        "type": "key",
+        "vk": "Tab"
+      }
+    },
+    {
+      "id": "start",
+      "label": "Menu",
+      "output": {
+        "type": "key",
+        "vk": "Escape"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "actionId": "left_up",
+      "physicalInput": "LEFT_UP"
+    },
+    {
+      "actionId": "left_down",
+      "physicalInput": "LEFT_DOWN"
+    },
+    {
+      "actionId": "left_left",
+      "physicalInput": "LEFT_LEFT"
+    },
+    {
+      "actionId": "left_right",
+      "physicalInput": "LEFT_RIGHT"
+    },
+    {
+      "actionId": "rt",
+      "physicalInput": "RT"
+    },
+    {
+      "actionId": "lt",
+      "physicalInput": "LT"
+    },
+    {
+      "actionId": "a",
+      "physicalInput": "A"
+    },
+    {
+      "actionId": "b",
+      "physicalInput": "B"
+    },
+    {
+      "actionId": "x",
+      "physicalInput": "X"
+    },
+    {
+      "actionId": "y",
+      "physicalInput": "Y"
+    },
+    {
+      "actionId": "lb",
+      "physicalInput": "LB"
+    },
+    {
+      "actionId": "rb",
+      "physicalInput": "RB"
+    },
+    {
+      "actionId": "ls",
+      "physicalInput": "LS"
+    },
+    {
+      "actionId": "rs",
+      "physicalInput": "RS"
+    },
+    {
+      "actionId": "dpad_up",
+      "physicalInput": "DPAD_UP"
+    },
+    {
+      "actionId": "dpad_down",
+      "physicalInput": "DPAD_DOWN"
+    },
+    {
+      "actionId": "dpad_left",
+      "physicalInput": "DPAD_LEFT"
+    },
+    {
+      "actionId": "dpad_right",
+      "physicalInput": "DPAD_RIGHT"
+    },
+    {
+      "actionId": "back",
+      "physicalInput": "BACK"
+    },
+    {
+      "actionId": "start",
+      "physicalInput": "START"
+    }
+  ],
+  "contexts": [],
+  "stickMouseSettings": {
+    "enabled": true,
+    "deadzone": 0.16,
+    "curve": "exponential",
+    "sensitivity": 1.2,
+    "acceleration": 0.25,
+    "smoothing": 0.08,
+    "maxVelocity": 900
+  }
+}

@@ -77,6 +77,20 @@ describe("computeGameIntegrations", () => {
     expect(counter("demo").status).toBe("todo");
   });
 
+  it("separates keyboard documentation, native gamepads and live mappings", () => {
+    const keyboard = { scheme: "keyboard" as const, supported: true, bindings: [{ action: "Jump", input: "Space" }] };
+    const pad = { scheme: "controller" as const, supported: true, bindings: [{ action: "Jump", input: "A" }] };
+    const check = (bindings: typeof pad.bindings, sourceLabel = "", base = false) =>
+      computeGameIntegrations({ game: game({ hasControllerSupport: true,
+        controls: { schemes: [keyboard, { ...pad, bindings, sourceLabel }] } }),
+        editions: [], modCount: 0, controlProfiles: { base, editionSlugs: [] } }, none).systems.controls.status;
+    expect(check([])).toBe("todo");
+    expect(check([{ action: "Jump", input: " " }])).toBe("todo");
+    expect(check(pad.bindings)).toBe("live");
+    expect(check(pad.bindings, "PlayBound Controls")).toBe("todo");
+    expect(check(pad.bindings, "PlayBound Controls", true)).toBe("live");
+  });
+
   it("requires a usable base profile and documented bindings before crediting mapped controls", () => {
     const mapped = { base: true, editionSlugs: [] };
     const input = { game: game({ controls: { schemes: [{ scheme: "keyboard", supported: true, bindings: [{ action: "Jump", input: "Space" }] }] } }), editions: [], modCount: 0 };

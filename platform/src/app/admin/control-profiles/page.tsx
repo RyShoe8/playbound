@@ -16,7 +16,7 @@ export default async function ControlProfilesPage() {
       <div>
         <h1 className="text-2xl font-bold">PlayBound Controls profiles</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Create a game or edition recipe, test it in the launcher, then mark it verified to enable automatic controller mapping for players.
+          Publish a layout directly to the launcher. Record hardware tests as players report back.
         </p>
       </div>
       <ControlProfileEditor profiles={serialized} />

@@ -7,7 +7,7 @@ import { ControlSupportBadge } from "@/components/ControlSupportBadge";
 
 export async function GameControlsContent({ game }: { game: Game }) {
   const hasNativeSupport = documentedSchemes(game.controls).some(
-    (s) => s.scheme === "controller" && s.supported
+    (s) => s.scheme === "controller" && s.supported && !/PlayBound Controls/i.test(s.sourceLabel || "")
   );
   const supportLevel = await classifyControlSupport(game.slug, null, hasNativeSupport);
   const parsedProfile = supportLevel === "playbound_enhanced"
@@ -17,7 +17,7 @@ export async function GameControlsContent({ game }: { game: Game }) {
   const actionLabels = new Map(playBoundProfile?.actions.map((action) => [action.id, action.label]) ?? []);
 
   return <div className="w-full space-y-8">
-    <header className="space-y-3"><h2 className="text-2xl font-extrabold tracking-tight">{game.title} controls</h2><ControlSupportBadge level={supportLevel} /><p className="text-muted-foreground">Default bindings for every input method {game.title} supports. These are the game&apos;s own defaults — anything you have remapped will differ.</p>{game.controls?.notes ? <p className="max-w-2xl rounded-lg border border-border bg-muted/40 p-3 text-sm">{game.controls.notes}</p> : null}</header>
+    <header className="space-y-3"><h2 className="text-2xl font-extrabold tracking-tight">{game.title} controls</h2><ControlSupportBadge level={supportLevel} /><p className="text-muted-foreground">Default bindings for every input method {game.title} supports. PlayBound layouts use the default PC keys. Custom key assignments may change what each button does.</p>{game.controls?.notes ? <p className="max-w-2xl rounded-lg border border-border bg-muted/40 p-3 text-sm">{game.controls.notes}</p> : null}</header>
     <ControlTypeSwitcher key={game.slug} options={[
     ...(playBoundProfile ? [{ id: "playbound", label: "PlayBound Controls", content: <section className="rounded-xl border border-primary/30 bg-primary/5 p-5">
       <h3 className="text-lg font-semibold">PlayBound Controls layout</h3>

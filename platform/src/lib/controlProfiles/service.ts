@@ -1,3 +1,4 @@
+import { controlProfileSchema } from "./schema";
 import { unstable_cache } from "next/cache";
 import dbConnect from "@/lib/db";
 import ControlProfile from "@/lib/models/ControlProfile";
@@ -36,7 +37,8 @@ async function queryVerifiedProfile(gameSlug: string, editionSlug: string | null
       editionSlug: editionSlug ?? null,
       status: "verified",
     }).lean();
-    return doc ? JSON.parse(JSON.stringify(doc)) : null;
+    const parsed = controlProfileSchema.safeParse(doc);
+    return parsed.success ? parsed.data : null;
   } catch (err) {
     console.error("[controlProfiles] queryVerifiedProfile failed:", err);
     return null;
@@ -84,14 +86,13 @@ export async function classifyControlSupport(
   editionSlug: string | null,
   hasNativeSupport: boolean
 ): Promise<ControlSupportLevel> {
-  if (hasNativeSupport) return "native";
-
   const verified = await getVerifiedProfile(gameSlug, editionSlug);
   if (verified) return "playbound_enhanced";
+  if (hasNativeSupport) return "native";
 
   try {
     await dbConnect();
-    const anyProfile = await ControlProfile.exists({ gameSlug, editionSlug: editionSlug ?? null });
+    const anyProfile = await ControlProfile.exists({ gameSlug, editionSlug: editionSlug ?? null, status: "testing" });
     if (anyProfile) return "playbound_profile_available";
   } catch (err) {
     console.error("[controlProfiles] classifyControlSupport failed:", err);
@@ -156,10 +157,11 @@ async function queryActivatableProfileCoverage(): Promise<Record<string, { base:
       antiCheatCompatibility: "verified",
       inputStrategy: "keyboard_mouse",
     })
-      .select("gameSlug editionSlug")
+      .select("-_id -createdAt -updatedAt -__v")
       .lean();
     const out: Record<string, { base: boolean; editionSlugs: string[] }> = {};
     for (const row of rows) {
+      if (!controlProfileSchema.safeParse(row).success) continue;
       const slug = String(row.gameSlug || "");
       if (!slug) continue;
       const entry = (out[slug] ||= { base: false, editionSlugs: [] });

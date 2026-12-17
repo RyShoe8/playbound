@@ -200,16 +200,38 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const controller = supportsController(game);
   const controllerAnswered = typeof game.hasControllerSupport === "boolean" ||
     (game.controls?.schemes ?? []).some((s) => s?.scheme === "controller" && typeof s.supported === "boolean");
+  const pad = game.controls?.schemes?.find(s => s?.scheme === "controller");
+  const usable = game.controls?.schemes?.some(s => s?.supported !== false &&
+    s?.bindings?.some(b => b?.action?.trim() && b.input?.trim()));
+  const mapped = input.controlProfiles?.base && enhancementKeys.has("controller_profile");
+  const needsMapping = /playbound controls/i.test([pad?.sourceLabel, pad?.notes].join(" "));
   const autoConfig = enhancementKeys.has("controller_autoconfig") ? ", controller auto-config" : "";
-  systems.controls = !hasControls(game.controls)
-    ? e("todo", controller ? "Controller supported, no bindings documented" : "No bindings documented", "controls")
-    : controller
-      ? e("live", `Bindings documented, controller supported${autoConfig}`, "controls")
-      : input.controlProfiles?.base && enhancementKeys.has("controller_profile")
-        ? e("live", "Bindings documented. Verified PlayBound Controls mapping on Windows via keyboard and mouse.", "ControlProfile")
-        : controllerAnswered
-          ? e("live", "Bindings documented, no native controller support", "controls / hasControllerSupport")
-          : e("todo", "Bindings documented, controller support not recorded", "hasControllerSupport");
+  if (!usable) {
+    systems.controls = e("todo", "Document gameplay bindings", "controls");
+  } else if (mapped) {
+    systems.controls = e("live", "PlayBound Controls mapping available on Windows via keyboard and mouse.", "ControlProfile");
+  } else if (needsMapping) {
+    systems.controls = e("todo", "Guide references PlayBound Controls but no live mapping is available", "ControlProfile");
+  } else if (controller || pad?.supported) {
+    const documented = pad?.supported && pad.bindings?.some(b => b?.action?.trim() && b.input?.trim());
+    systems.controls = !documented
+      ? e("todo", "Controller support claimed without gamepad bindings or a live mapping", "controls")
+      : game.hasControllerSupport === false
+        ? e("todo", "Controller guide conflicts with the game support flag", "controls")
+        : e("live", "Gamepad bindings documented" + autoConfig + (pad.notes ? ". " + pad.notes : ""), "controls");
+  } else {
+    systems.controls = controllerAnswered
+      ? e("live", "Bindings documented, no native controller support", "controls / hasControllerSupport")
+      : e("todo", "Bindings documented, controller support not recorded", "hasControllerSupport");
+  }
+
+  const missing = editions.filter(ed => !ed.virtual && ed.hasControllerSupport === true &&
+    (!controller || (!mapped && !pad?.supported) || (slug === "resident-evil" && !["official", "base"].includes(ed.slug)) ||
+      (slug === "simcity-2000" && ed.slug === "opensc2k") || (slug === "minecraft" && ["java", "minecraft-java"].includes(ed.slug))) &&
+    !input.controlProfiles?.editionSlugs.includes(ed.slug));
+  if (missing.length && systems.controls.status === "live") {
+    systems.controls = e("todo", "Check edition controller support for " + missing.map(ed => ed.name).join(", "), "editions");
+  }
 
   const listing = game.controls?.unlistedControllerSource;
   if (systems.controls.status === "todo" && !controller && !controllerAnswered && listing?.startsWith("https://")) {

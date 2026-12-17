@@ -19,7 +19,7 @@ const LABELS: Record<ControlSupportLevel, { text: string; tone: "play" | "neutra
 const DESCRIPTIONS: Record<ControlSupportLevel, string> = {
   native: "This game natively supports a controller — no setup needed.",
   playbound_enhanced:
-    "This game has no native controller support. PlayBound automatically maps controller input to keyboard and mouse when you press Play.",
+    "Choose Controller at launch on Windows to map your gamepad to keyboard and mouse inputs.",
   playbound_profile_available:
     "A PlayBound controller profile is being tested for this game. You can choose the preview in the Windows launcher; its layout may still need tuning.",
   partial: "This game supports a controller, but not fully or reliably.",

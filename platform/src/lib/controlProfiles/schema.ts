@@ -107,7 +107,7 @@ export const controlProfileSchema = z
     // "verified" is the status that activates automatically for real
     // players — require it to actually be runnable rather than an empty
     // shell that would silently do nothing in-game.
-    if (val.status === "verified" && val.bindings.length === 0 && val.contexts.length === 0) {
+    if (val.status === "verified" && val.bindings.length === 0 && !val.contexts.some(c => c.bindings.length)) {
       ctx.addIssue({
         code: "custom",
         message: "A verified profile needs at least one binding",
@@ -121,13 +121,8 @@ export const controlProfileSchema = z
         path: ["antiCheatCompatibility"],
       });
     }
-    if (val.status === "verified" && val.testedControllers.length === 0) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Test with a physical controller before verifying a profile",
-        path: ["testedControllers"],
-      });
-    }
+    // "verified" is the live mapping channel used by existing launchers.
+    // testedControllers records actual hardware checks independently.
   });
 
 export type ControlProfileInput = z.input<typeof controlProfileSchema>;

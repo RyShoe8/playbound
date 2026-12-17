@@ -14,7 +14,7 @@
  * OutRun has no native pad support at all, so its live catalog profile is the
  * only reason it gets a popup.
  */
-const EXPECTED_CONTROLS_GAMES = Object.freeze(["outrun", "holocure", "wolfenstein-enemy-territory"]);
+const EXPECTED_CONTROLS_GAMES = Object.freeze(["star-wars-jedi-knight-ii", "outrun", "holocure", "wolfenstein-enemy-territory"]);
 
 const REASONS = Object.freeze({
   NOT_WINDOWS: "not_windows",

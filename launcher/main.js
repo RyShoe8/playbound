@@ -4742,6 +4742,7 @@ const BUNDLED_CONTROL_PROFILES = {
   "f-e-a-r-platinum": "./services/inputEngine/profiles/f-e-a-r-platinum.json",
   holocure: "./services/inputEngine/profiles/holocure.json",
   "wolfenstein-enemy-territory": "./services/inputEngine/profiles/wolfenstein-enemy-territory.json",
+  "star-wars-jedi-knight-ii": "./services/inputEngine/profiles/star-wars-jedi-knight-ii.json",
   outrun: "./services/inputEngine/profiles/outrun.json",
   "shadow-warrior-classic-complete": "./services/inputEngine/profiles/shadow-warrior-classic-complete.json",
   "soldier-of-fortune-platinum-edition": "./services/inputEngine/profiles/soldier-of-fortune-platinum-edition.json",
