@@ -33,10 +33,6 @@
           {
             "q": "Which Freeciv client should I use?",
             "a": "The Windows package PlayBound installs is the GTK4 client. Qt is also common. Use whichever your package provides; the ruleset matters more than the toolkit."
-          },
-          {
-            "q": "Does Freeciv have multiplayer?",
-            "a": "Yes. Freeciv has multiplayer. You can join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host a game on your own PC. PlayBound Connect handles the setup: start a party with your friends, pick how you want to play, and everyone launches into the same game from the PlayBound launcher, with the dedicated server started for you if you choose one. It also supports hotseat play. There is no subscription and no paid multiplayer tier."
           }
         ]
       },
@@ -63,15 +59,11 @@
           },
           {
             "q": "Does Freeciv have single-player?",
-            "a": "Yes. Start a single-player game and let the AI run the other nations. You can play offline and take as long as you like figuring out where that first settler should build."
+            "a": "Yes. Start a single-player game and let the AI run the other nations. You can play offline and take as long as you like figuring out where that first settler should build. Sharing one PC? The desktop game takes a little setup. Start the included Freeciv server, open one client window per player, and connect each to localhost on port 5556 using a different name. Switch windows between turns. For a built-in hotseat mode in one window, use Freeciv-web instead."
           },
           {
             "q": "Which Freeciv client should I use?",
             "a": "The Windows package PlayBound installs is the GTK4 client. Qt is also common. Use whichever your package provides; the ruleset matters more than the toolkit."
-          },
-          {
-            "q": "Does Freeciv have multiplayer?",
-            "a": "Yes. Start a party in PlayBound Connect to play with friends, or pick a public server from the server browser. Sharing one PC? The desktop game takes a little setup. Start the included Freeciv server, open one client window per player, and connect each to localhost on port 5556 using a different name. Switch windows between turns. For a built-in hotseat mode in one window, use Freeciv-web instead."
           }
         ]
       }
