@@ -9,9 +9,9 @@ import { modNounFor } from "@/lib/modNoun";
 import { GameSubmitCtas } from "@/components/submissions/GameSubmitCtas";
 import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
-import { getServerSession } from "next-auth/next";
+import { gamePageSession } from "./session";
+import { GameLiveProvider, GameHeroPlayingNow } from "./GameLive";
 import { ChevronDown, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Sparkles, Wrench } from "lucide-react";
-import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
@@ -22,7 +22,6 @@ import { getGame, canonicalSlugFor } from "@/lib/catalog";
 import { isTestingGameStatus } from "@/lib/catalogStatus";
 import { listUnlockedByMaster } from "@/lib/masterCopy";
 import { getDeveloper } from "@/lib/developers";
-import { getGameLiveStats } from "@/lib/liveActivity";
 import { gamePageModified } from "@/lib/pageModified";
 import { listPublicEditionsForGame, hasChoosableEditions } from "@/lib/editions";
 import type { Edition } from "@/lib/editionTypes";
@@ -99,8 +98,6 @@ import {
   GameHeroActions,
   GameHeroActionsFallback,
   GameHeroInLibraryBadge,
-  GameHeroPlayingNow,
-  GameHeroPlayingNowFallback,
   GameIncompatibilityBannerAsync,
   GameSimilarBlock,
   GameSimilarFallback,
@@ -139,7 +136,7 @@ type GamePageProps = {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const includeTesting = await viewerCanSeeTesting();
+  const includeTesting = canAccessTesting((await gamePageSession())?.user);
   const game = await getGame(slug, { includeTesting });
   if (!game) {
     // Renamed games redirect from the page body; anything else is a real 404.
@@ -178,7 +175,7 @@ export async function GamePageFrame({
   const { tab: rawTab } = sp;
 
   // One session read for testing-catalog access + signed-in UI.
-  const session = await getServerSession(authOptions);
+  const session = await gamePageSession();
   const includeTesting = canAccessTesting(session?.user);
   const game = await getGame(slug, { includeTesting });
   if (!game) {
@@ -201,7 +198,7 @@ export async function GamePageFrame({
   const heroMedia = heroMediaItems(game.videos, game.screenshots);
 
   // Critical path only: developer + editions for hero chooser and static schema.
-  const [developer, editions, gameMods, gameOffers, liveStats] = await Promise.all([
+  const [developer, editions, gameMods, gameOffers] = await Promise.all([
     getDeveloper(game.developerSlug),
     listPublicEditionsForGame(game),
     // Awaited here so the Mods tab can be hidden when a game has none. The tab
@@ -211,20 +208,6 @@ export async function GamePageFrame({
     // so ModsTab re-reading this costs nothing.
     modsForGame(game.slug, { includeTesting }),
     offersForGame(game.slug),
-    // Real, verifiable numbers no wiki or store page carries — worth exposing
-    // as a standalone, dated fact block rather than only a UI badge. Caught
-    // separately: this is a nice-to-have stat block, not a reason to fail the
-    // whole page render if a live-count source is briefly unavailable.
-    getGameLiveStats(game.slug).catch(() => ({
-      playingNow: 0,
-      multiplayerPlayers: 0,
-      platformPlayers: 0,
-      playersThisMonth: 0,
-      serverCount: 0,
-      installsThisMonth: 0,
-      installsAllTime: null,
-      asOf: new Date().toISOString(),
-    })),
   ]);
   const choosable = hasChoosableEditions(editions);
   const lastModified = gamePageModified(game, editions, gameMods);
@@ -234,6 +217,7 @@ export async function GamePageFrame({
   const historicalOffers = gameOffers.filter((o) => !o.isActive);
 
   return (
+    <GameLiveProvider key={game.slug} slug={game.slug}>
     <div className="new-game-page">
       <TelemetryOnce
         event="game_viewed"
@@ -243,11 +227,6 @@ export async function GamePageFrame({
         data={graph(
           videoGameSchema(game, developer, {
             dateModified: lastModified,
-            liveStats: {
-              playingNow: liveStats.playingNow,
-              playersThisMonth: liveStats.playersThisMonth,
-              asOf: liveStats.asOf,
-            },
           }),
           qualityReviewSchema(game),
           faqSchema(game.faq ?? []),
@@ -341,9 +320,7 @@ export async function GamePageFrame({
               <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{game.title}</h1>
               <p className="mt-2 text-muted-foreground sm:text-lg">{game.tagline}</p>
               <div className="mt-3">
-                <Suspense fallback={<GameHeroPlayingNowFallback />}>
-                  <GameHeroPlayingNow slug={game.slug} />
-                </Suspense>
+                <GameHeroPlayingNow />
               </div>
               <div className="mt-3 empty:hidden">
                 <Suspense fallback={null}>
@@ -588,6 +565,7 @@ export async function GamePageFrame({
         )}
       </div>
     </div>
+    </GameLiveProvider>
   );
 }
 
@@ -609,12 +587,11 @@ async function OverviewTab({
   includeTesting: boolean;
 }) {
   if (!game) return null;
-  const [affiliates, unlocks] = await Promise.all([
+  const [affiliates, unlocks, relatedComparisons] = await Promise.all([
     getStoreAffiliateMap(),
     game.masterCopy ? listUnlockedByMaster(game.slug, { includeTesting }) : Promise.resolve(null),
+    availableComparisonsFeaturing(game.slug),
   ]);
-
-  const relatedComparisons = await availableComparisonsFeaturing(game.slug);
   const relatedAlternatives = alternativePages.filter((p) =>
     p.picks.some((pick) => pick.slug === game.slug)
   );
@@ -971,7 +948,7 @@ async function ModsTab({ game }: { game: Game }) {
 
   let installedModSlugs = new Set<string>();
   try {
-    const session = await getServerSession(authOptions);
+    const session = await gamePageSession();
     if (session?.user?.id) {
       await dbConnect();
       const rows = await LibraryModEntry.find({

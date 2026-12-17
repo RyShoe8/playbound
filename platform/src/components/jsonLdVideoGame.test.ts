@@ -53,21 +53,9 @@ describe("videoGameSchema", () => {
     expect(schema.playMode).toEqual(["https://schema.org/SinglePlayer"]);
   });
 
-  it("describes videos as VideoObject values, not bare URLs", () => {
-    const schema = videoGameSchema(game) as { video: Record<string, unknown>[] };
-    expect(schema.video).toHaveLength(3);
-    for (const v of schema.video) {
-      expect(v["@type"]).toBe("VideoObject");
-      expect(typeof v.name).toBe("string");
-      expect(typeof v.description).toBe("string");
-    }
-    expect(schema.video[0]).toMatchObject({
-      embedUrl: "https://www.youtube.com/embed/abc123DEF45",
-      thumbnailUrl: "https://i.ytimg.com/vi/abc123DEF45/hqdefault.jpg",
-    });
-    expect(schema.video[1]).toMatchObject({ embedUrl: "https://player.vimeo.com/video/987654" });
-    expect(schema.video[2]).toMatchObject({ contentUrl: "https://cdn.example.com/trailer.mp4" });
-    expect(schema.video.some((v) => "uploadDate" in v)).toBe(false);
+  it("does not advertise undated trailers as eligible video rich results", () => {
+    expect(videoGameSchema(game)).not.toHaveProperty("video");
+    expect(game.videos).toHaveLength(3);
   });
 
   it("omits video when the game has none", () => {

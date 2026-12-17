@@ -1,6 +1,6 @@
+import { verifiedVideos } from "@/lib/videoMetadata";
 import type { Game, Developer, Collection } from "@/lib/data/types";
 import { bestPurchase } from "@/lib/access/offers";
-import { vimeoId, youtubeId } from "@/lib/mediaEmbed";
 import {
   SITE_URL,
   SITE_NAME,
@@ -46,35 +46,6 @@ function playModes(game: Game): string[] {
   if (features.some((f) => /multiplayer/i.test(f))) modes.push("https://schema.org/MultiPlayer");
   if (features.some((f) => /co-?op/i.test(f))) modes.push("https://schema.org/CoOp");
   return modes;
-}
-
-/**
- * `video` takes VideoObject (or Clip) values, not URL strings. We store bare
- * URLs, so each is described from what the URL itself proves — the embed and
- * thumbnail a YouTube id implies, or the file URL for a direct video — with the
- * game's cover as the thumbnail otherwise. No upload date is invented: the
- * catalog does not know it, and the property is optional.
- */
-function videoObjects(game: Game): Json[] {
-  const cover = absImage(game.coverImage);
-  const urls = (game.videos ?? []).filter(Boolean).slice(0, 10);
-  return urls.map((url, index) => {
-    const label = urls.length > 1 ? `${game.title} video ${index + 1}` : `${game.title} video`;
-    const base = { "@type": "VideoObject", name: label, description: `${label}: trailer or gameplay footage.` };
-    const yt = youtubeId(url);
-    if (yt) {
-      return {
-        ...base,
-        thumbnailUrl: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`,
-        embedUrl: `https://www.youtube.com/embed/${yt}`,
-      };
-    }
-    const vm = vimeoId(url);
-    if (vm) {
-      return { ...base, ...(cover ? { thumbnailUrl: cover } : {}), embedUrl: `https://player.vimeo.com/video/${vm}` };
-    }
-    return { ...base, ...(cover ? { thumbnailUrl: cover } : {}), contentUrl: url };
-  });
 }
 
 /** Stable @id for a game, so schema graphs can reference it. */
@@ -211,6 +182,7 @@ export function videoGameSchema(
     dateModified?: string | null;
   }
 ): Json {
+  const videos = verifiedVideos(game.title, game.videos);
   const priceCents = gamePriceCents(game);
   const buy = priceCents > 0 ? bestPurchase(game.access) : null;
   const sameAs = [
@@ -243,7 +215,7 @@ export function videoGameSchema(
     ...(game.screenshots?.length
       ? { screenshot: game.screenshots.map(absImage).filter(Boolean) }
       : {}),
-    ...(game.videos?.length ? { video: videoObjects(game) } : {}),
+    ...(videos.length ? { video: videos } : {}),
     author: developer
       ? {
           "@type": "Organization",

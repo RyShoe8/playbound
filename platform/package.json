@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "tsx scripts/refresh-video-dates.ts",
     "build": "next build && npm run check:auth-urls",
     "db:ensure-indexes": "tsx scripts/ensure-indexes.ts",
     "db:ensure-indexes:apply": "tsx scripts/ensure-indexes.ts --apply",

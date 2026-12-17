@@ -15,7 +15,7 @@ import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { SITE_URL } from "@/lib/site";
 import { lastMod, newestUpdate } from "@/lib/sitemapDates";
 import { HOSTING_TIER_TAG, loadPublicTier, publicGames } from "@/lib/dedicatedHosting/publicTier";
-import { editionPagePath } from "@/lib/editionRedirects";
+import { editionPagePath, retiredEditionRedirect } from "@/lib/editionRedirects";
 import { gearPagePath } from "@/lib/pagePaths";
 
 /**
@@ -27,12 +27,8 @@ import { gearPagePath } from "@/lib/pagePaths";
  * Deliberately excludes /games/[slug]/play — it is a launch interstitial with no
  * standalone value that would compete with the game page itself.
  */
-export const SITEMAP_SECTIONS = ["pages", "games", "editions", "mods", "gear", "developers"] as const;
-export type SitemapSection = (typeof SITEMAP_SECTIONS)[number];
-
-export function isSitemapSection(value: string): value is SitemapSection {
-  return (SITEMAP_SECTIONS as readonly string[]).includes(value);
-}
+import type { SitemapSection } from "./sitemapIndex";
+export * from "./sitemapIndex";
 
 type Entries = MetadataRoute.Sitemap;
 
@@ -150,7 +146,7 @@ async function editionsSection(): Promise<Entries> {
   // Only real, active editions are indexed. Unlisted, draft and hidden ones, and
   // the generated Official edition that would duplicate its game page, are not.
   const editionRoutes = editions
-    .filter((e) => !e.virtual && e.visibility === "public" && slugs.has(e.gameSlug) && (e.status === "active" || e.status === "coming_soon"))
+    .filter((e) => !e.virtual && e.slug && !retiredEditionRedirect(e.gameSlug, e.slug) && e.visibility === "public" && slugs.has(e.gameSlug) && (e.status === "active" || e.status === "coming_soon"))
     .map((e) => ({
       url: `${SITE_URL}${editionPagePath(e.gameSlug, e)}`,
       changeFrequency: "weekly" as const,
@@ -255,7 +251,15 @@ const toIso = (value: string | Date | undefined) => {
 };
 
 export function renderUrlset(entries: Entries): string {
-  const rows = entries.map((entry) => {
+  // Renamed edition records may share a canonical path with their replacement.
+  const unique = new Map<string, Entries[number]>();
+  for (const entry of entries) {
+    const previous = unique.get(entry.url);
+    if (!previous || (toIso(entry.lastModified) ?? "") > (toIso(previous.lastModified) ?? "")) {
+      unique.set(entry.url, entry);
+    }
+  }
+  const rows = Array.from(unique.values(), (entry) => {
     const modified = toIso(entry.lastModified);
     return (
       "<url>" +
@@ -267,9 +271,4 @@ export function renderUrlset(entries: Entries): string {
     );
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${rows.join("")}</urlset>\n`;
-}
-
-export function renderSitemapIndex(): string {
-  const rows = SITEMAP_SECTIONS.map((section) => `<sitemap><loc>${SITE_URL}/sitemaps/${section}.xml</loc></sitemap>`);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${rows.join("")}</sitemapindex>\n`;
 }
