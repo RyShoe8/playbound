@@ -19,6 +19,8 @@ export function withSaveDefaults(slug: string, recipe: LauncherInstall): Launche
     return {...recipe, fixes:{...recipe.fixes, saves}};
   }
   if (!Object.hasOwn(definitions, slug)) return recipe;
+  if (slug === "shock-troopers" && (recipe.kind !== "external" ||
+      !/^https:\/\/(?:www\.)?gog\.com\/(?:[a-z]{2}\/)?game\/shock_troopers\/?(?:[?#].*)?$/i.test(recipe.url ?? ""))) return recipe;
   if (slug.startsWith("s-t-a-l-k-e-r-")) {
     const product = "stalker_" + slug.slice("s-t-a-l-k-e-r-".length).replaceAll("-", "_");
     const match = /^https:\/\/(?:www\.)?gog\.com\/(?:[a-z]{2}\/)?game\/([^/?#]+)\/?(?:[?#].*)?$/i.exec(recipe.url ?? "");

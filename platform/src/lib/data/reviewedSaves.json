@@ -88,6 +88,12 @@
     "notice": "Classic Windows System folder only. Transfers the five tournament slots and ladder completion, including saved player names. Keeps local key bindings and preferences. Custom profiles and ambiguous installations are excluded.",
     "source": "https://github.com/Slipyx/UT99/blob/master/UTMenu/SlotWindow.uc"
   },
+  "shock-troopers": {
+    "win32": "%LOCALAPPDATA%/shocktro",
+    "files": ["UserDefault.xml"],
+    "notice": "GOG Windows version. Restoring the local Shock Troopers save also replaces settings stored in UserDefault.xml. Close the game and let Galaxy finish syncing first. Steam Cloud and platform achievements are separate.",
+    "source": "https://remote-config.gog.com/components/galaxy_client/clients/49845890570543093?component_version=2.0.45"
+  },
   "metal-slug-x": {
     "win32": "%LOCALAPPDATA%/mslugx",
     "files": [

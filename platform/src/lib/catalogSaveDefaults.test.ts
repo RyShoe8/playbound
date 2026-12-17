@@ -27,11 +27,22 @@ import { toLauncherCatalogEntry } from "./launcherInstall";
 const definitions = { ...local, ...steam };
 const recipe = { enabled: true, kind: "external" as const, steamAppId: "2990" };
 test.each(Object.keys(definitions))("%s sends valid per-platform rules to the launcher", slug => {
-  const url = slug.startsWith("s-t-a-l-k-e-r-") ? "https://www.gog.com/en/game/stalker_" + slug.slice("s-t-a-l-k-e-r-".length).replaceAll("-", "_") : undefined;
+  const url = slug === "shock-troopers" ? "https://www.gog.com/en/game/shock_troopers" : slug.startsWith("s-t-a-l-k-e-r-") ? "https://www.gog.com/en/game/stalker_" + slug.slice("s-t-a-l-k-e-r-".length).replaceAll("-", "_") : undefined;
   const launcherInstall = withSaveDefaults(slug, { ...recipe, url, steamAppId: slug === "the-elder-scrolls-v-skyrim-special-edition" ? "489830" : recipe.steamAppId, fixes: null });
   const fixes = launchFixesSchema.parse(launcherInstall.fixes);
   expect(Object.keys(fixes.saves || {}).length).toBeGreaterThan(0);
   expect(toLauncherCatalogEntry({ slug, title: slug, tagline: slug, sizeMB: 0, art: { from: '#000', to: '#fff' }, launcherInstall })?.fixes).toEqual(fixes);
+});
+
+test("Shock Troopers targets only the first Windows GOG game", () => {
+  const slug = "shock-troopers";
+  const gog = "https://www.gog.com/game/shock_troopers";
+  for (const url of [undefined, "https://store.steampowered.com/app/366270/", gog + "_2nd_squad"]) {
+    expect(withSaveDefaults(slug, {...recipe, url}).fixes).toBeUndefined();
+  }
+  const saves = withSaveDefaults(slug, {...recipe, url:gog}).fixes?.saves;
+  expect(Object.keys(saves || {})).toEqual(["win32"]);
+  expect(saves).toMatchObject({win32:{path:{directory:"%LOCALAPPDATA%/shocktro", files:["UserDefault.xml"]}}});
 });
 
 test("preserves overrides, revocations, disabled and unrelated recipes", () => {
