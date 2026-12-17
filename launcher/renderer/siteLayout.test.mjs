@@ -32,3 +32,19 @@ test('free offers use each store before filling additional cards', () => {
   assert.equal(offers.length, 4);
   assert.deepEqual(diversifyOffers([], 8), []);
 });
+
+test('fresh publication dates drive both sections with a stale or offline home feed', () => {
+  const games = [
+    {slug:'poolsim', publishedAt:'2026-12-02'},
+    {slug:'wendyquest', createdAt:'2026-11-09', publishedAt:'2026-12-17'},
+    {slug:'reticulating-splines', publishedAt:'2026-12-16'},
+    {slug:'hidden', status:'ready', publishedAt:'2026-12-19'},
+    {slug:'testing', testing:true, publishedAt:'2026-12-18'},
+    {slug:'future', releaseYear:9999, publishedAt:'2026-12-20'},
+  ];
+  for (const feed of [null, {released:['poolsim','hidden']}]) {
+    const result = homepageSelections(games, feed);
+    assert.equal(result.released[0].slug, 'wendyquest');
+    assert.deepEqual(result.newest.map(g=>g.slug), ['wendyquest','reticulating-splines','poolsim']);
+  }
+});

@@ -8,7 +8,7 @@
 import { MULTIPLAYER_ADAPTERS, getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
 import { isPartyAdapterSlug } from "@/lib/multiplayer/partyAdapterSlugs";
 import { canUseCouch } from "@/lib/multiplayer/hostModes";
-import { DEDICATED_ONLY_GAMES, getPartyHostableGame } from "@/lib/gameHost/catalog";
+import { dedicatedIntegration } from "@/lib/gameHost/catalog";
 import { PENDING_DEDICATED_GAMES } from "@/lib/dedicatedHosting/pendingGames";
 import { supportsSavedWorlds } from "@/lib/savedWorldGames";
 import { hasServerProvider } from "@/lib/servers/registry";
@@ -30,7 +30,7 @@ export const codeRegistries: RegistryLookups = {
   inPartyList: (slug) => isPartyAdapterSlug(slug),
   canUseCouch: (slug) => canUseCouch(slug),
   dedicatedServer(slug, editionSlug) {
-    const hosted = getPartyHostableGame(slug, editionSlug) ?? (Object.hasOwn(DEDICATED_ONLY_GAMES, slug) ? DEDICATED_ONLY_GAMES[slug] : null);
+    const hosted = dedicatedIntegration(slug, editionSlug);
     return hosted ? { title: hosted.title, port: hosted.defaultPort, protocol: hosted.protocol } : null;
   },
   pendingDedicated(slug) {

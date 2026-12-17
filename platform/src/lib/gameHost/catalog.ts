@@ -433,6 +433,13 @@ export function getPartyHostableGame(gameSlug: string, editionSlug?: string | nu
   return getHostableGame(gameSlug);
 }
 
+/** Same dedicated capability for Integration Status and community rotation.
+ * Party hosting deliberately covers a smaller set of installations. */
+export function dedicatedIntegration(gameSlug: string, editionSlug?: string | null) {
+  return getPartyHostableGame(gameSlug, editionSlug) ??
+    (Object.hasOwn(DEDICATED_ONLY_GAMES, gameSlug) ? DEDICATED_ONLY_GAMES[gameSlug] : null);
+}
+
 export type PartyHostedPayload = {
   enabled: boolean;
   /** False when this deployment has no game-host credentials — rooms will never start. */

@@ -2,14 +2,11 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
-import CatalogGame from "@/lib/models/CatalogGame";
-import Edition from "@/lib/models/Edition";
 import { fetchGameHostHealth } from "@/lib/gameHost/client";
 import { profileSettingsSchema, validateProfileReadiness } from "@/lib/communityHosting/profileSettings";
 import { getEffectiveEnvelope } from "@/lib/communityHosting/reconcile";
-import { normalizeStatus } from "@/lib/catalogStatus";
-import { getPartyHostableGame } from "@/lib/gameHost/catalog";
-import { editions as seedEditions } from "@/lib/data/editions";
+import { loadRotationCatalog } from "@/lib/communityHosting/loadRotationCatalog";
+import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 
 export async function PUT(req: Request, context: { params: Promise<{ key: string }> }) {
   const { session, error } = await requireAdminSession();
@@ -17,28 +14,36 @@ export async function PUT(req: Request, context: { params: Promise<{ key: string
   const { key } = await context.params;
   const normalizedKey = key.toLowerCase();
   if (!/^[a-z0-9_-]+:[a-z0-9_.-]+$/.test(normalizedKey)) return NextResponse.json({ error: "Invalid profile key" }, { status: 400 });
-  const parsed = profileSettingsSchema.safeParse(await req.json().catch(() => null));
+  const body = await req.json().catch(() => null);
+  // Removal must work even for retired recipes and legacy, unverified profiles.
+  // Never recreate a missing profile or overwrite its calibration and settings.
+  if (body?.enabled === false && Object.keys(body).length === 1) {
+    await dbConnect();
+    const result = await CommunityServerProfile.updateOne(
+      { key: normalizedKey },
+      { $set: { enabled: false, rotationEligible: false, updatedBy: session!.user.id } }
+    );
+    if (!result.matchedCount) return NextResponse.json({ error: "Profile no longer exists" }, { status: 404 });
+    return NextResponse.json({ ok: true });
+  }
+  const parsed = profileSettingsSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Invalid profile settings" }, { status: 400 });
   await dbConnect();
   const current = await CommunityServerProfile.findOne({ key: normalizedKey }).lean();
 
   const [gameSlug, editionPart] = normalizedKey.split(":");
   const editionSlug = editionPart === "base" ? null : editionPart;
-  const recipeSlug = getPartyHostableGame(gameSlug, editionSlug)?.slug || gameSlug;
-  if (gameSlug === "rimworld" && editionSlug !== "rimworld-together") return NextResponse.json({ error: "Choose the RimWorld Together multiplayer edition" }, { status: 400 });
+  let recipeSlug = profileRecipeSlug({ gameSlug, editionSlug });
   if (parsed.data.enabled) {
-    const [catalogGame, edition, health] = await Promise.all([
-      CatalogGame.findOne({ slug: gameSlug }).select("slug status published").lean(),
-      editionSlug ? Edition.findOne({ gameSlug, slug: editionSlug, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } }).select("features isDefault").lean() : Promise.resolve(null),
-      fetchGameHostHealth(),
-    ]);
-    const fallbackOriginal = gameSlug === "quake-ii-enhanced" && editionSlug === "original" && !edition
-      ? seedEditions.find((item) => item.gameSlug === gameSlug && item.slug === editionSlug) : null;
-    const chosenEdition = edition || fallbackOriginal;
-    if (!catalogGame || normalizeStatus(catalogGame) !== "published" || !health.configured || !health.health.gameStatus?.[recipeSlug]?.ready ||
-      (editionSlug && (!chosenEdition || chosenEdition.isDefault || (!chosenEdition.features?.includes("Dedicated Servers") && !current && recipeSlug === gameSlug)))) {
-      return NextResponse.json({ error: "Publish the game and verify its dedicated-server files before enabling community hosting" }, { status: 409 });
+    const health = await fetchGameHostHealth();
+    const ready = new Set(Object.entries(health.configured ? health.health.gameStatus ?? {} : {})
+      .filter(([, state]) => state.ready).map(([slug]) => slug));
+    const choices = await loadRotationCatalog(current ? [current] : [], ready);
+    const choice = choices.get(normalizedKey);
+    if (!choice?.ready) {
+      return NextResponse.json({ error: "Check the published dedicated integration and VPS readiness before enabling rotation." }, { status: 409 });
     }
+    recipeSlug = choice.recipeSlug;
   }
   const base = current ? null : await CommunityServerProfile.findOne({
     gameSlug,

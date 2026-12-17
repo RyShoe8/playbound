@@ -7,7 +7,7 @@ import type { HostingSettings } from "@/lib/communityHosting/settings";
 import type { ProfileSettings } from "@/lib/communityHosting/profileSettings";
 import InstallationUpdates from "./InstallationUpdates";
 
-type Profile = ProfileSettings & { key: string; gameSlug: string; editionSlug?: string | null; recipeSlug?: string | null; sampleCount?: number; envelope?: { cpuCores?: number; ramBytes?: number; measuredThroughPlayers?: number }; lastSampleAt?: string | null };
+type Profile = ProfileSettings & { removalOnly?: boolean; waitingFor?: string | null; key: string; gameSlug: string; editionSlug?: string | null; recipeSlug?: string | null; sampleCount?: number; envelope?: { cpuCores?: number; ramBytes?: number; measuredThroughPlayers?: number }; lastSampleAt?: string | null };
 type Server = { _id: string; name: string; gameSlug: string; editionSlug?: string | null; desiredState: string; runtimeState: string; playerCount?: number | null; maxPlayers?: number | null; bots?: number | null; playerCountCheckedAt?: string | null; decisionReason?: string | null; resources?: { available: boolean; cpuCores?: number | null; rssBytes?: number }; reservedEnvelope?: { cpuCores: number; ramBytes: number } | null };
 type Reservation = { sourceKey: string; profileKey: string; state: string; warmupAt: string };
 
@@ -38,21 +38,21 @@ function usageLabel(p: Profile): string {
 
 async function saveProfile(p: Profile, change: Partial<ProfileSettings>) {
   const next: ProfileSettings = {
-    verification: p.verification, blockedReason: p.blockedReason || null,
+    verification: p.verification === "verified" || p.verification === "blocked" ? p.verification : "testing", blockedReason: p.blockedReason || null,
     queryKind: p.queryKind, queryVerified: p.queryVerified, joinVerified: p.joinVerified,
     enabled: p.enabled, rotationEligible: p.rotationEligible, weight: p.weight ?? 1,
     minimumOnlineMinutes: p.minimumOnlineMinutes ?? null, idleMinutes: p.idleMinutes ?? null,
     cooldownMinutes: p.cooldownMinutes ?? null, ...change,
   };
   const response = await fetch(`/api/admin/connect/game-servers/community-hosting/profile/${encodeURIComponent(p.key)}`, {
-    method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(next),
+    method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(next.enabled ? next : { enabled: false }),
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.error || "Could not save");
 }
 
-/** One row: tick to make this game or edition available for community hosting. */
-function ProfileRow({ profile, label, onSaved }: { profile: Profile; label: string; onSaved: () => Promise<void> }) {
+/** Each edition can enter or leave rotation independently. */
+function ProfileRow({ profile, label, game, onSaved }: { profile: Profile; label: string; game: string; onSaved: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   async function toggle(on: boolean) {
@@ -62,20 +62,22 @@ function ProfileRow({ profile, label, onSaved }: { profile: Profile; label: stri
     finally { setBusy(false); }
   }
   const isEdition = Boolean(profile.editionSlug);
-  const supportsBots = BOT_FILL_GAMES.has(profile.recipeSlug || profile.gameSlug);
-  return <label className={`flex cursor-pointer flex-wrap items-center gap-2 py-2 ${isEdition ? "pl-4 text-xs" : ""}`}>
-    <input type="checkbox" checked={profile.enabled} disabled={busy} onChange={(e) => void toggle(e.target.checked)} />
-    <span className={isEdition ? "text-muted-foreground hover:text-foreground" : "font-normal"}>{label}</span>
-    {supportsBots && (
-      <span
-        className="inline-flex items-center gap-0.5 rounded bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400"
-        title="Supports automated bot fill (bots fill empty slots and leave as players join)"
-      >
-        🤖 bots
-      </span>
-    )}
-    <span className="ml-auto text-xs tabular-nums text-muted-foreground">{status || usageLabel(profile)}</span>
-  </label>;
+  const waiting = !profile.enabled && profile.waitingFor === "Waiting for VPS readiness";
+  const action = profile.enabled ? "Remove from rotation" : "Add to rotation";
+  return (
+    <div className={`flex flex-wrap items-center justify-between gap-2 border-t border-border/60 py-3 ${isEdition ? "pl-3" : ""}`}>
+      <div className="min-w-0 flex-1 basis-36">
+        <p className="font-medium">{label}</p>
+        <p className="text-xs text-muted-foreground">{profile.removalOnly ? "No longer eligible for automatic hosting" : profile.waitingFor || usageLabel(profile)}</p>
+      </div>
+      <button type="button" disabled={busy || waiting} onClick={() => void toggle(!profile.enabled)}
+        aria-label={(waiting ? "VPS not ready" : action) + " · " + game + " · " + label}
+        className={`rounded-lg border px-3 py-2 text-sm font-medium disabled:opacity-50 ${profile.enabled ? "border-red-400/40 text-red-300 hover:bg-red-500/10" : "border-primary/50 hover:bg-primary/15"}`}>
+        {busy ? "Saving…" : waiting ? "VPS not ready" : action}
+      </button>
+      {status && !busy && <p className="w-full text-sm text-red-300" role="alert">{status}</p>}
+    </div>
+  );
 }
 
 /** Games as cards with their editions underneath, like the nightly planner. */
@@ -83,7 +85,7 @@ function ProfileChecklist({ profiles, titles, editionNames, onSaved }: { profile
   const bySlug = new Map<string, Profile[]>();
   for (const p of profiles) bySlug.set(p.gameSlug, [...(bySlug.get(p.gameSlug) || []), p]);
   const games = [...bySlug.entries()].sort(([a], [b]) => (titles[a] || a).localeCompare(titles[b] || b));
-  if (!games.length) return <p className="text-sm text-muted-foreground">No games match your search.</p>;
+  if (!games.length) return <p className="text-sm text-muted-foreground">No games in this selection. Try another list or clear your search.</p>;
   return <div className="mt-2 grid grid-cols-1 gap-2 lg:grid-cols-2">
     {games.map(([slug, rows]) => {
       const gameHasBots = BOT_FILL_GAMES.has(slug) || rows.some((p) => BOT_FILL_GAMES.has(p.recipeSlug || p.gameSlug));
@@ -108,7 +110,7 @@ function ProfileChecklist({ profiles, titles, editionNames, onSaved }: { profile
             const bLabel = b.editionSlug ? editionNames[`${slug}:${b.editionSlug}`] || b.editionSlug : "Base game";
             return aLabel.localeCompare(bLabel);
           }).map((p) =>
-            <ProfileRow key={p.key} profile={p} label={p.editionSlug ? editionNames[`${slug}:${p.editionSlug}`] || p.editionSlug : "Base game"} onSaved={onSaved} />)}
+            <ProfileRow game={titles[slug] || slug} key={p.key} profile={p} label={p.editionSlug ? editionNames[`${slug}:${p.editionSlug}`] || p.editionSlug : "Base game"} onSaved={onSaved} />)}
         </div>
       );
     })}
@@ -123,6 +125,8 @@ export function CommunityHostingPanel() {
   const [pending, setPending] = useState("");
   const [loadError, setLoadError] = useState("");
   const request = useRef(0);
+  const [rotationList, setRotationList] = useState("In rotation");
+  const listFor = (p: Profile) => p.enabled ? "In rotation" : p.waitingFor === "Waiting for VPS readiness" ? "Waiting for VPS" : "Available to add";
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -311,11 +315,23 @@ export function CommunityHostingPanel() {
       {draft && <button className="ml-3 text-sm underline" onClick={() => setConfig(null)}>Discard changes</button>}
     </fieldset>}
     {tab !== "Community servers" && message && <p role="status" className="sticky top-2 z-10 rounded-lg border bg-secondary p-3 text-sm">{message}</p>}
-    {tab === "Game rotation" && data && <div><h3 className="font-semibold">Games for automatic hosting</h3><p className="text-xs text-muted-foreground">Usage includes headroom from settled process measurements after a five-minute warmup. Three samples are required; startup tests and unknown player counts do not establish normal usage. Unobserved player loads remain unverified.</p>
+    {tab === "Game rotation" && data && <div>
+      <h3 className="text-lg font-semibold">Game rotation</h3>
+      <p className="mt-1 text-sm text-muted-foreground">Changes save immediately. Removing a game prevents future automatic starts. To stop a running server, use Community servers.</p>
+      <div className="my-3 flex flex-wrap gap-2">
+        {["In rotation", "Available to add", "Waiting for VPS"].map(active => (
+          <button key={String(active)} type="button" aria-pressed={rotationList === active} onClick={() => setRotationList(active)}
+            className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-secondary aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+            {active} ({data.profiles.filter(p => listFor(p) === active).length})
+          </button>
+        ))}
+      </div>
+      <details className="mb-3 text-sm"><summary className="cursor-pointer">Resource estimates and calibration</summary><p className="text-xs text-muted-foreground">Usage includes headroom from settled process measurements after a five-minute warmup. Three samples are required; startup tests and unknown player counts do not establish normal usage. Unobserved player loads remain unverified.</p>
       <button type="button" disabled={calibrating} onClick={() => void recalibrate()} className="my-2 rounded-full border border-border px-3 py-1.5 text-sm disabled:opacity-50">{calibrating ? "Recalibrating…" : "Recalibrate resource estimates"}</button>
       <p className="text-xs text-muted-foreground">Archives previous estimates, removes obsolete readings, and samples existing runtimes. After calibration: at most one reading per game/edition per day, retained for 30 days. Game selections, settings, reservations, and tier limits stay intact.</p>
+      </details>
       <input type="search" aria-label="Filter rotation games" placeholder="Find a game or edition…" className="my-3 w-full rounded-lg border bg-background px-3 py-2 text-sm" value={query} onChange={e => setQuery(e.target.value)} />
-      <div className="text-sm">{data?.profiles.length ? <ProfileChecklist profiles={data.profiles.filter(p => [p.key, data.titles?.[p.gameSlug], data.editionNames?.[p.key]].join(" ").toLowerCase().includes(query.trim().toLowerCase()))} titles={data.titles || {}} editionNames={data.editionNames || {}} onSaved={load} /> : <p className="text-muted-foreground">No published catalog games with ready dedicated-server files yet.</p>}</div>
+      <div className="text-sm">{data?.profiles.length ? <ProfileChecklist profiles={data.profiles.filter(p => listFor(p) === rotationList && [p.key, data.titles?.[p.gameSlug], data.editionNames?.[p.key]].join(" ").toLowerCase().includes(query.trim().toLowerCase()))} titles={data.titles || {}} editionNames={data.editionNames || {}} onSaved={load} /> : <p className="text-muted-foreground">No published catalog games with ready dedicated-server files yet.</p>}</div>
     </div>}
     {tab === "Community servers" && data && <>
     <div><h3 className="font-semibold">Community servers</h3><div className="mt-2 space-y-1 text-sm">{data?.servers.length ? data.servers.map((s) => {
