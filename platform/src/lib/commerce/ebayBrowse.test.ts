@@ -5,6 +5,23 @@ const usd = (value: string) => ({ value, currency: "USD" });
 const ship = (value: string, shippingCostType = "FIXED") => [{ shippingCost: usd(value), shippingCostType }];
 
 describe("listingsFromBrowse", () => {
+  it("recognizes Battlefield 1942 Anthology box titles without including individual discs or expansions", () => {
+    const titles = [
+      "Battlefield 1942: World War II Anthology (PC, 2004) Video Game Set Of 4",
+      "Battlefield 1942 WWII Anthology Vintage PC Game 4-Disc Complete Set",
+      "Battlefield 1942 PC CD-ROM",
+      "Battlefield 1942 Secret Weapons of WWII PC",
+      "Battlefield 1942 WW2 Anthology PC Disc 2 Only",
+      "Battlefield 1942 World War II Anthology PC Box Only",
+      "Battlefield 1942 WWII Anthology Mac",
+    ];
+    const rows = titles.map((title, i) => ({
+      title, legacyItemId: String(100000000 + i), price: usd(String(15 - i)), shippingOptions: ship("3.50"),
+    }));
+    expect(listingsFromBrowse(rows, "Battlefield 1942 Anthology").map(row => row.title))
+      .toEqual([titles[1], titles[0]]);
+  });
+
   it("keeps the two cheapest physical PC copies, price plus shipping", () => {
     const listings = listingsFromBrowse(
       [
@@ -70,6 +87,23 @@ describe("searchEbayBrowse", () => {
     expect(search.searchParams.get("category_ids")).toBe("139973");
     expect(search.searchParams.get("filter")).toContain("buyingOptions:{FIXED_PRICE}");
     expect((calls[1].init?.headers as Record<string, string>).authorization).toBe("Bearer tok");
+  });
+
+  it("retries an empty search once using the box title and still filters the release", async () => {
+    vi.stubEnv("EBAY_CLIENT_ID", "id");
+    vi.stubEnv("EBAY_CLIENT_SECRET", "secret");
+    const queries: string[] = [];
+    const fetchImpl = vi.fn(async (input: string | URL) => {
+      const q = new URL(input).searchParams.get("q");
+      if (!q) return Response.json({ access_token: "tok" });
+      queries.push(q);
+      return Response.json({ itemSummaries: [{
+        legacyItemId: "123456789", title: queries.length === 1 ? "Battlefield 1942 PC" : "Battlefield 1942 WWII Anthology PC",
+        price: usd("14"), shippingOptions: ship("3"),
+      }] });
+    }) as unknown as typeof fetch;
+    expect(await searchEbayBrowse("Battlefield 1942 Anthology", "pc", fetchImpl)).toHaveLength(1);
+    expect(queries).toEqual(["Battlefield 1942 Anthology PC", "Battlefield 1942 World War II Anthology PC"]);
   });
 
   it("shares one failed credential exchange between platforms and retries on a later request", async () => {

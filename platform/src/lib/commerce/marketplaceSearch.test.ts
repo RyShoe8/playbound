@@ -91,6 +91,33 @@ it.each([
 ])("rejects non-base listings for %s (%s)", (game, title) => {
   expect(isPhysicalCopy(title, gameTarget(game))).toBe(false);
 });
+it.each([
+  ["Star Wars™: Jedi Knight™ II", "Jedi Outcast PC CD"],
+  ["STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™", "Star Wars KOTOR 2 PC"],
+  ["Heroes of Might and Magic III: Complete", "HOMM 3 Complete PC"],
+  ["The Elder Scrolls III: Morrowind", "TES 3 Morrowind PC"],
+  ["Deus Ex GOTY Edition", "Deus Ex Game of the Year PC"],
+  ["Villagers & Heroes", "Villagers and Heroes PC"],
+  ["Thief™ 2: The Metal Age", "Thief II PC"],
+  ["Caesar 3", "Caesar III PC"],
+  ["Final Fantasy XI", "Final Fantasy 11 PC"],
+])("matches the same release of %s under %s", (game, listing) => {
+  expect(isPhysicalCopy(listing, gameTarget(game))).toBe(true);
+});
+
+it.each([
+  ["League of Legends", "League of Legends Wild Rift PC"],
+  ["Warframe", "Warframe Mobile PC"],
+  ["The Elder Scrolls III: Morrowind", "Morrowind Bloodmoon PC"],
+  ["Star Wars™: Jedi Knight™ II", "Jedi Academy PC"],
+  ["STAR WARS™: Knights of the Old Republic", "Star Wars KOTOR II PC"],
+  ["The Elder Scrolls III: Morrowind", "Morrowind Construction Set PC"],
+  ["Deus Ex GOTY Edition", "Deus Ex Invisible War PC"],
+  ["Heroes of Might and Magic III: Complete", "HOMM 3 PC"],
+])("does not substitute a different release for %s", (game, listing) => {
+  expect(isPhysicalCopy(listing, gameTarget(game))).toBe(false);
+});
+
 it("still matches a numbered game and a base game with a split title", () => {
   expect(isPhysicalCopy("StarCraft II PC", gameTarget("StarCraft II"))).toBe(true);
   expect(isPhysicalCopy("Star Craft PC CD-ROM Blizzard 1998", gameTarget("StarCraft"))).toBe(true);

@@ -1,4 +1,4 @@
-import { gameTarget, isPhysicalCopy, type CopyPlatform, type Listing } from "./marketplaceSearch";
+import { gameTarget, marketplaceNames, isPhysicalCopy, type CopyPlatform, type Listing } from "./marketplaceSearch";
 
 /**
  * eBay's official Browse API, used for the "Physical copies · eBay" box.
@@ -92,9 +92,17 @@ export function listingsFromBrowse(items: ItemSummary[], game: string, platform:
 
 export async function searchEbayBrowse(game: string, platform: CopyPlatform = "pc", fetchImpl: typeof fetch = fetch): Promise<Listing[]> {
   const token = await appToken(fetchImpl);
+  const [primary, alternate] = marketplaceNames(game);
+  const first = await searchTitle(primary, game, platform, token, fetchImpl);
+  // One extra request at most, only on a cache miss with no usable listing.
+  if (first.length || !alternate) return first;
+  return searchTitle(alternate, game, platform, token, fetchImpl);
+}
+
+async function searchTitle(query: string, game: string, platform: CopyPlatform, token: string, fetchImpl: typeof fetch) {
   const url = new URL(`${API}/buy/browse/v1/item_summary/search`);
   url.search = new URLSearchParams({
-    q: `${game} ${platform === "mac" ? "Mac" : "PC"}`,
+    q: `${query} ${platform === "mac" ? "Mac" : "PC"}`,
     category_ids: PC_GAMES_CATEGORY,
     filter: "buyingOptions:{FIXED_PRICE},deliveryCountry:US",
     sort: "price",
