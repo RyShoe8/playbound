@@ -1,17 +1,4 @@
 {
-  "id": "catalog-review-20261216-shock-gog-opt-in",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "shock-troopers",
-      "expected": {
-        "launcherInstall.fixes": {
-          "saves": false
-        }
-      },
-      "set": {
-        "launcherInstall.fixes": null
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
