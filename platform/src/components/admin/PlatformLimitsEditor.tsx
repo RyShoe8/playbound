@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 /**
- * The two numbers that govern free parties, edited against live usage.
+ * The numbers that govern parties and Party Boost, edited against live usage.
  *
  * Usage sits beside the inputs rather than on another screen: the only way to
  * judge whether a shared budget is the right size is to see how much of it is
@@ -14,6 +14,11 @@ type Limits = {
   freePartySlotPool: number;
   maxFreePartySize: number;
   launcherAutoUpdates?: boolean;
+  partyBoostEnabled?: boolean;
+  partyBoostSeats?: number;
+  partyBoostPoolReservePercent?: number;
+  partyServerIdleMinutes?: number;
+  savedWorldRetentionDays?: number;
 };
 
 type Usage = {
@@ -92,7 +97,7 @@ export function PlatformLimitsEditor({
       <section className="space-y-5 rounded-xl border border-border bg-card p-5">
         <Field
           label="Free party seats"
-          hint="Concurrent free seats across the whole platform, shared by everyone. A subscriber's own slots are separate and stack on top of whatever is free here. Zero turns free parties off."
+          hint="Concurrent free seats across the whole platform, shared by everyone. Parties running on a hosting subscription's slots do not draw on it for the members those slots cover. Zero turns free parties off."
         >
           <input
             type="number"
@@ -113,13 +118,78 @@ export function PlatformLimitsEditor({
 
         <Field
           label="Max free party size"
-          hint="The largest a party can get without a subscription. Subscribers are limited by the slots they bought plus whatever the pool has spare."
+          hint="Base size of a party on free community hosting. Party Boost adds its seats on top when a hosting subscriber is in the party; a party on a subscription's slots uses those slots as its base instead."
         >
           <input
             type="number"
             min={2}
             value={limits.maxFreePartySize}
             onChange={(e) => set("maxFreePartySize", Number(e.target.value))}
+            className="w-40 rounded-lg border border-border bg-background px-3 py-2"
+          />
+        </Field>
+
+        <Field
+          label="Party Boost"
+          hint="Any hosting subscriber in a party adds extra seats to it. One boost per party, and one boost in use per subscription at a time (owner and admins share it). Never applies to dedicated servers."
+        >
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={limits.partyBoostEnabled === true}
+              onChange={(e) => set("partyBoostEnabled", e.target.checked)}
+            />
+            Party Boost on
+          </label>
+        </Field>
+
+        <Field label="Party Boost seats" hint="Seats one boost adds, whatever the subscriber's plan size.">
+          <input
+            type="number"
+            min={0}
+            max={64}
+            value={limits.partyBoostSeats ?? 4}
+            onChange={(e) => set("partyBoostSeats", Number(e.target.value))}
+            className="w-40 rounded-lg border border-border bg-background px-3 py-2"
+          />
+        </Field>
+
+        <Field
+          label="Free seats reserved for free players (%)"
+          hint="A new boost is refused while fewer than this share of the free pool is available. Boosts already in use are never taken back."
+        >
+          <input
+            type="number"
+            min={0}
+            max={100}
+            value={limits.partyBoostPoolReservePercent ?? 20}
+            onChange={(e) => set("partyBoostPoolReservePercent", Number(e.target.value))}
+            className="w-40 rounded-lg border border-border bg-background px-3 py-2"
+          />
+        </Field>
+
+        <Field
+          label="Empty party server shutdown (minutes)"
+          hint="A party server running on a hosting subscription's slots stops after it has been empty this long, and its slots go back to the plan."
+        >
+          <input
+            type="number"
+            min={1}
+            value={limits.partyServerIdleMinutes ?? 10}
+            onChange={(e) => set("partyServerIdleMinutes", Number(e.target.value))}
+            className="w-40 rounded-lg border border-border bg-background px-3 py-2"
+          />
+        </Field>
+
+        <Field
+          label="Delete unused saved worlds after (days)"
+          hint="Saved worlds nobody has played for this long are deleted. Players are told this when they save."
+        >
+          <input
+            type="number"
+            min={1}
+            value={limits.savedWorldRetentionDays ?? 30}
+            onChange={(e) => set("savedWorldRetentionDays", Number(e.target.value))}
             className="w-40 rounded-lg border border-border bg-background px-3 py-2"
           />
         </Field>

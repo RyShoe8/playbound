@@ -18,8 +18,9 @@ import { releasePartyHost } from "@/lib/gameHost/provision";
 import { releasePartyLan } from "@/lib/virtualLan/provision";
 import { defaultHostMode, isValidHostMode, type PartyHostMode } from "@/lib/multiplayer/hostModes";
 import { requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
-import { getPartySlotContext } from "@/lib/entitlements/pool";
-import { canSeatAnother } from "@/lib/entitlements/slots";
+import { capacitySource, getPartySlotContext } from "@/lib/entitlements/pool";
+import { baseSeats, canSeatAnother, joinNeedsBoost } from "@/lib/entitlements/slots";
+import { claimBoost, rebalanceBoost } from "@/lib/playTogether/party/boost";
 import { canJoinParty, canLeaveParty, canRemoveMember, nextLeader, derivePartyStatus } from "@/lib/playTogether/partyRules";
 import { SKIP_VOICE, acceptedFriendIds, ensureLeaderMembership, findActiveLeaderParty, isMongoDuplicateKey, leaveOtherActiveParties, releaseActiveMembership, releasePartyMemberships, reserveActiveMembership, toRuleParty } from "./people";
 import { hashPartyPassword, partyPayloadForDoc } from "./serialize";
@@ -357,10 +358,27 @@ export async function joinParty(
    * of overshoot on a soft budget is not worth a lock, and the next join is
    * refused because usage is recomputed from the parties themselves.
    */
-  const seat = canSeatAnother(
-    await getPartySlotContext({ leaderId: rp.leaderId, memberCount: rp.members.length, fresh: true })
-  );
+  const seatCtx = await getPartySlotContext({
+    leaderId: rp.leaderId,
+    memberCount: rp.members.length,
+    fresh: true,
+    party: capacitySource(doc.toObject()),
+    joiningUserId: userId,
+  });
+  const seat = canSeatAnother(seatCtx);
   if (!seat.ok) return { error: seat.reason || "Party is full", status: 403 };
+
+  /*
+   * Party Boost is claimed only when this join needs one of its seats, and in
+   * its own conditional write before the member is pushed: the push below
+   * tests the party's maxSize, which the claim raises.
+   */
+  let boostClaimed = false;
+  if (joinNeedsBoost(seatCtx) && seatCtx.boostCandidate) {
+    const claim = await claimBoost(partyId, seatCtx.boostCandidate, seatCtx.boostSeats, baseSeats(seatCtx));
+    if (!claim.ok) return { error: claim.reason, status: 403 };
+    boostClaimed = true;
+  }
 
   const now = new Date();
   const reservation = await reserveActiveMembership(userId, partyId);
@@ -413,6 +431,7 @@ export async function joinParty(
     );
     if (!joined) {
       if (reservation === "claimed") await releaseActiveMembership(userId, partyId);
+      if (boostClaimed) await rebalanceBoost(partyId);
       return {
         error:
           refreshed.status === "ended" ||
@@ -586,6 +605,8 @@ export async function leaveParty(
       userId,
       reason: "empty",
     });
+  } else {
+    await rebalanceBoost(partyId);
   }
   return { party: null, status: 200 };
 }
@@ -775,9 +796,11 @@ export async function removeMember(
   if (!updated) return { error: "Party changed while removing that member", status: 400 };
   await releaseActiveMembership(targetId, partyId);
   await setPresenceParty(targetId, { partyId: null });
+  await rebalanceBoost(partyId);
+  const afterBoost = await Party.findById(partyId);
 
   return {
-    party: await partyPayloadForDoc(updated.toObject()),
+    party: await partyPayloadForDoc((afterBoost ?? updated).toObject()),
     status: 200,
   };
 }

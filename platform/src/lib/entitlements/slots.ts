@@ -1,91 +1,108 @@
 /**
- * Party slot arithmetic.
+ * Party seat arithmetic.
  *
- * Two sources of capacity, and they stack:
+ * Every party has a base size and may get a Party Boost on top:
  *
- *   plan slots  — what a subscriber pays for. Theirs alone, always available,
- *                 never contended.
- *   free pool   — a fixed number of slots PlayBound funds for everyone. Shared
- *                 platform-wide, so how many are left depends on who else is
- *                 playing right now.
+ *   base seats   — what the party runs on. A party on free community hosting
+ *                  gets the admin's free size (8 by default). A party running
+ *                  on a hosting subscription's slots gets the slots it holds.
+ *   Party Boost  — a fixed number of extra seats (4 by default) that any
+ *                  hosting subscriber in the party adds. One boost per party,
+ *                  and one boost in use per subscription at a time.
  *
- * A host on a 4-slot plan, when 7 pool slots happen to be free, can seat 11.
- * The same host an hour later, with the pool drained, can seat 4. That is the
- * intended behaviour of a shared pool and the reason the party screen has to
- * show what is left rather than a fixed number.
+ * Seats are funded from two places. Members the party's subscription slots
+ * cover cost the community pool nothing; everyone else, boosted seats
+ * included, draws on the pool. So a full pool can still stop a party below
+ * its cap, and the screen has to show what is left rather than a fixed number.
+ *
+ * Deliberately not "plan slots plus whatever the pool has spare": that let a
+ * 4-slot plan seat dozens from free capacity. The boost is a flat number so
+ * what a subscriber can take from the pool is predictable whatever they buy.
  *
  * Pure functions, no database — the same reason partyRules.ts is pure. The
- * accounting that feeds these lives in the service layer.
+ * accounting that feeds these lives in entitlements/pool.ts.
  */
+
+/**
+ * Where this party stands with Party Boost.
+ *
+ *   off        — boosts are turned off platform-wide.
+ *   none       — nobody in the party has a hosting subscription.
+ *   available  — a subscriber is here and their plan's boost is free.
+ *   active     — this party holds a boost.
+ *   elsewhere  — every subscriber here has their plan's boost in another party.
+ *   busy       — a boost is possible but the community pool is down to the
+ *                seats reserved for free players.
+ */
+export type BoostState = "off" | "none" | "available" | "active" | "elsewhere" | "busy";
 
 /** What a party draws on, at one moment. */
 export type SlotContext = {
-  /** Slots the host's subscription grants. Zero for a free account. */
+  /**
+   * Hosting subscription slots this party runs on. Zero for a party on free
+   * community hosting, which is every party until it is started on a plan.
+   */
   planSlots: number;
   /**
    * Pool slots not currently claimed by anyone, platform-wide.
    *
-   * Already net of this party: a free host sitting in their own party is
-   * holding a pool slot, and that slot is not counted here. So a free host
-   * with seven still free can seat eight — themselves plus seven. A
-   * subscriber whose plan covers them holds no pool slot, so their four-slot
-   * plan alongside seven free seats eleven.
+   * Already net of this party: members already seated are counted in
+   * memberCount, and their pool slots are not counted here too.
    */
   poolAvailable: number;
   /** Members already in the party, including the host. */
   memberCount: number;
-  /**
-   * Cap that applies to parties on no plan.
-   *
-   * A business limit, not a safety rail — it is how large a party someone can
-   * run without paying. A host with any plan slots is not bound by it; they
-   * are bound by what they bought plus what the pool has spare.
-   */
+  /** Base size of a party on free community hosting (admin setting). */
   freeHardCap: number;
   /**
    * The largest party the schema can store, for anyone.
    *
-   * Structural, not policy: Party validates members.length against it, so
-   * promising a subscriber more would promise seats that fail to save.
+   * Structural, not policy: Party validates members.length against it.
    */
   absoluteCap: number;
+  /** Seats a Party Boost adds (admin setting, 4 by default). */
+  boostSeats?: number;
+  /** This party's boost standing. Absent reads as "off". */
+  boostState?: BoostState;
 };
 
-/**
- * The cap that actually applies to this party.
- *
- * A free host gets the smaller of the admin's free cap and what the schema
- * allows. A subscriber is not subject to the free cap at all — the point of
- * paying — so only the structural ceiling binds them.
- */
-function effectiveCap(ctx: Pick<SlotContext, "planSlots" | "freeHardCap" | "absoluteCap">): number {
-  const absolute = safe(ctx.absoluteCap);
-  if (safe(ctx.planSlots) > 0) return absolute;
-  return Math.min(safe(ctx.freeHardCap), absolute);
+function boostState(ctx: Pick<SlotContext, "boostState">): BoostState {
+  return ctx.boostState ?? "off";
+}
+
+/** Seats the party has before any boost. */
+export function baseSeats(ctx: Pick<SlotContext, "planSlots" | "freeHardCap" | "absoluteCap">): number {
+  const base = safe(ctx.planSlots) > 0 ? safe(ctx.planSlots) : safe(ctx.freeHardCap);
+  return Math.min(base, safe(ctx.absoluteCap));
+}
+
+/** Seats the boost adds right now: only when this party holds or can take one. */
+export function usableBoostSeats(ctx: Pick<SlotContext, "boostSeats" | "boostState">): number {
+  const state = boostState(ctx);
+  return state === "available" || state === "active" ? safe(ctx.boostSeats) : 0;
+}
+
+/** The cap that actually applies to this party. */
+function effectiveCap(ctx: SlotContext): number {
+  return Math.min(baseSeats(ctx) + usableBoostSeats(ctx), safe(ctx.absoluteCap));
 }
 
 /**
  * How many of a party's members are drawing on the shared pool.
  *
- * The plan covers the first `planSlots` members, host included. Everyone
- * beyond that is on the pool. A 4-slot subscriber hosting 4 people costs the
- * pool nothing; the fifth member is the first to draw on it.
+ * Subscription slots cover the first `planSlots` members, host included.
+ * Everyone beyond that is on the pool.
  */
 export function poolSlotsUsed(memberCount: number, planSlots: number): number {
   return Math.max(0, safe(memberCount) - safe(planSlots));
 }
 
-/** Plan slots this host has paid for and is not currently using. */
+/** Subscription slots this party holds and has not filled yet. */
 export function unusedPlanSlots(memberCount: number, planSlots: number): number {
   return Math.max(0, safe(planSlots) - safe(memberCount));
 }
 
-/**
- * The largest this party can be right now.
- *
- * Current members, plus the plan slots they have not filled, plus whatever the
- * pool has left. Never above the hard cap.
- */
+/** The largest this party can be right now. */
 export function partyCapacity(ctx: SlotContext): number {
   const members = safe(ctx.memberCount);
   const headroom = unusedPlanSlots(members, ctx.planSlots) + safe(ctx.poolAvailable);
@@ -98,40 +115,58 @@ export function seatsRemaining(ctx: SlotContext): number {
 }
 
 /**
+ * Whether seating one more person means taking the party's boost.
+ *
+ * True only when the party is at its base size and does not hold a boost yet.
+ * Joins call this to claim the boost in the same step as the seat, so a boost
+ * is only ever taken when someone actually needs one of its seats.
+ */
+export function joinNeedsBoost(ctx: SlotContext): boolean {
+  return boostState(ctx) === "available" && safe(ctx.memberCount) >= baseSeats(ctx);
+}
+
+/**
  * Whether one more person can join, and why not when they cannot.
  *
- * Distinguishes "the pool is empty" from "this party is at its cap", because
- * they are different problems for the person reading the message: one is
- * temporary and about everyone else, the other is about this party.
+ * The reasons are written for the person reading them: a busy pool is
+ * temporary, a boost in use elsewhere is about their plan, and a party with no
+ * subscriber in it is the one place an upsell helps.
  */
 export function canSeatAnother(ctx: SlotContext): { ok: boolean; reason?: string } {
   const members = safe(ctx.memberCount);
   const cap = effectiveCap(ctx);
+  const state = boostState(ctx);
   if (members >= cap) {
-    /*
-     * Two different dead ends. A free party at its cap can be grown by
-     * subscribing; a party at the schema ceiling cannot be grown at all, and
-     * saying "subscribe" there would be selling something that does not help.
-     */
-    return safe(ctx.planSlots) > 0
-      ? { ok: false, reason: `Parties cannot exceed ${cap} players` }
-      : { ok: false, reason: `Free parties cap at ${cap} players — subscribe for a larger party` };
+    if (members >= safe(ctx.absoluteCap)) {
+      return { ok: false, reason: `Parties cannot exceed ${safe(ctx.absoluteCap)} players` };
+    }
+    if (state === "busy") {
+      return {
+        ok: false,
+        reason:
+          "Community hosting is busy, so Party Boost can't add seats right now. Host on your PC, find a server, or try again shortly.",
+      };
+    }
+    if (state === "elsewhere") {
+      return { ok: false, reason: "Party full. Party Boost is already in use in another party on this hosting plan." };
+    }
+    if (state === "none") {
+      return {
+        ok: false,
+        reason: `Party full? Hosting subscribers can add ${safe(ctx.boostSeats)} extra player slots with Party Boost.`,
+      };
+    }
+    return { ok: false, reason: `This party is full at ${cap} players` };
   }
   if (unusedPlanSlots(members, ctx.planSlots) > 0) return { ok: true };
   if (safe(ctx.poolAvailable) > 0) return { ok: true };
   return {
     ok: false,
-    reason: "All free party slots are in use right now — try again shortly, or subscribe for slots of your own",
+    reason: "All free party slots are in use right now. Try again shortly.",
   };
 }
 
-/**
- * What the party screen shows.
- *
- * `poolAvailable` is a live platform number, so it is reported separately from
- * the host's own slots: a host whose party will not grow needs to know whether
- * that is because the pool is empty or because they have hit the cap.
- */
+/** What the party screen shows. */
 export function describeCapacity(ctx: SlotContext): {
   capacity: number;
   seatsRemaining: number;
@@ -140,21 +175,26 @@ export function describeCapacity(ctx: SlotContext): {
   poolAvailable: number;
   atHardCap: boolean;
   cap: number;
-  /** True when the free cap is what stops this party, not the schema. */
+  /** True when Party Boost would lift the cap if a subscriber were here. */
   capIsFreeLimit: boolean;
+  baseSeats: number;
+  boost: { state: BoostState; seats: number };
 } {
   const members = safe(ctx.memberCount);
   const capacity = partyCapacity(ctx);
   const fromPlan = Math.min(safe(ctx.planSlots), capacity);
+  const cap = effectiveCap(ctx);
   return {
     capacity,
     seatsRemaining: Math.max(0, capacity - members),
     fromPlan,
     fromPool: Math.max(0, capacity - fromPlan),
     poolAvailable: safe(ctx.poolAvailable),
-    atHardCap: capacity >= effectiveCap(ctx),
-    cap: effectiveCap(ctx),
-    capIsFreeLimit: safe(ctx.planSlots) === 0 && safe(ctx.freeHardCap) < safe(ctx.absoluteCap),
+    atHardCap: capacity >= cap,
+    cap,
+    capIsFreeLimit: boostState(ctx) === "none" && safe(ctx.boostSeats) > 0 && cap < safe(ctx.absoluteCap),
+    baseSeats: baseSeats(ctx),
+    boost: { state: boostState(ctx), seats: safe(ctx.boostSeats) },
   };
 }
 

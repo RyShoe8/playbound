@@ -232,8 +232,19 @@ export type PartyCapacity = {
   /** True when the cap, not the pool, is what stops it growing. */
   atHardCap: boolean;
   cap: number;
-  /** True when that cap is the free limit — i.e. subscribing would lift it. */
+  /** True when Party Boost would lift the cap if a hosting subscriber joined. */
   capIsFreeLimit: boolean;
+  /** Seats before any boost: the free size, or the subscription slots held. */
+  baseSeats: number;
+  /** Where the party's server runs when PlayBound runs one. */
+  source?: "community" | "subscription";
+  boost: {
+    state: "off" | "none" | "available" | "active" | "elsewhere" | "busy";
+    /** Seats one boost adds. */
+    seats: number;
+    /** Who added it, when active. */
+    holderUsername?: string | null;
+  };
 };
 
 export type PartyPayload = {

@@ -7,7 +7,7 @@ import { SavedWorldPicker } from "@/components/friends/SavedWorldPicker";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Users, Crown, LogOut, X, Phone, HardDriveDownload } from "lucide-react";
+import { Users, Crown, LogOut, X, Phone, HardDriveDownload, Zap } from "lucide-react";
 import { usePartyStore } from "@/stores/partyStore";
 import { computePartyActions } from "@/lib/playTogether/partyActions";
 import { PartyActionIconView, partyButtonClass, partyNoteClass } from "./partyActionStyle";
@@ -1106,35 +1106,82 @@ export function PartyView({
 }
 
 /**
- * Why this party can or cannot grow.
+ * Why this party can or cannot grow, and where Party Boost stands.
  *
- * Free seats are a platform-wide pool, so "full" here does not always mean the
- * same thing: the party may be at the free cap, or everyone else may simply be
- * playing right now. Those are different problems for the person reading it —
- * one is fixed by subscribing, the other by waiting — so they get different
- * sentences rather than a shared "Party is full".
+ * "Full" means different things: the party may be at its size, a subscriber's
+ * boost may be in use elsewhere, or everyone else may simply be playing right
+ * now. Each gets its own sentence, and a full party with no subscriber in it
+ * is the one place an invitation to subscribe actually helps.
  */
 function PartyCapacityNote({ party }: { party: PartyPayload }) {
   const cap = party.capacity;
   // Older payloads in a client store predate this field; say nothing.
   if (!cap) return null;
+  const boost = cap.boost;
+  const lines: React.ReactNode[] = [];
 
-  // Room to grow, and the header line above already says by how much.
-  if (cap.seatsRemaining > 0) return null;
-
-  if (cap.atHardCap) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        {cap.capIsFreeLimit
-          ? `Free parties cap at ${cap.cap} players — subscribe for a larger party.`
-          : `Parties cap at ${cap.cap} players.`}
+  if (cap.source === "subscription") {
+    lines.push(
+      <p key="source" className="text-xs text-muted-foreground">
+        Hosted on a PlayBound Hosting subscription · {cap.baseSeats} slots
       </p>
     );
   }
 
-  return (
-    <p className="text-xs text-amber-600 dark:text-amber-500">
-      All free party seats are in use right now — someone leaving a party frees one up.
-    </p>
-  );
+  if (boost?.state === "active") {
+    lines.push(
+      <p key="boost" className="flex items-center gap-1 text-xs font-semibold text-primary">
+        <Zap className="size-3" aria-hidden /> Party Boost active
+        <span className="font-normal text-muted-foreground">
+          · {boost.holderUsername || "A subscriber"} added {boost.seats} extra player slots
+        </span>
+      </p>
+    );
+  } else if (boost?.state === "available") {
+    lines.push(
+      <p key="boost" className="flex items-center gap-1 text-xs text-primary">
+        <Zap className="size-3" aria-hidden /> Party Boost available · {boost.seats} extra seats when you need them
+      </p>
+    );
+  }
+
+  if (cap.seatsRemaining <= 0) {
+    if (boost?.state === "busy") {
+      lines.push(
+        <p key="full" className="text-xs text-amber-600 dark:text-amber-500">
+          Community hosting is busy, so Party Boost can&apos;t add seats right now. Host on your PC, find a server, or try
+          again shortly.
+        </p>
+      );
+    } else if (boost?.state === "elsewhere") {
+      lines.push(
+        <p key="full" className="text-xs text-muted-foreground">
+          Party full. Party Boost is already in use in another party on this hosting plan.
+        </p>
+      );
+    } else if (cap.atHardCap && cap.capIsFreeLimit) {
+      lines.push(
+        <p key="full" className="text-xs text-muted-foreground">
+          Party full? Hosting subscribers can add {boost.seats} extra player slots with Party Boost.{" "}
+          <Link href="/hosting" className="font-semibold text-primary hover:underline">
+            Explore Hosting
+          </Link>
+        </p>
+      );
+    } else if (cap.atHardCap) {
+      lines.push(
+        <p key="full" className="text-xs text-muted-foreground">
+          This party is full at {cap.cap} players.
+        </p>
+      );
+    } else {
+      lines.push(
+        <p key="full" className="text-xs text-amber-600 dark:text-amber-500">
+          All free party seats are in use right now. Someone leaving a party frees one up.
+        </p>
+      );
+    }
+  }
+
+  return lines.length ? <div className="space-y-0.5">{lines}</div> : null;
 }

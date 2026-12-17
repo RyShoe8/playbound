@@ -10,7 +10,7 @@ import { serverControlAvailability } from "@/lib/serverControl/partyServer";
 import { couchCapableGameSlugs, couchOnlyGameSlugs, couchPayloadFromDoc, hostModeOptions, publicLobbyPortFor, resolvedHostMode, type PartyHostMode } from "@/lib/multiplayer/hostModes";
 import { computePartyActions } from "@/lib/playTogether/partyActions";
 import { computePartyReadiness } from "@/lib/playTogether/partyReadiness";
-import { getPartySlotContext } from "@/lib/entitlements/pool";
+import { capacitySource, getPartySlotContext } from "@/lib/entitlements/pool";
 import { describeCapacity } from "@/lib/entitlements/slots";
 import { ConfigSyncOutcome, checkConfigSync } from "./configSync";
 import { serializePublicServer } from "./connect";
@@ -77,7 +77,7 @@ export async function partyPayloadForDoc(
      * behind this is memoised per couple of seconds, so a polling screen costs
      * one aggregate, not one per tick.
      */
-    getPartySlotContext({ leaderId: String(doc.leaderId), memberCount: members.length }),
+    getPartySlotContext({ leaderId: String(doc.leaderId), memberCount: members.length, party: capacitySource(doc) }),
   ]);
   return serializeParty(doc, people, gameTitle, describeCapacity(slotCtx));
 }
@@ -113,9 +113,18 @@ function serializeParty(
   );
   const publicServer = serializePublicServer(doc.publicServer as PublicServerFields | null);
 
+  const boost = doc.boost as { userId?: unknown } | null | undefined;
+  const hostingSource = doc.hostingSource === "subscription" ? "subscription" : "community";
   return {
     id: String(doc._id),
-    capacity,
+    capacity: {
+      ...capacity,
+      source: hostingSource,
+      boost: {
+        ...capacity.boost,
+        holderUsername: boost?.userId ? nameById.get(String(boost.userId)) || "A subscriber" : null,
+      },
+    },
     leaderId,
     leaderUsername: nameById.get(leaderId) || "Player",
     name: normalizePartyName(doc.name),
@@ -413,6 +422,7 @@ export async function serializePartyDocs(
       const ctx = await getPartySlotContext({
         leaderId: String(d.leaderId),
         memberCount: ((d.members as unknown[]) || []).length,
+        party: capacitySource(d),
       });
       return serializeParty(
         d,

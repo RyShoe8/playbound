@@ -307,6 +307,34 @@ const PartySchema = new Schema(
     hosted: { type: PartyHostedSchema, default: () => ({}) },
 
     /*
+     * Where the party's server runs when PlayBound runs one: free community
+     * hosting, or a hosting subscription's own slots. `subscriptionSlots` is
+     * how many slots it holds there, which is also its base size and how many
+     * members cost the free pool nothing.
+     */
+    hostingSource: { type: String, enum: ["community", "subscription"], default: "community" },
+    subscriptionId: { type: Schema.Types.ObjectId, ref: "DedicatedSubscription", default: null },
+    subscriptionServerId: { type: Schema.Types.ObjectId, ref: "CommunityServer", default: null },
+    subscriptionSlots: { type: Number, default: 0, min: 0 },
+
+    /*
+     * Party Boost held by this party. Claimed only when a join needs one of its
+     * seats; one per subscription across live parties (index below).
+     */
+    boost: {
+      type: new Schema(
+        {
+          userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+          subscriptionId: { type: Schema.Types.ObjectId, ref: "DedicatedSubscription", required: true },
+          seats: { type: Number, required: true, min: 0 },
+          claimedAt: { type: Date, default: Date.now },
+        },
+        { _id: false }
+      ),
+      default: null,
+    },
+
+    /*
      * Persistent world this party's dedicated server runs (SavedWorld). Set
      * when a member picks a saved world at creation, or on first start for
      * games that keep saves. Keys the VPS save folder instead of partyId.
@@ -364,6 +392,18 @@ PartySchema.index(
   // Partial indexes cannot use $nin, so the open statuses are listed instead;
   // keep in step with PARTY_STATUSES.
   { unique: true, partialFilterExpression: { status: { $in: ["forming", "ready", "launching", "playing"] } } }
+);
+
+// One Party Boost in use per hosting subscription, across live parties.
+PartySchema.index(
+  { "boost.subscriptionId": 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      "boost.subscriptionId": { $type: "objectId" },
+      status: { $in: ["forming", "ready", "launching", "playing"] },
+    },
+  }
 );
 
 // Event-linked parties (4K).
@@ -437,6 +477,16 @@ export type PartyDoc = {
     cleanedAt?: Date | null;
     relocatedAt?: Date | null;
   };
+  hostingSource?: "community" | "subscription";
+  subscriptionId?: Types.ObjectId | null;
+  subscriptionServerId?: Types.ObjectId | null;
+  subscriptionSlots?: number;
+  boost?: {
+    userId: Types.ObjectId;
+    subscriptionId: Types.ObjectId;
+    seats: number;
+    claimedAt?: Date;
+  } | null;
   hosted?: {
     roomId?: string | null;
     status?: string;
