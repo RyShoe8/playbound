@@ -6,6 +6,9 @@ import { customerServerView } from "@/lib/dedicatedHosting/view";
 import { sharedServers } from "@/lib/dedicatedHosting/servers";
 import DedicatedCapacityHold from "@/lib/models/DedicatedCapacityHold";
 import { listManagedHostRooms } from "@/lib/gameHost/client";
+import Party from "@/lib/models/Party";
+import User from "@/lib/models/User";
+import { getPlatformLimits, LIVE_STATUSES } from "@/lib/entitlements/pool";
 
 /** GET /api/hosting/me — the signed-in customer's PlayBound Dedicated plan and saved servers. */
 export async function GET(req: Request) {
@@ -20,6 +23,7 @@ export async function GET(req: Request) {
     DedicatedCapacityHold.findOne({ planChangeSubscriptionId: sub._id, state: "held" }).select({ toSlots: 1 }).lean(),
   ]);
   const region = tier.regions.find((r) => r.key === sub.regionKey);
+  const { parties, boost } = await planPartyUsage(String(sub._id));
   const serverViews = servers.map(customerServerView);
   if (serverViews.some((server) => server.online && server.runtimeState === "pending")) {
     const agent = await listManagedHostRooms();
@@ -62,7 +66,57 @@ export async function GET(req: Request) {
       games,
       servers: serverViews,
       shared: sharedView,
+      parties,
+      boost,
     },
     { headers: { "cache-control": "no-store" } }
   );
+}
+
+/**
+ * Parties holding this plan's slots, and where its one Party Boost is.
+ * Shown beside the servers so the slot bar adds up.
+ */
+async function planPartyUsage(subscriptionId: string) {
+  const [limits, live] = await Promise.all([
+    getPlatformLimits(),
+    Party.find({
+      status: { $in: LIVE_STATUSES },
+      $or: [{ subscriptionId, subscriptionSlots: { $gt: 0 } }, { "boost.subscriptionId": subscriptionId }],
+    })
+      .select({ name: 1, gameSlug: 1, subscriptionSlots: 1, subscriptionId: 1, boost: 1, members: 1, leaderId: 1 })
+      .lean() as Promise<Array<Record<string, unknown>>>,
+  ]);
+  const userIds = new Set<string>();
+  for (const p of live) {
+    userIds.add(String(p.leaderId));
+    const b = p.boost as { userId?: unknown } | null;
+    if (b?.userId) userIds.add(String(b.userId));
+  }
+  const users = await User.find({ _id: { $in: [...userIds] } }).select({ username: 1 }).lean();
+  const nameOf = new Map(users.map((u) => [String(u._id), String((u as { username?: string }).username || "Player")]));
+  const parties = live
+    .filter((p) => String(p.subscriptionId) === subscriptionId && Number(p.subscriptionSlots) > 0)
+    .map((p) => ({
+      id: String(p._id),
+      name: typeof p.name === "string" && p.name ? p.name : `${nameOf.get(String(p.leaderId)) || "Player"}'s party`,
+      gameSlug: (p.gameSlug as string) || null,
+      slots: Number(p.subscriptionSlots) || 0,
+      members: Array.isArray(p.members) ? p.members.length : 0,
+    }));
+  const boosting = live.find((p) => String((p.boost as { subscriptionId?: unknown } | null)?.subscriptionId) === subscriptionId);
+  const boostUser = (boosting?.boost as { userId?: unknown } | undefined)?.userId;
+  return {
+    parties,
+    boost: {
+      enabled: limits.partyBoostEnabled,
+      seats: limits.partyBoostSeats,
+      inUse: boosting
+        ? {
+            partyId: String(boosting._id),
+            holderUsername: boostUser ? nameOf.get(String(boostUser)) || "Player" : "Player",
+          }
+        : null,
+    },
+  };
 }

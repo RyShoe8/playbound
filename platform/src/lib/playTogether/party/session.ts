@@ -1,4 +1,5 @@
 /** Joining, leaving, launching and ending the game session. */
+import { releasePartySlots } from "@/lib/dedicatedHosting/entitlement";
 import dbConnect from "@/lib/db";
 import Party from "@/lib/models/Party";
 import Presence from "@/lib/models/Presence";
@@ -288,6 +289,7 @@ export async function endParty(
   await releasePartyHost(doc);
   await releasePartyLan(doc);
   await doc.save();
+  await releasePartySlots(partyId).catch((err) => console.warn(`[party] slot release for ${partyId}:`, err instanceof Error ? err.message : err));
   await releasePartyMemberships(partyId);
   await clearPresenceForParty(String(doc._id));
   await cleanupPartyDiscordVoice(doc);

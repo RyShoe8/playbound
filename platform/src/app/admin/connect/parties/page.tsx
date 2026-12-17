@@ -53,10 +53,10 @@ export default async function ConnectPartiesPage() {
         <div>
           <h2 className="text-xl font-bold tracking-tight">Free slot limits</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Free party seats are a shared pool: every member a subscriber&apos;s own plan does not
-            cover draws on it, so how many are free depends on who is playing right now.
-            Subscription slots stack on top of whatever is available. A dedicated party room
-            follows these roster limits; the pool counts people, not VPS processes.
+            Free party seats are a shared pool: every member a hosting subscription&apos;s slots do
+            not cover draws on it, so how many are free depends on who is playing right now.
+            Party Boost adds a fixed number of seats when a subscriber is in the party. A dedicated
+            party room follows these roster limits; the pool counts people, not VPS processes.
           </p>
         </div>
         <PlatformLimitsEditor
@@ -64,6 +64,10 @@ export default async function ConnectPartiesPage() {
             freePartySlotPool: limits.freePartySlotPool,
             maxFreePartySize: limits.maxFreePartySize,
             launcherAutoUpdates: limits.launcherAutoUpdates,
+            partyBoostEnabled: limits.partyBoostEnabled,
+            partyBoostSeats: limits.partyBoostSeats,
+            partyBoostPoolReservePercent: limits.partyBoostPoolReservePercent,
+            savedWorldRetentionDays: limits.savedWorldRetentionDays,
           }}
           initialUsage={usage}
         />

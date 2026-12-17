@@ -256,6 +256,35 @@ export async function setPartySavedWorld(
 }
 
 /**
+ * Opt a party on a hosting plan into keeping its world.
+ *
+ * Leader-only, before launch: the room is started on the saved world or not
+ * at all, so changing it mid-game would split the save. Worlds nobody plays
+ * for the retention window are deleted; the screen says so when this is on.
+ */
+export async function setPartyKeepWorld(
+  partyId: string,
+  leaderId: string,
+  keep: boolean
+): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
+  const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can choose whether to save the world");
+  if ("error" in loaded) return loaded;
+  const doc = loaded.doc;
+  if (!supportsSavedWorlds(String(doc.gameSlug || ""))) {
+    return { error: "This game does not keep saved worlds", status: 400 };
+  }
+  if (doc.status === "playing" || doc.status === "launching") {
+    return { error: "Choose whether to save the world before you start the game", status: 400 };
+  }
+  if (Boolean(doc.keepWorld) !== keep) {
+    doc.keepWorld = keep;
+    doc.lastActivity = new Date();
+    await doc.save();
+  }
+  return { party: await partyPayloadForDoc(doc.toObject()), status: 200 };
+}
+
+/**
  * Pick a community dedicated server for a party on public host mode.
  *
  * Leader-only. Refused while playing so members are not sent to a different

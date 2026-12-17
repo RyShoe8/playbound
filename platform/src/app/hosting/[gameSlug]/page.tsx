@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check } from "lucide-react";
+import { Check, Network, Server, Users, Zap } from "lucide-react";
+import { GameArt } from "@/components/GameArt";
+import { loadHostingMarketing } from "@/lib/dedicatedHosting/marketing";
+import { hostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
+import { HostingGameTile } from "@/components/hosting/HostingGameTile";
 import { pageMetadata } from "@/lib/seo";
 import { getGame } from "@/lib/catalog";
 import { allowedSlotSizes, type HostingTierKey } from "@/lib/dedicatedHosting/tier";
@@ -63,24 +67,75 @@ export default async function GameHostingPage({ params }: Props) {
   const others = publicGames(tier).filter((g) => g.gameSlug !== gameSlug);
   const exampleSize = Math.min(4, sizes.at(-1) || 4);
 
+  const marketing = await loadHostingMarketing();
+  const connect = marketing.connectGames.find((g) => g.slug === gameSlug) || null;
+  const boost = marketing.boost;
+  const maxPlayers = catalog?.maxPlayers && catalog.maxPlayers > 0 ? catalog.maxPlayers : null;
+  const groupSize = Math.min(maxPlayers ?? 12, 12);
+  const related = others.slice(0, 5);
+  const art = await hostingGameArt([gameSlug, ...related.map((g) => g.gameSlug)]);
+  const heroArt = art[gameSlug];
+  const ways = [
+    { icon: Server, title: "Always-on server", text: `A ${game.title} server that runs all week on your slots, with backups, settings and admin tools.` },
+    { icon: Users, title: "Party server", text: `Start a ${game.title} party on your spare slots. It runs while you play and hands the slots back when you're done.` },
+    ...(boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add ${boost.seats} seats to any ${game.title} party you join, even when every slot is busy.` }] : []),
+  ];
+  const slotsNeeded = Math.ceil(groupSize / 4) * 4;
+  const withBoost = boost.enabled ? Math.max(4, Math.ceil(Math.max(0, groupSize - boost.seats) / 4) * 4) : null;
+
   return (
-    <div className="mx-auto max-w-4xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
-      <section className="space-y-4">
-        <p className="text-sm font-semibold tracking-wide text-primary uppercase">Included with PlayBound Dedicated {planName(tierKey)}</p>
-        <h1 className="text-4xl font-bold tracking-tight">{game.title} Server Hosting</h1>
-        <p className="max-w-2xl text-lg text-muted-foreground">
-          Use your slots for {game.title} today and switch them to another supported game tomorrow. No config files, no FTP,
-          no command line — set it up and manage it from PlayBound.
-        </p>
-        {catalog?.tagline ? <p className="max-w-2xl text-sm text-muted-foreground">{catalog.tagline}</p> : null}
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Link href={`/hosting/${tierKey}`} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
-            {tierKey === "basic" && cheapest ? `See Basic — from $${(cheapest.priceCents / 100).toFixed(2)}/month` : `Explore ${planName(tierKey)} plan`}
-          </Link>
-          {catalog ? <Link href={`/games/${gameSlug}`} className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-secondary">
-            About {game.title}
-          </Link> : null}
+    <div className="mx-auto max-w-5xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden rounded-3xl border border-border bg-card">
+        <div className="absolute inset-0" aria-hidden>
+          <GameArt game={{ art: heroArt?.art || { from: "#1e293b", to: "#0f172a", icon: "Gamepad2" }, coverImage: heroArt?.coverImage || catalog?.coverImage, title: game.title, status: "published" }} showTitle={false} iconSize="lg" className="h-full w-full" />
+          <div className="absolute inset-0 bg-gradient-to-r from-card via-card/85 to-card/30" />
         </div>
+        <div className="relative max-w-2xl space-y-4 p-8 sm:p-12">
+          <p className="text-sm font-semibold tracking-wide text-primary uppercase">Included with PlayBound Hosting {planName(tierKey)}</p>
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{game.title} Server Hosting</h1>
+          <p className="text-lg text-muted-foreground">
+            Run {game.title} all week, spin up a private party tonight, and switch your slots to another game tomorrow. No config files, no FTP, no command line.
+          </p>
+          {catalog?.tagline ? <p className="text-sm text-muted-foreground">{catalog.tagline}</p> : null}
+          {connect ? (
+            <p className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">
+              <Network className="size-3.5" aria-hidden /> {connect.origin === "lan" ? "LAN-only game" : "Couch co-op game"} · online with PlayBound Connect
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link href={`/hosting/${tierKey}`} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+              {tierKey === "basic" && cheapest ? `See Basic · from $${(cheapest.priceCents / 100).toFixed(2)}/month` : `Explore ${planName(tierKey)} plan`}
+            </Link>
+            <Link href="/friends" className="rounded-lg border border-border bg-card/70 px-4 py-2 text-sm font-semibold hover:bg-secondary">
+              Start a {game.title} party
+            </Link>
+            {catalog ? <Link href={`/games/${gameSlug}`} className="rounded-lg border border-border bg-card/70 px-4 py-2 text-sm font-medium hover:bg-secondary">
+              About {game.title}
+            </Link> : null}
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold">Host {game.title} {ways.length === 3 ? "three" : "two"} ways</h2>
+        <div className={`grid gap-4 ${ways.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+          {ways.map(({ icon: Icon, title, text }) => (
+            <article key={title} className="rounded-2xl border border-border bg-card p-5">
+              <Icon className="size-5 text-primary" aria-hidden />
+              <h3 className="mt-3 font-bold">{title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/10 to-card p-6">
+        <h2 className="text-lg font-bold">How many slots for your group?</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {`A ${groupSize}-player ${game.title} night needs ${slotsNeeded} slots`}
+          {withBoost != null && withBoost < slotsNeeded ? `, or ${withBoost} plus Party Boost` : ""}
+          {maxPlayers ? `. ${game.title} supports up to ${maxPlayers} players.` : "."}
+        </p>
       </section>
 
       <section className="grid gap-6 sm:grid-cols-2">
@@ -101,29 +156,27 @@ export default async function GameHostingPage({ params }: Props) {
               <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Change maps{profile.maps.rotation ? " and set a rotation" : ""} while people play</li>
             ) : null}
             <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Listed in PlayBound Multiplayer with one-click join</li>
-            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Invite admins and moderators</li>
+            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Up to 3 admins on your plan</li>
           </ul>
         </div>
         <div className="space-y-3 rounded-xl border border-border bg-card p-5">
           <h2 className="font-semibold">How slots work</h2>
           <p className="text-sm text-muted-foreground">
-            {`A plan is a pool of player slots. A ${exampleSize}-player ${game.title} server uses ${exampleSize} of them while it runs, and none while it's stopped. Run several servers at once, or stop this one and start a different game with the same slots — no charge for switching, and your stopped servers keep their settings.`}
+            {`A plan is a pool of player slots. A ${exampleSize}-player ${game.title} server uses ${exampleSize} of them while it runs, and none while it's stopped. A party on your plan holds its slots only while it runs. Run several at once, or switch the same slots to a different game with no charge for switching.`}
           </p>
+          <p className="text-sm text-muted-foreground">Friends never need a subscription to join you.</p>
         </div>
       </section>
 
-      {others.length ? (
+      {related.length ? (
         <section className="space-y-3">
-          <h2 className="text-xl font-bold">Also included</h2>
-          <ul className="flex flex-wrap gap-2 text-sm">
-            {others.map((g) => (
-              <li key={g.gameSlug}>
-                <Link href={`/hosting/${g.gameSlug}`} className="inline-flex rounded-full border border-border px-3 py-1 hover:bg-secondary">
-                  {g.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <h2 className="text-xl font-bold">Groups who host this also play</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {related.map((g) => <HostingGameTile key={g.gameSlug} game={g} art={art[g.gameSlug]} />)}
+          </div>
+          {others.length > related.length ? (
+            <Link href="/hosting" className="inline-flex text-sm font-semibold text-primary hover:underline">See all {others.length + 1} hostable games</Link>
+          ) : null}
         </section>
       ) : null}
     </div>

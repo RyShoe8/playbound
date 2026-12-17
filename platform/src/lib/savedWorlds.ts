@@ -40,6 +40,7 @@ export async function resolvePartyWorld(party: {
   leaderId?: unknown;
   savedWorldId?: unknown;
   members?: Array<{ userId: unknown }>;
+  hostingSource?: string | null;
 }): Promise<string | null> {
   const gameSlug = String(party.gameSlug || "");
   if (!supportsSavedWorlds(gameSlug) || !party.leaderId) return null;
@@ -60,6 +61,7 @@ export async function resolvePartyWorld(party: {
     createdBy: new Types.ObjectId(String(party.leaderId)),
     memberIds,
     lastPlayedAt: now,
+    expiresWhenUnused: party.hostingSource === "subscription",
   });
   return String(created._id);
 }
@@ -79,4 +81,21 @@ export async function discardUnplayedPartyWorld(
   if (!world?.createdAt || new Date(world.createdAt) < new Date(party.createdAt)) return;
   if (!(world.memberIds || []).every((id) => memberSet.has(String(id)))) return;
   await SavedWorld.deleteOne({ _id: world._id });
+}
+
+/**
+ * Delete opt-in hosting-plan worlds nobody has played for `retentionDays`.
+ *
+ * Only worlds marked `expiresWhenUnused` — the ones players were told about
+ * when they saved. Removes the world from every picker; the game host's save
+ * folder for it is left in place until the agent gains a delete call.
+ */
+export async function deleteUnusedSavedWorlds(retentionDays: number, now = new Date()): Promise<number> {
+  const days = Math.max(1, Math.floor(Number(retentionDays) || 0));
+  const cutoff = new Date(now.getTime() - days * 24 * 3600 * 1000);
+  const res = await SavedWorld.deleteMany({
+    expiresWhenUnused: true,
+    $or: [{ lastPlayedAt: { $lt: cutoff } }, { lastPlayedAt: null, createdAt: { $lt: cutoff } }],
+  });
+  return res.deletedCount || 0;
 }

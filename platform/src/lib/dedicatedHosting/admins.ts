@@ -6,7 +6,7 @@ import User from "@/lib/models/User";
 import { sendMail } from "@/lib/mailer";
 import { SITE_URL } from "@/lib/site";
 
-const MAX_ADMINS = 20;
+const MAX_ADMINS = 3;
 const INVITE_DAYS = 14;
 const fail = (error: string, status: 400 | 403 | 404 | 409 | 429 = 400) => ({ error, status });
 
@@ -56,7 +56,7 @@ export async function addHostingAdmin(ownerId: string, input: { username?: strin
   const sub = await ownedSubscription(ownerId);
   if (!sub) return fail("Hosting subscription not found", 404);
   const count = (sub.admins || []).length;
-  if (count >= MAX_ADMINS) return fail("This plan already has 20 administrators", 409);
+  if (count >= MAX_ADMINS) return fail("This plan already has 3 administrators", 409);
   if (input.username) {
     const user = await User.findOne({ usernameNormalized: input.username.trim().toLowerCase(), emailVerified: true, disabled: { $ne: true } }).select({ _id: 1 }).lean();
     if (!user) return fail("No verified PlayBound user with that name", 404);

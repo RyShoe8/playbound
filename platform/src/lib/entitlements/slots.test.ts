@@ -2,293 +2,199 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  baseSeats,
   canSeatAnother,
   describeCapacity,
+  joinNeedsBoost,
   partyCapacity,
   poolSlotsUsed,
   seatsRemaining,
   unusedPlanSlots,
+  type SlotContext,
 } from "@/lib/entitlements/slots";
+import { poolAtBoostReserve } from "@/lib/entitlements/pool";
 
 /**
- * The rules a shared pool implies, pinned before anything depends on them.
+ * Party seats: a base size plus a flat Party Boost.
  *
- * The one worked example given: a host on a 4-slot plan, with 7 pool slots
- * free, can seat 11. Everything else here follows from that plus the fact that
- * the pool is shared — so the same host can seat fewer later, through no
- * change of their own.
+ * Base is the free party size on community hosting, or the subscription
+ * slots a party runs on. A hosting subscriber in the party adds 4 seats,
+ * whatever their plan size. Seats outside the subscription draw on the shared
+ * free pool, so a busy pool can still stop a party short of its cap.
  */
 
-const HARD_CAP = 20;
-const ctx = (over: Partial<Parameters<typeof partyCapacity>[0]> = {}) => ({
+const ctx = (over: Partial<SlotContext> = {}): SlotContext => ({
   planSlots: 0,
-  poolAvailable: 0,
+  poolAvailable: 100,
   memberCount: 1,
-  // The free cap and the schema ceiling start equal, so existing cases read
-  // the same as before; the tests that care set them apart deliberately.
-  freeHardCap: HARD_CAP,
-  absoluteCap: HARD_CAP,
+  freeHardCap: 8,
+  absoluteCap: 500,
+  boostSeats: 4,
+  boostState: "off",
   ...over,
 });
 
-describe("the worked example", () => {
-  it("a 4-slot plan with 7 pool slots free seats 11", () => {
-    const c = ctx({ planSlots: 4, poolAvailable: 7, memberCount: 1 });
-    expect(partyCapacity(c)).toBe(11);
+describe("the table from the plan", () => {
+  it.each([
+    ["community hosting", 0, 8, 12],
+    ["4 subscription slots", 4, 4, 8],
+    ["8 subscription slots", 8, 8, 12],
+    ["16 subscription slots", 16, 16, 20],
+  ])("%s: base %#", (_label, planSlots, base, boosted) => {
+    expect(describeCapacity(ctx({ planSlots })).cap).toBe(base);
+    expect(describeCapacity(ctx({ planSlots, boostState: "available" })).cap).toBe(boosted);
+    expect(describeCapacity(ctx({ planSlots, boostState: "active" })).cap).toBe(boosted);
   });
 
-  it("the same host seats 4 when the pool is empty", () => {
-    // The point of a shared pool: capacity moves without the host doing
-    // anything. Their own plan is the floor.
-    const c = ctx({ planSlots: 4, poolAvailable: 0, memberCount: 1 });
-    expect(partyCapacity(c)).toBe(4);
+  it("the boost is the same 4 seats whatever the plan size", () => {
+    expect(describeCapacity(ctx({ planSlots: 32, boostState: "active" })).cap).toBe(36);
   });
 
-  it("a free account with 7 still free seats 8 — themselves plus seven", () => {
-    /*
-     * poolAvailable is net of this party. A free host is already holding a
-     * pool slot, so seven more free means eight in total. The subscriber case
-     * differs because their plan covers them and they hold no pool slot.
-     */
-    expect(partyCapacity(ctx({ planSlots: 0, poolAvailable: 7, memberCount: 1 }))).toBe(8);
+  it("free pool on top of plan slots is not a thing any more", () => {
+    // The old rule let a 4-slot plan with 16 free pool seats seat 20.
+    expect(partyCapacity(ctx({ planSlots: 4, poolAvailable: 16 }))).toBe(4);
+    expect(partyCapacity(ctx({ planSlots: 4, poolAvailable: 16, boostState: "active" }))).toBe(8);
   });
+});
 
-  it("a free account seats nobody new when the pool is dry", () => {
-    const c = ctx({ planSlots: 0, poolAvailable: 0, memberCount: 1 });
-    expect(partyCapacity(c)).toBe(1);
-    expect(seatsRemaining(c)).toBe(0);
+describe("boost states that add no seats", () => {
+  it.each(["off", "none", "elsewhere", "busy"] as const)("%s keeps the base size", (boostState) => {
+    expect(describeCapacity(ctx({ boostState })).cap).toBe(8);
   });
 });
 
 describe("what a party costs the pool", () => {
-  it("requires a pool or plan seat for the leader who opens a party", () => {
-    expect(canSeatAnother(ctx({ memberCount: 0, planSlots: 0, poolAvailable: 0 })).ok).toBe(false);
-    expect(canSeatAnother(ctx({ memberCount: 0, planSlots: 0, poolAvailable: 1 })).ok).toBe(true);
-    expect(canSeatAnother(ctx({ memberCount: 0, planSlots: 1, poolAvailable: 0 })).ok).toBe(true);
-  });
-  it("the plan covers the first members, host included", () => {
-    // A 4-slot subscriber hosting four people costs the pool nothing.
+  it("subscription slots cover the first members, host included", () => {
     expect(poolSlotsUsed(4, 4)).toBe(0);
-    expect(poolSlotsUsed(3, 4)).toBe(0);
-  });
-
-  it("the member after the plan runs out is the first on the pool", () => {
     expect(poolSlotsUsed(5, 4)).toBe(1);
-    expect(poolSlotsUsed(11, 4)).toBe(7);
   });
 
-  it("a free account draws on the pool from its first member", () => {
-    expect(poolSlotsUsed(1, 0)).toBe(1);
-    expect(poolSlotsUsed(8, 0)).toBe(8);
+  it("a community party draws on the pool from its first member", () => {
+    expect(poolSlotsUsed(3, 0)).toBe(3);
   });
 
-  it("unused plan slots are reported, so a host is not charged for them", () => {
+  it("unused subscription slots are reported", () => {
     expect(unusedPlanSlots(1, 4)).toBe(3);
-    expect(unusedPlanSlots(4, 4)).toBe(0);
-    expect(unusedPlanSlots(9, 4)).toBe(0);
+    expect(unusedPlanSlots(6, 4)).toBe(0);
+  });
+
+  it("a dry pool stops a community party short of its cap", () => {
+    const c = ctx({ memberCount: 3, poolAvailable: 2 });
+    expect(partyCapacity(c)).toBe(5);
+    expect(seatsRemaining(c)).toBe(2);
+  });
+
+  it("subscription seats still fill with a dry pool, boosted seats do not", () => {
+    const c = ctx({ planSlots: 8, memberCount: 3, poolAvailable: 0, boostState: "active" });
+    expect(partyCapacity(c)).toBe(8);
   });
 });
 
-describe("capacity as the party fills", () => {
-  it("plan seats are used before pool seats", () => {
-    /*
-     * A subscriber's own slots cost nobody anything, so they should be spent
-     * first — otherwise a subscriber drains shared capacity while their paid
-     * slots sit idle.
-     */
-    const c = ctx({ planSlots: 4, poolAvailable: 7, memberCount: 3 });
-    expect(poolSlotsUsed(3, 4)).toBe(0);
-    expect(partyCapacity(c)).toBe(11);
+describe("claiming the boost", () => {
+  it("is needed only when the party is at its base size", () => {
+    expect(joinNeedsBoost(ctx({ memberCount: 7, boostState: "available" }))).toBe(false);
+    expect(joinNeedsBoost(ctx({ memberCount: 8, boostState: "available" }))).toBe(true);
   });
 
-  it("capacity holds steady as the plan fills, then tracks the pool", () => {
-    for (const members of [1, 2, 3, 4]) {
-      expect(partyCapacity(ctx({ planSlots: 4, poolAvailable: 7, memberCount: members }))).toBe(11);
-    }
+  it("is not claimed twice", () => {
+    expect(joinNeedsBoost(ctx({ memberCount: 9, boostState: "active" }))).toBe(false);
   });
 
-  it("a party already over its plan still sees the pool's remainder", () => {
-    // Six members on a 4-slot plan: two are on the pool already, and three
-    // more are free, so eleven is still reachable.
-    const c = ctx({ planSlots: 4, poolAvailable: 5, memberCount: 6 });
-    expect(partyCapacity(c)).toBe(11);
-    expect(seatsRemaining(c)).toBe(5);
-  });
-});
-
-describe("the hard cap", () => {
-  it("no amount of plan or pool exceeds it", () => {
-    expect(partyCapacity(ctx({ planSlots: 50, poolAvailable: 50, memberCount: 1 }))).toBe(HARD_CAP);
+  it("is never needed without a subscriber", () => {
+    expect(joinNeedsBoost(ctx({ memberCount: 8, boostState: "none" }))).toBe(false);
   });
 
-  it("is reported distinctly from an empty pool", () => {
-    /*
-     * Two different problems for the reader: one is about everyone else and
-     * will pass, the other is about this party and will not.
-     */
-    const capped = canSeatAnother(ctx({ planSlots: 40, poolAvailable: 40, memberCount: HARD_CAP }));
-    expect(capped.ok).toBe(false);
-    expect(capped.reason).toMatch(/cannot exceed 20/);
-
-    const drained = canSeatAnother(ctx({ planSlots: 0, poolAvailable: 0, memberCount: 3 }));
-    expect(drained.ok).toBe(false);
-    expect(drained.reason).toMatch(/free party slots are in use/);
-  });
-});
-
-describe("the free cap binds free parties only", () => {
-  /*
-   * It is a business limit, not a safety rail: how large a party someone can
-   * run without paying. A subscriber is bound by what they bought plus what
-   * the pool has spare, and by the schema — never by this.
-   */
-  const FREE_CAP = 6;
-  const free = (over = {}) => ctx({ freeHardCap: FREE_CAP, absoluteCap: HARD_CAP, ...over });
-
-  it("stops a free party at the free cap even with pool to spare", () => {
-    expect(partyCapacity(free({ planSlots: 0, poolAvailable: 50, memberCount: 1 }))).toBe(FREE_CAP);
-  });
-
-  it("does not stop a subscriber at the free cap", () => {
-    // Four plan slots and plenty of pool: the free cap of six is irrelevant.
-    expect(partyCapacity(free({ planSlots: 4, poolAvailable: 50, memberCount: 1 }))).toBe(HARD_CAP);
-  });
-
-  it("even one plan slot lifts the free cap", () => {
-    // The distinction is paying at all, not how much.
-    expect(partyCapacity(free({ planSlots: 1, poolAvailable: 50, memberCount: 1 }))).toBe(HARD_CAP);
-  });
-
-  it("the schema ceiling still binds a subscriber", () => {
-    /*
-     * Party validates members.length against it, so promising more would
-     * promise seats that fail to save. Raising it is a schema change.
-     */
-    expect(partyCapacity(free({ planSlots: 500, poolAvailable: 500, memberCount: 1 }))).toBe(HARD_CAP);
-  });
-
-  it("a free cap above the schema ceiling cannot raise it", () => {
-    const c = ctx({ planSlots: 0, poolAvailable: 99, memberCount: 1, freeHardCap: 100, absoluteCap: 20 });
-    expect(partyCapacity(c)).toBe(20);
-  });
-
-  it("tells a free host that subscribing helps, and a subscriber that it does not", () => {
-    const freeAtCap = canSeatAnother(free({ planSlots: 0, poolAvailable: 50, memberCount: FREE_CAP }));
-    expect(freeAtCap.ok).toBe(false);
-    expect(freeAtCap.reason).toMatch(/subscribe for a larger party/);
-
-    const subAtCeiling = canSeatAnother(free({ planSlots: 4, poolAvailable: 50, memberCount: HARD_CAP }));
-    expect(subAtCeiling.ok).toBe(false);
-    expect(subAtCeiling.reason).not.toMatch(/subscribe/);
-  });
-
-  it("the screen can tell which limit is stopping the party", () => {
-    const freeSide = describeCapacity(free({ planSlots: 0, poolAvailable: 50, memberCount: 2 }));
-    expect(freeSide.cap).toBe(FREE_CAP);
-    expect(freeSide.capIsFreeLimit).toBe(true);
-
-    const paidSide = describeCapacity(free({ planSlots: 4, poolAvailable: 50, memberCount: 2 }));
-    expect(paidSide.cap).toBe(HARD_CAP);
-    expect(paidSide.capIsFreeLimit).toBe(false);
+  it("base size follows subscription slots", () => {
+    expect(baseSeats(ctx({ planSlots: 12 }))).toBe(12);
+    expect(baseSeats(ctx({ planSlots: 0 }))).toBe(8);
   });
 });
 
 describe("seating one more", () => {
-  it("allows it from an unused plan slot even with a dry pool", () => {
-    expect(canSeatAnother(ctx({ planSlots: 4, poolAvailable: 0, memberCount: 2 })).ok).toBe(true);
+  it("allows the ninth player when a boost is available", () => {
+    expect(canSeatAnother(ctx({ memberCount: 8, boostState: "available" })).ok).toBe(true);
   });
 
-  it("allows it from the pool once the plan is spent", () => {
-    expect(canSeatAnother(ctx({ planSlots: 4, poolAvailable: 1, memberCount: 4 })).ok).toBe(true);
+  it("refuses at 12 even with a boost", () => {
+    const r = canSeatAnother(ctx({ memberCount: 12, boostState: "active" }));
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/full at 12/);
   });
 
-  it("refuses when plan is spent and pool is dry", () => {
-    expect(canSeatAnother(ctx({ planSlots: 4, poolAvailable: 0, memberCount: 4 })).ok).toBe(false);
+  it("offers Party Boost to a full party with no subscriber", () => {
+    const r = canSeatAnother(ctx({ memberCount: 8, boostState: "none" }));
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/Hosting subscribers can add 4 extra player slots with Party Boost/);
+  });
+
+  it("explains a busy pool without an upsell", () => {
+    const r = canSeatAnother(ctx({ memberCount: 8, boostState: "busy" }));
+    expect(r.reason).toMatch(/Community hosting is busy/);
+    expect(r.reason).not.toMatch(/subscri/i);
+  });
+
+  it("explains a boost in use in another party on the plan", () => {
+    expect(canSeatAnother(ctx({ memberCount: 8, boostState: "elsewhere" })).reason).toMatch(/another party/);
+  });
+
+  it("does not upsell when boosts are turned off", () => {
+    const r = canSeatAnother(ctx({ memberCount: 8, boostState: "off" }));
+    expect(r.reason).not.toMatch(/Party Boost/);
+  });
+
+  it("refuses when the pool is dry under the cap", () => {
+    expect(canSeatAnother(ctx({ memberCount: 3, poolAvailable: 0 })).reason).toMatch(/free party slots are in use/);
+  });
+
+  it("allows a subscription seat with a dry pool", () => {
+    expect(canSeatAnother(ctx({ planSlots: 8, memberCount: 3, poolAvailable: 0 })).ok).toBe(true);
   });
 });
 
 describe("what the party screen is told", () => {
-  it("separates the host's own slots from the shared ones", () => {
-    const d = describeCapacity(ctx({ planSlots: 4, poolAvailable: 7, memberCount: 2 }));
-    expect(d).toMatchObject({
-      capacity: 11,
-      seatsRemaining: 9,
-      fromPlan: 4,
-      fromPool: 7,
-      poolAvailable: 7,
-      atHardCap: false,
-    });
+  it("reports base, boost and the upsell flag", () => {
+    const d = describeCapacity(ctx({ memberCount: 8, boostState: "none" }));
+    expect(d).toMatchObject({ baseSeats: 8, cap: 8, capIsFreeLimit: true, boost: { state: "none", seats: 4 } });
   });
 
-  it("a free host sees no plan slots and all pool", () => {
-    const d = describeCapacity(ctx({ planSlots: 0, poolAvailable: 6, memberCount: 1 }));
-    expect(d.fromPlan).toBe(0);
-    // The host's own seat is pool-funded too, so all seven are pool seats.
-    expect(d.fromPool).toBe(7);
+  it("no upsell flag when a boost is active", () => {
+    expect(describeCapacity(ctx({ memberCount: 9, boostState: "active" })).capIsFreeLimit).toBe(false);
+  });
+});
+
+describe("the free pool reserve", () => {
+  it("blocks a new boost at or under 20% of the pool", () => {
+    expect(poolAtBoostReserve({ pool: 200, available: 40 }, 20)).toBe(true);
+    expect(poolAtBoostReserve({ pool: 200, available: 41 }, 20)).toBe(false);
   });
 
-  it("flags the hard cap so the screen can say why it stops", () => {
-    expect(describeCapacity(ctx({ planSlots: 30, poolAvailable: 30, memberCount: 5 })).atHardCap).toBe(true);
+  it("zero reserve only blocks an empty pool", () => {
+    expect(poolAtBoostReserve({ pool: 200, available: 0 }, 0)).toBe(true);
+    expect(poolAtBoostReserve({ pool: 200, available: 1 }, 0)).toBe(false);
   });
 });
 
 describe("numbers that should not crash it", () => {
   it("treats missing, negative and fractional figures as zero or floored", () => {
-    /*
-     * These come from an admin-edited settings document and from live
-     * aggregation, so absent and below-zero are both reachable.
-     */
-    expect(partyCapacity(ctx({ planSlots: -5, poolAvailable: -5, memberCount: 1 }))).toBe(1);
-    expect(poolSlotsUsed(-1, -1)).toBe(0);
-    expect(
-      partyCapacity({
-        planSlots: undefined as never,
-        poolAvailable: null as never,
-        memberCount: 2,
-        freeHardCap: HARD_CAP,
-        absoluteCap: HARD_CAP,
-      })
-    ).toBe(2);
-    expect(partyCapacity(ctx({ planSlots: 4.9, poolAvailable: 7.9, memberCount: 1 }))).toBe(11);
+    const c = ctx({ planSlots: -3, poolAvailable: Number.NaN, memberCount: 2.7, boostSeats: -1, boostState: "active" });
+    expect(partyCapacity(c)).toBe(2);
+    expect(seatsRemaining(c)).toBe(0);
   });
 
-  it("never returns a negative seat count", () => {
-    // A party over the cap (cap lowered under a live party) must read zero.
-    expect(seatsRemaining(ctx({ memberCount: 30, freeHardCap: 20, absoluteCap: 20 }))).toBe(0);
+  it("the runaway guard bounds an absurd plan", () => {
+    expect(describeCapacity(ctx({ planSlots: 9999, absoluteCap: 500 })).cap).toBe(500);
   });
 });
 
-describe("only free parties are limited by a setting", () => {
-  /*
-   * Two settings, and no more: how many free seats exist, and how large a
-   * party gets without paying. A subscriber needs neither — they are bounded
-   * by the slots they bought plus whatever the pool has spare — and party
-   * size is not something a player picks.
-   */
+describe("settings live in the admin document", () => {
   const read = (...p: string[]) => readFileSync(path.join(process.cwd(), ...p), "utf8");
 
-  it("the settings document holds exactly those two numbers", () => {
+  it("Party Boost is configurable without a deploy", () => {
     const model = read("src", "lib", "models", "PlatformLimits.ts");
-    expect(model).toMatch(/freePartySlotPool: \{ type: Number/);
-    expect(model).toMatch(/maxFreePartySize: \{ type: Number/);
-    for (const gone of ["maxPartySize", "defaultPartySize", "freePartyBaseline", "poolEnabled"]) {
-      expect(model, `${gone} is back`).not.toMatch(new RegExp(`\b${gone}\b`));
+    for (const field of ["freePartySlotPool", "maxFreePartySize", "partyBoostEnabled", "partyBoostSeats", "partyBoostPoolReservePercent"]) {
+      expect(model).toMatch(new RegExp(`${field}: \\{ type:`));
     }
-  });
-
-  it("a subscriber is bounded by plan plus pool, not by the free size", () => {
-    const c = ctx({ planSlots: 40, poolAvailable: 10, memberCount: 1, freeHardCap: 8, absoluteCap: 500 });
-    expect(partyCapacity(c)).toBe(50);
-  });
-
-  it("a free host is bounded by the free size, however large the pool", () => {
-    const c = ctx({ planSlots: 0, poolAvailable: 500, memberCount: 1, freeHardCap: 8, absoluteCap: 500 });
-    expect(partyCapacity(c)).toBe(8);
-  });
-
-  it("the runaway guard still bounds an absurd plan", () => {
-    // Not a business limit — just a stop on an unbounded members array.
-    const c = ctx({ planSlots: 9999, poolAvailable: 0, memberCount: 1, freeHardCap: 8, absoluteCap: 500 });
-    expect(partyCapacity(c)).toBe(500);
+    expect(model).toMatch(/partyBoostEnabled: \{ type: Boolean, default: false \}/);
+    expect(model).toMatch(/partyBoostPoolReservePercent: \{ type: Number, default: 20/);
   });
 });
