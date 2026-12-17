@@ -120,6 +120,8 @@ export type ModInstallMeta = {
   installRelativePath: string;
   platforms?: ("Windows" | "macOS" | "Linux")[];
   approxSize: string | null;
+  /** Catalog size estimate, so the launcher can show a real bar when a host sends no Content-Length. */
+  approxBytes: number | null;
   art: [string, string];
 };
 
@@ -209,6 +211,7 @@ export function toInstallMeta(mod: CatalogModPublic): ModInstallMeta | null {
     latestVersion: mod.detectedVersion ?? null,
     platforms: mod.platforms?.length ? mod.platforms : undefined,
     approxSize: sizeLabel(mod.sizeMB),
+    approxBytes: Number.isFinite(mod.sizeMB) && mod.sizeMB > 0 ? Math.round(mod.sizeMB * 1024 * 1024) : null,
     art: [mod.art.from, mod.art.to],
   };
 }

@@ -1,0 +1,131 @@
+"use strict";
+/**
+ * Mod downloads show the same progress as game installs: they run as a task
+ * in the install queue, and a host with no Content-Length still fills the bar
+ * from the size the resolver or catalog knows.
+ *
+ * Run: node --test services/modInstallProgress.test.js
+ */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const vm = require("node:vm");
+const { toQueueSnapshot } = require("./installQueueView");
+const { createTransferMeter } = require("./transferMeter");
+const { writeDownloadBody } = require("./downloadBody");
+
+const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
+
+function extract(name) {
+  const start = source.search(new RegExp(`(?:async )?function ${name}\\(`));
+  assert.ok(start >= 0, `${name} not found`);
+  return source.slice(start, source.indexOf("\n}", start) + 2);
+}
+
+function queueContext(inner) {
+  const progress = [];
+  const context = {
+    console, Promise, AbortController, Error, Date, String, Math,
+    installQueue: [], toQueueSnapshot,
+    progress, inner,
+  };
+  vm.createContext(context);
+  vm.runInContext(`
+    let activeInstallTask = null;
+    let activeDownloadSignal = null;
+    let installQueueTail = Promise.resolve();
+    const modQueueJobs = new Map();
+    function getInstallQueueSnapshot() { return toQueueSnapshot({ activeTask: activeInstallTask, tasks: installQueue }); }
+    function broadcastInstallQueue() {}
+    async function placeModFilesInner(...args) { return inner(...args, { activeInstallTask, activeDownloadSignal }); }
+    ${extract("sendProgress").replace("if (win && !win.isDestroyed()) {", "progress.push(enriched); if (false) {")}
+    ${extract("placeModFiles")}
+    this.placeModFiles = placeModFiles;
+    this.sendProgress = sendProgress;
+    this.state = () => ({ activeInstallTask, installQueue });
+    this.setActive = (task) => { activeInstallTask = task; };
+  `, context);
+  return context;
+}
+
+test("a mod install is the active queue task, so its progress carries its title", async () => {
+  let seen;
+  const ctx = queueContext(async (_slug, _install, _dir, live) => {
+    seen = live;
+    ctx.sendProgress({ phase: "downloading", received: 50, total: 200 });
+    return { status: "installed" };
+  });
+  const result = await ctx.placeModFiles("cool-mod", { title: "Cool Mod" }, null);
+  assert.equal(result.status, "installed");
+  assert.equal(seen.activeInstallTask.title, "Cool Mod");
+  assert.ok(seen.activeDownloadSignal, "Cancel must be able to abort the mod download");
+  const downloading = ctx.progress.find((p) => p.phase === "downloading");
+  assert.equal(downloading.title, "Cool Mod");
+  assert.equal(downloading.queue.active.pct, 25);
+  assert.equal(ctx.state().activeInstallTask, null);
+  assert.equal(ctx.state().installQueue.length, 0);
+});
+
+test("a mod waits for a running game install instead of writing into its progress", async () => {
+  const order = [];
+  const ctx = queueContext(async () => { order.push("mod"); return { status: "installed" }; });
+  let finishGame;
+  const game = { slug: "game", title: "Game", finished: new Promise((r) => { finishGame = r; }) };
+  ctx.state().installQueue.push(game);
+  ctx.setActive(game);
+  const job = ctx.placeModFiles("cool-mod", { title: "Cool Mod" }, null);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(order, []);
+  assert.equal(ctx.progress.at(-1).phase, "queued");
+  ctx.state().installQueue.splice(0, 1);
+  ctx.setActive(null);
+  finishGame();
+  await job;
+  assert.deepEqual(order, ["mod"]);
+});
+
+test("a cancelled mod download leaves the queue and is not reported as a failure", async () => {
+  const ctx = queueContext(async (_s, _i, _d, live) => {
+    live.activeInstallTask.cancelled = true;
+    throw new Error("Download cancelled");
+  });
+  await assert.rejects(ctx.placeModFiles("cool-mod", { title: "Cool Mod" }, null), (err) => err.code === "INSTALL_CANCELLED");
+  assert.equal(ctx.progress.some((p) => p.phase === "error"), false);
+  assert.equal(ctx.state().installQueue.length, 0);
+});
+
+test("a download without Content-Length fills the bar from the expected size", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-mod-progress-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const progress = [];
+  const chunk = new Uint8Array(1000);
+  let now = 0;
+  const context = {
+    fs, fsp: fs.promises, path, Number, Math, String, URL, Error, console,
+    createTransferMeter, writeDownloadBody,
+    Date: { now: () => (now += 300) },
+    activeDownloadSignal: null, backgroundDownloadGate: null,
+    assertDownloadUrl: (u) => u,
+    sourceForgeRedirect: async () => null,
+    sendProgress: (p) => progress.push(p),
+    fetch: async () => ({
+      ok: true, status: 200,
+      headers: new Map([["content-type", "application/zip"]]),
+      body: new ReadableStream({
+        start(c) { for (let i = 0; i < 6; i++) c.enqueue(chunk); c.close(); },
+      }),
+    }),
+  };
+  vm.createContext(context);
+  vm.runInContext(`${extract("downloadTo")}; this.downloadTo = downloadTo;`, context);
+  await context.downloadTo("https://example.test/mod.zip", path.join(dir, "mod.zip"), 1, null, 4000);
+  const ticks = progress.filter((p) => p.phase === "downloading");
+  assert.equal(ticks[0].total, 4000, "the bar has a size from the start");
+  for (const p of ticks) assert.ok(p.received <= p.total, `${p.received} > ${p.total}`);
+  assert.ok(ticks.slice(1, -1).some((p) => p.received / p.total < 1 && p.received / p.total > 0));
+  const last = ticks.at(-1);
+  assert.equal(last.received, 6000);
+  assert.equal(last.total, 6000, "the final event reports the true size");
+});

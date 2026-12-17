@@ -2565,7 +2565,15 @@ function sendProgress(payload) {
   }
 }
 
-async function downloadTo(url, dest, attempts = 3, extraHeaders = null) {
+/**
+ * `expectedBytes` is the size a resolver or the catalog already knows. Some
+ * hosts (GitHub source archives, several mod mirrors) stream without a
+ * Content-Length, and without a total the status bar could only show its
+ * sliding "busy" animation for the whole download. With an estimate the bar
+ * fills for real; it holds just short of full if the estimate was low, and
+ * the final event reports the true size.
+ */
+async function downloadTo(url, dest, attempts = 3, extraHeaders = null, expectedBytes = 0) {
   let lastErr;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
@@ -2615,7 +2623,9 @@ async function downloadTo(url, dest, attempts = 3, extraHeaders = null) {
           `The download mirror returned a web page instead of a file (${current}). The link has probably moved.`
         );
       }
-      const total = Number(res.headers.get("content-length")) || 0;
+      const headerTotal = Number(res.headers.get("content-length")) || 0;
+      const estimate = headerTotal ? 0 : Math.max(0, Math.round(Number(expectedBytes) || 0));
+      const total = headerTotal || estimate;
       await fsp.mkdir(path.dirname(dest), { recursive: true });
       const file = fs.createWriteStream(dest);
       let received = 0;
@@ -2636,12 +2646,14 @@ async function downloadTo(url, dest, attempts = 3, extraHeaders = null) {
           const now = Date.now();
           if (now - lastSent > 250) {
             lastSent = now;
-            const { bytesPerSecond, etaMs } = meter.update(received, total, now);
-            sendProgress({ phase: "downloading", received, total, bytesPerSecond, etaMs });
+            // An estimate that turns out low must not report over 100%.
+            const shown = estimate && received >= estimate ? Math.ceil(received / 0.99) : total;
+            const { bytesPerSecond, etaMs } = meter.update(received, shown, now);
+            sendProgress({ phase: "downloading", received, total: shown, bytesPerSecond, etaMs });
           }
         },
       });
-      sendProgress({ phase: "downloading", received, total: total || received, etaMs: 0 });
+      sendProgress({ phase: "downloading", received, total: headerTotal || received, etaMs: 0 });
       return;
     } catch (err) {
       lastErr = err;
@@ -8121,7 +8133,113 @@ async function recordOutcastMod(pack,install,files) {
     return {status:"installed",version,dir:files.dir,baseGameSlug:jk2.base,exe:null,portable:false};
 }
 
-async function placeModFiles(slug, install, baseDirOverride) {
+const modQueueJobs = new Map();
+
+/**
+ * Place a mod as a task in the install queue, the way games install.
+ *
+ * Mod downloads used to run beside the queue with no task of their own, so
+ * their progress events carried no title, the queue popover had nothing to
+ * show or cancel, and a download running alongside a game install wrote its
+ * bytes into the game's progress. As a queued task a mod gets the same status
+ * bar, popover card, Cancel button and download meter as a game.
+ *
+ * Only the file placement is queued. A base game install that a mod needs
+ * goes through installGame first, outside this task, so the two never wait
+ * on each other.
+ */
+function placeModFiles(slug, install, baseDirOverride) {
+  const key = String(slug || "");
+  const existing = modQueueJobs.get(key);
+  if (existing) return existing;
+  const title = install?.title || slug;
+  const abortController = new AbortController();
+  const blocker = activeInstallTask || installQueue[installQueue.length - 1] || null;
+  const task = {
+    id: `mod:${key}`,
+    slug: key,
+    editionSlug: null,
+    title,
+    coverImage: install?.coverImage || null,
+    status: blocker ? "queued" : "active",
+    phase: blocker ? "queued" : "resolving",
+    received: 0,
+    total: 0,
+    pct: 0,
+    addon: null,
+    message: blocker ? `Queued — waiting for ${blocker.title || "current install"} to finish…` : `Installing ${title}…`,
+    startedAt: Date.now(),
+    cancelled: false,
+    abortController,
+  };
+  let releaseQueue;
+  task.finished = new Promise((resolve) => { releaseQueue = resolve; });
+  task.releaseQueue = () => releaseQueue();
+  installQueue.push(task);
+  broadcastInstallQueue();
+  const waitFor = installQueueTail;
+  installQueueTail = task.finished;
+
+  const leave = () => {
+    if (activeInstallTask === task) {
+      activeInstallTask = null;
+      activeDownloadSignal = null;
+    }
+    const idx = installQueue.indexOf(task);
+    if (idx >= 0) installQueue.splice(idx, 1);
+    task.releaseQueue();
+    broadcastInstallQueue();
+  };
+
+  const job = (async () => {
+    if (blocker) {
+      sendProgress({
+        phase: "queued", slug: key, title,
+        message: `${title} is queued — waiting for ${blocker.title || "current install"} to finish…`,
+      });
+    }
+    await Promise.race([waitFor, task.finished]);
+    while (activeInstallTask && activeInstallTask !== task && !task.cancelled) {
+      await Promise.race([activeInstallTask.finished, task.finished]);
+    }
+    if (task.cancelled) {
+      leave();
+      const err = new Error("Install cancelled");
+      err.code = "INSTALL_CANCELLED";
+      throw err;
+    }
+    task.status = "active";
+    task.phase = "resolving";
+    task.message = `Installing ${title}…`;
+    activeInstallTask = task;
+    activeDownloadSignal = abortController.signal;
+    broadcastInstallQueue();
+    sendProgress({ phase: "resolving", slug: key, title, message: `Installing ${title}…` });
+    try {
+      const result = await placeModFilesInner(slug, install, baseDirOverride);
+      task.status = "completed";
+      task.phase = "done";
+      return result;
+    } catch (err) {
+      const cancelled = task.cancelled || String(err?.message || "").includes("Download cancelled");
+      if (cancelled) err.code = err.code || "INSTALL_CANCELLED";
+      task.status = cancelled ? "cancelled" : "error";
+      task.phase = cancelled ? "cancelled" : "error";
+      task.message = err?.message || String(err);
+      if (!cancelled) sendProgress({ phase: "error", slug: key, title, message: err?.message || String(err) });
+      throw err;
+    } finally {
+      leave();
+    }
+  })().finally(() => {
+    if (modQueueJobs.get(key) === job) modQueueJobs.delete(key);
+    leave();
+  });
+  modQueueJobs.set(key, job);
+  return job;
+}
+
+async function placeModFilesInner(slug, install, baseDirOverride) {
   const pack = slug.startsWith("jk2-") && jk2.recipe(slug,install);
   if(pack) return installOutcast(pack,install,baseDirOverride);
   if(install.baseGameSlug==="star-wars-jedi-knight-ii" && /^https:\/\/jkhub\.org\//i.test(install.url||""))
@@ -8154,7 +8272,7 @@ async function placeModFiles(slug, install, baseDirOverride) {
   // A MediaFire source page resolves to a short-lived, checksum-pinned CDN
   // URL. Register only that validated archive host before downloading.
   registerDownloadHostFromUrl(dl.url);
-  await downloadTo(dl.url, downloadPath, 3, dl.headers || null);
+  await downloadTo(dl.url, downloadPath, 3, dl.headers || null, dl.size || install.approxBytes || 0);
   // ModDB publishes an MD5 for every file; refuse a download that doesn't match.
   if (dl.md5) await verifyChecksumMd5(downloadPath, dl.md5);
   if (install.archiveSha256 && !install.installerFile) {
@@ -8366,7 +8484,7 @@ async function installMod(slug, baseDirOverride) {
 
   const job = installModInner(slug, baseDirOverride)
     .catch((err) => {
-      reportInstallFailed(slug, null, err, "install-mod");
+      if (err?.code !== "INSTALL_CANCELLED") reportInstallFailed(slug, null, err, "install-mod");
       throw err;
     })
     .finally(() => {
