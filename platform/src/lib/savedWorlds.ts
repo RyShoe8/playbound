@@ -87,15 +87,31 @@ export async function discardUnplayedPartyWorld(
  * Delete opt-in hosting-plan worlds nobody has played for `retentionDays`.
  *
  * Only worlds marked `expiresWhenUnused` — the ones players were told about
- * when they saved. Removes the world from every picker; the game host's save
- * folder for it is left in place until the agent gains a delete call.
+ * when they saved. The game host's save folder goes first; a world whose
+ * folder could not be removed (host down, room running) stays listed and is
+ * retried on the next run.
  */
-export async function deleteUnusedSavedWorlds(retentionDays: number, now = new Date()): Promise<number> {
+export async function deleteUnusedSavedWorlds(
+  retentionDays: number,
+  now = new Date(),
+  deleteOnHost: (id: string) => Promise<boolean> = defaultDeleteOnHost,
+): Promise<number> {
   const days = Math.max(1, Math.floor(Number(retentionDays) || 0));
   const cutoff = new Date(now.getTime() - days * 24 * 3600 * 1000);
-  const res = await SavedWorld.deleteMany({
+  const expired = await SavedWorld.find({
     expiresWhenUnused: true,
     $or: [{ lastPlayedAt: { $lt: cutoff } }, { lastPlayedAt: null, createdAt: { $lt: cutoff } }],
-  });
+  }).select({ _id: 1 }).limit(200).lean();
+  const gone: Types.ObjectId[] = [];
+  for (const world of expired) {
+    if (await deleteOnHost(String(world._id))) gone.push(world._id as Types.ObjectId);
+  }
+  if (!gone.length) return 0;
+  const res = await SavedWorld.deleteMany({ _id: { $in: gone } });
   return res.deletedCount || 0;
+}
+
+async function defaultDeleteOnHost(id: string): Promise<boolean> {
+  const { deleteSavedWorldOnHost } = await import("@/lib/gameHost/client");
+  return deleteSavedWorldOnHost(id);
 }
