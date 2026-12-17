@@ -4,6 +4,22 @@ The game host sends a snapshot over a local Unix socket at startup, on room chan
 
 The nftables input hook runs before UFW. Only leased game traffic receives mark 0x50424c31. UFW accepts that mark through a runtime rule on each IP family. When UFW reloads, the next synchronization restores the bridge. The service compares the prior rules to the expected state on each renewal. It writes changes and incidents to a bounded local history. The existing hosting scheduler reports incidents to telemetry. Successful renewals stay local.
 
+## Game-specific limits
+
+Each public socket in room-ports.json has a traffic class. A bucket is shared by players using the same source IP and destination port within that class. IPv4 and IPv6 have separate meters with a 30-second idle timeout and at most 8,192 entries each. Leases must be active before a packet can hit a meter. Relay-only games have no public class.
+
+| Traffic | Sustained packets/s | Burst |
+|---|---:|---:|
+| New TCP SYNs | 20 | 80 |
+| Steam server-browser, Quake status/info and MOHAA status/info requests | 12 | 48 |
+| Dedicated UDP query sockets | 30 | 120 |
+| Unanswered UDP on regular game ports | 600 | 1,800 |
+| Unanswered UDP on higher-volume or shared query/game ports | 2,000 | 5,000 |
+
+These are starting values, not measured game requirements. Only recognized browser requests on shared ports get the low query threshold. The general UDP meters apply only while conntrack marks traffic new. Check for large groups behind shared Internet addresses before lowering a threshold. This controls per-source bursts and cannot prevent upstream saturation or large distributed floods.
+
+The admin panel reports node-wide packet drops by class since the last policy rebuild. Normal renewals preserve the counters. The network API reads counters and lease membership without collecting address lists. Validate a proposed batch with nft --check, run the offline tests, and back up the matched policy and supervisor pair before changing either.
+
 ## Operator procedure
 
 1. Check the node's UFW default inbound deny policy, infrastructure rules, reserved ranges, provider firewall and packet marks. Preserve administration, SSH, web, NetBird and TURN. The code assumes the playbound user, playbound-game-host.service, dual-stack UFW and the nft backend.

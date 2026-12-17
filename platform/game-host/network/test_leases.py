@@ -46,8 +46,49 @@ class Leases(unittest.TestCase):
         self.assertIn('timeout 300s',s)
         self.assertIn('elements = { 27030 }',s)
         self.assertNotIn('flush ruleset',s)
-        self.assertNotIn('elements =',m.batch({}))
+        leased=[line for line in m.batch({}).splitlines() if line.startswith((' set tcp_leases ',' set udp_leases '))]
+        self.assertEqual(len(leased),2)
+        self.assertTrue(all('elements =' not in line for line in leased))
         self.assertNotIn('8741',s.split('dport { ')[1].split(' }')[0].split(', '))
+    def test_classes_match_game_sockets(self):
+        groups=m.limit_groups()
+        self.assertIn(27030,groups['source'])
+        self.assertIn(27032,groups['connect'])  # Hurry Curry TCP and CS2 UDP overlap.
+        self.assertIn(27032,groups['source'])
+        self.assertIn(28070,groups['quake'])
+        self.assertIn(27771,groups['query'])
+        self.assertNotIn(27770,groups['query'])
+        self.assertNotIn(32886,groups['connect'])
+        self.assertFalse(groups['initial'] & groups['busy'])
+        self.assertFalse(groups['query'] & (groups['initial'] | groups['busy']))
+        for game,spec in m.PROFILES.items():
+            self.assertEqual(set(spec['limits']),set(spec['public']),game)
+        with patch.dict(m.PROFILES['cs2'],limits={'udp':'query'}):
+            with self.assertRaises(ValueError):m.limit_groups()
+
+    def test_filters_before_accept_and_counters_survive_renew(self):
+        rules=m.batch({('udp',27030):'a',('tcp',27032):'b'})
+        for kind,(rate,burst,selector) in m.RATES.items():
+            proto='tcp' if kind=='connect' else 'udp'
+            for family in ('ip','ip6'):
+                marker=f'update @meter_{kind}_{family} '
+                rule=next(line for line in rules.splitlines() if marker in line)
+                self.assertIn(f'{proto} dport @{proto}_leases',rule)
+                self.assertIn(f'{family} saddr . {proto} dport',rule)
+                self.assertIn(f'limit rate over {rate}/second burst {burst} packets',rule)
+                self.assertIn(selector,rule)
+                self.assertLess(rules.index(marker),rules.index('meta mark set'))
+                self.assertIn(f'counter name dropped_{kind} drop',rule)
+        self.assertNotIn('meter_',m.renew({}))
+        self.assertNotIn('counter',m.renew({}))
+
+    def test_counter_updates_are_not_policy_drift(self):
+        def snapshot(count):
+            return {'nftables':[{'counter':{'name':'dropped_quake','packets':count,'bytes':count*32}}]}
+        self.assertEqual(m.rate_counts(snapshot(12)),{'quake':12})
+        with patch.object(m,'rules_snapshot',side_effect=[snapshot(0),snapshot(12)]):
+            self.assertEqual(m.fingerprint(),m.fingerprint())
+
     def test_recovery(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(m,'ROOT',Path(tmp)),patch.object(m,'socket_owners',return_value={}),patch.object(m,'owns',side_effect=lambda p,i,s,e:e),patch.object(m,'run',return_value=''),patch.object(m,'bridge'),patch.object(m,'fingerprint',return_value='clean'):
             manager=m.Manager()

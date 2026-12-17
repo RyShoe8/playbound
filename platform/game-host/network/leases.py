@@ -106,7 +106,7 @@ def plan(rows,blocked,owner):
             'open' if any(p==port for _,p in actual) else 'unbound')
         if state!='open':actual=set()
         for addr in actual:leases[addr]=key
-        report.append(dict(key=key,game=game,kind=r.get('kind'),port=port,state=state,
+        report.append(dict(key=key,game=game,limits=sorted(set(PROFILES[game]['limits'].values())),kind=r.get('kind'),port=port,state=state,
                            ports=[f'{p}/{proto}' for proto,p in sorted(actual)],reserved=len(expected)))
     return leases,report
 
@@ -121,6 +121,69 @@ def renew(leases):
         if ports:lines.append(f'add element inet {TABLE} {name} {{ '+', '.join(map(str,ports))+' }')
     return '\n'.join(lines)+'\n'
 
+# Packets per second and burst, per (source address, leased destination port).
+# The traffic selector is part of the profile. Never classify by port alone.
+RATES = {
+    'connect': (20, 80, 'ct state new tcp flags & (syn | ack | rst | fin) == syn'),
+    'source': (12, 48, '@th,64,32 0xffffffff @th,96,8 { 0x54, 0x55, 0x56 }'),
+    'quake': (12, 48, '@th,64,32 0xffffffff @th,96,32 { 0x67657473, 0x67657469 }'),
+    'mohaa': (12, 48, '@th,64,32 0xffffffff @th,96,8 0x02 @th,104,32 { 0x67657473, 0x67657469 }'),
+    'query': (30, 120, ''),
+    'initial': (600, 1800, 'ct state new'),
+    'busy': (2000, 5000, 'ct state new'),
+}
+
+def limit_groups():
+    groups={key:set() for key in RATES}
+    assigned={}
+    for game,spec in PROFILES.items():
+        if set(spec['limits'])!=set(spec['public']):raise ValueError('Incomplete limits for '+game)
+        for offset,kind in spec['limits'].items():
+            proto,_,delta=offset.partition('+')
+            if kind not in RATES or (kind=='connect')!=(proto=='tcp'):
+                raise ValueError('Incorrect traffic class for '+game)
+            for base in range(spec['first'],spec['last']+1,spec['stride']):
+                try:valid=ports(game,base)
+                except ValueError:
+                    # The final incomplete port bundle is not allocatable.
+                    if base+max(int(v.partition('+')[2] or 0) for v in spec['public'])>spec['last']:continue
+                    raise
+                number=base+int(delta or 0)
+                if (proto,number) not in valid or assigned.setdefault((proto,number),kind)!=kind:
+                    raise ValueError('Conflicting port policies for '+game)
+                groups[kind].add(number)
+                if kind in ('source','quake','mohaa'):groups['busy'].add(number)
+    return groups
+
+def rate_rules(lines):
+    rules=[]
+    for kind,numbers in limit_groups().items():
+        if not numbers:continue
+        proto='tcp' if kind=='connect' else 'udp'
+        rate,burst,selector=RATES[kind]
+        values=', '.join(map(str,sorted(numbers)))
+        lines.append(f' set ports_{kind} {{ type inet_service; flags constant; elements = {{ {values} }}; }}')
+        lines.append(f' counter dropped_{kind} {{ }}')
+        for family,addr in [('ip','ipv4_addr'),('ip6','ipv6_addr')]:
+            name=f'meter_{kind}_{family}'
+            lines.append(f' set {name} {{ type {addr} . inet_service; flags dynamic,timeout; size 8192; timeout 30s; }}')
+            rules.append(f' meta nfproto {addr[:4]} {proto} dport @{proto}_leases {proto} dport @ports_{kind} {selector} '
+                         f'update @{name} {{ {family} saddr . {proto} dport limit rate over {rate}/second burst {burst} packets }} '
+                         f'counter name dropped_{kind} drop')
+    return rules
+
+def rules_snapshot():
+    # Never dump player address sets for status or drift checks.
+    data=json.loads(run(['/usr/sbin/nft','-jt','list','table','inet',TABLE]))
+    for proto in ('tcp','udp'):
+        details=json.loads(run(['/usr/sbin/nft','-j','list','set','inet',TABLE,proto+'_leases']))
+        data['nftables'].extend(item for item in details['nftables'] if 'set' in item)
+    return data
+
+def rate_counts(data):
+    return {item['counter']['name'][8:]:item['counter']['packets'] for item in data['nftables']
+            if 'counter' in item and item['counter']['name'].startswith('dropped_')}
+
 def batch(leases):
     # Replace only our table in a single netlink transaction. UFW retains policy.
     lines=[f'add table inet {TABLE}',f'delete table inet {TABLE}',f'table inet {TABLE} {{']
@@ -130,8 +193,9 @@ def batch(leases):
         elements='elements = { '+', '.join(map(str,ns))+' };' if ns else ''
         lines.append(f' set {proto}_leases {{ type inet_service; flags timeout; timeout {TTL}s; {elements} }}')
         rules.append(f' {proto} dport @{proto}_leases meta mark set {MARK} accept')
+    limits=rate_rules(lines)
     lines.extend([' chain games { type filter hook input priority -5; policy accept;',
-                  ' iifname "lo" return',' ct direction reply return',' ct state invalid return',*rules])
+                  ' iifname "lo" return',' ct direction reply return',' ct state invalid return',*limits,*rules])
     # Also close existing flows when their lease is removed. Never mask the
     # NetBird TURN relay range, which has an independent infrastructure rule.
     for proto in ('tcp','udp'):
@@ -184,7 +248,11 @@ def observed_ports(data):
     return pairs
 
 def fingerprint():
-    data=json.loads(run(['/usr/sbin/nft','-j','list','table','inet',TABLE]))
+    data=rules_snapshot()
+    for item in data['nftables']:
+        if 'counter' in item:
+            item['counter'].pop('packets',None)
+            item['counter'].pop('bytes',None)
     # NetBird inserts a counter/accept rule for its own tunnel after the
     # input hook appears. Only normalize that exact managed interface rule.
     def tunnel(item):
@@ -244,12 +312,15 @@ class Manager:
             self.rows,self.leases,self.last=report,leases,int(time.time())
         elif action!='status':raise ValueError('UNKNOWN_ACTION')
         orphans=0
+        counts={}
         if action=='status':
-            active=observed_ports(json.loads(run(['/usr/sbin/nft','-j','list','table','inet',TABLE])))
+            snapshot=rules_snapshot()
+            counts=rate_counts(snapshot)
+            active=observed_ports(snapshot)
             orphans=len(active-self.leases.keys())
             if orphans:audit('ORPHANED_ACCESS','',str(orphans))
             if active!=self.leases.keys():audit('FIREWALL_DRIFT')
-        return dict(ok=True,updated=self.last,expires=self.last+TTL,rooms=self.rows,orphans=orphans,
+        return dict(ok=True,updated=self.last,expires=self.last+TTL,rooms=self.rows,orphans=orphans,rateDrops=counts,
                     blocked=sorted(self.blocked),history=load('history',[])[-60:])
 
 def main():

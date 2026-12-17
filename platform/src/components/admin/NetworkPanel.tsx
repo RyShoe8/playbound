@@ -3,6 +3,10 @@ import { useEffect,useState,useRef } from "react";
 import type { NetworkReport } from "@/lib/gameHost/client";
 import { ShieldCheck } from "lucide-react";
 
+const rateNames:Record<string,string>={
+  connect:"TCP connections", source:"Steam queries", quake:"Quake queries", mohaa:"MOHAA queries",
+  query:"Dedicated queries", initial:"Initial UDP", busy:"High-volume UDP",
+};
 const button="inline-flex min-h-10 items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold hover:bg-secondary disabled:opacity-50";
 export function NetworkPanel(){
   const [data,setData]=useState<NetworkReport>();
@@ -43,9 +47,19 @@ export function NetworkPanel(){
         {[["Rooms",data.rooms.length],["Public ports",data.rooms.reduce((n,r)=>n+r.ports.length,0)],["Reserved",data.rooms.reduce((n,r)=>n+r.reserved,0)],["Paused",data.blocked.length],["Orphaned",data.orphans]].map(([k,v])=>
           <div key={k} className="rounded-xl bg-secondary/50 px-3 py-2 text-xs text-muted-foreground">{k}<strong className="block text-xl text-foreground">{v}</strong></div>)}
       </div>
+      {data.rateDrops && Object.keys(data.rateDrops).length>0 && <details className="rounded-xl border border-border p-3">
+        <summary className="cursor-pointer text-sm font-semibold">Rate limits · {Object.values(data.rateDrops).reduce((total,n)=>total+n,0).toLocaleString()} packets dropped</summary>
+        <p className="mt-2 text-xs text-muted-foreground">Across this node since the last policy rebuild. Each source IP has a separate allowance per port.</p>
+        <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+          {Object.entries(data.rateDrops).map(([kind,n])=><div key={kind} className="flex justify-between gap-2">
+            <dt>{rateNames[kind]??kind}</dt><dd className="font-semibold tabular-nums">{n.toLocaleString()}</dd>
+          </div>)}
+        </dl>
+      </details>}
       {data.rooms.map(r=><div key={r.key} className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
         <div><strong className="capitalize">{r.game.replaceAll("-"," ")}</strong> · {r.kind}
-          <p className="text-xs text-muted-foreground">{r.key} · {r.state} · {r.ports.join(", ")||"No public ports"}</p></div>
+          <p className="text-xs text-muted-foreground">{r.key} · {r.state} · {r.ports.join(", ")||"No public ports"}</p>
+          {!!r.limits?.length && <p className="text-xs text-muted-foreground">Limits · {r.limits.map(k=>rateNames[k]??k).join(" · ")}</p>}</div>
         {r.state!=="relay"&&<button disabled={busy} className={button} onClick={()=>refresh(r.state==="quarantined"?"release":"block",r.key)}>{r.state==="quarantined"?"Restore access":"Pause access"}</button>}
       </div>)}
       {data.blocked.filter(k=>!data.rooms.some(r=>r.key===k)).map(k=><div className="flex flex-wrap gap-2 items-center" key={k}>{k} · Offline <button className={button} disabled={busy} onClick={()=>refresh("release",k)}>Remove hold</button></div>)}

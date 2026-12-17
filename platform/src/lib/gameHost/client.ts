@@ -73,8 +73,8 @@ export async function hostNetwork(action: "status"|"sync"|"block"|"release"="sta
   return data;
 }
 export type NetworkReport = {
-  updated:number; expires:number; blocked:string[]; orphans:number;
-  rooms:Array<{key:string;game:string;port:number;ports:string[];reserved:number;kind:string;state:string}>;
+  updated:number; expires:number; blocked:string[]; orphans:number; rateDrops?:Record<string,number>;
+  rooms:Array<{key:string;game:string;port:number;ports:string[];limits?:string[];reserved:number;kind:string;state:string}>;
   history:Array<{code:string;key:string;detail:string;at:number}>;
 };
 
