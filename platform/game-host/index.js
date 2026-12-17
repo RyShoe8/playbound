@@ -1092,7 +1092,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     let inputIdentity;
     const spawnGame = () => {
       const launchMode=runtimeLaunchMode({isolated,communityServerId,gameSlug});
-      if (launchMode === "aniv") return spawnAniv(port, ctx, {cwd,env:spawnEnv});
+      if (launchMode === "aniv") return spawnAniv(port, {...ctx,resourceLimits}, {cwd,env:spawnEnv});
       if (launchMode === "rimworld") return spawnRimworld(binary, args, { cwd, env: spawnEnv });
       // Give every room its own process group so wrappers and their children
       // stop together. Without this, an AppImage can orphan a live server.
@@ -1130,7 +1130,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       customerOwned: ctx.customerOwned,
       isolationProfile: isolated?.profile || null,
       resourceScope: isolated && child.pid ? resourceScope(communityServerId, child.pid) : null,
-      resourceLimits: isolated?.resourceLimits || null,
+      resourceLimits: isolated?.resourceLimits || (ctx.customerOwned && gameSlug==="aneurism-iv" ? resourceLimits : null),
       identityProfile: isolated?.identityProfile || null,
       networkProfile: isolated?.networkProfile || null,
       editionSlug: editionSlug || null,
@@ -1360,7 +1360,10 @@ const activeSpawnTests = new Map();
 function runTestSpawn(gameSlug) {
   const existing = activeSpawnTests.get(gameSlug);
   if (existing) return existing;
-  const task = testGameLifecycle(gameSlug).finally(() => activeSpawnTests.delete(gameSlug));
+  const task = testGameLifecycle(gameSlug).finally(() => {
+    activeSpawnTests.delete(gameSlug);
+    if (!byParty.has(testPartyId(gameSlug))) recipes[gameSlug]?.cleanupTestConfig?.();
+  });
   activeSpawnTests.set(gameSlug, task);
   return task;
 }

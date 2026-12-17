@@ -11,6 +11,7 @@
  */
 
 /** When a change takes effect, and therefore what it costs the people playing. */
+import sourceRooms from "../../../game-host/sourceRooms.json";
 import rimworldDifficulty from "../../../game-host/rimworldDifficulty.json";
 
 export type ApplyMode =
@@ -1102,6 +1103,26 @@ const COUNTER_STRIKE_2: ServerSettingProfile = {
   ],
 };
 
+function sourceRoomProfile(slug: keyof typeof sourceRooms): ServerSettingProfile {
+  const { maps, cap } = sourceRooms[slug];
+  const options = maps.map(value => {
+    const [prefix, ...words] = value.split("_");
+    const mode = prefix === "nmo" ? "Objective - " : prefix === "nms" ? "Survival - " : "";
+    return { value, label: mode + words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ") };
+  });
+  return {
+    slug, controlChannel: "rcon-source",
+    maps: { options, changeCommand: "changelevel {value}", rotation: null },
+    settings: [
+      { key: "map", label: "Starting map", feature: "map", type: "enum",
+        default: maps[0], options, apply: "restart", backend: "startup" },
+      { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number",
+        default: cap, min: 2, max: cap, apply: "restart", backend: "startup" },
+      SOURCE_TIME_LIMIT,
+    ],
+  };
+}
+
 const COUNTER_STRIKE_SOURCE: ServerSettingProfile = {
   slug: "counter-strike-source",
   controlChannel: "rcon-source",
@@ -1709,6 +1730,29 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
   "team-fortress-2": TEAM_FORTRESS_2,
   "open-fortress": OPEN_FORTRESS,
   "counter-strike-2": COUNTER_STRIKE_2,
+  "unreal-tournament": {
+    slug: "unreal-tournament",
+    settings: [
+      { key: "map", label: "Map and game mode", feature: "map", type: "enum", default: "DM-Deck16][",
+        options: ["DM-Deck16][","DM-Agony","DM-Codex","DM-Conveyor","DM-Barricade","CTF-Face","CTF-Coret","CTF-Gauntlet","CTF-LavaGiant","CTF-November"].map(value=>({value,label:value})),
+        apply: "restart", backend: "startup" },
+      { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number", default: 12,
+        min: 2, max: 16, apply: "restart", backend: "startup" },
+    ],
+  },
+  openspades: {
+    slug: "openspades",
+    settings: [
+      { key: "map", label: "Map generator", feature: "map", type: "enum", default: "classicgen",
+        options: [{value:"classicgen",label:"Classic"},{value:"random",label:"Random"}], apply: "restart", backend: "config-file" },
+      { key: "gameMode", label: "Game mode", feature: "gameMode", type: "enum", default: "ctf",
+        options: [{value:"ctf",label:"Capture the Flag"},{value:"tc",label:"Territory Control"}], apply: "restart", backend: "config-file" },
+      { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number", default: 16,
+        min: 2, max: 32, apply: "restart", backend: "config-file" },
+    ],
+  },
+  "fistful-of-frags": sourceRoomProfile("fistful-of-frags"),
+  "no-more-room-in-hell": sourceRoomProfile("no-more-room-in-hell"),
   "counter-strike-source": COUNTER_STRIKE_SOURCE,
   "goldeneye-source": GOLDENEYE_SOURCE,
   "medal-of-honor-allied-assault": MEDAL_OF_HONOR_ALLIED_ASSAULT,

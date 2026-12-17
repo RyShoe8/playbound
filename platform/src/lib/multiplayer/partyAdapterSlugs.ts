@@ -59,8 +59,6 @@ export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
   "freeciv",
   "supertuxkart",
   "0ad",
-  "beyond-all-reason",
-  "zero-k",
   "flightgear",
   "mrboom",
   "baseball-stars",
@@ -125,6 +123,8 @@ import { LOCAL_COUCH_GAMES, ONLINE_COUCH_GAMES } from "./couchGames";
 export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set([...LOCAL_COUCH_GAMES, ...ONLINE_COUCH_GAMES]);
 
 export const guidedPartySlugs: ReadonlySet<string> = new Set([
+  "beyond-all-reason",
+  "zero-k",
   "7-days-to-die",
   "among-us",
   "ark-survival-ascended",

@@ -21,7 +21,7 @@ const PENDING_BOUNDARIES = Object.freeze({
   dayz: "Steam denied anonymous installation of tool 223350 on the staging node. A licensed server installation and verified private runtime are required.",
   "ark-survival-evolved": "Steam validated Linux server tool 376030. The Island passed the private admin startup and native player-query check with a 6400 MiB staging cap. It exceeded a 3900 MiB cap. A managed room passed startup, agent replacement and native occupancy checks at a 4850 MiB staging cap. The managed backup handler restored a copy of the generated TheIsland.ark byte for byte. Customer isolation and a client join still need verification.",
   palworld: "The official Linux server started in a private empty-world test. Its authenticated management API reported its version and player count and wrote a world save. A six-file backup restored byte for byte, reopened, saved again and shut down cleanly through the management API. Customer isolation and a client join still need verification. The managed room retained its process and authenticated player list after agent restart. Size production capacity against the published 16 GB requirement.",
-  "aneurism-iv": "The existing network namespace supervisor still launches under the shared service identity. A private UID/filesystem handoff that preserves Steam identity, credentials and saves is not implemented.",
+  "aneurism-iv": "Deploy the run-customer supervisor and verify per-room Steam registration, filesystem and recovery before rentals. Older helpers only support the shared service identity.",
 });
 
 // Passed protected-restore acceptance on the VPS on 2026-10-30 (staging fixture

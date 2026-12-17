@@ -23,6 +23,8 @@ targets = {
     "team-fortress-2": ["team-fortress-2", "open-fortress"],
     "open-fortress": ["open-fortress"],
     "unturned": ["unturned"],
+    "fistful-of-frags": ["fistful-of-frags"],
+    "no-more-room-in-hell": ["no-more-room-in-hell"],
     "counter-strike-source": ["counter-strike-source"],
     "core-keeper": ["core-keeper"],
     "dont-starve-together": ["dont-starve-together"],
