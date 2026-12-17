@@ -1916,7 +1916,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=2`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=3`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2336,7 +2336,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=2`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=3`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -12202,11 +12202,12 @@ const saveOperations = require("./services/saveOperations").createSaveOperations
   worldPicker: {
     tempDir: () => app.getPath("temp"),
     profiles: () => path.join(app.getPath("documents"), "Rockstar Games", "GTA V", "Profiles"),
+    shockDir: () => process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA,"shocktro"),
     async pick(extensions, defaultPath) {
       const result = await dialog.showOpenDialog(win, {
-        title: defaultPath ? "Choose a GTA V Legacy Story Mode save (SGTA50000 to SGTA50015)" : "Choose the saved world to back up",
+        title: extensions.includes("xml") ? "Choose your Shock Troopers UserDefault.xml" : defaultPath ? "Choose a GTA V Legacy Story Mode save (SGTA50000 to SGTA50015)" : "Choose the saved world to back up",
         properties: ["openFile"], defaultPath,
-        filters: defaultPath ? [] : [{name:"Saved world", extensions}],
+        filters: extensions.includes("xml") ? [{name:"Shock Troopers profile",extensions}] : defaultPath ? [] : [{name:"Saved world", extensions}],
       });
       return result.canceled ? null : result.filePaths[0];
     },

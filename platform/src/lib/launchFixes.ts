@@ -145,7 +145,7 @@ const luantiWorldSaveSelector = z.object({
 const pickedWorldSavePath = z.object({
   directory: z.object({
     requires: z.literal("picked-world"),
-    game: z.enum(["freetrain","openciv3","grand-theft-auto-v-legacy"]),
+    game: z.enum(["freetrain","openciv3","grand-theft-auto-v-legacy","shock-troopers"]),
   }).strict(),
   notice: z.string().trim().max(300),
 }).strict();

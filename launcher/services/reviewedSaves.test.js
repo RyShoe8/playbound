@@ -134,7 +134,6 @@ delete ordinary["beyond-all-reason"];
 const cases = { ...ordinary, "skyrim-gog": { ...skyrim, win32: "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" } };
 const examples = {
   airtime: [["PROFILE.INI"], "CONFIG.INI"],
-  "shock-troopers": [["UserDefault.xml"], "other.xml"],
   "metal-slug-x": [
     [
       "UserDefault.xml"

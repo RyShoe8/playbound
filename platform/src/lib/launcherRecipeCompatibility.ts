@@ -7,7 +7,8 @@ export function installerRecipeForClient(recipe: LauncherInstall, request: Reque
   const picker = params.get("worldPicker");
   if (recipe.fixes?.saves && Object.values(recipe.fixes.saves).some(value => {
     const dir = value?.path?.directory;
-    return dir?.requires === "picked-world" && picker !== "2" &&
+    if (dir?.requires !== "picked-world" || picker === "3") return false;
+    return dir.game === "shock-troopers" || picker !== "2" &&
       (picker !== "1" || dir.game === "grand-theft-auto-v-legacy");
   })) {
     const fixes = {...recipe.fixes};

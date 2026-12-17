@@ -7,7 +7,8 @@ const path = require("node:path");
 const { createHash, randomUUID } = require("node:crypto");
 const { createSaveData } = require("./SaveData");
 const legacy = "grand-theft-auto-v-legacy";
-const formats = { [legacy]: ["story"], freetrain: ["ftgd", "ftgt"], openciv3: ["json"] };
+const shock = "shock-troopers";
+const formats = { [shock]: ["xml"], [legacy]: ["story"], freetrain: ["ftgd", "ftgt"], openciv3: ["json"] };
 const hash = text => createHash("sha256").update(text).digest("hex").slice(0,24);
 const slotId = (edition, slot) => "world-" + hash(edition) + "-" + slot;
 const maxBytes = 64 * 1024 * 1024;
@@ -31,10 +32,14 @@ async function readWorld(slug, file, metadataOnly = false, profiles, staged = fa
         !/^SGTA5(?:000[0-9]|001[0-5])$/i.test(path.basename(file)))
       throw new Error("Select an SGTA50000 to SGTA50015 file in your GTA V Legacy profile.");
   }
+  if (slug === shock && (staged ? path.basename(file) !== "world.xml" :
+      !profiles || !path.isAbsolute(profiles) || path.relative(profiles,path.dirname(file)) !== "" ||
+      path.basename(file).toLowerCase() !== "userdefault.xml"))
+    throw new Error("Choose UserDefault.xml in the local shocktro folder.");
   if (!formats[slug].includes(ext)) throw new Error("Choose a save for this game.");
   await verifyDirectory(path.dirname(file));
   const initial = await fs.lstat(file);
-  if (!initial.isFile() || initial.isSymbolicLink() || initial.nlink !== 1 || initial.size > maxBytes)
+  if (!initial.isFile() || initial.isSymbolicLink() || initial.nlink !== 1 || initial.size > (slug === shock ? 512 * 1024 : maxBytes))
     throw new Error("Select a regular save file up to 64 MB.");
   if (slug === legacy && (initial.size < 65536 || initial.size > 8 * 1024 * 1024))
     throw new Error("Unexpected Story Mode save size.");
@@ -57,7 +62,16 @@ async function readWorld(slug, file, metadataOnly = false, profiles, staged = fa
     check(await fs.lstat(file));
   } finally { await handle.close(); }
 
-  if (slug === "freetrain") {
+  if (slug === shock) {
+    // GOG client 49845890570543093 syncs shocktro. Require game progress
+    // keys documented at videogames.supertran.net/2019/01/shock-troopers-pc-2016.html.
+    const xml = bytes.toString("utf8");
+    const invalid = () => { throw new Error("No valid Shock Troopers progress found. Play first and close the game."); };
+    if (/<!DOCTYPE|<!ENTITY/i.test(xml)) invalid();
+    const {DOMParser} = require("@xmldom/xmldom");
+    const doc = new DOMParser({onError:invalid}).parseFromString(xml,"application/xml");
+    if (!doc.getElementsByTagName("newHighScore").length || !doc.getElementsByTagName("specialWeaponUsed").length) invalid();
+  } else if (slug === "freetrain") {
     // MainWindow.saveGame writes UC before a binary or SOAP stream.
     const prefix = bytes.subarray(2, 65538);
     if (bytes.length < 64 || bytes.toString("latin1",0,2) !== "UC" ||
@@ -78,8 +92,9 @@ async function readWorld(slug, file, metadataOnly = false, profiles, staged = fa
 
 function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPicker, locations, saveData, cloudSaves, openPath }, createOperations) {
   const launches = new Map();
+  const rootFor = slug => slug === shock ? worldPicker.shockDir?.() : slug === legacy ? worldPicker.profiles() : undefined;
   function binding(slug, edition, context) {
-    if ((slug === legacy && edition !== "official") || !Object.hasOwn(formats, slug)) return null;
+    if (((slug === legacy || slug === shock) && edition !== "official") || !Object.hasOwn(formats, slug)) return null;
     const rule = locations.saveRuleFor(slug, context || contextFor(slug, edition));
     if (rule?.path?.directory?.requires !== "picked-world" || rule.path.directory.game !== slug || !rule.verified) return null;
     const settings = loadSettings();
@@ -100,9 +115,9 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     if (!selected) throw new Error("World selection unavailable.");
     let file;
     if (action === "pick") {
-      file = await worldPicker.pick(formats[slug], slug === legacy ? worldPicker.profiles() : undefined);
+      file = await worldPicker.pick(formats[slug], rootFor(slug));
       if (!file) return {status:"cancelled"};
-      await readWorld(slug, file, false, worldPicker.profiles?.());
+      await readWorld(slug, file, false, rootFor(slug));
     } else if (action !== "unlink" && ![1,2,3,4,5].includes(action)) {
       throw new Error("Invalid world slot.");
     }
@@ -135,11 +150,11 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
     try {
       let localUpdatedAt = null;
       if (file && method === "syncStatus") {
-        try { localUpdatedAt = (await readWorld(slug,file,true,worldPicker.profiles?.())).mtime.toISOString(); }
+        try { localUpdatedAt = (await readWorld(slug,file,true,rootFor(slug))).mtime.toISOString(); }
         catch { /* Remote recovery remains available for missing files. */ }
       }
       if (capture) {
-        const source = await readWorld(slug,file,false,worldPicker.profiles?.());
+        const source = await readWorld(slug,file,false,rootFor(slug));
         await fs.writeFile(path.join(stage,"world." + source.ext),source.bytes,{flag:"wx",mode:0o600});
       }
       assertCurrent();
@@ -166,10 +181,10 @@ function withWorldPicker(base, { contextFor, loadSettings, saveSettings, worldPi
         if (!folder) return {status:"cancelled"};
         await verifyDirectory(folder);
         assertCurrent();
-        const name = slug === legacy ? "SGTA50000" : slug + "-slot-" + slot + "-" + randomUUID().slice(0,8) + "." + restored.ext;
-        if (slug === legacy) {
+        const name = slug === shock ? "UserDefault.xml" : slug === legacy ? "SGTA50000" : slug + "-slot-" + slot + "-" + randomUUID().slice(0,8) + "." + restored.ext;
+        if (slug === legacy || slug === shock) {
           // Export in a new subdirectory, never directly into a live slot.
-          const dir = await fs.mkdtemp(path.join(folder,"PlayBound-GTAV-"));
+          const dir = await fs.mkdtemp(path.join(folder,slug === shock ? "PlayBound-ShockTroopers-" : "PlayBound-GTAV-"));
           assertCurrent();
           await fs.writeFile(path.join(dir,name),restored.bytes,{flag:"wx",mode:0o600});
           return {...result, copyName:path.join(path.basename(dir),name)};

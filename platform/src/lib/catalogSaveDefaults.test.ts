@@ -27,7 +27,7 @@ import { toLauncherCatalogEntry } from "./launcherInstall";
 const definitions = { ...local, ...steam };
 const recipe = { enabled: true, kind: "external" as const, steamAppId: "2990" };
 test.each(Object.keys(definitions))("%s sends valid per-platform rules to the launcher", slug => {
-  const url = slug === "shock-troopers" ? "https://www.gog.com/en/game/shock_troopers" : slug.startsWith("s-t-a-l-k-e-r-") ? "https://www.gog.com/en/game/stalker_" + slug.slice("s-t-a-l-k-e-r-".length).replaceAll("-", "_") : undefined;
+  const url = slug.startsWith("s-t-a-l-k-e-r-") ? "https://www.gog.com/en/game/stalker_" + slug.slice("s-t-a-l-k-e-r-".length).replaceAll("-", "_") : undefined;
   const launcherInstall = withSaveDefaults(slug, { ...recipe, url, steamAppId: slug === "the-elder-scrolls-v-skyrim-special-edition" ? "489830" : recipe.steamAppId, fixes: null });
   const fixes = launchFixesSchema.parse(launcherInstall.fixes);
   expect(Object.keys(fixes.saves || {}).length).toBeGreaterThan(0);
@@ -42,7 +42,13 @@ test("Shock Troopers targets only the first Windows GOG game", () => {
   }
   const saves = withSaveDefaults(slug, {...recipe, url:gog}).fixes?.saves;
   expect(Object.keys(saves || {})).toEqual(["win32"]);
-  expect(saves).toMatchObject({win32:{path:{directory:"%LOCALAPPDATA%/shocktro", files:["UserDefault.xml"]}}});
+  expect(saves).toMatchObject({win32:{path:{directory:{requires:"picked-world",game:slug}}}});
+  const config = withSaveDefaults(slug, {...recipe, url:gog});
+  expect(launchFixesSchema.safeParse(config.fixes).success).toBe(true);
+  for (const version of [1,2,3]) {
+    const req = new Request("https://playbound.club/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker="+version);
+    expect(installerRecipeForClient(config,req).fixes?.saves).toEqual(version===3 ? saves : undefined);
+  }
 });
 
 test("preserves overrides, revocations, disabled and unrelated recipes", () => {

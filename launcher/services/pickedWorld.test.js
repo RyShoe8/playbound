@@ -44,7 +44,7 @@ async function fixture(t, slug) {
       const files={};
       for(const name of await fs.readdir(src))files[name]=(await fs.readFile(path.join(src,name))).toString("base64");
       assert.equal(Object.keys(files).length,2);
-      assert.ok(Object.keys(files).every(k=>k===".playbound-snapshot.json" || /^world\.(json|ftgd|story)$/.test(k)));
+      assert.ok(Object.keys(files).every(k=>k===".playbound-snapshot.json" || /^world\.(json|ftgd|story|xml)$/.test(k)));
       for (const bytes of Object.values(files)) {
         assert.ok(!Buffer.from(bytes,"base64").includes("SIBLING_SECRET"));
         assert.ok(!Buffer.from(bytes,"base64").includes(path.basename(file)));
@@ -60,6 +60,34 @@ async function fixture(t, slug) {
     loadSettings:()=>structuredClone(settings),saveSettings:s=>{settings=s;}});
   return {ops,file,root,picker,remotes,switchUser:()=>{settings.launcherToken="second";}};
 }
+
+test("GOG Shock Troopers requires progress and exports to a new folder",async t=>{
+  const slug="shock-troopers";
+  const {root,picker,ops}=await fixture(t,slug);
+  const profile=path.join(root,"shocktro");
+  picker.shockDir=()=>profile;
+  await fs.mkdir(profile);
+  const file=path.join(profile,"UserDefault.xml");
+  const choose=()=>ops.choose(slug,"official","pick");
+  picker.pick=async()=>path.join(root,"UserDefault.xml");
+  await assert.rejects(choose(),/shocktro folder/);
+  picker.pick=async()=>file;
+  for(const bad of ["<root><setting>1</setting></root>","<!DOCTYPE root><root/>","<root><newHighScore>123</newHighScore></root>"]){
+    await fs.writeFile(file,bad);
+    await assert.rejects(choose(),/progress/);
+  }
+  const xml="<userDefaultRoot><newHighScore>1000</newHighScore><specialWeaponUsed>3</specialWeaponUsed></userDefaultRoot>";
+  await fs.writeFile(file,xml);
+  await choose();
+  await ops.captureLaunch(slug);
+  assert.equal((await ops.afterPlay(slug)).cloudStatus,"uploaded");
+  await fs.writeFile(file,"current");
+  picker.destination=async()=>profile;
+  const result=await ops.download(slug);
+  assert.match(result.copyName,/^PlayBound-ShockTroopers-/);
+  assert.equal(await fs.readFile(path.join(profile,result.copyName),"utf8"),xml);
+  assert.equal(await fs.readFile(file,"utf8"),"current");
+});
 
 test("GTA Legacy scopes picks to Story Mode and exports without overwriting",async t=>{
   const slug="grand-theft-auto-v-legacy";
