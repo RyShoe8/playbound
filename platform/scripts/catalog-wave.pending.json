@@ -1,4 +1,285 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review-20261216-wreckage-norco",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "wreckage",
+      "expected": {
+        "controls": {
+          "schemes": [],
+          "unlistedControllerSource": "https://www.moddb.com/mods/wreckage/downloads/wreckage-standalone",
+          "notes": "We could not confirm a native pad layout for standalone Wreckage. The original Crysis controls may differ from this build."
+        },
+        "hasControllerSupport": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "group": "Movement",
+                  "action": "Move",
+                  "input": "W / A / S / D"
+                },
+                {
+                  "group": "Camera",
+                  "action": "Look",
+                  "input": "Mouse"
+                },
+                {
+                  "group": "Movement",
+                  "action": "Jump",
+                  "input": "Space"
+                },
+                {
+                  "group": "Movement",
+                  "action": "Sprint",
+                  "input": "Left Shift"
+                },
+                {
+                  "group": "Movement",
+                  "action": "Crouch",
+                  "input": "Left Ctrl"
+                },
+                {
+                  "group": "Movement",
+                  "action": "Go prone",
+                  "input": "Z"
+                },
+                {
+                  "group": "Interaction",
+                  "action": "Use / interact",
+                  "input": "F"
+                },
+                {
+                  "group": "Combat",
+                  "action": "Primary attack",
+                  "input": "Left mouse"
+                },
+                {
+                  "group": "Combat",
+                  "action": "Zoom",
+                  "input": "Right mouse"
+                },
+                {
+                  "group": "Combat",
+                  "action": "Reload",
+                  "input": "R"
+                },
+                {
+                  "group": "Combat",
+                  "action": "Switch fire mode",
+                  "input": "X"
+                },
+                {
+                  "group": "Combat",
+                  "action": "Grenade",
+                  "input": "G"
+                },
+                {
+                  "group": "Inventory",
+                  "action": "Next item",
+                  "input": "Mouse wheel up"
+                },
+                {
+                  "group": "Inventory",
+                  "action": "Modify weapon",
+                  "input": "C"
+                },
+                {
+                  "group": "Interface",
+                  "action": "Suit modification",
+                  "input": "V"
+                },
+                {
+                  "group": "Interface",
+                  "action": "PDA map",
+                  "input": "M"
+                },
+                {
+                  "group": "Interface",
+                  "action": "Objectives",
+                  "input": "O"
+                },
+                {
+                  "group": "Interface",
+                  "action": "Night vision",
+                  "input": "I"
+                },
+                {
+                  "group": "Interface",
+                  "action": "Binoculars",
+                  "input": "B"
+                },
+                {
+                  "group": "Interface",
+                  "action": "Skip cutscene",
+                  "input": "Space"
+                },
+                {
+                  "group": "Interface",
+                  "action": "Quick save",
+                  "input": "F5"
+                },
+                {
+                  "group": "Interface",
+                  "action": "Quick load",
+                  "input": "F8"
+                },
+                {
+                  "group": "Interface",
+                  "action": "Load last save",
+                  "input": "F9"
+                }
+              ],
+              "sourceUrl": "https://www.moddb.com/mods/wreckage/downloads/wreckage-standalone-version",
+              "sourceLabel": "Wreckage standalone 1.0.0 - GameData.pak / Libs/Config/defaultProfile.xml",
+              "notes": "On-foot and single-player defaults. Check your current profile if you have remapped any of these."
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "group": "Movement",
+                  "action": "Move",
+                  "input": "Left stick"
+                },
+                {
+                  "group": "Camera",
+                  "action": "Look",
+                  "input": "Right stick"
+                },
+                {
+                  "group": "Movement",
+                  "action": "Jump",
+                  "input": "A"
+                },
+                {
+                  "group": "Movement",
+                  "action": "Sprint",
+                  "input": "LB"
+                },
+                {
+                  "group": "Movement",
+                  "action": "Crouch",
+                  "input": "Left stick click"
+                },
+                {
+                  "group": "Interaction",
+                  "action": "Use / interact",
+                  "input": "X"
+                },
+                {
+                  "group": "Combat",
+                  "action": "Primary attack",
+                  "input": "RT"
+                },
+                {
+                  "group": "Combat",
+                  "action": "Zoom",
+                  "input": "RB"
+                },
+                {
+                  "group": "Combat",
+                  "action": "Reload",
+                  "input": "X"
+                },
+                {
+                  "group": "Combat",
+                  "action": "Switch fire mode",
+                  "input": "D-pad up"
+                },
+                {
+                  "group": "Combat",
+                  "action": "Grenade",
+                  "input": "Y"
+                },
+                {
+                  "group": "Inventory",
+                  "action": "Next item",
+                  "input": "D-pad left"
+                },
+                {
+                  "group": "Inventory",
+                  "action": "Modify weapon",
+                  "input": "D-pad down"
+                },
+                {
+                  "group": "Interface",
+                  "action": "Suit modification",
+                  "input": "LT"
+                },
+                {
+                  "group": "Interface",
+                  "action": "PDA map",
+                  "input": "Start"
+                }
+              ],
+              "sourceUrl": "https://www.moddb.com/mods/wreckage/downloads/wreckage-standalone-version",
+              "sourceLabel": "Wreckage standalone 1.0.0 - GameData.pak / Libs/Config/defaultProfile.xml",
+              "notes": "Xbox labels from the standalone XInput map. Zoom is on the right bumper. X doubles as Use and Reload."
+            }
+          ]
+        },
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "norco-act-one",
+      "expected": {
+        "controls.schemes": []
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "sourceUrl": "https://www.neoseeker.com/norco/walkthrough",
+            "sourceLabel": "NORCO walkthrough and Act One interaction guide",
+            "bindings": [
+              {
+                "group": "Camera",
+                "action": "Find points of interest",
+                "input": "Move the mouse over the scene"
+              },
+              {
+                "group": "Interaction",
+                "action": "Inspect a hotspot or talk",
+                "input": "Left click"
+              },
+              {
+                "group": "Inventory",
+                "action": "Open inventory",
+                "input": "Click the inventory tab at the top right"
+              },
+              {
+                "group": "Inventory",
+                "action": "Use an item",
+                "input": "Drag it onto a person or hotspot"
+              },
+              {
+                "group": "Interaction",
+                "action": "Reveal the rest of a line",
+                "input": "Left click while the text appears"
+              }
+            ],
+            "notes": "Watch for the cursor to change. Check a hotspot again after a conversation. Some have more than one interaction."
+          },
+          {
+            "scheme": "controller",
+            "supported": false,
+            "bindings": [],
+            "sourceUrl": "https://steamcommunity.com/app/1221250/discussions/0/3183488224887652867/",
+            "sourceLabel": "NORCO launch FAQ - keyboard and mouse",
+            "notes": "The original Act One demo predates the full game's gamepad update. Use the mouse for drag-and-drop puzzles."
+          }
+        ]
+      }
+    }
+  ]
 }
