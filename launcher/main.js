@@ -7766,6 +7766,27 @@ async function locateGameExecutable(slug, opts = {}) {
     if (opts?.scanOnly) return { status: "not-found" };
   }
 
+  // Let the owner select the archive directly. A generic folder scan could
+  // otherwise choose an unrelated utility in the same directory.
+  const arcade = require("./services/arcadeContent");
+  const filter = process.platform === "win32" && arcade.locateFilter(slug);
+  if (filter) {
+    const result = await dialog.showOpenDialog(win, {
+      title: `Locate ${entry.title} - ${filter.name}`,
+      filters: [{ name: "Game files", extensions: [...filter.extensions, "exe"] }, filter],
+      properties: ["openFile"],
+    });
+    const file = result.filePaths[0];
+    if (result.canceled || !file) return { status: "cancelled" };
+    if (/\.exe$/i.test(file)) return markInstalledFromExe(slug, entry, file, "located");
+    arcade.validateSelection(slug, file);
+    rememberLocatedRoot(file);
+    markInstalled(slug, { version: "located", exe: file, dir: path.dirname(file), importedExisting: true,
+      editionSlug: DEFAULT_EDITION_SLUG });
+    void syncAllInstalledGames({ force: true });
+    return { status: "installed", exe: file, version: "located", editionSlug: DEFAULT_EDITION_SLUG };
+  }
+
   const folder = await dialog.showOpenDialog(win, {
     title: `Select the ${entry.title} game folder`,
     buttonLabel: "Select Folder",
@@ -9003,7 +9024,11 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
    * folder already on disk, so copies installed under the old behaviour correct
    * themselves on the next Play instead of needing a reinstall.
    */
-  {
+  // An explicitly located arcade image can share a folder with a store
+  // wrapper. Never replace that selection with a nearby Windows program.
+  const selectedArcadeImage = info.importedExisting && /\.(zip|sfc|smc)$/i.test(launchPath) &&
+    require("./services/arcadeContent").locateFilter(slug);
+  if (!selectedArcadeImage) {
     const knownBases = (entry?.knownExePaths || [])
       .map((raw) => {
         try {
@@ -9042,7 +9067,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
    * start_protected_game.exe sits beside the recorded executable, it is the
    * entry point and the recorded one is wrong.
    */
-  if (process.platform === "win32" && info.dir && launchPath) {
+  if (!selectedArcadeImage && process.platform === "win32" && info.dir && launchPath) {
     const current = path.basename(launchPath).toLowerCase();
     if (current !== "start_protected_game.exe") {
       /*
@@ -9124,7 +9149,9 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
      * extension alone. When the slug is registered in SLUG_CORE_OVERRIDES the
      * launcher knows the exact core regardless of the file extension.
      */
-    const core = coreForSlug(slug) || coreForExtension(ext) || "gambatte";
+    const arcade = require("./services/arcadeContent");
+    if (arcade.locateFilter(slug)) arcade.validateSelection(slug, launchPath);
+    const core = arcade.archiveDriver(slug, launchPath) ? "fbneo" : coreForSlug(slug) || coreForExtension(ext) || "gambatte";
     sendProgress({ phase: "retroarch", message: `Preparing RetroArch (${core})…` });
     const runtime = await managedRetroArch.ensureCore(core);
     if (!runtime.ok || !runtime.binary || !runtime.corePath) {
@@ -9166,7 +9193,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     } else {
       args = [...skyLanceArgs, "-L", runtime.corePath, romFile, "-f", ...args];
     }
-    if (saveLocations.effectiveRetroArchRuleFor(slug, { platform: process.platform, fixes: launchCatalogFixes })) {
+    if (saveLocations.effectiveRetroArchRuleFor(slug, { platform: process.platform, fixes: launchCatalogFixes, executable: romFile })) {
       const prepared = require("./services/managedRetroArchSaveLaunch").prepareManagedRetroArchSaveLaunch({
         slug, romPath: romFile, core, managedRoot: managedRetroArch.root(), runtimeBinary: runtime.binary, corePath: runtime.corePath, args,
       });

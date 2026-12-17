@@ -28,8 +28,8 @@ async function fixture(t, slug = "soccer-brawl", core = "fbneo", stem = "socbraw
   const append = await prepareRetroArchLaunch({ root: runtimeRoot, binary, core });
   const runtime = { root: () => runtimeRoot, runtimeBinary: () => binary, coreBinary: () => corePath };
   const fixes = require("../../platform/scripts/catalog-waves/cloud-completion-F4-retroarch.requires-launcher.json")
-    .operations.find(op => op.key === slug).set["launcherInstall.fixes"];
-  const selector = fixes.saves.win32.path;
+    .operations.find(op => op.key === slug)?.set["launcherInstall.fixes"];
+  const selector = fixes?.saves.win32.path;
   const info = { exe: rom, launchArgs: [] };
   const currentLaunch = () => currentManagedRetroArchSaveLaunch({ slug, executable: info.exe, info, entry: {}, editionSlug: "official", runtime, platform: "win32" });
   const contextFor = () => ({ platform: "win32", executable: info.exe, retroArchLaunch: currentLaunch(), fixes });
@@ -38,10 +38,11 @@ async function fixture(t, slug = "soccer-brawl", core = "fbneo", stem = "socbraw
   return { root, runtimeRoot, binary, corePath, rom, config, append, runtime, selector, info, current: currentLaunch, contextFor, operations, saveData, slug };
 }
 
-for (const [slug, core, stem] of [["soccer-brawl", "fbneo", "socbrawl"], ["baseball-stars-2", "fbneo", "bstars2"], ["deadeus", "gambatte", "My licensed game"]]) {
+for (const [slug, core, stem] of [["soccer-brawl", "fbneo", "socbrawl"], ["baseball-stars-2", "fbneo", "bstars2"], ["deadeus", "gambatte", "My licensed game"],
+  ...Object.entries(require("./arcadeContent").drivers).map(([id, driver]) => [id, "fbneo", driver])]) {
   test(`${slug}: actual managed descriptor and current manual context agree; after-play/restore select only resolver payload`, windowsOnly, async t => {
     const f = await fixture(t, slug, core, stem);
-    const args = ["--appendconfig", f.append, "-L", f.corePath, f.rom, "-f", ...(core === "fbneo" ? ["-H"] : [])];
+    const args = ["--appendconfig", f.append, "-L", f.corePath, f.rom, "-f", ...(require("./retroArchNetplay").getNetplayConfig(slug) ? ["-H"] : [])];
     const prepared = prepareManagedRetroArchSaveLaunch({ slug, romPath: f.rom, core, managedRoot: f.runtimeRoot, runtimeBinary: f.binary, corePath: f.corePath, args, platform: "win32" });
     assert.deepEqual(prepared.descriptor, f.current());
     assert.deepEqual(prepared.args.slice(0, 2), ["--config", f.config]);
@@ -50,12 +51,16 @@ for (const [slug, core, stem] of [["soccer-brawl", "fbneo", "socbrawl"], ["baseb
     const dir = (await f.operations.list(slug)).saveDir;
     const payload = core === "fbneo" ? `${stem}.fs` : `${stem}.srm`;
     fs.writeFileSync(path.join(dir, payload), "captured progress");
+    const card = path.join(dir, stem + ".memcard");
+    if (core === "fbneo") fs.writeFileSync(card, "personal card");
     fs.writeFileSync(path.join(dir, "shared.memcard"), "shared unrelated card");
     fs.writeFileSync(path.join(dir, "other.srm"), "other ROM");
     const snapshot = await f.operations.afterPlay(slug);
-    assert.equal(snapshot.files, 1);
+    assert.equal(snapshot.files, core === "fbneo" ? 2 : 1);
+    if (core === "fbneo") fs.writeFileSync(card, "new card");
     fs.writeFileSync(path.join(dir, payload), "new progress");
     await f.operations.restore(slug, "official", snapshot.id);
+    if (core === "fbneo") assert.equal(fs.readFileSync(card, "utf8"), "personal card");
     assert.equal(fs.readFileSync(path.join(dir, payload), "utf8"), "captured progress");
     assert.equal(fs.readFileSync(path.join(dir, "shared.memcard"), "utf8"), "shared unrelated card");
     assert.equal(fs.readFileSync(path.join(dir, "other.srm"), "utf8"), "other ROM");

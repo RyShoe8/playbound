@@ -26,7 +26,7 @@ function catalogSaveRule(slug, ctx = {}) {
   // installation just because it shares the same game slug.
   if ((ctx.platform || process.platform) !== "win32" && /\.(exe|com)$/i.test(ctx.executable || "")) return false;
   const fixes = ctx.fixes === undefined ? catalogResolver(slug, ctx) : ctx.fixes;
-  if (!fixes || !Object.prototype.hasOwnProperty.call(fixes, "saves")) return undefined;
+  if (!fixes || !Object.prototype.hasOwnProperty.call(fixes, "saves")) return require("./arcadeContent").arcadeSaveRule(slug, ctx);
   // A missing platform or false is an explicit opt-out, never a legacy fallback.
   return forPlatform(fixes.saves, ctx.platform || process.platform) || false;
 }
