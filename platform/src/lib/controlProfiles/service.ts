@@ -92,7 +92,7 @@ export async function classifyControlSupport(
 
   try {
     await dbConnect();
-    const anyProfile = await ControlProfile.exists({ gameSlug, editionSlug: editionSlug ?? null, status: "testing" });
+    const anyProfile = await ControlProfile.exists({ gameSlug, editionSlug: { $in: [editionSlug, null] }, status: "testing" });
     if (anyProfile) return "playbound_profile_available";
   } catch (err) {
     console.error("[controlProfiles] classifyControlSupport failed:", err);

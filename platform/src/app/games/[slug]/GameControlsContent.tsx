@@ -9,9 +9,9 @@ export async function GameControlsContent({ game }: { game: Game }) {
   const hasNativeSupport = documentedSchemes(game.controls).some(
     (s) => s.scheme === "controller" && s.supported && !/PlayBound Controls/i.test(s.sourceLabel || "")
   );
-  const supportLevel = await classifyControlSupport(game.slug, null, hasNativeSupport);
+  const supportLevel = await classifyControlSupport(game.slug, "official", hasNativeSupport);
   const parsedProfile = supportLevel === "playbound_enhanced"
-    ? controlProfileSchema.safeParse(await getVerifiedProfile(game.slug))
+    ? controlProfileSchema.safeParse(await getVerifiedProfile(game.slug, "official"))
     : null;
   const playBoundProfile = parsedProfile?.success ? parsedProfile.data : null;
   const actionLabels = new Map(playBoundProfile?.actions.map((action) => [action.id, action.label]) ?? []);

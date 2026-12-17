@@ -436,7 +436,7 @@ export function deriveGameEnhancements(input: {
     push(
       out,
       "controller_profile",
-      collect(game, editions, () => profiles.base, (e) => editionSet.has(e.slug)),
+      collect(game, editions, () => profiles.base || editionSet.has("official"), (e) => editionSet.has(e.slug)),
       `A PlayBound Controls profile maps your controller to ${game.title}'s keyboard and mouse controls. Switch it on from the launch screen.`,
       { platforms: ["Windows"] }
     );

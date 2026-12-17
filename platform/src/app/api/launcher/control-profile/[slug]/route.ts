@@ -15,10 +15,10 @@ import { getTestingProfile, getVerifiedProfile } from "@/lib/controlProfiles/ser
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
-    const edition = new URL(req.url).searchParams.get("edition");
-    const verified = await getVerifiedProfile(slug, edition || null);
+    const edition = new URL(req.url).searchParams.get("edition") || "official";
+    const verified = await getVerifiedProfile(slug, edition);
     const profile = verified || (new URL(req.url).searchParams.get("preview") === "1"
-      ? await getTestingProfile(slug, edition || null)
+      ? await getTestingProfile(slug, edition)
       : null);
 
     return NextResponse.json({ profile }, { headers: { "Cache-Control": "private, no-store" } });

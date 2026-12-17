@@ -203,7 +203,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const pad = game.controls?.schemes?.find(s => s?.scheme === "controller");
   const usable = game.controls?.schemes?.some(s => s?.supported !== false &&
     s?.bindings?.some(b => b?.action?.trim() && b.input?.trim()));
-  const mapped = input.controlProfiles?.base && enhancementKeys.has("controller_profile");
+  const mapped = (input.controlProfiles?.base || input.controlProfiles?.editionSlugs.includes("official")) &&
+    enhancementKeys.has("controller_profile");
   const needsMapping = /playbound controls/i.test([pad?.sourceLabel, pad?.notes].join(" "));
   const autoConfig = enhancementKeys.has("controller_autoconfig") ? ", controller auto-config" : "";
   if (!usable) {
@@ -226,7 +227,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   }
 
   const missing = editions.filter(ed => !ed.virtual && ed.hasControllerSupport === true &&
-    (!controller || (!mapped && !pad?.supported) || (slug === "resident-evil" && !["official", "base"].includes(ed.slug)) ||
+    ((!controller && !input.controlProfiles?.base) || (!input.controlProfiles?.base && !pad?.supported) || (slug === "resident-evil" && !["official", "base"].includes(ed.slug)) ||
       (slug === "simcity-2000" && ed.slug === "opensc2k") || (slug === "minecraft" && ["java", "minecraft-java"].includes(ed.slug))) &&
     !input.controlProfiles?.editionSlugs.includes(ed.slug));
   if (missing.length && systems.controls.status === "live") {

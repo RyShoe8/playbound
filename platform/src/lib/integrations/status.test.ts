@@ -98,6 +98,10 @@ describe("computeGameIntegrations", () => {
       ...input, controlProfiles: { base, editionSlugs: ["other"] },
     }, none).systems.controls;
     expect(check(false).status).toBe("todo");
+    const originalOnly = { base: false, editionSlugs: ["official"] };
+    expect(computeGameIntegrations({ ...input, controlProfiles: originalOnly }, none).systems.controls.status).toBe("live");
+    const other = { slug: "other", name: "Different engine", hasControllerSupport: true } as Edition;
+    expect(computeGameIntegrations({ ...input, editions: [other], controlProfiles: originalOnly }, none).systems.controls.status).toBe("todo");
     expect(check(true)).toMatchObject({ status: "live", source: "ControlProfile" });
     expect(computeGameIntegrations({ ...input, game: game(), controlProfiles: mapped }, none).systems.controls.status).toBe("todo");
   });
