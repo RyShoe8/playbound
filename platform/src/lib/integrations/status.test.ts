@@ -88,6 +88,41 @@ describe("computeGameIntegrations", () => {
     expect(computeGameIntegrations({ ...input, game: game(), controlProfiles: mapped }, none).systems.controls.status).toBe("todo");
   });
 
+  it("keeps unlisted inputs separate from unsupported and tested layouts", () => {
+    const controls = { unlistedControllerSource: "https://example.com/listing", schemes: [] };
+    const check = (over: Partial<Game>) => computeGameIntegrations({
+      game: game({ controls, ...over }), editions: [], modCount: 0,
+    }, none).systems.controls;
+    expect(check({})).toMatchObject({ status: "blocked", source: controls.unlistedControllerSource });
+    expect(check({ hasControllerSupport: true }).status).toBe("todo");
+    const documented = { ...controls, schemes: [{ scheme: "touch" as const, supported: true, bindings: [{ action: "Move", input: "Tap" }] }] };
+    expect(check({ controls: documented }).status).toBe("blocked");
+    expect(check({ controls: documented, hasControllerSupport: false }).status).toBe("live");
+  });
+
+  it("limits the session checkpoint finding to the inspected VFS upload", () => {
+    const check = (uploadId: string, editions: Edition[] = []) => computeGameIntegrations({
+      game: game({ slug: "hand-to-hand-wizardry", launcherInstall: {
+        enabled: true, kind: "itch-zip", url: "https://vfs-gdpg.itch.io/hand-to-hand-wizardry", uploadId,
+      } }), editions, modCount: 0,
+    }, none).systems;
+    expect(check("21108051").cloudSaves.status).toBe("na");
+    expect(check("21108051").install.status).toBe("live");
+    expect(check("21108052").cloudSaves.status).toBe("todo");
+    expect(check("21108051", [{slug:"epic"} as Edition]).cloudSaves.status).toBe("todo");
+  });
+
+  it("distinguishes the Gradius source tree from a future playable package", () => {
+    const review = (kind: "external" | "direct-zip") => computeGameIntegrations({
+      game: game({ slug: "gradius", launcherInstall: { enabled: true, kind, url: "https://github.com/luisfae/GradiusRemake" } }),
+      editions: [], modCount: 0,
+    }, none);
+    expect(review("external").systems.media.status).toBe("blocked");
+    expect(review("external").systems.install.status).toBe("blocked");
+    expect(review("direct-zip").systems.install.status).toBe("live");
+    expect(review("direct-zip").systems.media.status).toBe("todo");
+  });
+
   it("marks multiplayer systems not applicable for a single-player game", () => {
     const r = computeGameIntegrations({ game: game(), editions: [], modCount: 0 }, none);
     for (const s of ["multiplayer", "party", "lan", "couch", "dedicatedServer"] as const) {

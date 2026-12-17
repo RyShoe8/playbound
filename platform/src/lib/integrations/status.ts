@@ -98,6 +98,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("todo", `Missing ${missingBasics.join(", ")}`, "catalog fields")
     : e("live", "Title, tagline, description, developer, platforms and size set", "catalog fields");
 
+  // A repository handoff is useful for following the author, but it is
+  // not a Windows release. Re-evaluate automatically on a recipe change.
+  const gradiusSource = slug === "gradius" &&
+    game.launcherInstall?.kind === "external" &&
+    game.launcherInstall.url === "https://github.com/luisfae/GradiusRemake";
   // Media
   const shots = game.screenshots?.length ?? 0;
   systems.media = !game.coverImage
@@ -105,6 +110,10 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : shots < 3
       ? e("todo", `Cover set, ${shots} screenshot${shots === 1 ? "" : "s"} (want 3+)`, "screenshots")
       : e("live", `Cover, ${shots} screenshots${game.videos?.length ? `, ${game.videos.length} video${game.videos.length === 1 ? "" : "s"}` : ""}`, "coverImage / screenshots");
+
+  if (gradiusSource && systems.media.status === "todo") {
+    systems.media = e("blocked", "Waiting for cover and gameplay captures of the luisfae project. Original NES footage and other remakes do not match.", "coverImage / screenshots");
+  }
 
   // Hardware
   const hw = game.hardwareRequirements as { min?: unknown; recommended?: unknown } | null | undefined;
@@ -116,6 +125,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
 
   // One-click install, per platform
   const installPlatforms = checkInstallPlatforms(game, editions);
+  if (gradiusSource) {
+    for (const route of installPlatforms) {
+      if (route.platform === "windows" && route.status === "todo") {
+        route.status = "blocked";
+        route.detail = "The developer supplies Godot source only. Wait for a Windows build before configuring install and detection.";
+      }
+    }
+  }
   if (!installPlatforms.length) {
     systems.install = e("todo", "No platforms listed", "platforms");
   } else {
@@ -146,7 +163,16 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     !installer.urlLinuxArm64 && !installer.urlMacX64 &&
     game.platforms?.length === 1 && game.platforms[0].toLowerCase() === "windows" &&
     editions.every(ed => ed.virtual);
-  const exclusion = classicGlest
+  // Inspected VGX3 Windows package from VFS. Checkpoints keep a scene
+  // transform for respawn. Do not treat Unity preferences as save files.
+  const vfsCheckpoints = slug === "hand-to-hand-wizardry" &&
+    installer?.enabled && installer.kind === "itch-zip" &&
+    installer.url === "https://vfs-gdpg.itch.io/hand-to-hand-wizardry" &&
+    installer.uploadId === "21108051" && game.platforms?.length === 1 &&
+    game.platforms[0].toLowerCase() === "windows" && editions.every(ed => ed.virtual);
+  const exclusion = vfsCheckpoints
+    ? "VFS VGX3 Windows upload 21108051 uses session checkpoints. No durable campaign save identified for backup. Recheck other builds separately."
+    : classicGlest
     ? "Classic Glest 3.2.2 ends each match at the results screen. There is no resumable match to sync. Glest Advanced Engine is a separate release."
     : saveExclusion(slug);
   systems.cloudSaves = !desktop
@@ -183,6 +209,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
         : controllerAnswered
           ? e("live", "Bindings documented, no native controller support", "controls / hasControllerSupport")
           : e("todo", "Bindings documented, controller support not recorded", "hasControllerSupport");
+
+  const listing = game.controls?.unlistedControllerSource;
+  if (systems.controls.status === "todo" && !controller && !controllerAnswered && listing?.startsWith("https://")) {
+    const detail = hasControls(game.controls)
+      ? "Bindings documented. Native controller support is unlisted and unverified."
+      : "Native controller support is unlisted. Default gameplay bindings still need verification.";
+    systems.controls = e("blocked", detail, listing);
+  }
 
   const couch = reg.canUseCouch(slug);
   // Multiplayer type

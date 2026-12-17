@@ -422,8 +422,8 @@ export async function GamePageFrame({
         {/* Controls tab and the filtered server browser. */}
         {PROMOTED_ROUTES.filter((r) => {
           if (r.key === "servers" && !hasServerBrowser(game.slug)) return false;
-          // Keep an explicitly opened empty tab visible, but do not advertise missing bindings.
-          if (r.key === "controls" && !hasControls(game.controls) && tab !== "controls") return false;
+          // A sourced setup guide can help players even before default bindings are verified.
+          if (r.key === "controls" && !hasControls(game.controls) && !(game.controls?.unlistedControllerSource && game.controls.notes?.trim()) && tab !== "controls") return false;
           return true;
         }).map((r) => (
           <Link
@@ -491,6 +491,12 @@ export async function GamePageFrame({
               <Suspense fallback={<div className="h-48 animate-pulse rounded-xl bg-muted/30" />}>
                 <GameControlsContent game={game} />
               </Suspense>
+            ) : game.controls?.unlistedControllerSource && game.controls.notes?.trim() ? (
+              <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+                <h2 className="text-xl font-bold">Finding your controls</h2>
+                <p>{game.controls.notes}</p>
+                <p className="text-sm text-muted-foreground">Default bindings haven&apos;t been verified yet.</p>
+              </div>
             ) : <p className="text-muted-foreground">Controls haven&apos;t been documented for this game yet.</p>}
           </section>
         )}
