@@ -12267,3 +12267,15 @@ textarea.input-text {
 .card-price-sale .card-price {
   font-size: inherit;
 }
+
+button.pb-pack-switch {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; min-width: 84px; min-height: 32px; font-weight: 650;
+}
+button.pb-pack-switch::before {
+  content: ""; width: 26px; height: 16px; border-radius: 10px;
+  background: radial-gradient(circle at 8px 50%, white 5px, transparent 6px), #556478;
+}
+button.pb-pack-switch[aria-checked="true"]::before {
+  background: radial-gradient(circle at 18px 50%, white 5px, transparent 6px), #003c75;
+}

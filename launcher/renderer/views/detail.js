@@ -1,3 +1,4 @@
+import { bindPackSwitch } from "../packSwitch.js";
 import { mountGameActivity } from "../gameActivity.js";
 import { brandedConfirm, showBrandedPrompt } from "../installPrompt.js";
 import { mountModRollback } from "../modRollback.js";
@@ -2173,9 +2174,7 @@ async function renderGameDetailView(slug, opts = {}) {
               ? `
                 <div style="display:flex;gap:6px;width:100%;align-items:center;justify-content:space-between">
                   <div style="display:flex;gap:6px">
-                    <button class="btn-primary btn-sm btn-mod-play" type="button"${
-                      mod.loadsWithBaseGame ? ` title="Always on. Loads every time you play ${escapeHtml(detail.title || "the game")}."` : ""
-                    }>${mod.loadsWithBaseGame ? "Play game" : "Play"}</button>
+                    ${mod.loadsWithBaseGame ? '<button class="btn-sm pack-toggle"></button>' : '<button class="btn-primary btn-sm btn-mod-play" type="button">Play</button>'}
                     ${mod.installedPath ? `<button class="btn-secondary btn-sm btn-mod-folder" type="button">Folder</button>` : ""}
                   </div>
                   <div style="display:flex;gap:6px">
@@ -2206,6 +2205,7 @@ async function renderGameDetailView(slug, opts = {}) {
 
       card.querySelector(".mod-card-title")?.addEventListener("click", () => api.openModDetail(mod.slug, "gameDetail"));
       card.querySelector(".btn-mod-details")?.addEventListener("click", () => api.openModDetail(mod.slug, "gameDetail"));
+      bindPackSwitch(card.querySelector(".pack-toggle"), mod);
       card.querySelector(".btn-mod-play")?.addEventListener("click", async () => {
         try {
           setStatus(`Launching ${mod.title}…`);
@@ -2621,7 +2621,7 @@ async function renderModDetailView(slug) {
 
   if (detail.installed && (!external || sourceNotice)) {
     actions.innerHTML = `
-      <button class="btn-success" id="mod-act-play">${detail.loadsWithBaseGame ? "Play game" : "Play"}</button>
+      ${detail.loadsWithBaseGame ? '<button id="mod-pack-toggle"></button>' : '<button class="btn-success" id="mod-act-play">Play</button>'}
       ${
         detail.installedPath
           ? `<button class="btn-secondary" id="mod-act-folder">${
@@ -2630,8 +2630,9 @@ async function renderModDetailView(slug) {
           : ""
       }
       <button class="btn-danger" id="mod-act-uninstall">Uninstall</button>
-      ${detail.loadsWithBaseGame ? `<p class="view-sub">Always on. This pack loads every time you play ${escapeHtml(baseTitle || "the game")}, so it won't appear in the game's own Mods menu.</p>` : ""}
+      ${detail.loadsWithBaseGame ? `<p class="view-sub">Switch this pack on or off while the game is closed. Play the base game to use your selection.</p>` : ""}
     `;
+    bindPackSwitch(document.getElementById("mod-pack-toggle"), detail);
     document.getElementById("mod-act-play")?.addEventListener("click", async () => {
       try {
         setStatus(`Launching ${detail.title}…`);

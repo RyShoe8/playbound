@@ -89,12 +89,113 @@ function launch(p, dir) {
   return {executable,args};
 }
 
+// Keep enabled packs in base so several can stack. The filename is the source
+// of truth, including for installs made before switches existed.
+const offSuffix = ".playbound-off";
+const textureSlug = "jk2-jk2-enhanced-texture-pack";
+function packState(slug, info) {
+  const p = get(slug);
+  if (!loadsWithGame(slug) || !info?.dir || !info.jk2Files) return {};
+  const active = p.pk3.map(n => fs.existsSync(path.join(info.dir, path.basename(n))));
+  return { packEnabled: active.every(Boolean), packMixed: active.some(Boolean) && !active.every(Boolean) };
+}
+
+function assertBase(info) {
+  if (!info?.dir || path.basename(info.dir) !== "base" || fs.lstatSync(info.dir).isSymbolicLink())
+    throw Error("Unexpected Jedi Outcast folder.");
+  locate(null, path.dirname(info.dir));
+}
+
+// A discoverable mod folder for Setup → Mods. Hard links share the 3 GB of
+// textures already in base. Never replace a user's files or follow junctions.
+async function textureMenu(info, enabled) {
+  assertBase(info);
+  const dir = path.join(path.dirname(info.dir), "PB_EnhancedTextures");
+  const description = path.join(dir, "description.txt");
+  const label = "JK2 Enhanced Texture Pack";
+  if (!fs.existsSync(dir)) {
+    if (!enabled) return;
+    await fsp.mkdir(dir);
+  }
+  if (!fs.lstatSync(dir).isDirectory()) throw Error("Unexpected texture mod directory.");
+  if (!fs.existsSync(description)) {
+    if (!enabled) return;
+    await fsp.writeFile(description, label, { flag: "wx" });
+  }
+  if (!fs.lstatSync(description).isFile() ||
+      await fsp.readFile(description, "utf8") !== label) throw Error("Unexpected texture mod directory.");
+  for (const member of get(textureSlug).pk3) {
+    const name = path.basename(member);
+    const file = path.join(info.dir, name);
+    const link = path.join(dir, name);
+    if (!info.jk2Files?.[name]) continue;
+    if (!enabled && !fs.existsSync(link)) continue;
+    const source = await fsp.lstat(file, { bigint: true });
+    if (!source.isFile()) throw Error("Unexpected texture file.");
+    if (fs.existsSync(link)) {
+      const existing = await fsp.lstat(link, { bigint: true });
+      if (!existing.isFile() || source.dev !== existing.dev || source.ino !== existing.ino)
+        throw Error("A different texture file already exists in PB_EnhancedTextures.");
+      if (!enabled) await fsp.unlink(link);
+    } else if (enabled) await fsp.link(file, link);
+  }
+  if (!enabled) {
+    await fsp.unlink(description);
+    await fsp.rmdir(dir).catch(() => {}); // Leave player saves and configuration alone.
+  }
+}
+
+const changing = new Set();
+async function setEnabled(slug, info, enabled) {
+  const p = get(slug);
+  if (!loadsWithGame(slug) || typeof enabled !== "boolean" || info?.baseGameSlug !== base || !info.jk2Files)
+    throw Error("This mod is not a managed Jedi Outcast pack.");
+  assertBase(info);
+  if (changing.has(slug)) throw Error("This pack is already being changed.");
+  changing.add(slug);
+  const changed = [];
+  try {
+    const moves = [];
+    for (const member of p.pk3) {
+      const name = path.basename(member);
+      const active = path.join(info.dir, name);
+      const off = active + offSuffix;
+      const from = enabled ? off : active;
+      const to = enabled ? active : off;
+      if (fs.existsSync(from) && fs.existsSync(to)) throw Error("Conflicting copies of " + name);
+      const file = fs.existsSync(from) ? from : to;
+      if (!fs.lstatSync(file, { throwIfNoEntry: false })?.isFile() || await sha(file) !== info.jk2Files[name])
+        throw Error("Missing or modified pack file: " + name + ". No files were changed.");
+      if (file === from) moves.push([from, to]);
+    }
+    if (slug === textureSlug && !enabled) await textureMenu(info, false);
+    for (const [from, to] of moves) {
+      await fsp.link(from, to);
+      try { await fsp.unlink(from); } catch (e) { await fsp.unlink(to); throw e; }
+      changed.push([from, to]);
+    }
+    if (slug === textureSlug && enabled) await textureMenu(info, true);
+    return packState(slug, info);
+  } catch (err) {
+    if (changed.length && slug === textureSlug && enabled) await textureMenu(info, false).catch(() => {});
+    for (const [from, to] of changed.reverse()) {
+      await fsp.link(to, from);
+      await fsp.unlink(to);
+    }
+    throw err;
+  } finally { changing.delete(slug); }
+}
+
 async function remove(p,info) {
   const dir=info.dir;
+  if (changing.has(p.slug)) throw Error("Wait for the pack switch to finish.");
   if (!dir || !fs.existsSync(dir)) return;
   if (path.basename(dir)!==p.folder || fs.lstatSync(dir).isSymbolicLink()) throw Error("Unexpected mod folder");
+  if (p.slug === textureSlug && info.baseGameSlug === base) await textureMenu(info, false);
   for (const member of p.pk3) {
-    const name=path.basename(member), file=path.join(dir,name);
+    const name=path.basename(member);
+    let file=path.join(dir,name);
+    if (p.folder === "base" && info.baseGameSlug === base && !fs.existsSync(file)) file += offSuffix;
     const stat=await fsp.lstat(file).catch(e=>{if(e.code!=="ENOENT") throw e;});
     if (stat?.isFile() && info.jk2Files?.[name] && await sha(file)===info.jk2Files[name]) await fsp.unlink(file);
   }
@@ -135,4 +236,4 @@ async function localArchive(pack,downloads) {
   } catch { /* An unavailable Downloads directory must not block normal installation. */ }
   return null;
 }
-module.exports={base,get,loadsWithGame,prepareMV,campaign,installCampaign,recipe,locate,launch,remove,place,localArchive};
+module.exports={packState,setEnabled,textureMenu,textureSlug,base,get,loadsWithGame,prepareMV,campaign,installCampaign,recipe,locate,launch,remove,place,localArchive};

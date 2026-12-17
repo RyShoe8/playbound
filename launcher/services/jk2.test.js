@@ -92,3 +92,39 @@ test("base-folder packs launch the plain game; separate mod folders select fs_ga
   assert.deepEqual(plain.args,[]);
   assert.deepEqual(jk.launch(ladder,path.join(game,ladder.folder)).args,["+set","fs_game",ladder.folder,"+map","ladder"]);
 });
+
+test("the texture switch survives reloads, handles saves and uninstalls disabled files",async t=>{
+  const game=fs.mkdtempSync(path.join(os.tmpdir(),"pb-jk-switch-"));
+  t.after(()=>fs.rmSync(game,{recursive:true,force:true}));
+  const dir=path.join(game,"base"), pack=jk.get(jk.textureSlug);
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(game,"jk2sp.exe"),"original");
+  fs.writeFileSync(path.join(dir,"assets0.pk3"),"original");
+  const info={dir,baseGameSlug:jk.base,jk2Files:{}};
+  for(const member of pack.pk3) {
+    const name=path.basename(member);
+    fs.writeFileSync(path.join(dir,name),name);
+    info.jk2Files[name]=require("node:crypto").createHash("sha256").update(name).digest("hex");
+  }
+  const first=path.basename(pack.pk3[0]), file=path.join(dir,first);
+  const menu=path.join(game,"PB_EnhancedTextures");
+  await jk.textureMenu(info,true);
+  assert.equal(fs.statSync(path.join(menu,first)).ino,fs.statSync(file).ino);
+  fs.writeFileSync(path.join(menu,"save.cfg"),"keep");
+  await jk.setEnabled(pack.slug,info,false);
+  assert.equal(jk.packState(pack.slug,info).packEnabled,false);
+  assert.deepEqual(fs.readdirSync(menu),["save.cfg"]);
+  assert.deepEqual(fs.readdirSync(dir).filter(n=>n.endsWith(".pk3")),["assets0.pk3"]);
+  await jk.setEnabled(pack.slug,info,true);
+  assert.equal(jk.packState(pack.slug,info).packEnabled,true);
+  const last=path.join(dir,path.basename(pack.pk3.at(-1)));
+  fs.writeFileSync(last,"user change");
+  await assert.rejects(jk.setEnabled(pack.slug,info,false),/modified/);
+  assert.ok(fs.existsSync(file));
+  fs.writeFileSync(last,path.basename(last));
+  await jk.setEnabled(pack.slug,info,false);
+  await jk.remove(pack,info);
+  assert.deepEqual(fs.readdirSync(dir),["assets0.pk3"]);
+  assert.deepEqual(fs.readdirSync(menu),["save.cfg"]);
+  await assert.rejects(jk.setEnabled("jk2-the-ladder",info,true),/not a managed/);
+});

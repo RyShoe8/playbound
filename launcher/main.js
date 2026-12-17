@@ -8739,6 +8739,11 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       throw new Error("Exit Steam completely, then launch again. xrRazom uses LAN for PlayBound Connect.");
     join = null; // xrRazom accepts the Connect IP in its menu, not as a launch flag.
   }
+  if (slug === jk2.base && ["official", "base"].includes(edSlug)) {
+    const textures = state.__mods__?.[jk2.textureSlug];
+    if (jk2.packState(jk2.textureSlug, textures).packEnabled)
+      await jk2.textureMenu(textures, true).catch(err => console.warn("JK2 Mods menu:", err.message));
+  }
   const story=slug==="star-wars-jedi-knight-ii" && jk2.campaign(edSlug);
   if(story) {
     if(join?.host || !info?.dir) throw Error("Install this single-player campaign and launch it without a server.");
@@ -12010,6 +12015,7 @@ function listInstalledMods() {
       exe: info.exe || null,
       portable: Boolean(info.portable),
       loadsWithBaseGame: jk2.loadsWithGame(slug),
+      ...jk2.packState(slug, info),
       installedAt: info.installedAt || null,
     });
   }
@@ -12223,6 +12229,12 @@ ipcMain.handle("dismiss-pending-install", (_event, slug) => dismissPendingInstal
 ipcMain.handle("play", (_event, slug, join, editionSlug, opts) =>
   playGame(slug, join || null, editionSlug || null, opts || null)
 );
+ipcMain.handle("set-pack-enabled", async (_event, slug, enabled) => {
+  if (typeof slug !== "string" || !jk2.loadsWithGame(slug)) throw Error("Unknown texture or asset pack.");
+  if (isAnyImageRunning(["jk2sp.exe", "jk2mp.exe", "jk2mvmp.exe"]))
+    throw Error("Close Jedi Outcast before switching packs.");
+  return jk2.setEnabled(slug, loadState().__mods__?.[slug], enabled);
+});
 ipcMain.handle("play-mod", (_event, slug, opts) => playMod(slug, opts || null));
 ipcMain.handle("get-game-controls", (_event, slug) =>
   resolveControlsForGame(slug, catalogEntry(slug))
@@ -16107,6 +16119,7 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
         installed: Boolean(modsBag[m.slug]),
         installedPath: modsBag[m.slug]?.dir || null,
         loadsWithBaseGame: jk2.loadsWithGame(m.slug),
+        ...jk2.packState(m.slug, modsBag[m.slug]),
       }))
     : [];
 
@@ -16193,6 +16206,7 @@ ipcMain.handle("get-mod-detail", async (_event, slug) => {
     installedPath: info?.dir || null,
     version: info?.version || null,
     loadsWithBaseGame: jk2.loadsWithGame(slug),
+      ...jk2.packState(slug, info),
   };
 });
 

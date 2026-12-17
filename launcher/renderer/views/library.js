@@ -1,3 +1,4 @@
+import { bindPackSwitch } from "../packSwitch.js";
 import { brandedConfirm } from "../installPrompt.js";
 import { createFreeOfferCard, createGameCard } from "../cards.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
@@ -2343,24 +2344,28 @@ function buildModsDisclosure(gameMods, modTitles) {
     const modActions = row.querySelector(".library-mod-actions");
     const modPlay = document.createElement("button");
     modPlay.type = "button";
-    modPlay.className = "btn-primary btn-sm btn-mod-play";
-    modPlay.textContent = mod.loadsWithBaseGame ? "Play game" : "Play";
-    if (mod.loadsWithBaseGame) modPlay.title = "Always on. Loads every time you play the game.";
-    modPlay.addEventListener("click", async (e) => {
-      e.stopPropagation();
-      try {
-        setStatus(`Launching ${title}…`);
-        const res = await playModWithInputChoice(mod.slug, mod.baseGameSlug);
-        if (!res) return;
-        maybeShowLaunchGuidance(res, {
-          title: title || mod.title || mod.slug,
-          slug: mod.slug,
-        });
-        setStatus(`Launched ${title}`);
-      } catch (err) {
-        setStatus(err.message || String(err), true);
-      }
-    });
+    if (mod.loadsWithBaseGame) {
+      modPlay.className = "btn-sm";
+      bindPackSwitch(modPlay, mod);
+    } else {
+      modPlay.className = "btn-primary btn-sm btn-mod-play";
+      modPlay.textContent = "Play";
+      modPlay.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        try {
+          setStatus(`Launching ${title}…`);
+          const res = await playModWithInputChoice(mod.slug, mod.baseGameSlug);
+          if (!res) return;
+          maybeShowLaunchGuidance(res, {
+            title: title || mod.title || mod.slug,
+            slug: mod.slug,
+          });
+          setStatus(`Launched ${title}`);
+        } catch (err) {
+          setStatus(err.message || String(err), true);
+        }
+      });
+    }
     modActions.appendChild(modPlay);
 
     modActions.appendChild(
