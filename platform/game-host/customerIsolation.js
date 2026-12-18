@@ -47,7 +47,7 @@ export function privateSourceBinary(game, ctx) {
   return privateSource.get(game) ?? null;
 }
 
-const freshGameHomes = new Set([...managedGames, "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic", "team-fortress-2", "counter-strike-2", "barotrauma", "necesse", "space-station-14", "rimworld-together"]);
+const freshGameHomes = new Set([...managedGames, "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic", "team-fortress-2", "counter-strike-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress"]);
 
 function freshIdentityCandidate(id, home, game = "re-volt-rvgl") {
   if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host") return false;
@@ -379,7 +379,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   }
   if (gameSlug === "core-keeper") {
     if (binary !== "/usr/bin/xvfb-run" || identityProfile !== "core-keeper-unix-v1" ||
-        identityMigrationMetadata(id, home)?.identityProfile !== identityProfile) throw new Error("Core Keeper identity migration is not ready");
+        (identityMigrationMetadata(id, home)?.identityProfile !== identityProfile && !freshIdentityCandidate(id,home,gameSlug))) throw new Error("Core Keeper identity migration is not ready");
     const configuration = coreKeeperIdentityConfiguration(args, startupPort, id, home, serverName);
     return {profile:"core-keeper-bwrap-v1",resourceLimits,identityProfile,
       identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},
@@ -402,7 +402,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
     return {profile:"goldeneye-source-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if(gameSlug==="open-fortress") {
-    if(binary!=="/opt/playbound-host/games/open-fortress/runtime/srcds_linux"||identityProfile!=="open-fortress-unix-v1"||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile||!Number.isInteger(startupPort)||startupPort<27150||startupPort>27169)throw new Error("Unexpected Open Fortress identity contract");
+    if(binary!=="/opt/playbound-host/games/open-fortress/runtime/srcds_linux"||identityProfile!=="open-fortress-unix-v1"||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile&&!freshIdentityCandidate(id,home,gameSlug))||!Number.isInteger(startupPort)||startupPort<27150||startupPort>27169)throw new Error("Unexpected Open Fortress identity contract");
     const configuration=openFortressIdentityConfiguration(args,startupPort,serverName,rconPassword);
     return {profile:"open-fortress-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }

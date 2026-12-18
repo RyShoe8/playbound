@@ -10,6 +10,8 @@ const home = "/var/lib/playbound-host";
 const id = "c".repeat(24);
 const password = "a".repeat(32);
 const cases = [
+  ["core-keeper",1300,"/usr/bin/xvfb-run"],
+  ["open-fortress",27150,"runtime/srcds_linux"],
   ["barotrauma",27220,"DedicatedServer"],
   ["necesse",14160,"jre/bin/java"],
   ["space-station-14",1212,"runtime/Robust.Server"],
@@ -33,7 +35,10 @@ for (const [game, port, binary] of cases) {
       if (file === existing) return {};
       throw Object.assign(Error("missing"), {code:"ENOENT"});
     });
-    const args = game === "necesse" ? ["-jar","/opt/playbound-host/games/necesse/Server.jar","-nogui","-world","PlayBound","-port",String(port),"-slots","6","-datadir",root,"-pausewhenempty","0"]
+    const data = path.posix.join(home,"core-keeper-servers","pb-"+id,"data");
+    const args = game === "core-keeper" ? ["-a","--","/opt/playbound-host/games/core-keeper/CoreKeeperServer","-batchmode","-ip","0.0.0.0","-port",String(port),"-maxplayers","6","-datapath",data,"-logfile",data+"/server.log"]
+      : game === "open-fortress" ? ["-game","open_fortress","-norestart","-strictportbind","-nohltv","-ip","0.0.0.0","-port",String(port),"+clientport",String(port+1000),"+exec","playbound-managed.cfg","+map","dm_2fort","+maxplayers","6","+mp_timelimit","0"]
+      : game === "necesse" ? ["-jar","/opt/playbound-host/games/necesse/Server.jar","-nogui","-world","PlayBound","-port",String(port),"-slots","6","-datadir",root,"-pausewhenempty","0"]
       : ["space-station-14","rimworld-together","barotrauma"].includes(game) ? []
       : game === "team-fortress-2" ? ["-game","tf","-dedicated","-norestart","+ip","0.0.0.0","+map","ctf_2fort","+maxplayers","6","-port",String(port),"+hostname","Private","+rcon_password",password]
       : game === "counter-strike-2" ? ["-dedicated","-usercon","+ip","0.0.0.0","+rcon_password",password,"+map","de_dust2","-port",String(port),"-maxplayers","6","+hostname","Private"]
@@ -41,7 +46,7 @@ for (const [game, port, binary] of cases) {
       : game === "terraria" ? ["-port",String(port),"-maxplayers","6","-world",path.join(root,"Worlds","world.wld"),"-autocreate","2","-worldname","Private","-noupnp"]
       : ["+port",String(port),"+hostname","Private","+sv_public","1","+set","rcon_secure","0","+set","rcon_password",password,"+maxplayers","6","+gametype","dm","+map","stormkeep"];
     const input = {gameSlug:game, identityProfile:game+"-unix-v1", customerOwned:true, communityServerId:id,
-      home, startupPort:port, binary:"/opt/playbound-host/games/"+game+"/"+binary,
+      home, startupPort:port, binary:game==="core-keeper"?binary:"/opt/playbound-host/games/"+game+"/"+binary,
       serverName:"Private", args, settings:{maxPlayers:6}};
     if (game === "counter-strike-2" || game === "team-fortress-2") {
       const room = {...input,managed:true};

@@ -1,5 +1,7 @@
 // Only assigned on creation. Existing worlds keep their recorded runtime.
 export const privateRuntimes = {
+  "core-keeper:base": "core-keeper",
+  "team-fortress-2:open-fortress": "open-fortress",
   "factorio:base": "factorio",
   "terraria:base": "terraria",
   "xonotic:base": "xonotic",

@@ -586,7 +586,7 @@ export function createDedicatedRecipes(deps) {
       cwd: () => path.join(GAMES_ROOT, "core-keeper"),
       stdin: keepStdinOpen,
       startupReadyTimeoutMs: 90_000,
-      spawnEnv: isolatedHomeEnv("core-keeper-servers"),
+      spawnEnv: (port, ctx) => ctx?.identityProfile === "core-keeper-unix-v1" ? {} : isolatedHomeEnv("core-keeper-servers")(port, ctx),
       prepareSpawn: async (_port, ctx) => {
         const steamClient = firstExisting(gameBin("core-keeper", ["linux64/steamclient.so", "steamclient.so"]));
         if (steamClient) {
