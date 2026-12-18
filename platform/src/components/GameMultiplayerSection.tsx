@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { FirestormRoom } from "@/lib/servers/providers/firestorm";
 import Link from "next/link";
 import { Swords, Users, Server, Radio, ArrowRight, Plus } from "lucide-react";
 import type { GameMultiplayerActivity } from "@/app/api/multiplayer/activity/route";
@@ -41,7 +42,7 @@ export function GameMultiplayerSection({ gameSlug, gameTitle }: Props) {
   // "No live servers / 0 searching / 0 open parties" is an empty state, and
   // a loading skeleton that then vanishes is just a flash, so render nothing
   // until data arrives and shows something.
-  if (loading || !activity) return null;
+  if (loading || !activity || activity.gameSlug !== gameSlug) return null;
   const hasActivity =
     activity.serverPlayerCount > 0 ||
     activity.serversOnline > 0 ||
@@ -108,6 +109,8 @@ export function GameMultiplayerSection({ gameSlug, gameTitle }: Props) {
         </div>
       </div>
 
+      {activity.firestormRooms && <FirestormRooms rooms={activity.firestormRooms} />}
+
       {/* Action CTAs */}
       <div className="mt-4 pt-3 border-t border-border/40 flex flex-wrap items-center gap-2.5">
         <Link
@@ -126,5 +129,35 @@ export function GameMultiplayerSection({ gameSlug, gameTitle }: Props) {
         )}
       </div>
     </div>
+  );
+}
+
+function FirestormRooms({ rooms }: { rooms: FirestormRoom[] }) {
+  const [size, setSize] = useState(2);
+  const [copied, setCopied] = useState("");
+  const open = rooms.filter(room => room.capacity - room.players >= size);
+  return (
+    <details className="mt-4 rounded-xl border border-border/60 p-3">
+      <summary className="cursor-pointer text-sm font-semibold">Find a Firestorm server</summary>
+      <p className="my-2 text-xs text-muted-foreground">Copy a name and find it in Multiplayer. Open places can change while you join.</p>
+      <label className="flex items-center gap-2 text-sm">Places needed
+        <input type="number" min={1} max={48} value={size} className="w-20 rounded-lg border border-border bg-card p-2"
+          onChange={e => setSize(Math.max(1, Math.min(48, Math.floor(Number(e.target.value) || 1))))} />
+      </label>
+      {!open.length && <p className="mt-3 text-sm">No unlocked servers have that much room right now.</p>}
+      <ul className="mt-2 max-h-72 divide-y divide-border overflow-y-auto">
+        {open.map((room, index) => (
+          <li key={index} className="flex items-center justify-between gap-2 py-2 text-sm">
+            <div className="min-w-0 break-words select-text">{room.name}
+              <div className="text-xs text-muted-foreground">{room.players}/{room.capacity} players · {room.capacity - room.players} open {room.map && "· " + room.map}</div>
+            </div>
+            <button type="button" className="shrink-0 rounded-lg bg-secondary px-3 py-2 text-xs font-semibold" onClick={async () => {
+              try { await navigator.clipboard.writeText(room.name); setCopied(room.name); }
+              catch { setCopied(""); window.prompt("Copy server name", room.name); }
+            }}>{copied === room.name ? "Copied" : "Copy name"}</button>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

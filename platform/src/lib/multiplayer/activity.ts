@@ -15,6 +15,7 @@ import { OPEN_PARTY_STATUSES } from "@/lib/playTogether/party/serialize";
 import { PARTY_MAX_SIZE } from "@/lib/playTogether/types";
 
 export type GameMultiplayerActivity = {
+  firestormRooms?: import('../servers/providers/firestorm').FirestormRoom[];
   gameSlug: string;
   gameTitle: string;
   coverImage?: string | null;

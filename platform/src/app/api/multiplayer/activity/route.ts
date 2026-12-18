@@ -1,3 +1,4 @@
+import { firestormDirectory } from "@/lib/servers/providers/firestorm";
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import Party from "@/lib/models/Party";
@@ -44,7 +45,7 @@ export async function GET(req: Request) {
         return NextResponse.json({ error: "Game not found" }, { status: 404 });
       }
 
-      const [stats, ltpCounts, openPartyCount] = await Promise.all([
+      const [stats, ltpCounts, openPartyCount, directory] = await Promise.all([
         getGameLiveStats(requestedSlug).catch(() => ({
           playingNow: 0,
           multiplayerPlayers: 0,
@@ -62,6 +63,7 @@ export async function GET(req: Request) {
               $expr: { $lt: [{ $size: { $ifNull: ["$members", []] } }, { $ifNull: ["$maxSize", PARTY_MAX_SIZE] }] },
             }).catch(() => 0)
           : Promise.resolve(0),
+        requestedSlug === "firestorm" ? firestormDirectory().catch(() => null) : null,
       ]);
 
       const usersLooking = ltpCounts[requestedSlug] || 0;
@@ -76,8 +78,9 @@ export async function GET(req: Request) {
         isFree: !gameRequiresPurchase(game.access),
         openPartyCount,
         usersLookingCount: usersLooking,
-        serversOnline: stats.serverCount || 0,
-        serverPlayerCount: stats.multiplayerPlayers || 0,
+        ...(directory ? { firestormRooms: directory.rooms } : {}),
+        serversOnline: directory?.servers ?? stats.serverCount ?? 0,
+        serverPlayerCount: directory?.players ?? stats.multiplayerPlayers ?? 0,
         platformPlayerCount: stats.platformPlayers || 0,
         isMmo,
         supportsDirectJoin: game.launchMethods.includes("server"),

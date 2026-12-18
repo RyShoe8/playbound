@@ -93,6 +93,14 @@ test("catalog registry discovery trusts exact custom-folder matches but never a 
   assert.deepEqual(remembered, [exe]);
 });
 
+function prepareScanContext(source, context) {
+  context.totemArts = require("./totemArts");
+  vm.createContext(context);
+  const begin = source.indexOf("function acceptsKnownExecutable(");
+  assert.ok(begin >= 0);
+  vm.runInContext(source.slice(begin, source.indexOf("/**", begin)).replace('require("./services/totemArts")', "totemArts"), context);
+}
+
 test("Add Game checks Steam manifests, imports selected non-catalog records, and rechecks files", async () => {
   const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
   const start = source.indexOf("let reviewedLibraryCandidates");
@@ -117,7 +125,7 @@ test("Add Game checks Steam manifests, imports selected non-catalog records, and
     require: () => ({ standardInstallationRoots: () => ({gameRoots: []}), readStoreInventory: () => [{ slug: "custom-steam-99", title: "Another", store: "steam", storeId: "99", dir: "D:\\Other", exe: "D:\\Other\\game.exe" }] }),
   };
   scannerContext(context);
-  vm.createContext(context);
+  prepareScanContext(source, context);
   vm.runInContext(source.slice(start, end >= 0 ? end : endCrlf), context);
   const found = await context.listLibraryScanCandidates();
   assert.equal(found.games.length, 2);
@@ -166,7 +174,7 @@ test("Epic's manifest executable and launch route survive a catalog folder match
     ] }),
   };
   scannerContext(context);
-  vm.createContext(context);
+  prepareScanContext(source, context);
   vm.runInContext(source.slice(start, source.indexOf("/**", start)), context);
   const found = await context.listLibraryScanCandidates();
   assert.equal(found.games.length, 1);
@@ -300,7 +308,7 @@ test("a GOG install of a catalog game is offered as that game, not a custom prog
     ] }),
   };
   scannerContext(context);
-  vm.createContext(context);
+  prepareScanContext(source, context);
   vm.runInContext(source.slice(start, source.indexOf("/**", start)), context);
   const found = await context.listLibraryScanCandidates();
   assert.equal(found.games.map((g) => g.slug).join(","), "thief-gold");
