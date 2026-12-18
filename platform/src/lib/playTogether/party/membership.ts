@@ -1,3 +1,4 @@
+import { hostedPartyLimit } from "@/lib/gameHost/partyLimits";
 /** Create, join, leave, remove a member, transfer leadership. */
 import { randomBytes } from "crypto";
 import { Types } from "mongoose";
@@ -144,9 +145,16 @@ export async function createParty(opts: {
   // The leader occupies the first seat. Joins already consult the shared
   // pool; creation must do the same or a zero/full pool can still create
   // one-person parties and their dedicated VPS rooms.
+  const hostMode = gameSlug
+    ? isValidHostMode(gameSlug, opts.hostMode, partyEditionSlug)
+      ? (opts.hostMode as PartyHostMode)
+      : defaultHostMode(gameSlug, partyEditionSlug)
+    : null;
+  const playerLimit = hostedPartyLimit({ gameSlug, editionSlug: partyEditionSlug, hostMode });
   const wantSlots = Math.floor(Number(opts.subscriptionSlots) || 0);
   let planSub: { subscriptionId: string } | null = null;
   if (gameSlug === "stalker-anomaly" && wantSlots > 5) return { error: "xrRazom supports five players including the host.", status: 400 };
+  if (playerLimit && wantSlots > playerLimit) return { error: "This game supports up to " + playerLimit + " players. Choose fewer subscription slots.", status: 400 };
   if (wantSlots > 0) {
     const held = (await subscriptionsHeldBy([opts.userId])).get(opts.userId);
     if (!held) return { error: "You need an active PlayBound Hosting subscription to host a party on your slots", status: 400 };
@@ -211,11 +219,7 @@ export async function createParty(opts: {
        * cannot use one, or skip the VPS for a game that needs it. An
        * unsupported or absent value falls back to the game's own default.
        */
-      hostMode: gameSlug
-        ? isValidHostMode(gameSlug, opts.hostMode, partyEditionSlug)
-          ? (opts.hostMode as PartyHostMode)
-          : defaultHostMode(gameSlug, partyEditionSlug)
-        : null,
+      hostMode,
       eventId: opts.eventId || null,
       lastActivity: now,
     });

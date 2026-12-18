@@ -1,3 +1,4 @@
+import { recipePlayerLimit } from "@/lib/gameHost/playerLimits";
 import { randomUUID } from "node:crypto";
 import dbConnect from "@/lib/db";
 import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
@@ -64,7 +65,7 @@ export function managedRoomSettings(
   config: { maxPlayersPerServer?: number; botFillPercent?: number }
 ): { maxPlayers: number; botFill?: number } | undefined {
   if (!PLAYER_LIMIT_RECIPES.has(recipeSlug)) return undefined;
-  const maxPlayers = Math.min(["aneurism-iv", "open-fortress", "soldier-of-fortune-platinum-edition"].includes(recipeSlug) ? 32 : Infinity, config.maxPlayersPerServer ?? 16);
+  const maxPlayers = Math.min(recipePlayerLimit(recipeSlug), config.maxPlayersPerServer ?? 16);
   const botPercent = config.botFillPercent !== undefined ? config.botFillPercent : 50;
   return BOT_FILL_RECIPES.has(recipeSlug)
     ? { maxPlayers, botFill: botFillFor(maxPlayers, botPercent) }

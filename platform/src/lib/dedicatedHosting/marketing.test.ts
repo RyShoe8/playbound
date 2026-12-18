@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("next/cache", () => ({ cacheLife: () => {} }));
-vi.mock("@/lib/catalog", () => ({ listGames: async () => [] }));
-vi.mock("@/lib/entitlements/pool", () => ({ getPlatformLimits: async () => null }));
+vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
+vi.mock("@/lib/catalog", () => ({ listGames: async () => ["alpha", "beta", "gamma", "solo"].map(slug => ({slug, title: slug, features: ["Singleplayer"]})) }));
+vi.mock("@/lib/entitlements/pool", () => ({ getPlatformLimits: async () => ({ partyBoostEnabled: true, partyBoostSeats: 4 }) }));
 
 const art = { from: "#000", to: "#111", icon: "Gamepad2" } as never;
 
@@ -22,4 +22,22 @@ describe("games PlayBound Connect puts online", () => {
     const { onlineAddedGames } = await import("@/lib/dedicatedHosting/marketing");
     expect(onlineAddedGames([], ["zeta"], ["alpha"])).toEqual([]);
   });
+});
+
+vi.mock("@/lib/editions", () => ({
+  isVirtualId: (id: string) => id === "virtual",
+  listEditionsForGames: async () => new Map(["alpha", "beta", "gamma", "solo"].map(slug => [slug, [{
+    id: slug === "solo" ? "virtual" : slug,
+    name: "Co-op", features: ["Multiplayer"],
+    visibility: slug === "beta" ? "hidden" : "public",
+    status: slug === "gamma" ? "coming_soon" : "active",
+  }]])),
+}));
+
+it("includes a playable edition without leaking hidden, future or synthetic editions", async () => {
+  const { loadHostingMarketing } = await import("./marketing");
+  const result = await loadHostingMarketing();
+  expect(result.partyGames.map(g => g.slug)).toEqual(["alpha"]);
+  expect(result.partyGameCount).toBe(1);
+  expect(result.boost).toEqual({enabled: true, seats: 4});
 });

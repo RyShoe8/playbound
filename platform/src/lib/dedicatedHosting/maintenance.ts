@@ -50,7 +50,7 @@ export async function runMaintenance(serverId: string, now: Date) {
       _id: serverId, ownerType: "user", "maintenance.enabled": true,
       "maintenance.action": "configuration-backup", "maintenance.hourUTC": now.getUTCHours(),
       "maintenance.lastDay": { $ne: day }, ...dayFilter,
-    }, { $set: { "maintenance.lastDay": day, "maintenance.result": "Preparing configuration backup", "maintenance.lastCheckedAt": now } }, { new: true });
+    }, { $set: { "maintenance.lastDay": day, "maintenance.result": "Preparing configuration backup", "maintenance.lastCheckedAt": now } }, { returnDocument: "after" });
     if (!claimed) return;
     let result = "Configuration backup failed. See Activity.";
     try {
@@ -86,7 +86,7 @@ export async function runMaintenance(serverId: string, now: Date) {
     _id: serverId, ownerType: "user", desiredState: "running", runtimeId: room.roomId,
     "maintenance.enabled": true, "maintenance.hourUTC": now.getUTCHours(), "maintenance.lastDay": { $ne: day },
     $and: [dayFilter, actionFilter],
-  }, { $set: { "maintenance.lastDay": day, "maintenance.result": "Preparing configuration backup", "maintenance.lastCheckedAt": now, "maintenance.lastCheckResult": "Preparing configuration backup" } }, { new: true });
+  }, { $set: { "maintenance.lastDay": day, "maintenance.result": "Preparing configuration backup", "maintenance.lastCheckedAt": now, "maintenance.lastCheckResult": "Preparing configuration backup" } }, { returnDocument: "after" });
   if (!claimed) return;
   let result = "Maintenance failed. See Activity.";
   try {

@@ -44,7 +44,7 @@ export async function loadPublicTier(key: HostingTierKey = "basic"): Promise<{ t
   }
 }
 
-export type PublicHostingGame = { gameSlug: string; title: string; editions: string[] };
+export type PublicHostingGame = { gameSlug: string; title: string; hasBase?: boolean; editions: string[] };
 
 /** Games on sale for new servers, one entry per game (editions folded in). */
 export function publicGames(tier: HostingTier): PublicHostingGame[] {
@@ -55,9 +55,11 @@ export function publicGames(tier: HostingTier): PublicHostingGame[] {
     const current = byGame.get(gameSlug) || {
       gameSlug,
       title: getHostableGame(gameSlug)?.title || DEDICATED_ONLY_GAMES[gameSlug]?.title || gameSlug,
-      editions: [],
+      hasBase: false,
+      editions: [] as string[],
     };
-    if (edition && edition !== "base") current.editions.push(edition);
+    if (!edition || edition === "base") current.hasBase = true;
+    else if (!current.editions.includes(edition)) current.editions.push(edition);
     byGame.set(gameSlug, current);
   }
   return [...byGame.values()].sort((a, b) => a.title.localeCompare(b.title));

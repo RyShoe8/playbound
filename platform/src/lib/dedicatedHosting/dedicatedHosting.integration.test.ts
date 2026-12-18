@@ -1,3 +1,4 @@
+import { requestManagedHostRoom } from "@/lib/gameHost/client";
 /**
  * PlayBound Dedicated 1.0 acceptance cases that do not need billing, against a
  * real (in-memory) MongoDB so the atomic slot accounting is exercised for real.
@@ -229,5 +230,51 @@ describe("PlayBound Dedicated Basic slot pool", () => {
     expect(await deleteServer(userId, id)).toMatchObject({ status: 409 });
     await stopServer(userId, id);
     expect(await deleteServer(userId, id)).toMatchObject({ ok: true });
+  });
+});
+
+describe("private customer provisioning", () => {
+  it.each(["factorio", "terraria", "xonotic"])("keeps %s isolated after a stop and a new start", async game => {
+    const profileKey = game + ":base";
+    const tier = await getTier();
+    if (!tier.games.some(g => g.profileKey === profileKey)) {
+      await saveTier("basic", { games: [...tier.games, {
+        ...tier.games[0], profileKey, enabled: true, newServerCreationEnabled: true, existingServerStartEnabled: true,
+      }] });
+    }
+    const id = await make(profileKey, 6);
+    expect((await CommunityServer.findById(id).lean())?.privateRuntime).toBe(game);
+    for (let run = 0; run < 2; run++) {
+      const result = await startServer(userId,id);
+      expect(result).not.toHaveProperty("error");
+      expect(requestManagedHostRoom).toHaveBeenLastCalledWith(expect.objectContaining({
+        communityServerId:id, customerOwned:true, identityProfile:game+"-unix-v1", settings:expect.objectContaining({maxPlayers:6}),
+      }));
+      expect(await used()).toBe(6);
+      await stopServer(userId,id);
+      expect(await used()).toBe(0);
+    }
+  });
+  it("keeps old worlds on their original runtime and rejects inconsistent handoffs", async () => {
+    const id = await make("xonotic:base", 4);
+    await CommunityServer.collection.updateOne({_id:new Types.ObjectId(id)}, {$unset:{privateRuntime:1}});
+    expect(await startServer(userId,id)).not.toHaveProperty("error");
+    expect(vi.mocked(requestManagedHostRoom).mock.calls.at(-1)?.[0]).not.toHaveProperty("identityProfile");
+    await stopServer(userId,id);
+    const before = vi.mocked(requestManagedHostRoom).mock.calls.length;
+    await CommunityServer.collection.updateOne({_id:new Types.ObjectId(id)}, {$set:{privateRuntime:"factorio"}});
+    expect(await startServer(userId,id)).toHaveProperty("error");
+    expect(requestManagedHostRoom).toHaveBeenCalledTimes(before);
+    expect(await used()).toBe(0);
+  });
+
+  it("rejects oversized saves and resizes before claiming slots", async () => {
+    const profileKey = "no-more-room-in-hell:base";
+    expect(await createServer(userId,{profileKey,slots:9,name:"Oversized"})).toHaveProperty("error");
+    const id = await make(profileKey, 8);
+    expect(await updateServer(userId,id,{slots:9})).toHaveProperty("error");
+    expect(await updateServer(userId,id,{slots:1})).toHaveProperty("error");
+    expect((await CommunityServer.findById(id).lean())?.allocatedSlots).toBe(8);
+    expect(await used()).toBe(0);
   });
 });

@@ -81,7 +81,7 @@ export async function rebalanceBoost(partyId: string): Promise<void> {
   try {
     await dbConnect();
     const doc = (await Party.findById(partyId)
-      .select({ leaderId: 1, members: 1, boost: 1, subscriptionSlots: 1, status: 1 })
+      .select({ leaderId: 1, members: 1, gameSlug: 1, editionSlug: 1, hostMode: 1, "hosted.roomId": 1, boost: 1, subscriptionSlots: 1, status: 1 })
       .lean()) as Record<string, unknown> | null;
     if (!doc || !doc.boost) return;
     const boost = doc.boost as { userId: unknown; subscriptionId: unknown };

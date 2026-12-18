@@ -862,7 +862,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
     config = config_bytes(text, port)
     resources.verify_caller(pid, pwd.getpwnam('playbound').pw_uid)
     scope = verify_scope(resources, server_id, pid, identity, cpu, memory)
-    if GAME in MANAGED_ROOMS or GAME == 'star-wars-jedi-knight-ii':
+    if GAME in MANAGED_ROOMS or GAME in ('star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic'):
         fresh=trusted_module('pb_fresh_cwr','playbound-customer-fresh-cwr')
         if fresh.fresh_candidate(server_id,legacy=LEGACY_ROOT):
             fresh.initialize(server_id,sys.modules[__name__],identities,GAME)
@@ -957,6 +957,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             if GAME=='factorio':
                 trusted_module('pb_factorio','playbound-customer-factorio-bootstrap')
                 directory(root/'data'/'saves',uid=account['uid'],mode=0o700)
+            if GAME=='xonotic':directory(root/'data'/'data',uid=account['uid'],mode=0o700)
             if GAME=='terraria':directory(root/'data'/'Worlds',uid=account['uid'],mode=0o700)
             if GAME == 'hypersomnia':
                 for name in ('user','user/conf.d'):directory(root/'data'/name,uid=account['uid'],mode=0o700)

@@ -31,3 +31,17 @@ describe("planned Dedicated games", () => {
     expect(publicGames(tier).map((game) => game.gameSlug)).toEqual(["factorio", "vintage-story"]);
   });
 });
+
+it("only advertises distinct server profiles accepting new rentals", () => {
+  const tier = {games: [
+    {profileKey: "morrowind:base", newServerCreationEnabled: false},
+    {profileKey: "morrowind:tes3mp"},
+    {profileKey: "morrowind:tes3mp"},
+    {profileKey: "openra:base"},
+    {profileKey: "openra:ra2", enabled: false},
+  ]} as unknown as HostingTier;
+  expect(publicGames(tier)).toEqual(expect.arrayContaining([
+    expect.objectContaining({gameSlug:"morrowind", hasBase:false, editions:["tes3mp"]}),
+    expect.objectContaining({gameSlug:"openra", hasBase:true, editions:[]}),
+  ]));
+});

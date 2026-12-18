@@ -21,12 +21,14 @@ export function SlotPlanner({
   packages,
   boostSeats,
   boostEnabled,
-  serverGame = "Terraria",
-  partyGame = "Xonotic",
+  freePartySize,
+  serverGame = "Dedicated",
+  partyGame = "Private",
 }: {
   packages: Package[];
   boostSeats: number;
   boostEnabled: boolean;
+  freePartySize: number;
   serverGame?: string;
   partyGame?: string;
 }) {
@@ -44,13 +46,13 @@ export function SlotPlanner({
   const serverSlots = Math.min(server, plan);
   const partySlots = ended ? 0 : Math.min(party, plan - serverSlots);
   const freeSlots = plan - serverSlots - partySlots;
-  const boostOn = boostEnabled && boost && partySlots > 0;
+  const boostOn = boostEnabled && boost && !ended;
   const price = packages.find((p) => p.slots === plan)?.priceCents;
 
-  const changeServer = (delta: number) => setServer((v) => Math.max(0, Math.min(plan, v + delta)));
+  const changeServer = (delta: number) => setServer(Math.max(0, Math.min(plan - partySlots, serverSlots + delta)));
   const changeParty = (delta: number) => {
     setEnded(false);
-    setParty((v) => Math.max(0, Math.min(plan - serverSlots, v + delta)));
+    setParty(Math.max(0, Math.min(plan - serverSlots, partySlots + delta)));
   };
 
   const cells: Array<"server" | "party" | "free" | "boost"> = [
@@ -62,7 +64,7 @@ export function SlotPlanner({
 
   const summary = [
     serverSlots ? `a ${serverSlots}-player ${serverGame} server running all week` : null,
-    partySlots ? `a ${partySlots}-player ${partyGame} party tonight${boostOn ? ` (${partySlots + boostSeats} players with Party Boost)` : ""}` : null,
+    partySlots ? `a ${partySlots}-player ${partyGame} party tonight${boostOn ? ` (${partySlots + boostSeats} players with Party Boost)` : ""}` : !ended ? "a free party for up to " + (freePartySize + (boostOn ? boostSeats : 0)) + " players using community capacity" : null,
     freeSlots ? `${freeSlots} slots ready for whatever comes next` : null,
   ].filter(Boolean);
 
@@ -126,23 +128,22 @@ export function SlotPlanner({
 
         <div className="space-y-3">
           <Stepper label="Always-on server" hint={serverGame} value={serverSlots} onMinus={() => changeServer(-STEP)} onPlus={() => changeServer(STEP)} canPlus={serverSlots + partySlots < plan} />
-          <Stepper label="Party" hint={ended ? "Ended. Its slots are back." : partyGame} value={partySlots} onMinus={() => changeParty(-STEP)} onPlus={() => changeParty(STEP)} canPlus={serverSlots + partySlots < plan} />
+          <Stepper label="Party" hint={ended ? "Ended. Its slots are back." : partySlots ? partyGame : "Community capacity · no rental slots"} value={partySlots} onMinus={() => changeParty(-STEP)} onPlus={() => changeParty(STEP)} canPlus={serverSlots + partySlots < plan} />
           {boostEnabled ? (
             <label className="flex items-center justify-between gap-3 rounded-xl border border-border p-3 text-sm">
               <span>
                 <span className="font-semibold">⚡ Party Boost</span>
-                <span className="block text-xs text-muted-foreground">+{boostSeats} seats in any party you join</span>
+                <span className="block text-xs text-muted-foreground">+{boostSeats} party seats, subject to capacity and game limits</span>
               </span>
               <input type="checkbox" className="size-4" checked={boost} onChange={(e) => setBoost(e.target.checked)} />
             </label>
           ) : null}
           <button
             type="button"
-            disabled={partySlots === 0}
-            onClick={() => setEnded(true)}
+            onClick={() => setEnded(!ended)}
             className="w-full rounded-xl border border-border px-3 py-2 text-sm font-semibold hover:bg-secondary disabled:opacity-50"
           >
-            End the party
+            {ended ? "Start party again" : "End the party"}
           </button>
         </div>
       </div>

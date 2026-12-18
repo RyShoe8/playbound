@@ -29,7 +29,7 @@ export async function allocateSlots(subscriptionId: string, serverId: string, sl
   const claimed = await CommunityServer.findOneAndUpdate(
     { _id: serverId, dedicatedSubscriptionId: subscriptionId, slotsHeld: { $ne: true } },
     { $set: { slotsHeld: true, allocatedSlots: slots } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!claimed) {
     const server = await CommunityServer.findOne({ _id: serverId, dedicatedSubscriptionId: subscriptionId }).lean();
@@ -43,7 +43,7 @@ export async function allocateSlots(subscriptionId: string, serverId: string, sl
       $expr: { $lte: [{ $add: ["$allocatedSlots", slots] }, { $min: ["$slotCapacity", { $ifNull: ["$scheduledChange.targetSlots", "$slotCapacity"] }] }] },
     },
     { $inc: { allocatedSlots: slots } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (updated) return { ok: true };
   // Refused: give the server's claim back, then say why.
@@ -67,7 +67,7 @@ export async function releaseSlots(serverId: string): Promise<void> {
   const server = await CommunityServer.findOneAndUpdate(
     { _id: serverId, slotsHeld: true },
     { $set: { slotsHeld: false } },
-    { new: false }
+    { returnDocument: "before" }
   ).lean();
   if (!server?.dedicatedSubscriptionId) return;
   const slots = Number(server.allocatedSlots) || 0;
@@ -95,7 +95,7 @@ export async function allocatePartySlots(subscriptionId: string, partyId: string
   const claimed = await Party.findOneAndUpdate(
     { _id: partyId, status: { $in: [...LIVE_PARTY_STATUSES] }, $or: [{ subscriptionSlots: 0 }, { subscriptionSlots: { $exists: false } }] },
     { $set: { hostingSource: "subscription", subscriptionId: new Types.ObjectId(subscriptionId), subscriptionSlots: slots } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!claimed) return { ok: false, code: "ALREADY_HELD", error: "This party already uses hosting slots" };
   const updated = await DedicatedSubscription.findOneAndUpdate(
@@ -105,7 +105,7 @@ export async function allocatePartySlots(subscriptionId: string, partyId: string
       $expr: { $lte: [{ $add: ["$allocatedSlots", slots] }, { $min: ["$slotCapacity", { $ifNull: ["$scheduledChange.targetSlots", "$slotCapacity"] }] }] },
     },
     { $inc: { allocatedSlots: slots } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (updated) return { ok: true };
   await Party.updateOne(
@@ -134,7 +134,7 @@ export async function releasePartySlots(partyId: string): Promise<void> {
   const party = (await Party.findOneAndUpdate(
     { _id: partyId, subscriptionSlots: { $gt: 0 } },
     { $set: { subscriptionSlots: 0 } },
-    { new: false }
+    { returnDocument: "before" }
   ).lean()) as { subscriptionId?: unknown; subscriptionSlots?: number } | null;
   const slots = Number(party?.subscriptionSlots) || 0;
   if (!party?.subscriptionId || slots <= 0) return;

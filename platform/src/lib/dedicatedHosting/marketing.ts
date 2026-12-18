@@ -5,7 +5,9 @@
  * hosting tier at render time, so the pages never carry a hand-typed count
  * that drifts from what the product actually does.
  */
-import { cacheLife } from "next/cache";
+import { listEditionsForGames, isVirtualId } from "@/lib/editions";
+import { editionSupportsMultiplayer } from "@/lib/multiplayer/support";
+import { cacheLife, cacheTag } from "next/cache";
 import { listGames } from "@/lib/catalog";
 import type { Game, GameArt } from "@/lib/data/types";
 import { listVirtualLanGames } from "@/lib/multiplayer/adapters";
@@ -30,7 +32,10 @@ export type MarketingGame = {
 
 export type ConnectGame = MarketingGame & { origin: OnlineOrigin };
 
+export type PartyGame = MarketingGame & { editions: string[]; origin?: OnlineOrigin };
+
 export type HostingMarketing = {
+  partyGames: PartyGame[];
   partyGameCount: number;
   connectGames: ConnectGame[];
   boost: { enabled: boolean; seats: number };
@@ -63,18 +68,27 @@ export function onlineAddedGames(
 
 export async function loadHostingMarketing(): Promise<HostingMarketing> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("minutes");
+  cacheTag("party-limits", "games", "editions");
   const [games, limits] = await Promise.all([
     listGames().catch(() => [] as Game[]),
     getPlatformLimits().catch(() => null),
   ]);
+  const editions = await listEditionsForGames(games, { includeInactive: false });
+  const connectGames = onlineAddedGames(games, listVirtualLanGames().map(a => a.gameSlug), couchOnlyGameSlugs());
+  const origins = new Map(connectGames.map(g => [g.slug, g.origin]));
+  const partyGames: PartyGame[] = games.flatMap(game => {
+    const playable = (editions.get(game.slug) || []).filter(ed =>
+      ed.visibility === "public" && ed.status === "active" && !isVirtualId(ed.id) && editionSupportsMultiplayer(ed, game)
+    );
+    const origin = origins.get(game.slug);
+    if (!origin && !gameSupportsParty(game, playable)) return [];
+    return [{ ...toMarketingGame(game), origin, editions: playable.map(ed => ed.name) }];
+  }).sort((a,b) => a.title.localeCompare(b.title));
   return {
-    partyGameCount: games.filter((g) => gameSupportsParty(g)).length,
-    connectGames: onlineAddedGames(
-      games,
-      listVirtualLanGames().map((a) => a.gameSlug),
-      couchOnlyGameSlugs()
-    ),
+    partyGames,
+    partyGameCount: partyGames.length,
+    connectGames,
     boost: { enabled: limits?.partyBoostEnabled === true, seats: limits?.partyBoostSeats ?? 4 },
     freePartySize: limits?.maxFreePartySize ?? 8,
     savedWorldRetentionDays: limits?.savedWorldRetentionDays ?? 30,

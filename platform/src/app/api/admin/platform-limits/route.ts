@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import dbConnect from "@/lib/db";
@@ -86,6 +87,7 @@ export async function PATCH(req: Request) {
      * an admin should not have to work that out from two separate screens.
      */
     invalidatePoolStatus();
+    revalidateTag("party-limits", { expire: 0 });
     const usage = await getPoolStatus();
     return NextResponse.json({ success: true, limits, usage });
   } catch (err) {

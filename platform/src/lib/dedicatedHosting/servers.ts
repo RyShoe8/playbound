@@ -1,3 +1,4 @@
+import { MIN_RENTAL_PLAYERS, rentalPlayerLimit } from "@/lib/gameHost/playerLimits";
 /**
  * A customer's saved PlayBound Dedicated servers.
  *
@@ -101,7 +102,7 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
       editionTitle: editionNames.get(`${slug}:${profile?.editionSlug ?? edition}`) || (edition === "base" ? null : edition?.replace(/-/g, " ")),
       editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition),
       capEnforced: slotCapEnforced(profileRecipeSlug({ gameSlug: slug, editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition), recipeSlug: profile?.recipeSlug })),
-      sizes: allowedSlotSizes(tier, g, purchasedSlots, edition === "base" ? gameCaps.get(slug) : null).filter(n => n >= 2),
+      sizes: allowedSlotSizes(tier, g, purchasedSlots, gameCaps.get(slug)),
     };
   }).filter((g) => g.sizes.length).sort((a, b) => a.gameTitle.localeCompare(b.gameTitle, undefined, { sensitivity: "base" }) || (a.editionTitle || "").localeCompare(b.editionTitle || ""));
 }
@@ -127,7 +128,7 @@ export async function createServer(
     return fail("That OpenRA edition isn't available for hosting.");
   }
   const catalogGame = await CatalogGame.findOne({ slug: gameSlug }).select("maxPlayers").lean();
-  if (!allowedSlotSizes(tier, game, sub.slotCapacity, editionSlug === "base" ? catalogGame?.maxPlayers : null).includes(slots) || slots < 2) return fail("That server size isn't available for this game.");
+  if (!allowedSlotSizes(tier, game, sub.slotCapacity, catalogGame?.maxPlayers).includes(slots)) return fail("That server size isn't available for this game.");
   if (slots > sub.slotCapacity) return fail(`Your plan has ${sub.slotCapacity} slots; this server needs ${slots}.`);
   const name = cleanServerName(input.name);
   if (!name) return fail(`Server name must be 2–${SERVER_NAME_MAX} characters.`);
@@ -152,6 +153,7 @@ export async function createServer(
     mod: profile?.mod || null,
     regionKey: sub.regionKey,
     profileKey: game.profileKey,
+    ...(["factorio:base", "terraria:base", "xonotic:base"].includes(game.profileKey) ? { privateRuntime: gameSlug } : {}),
     settings: input.settings && typeof input.settings === "object" ? input.settings : {},
     desiredState: "stopped",
     runtimeState: "stopped",
@@ -201,7 +203,7 @@ export async function updateServer(
       const tier = await getTier(sub?.tier || "basic");
       const game = tierGame(tier, server.profileKey);
       const catalogGame = await CatalogGame.findOne({ slug: server.gameSlug }).select("maxPlayers").lean();
-      if (!game || !allowedSlotSizes(tier, game, sub?.slotCapacity || 0, server.editionSlug ? null : catalogGame?.maxPlayers).includes(slots)) return fail("That server size isn't available for this game.");
+      if (!game || !allowedSlotSizes(tier, game, sub?.slotCapacity || 0, catalogGame?.maxPlayers).includes(slots)) return fail("That server size isn't available for this game.");
       changes.push(`size ${server.allocatedSlots} → ${slots} slots`);
       server.allocatedSlots = slots;
     }
@@ -260,17 +262,22 @@ async function applyLiveStateNow(server: { _id: unknown; gameSlug: string; bans?
 /** Ask the agent for this server's room, with its slot count as the enforced player cap. */
 export async function launchRoom(server: {
   _id: unknown; gameSlug: string; editionSlug?: string | null; mod?: string | null; name: string;
-  profileKey: string; allocatedSlots: number; dedicatedSubscriptionId?: unknown; settings?: Record<string, unknown> | null;
+  privateRuntime?: string | null; profileKey: string; allocatedSlots: number; dedicatedSubscriptionId?: unknown; settings?: Record<string, unknown> | null;
 }) {
   if (isPendingDedicatedProfile(server.profileKey)) {
     return { status: "failed" as const, error: "This game is planned for Dedicated Basic but is not ready to host yet." };
   }
   const catalogGame = await CatalogGame.findOne({ slug: server.gameSlug }).select("maxPlayers").lean();
-  if (!server.editionSlug && catalogGame?.maxPlayers && server.allocatedSlots > catalogGame.maxPlayers) {
-    return { status: "failed" as const, error: `This game supports at most ${catalogGame.maxPlayers} players. Stop this server and reduce its slots.` };
+  const max = rentalPlayerLimit(server.profileKey, catalogGame?.maxPlayers);
+  if (!Number.isInteger(server.allocatedSlots) || server.allocatedSlots < MIN_RENTAL_PLAYERS || server.allocatedSlots > max) {
+    return { status: "failed" as const, error: `Choose between ${MIN_RENTAL_PLAYERS} and ${max} players for this server before starting.` };
   }
   const profile = await CommunityServerProfile.findOne({ key: server.profileKey }).select({ recipeSlug: 1 }).lean();
   const recipeSlug = profileRecipeSlug({ gameSlug: server.gameSlug, editionSlug: server.editionSlug, recipeSlug: profile?.recipeSlug });
+  const privateGame = server.privateRuntime;
+  if (privateGame && (recipeSlug !== privateGame || !["factorio","terraria","xonotic"].includes(privateGame) || server.profileKey !== privateGame + ":base")) {
+    return { status: "failed" as const, error: "Saved private runtime does not match this server profile." };
+  }
   const settings: Record<string, string | number | boolean> = {};
   for (const [k, v] of Object.entries(server.settings || {})) {
     if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") settings[k] = v;
@@ -289,6 +296,9 @@ export async function launchRoom(server: {
     name: server.name,
     settings,
     customerOwned: true,
+    ...(privateGame === "factorio" ? { identityProfile: "factorio-unix-v1" as const } : {}),
+    ...(privateGame === "terraria" ? { identityProfile: "terraria-unix-v1" as const } : {}),
+    ...(privateGame === "xonotic" ? { identityProfile: "xonotic-unix-v1" as const } : {}),
     ...(recipeSlug === "openspades" ? { identityProfile: "openspades-unix-v1" as const } : {}),
     ...(recipeSlug === "unreal-tournament" ? { identityProfile: "unreal-tournament-unix-v1" as const } : {}),
     ...(recipeSlug === "fistful-of-frags" ? { identityProfile: "fistful-of-frags-unix-v1" as const } : {}),

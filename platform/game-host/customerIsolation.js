@@ -35,10 +35,12 @@ function unlinkedAncestors(filename) {
 }
 
 /** Runs before recipes write any generated configuration, not just at spawn. */
+const freshGameHomes = new Set([...managedGames, "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic"]);
+
 function freshIdentityCandidate(id, home, game = "re-volt-rvgl") {
   if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host") return false;
   const exists = (filename) => { try { fs.lstatSync(filename); return true; } catch (error) { if (error.code === "ENOENT") return false; throw error; } };
-  return !exists(path.join(home, (managedGames.includes(game) || game === "star-wars-jedi-knight-ii") ? game+"-servers" : game === CWR_SLUG ? "arma-cwr-servers" : "rvgl-servers", `pb-${id}`)) &&
+  return !exists(path.join(home, freshGameHomes.has(game) ? game+"-servers" : game === CWR_SLUG ? "arma-cwr-servers" : "rvgl-servers", `pb-${id}`)) &&
     !exists(path.join("/var/lib/playbound-customer-runtime", id));
 }
 
@@ -46,7 +48,7 @@ export function validateCustomerPreparation({ gameSlug, customerOwned, community
   if (customerOwned && (supportsCustomerIdentity(gameSlug) && !CUSTOMER_ISOLATION_GAMES.includes(gameSlug)) && identityProfile) {
     if (identityProfile !== `${gameSlug}-unix-v1` ||
         (identityMigrationMetadata(id,home)?.identityProfile !== identityProfile &&
-         !([...managedGames,"star-wars-jedi-knight-ii","re-volt-rvgl", CWR_SLUG].includes(gameSlug) && freshIdentityCandidate(id, home, gameSlug)))) throw new Error("Customer identity migration is not ready");
+         !((freshGameHomes.has(gameSlug) || gameSlug === "re-volt-rvgl" || gameSlug === CWR_SLUG) && freshIdentityCandidate(id, home, gameSlug)))) throw new Error("Customer identity migration is not ready");
     return;
   }
   if (!customerOwned || !CUSTOMER_ISOLATION_GAMES.includes(gameSlug)) return;
@@ -489,14 +491,14 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   if(gameSlug==="factorio") {
     const directory=path.join(home,"factorio-servers",`pb-${id}`);
     const expected=["--config",path.join(directory,"config.ini"),"--start-server",path.join(directory,"saves","save.zip"),"--server-settings",path.join(directory,"server-settings.json"),"--port",String(startupPort),"--bind","0.0.0.0"];
-    if(binary!=="/opt/playbound-host/games/factorio/bin/x64/factorio" || identityProfile!=="factorio-unix-v1" || identityMigrationMetadata(id,home)?.identityProfile!==identityProfile || args.join("\0")!==expected.join("\0"))throw new Error("Unexpected Factorio identity contract");
+    if(binary!=="/opt/playbound-host/games/factorio/bin/x64/factorio" || identityProfile!=="factorio-unix-v1" || (identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !freshIdentityCandidate(id,home,gameSlug)) || args.join("\0")!==expected.join("\0"))throw new Error("Unexpected Factorio identity contract");
     const configuration={name:serverName||"PlayBound Dedicated",maxPlayers:settings?.maxPlayers??16,port:startupPort};
     if(typeof configuration.name!=="string"||!configuration.name.length||configuration.name.length>64||/[\x00-\x1f\x7f]/.test(configuration.name)||!Number.isInteger(configuration.maxPlayers)||configuration.maxPlayers<2||configuration.maxPlayers>64||!Number.isInteger(startupPort)||startupPort<34197||startupPort>34217)throw new Error("Invalid Factorio typed setting");
     return {profile:"factorio-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if(gameSlug==="terraria") {
     const expectedWorld=path.join(home,"terraria-servers",`pb-${id}`,"Worlds","world.wld");
-    if(binary!=="/opt/playbound-host/games/terraria/1458/Linux/TerrariaServer.bin.x86_64" || identityProfile!=="terraria-unix-v1" || identityMigrationMetadata(id,home)?.identityProfile!==identityProfile || args.length!==11 || args[0]!=="-port" || args[1]!==String(startupPort) || args[2]!=="-maxplayers" || args[4]!=="-world" || args[5]!==expectedWorld || args[6]!=="-autocreate" || args[7]!=="2" || args[8]!=="-worldname" || args[10]!=="-noupnp")throw new Error("Unexpected Terraria identity contract");
+    if(binary!=="/opt/playbound-host/games/terraria/1458/Linux/TerrariaServer.bin.x86_64" || identityProfile!=="terraria-unix-v1" || (identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !freshIdentityCandidate(id,home,gameSlug)) || args.length!==11 || args[0]!=="-port" || args[1]!==String(startupPort) || args[2]!=="-maxplayers" || args[4]!=="-world" || args[5]!==expectedWorld || args[6]!=="-autocreate" || args[7]!=="2" || args[8]!=="-worldname" || args[10]!=="-noupnp")throw new Error("Unexpected Terraria identity contract");
     const configuration={name:args[9],maxPlayers:Number(args[3])};
     if(!Number.isInteger(startupPort)||startupPort<7870||startupPort>7890||!configuration.name.length||configuration.name.length>48||/[\x00-\x1f\x7f]/.test(configuration.name)||!Number.isInteger(configuration.maxPlayers)||configuration.maxPlayers<2||configuration.maxPlayers>64)throw new Error("Invalid Terraria typed setting");
     return {profile:"terraria-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
@@ -553,7 +555,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
     return {profile:"wolfenstein-enemy-territory-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify({name:values.sv_hostname,maxPlayers,rconPassword:values.rconpassword})},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if (gameSlug === "xonotic") {
-    if (binary!=="/opt/playbound-host/games/xonotic/xonotic-linux64-dedicated" || identityProfile!=="xonotic-unix-v1" || identityMigrationMetadata(id,home)?.identityProfile!==identityProfile) throw new Error("Unexpected Xonotic identity contract");
+    if (binary!=="/opt/playbound-host/games/xonotic/xonotic-linux64-dedicated" || identityProfile!=="xonotic-unix-v1" || (identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !freshIdentityCandidate(id,home,gameSlug))) throw new Error("Unexpected Xonotic identity contract");
     const values={};
     for(let i=0;i<args.length;){
       const marker=args[i++],key=marker==="+set"?args[i++]:marker?.slice(1),value=args[i++];

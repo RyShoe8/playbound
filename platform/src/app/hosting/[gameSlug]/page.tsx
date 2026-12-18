@@ -1,3 +1,4 @@
+import { hostingChoices } from "@/lib/dedicatedHosting/publicLineup";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -59,29 +60,26 @@ export default async function GameHostingPage({ params }: Props) {
   const data = await load(gameSlug);
   if (!data) notFound();
   const { tier, tierKey, game, sizes, catalog, cheapest } = data;
-  const profile = getServerSettingProfile(gameSlug);
+  const profile = getServerSettingProfile(gameSlug, game.hasBase === false ? game.editions[0] : undefined);
   const live = Boolean(profile?.controlChannel);
   const controls = [
     ...new Set((profile?.settings ?? []).map((s) => s.feature).filter((f): f is NonNullable<typeof f> => Boolean(f) && f !== "slots")),
   ].map((f) => CONTROL_FEATURE_LABELS[f]);
   const others = publicGames(tier).filter((g) => g.gameSlug !== gameSlug);
-  const exampleSize = Math.min(4, sizes.at(-1) || 4);
+  const exampleSize = sizes.find(n => n >= 4) ?? sizes.at(-1) ?? 4;
 
   const marketing = await loadHostingMarketing();
   const connect = marketing.connectGames.find((g) => g.slug === gameSlug) || null;
   const boost = marketing.boost;
-  const maxPlayers = catalog?.maxPlayers && catalog.maxPlayers > 0 ? catalog.maxPlayers : null;
-  const groupSize = Math.min(maxPlayers ?? 12, 12);
+  const partyAvailable = marketing.partyGames.some(g => g.slug === gameSlug);
   const related = others.slice(0, 5);
   const art = await hostingGameArt([gameSlug, ...related.map((g) => g.gameSlug)]);
   const heroArt = art[gameSlug];
   const ways = [
     { icon: Server, title: "Always-on server", text: `A ${game.title} server that runs all week on your slots, with backups, settings and admin tools.` },
-    { icon: Users, title: "Party server", text: `Start a ${game.title} party on your spare slots. It runs while you play and hands the slots back when you're done.` },
-    ...(boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add ${boost.seats} seats to any ${game.title} party you join, even when every slot is busy.` }] : []),
+    ...(partyAvailable ? [{ icon: Users, title: "Party server", text: `Start a ${game.title} party on your spare slots. It runs while you play and hands the slots back when you're done.` }] : []),
+    ...(partyAvailable && boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} seats to any ${game.title} party you join, even when every slot is busy.` }] : []),
   ];
-  const slotsNeeded = Math.ceil(groupSize / 4) * 4;
-  const withBoost = boost.enabled ? Math.max(4, Math.ceil(Math.max(0, groupSize - boost.seats) / 4) * 4) : null;
 
   return (
     <div className="mx-auto max-w-5xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
@@ -94,7 +92,7 @@ export default async function GameHostingPage({ params }: Props) {
           <p className="text-sm font-semibold tracking-wide text-primary uppercase">Included with PlayBound Hosting {planName(tierKey)}</p>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{game.title} Server Hosting</h1>
           <p className="text-lg text-muted-foreground">
-            Run {game.title} all week, spin up a private party tonight, and switch your slots to another game tomorrow. No config files, no FTP, no command line.
+            Run {game.title} all week and switch your slots to another game tomorrow. No config files, no FTP, no command line.
           </p>
           {catalog?.tagline ? <p className="text-sm text-muted-foreground">{catalog.tagline}</p> : null}
           {connect ? (
@@ -106,9 +104,7 @@ export default async function GameHostingPage({ params }: Props) {
             <Link href={`/hosting/${tierKey}`} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
               {tierKey === "basic" && cheapest ? `See Basic · from $${(cheapest.priceCents / 100).toFixed(2)}/month` : `Explore ${planName(tierKey)} plan`}
             </Link>
-            <Link href="/friends" className="rounded-lg border border-border bg-card/70 px-4 py-2 text-sm font-semibold hover:bg-secondary">
-              Start a {game.title} party
-            </Link>
+            <Link href="/hosting#party-games" className="rounded-lg border border-border bg-card/70 px-4 py-2 text-sm font-semibold hover:bg-secondary">Browse party games</Link>
             {catalog ? <Link href={`/games/${gameSlug}`} className="rounded-lg border border-border bg-card/70 px-4 py-2 text-sm font-medium hover:bg-secondary">
               About {game.title}
             </Link> : null}
@@ -117,7 +113,7 @@ export default async function GameHostingPage({ params }: Props) {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold">Host {game.title} {ways.length === 3 ? "three" : "two"} ways</h2>
+        <h2 className="text-2xl font-bold">Hosting options for {game.title}</h2>
         <div className={`grid gap-4 ${ways.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {ways.map(({ icon: Icon, title, text }) => (
             <article key={title} className="rounded-2xl border border-border bg-card p-5">
@@ -132,9 +128,8 @@ export default async function GameHostingPage({ params }: Props) {
       <section className="rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/10 to-card p-6">
         <h2 className="text-lg font-bold">How many slots for your group?</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          {`A ${groupSize}-player ${game.title} night needs ${slotsNeeded} slots`}
-          {withBoost != null && withBoost < slotsNeeded ? `, or ${withBoost} plus Party Boost` : ""}
-          {maxPlayers ? `. ${game.title} supports up to ${maxPlayers} players.` : "."}
+          A {exampleSize}-player dedicated server uses {exampleSize} rental slots while running. Stopping it returns those slots to your plan.
+          {boost.enabled && " Party Boost adds seats to parties only. It does not increase rental capacity."}
         </p>
       </section>
 
@@ -142,15 +137,15 @@ export default async function GameHostingPage({ params }: Props) {
         <div className="space-y-3 rounded-xl border border-border bg-card p-5">
           <h2 className="font-semibold">Your {game.title} server</h2>
           <ul className="space-y-2 text-sm">
-            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Choose 1–{sizes.at(-1) || tier.maxSlotsSold} player slots, depending on your plan</li>
+            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Choose {sizes[0] || 1}–{sizes.at(-1) || tier.maxSlotsSold} player slots, depending on your plan</li>
             {game.editions.length ? (
-              <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Editions: {game.editions.join(", ")}</li>
+              <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Server options · {hostingChoices(game).join(", ")}</li>
             ) : null}
             {controls.length ? (
               <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Settings you can change: {controls.join(", ")}</li>
             ) : null}
             {live ? (
-              <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Live player list, kicks, bans and a game console</li>
+              <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Live server controls for supported commands</li>
             ) : null}
             {profile?.maps ? (
               <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Change maps{profile.maps.rotation ? " and set a rotation" : ""} while people play</li>

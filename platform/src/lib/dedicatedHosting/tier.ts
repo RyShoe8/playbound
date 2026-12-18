@@ -1,3 +1,4 @@
+import { MIN_RENTAL_PLAYERS, rentalPlayerLimit } from "@/lib/gameHost/playerLimits";
 /**
  * PlayBound Dedicated tier configuration: load (with 1.0 defaults), validate
  * slot sizes, and decide which server profiles a tier offers.
@@ -82,20 +83,16 @@ export function preservedPackagePrices(previous: HostingTier, incoming: HostingT
  * build must not touch the database. The row is created by the first admin
  * save (saveTier).
  */
-const roomCaps: Record<string, number> = {
-  "openspades:base": 32,
-  "unreal-tournament:base": 16,
-  "fistful-of-frags:base": 20,
-  "no-more-room-in-hell:base": 8,
-  "star-wars-jedi-knight-ii:base": 32,
-  "star-wars-jedi-knight-ii:jk2mv": 32,
-};
+const enrolledProfiles = [
+  "openspades:base", "unreal-tournament:base", "fistful-of-frags:base",
+  "no-more-room-in-hell:base", "star-wars-jedi-knight-ii:base", "star-wars-jedi-knight-ii:jk2mv",
+];
 
 function withEnrolledRooms(tier: HostingTier): HostingTier {
   if(tier.key!==BASIC_TIER_KEY)return tier;
   // Existing admin selections, including disabled profiles, take precedence.
   const games=[...tier.games];
-  for(const profileKey of Object.keys(roomCaps)){
+  for(const profileKey of enrolledProfiles){
     if(!games.some(g=>g.profileKey===profileKey)) games.push({profileKey,enabled:true,
       newServerCreationEnabled:true,existingServerStartEnabled:true,supportedRegions:["us-central"],allowedMods:[]});
   }
@@ -188,12 +185,9 @@ export function slotCapEnforced(recipeSlug: string): boolean {
 }
 
 /** Any whole number of purchased slots is valid, up to the game's verified cap. */
-export function allowedSlotSizes(tier: HostingTier, _game: TierGame, purchasedSlots: number, gameMaxPlayers?: number | null): number[] {
-  const cap = gameMaxPlayers && gameMaxPlayers > 0 ? gameMaxPlayers : purchasedSlots;
-  const roomCap = roomCaps[_game.profileKey];
-  const min = roomCap ? 2 : 1;
-  const max = Math.min(tier.maxSlotsSold, purchasedSlots, cap, roomCap ?? Infinity);
-  return Array.from({ length: Math.max(0, Math.floor(max) - min + 1) }, (_, i) => i + min);
+export function allowedSlotSizes(tier: HostingTier, game: TierGame, purchasedSlots: number, gameMaxPlayers?: number | null): number[] {
+  const max = Math.min(tier.maxSlotsSold, purchasedSlots, rentalPlayerLimit(game.profileKey, gameMaxPlayers));
+  return Array.from({ length: Math.max(0, Math.floor(max) - MIN_RENTAL_PLAYERS + 1) }, (_, i) => i + MIN_RENTAL_PLAYERS);
 }
 
 export function tierGame(tier: HostingTier, profileKey: string): TierGame | null {

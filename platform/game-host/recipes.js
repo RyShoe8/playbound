@@ -1324,7 +1324,7 @@ export const recipes = {
       const cfg = path.join(dir, "server.cfg");
       if (!fs.existsSync(cfg)) fs.writeFileSync(cfg, "// PlayBound: settings are passed on the command line.\n", "utf8");
     },
-    spawnEnv: isolatedHomeEnv("xonotic-servers"),
+    spawnEnv: (port, ctx) => ctx.identityProfile === "xonotic-unix-v1" ? {} : isolatedHomeEnv("xonotic-servers")(port, ctx),
     args: (port, ctx) => [
       "+port",
       String(port),

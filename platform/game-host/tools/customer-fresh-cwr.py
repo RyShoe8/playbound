@@ -1,4 +1,4 @@
-"""Create an empty, isolated ARMA data home for a never-before-run server.
+"""Create an empty, isolated game data home for a never-before-run server.
 
 This is not legacy migration: existing legacy/private data and partial attempts
 are refused for operator review. No caller path, UID, game or command is used.
@@ -10,7 +10,8 @@ import pwd
 import stat
 
 ROOT = Path('/var/lib/playbound-customer-runtime')
-LEGACY = Path('/var/lib/playbound-host/arma-cwr-servers')
+HOST = Path('/var/lib/playbound-host')
+LEGACY = HOST / 'arma-cwr-servers'
 
 
 def fresh_candidate(server_id, root=None, legacy=None):
@@ -22,21 +23,21 @@ def fresh_candidate(server_id, root=None, legacy=None):
 
 
 def initialize(server_id, runtime, identities, game='arma-cold-war-assault-remastered'):
-    if game not in ('openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell','star-wars-jedi-knight-ii','arma-cold-war-assault-remastered'):
+    if game not in ('factorio','terraria','xonotic','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell','star-wars-jedi-knight-ii','arma-cold-war-assault-remastered'):
         raise ValueError('Unsupported fresh server')
-    parent_path = LEGACY if game=='arma-cold-war-assault-remastered' else Path('/var/lib/playbound-host')/(game+'-servers')
+    parent_path = LEGACY if game=='arma-cold-war-assault-remastered' else HOST / (game+'-servers')
     if not fresh_candidate(server_id, legacy=parent_path):
-        raise ValueError('ARMA data already exists; fresh enrollment refused')
+        raise ValueError('Server data already exists; fresh enrollment refused')
     parent = parent_path.lstat()
     service_uid = pwd.getpwnam('playbound').pw_uid
     if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != service_uid or parent.st_mode & 0o077:
-        raise ValueError('Unsafe ARMA legacy parent')
+        raise ValueError('Unsafe server legacy parent')
     runtime.directory(ROOT)
     # Reserve the identity durably before any per-server directories are made.
     account = identities.ensure_identity(server_id)
     uid = account['uid']
     if not 40000 <= uid <= 40255:
-        raise ValueError('Invalid private ARMA UID')
+        raise ValueError('Invalid private server UID')
     server_root = ROOT / server_id
     source = parent_path / ('pb-' + server_id)
     # Exclusive creation makes interrupted provisioning fail closed. The
@@ -67,5 +68,5 @@ def initialize(server_id, runtime, identities, game='arma-cold-war-assault-remas
         try: os.fsync(fd)
         finally: os.close(fd)
     if not runtime.migration_ready(server_id, uid):
-        raise ValueError('Fresh ARMA enrollment was not verified')
+        raise ValueError('Fresh server enrollment was not verified')
     return account

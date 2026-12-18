@@ -12,3 +12,23 @@ export function rankedHostingGames(
   return enrolled.map((game) => ({ ...game, title: titles.get(game.gameSlug) || game.title }))
     .sort((a, b) => (rank.get(a.gameSlug) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.gameSlug) ?? Number.MAX_SAFE_INTEGER) || a.title.localeCompare(b.title));
 }
+
+const labels: Record<string,string> = {
+  jk2mv: "JK2MV", tes3mp: "TES3MP", original: "Original", zandronum: "Zandronum",
+  "playbound-hx-coop": "HX Co-op", ra2: "Red Alert 2", "tiberian-dawn-hd": "Tiberian Dawn HD",
+  openmerc: "OpenMerc", openmohaa: "OpenMoHAA", "rvgl-online": "RVGL Online",
+};
+
+export function hostingChoices(game: PublicHostingGame) {
+  const names = game.editions.map(slug => labels[slug] || slug.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()));
+  return game.hasBase === false ? names : ["Base game", ...names];
+}
+
+export function serverChoiceCount(games: PublicHostingGame[]) {
+  return games.reduce((count, game) => count + hostingChoices(game).length, 0);
+}
+
+export function featuredServers(games: PublicHostingGame[]) {
+  const picks = ["star-wars-jedi-knight-ii", "fistful-of-frags", "no-more-room-in-hell", "vintage-story", "openra", "openspades", "unreal-tournament", "counter-strike-source"];
+  return [...games].sort((a,b) => Number(picks.includes(b.gameSlug)) - Number(picks.includes(a.gameSlug))).slice(0,8);
+}

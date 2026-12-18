@@ -82,6 +82,13 @@ printf '%s\n' \
 # Interrupted restore recovery is direct-root operator only.
 visudo -cf "$rule"
 install -o root -g root -m 440 "$rule" /etc/sudoers.d/playbound-customer-runtime
+# Existing game data is never migrated or re-permissioned here.
+for key in factorio terraria xonotic; do
+  parent="/var/lib/playbound-host/$key-servers"
+  if [ ! -e "$parent" ] && [ ! -L "$parent" ]; then
+    install -d -o playbound -g playbound -m 700 "$parent"
+  fi
+done
 for key in openspades unreal-tournament fistful-of-frags no-more-room-in-hell star-wars-jedi-knight-ii; do
   install -d -o playbound -g playbound -m 700 "/var/lib/playbound-host/$key-servers"
 done

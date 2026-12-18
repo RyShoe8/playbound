@@ -1,3 +1,4 @@
+import { hostedPartyLimit } from "@/lib/gameHost/partyLimits";
 import dbConnect from "@/lib/db";
 import Party from "@/lib/models/Party";
 import PlatformLimits from "@/lib/models/PlatformLimits";
@@ -134,6 +135,7 @@ async function cachedPlatformLimits(fresh?: boolean) {
 
 /** Minimal view of a party the capacity read needs. */
 export type PartyCapacitySource = {
+  playerLimit?: number;
   _id?: unknown;
   memberIds?: string[];
   subscriptionSlots?: number | null;
@@ -177,7 +179,7 @@ export async function getPartySlotContext(opts: {
     poolAvailable: status.available,
     memberCount: opts.memberCount,
     freeHardCap: status.maxFreePartySize,
-    absoluteCap: PARTY_STRUCTURAL_MAX,
+    absoluteCap: Math.min(PARTY_STRUCTURAL_MAX, opts.party?.playerLimit ?? PARTY_STRUCTURAL_MAX),
     boostSeats: boost.seats,
     boostState: boost.state,
     /** Who would provide the boost if this party took one now. */
@@ -254,6 +256,10 @@ export async function subscriptionsBoostingElsewhere(subscriptionIds: string[], 
 
 /** The capacity-relevant view of a party document, leader first. */
 export function capacitySource(doc: {
+  gameSlug?: unknown;
+  editionSlug?: unknown;
+  hostMode?: unknown;
+  hosted?: unknown;
   _id?: unknown;
   leaderId?: unknown;
   members?: Array<{ userId?: unknown }> | unknown[];
@@ -264,6 +270,7 @@ export function capacitySource(doc: {
   const leader = doc.leaderId ? String(doc.leaderId) : null;
   return {
     _id: doc._id,
+    playerLimit: hostedPartyLimit(doc),
     memberIds: leader ? [leader, ...memberIds.filter((id) => id !== leader)] : memberIds,
     subscriptionSlots: doc.subscriptionSlots ?? 0,
     boost: doc.boost ?? null,

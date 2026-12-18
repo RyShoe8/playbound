@@ -46,10 +46,52 @@ function hostingMapSvg(promo) {
   return `<svg viewBox="0 0 800 430" role="img" aria-label="${escapeHtml(label)}" class="hosting-map">${paths}${pins}</svg><div class="hosting-map-pills">${active.map((r) => `<span>${escapeHtml(r.label)}</span>`).join('')}</div>`;
 }
 
+function promoCatalog(games, party) {
+  const heading = party ? 'Party games' : 'Dedicated servers';
+  const note = party ? 'Every party game is included. Pick a game to see how to play together. Game ownership and player limits still apply.' : 'Choose a game to see its rental options and controls.';
+  const tiles = games.map((g, i) => {
+    const detail = party ? [g.origin === 'lan' ? 'Virtual LAN' : g.origin === 'couch' ? 'Remote couch co-op' : 'Party play', ...(g.editions || [])]
+      : g.choices || (g.editions?.length ? g.editions.map(editionLabel) : ['Base game']);
+    return `<button type="button" class="hosting-tile" data-web="/${party ? 'games' : 'hosting'}/${escapeHtml(encodeURIComponent(g.slug))}" data-match="${escapeHtml([g.slug, g.title, ...detail, ...(g.editions || [])].join(' ').toLowerCase())}" ${i >= 8 ? 'hidden' : ''}>
+      <span class="hosting-tile-art">${g.cover ? `<img src="${escapeHtml(g.cover)}" alt="" loading="lazy">` : ''}</span>
+      <span class="hosting-tile-copy"><strong>${escapeHtml(g.title)}</strong><small>${escapeHtml(detail.join(' · '))}</small></span></button>`;
+  }).join('');
+  return `<section class="hosting-section hosting-card" data-catalog>
+    <h2>${heading} · ${games.length}</h2>
+    <p class="view-sub">${note}</p>
+    <input type="search" class="input-text" placeholder="Search ${heading.toLowerCase()} and editions" aria-label="Search ${heading.toLowerCase()}">
+    <div class="hosting-games">${tiles}</div>
+    <p role="status" hidden>No matches. Try another name.</p>
+    <button type="button" class="btn-secondary" aria-expanded="false" data-expand ${games.length <= 8 ? 'hidden' : ''}>Show all ${games.length}</button>
+  </section>`;
+}
+
+function wirePromoCatalog(section) {
+  const search = section.querySelector('input');
+  const toggle = section.querySelector('[data-expand]');
+  const tiles = section.querySelectorAll('[data-match]');
+  let expanded = false;
+  function refresh() {
+    const query = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const tile of tiles) {
+      const match = tile.dataset.match.includes(query);
+      if (match) count++;
+      tile.hidden = !match || (!expanded && count > 8);
+    }
+    section.querySelector('[role=status]').hidden = count !== 0;
+    toggle.hidden = count <= 8;
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.textContent = expanded ? 'Show fewer' : 'Show all ' + count;
+  }
+  search.oninput = () => { expanded = false; refresh(); };
+  toggle.onclick = () => { expanded = !expanded; refresh(); };
+  refresh();
+}
+
 function hostingPromoHtml(promo) {
   const heroCovers = (promo.hero || []).map((g) => `<div><img src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.name)} cover art" loading="lazy"></div>`).join('');
   const packages = promo.packages || [];
-  const tiles = (promo.games || []).map((g) => `<button type="button" class="hosting-tile" data-web="/hosting/${escapeHtml(g.slug)}"><span class="hosting-tile-art">${g.cover ? `<img src="${escapeHtml(g.cover)}" alt="" loading="lazy">` : ''}</span><span class="hosting-tile-copy"><strong>${escapeHtml(g.title)}</strong><small>${g.editions?.length ? `Editions: ${g.editions.map(editionLabel).map(escapeHtml).join(', ')}` : 'Base game'}</small></span></button>`).join('');
   const picker = `<div class="hosting-picker">
       <label for="hosting-slots">Slots and monthly price</label>
       <p>One pool for every game you host. ${escapeHtml(promo.region)} · no setup fee.</p>
@@ -62,17 +104,19 @@ function hostingPromoHtml(promo) {
       <div class="hosting-hero-copy"><p class="site-eyebrow">PlayBound Dedicated</p><h2>Your games deserve a place to play.</h2><p>Host the games your people love. Give one game the whole room, or split your plan across several. Switch whenever the night takes a different turn.</p>
       <div class="hosting-hero-actions"><button type="button" class="btn-primary" id="hosting-explore">Explore plans</button><button type="button" class="btn-secondary" data-web="/hosting/servers">Manage my servers</button></div></div></section>
     <section id="hosting-plans" class="hosting-section"><div><h2>Choose how you host</h2><p class="view-sub">Flexible slots for the games your group loves.</p></div>
-      <article class="hosting-plan"><div class="hosting-plan-head"><span class="hosting-plan-icon">${SERVER_ICON}</span><h3>Basic</h3><p>Flexible game hosting for your group or community.</p><p class="hosting-plan-count">${promo.gameCount} ${promo.gameCount === 1 ? 'game' : 'games'} · ${promo.editionCount} additional editions</p></div>
+      <article class="hosting-plan"><div class="hosting-plan-head"><span class="hosting-plan-icon">${SERVER_ICON}</span><h3>Basic</h3><p>Flexible game hosting for your group or community.</p><p class="hosting-plan-count">${promo.gameCount} dedicated games · ${promo.serverChoiceCount ?? promo.gameCount + promo.editionCount} server options</p>${promo.partyGames ? `<p class="hosting-plan-count">${promo.partyGames.length} party games${promo.boost?.enabled ? ` · +${promo.boost.seats} Party Boost` : ""}</p>` : ""}</div>
         <ul class="hosting-features">${(promo.features || []).map((f) => `<li>${CHECK_ICON}${escapeHtml(f)}</li>`).join('')}</ul>
         ${picker}
-        <div class="hosting-games"><h4>${promo.games?.length ? 'Popular games' : 'Games coming soon'}</h4>${tiles}</div>
-        <button type="button" class="hosting-seeall" data-web="/hosting/basic">See all games and plan details →</button></article></section>
+      </article></section>
+    ${promoCatalog(promo.games || [], false)}
+    ${promo.partyGames ? promoCatalog(promo.partyGames, true) : ''}
     <section class="hosting-section hosting-card"><div class="hosting-card-head"><div><h2>Where we host</h2><p class="view-sub">Available hosting regions appear on this map as they come online. Choose the region closest to your players when you subscribe.</p></div><button type="button" class="btn-link" data-web="/hosting/servers">Manage your servers →</button></div>${hostingMapSvg(promo)}</section>
     <section class="hosting-card hosting-support"><div><h2>Need a hand with your server?</h2><p class="view-sub">Open a support request in PlayBound or join the dedicated-server support room on Discord.</p></div><div class="hosting-hero-actions"><button type="button" class="btn-secondary" data-web="/hosting/servers">PlayBound support</button><button type="button" class="btn-primary" data-web="/api/hosting/support/discord">Discord support ↗</button></div></section>
   </div>`;
 }
 
 function wireHostingPromo(root, promo) {
+  root.querySelectorAll("[data-catalog]").forEach(wirePromoCatalog);
   root.querySelectorAll('[data-web]').forEach((button) => button.addEventListener('click', () => openWeb(button.dataset.web)));
   root.querySelector('#hosting-explore')?.addEventListener('click', () => root.querySelector('#hosting-plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   const select = root.querySelector('#hosting-slots');

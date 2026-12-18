@@ -15,7 +15,40 @@ fresh = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fresh)
 
 
-class FreshRvgl(unittest.TestCase):
+class FreshCustomer(unittest.TestCase):
+    def test_private_room_data_and_reentry(self):
+        for game in ('terraria', 'factorio', 'xonotic'):
+            with self.subTest(game=game), tempfile.TemporaryDirectory() as temp:
+                host = Path(temp)
+                root = host / 'private'
+                root.mkdir(mode=0o711)
+                legacy = host / (game+'-servers')
+                legacy.mkdir(mode=0o700)
+                server_id = 'a' * 24
+                runtime = Mock()
+                identities = Mock()
+                identities.ensure_identity.return_value = {'uid':40000}
+                with patch.object(fresh,'ROOT',root), patch.object(fresh,'HOST',host), \
+                     patch.object(fresh.pwd,'getpwnam',return_value=SimpleNamespace(pw_uid=os.getuid())), \
+                     patch.object(fresh.os,'chown') as chown:
+                    source = legacy / ('pb-'+server_id)
+                    source.mkdir()
+                    with self.assertRaises(ValueError):
+                        fresh.initialize(server_id,runtime,identities,game)
+                    identities.ensure_identity.assert_not_called()
+                    source.rmdir()
+                    fresh.initialize(server_id,runtime,identities,game)
+                    data = root / server_id / 'data'
+                    chown.assert_called_once_with(data,40000,40000)
+                    journal = json.loads((root/server_id/'control'/'migration.json').read_text())
+                    self.assertEqual(journal['gameSlug'],game)
+                    self.assertEqual(journal['activationInode'],[data.stat().st_dev,data.stat().st_ino])
+                    self.assertEqual(journal['sealedSourceInode'],[source.stat().st_dev,source.stat().st_ino])
+                    runtime.migration_ready.assert_called_once_with(server_id,40000)
+                    with self.assertRaises(ValueError):
+                        fresh.initialize(server_id,runtime,identities,game)
+                    self.assertEqual(identities.ensure_identity.call_count,1)
+
     def test_only_untouched_identity_may_be_initialized(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / 'private'

@@ -1,3 +1,4 @@
+import { recipePlayerLimit } from "./playerLimits";
 import { catalogIntegrations } from "@/lib/integrations/overlay";
 /**
  * Games that cannot reliably host from a home PC (inbound UDP / CGNAT).
@@ -386,9 +387,8 @@ export const PARTY_DEDICATED_GAMES: Record<string, HostableGame> = Object.fromEn
 
 /** Party rooms use the admin's server cap, bounded by a game's fixed limit. */
 export function partyDedicatedPlayerLimit(slug: string, configured: number): number {
-  const gameCap: Record<string, number> = { "core-keeper": 8, barotrauma: 16, "open-fortress": 32, "soldier-of-fortune-platinum-edition": 32, "quake-ii-original": 16 };
   const safeConfigured = Number.isInteger(configured) ? Math.max(2, Math.min(64, configured)) : 16;
-  return Math.min(safeConfigured, gameCap[slug] ?? 64);
+  return Math.min(safeConfigured, recipePlayerLimit(slug));
 }
 
 export const HOSTABLE_SLUGS = Object.keys(HOSTABLE_GAMES);

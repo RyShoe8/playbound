@@ -428,6 +428,8 @@ function GamesTab({ tier, tierKey, profiles, inheritedFrom, onSave }: { tier: Ti
   const byKey = new Map(profiles.map((p) => [p.key, p]));
   const update = (i: number, patch: Partial<TierGame>) => setGames((g) => g.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const available = profiles.filter((p) => !isPendingDedicatedProfile(p.key) && !games.some((g) => g.profileKey === p.key));
+  const rentalKeys = new Set(games.filter(g => g.enabled !== false && g.newServerCreationEnabled !== false && !isPendingDedicatedProfile(g.profileKey)).map(g => g.profileKey));
+  const rentalGames = new Set([...rentalKeys].map(key => key.split(":")[0]));
   const catalogGameCount = new Set(profiles.filter((p) => !isPendingDedicatedProfile(p.key)).map((p) => p.gameSlug)).size;
   const catalogEditionCount = profiles.filter((p) => !isPendingDedicatedProfile(p.key) && p.key.split(":")[1] !== "base").length;
   const addProfile = (key: string) => {
@@ -437,7 +439,8 @@ function GamesTab({ tier, tierKey, profiles, inheritedFrom, onSave }: { tier: Ti
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4">
       <h2 className="font-semibold">Subscription Management</h2>
-      <p className="text-sm">{catalogGameCount} ready, published dedicated-server games · {catalogEditionCount} supported editions · {games.length} selected for {tierKey[0].toUpperCase() + tierKey.slice(1)}</p>
+      <p className="text-sm">{catalogGameCount} ready, published dedicated-server games · {catalogEditionCount} supported editions · {games.length} profiles selected for {tierKey[0].toUpperCase() + tierKey.slice(1)}</p>
+      <p className="text-sm font-semibold">{rentalGames.size} dedicated games · {rentalKeys.size} options enabled for new rentals. Party games are listed separately.</p>
       <p className="text-xs text-muted-foreground">
         Basic selections also appear on Pro and Extreme; Pro selections also appear on Extreme. New server creation stays off until you enable it. Removing a game from new servers does not touch existing customer servers; &ldquo;Existing starts&rdquo; controls whether theirs can still start.
         Resource fit compares settled usage including headroom with one tier unit ({rc.cpuPerUnit} CPU / {rc.memoryMbPerUnit} MB). The displayed RAM estimate is not a hard memory limit. Larger games may need several units; a short startup test is not an idle baseline.

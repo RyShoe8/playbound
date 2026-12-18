@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Check, Gamepad2, Server, SlidersHorizontal, Users } from "lucide-react";
 import { BasicSlotPicker } from "./BasicSlotPicker";
-import { HostingGameTile } from "./HostingGameTile";
+import { HostingCatalogs } from "./HostingCatalogs";
+import { loadHostingMarketing } from "@/lib/dedicatedHosting/marketing";
 import { HostingRegionMap } from "./HostingRegionMap";
 import { mostPopularGameSlugs } from "@/lib/catalog";
 import { hostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import { loadHostingInventory } from "@/lib/dedicatedHosting/inventory";
-import { rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
+import { serverChoiceCount, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
 import { loadPublicTier, publicGames } from "@/lib/dedicatedHosting/publicTier";
 import type { HostingTierKey } from "@/lib/dedicatedHosting/tier";
 
@@ -23,8 +24,8 @@ const FEATURES = [
 ];
 
 export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey }) {
-  const [{ tier, live }, inventory, popular] = await Promise.all([
-    loadPublicTier(tierKey), loadHostingInventory(), mostPopularGameSlugs(1000).catch(() => [] as string[]),
+  const [{ tier, live }, inventory, popular, marketing] = await Promise.all([
+    loadPublicTier(tierKey), loadHostingInventory(), mostPopularGameSlugs(1000).catch(() => [] as string[]), loadHostingMarketing(),
   ]);
   const name = tierKey === "basic" ? "Basic" : tierKey === "pro" ? "Pro" : "Extreme";
   const games = rankedHostingGames(publicGames(tier), inventory, popular);
@@ -32,7 +33,7 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
   const packages = [...tier.packages].filter((pkg) => pkg.enabled !== false).sort((a, b) => a.order - b.order);
   const salesRegion = tier.regions.find((entry) => entry.salesEnabled);
   const region = salesRegion?.label || "US Central";
-  const editions = games.reduce((sum, game) => sum + game.editions.length, 0);
+  const options = serverChoiceCount(games);
 
   return <main className="w-full space-y-12 px-4 py-10 sm:px-6 lg:px-8">
     <Link href="/hosting" className="text-sm font-semibold text-primary hover:underline">← All hosting plans</Link>
@@ -42,7 +43,7 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
         <p className="text-sm font-bold uppercase tracking-widest text-primary">PlayBound Dedicated {name}</p>
         <h1 className="text-4xl font-extrabold sm:text-5xl">Your server, your games, your people.</h1>
         <p className="text-lg text-muted-foreground">{tierKey === "basic" ? "Put your slots into one busy server or split them across several. Change games whenever your group does." : `${name} is coming soon. It will include every game from lower plans, plus its own growing lineup.`}</p>
-        <p className="text-sm font-semibold">{games.length} games · {editions} additional editions</p>
+        <p className="text-sm font-semibold"><a href="#dedicated-games" className="hover:underline">{games.length} dedicated games · {options} server options</a> · <a href="#party-games" className="text-primary hover:underline">{marketing.partyGames.length} party games{marketing.boost.enabled && " · +" + marketing.boost.seats + " Party Boost"}</a></p>
       </div>
     </header>
 
@@ -78,10 +79,7 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
       </div>
     </section>
 
-    <section className="space-y-5" id="games">
-      <div><h2 className="text-3xl font-bold">All {name} games</h2><p className="mt-1 text-sm text-muted-foreground">{games.length} games and {editions} additional editions included in this plan. Lower-plan games carry into higher plans automatically.</p></div>
-      {games.length ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">{games.map((game) => <HostingGameTile key={game.gameSlug} game={game} art={artBySlug[game.gameSlug]} />)}</div> : <p className="rounded-xl border border-border bg-card p-6 text-muted-foreground">The game lineup is being prepared.</p>}
-    </section>
+    <HostingCatalogs plan={name} games={games} art={artBySlug} partyGames={marketing.partyGames} boost={marketing.boost} />
 
     <section className="rounded-2xl border border-border bg-card p-6 sm:p-8"><h2 className="text-2xl font-bold">Where we host</h2><p className="mt-2 text-sm text-muted-foreground">Regions update as PlayBound brings them online.</p><HostingRegionMap regions={tier.regions} /></section>
   </main>;

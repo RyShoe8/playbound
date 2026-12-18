@@ -4,7 +4,8 @@ import { regionMapPoint } from "@/components/hosting/HostingRegionMap";
 import { mostPopularGameSlugs } from "@/lib/catalog";
 import { hostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import { loadHostingInventory } from "@/lib/dedicatedHosting/inventory";
-import { rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
+import { loadHostingMarketing } from "@/lib/dedicatedHosting/marketing";
+import { hostingChoices, featuredServers, serverChoiceCount, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
 import { loadPublicTier, publicGames } from "@/lib/dedicatedHosting/publicTier";
 
 /**
@@ -12,16 +13,6 @@ import { loadPublicTier, publicGames } from "@/lib/dedicatedHosting/publicTier";
  * servers page can draw the same promo for a player without an active plan.
  * Public and read-only: it is the same data the public page renders.
  */
-const HERO_GAMES: Record<string, string> = {
-  openra: "OpenRA",
-  mindustry: "Mindustry",
-  supertuxkart: "SuperTuxKart",
-  xonotic: "Xonotic",
-  openttd: "OpenTTD",
-  hedgewars: "Hedgewars",
-  "warzone-2100": "Warzone 2100",
-  "0ad": "0 A.D.",
-};
 const FEATURES = [
   "Switch games whenever you want",
   "Split slots across several servers",
@@ -32,31 +23,36 @@ const FEATURES = [
 
 export async function GET(req: Request) {
   const origin = new URL(req.url).origin;
-  const [basic, inventory, popular] = await Promise.all([
+  const [basic, marketing, inventory, popular] = await Promise.all([
     loadPublicTier("basic"),
+    loadHostingMarketing(),
     loadHostingInventory(),
     mostPopularGameSlugs(1000).catch(() => [] as string[]),
   ]);
   const games = rankedHostingGames(publicGames(basic.tier), inventory, popular);
-  const art = await hostingGameArt(games.slice(0, 10).map((game) => game.gameSlug));
+  const art = await hostingGameArt(games.map((game) => game.gameSlug));
   const packages = [...basic.tier.packages].filter((pkg) => pkg.enabled !== false).sort((a, b) => a.order - b.order);
   const salesRegion = basic.tier.regions.find((region) => region.salesEnabled);
   const STATIC = new Set(["openra", "xonotic", "supertuxkart", "mindustry", "openttd", "warzone-2100", "hedgewars"]);
   const absolute = (value?: string | null) => (value ? (value.startsWith("http") ? value : `${origin}${value}`) : null);
   return NextResponse.json(
     {
-      hero: Object.entries(HERO_GAMES).map(([slug, name]) => ({ slug, name, cover: `${origin}/games/${slug}/cover.webp` })),
-      features: FEATURES,
+      hero: featuredServers(games).map(({ gameSlug: slug, title: name }) => ({ slug, name, cover: absolute(art[slug]?.coverImage) })).filter(g => g.cover),
+      partyGames: marketing.partyGames.map(({slug, title, coverImage, origin, editions}) => ({ slug, title, cover: absolute(coverImage), origin, editions })),
+      boost: marketing.boost,
+      features: [...FEATURES, "All party games included", ...(marketing.boost.enabled ? ["+" + marketing.boost.seats + " Party Boost per party, subject to game limits and capacity"] : [])],
       available: basic.live && basic.tier.salesEnabled,
       region: salesRegion?.label || "US Central",
       regionKey: salesRegion?.key || "",
       packages: packages.map((pkg) => ({ slots: pkg.slots, priceCents: pkg.priceCents })),
       gameCount: games.length,
-      editionCount: games.reduce((sum, game) => sum + game.editions.length, 0),
-      games: games.slice(0, 10).map((game) => ({
+      editionCount: serverChoiceCount(games) - games.length,
+      serverChoiceCount: serverChoiceCount(games),
+      games: games.map((game) => ({
         slug: game.gameSlug,
         title: game.title,
         editions: game.editions,
+        choices: hostingChoices(game),
         cover: absolute(art[game.gameSlug]?.coverImage || (STATIC.has(game.gameSlug) ? `/games/${game.gameSlug}/cover.webp` : null)),
       })),
       regions: basic.tier.regions.filter((region) => region.salesEnabled).map((region) => ({
@@ -66,6 +62,6 @@ export async function GET(req: Request) {
       })),
       statePaths: CONTIGUOUS_US_STATE_PATHS,
     },
-    { headers: { "Cache-Control": "public, s-maxage=600, stale-while-revalidate=3600", "Access-Control-Allow-Origin": "*" } }
+    { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=60", "Access-Control-Allow-Origin": "*" } }
   );
 }

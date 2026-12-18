@@ -11970,7 +11970,10 @@ textarea.input-text {
 .hosting-picker select { width: 100%; font-weight: 700; }
 .hosting-soon { padding: 10px; text-align: center; border-radius: 8px; background: rgba(255, 255, 255, 0.06); font-weight: 600; }
 .hosting-error { color: var(--danger) !important; }
-.hosting-games { display: grid; gap: 8px; }
+.hosting-games { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.hosting-promo-page [data-catalog] [hidden] { display: none; }
+.hosting-promo-page [data-catalog] .hosting-tile { min-width: 0; }
+.hosting-promo-page [data-catalog] .hosting-tile-copy :is(strong,small) { display: block; white-space: normal; overflow-wrap: anywhere; }
 .hosting-games h4 { margin: 0 0 4px; font-size: 14px; }
 .hosting-tile { display: flex; align-items: center; gap: 12px; padding: 8px; text-align: left; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); color: inherit; cursor: pointer; }
 .hosting-tile:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }

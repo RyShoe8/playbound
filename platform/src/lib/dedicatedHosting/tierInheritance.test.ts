@@ -35,9 +35,25 @@ describe("hosting tier inheritance", () => {
 
   it("uses purchased slots and the catalog cap, ignoring old per-game limits", () => {
     const tier = { ...higher, allocationIncrement: 4, minAllocation: 4 };
-    const oldProfile = { ...profile, minSlots: 4, maxSlots: 8, slotIncrement: 4 };
-    expect(allowedSlotSizes(tier, oldProfile, 12, 10)).toEqual(Array.from({ length: 10 }, (_, i) => i + 1));
-    expect(allowedSlotSizes(tier, oldProfile, 12, null)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
-    expect(allowedSlotSizes(tier, oldProfile, 4, 10)).toEqual([1, 2, 3, 4]);
+    const oldProfile = { ...profile, profileKey: "openarena:base", minSlots: 4, maxSlots: 8, slotIncrement: 4 };
+    expect(allowedSlotSizes(tier, oldProfile, 12, 10)).toEqual(Array.from({ length: 9 }, (_, i) => i + 2));
+    expect(allowedSlotSizes(tier, oldProfile, 12, null)).toEqual(Array.from({ length: 11 }, (_, i) => i + 2));
+    expect(allowedSlotSizes(tier, oldProfile, 4, 10)).toEqual([2, 3, 4]);
+  });
+});
+
+describe("server slot boundaries", () => {
+  it.each([
+    ["no-more-room-in-hell:base",8], ["fistful-of-frags:base",20],
+    ["quake-ii-enhanced:original",16], ["core-keeper:base",8],
+    ["star-wars-jedi-knight-ii:jk2mv",32], ["barotrauma:base",16],
+    ["warzone-2100:base",8], ["unreal-tournament:base",16],
+  ] as const)("bounds %s to its runtime limit", (profileKey, cap) => {
+    const game = {...profile, profileKey};
+    const sizes = allowedSlotSizes(higher, game, 32, profileKey.endsWith(":base") ? 64 : 1);
+    expect(sizes[0]).toBe(2);
+    expect(sizes.at(-1)).toBe(cap);
+    expect(allowedSlotSizes(higher, game, 1)).toEqual([]);
+    expect(allowedSlotSizes(higher, game, 4)).toEqual([2,3,4]);
   });
 });
