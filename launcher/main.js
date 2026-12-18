@@ -8690,6 +8690,39 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
   }
 }
 
+/**
+ * Files the player has to bring (catalog fixes.requiredFiles), checked before
+ * launch. Installs one from Downloads or a picked file; otherwise opens the
+ * catalog's download page and stops the launch with a note, not a failure.
+ */
+async function ensureRequiredLaunchFiles(fixes, { slug, info, editionSlug, title }) {
+  const result = await require("./services/launchFixes/requiredFiles").ensure(fixes, {
+    platform: process.platform,
+    editionSlug,
+    exeDir: info?.exe ? path.dirname(info.exe) : undefined,
+    installDir: info?.dir,
+    downloadsDir: app.getPath("downloads"),
+    title,
+    ask: askBranded,
+    openUrl: (url) => safeOpenExternal(url, { skipUtm: true }),
+    pickFile: async (rule) => {
+      const picked = await dialog.showOpenDialog(win, {
+        title: `Choose the ${rule.label || "required file"}`,
+        defaultPath: app.getPath("downloads"),
+        properties: ["openFile"],
+      });
+      return picked.canceled ? null : picked.filePaths[0] || null;
+    },
+    extractZip,
+  });
+  if (result.ok) return;
+  // Not a failed launch: the player has a step to take first.
+  const err = new Error(result.note);
+  err.code = "REQUIRED_FILE_MISSING";
+  err.__launchFailedReported = true;
+  throw err;
+}
+
 async function playGameInner(slug, join = null, editionSlug = null, opts = null) {
   const state = loadState();
   const interruptedMod = Object.entries(state.__mods__ || {}).find(([modSlug, record]) =>
@@ -9138,6 +9171,9 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     }
     info = { ...info, editionFixes: refreshedFixes.editionFixes };
   }
+
+  // Data the player brings (fixes.requiredFiles), e.g. Gallean's asset pack.
+  await ensureRequiredLaunchFiles(launchCatalogFixes, { slug, info, editionSlug: info.editionSlug || edSlug, title: entry?.title || slug });
 
   /*
    * Games we host dedicated servers for take their connect syntax from
