@@ -153,7 +153,7 @@ export async function createServer(
     mod: profile?.mod || null,
     regionKey: sub.regionKey,
     profileKey: game.profileKey,
-    ...(["factorio:base", "terraria:base", "xonotic:base"].includes(game.profileKey) ? { privateRuntime: gameSlug } : {}),
+    ...(["factorio:base", "terraria:base", "xonotic:base", "counter-strike-2:base", "team-fortress-2:base"].includes(game.profileKey) ? { privateRuntime: gameSlug } : {}),
     settings: input.settings && typeof input.settings === "object" ? input.settings : {},
     desiredState: "stopped",
     runtimeState: "stopped",
@@ -275,7 +275,7 @@ export async function launchRoom(server: {
   const profile = await CommunityServerProfile.findOne({ key: server.profileKey }).select({ recipeSlug: 1 }).lean();
   const recipeSlug = profileRecipeSlug({ gameSlug: server.gameSlug, editionSlug: server.editionSlug, recipeSlug: profile?.recipeSlug });
   const privateGame = server.privateRuntime;
-  if (privateGame && (recipeSlug !== privateGame || !["factorio","terraria","xonotic"].includes(privateGame) || server.profileKey !== privateGame + ":base")) {
+  if (privateGame && (recipeSlug !== privateGame || !["factorio","terraria","xonotic","team-fortress-2","counter-strike-2"].includes(privateGame) || server.profileKey !== privateGame + ":base")) {
     return { status: "failed" as const, error: "Saved private runtime does not match this server profile." };
   }
   const settings: Record<string, string | number | boolean> = {};
@@ -296,6 +296,8 @@ export async function launchRoom(server: {
     name: server.name,
     settings,
     customerOwned: true,
+    ...(privateGame === "counter-strike-2" ? { identityProfile: "counter-strike-2-unix-v1" as const } : {}),
+    ...(privateGame === "team-fortress-2" ? { identityProfile: "team-fortress-2-unix-v1" as const } : {}),
     ...(privateGame === "factorio" ? { identityProfile: "factorio-unix-v1" as const } : {}),
     ...(privateGame === "terraria" ? { identityProfile: "terraria-unix-v1" as const } : {}),
     ...(privateGame === "xonotic" ? { identityProfile: "xonotic-unix-v1" as const } : {}),

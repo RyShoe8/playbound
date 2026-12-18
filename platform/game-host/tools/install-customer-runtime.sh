@@ -83,7 +83,7 @@ printf '%s\n' \
 visudo -cf "$rule"
 install -o root -g root -m 440 "$rule" /etc/sudoers.d/playbound-customer-runtime
 # Existing game data is never migrated or re-permissioned here.
-for key in factorio terraria xonotic; do
+for key in factorio terraria xonotic counter-strike-2 team-fortress-2; do
   parent="/var/lib/playbound-host/$key-servers"
   if [ ! -e "$parent" ] && [ ! -L "$parent" ]; then
     install -d -o playbound -g playbound -m 700 "$parent"

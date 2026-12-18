@@ -3197,8 +3197,8 @@ function exeHintFor(entry) {
  * Unknown Horizons is launched via run_uh.bat → bundled python + run_uh.py;
  * that bat is a valid discovery target (GameLauncher resolves it at spawn).
  */
-function acceptsKnownExecutable(_entry, _candidate) {
-  return true;
+function acceptsKnownExecutable(entry, candidate) {
+  return entry?.slug !== "firestorm" || require("./services/totemArts").isFirestormClient(candidate);
 }
 
 /** Recipe paths plus the catalog fixes' extra paths (vendor defaults, Steam library paths). */
@@ -3210,7 +3210,7 @@ function knownExecutablePathsFor(entry) {
       steamLibraryRoots: () => (typeof steamLibraryRoots === "function" ? steamLibraryRoots() : []),
     })
   );
-  return paths;
+  return entry?.slug === "firestorm" ? paths.filter(file => acceptsKnownExecutable(entry, file)) : paths;
 }
 
 function findExeFromUninstallRegistry(entry) {
@@ -3742,6 +3742,10 @@ function pickExeInFolder(dir, entry) {
 function findKnownExecutable(entry) {
   const known = findKnownPathOnly(entry);
   if (known) return known;
+  if (entry?.slug === "firestorm") {
+    const exe = findExeInSlugGamesDir(entry);
+    return acceptsKnownExecutable(entry, exe) ? exe : null;
+  }
   // Before any guessing: Steam knows exactly where it put things.
   const steamExe = findSteamInstallExe(entry);
   if (steamExe) return steamExe;
@@ -4023,6 +4027,7 @@ function abortInstallerPoll(slug) {
 async function discoverPostInstallerExecutable(entry, isCancelled = () => false) {
   if (process.platform !== "win32" || !entry) return null;
   const found = await discoverInProductFolders(entry, isCancelled);
+  if (entry.slug === "firestorm") return acceptsKnownExecutable(entry, found) ? found : null;
   if (found || isCancelled()) return found;
   // Steam, Epic, GOG and EA keep their own install records; most store games
   // in the catalog name no executable, so this is where they are found.
@@ -4141,6 +4146,7 @@ function startInstallerPoll(slug, entry, version, onComplete) {
     if (!known && entry?.installDir && fs.existsSync(entry.installDir)) {
       known = findExecutable(entry.installDir, exeHintFor(entry));
     }
+    if (known && !acceptsKnownExecutable(entry,known)) known = null;
     if (!known && deep) {
       invalidateUninstallCache(entry);
       known = findKnownExecutable(entry);
@@ -4283,7 +4289,7 @@ async function listLibraryScanCandidates(includeFolder = false) {
     // Reuse exact Steam manifests and matching store folders before the registry.
     const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) ||
       findSteamInstallExe(entry) || findExeInStoreTitleDirs(entry, scanRoots.gameRoots, folderCache);
-    if (known) {
+    if (known && acceptsKnownExecutable(entry,known)) {
       found.push({
         slug: entry.slug,
         title: entry.title || entry.slug,
@@ -4298,7 +4304,7 @@ async function listLibraryScanCandidates(includeFolder = false) {
     await new Promise((r) => setImmediate(r));
     for (const entry of remaining) {
       const fromReg = matchUninstallDump(entry, dump);
-      if (!fromReg) continue;
+      if (!fromReg || !acceptsKnownExecutable(entry, fromReg)) continue;
       found.push({
         slug: entry.slug,
         title: entry.title || entry.slug,
@@ -4530,7 +4536,7 @@ async function scanKnownInstalls() {
     if (exeOnDisk(existing)) continue;
     const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) ||
       (catalogFixes.storeFolderNames(fixesForEntry(entry)).length ? findKnownExecutable(entry) : null) || detected?.exe;
-    if (known) {
+    if (known && acceptsKnownExecutable(entry,known)) {
       markInstalled(entry.slug, {
         version: existing?.version || "detected",
         exe: known,
@@ -4738,6 +4744,7 @@ function couchDisqualifiesPlayBoundControls() {
  * stuck on the Play / Multiplayer screen with no way forward.
  */
 const BUNDLED_CONTROL_PROFILES = {
+  firestorm: "./services/inputEngine/profiles/firestorm.json",
   airtime: "./services/inputEngine/profiles/airtime.json",
   "f-e-a-r-platinum": "./services/inputEngine/profiles/f-e-a-r-platinum.json",
   holocure: "./services/inputEngine/profiles/holocure.json",
@@ -6190,6 +6197,18 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
       entry.hasControllerSupport ?? editionMeta?.hasControllerSupport ?? undefined,
   };
 
+  if (process.platform === "win32" && slug === "firestorm" && entry.kind === "direct-installer") {
+    const client = findKnownExecutable(entry);
+    if (client) return markInstalledFromExe(slug, { ...entry, ...editionExtra }, client, "detected");
+    const centre = require("./services/totemArts").gameCentre();
+    if (centre && isAllowedExecutablePath(centre)) {
+      const error = await shell.openPath(centre);
+      if (error) throw new Error("Could not open Totem Arts Game Centre: " + error);
+      startInstallerPoll(slug, { ...entry, ...editionExtra }, "vendor");
+      return { status: "installer-opened", editionSlug: editionExtra.editionSlug };
+    }
+  }
+
   if (slug === "stalker-anomaly" && editionExtra.editionSlug === "xrrazom-slim") {
     const slim = require("./services/xrRazom");
     if (process.platform !== "win32" || entry.overlayUrl !== slim.page)
@@ -6581,6 +6600,10 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
     });
     await openInstallerPath(downloadPath, slug, { installDir: gameDir, fixes: fixesForEntry(entry) });
     const known = findKnownExecutable(entry);
+    if (!known && slug === "firestorm") {
+      startInstallerPoll(slug, { ...entry, ...editionExtra }, dl.version);
+      return { status: "installer-opened", editionSlug: editionExtra.editionSlug };
+    }
     if (known) {
       const result = markInstalledFromExe(slug, { ...entry, ...editionExtra }, known, dl.version);
       if (entry.overlayUrl && result?.dir) {

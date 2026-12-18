@@ -125,6 +125,7 @@ import { LOCAL_COUCH_GAMES, ONLINE_COUCH_GAMES } from "./couchGames";
 export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set([...LOCAL_COUCH_GAMES, ...ONLINE_COUCH_GAMES]);
 
 export const guidedPartySlugs: ReadonlySet<string> = new Set([
+  "firestorm",
   "beyond-all-reason",
   "zero-k",
   "7-days-to-die",

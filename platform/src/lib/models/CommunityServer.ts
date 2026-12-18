@@ -39,7 +39,7 @@ const CommunityServerSchema = new Schema({
    * display name.
    */
   // Persist the selected runtime for new rooms. Existing worlds need a separate migration.
-  privateRuntime: { type: String, enum: ["terraria", "factorio", "xonotic"], immutable: true },
+  privateRuntime: { type: String, enum: ["terraria", "factorio", "xonotic", "counter-strike-2", "team-fortress-2"], immutable: true },
   ownerType: { type: String, enum: ["community", "user"], default: "community", index: true },
   ownerId: { type: Schema.Types.ObjectId, ref: "User", default: null, index: true },
   dedicatedSubscriptionId: { type: Schema.Types.ObjectId, ref: "DedicatedSubscription", default: null, index: true },

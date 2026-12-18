@@ -61,7 +61,7 @@ import { createInstallationCoordinator } from "./installationJobs.js";
 import { createDailyInstallationUpdates } from "./dailyInstallationUpdates.js";
 import { createInstallationFailureReporter } from "./installationFailureReports.js";
 import { gameEnvironment } from "./gameEnvironment.js";
-import { customerIsolationLaunch, validateCustomerPreparation, CUSTOMER_ISOLATION_GAMES } from "./customerIsolation.js";
+import { privateSourceBinary, customerIsolationLaunch, validateCustomerPreparation, CUSTOMER_ISOLATION_GAMES } from "./customerIsolation.js";
 import { customerResourceLimits } from "./customerResourceLimits.js";
 import { spawnCustomerRuntime, resourceScope, stopIdentityRuntime, identityRuntimeHealthy } from "./customerRuntime.js";
 import { readCapturedLogFile, managedLogFiles, retainManagedLogs, logSecretValues, redactLogLine } from "./managedLogs.js";
@@ -952,9 +952,18 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
   // Recipes use partyId as a filesystem namespace; managed IDs serve that
   // internal purpose without creating a Party or entering byParty.
   const roomCtx = { identityProfile, editionSlug, mod, partyId: partyId || communityServerId, managed: Boolean(communityServerId), customerOwned: Boolean(customerOwned && communityServerId), testSpawn, name, settings, leaderUsername, saveKey };
-  for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT, dependency);
-  await provisionPrivateMaster(GAMES_ROOT,gameSlug);
-  let resolved = resolveRecipe(gameSlug, roomCtx);
+  const pinnedBinary = privateSourceBinary(gameSlug, roomCtx);
+  if (pinnedBinary) {
+    const info = await fs.promises.lstat(pinnedBinary).catch(() => null);
+    if (!info?.isFile() || info.uid !== 0 || info.nlink !== 1 || (info.mode & 0o7777) !== 0o555 ||
+        await fs.promises.realpath(pinnedBinary) !== pinnedBinary) {
+      return { error: "Private Source server files require verified publication on this host." };
+    }
+  } else {
+    for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT, dependency);
+    await provisionPrivateMaster(GAMES_ROOT, gameSlug);
+  }
+  let resolved = pinnedBinary ? {recipe: recipes[gameSlug], binary: pinnedBinary} : resolveRecipe(gameSlug, roomCtx);
   if (!resolved) return { error: `Game ${gameSlug} is not hostable` };
 
   if (gameSlug === ET_SLUG) {
@@ -1073,7 +1082,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     const hostHome = process.env.HOME || "/var/lib/playbound-host";
     let args, spawnEnv, cwd;
     try {
-      if (recipe.resolveBinary) binary = resolveRecipe(gameSlug, ctx)?.binary || binary;
+      if (!pinnedBinary && recipe.resolveBinary) binary = resolveRecipe(gameSlug, ctx)?.binary || binary;
 
       args = recipe.args(port, ctx, binary);
       spawnEnv = gameEnvironment(process.env, {
@@ -1095,6 +1104,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     let isolated;
     try {
       isolated = customerIsolationLaunch({ gameSlug, customerOwned: ctx.customerOwned, communityServerId, binary, args, home: hostHome, resourceLimits, identityProfile, settings: ctx.settings, startupPort:port, serverName:ctx.name, rconPassword:ctx.rconPassword, editionSlug:ctx.editionSlug, mod:ctx.mod });
+      if (pinnedBinary && isolated?.identityProfile !== identityProfile) throw new Error("Missing private Source runtime");
     } catch {
       releaseAttempt();
       return { error: "Customer runtime isolation could not be prepared. The server was not launched." };

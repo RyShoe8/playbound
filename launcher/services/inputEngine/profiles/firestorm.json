@@ -1,0 +1,266 @@
+{
+  "gameSlug": "firestorm",
+  "editionSlug": null,
+  "name": "Firestorm — PlayBound infantry",
+  "version": "1.0.0",
+  "platform": "windows",
+  "inputStrategy": "keyboard_mouse",
+  "status": "testing",
+  "antiCheatCompatibility": "unknown",
+  "testedControllers": [],
+  "notes": "Windows keyboard and mouse translation. RT fires, LT aims, A deploys or vaults, B crouches, X interacts, Y switches fire mode. LB uses your ability, RB throws grenades. D-pad up opens squad powers, down goes prone, left builds and right toggles night vision. Hold Back and click the right stick to select your squad. Hardware and online compatibility have not been tested.",
+  "actions": [
+    {
+      "id": "left_up",
+      "label": "Forward",
+      "output": {
+        "type": "key",
+        "vk": "W"
+      }
+    },
+    {
+      "id": "left_down",
+      "label": "Back",
+      "output": {
+        "type": "key",
+        "vk": "S"
+      }
+    },
+    {
+      "id": "left_left",
+      "label": "Strafe left",
+      "output": {
+        "type": "key",
+        "vk": "A"
+      }
+    },
+    {
+      "id": "left_right",
+      "label": "Strafe right",
+      "output": {
+        "type": "key",
+        "vk": "D"
+      }
+    },
+    {
+      "id": "rt",
+      "label": "Fire / select",
+      "output": {
+        "type": "mouseButton",
+        "button": "left"
+      }
+    },
+    {
+      "id": "lt",
+      "label": "Aim / right click",
+      "output": {
+        "type": "mouseButton",
+        "button": "right"
+      }
+    },
+    {
+      "id": "a",
+      "label": "Deploy / jump / vault",
+      "output": {
+        "type": "key",
+        "vk": "Space"
+      }
+    },
+    {
+      "id": "b",
+      "label": "Crouch",
+      "output": {
+        "type": "key",
+        "vk": "C"
+      }
+    },
+    {
+      "id": "x",
+      "label": "Use / enter vehicle",
+      "output": {
+        "type": "key",
+        "vk": "E"
+      }
+    },
+    {
+      "id": "y",
+      "label": "Weapon mode",
+      "output": {
+        "type": "key",
+        "vk": "V"
+      }
+    },
+    {
+      "id": "lb",
+      "label": "Class ability",
+      "output": {
+        "type": "key",
+        "vk": "X"
+      }
+    },
+    {
+      "id": "rb",
+      "label": "Grenade",
+      "output": {
+        "type": "key",
+        "vk": "G"
+      }
+    },
+    {
+      "id": "ls",
+      "label": "Reload",
+      "output": {
+        "type": "key",
+        "vk": "R"
+      }
+    },
+    {
+      "id": "rs",
+      "label": "Squad cursor",
+      "output": {
+        "type": "mouseButton",
+        "button": "middle"
+      }
+    },
+    {
+      "id": "dpad_up",
+      "label": "Squad powers",
+      "output": {
+        "type": "key",
+        "vk": "H"
+      }
+    },
+    {
+      "id": "dpad_down",
+      "label": "Prone",
+      "output": {
+        "type": "key",
+        "vk": "Z"
+      }
+    },
+    {
+      "id": "dpad_left",
+      "label": "Buy / build",
+      "output": {
+        "type": "key",
+        "vk": "B"
+      }
+    },
+    {
+      "id": "dpad_right",
+      "label": "Night vision",
+      "output": {
+        "type": "key",
+        "vk": "N"
+      }
+    },
+    {
+      "id": "back",
+      "label": "Scoreboard",
+      "output": {
+        "type": "key",
+        "vk": "Tab"
+      }
+    },
+    {
+      "id": "start",
+      "label": "Menu",
+      "output": {
+        "type": "key",
+        "vk": "Escape"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "actionId": "left_up",
+      "physicalInput": "LEFT_UP"
+    },
+    {
+      "actionId": "left_down",
+      "physicalInput": "LEFT_DOWN"
+    },
+    {
+      "actionId": "left_left",
+      "physicalInput": "LEFT_LEFT"
+    },
+    {
+      "actionId": "left_right",
+      "physicalInput": "LEFT_RIGHT"
+    },
+    {
+      "actionId": "rt",
+      "physicalInput": "RT"
+    },
+    {
+      "actionId": "lt",
+      "physicalInput": "LT"
+    },
+    {
+      "actionId": "a",
+      "physicalInput": "A"
+    },
+    {
+      "actionId": "b",
+      "physicalInput": "B"
+    },
+    {
+      "actionId": "x",
+      "physicalInput": "X"
+    },
+    {
+      "actionId": "y",
+      "physicalInput": "Y"
+    },
+    {
+      "actionId": "lb",
+      "physicalInput": "LB"
+    },
+    {
+      "actionId": "rb",
+      "physicalInput": "RB"
+    },
+    {
+      "actionId": "ls",
+      "physicalInput": "LS"
+    },
+    {
+      "actionId": "rs",
+      "physicalInput": "RS"
+    },
+    {
+      "actionId": "dpad_up",
+      "physicalInput": "DPAD_UP"
+    },
+    {
+      "actionId": "dpad_down",
+      "physicalInput": "DPAD_DOWN"
+    },
+    {
+      "actionId": "dpad_left",
+      "physicalInput": "DPAD_LEFT"
+    },
+    {
+      "actionId": "dpad_right",
+      "physicalInput": "DPAD_RIGHT"
+    },
+    {
+      "actionId": "back",
+      "physicalInput": "BACK"
+    },
+    {
+      "actionId": "start",
+      "physicalInput": "START"
+    }
+  ],
+  "contexts": [],
+  "stickMouseSettings": {
+    "enabled": true,
+    "deadzone": 0.16,
+    "curve": "exponential",
+    "sensitivity": 1.2,
+    "acceleration": 0.25,
+    "smoothing": 0.08,
+    "maxVelocity": 900
+  }
+}

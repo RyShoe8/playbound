@@ -21,6 +21,29 @@ class PublicationTests(unittest.TestCase):
         (self.source/'data.pk3').write_bytes(self.data)
         self.manifest={'files':[{'path':'data.pk3','bytes':len(self.data),'sha256':hashlib.sha256(self.data).hexdigest()}]}
 
+    def test_source_clones_require_distinct_files_and_verified_bytes(self):
+        source = self.source/'srcds_linux64'
+        source.write_bytes(self.data)
+        manifest = {'files':[dict(self.manifest['files'][0], path=source.name)]}
+        def clone(out_fd, operation, in_fd):
+            self.assertEqual(operation, 0x40049409)
+            os.write(out_fd, os.pread(in_fd, len(self.data), 0))
+        with patch.object(module.fcntl,'ioctl',side_effect=clone):
+            module.promote(self.source,self.destination,manifest,game='team-fortress-2')
+            self.assertNotEqual(source.stat().st_ino,(self.destination/source.name).stat().st_ino)
+            source.write_bytes(b'x'*len(self.data))
+            self.assertEqual((self.destination/source.name).read_bytes(),self.data)
+            with self.assertRaisesRegex(ValueError,'reviewed pins'):
+                module.promote(self.source,self.root/'bad',manifest,game='team-fortress-2')
+            self.assertFalse((self.root/'bad').exists())
+
+    def test_low_disk_refuses_fallback_copy(self):
+        with (self.source/'data.pk3').open('rb') as original, (self.root/'output').open('x+b') as target:
+            with patch.object(module.fcntl,'ioctl',side_effect=OSError(module.errno.EXDEV,'different devices')):
+                with self.assertRaisesRegex(ValueError,'cloning unavailable'):
+                    module.clone_source(original,target,True)
+                self.assertFalse(module.clone_source(original,target,False))
+
     def test_large_public_manifests_validate_without_publishing(self):
         for game,filename in [('arma-cold-war-assault-remastered','customerArmaCwrAssets.json'),('aneurism-iv','customerAnivAssets.json'),('re-volt-rvgl','customerRvglAssets.json'),('core-keeper','customerCoreKeeperAssets.json'),('barotrauma','customerBarotraumaAssets.json'),('dont-starve-together','customerDstAssets.json'),('morrowind','customerMorrowindAssets.json'),('team-fortress-2','customerTf2Assets.json'),('counter-strike-2','customerCs2Assets.json'),('trackmania','customerTrackmaniaAssets.json'),('counter-strike-source','customerCssAssets.json'),('open-fortress','customerOpenFortressAssets.json'),('battlefield-1942-anthology','customerBattlefieldAssets.json'),('unturned','customerUnturnedAssets.json')]:
             value=json.loads((Path(__file__).parent.parent/filename).read_text())

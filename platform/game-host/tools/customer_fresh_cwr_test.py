@@ -17,7 +17,7 @@ spec.loader.exec_module(fresh)
 
 class FreshCustomer(unittest.TestCase):
     def test_private_room_data_and_reentry(self):
-        for game in ('terraria', 'factorio', 'xonotic'):
+        for game in ('terraria', 'factorio', 'xonotic', 'counter-strike-2', 'team-fortress-2'):
             with self.subTest(game=game), tempfile.TemporaryDirectory() as temp:
                 host = Path(temp)
                 root = host / 'private'

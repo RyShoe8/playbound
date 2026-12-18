@@ -18,7 +18,7 @@ ROOM_PINS = {
     "fistful-of-frags": "564a9b9f102b61f8a36ba2bb74a0e7a2bfab41dfe4e62d1053ab315b16248a7e",
     "no-more-room-in-hell": "18479753bf1fc2467d710058178ea09323c3390b5bf9ced9342f6f114d5bf43f"
 }
-CACHED_FAMILIES = frozenset((*ROOM_PINS,'red-eclipse', 'open-fortress', 'team-fortress-2', 'goldeneye-source', 'arma-cold-war-assault-remastered'))
+CACHED_FAMILIES = frozenset((*ROOM_PINS,'counter-strike-2','red-eclipse', 'open-fortress', 'team-fortress-2', 'goldeneye-source', 'arma-cold-war-assault-remastered'))
 
 
 def asset_stamp(info):

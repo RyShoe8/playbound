@@ -117,6 +117,7 @@ export interface GameMultiplayerAdapter {
 /** Native services still need join guidance, without pretending a server was provisioned. */
 // Keep the label and the native join instructions together. These never provision a room.
 const nativeLobbies: Record<string, [string, ...string[]]> = {
+  firestorm: ["Firestorm","In Totem Arts Game Centre choose Firestorm and press Play.","Open Multiplayer. Share a server name with enough free places in party chat and join it together.","On the same team, hold Tab and click the middle mouse button to select the same squad. Choose a spawn and press Space."],
   // https://www.beyondallreason.info/faq/can-i-host-a-server-by-myself
   "beyond-all-reason": ["Beyond All Reason","Open Multiplayer and join an empty battle. Share its name with your party.",
     "Everyone joins that battle before the host enters !lock in battle chat. Wait for the map download and ready up."],

@@ -35,7 +35,19 @@ function unlinkedAncestors(filename) {
 }
 
 /** Runs before recipes write any generated configuration, not just at spawn. */
-const freshGameHomes = new Set([...managedGames, "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic"]);
+// The verified private Source installation is independent of the mutable
+// community depot. The root runtime still verifies the manifest before bind.
+const privateSource = new Map([
+  ["counter-strike-2", "/usr/local/libexec/playbound-isolated-cs2-data-v1/game/bin/linuxsteamrt64/cs2"],
+  ["team-fortress-2", "/usr/local/libexec/playbound-isolated-tf2-data-v1/srcds_linux64"],
+]);
+
+export function privateSourceBinary(game, ctx) {
+  if (!ctx.customerOwned || !ctx.managed || ctx.identityProfile !== game + "-unix-v1") return null;
+  return privateSource.get(game) ?? null;
+}
+
+const freshGameHomes = new Set([...managedGames, "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic", "team-fortress-2", "counter-strike-2"]);
 
 function freshIdentityCandidate(id, home, game = "re-volt-rvgl") {
   if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host") return false;
@@ -396,7 +408,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   }
   if(["team-fortress-2","counter-strike-2","counter-strike-source"].includes(gameSlug)) {
     const expected=gameSlug==="team-fortress-2"?"/opt/playbound-host/games/team-fortress-2/srcds_linux64":gameSlug==="counter-strike-source"?"/opt/playbound-host/games/counter-strike-source/srcds_linux":"/opt/playbound-host/games/counter-strike-2/game/bin/linuxsteamrt64/cs2";
-    if(binary!==expected||identityProfile!==`${gameSlug}-unix-v1`||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile)throw new Error("Unexpected native Source identity contract");
+    if((binary!==expected && binary!==privateSource.get(gameSlug))||identityProfile!==`${gameSlug}-unix-v1`||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !(freshGameHomes.has(gameSlug) && freshIdentityCandidate(id,home,gameSlug))))throw new Error("Unexpected native Source identity contract");
     const configuration=sourceIdentityConfiguration(gameSlug,args,startupPort);
     return {profile:`${gameSlug}-bwrap-v1`,resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }

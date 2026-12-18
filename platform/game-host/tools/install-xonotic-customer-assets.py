@@ -1,5 +1,7 @@
 #!/usr/bin/python3 -I
 """Operator-only atomic publication of the fixed reviewed Xonotic assets."""
+import errno
+import fcntl
 import hashlib
 import json
 import os
@@ -12,6 +14,21 @@ OPENRA_BINARIES = {'openra':'OpenRA.Server','openhv':'OpenHV.Server','combined-a
 SOURCE_EMPTY_DIRS = {'counter-strike-source':('cstrike/cfg','cstrike/logs'), 'team-fortress-2': ('tf/cfg','tf/logs'), 'counter-strike-2': ('game/csgo/cfg','game/csgo/logs')}
 import sys
 import tempfile
+
+
+def clone_source(original, output, required):
+    """Linux FICLONE shares immutable blocks, never the source inode."""
+    try:
+        fcntl.ioctl(output.fileno(), 0x40049409, original.fileno())
+        return True
+    except OSError as error:
+        if error.errno not in (errno.EXDEV, errno.EOPNOTSUPP, errno.ENOTTY, errno.EINVAL, errno.ENOSYS):
+            raise
+        if required:
+            raise ValueError('Insufficient disk space for a full copy and filesystem cloning unavailable') from error
+        output.seek(0)
+        output.truncate()
+        return False
 
 
 def promote(source, destination, manifest, game='xonotic'):
@@ -63,7 +80,11 @@ def promote(source, destination, manifest, game='xonotic'):
         raise ValueError('Untrusted asset publication parent')
     if destination.exists() or destination.is_symlink():
         raise ValueError('Existing asset publication requires explicit operator version review')
-    if shutil.disk_usage(destination.parent).free < total+(max(8*1024**3,total//4) if game in SOURCE_EMPTY_DIRS else 2*1024**3):
+    reserve = max(8*1024**3,total//4) if game in SOURCE_EMPTY_DIRS else 2*1024**3
+    free = shutil.disk_usage(destination.parent).free
+    clone_only = free < total + reserve
+    use_clone = game in ('counter-strike-2','team-fortress-2')
+    if clone_only and (not use_clone or free < reserve + 128*1024**2):
         raise ValueError('Insufficient disk space for isolated game assets')
     # Retain no-follow descriptors all the way from the filesystem root.
     def open_file(path):
@@ -88,11 +109,22 @@ def promote(source, destination, manifest, game='xonotic'):
                 digest=hashlib.sha256();remaining=row['bytes']
                 target=temporary/row['path']
                 target.parent.mkdir(mode=0o755,parents=True,exist_ok=True)
-                with target.open('xb') as output:
+                with target.open('x+b') as output:
+                    cloned = use_clone and clone_source(original, output, clone_only)
+                    if cloned:
+                        if os.fstat(output.fileno()).st_size != remaining:
+                            raise ValueError('Incomplete isolated game clone')
+                        original.seek(remaining)
+                        output.seek(0)
+                    stream = output if cloned else original
                     while remaining:
-                        block=original.read(min(1024**2,remaining))
+                        block=stream.read(min(1024**2,remaining))
                         if not block:raise ValueError('Incomplete Xonotic asset')
-                        digest.update(block);output.write(block);remaining-=len(block)
+                        digest.update(block)
+                        if not cloned:output.write(block)
+                        remaining-=len(block)
+                    if use_clone and shutil.disk_usage(destination.parent).free < reserve:
+                        raise ValueError('Insufficient disk space for isolated game assets')
                     output.flush();os.fchmod(output.fileno(),0o555 if (game=='red-eclipse' and row['path']=='redeclipse_server_linux') or (game=='arma-cold-war-assault-remastered' and row['path']=='PoseidonServer') or (game=='aneurism-iv' and row['path']=='aniv_server.x86_64') or (game=='re-volt-rvgl' and row['path']=='rvgl.64') or (game=='core-keeper' and row['path']=='CoreKeeperServer') or (game=='bombsquad' and row['path']=='dist/bombsquad_headless') or (game=='terraria' and row['path']=='TerrariaServer.bin.x86_64') or (game=='factorio' and row['path']=='bin/x64/factorio') or (game=='rimworld-together' and row['path']=='RTServer') or (game=='triplea' and row['path'] in ('jre/temurin-25/bin/java','jre/temurin-25/lib/jspawnhelper')) or (game=='necesse' and row['path'] in ('jre/bin/java','jre/lib/jspawnhelper')) or (game=='veloren' and row['path']=='veloren-server-cli') or (game=='barotrauma' and row['path']=='DedicatedServer') or (game=='team-fortress-2' and row['path']=='srcds_linux64') or (game in ('counter-strike-source','open-fortress','battlefield-1942-anthology') and row['path']=='srcds_linux') or (game=='counter-strike-2' and row['path']=='game/bin/linuxsteamrt64/cs2') or (game=='morrowind' and row['path']=='tes3mp-server.x86_64') or (game=='trackmania' and row['path']=='TrackmaniaServer') or (game=='battlefield-1942-anthology' and row['path'] in ('bf1942_lnxded.static','bf1942_lnxded')) or (game=='unturned' and row['path']=='Unturned_Headless.x86_64') or (game=='dont-starve-together' and row['path']=='bin64/dontstarve_dedicated_server_nullrenderer_x64') or (game=='space-station-14' and row['path']=='Robust.Server') or (game in OPENRA_BINARIES and row['path']==OPENRA_BINARIES[game]) or (game=='unvanquished' and row['path'] in ('daemonded','nacl_loader','nacl_helper_bootstrap')) else 0o444);os.fsync(output.fileno())
                 after=os.fstat(original.fileno())
                 if original.read(1) or (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns) or digest.hexdigest()!=row['sha256']:

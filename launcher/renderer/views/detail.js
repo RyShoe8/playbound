@@ -1348,7 +1348,7 @@ async function renderGameDetailView(slug, opts = {}) {
         setProgress(null);
         api.renderGameDetailView(slug, { force: true });
       } else if (res.status === "installer-opened") {
-        setStatus("Installer opened — waiting for installer to finish…");
+        setStatus(slug === "firestorm" ? "Select Firestorm in Totem Arts Game Centre and choose Install. If needed, use Locate in Library when it finishes." : "Installer opened — waiting for installer to finish…");
         setProgress(null);
         api.renderGameDetailView(slug, { force: true });
       } else if (res.status === "external") {
