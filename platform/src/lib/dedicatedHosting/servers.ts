@@ -1,3 +1,4 @@
+import { privateRuntimeFor } from "./privateRuntimes";
 import { MIN_RENTAL_PLAYERS, rentalPlayerLimit } from "@/lib/gameHost/playerLimits";
 /**
  * A customer's saved PlayBound Dedicated servers.
@@ -153,7 +154,7 @@ export async function createServer(
     mod: profile?.mod || null,
     regionKey: sub.regionKey,
     profileKey: game.profileKey,
-    ...(["factorio:base", "terraria:base", "xonotic:base", "counter-strike-2:base", "team-fortress-2:base"].includes(game.profileKey) ? { privateRuntime: gameSlug } : {}),
+    privateRuntime: privateRuntimeFor(game.profileKey),
     settings: input.settings && typeof input.settings === "object" ? input.settings : {},
     desiredState: "stopped",
     runtimeState: "stopped",
@@ -275,7 +276,8 @@ export async function launchRoom(server: {
   const profile = await CommunityServerProfile.findOne({ key: server.profileKey }).select({ recipeSlug: 1 }).lean();
   const recipeSlug = profileRecipeSlug({ gameSlug: server.gameSlug, editionSlug: server.editionSlug, recipeSlug: profile?.recipeSlug });
   const privateGame = server.privateRuntime;
-  if (privateGame && (recipeSlug !== privateGame || !["factorio","terraria","xonotic","team-fortress-2","counter-strike-2"].includes(privateGame) || server.profileKey !== privateGame + ":base")) {
+  const expectedRuntime = privateRuntimeFor(server.profileKey);
+  if (privateGame && (recipeSlug !== privateGame || expectedRuntime !== privateGame)) {
     return { status: "failed" as const, error: "Saved private runtime does not match this server profile." };
   }
   const settings: Record<string, string | number | boolean> = {};
@@ -296,11 +298,7 @@ export async function launchRoom(server: {
     name: server.name,
     settings,
     customerOwned: true,
-    ...(privateGame === "counter-strike-2" ? { identityProfile: "counter-strike-2-unix-v1" as const } : {}),
-    ...(privateGame === "team-fortress-2" ? { identityProfile: "team-fortress-2-unix-v1" as const } : {}),
-    ...(privateGame === "factorio" ? { identityProfile: "factorio-unix-v1" as const } : {}),
-    ...(privateGame === "terraria" ? { identityProfile: "terraria-unix-v1" as const } : {}),
-    ...(privateGame === "xonotic" ? { identityProfile: "xonotic-unix-v1" as const } : {}),
+    ...(privateGame && expectedRuntime ? { identityProfile: `${expectedRuntime}-unix-v1` as const } : {}),
     ...(recipeSlug === "openspades" ? { identityProfile: "openspades-unix-v1" as const } : {}),
     ...(recipeSlug === "unreal-tournament" ? { identityProfile: "unreal-tournament-unix-v1" as const } : {}),
     ...(recipeSlug === "fistful-of-frags" ? { identityProfile: "fistful-of-frags-unix-v1" as const } : {}),

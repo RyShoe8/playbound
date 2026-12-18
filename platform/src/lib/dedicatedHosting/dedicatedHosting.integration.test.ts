@@ -234,8 +234,8 @@ describe("PlayBound Dedicated Basic slot pool", () => {
 });
 
 describe("private customer provisioning", () => {
-  it.each(["factorio", "terraria", "xonotic", "counter-strike-2", "team-fortress-2"])("keeps %s isolated after a stop and a new start", async game => {
-    const profileKey = game + ":base";
+  it.each(["factorio", "terraria", "xonotic", "counter-strike-2", "team-fortress-2", "barotrauma", "necesse", "space-station-14", "rimworld-together"])("keeps %s isolated after a stop and a new start", async game => {
+    const profileKey = game === "rimworld-together" ? "rimworld:rimworld-together" : game + ":base";
     const tier = await getTier();
     if (!tier.games.some(g => g.profileKey === profileKey)) {
       await saveTier("basic", { games: [...tier.games, {

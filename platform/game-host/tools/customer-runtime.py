@@ -862,7 +862,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
     config = config_bytes(text, port)
     resources.verify_caller(pid, pwd.getpwnam('playbound').pw_uid)
     scope = verify_scope(resources, server_id, pid, identity, cpu, memory)
-    if GAME in MANAGED_ROOMS or GAME in ('star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic', 'counter-strike-2', 'team-fortress-2'):
+    if GAME in MANAGED_ROOMS or GAME in ('star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic', 'counter-strike-2', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together'):
         fresh=trusted_module('pb_fresh_cwr','playbound-customer-fresh-cwr')
         if fresh.fresh_candidate(server_id,legacy=LEGACY_ROOT):
             fresh.initialize(server_id,sys.modules[__name__],identities,GAME)

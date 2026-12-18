@@ -10,6 +10,10 @@ const home = "/var/lib/playbound-host";
 const id = "c".repeat(24);
 const password = "a".repeat(32);
 const cases = [
+  ["barotrauma",27220,"DedicatedServer"],
+  ["necesse",14160,"jre/bin/java"],
+  ["space-station-14",1212,"runtime/Robust.Server"],
+  ["rimworld-together",25590,"RTServer"],
   ["counter-strike-2",27030,"game/bin/linuxsteamrt64/cs2"],
   ["team-fortress-2",27015,"srcds_linux64"],
   ["factorio",34197,"bin/x64/factorio"],
@@ -29,7 +33,9 @@ for (const [game, port, binary] of cases) {
       if (file === existing) return {};
       throw Object.assign(Error("missing"), {code:"ENOENT"});
     });
-    const args = game === "team-fortress-2" ? ["-game","tf","-dedicated","-norestart","+ip","0.0.0.0","+map","ctf_2fort","+maxplayers","6","-port",String(port),"+hostname","Private","+rcon_password",password]
+    const args = game === "necesse" ? ["-jar","/opt/playbound-host/games/necesse/Server.jar","-nogui","-world","PlayBound","-port",String(port),"-slots","6","-datadir",root,"-pausewhenempty","0"]
+      : ["space-station-14","rimworld-together","barotrauma"].includes(game) ? []
+      : game === "team-fortress-2" ? ["-game","tf","-dedicated","-norestart","+ip","0.0.0.0","+map","ctf_2fort","+maxplayers","6","-port",String(port),"+hostname","Private","+rcon_password",password]
       : game === "counter-strike-2" ? ["-dedicated","-usercon","+ip","0.0.0.0","+rcon_password",password,"+map","de_dust2","-port",String(port),"-maxplayers","6","+hostname","Private"]
       : game === "factorio" ? ["--config",path.join(root,"config.ini"),"--start-server",path.join(root,"saves","save.zip"),"--server-settings",path.join(root,"server-settings.json"),"--port",String(port),"--bind","0.0.0.0"]
       : game === "terraria" ? ["-port",String(port),"-maxplayers","6","-world",path.join(root,"Worlds","world.wld"),"-autocreate","2","-worldname","Private","-noupnp"]
@@ -48,7 +54,7 @@ for (const [game, port, binary] of cases) {
     }
     const plan = customerIsolationLaunch(input);
     assert.equal(plan.identityProfile,input.identityProfile);
-    assert.equal(JSON.parse(plan.identityRuntime.config).maxPlayers,6);
+    assert.equal(JSON.parse(plan.identityRuntime.config)[game === "space-station-14" ? "softMaxPlayers" : "maxPlayers"],6);
     assert.equal(plan.identityRuntime.port,port);
     if (game === "counter-strike-2") assert.deepEqual(plan.resourceLimits,{cpuMillis:2000,memoryMiB:3072});
     assert.throws(()=>customerIsolationLaunch({...input,binary:"/wrong"}));

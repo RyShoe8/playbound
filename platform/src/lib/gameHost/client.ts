@@ -1,3 +1,4 @@
+import type { PrivateGame } from "../dedicatedHosting/privateRuntimes";
 /**
  * HTTP client for the PlayBound game-host agent on the public VPS.
  * Soft-fails when GAME_HOST_URL / GAME_HOST_SECRET are unset.
@@ -89,7 +90,7 @@ export type GameHostRoom = {
   resources?: { available: boolean; rssBytes?: number; cpuCores?: number | null; sampleIntervalMs?: number; scope?: string; collectedAt?: string };
   resourceScope?: string | null;
   resourceLimits?: CustomerResourceLimits | null;
-  identityProfile?: "team-fortress-2-unix-v1" | "counter-strike-2-unix-v1" | "terraria-unix-v1" | "factorio-unix-v1" | "xonotic-unix-v1" | "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "no-more-room-in-hell-unix-v1" | null;
+  identityProfile?: `${PrivateGame}-unix-v1` | "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "no-more-room-in-hell-unix-v1" | null;
   networkProfile?: "public-game-v1" | null;
   host: string;
   port: number;
@@ -184,7 +185,7 @@ export async function requestManagedHostRoom(opts: {
   customerOwned?: boolean;
   resourceLimits?: CustomerResourceLimits;
   /** Internal only. Never accept this from the customer settings form. */
-  identityProfile?: "team-fortress-2-unix-v1" | "counter-strike-2-unix-v1" | "terraria-unix-v1" | "factorio-unix-v1" | "xonotic-unix-v1" | "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "no-more-room-in-hell-unix-v1";
+  identityProfile?: `${PrivateGame}-unix-v1` | "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "no-more-room-in-hell-unix-v1";
 }): Promise<ManagedHostStatus | { status: "failed"; error: string }> {
   try {
     const res = await hostFetch("/managed", { method: "POST", body: JSON.stringify(opts) });

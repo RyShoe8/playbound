@@ -23,7 +23,7 @@ def fresh_candidate(server_id, root=None, legacy=None):
 
 
 def initialize(server_id, runtime, identities, game='arma-cold-war-assault-remastered'):
-    if game not in ('counter-strike-2','team-fortress-2','factorio','terraria','xonotic','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell','star-wars-jedi-knight-ii','arma-cold-war-assault-remastered'):
+    if game not in ('barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'counter-strike-2','team-fortress-2','factorio','terraria','xonotic','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell','star-wars-jedi-knight-ii','arma-cold-war-assault-remastered'):
         raise ValueError('Unsupported fresh server')
     parent_path = LEGACY if game=='arma-cold-war-assault-remastered' else HOST / (game+'-servers')
     if not fresh_candidate(server_id, legacy=parent_path):

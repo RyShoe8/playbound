@@ -47,7 +47,7 @@ export function privateSourceBinary(game, ctx) {
   return privateSource.get(game) ?? null;
 }
 
-const freshGameHomes = new Set([...managedGames, "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic", "team-fortress-2", "counter-strike-2"]);
+const freshGameHomes = new Set([...managedGames, "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic", "team-fortress-2", "counter-strike-2", "barotrauma", "necesse", "space-station-14", "rimworld-together"]);
 
 function freshIdentityCandidate(id, home, game = "re-volt-rvgl") {
   if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host") return false;
@@ -440,7 +440,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   }
   if(gameSlug==="barotrauma") {
     const configuration={name:serverName,maxPlayers:Math.min(16,settings?.maxPlayers??12)};
-    if(binary!=="/opt/playbound-host/games/barotrauma/DedicatedServer"||identityProfile!=="barotrauma-unix-v1"||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile||args.length||!Number.isInteger(startupPort)||startupPort<27220||startupPort>27238||(startupPort-27220)%2||typeof configuration.name!=="string"||!configuration.name.length||configuration.name.length>80||/[\x00-\x1f\x7f]/.test(configuration.name)||!Number.isInteger(configuration.maxPlayers)||configuration.maxPlayers<2)throw new Error("Unexpected Barotrauma identity contract");
+    if(binary!=="/opt/playbound-host/games/barotrauma/DedicatedServer"||identityProfile!=="barotrauma-unix-v1"||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile&&!freshIdentityCandidate(id,home,gameSlug))||args.length||!Number.isInteger(startupPort)||startupPort<27220||startupPort>27238||(startupPort-27220)%2||typeof configuration.name!=="string"||!configuration.name.length||configuration.name.length>80||/[\x00-\x1f\x7f]/.test(configuration.name)||!Number.isInteger(configuration.maxPlayers)||configuration.maxPlayers<2)throw new Error("Unexpected Barotrauma identity contract");
     return {profile:"barotrauma-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if(gameSlug==="veloren") {
@@ -451,7 +451,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   if(gameSlug==="necesse") {
     const slots=Number(args[8]);
     const expected=["-jar","/opt/playbound-host/games/necesse/Server.jar","-nogui","-world","PlayBound","-port",String(startupPort),"-slots",String(slots),"-datadir",path.join(home,"necesse-servers",`pb-${id}`),"-pausewhenempty","0"];
-    if(binary!=="/opt/playbound-host/games/necesse/jre/bin/java"||identityProfile!=="necesse-unix-v1"||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile||args.join("\0")!==expected.join("\0")||!Number.isInteger(startupPort)||startupPort<14160||startupPort>14180||!Number.isInteger(slots)||slots<2||slots>64)throw new Error("Unexpected Necesse identity contract");
+    if(binary!=="/opt/playbound-host/games/necesse/jre/bin/java"||identityProfile!=="necesse-unix-v1"||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile&&!freshIdentityCandidate(id,home,gameSlug))||args.join("\0")!==expected.join("\0")||!Number.isInteger(startupPort)||startupPort<14160||startupPort>14180||!Number.isInteger(slots)||slots<2||slots>64)throw new Error("Unexpected Necesse identity contract");
     return {profile:"necesse-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify({maxPlayers:slots})},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if(gameSlug==="triplea") {
@@ -460,12 +460,12 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
     return {profile:"triplea-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:"{}"},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if(gameSlug==="space-station-14") {
-    if(binary!=="/opt/playbound-host/games/space-station-14/runtime/Robust.Server"||identityProfile!=="space-station-14-unix-v1"||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile||!Number.isInteger(startupPort)||startupPort<1212||startupPort>1222)throw new Error("Unexpected SS14 identity contract");
-    const configuration={name:serverName||"PlayBound Community Server",softMaxPlayers:settings?.["game.soft_max_players"]??64,lobbyEnabled:settings?.["game.lobbyenabled"]??true};
+    if(binary!=="/opt/playbound-host/games/space-station-14/runtime/Robust.Server"||identityProfile!=="space-station-14-unix-v1"||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile&&!freshIdentityCandidate(id,home,gameSlug))||!Number.isInteger(startupPort)||startupPort<1212||startupPort>1222)throw new Error("Unexpected SS14 identity contract");
+    const configuration={name:serverName||"PlayBound Community Server",softMaxPlayers:Math.min(settings?.maxPlayers??64,settings?.["game.soft_max_players"]??64),lobbyEnabled:settings?.["game.lobbyenabled"]??true};
     return {profile:"ss14-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if(gameSlug==="rimworld-together") {
-    if(binary!=="/opt/playbound-host/games/rimworld-together/RTServer"||identityProfile!=="rimworld-together-unix-v1"||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile||args.length||!Number.isInteger(startupPort)||startupPort<25590||startupPort>25610)throw new Error("Unexpected RimWorld identity contract");
+    if(binary!=="/opt/playbound-host/games/rimworld-together/RTServer"||identityProfile!=="rimworld-together-unix-v1"||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile&&!freshIdentityCandidate(id,home,gameSlug))||args.length||!Number.isInteger(startupPort)||startupPort<25590||startupPort>25610)throw new Error("Unexpected RimWorld identity contract");
     const configuration={name:serverName||"PlayBound Dedicated",maxPlayers:settings?.maxPlayers??16,settings:settings||{}};
     return {profile:"rimworld-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
