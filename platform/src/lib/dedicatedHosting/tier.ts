@@ -5,6 +5,7 @@ import { MIN_RENTAL_PLAYERS, rentalPlayerLimit } from "@/lib/gameHost/playerLimi
  */
 import dbConnect from "@/lib/db";
 import DedicatedHostingTier from "@/lib/models/DedicatedHostingTier";
+import { enrolledRentalKeys, trialByProfile } from "../gameHost/stagingGames";
 import { PLAYER_LIMIT_RECIPES } from "@/lib/communityHosting/reconcile";
 
 export const BASIC_TIER_KEY = "basic";
@@ -84,6 +85,7 @@ export function preservedPackagePrices(previous: HostingTier, incoming: HostingT
  * save (saveTier).
  */
 const enrolledProfiles = [
+  ...enrolledRentalKeys,
   "valheim:base",
   "openspades:base", "unreal-tournament:base", "fistful-of-frags:base",
   "no-more-room-in-hell:base", "star-wars-jedi-knight-ii:base", "star-wars-jedi-knight-ii:jk2mv",
@@ -186,7 +188,7 @@ export async function retainLowerTierSelections(key: HostingTierKey, tier: Hosti
  * tier's game list rather than it being hidden.
  */
 export function slotCapEnforced(recipeSlug: string): boolean {
-  return PLAYER_LIMIT_RECIPES.has(recipeSlug);
+  return PLAYER_LIMIT_RECIPES.has(recipeSlug) || enrolledRentalKeys.some(key => trialByProfile.get(key)?.slug === recipeSlug);
 }
 
 /** Any whole number of purchased slots is valid, up to the game's verified cap. */

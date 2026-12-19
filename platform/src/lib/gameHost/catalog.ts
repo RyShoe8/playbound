@@ -1,3 +1,4 @@
+import { trialBySlug, trialFor } from "./stagingGames";
 import { recipePlayerLimit } from "./playerLimits";
 import { catalogIntegrations } from "@/lib/integrations/overlay";
 /**
@@ -420,6 +421,7 @@ export function getHostableGame(slug: string): HostableGame | null {
 
 /** A few server recipes belong to a multiplayer edition, not its single-player parent. */
 export function getPartyHostableGame(gameSlug: string, editionSlug?: string | null): HostableGame | null {
+  if (trialFor(gameSlug, editionSlug) || trialBySlug.has(gameSlug)) return null;
   if (gameSlug === "arma-3") {
     if (editionSlug && !["official", "base", "cold-war-rearmed-iii"].includes(editionSlug)) return null;
     if (process.env.PLAYBOUND_ARMA3_STAGING === "1") {

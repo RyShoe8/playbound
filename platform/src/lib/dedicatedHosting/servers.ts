@@ -339,6 +339,7 @@ export async function launchRoom(server: {
     customerOwned: true,
     // ANEURISM uses the Steam namespace supervisor with its own UID per room.
     ...(privateGame && expectedRuntime && expectedRuntime !== "aneurism-iv" ? { identityProfile: `${expectedRuntime}-unix-v1` as const } : {}),
+    ...(recipeSlug === "ddnet" || recipeSlug === "openrct2" ? {identityProfile: `${recipeSlug}-unix-v1` as const} : {}),
     ...(recipeSlug === "openspades" ? { identityProfile: "openspades-unix-v1" as const } : {}),
     ...(recipeSlug === "unreal-tournament" ? { identityProfile: "unreal-tournament-unix-v1" as const } : {}),
     ...(recipeSlug === "fistful-of-frags" ? { identityProfile: "fistful-of-frags-unix-v1" as const } : {}),

@@ -9,6 +9,7 @@
  * default resource estimate. A community profile is optional for paid hosting;
  * it is created separately when an operator configures Community Hosting.
  */
+import { trialFor, rentalTrial } from "@/lib/gameHost/stagingGames";
 import dbConnect from "@/lib/db";
 import Edition from "@/lib/models/Edition";
 import CatalogGame from "@/lib/models/CatalogGame";
@@ -44,14 +45,14 @@ export function readyGameHostSlugs(
 export function readyPublishedHostableCatalog(
   games: CatalogGameRef[], editions: EditionRef[], stored: StoredProfileRef[], readySlugs: ReadonlySet<string>
 ): { games: CatalogGameRef[]; editions: EditionRef[] } {
-  const eligibleGames = games.filter((game) => !isNonDedicatedCatalogGame(game.slug, game.title) && normalizeStatus(game) === "published" && (readySlugs.has(game.slug) || editions.some(e => e.gameSlug === game.slug && readySlugs.has(getPartyHostableGame(game.slug, e.slug)?.slug || ""))));
+  const eligibleGames = games.filter((game) => !isNonDedicatedCatalogGame(game.slug, game.title) && normalizeStatus(game) === "published" && (readySlugs.has(game.slug) || editions.some(e => e.gameSlug === game.slug && readySlugs.has(rentalTrial(game.slug, e.slug)?.slug || getPartyHostableGame(game.slug, e.slug)?.slug || ""))));
   const allowed = new Set(eligibleGames.map((game) => game.slug));
   const storedKeys = new Set(stored.map((profile) => profile.key));
-  const eligibleEditions = editions.filter((edition) => allowed.has(edition.gameSlug) &&
-    readySlugs.has(getPartyHostableGame(edition.gameSlug, edition.slug)?.slug || edition.gameSlug) &&
+  const eligibleEditions = editions.filter((edition) => allowed.has(edition.gameSlug) && (!trialFor(edition.gameSlug, edition.slug) || rentalTrial(edition.gameSlug, edition.slug)) &&
+    readySlugs.has(rentalTrial(edition.gameSlug, edition.slug)?.slug || getPartyHostableGame(edition.gameSlug, edition.slug)?.slug || edition.gameSlug) &&
     (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced", "star-wars-jedi-knight-ii"].includes(edition.gameSlug) || Boolean(getPartyHostableGame(edition.gameSlug, edition.slug))) &&
     !edition.isDefault && edition.slug !== "official" && edition.slug !== "base" &&
-    ((edition.gameSlug === "star-wars-jedi-knight-ii" && edition.slug === "jk2mv") || edition.features?.includes("Dedicated Servers") || storedKeys.has(`${edition.gameSlug}:${edition.slug}`) || (edition.gameSlug === "openra" && OPENRA_HOSTED_EDITIONS.has(edition.slug)) || (edition.gameSlug === "rimworld" && edition.slug === "rimworld-together") || (edition.gameSlug === "deus-ex-goty-edition" && ["hx-coop", "playbound-hx-coop"].includes(edition.slug)) || (edition.gameSlug === "soldier-of-fortune-platinum-edition" && edition.slug === "openmerc")));
+    (rentalTrial(edition.gameSlug, edition.slug) || (edition.gameSlug === "star-wars-jedi-knight-ii" && edition.slug === "jk2mv") || edition.features?.includes("Dedicated Servers") || storedKeys.has(`${edition.gameSlug}:${edition.slug}`) || (edition.gameSlug === "openra" && OPENRA_HOSTED_EDITIONS.has(edition.slug)) || (edition.gameSlug === "rimworld" && edition.slug === "rimworld-together") || (edition.gameSlug === "deus-ex-goty-edition" && ["hx-coop", "playbound-hx-coop"].includes(edition.slug)) || (edition.gameSlug === "soldier-of-fortune-platinum-edition" && edition.slug === "openmerc")));
   return { games: eligibleGames, editions: eligibleEditions };
 }
 export type ProfileStub = {
@@ -70,7 +71,9 @@ export function hostableProfileStubs(stored: StoredProfileRef[], editions: Editi
     const key = `${gameSlug}:${editionSlug || "base"}`;
     if (storedKeys.has(key) || storedPairs.has(`${gameSlug}:${editionSlug || ""}`)) return;
     storedKeys.add(key);
-    stubs.push({ key, gameSlug, editionSlug, recipeSlug: getPartyHostableGame(gameSlug, editionSlug)?.slug || gameSlug });
+    const rental = rentalTrial(gameSlug, editionSlug);
+    if (trialFor(gameSlug, editionSlug) && !rental) return;
+    stubs.push({ key, gameSlug, editionSlug, recipeSlug: rental?.slug || getPartyHostableGame(gameSlug, editionSlug)?.slug || gameSlug });
   };
   for (const slug of slugs) {
     if (!["rimworld", "deus-ex-goty-edition", "quake-ii-enhanced"].includes(slug)) add(slug, null);

@@ -1,3 +1,5 @@
+import { stagingGames } from "./stagingGames";
+
 /** Fixed limits enforced by the room implementations. An edition can use a
  * different engine from the base game. Never infer tier enrollment from a cap. */
 const recipeCaps = new Map<string, number>([
@@ -10,6 +12,8 @@ const recipeCaps = new Map<string, number>([
   ["no-more-room-in-hell", 8], ["star-wars-jedi-knight-ii", 32],
 ]);
 
+for (const trial of stagingGames) recipeCaps.set(trial.slug, trial.cap);
+
 export function recipePlayerLimit(recipe: string) {
   return recipeCaps.get(recipe) ?? 64;
 }
@@ -18,6 +22,8 @@ const editionRecipes = new Map([
   ["quake-ii-enhanced:original", "quake-ii-original"],
   ["team-fortress-2:open-fortress", "open-fortress"],
 ]);
+
+for (const trial of stagingGames) if (trial.edition) editionRecipes.set(trial.game + ":" + trial.edition, trial.slug);
 
 export function rentalPlayerLimit(profileKey: string, baseGameLimit?: number | null) {
   const [game, edition] = profileKey.split(":");

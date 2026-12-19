@@ -11,6 +11,7 @@
  */
 
 /** When a change takes effect, and therefore what it costs the people playing. */
+import { trialBySlug, trialFor } from "../gameHost/stagingGames";
 import sourceRooms from "../../../game-host/sourceRooms.json";
 import roomRules from "../../../game-host/roomRules.json";
 import rimworldDifficulty from "../../../game-host/rimworldDifficulty.json";
@@ -1843,6 +1844,8 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
 };
 
 export function serverSettingSlug(slug: string, editionSlug?: string | null): string {
+  const trial = trialFor(slug, editionSlug);
+  if (trial) return trial.slug;
   if(slug==="minecraft" && (editionSlug==="java"||editionSlug==="bedrock"))return "minecraft-"+editionSlug;
   if (slug === "quake-ii-enhanced" && editionSlug === "original") return "quake-ii-original";
   return slug === "team-fortress-2" && editionSlug === "open-fortress" ? "open-fortress" : slug;
@@ -1854,6 +1857,26 @@ export function getServerSettingProfile(
   if (!slug) return null;
   slug = serverSettingSlug(slug, editionSlug);
   if (slug === "rimworld") return SERVER_SETTING_PROFILES["rimworld-together"];
+  const trial = trialBySlug.get(slug);
+  if (trial) {
+    // Both interfaces resolve this exact engine profile. Trial entries never
+    // make the production settings registry double as an enrollment list.
+    const source = slug === "tf2-classified" || slug === "alien-swarm-reactive-drop";
+    const options = trial.maps.map(value => ({value, label:value.replaceAll("_"," ")}));
+    const settings: ServerSettingDefinition[] = [{
+      key:"maxPlayers", label:"Player slots", feature:"slots", type:"number",
+      default:8, min:2, max:trial.cap, apply:"restart",
+      backend:slug==="openrct2" || slug==="unfortunate-spacemen" ? "config-file" : "startup",
+    }];
+    if (options.length) settings.unshift({
+      key:"map", label:"Starting map", feature:"map", type:"enum",
+      default:options[0].value, options, apply:"restart", backend:"startup",
+    });
+    return {slug, settings, ...(source ? {
+      controlChannel:"rcon-source" as const,
+      maps:{options,changeCommand:"changelevel {value}",rotation:null},
+    } : {})};
+  }
   return SERVER_SETTING_PROFILES[slug] ?? null;
 }
 

@@ -1,3 +1,4 @@
+import { enrolledRentalKeys, trialByProfile } from "../gameHost/stagingGames";
 import { catalogIntegrations } from "@/lib/integrations/overlay";
 
 /** Games we intend to add to Dedicated Basic but cannot currently provision.
@@ -62,5 +63,6 @@ export function isPendingDedicatedGame(gameSlug: string): boolean {
 }
 
 export function isPendingDedicatedProfile(profileKey: string): boolean {
+  if (trialByProfile.has(profileKey)) return !enrolledRentalKeys.includes(profileKey);
   return isPendingDedicatedGame(profileKey.split(":", 1)[0]);
 }
