@@ -22,7 +22,7 @@ test("Control Center, startup preferences and TV library",async()=>{
     const field=page.locator("#set-overlay-shortcut");
     await expect(field).toHaveValue(/^(Ctrl|⌘) \+ P$/);
     await field.press("Control+Shift+K");
-    await expect(field).toHaveValue("Ctrl + Shift + K");
+    await expect(field).toHaveValue(process.platform === "darwin" ? "Ctrl + ⇧ + K" : "Ctrl + Shift + K");
     await field.press("Escape");
     await expect(field).toHaveValue(/^(Ctrl|⌘) \+ P$/);
     await prefs.getByRole("button",{name:"Any time"}).click();
