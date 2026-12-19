@@ -1,3 +1,5 @@
+import {MoreMatches} from "@/components/MoreMatches";
+import {InstalledMatches} from "@/components/InstalledMatches";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
@@ -118,13 +120,15 @@ export default async function SearchPage({
         <SearchFilters query={q} resultCount={hasAny ? total : null} discoveryMode={ctx.mode} />
       </Suspense>
 
+      {hasSearch&&!hasFilters&&<Suspense fallback={null}><InstalledMatches query={q} games={games}/></Suspense>}
+      {hasSearch&&!hasFilters&&<Suspense fallback={null}><MoreMatches query={q}/></Suspense>}
       {!hasAny && (
         <EmptyHint icon={Search}>Try searching for &ldquo;RTS&rdquo;, &ldquo;space&rdquo;, a game title, or use the filters above.</EmptyHint>
       )}
 
       {hasAny && total === 0 && (
         <EmptyHint icon={SlidersHorizontal}>
-          Nothing matched your search. Try fewer filters, a different query, or browse{" "}
+          No catalog matches. Try fewer filters, a different query, or browse{" "}
           <Link href="/discover" className="font-semibold text-primary hover:underline">
             Discover
           </Link>

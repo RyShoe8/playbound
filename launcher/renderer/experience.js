@@ -1,0 +1,614 @@
+// The desktop and companion load this module independently. Never inject into a game.
+const pb=window.playbound;
+const overlay=!!document.querySelector("#tabs") && !document.querySelector("#app");
+let panel, curtain, timer, tv=false, padEnabled=true;
+function element(tag,text,cls){
+  const el=document.createElement(tag);
+  if(text!=null) el.textContent=text;
+  if(cls) el.className=cls;
+  return el;
+}
+function button(text,fn){
+  const b=element("button",text);
+  b.type="button";
+  b.onclick=async()=>{
+    b.disabled=true;
+    try {await fn(b);}
+    catch(e){b.after(element("p",e.message||"Action unavailable","xp-note"));}
+    finally{b.disabled=false;}
+  };
+  return b;
+}
+function sheet(title,tag){
+  panel?.close();
+  const d=element("dialog",null,"xp");
+  panel=d;
+  const h=element("header");
+  h.append(element("span",tag,"xp-label"),button("Close  ×",()=>d.close()));
+  d.append(h,element("h2",title));
+  d.onclose=()=>{clearInterval(d.poll);d.remove();if(panel===d)panel=null;};
+  document.body.append(d);
+  d.showModal();
+  return d;
+}
+function row(title,info,action){
+  const r=element("div",null,"xp-row"),body=element("div");
+  body.append(element("strong",title));
+  if(info) body.append(element("p",info));
+  r.append(body);
+  if(action){if(action.tagName==="SELECT")action.setAttribute("aria-label",title);r.append(action);}
+  return r;
+}
+function select(values,value,onChange){
+  const s=element("select");
+  for(const [id,text] of values)s.append(new window.Option(text,id));
+  s.value=String(value);
+  s.onchange=()=>onChange(s.value).catch(e=>s.after(element("p",e.message)));
+  return s;
+}
+function art(url){
+  if(typeof url!=="string"||!/^https:\/\//i.test(url))return null;
+  const i=element("img");i.src=url;i.alt="";i.onerror=()=>i.remove();return i;
+}
+function duration(ms){
+  const min=Math.floor(ms/60000);
+  return min>=60?Math.floor(min/60)+"h "+min%60+"m":min?min+"m":"<1m";
+}
+function milestones(d,h){
+  d.append(element("h3","PlayBound milestones · this device"));
+  const items=[["First session",h.plays,1],["Regular",h.plays,5],["Ten hours",Math.floor(h.ms/60000),600]];
+  for(const [label,n,total] of items){
+    const progress=element("progress");progress.max=total;progress.value=Math.min(total,n||0);
+    d.append(row(label,n>=total?"Earned":(n||0)+" / "+total+(total===600?" min":" sessions"),progress));
+  }
+  d.append(element("p","Tracked sessions of 30 seconds or more count. Store achievements are separate.","xp-note"));
+}
+function retroPanel(d){
+  const box=element("details"), user=element("input"), game=element("input"), results=element("div");
+  user.placeholder="RetroAchievements username";
+  game.placeholder="Game ID or game page URL";
+  for(const field of [user,game]){
+    field.setAttribute("aria-label",field.placeholder);
+    field.autocomplete="off";
+  }
+  const lookup=button("Check progress",async()=>{
+    const id=game.value.trim().match(/^(?:https:\/\/retroachievements\.org\/game\/)?([1-9]\d{0,8})\/?$/)?.[1];
+    if(!id||!user.value.trim()){results.textContent="Enter a username and RetroAchievements game ID.";return;}
+    results.textContent="Checking…";
+    try{
+      const data=await pb.experience("retro-progress",{user:user.value.trim(),game:id});
+      if(!Array.isArray(data.awards))throw Error(data.error||"Progress unavailable");
+      const earned=data.awards.filter(a=>a.earned).length;
+      results.replaceChildren(row(data.title,data.platform+" · "+earned+" / "+data.awards.length+" unlocked"));
+      let at=0;
+      const render=()=>{
+        for(const a of data.awards.slice(at,at+12))results.append(row(a.name,a.hardcore?"Hardcore":a.earned?"Earned":"Locked"));
+        at+=12;
+        if(at<data.awards.length)results.append(button("More",b=>{b.remove();render();}));
+      };
+      render();
+    }catch(e){results.textContent=e.message;}
+  });
+  box.append(element("summary","RetroAchievements"),element("p","Check a public profile for an exact game and console. No login details required."),user,game,lookup,results);
+  d.append(box);
+}
+
+function steamPanel(d,appId){
+  if(!/^[1-9]\d{0,9}$/.test(String(appId)))return;
+  const section=element("section");
+  const id=element("input");
+  id.placeholder="SteamID64 (optional on Windows)";
+  id.inputMode="numeric";id.maxLength=17;
+  id.setAttribute("aria-label","Public SteamID64");
+  const result=element("div");
+  result.setAttribute("aria-live","polite");
+  const sync=button("Refresh Steam",async()=>{
+    result.textContent="Checking Steam…";
+    try{
+      const {awards}=await pb.experience("achievements",{appId:String(appId),steamId:id.value.trim()});
+      if(!d.open)return;
+      const unlocked=awards.filter(x=>x.earned).length;
+      result.replaceChildren(element("p",unlocked+" / "+awards.length+" unlocked"));
+      awards.sort((a,b)=>Number(b.earned)-Number(a.earned)||b.time-a.time);
+      let offset=0;
+      function more(){
+        for(const a of awards.slice(offset,offset+15)){
+          result.append(row(a.name,a.earned?(a.time?new Date(a.time*1000).toLocaleDateString():"Unlocked"):"Locked"));
+        }
+        offset+=15;
+        if(offset<awards.length)result.append(button("Show more",b=>{b.remove();more();}));
+      }
+      more();
+    }catch(e){result.textContent=e.message;}
+  });
+  section.append(element("h3","Steam achievements"),element("p","Refresh sends the public SteamID64 and game ID to PlayBound. Leave blank to use the local Windows Steam account. No password required."),id,sync,result);
+  d.append(section);
+}
+async function profile(game,ed){
+  const edition=ed?.installedRecord?.editionSlug||ed?.slug||game.editionSlug||"official";
+  const id={slug:game.slug,edition};
+  const data=await pb.experience("read",id);
+  const imported=game.slug.startsWith("custom-");
+  const d=sheet(game.title, imported?"Imported game":"Launch profile · "+(ed?.name||edition));
+  const image=overlay?null:art(game.coverImage);
+  if(image){image.className="xp-cover";d.querySelector("h2").before(image);}
+  const h=data.history||{};
+  d.append(element("p",[game.store,game.genres?.join(", "),game.approxSize,game.version,
+    h.last&&"Last played "+new Date(h.last).toLocaleDateString(),h.ms&&duration(h.ms)+" played"].filter(Boolean).join("  ·  ")||"Installed on this device","xp-note"));
+  const description=game.description||game.blurb;
+  if(description&&description!=="Custom Game")d.append(element("p",description.slice(0,400)));
+  if(imported&&!overlay){
+    const details=element("section");
+    details.append(row("Store details","Look up artwork and credits by store ID. Without a supported ID, PlayBound sends the title to Steam for an exact match.",button("Load details",async()=>{
+      const info=await pb.experience("import-details",{slug:game.slug});
+      if(!info)throw Error("No unique store listing found.");
+      const photos=element("div",null,"xp-gallery");
+      for(const url of info.images){const i=art(url);if(i)photos.append(i);}
+      details.replaceChildren(element("h3",info.source),element("p",[info.genres?.join(", "),info.release].filter(Boolean).join(" · ")),photos);
+      if(info.summary)details.append(element("p",info.summary));
+      if(info.developers.length)details.append(row("Developer",info.developers.join(", ")));
+      if(info.publishers.length)details.append(row("Publisher",info.publishers.join(", ")));
+    })));
+    d.append(details);
+  }
+  const support=game.hasControllerSupport===true?"Controller supported":game.hasControllerSupport===false?"Keyboard and mouse":null;
+  if(support||game.dir)d.append(row(support||"Installation",game.dir,game.dir&&!overlay?button("Open folder",()=>pb.openFolder(game.dir)):null));
+  const p=data.profile;
+  const save=async(k,v)=>{p[k]=v;await pb.experience("profile",{...id,...p});};
+  d.append(row("Store startup","Steam on Windows and supported Epic games.",select([["default","Use default"],["quiet","Quiet"],["normal","Normal"]],p.quiet,v=>save("quiet",v))));
+  if(data.windows){
+    d.append(row("Window layout","Direct launches only. Leave protected games on Native.",select([["native","Native"],["fit","Fit to screen"],["integer","Whole-number scaling"],["fill","Fill screen"]],p.display,v=>save("display",v))));
+    if(data.monitors.length>1)d.append(row("Display","Used for resized windows",select(data.monitors.map((m,i)=>[i,m]),p.monitor,v=>save("monitor",Number(v)))));
+  }
+  if(data.previous)d.append(row("Launch recovery","Restore PlayBound display, startup and graphics choices from the last session lasting 30 seconds.",button("Restore",async()=>{await pb.experience("restore",id);await profile(game,ed);})));
+  const installed=ed?.installedRecord||game.installedEditions?.find(item=>item.editionSlug===edition);
+  steamPanel(d,installed?.steamProgressId||ed?.catalogRecord?.steamAppId||((imported||ed?.isDefault||["base","official","default","__base__"].includes(edition))?game.steamProgressId:null));
+  if(!imported){
+    const copies=await pb.experience("display-history",id).catch(()=>[]);
+    if(!d.open)return;
+    if(copies.length){
+      const files=element("details");
+      files.append(element("summary","Graphics settings history"),element("p","Up to three local versions per supported file. Restoring a file first backs up your current settings."));
+      for(const copy of copies)files.append(row(copy.name,new Date(copy.at).toLocaleString(),copy.current?element("strong","Current"):button("Restore",async b=>{
+        if(!b.dataset.confirm){b.dataset.confirm="1";b.textContent="Confirm restore";return;}
+        await pb.experience("display-restore",{...id,id:copy.id,digest:copy.digest});
+        await profile(game,ed);
+      })));
+      d.append(files);
+    }
+  }
+  const extras=element("section");
+  d.append(extras);
+  if(!imported&&!overlay){
+    const hw=await pb.getHardwareDefaults(game.slug,edition).catch(()=>null);
+    if(!d.open)return;
+    if(hw?.profiles?.length)d.append(row("Recommended hardware profile",hw.profiles.join(" · ")));
+    d.append(row("PlayBound achievements","Progress for your signed-in account.",button("View",async b=>{
+      const [activity,{achievementsHtml}]=await Promise.all([pb.getGameActivity(game.slug),import("./gameActivity.js")]);
+      if(!Array.isArray(activity?.badges))throw Error("No achievement data yet.");
+      const section=element("section");section.innerHTML=achievementsHtml(activity);if(b.isConnected)b.closest(".xp-row")?.replaceWith(section);
+    })));
+    const {mountGraphicsEnhancement}=await import("./graphicsEnhancement.js");
+    await mountGraphicsEnhancement(extras,game.slug,edition);
+    if(!d.open)return;
+    const info=await pb.getLaunchOptions?.(game.slug,edition).catch(()=>null);
+    const tweaks=Array.isArray(info)?info:[];
+    const supported=tweaks.filter(item=>item.onlineSafe&&["widescreen","framerate"].includes(item.kind));
+    if(supported.length){
+      const choices=element("div",null,"xp-row");
+      const apply=async kinds=>{
+        for(const item of supported){
+          const enable=kinds.includes(item.kind);
+          if(enable!==item.on)await pb.setLaunchOption(game.slug,edition,item.id,enable);
+        }
+        await profile(game,ed);
+      };
+      d.append(element("h3","Performance presets"),element("p","Changes these supported options on next launch: "+supported.map(x=>x.label).join(", ")));
+      choices.append(button("Original",()=>apply([])));
+      if(supported.some(x=>x.kind==="widescreen"))choices.append(button("Widescreen",()=>apply(["widescreen"])));
+      if(supported.some(x=>x.kind==="framerate"))choices.append(button("High FPS",()=>apply(["framerate","widescreen"])));
+      d.append(choices);
+    }
+    for(const item of tweaks){
+      d.append(row(item.label,(item.description||"")+(item.onlineSafe?"":" · Offline only"),button(item.on?"Disable":"Enable",async()=>{
+        await pb.setLaunchOption(game.slug,edition,item.id,!item.on);await profile(game,ed);
+      })));
+    }
+  }
+  milestones(d,h);
+}
+async function setTV(enabled){
+  await pb.experience("tv",{enabled});
+  tv=enabled;
+  document.body.classList.toggle("xp-tv",enabled);
+  panel?.close();
+  if(!enabled)document.querySelector("#xp-shelf")?.remove();
+  if(enabled)document.querySelector('#sidebar [data-view="library"]')?.click();
+}
+function switchTools(session,x,d){
+  if(!x.focus)return;
+  const tools=element("div",null,"xp-tools");
+  const preview=element("img");
+  preview.alt="Game window preview";
+  preview.hidden=true;
+  let enabled=false,generation=0;
+  const toggle=button("Preview",async b=>{
+    const current=++generation;
+    enabled=!enabled;
+    b.textContent=enabled?"Hide preview":"Preview";
+    if(!enabled){preview.hidden=true;preview.removeAttribute("src");return;}
+    const tick=async()=>{
+      if(generation!==current||!enabled||!d.open||!session.isConnected)return;
+      if(!document.hidden&&document.hasFocus()){
+        const jpeg=await pb.experience("preview",{slug:x.slug}).catch(()=>null);
+        if(generation!==current||!enabled||!d.open||!session.isConnected)return;
+        if(jpeg){
+          preview.src=jpeg;preview.hidden=false;
+        }else{
+          enabled=false;preview.hidden=true;b.textContent="Retry preview";return;
+        }
+      }
+      setTimeout(tick,4000);
+    };
+    await tick();
+  });
+  tools.append(toggle);
+  if(!x.store)tools.append(button("Sample FPS",async b=>{
+    b.textContent="Sampling…";
+    const rate=await pb.experience("fps",{slug:x.slug}).catch(()=>null);
+    b.textContent=rate?rate+" FPS · Refresh":"Retry FPS";
+    if(!rate&&!session.querySelector(".xp-fps")){
+      session.append(element("small","Requires PresentMon Console in Program Files and a running game that presents frames.","xp-fps"));
+    }
+  }));
+  session.append(tools,preview);
+}
+
+function organizeCenter(d){
+  const widgets=new Map(), controls=element("div",null,"pb-widgets");
+  let group;
+  for(const node of [...d.children]){
+    if(node.tagName==="H3"){
+      const name=node.textContent.split(" · ")[0];
+      group=element("section",null,"pb-widget");
+      widgets.set(name,group);
+    }
+    if(group)group.append(node);
+  }
+  const key=overlay?"pb-quick-layout":"pb-center-layout";
+  let layout={};
+  try{layout=JSON.parse(localStorage.getItem(key)||"{}")||{};}catch{/* use defaults */}
+  const order=[...new Set([...(Array.isArray(layout.order)?layout.order:[]),...widgets.keys()])].filter(n=>widgets.has(n));
+  const hidden=new Set(Array.isArray(layout.hidden)?layout.hidden:[]);
+  const save=()=>localStorage.setItem(key,JSON.stringify({order,hidden:[...hidden]}));
+  d.append(controls);
+  function draw(){
+    controls.replaceChildren();
+    for(const name of order){
+      const section=widgets.get(name);
+      section.hidden=hidden.has(name);
+      const toggle=button(name,b=>{
+        section.hidden=!section.hidden;
+        if(section.hidden)hidden.add(name);else hidden.delete(name);
+        b.setAttribute("aria-pressed",String(!section.hidden));save();
+      });
+      toggle.setAttribute("aria-pressed",String(!section.hidden));controls.append(toggle);d.append(section);
+      if(!section.querySelector(".pb-pin")){
+        const pin=button("↑",()=>{order.splice(order.indexOf(name),1);order.unshift(name);save();draw();pin.focus();});
+        pin.className="pb-pin";pin.title="Move "+name+" to top";pin.setAttribute("aria-label",pin.title);section.prepend(pin);
+      }
+    }
+  }
+  draw();
+}
+async function center(){
+  const d=sheet("Control Center","PlayBound");
+  const data=await pb.experience("status");
+  if(!d.open)return;
+  const p=data.prefs;
+  if(tv && !overlay)d.append(row("Search","Use the controller keyboard.",button("Search",()=>keyboard(document.getElementById("global-search-input")))));
+  if(!overlay)d.append(row("TV Mode","Larger controls and full-screen library. F10 toggles this mode.",button(tv?"Exit TV Mode":"Enter TV Mode",()=>setTV(!tv))));
+  d.append(element("h3","Playing now"));
+  if(!data.sessions.length)d.append(element("p","No tracked games running.","xp-note"));
+  for(const x of data.sessions){
+    const session=row(x.title,duration(Date.now()-x.start)+" · "+(x.edition||"Official"),
+    x.focus?button("Switch",async()=>{
+      if(!await pb.experience("focus",{slug:x.slug}))throw Error("Select the game in the system task switcher.");
+      d.close();if(overlay)pb.hideOverlay();
+    }):null);
+    Object.assign(session.dataset,{sessionStart:String(x.start),slug:x.slug,edition:x.edition||"Official"});
+    switchTools(session,x,d);
+    d.append(session);
+  }
+  d.append(element("h3","Downloads"));
+  const disk=element("p","","xp-note");d.append(disk);
+  void pb.experience("install-space").then(bytes=>{if(Number.isFinite(bytes))disk.textContent=(bytes/1073741824).toFixed(1)+" GiB available on the install drive";}).catch(()=>{});
+  let paused=data.paused;
+  const pauseButton=button(paused?"Resume":"Pause",async b=>{
+    paused=await pb.experience("pause",{paused:!paused});b.textContent=paused?"Resume":"Pause";
+  });
+  d.append(row("PlayBound transfers","Pause or limit direct downloads. Store clients manage their own queues.",pauseButton));
+  d.append(row("Speed limit","Per direct transfer",select([["0","Unlimited"],...[1,2,5,10,20,50].map(n=>[n,n+" MiB/s"])],p.rate,v=>pb.experience("preferences",{rate:Number(v)}))));
+  d.append(row("Automatic game updates","Start updates during these local hours when enabled.",select([["any","Any time"],["night","Midnight – 6 AM"],["day","6 AM – 6 PM"]],p.updates,v=>pb.experience("preferences",{updates:v}))));
+  const list=element("div");d.append(list);
+  const paint=q=>{
+    list.replaceChildren();
+    if(q.active)list.append(row(q.active.title||q.active.slug,[q.active.message||q.active.phase,q.active.bytesPerSecond>0&&!paused?(q.active.bytesPerSecond/1048576).toFixed(1)+" MiB/s":null,q.active.etaMs>0&&!paused?duration(q.active.etaMs)+" left":null].filter(Boolean).join(" · "),element("strong",q.active.pct!=null?Math.round(q.active.pct)+"%":"Active")));
+    if(q.active){
+      const progress=element("progress");progress.max=100;
+      if(q.active.pct!=null)progress.value=q.active.pct;
+      progress.setAttribute("aria-label","Installation progress");list.append(progress);
+    }
+    let position=0;
+    for(const task of q.queued||[])list.append(row(task.title||task.slug,"#"+(++position)+" · "+(task.message||"Queued"),button("Cancel",async()=>{
+      await pb.cancelInstallQueueItem(task.slug,task.editionSlug);paint(await pb.getInstallQueue());
+    })));
+    if(!list.childElementCount)list.append(element("p","Queue clear","xp-note"));
+  };
+  paint(data.queue);
+  const steamList=element("div");
+  async function refreshStore(){
+    const transfers=await pb.experience("steam-downloads");
+    if(!d.open)return;
+    steamList.replaceChildren();
+    for(const task of transfers){
+      const progress=element("progress");
+      progress.max=task.total;progress.value=task.received;
+      progress.setAttribute("aria-label",task.title);
+      steamList.append(row(task.title,"Steam · "+Math.floor(100*task.received/task.total)+"% downloaded",progress));
+    }
+    if(!transfers.length)steamList.append(element("p","No unfinished Steam downloads detected."));
+    else steamList.append(button("Manage in Steam",()=>pb.experience("manage-steam")));
+  }
+  d.append(row("Steam downloads","Read progress from local Steam manifests.",button("Refresh",refreshStore)),steamList);
+  const metrics=element("h3","Device · "+data.cores+" logical CPUs · "+data.memory+"% memory used");
+  const gpu=element("div");
+  d.append(metrics,gpu);
+  let sensorBusy=false,lastSensor=0;
+  const sensors=async()=>{
+    if(sensorBusy||!d.open||document.hidden||Date.now()-lastSensor<6000)return;
+    sensorBusy=true;lastSensor=Date.now();
+    const rows=await pb.experience("gpu").catch(()=>[]);
+    sensorBusy=false;
+    if(d.open)gpu.replaceChildren(...rows.map(summary=>element("p",summary,"xp-note")));
+  };
+  void sensors();
+  let updating=false;
+  d.poll=setInterval(async()=>{
+    if(!d.open||document.hidden||updating)return;
+    updating=true;void sensors();
+    const live=await pb.experience("metrics").catch(()=>null);
+    updating=false;
+    if(!live||!d.open)return;
+    metrics.textContent="Device · "+(live.cpu==null?"":live.cpu+"% CPU · ")+live.memory+"% memory used";
+    if(!pauseButton.disabled){
+      paused=live.paused;
+      pauseButton.textContent=paused?"Resume":"Pause";
+    }
+    if(!list.contains(document.activeElement))paint(live.queue);
+    for(const node of d.querySelectorAll("[data-session-start]")){
+      const running=live.sessions.includes(node.dataset.slug);
+      node.querySelector("p").textContent=running?duration(Date.now()-Number(node.dataset.sessionStart))+" · "+node.dataset.edition:"Session ended";
+      if(!running)node.querySelectorAll("button,.xp-tools,img,.xp-fps").forEach(n=>n.remove());
+    }
+  },2500);
+  if(data.win)d.append(row("Audio","Adjust game and voice volume or change devices.",button("Volume mixer",()=>pb.experience("audio"))));
+  const controllers=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
+  d.append(row("Controllers",controllers.map(c=>c.id).join(", ")||"Press a controller button to connect."));
+  d.append(element("h3","Preferences"));
+  const toggle=(key,label,hint)=>{
+    const b=button(p[key]?"On":"Off",async()=>{
+      const next=await pb.experience("preferences",{[key]:!p[key]});
+      Object.assign(p,next);padEnabled=p.pad;
+      b.textContent=p[key]?"On":"Off";b.setAttribute("aria-pressed",String(p[key]));
+    });
+    b.setAttribute("aria-pressed",String(p[key]));b.setAttribute("aria-label",label);
+    d.append(row(label,hint,b));
+  };
+  toggle("hold","Wait between installs","Let active transfers finish, then hold queued games while playing.");
+  toggle("quiet","Quiet launch","Use quiet Steam and Epic launches. Minimize supported new store windows once the game has focus.");
+  toggle("curtain","Launch artwork","Show game art while preparing to play.");
+  toggle("returnTV","Return after play","Bring the full-screen library back when the last tracked game exits.");
+  toggle("pad","Controller navigation","D-pad to move, A to select, B to go back. Both bumpers open this panel.");
+  toggle("tv","Start in TV Mode","Open your full-screen library on startup.");
+  d.append(element("h3","Achievements"));retroPanel(d);
+  const recent=Object.entries(data.history).sort((a,b)=>b[1].last-a[1].last).slice(0,5);
+  if(recent.length){
+    const games=await pb.getInstalled();
+    if(!d.open)return;
+    d.append(element("h3","Recently played"));
+    for(const [k,h] of recent){
+      const [slug,edition]=k.split(":");
+      const game=games.find(x=>x.slug===slug);
+      if(game)d.append(row(game.title,edition+" · "+duration(h.ms),button("Profile",()=>profile(game,{slug:edition}))));
+    }
+  }
+  if(d.open)organizeCenter(d);
+}
+async function partyStatus(el,data){
+  const {partyStore}=await import("./partyStore.js");
+  if(!el.isConnected)return;
+  const group=element("ul",null,"xp-roster");
+  el.querySelector("div").append(group);
+  function refresh(){
+    if(!el.isConnected)return;
+    const party=partyStore.current;
+    if(!party || party.id!==data.partyId || party.gameSlug!==data.slug){group.replaceChildren();return;}
+    const members=party.members||[];
+    const lines=members.slice(0,6).map(m=>{
+      const files=party.configSync?.members?.find(item=>item.userId===m.userId);
+      const label=files?.missingMods?.length?"Needs mods":files?.versionGaps?.length?"Check version":
+        files?.hasGame===false?"Needs game":files?.hasEdition===false&&party.editionSlug?"Needs edition":
+        m.ready?"Ready":"Waiting";
+      return element("li",(m.username||"Player")+" · "+label,label==="Ready"?"ok":"");
+    });
+    if(members.length>6)lines.push(element("li","+"+(members.length-6)+" others"));
+    group.replaceChildren(...lines);
+    el.partyTimer=setTimeout(refresh,1500);
+  }
+  refresh();
+}
+function dismiss(){
+  clearTimeout(timer);clearTimeout(curtain?.partyTimer);curtain?.remove();curtain=null;
+}
+function launch(data){
+  if(data.phase==="prompt")return dismiss();
+  if(data.phase!=="preparing"){
+    if(curtain?.dataset.slug!==data.slug)return;
+    if(data.phase==="stage"){curtain.querySelector("p").textContent=data.message;return;}
+    if(data.phase==="handoff"){
+      curtain.querySelector("p").textContent="Waiting for the game. Check the store for any prompts.";
+      clearTimeout(timer);timer=setTimeout(dismiss,9000);
+    }else dismiss();
+    return;
+  }
+  dismiss();panel?.close();
+  const el=element("section",null,"xp-curtain");
+  el.dataset.slug=data.slug;el.setAttribute("role","status");
+  const i=art(data.art);if(i)el.append(i);
+  const copy=element("div");
+  copy.append(element("span",data.party?"PlayBound  /  Party":"PlayBound  /  "+(data.edition||"Play"),"xp-label"),
+    element("h1",data.title),element("p","Preparing your game…"),button("Hide launch screen",dismiss));
+  el.append(copy);
+  document.body.append(el);curtain=el;timer=setTimeout(dismiss,18000);
+  if(data.partyId)void partyStatus(el,data).catch(()=>{});
+}
+function keyboard(input){
+  const d=sheet("Search PlayBound","TV Mode");
+  const text=element("output",input.value||"Type a game or player name");
+  text.className="xp-display";
+  let value=input.value;
+  function edit(v){value=v.slice(0,120);text.textContent=value||"Type a game or player name";}
+  const keys=element("div",null,"xp-keys");
+  for(const key of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")keys.append(button(key,()=>edit(value+key)));
+  const actions=element("div",null,"xp-row");
+  actions.append(button("Space",()=>edit(value+" ")),button("Delete",()=>edit(value.slice(0,-1))),
+    button("Clear",()=>edit("")),button("Search",()=>{
+      d.close();input.value=value;
+      input.dispatchEvent(new Event("input",{bubbles:true}));
+      input.form?.requestSubmit();
+    }));
+  d.append(text,keys,actions);keys.firstChild.focus();
+}
+function tvShelf(list){
+  document.querySelector("#xp-shelf")?.remove();
+  if(!tv||!list?.isConnected||list.closest(".library-show-owned"))return;
+  const games=[...list.querySelectorAll("[data-played]")].sort((a,b)=>b.dataset.played-a.dataset.played).slice(0,5);
+  if(!games.length)return;
+  const shelf=element("section");shelf.id="xp-shelf";
+  shelf.append(element("h2","Jump back in"));
+  const tiles=element("div");
+  for(const game of games){
+    const title=game.querySelector(".library-card-title")?.textContent;
+    const b=button("",()=>{
+      const play=game.querySelector(".library-card-head .btn-lib-play,.library-card-head .xp-import-play");
+      if(play)play.click();
+      else{
+        game.querySelector(".pb-face")?.click();
+        game.scrollIntoView({block:"center"});
+        const toggle=game.querySelector(".library-editions-toggle");
+        if(toggle?.getAttribute("aria-expanded")==="false")toggle.click();
+        (game.querySelector(".library-edition-row button")||toggle||game.querySelector("button"))?.focus();
+      }
+    });
+    const image=art(game.querySelector(".library-thumb img")?.src);
+    if(image)b.append(image);
+    b.append(element("span",title));tiles.append(b);
+  }
+  shelf.append(tiles);list.before(shelf);
+}
+
+function move(dx,dy){
+  const host=document.querySelector("dialog[open]")||document;
+  const items=[...host.querySelectorAll("button:not(:disabled),a[href],select,input,summary,[tabindex='0']")]
+    .filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility==="visible"&&!n.closest("[inert]"));
+  const here=document.activeElement;
+  if(!items.includes(here))return items[0]?.focus();
+  if(dx && here.tagName==="SELECT"){
+    here.selectedIndex=Math.max(0,Math.min(here.length-1,here.selectedIndex+dx));
+    here.dispatchEvent(new Event("change",{bubbles:true}));return;
+  }
+  const r=here.getBoundingClientRect();
+  let next,score=Infinity;
+  for(const node of items){
+    if(node===here)continue;
+    const box=node.getBoundingClientRect();
+    const x=box.x+box.width/2-r.x-r.width/2,y=box.y+box.height/2-r.y-r.height/2;
+    const along=x*dx+y*dy;
+    if(along<4)continue;
+    const cost=along+Math.abs(dx*y-dy*x)*2;
+    if(cost<score){score=cost;next=node;}
+  }
+  next?.focus({preventScroll:true});next?.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+let prev="",repeat=0;
+function poll(){
+  if(!padEnabled||!document.hasFocus()||document.hidden)return;
+  const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.mapping==="standard");
+  if(!pad){prev="";return;}
+  const down=n=>pad.buttons[n]?.pressed;
+  const k=down(4)&&down(5)?"center":down(1)?"back":down(0)?"ok":down(12)||pad.axes[1]<-.6?"up":down(13)||pad.axes[1]>.6?"down":down(14)||pad.axes[0]<-.6?"left":down(15)||pad.axes[0]>.6?"right":"";
+  const same=k===prev;prev=k;
+  if(!k||same&&(["ok","back","center"].includes(k)||Date.now()<repeat))return;
+  repeat=Date.now()+(same?140:400);
+  if(!tv&&!overlay&&!panel&&!curtain&&k!=="center")return;
+  if(curtain){if(k==="back")dismiss();return;}
+  const dropdown=(panel||document).querySelector(".premium-select.open");
+  if(dropdown && k!=="center"){
+    const options=[...dropdown.querySelectorAll('[role="option"]')];
+    const trigger=dropdown.querySelector(".premium-select-btn");
+    const index=options.indexOf(document.activeElement);
+    const current=index>=0?index:Math.max(0,options.findIndex(o=>o.getAttribute("aria-selected")==="true"));
+    if(k==="back"||k==="ok"){
+      if(k==="back")trigger?.click();else options[current]?.click();
+      trigger?.focus();return;
+    }
+    const target=options[current+(k==="up"||k==="left"?-1:1)];
+    if(target){target.tabIndex=-1;target.focus();target.scrollIntoView({block:"nearest"});}
+    return;
+  }
+  if(k==="center")return panel?panel.close():void center();
+  if(k==="back"){
+    if(panel)return panel.close();
+    if(overlay)return void pb.hideOverlay();
+    const back=document.querySelector(".view.active .pb-current .pb-hubbar button");if(back)return back.click();
+    if(document.querySelector("dialog[open]"))return document.querySelector("dialog[open]").dispatchEvent(new window.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+    return void center();
+  }
+  if(k==="ok" && document.activeElement?.id==="global-search-input")return keyboard(document.activeElement);
+  if(k==="ok")return document.activeElement===document.body?move(0,1):document.activeElement?.click();
+  move(Number(k==="right")-Number(k==="left"),Number(k==="down")-Number(k==="up"));
+}
+if(pb?.experience){
+  window.addEventListener("pb-library",e=>tvShelf(e.detail));
+  window.addEventListener("pb-profile",e=>void profile(e.detail.game,e.detail.ed).catch(err=>{
+    const d=sheet("Launch profile","PlayBound");d.append(element("p",err.message));
+  }));
+  document.addEventListener("click",e=>{if(e.target.closest("[data-control-center]"))void center();});
+  if(!overlay)pb.onExperience(launch);
+  else pb.onOverlayHidden?.(()=>panel?.close());
+  window.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&curtain){e.preventDefault();dismiss();}
+    if(e.key==="F10"&&!overlay&&!e.repeat){e.preventDefault();void setTV(!tv);}
+    if(e.key==="F9"&&!e.repeat){e.preventDefault();panel?panel.close():void center();}
+  });
+  const init=async()=>{
+    const data=await pb.experience("status");padEnabled=data.prefs.pad;
+    if(data.prefs.tv&&!overlay){
+      const ready=()=>{if(document.body.dataset.launchReady==="home"&&!tv)void setTV(true);};
+      if(document.body.dataset.launchReady)ready();
+      else window.addEventListener("pb-launch-ready",ready,{once:true});
+    }
+    let interval;
+    function watchFocus(){
+      clearInterval(interval);
+      if(document.hasFocus()&&!document.hidden)interval=setInterval(poll,70);
+      else prev="";
+    }
+    window.addEventListener("focus",watchFocus);
+    window.addEventListener("blur",watchFocus);
+    document.addEventListener("visibilitychange",watchFocus);
+    watchFocus();
+  };
+  init().catch(console.warn);
+}

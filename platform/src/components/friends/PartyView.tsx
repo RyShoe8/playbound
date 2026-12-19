@@ -46,6 +46,7 @@ import { PartyServerSettings } from "@/components/friends/PartyServerSettings";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 export type PartyGameOption = {
+  coverImage?:string;
   editions?: import("@/lib/multiplayer/support").EditionMultiplayerInput[];
   slug: string;
   title: string;
@@ -152,6 +153,10 @@ export function PartyView({
     party.status !== "ended" &&
     (isReady || party.status === "playing" || party.status === "launching") &&
     (!couchMode || isLeader);
+  const fileStatus = new Map((party.configSync?.members||[]).map(member=>{
+    const label=!member.hasGame?"Needs game":!member.hasEdition?"Needs edition":member.missingMods?.length?"Missing mods · "+member.missingMods.length:member.versionGaps?.length?"Check version":"";
+    return [member.userId,label];
+  }));
   const catalogGame = games.find((g) => g.slug === party.gameSlug);
   /*
    * Only games a party could actually play together.
@@ -431,7 +436,12 @@ export function PartyView({
   return (
     <div className="party-lobby rounded-xl border border-border bg-card overflow-hidden">
       {party.importedSlug && party.status !== "ended" && <a className="inline-flex rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground" href={`playbound://play/${encodeURIComponent(party.importedSlug)}`}>Launch my installed copy</a>}
-      {/* Header */}
+      <div className="pb-ready">
+        {catalogGame?.coverImage&&<img alt="" src={catalogGame.coverImage}/>}
+        <div><small>Party lobby</small><strong>{party.gameTitle||"Choose a game"}</strong></div>
+        <div className="ml-auto"><strong>{party.members.filter(m=>m.ready).length} of {party.members.length} ready</strong>
+        <progress aria-label="Players ready" value={party.members.filter(m=>m.ready).length} max={party.members.length||1}/></div>
+      </div>
       <div className="party-lobby-header bg-muted border-b border-border">
         {/* Identity and the two party-wide settings */}
         <div className="flex flex-col gap-4 p-4 md:flex-row md:items-start md:justify-between">
@@ -475,6 +485,7 @@ export function PartyView({
             <PartyCapacityNote party={party} />
             <nav className="party-mobile-shortcuts" aria-label="Party shortcuts">
               <a href={`#party-actions-${party.id}`}>Ready & play</a>
+              <a href={`#party-members-${party.id}`}>Players</a>
               <a href={`#party-chat-${party.id}`}>Party chat</a>
             </nav>
             <button
@@ -1081,11 +1092,11 @@ export function PartyView({
         ) : null}
       </div>
       {/* Members */}
-      <div className="party-members p-4 space-y-2">
+      <div id={`party-members-${party.id}`} className="party-members p-4 space-y-2">
         <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Members</h4>
-        <ul className="space-y-1">
+        <ul className="pb-players">
           {party.members.map((m) => (
-            <li key={m.userId} className="flex items-center justify-between p-2 rounded-md hover:bg-secondary/40">
+            <li key={m.userId} data-ready={m.ready} className="flex items-center justify-between p-2 rounded-md hover:bg-secondary/40">
               <div className="flex items-center gap-3">
                 <div className={`size-8 rounded-full flex items-center justify-center font-bold text-xs ${m.ready ? 'bg-green-500/20 text-green-600' : 'bg-muted'}`}>
                   {m.username.charAt(0).toUpperCase()}
@@ -1096,9 +1107,8 @@ export function PartyView({
                     {m.role === "leader" && <Crown className="size-3.5 text-primary" />}
                     {m.userId === userId && <span className="text-xs text-muted-foreground font-normal">(You)</span>}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {m.ready ? "Ready" : "Not ready"}
-                  </p>
+                  <p className="pb-member-state">{m.ready ? "Ready" : "Not ready"}</p>
+                  {fileStatus.get(m.userId)&&<p className="pb-member-files">{fileStatus.get(m.userId)}</p>}
                 </div>
               </div>
 

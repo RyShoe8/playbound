@@ -31,8 +31,9 @@ function recordSuccess(settings, identity) {
 }
 
 /** Reversible choices only. A failure is not evidence that a new DLL is safe. */
-function recoveryPrompt({ title, message, graphicsEnabled, hasFolder }) {
+function recoveryPrompt({ title, message, graphicsEnabled, hasFolder, hasProfile }) {
   const actions = [];
+  if (hasProfile) actions.push({ id:"restore-profile", label:"Restore previous launch settings" });
   if (graphicsEnabled) actions.push({ id: "disable-graphics", label: "Turn off graphics enhancement" });
   if (hasFolder) actions.push({ id: "open-folder", label: "Open game folder" });
   actions.push({ id: "cancel", label: "Not now" });

@@ -1129,4 +1129,7 @@ async function boot() {
   });
 }
 
-void boot();
+void boot().then(()=>{
+  document.body.dataset.launchReady=state.deepLinkCtx?"link":"home";
+  window.dispatchEvent(new Event("pb-launch-ready"));
+});

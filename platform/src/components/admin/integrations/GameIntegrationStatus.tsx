@@ -45,6 +45,20 @@ export function GameIntegrationStatus({ report }: { report: GameIntegrationRepor
           })}
         </ul>
       </section>
+      {!!report.artworkReview?.length&&<details className="rounded-xl border border-border p-4"><summary>Artwork opportunities ({report.artworkReview.length})</summary><p>Optional media missing from the game or its editions</p><ul>{report.artworkReview.map((label,i)=><li key={i}>{label}</li>)}</ul></details>}
+      {report.experience?.length ? <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Launcher experience · {report.experience.filter(item=>item.status==="review").length} to review</h2>
+        <p className="text-sm text-muted-foreground">Automatic configuration checks. These do not certify gameplay or change the integration score.</p>
+        <ul className="grid gap-3 md:grid-cols-2">
+          {report.experience.map(item=><li key={item.label} className="rounded-xl border border-border p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <strong>{item.label}</strong>
+              <span className={item.status==="review"?"text-amber-500":"text-muted-foreground"}>{item.status==="na"?"Not applicable":item.status==="review"?"Review":"Configured"}</span>
+            </div>
+            {item.status!=="na" && <p className="mt-1 text-sm text-muted-foreground">{item.detail}</p>}
+          </li>)}
+        </ul>
+      </section> : null}
     </div>
   );
 }

@@ -44,7 +44,7 @@ function friendRowHtml(friend) {
   </div>`;
 }
 
-export function mountPlayTogether(host, { onManageServer, isShowing = () => !document.hidden } = {}) {
+export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing = () => !document.hidden } = {}) {
   const s = {
     snapshot: null, games: [], partyId: "", now: Date.now(), when: 0, selected: "", message: "", notice: "", busy: false,
     failed: false, editing: false, prefs: defaultPlayPreferences, query: "", planningAt: 0, plans: {}, sent: [],
@@ -62,7 +62,7 @@ export function mountPlayTogether(host, { onManageServer, isShowing = () => !doc
     try {
       const data = await call(() => window.playbound.getPlayAvailability());
       if (version !== writes || s.busy) return;
-      s.snapshot = data;
+      s.snapshot = data;onSnapshot?.(data);
       s.failed = false;
       s.now = Date.now();
     } catch (error) {
@@ -147,7 +147,7 @@ export function mountPlayTogether(host, { onManageServer, isShowing = () => !doc
 
   const savePreferences = () => run(async () => {
     const result = await call(() => window.playbound.patchPlayAvailability(s.prefs));
-    s.snapshot.preferences = result.preferences;
+    s.snapshot.preferences = result.preferences;onSnapshot?.(s.snapshot);
     s.editing = false;
     return "Preferences saved.";
   });
@@ -250,11 +250,11 @@ export function mountPlayTogether(host, { onManageServer, isShowing = () => !doc
       ${window_ && Date.parse(window_.endsAt) > s.now ? `<p>Your window · ${clock(Date.parse(window_.startsAt))} – ${clock(Date.parse(window_.endsAt))} <button type="button" class="pt-link" data-action="clear-window" ${busy}>Clear</button></p>` : ""}
       <section class="play-group">
       <h3>Next available</h3>
-      ${list.length ? list.slice(0, 3).map((match, index) => {
+      ${list.length ? list.slice(0, 3).map((match) => {
         const sent = s.sent.includes(sentKey(match.friend.id, match.at));
         return `<div class="pt-match">
           <button type="button" class="pt-match-who" data-pick="${escapeHtml(match.friend.id)}"><strong>${escapeHtml(match.friend.username)}</strong> <span class="play-time">${match.at === s.now ? "Free now" : clock(match.at)}</span><small>${escapeHtml(match.game.title)} · ${match.installed ? "Both installed" : "Free download"}</small></button>
-          ${index === 0 ? `<button type="button" class="pt-button" data-invite="${escapeHtml(match.friend.id)}" ${s.busy || sent ? "disabled" : ""}>${sent ? "Invited" : "Invite"}</button>` : ""}
+          ${match.friend.id ? `<button type="button" class="pt-button" data-invite="${escapeHtml(match.friend.id)}" ${s.busy || sent ? "disabled" : ""}>${sent ? "Invited" : "Invite"}</button>` : ""}
         </div>`;
       }).join("") : "<p>No matching players in the next six hours.</p>"}
       </section>
@@ -356,13 +356,14 @@ export function mountPlayTogether(host, { onManageServer, isShowing = () => !doc
     if (!s.busy && !host.contains(document.activeElement)) paint();
   };
   document.addEventListener("visibilitychange", refreshIfIdle);
-  setInterval(refreshIfIdle, 30000);
+  const refreshTimer=setInterval(refreshIfIdle, 30000);
 
   paint();
   void load({ force: true });
   void loadExtras();
 
   return {
+    destroy:()=>{clearInterval(refreshTimer);document.removeEventListener("visibilitychange",refreshIfIdle);},
     /** Read again now: the Friend View window was hidden until this moment. */
     refresh: () => { void load({ force: true }); },
   };

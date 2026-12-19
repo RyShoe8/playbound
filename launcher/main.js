@@ -680,14 +680,55 @@ function isAllowedExecutablePath(exePath) {
   return allowedExecutableRoots().some((root) => pathUnderRoot(full, root));
 }
 
+async function steamProgress({appId,steamId}) {
+  if(!/^[1-9]\d{0,9}$/.test(appId)) throw Error("Missing Steam application ID.");
+  if(!steamId){
+    const binding=require("./services/steamAccountSaves").captureSteamAccount();
+    if(!binding)throw Error("Enter your 17-digit SteamID64 or sign in to Steam.");
+    steamId=String(76561197960265728n+BigInt(binding.accountId));
+  }
+  if(!/^\d{17}$/.test(steamId))throw Error("Enter your 17-digit SteamID64.");
+  const result=await launcherJson("/api/library/steam-achievements",{method:"POST",body:{appId,steamId},timeoutMs:12000});
+  if(!Array.isArray(result.awards))throw Error(result.error||"No Steam data available.");
+  return result;
+}
 let win = null;
+const experience = require("./services/playExperience").createExperience({
+  loadSettings, saveSettings, windowForGame:()=>win, screen:()=>screen, queue:getInstallQueueSnapshot,
+  installed:loadState, entry:catalogEntry, launches:()=>activeLaunches,
+});
+ipcMain.handle("play-experience",(event,action,data)=>{
+  requireTrustedIpc(event);
+  if(action==="install-space")return require("node:fs/promises").statfs(gamesRoot()).then(v=>v.bavail*v.bsize).catch(()=>null);
+  if(action==="display-history"||action==="display-restore"){
+    const {slug,edition}=data;
+    require("./services/playExperience").key(slug,edition);
+    const game=loadState()[slug];
+    if(!game||game.custom||!Object.hasOwn(game.editions||{},edition))return [];
+    const info=game.editions[edition];
+    const fixes=catalogFixes.mergeFixes(catalogEntry(slug)?.fixes,info.editionFixes);
+    const history=require("./services/displayHistory").archive(app.getPath("userData"),slug,edition,info,fixes);
+    if(action==="display-restore"){
+      if(saveOperationGuard.isBusy(slug)||experience.running(slug)||activeInstallTask?.slug===slug)throw Error("Close the game and wait for installation or save sync to finish.");
+      history.restore(data.id,data.digest);
+    }
+    return history.list();
+  }
+  if(action==="import-details")return require("./services/importedDetails").details(data.slug,loadState()[data.slug]);
+  if(action==="achievements")return steamProgress(data);
+  if(action==="retro-progress")return launcherJson("/api/library/retro-achievements",{method:"POST",body:{user:data.user,game:data.game},timeoutMs:12000});
+  if(action==="steam-downloads") return require("./services/steamTransfers").stagedDownloads(steamLibraryRoots());
+  if(action==="manage-steam")return shell.openExternal("steam://open/downloads");
+  if(action==="audio" && process.platform==="win32") return shell.openExternal("ms-settings:apps-volume");
+  return experience.command(action,data);
+});
 /**
  * Install, setup and launch questions render inside the launcher window in
  * PlayBound's style (renderer/installPrompt.js). Same options as
  * dialog.showMessageBox, plus `component`, `points`, `eyebrow` and `tone`.
  */
 const brandedPrompt = createBrandedPrompt({ ipcMain, dialog, getWindow: () => win });
-const askBranded = (options) => brandedPrompt.ask(options);
+const askBranded = (options) => { experience.send({phase:"prompt"});return brandedPrompt.ask(options); };
 setDriverPrompt((question) => askBranded({ ...question, component: promptComponent("vigem") }));
 /** @type {import("electron").Tray | null} */
 let tray = null;
@@ -1600,6 +1641,7 @@ function installedEditionsPayload(slug, state = loadState()) {
       return {
         editionSlug: edSlug,
         editionName: e.editionName || catEd?.name || "Official",
+        steamProgressId: (e.store==="steam" && e.storeId)||e.steamAppId||catEd?.steamAppId||null,
         editionType: e.editionType || catEd?.type || "official",
         version: e.version || null,
         dir: e.dir || null,
@@ -1983,9 +2025,12 @@ let autoUpdateRunning = false;
 let backgroundInstallActive = false;
 
 /** Background downloads wait out any running game. */
-async function backgroundDownloadGate() {
-  if (!backgroundInstallActive) return;
-  while (activeLaunches.size > 0) await new Promise((resolve) => setTimeout(resolve, 2000));
+async function backgroundDownloadGate(bytes, signal) {
+  while (backgroundInstallActive && (activeLaunches.size > 0 || experience.playing())) {
+    signal?.throwIfAborted();
+    await new Promise(resolve=>setTimeout(resolve,500));
+  }
+  await experience.transfer.gate(bytes,signal);
 }
 
 function notifyUpdated(message) {
@@ -2200,6 +2245,7 @@ async function autoUpdateInstalledEditions() {
         continue;
       }
 
+      if(!experience.transfer.canUpdate())return;
       const fresh = loadState();
       const record = fresh[slug]?.editions?.[editionSlug];
       if (record) {
@@ -2289,6 +2335,7 @@ async function autoUpdateInstalledMods() {
       }
     }
     if (!(await remoteAutoUpdatesAllowed())) return;
+    if(!experience.transfer.canUpdate())return;
     remember({ autoUpdateTriedTo: latest });
     backgroundInstallActive = true;
     try {
@@ -2320,7 +2367,7 @@ async function remoteAutoUpdatesAllowed() {
 }
 
 async function runAutoUpdates() {
-  if (autoUpdateRunning || loadSettings().autoUpdates === false) return;
+  if (!experience.transfer.canUpdate() || autoUpdateRunning || loadSettings().autoUpdates === false) return;
   autoUpdateRunning = true;
   try {
     if (!(await remoteAutoUpdatesAllowed())) return;
@@ -2520,6 +2567,13 @@ function getInstallQueueSnapshot() {
   return toQueueSnapshot({ activeTask: activeInstallTask, tasks: installQueue });
 }
 
+async function waitBetweenInstalls(task) {
+  if(task.cancelled || !experience.holding())return;
+  task.message = "Waiting for gameplay to finish. Resume in Control Center.";
+  broadcastInstallQueue();
+  while(!task.cancelled && experience.holding()) await new Promise(resolve=>setTimeout(resolve,1500));
+}
+
 function broadcastInstallQueue() {
   if (!win || win.isDestroyed()) return;
   win.webContents.send("install-queue-updated", getInstallQueueSnapshot());
@@ -2638,9 +2692,10 @@ async function downloadTo(url, dest, attempts = 3, extraHeaders = null, expected
        * across the gap.
        */
       const meter = createTransferMeter();
+      const signal=activeDownloadSignal||undefined;
       await writeDownloadBody(res.body, file, {
-        signal: activeDownloadSignal || undefined,
-        gate: backgroundDownloadGate,
+        signal,
+        gate: bytes=>backgroundDownloadGate(bytes,signal),
         onChunk(bytes) {
           received += bytes;
           const now = Date.now();
@@ -4487,7 +4542,7 @@ function addScannedLibraryGames(slugs) {
       pending: false, scanning: false, connectArgs: entry?.connectArgs,
       store: candidate.store, storeId: candidate.storeId, storeNamespace: candidate.storeNamespace, storeItemId: candidate.storeItemId,
     };
-    Object.assign(game, { store: candidate.store, storeId: candidate.storeId, storeNamespace: candidate.storeNamespace, storeItemId: candidate.storeItemId });
+    Object.assign(game, { provider:candidate.provider, store: candidate.store, storeId: candidate.storeId, storeNamespace: candidate.storeNamespace, storeItemId: candidate.storeItemId });
     game.editions = {...game.editions, [key]:edition};
     if (custom) Object.assign(game, {custom:true, slug, title:candidate.title, steamImportId:candidate.steamId, flatpakId:candidate.flatpakId});
     state[slug] = syncGameInstallSummary(game);
@@ -5662,6 +5717,7 @@ async function installGame(slug, targetDir, editionSlug, selectedAddons) {
      * it leave immediately.
      */
     await Promise.race([waitFor, task.finished]);
+    if(blocker) await waitBetweenInstalls(task);
     while (activeInstallTask && activeInstallTask !== task) {
       await Promise.race([activeInstallTask.finished, task.finished]);
       if (task.cancelled) break;
@@ -8268,6 +8324,7 @@ function placeModFiles(slug, install, baseDirOverride) {
       });
     }
     await Promise.race([waitFor, task.finished]);
+    if(blocker) await waitBetweenInstalls(task);
     while (activeInstallTask && activeInstallTask !== task && !task.cancelled) {
       await Promise.race([activeInstallTask.finished, task.finished]);
     }
@@ -8636,7 +8693,21 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
   // Refuse before the failure cleanup: an existing session must not be altered.
   const finishStarting = saveOperationGuard.beginLaunch(slug);
   try {
+    const local = loadState()[slug];
+    const meta = catalogEntry(slug);
+    experience.prepare?.(slug,editionSlug||local?.editionSlug,local,meta);
+    if(experience.prefs().curtain){
+      const edKey=editionSlug||local?.editionSlug;
+      const ed=meta?.editions?.find?.(candidate=>candidate.slug===edKey);
+      const partyId=join?.partyId||opts?.partyId;
+      const artwork=[ed?.heroImage,ed?.coverImage,meta?.screenshots?.[0],meta?.coverImage,local?.coverImage].find(v=>typeof v==="string"&&v);
+      experience.send({slug,phase:"preparing",title:meta?.title||local?.title||slug,
+        art:artwork?resolveMediaUrl(artwork):null,edition:ed?.name||local?.editions?.[edKey]?.editionName||edKey,
+        party:Boolean(partyId),partyId});
+    }
     const result = await playGameInner(slug, join, editionSlug, opts);
+    if(result?.status!=="launched") experience.send({slug,phase:"dismiss"});
+    else if(!activeLaunches.has(slug)) experience.send({slug,phase:"handoff"});
     if (result?.status === "launched") {
       try {
         const game = loadState()[slug];
@@ -8650,6 +8721,7 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
     }
     return result;
   } catch (err) {
+    experience.send({slug,phase:"dismiss"});
     require("./services/openborSession").restore(slug);
     gamepadBridge.deactivatePlayBoundControls();
     notifyPlayBoundControlsState(false);
@@ -8689,12 +8761,16 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
         const prompt = recovery.recoveryPrompt({
           title: catalogEntry(slug)?.title || slug,
           message: err?.message,
+          hasProfile: Boolean(settings.workingExperience?.[slug+":"+edition]),
           graphicsEnabled: enabled,
           hasFolder: Boolean(folder && fs.existsSync(folder)),
         });
         const answer = await askBranded(prompt.spec);
         const action = prompt.actions[answer.response]?.id;
-        if (action === "disable-graphics") {
+        if (action === "restore-profile") {
+          await experience.command("restore",{slug,edition});
+          err.message = "Previous PlayBound settings restored. Press Play to try again.";
+        } else if (action === "disable-graphics") {
           // Reload after the prompt so concurrent preference changes are preserved.
           const current = loadSettings();
           current.graphicsEnhancements = { ...current.graphicsEnhancements, [`${slug}:${edition}`]: false };
@@ -8753,6 +8829,14 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   if (interruptedMod) throw new Error(`${interruptedMod[1].title || interruptedMod[0]} has an interrupted update. Open the mod's backup controls and restore the previous version before playing.`);
   const game = ensureGameInstallRecord(state[slug]);
   function recordImportedLaunch() {
+    if (process.platform==="win32" && game.exe) {
+      const image = normalizeProcessImageName(game.exe);
+      require("./services/storeLaunchWatch").watchStoreLaunch({
+        isRunning:()=>confirmedStoreProcess(probeImagesRunning([image])),
+        onStart:()=>experience.start(slug,editionSlug,true,game.exe),
+        onEnd:seen=>seen && experience.end(slug),
+      });
+    }
     const settings = loadSettings();
     settings.recentlyPlayed ||= {};
     const count = Number(settings.recentlyPlayed[slug]?.launchCount || 0) + 1;
@@ -8772,7 +8856,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   }
   if (game.custom && /^[1-9]\d*$/.test(game.steamImportId || "") && slug === "custom-steam-" + game.steamImportId) {
     if (!fs.existsSync(game.exe) || !fs.existsSync(game.dir)) throw new Error("This Steam installation is unavailable on this device.");
-    await ensureSteamRunning();
+    await ensureSteamRunning(experience.quiet(slug, editionSlug || game.editionSlug));
     await safeOpenExternal("steam://rungameid/" + game.steamImportId, { skipUtm: true });
     return recordImportedLaunch();
   }
@@ -9127,10 +9211,12 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   const detectedEditionId = process.platform !== "win32" && info.version === "steam" &&
     !join?.host && !info.launchArgs?.length && steamAppIdFromLibraryPath(info.exe);
   const steamLaunchId = importedSteamId || detectedEditionId || (process.platform === "linux" && steamRoute && steamAppIdFromLibraryPath(info.exe) === steamRoute.appId ? steamRoute.appId : null);
-  const epicLaunchUrl = info.store === "epic" ? require("./services/epicLauncher").installedEpicLaunchUrl(info) : null;
+  let epicLaunchUrl = info.store === "epic" ? require("./services/epicLauncher").installedEpicLaunchUrl(info) : null;
   const eaLaunchUrl = info.store === "ea" ? require("./services/eaInventory").installedEaLaunchUrl(info) : null;
   const viaLutris = process.platform === "linux" && slug === "starcraft" && info.version === "lutris";
+  if (epicLaunchUrl && !experience.quiet(slug,edSlug)) epicLaunchUrl=epicLaunchUrl.replace("&silent=true","");
   if (viaLutris || ((steamLaunchId || epicLaunchUrl || eaLaunchUrl) && !opts?.modLaunch)) {
+    experience.send({phase:"stage",slug,message:"Waiting for "+(viaLutris?"Lutris":epicLaunchUrl?"Epic Games":eaLaunchUrl?"EA":"Steam")+"…"});
     if (viaLutris) {
       if (opts?.modLaunch) throw new Error("This Lutris installation only launches the base game.");
       await starcraftLutris.launch(info.exe);
@@ -9139,7 +9225,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       // still cannot invoke storefront launch commands.
       await shell.openExternal(epicLaunchUrl || eaLaunchUrl);
     } else {
-      await ensureSteamRunning();
+      await ensureSteamRunning(experience.quiet(slug, editionSlug || game.editionSlug));
       await safeOpenExternal(`steam://rungameid/${steamLaunchId}`, { skipUtm: true });
     }
     // Opening a store protocol only confirms a handoff. Wait until its
@@ -9155,11 +9241,12 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       isRunning: () => !!storeExe && confirmedStoreProcess(probeImagesRunning([normalizeProcessImageName(storeExe)])),
       onStart: () => {
         tracked?.start();
+        experience.start(slug,info.editionSlug||edSlug,true,storeExe);
         void telemetry.editionLaunched(storeInfo);
       },
       onEnd: (seen) => {
         tracked?.end();
-        if (seen) void telemetry.editionExited(storeInfo);
+        if (seen) { experience.end(slug); void telemetry.editionExited(storeInfo); }
         if (cancelStoreControlsWatch === stop) {
           gamepadBridge.deactivatePlayBoundControls();
           notifyPlayBoundControlsState(false);
@@ -9185,6 +9272,9 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     loadEdition: (key) => resolveEditionForInstall(slug, key),
   });
   const launchCatalogFixes = refreshedFixes.fixes;
+  if(!game.custom)try{
+    require("./services/displayHistory").archive(app.getPath("userData"),slug,info.editionSlug||edSlug,info,launchCatalogFixes).capture();
+  }catch{console.warn("[display] Snapshot unavailable for",slug);}
   if (refreshedFixes.refreshed) {
     const latestState = loadState();
     const installed = latestState[slug]?.editions?.[info.editionSlug || edSlug];
@@ -9734,6 +9824,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   }
 
   // Per-game fixes that live in services/launchFixes/ — one module per game.
+  experience.send({phase:"stage",slug,message:"Applying compatibility and graphics settings…"});
   const graphicsEnv = await require("./services/graphicsEnhancements").prepare({
     fixes: launchCatalogFixes,
     enabled: require("./services/graphicsEnhancements").isEnabled(loadSettings(), slug, edSlug),
@@ -9856,7 +9947,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     // SteamAPI games such as Alien Swarm exit immediately when Steam is not
     // running. Start the client before spawning the game executable so its
     // SteamAPI initialization has a live client to attach to.
-    await ensureSteamRunning();
+    await ensureSteamRunning(experience.quiet(slug, editionSlug || game.editionSlug));
     if (targetSteamAppId) {
       launchEnv = {
         ...(launchEnv || process.env),
@@ -9940,6 +10031,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   }
 
   try {
+    experience.send({phase:"stage",slug,message:"Starting the game…"});
     await spawnWithElevationFallback(slug, launchPath, args, spawnOpts);
     if (openborBorderless) {
       const gamePid = activeLaunches.get(slug)?.child?.pid;
@@ -10282,6 +10374,7 @@ const GAME_EXIT_DEBOUNCE_MS = 3000;
 const GAME_RUNNING_POLL_MS = 10000;
 
 function sendGameExited(slug, editionSlug, child) {
+  experience.end(slug);
   require("./services/openborSession").restore(slug);
   // Stale crop data from this game must not leak into the next one's stream.
   lastCropRect = null;
@@ -10920,6 +11013,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
         /* ignore */
       }
       void beatLauncherPresence();
+      experience.start(slug,opts.editionSlug);
       sendGameStarted(slug);
       resolve(child);
     };
@@ -11995,6 +12089,8 @@ function listInstalledGames() {
       slug,
       title: displayTitle,
       lastPlayed: recent[slug]?.lastPlayed || null,
+      steamProgressId: raw.steamImportId || (raw.store === "steam" && raw.storeId) || entry?.steamAppId || (entry && (steamAppIdFor(entry)||steamAppIdForEntry(entry))) || null,
+      store: isCustom ? raw.store || raw.provider || (raw.steamImportId ? "Steam" : null) : null,
       blurb: raw.blurb || entry?.blurb || (isCustom ? "Custom Game" : ""),
       art: Array.isArray(entry?.art) && entry.art.length >= 2 ? entry.art : ["#1e1b4b", "#6366f1"],
       coverImage: resolveMediaUrl(raw.coverImage || entry?.coverImage) || null,
@@ -12509,6 +12605,11 @@ ipcMain.handle("local-store-libraries", async event => {
     libraries.push({ name: path.basename(file), text: await fs.promises.readFile(file, "utf8") });
   }
   return libraries;
+});
+ipcMain.handle("library-shelf",async(event,body)=>{
+  requireTrustedIpc(event);
+  if(!loadSettings().launcherToken)throw Error("Sign in to sync your library");
+  return launcherJson("/api/library/shelf",body?{method:"POST",body,timeoutMs:12000}:{timeoutMs:12000});
 });
 ipcMain.handle("owned-store-library", async (event, body) => {
   requireTrustedIpc(event);

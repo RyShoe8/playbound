@@ -37,6 +37,7 @@ export default async function FriendsPage() {
           slug: g.slug,
           editions: editions.get(g.slug) || [],
           title: g.title,
+          coverImage:g.coverImage,
           website: g.website,
           launchMethods: g.launchMethods,
           browserPlayable: g.browserPlayable,

@@ -41,6 +41,21 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it("flags an empty store edition even with a working base game",()=>{
+    const alt={name:"Alt",slug:"alt",installMethod:"steam",installConfig:{}} as Edition;
+    const report=computeGameIntegrations({game:game({}),editions:[alt],modCount:0},none);
+    expect(report.artworkReview).toContain("Alt · banner");
+    expect(report.experience).toContainEqual(expect.objectContaining({label:"Launch preparation",status:"review",detail:expect.stringContaining("Alt")}));
+  });
+  it("reviews every launcher feature without awarding a gameplay test", () => {
+    const report = computeGameIntegrations({game:game({coverImage:undefined,screenshots:[],steamAppId:"123"}),editions:[],modCount:0},none);
+    expect(report.experience).toHaveLength(14);
+    expect(report.experience).toContainEqual(expect.objectContaining({label:"Launch artwork",status:"review"}));
+    expect(report.experience).toContainEqual(expect.objectContaining({label:"Party launch",status:"na"}));
+    expect(report.systems.tested.detail).toContain("No session confirmed");
+    const web=computeGameIntegrations({game:game({platforms:["Web"],browserPlayable:true}),editions:[],modCount:0},none);
+    expect(web.experience?.filter(x=>x.status!=="na").map(x=>x.label)).toEqual(["Library details"]);
+  });
   it.each([["marathon-2","direct-ip"],["beyond-all-reason","official"]] as const)("keeps %s party-only and respects explicit hosting evidence",(slug,adapterType)=>{
     const input={game:game({slug,tags:["Dedicated Servers"]}),editions:[],modCount:0};
     const registry={...none,adapter:()=>({registered:true,adapterType})};

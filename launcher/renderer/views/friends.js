@@ -1,3 +1,5 @@
+import {joinIntent,joinKey} from "../joinIntent.mjs";
+const nextJoin=joinIntent();
 import { componentCardHtml, openOfficialSite } from "../installPrompt.js";
 
 /** Third-party programs the party requirement banners explain and link to. */
@@ -2194,7 +2196,7 @@ function buildPartyViewHtml(party) {
         }
       }
       return `
-        <li class="party-member">
+        <li class="party-member" data-ready="${m.ready?"true":"false"}">
           <div class="party-member-main">
             <div class="party-member-avatar${m.ready ? " is-ready" : ""}">${escapeHtml(
               m.username.charAt(0).toUpperCase()
@@ -2205,7 +2207,7 @@ function buildPartyViewHtml(party) {
                 ${m.role === "leader" ? `<span class="party-crown">${ICON.crown}</span>` : ""}
                 ${isMe ? `<span class="party-member-you">(You)</span>` : ""}
               </p>
-              <p class="party-member-sub">${m.ready ? "Ready" : "Not ready"}${memberReqWarning}</p>
+              <p class="party-member-sub pb-member-state">${m.ready ? "Ready" : "Not ready"}${memberReqWarning}</p>
             </div>
           </div>
           ${
@@ -2244,6 +2246,7 @@ function buildPartyViewHtml(party) {
    * When in Online mode, this panel must never be displayed under Join Game.
    */
   const isCouchMode = Boolean(couch.enabled || party.hostMode === "couch");
+  const autoRequested=nextJoin.armed(party,userId);
   const autoJoinArmed = pendingJoin?.partyId === party.id && !ended;
   const joinBtn = actions ? (autoJoinArmed ? actions.joinArmed : actions.join) : null;
   const joinGameHtml = joinBtn && joinBtn.visible
@@ -2398,6 +2401,7 @@ function buildPartyViewHtml(party) {
     ? `<button type="button" id="btn-party-enable-voice" class="party-btn btn-secondary">${ICON.phone} Enable Voice</button>`
     : "";
 
+  const lobbyArt=Array.isArray(state.catalogCache)?state.catalogCache.find(g=>g.slug===party.gameSlug)?.coverImage:null;
   const leaveLabel = isLeader && (party.members || []).length === 1 ? "End Party" : "Leave";
 
   return `
@@ -2406,25 +2410,30 @@ function buildPartyViewHtml(party) {
         <div class="party-header">
           <div class="party-header-top">
             <div class="party-header-main">
+              <div class="pb-party-summary">${lobbyArt?'<img class="pb-lobby-art" alt="" src="'+escapeHtml(lobbyArt)+'">':""}
+              <div class="pb-ready-line">${escapeHtml(party.gameTitle||"Party lobby")} · ${(party.members||[]).filter(m=>m.ready).length} of ${(party.members||[]).length} ready<progress aria-label="Players ready" value="${(party.members||[]).filter(m=>m.ready).length}" max="${party.members?.length||1}"></progress></div></div>
               ${titleHtml}
               <p class="party-meta">
                 <span>${escapeHtml(partyStatusLabel(party.status))}</span>
                 <span>·</span>
                 <span class="party-meta-count">${ICON.users} ${(party.members || []).length} / ${
-                  party.maxSize || 8
+                  party.capacity?.cap ?? (party.maxSize || 8)
                 }</span>
               </p>
+              <nav class="pb-lobby-jump" aria-label="Party shortcuts"><button data-jump="party-actions">Ready & play</button><button data-jump="party-members">Players</button><button data-jump="party-chat">Party chat</button></nav>
               <div class="party-invite-actions">
                 <button type="button" class="btn-primary btn-sm" data-action="show-party-invites" aria-expanded="false">Invite friends</button>
                 <button type="button" class="copy-server-ip-btn" data-action="copy-party-link" data-party-id="${escapeHtml(party.id)}">Copy party link</button>
               </div>
             </div>
+            ${hostModeHtml||worldHtml||visibilityHtml||multiplayerTypeHtml?'<details class="pb-lobby-options"><summary>Party settings</summary>':""}
             <div class="party-header-controls">
               ${hostModeHtml}
               ${worldHtml}
               ${visibilityHtml}
               ${multiplayerTypeHtml}
             </div>
+            ${hostModeHtml||worldHtml||visibilityHtml||multiplayerTypeHtml?"</details>":""}
           </div>
           <div class="party-header-grid">
             <div class="party-header-game">
@@ -2441,7 +2450,7 @@ function buildPartyViewHtml(party) {
 
         <div class="party-members">
           <h4 class="party-section-label">Members</h4>
-          <ul class="party-member-list">${membersHtml}</ul>
+          <ul class="party-member-list pb-players">${membersHtml}</ul>
         </div>
 
         <div class="party-invite-panel" hidden>
@@ -2459,6 +2468,7 @@ function buildPartyViewHtml(party) {
           <div class="party-actions-group">
             ${readyHtml}
             ${joinGameHtml}
+            ${(autoRequested||(!inFlight&&joinKey(party,userId)))?'<button type="button" class="btn-secondary party-btn" id="pb-next-join">'+(autoRequested?'Cancel automatic join':'Join when host starts · 15 min')+'</button>':""}
             ${selfHostUnlockHtml}
             ${hostedReadyHtml}
             ${publicReadyHtml}
@@ -2530,7 +2540,16 @@ function buildPartyConfigSyncHtml(party, userId) {
   const card = buildPartyConfigSyncCardHtml(party, userId);
   if (!party.gameSlug || !party.configSync) return card;
   const modName = (slug) => String(slug || "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  return card + buildPartyVersionGapsHtml(party.configSync, userId, { mod: modName });
+  const checklist=(party.configSync.members||[]).map(m=>{
+    const member=(party.members||[]).find(x=>String(x.userId)===String(m.userId));
+    const missing=missingSummary(m,party.configSync.editionSlug);
+    const mismatch=m.versionGaps?.length;
+    const label=missing.length?"Needs "+missing.join(", "):mismatch?"Check version":member?.ready?"Ready":"Files ready";
+    return '<span class="'+(!missing.length&&!mismatch&&member?.ready?"ok":"")+'">'+
+      escapeHtml(m.username||member?.username||"Player")+" · "+escapeHtml(label)+"</span>";
+  }).join("");
+  const players=checklist?'<div class="xp-party" aria-label="Party launch readiness">'+checklist+'</div>':"";
+  return players + card + buildPartyVersionGapsHtml(party.configSync, userId, { mod: modName });
 }
 
 function buildPartyConfigSyncCardHtml(party, userId) {
@@ -3277,6 +3296,7 @@ function blurPartyFocus() {
 }
 
 function clearPartyAreaOptimistic() {
+  nextJoin.clear();
   pendingJoin = null;
   setStatus("");
   const slot = document.getElementById("friends-party-area");
@@ -3328,10 +3348,13 @@ function paintPartyArea(partiesData, { force = false } = {}) {
    */
   const sig = partyAreaSignature(active, discoverable);
   if (!force && slot.dataset.sig === sig) return;
-  if (!force && slot.contains(document.activeElement)) return;
+  if (!force && slot.contains(document.activeElement) && !document.activeElement.matches(".party-actions,.party-members,.party-chat")) return;
   slot.dataset.sig = sig;
 
+  const expanded=active&&slot.dataset.party===String(active.id)&&slot.querySelector(".pb-lobby-options")?.open;
+  slot.dataset.party=active?String(active.id):"";
   slot.innerHTML = active ? buildPartyViewHtml(active) : buildPartyDiscoveryHtml(discoverable);
+  if(expanded)slot.querySelector(".pb-lobby-options")?.setAttribute("open","");
   if (active) wirePartyView(slot, active);
   else wirePartyDiscovery(slot);
 }
@@ -3383,6 +3406,12 @@ function isFriendOnline(friend) {
 }
 
 function wirePartyView(slot, party) {
+  for(const button of slot.querySelectorAll("[data-jump]"))button.onclick=()=>{
+    const area=slot.querySelector("."+button.dataset.jump);
+    if(!area)return;
+    area.scrollIntoView({block:"center"});
+    area.tabIndex=-1;area.focus({preventScroll:true});
+  };
   const partyId = party.id;
 
   const inviteToggle = slot.querySelector("[data-action='show-party-invites']");
@@ -3679,6 +3708,18 @@ function wirePartyView(slot, party) {
   void fillPartyOnlineCount(slot);
   void fillPartyPublicServerPicker(slot);
 
+  const consent=slot.querySelector("#pb-next-join");
+  consent?.addEventListener("click",()=>{
+    blurPartyFocus();
+    const user=currentUserId(party);
+    if(nextJoin.armed(party,user)){
+      nextJoin.clear();
+      consent.textContent="Join when host starts · 15 min";
+    }else if(nextJoin.arm(party,user)){
+      consent.textContent="Cancel automatic join";
+      setStatus("Keep the party open. PlayBound will join once when the host starts.");
+    }
+  });
   const joinGameBtn = slot.querySelector("#btn-party-join-game");
   if (joinGameBtn) {
     // Re-derived here rather than passed down: this runs in the wiring pass,
@@ -3692,7 +3733,7 @@ function wirePartyView(slot, party) {
      * Shared by the button and by the poll that finishes an armed join, so
      * there is one description of what joining does rather than two that drift.
      */
-    const attemptJoin = async () => {
+    const attemptJoin = async (consentKey=null) => {
       if (joinInFlight) return;
       /*
        * Online local-co-op: members join by opening the controller link, not by
@@ -3747,7 +3788,7 @@ function wirePartyView(slot, party) {
       // posting join-game now only returns "Waiting for host" and makes the
       // player click repeatedly even though the party can finish automatically.
       if (!isLeader && party.lan?.requiresHostReady && !partyConnectReady(party, false)) {
-        pendingJoin = { partyId, at: Date.now() };
+        pendingJoin = { partyId, at: Date.now(), consentKey };
         setStatus("Waiting for the host game — PlayBound will join when it is ready.");
         blurPartyFocus();
         void api.refreshFriendsData();
@@ -3764,6 +3805,9 @@ function wirePartyView(slot, party) {
           return;
         }
         const updated = res?.party || party;
+        if(consentKey && (joinKey(updated,currentUserId(updated))!==consentKey || joinKey(partyStore.current,currentUserId(party))!==consentKey)){
+          pendingJoin=null;setStatus("Party settings changed. Choose Join Game to continue.");return;
+        }
         if (partyConnectFailed(updated)) {
           pendingJoin = null;
           setStatus(
@@ -3775,7 +3819,7 @@ function wirePartyView(slot, party) {
            * Armed rather than refused. Nothing more is asked of the player:
            * the next poll that sees a ready room finishes this for them.
            */
-          pendingJoin = { partyId, at: Date.now() };
+          pendingJoin = { partyId, at: Date.now(), consentKey };
           setStatus("Waiting for the server — PlayBound will join you the moment it's ready.");
           /*
            * Let go of the button, or the wait never ends: the panel skips a
@@ -3818,6 +3862,8 @@ function wirePartyView(slot, party) {
     };
 
     joinGameBtn.addEventListener("click", () => {
+      nextJoin.clear();
+      consent?.remove();
       // A second press while waiting means "stop waiting", not "try harder".
       if (pendingJoin?.partyId === partyId) {
         pendingJoin = null;
@@ -3834,8 +3880,14 @@ function wirePartyView(slot, party) {
      * repaint of the panel, which the friends poll drives, so no timer of its
      * own is needed.
      */
-    if (pendingJoin?.partyId === partyId) {
-      if (ended || partyConnectFailed(party)) {
+    if(!joinInFlight && !pendingJoin && !joinGameBtn.disabled && !partyConnectFailed(party) &&
+       nextJoin.consume(party,currentUserId(party))){
+      consent?.remove();
+      void attemptJoin(joinKey(party,currentUserId(party)));
+    }else if (pendingJoin?.partyId === partyId) {
+      if(pendingJoin.consentKey && pendingJoin.consentKey!==joinKey(party,currentUserId(party))){
+        pendingJoin=null;setStatus("Party settings changed. Choose Join Game to continue.");
+      } else if (ended || partyConnectFailed(party)) {
         pendingJoin = null;
         setStatus(
           party.hosted?.error || party.lan?.error || "The server could not start.",
@@ -3845,7 +3897,7 @@ function wirePartyView(slot, party) {
         pendingJoin = null;
         setStatus("The server is taking too long — try Join Game again.", true);
       } else if (partyConnectReady(party, isLeader)) {
-        void attemptJoin();
+        void attemptJoin(pendingJoin.consentKey);
       }
     }
   }

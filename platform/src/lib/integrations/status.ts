@@ -1,3 +1,4 @@
+import { editionReview, reviewExperience } from "./experience";
 import { gogPresenceProduct } from "../gogPresence";
 import { hasCheckins, hasInternalCheckins } from "../gameCheckins";
 import { isNonDedicatedCatalogGame } from "../gameHost/nonDedicatedCatalog";
@@ -425,12 +426,28 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     }
   }
 
+  const review=editionReview(editions,game.platforms??[]);
   const done = INTEGRATION_SYSTEMS.filter((s) => isDoneStatus(systems[s].status)).length;
   return {
     slug,
     title: game.title,
     catalogStatus: game.status ?? "published",
     systems,
+    artworkReview:[
+      !game.coverImage&&"Cover",!game.screenshots?.some(Boolean)&&"Screenshots",!game.videos?.some(Boolean)&&"Video",
+      ...editions.filter(e=>!e.virtual&&e.status!=="archived"&&e.status!=="deprecated").flatMap(e=>{
+        const b=e.branding;
+        return [!b?.heroImage&&"banner",!b?.logo&&"logo",!b?.screenshots?.some(Boolean)&&"screenshots",!b?.videos?.some(Boolean)&&"video"]
+          .filter(Boolean).map(label=>e.name+" · "+label);
+      })
+    ].filter((s):s is string=>typeof s==="string"),
+    experience: reviewExperience({
+      systems, desktop, multiplayer, windows: installPlatforms.some(p=>p.platform==="windows"),
+      store: Boolean(game.steamAppId||recipe?.steamAppId||review.steam||review.epic), client: Boolean(verifiedClient),
+      hasArt: Boolean(game.coverImage || game.screenshots?.some(Boolean)),
+      options: enhancementKeys.has("hardware_defaults") || enhancementKeys.has("graphics_wrapper") || enhancementKeys.has("game_options"),
+      editionGaps: review.gaps,
+    }),
     installPlatforms,
     done,
     total: INTEGRATION_SYSTEMS.length,

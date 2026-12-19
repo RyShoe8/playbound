@@ -1,6 +1,8 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("playbound", {
+  experience: (action, data) => ipcRenderer.invoke("play-experience", action, data),
+  onExperience: cb => ipcRenderer.on("play-experience", (_e,data)=>cb(data)),
   platform: {
     getOS: () => (process.platform === "win32" ? "windows" : process.platform === "darwin" ? "macos" : "linux"),
     getOSVersion: () => process.getSystemVersion(),
@@ -68,6 +70,7 @@ contextBridge.exposeInMainWorld("playbound", {
   unlinkInstalledMod: slug => ipcRenderer.invoke("unlink-installed-mod", slug),
   getInstalledMods: () => ipcRenderer.invoke("get-installed-mods"),
   localStoreLibraries: () => ipcRenderer.invoke("local-store-libraries"),
+  libraryShelf: (body) => ipcRenderer.invoke("library-shelf",body),
   ownedStoreLibrary: (body) => ipcRenderer.invoke("owned-store-library", body),
   getCloudLibrary: () => ipcRenderer.invoke("get-cloud-library"),
   setLibrarySaved: (payload) => ipcRenderer.invoke("library-set-saved", payload),

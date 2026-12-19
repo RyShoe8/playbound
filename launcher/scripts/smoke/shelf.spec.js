@@ -1,0 +1,58 @@
+const {test,expect,_electron}=require("@playwright/test");
+const fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+test("cover navigation, collection and party shortcuts survive changing screens",async({},testInfo)=>{
+  test.setTimeout(90000);
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-shelf-"));
+  let app;
+  try{
+    const env={...process.env,PLAYBOUND_SMOKE_ROOT:root,PLAYBOUND_SMOKE_SHELF:"1"};
+    delete env.ELECTRON_RUN_AS_NODE;
+    app=await _electron.launch({args:[path.join(__dirname,"entry.js")],env});
+    const page=await app.firstWindow();
+    page.on("pageerror",e=>console.error(e.message));
+    await page.setViewportSize({width:1370,height:840});
+    await expect(page.locator("#pb-recent button").first()).toBeVisible();
+    await expect(page.locator("#pb-for-you .pb-pick").first()).toContainText("Smoke Friend is playing");
+    await page.screenshot({path:testInfo.outputPath("home.png")});
+    await page.locator("#pb-for-you").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+    await page.locator("#pb-for-you").screenshot({path:testInfo.outputPath("recommendations.png")});
+    await page.locator("#sidebar [data-view=library]").first().click();
+    await expect(page.locator("#pb-collection option")).toHaveCount(2);
+    const grid=page.locator("#library-list");
+    await expect(grid.locator(".pb-face")).toHaveCount(12);
+    await page.waitForFunction(()=>[...document.querySelectorAll(".pb-face img")].some(i=>i.naturalWidth));
+    const controls=await page.locator(".pb-tools .premium-select").evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
+    expect(Math.max(...controls)-Math.min(...controls)).toBeLessThan(5);
+    await page.screenshot({path:testInfo.outputPath("shelf.png")});
+    await page.locator("#pb-sort").click();
+    await expect(grid.locator(".pb-face").first()).toContainText("Zero K");
+    await page.locator("#pb-sort").click();
+    await page.locator(".pb-add-menu summary").click();
+    await expect(page.getByRole("button",{name:"Add manually"})).toBeVisible();
+    await page.keyboard.press("Escape");
+    const tile=grid.locator(".pb-face").filter({hasText:"Xonotic"});
+    await tile.hover();
+    await expect(tile.locator("..").locator(".pb-fast button").first()).toBeVisible();
+    await tile.click();
+    await expect(grid.locator(".pb-current .btn-lib-party").first()).toBeVisible();
+    await expect(grid.locator(".pb-current").getByLabel("Collection name")).toHaveValue("Co-op");
+    await page.screenshot({path:testInfo.outputPath("hub.png")});
+    await grid.getByRole("button",{name:/Favorite/}).click();
+    await page.keyboard.press("Escape");
+    await expect(tile).toContainText("★");
+    await page.locator("#sidebar [data-view=home]").first().click();
+    await page.locator("#sidebar [data-view=library]").first().click();
+    await expect(tile).toContainText("★");
+    await page.locator('#sidebar [data-library-section="favorites"]').click();
+    await expect(grid.locator(".pb-face")).toHaveCount(1);
+    await expect(tile).toBeVisible();
+    const globalSearch=page.locator("#global-search-input");
+    await globalSearch.fill("xonotic");await globalSearch.press("Enter");
+    await expect(page.locator("#pb-search-local")).toContainText("Xonotic");
+    await page.locator("#pb-search-local").getByRole("button",{name:"Manage"}).click();
+    await expect(grid.locator(".pb-current")).toContainText("Xonotic");
+  }finally{
+    if(app)await app.close();
+    fs.rmSync(root,{recursive:true,force:true,maxRetries:4});
+  }
+});

@@ -174,8 +174,9 @@ test("actual playGameInner appends scenario args to edition args and leaves a la
     "./services/openborSession": { prepare: () => null },
   };
   const context = {
+    experience: { send() {} },
     fs, path, process, console, Date, __dirname: path.join(__dirname, ".."),
-    require: name => { assert.ok(modules[name], `Unexpected dependency ${name}`); return modules[name]; },
+    require: name => { if(name==="./services/displayHistory")return require("./displayHistory");assert.ok(modules[name], `Unexpected dependency ${name}`); return modules[name]; },
     loadState: () => structuredClone(state), saveState: next => { state = structuredClone(next); },
     loadSettings: () => structuredClone(settings), saveSettings: next => { settings = structuredClone(next); },
     ensureGameInstallRecord: value => value, DEFAULT_EDITION_SLUG: "official",

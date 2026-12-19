@@ -1,3 +1,5 @@
+import { libraryShortcuts } from "./library.js";
+import {cacheInvoke,CACHE_TTL,filterRelatedByDiscovery} from "../shared.js";
 import { createGameCard } from "../cards.js";
 import {
   api,
@@ -198,6 +200,8 @@ function ensureSearchShell() {
     </div>
 
     <div id="search-empty-hint" class="search-empty-hint hidden"></div>
+    <section id="pb-search-local" hidden></section>
+    <section id="pb-search-more"></section>
     <section id="search-games-section" class="search-result-section">
       <h2 class="search-section-title" id="search-games-title">Games</h2>
       <div id="search-games-grid" class="game-grid search-card-grid"></div>
@@ -429,6 +433,8 @@ export function paintSearchResults(catalog = state.catalogCache) {
     list.sort((a, b) => String(a.title).localeCompare(String(b.title)) * dir);
   }
 
+  void installedHits(q).catch(()=>{});
+  additionalHits(q);
   loadSiteResults(q, catalog);
   const visibleSlugs = new Set(filterCatalogGames(catalog).map((g) => g.slug));
   const editions = (siteResults?.editions || []).filter((hit) => visibleSlugs.has(hit.gameSlug));
@@ -447,7 +453,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
     if (!q && activeCount === 0) {
       resultLabel.textContent = `Browse ${list.length} games or search PlayBound for games, editions, developers, and collections.`;
     } else {
-      resultLabel.textContent = `${total} result${total === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`;
+      resultLabel.textContent = `${total} catalog result${total === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`;
     }
   }
 
@@ -490,3 +496,60 @@ export async function renderSearchView() {
 
 api.renderSearchView = renderSearchView;
 api.paintSearchResults = paintSearchResults;
+
+let lookup=0;
+async function installedHits(q){
+  const id=++lookup;
+  const section=document.getElementById("pb-search-local");
+  if(!section)return;
+  section.hidden=true;
+  if(!q)return;
+  const norm=s=>s.normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+  const needle=norm(q);if(!needle)return;
+  const games=await cacheInvoke("installed",CACHE_TTL.installed,()=>window.playbound.getInstalled());
+  if(id!==lookup)return;
+  const hits=games.filter(g=>!g.pending&&norm(g.title||g.slug).includes(needle)).sort((a,b)=>Number(norm(b.title||b.slug)===needle)-Number(norm(a.title||a.slug)===needle));
+  if(!hits.length)return;
+  section.hidden=false;
+  section.innerHTML="<h2>Installed · "+hits.length+"</h2>";
+  for(const game of hits.slice(0,8)){
+    const line=document.createElement("div");line.className="pb-hit";
+    const title=document.createElement("button");title.textContent=game.title||game.slug;
+    title.onclick=()=>api.navigateTo("library",{focusGame:game.slug});
+    line.append(title,libraryShortcuts(game,Array.isArray(state.catalogCache)?state.catalogCache.find(g=>g.slug===game.slug):null));section.append(line);
+  }
+  document.getElementById("search-empty-hint")?.classList.add("hidden");
+}
+
+let extraTimer;
+function additionalHits(q){
+  clearTimeout(extraTimer);
+  const host=document.getElementById("pb-search-more");
+  if(!host)return;
+  host.replaceChildren();
+  if(q.length<2)return;
+  const id=lookup;
+  extraTimer=setTimeout(async()=>{
+    const user=state.accountState?.userId;
+    const [mods,events,friends]=await Promise.all([
+      cacheInvoke("mods",CACHE_TTL.mods,()=>window.playbound.getModsCatalog()).catch(()=>null),
+      cacheInvoke("events",CACHE_TTL.events,()=>window.playbound.getEvents()).catch(()=>null),
+      user?cacheInvoke("search-friends-"+user,60000,()=>window.playbound.getFriends()).catch(()=>null):null
+    ]);
+    if(id!==lookup||!host.isConnected||user!==state.accountState?.userId)return;
+    function group(name,items,select){
+      const hits=items.filter(item=>item.title?.toLowerCase().includes(q)).slice(0,6);
+      if(!hits.length)return;
+      document.getElementById("search-empty-hint")?.classList.add("hidden");
+      const heading=document.createElement("h3");heading.textContent=name;host.append(heading);
+      for(const hit of hits){
+        const b=document.createElement("button");b.className="btn-secondary";b.textContent=hit.title;
+        b.onclick=()=>select(hit);host.append(b);
+      }
+    }
+    group("Go to",Object.entries({settings:"Settings",friends:"Friends",multiplayer:"Multiplayer",servers:"Servers",myServers:"My servers",library:"Library",events:"Events",mods:"Mods"}).map(([slug,title])=>({slug,title})),g=>api.navigateTo(g.slug));
+    group("Friends",(friends?.friends||[]).map(f=>({title:f.username})),()=>api.navigateTo("friends"));
+    group("Events",filterRelatedByDiscovery(events?.events||[],e=>e.gameSlug),e=>api.openEventDetail(e.id,"search"));
+    group("Mods",filterRelatedByDiscovery(mods?.mods||[],m=>m.baseGameSlug),m=>api.openModDetail(m.slug,"search"));
+  },320);
+}

@@ -525,7 +525,7 @@ export default async function EditionPage({
           />
         )}
 
-        {tab === "achievements" && <GameActivity slug={game.slug} achievements />}
+        {tab === "achievements" && <GameActivity slug={game.slug} achievements steamAppId={edition.installConfig?.steam?.appId || edition.installConfig?.playbound_installer?.steamAppId} />}
 
         {tab === "news" && <NewsTab edition={edition} />}
 

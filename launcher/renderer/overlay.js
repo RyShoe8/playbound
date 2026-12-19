@@ -941,7 +941,7 @@ function libraryHtml() {
   const games = picker.library.filter((g) => !q || String(g.title || "").toLowerCase().includes(q));
   if (!games.length) return q ? `<p class="note">No matching library games.</p>` : `<p class="note">Your saved and installed games appear here.</p>`;
   return games
-    .map((g) => `<div class="binding"><span>${escapeHtml(g.title)}</span><button class="tab" ${g.playable ? "data-play" : "data-game-details"}="${escapeHtml(g.slug)}">${g.playable ? "Play" : "Details"}</button></div>`)
+    .map((g) => `<div class="binding">${g.coverImage?`<img class="pb-mini-cover" loading="lazy" src="${escapeHtml(g.coverImage)}" alt="">`:""}<span>${escapeHtml(g.title)}</span><button class="tab" ${g.playable ? "data-play" : "data-game-details"}="${escapeHtml(g.slug)}">${g.playable ? "Play" : "Details"}</button></div>`)
     .join("");
 }
 
@@ -1152,6 +1152,7 @@ function renderTabs() {
     <button class="tab ${["friends", "server"].includes(state.activeTab) ? "active" : ""}" data-tab="friends">Play</button>
     <button class="tab ${state.activeTab === "game" ? "active" : ""}" data-tab="game">Games</button>
     <button class="tab ${state.activeTab === "library" ? "active" : ""}" data-tab="library">Library</button>
+    <button class="tab" type="button" data-control-center>Quick</button>
   `;
   tabsEl.querySelectorAll("[data-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1371,7 +1372,7 @@ document.getElementById("close").addEventListener("click", () => {
  * fastest way out has to be the one every other overlay already taught them.
  */
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") void window.playbound?.hideOverlay();
+  if (event.key === "Escape" && !document.querySelector("dialog.xp[open]")) void window.playbound?.hideOverlay();
 });
 
 // Re-read on each open rather than polling: a hidden overlay asking the server

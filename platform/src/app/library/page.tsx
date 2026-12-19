@@ -43,12 +43,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ view?: string;game?:string }> }) {
   // Per-request by nature: live data, the signed-in viewer, or both.
   // Reads the database before it reads anything request-scoped, which
   // Cache Components will not allow during a prerender.
   await connection();
-  const ownedView = (await searchParams).view === "owned";
+  const {view,game:linkedGame}=await searchParams;
+  const personal=view==="favorites"||view==="collections"?view:undefined;
+  const ownedView=view==="owned";
   const session = await getServerSession(authOptions);
 
   if (!session?.user) {
@@ -111,7 +113,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         .sort({ updatedAt: -1 })
         .lean(),
       ImportedDeviceLibrary.find({ userId: session.user.id }).select("games mods").lean<typeof importedDevices>(),
-      ownedView ? OwnedStoreLibrary.find({ userId: session.user.id }).select("games -_id").lean<{ games: OwnedStoreGame[] }[]>() : [],
+      (ownedView||personal) ? OwnedStoreLibrary.find({ userId: session.user.id }).select("games -_id").lean<{ games: OwnedStoreGame[] }[]>() : [],
     ]);
     importedDevices = devices;
     ownedStoreGames = uniqueOwnedStoreGames(storeLibraries);
@@ -268,13 +270,14 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
    */
   const localSlugs = new Set(entries.filter(entry => entry.installed).map(entry => entry.gameSlug));
   const libraryGames = [...games].sort((a, b) => a.title.localeCompare(b.title));
-  const libraryOrphans = [...orphanEntries.filter(entry => !imported.has(entry.gameSlug)), ...importsWithArt, ...(ownedView ? storeOrphans : [])].sort((a, b) =>
+  const libraryOrphans = [...orphanEntries.filter(entry => !imported.has(entry.gameSlug)), ...importsWithArt, ...(ownedView||personal ? storeOrphans : [])].sort((a, b) =>
     String(a.gameSlug).localeCompare(String(b.gameSlug))
   );
 
   return (
     <div className="space-y-8 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <link rel="stylesheet" href="/library-owned/shelf.css" />
+      <div className="flex flex-wrap gap-2 items-center [&>div:first-child]:mr-auto">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">Library {installCounts && (
             <span className="inline-block align-middle text-sm font-medium tracking-normal text-muted-foreground">
@@ -282,7 +285,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             </span>
           )}</h1>
         </div>
-        {ownedView && <OwnedStoreImportButton />}
+        <details className="pb-add-menu"><summary>＋ Add games</summary><div><OwnedStoreImportButton />
         {viewerPlatform === "desktop" && <a className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-bold" href={launcherKnown || importedDevices.length ? "playbound://import-library" : downloadUrl}>
           {launcherKnown || importedDevices.length ? "Find installed games" : "Get launcher to import games"}
         </a>}
@@ -296,7 +299,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             <Plus className="mr-2 size-4" />
             Add Game
           </Link>
-        )}
+        )}</div></details>
       </div>
 
       {hiddenElsewhereCount > 0 && (
@@ -333,10 +336,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           </div>
         </div>
       ) : (
-        <LibraryGrid
-          games={ownedView ? libraryGames : libraryGames.filter(g => localSlugs.has(g.slug))}
+        <LibraryGrid key={[session.user.id,view,linkedGame].join("/")} linkedGame={linkedGame} scope={personal} owner={session.user.id}
+          games={personal?libraryGames:ownedView ? libraryGames.filter(g=>!localSlugs.has(g.slug)) : libraryGames.filter(g => localSlugs.has(g.slug))}
           entries={entries}
-          orphans={ownedView ? libraryOrphans : libraryOrphans.filter(e => e.installed || imported.has(e.gameSlug))}
+          orphans={personal?libraryOrphans:ownedView ? libraryOrphans.filter(e=>!e.installed&&!imported.has(e.gameSlug)) : libraryOrphans.filter(e => e.installed || imported.has(e.gameSlug))}
           modsByBase={modsByBase}
           editionsByGame={editionsByGame}
           savedEditionsByGame={savedEditionsByGame}

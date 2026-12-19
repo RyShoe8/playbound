@@ -16,7 +16,8 @@ import { NewWordmark } from "./NewWordmark";
 const links = [["/", "Home", "home"], ["/discover", "Games", "games"], ["/mods", "Mods", "mods"], ["/multiplayer", "Multiplayer", "multiplayer"], ["/events", "Events", "events"], ["/friends", "Friends", "friends"], ["/library", "Library", "library"], ["/deals", "Game deals", "deals"], ["/feedback", "Feedback", "feedback"]] as const;
 export function NewSiteShell() {
  const pathname = usePathname();
- const owned = useSearchParams().get("view") === "owned";
+ const scope=useSearchParams().get("view");
+ const owned=scope==="owned";
  const {data:session}=useSession();
  const name=session?.user?.username || session?.user?.name || "Your account";
  const initials=name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
@@ -25,7 +26,7 @@ export function NewSiteShell() {
  const mainLinks = links.map(([href,label,icon]) => {
    if (href === "/discover") return <div key={href}>{nav(href,label,icon)}{gamesOpen && <div className="pl-6">{nav("/editions","Editions","editions")}</div>}</div>;
    if (href === "/library" && pathname === href) return <div key={href}>{nav(href,label,icon,false)}
-     <div className="pl-6">{nav("/library","Installed","installed",!owned)}{nav("/library?view=owned","Owned","owned",owned)}</div>
+     <div className="pl-6">{nav("/library","Installed","installed",!owned&&scope!=="favorites"&&scope!=="collections")}{nav("/library?view=owned","Owned","owned",owned)}{nav("/library?view=favorites","Favorites","favorites",scope==="favorites")}{nav("/library?view=collections","Collections","collections",scope==="collections")}</div>
    </div>;
    return nav(href,label,icon);
  });
@@ -39,7 +40,7 @@ export function NewSiteShell() {
  <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{initials}</span><span>{name}<small>Profile & PC</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile">Account settings</Link><SignOutButton/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
  </aside>
  <header className="new-topbar">
- <details key={pathname + (owned ? "-owned" : "")} className="new-mobile-menu">
+ <details key={pathname + (scope||"")} className="new-mobile-menu">
  <summary aria-label="Open navigation menu"><NavIcon name="menu" size={22}/></summary>
  <div className="new-mobile-menu-panel">
  <NewWordmark />

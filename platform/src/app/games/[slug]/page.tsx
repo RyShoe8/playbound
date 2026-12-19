@@ -481,7 +481,7 @@ export async function GamePageFrame({
             <GuidesTabAsync gameSlug={game.slug} isSignedIn={signedIn} />
           </Suspense>
         )}
-        {tab === "achievements" && <GameActivity slug={game.slug} achievements />}
+        {tab === "achievements" && <GameActivity slug={game.slug} achievements steamAppId={game.steamAppId} />}
         {tab === "news" && (
           <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted/40" />}>
             <NewsTabAsync game={game} />

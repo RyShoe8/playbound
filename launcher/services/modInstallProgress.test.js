@@ -29,7 +29,7 @@ function queueContext(inner) {
   const context = {
     console, Promise, AbortController, Error, Date, String, Math,
     installQueue: [], toQueueSnapshot,
-    progress, inner,
+    progress, inner, experience:{holding:()=>false},
   };
   vm.createContext(context);
   vm.runInContext(`
@@ -39,6 +39,7 @@ function queueContext(inner) {
     const modQueueJobs = new Map();
     function getInstallQueueSnapshot() { return toQueueSnapshot({ activeTask: activeInstallTask, tasks: installQueue }); }
     function broadcastInstallQueue() {}
+    ${extract("waitBetweenInstalls")}
     async function placeModFilesInner(...args) { return inner(...args, { activeInstallTask, activeDownloadSignal }); }
     ${extract("sendProgress").replace("if (win && !win.isDestroyed()) {", "progress.push(enriched); if (false) {")}
     ${extract("placeModFiles")}
@@ -106,7 +107,7 @@ test("a download without Content-Length fills the bar from the expected size", a
     fs, fsp: fs.promises, path, Number, Math, String, URL, Error, console,
     createTransferMeter, writeDownloadBody,
     Date: { now: () => (now += 300) },
-    activeDownloadSignal: null, backgroundDownloadGate: null,
+    activeDownloadSignal: null, backgroundInstallActive:false, experience:{transfer:require("./transferPolicy").transfers(()=>({}))},
     assertDownloadUrl: (u) => u,
     sourceForgeRedirect: async () => null,
     sendProgress: (p) => progress.push(p),
@@ -119,7 +120,7 @@ test("a download without Content-Length fills the bar from the expected size", a
     }),
   };
   vm.createContext(context);
-  vm.runInContext(`${extract("downloadTo")}; this.downloadTo = downloadTo;`, context);
+  vm.runInContext(`${extract("backgroundDownloadGate")}; ${extract("downloadTo")}; this.downloadTo = downloadTo;`, context);
   await context.downloadTo("https://example.test/mod.zip", path.join(dir, "mod.zip"), 1, null, 4000);
   const ticks = progress.filter((p) => p.phase === "downloading");
   assert.equal(ticks[0].total, 4000, "the bar has a size from the start");

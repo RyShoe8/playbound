@@ -71,7 +71,7 @@ test("actual tracked spawn awaits capture with resolved executable/args/cwd and 
 
 test("actual exit callback forwards tracked edition and controller instead of recapturing summary", () => {
   const calls = [];
-  const context = { require: () => ({ restore() {} }), lastCropRect: null, cropMeasuredForSlug: null, cropMeasurePromise: null, lastGameMonitor: null,
+  const context = { experience: {end(slug){assert.equal(slug,"game");}}, require: () => ({ restore() {} }), lastCropRect: null, cropMeasuredForSlug: null, cropMeasurePromise: null, lastGameMonitor: null,
     stopCropTracking() {}, telemetry: { editionExited() {} }, editionInfoFor: () => ({}),
     snapshotSavesAfterPlay: (...args) => calls.push(args), saveOperations: {}, reportSaveOperation() {},
     deviceControllerStorage: { onGameExited() {} }, app: { getPath: () => "synthetic" },

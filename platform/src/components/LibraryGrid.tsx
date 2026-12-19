@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import {createShelf} from "../../public/library-owned/sync.mjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Download, ExternalLink, FolderOpen, LibraryBig, Play, Trash2, UserPlus, Users } from "lucide-react";
@@ -100,44 +101,6 @@ function useExpandedEditions(slug: string) {
   }
 
   return [open, toggle] as const;
-}
-
-/**
- * Two columns that scroll past each other, rather than a grid.
- *
- * A CSS grid aligns rows, so the taller of two side-by-side cards sets the
- * height of both: opening one game's editions pushed the game beside it down
- * and left a gap under it. Each column is its own stack, so opening a card only
- * moves what is below it in that column. The launcher's library does the same
- * and carries the same note.
- *
- * Round-robin rather than first-half/second-half, because it preserves the
- * left-to-right reading order the grid had — splitting in halves would move
- * every card somewhere else the first time this shipped.
- */
-const TWO_COLUMN_QUERY = "(min-width: 1024px)";
-
-function useColumnCount(): number {
-  // One on the server and on first paint. Anything else would have to guess a
-  // viewport width during SSR and be wrong for half of them.
-  const [count, setCount] = useState(1);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia(TWO_COLUMN_QUERY);
-    const apply = () => setCount(mq.matches ? 2 : 1);
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, []);
-
-  return count;
-}
-
-function distribute<T>(items: T[], columns: number): T[][] {
-  const out: T[][] = Array.from({ length: columns }, () => []);
-  items.forEach((item, i) => out[i % columns].push(item));
-  return out;
 }
 
 const subscribeMobileOs = () => () => {};
@@ -479,6 +442,7 @@ function DesktopInstalledActions({
         <JoinMultiplayerButton slug={slug} title={title} className={chip} />
       ) : null}
       {canStartParty ? <LibraryStartPartyButton slug={slug} className={chip} /> : null}
+      <details className="basis-full"><summary className="cursor-pointer py-2 text-sm font-semibold">Manage installation</summary><div className="flex flex-wrap gap-2">
       <a
         href={launcherOpenFolderUrl(slug)}
         className={cn(chip, "bg-secondary text-secondary-foreground hover:bg-secondary/70")}
@@ -492,6 +456,7 @@ function DesktopInstalledActions({
         onGone={() => setHidden(true)}
         className={cn(chip, "bg-secondary text-secondary-foreground hover:bg-secondary/70")}
       />
+      </div></details>
     </div>
   );
 }
@@ -959,6 +924,7 @@ function DesktopLibraryRow({
 }
 
 export function LibraryGrid({
+  owner,scope,linkedGame,
   games,
   entries,
   orphans,
@@ -967,6 +933,9 @@ export function LibraryGrid({
   savedEditionsByGame = {},
   launcherKnown = false,
 }: {
+  linkedGame?:string;
+  scope?:"favorites"|"collections";
+  owner:string;
   games: Game[];
   entries: LibraryEntryMeta[];
   orphans: LibraryOrphan[];
@@ -983,6 +952,92 @@ export function LibraryGrid({
   const [source, setSource] = useState("");
   const [genre, setGenre] = useState("");
   const [page, setPage] = useState(0);
+  type Mark = {star?:boolean;folder?:string};
+  const storageKey="pb-shelf-"+owner;
+  const [marks,setMarks]=useState<Record<string,Mark>>({});
+  const [layout,setDensity]=useState<string|null>(null);
+  const [direction,setReverse]=useState<boolean|null>(null);
+  const savedDensity=useSyncExternalStore(subscribeMobileOs,()=>{try{return localStorage.getItem("pb-density")||"covers";}catch{return "covers";}},()=>"covers");
+  const savedReverse=useSyncExternalStore(subscribeMobileOs,()=>{try{return localStorage.getItem("pb-sort")==="reverse";}catch{return false;}},()=>false);
+  const density=layout??savedDensity;
+  const reverse=direction??savedReverse;
+  const [group,setGroup]=useState("");
+  const [playing,setPlaying]=useState(new Map<string,string>());
+  const [friendHint,setFriendHint]=useState("");
+  useEffect(()=>{
+    if(group!=="friends")return;
+    const controller=new AbortController();
+    fetch("/api/friends/availability",{signal:controller.signal,cache:"no-store"}).then(async res=>{
+      if(!res.ok)throw Error();
+      const data=await res.json() as {friends:{username:string;online:boolean;playing?:{slug:string}}[]};
+      if(!controller.signal.aborted){
+        const matches=new Map<string,string>();
+        for(const f of data.friends)if(f.online&&f.playing)matches.set(f.playing.slug,f.username);
+        setPlaying(matches);setFriendHint("");
+      }
+    }).catch(()=>{if(!controller.signal.aborted)setFriendHint("Friends unavailable. Try again later.");});
+    return ()=>controller.abort();
+  },[group,owner]);
+  const [folder,setFolder]=useState("");
+  const [selected,selectGame]=useState(()=>linkedGame&&(games.some(g=>g.slug===linkedGame)||orphans.some(o=>o.gameSlug===linkedGame))?linkedGame:"");
+  const [feedback,setFeedback]=useState("");
+  const [draftFolder,setDraftFolder]=useState<string|null>(null);
+  const [quickParty,setQuickParty]=useState(false);
+  const inParty=usePartyStore(s=>Boolean(s.activeParty));
+  const origin=useRef<HTMLButtonElement|null>(null);
+  const top=useRef<HTMLButtonElement|null>(null);
+  const sync=useRef<ReturnType<typeof createShelf>|null>(null);
+  useEffect(()=>{
+    const shelf=createShelf({
+      owner,storage:window.localStorage,legacyKey:storageKey,
+      request:async (body?:unknown)=>{
+        const res=await fetch("/api/library/shelf",{
+          method:body?"POST":"GET",cache:"no-store",signal:AbortSignal.timeout(12000),
+          headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined
+        });
+        if(!res.ok)throw Error("Sync unavailable");
+        return res.json();
+      },
+      notify:(next:Record<string,Mark>,status:string)=>{setMarks(next);setFeedback(status);}
+    });
+    sync.current=shelf;
+    shelf.loadLocal();
+    const refresh=()=>{void shelf.refresh(false);};
+    refresh();
+    window.addEventListener("online",refresh);
+    window.addEventListener("focus",refresh);
+    return ()=>{shelf.stop();sync.current=null;window.removeEventListener("online",refresh);window.removeEventListener("focus",refresh);};
+  },[storageKey,owner]);
+  function saveMark(slug:string,patch:Mark){
+    void sync.current?.edit(slug,patch);
+  }
+  function closeGame(){
+    setDraftFolder(null);setPage(current);selectGame("");setQuickParty(false);setFeedback("");
+    requestAnimationFrame(()=>{const el=origin.current?.isConnected?origin.current:document.getElementById("library-results");el?.focus({preventScroll:true});el?.scrollIntoView({block:"nearest"});});
+  }
+  const folders=[...new Set(Object.values(marks).map(m=>m?.folder).filter((n):n is string=>!!n))].sort();
+  const catalog=new Map(games.map(g=>[g.slug,g]));
+  const imports=new Map(orphans.map(e=>[e.gameSlug,e]));
+  function partyFor(slug:string){
+    const game=catalog.get(slug);
+    return game?gameSupportsParty(game,editionsByGame[slug]||[]):Boolean(imports.get(slug)?.imported&&!imports.get(slug)?.store);
+  }
+  function include(slug:string){
+    if(selected===slug)return true;
+    if(scope==="favorites"&&!marks[slug]?.star||scope==="collections"&&!marks[slug]?.folder)return false;
+    if(folder&&folder!==marks[slug]?.folder)return false;
+    const game=catalog.get(slug);
+    switch(group){
+      case "party":return partyFor(slug);
+      case "friends":return playing.has(slug);
+      case "server":return game&&hasServerBrowser(game);
+      case "star":return marks[slug]?.star;
+      case "mods":return !!modsByBase[slug]?.length;
+      case "pad":return game&&supportsController(game);
+      case "editions":return !!editionsByGame[slug]?.length;
+      default:return true;
+    }
+  }
   const genreOptions = [...new Set([
     ...games.flatMap(game => game.genres.map(value => value.trim())),
     ...orphans.map(entry => entry.genre?.trim() || ""),
@@ -995,21 +1050,16 @@ export function LibraryGrid({
   const ordered = [
     ...matchingGames.map(game => ({ slug: game.slug, title: game.title })),
     ...matchingOrphans.map(entry => ({ slug: entry.gameSlug, title: entry.title || entry.gameSlug.replaceAll("-", " ") })),
-  ].sort((a,b) => a.title.localeCompare(b.title));
+  ].filter(item=>include(item.slug)).sort((a,b) => a.title.localeCompare(b.title));
+  if(reverse)ordered.reverse();
   const pages = Math.max(1, Math.ceil(ordered.length / 60));
-  const current = Math.min(page, pages - 1);
+  const selectedIndex=selected?ordered.findIndex(item=>item.slug===selected):-1;
+  const current = selectedIndex>=0?Math.floor(selectedIndex/60):Math.min(page,pages-1);
   const rank = new Map(ordered.slice(current * 60, current * 60 + 60).map((entry, index) => [entry.slug, index]));
   const visibleGames = matchingGames.filter(game => rank.has(game.slug)).sort((a,b) => rank.get(a.slug)! - rank.get(b.slug)!);
   const visibleOrphans = matchingOrphans.filter(entry => rank.has(entry.gameSlug)).sort((a,b) => rank.get(a.gameSlug)! - rank.get(b.gameSlug)!);
-  const emptyFiltered = mode === "compatible" && !source && !genre && ordered.length === 0;
+  const emptyFiltered = mode === "compatible" && !source && !genre && !group && !folder && ordered.length === 0;
 
-  const columnCount = useColumnCount();
-
-  /*
-   * One ordered list, built once, then dealt into columns. Games first and
-   * orphans after, which is the order the grid showed them in — the layout
-   * changed, the reading order did not.
-   */
   const desktopCards: { key: string; node: React.ReactNode }[] = [
     ...visibleGames.map((game) => ({
       key: game.slug,
@@ -1074,8 +1124,17 @@ export function LibraryGrid({
 
   return (
     <LauncherKnownProvider value={launcherKnown}>
-    <div className="space-y-4">
-      <div id="library-results" tabIndex={-1} aria-label="Library results" className="flex flex-wrap items-center gap-2">
+    <div className="space-y-4 pb-shelf">
+      <div id="library-results" hidden={selectedIndex>=0} tabIndex={-1} aria-label="Library results" className="pb-tools" style={selectedIndex>=0?{display:"none"}:undefined}>
+        <select aria-label="Show games" value={group} onChange={e=>{setGroup(e.target.value);setFriendHint(e.target.value==="friends"?"Checking friends…":"");setPlaying(new Map());setPage(0);}}>
+          <option value="">All games</option><option value="party">Play together</option><option value="star">Favorites</option><option value="friends">Friends playing</option><option value="server">Server browser</option><option value="mods">With mods</option><option value="pad">Controller</option><option value="editions">With editions</option>
+        </select>
+        <select aria-label="Collections" value={folder} onChange={e=>{setFolder(e.target.value);setPage(0);}}>
+          <option value="">Collections</option>{[...new Set([...folders,...(folder?[folder]:[])])].map(f=><option key={f}>{f}</option>)}
+        </select>
+        <select aria-label="Library layout" value={density} onChange={e=>{setDensity(e.target.value);try{localStorage.setItem("pb-density",e.target.value);}catch{ /* Session only */ }}}>
+          <option value="covers">Covers</option><option value="compact">Compact</option><option value="list">List</option>
+        </select>
         <select aria-label="Library source" className="rounded-lg border border-border bg-card p-2" value={source} onChange={event => { setSource(event.target.value); setPage(0); }}>
           <option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>
           {["Steam","GOG","Epic","Xbox","Flatpak"].map(store => <option key={store} value={`custom-${store.toLowerCase()}-`}>{store}</option>)}
@@ -1084,9 +1143,12 @@ export function LibraryGrid({
           <option value="">All genres</option>
           {genreOptions.map(name => <option key={name} value={name}>{name}</option>)}
         </select>
+        <button aria-label="Reverse alphabetical order" aria-pressed={reverse} onClick={()=>{setReverse(!reverse);setPage(0);try{localStorage.setItem("pb-sort",reverse?"forward":"reverse");}catch{/* Session only */}}}>{reverse?"Z–A":"A–Z"}</button>
       </div>
 
-      {!ordered.length && (source || genre) && <p>No games match these filters.</p>}
+      {!ordered.length&&!source&&!genre&&!folder&&!group&&<p>{scope==="favorites"?"Open a game and choose ☆ Favorite to pin it here.":scope==="collections"?"Save a collection name on a game to group it here.":"No games in this view."}</p>}
+      {group==="friends"&&friendHint&&<p role="status">{friendHint}</p>}
+      {!(group==="friends"&&friendHint)&&!ordered.length && (source || genre || group || folder) && <p>No games match these filters. <button onClick={()=>{setSource("");setGenre("");setGroup("");setFolder("");setPage(0);}}>Clear filters</button></p>}
       {emptyFiltered ? (
         <div className="rounded-xl border border-border bg-card px-4 py-8 text-center">
           <p className="text-sm text-muted-foreground">
@@ -1109,29 +1171,58 @@ export function LibraryGrid({
           </div>
         </div>
       ) : (
-        <>
-          {/* Mobile list */}
-          <div className="space-y-3 sm:hidden">
-            {[
-              ...visibleGames.map(game => ({slug:game.slug, row:<MobileLibraryRow key={game.slug} game={game} meta={bySlug.get(game.slug)} mods={modsByBase[game.slug] || []} />})),
-              ...visibleOrphans.map(entry => ({slug:entry.gameSlug, row:<MobileOrphanRow key={entry.gameSlug} entry={entry} mods={modsByBase[entry.gameSlug] || []} />})),
-            ].sort((a,b) => rank.get(a.slug)! - rank.get(b.slug)!).map(item => item.row)}
-          </div>
-
-          {/*
-            * Desktop / tablet: independent columns, not a grid. See
-            * useColumnCount for why the row alignment had to go.
-            */}
-          <div className="hidden gap-4 sm:flex sm:flex-col lg:flex-row lg:items-start">
-            {distribute(desktopCards, columnCount).map((column, i) => (
-              <div key={i} className="flex min-w-0 flex-1 flex-col gap-4">
-                {column.map((card) => card.node)}
-              </div>
-            ))}
-          </div>
-        </>
+        <div className="pb-covers" data-density={density}>
+          {desktopCards.map(({key:slug,node})=>{
+            const game=catalog.get(slug),entry=imports.get(slug);
+            const meta=bySlug.get(slug)||entry;
+            const title=game?.title||entry?.title||slug.replaceAll("-"," ");
+            const party=partyFor(slug);
+            const mark=marks[slug];
+            const editions=editionsByGame[slug]||[];
+            const current=selected===slug;
+            const play=meta?.installed&&showLauncherActions&&editions.length<2&&(!entry||entry.imported);
+            return <div key={slug} className={"pb-cell"+(current?" pb-current":"")} onKeyDown={e=>{
+              if(current&&e.key==="Escape"&&!e.defaultPrevented&&!document.querySelector("dialog[open],[role=dialog]"))closeGame();
+            }}>
+              <button type="button" className="pb-face" title={title} onClick={e=>{
+                origin.current=e.currentTarget;selectGame(slug);
+                requestAnimationFrame(()=>{top.current?.focus({preventScroll:true});top.current?.scrollIntoView({block:"center"});});
+              }}>
+                <span className="pb-art">{game?<GameArt game={game} showTitle={false} className="size-full"/>:entry?<ImportedCover entry={entry} title={title}/>:title[0]}</span>
+                <strong>{mark?.star?"★ ":""}{title}</strong>
+                <small data-social={party}>{group==="friends"&&playing.has(slug)?playing.get(slug)+" is playing":party?"Play together":entry?.store||(!meta?.installed?"In library":game?.genres[0]||"Installed")}</small>
+              </button>
+              {!current&&<div className="pb-fast">
+                {play&&<LibraryLauncherAction href={launcherPlayUrl(slug,bySlug.get(slug)?.editionSlug||undefined)} label="Play" className=""/>}
+                {party&&editions.length<2&&inParty&&<Link href="/friends">View party</Link>}
+                {party&&!inParty&&editions.length<2&&<button onClick={e=>{origin.current=e.currentTarget.closest(".pb-cell")!.querySelector("button");setQuickParty(true);selectGame(slug);requestAnimationFrame(()=>top.current?.focus());}}>Party</button>}
+              </div>}
+              {current&&<>
+                {(game?.screenshots?.[0]||game?.coverImage||entry?.coverImage)&&<img className="pb-backdrop" src={game?.screenshots?.[0]||game?.coverImage||entry?.coverImage||undefined} alt=""/>}
+                <div className="pb-hubbar">
+                  <button ref={top} onClick={closeGame}>← Library</button>
+                  <button aria-pressed={!!mark?.star} onClick={()=>saveMark(slug,{star:!mark?.star})}>{mark?.star?"★":"☆"} Favorite</button>
+                  <form className="flex gap-2 flex-wrap" onSubmit={e=>{e.preventDefault();saveMark(slug,{folder:String(new FormData(e.currentTarget).get("folder")||"").trim()});setDraftFolder(null);}}>
+                    <input name="folder" placeholder="Collection" aria-label="Collection name" maxLength={36} list="pb-folders" value={draftFolder??mark?.folder??""} onChange={e=>setDraftFolder(e.target.value)}/>
+                    <datalist id="pb-folders">{folders.map(n=><option key={n} value={n}/>)}</datalist>
+                    <button>Save</button>
+                  </form>
+                  <span role="status">{feedback}</span>
+                </div>
+                {quickParty&&!inParty&&<CreatePartyPanel importedSlug={entry?.gameSlug&&/^custom-(steam|epic|gog|flatpak|xbox)-/.test(entry.gameSlug)?entry.gameSlug:undefined} initialName={entry?.title} gameSlug={game?.slug} editionSlug={bySlug.get(slug)?.editionSlug||undefined} onCreated={()=>setQuickParty(false)}/>}
+                <div className="sm:hidden">{game?<MobileLibraryRow game={game} meta={bySlug.get(slug)} mods={modsByBase[slug]||[]} editions={editions}/>:entry?<MobileOrphanRow entry={entry} mods={modsByBase[slug]||[]}/>:null}</div>
+                <div className="hidden sm:block">{node}</div>
+                {game&&<nav aria-label="Game hub" className="pb-hub-links"><Link href={"/games/"+slug}>Game overview →</Link>
+                  {game.controls?.schemes?.length?<Link href={"/games/"+slug+"?tab=controls"}>Controls</Link>:null}
+                  {!!modsByBase[slug]?.length&&<Link href={"/games/"+slug+"?tab=mods"}>Mods</Link>}
+                  {(game.screenshots?.length||game.videos?.length)?<Link href={"/games/"+slug+"?tab=media"}>Media</Link>:null}
+                  {editions.filter(ed=>ed.href).map(ed=><Link key={ed.slug} href={ed.href!}>{ed.name} →</Link>)}</nav>}
+              </>}
+            </div>;
+          })}
+        </div>
       )}
-      {pages > 1 && (
+      {selectedIndex<0 && pages > 1 && (
         <nav aria-label="Library pages" className="mt-6 flex items-center justify-between gap-2 border-t border-border pt-4">
           <button className="min-h-11 rounded-lg border border-border bg-secondary px-3 font-semibold disabled:opacity-45" disabled={!current} onClick={() => { setPage(current - 1); document.getElementById("library-results")?.focus(); }}>Previous</button>
           <span aria-live="polite" className="text-center text-sm tabular-nums">Page {current + 1} of {pages}</span>

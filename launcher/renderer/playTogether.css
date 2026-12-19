@@ -95,3 +95,9 @@
 .pt-panel .play-time { display:inline-block; font-size:.76rem; color:#7dd3fc; white-space:nowrap; margin-inline-start:.3rem; }
 .pt-panel .play-recent ul { list-style:none; display:flex; flex-wrap:wrap; gap:.3rem; margin:.35rem 0 0; padding:0; }
 .pt-panel .play-recent li { border:1px solid var(--pt-border, #ffffff24); border-radius:.4rem; padding:.15rem .45rem; font-size:.8rem; overflow-wrap:anywhere; }
+
+.pt-panel .pt-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pt-panel .pt-actions .pt-button{height:auto;min-height:40px;white-space:normal;justify-content:center;line-height:1.25;padding:8px 6px}
+.pt-panel .pt-actions [data-action=free]{order:-1;grid-column:1/-1}
+.pt-panel .pt-actions:has([data-action=plan]) [data-action=plan],.pt-panel .pt-actions [data-action=manage-server]{grid-column:1/-1}
+.pt-panel .pt-actions [data-action=launch-server]:last-child{grid-column:auto}

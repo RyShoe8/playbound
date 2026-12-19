@@ -1,4 +1,5 @@
 "use client";
+import {useShareActivity} from "./HomeActivity";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { type Availability } from "@/lib/friends/availability";
@@ -18,7 +19,9 @@ const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numer
 const step = 15 * 60000;
 
 export function HomePlayTogether({ games }: { games: MatchGame[] }) {
+  const share=useShareActivity();
   const [snapshot, setSnapshot] = useState<Snapshot>();
+  useEffect(()=>{if(snapshot)share(snapshot);},[snapshot,share]);
   const [partyId, setPartyId] = useState("");
   const [now, setNow] = useState(0);
   const [when, setWhen] = useState(0);
@@ -142,7 +145,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
     {when > 0 && plans[when] ? <Link href={`/events/${plans[when]}`}>Open scheduled party →</Link> : null}
     <section className="play-group">
     <h3>Next available</h3>
-    {matches.slice(0,3).map(({friend,game,at:t,installed}, index)=><div className="play-match" key={friend.id}><button onClick={()=>pick(friend.id)}><strong>{friend.username}</strong> <span className="play-time">{t===now?"Free now":clock(t)}</span><small>{game.title} · {installed?"Both installed":"Free download"}</small></button>{index===0 && <button className={style} disabled={busy || sent.includes(friend.id+":"+(t>now?t:0))} onClick={()=>void run(()=>invite(friend,t,game.slug))}>{sent.includes(friend.id+":"+(t>now?t:0))?"Invited":"Invite"}</button>}</div>)}
+    {matches.slice(0,3).map(({friend,game,at:t,installed})=><div className="play-match" key={friend.id}><button onClick={()=>pick(friend.id)}><strong>{friend.username}</strong> <span className="play-time">{t===now?"Free now":clock(t)}</span><small>{game.title} · {installed?"Both installed":"Free download"}</small></button>{friend.id && <button className={style} disabled={busy || sent.includes(friend.id+":"+(t>now?t:0))} onClick={()=>void run(()=>invite(friend,t,game.slug))}>{sent.includes(friend.id+":"+(t>now?t:0))?"Invited":"Invite"}</button>}</div>)}
     {snapshot && !matches.length && <p>No matching players in the next six hours.</p>}
     </section>
     <section className="play-group">

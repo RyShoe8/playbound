@@ -164,6 +164,29 @@ if (process.env.PLAYBOUND_SMOKE_IMPORT) {
   for (const name of Object.keys(native)) native[name] = async () => [];
   require('../../services/main/gameFixes').listUninstallRegistryDump = async () => [];
 }
+if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
+ const games=["xonotic","supertux","warzone-2100","endless-sky","naev","shattered-pixel-dungeon","battle-for-wesnoth","supertuxkart","zero-k","openttd","mindustry","0ad"].map((slug,i)=>({
+   ...fixture,slug,title:slug.split("-").map(p=>p[0].toUpperCase()+p.slice(1)).join(" "),installed:true,exe:"fixture.exe",dir:root,
+   features:["Online Multiplayer"],hasServerBrowser:true,lastPlayed:new Date(Date.now()-86400000*i).toISOString(),
+   coverImage:require("node:url").pathToFileURL(path.resolve(__dirname,"../../../platform/public/games",slug,"cover.webp")).href
+ }));
+ handlers["get-installed"]=handlers["get-catalog"]=()=>games;
+ const availability=handlers["get-play-availability"];
+ handlers["get-play-availability"]=()=>{
+   const data=availability();
+   data.friends[0].playing={slug:"xonotic",title:"Xonotic"};
+   data.friends[0].sharedGames=[{slug:"openttd"}];
+   data.recentGames=["Mindustry"];
+   return data;
+ };
+ const marks=new Map([["xonotic",{slug:"xonotic",folder:"Co-op"}]]);
+ handlers["library-shelf"]=(_event,body)=>{
+   if(!body)return {owner:account.userId,items:[...marks.values()]};
+   if(body.owner!==account.userId)throw Error("Unexpected account");
+   for(const item of body.changes)marks.set(item.slug,{...marks.get(item.slug),...item});
+   return {owner:account.userId,saved:true};
+ };
+}
 const handle = ipcMain.handle.bind(ipcMain);
 if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   handlers['get-hardware-defaults'] = () => ({ profiles: ['Balanced'] });
@@ -172,6 +195,6 @@ if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   handlers['set-graphics-enhancement'] = (_event, _slug, _edition, value) => ({ enabled: (enabled = value) });
 }
 ipcMain.handle = (name, listener) => handle(name, name === 'get-bootstrap-state'
-  ? async (...args) => ({ ...await listener(...args), catalog: [detail()], account, recent: [] })
+  ? async (...args) => ({ ...await listener(...args), catalog: process.env.PLAYBOUND_SMOKE_SHELF==="1"?handlers["get-catalog"]():[detail()], account, recent: [] })
   : handlers[name] || listener);
 require('../../bootstrap');

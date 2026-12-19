@@ -24,7 +24,7 @@ const net = require("net");
  * Only runs on Windows, only when Steam is installed, and only when the
  * process is not already running (checked by trying to open the Steam IPC pipe).
  */
-async function ensureSteamRunning() {
+async function ensureSteamRunning(quiet = false) {
   if (process.platform !== "win32") return;
   const base = steamBaseDir();
   if (!base) return;
@@ -50,7 +50,9 @@ async function ensureSteamRunning() {
 
   // Steam is not running — launch it and wait for it to be ready.
   try {
-    spawn(steamExe, [], { detached: true, stdio: "ignore" }).unref();
+    const child = spawn(steamExe, quiet ? ["-silent"] : [], { detached: true, stdio: "ignore" });
+    child.on("error", err => console.warn("[steam] Startup failed",err.message));
+    child.unref();
     console.log("[steam] Launched steam.exe to handle upcoming deep link");
   } catch (err) {
     console.warn("[steam] Could not launch steam.exe:", err?.message || err);

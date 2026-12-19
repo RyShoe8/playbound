@@ -179,7 +179,55 @@ function Rows({ rows }: { rows: string[][] }) {
   );
 }
 
-export function GameActivity({ slug, achievements = false }: { slug: string; achievements?: boolean }) {
+type SteamAward = {name:string;earned:boolean;time:number};
+
+function SteamProgress({ appId }: { appId:string }) {
+  const [awards,setAwards]=useState<SteamAward[]>();
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [limit,setLimit]=useState(12);
+  const earned=awards?.filter(a=>a.earned).length??0;
+  return <section className="my-5 space-y-3 rounded-2xl border border-border bg-card p-5">
+    <h2 className="font-semibold">Steam achievements</h2>
+    <p className="text-sm text-muted-foreground">Check a public Steam profile for this game. This lookup stays separate from PlayBound awards.</p>
+    <form className="flex flex-wrap gap-2" onSubmit={async e=>{
+      e.preventDefault();
+      if(busy)return;
+      const steamId=new FormData(e.currentTarget).get("steamId");
+      setBusy(true);setAwards(undefined);setError("");setLimit(12);
+      try {
+        const response=await fetch("/api/library/steam-achievements",{
+          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({appId,steamId}),
+        });
+        const data=await response.json();
+        if(!response.ok || !Array.isArray(data.awards))throw Error(data.error||"No progress available.");
+        setAwards((data.awards as SteamAward[]).sort((a,b)=>Number(b.earned)-Number(a.earned)||b.time-a.time));
+      }catch(err){setError(err instanceof Error?err.message:"Steam progress unavailable.");}
+      finally{setBusy(false);}
+    }}>
+      <input type="text" required pattern="[0-9]{17}" inputMode="numeric" name="steamId" autoComplete="off" disabled={busy}
+        aria-label="Public SteamID64" placeholder="17-digit SteamID64" maxLength={17}
+        className="min-w-0 flex-auto rounded-lg border border-border bg-background px-3 py-2 text-sm"/>
+      <button type="submit" disabled={busy} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+        {busy?"Checking…":"Check progress"}
+      </button>
+    </form>
+    {error&&<p role="alert" className="text-sm text-amber-500">{error}</p>}
+    {awards&&<>
+      <p role="status" className="text-sm">{earned} / {awards.length} unlocked</p>
+      {awards.length>0&&<progress aria-label="Steam achievements" value={earned} max={awards.length} className="block h-2 w-full"/>}
+      <ul className="divide-y divide-border">
+        {awards.slice(0,limit).map((a,index)=><li key={index} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+          <span>{a.name}</span><span className={a.earned?"text-primary":"text-muted-foreground"}>
+            {a.earned?(a.time?new Date(a.time*1000).toLocaleDateString():"Unlocked"):"Locked"}</span>
+        </li>)}
+      </ul>
+      {awards.length>limit&&<button className="text-sm font-semibold text-primary" onClick={()=>setLimit(limit+24)}>Show more</button>}
+    </>}
+  </section>;
+}
+
+export function GameActivity({ slug, achievements = false, steamAppId }: { slug: string; achievements?: boolean; steamAppId?: string | null }) {
   const [result, setResult] = useState<{ slug: string; data: ActivityPanel | null }>();
   useEffect(() => {
     const controller = new AbortController();
@@ -215,7 +263,7 @@ export function GameActivity({ slug, achievements = false }: { slug: string; ach
       max={badges.length}
     />
   );
-  if (achievements) return <Achievements data={data} />;
+  if (achievements) return <><Achievements data={data} />{personal && steamAppId && /^[1-9]\d{0,9}$/.test(steamAppId) && <SteamProgress key={steamAppId} appId={steamAppId}/>}</>;
   return (
     <section className="rounded-xl border border-border bg-card p-4">
       <h2 className="text-sm font-bold tracking-wide uppercase">Last 30 days</h2>

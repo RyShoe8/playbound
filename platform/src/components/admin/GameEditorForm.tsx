@@ -713,7 +713,7 @@ export function GameEditorForm({
         setIsCustomDev(false);
         setCustomDevName("");
       }
-      router.push("/admin/games");
+      router.push(mode === "create" && data?.slug ? "/admin/games/" + encodeURIComponent(data.slug) + "/status" : "/admin/games");
       router.refresh();
     } catch {
       setForcePublishNext(false);

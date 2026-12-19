@@ -985,6 +985,10 @@ export function renderQueuePopoverContent() {
   }
 
   let html = "";
+  function cover(slug){
+    const src=Array.isArray(state.catalogCache)&&state.catalogCache.find(g=>g.slug===slug)?.coverImage;
+    return src?'<img alt="" class="pb-queue-cover" src="'+escapeHtml(resizedImageUrl(src,128))+'">':"";
+  }
   if (active) {
     const pct = active.pct != null ? active.pct : (active.total && active.received ? Math.round((active.received / active.total) * 100) : 0);
     const rateStr = active.phase === "downloading" ? fmtRate(active.bytesPerSecond) : "";
@@ -1014,7 +1018,7 @@ export function renderQueuePopoverContent() {
       <div class="queue-section-label">Currently Installing</div>
       <div class="queue-active-card">
         <div class="queue-card-header">
-          <span class="queue-card-title">${escapeHtml(active.title || active.slug)}</span>
+          ${cover(active.slug)}<span class="queue-card-title">${escapeHtml(active.title || active.slug)}</span>
           ${active.editionSlug ? `<span class="chip" style="font-size:10px">${escapeHtml(active.editionSlug)}</span>` : ""}
         </div>
         <div class="queue-progress-bar-wrap">
@@ -1038,7 +1042,7 @@ export function renderQueuePopoverContent() {
       html += `
         <div class="queue-item-row">
           <div class="queue-item-left">
-            <span class="queue-pos-badge">#${idx + 1}</span>
+            ${cover(item.slug)}<span class="queue-pos-badge">#${idx + 1}</span>
             <span class="queue-item-title">${escapeHtml(item.title || item.slug)}</span>
           </div>
           <div class="queue-item-actions">
@@ -1067,7 +1071,9 @@ export function toggleQueuePopover() {
 }
 
 export function applyAccountToSidebar(acc) {
+  const oldAccount=state.accountState?.userId;
   state.accountState = acc || { connected: false };
+  if(oldAccount!==state.accountState.userId)api.changeShelfOwner?.();
   api.syncHomeAccount?.();
   const accountName = document.getElementById("site-account-name");
   const accountAvatar = document.getElementById("site-account-avatar");

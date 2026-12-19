@@ -71,6 +71,7 @@ async function renderSettingsView() {
 
   container.innerHTML = `
     <h1 class="view-title">Settings</h1>
+    <button type="button" data-control-center>Control Center · Launch, downloads &amp; TV Mode</button>
     <p class="view-sub">Manage launcher preferences and site connection.</p>
 
     <div class="settings-group">

@@ -41,7 +41,8 @@ test("jump-to-game search ignores case, spaces and punctuation", () => {
   assert.deepEqual(filterLibraryRows(games, { query: "" }).length, 3);
 });
 
-test("library toolbar has a jump-to-game box wired into the list filter", () => {
-  assert.ok(source.includes('id="library-search"'));
-  assert.ok(source.includes('querySelector("#library-search")'));
+test("library uses global search and a dedicated multiplayer filter",()=>{
+  assert.ok(!source.includes('id="library-search"'));
+  assert.ok(source.includes('#global-search-input'));
+  assert.ok(source.includes('value="party"'));
 });

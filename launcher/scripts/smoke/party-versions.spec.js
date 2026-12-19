@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 for (const mode of ['matched', 'still-different', 'sync-failed']) {
-  test(`party version update refreshes the real panel: ${mode}`, async () => {
+  test(`party version update refreshes the real panel: ${mode}`, async ({},testInfo) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-party-versions-'));
     let application;
     try {
@@ -20,6 +20,12 @@ for (const mode of ['matched', 'still-different', 'sync-failed']) {
       const versions = page.locator('.party-sync-versions');
       await expect(versions).toContainText('Fixture Mod 1.0 (host 2.0)');
       await expect(page.locator('.party-sync-ready')).toHaveCount(0);
+      if(mode==="matched"){
+        await page.locator(".pb-lobby-jump [data-jump=party-members]").click();
+        await expect(page.locator(".party-members")).toBeFocused();
+        await page.locator(".pb-party-summary").evaluate(el=>el.scrollIntoView({block:"center"}));
+        await page.screenshot({path:testInfo.outputPath("lobby.png")});
+      }
       await versions.getByRole('button', { name: 'Update Fixture Mod' }).click();
       if (mode === 'matched') {
         await expect(versions).toHaveCount(0);

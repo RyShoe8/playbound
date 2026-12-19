@@ -127,6 +127,8 @@ export type IntegrationEntry = {
 export type PlatformInstallEntry = IntegrationEntry & { platform: InstallPlatform };
 
 export type GameIntegrationReport = {
+  artworkReview?:string[];
+  experience?: { label: string; status: "configured" | "review" | "na"; detail: string }[];
   slug: string;
   title: string;
   catalogStatus: string;
