@@ -126,6 +126,21 @@ describe("Dedicated Basic capacity holds", () => {
     expect((await regionalInventory("us-central")).reason).toBe("NODE_AT_SAFETY_LIMIT");
   });
 
+  it("keeps host headroom and the room budget as independent ceilings",async()=>{
+    const tier=await getTier();
+    tier.resourceClass={key:"rooms_extreme",slotsPerUnit:8,cpuPerUnit:2,memoryMbPerUnit:8192,storageGbPerUnit:10};
+    const inventory=(physical:number,pool:number,reserved:number)=>decideInventory({
+      tier,metrics:{...metrics,memory:{totalBytes:physical*gib,freeBytes:6*gib}},
+      budget:{cpuCores:5,ramBytes:pool*gib,storageBytes:95*gib},
+      minFreeRamBytes:2*gib,maxMetricsAgeSeconds:120,maxCpuPercent:80,maxRamPercent:85,
+      occupied:[{cpuCores:0,ramBytes:reserved*gib,storageBytes:0}],now:new Date(metrics.collectedAt),
+    }).availableSlots;
+    expect(inventory(11.68,8,0)).toBe(8);
+    expect(inventory(11,8,0)).toBe(0);
+    expect(inventory(12,7,0)).toBe(0);
+    expect(inventory(12,8,1)).toBe(0);
+  });
+
   it("reserves configured CPU, RAM and disk with the safety margin", async () => {
     const tier = await getTier();
     const decision = decideInventory({

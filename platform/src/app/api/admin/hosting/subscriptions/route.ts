@@ -50,7 +50,8 @@ export async function GET() {
           const plan=plans.get(s.tier);
           if(!plan||config?.node?.regionKey!==s.regionKey||!config?.budget?.cpuCores||!config.budget.ramBytes)return null;
           const reserved=unitEnvelope(plan,s.slotCapacity);
-          return Math.max(reserved.cpuCores/config.budget.cpuCores,reserved.ramBytes/config.budget.ramBytes)/Math.max(.01,1-plan.safetyReservePercent/100);
+          return Math.max(reserved.cpuCores/config.budget.cpuCores/Math.max(.01,1-plan.safetyReservePercent/100),
+            reserved.ramBytes/config.budget.ramBytes/(plan.resourceClass.key?.startsWith("rooms_")?1:Math.max(.01,1-plan.safetyReservePercent/100)));
         })(),
         monthlyCents: s.source==="stripe"&&s.billingSnapshot?.currency==="usd" ? s.billingSnapshot.monthlyPriceCents : null,
         allocatedSlots: s.allocatedSlots,

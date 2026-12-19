@@ -54,7 +54,12 @@ export function decideInventory(input: {
   const factor = 1 - tier.safetyReservePercent / 100;
   const total = {
     cpuCores: Math.min(budget.cpuCores, cpu.cores) * factor,
-    ramBytes: Math.min(budget.ramBytes, mem.totalBytes - input.minFreeRamBytes) * factor,
+    // The managed-room budget already excludes OS memory. Reserve headroom
+    // on usable physical RAM, then cap at the shared pool. Paid claims are
+    // deducted from that same pool before community rooms can run.
+    ramBytes: tier.resourceClass.key?.startsWith("rooms_")
+      ? Math.min(budget.ramBytes, (mem.totalBytes - input.minFreeRamBytes) * factor)
+      : Math.min(budget.ramBytes, mem.totalBytes - input.minFreeRamBytes) * factor,
     storageBytes: Math.min(budget.storageBytes, disk.freeBytes) * factor,
   };
   const used = input.occupied.reduce((sum, e) => ({
