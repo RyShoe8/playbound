@@ -78,7 +78,10 @@ test('Friend Size switches on drag, opens friends, and restores a full launcher'
     await companion.getByRole('button', { name: 'Hub', exact: true }).click();
     const hub = companion.getByRole('dialog');
     const sections = hub.getByRole('group', { name: 'Visible sections' });
-    for (const name of ['Playing now', 'Downloads', 'Device', 'Preferences', 'Achievements']) {
+    // Preferences now live in Settings, reached from the Device section.
+    await expect(hub.getByRole('button', {name:'Settings', exact:true})).toBeVisible();
+    await expect(sections.getByRole('button', {name:'Preferences', exact:true})).toHaveCount(0);
+    for (const name of ['Playing now', 'Downloads', 'Device', 'Achievements']) {
       const section = sections.getByRole('button', { name, exact: true });
       await expect(section).toBeVisible();
       await expect(section).toHaveAttribute('aria-pressed', 'true');
