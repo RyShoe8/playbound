@@ -574,7 +574,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
     if GAME == 'luanti': game_args = ['--port',str(port),'--world','/server/world','--gameid','minetest','--config','/server/server.cfg','--logfile','/server/minetest.log']
     # ARMA's mapped content and network-thread stacks exceed 2 GiB of virtual
     # space with FDF. This does not raise the independently enforced RAM cap.
-    return ['/usr/bin/prlimit', '--as=' + str(max(256 * 1024 ** 3 if GAME in WORLD_ROOMS else 16 * 1024 ** 3 if GAME in ('arma-3','core-keeper') else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=8192' if GAME in WORLD_ROOMS else '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
+    return ['/usr/bin/prlimit', '--as=' + str(max(256 * 1024 ** 3 if GAME in WORLD_ROOMS or GAME == 'renegade-x' else 16 * 1024 ** 3 if GAME in ('arma-3','core-keeper') else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=8192' if GAME in WORLD_ROOMS or GAME == 'renegade-x' else '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
             *(['--seccomp', str(seccomp_fd)] if seccomp_fd is not None else []),
             '--unshare-user', '--unshare-pid', '--unshare-ipc', '--unshare-uts', '--unshare-cgroup', '--disable-userns', '--cap-drop', 'ALL', '--die-with-parent',
             *([arg for item in ('/usr/bin','/usr/lib','/usr/lib64','/usr/share') for arg in ('--ro-bind',item,item)]
