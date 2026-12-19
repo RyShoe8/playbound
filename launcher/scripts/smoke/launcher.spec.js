@@ -93,7 +93,12 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       await expect(page.locator('#home-next-night .site-night-details')).toHaveText('View details →');
       await expect(page.locator('#home-next-night .site-night-footer')).toContainText('2 going / 8');
       await expect(page.locator('#home-next-night .site-night-description')).toContainText('Bring your friends');
-      await page.locator('#home-next-night .site-night-card').screenshot({path:testInfo.outputPath('home-game-night.png')});
+      // Startup can refresh the home feed between layout and screenshot capture.
+      await expect(async () => {
+        const card = page.locator('#home-next-night .site-night-card');
+        await expect(card).toContainText('Fixture Game Night', {timeout: 2000});
+        await card.screenshot({path:testInfo.outputPath('home-game-night.png'),timeout: 3000});
+      }).toPass({timeout: 10000});
       await expect(page.locator('#home-mods-grid')).toContainText('For Smoke Fixture Game');
       await expect(page.locator('.site-wordmark small')).toHaveText('Discover. Play. Connect.');
       await expect(page.locator('#site-account-name')).toHaveText('Smoke User');
