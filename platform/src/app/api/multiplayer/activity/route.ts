@@ -40,9 +40,14 @@ export async function GET(req: Request) {
         console.warn("Multiplayer activity: DB connection failed, using offline fallback:", dbErr);
       }
 
-      const game = await getGame(requestedSlug);
+      const publicGame = await getGame(requestedSlug);
+      let game = publicGame;
       if (!game) {
-        return NextResponse.json({ error: "Game not found" }, { status: 404 });
+        const { requestIncludesTesting } = await import("@/lib/requestIncludesTesting");
+        if (await requestIncludesTesting(req)) game = await getGame(requestedSlug, { includeTesting: true });
+      }
+      if (!game) {
+        return NextResponse.json({ error: "Game not found" }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
       }
 
       const [stats, ltpCounts, openPartyCount, directory] = await Promise.all([
@@ -96,7 +101,7 @@ export async function GET(req: Request) {
         },
         {
           headers: {
-            "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+            "Cache-Control": publicGame ? "public, s-maxage=30, stale-while-revalidate=60" : "private, no-store",
           },
         }
       );
