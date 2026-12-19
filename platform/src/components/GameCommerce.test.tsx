@@ -40,3 +40,8 @@ it("keeps tracked eBay search available without claiming a price or inventory", 
   expect(html).toContain('rel="sponsored noopener noreferrer"');
   expect(html).not.toContain("Includes listed US shipping");
 });
+
+it("does not send Firestorm players to Tiberian Sun discs", () => {
+  const html = renderToStaticMarkup(<GameCommerce game={{...game, slug:"firestorm", title:"Firestorm"}} affiliates={affiliates} marketplaceOnly />);
+  expect(html).not.toContain("eBay");
+});

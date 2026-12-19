@@ -129,7 +129,7 @@ export function toLauncherCommerce(
     sources: sources.map((offer) => toOffer(offer, game.slug, affiliates, access)),
     physicalCopies,
     physicalCopiesMac,
-    ...(game.title?.trim() && (!physicalCopies.length || !physicalCopiesMac.length) ? { ebaySearch: {
+    ...(game.slug !== "firestorm" && game.title?.trim() && (!physicalCopies.length || !physicalCopiesMac.length) ? { ebaySearch: {
       pc: ebaySearchLink({ slug: game.slug, title: game.title }, "pc", affiliates, "launcher"),
       mac: ebaySearchLink({ slug: game.slug, title: game.title }, "mac", affiliates, "launcher"),
     } } : {}),

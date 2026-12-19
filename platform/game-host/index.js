@@ -1,3 +1,4 @@
+import { firestormRooms } from "./firestormRooms.js";
 import { provisionPrivateMaster } from "./provisionPrivateMaster.js";
 import { runtimeLaunchMode } from "./runtimeLaunchMode.js";
 import { supportsCustomerIdentity } from "./customerIdentityProfiles.js";
@@ -1987,6 +1988,14 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (req.method === "GET" && url.pathname === "/server-browser/firestorm") {
+      try {
+        json(res, 200, await firestormRooms());
+      } catch {
+        json(res, 502, { error: "Firestorm directory unavailable" });
+      }
+      return;
+    }
     if (req.method === "GET" && url.pathname === "/server-browser/hedgewars") {
       // netserver.hedgewars.org refuses the Render-hosted master adapter.
       try {

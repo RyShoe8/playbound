@@ -7,7 +7,7 @@ vi.mock("@/lib/requestIncludesTesting", () => ({ requestIncludesTesting: testVie
 vi.mock("@/lib/servers/providers/firestorm", () => ({ firestormDirectory: directory }));
 vi.mock("@/lib/catalog", () => ({
   getGame: async (slug: string, options?: { includeTesting?: boolean }) => options?.includeTesting
-    ? { slug, title: "Firestorm", launchMethods: ["install"] } : undefined,
+    ? { slug, title: "Firestorm", launchMethods: ["install","server"] } : undefined,
 }));
 vi.mock("@/lib/db", () => ({ default: async () => {} }));
 vi.mock("@/lib/models/Party", () => ({ default: {} }));

@@ -1,3 +1,4 @@
+import { fetchFirestormBrowser } from "@/lib/gameHost/client";
 export type FirestormRoom = { name: string; map: string; players: number; capacity: number };
 
 export function parseFirestorm(payload: unknown) {
@@ -28,9 +29,13 @@ export function parseFirestorm(payload: unknown) {
 
 // Totem Arts publishes names only. Never send these rows to direct-IP join.
 export async function firestormDirectory() {
-  const response = await fetch("https://totemarts.games/api/servers/firestorm", {
-    next: { revalidate: 60 }, signal: AbortSignal.timeout(3500),
-  });
-  if (!response.ok) throw new Error(`Firestorm directory returned ${response.status}`);
-  return parseFirestorm(await response.json());
+  try {
+    return parseFirestorm(await fetchFirestormBrowser());
+  } catch {
+    const response = await fetch("https://totemarts.games/api/servers/firestorm", {
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!response.ok) throw new Error("Firestorm directory unavailable");
+    return parseFirestorm(await response.json());
+  }
 }

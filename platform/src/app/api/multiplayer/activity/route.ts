@@ -88,7 +88,7 @@ export async function GET(req: Request) {
         serverPlayerCount: directory?.players ?? stats.multiplayerPlayers ?? 0,
         platformPlayerCount: stats.platformPlayers || 0,
         isMmo,
-        supportsDirectJoin: game.launchMethods.includes("server"),
+        supportsDirectJoin: game.slug !== "firestorm" && game.launchMethods.includes("server"),
         supportsParty: supportsLauncherParty({ ...game, editions: ["rimworld", "stalker-anomaly"].includes(game.slug) ? await listEditionsForGame(game) : [] }),
         score: openPartyCount * 20 + usersLooking * 10 + (stats.multiplayerPlayers || 0),
         updatedAt: new Date().toISOString(),

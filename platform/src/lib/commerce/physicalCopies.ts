@@ -60,6 +60,8 @@ export async function physicalCopies(
   medium: Medium = "website",
   platform: CopyPlatform = "pc"
 ) {
+  // The boxed Firestorm expansion belongs to Tiberian Sun, not Totem Arts.
+  if (game.slug === "firestorm") return [];
   const items = await inventory(game.title, platform);
   return items.map(item => physicalCopyLink(game.slug, item, affiliates, medium));
 }

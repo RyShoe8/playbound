@@ -45,6 +45,12 @@ export async function fetchHedgewarsBrowser(): Promise<unknown[]> {
   return data.servers;
 }
 
+export async function fetchFirestormBrowser(): Promise<unknown> {
+  const response = await hostFetch("/server-browser/firestorm", { method: "GET" }, 5500);
+  if (!response?.ok) throw new Error("Firestorm directory unavailable");
+  return response.json();
+}
+
 export async function fetchRimworldBrowser(): Promise<unknown[]> {
   const response = await hostFetch("/server-browser/rimworld", { method: "GET" }, 20_000);
   if (!response?.ok) {

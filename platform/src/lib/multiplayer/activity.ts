@@ -202,7 +202,7 @@ async function computeMultiplayerActivitySnapshot(): Promise<MultiplayerActivity
       serverPlayerCount: srvPlayers,
       platformPlayerCount: stats.platformPlayers || 0,
       isMmo,
-      supportsDirectJoin: game.slug === "rimworld" ? game.editions.some(e => e.slug === "rimworld-together") : game.launchMethods.includes("server"),
+      supportsDirectJoin: game.slug === "rimworld" ? game.editions.some(e => e.slug === "rimworld-together") : game.slug !== "firestorm" && game.launchMethods.includes("server"),
       supportsParty: supportsLauncherParty(game),
       score,
       updatedAt: new Date().toISOString(),

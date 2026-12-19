@@ -186,7 +186,7 @@ export function GameCommerce({
   // Same device detection as the site's platform filter.
   const mac = useDevice().type === "macos";
   const copies = mac ? macCopies : pcCopies;
-  const search = game.title?.trim() ? ebaySearchLink(game, mac ? "mac" : "pc", affiliates) : null;
+  const search = game.slug !== "firestorm" && game.title?.trim() ? ebaySearchLink(game, mac ? "mac" : "pc", affiliates) : null;
   const paid = gameRequiresPurchase(game.access);
   const buy = marketplaceOnly ? null : bestPurchase(game.access);
   const sources = marketplaceOnly ? [] : activeOffers(game.access).slice().sort((a, b) => a.priceCents - b.priceCents);
