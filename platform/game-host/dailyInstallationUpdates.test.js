@@ -4,11 +4,33 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { createDailyInstallationUpdates, latestInstallationBuild, steamPublicBuild, automaticInstallationUpdate } from "./dailyInstallationUpdates.js";
+import { pendingReleaseChecks, createDailyInstallationUpdates, latestInstallationBuild, steamPublicBuild, automaticInstallationUpdate } from "./dailyInstallationUpdates.js";
 import { createInstallationCoordinator, createInstallationStore } from "./installationJobs.js";
 import { REVIEWED_JAVA } from "./reviewedJavaUpdates.js";
 import { OPEN_FORTRESS_RELEASE } from "./openFortressUpdates.js";
 import { PAIRED_RUNTIMES } from "./pairedRuntimeUpdates.js";
+
+test("Pending feeds compare asset hashes, isolate failures and detect a newly populated depot", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-pending-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const request = async url => {
+    if (url.includes("totemarts")) return Response.json({ game: {
+      patch_path: "Patch18038", instructions_hash: "876df509541f9c90fc5e86083350545f35967d140ed378b0ecfb23efbc0cb778",
+    }});
+    if (url.includes("Erupe")) throw Error("upstream unavailable");
+    return Response.json({tag_name:"latest", assets:[{name:"OpenJK-linux-x86_64.tar.gz",digest:"sha256:" + "a".repeat(64)}]});
+  };
+  for (const [size, status] of [["0","empty_depot"],["200","review_required"],["invalid","check_failed"]]) {
+    const run = async () => String.raw`"1180760" { "path" "C:\Steam\Server" "depots" {
+      "1180761" { "manifests" { "public" { "size" "${size}" } } }
+      "branches" { "public" { "buildid" "1234" } } } }`;
+    const rows = await pendingReleaseChecks(dir, {run, request});
+    assert.deepEqual(Object.fromEntries(rows.map(row => [row.key, row.status])), {
+      "renegade-x": "unchanged", "monster-hunter-frontier": "check_failed",
+      "star-wars-jedi-knight-jedi-academy": "review_required", "risk-of-rain-2": status,
+    });
+  }
+});
 
 test("Open Fortress discovery follows previous2021 and mod metadata, never TF2 public", async t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "pb-of-metadata-"));

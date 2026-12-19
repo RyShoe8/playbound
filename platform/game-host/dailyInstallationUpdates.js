@@ -38,11 +38,16 @@ export const automaticInstallationUpdate = (key) => Boolean(INSTALLATION_TARGETS
 
 // Parse only quoted VDF keys/values and braces. Never confuse a beta/depot's
 // build with depots.branches.public.buildid, even when it appears first.
-export function steamPublicBuild(output, appId, branch = "public") {
+function steamMetadata(output, appId) {
   if (output.length > 4 * 1024 ** 2) throw new Error("Steam metadata exceeds its size limit");
   const start = output.indexOf(`"${appId}"`);
   if (start < 0) throw new Error("Steam did not return app metadata");
   const tokens = output.slice(start).match(/"(?:[^"\\]|\\.)*"|[{}]/g) || [];
+  // SteamCMD prints VDF with literal Windows paths, not JSON strings.
+  function field(token) {
+    if (!token?.startsWith('"')) throw new Error("Steam metadata is invalid");
+    return token.slice(1, -1).replace(/\\(["\\])/g, "$1");
+  }
   let index = 1;
   function object(depth = 0) {
     if (depth > 32 || tokens[index++] !== "{") throw new Error("Steam metadata is invalid");
@@ -50,15 +55,19 @@ export function steamPublicBuild(output, appId, branch = "public") {
     while (index < tokens.length && tokens[index] !== "}") {
       const key = tokens[index++];
       if (!key?.startsWith('"')) throw new Error("Steam metadata is invalid");
-      const name = JSON.parse(key);
+      const name = field(key);
       if (Object.hasOwn(value, name)) throw new Error("Steam metadata has duplicate keys");
-      value[name] = tokens[index] === "{" ? object(depth + 1) : JSON.parse(tokens[index++]);
+      value[name] = tokens[index] === "{" ? object(depth + 1) : field(tokens[index++]);
     }
     if (tokens[index++] !== "}") throw new Error("Steam metadata is incomplete");
     return value;
   }
+  return object();
+}
+
+export function steamPublicBuild(output, appId, branch = "public") {
   if (!/^[a-zA-Z0-9_-]{1,64}$/.test(branch)) throw new Error("Steam branch is invalid");
-  const build = object().depots?.branches?.[branch]?.buildid;
+  const build = steamMetadata(output, appId).depots?.branches?.[branch]?.buildid;
   if (!/^\d{1,20}$/.test(build || "")) throw new Error("Steam public build is unavailable");
   return build;
 }
@@ -73,6 +82,51 @@ async function boundedText(url, request, limit = 16_384) {
   }
   return Buffer.concat(chunks).toString();
 }
+
+// Metadata only. Staged engines and empty depots must never enter the update queue.
+export async function pendingReleaseChecks(stateDir, { request = fetch, run = runCommand } = {}) {
+  async function github(repo, tag, expected) {
+    const release = JSON.parse(await boundedText(
+      "https://api.github.com/repos/" + repo + "/releases/" + tag, request, 512 * 1024));
+    if (!Array.isArray(release.assets) || !/^[\w.-]{1,64}$/.test(release.tag_name || "")) throw Error("Invalid release");
+    const matches = Object.entries(expected).every(([name, digest]) => {
+      const asset = release.assets.find(a => a.name === name);
+      if (!/^sha256:[a-f0-9]{64}$/.test(asset?.digest || "")) throw Error("Missing asset digest");
+      return asset.digest === "sha256:" + digest;
+    });
+    return { build: release.tag_name, status: matches ? "unchanged" : "review_required" };
+  }
+  const checks = {
+    "renegade-x": async () => {
+      const { game } = JSON.parse(await boundedText("https://version.totemarts.services/release.json", request));
+      if (!/^Patch\d+$/.test(game?.patch_path || "") || !/^[a-f0-9]{64}$/i.test(game.instructions_hash || "")) throw Error("Invalid patch");
+      return { build: game.patch_path, status: game.instructions_hash.toLowerCase() ===
+        "876df509541f9c90fc5e86083350545f35967d140ed378b0ecfb23efbc0cb778" ? "unchanged" : "review_required" };
+    },
+    "monster-hunter-frontier": () => github("Mezeporta/Erupe", "latest", {
+      "erupe-Linux-amd64.zip": "bff43625e6685e6d0ad6565b57bedefe224268eb6145a2db16f6b82131614df5",
+      "SCHEMA.sql": "8d10a0c58f6b402150c0da6eed70f5948e3ae36f63a1d44404ebc4c0ece06de2",
+    }),
+    "star-wars-jedi-knight-jedi-academy": () => github("JACoders/OpenJK", "tags/latest", {
+      "OpenJK-linux-x86_64.tar.gz": "12d7a30b49cf71607f09bd91e0d85750a37fc9484fca456a2744b1d6d747f45f",
+    }),
+    "risk-of-rain-2": async () => {
+      const home = path.join(stateDir, "release-check-steam");
+      fs.mkdirSync(home, {recursive:true,mode:0o700});
+      const output = await run("/usr/bin/env", ["-i","PATH=/usr/local/bin:/usr/bin:/bin:/usr/games","LANG=C.UTF-8",
+        "HOME="+home,"XDG_DATA_HOME="+path.join(home,".local/share"),"/usr/games/steamcmd","+login","anonymous",
+        "+app_info_update","1","+app_info_print","1180760","+quit"], { timeout:120000, maxOutput:4*1024**2 });
+      const depot = steamMetadata(output,1180760).depots?.["1180761"]?.manifests?.public;
+      if (!/^\d{1,20}$/.test(depot?.size ?? "")) throw Error("Missing Windows depot");
+      return { build: steamPublicBuild(output,1180760), status: BigInt(depot.size) > 0n ? "review_required" : "empty_depot" };
+    },
+  };
+  return Promise.all(Object.entries(checks).map(async ([key, check]) => {
+    try { return {key, ...await check()}; }
+    catch { return {key, status:"check_failed"}; }
+  }));
+}
+
 
 export async function latestInstallationBuild(key, { request = fetch, run = runCommand, steamHome } = {}) {
   if (key === "goldeneye-source") {
@@ -226,7 +280,7 @@ function newer(next, current) {
 
 // One persisted report, not one test/result row per poll. The agent is the
 // always-on scheduler; restart catches up a missed check without duplicate jobs.
-export function createDailyInstallationUpdates({ stateDir, coordinator, latest = (key) => latestInstallationBuild(key, { steamHome: path.join(stateDir, "release-check-steam") }), now = Date.now }) {
+export function createDailyInstallationUpdates({ stateDir, coordinator, checkPending = false, latest = (key) => latestInstallationBuild(key, { steamHome: path.join(stateDir, "release-check-steam") }), now = Date.now }) {
   const filename = path.join(stateDir, "daily-installation-updates.json");
   fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
   let running = false;
@@ -326,6 +380,7 @@ export function createDailyInstallationUpdates({ stateDir, coordinator, latest =
           }
           await save(report);
         }
+        if (checkPending) report.pendingReleases = await pendingReleaseChecks(stateDir);
       });
       report.completedAt = now();
     } catch {

@@ -59,6 +59,24 @@ export default function InstallationUpdates() {
     {data?.daily && <div className="rounded-lg border p-3 text-sm">
       <p className="font-medium">Daily release checks enabled</p>
       <p className="text-xs text-muted-foreground">{data.daily.completedAt ? `Last completed ${new Date(data.daily.completedAt).toLocaleString()}. ` : "First check is running. "}Next check {new Date(data.daily.nextCheckAt).toLocaleString()}. New supported builds are queued automatically; running games are never interrupted. Pinned/custom builds require review.</p>
+      {!!data.daily.pendingReleases?.length && (
+        <details className="text-xs">
+          <summary className="cursor-pointer font-medium">Pending server releases · review only</summary>
+          <ul className="mt-2 space-y-1 text-muted-foreground">
+            {data.daily.pendingReleases.map(({key, build, status}) => (
+              <li key={key} className="flex flex-wrap justify-between gap-x-3">
+                <span>{({
+                  "renegade-x": "Renegade X",
+                  "monster-hunter-frontier": "Monster Hunter Frontier",
+                  "star-wars-jedi-knight-jedi-academy": "Jedi Academy",
+                  "risk-of-rain-2": "Risk of Rain 2",
+                } as Record<string, string>)[key] ?? key} {build}</span>
+                <span>{status === "unchanged" ? "No change" : status === "empty_depot" ? "Waiting for server files" : status === "review_required" ? "Review new files" : "Check failed"}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {data.daily.message && <p className="text-xs text-muted-foreground">{data.daily.message}</p>}
     </div>}
     <input type="search" aria-label="Search installations" placeholder="Search installations…" value={search} onChange={e => setSearch(e.target.value)} className="w-full rounded-lg border bg-background px-3 py-2" />

@@ -64,16 +64,29 @@ def frontier_config(reference, room_id, slots):
     return cfg
 
 
-def check_renegade(root):
+def check_renegade(root, portable=None):
     verify(root / "manifest.json", RX_HASH)
     assets = {}
+    hashes = {}
     for item in json.loads((root / "manifest.json").read_bytes()):
         name = item["Path"].replace("\\", "/")
         if name in assets or any(part in ("", ".", "..") or ":" in part for part in name.split("/")):
             raise ValueError("Bad package member")
-        file = root / "server" / name
+        if portable is not None and (not name.startswith(("Binaries/Win64/", "Engine/", "UDKGame/"))
+                                     or name.startswith("UDKGame/Movies/")):
+            continue
+        file = (portable if portable is not None else root / "server") / name
         verify(file, item["NewHash"])
         assets[name] = file
+        hashes[name] = item["NewHash"].lower()
+    if portable is not None:
+        rows = [dict(path=n, bytes=f.stat().st_size, sha256=hashes[n]) for n, f in sorted(assets.items())]
+        expected = json.dumps(dict(game="renegade-x-staging", files=rows), sort_keys=True).encode()
+        verify(portable / "profile.json", hashlib.sha256(expected).hexdigest())
+        for file in portable.rglob("*"):
+            if file.is_symlink() or (not file.is_dir() and file != portable / "profile.json"
+                                     and file.relative_to(portable).as_posix() not in assets):
+                raise ValueError("Unlisted portable asset")
     return assets
 
 
@@ -172,6 +185,8 @@ def renegade_mounts(master, room):
     for relative in ("Binaries", "Engine", "UDKGame/CookedPC", "UDKGame/Localization",
                      "UDKGame/Movies", "UDKGame/Splash"):
         src = master / relative
+        if relative == "UDKGame/Movies" and not src.exists() and not src.is_symlink():
+            continue
         if src.resolve() != src or not src.is_dir():
             raise ValueError("Missing read-only package directory: " + relative)
         args += ["--ro-bind", str(src), "/game/" + relative]
@@ -203,7 +218,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", choices=["renegade-x", "monster-hunter-frontier", "jedi-academy"])
     parser.add_argument("root", type=Path)
+    parser.add_argument("--portable", type=Path, help="Validate an unpacked Renegade X server archive")
     args = parser.parse_args()
+    if args.portable and args.game != "renegade-x":
+        parser.error("--portable applies only to Renegade X")
     root = args.root.absolute()
     if args.game == "jedi-academy":
         if not check_openjk(root):
@@ -214,7 +232,8 @@ def main():
         print("Erupe package, schema and quest archive verified. Offline channel count:",
               len(cfg["Entrance"]["Entries"][0]["Channels"]))
     else:
-        assets = check_renegade(root)
+        portable = args.portable.absolute() if args.portable else None
+        assets = check_renegade(root, portable)
         maps = [Path(n).stem for n in assets if n.startswith("UDKGame/CookedPC/Maps/RenX/CNC-") and n.endswith(".udk")]
         for mission in maps:
             renegade_plan(assets, mission, 8)
@@ -222,7 +241,7 @@ def main():
         with TemporaryDirectory() as tmp:
             dest = Path(tmp).resolve() / "test"
             private_overlay(assets, config, dest)
-            check_mounts(root / "server", dest)
+            check_mounts(portable or root / "server", dest)
             print("Verified", len(assets), "files and", len(maps), "stock maps.",
                   "Writable configuration bytes:", sum(p.stat().st_size for p in dest.rglob("*.ini")))
 

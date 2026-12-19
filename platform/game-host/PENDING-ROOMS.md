@@ -8,6 +8,10 @@ The input directory contains Totem Arts patch 18038 instructions saved as manife
 
     python3 -IB pending_room_assets.py renegade-x "$RX_STAGE"
 
+For the smaller private server package, retain the original pinned manifest.json under RX_STAGE and pass the unpacked directory containing profile.json. This checks the exact file list and hashes against the publisher manifest without requiring client movies or Win32 binaries.
+
+    python3 -IB pending_room_assets.py renegade-x "$RX_STAGE" --portable "$UNPACKED"
+
 The command checks every file, prepares a private CNC-Canyon configuration, then runs a shell in an isolated network and mount namespace. It verifies the engine and maps are read-only and that logs go to the private room. The configuration uses namespace-local ports. Do not forward those ports directly. A future customer runtime needs a private Wine prefix, display, resource limits, network leases, startup and recovery checks. The previous Wine attempt exhausted 4.8 GiB. Never infer live memory from the downloader or shell check.
 
 ## Monster Hunter Frontier
@@ -17,7 +21,11 @@ Use the Linux package and SCHEMA.sql from https://github.com/Mezeporta/Erupe/rel
     python3 -IB pending_room_assets.py monster-hunter-frontier "$MHF_STAGE"
     bash check-erupe-recovery.sh "$MHF_STAGE/SCHEMA.sql"
 
-The recovery check creates a disposable PostgreSQL instance with no network, restores a synthetic account and binary save, checks database privileges and stops the instance. It takes no production credentials. The offline template generates a fresh credential per invocation. A production allocator must persist the credential securely at enrollment, reuse it after a restart and provision accounts before opening access. Verify protocol compatibility and real client save recovery independently.
+The recovery check creates a disposable PostgreSQL instance with no network, restores a synthetic account and binary save, checks database privileges and stops the instance. It takes no production credentials. For room-specific enrollment and restore, install Python psycopg2 and bcrypt on the operator host and run the following offline check.
+
+    bash check-erupe-rooms.sh "$MHF_STAGE"
+
+The operator module erupe_rooms.py persists a separate database credential per room and creates a game login once per member. The test uses two private rooms, concurrent enrollment, and a restore with room identity verification. Production still needs an authenticated membership check and private delivery of the initial game password. Never send database credentials to players. Verify protocol compatibility and real client save recovery independently.
 
 ## Jedi Academy
 

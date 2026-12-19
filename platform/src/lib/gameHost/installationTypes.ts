@@ -13,6 +13,7 @@ export type InstallationUpdateJob = {
 };
 export type InstallationUpdateSnapshot = {
   daily?: {
+    pendingReleases?: { key: string; build?: string; status: string }[];
     enabled: boolean;
     startedAt?: number;
     completedAt?: number;

@@ -1,6 +1,9 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import hashlib
+import json
 import unittest
+from unittest.mock import patch
 
 import pending_room_assets as rooms
 
@@ -21,6 +24,30 @@ class Preparation(unittest.TestCase):
         for identity, slots in [("invalid", 8), ("a"*24, True), ("a"*24, 33), ("b"*24, 2.5)]:
             with self.assertRaises(ValueError):
                 rooms.frontier_config(ref, identity, slots)
+
+    def test_portable_package(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            server = root / "portable"
+            (server / "Engine").mkdir(parents=True)
+            name = "Engine/test.dat"
+            digest = hashlib.sha256(b"stock").hexdigest()
+            (server / name).write_bytes(b"stock")
+            manifest = json.dumps([dict(Path=p, NewHash=digest) for p in
+                                   (name, "Binaries/Win32/test", "UDKGame/Movies/movie")]).encode()
+            (root / "manifest.json").write_bytes(manifest)
+            profile = dict(game="renegade-x-staging", files=[dict(path=name, bytes=5, sha256=digest)])
+            (server / "profile.json").write_bytes(json.dumps(profile, sort_keys=True).encode())
+            with patch.object(rooms, "RX_HASH", hashlib.sha256(manifest).hexdigest()):
+                self.assertEqual(rooms.check_renegade(root, server), {name: server / name})
+                extra = server / "Engine/extra.dll"
+                extra.write_bytes(b"unlisted")
+                with self.assertRaises(ValueError):
+                    rooms.check_renegade(root, server)
+                extra.unlink()
+                (server / name).write_bytes(b"wrong")
+                with self.assertRaises(ValueError):
+                    rooms.check_renegade(root, server)
 
     def test_map_and_private_config(self):
         with TemporaryDirectory() as tmp:
@@ -46,6 +73,8 @@ class Preparation(unittest.TestCase):
             mounts = rooms.renegade_mounts(master, dest)
             self.assertEqual(mounts.count("--ro-bind"), 6)
             self.assertEqual(mounts.count("--bind"), 3)
+            (master / "UDKGame/Movies").rmdir()
+            self.assertEqual(rooms.renegade_mounts(master, dest).count("--ro-bind"), 5)
             with self.assertRaises(ValueError):
                 rooms.renegade_mounts(master, master / "write")
             self.assertIn(b"MaxPlayers=64", game.read_bytes())

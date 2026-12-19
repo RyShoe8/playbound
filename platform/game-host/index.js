@@ -114,6 +114,7 @@ const installationUpdates = createInstallationCoordinator({
   gameSlugs: () => Object.keys(recipes),
 });
 const dailyInstallationUpdates = createDailyInstallationUpdates({
+  checkPending: true,
   stateDir: process.env.GAME_HOST_STATE_DIR || "/var/lib/playbound-host/state",
   coordinator: installationUpdates,
 });
