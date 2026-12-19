@@ -12,7 +12,7 @@ export function trialFor(game: string, edition?: string | null) {
 }
 // Exact paid routes that passed isolated provisioning and public port leases.
 // This never grants party or community eligibility to a parent game.
-export const enrolledRentalKeys = ["teeworlds:ddnet"];
+export const enrolledRentalKeys = ["teeworlds:ddnet","rollercoaster-tycoon:openrct2"];
 export function rentalTrial(game: string, edition?: string | null) {
   const key = game + ":" + (edition || "base");
   return enrolledRentalKeys.includes(key) ? trialByProfile.get(key) : undefined;

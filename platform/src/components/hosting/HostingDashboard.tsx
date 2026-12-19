@@ -1,4 +1,5 @@
 "use client";
+import { ParkPicker } from "./ParkPicker";
 import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 
 import Link from "next/link";
@@ -368,8 +369,10 @@ function CreateServer({
   const size = sizes.includes(slots) ? slots : sizes[0];
   const [token, setToken] = useState("");
   const needsToken = Boolean(serverTokenName(game?.gameSlug ?? ""));
-  const missingToken = needsToken && !token.trim();
-  const body = { profileKey, slots: size, name, description, visibility, ...(needsToken ? {token} : {}) };
+  const [park, setPark] = useState("");
+  const needsPark = profileKey === "rollercoaster-tycoon:openrct2";
+  const missingToken = (needsToken && !token.trim()) || (needsPark && !park);
+  const body = { profileKey, slots: size, name, description, visibility, ...(needsToken ? {token} : {}), ...(needsPark ? {park} : {}) };
 
   if (!games.length) return <p className="text-sm text-muted-foreground">No games are available for new servers right now.</p>;
 
@@ -378,13 +381,13 @@ function CreateServer({
       <h2 className="text-lg font-semibold">Create a server</h2>
       <label className="block text-sm">
         Game
-        <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={game?.gameSlug || ""} onChange={(e) => { setToken(""); setProfileKey(games.find((g) => g.gameSlug === e.target.value)?.profileKey || ""); }}>
+        <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={game?.gameSlug || ""} onChange={(e) => { setPark(""); setToken(""); setProfileKey(games.find((g) => g.gameSlug === e.target.value)?.profileKey || ""); }}>
           {gameGroups.map(([slug, title]) => <option key={slug} value={slug}>{title}</option>)}
         </select>
       </label>
       {editionsForGame.length > 1 ? <label className="block text-sm">
         Edition
-        <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={profileKey} onChange={(e) => {setToken(""); setProfileKey(e.target.value);}}>
+        <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={profileKey} onChange={(e) => {setPark(""); setToken(""); setProfileKey(e.target.value);}}>
           {editionsForGame.map((g) => <option key={g.profileKey} value={g.profileKey}>
             {hostingEditionName(g)}
           </option>)}
@@ -413,6 +416,7 @@ function CreateServer({
           <option value="private">Hidden — no public page</option>
         </select>
       </label>
+      {needsPark && <ParkPicker onChange={setPark} />}
       {needsToken && <ServerTokenField slug={game!.gameSlug} value={token} onChange={setToken} />}
       <div className="flex flex-wrap gap-2">
         <button disabled={missingToken} type="button" className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary" onClick={() => onCreate(body, false)}>

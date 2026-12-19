@@ -182,6 +182,7 @@ export async function queryManagedHostOccupancy(communityServerId: string): Prom
 export type CustomerResourceLimits = { cpuMillis: number; memoryMiB: number };
 
 export async function requestManagedHostRoom(opts: {
+  startingPark?: string;
   sealedToken?: string;
   communityServerId: string;
   gameSlug: string;
@@ -195,7 +196,7 @@ export async function requestManagedHostRoom(opts: {
   identityProfile?: `${PrivateGame}-unix-v1` | "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "ddnet-unix-v1" | "openrct2-unix-v1" | "no-more-room-in-hell-unix-v1";
 }): Promise<ManagedHostStatus | { status: "failed"; error: string }> {
   try {
-    const res = await hostFetch("/managed", { method: "POST", body: JSON.stringify(opts) });
+    const res = await hostFetch("/managed", { method: "POST", ...(opts.startingPark ? {headers:{"x-playbound-park":"1"}} : {}), body: JSON.stringify(opts) });
     if (!res) return { status: "failed", error: "Game host is not configured" };
     const data = (await res.json()) as ManagedHostStatus;
     return res.ok ? data : { status: "failed", error: data.error || `Game host returned ${res.status}` };

@@ -115,6 +115,11 @@ def encode(game, port, config):
     if type(port) is not int or not start<=port<=end or (port-start)%stride:
         raise ValueError('Invalid room port')
     keys = {'name','maxPlayers','map'}
+    if game=='openrct2':
+        keys.add('startingPark')
+        raw=config.get('startingPark') if isinstance(config,dict) else None
+        if not isinstance(raw,str) or len(raw)>4194309 or not re.fullmatch(r'(park|sv6|sc6|sv4|sc4)[.][A-Za-z0-9+/]{14,}={0,2}',raw):
+            raise ValueError('Choose a valid starting park')
     if isinstance(config,dict) and 'rules' in config:
         keys.add('rules')
         validate_rules(game,config['rules'])
@@ -334,15 +339,24 @@ def launch(game,port,c,root,work,server=Path("/server")):
         home.mkdir(mode=0o700, exist_ok=True)
         if home.is_symlink():
             raise ValueError('Invalid park home')
-        park = home/'park.sv6'
+        import base64
+        extension,content=c['startingPark'].split('.',1)
+        park=home/('start.'+extension)
         if not park.exists():
-            with park.open('xb') as dest:
-                dest.write((root/'park.sv6').read_bytes())
+            tmp=home/('.start-'+os.urandom(12).hex())
+            with tmp.open('xb') as dest:
+                dest.write(base64.b64decode(content,validate=True))
+            tmp.replace(park)
         if park.is_symlink() or not park.is_file():
             raise ValueError('Invalid park')
+        autosaves=home/'save'/'autosave'
+        if not autosaves.is_symlink() and not (home/'save').is_symlink():
+            saves=[p for p in autosaves.glob('autosave_*.park') if not p.is_symlink() and p.is_file() and p.stat().st_size]
+            if saves:
+                park=max(saves,key=lambda p:p.stat().st_mtime_ns)
         cfg = home/('.cfg-'+os.urandom(12).hex())
         with cfg.open('x') as out:
-            out.write(f'[network]\nadvertise = false\nlisten_address = "0.0.0.0"\nserver_name = "{name}"\nmaxplayers = {slots}\n')
+            out.write(f'[general]\nautosave = 0\nautosave_amount = 5\n[network]\nadvertise = false\nlisten_address = "0.0.0.0"\nserver_name = "{name}"\nmaxplayers = {slots}\n')
         cfg.replace(home/'config.ini')
         return home, [str(root/'usr/bin/openrct2-cli'), 'host', str(park), '--headless',
                       '--address','0.0.0.0','--port',str(port),'--user-data-path',str(home),

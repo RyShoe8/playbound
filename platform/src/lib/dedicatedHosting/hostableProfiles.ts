@@ -21,7 +21,7 @@ import { editions as seedEditions } from "@/lib/data/editions";
 
 /** Every game the admin can put on a tier: hostable everywhere, plus the paid-plan-only games. */
 function tierSlugs(): string[] {
-  return [...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES).filter(slug => slug !== "rimworld-together" && slug !== "open-fortress" && slug !== "quake-ii-original"), "rimworld", "quake-ii-enhanced"];
+  return ["rollercoaster-tycoon", ...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES).filter(slug => slug !== "rimworld-together" && slug !== "open-fortress" && slug !== "quake-ii-original"), "rimworld", "quake-ii-enhanced"];
 }
 
 export type EditionRef = { gameSlug: string; slug: string; name?: string; features?: string[]; isDefault?: boolean };
@@ -76,7 +76,7 @@ export function hostableProfileStubs(stored: StoredProfileRef[], editions: Editi
     stubs.push({ key, gameSlug, editionSlug, recipeSlug: rental?.slug || getPartyHostableGame(gameSlug, editionSlug)?.slug || gameSlug });
   };
   for (const slug of slugs) {
-    if (!["rimworld", "deus-ex-goty-edition", "quake-ii-enhanced"].includes(slug)) add(slug, null);
+    if (!["rollercoaster-tycoon", "rimworld", "deus-ex-goty-edition", "quake-ii-enhanced"].includes(slug)) add(slug, null);
     // "official"/"base" editions are the base game, already added above.
     for (const edition of editions) if (edition.gameSlug === slug && edition.slug !== "official" && edition.slug !== "base" && (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced", "star-wars-jedi-knight-ii"].includes(slug) || getPartyHostableGame(slug, edition.slug))) add(slug, edition.slug);
   }

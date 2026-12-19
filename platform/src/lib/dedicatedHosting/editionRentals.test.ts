@@ -21,6 +21,6 @@ it("uses only the verified DDNet rental even with a stored base recipe", () => {
   expect(rentalPlayerLimit(key, 8)).toBe(64);
   expect(slotCapEnforced("ddnet")).toBe(true);
 });
-it.each(["unfortunate-spacemen:base","team-fortress-2:tf2-classified","alien-swarm:alien-swarm-reactive-drop","rollercoaster-tycoon:openrct2"])("rejects unverified stored selection %s", key => {
+it.each(["unfortunate-spacemen:base","team-fortress-2:tf2-classified","alien-swarm:alien-swarm-reactive-drop"])("rejects unverified stored selection %s", key => {
   expect(isPendingDedicatedProfile(key)).toBe(true);
 });

@@ -12,6 +12,7 @@ export async function POST(req: Request) {
   const result = await createServer(userId, {
     profileKey: String(body.profileKey || ""),
     token: body.token,
+    park: body.park,
     name: body.name,
     description: body.description,
     visibility: body.visibility,

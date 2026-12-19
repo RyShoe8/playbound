@@ -23,6 +23,7 @@ import { listManagedHostRooms, requestManagedHostRoom, stopManagedHostRoom } fro
 import { allocateSlots, releaseSlots, RUNNABLE_STATUSES } from "./entitlement";
 import { authorizeServer, recordActivity } from "./access";
 import { applyLiveState } from "./liveControl";
+import { validPark } from "./park";
 import { allowedSlotSizes, getTier, OPENRA_HOSTED_EDITIONS, slotCapEnforced, tierGame, type HostingTier } from "./tier";
 import { getHostableGame } from "@/lib/gameHost/catalog";
 import { isPendingDedicatedProfile } from "./pendingGames";
@@ -111,7 +112,7 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
 
 export async function createServer(
   userId: string,
-  input: { token?: unknown; profileKey: string; name: unknown; description?: unknown; visibility?: unknown; slots: number; settings?: Record<string, unknown> }
+  input: { park?: unknown; token?: unknown; profileKey: string; name: unknown; description?: unknown; visibility?: unknown; slots: number; settings?: Record<string, unknown> }
 ) {
   const sub = await currentSubscription(userId);
   if (!sub) return fail("You need a PlayBound Dedicated subscription to create servers.", 403);
@@ -147,7 +148,10 @@ export async function createServer(
   const _id = new Types.ObjectId();
   const sealedToken = sealToken(gameSlug,String(_id),input.token);
   if (requiresRentalToken(gameSlug) && !sealedToken) return fail(gameSlug === "valheim" ? "Use 8–32 letters, numbers, underscores or hyphens for your world password." : "Enter a valid private token for this game.");
+  const needsPark = game.profileKey === "rollercoaster-tycoon:openrct2";
+  if (needsPark && !validPark(input.park)) return fail("Choose a park or scenario up to 3 MiB.");
   const server = await CommunityServer.create({
+    ...(needsPark ? { startingPark: input.park } : {}),
     _id, ...(sealedToken ? {sealedToken} : {}),
     // Permanent identity: never derived from the editable name.
     slug: `${gameSlug}-${randomBytes(4).toString("hex")}`,
@@ -171,6 +175,7 @@ export async function createServer(
   });
   const created = server.toObject();
   delete created.sealedToken;
+  delete created.startingPark;
   return { server: created, status: 201 as const };
 }
 
@@ -328,7 +333,12 @@ export async function launchRoom(server: {
     if (!record?.sealedToken) return {status:"failed" as const,error:"Save the private server token in My Servers before starting."};
     sealedToken = record.sealedToken;
   }
+  const startingPark = recipeSlug === "openrct2" ? (await CommunityServer.findOne({
+    _id: server._id, ownerType: "user", profileKey: "rollercoaster-tycoon:openrct2",
+  }).select("+startingPark").lean())?.startingPark : undefined;
+  if (recipeSlug === "openrct2" && !validPark(startingPark)) return {status:"failed" as const,error:"Missing starting park."};
   return requestManagedHostRoom({
+    ...(startingPark ? { startingPark } : {}),
     ...(sealedToken ? {sealedToken} : {}),
     communityServerId: String(server._id),
     gameSlug: recipeSlug,

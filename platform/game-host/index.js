@@ -894,7 +894,7 @@ async function startRoom(opts) {
 }
 
 let pendingWorldMiB = 0;
-async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, testSpawn = false }) {
+async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, startingPark, testSpawn = false }) {
   if (shuttingDown) return { error: "Agent is shutting down" };
   if (identityProfile && gameSlug==="freedoom" && editionSlug!=="zandronum") return {error:"This isolated profile supports only the Zandronum edition"};
   if (identityProfile !== undefined && (!supportsCustomerIdentity(gameSlug) || identityProfile !== `${gameSlug}-unix-v1` || !customerOwned || !communityServerId)) return { error: "Unsupported customer identity handoff" };
@@ -950,7 +950,7 @@ async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, e
       saveKey: cleanSaveKey,
       customerOwned: Boolean(customerOwned && communityServerId),
       resourceLimits,
-      identityProfile, sealedToken,
+      identityProfile, sealedToken, startingPark,
       testSpawn,
     });
   } finally {
@@ -961,7 +961,7 @@ async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, e
   }
 }
 
-async function startRoomReserved({ gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, testSpawn = false }) {
+async function startRoomReserved({ gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, startingPark, testSpawn = false }) {
 
   // Recipes use partyId as a filesystem namespace; managed IDs serve that
   // internal purpose without creating a Party or entering byParty.
@@ -1120,6 +1120,11 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     let isolated;
     try {
       isolated = customerIsolationLaunch({ gameSlug, customerOwned: ctx.customerOwned, communityServerId, binary, args, home: hostHome, resourceLimits, identityProfile, settings: ctx.settings, startupPort:port, serverName:ctx.name, rconPassword:ctx.rconPassword, editionSlug:ctx.editionSlug, mod:ctx.mod });
+      if (gameSlug === "openrct2" && isolated?.identityRuntime) {
+        if (typeof startingPark !== "string" || startingPark.length > 4194309) throw Error("Choose a starting park.");
+        const runtime = isolated.identityRuntime;
+        runtime.config = JSON.stringify({...JSON.parse(runtime.config), startingPark});
+      }
       if (isolated?.identityRuntime && sealedToken && ["dont-starve-together","unturned","valheim","7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"].includes(gameSlug)) {
         const runtime = isolated.identityRuntime;
         runtime.config = JSON.stringify({...JSON.parse(runtime.config), sealedToken});
@@ -1668,7 +1673,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && url.pathname === "/managed") {
-      const body = await readBody(req);
+      const body = await readBody(req, req.headers["x-playbound-park"] === "1" ? 4259840 : 64000);
       const communityServerId = String(body.communityServerId || "").trim();
       const gameSlug = String(body.gameSlug || "").trim();
       if (!/^[a-zA-Z0-9_-]{6,80}$/.test(communityServerId) || !recipes[gameSlug]) {
@@ -1707,6 +1712,7 @@ const server = http.createServer(async (req, res) => {
         editionSlug: body.editionSlug, mod: body.mod, settings: body.settings,
         customerOwned: body.customerOwned === true,
         sealedToken: body.sealedToken,
+        startingPark: gameSlug === "openrct2" ? body.startingPark : undefined,
         resourceLimits: body.resourceLimits,
         identityProfile,
       }).then((result) => {

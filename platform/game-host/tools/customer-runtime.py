@@ -171,7 +171,7 @@ def request(args):
 
 def config_bytes(text, port):
     if GAME != 'teeworlds':
-        if not isinstance(text,str) or len(text.encode()) > 16384: raise ValueError('Invalid native configuration')
+        if not isinstance(text,str) or len(text.encode()) > (4259840 if GAME=="openrct2" else 16384): raise ValueError('Invalid native configuration')
         values = json.loads(text)
         if GAME in MANAGED_ROOMS:
             return trusted_module('pb_rooms','playbound-customer-managed-rooms').encode(GAME,port,values)
@@ -1040,7 +1040,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             if GAME == 'assaultcube':
                 for name in ('logs','demos'):
                     directory(root/'data'/name,uid=account['uid'],mode=0o700)
-            os.write(fd, config)
+            if os.write(fd, config) != len(config): raise ValueError("Incomplete configuration")
             os.lseek(fd, 0, os.SEEK_SET)
             fcntl.fcntl(fd, fcntl.F_ADD_SEALS, fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL)
             verify_scope(resources, server_id, pid, identity, cpu, memory)
@@ -1153,8 +1153,9 @@ if __name__ == '__main__':
         action, server_id, pid, identity, extra = request(sys.argv[1:])
         if action != 'run': select_game(journal_game(server_id))
         if action == 'run':
-            text = sys.stdin.buffer.read(16385)
-            if len(text) > 16384: raise ValueError('Configuration exceeds limit')
+            maximum = 4259840 if GAME=='openrct2' else 16384
+            text = sys.stdin.buffer.read(maximum+1)
+            if len(text) > maximum: raise ValueError('Configuration exceeds limit')
             resources = trusted_module('pb_resources', 'playbound-customer-resources')
             sys.exit(run_runtime(identities, resources, server_id, pid, identity, extra, text.decode('utf-8')))
         elif action == 'migration':

@@ -47,7 +47,7 @@ export function launchIdentityRuntime(id, pid, plan) {
   const ranges = CUSTOMER_IDENTITY_PORTS;
   if (!Object.hasOwn(ranges,game)) throw new Error("Invalid identity game");
   const limits = customerResourceLimits(game, plan.resourceLimits);
-  if (!identity || plan.identityProfile !== `${game}-unix-v1` || !Number.isInteger(plan.identityRuntime?.port) || plan.identityRuntime.port < ranges[game][0] || plan.identityRuntime.port > ranges[game][1] || typeof plan.identityRuntime.config !== "string" || Buffer.byteLength(plan.identityRuntime.config) > 16384) throw new Error("Invalid identity handoff");
+  if (!identity || plan.identityProfile !== `${game}-unix-v1` || !Number.isInteger(plan.identityRuntime?.port) || plan.identityRuntime.port < ranges[game][0] || plan.identityRuntime.port > ranges[game][1] || typeof plan.identityRuntime.config !== "string" || Buffer.byteLength(plan.identityRuntime.config) > (game === "openrct2" ? 4259840 : 16384)) throw new Error("Invalid identity handoff");
   const child = spawn("/usr/bin/sudo", ["-n", IDENTITY_HELPER, game === "teeworlds" ? "run" : "run-native", id, String(pid), identity, ...(game === "teeworlds" ? [] : [game]), String(plan.identityRuntime.port), String(limits.cpuMillis), String(limits.memoryMiB)], { cwd: "/", env: { PATH: "/usr/bin:/bin", LANG: "C.UTF-8" }, stdio: ["pipe", "inherit", "inherit"] });
   child.stdin.on("error", () => {});
   child.stdin.end(plan.identityRuntime.config);
@@ -117,7 +117,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2] === "r
     let input = "";
     for await (const chunk of process.stdin) {
       input += chunk;
-      if (Buffer.byteLength(input) > 64 * 1024) throw new Error("Customer runtime plan too large");
+      if (Buffer.byteLength(input) > 4325376) throw new Error("Customer runtime plan too large");
     }
     process.exitCode = await runCustomerGate(JSON.parse(input));
   })().catch(() => { console.error("Customer resource placement or isolated runtime failed; no unrestricted fallback was attempted."); process.exitCode = 1; });

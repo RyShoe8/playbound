@@ -27,7 +27,9 @@ class ManagedRooms(unittest.TestCase):
                 if game in ('ddnet','openrct2'):
                     root.mkdir()
                     c['map']='Tutorial' if game=='ddnet' else 'default'
-                    (root/'park.sv6').write_bytes(b'fixture')
+                    if game=='openrct2':
+                        self.assertRaises(ValueError,room['encode'],game,port,c)
+                        c['startingPark']='sv6.'+'QUFB'*6
                     for patch in ({'map':'../park'}, {'name':'bad;quit'}, {'maxPlayers':cap+1}, {'maxPlayers':True}):
                         self.assertRaises(ValueError,room['encode'],game,port,{**c,**patch})
                     self.assertRaises(ValueError,room['encode'],game,last+1,c)
@@ -37,9 +39,9 @@ class ManagedRooms(unittest.TestCase):
                         self.assertIn('sv_map Tutorial', args[1])
                     else:
                         self.assertIn('maxplayers = 16',(cwd/'config.ini').read_text())
-                        (cwd/'park.sv6').write_bytes(b'changed')
+                        (cwd/'start.sv6').write_bytes(b'changed')
                         room['launch'](game,last,c,root,work,work)
-                        self.assertEqual((cwd/'park.sv6').read_bytes(),b'changed')
+                        self.assertEqual((cwd/'start.sv6').read_bytes(),b'changed')
                     continue
                 if game in room['SOURCE']:
                     folder,engine,maps=room['SOURCE'][game]
