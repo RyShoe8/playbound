@@ -29,11 +29,92 @@ LIMITS = {
     'no-more-room-in-hell': (27660,27669,1,8),
 }
 
+# Privileged validation is independent of the panel and agent.
+RULES = {
+  "fistful-of-frags": {
+    "loadout": ["standard","weapon_coltnavy","weapon_shotgun","weapon_sharps","weapon_fists"],
+    "fof_sv_currentmode": [1, 2],
+    "fof_sv_teambalance_allowed": [1, 0],
+    "fof_sv_weapon_drop": [0, 1, 2, 3],
+    "fof_sv_weaponmenu": [1, 0]
+  },
+  "no-more-room-in-hell": {
+    "sv_difficulty": ["classic", "casual", "nightmare"],
+    "sv_wave_max": [0, 5, 10, 15, 20],
+    "sv_wave_cooldown": [15, 5, 30, 60],
+    "sv_wave_skip_count": [5, 1, 3, 10]
+  },
+  "valheim": {
+    "combat": ["veryeasy", "easy", "hard", "veryhard"],
+    "raids": ["none", "muchless", "less", "more", "muchmore"],
+    "resources": ["muchless", "less", "more", "muchmore", "most"]
+  },
+  "project-zomboid": {
+    "population": ["low", "normal", "high"],
+    "dayLength": ["short", "normal", "long"],
+    "PVP": ["true", "false"],
+    "PauseEmpty": ["true", "false"],
+    "Open": ["true", "false"],
+    "PlayerSafehouse": ["true", "false"]
+  }
+}
+
+def validate_rules(game, rules):
+    allowed = RULES.get(game, {})
+    if not isinstance(rules, dict) or set(rules) - set(allowed):
+        raise ValueError('Unknown room rule')
+    for key, value in rules.items():
+        choices = allowed[key]
+        if type(value) is not type(choices[0]) or value not in choices:
+            raise ValueError('Invalid room rule')
+
+def valheim_args(rules):
+    validate_rules('valheim', rules)
+    return [item for key in ('combat','resources','raids') if key in rules
+            for item in ('-modifier', key, rules[key])]
+
+def zomboid_sandbox(directory, rules):
+    validate_rules('project-zomboid', rules)
+    if 'dayLength' not in rules and 'population' not in rules:
+        return
+    # Never execute the room's Lua. Only patch literal fields in the game's
+    # generated tables. Preserve workshop and unrelated sandbox settings.
+    target = directory / 'PlayBound_SandboxVars.lua'
+    if target.is_symlink() or (target.exists() and (not target.is_file() or target.stat().st_size > 2097152)):
+        raise ValueError('Unsupported sandbox file')
+    text = target.read_text() if target.exists() else 'SandboxVars = {\n}\n'
+    def update(text, table, key, literal):
+        starts = list(re.finditer(r'(?m)^[ \t]*'+table+r'\s*=\s*\{', text))
+        if len(starts)!=1:
+            raise ValueError('Unsupported sandbox table: '+table)
+        start=starts[0].end()
+        matches=list(re.finditer(r'(?m)^[ \t]*'+key+r'\s*=\s*', text))
+        if not matches:
+            return text[:start]+'\n    '+key+' = '+literal+','+text[start:]
+        pos=matches[0].end()
+        old=re.match(r'[0-9]+(?:\.[0-9]+)?(?=\s*[,}])',text[pos:])
+        if len(matches)!=1 or pos<start or not old or (table!='SandboxVars' and '}' in text[start:pos]):
+            raise ValueError('Unsupported sandbox value: '+key)
+        return text[:pos]+literal+text[pos+old.end():]
+    if 'dayLength' in rules:
+        text=update(text,'SandboxVars','DayLength',{'short':'1','normal':'2','long':'3'}[rules['dayLength']])
+    if 'population' in rules:
+        if not re.search(r'(?m)^\s*ZombieConfig\s*=',text):
+            text=update(text,'SandboxVars','ZombieConfig','{\n    }')
+        text=update(text,'ZombieConfig','PopulationMultiplier',{'low':'0.5','normal':'1.0','high':'2.0'}[rules['population']])
+    temp=directory/('.sandbox-'+os.urandom(12).hex())
+    with temp.open('x') as out:
+        out.write(text)
+    temp.replace(target)
+
 def encode(game, port, config):
     start,end,stride,cap = LIMITS[game]
     if type(port) is not int or not start<=port<=end or (port-start)%stride:
         raise ValueError('Invalid room port')
     keys = {'name','maxPlayers','map'}
+    if isinstance(config,dict) and 'rules' in config:
+        keys.add('rules')
+        validate_rules(game,config['rules'])
     if game in SOURCE:
         keys.update(('mp_timelimit','rconPassword'))
     elif game=='openspades':
@@ -114,7 +195,7 @@ def claim_factory(port, owner, name, password):
         time.sleep(2)
     return False
 
-def world_command(game, port, name, slots, root, work, home, env, password):
+def world_command(game, port, name, slots, root, work, home, env, password, rules=None):
     # Never execute a customer-writable copy. The helper overlays the original
     # executable read-only in tmpfs for engines that resolve their own path.
     env.update(HOME=str(home), XDG_CONFIG_HOME=str(home/'.config'),
@@ -135,6 +216,9 @@ def world_command(game, port, name, slots, root, work, home, env, password):
         settings = dict(PublicName=name, MaxPlayers=slots, DefaultPort=port, UDPPort=port+1,
                         Public='false', UPnP='false', RCONPort=0, Password=password,
                         Mods='', WorkshopItems='')
+        rules = rules or {}
+        zomboid_sandbox(directory,rules)
+        settings.update({k:rules[k] for k in ('PVP','PauseEmpty','Open','PlayerSafehouse') if k in rules})
         lines = ini.read_text().splitlines() if ini.exists() else []
         lines = [line for line in lines if line.partition('=')[0].strip() not in settings]
         ini.write_text('\n'.join(lines+[f'{k}={v}' for k,v in settings.items()])+'\n')
@@ -233,14 +317,15 @@ def launch(game,port,c,root,work):
     encode(game,port,c)
     name,level,slots=c['name'],c['map'],c['maxPlayers']
     env={'LANG':'C.UTF-8','PATH':'/usr/bin:/bin','HOME':'/server'}
+    rules = c.get('rules',{})
     if game in WORLDS:
-        return world_command(game,port,name,slots,root,work,Path('/server'),env,password)
+        return world_command(game,port,name,slots,root,work,Path('/server'),env,password,rules)
     if game == 'valheim':
         env.update(SteamAppId='892970', LD_LIBRARY_PATH=str(root/'linux64'),
                    XDG_CONFIG_HOME='/server/.config', XDG_DATA_HOME='/server/.local/share')
         return root, [str(root/'valheim_server.x86_64'), '-nographics', '-batchmode',
                       '-name', name, '-public', '0', '-port', str(port), '-world', 'Dedicated',
-                      '-savedir', '/server', '-password', password, '-logFile', '/server/server.log'], env
+                      '-savedir', '/server', '-password', password, '-logFile', '/server/server.log', *valheim_args(rules)], env
     if game=='sonic-robo-blast-2-kart':
         return root,[str(root/'srb2kart'),'-dedicated','-port',str(port),'-home','/server',
                      '+servername',name,'+maxplayers',str(slots),'+advertise','0'],env
@@ -288,6 +373,13 @@ def launch(game,port,c,root,work):
     (runtime/folder/'logs').mkdir(mode=0o700)
     with (cfg/'playbound-private.cfg').open('x') as output:
         output.write('hostname "'+name+'"\nrcon_password "'+c['rconPassword']+'"\nsv_lan 0\nmp_timelimit '+str(c['mp_timelimit'])+'\n')
+        for key,value in rules.items():
+            if key == 'loadout':
+                if value != 'standard':
+                    output.write('fof_sv_force_weapons_list '+value+'\n')
+                output.write('fof_sv_force_weapons '+str(int(value != 'standard'))+'\n')
+                continue
+            output.write(key+' '+str(value)+'\n')
     env['LD_LIBRARY_PATH']=':'.join(map(str,[runtime,runtime/'bin/linux64',runtime/'bin']))
     return runtime,[str(runtime/engine),'-game',folder,'-strictportbind','-ip','0.0.0.0','-port',str(port),
                     '+clientport',str(port+1000),'-nohltv','+sv_lan','0','+servercfgfile','playbound-private.cfg',

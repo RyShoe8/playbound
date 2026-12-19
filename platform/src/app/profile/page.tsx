@@ -1,3 +1,4 @@
+import {RetroProfile} from "@/components/RetroProfile";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
@@ -120,6 +121,7 @@ export default async function ProfilePage() {
         unsignedLauncherUrl={getAdminLauncherDownloadUrl()}
       />
 
+      <RetroProfile/>
       <ConnectedAccounts
         googleConnected={googleConnected}
         discordConfigured={Boolean(process.env.DISCORD_CLIENT_ID)}

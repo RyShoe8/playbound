@@ -121,3 +121,9 @@ test("catalog stats drop VALUE games in FREE mode", () => {
   );
   assert.equal(scopeCatalogLiveStats(live, "ALL", tiers), live);
 });
+
+test("unknown paid prices are not free and physical quotes are labelled",()=>{
+  assert.equal(accessPriceLabel(null,"VALUE"),"PAID");
+  assert.equal(accessPriceLabel(1495,"VALUE","ebay"),"eBay $14.95");
+  assert.deepEqual(filterGamesByPrice([{accessTier:"VALUE",fromPriceCents:null}],"free"),[]);
+});

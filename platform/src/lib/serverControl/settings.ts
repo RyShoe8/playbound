@@ -12,6 +12,7 @@
 
 /** When a change takes effect, and therefore what it costs the people playing. */
 import sourceRooms from "../../../game-host/sourceRooms.json";
+import roomRules from "../../../game-host/roomRules.json";
 import rimworldDifficulty from "../../../game-host/rimworldDifficulty.json";
 
 export type ApplyMode =
@@ -1103,6 +1104,14 @@ const COUNTER_STRIKE_2: ServerSettingProfile = {
   ],
 };
 
+type RoomRule = {key:string; label:string; help?:string; options:{value:string|number;label:string}[]};
+function roomSettings(slug:keyof typeof roomRules): ServerSettingDefinition[] {
+  return (roomRules[slug] as RoomRule[]).map(rule=>({
+    ...rule, type:"enum",default:rule.options[0].value,
+    apply:"restart",backend:slug==="star-wars-jedi-knight-ii"||slug==="valheim"?"startup":"config-file",
+  }));
+}
+
 function sourceRoomProfile(slug: keyof typeof sourceRooms): ServerSettingProfile {
   const { maps, cap } = sourceRooms[slug];
   const options = maps.map(value => {
@@ -1119,6 +1128,7 @@ function sourceRoomProfile(slug: keyof typeof sourceRooms): ServerSettingProfile
       { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number",
         default: cap, min: 2, max: cap, apply: "restart", backend: "startup" },
       SOURCE_TIME_LIMIT,
+      ...roomSettings(slug),
     ],
   };
 }
@@ -1625,6 +1635,7 @@ const OUTCAST: ServerSettingProfile={
   slug:"star-wars-jedi-knight-ii", controlChannel:"rcon-quake3",
   maps:{options:outcastMaps,changeCommand:"map {value}",rotation:"quake3-vstr"},
   settings:[
+    ...roomSettings("star-wars-jedi-knight-ii"),
     {key:"map",label:"Starting arena",feature:"map",type:"enum",default:"ffa_bespin",options:outcastMaps,apply:"restart",backend:"startup",help:"Choose a duel or CTF map to start its matching mode."},
     {key:"g_gametype",label:"FFA arena rules",feature:"gameMode",type:"enum",default:0,options:[{value:0,label:"Free for all"},{value:5,label:"Team free for all"}],apply:"restart",backend:"startup"},
     {key:"sv_maxclients",label:"Player slots",feature:"slots",type:"number",default:12,min:2,max:32,apply:"restart",backend:"startup"},
@@ -1635,7 +1646,33 @@ const OUTCAST: ServerSettingProfile={
   ]
 };
 
+function validPlayerList(raw:string,bedrock:boolean){
+  const ids=new Set<string>();
+  return raw.split(",").every(item=>{
+    const value=item.trim();
+    if(!(bedrock?/^[a-z0-9][a-z0-9 _-]{0,15}$/i:/^[a-z0-9_]{1,16}:[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i).test(value))return false;
+    const id=(value.split(":").pop()||"").toLowerCase();
+    if(ids.has(id))return false;
+    ids.add(id);return true;
+  });
+}
+function minecraftProfile(bedrock:boolean):ServerSettingProfile{
+  const settings:ServerSettingDefinition[]=[
+    {key:"gamemode",label:"Default game mode",type:"enum",default:"survival",apply:"restart",backend:"config-file",options:["survival","creative","adventure"].map(value=>({value,label:value}))},
+    {key:"difficulty",label:"Difficulty",type:"enum",default:"easy",apply:"restart",backend:"config-file",options:["peaceful","easy","normal","hard"].map(value=>({value,label:value}))},
+    {key:"allowedPlayers",label:bedrock?"Allowlist · comma-separated gamertags":"Whitelist · comma-separated name:UUID pairs",type:"string",default:"",maxLength:1024,apply:"restart",backend:"config-file",help:"Replaces the list on restart. Enter - to allow nobody. Blank keeps the existing list."}
+  ];
+  if(!bedrock)settings.push(
+    {key:"pvp",label:"Player versus player",type:"boolean",default:true,apply:"restart",backend:"config-file"},
+    {key:"spawn-monsters",label:"Spawn monsters",type:"boolean",default:true,apply:"restart",backend:"config-file"});
+  return {slug:bedrock?"minecraft-bedrock":"minecraft-java",settings};
+}
+
 export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfile>> = {
+  "minecraft-java":minecraftProfile(false),
+  "minecraft-bedrock":minecraftProfile(true),
+  valheim:{slug:"valheim",settings:roomSettings("valheim")},
+  "project-zomboid":{slug:"project-zomboid",settings:roomSettings("project-zomboid")},
   "red-eclipse": {
     slug: "red-eclipse",
     settings: [
@@ -1798,6 +1835,7 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
 };
 
 export function serverSettingSlug(slug: string, editionSlug?: string | null): string {
+  if(slug==="minecraft" && (editionSlug==="java"||editionSlug==="bedrock"))return "minecraft-"+editionSlug;
   if (slug === "quake-ii-enhanced" && editionSlug === "original") return "quake-ii-original";
   return slug === "team-fortress-2" && editionSlug === "open-fortress" ? "open-fortress" : slug;
 }
@@ -1889,6 +1927,8 @@ export function coerceSettingValues(
     if (setting.type === "string") {
       if (typeof raw !== "string") {
         rejected.push({ key, reason: "expected text" });
+      } else if (key==="allowedPlayers" && raw!=="" && raw!=="-" && !validPlayerList(raw,slug==="minecraft-bedrock")) {
+        rejected.push({key,reason:"Enter unique gamertags or Java name:UUID pairs, separated by commas."});
       } else if (setting.maxLength !== undefined && raw.length > setting.maxLength) {
         rejected.push({ key, reason: `longer than ${setting.maxLength} characters` });
       } else {

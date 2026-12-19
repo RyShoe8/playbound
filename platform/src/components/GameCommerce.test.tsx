@@ -22,6 +22,13 @@ describe("GameCommerce marketplace", () => {
     expect(html).not.toContain("Get Game —");
   });
 
+  it("shows a PC disc price for Crimson Skies without a digital offer",()=>{
+    const paid={...game,slug:"crimson-skies",title:"Crimson Skies",access:{...FREE_ACCESS,priceType:"PAID" as const,purchaseRequired:true}};
+    const html=renderToStaticMarkup(<GameCommerce game={paid} copies={[{...copies[0],priceCents:1495}]} />);
+    expect(html).toContain("eBay · $14.95");
+    expect(html).toContain("original PC disc");
+    expect(html).not.toContain("free to play");
+  });
   it("retains marketplace access for owned paid games without asking the owner to buy again", () => {
     const paid = { ...game, access: { ...FREE_ACCESS, priceType: "PAID" as const, purchaseRequired: true, qualifyingPriceCents: 999 } };
     const html = renderToStaticMarkup(<GameCommerce copies={copies} game={paid} affiliates={affiliates} marketplaceOnly />);

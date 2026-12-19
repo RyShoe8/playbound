@@ -65,7 +65,7 @@ import { GetGameCta } from "@/components/GameCommerce";
 import { bestPurchase } from "@/lib/access/offers";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
-import { editionInstalledFrom } from "@/lib/editionInstalled";
+import { editionInstalledFrom, baseInstalledFrom, baseReleaseSlugs, editionNeedsBase } from "@/lib/editionInstalled";
 import {
   EditionInstallButton,
   EditionInstallSteps,
@@ -235,7 +235,7 @@ export default async function EditionPage({
   // Base-game edition: outlet reviews of the base game are the game's own.
   const ratings = await getRatings(game.slug, edition.slug, { baseGame: Boolean(edition.virtual) });
 
-  const [discussionCount, reviewCount, installState, isSavedEdition] = await Promise.all([
+  const [discussionCount, reviewCount, installState, isSavedEdition, allEditions] = await Promise.all([
     safeQuery(
       () =>
         DiscussionTopic.countDocuments({
@@ -259,11 +259,11 @@ export default async function EditionPage({
             })
               .select("editionSlug installedEditions")
               .lean<{ editionSlug?: string | null; installedEditions?: string[] }>();
-            return { baseOwned: Boolean(entry), editionInstalled: editionInstalledFrom(entry, edition) };
+            return { entry, editionInstalled: editionInstalledFrom(entry, { ...edition, isDefault: false }) };
           },
-          { baseOwned: false, editionInstalled: false }
+          { entry: null, editionInstalled: false }
         )
-      : Promise.resolve({ baseOwned: false, editionInstalled: false }),
+      : Promise.resolve({ entry: null, editionInstalled: false }),
     // Added to the library without being installed (savedEditions).
     session?.user?.id
       ? safeQuery(
@@ -278,14 +278,28 @@ export default async function EditionPage({
           false
         )
       : Promise.resolve(false),
+    listEditionsForGame(game),
   ]);
 
+  const needsBase = editionNeedsBase(edition);
   const isInstalled = installState.editionInstalled;
+  const missingBase = needsBase && !baseInstalledFrom(installState.entry, baseReleaseSlugs(allEditions));
+  const prerequisite = missingBase ? (
+    <div className="w-full rounded-xl border border-border bg-card p-4 text-sm text-foreground">
+      <p className="font-bold">{game.title} is required</p>
+      <p className="my-2 text-muted-foreground">
+        Install the base game first. If it’s already installed, use Add to Library on the game page to locate it in PlayBound, then refresh this page.
+      </p>
+      <Link href={`/games/${game.slug}`} className="inline-flex rounded-full bg-primary px-5 py-2.5 font-bold text-primary-foreground">
+        Go to {game.title}
+      </Link>
+    </div>
+  ) : null;
   const baseGameBuy =
-    !isInstalled && !installState.baseOwned && gameRequiresPurchase(game.access) ? bestPurchase(game.access) : null;
+    !isInstalled && missingBase && gameRequiresPurchase(game.access) ? bestPurchase(game.access) : null;
   const storeAffiliates = baseGameBuy ? await getStoreAffiliateMap() : undefined;
 
-  const siblings = (await listEditionsForGame(game)).filter((e) => e.id !== edition.id);
+  const siblings = allEditions.filter((e) => e.id !== edition.id);
   const screenshots = edition.branding.screenshots?.length
     ? edition.branding.screenshots
     : (game.screenshots ?? []);
@@ -399,7 +413,7 @@ export default async function EditionPage({
           <RatingBadges ratings={ratings} href={`${pageBase}?tab=reviews`} />
           <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            {isInstalled ? (
+            {missingBase ? (<>{prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
               <PlayCta game={game} installed editionSlug={edition.slug} size="lg" />
             ) : (
               <>
@@ -414,9 +428,6 @@ export default async function EditionPage({
                   signedIn={Boolean(session?.user)}
                   size="lg"
                 />
-                {baseGameBuy ? (
-                  <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />
-                ) : null}
                 {secondary.map((alt) => (
                   <EditionInstallButton
                     key={alt.method}
@@ -494,6 +505,7 @@ export default async function EditionPage({
 
         {tab === "install" && (
           <InstallTab
+            prerequisite={prerequisite}
             edition={edition}
             action={action}
             telemetryProps={telemetryProps}
@@ -525,7 +537,7 @@ export default async function EditionPage({
           />
         )}
 
-        {tab === "achievements" && <GameActivity slug={game.slug} achievements steamAppId={edition.installConfig?.steam?.appId || edition.installConfig?.playbound_installer?.steamAppId} />}
+        {tab === "achievements" && <GameActivity slug={game.slug} achievements title={game.title} steamAppId={edition.installConfig?.steam?.appId || edition.installConfig?.playbound_installer?.steamAppId} />}
 
         {tab === "news" && <NewsTab edition={edition} />}
 
@@ -974,11 +986,13 @@ function OverviewTab({
 }
 
 function InstallTab({
+  prerequisite,
   edition,
   action,
   telemetryProps,
 }: {
   edition: Edition;
+  prerequisite: React.ReactNode;
   action: ReturnType<typeof resolveInstallAction>;
   telemetryProps: ReturnType<typeof editionTelemetryProps>;
 }) {
@@ -991,7 +1005,7 @@ function InstallTab({
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />
+          {prerequisite ?? <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />}
         </div>
 
         {action.steps?.length ? (

@@ -10,6 +10,7 @@ import type { AccessTier, Cents } from "./types";
 
 export interface GameTier {
   tier: AccessTier;
+  priceSource?: "ebay";
   /** Cheapest price a player pays today — card label, not eligibility. */
   fromPriceCents: Cents | null;
   /** Cheapest qualifying price across the chain. Catalog / ceiling. */

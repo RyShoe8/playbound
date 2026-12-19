@@ -217,7 +217,9 @@ export async function goBack() {
   await navigateTo(entry.view, { ...entry.params, __back: true });
   requestAnimationFrame(() => {
     const content = document.getElementById("content");
-    if (content) content.scrollTop = entry.scrollTop || 0;
+    if (content && routeKeyFor(state.currentView,state.currentViewParams) === entry.key) {
+      content.scrollTop = entry.scrollTop || 0;
+    }
   });
 }
 
@@ -239,7 +241,7 @@ export async function navigateTo(viewName, params = {}) {
     viewName !== "servers" &&
     !params.__back &&
     routeKeyFor(state.currentView, state.currentViewParams) !== routeKeyFor(viewName, params);
-  if (freshPage) scrollContentToTop();
+  // Capture the departing view before resetting the shared scroller.
   const result = await navigateToView(viewName, params);
   // The page may have painted over a loading skeleton; pin it to the top again
   // in case anything moved the container while it loaded.
@@ -263,6 +265,7 @@ async function navigateToView(viewName, params = {}) {
   const cameFromParams = state.currentViewParams;
   if (!isBack && cameFromView && routeKeyFor(cameFromView, cameFromParams) !== routeKeyFor(viewName, params)) {
     pushNavHistory();
+    scrollContentToTop();
   }
 
   if (force || routeKeyFor(cameFromView, cameFromParams) !== routeKeyFor(viewName, params)) {

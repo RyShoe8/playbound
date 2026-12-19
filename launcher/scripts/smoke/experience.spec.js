@@ -17,12 +17,21 @@ test("Control Center, startup preferences and TV library",async()=>{
     await panel.getByRole("button",{name:"Resume",exact:true}).click();
     await panel.getByRole("button",{name:"Unlimited"}).click();
     await panel.getByRole("option",{name:"5 MiB/s",exact:true}).click();
-    await panel.getByRole("button",{name:"Any time"}).click();
-    await panel.getByRole("option",{name:/Midnight/}).click();
-    const quiet=panel.getByRole("button",{name:"Quiet launch"});
+    await panel.getByRole("button",{name:"Settings",exact:true}).click();
+    const prefs=page.locator("#view-settings");
+    const field=page.locator("#set-overlay-shortcut");
+    await expect(field).toHaveValue(/^(Ctrl|⌘) \+ P$/);
+    await field.press("Control+Shift+K");
+    await expect(field).toHaveValue("Ctrl + Shift + K");
+    await field.press("Escape");
+    await expect(field).toHaveValue(/^(Ctrl|⌘) \+ P$/);
+    await prefs.getByRole("button",{name:"Any time"}).click();
+    await prefs.getByRole("option",{name:/Midnight/}).click();
+    const quiet=prefs.getByRole("button",{name:"Quiet launch"});
     await expect(quiet).toHaveText("On");
     await quiet.click();
     await expect(quiet).toHaveText("Off");
+    await page.keyboard.press("F9");
     await panel.getByText("Enter TV Mode").click();
     await expect(page.locator("body")).toHaveClass(/xp-tv/);
     await expect(page.locator("#view-library")).toBeVisible();
@@ -31,7 +40,7 @@ test("Control Center, startup preferences and TV library",async()=>{
     await expect(panel).toHaveCount(0);
     await page.keyboard.press("F9");
     await expect(panel.getByLabel("Speed limit")).toHaveValue("5");
-    await expect(panel.getByLabel("Automatic game updates")).toHaveValue("night");
+    await expect(panel.getByText("Update schedule")).toHaveCount(0);
     await panel.getByRole("button",{name:"Search",exact:true}).click();
     await panel.getByRole("button",{name:"A",exact:true}).click();
     await expect(panel.locator("output")).toHaveText("A");
@@ -40,8 +49,9 @@ test("Control Center, startup preferences and TV library",async()=>{
     await page.keyboard.press("F10");
     await expect(page.locator("body")).not.toHaveClass(/xp-tv/);
     await page.keyboard.press("F9");
+    await panel.getByRole("button",{name:"Settings",exact:true}).click();
     await expect(quiet).toHaveText("Off");
-    await page.keyboard.press("Escape");
+    await expect(prefs.getByLabel("Update schedule")).toHaveValue("night");
     await expect(panel).toHaveCount(0);
     // Exercise the controller polling path with a standard gamepad in the isolated renderer.
     await page.evaluate(()=>{

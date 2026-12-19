@@ -22,6 +22,22 @@ for (const role of ['owner','moderator']) test(`native hosting workspace (${role
       await tabs.getByRole('button',{name,exact:true}).click();
       await expect(host.locator('[data-content]')).not.toContainText('Loading…');
       await expect(host.locator('[data-message]')).toBeEmpty();
+      if(name==="Settings"){
+        const raids=host.locator('[data-setting="raids"]');
+        await expect(raids).toHaveValue("inherit");
+        await host.getByRole("button",{name:"Builder"}).click();
+        await expect(raids).toHaveValue("none");
+        await expect(host.getByRole("button",{name:"Builder"})).toHaveAttribute("aria-pressed","true");
+        const settings=host.locator('[data-form="settings"]');
+        await expect(settings.locator('[data-rule-review]')).toContainText('Keep saved setting → None');
+        await expect(settings.getByRole('button',{name:'Apply & Restart'})).toBeEnabled();
+        await settings.screenshot({path:testInfo.outputPath('settings.png')});
+        expect(await settings.evaluate(form=>form.scrollWidth<=form.clientWidth+1)).toBe(true);
+        await settings.getByRole('button',{name:'Undo Raid frequency'}).click();
+        await expect(raids).toHaveValue('inherit');
+        await expect(settings.locator('[data-rule-review]')).toBeHidden();
+        await expect(settings.getByRole('button',{name:'Apply changes'})).toBeDisabled();
+      }
       if (name === 'Backups') {
         await expect(host.getByText('Before game night')).toBeVisible();
         await expect(host.getByRole('button',{name:'Restore setup'})).toBeDisabled();

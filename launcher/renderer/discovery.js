@@ -55,8 +55,9 @@ export function filterByDiscovery(list, mode, slugOf = (item) => item?.slug, tie
   });
 }
 
-export function priceVisibleIn(fromPriceCents, filter) {
+export function priceVisibleIn(fromPriceCents, filter, tier) {
   if (filter === "any") return true;
+  if (tier === 'VALUE' && !fromPriceCents) return false;
   const price = fromPriceCents ?? 0;
   if (filter === "free") return price === 0;
   const cap = PRICE_CAPS[filter];
@@ -67,12 +68,13 @@ export function priceVisibleIn(fromPriceCents, filter) {
 export function filterGamesByPrice(list, filter) {
   const parsed = parsePriceFilter(filter);
   if (parsed === "any") return list;
-  return list.filter((g) => priceVisibleIn(g?.fromPriceCents, parsed));
+  return list.filter((g) => priceVisibleIn(g?.fromPriceCents, parsed, g?.accessTier));
 }
 
-export function accessPriceLabel(fromPriceCents) {
+export function accessPriceLabel(fromPriceCents, tier, source) {
+  if (tier === 'VALUE' && !fromPriceCents) return 'PAID';
   if (fromPriceCents == null || fromPriceCents === 0) return "FREE";
-  return `$${(fromPriceCents / 100).toFixed(2)}`;
+  return `${source==="ebay"?"eBay $":"$"}${(fromPriceCents / 100).toFixed(2)}`;
 }
 
 /**

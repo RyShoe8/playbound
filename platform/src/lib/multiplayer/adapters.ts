@@ -169,6 +169,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "swat-4-gold-edition": ["SWAT 4 Gold Edition","Agree on SWAT 4 or The Stetchkov Syndicate and match game versions and mods.","Share the reachable server address privately. Choose Join Game, then Direct IP, and enter the address."],
   "the-ur-quan-masters": ["The Ur-Quan Masters","Use matching netplay builds. In Super Melee, make the remote side a network player.","One player waits for an incoming connection. The other enters the agreed host and port, then selects Connect to remote host."],
   "ultimate-chicken-horse": ["Ultimate Chicken Horse","Host an online lobby and share the invitation code privately.","Use the code to join the same lobby before choosing a level."],
+  "mechwarrior-3": ["MechWarrior 3","Make sure everyone selects the same edition. UnMech3 and the original PC release are separate clients.","Open Multiplayer and agree on a match with your party."],
   "unmech3": ["UnMech3","Update UnMech3 on every PC and finish importing the required original MechWarrior 3 assets.","Open multiplayer and agree on the same available match and map. Check that everyone has connected before starting."],
   "unreal-tournament": ["Unreal Tournament","Agree on a game version and share the server address with the party.","Use Open Location in the original Unreal Tournament client to enter the address."],
   "valheim": ["Valheim","Open Start Game, select your character, and choose Join Game.","Add the server by its address and port, or enter the join code from a crossplay host. Use the world password when prompted."],
@@ -3380,6 +3381,7 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
   if (gameSlug === "resident-evil" && editionSlug !== "shattered") return [];
   const adapter = getMultiplayerAdapter(gameSlug);
   if (adapter.adapterType !== "official") return [];
+  if (gameSlug === "mechwarrior-3" && editionSlug === "unmech3") return nativeLobbies.unmech3.slice(1);
   if (gameSlug === "minecraft") return minecraftPartySteps(editionSlug);
   if (gameSlug === "grand-theft-auto-v-legacy" && editionSlug === "fivem") {
     return ["Open FiveM with your licensed GTA V installation. Share the same server listing or cfx.re join link.", "Join through FiveM. Complete that server's entry requirements and wait for its resources to load."];

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {uniqueServers,serverInfo} from "../../../public/library-owned/serverTools.mjs";
+import {estimateLatencyMs} from "@/lib/servers/latencyEstimate";
 import { Check, Lock, RefreshCw, Users } from "lucide-react";
 import { activityTotals } from "@/lib/servers/populationSummary";
 import type { GameServer } from "@/lib/servers/types";
@@ -199,7 +201,15 @@ export function PartyPublicServerPicker({
   const showList = gate === null || gate === "ready";
   const setPublicServer = usePartyStore((s) => s.setPublicServer);
   const { servers: rows, error, loading, refresh } = useGameServers(showList ? gameSlug : null);
-  const servers = useMemo(() => rows?.filter(row => row.port > 0 && row.gameType !== "steam-concurrent" && !row.id?.startsWith("steam-concurrent:")) ?? null, [rows]);
+  const [geo,setGeo]=useState<{lat:number;lon:number}|null>(null);
+  useEffect(()=>{
+    if(!showList)return;
+    const abort=new AbortController();
+    void fetch("/api/geo/me",{signal:abort.signal,cache:"no-store"}).then(r=>r.ok?r.json():null)
+      .then(g=>{if(Number.isFinite(g?.lat)&&Number.isFinite(g?.lon))setGeo(g)}).catch(()=>{});
+    return ()=>abort.abort();
+  },[showList]);
+  const servers = useMemo(() => rows ? uniqueServers(rows).filter(row => row.port > 0 && row.gameType !== "steam-concurrent" && !row.id?.startsWith("steam-concurrent:")) : null, [rows]);
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -329,8 +339,11 @@ export function PartyPublicServerPicker({
                   selectedKey === id ||
                   (selectedHost === server.host && selectedPort === server.port);
                 const loc = formatLocation(server);
+                const {endpoint,title,occupancy}=serverInfo(server);
+                const ping=geo&&server.location?.lat!=null&&server.location.lon!=null
+                  ? estimateLatencyMs(geo.lat,geo.lon,server.location.lat,server.location.lon) : null;
                 return (
-                  <li key={id}>
+                  <li key={endpoint} className="min-w-0 [overflow-wrap:anywhere]">
                     <button
                       type="button"
                       disabled={!canPick || busyId === id}
@@ -339,25 +352,24 @@ export function PartyPublicServerPicker({
                         selected ? "bg-primary/10" : canPick ? "hover:bg-secondary/80" : ""
                       } disabled:cursor-not-allowed disabled:opacity-70`}
                     >
-                      <span className="flex items-start justify-between gap-3">
+                      <span className="flex flex-wrap items-start justify-between gap-3">
                         <span className="text-base font-semibold leading-snug min-w-0">
                           {server.protected ? (
                             <Lock className="inline size-3 mr-1 -mt-0.5" />
                           ) : null}
-                          {server.name || `${server.host}:${server.port}`}
+                          {title}
                         </span>
                         <span className="shrink-0 text-muted-foreground tabular-nums">
-                          {server.players == null
-                            ? "—"
-                            : `${server.players}${server.maxPlayers ? `/${server.maxPlayers}` : ""}`}
+                          {occupancy} players
+                          <span className="ml-3" title="Estimated from your region and the server location">{ping!=null ? "Est. "+ping+" ms" : "Ping unavailable"}</span>
                         </span>
                       </span>
                       <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                         <span
-                          className="font-mono text-xs hover:text-foreground inline-flex items-center gap-1 cursor-pointer bg-secondary/70 hover:bg-secondary px-1.5 py-0.5 rounded border border-border/40 transition-colors"
+                          className="min-w-0 max-w-full font-mono text-xs hover:text-foreground inline-flex items-center gap-1 cursor-pointer bg-secondary/70 hover:bg-secondary px-1.5 py-0.5 rounded border border-border/40 transition-colors"
                           onClick={(e) => {
                             e.stopPropagation();
-                            const addr = `${server.host}:${server.port}`;
+                            const addr = endpoint;
                             void navigator.clipboard?.writeText(addr);
                             const t = e.currentTarget;
                             const prev = t.textContent;
@@ -368,7 +380,7 @@ export function PartyPublicServerPicker({
                           }}
                           title="Click to copy server IP:port"
                         >
-                          {server.host}:{server.port}
+                          {endpoint}
                         </span>
                         {server.map ? <span>{server.map}</span> : null}
                         {loc ? <span>{loc}</span> : null}

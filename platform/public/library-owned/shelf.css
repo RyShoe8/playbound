@@ -30,8 +30,7 @@
 .pb-shelf .pb-current{display:block;position:relative;background:linear-gradient(130deg,#162f44,#0c1722 70%);border-radius:18px;border:1px solid var(--pb-edge);padding:clamp(14px,3cqw,32px);color:#f5faff}
 .pb-hubbar,.pb-shelf .pb-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-start;margin-bottom:18px}
 .pb-hubbar button:first-child{margin-right:auto}
-.pb-shelf .pb-hubbar :is(button,input),.pb-shelf .pb-tools :is(input,select,button:not(.premium-select-option)){border-radius:10px;color:#eaf6ff;border:1px solid var(--pb-edge);background:#142637;font-size:14px;max-width:100%;min-height:42px;padding:8px 13px}
-.pb-hubbar input{width:145px}
+.pb-shelf .pb-hubbar button,.pb-shelf .pb-tools :is(input,select,button:not(.premium-select-option)){border-radius:10px;color:#eaf6ff;border:1px solid var(--pb-edge);background:#142637;font-size:14px;max-width:100%;min-height:42px;padding:8px 13px}
 .pb-shelf .pb-hubbar button:hover,.pb-shelf .pb-hubbar [aria-pressed=true]{color:var(--pb-sky);border-color:var(--pb-sky)}
 .pb-shelf :focus-visible{outline:2px solid var(--pb-sky);outline-offset:3px}
 .pb-shelf .pb-current .library-card-head{flex-wrap:wrap;gap:18px}

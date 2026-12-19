@@ -193,11 +193,18 @@ class WorldSnapshots(unittest.TestCase):
     def test_file_worker_runs_without_root_uid_gid_or_supplementary_groups(self):
         folder=Path(self.temp.name)/'worker';folder.mkdir(mode=0o755)
         (folder/'worker.mjs').write_text('import fs from "node:fs"; const request=JSON.parse(fs.readFileSync(0,"utf8"));process.stdout.write(JSON.stringify({ok:true,result:{uid:process.getuid(),gid:process.getgid(),groups:process.getgroups().filter(gid=>gid!==process.getgid()),action:request.action}}));')
-        for name in ['dedicatedFiles.js','dedicatedDataBackups.js','package.json']:(folder/name).write_text('{}')
+        for name in ['dedicatedFiles.js','dedicatedDataBackups.js','package.json','customerIdentityProfiles.js','ark-companion.mjs','world-snapshot.py']:(folder/name).write_text('{}')
         with patch.object(backup,'FILE_WORKER_ROOT',folder):
             result=backup.operation('files',ID,None,runtime,self.identities,migration,{'action':'list'})
         self.assertEqual(result['gameSlug'],'luanti')
         self.assertEqual(result['result'],{'uid':65534,'gid':65534,'groups':[],'action':'list'})
+
+    def test_snapshot_uses_room_identity_and_drops_caller_paths(self):
+        folder=Path(self.temp.name)/'reader';folder.mkdir(mode=0o755)
+        (folder/'world-snapshot.py').write_text('import json,os,sys; print(json.dumps(dict(ok=True,result=[os.getuid(),sys.argv[1:],json.load(sys.stdin)])))')
+        with patch.object(backup,'FILE_WORKER_ROOT',folder), patch.object(migration,'quiescent',side_effect=AssertionError('Not a write')):
+            result=backup.operation('files',ID,None,runtime,self.identities,migration,{'action':'save-summary','path':'../another-room','gameSlug':'terraria'})
+        self.assertEqual(result['result'],[65534,[ID,'luanti'],{}])
 
     def test_running_uid_blocks_writes_before_copying_data(self):
         with patch.object(migration, 'quiescent', side_effect=ValueError('occupied')):

@@ -584,6 +584,29 @@ body {
   flex: 1;
 }
 
+.edition-prerequisite {
+  min-width: 0;
+  max-width: 38rem;
+  padding: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+.edition-prerequisite p { margin: 6px 0 12px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+.edition-prerequisite button { max-width: 100%; white-space: normal; height: auto; }
+
+.edition-base-title {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.card-price[data-price-edition]:empty { display: none; }
+
 .card-price {
   margin: 0;
   font-size: 11px;

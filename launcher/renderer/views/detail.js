@@ -1,4 +1,5 @@
 import { bindPackSwitch } from "../packSwitch.js";
+import {uniqueServers,serverInfo} from "./serverTools.js";
 import { mountGameActivity } from "../gameActivity.js";
 import { brandedConfirm, showBrandedPrompt } from "../installPrompt.js";
 import { mountModRollback } from "../modRollback.js";
@@ -642,6 +643,7 @@ function paintMasterCopyUnlocks(detail) {
       card.innerHTML = `
         <div class="detail-edition-card-banner">${banner}</div>
         <div class="detail-edition-card-body">
+          ${ed.gameTitle || (ed.gameSlug === detail.slug && detail.title) ? `<p class="edition-base-title">${escapeHtml(ed.gameTitle || detail.title)}</p>` : ""}
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
             <span class="detail-edition-card-title">${escapeHtml(ed.editionName)}</span>
             ${ed.isDefault ? `<span class="chip chip-accent" style="font-size:10px;padding:2px 8px">Default</span>` : ""}
@@ -716,8 +718,11 @@ function openStoreUrl(url) {
   window.playbound.openExternal(url, { skipUtm: true, campaign: "game_get" });
 }
 
+function needsPcDisc(slug) {
+  return slug==="crimson-skies" || slug==="mechwarrior-3";
+}
 function gameRequiresPurchase(detail) {
-  return Boolean(detail?.commerce?.requiresPurchase);
+  return needsPcDisc(detail?.slug) || Boolean(detail?.commerce?.requiresPurchase);
 }
 
 /**
@@ -729,7 +734,7 @@ export function buildGameCommerceHtml(detail, { owned = false } = {}) {
   const c = detail?.commerce;
   // Mac players see Mac (and hybrid) releases; Windows and Linux see PC ones.
   // Older servers send only physicalCopies.
-  const mac = window.playbound?.platform?.getOS?.() === "macos";
+  const mac = !needsPcDisc(detail?.slug) && window.playbound?.platform?.getOS?.() === "macos";
   const list = mac && Array.isArray(c?.physicalCopiesMac) ? c.physicalCopiesMac : c?.physicalCopies;
   const copies = Array.isArray(list) ? list.slice(0, 2) : [];
   const search = c?.ebaySearch?.[mac ? "mac" : "pc"];
@@ -766,7 +771,8 @@ export function buildGameCommerceHtml(detail, { owned = false } = {}) {
              : ""
          }
        </div>`
-    : typeof c.qualifyingPriceCents === "number"
+    : needsPcDisc(detail.slug) && copies.length ? `<p class="detail-commerce-amount">eBay · ${escapeHtml(formatCents(Math.min(...copies.map(copy=>copy.priceCents))))}</p>`
+    : c.qualifyingPriceCents > 0
       ? `<p class="detail-commerce-amount">${escapeHtml(formatCents(c.qualifyingPriceCents))}</p>`
       : "";
   const required = Array.isArray(c.requires) ? c.requires : [];
@@ -900,8 +906,16 @@ async function renderGameDetailView(slug, opts = {}) {
   ).catch(() => null);
 
   const editions = filterRealEditions(editionsRes?.editions);
+  // The base install stays available without a duplicate Official card.
+  const discOnly = needsPcDisc(slug);
+  const blockedEdition = ed => ed?.requiresBaseGame && !ed.baseInstalled;
+  const hasBase = !discOnly && (editions.length < (editionsRes?.editions?.length || 0) ||
+    (editions.some(blockedEdition) && !editions.some(e => e.editionType === "official")));
+  const installChoices = hasBase && editions.length
+    ? [{editionSlug:"official",editionName:"Base game",isDefault:true,shortDescription:detail.title},...editions]
+    : editions;
   // The last game's tab may not exist on this one.
-  if (state.detailActiveTab === "editions" && editions.length <= 1) state.detailActiveTab = "overview";
+  if (state.detailActiveTab === "editions" && !editions.length) state.detailActiveTab = "overview";
   // Drives whether the Editions nav entry appears for this game.
   state.currentDetailEditionCount = editions.length;
   updateGamesFamilyNav();
@@ -971,9 +985,9 @@ async function renderGameDetailView(slug, opts = {}) {
 
   const editionPickerOptions = [
     `<option value="" selected>Choose an edition…</option>`,
-    ...editions.map(
+    ...installChoices.map(
       (ed) =>
-        `<option value="${escapeHtml(ed.editionSlug)}">${escapeHtml(ed.editionName)}${
+        `<option value="${escapeHtml(ed.editionSlug)}" ${blockedEdition(ed) ? "disabled" : ""}>${escapeHtml(ed.editionName)}${blockedEdition(ed) ? " — Base game required" : ""}${
           ed.isDefault ? " (recommended)" : ""
         }</option>`
     ),
@@ -1032,7 +1046,7 @@ async function renderGameDetailView(slug, opts = {}) {
 
     <nav class="detail-tabs" id="detail-tabs">
       <button type="button" class="detail-tab ${state.detailActiveTab === "overview" ? "active" : ""}" data-tab="overview">Overview</button>
-      ${editions.length > 1 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "editions" ? "active" : ""}" data-tab="editions">Editions</button>` : ""}
+      ${editions.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "editions" ? "active" : ""}" data-tab="editions">Editions</button>` : ""}
       ${detail.mods && detail.mods.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "mods" ? "active" : ""}" data-tab="mods">${modsLabel(detail.slug)}</button>` : ""}
       <button type="button" class="detail-tab ${state.detailActiveTab === "media" ? "active" : ""}" data-tab="media">Media</button>
       ${hasControlBindings(detail) ? `<button type="button" class="detail-tab ${state.detailActiveTab === "controls" ? "active" : ""}" data-tab="controls">Controls</button>` : ""}
@@ -1116,7 +1130,7 @@ async function renderGameDetailView(slug, opts = {}) {
         <div class="install-header-card">
           <p class="install-header-prose">
             ${
-              paid
+              discOnly ? "You need an original PC disc. Install the game from your own copy and use Add to Library to locate it. PlayBound downloads only the separate edition." : paid
                 ? `PlayBound does not sell ${escapeHtml(detail.title)}. After you buy it, add your existing install to Library or install the PlayBound edition below.`
                 : `${escapeHtml(detail.title)} is a free ${escapeHtml(genreFirst)} game released under ${escapeHtml(detail.license || "an open license")}. It runs on ${escapeHtml((detail.platforms || ["Windows"]).join(", "))}, needs about ${escapeHtml(detail.approxSize || "disk space")}, and requires no account or payment.`
             }
@@ -1125,10 +1139,10 @@ async function renderGameDetailView(slug, opts = {}) {
 
         <div class="detail-sidebar-card" style="margin-bottom:24px">
           ${
-            editions.length > 1
+            installChoices.length > 1
               ? `<label class="view-sub" for="detail-edition-pick" style="font-weight:700;color:var(--text-main);display:block;margin-bottom:6px">Select Edition to Install</label>
                  <select class="input-text" id="detail-edition-pick" style="max-width:360px;margin-bottom:8px">${editionPickerOptions}</select>
-                 <p class="view-sub edition-gate-hint" id="detail-edition-hint" style="margin:0 0 14px">This game has ${editions.length} editions — pick one to install.</p>`
+                 <p class="view-sub edition-gate-hint" id="detail-edition-hint" style="margin:0 0 14px">Choose which version to install.</p>`
               : ""
           }
           ${
@@ -1151,7 +1165,7 @@ async function renderGameDetailView(slug, opts = {}) {
               : ""
           }
           <div class="detail-hero-actions" style="margin:0">
-            <button class="btn-primary" type="button" id="install-tab-install">${editions.length > 1 ? "Install Selected Edition" : "Install Game"}</button>
+            ${discOnly ? "" : `<button class="btn-primary" type="button" id="install-tab-install">${installChoices.length > 1 ? "Install Selected Edition" : "Install Game"}</button>`}
             <button class="btn-secondary" type="button" id="install-tab-locate">Already installed? Add to Library</button>
             ${detail.website ? `<button class="btn-secondary" type="button" id="install-tab-website">Official website</button>` : ""}
           </div>
@@ -1178,10 +1192,10 @@ async function renderGameDetailView(slug, opts = {}) {
       <!-- ── Dynamic Subnav Tabs ─────────────────────────────── -->
       <div class="detail-tab-panel ${state.detailActiveTab === "controls" ? "active" : ""}" data-panel="controls" id="detail-controls-sec">${controlsPanelHtml(detail)}</div>
       <div class="detail-tab-panel ${state.detailActiveTab === "servers" ? "active" : ""}" data-panel="servers" id="detail-servers-sec"></div>
-      ${editions.length > 1 ? `<div class="detail-tab-panel ${state.detailActiveTab === "editions" ? "active" : ""}" data-panel="editions">
+      ${editions.length > 0 ? `<div class="detail-tab-panel ${state.detailActiveTab === "editions" ? "active" : ""}" data-panel="editions">
         <section class="detail-section" id="detail-editions-sec">
           <h2 class="detail-section-title">Available Editions</h2>
-          <p class="view-sub" style="margin-top:-6px;margin-bottom:12px">${editions.length} editions are available for ${escapeHtml(detail.title)}.</p>
+          <p class="view-sub" style="margin-top:-6px;margin-bottom:12px">${editions.length} ${editions.length===1?"edition is":"editions are"} available for ${escapeHtml(detail.title)}.</p>
           <div class="detail-editions-grid" id="detail-editions-list"></div>
         </section>
       </div>` : ""}
@@ -1197,7 +1211,7 @@ async function renderGameDetailView(slug, opts = {}) {
     </div>
 
     ${
-      editions.length > 1
+      installChoices.length > 1
         ? `<!--
              Edition chooser. The hero's install button opens this rather than
              bouncing the player to the Install tab with an error, which is
@@ -1212,10 +1226,10 @@ async function renderGameDetailView(slug, opts = {}) {
                </div>
                <div class="modal-body">
                  <p class="view-sub" style="margin:0 0 14px">
-                   ${editions.length} ways to play ${escapeHtml(detail.title)}. Each installs separately, so you can keep more than one.
+                   ${installChoices.length} ways to play ${escapeHtml(detail.title)}. Each installs separately, so you can keep more than one.
                  </p>
                  <div class="edition-choice-list">
-                   ${editions
+                   ${installChoices
                      .map(
                        (ed) => `
                      <div class="edition-choice" data-edition="${escapeHtml(ed.editionSlug)}">
@@ -1231,8 +1245,8 @@ async function renderGameDetailView(slug, opts = {}) {
                          }
                        </div>
                        <div class="edition-choice-actions">
-                         <button type="button" class="btn-secondary btn-sm" data-edition-details="${escapeHtml(ed.editionSlug)}">Details</button>
-                         <button type="button" class="btn-primary btn-sm" data-edition-install="${escapeHtml(ed.editionSlug)}">Install</button>
+                         <button type="button" class="btn-secondary btn-sm" data-edition-details="${escapeHtml(ed.editionSlug)}">${ed.editionSlug==="official"?"Back to game":"Details"}</button>
+                         ${blockedEdition(ed) ? '<span class="view-sub">Base game required</span>' : `<button type="button" class="btn-primary btn-sm" data-edition-install="${escapeHtml(ed.editionSlug)}">Install</button>`}
                        </div>
                      </div>`
                      )
@@ -1259,6 +1273,7 @@ async function renderGameDetailView(slug, opts = {}) {
       card.innerHTML = `
         <div class="detail-edition-card-banner">${banner}</div>
         <div class="detail-edition-card-body">
+          <p class="edition-base-title">${escapeHtml(ed.gameTitle || detail.title)}</p>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
             <span class="detail-edition-card-title">${escapeHtml(ed.editionName)}</span>
             ${ed.isDefault ? `<span class="chip chip-accent" style="font-size:10px;padding:2px 8px">Default</span>` : ""}
@@ -1298,7 +1313,7 @@ async function renderGameDetailView(slug, opts = {}) {
   function selectedEditionSlug() {
     const pick = document.getElementById("detail-edition-pick");
     if (pick) return pick.value || null;
-    const def = editions.find((e) => e.isDefault) || editions[0];
+    const def = installChoices.find((e) => e.isDefault && !blockedEdition(e)) || installChoices.find(e => !blockedEdition(e));
     return def?.editionSlug || null;
   }
 
@@ -1320,6 +1335,7 @@ async function renderGameDetailView(slug, opts = {}) {
   }
 
   async function runInstall(editionSlug) {
+    if (blockedEdition(editions.find(e => e.editionSlug === editionSlug))) return api.openEditionDetail(slug, editionSlug);
     const lockKey = `${slug}::${editionSlug || ""}`;
     if (installingKeys.has(lockKey)) return;
     installingKeys.add(lockKey);
@@ -1331,7 +1347,7 @@ async function renderGameDetailView(slug, opts = {}) {
       cacheInvalidate(`game:${slug}`);
       cacheInvalidate(`editions:${slug}`);
       const addons = selectedAddons();
-      const res = await window.playbound.install(slug, null, editionSlug || null, addons);
+      const res = await window.playbound.install(slug, null, hasBase && editionSlug === "official" ? null : editionSlug || null, addons);
       cacheInvalidate(`game:${slug}`);
       cacheInvalidate(`editions:${slug}`);
       if (res.status === "installed") {
@@ -1379,7 +1395,7 @@ async function renderGameDetailView(slug, opts = {}) {
       return;
     }
     const ed = selectedEditionSlug();
-    if (editions.length > 1 && !ed && !fromPicker) {
+    if (installChoices.length > 1 && !ed && !fromPicker) {
       openEditionPicker();
       return;
     }
@@ -1412,6 +1428,7 @@ async function renderGameDetailView(slug, opts = {}) {
   document.querySelectorAll("[data-edition-details]").forEach((btn) => {
     btn.addEventListener("click", () => {
       closeEditionPicker();
+      if(hasBase && btn.dataset.editionDetails==="official")return;
       api.openEditionDetail(slug, btn.dataset.editionDetails);
     });
   });
@@ -1430,7 +1447,7 @@ async function renderGameDetailView(slug, opts = {}) {
       });
     }
   });
-  void mountGameActivity(container, slug);
+  void mountGameActivity(container, slug, detail.title);
 
   /*
    * Live stats, folded in whenever they land. The page has already painted by
@@ -1880,7 +1897,7 @@ async function renderGameDetailView(slug, opts = {}) {
         setStatus(err.message || String(err), true);
       }
     });
-  } else if (detail.pendingInstaller) {
+  } else if (detail.pendingInstaller && !needsPcDisc(slug)) {
     const locateLabel = selectExecutableLabel();
     actions.innerHTML = `
       <button class="btn-primary" id="act-locate">${locateLabel}</button>
@@ -1936,11 +1953,14 @@ async function renderGameDetailView(slug, opts = {}) {
      * Add to Library stays in every case so a copy they own can still be
      * found on this PC (scan first, then the game folder picker).
      */
-    const choosable = editions.length > 1;
-    const buy = detail.commerce?.buy;
+    const choosable = installChoices.length > 1;
+    const physical=needsPcDisc(slug);
+    const copy=physical ? detail.commerce?.physicalCopies?.[0] : null;
+    const buy = physical ? copy || detail.commerce?.ebaySearch?.pc : detail.commerce?.buy;
     const paidHero = gameRequiresPurchase(detail);
-    const getGameBtn =
-      buy?.url
+    const getGameBtn = physical && buy?.url
+      ? `<button class="btn-primary" id="act-get-game">PC disc on eBay${copy ? " · "+escapeHtml(formatCents(copy.priceCents)) : ""}</button>`
+      : buy?.url
         ? `<button class="btn-primary" id="act-get-game">Get Game — ${escapeHtml(formatCents(buy.priceCents))}${saleSuffixHtml(buy.listPriceCents, buy.percentOff)}</button>`
         : "";
     
@@ -1980,7 +2000,7 @@ async function renderGameDetailView(slug, opts = {}) {
     const requiredTitles = (detail?.commerce?.requires || [])
       .map((dep) => String(dep?.label || "").trim())
       .filter((label) => label && label !== (detail.title || ""));
-    const noStoreNoteHtml =
+    const noStoreNoteHtml = physical ? '<p class="detail-commerce-note">Original PC disc required. Already have it? Locate your installed copy.</p>' :
       paidHero && !buy?.url
         ? `<p class="detail-commerce-note">${escapeHtml(
             requiredTitles.length
@@ -2222,7 +2242,15 @@ async function renderGameDetailView(slug, opts = {}) {
     sSec.innerHTML = `<p class="view-sub">Loading live servers…</p>`;
     const serversRes = await window.playbound.getServers(slug);
     if (serversRes.supported && serversRes.servers?.length > 0) {
-      const allServers = serversRes.servers.slice(0, 40);
+      const allServers = uniqueServers(serversRes.servers).filter(s=>s.host&&s.port>0&&s.gameType!=="steam-concurrent").slice(0,40);
+      const latency=new Map();
+      if(window.playbound.pingHosts) void window.playbound.pingHosts(allServers.map(s=>({host:s.host,port:s.port,id:serverInfo(s).endpoint}))).then(results=>{
+        for(const r of results||[])if(Number.isFinite(r.ms))latency.set(r.id,r.ms);
+        for(const node of sSec.querySelectorAll("[data-latency]")){
+          const ms=latency.get(node.dataset.latency);
+          node.textContent=ms==null?"Ping unavailable":ms+" ms";
+        }
+      }).catch(()=>{});
 
       function paintDetailServers() {
         const { sort, sortDir } = detailServersSort;
@@ -2254,7 +2282,7 @@ async function renderGameDetailView(slug, opts = {}) {
               <tr>
                 ${header("name", "Server Name")}
                 ${header("players", "Players")}
-                ${header("map", "Map")}
+                ${header("map", "Map")}<th>Ping</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -2263,9 +2291,9 @@ async function renderGameDetailView(slug, opts = {}) {
                 .map(
                   (s) => `
                 <tr>
-                  <td><strong>${escapeHtml(s.name)}</strong></td>
+                  <td style="overflow-wrap:anywhere;white-space:normal"><strong>${escapeHtml(serverInfo(s).title)}</strong><br><small>${escapeHtml(serverInfo(s).endpoint)}</small></td>
                   <td>${s.players == null ? "—" : `${s.players}/${s.maxPlayers ?? "—"}`}</td>
-                  <td>${escapeHtml(s.map || "Standard")}</td>
+                  <td>${escapeHtml(s.map || "Standard")}</td><td data-latency="${escapeHtml(serverInfo(s).endpoint)}">${latency.has(serverInfo(s).endpoint)?latency.get(serverInfo(s).endpoint)+" ms":"Ping unavailable"}</td>
                   <td>
                     <button class="btn-primary btn-sm btn-join-s" data-host="${escapeHtml(s.host)}" data-port="${Number(s.port) || 0}" data-mod="${escapeHtml(s.mod || "")}">Join</button>
                   </td>
@@ -2701,10 +2729,17 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
    * Editions themselves are free; the game they build on may not be. Point
    * at where to buy it, unless the player already has it.
    */
+  const missingBase = edition.requiresBaseGame && !edition.baseInstalled;
+  const requiredTitle = escapeHtml(gameDetail?.title || edition.gameTitle || gameSlug);
+  const prerequisiteHtml = `<div class="edition-prerequisite">
+    <strong>${requiredTitle} is required</strong>
+    <p>Install the base game first. Already installed? Use Add to Library on its game page to locate it on this computer.</p>
+    <button type="button" class="btn-primary" data-open-required-base>Go to ${requiredTitle}</button>
+  </div>`;
   const baseBuy = gameDetail?.commerce?.buy;
   const baseOwned = Boolean(gameDetail?.installed || gameDetail?.pendingInstaller) || inLibrary(gameSlug);
   const buyBaseGameBtn =
-    gameRequiresPurchase(gameDetail) && baseBuy?.url && !baseOwned
+    missingBase && gameRequiresPurchase(gameDetail) && baseBuy?.url && !baseOwned
       ? `<button class="btn-secondary" id="edition-buy-base" title="${escapeHtml(
           `${gameDetail?.title || "The base game"} is sold separately`
         )}">Buy Base Game — ${escapeHtml(formatCents(baseBuy.priceCents))}</button>`
@@ -2827,7 +2862,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
         </div>
         <div class="detail-hero-actions">
           ${
-            editionInstalled
+            missingBase ? prerequisiteHtml + buyBaseGameBtn : editionInstalled
               ? `<button class="btn-success" id="edition-play">Play</button>`
               : `<button class="btn-primary" id="edition-install">Install this edition</button>
                  ${libraryButtonHtml("edition-library")}
@@ -3036,7 +3071,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
           </p>
           <div style="display:flex;gap:10px;margin-top:16px;">
             ${
-              editionInstalled
+              missingBase ? prerequisiteHtml : editionInstalled
                 ? `<button class="btn-success" id="install-tab-play">Play Now</button>
                    <button class="btn-danger" id="install-tab-uninstall">Uninstall</button>`
                 : `<button class="btn-primary" id="install-tab-install-btn">Install Edition</button>
@@ -3094,7 +3129,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   `;
 
   // ── Tab Switching ────────────────────────────────────────────────────────
-  void mountGameActivity(container, gameSlug);
+  void mountGameActivity(container, gameSlug, edition.gameTitle);
   mountHeroMedia(container, { ...edition, title: edition.editionName }, classifyMediaUrl, isPlayableVideo);
   document.getElementById("edition-detail-tabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest(".detail-tab");
@@ -3136,6 +3171,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   });
 
   // ── Back Button & Base Game Links ────────────────────────────────────────
+  container.querySelectorAll("[data-open-required-base]").forEach(button => button.addEventListener("click", () => api.openGameDetail(gameSlug)));
   document.getElementById("edition-back-game")?.addEventListener("click", (e) => {
     e.preventDefault();
     api.openGameDetail(gameSlug);
@@ -3147,6 +3183,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
   // ── Install Handlers ─────────────────────────────────────────────────────
   const triggerInstall = async () => {
+    if (missingBase) return api.openGameDetail(gameSlug);
     const lockKey = `${gameSlug}::${editionSlug || ""}`;
     if (installingKeys.has(lockKey)) return;
     installingKeys.add(lockKey);

@@ -125,6 +125,8 @@ const byProfile: Record<string, { channel: ControlChannel; choices: ServerComman
     { id: "ref-putaxis", label: "Players: Move to Axis", description: "Move a connected player to the Axis by client number.", command: "ref putaxis", input: { label: "Client number", placeholder: "0", maxLength: 3 } },
   ] },
   "star-wars-jedi-knight-ii": { channel:"rcon-quake3",choices:[
+    {id:"duel-weapons",label:"Duel weapon restrictions",description:"Check the active duel mask. 65531 means sabers only.",command:"g_duelWeaponDisable"},
+    {id:"force",label:"Force restrictions",description:"Check the Force mask. 0 allows all powers and 32767 disables them.",command:"g_forcePowerDisable"},
     {id:"jk2-mode",label:"Current game mode",description:"Read the active Jedi Outcast rule set.",command:"g_gametype"},
     {id:"jk2-score",label:"Frag limit",description:"Show the current frag limit.",command:"fraglimit"},
     {id:"jk2-restart",label:"Restart match",description:"Reset the score on this map.",command:"map_restart 0"},
@@ -163,8 +165,16 @@ const byProfile: Record<string, { channel: ControlChannel; choices: ServerComman
     { id: "start-warmup", label: "Match: Start warmup", description: "Move the server into warmup. This interrupts the current match.", command: "mp_warmup_start" },
     { id: "end-warmup", label: "Match: End warmup", description: "End warmup and begin the match.", command: "mp_warmup_end" },
   ] },
-  "fistful-of-frags": { channel: "rcon-source", exclude: ["next-map"], choices: [] },
-  "no-more-room-in-hell": { channel: "rcon-source", exclude: ["next-map"], choices: [] },
+  "fistful-of-frags": { channel: "rcon-source", exclude: ["next-map"], choices: [
+    {id:"mode",label:"Match preset",description:"Check which rules are active on this map.",command:"fof_sv_currentmode"},
+    {id:"loadout",label:"Forced weapon list",description:"Read the forced loadout for respawns.",command:"fof_sv_force_weapons_list"},
+    {id:"balance",label:"Team balancing",description:"Check whether balancing is allowed.",command:"fof_sv_teambalance_allowed"},
+  ] },
+  "no-more-room-in-hell": { channel: "rcon-source", exclude: ["next-map"], choices: [
+    {id:"difficulty",label:"Difficulty",description:"Read the active difficulty.",command:"sv_difficulty"},
+    {id:"wave-limit",label:"Survival wave limit",description:"Check the configured wave cap on a survival map.",command:"sv_wave_max"},
+    {id:"wave-delay",label:"Wave cooldown",description:"Check the interval in seconds between waves.",command:"sv_wave_cooldown"},
+  ] },
   "counter-strike-source": { channel: "rcon-source", choices: [
     { id: "bot-quota", label: "Match: Bot fill", description: "Show the current bot quota.", command: "bot_quota" },
     { id: "round-time", label: "Match: Round time", description: "Show the round time in minutes.", command: "mp_roundtime" },

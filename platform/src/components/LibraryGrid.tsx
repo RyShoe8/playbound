@@ -981,7 +981,6 @@ export function LibraryGrid({
   const nameFilter = query.trim().toLowerCase();
   const [selected,selectGame]=useState(()=>linkedGame&&(games.some(g=>g.slug===linkedGame)||orphans.some(o=>o.gameSlug===linkedGame))?linkedGame:"");
   const [feedback,setFeedback]=useState("");
-  const [draftFolder,setDraftFolder]=useState<string|null>(null);
   const [quickParty,setQuickParty]=useState(false);
   const inParty=usePartyStore(s=>Boolean(s.activeParty));
   const origin=useRef<HTMLButtonElement|null>(null);
@@ -1012,10 +1011,9 @@ export function LibraryGrid({
     void sync.current?.edit(slug,patch);
   }
   function closeGame(){
-    setDraftFolder(null);selectGame("");setQuickParty(false);setFeedback("");
+    selectGame("");setQuickParty(false);setFeedback("");
     requestAnimationFrame(()=>{const el=origin.current?.isConnected?origin.current:document.getElementById("library-results");el?.focus({preventScroll:true});el?.scrollIntoView({block:"nearest"});});
   }
-  const folders=[...new Set(Object.values(marks).map(m=>m?.folder).filter((n):n is string=>!!n))].sort();
   const catalog=new Map(games.map(g=>[g.slug,g]));
   const imports=new Map(orphans.map(e=>[e.gameSlug,e]));
   function partyFor(slug:string){
@@ -1135,13 +1133,13 @@ export function LibraryGrid({
           {["Steam","GOG","Epic","Xbox","Flatpak"].map(store => <option key={store} value={`custom-${store.toLowerCase()}-`}>{store}</option>)}
         </select>
         <select aria-label="Filter by genre" className="rounded-lg border border-border bg-card p-2" value={genre} onChange={event => { setGenre(event.target.value);  }}>
-          <option value="">All genres</option>
-          {genreOptions.map(name => <option key={name} value={name}>{name}</option>)}
+          <option value="">All genres ({games.length+orphans.length})</option>
+          {genreOptions.map(name => <option key={name} value={name}>{name} ({games.filter(g=>g.genres.some(x=>x.trim()===name)).length+orphans.filter(o=>o.genre?.trim()===name).length})</option>)}
         </select>
         <button aria-label="Reverse alphabetical order" aria-pressed={reverse} onClick={()=>{setReverse(!reverse);try{localStorage.setItem("pb-sort",reverse?"forward":"reverse");}catch{/* Session only */}}}>{reverse?"Z–A":"A–Z"}</button>
       </div>
 
-      {!ordered.length&&!source&&!genre&&!nameFilter&&!group&&<p>{scope==="favorites"?"Open a game and choose ☆ Favorite to pin it here.":scope==="collections"?"Save a collection name on a game to group it here.":"No games in this view."}</p>}
+      {!ordered.length&&!source&&!genre&&!nameFilter&&!group&&<p>{scope==="favorites"?"Open a game and choose ☆ Favorite to pin it here.":scope==="collections"?"No games in your saved collections.":"No games in this view."}</p>}
       {group==="friends"&&friendHint&&<p role="status">{friendHint}</p>}
       {!(group==="friends"&&friendHint)&&!ordered.length && (source || genre || group || nameFilter) && <p>No games match these filters. <button onClick={()=>{setSource("");setGenre("");setGroup("");setQuery("");}}>Clear filters</button></p>}
       {emptyFiltered ? (
@@ -1197,11 +1195,6 @@ export function LibraryGrid({
                 <div className="pb-hubbar">
                   <button ref={top} onClick={closeGame}>← Library</button>
                   <button aria-pressed={!!mark?.star} onClick={()=>saveMark(slug,{star:!mark?.star})}>{mark?.star?"★":"☆"} Favorite</button>
-                  <form className="flex gap-2 flex-wrap" onSubmit={e=>{e.preventDefault();saveMark(slug,{folder:String(new FormData(e.currentTarget).get("folder")||"").trim()});setDraftFolder(null);}}>
-                    <input name="folder" placeholder="Collection" aria-label="Collection name" maxLength={36} list="pb-folders" value={draftFolder??mark?.folder??""} onChange={e=>setDraftFolder(e.target.value)}/>
-                    <datalist id="pb-folders">{folders.map(n=><option key={n} value={n}/>)}</datalist>
-                    <button>Save</button>
-                  </form>
                   <span role="status">{feedback}</span>
                 </div>
                 {quickParty&&!inParty&&<CreatePartyPanel importedSlug={entry?.gameSlug&&/^custom-(steam|epic|gog|flatpak|xbox)-/.test(entry.gameSlug)?entry.gameSlug:undefined} initialName={entry?.title} gameSlug={game?.slug} editionSlug={bySlug.get(slug)?.editionSlug||undefined} onCreated={()=>setQuickParty(false)}/>}

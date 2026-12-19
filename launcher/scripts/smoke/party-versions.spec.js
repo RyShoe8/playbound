@@ -21,8 +21,9 @@ for (const mode of ['matched', 'still-different', 'sync-failed']) {
       await expect(versions).toContainText('Fixture Mod 1.0 (host 2.0)');
       await expect(page.locator('.party-sync-ready')).toHaveCount(0);
       if(mode==="matched"){
-        await page.locator(".pb-lobby-jump [data-jump=party-members]").click();
-        await expect(page.locator(".party-members")).toBeFocused();
+        await expect(page.locator(".pb-lobby-jump")).toHaveCount(0);
+        await expect(page.locator(".party-members")).toBeVisible();
+        expect(await page.locator("#btn-party-ready").count()).toBeLessThanOrEqual(1);
         await page.locator(".pb-party-summary").evaluate(el=>el.scrollIntoView({block:"center"}));
         await page.screenshot({path:testInfo.outputPath("lobby.png")});
       }

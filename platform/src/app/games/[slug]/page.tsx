@@ -1,3 +1,4 @@
+import {needsPcDisc} from "@/lib/access/discOnly";
 import { GameCheckin } from "@/components/GameCheckin";
 import { hasCheckins } from "@/lib/gameCheckins";
 import { GameActivity } from "@/components/GameActivity";
@@ -174,6 +175,10 @@ export async function GamePageFrame({
 }: GamePageProps) {
   const { slug } = await params;
   const sp = await searchParams;
+  if(slug==="unmech3" && await getGame("mechwarrior-3")){
+    const query=new URLSearchParams(Object.entries(sp).filter(([,v])=>typeof v==="string") as [string,string][]).toString();
+    permanentRedirect("/games/mechwarrior-3/editions/unmech3"+(query?"?"+query:""));
+  }
   const { tab: rawTab } = sp;
 
   // One session read for testing-catalog access + signed-in UI.
@@ -212,6 +217,7 @@ export async function GamePageFrame({
     offersForGame(game.slug),
   ]);
   const choosable = hasChoosableEditions(editions);
+  const hasBase = editions.some(e=>e.virtual || e.slug==="official" || (e.type==="official" && e.slug==="default"));
   const lastModified = gamePageModified(game, editions, gameMods);
   const signedIn = Boolean(session?.user);
 
@@ -334,8 +340,8 @@ export async function GamePageFrame({
               </Suspense>
             </div>
             <div className="pointer-events-auto flex flex-wrap items-center gap-2 [&>:is(a,button)]:h-11 [&>:is(a,button)]:px-5 [&>:is(a,button)]:text-[15px] [&>:is(a,button)>svg]:size-[18px]">
-              <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} />}>
-                <GameHeroActions game={game} choosable={choosable} />
+              <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} hasBase={hasBase} />}>
+                <GameHeroActions game={game} choosable={choosable} hasBase={hasBase} />
               </Suspense>
               <ShareButtons url={`${SITE_URL}/games/${game.slug}`} title={game.title} text={game.tagline} kind="game" slug={game.slug} tone="onImage" className="[&>button]:h-11 [&>button]:px-5 [&>button]:text-[15px] [&>button>svg]:size-[18px]" />
             </div>
@@ -452,7 +458,12 @@ export async function GamePageFrame({
             ) : <p className="text-muted-foreground">Controls haven&apos;t been documented for this game yet.</p>}
           </section>
         )}
-        {tab === "install" && (
+        {tab === "install" && (needsPcDisc(game.slug) ? (
+          <section className="space-y-4"><h2 className="text-xl font-bold">Original PC disc required</h2>
+            <p>PlayBound does not include the base game. Install from your own PC disc and use Add to Library to locate your copy. Downloadable editions are listed separately.</p>
+            <GameCommerceSection game={game} affiliates={await getStoreAffiliateMap()} />
+          </section>
+        ) : (
           <>
             <JsonLd
               data={graph(
@@ -470,7 +481,7 @@ export async function GamePageFrame({
             </div>
             <GameInstallContent game={game} />
           </>
-        )}
+        ))}
         {tab === "mods" && (
           <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted/40" />}>
             <ModsTab game={game} />
@@ -481,7 +492,7 @@ export async function GamePageFrame({
             <GuidesTabAsync gameSlug={game.slug} isSignedIn={signedIn} />
           </Suspense>
         )}
-        {tab === "achievements" && <GameActivity slug={game.slug} achievements steamAppId={game.steamAppId} />}
+        {tab === "achievements" && <GameActivity slug={game.slug} achievements title={game.title} steamAppId={game.steamAppId} />}
         {tab === "news" && (
           <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted/40" />}>
             <NewsTabAsync game={game} />

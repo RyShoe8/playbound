@@ -1,3 +1,4 @@
+import {sourceCommands} from "./roomRules.js";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -39,7 +40,7 @@ export function sourceRecipes(gamesRoot) {
         const temp = config + "." + randomBytes(12).toString("hex");
         fs.writeFileSync(temp, [
           'hostname "' + name + '"', 'rcon_password "' + ctx.rconPassword + '"',
-          "sv_lan 1", "mp_timelimit " + mp_timelimit, "",
+          "sv_lan 1", "mp_timelimit " + mp_timelimit, ...sourceCommands(slug,ctx.settings), "",
         ].join("\n"), { flag: "wx", mode: 0o600 });
         fs.renameSync(temp, config);
         fs.mkdirSync(path.join(root, ".pb-home"), {recursive: true, mode: 0o700});
@@ -52,7 +53,7 @@ export function sourceRecipes(gamesRoot) {
       },
       afterStartCommands(ctx) {
         // FoF applies mode defaults after server.cfg on the first map.
-        return ["mp_timelimit " + settings(port, ctx).mp_timelimit];
+        return ["mp_timelimit " + settings(port, ctx).mp_timelimit,...sourceCommands(slug,ctx.settings)];
       },
       cleanupTestConfig() {
         if (fs.existsSync(cfg) && fs.realpathSync(cfg) === path.resolve(cfg))

@@ -63,35 +63,7 @@ function milestones(d,h){
   }
   d.append(element("p","Tracked sessions of 30 seconds or more count. Store achievements are separate.","xp-note"));
 }
-function retroPanel(d){
-  const box=element("details"), user=element("input"), game=element("input"), results=element("div");
-  user.placeholder="RetroAchievements username";
-  game.placeholder="Game ID or game page URL";
-  for(const field of [user,game]){
-    field.setAttribute("aria-label",field.placeholder);
-    field.autocomplete="off";
-  }
-  const lookup=button("Check progress",async()=>{
-    const id=game.value.trim().match(/^(?:https:\/\/retroachievements\.org\/game\/)?([1-9]\d{0,8})\/?$/)?.[1];
-    if(!id||!user.value.trim()){results.textContent="Enter a username and RetroAchievements game ID.";return;}
-    results.textContent="Checking…";
-    try{
-      const data=await pb.experience("retro-progress",{user:user.value.trim(),game:id});
-      if(!Array.isArray(data.awards))throw Error(data.error||"Progress unavailable");
-      const earned=data.awards.filter(a=>a.earned).length;
-      results.replaceChildren(row(data.title,data.platform+" · "+earned+" / "+data.awards.length+" unlocked"));
-      let at=0;
-      const render=()=>{
-        for(const a of data.awards.slice(at,at+12))results.append(row(a.name,a.hardcore?"Hardcore":a.earned?"Earned":"Locked"));
-        at+=12;
-        if(at<data.awards.length)results.append(button("More",b=>{b.remove();render();}));
-      };
-      render();
-    }catch(e){results.textContent=e.message;}
-  });
-  box.append(element("summary","RetroAchievements"),element("p","Check a public profile for an exact game and console. No login details required."),user,game,lookup,results);
-  d.append(box);
-}
+import {retroPanel} from "./retro.js";
 
 function steamPanel(d,appId){
   if(!/^[1-9]\d{0,9}$/.test(String(appId)))return;
@@ -331,7 +303,7 @@ async function center(){
   });
   d.append(row("PlayBound transfers","Pause or limit direct downloads. Store clients manage their own queues.",pauseButton));
   d.append(row("Speed limit","Per direct transfer",select([["0","Unlimited"],...[1,2,5,10,20,50].map(n=>[n,n+" MiB/s"])],p.rate,v=>pb.experience("preferences",{rate:Number(v)}))));
-  d.append(row("Automatic game updates","Start updates during these local hours when enabled.",select([["any","Any time"],["night","Midnight – 6 AM"],["day","6 AM – 6 PM"]],p.updates,v=>pb.experience("preferences",{updates:v}))));
+
   const list=element("div");d.append(list);
   const paint=q=>{
     list.replaceChildren();
@@ -397,22 +369,12 @@ async function center(){
   if(data.win)d.append(row("Audio","Adjust game and voice volume or change devices.",button("Volume mixer",()=>pb.experience("audio"))));
   const controllers=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
   d.append(row("Controllers",controllers.map(c=>c.id).join(", ")||"Press a controller button to connect."));
-  d.append(element("h3","Preferences"));
-  const toggle=(key,label,hint)=>{
-    const b=button(p[key]?"On":"Off",async()=>{
-      const next=await pb.experience("preferences",{[key]:!p[key]});
-      Object.assign(p,next);padEnabled=p.pad;
-      b.textContent=p[key]?"On":"Off";b.setAttribute("aria-pressed",String(p[key]));
-    });
-    b.setAttribute("aria-pressed",String(p[key]));b.setAttribute("aria-label",label);
-    d.append(row(label,hint,b));
-  };
-  toggle("hold","Wait between installs","Let active transfers finish, then hold queued games while playing.");
-  toggle("quiet","Quiet launch","Use quiet Steam and Epic launches. Minimize supported new store windows once the game has focus.");
-  toggle("curtain","Launch artwork","Show game art while preparing to play.");
-  toggle("returnTV","Return after play","Bring the full-screen library back when the last tracked game exits.");
-  toggle("pad","Controller navigation","D-pad to move, A to select, B to go back. Both bumpers open this panel.");
-  toggle("tv","Start in TV Mode","Open your full-screen library on startup.");
+
+  d.append(row("Launcher settings","Launch, updates, controls and shortcuts.",button("Settings",async()=>{
+    d.close();
+    if(overlay)await pb.showMainWindow({navigate:{view:"settings"}});
+    else await (await import("./shared.js")).api.navigateTo("settings");
+  })));
   d.append(element("h3","Achievements"));retroPanel(d);
   const recent=Object.entries(data.history).sort((a,b)=>b[1].last-a[1].last).slice(0,5);
   if(recent.length){
@@ -613,4 +575,26 @@ if(pb?.experience){
     watchFocus();
   };
   init().catch(console.warn);
+}
+export async function mountPreferences(d,updates){
+  const {prefs:p}=await pb.experience("status");
+  if(!d.isConnected)return;
+  const toggle=(key,label,hint)=>{
+    const b=button(p[key]?"On":"Off",async()=>{
+      const next=await pb.experience("preferences",{[key]:!p[key]});
+      Object.assign(p,next);padEnabled=p.pad;
+      b.textContent=p[key]?"On":"Off";b.setAttribute("aria-pressed",String(p[key]));
+    });
+    b.className="btn-secondary btn-sm";b.setAttribute("aria-pressed",String(p[key]));b.setAttribute("aria-label",label);
+    d.append(row(label,hint,b));
+  };
+  toggle("quiet","Quiet launch","Use quiet Steam and Epic launches. Minimize supported new store windows once the game has focus.");
+  toggle("curtain","Launch artwork","Show game art while preparing to play.");
+  toggle("returnTV","Return after play","Bring the full-screen library back when the last tracked game exits.");
+  toggle("pad","Controller navigation","D-pad to move, A to select, B to go back. Both bumpers open this panel.");
+  toggle("tv","Start in TV Mode","Open your full-screen library on startup.");
+
+  d=updates;
+  toggle("hold","Wait between installs","Finish active transfers and pause queued games while you play.");
+  d.append(row("Update schedule","Start updates during these local hours when enabled.",select([["any","Any time"],["night","Midnight – 6 AM"],["day","6 AM – 6 PM"]],p.updates,v=>pb.experience("preferences",{updates:v}))));
 }

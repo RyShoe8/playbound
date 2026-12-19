@@ -346,9 +346,9 @@ export function AccessPricingFields({
             {cheapestDep.cents != null ? ` — ${formatCents(cheapestDep.cents)}` : ""}.
           </p>
         ) : null}
-        {tier === "VALUE" && access.priceType === "PAID" && access.qualifyingPriceCents != null ? (
+        {tier === "VALUE" && access.priceType === "PAID" && (access.qualifyingPriceCents ?? 0) > 0 ? (
           <p className="mt-1 text-xs text-muted-foreground">
-            Qualifying price {formatCents(access.qualifyingPriceCents)}.
+            Qualifying price {formatCents(access.qualifyingPriceCents!)}.
           </p>
         ) : null}
       </div>

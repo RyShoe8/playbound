@@ -111,12 +111,15 @@ export function achievementsHtml(data) {
 }
 
 // Hold the original nodes across the request. Switching games discards them.
-export async function mountGameActivity(container, slug) {
+import {retroPanel} from "./retro.js";
+export async function mountGameActivity(container, slug, title) {
   const slot = container.querySelector("[data-play-stats]");
   const awards = container.querySelector("[data-play-awards]");
   if (!awards || !slot) return;
   const request = Symbol();
   slot.activityRequest = request;
+  if (slot.dataset.game === slug) title ||= slot.dataset.gameTitle;
+  slot.dataset.gameTitle = title || "";
   slot.dataset.game = slug;
   slot.replaceChildren();
   awards.textContent = "Loading achievements…";
@@ -148,5 +151,16 @@ export async function mountGameActivity(container, slug) {
   } catch {
     if (slot.activityRequest !== request) return;
     awards.textContent = "Achievements are temporarily unavailable. Reopen this game to retry.";
+  } finally {
+    if(slot.activityRequest===request && awards.isConnected){
+      const view = new IntersectionObserver(entries=>{
+        if(!awards.isConnected || slot.activityRequest!==request){view.disconnect();return}
+        if(entries.some(entry=>entry.isIntersecting)){
+          view.disconnect();
+          void retroPanel(awards,slug,title);
+        }
+      });
+      view.observe(awards);
+    }
   }
 }

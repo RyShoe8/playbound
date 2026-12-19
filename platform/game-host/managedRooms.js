@@ -1,3 +1,4 @@
+import { roomRules,sourceCommands } from "./roomRules.js";
 import { createRequire } from "node:module";
 import { worldRooms } from "./worldRooms.js";
 import { factoryReady } from "./customerRuntime.js";
@@ -40,6 +41,8 @@ function check(slug, port, ctx) {
     config.gameMode = s.gameMode ?? "ctf";
     if (!["ctf","tc"].includes(config.gameMode)) throw Error("Invalid OpenSpades mode");
   }
+  const rules=roomRules(slug,s);
+  if(Object.keys(rules).length) config.rules=rules;
   return config;
 }
 
@@ -68,7 +71,7 @@ export function managedRecipes(root) {
         return false;
       }, readinessRequirement:"confirm factory administrator ownership"} : {}),
       cwd:()=>"/", args(port,ctx){ check(slug,port,ctx); return []; },
-      ...(spec.game ? {rcon:"source", afterStartCommands:ctx=>["mp_timelimit "+(ctx.settings?.mp_timelimit??0)]} : {}),
+      ...(spec.game ? {rcon:"source", afterStartCommands:ctx=>["mp_timelimit "+(ctx.settings?.mp_timelimit??0),...sourceCommands(slug,ctx.settings)]} : {}),
     }];
   }));
 }

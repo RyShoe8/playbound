@@ -1,5 +1,6 @@
 "use client";
 
+import {needsPcDisc} from "@/lib/access/discOnly";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import type { Game } from "@/lib/data/types";
@@ -185,8 +186,9 @@ export function GameCommerce({
 }) {
   // Same device detection as the site's platform filter.
   const mac = useDevice().type === "macos";
-  const copies = mac ? macCopies : pcCopies;
-  const search = game.slug !== "firestorm" && game.title?.trim() ? ebaySearchLink(game, mac ? "mac" : "pc", affiliates) : null;
+  const disc = needsPcDisc(game.slug);
+  const copies = mac && !disc ? macCopies : pcCopies;
+  const search = game.slug !== "firestorm" && game.title?.trim() ? ebaySearchLink(game, mac && !disc ? "mac" : "pc", affiliates) : null;
   const paid = gameRequiresPurchase(game.access);
   const buy = marketplaceOnly ? null : bestPurchase(game.access);
   const sources = marketplaceOnly ? [] : activeOffers(game.access).slice().sort((a, b) => a.priceCents - b.priceCents);
@@ -224,6 +226,8 @@ export function GameCommerce({
             </>
           ) : null}
         </div>
+      ) : !marketplaceOnly && disc && copies.length ? (
+        <p className="mt-3 text-3xl font-extrabold tabular-nums">eBay · {formatCents(Math.min(...copies.map(copy=>copy.priceCents)))}</p>
       ) : !marketplaceOnly && game.access?.qualifyingPriceCents ? (
         <p className="mt-3 text-3xl font-extrabold tabular-nums">
           {formatCents(game.access.qualifyingPriceCents)}
@@ -323,7 +327,7 @@ export function GameCommerce({
             properties={{ gameSlug: game.slug, retailer: "eBay", affiliate: search.affiliate, surface: "physical_search" }}
             rel={search.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-semibold hover:border-primary">
-            Search eBay for {mac ? "Mac" : "PC"} copies <ExternalLink className="size-4" />
+            Search eBay for {mac && !disc ? "Mac" : "PC"} copies <ExternalLink className="size-4" />
           </TelemetryAnchor>
           <p className="mt-2 text-xs text-muted-foreground">
             {paid ? "" : "This game is free to play. Buying a copy is optional. "}Check availability, edition and activation on eBay.
@@ -332,7 +336,7 @@ export function GameCommerce({
         </div>
       )}
       {paid && !marketplaceOnly ? <p className="mt-4 text-xs text-muted-foreground">
-        Buy this game from a store above. Already own it? Use Add to Library and
+        {disc ? "You need the original PC disc. PlayBound does not supply the base game." : "Buy this game from a store above."} Already own it? Use Add to Library and
         the PlayBound launcher will find it on your PC.
       </p> : null}
     </section>

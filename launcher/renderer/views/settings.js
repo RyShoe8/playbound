@@ -5,6 +5,7 @@ import {
   editionsContextSlug,
   enhanceSelect,
   escapeHtml,
+  formatAccelerator,
   executableNoun,
   filterByCompatibility,
   gamePlayHintHtml,
@@ -71,8 +72,8 @@ async function renderSettingsView() {
 
   container.innerHTML = `
     <h1 class="view-title">Settings</h1>
-    <button type="button" data-control-center>Control Center · Launch, downloads &amp; TV Mode</button>
-    <p class="view-sub">Manage launcher preferences and site connection.</p>
+    <p class="view-sub">Set your launch, controller and update preferences. Press F9 for live controls.</p>
+    <div class="settings-group" id="set-gameplay"><h2 class="settings-label">Gameplay &amp; launch</h2></div>
 
     <div class="settings-group">
       <label class="settings-label">Account</label>
@@ -136,14 +137,12 @@ async function renderSettingsView() {
     </div>
 
     <div class="settings-group">
-      <label class="settings-label">In-Game Overlay</label>
-      <p class="settings-hint">Press this while a game is running to change the party's server without alt-tabbing. Deliberately not Shift+Tab — Steam already owns that.</p>
-      <input type="text" class="input-text" id="set-overlay-shortcut" value="${escapeHtml(
-        overlayShortcut
-      )}" placeholder="CommandOrControl+P" />
+      <label for="set-overlay-shortcut" class="settings-label">Desktop Companion shortcut</label>
+      <p class="settings-hint" id="shortcut-help">Select the field and press a new combination. Escape cancels.</p>
+      <input readonly aria-describedby="shortcut-help" class="input-text" id="set-overlay-shortcut" value="${escapeHtml(formatAccelerator(overlayShortcut||"CommandOrControl+P"))}" />
       <div style="margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
         <button class="btn-secondary btn-sm" id="set-btn-overlay-shortcut">Save shortcut</button>
-        <span class="settings-hint" id="set-overlay-shortcut-status"></span>
+        <button type="button" class="btn-secondary btn-sm" id="reset-overlay-shortcut">Use default</button><span class="settings-hint" role="status" id="set-overlay-shortcut-status"></span>
       </div>
     </div>
 
@@ -154,6 +153,7 @@ async function renderSettingsView() {
         <input type="checkbox" id="set-auto-updates" ${settings.autoUpdates === false ? "" : "checked"} />
         <span style="font-size: 13px; color: var(--text);">Update automatically</span>
       </label>
+      <div id="set-transfer-prefs"></div>
     </div>
 
     <div class="settings-group">
@@ -265,17 +265,44 @@ async function renderSettingsView() {
     await window.playbound.saveSettings({ remoteDeviceName: name });
     setStatus("Device name saved.");
   });
+  const gameplay=container.querySelector("#set-gameplay"), transfers=container.querySelector("#set-transfer-prefs");
+  void import("../experience.js").then(async m=>{
+    await m.mountPreferences(gameplay,transfers);
+    transfers.querySelectorAll("select").forEach(s=>enhanceSelect(s));
+  }).catch(()=>{gameplay.append("Preferences temporarily unavailable.")});
+  const field=container.querySelector("#set-overlay-shortcut"),hint=container.querySelector("#set-overlay-shortcut-status");
+  let saved=overlayShortcut||"CommandOrControl+P", pending=saved;
+  function displayChord(value){
+    pending=value;
+    field.value=formatAccelerator(value);
+    hint.textContent=value===saved?"":"Save to apply this shortcut.";
+  }
+  field.addEventListener("keydown",event=>{
+    if(event.key==="Tab")return;
+    event.preventDefault();event.stopPropagation();
+    if(event.key==="Escape")return displayChord(saved);
+    if(["Meta","Alt","Shift","Control"].includes(event.key))return;
+    const key=event.code.replace(/^(Key|Digit|Arrow)/,"");
+    if(!/^(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4])|Space|Left|Right|Up|Down|Home|End|Insert|Delete|PageUp|PageDown)$/.test(key)||
+      (!event.ctrlKey&&!event.metaKey&&!event.altKey&&!/^F\d+$/.test(key))){
+      hint.textContent="Use a modifier with a letter, number or arrow, or press a function key.";return;
+    }
+    displayChord([event.ctrlKey&&"Control",event.metaKey&&(isMacOS()?"Command":"Super"),event.altKey&&"Alt",event.shiftKey&&"Shift",key].filter(Boolean).join("+"));
+  });
+  container.querySelector("#reset-overlay-shortcut").onclick=()=>displayChord("CommandOrControl+P");
   document.getElementById("set-btn-overlay-shortcut")?.addEventListener("click", async () => {
-    const input = document.getElementById("set-overlay-shortcut");
+    const requested=pending;
     const status = document.getElementById("set-overlay-shortcut-status");
-    const result = await window.playbound.setOverlayShortcut(input.value.trim());
+    const result = await window.playbound.setOverlayShortcut(requested);
     /*
      * The OS refuses a chord another application already holds, and it refuses
      * quietly — so say which happened rather than leaving someone pressing a
      * key that was never bound.
      */
     if (result?.ok) {
-      status.textContent = `Bound to ${result.accelerator}.`;
+      saved=state.overlayShortcut=result.accelerator;
+      displayChord(saved);
+      status.textContent = `Bound to ${formatAccelerator(saved)}.`;
       setStatus("Overlay shortcut saved");
     } else {
       status.textContent = result?.error || "That shortcut could not be bound.";

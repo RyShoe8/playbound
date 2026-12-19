@@ -15,6 +15,7 @@ import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 import { createManagedVpsAdapter } from "@/lib/serverControl/managedVps";
 import { consoleCommandProblem, kickCommand } from "@/lib/serverControl/rcon";
 import { resolveServerCommand, serverCommandChoices } from "@/lib/serverControl/commandCatalog";
+import {gameRulePresets} from "@/lib/serverControl/gameRulePresets";
 import { getServerSettingProfile, type ServerSettingValues } from "@/lib/serverControl/settings";
 import { ServerControlUnsupported } from "@/lib/serverControl/adapter";
 import { authorizeServer, recordActivity, ROLE_PERMISSIONS, type Fail } from "./access";
@@ -65,6 +66,7 @@ export async function getControl(userId: string, serverId: string) {
   const adapter = await adapterFor(server);
   const [status, view] = await Promise.all([adapter.getStatus(), adapter.getSettings()]);
   const locked = lockedKeys(server);
+  if(!ROLE_PERMISSIONS[role].includes("server:configure")) locked.add("allowedPlayers");
   const values = { ...view.values };
   for (const k of [...locked, "maxPlayers"]) delete values[k];
   return {
@@ -72,6 +74,7 @@ export async function getControl(userId: string, serverId: string) {
     role,
     permissions: [...ROLE_PERMISSIONS[role]],
     capabilities: adapter.capabilities,
+    rulePresets: gameRulePresets(view.gameSlug),
     commands: adapter.capabilities.console ? serverCommandChoices(getServerSettingProfile(server.gameSlug, server.editionSlug)?.controlChannel, getServerSettingProfile(server.gameSlug, server.editionSlug)?.slug) : [],
     files: adapter.files && ROLE_PERMISSIONS[role].includes("server:read_files"),
     /** A Maps tab: the game declares its maps and can change them over its live channel. */
@@ -99,7 +102,7 @@ export async function applyControlSettings(userId: string, serverId: string, inp
     const result = await adapter.applySettings(clean);
     const applied = Object.entries(result.applied);
     if (applied.length) {
-      const labels = applied.map(([k, v]) => `${profile?.settings.find((s) => s.key === k)?.label || k}: ${String(v)}`);
+      const labels = applied.map(([k, v]) => k==="allowedPlayers"?"Player access list changed":`${profile?.settings.find((s) => s.key === k)?.label || k}: ${String(v)}`);
       await recordActivity(serverId, { id: userId }, mapOnly ? "map_changed" : "settings_changed", `${labels.join(", ")} (${result.outcome})`);
     }
     if (result.outcome === "restarted") {

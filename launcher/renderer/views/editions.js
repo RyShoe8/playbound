@@ -4,20 +4,24 @@ import { renderGamesView } from "./games.js";
 export function editionBrowseEntries(editions = [], catalog = []) {
   // An official row is the game itself (its store release), which already has a game card.
   return editions.filter(ed => !ed.virtual && !String(ed.editionId || ed.id || "").startsWith("virtual:") &&
-    ed.editionType !== "official" && ed.editionSlug !== "official").map(ed => ({
-    ...catalog.find(g => g.slug === ed.gameSlug),
-    ...ed,
-    slug: ed.gameSlug + "/editions/" + ed.editionSlug,
-    parentGameSlug: ed.gameSlug,
-    title: ed.editionName,
-    blurb: ed.shortDescription,
-    coverImage: ed.coverImage || ed.heroImage,
-    editions: [],
-    multiplayer: (ed.features || []).some(f => /multiplayer|co.op/i.test(f)),
-    isMultiplayer: (ed.features || []).some(f => /multiplayer|co.op/i.test(f)),
-    browserPlayable: ed.installMethod === "browser",
-    approxSize: ed.sizeMB ? ed.sizeMB + " MB" : "",
-  }));
+    ed.editionType !== "official" && ed.editionSlug !== "official").map(ed => {
+    const parent = catalog.find(g => g.slug === ed.gameSlug);
+    return {
+      ...parent,
+      ...ed,
+      slug: ed.gameSlug + "/editions/" + ed.editionSlug,
+      parentGameSlug: ed.gameSlug,
+      parentGameTitle: ed.gameTitle || parent?.title,
+      title: ed.editionName,
+      blurb: ed.shortDescription,
+      coverImage: ed.coverImage || ed.heroImage,
+      editions: [],
+      multiplayer: (ed.features || []).some(f => /multiplayer|co.op/i.test(f)),
+      isMultiplayer: (ed.features || []).some(f => /multiplayer|co.op/i.test(f)),
+      browserPlayable: ed.installMethod === "browser",
+      approxSize: ed.sizeMB ? ed.sizeMB + " MB" : "",
+    };
+  });
 }
 
 api.renderEditionsView = async () => {

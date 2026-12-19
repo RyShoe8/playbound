@@ -1,5 +1,5 @@
 "use client";
-import {companions,mountWorld} from "../../../public/library-owned/worldTools.mjs";
+import {companions,mountWorld,describeRuleChange} from "../../../public/library-owned/worldTools.mjs";
 import {demoRequest} from "./demoSession";
 import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 
@@ -42,6 +42,7 @@ type Control = {
   commands: ServerCommandChoice[];
   maps: boolean;
   status: ServerRuntimeState;
+  rulePresets?: {name:string;values:ServerSettingValues}[];
   definitions: ServerSettingDefinition[];
   values: ServerSettingValues;
 };
@@ -290,7 +291,7 @@ export function ServerControl({ serverId }: { serverId: string }) {
       {notice ? <p className="rounded-lg border border-border bg-secondary/50 p-3 text-sm" role="status">{notice}</p> : null}
 
       <div id="server-tab-panel" role="tabpanel" aria-labelledby={`server-tab-${tab}`}>
-      {tab === "Overview" ? <><Overview server={server} control={control} loadedAt={loadedAt} /><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tabs.filter((name) => name !== "Overview").map((name) => <button key={name} type="button" className="rounded-xl border border-border bg-card p-4 text-left hover:bg-secondary" onClick={() => chooseTab(name)}><strong className="block">{name}</strong><span className="text-sm text-muted-foreground">{({ World: "World map, companion and group history", Settings: "Name, visibility, and game rules", Files: "Saved worlds, downloads, and file history", Maps: "Starting map and rotation", Lobby: "Choose tracks and start a Re-Volt race", Bots: "Fill empty slots with AI players", Players: "See and moderate connected players", Console: "Run advanced game commands", Backups: "Protect your setup and saved world", Access: "Share management with your team", Maintenance: "Schedule configuration backups or empty-server restarts", Activity: "See who changed what" } as Record<string, string>)[name]}</span></button>)}</div></> : null}
+      {tab === "Overview" ? <><Overview server={server} control={control} loadedAt={loadedAt} /><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tabs.filter((name) => name !== "Overview").map((name) => <button key={name} type="button" className="rounded-xl border border-border bg-card p-4 text-left hover:bg-secondary" onClick={() => chooseTab(name)}><strong className="block">{name}</strong><span className="text-sm text-muted-foreground">{({ World: "Explore the latest save and game-specific details", Settings: "Name, visibility, and game rules", Files: "Saved worlds, downloads, and file history", Maps: "Starting map and rotation", Lobby: "Choose tracks and start a Re-Volt race", Bots: "Fill empty slots with AI players", Players: "See and moderate connected players", Console: "Run advanced game commands", Backups: "Protect your setup and saved world", Access: "Share management with your team", Maintenance: "Schedule configuration backups or empty-server restarts", Activity: "See who changed what" } as Record<string, string>)[name]}</span></button>)}</div></> : null}
       {tab === "Settings" || tab === "Bots" ? (
         <SettingsTab
           key={`${serverId}|${tab}`}
@@ -435,7 +436,8 @@ function SettingsTab({
   const running = control.status.status === "running";
   const configure = may("server:configure");
   const editableDefs = control.definitions.filter((d) => botsOnly ? d.feature === "bots" : d.feature !== "bots" && (!control.maps || d.feature !== "map")).filter((d) => configure || (d.feature === "map" && may("server:change_map")));
-  const changed = editableDefs.map((d) => d.key).filter((k) => dirtyKeys.includes(k) && draft[k] !== undefined && draft[k] !== control.values[k]);
+  const pending = editableDefs.filter(d => dirtyKeys.includes(d.key) && draft[d.key] !== undefined && draft[d.key] !== (control.values[d.key] ?? d.default));
+  const changed = pending.map(d => d.key);
   const modeOf = (d: ServerSettingDefinition) => (!running ? null : control.capabilities.liveApply ? d.apply : "restart");
   const restartNeeded = running && changed.some((k) => modeOf(control.definitions.find((d) => d.key === k)!) === "restart");
 
@@ -500,10 +502,24 @@ function SettingsTab({
       {editableDefs.length ? (
         <section className="space-y-3 rounded-xl border border-border bg-card p-4">
           <h2 className="font-semibold">Game settings</h2>
+          {configure && !botsOnly && !!control.rulePresets?.length && <div className="space-y-2 border-b border-border pb-4">
+            <h3 className="text-sm font-semibold">Quick presets</h3>
+            <p className="text-sm text-muted-foreground">Choose a preset, then review the settings before applying.</p>
+            <div role="group" aria-label="Quick presets" className="flex flex-wrap gap-2">{control.rulePresets.map(preset=>
+              <button key={preset.name} type="button" disabled={busy}
+                aria-pressed={Object.entries(preset.values).every(([key, value]) =>
+                    ((dirtyKeys.includes(key) ? draft[key] : control.values[key]) ?? editableDefs.find(d => d.key === key)?.default) === value)}
+                  className="rounded-lg border border-border bg-secondary px-3 py-2 text-sm font-semibold hover:border-play focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-play/50 aria-pressed:bg-play/10 aria-pressed:text-play"
+                onClick={()=>{
+                  setDraft(old=>({...old,...preset.values}));
+                  setDirtyKeys(old=>[...new Set([...old,...Object.keys(preset.values)])]);
+                }}>{preset.name}</button>)}</div>
+          </div>}
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-4">
           {editableDefs.map((d) => {
             const mode = modeOf(d);
             return (
-              <div key={d.key} className="space-y-1">
+              <div key={d.key} className="min-w-0 space-y-1 wrap-anywhere">
                 <SettingControl
                   def={d}
                   value={((dirtyKeys.includes(d.key) ? draft[d.key] : control.values[d.key]) ?? d.default) as ServerSettingValue}
@@ -514,6 +530,28 @@ function SettingsTab({
               </div>
             );
           })}
+          </div>
+          {pending.length > 0 && (
+            <section aria-label="Pending changes" className="rounded-xl border border-border bg-secondary/40 p-3 text-sm">
+              <h3 className="font-semibold">{pending.length} pending {pending.length === 1 ? "change" : "changes"}</h3>
+              {pending.map(d => {
+                const mode = modeOf(d);
+                return (
+                  <div key={d.key} className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-2 last:border-0">
+                    <div className="min-w-0 wrap-anywhere">{d.label}
+                      <p className="text-xs text-muted-foreground">
+                        {describeRuleChange(d, control.values[d.key], draft[d.key])} · {mode ? MODE_LABEL[mode] : "Next start"}
+                      </p>
+                    </div>
+                    <button type="button" disabled={busy} className="rounded-lg border border-border bg-secondary px-3 py-2 text-xs font-semibold hover:border-play"
+                      aria-label={`Undo ${d.label}`} onClick={() => setDirtyKeys(keys => keys.filter(key => key !== d.key))}>
+                      Undo
+                    </button>
+                  </div>
+                );
+              })}
+            </section>
+          )}
           {restartNeeded ? (
             <p className="flex items-start gap-2 rounded-md bg-secondary/60 p-3 text-xs">
               <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />

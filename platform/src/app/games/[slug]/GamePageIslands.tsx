@@ -1,4 +1,7 @@
-import { physicalCopiesByPlatform } from "@/lib/commerce/physicalCopies";
+import {needsPcDisc} from "@/lib/access/discOnly";
+import {ebaySearchLink} from "@/lib/commerce/marketplaceSearch";
+import {TelemetryAnchor} from "@/components/TelemetryAnchor";
+import { physicalCopies, physicalCopiesByPlatform } from "@/lib/commerce/physicalCopies";
 import Link from "next/link";
 import { toHomeCardGame } from "@/lib/discoverListing";
 import { cache } from "react";
@@ -96,10 +99,11 @@ export async function GameHeroInLibraryBadge({ slug }: { slug: string }) {
 /** Hero CTAs that need library membership — keep Play ready without waiting. */
 export async function GameHeroActions({
   game,
-  choosable,
+  choosable, hasBase,
 }: {
   game: Game;
   choosable: boolean;
+  hasBase?: boolean;
 }) {
   const { initiallyInLibrary } = await resolveInitiallyInLibrary(game.slug);
   const buy = bestPurchase(game.access);
@@ -107,6 +111,10 @@ export async function GameHeroActions({
   const isCommercialPurchaseOnly = directPurchaseRequired(game.access);
   const installEmphasis = buy && !isBaseGameReq ? "secondary" : "primary";
   const affiliates = await getStoreAffiliateMap();
+  const discOnly=needsPcDisc(game.slug);
+  const offers=discOnly && !initiallyInLibrary ? await physicalCopies(game,affiliates) : [];
+  const cheapest=offers.slice().sort((a,b)=>a.priceCents-b.priceCents)[0];
+  const discLink=discOnly ? cheapest || ebaySearchLink(game,"pc",affiliates) : null;
   return (
     <>
       {initiallyInLibrary ? (
@@ -117,13 +125,19 @@ export async function GameHeroActions({
           className="inline-flex h-12 items-center gap-2 rounded-full bg-play px-7 text-base font-bold text-play-foreground shadow-[0_0_24px_-6px_var(--play)] transition-all hover:brightness-110 active:translate-y-px"
         >
           <Play className="size-5" />
-          Choose an edition
+          View editions
         </Link>
       ) : isCommercialPurchaseOnly ? null : (
         <PlayCta game={game} size="lg" emphasis={installEmphasis} />
       )}
+      {!initiallyInLibrary && choosable && hasBase && !isCommercialPurchaseOnly ? <PlayCta game={game} size="lg" emphasis="secondary" /> : null}
       {!initiallyInLibrary ? (
-        <GetGameStoreButtons game={game} size="lg" affiliates={affiliates} />
+        discLink ? <TelemetryAnchor href={discLink.url} target="_blank"
+          rel={discLink.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+          className="inline-flex h-12 items-center gap-2 rounded-full bg-play px-6 font-bold text-play-foreground hover:brightness-110"
+          event="purchase_clicked" properties={{gameSlug:game.slug,retailer:"eBay",affiliate:discLink.affiliate,surface:cheapest?"physical_copy":"physical_search"}}>
+          PC disc on eBay{cheapest ? " · $" + (cheapest.priceCents/100).toFixed(2) : ""}
+        </TelemetryAnchor> : <GetGameStoreButtons game={game} size="lg" affiliates={affiliates} />
       ) : null}
       {!initiallyInLibrary && <LocateGameButton slug={game.slug} size="lg" label="Add to Library" />}
       <GameHeroPartyButton game={game} />
@@ -133,10 +147,11 @@ export async function GameHeroActions({
 
 export function GameHeroActionsFallback({
   game,
-  choosable,
+  choosable, hasBase,
 }: {
   game: Game;
   choosable: boolean;
+  hasBase?: boolean;
 }) {
   const buy = bestPurchase(game.access);
   const isBaseGameReq = isBaseGameRequirement(game.access);
@@ -149,11 +164,12 @@ export function GameHeroActionsFallback({
           className="inline-flex h-12 items-center gap-2 rounded-full bg-play px-7 text-base font-bold text-play-foreground shadow-[0_0_24px_-6px_var(--play)] transition-all hover:brightness-110 active:translate-y-px"
         >
           <Play className="size-5" />
-          Choose an edition
+          View editions
         </Link>
       ) : isCommercialPurchaseOnly ? null : (
         <PlayCta game={game} size="lg" emphasis={buy && !isBaseGameReq ? "secondary" : "primary"} />
       )}
+      {choosable && hasBase && !isCommercialPurchaseOnly ? <PlayCta game={game} size="lg" emphasis="secondary" /> : null}
       {/* Omit Get Game here — GameHeroActions hides it once library membership resolves. */}
       <LocateGameButton slug={game.slug} size="lg" label="Add to Library" />
       <GameHeroPartyButton game={game} />

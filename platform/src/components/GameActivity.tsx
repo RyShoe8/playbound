@@ -1,5 +1,6 @@
 "use client";
 
+import {RetroProfile} from "./RetroProfile";
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import type { ActivityPanel } from "@/lib/gameActivity/display";
@@ -227,7 +228,7 @@ function SteamProgress({ appId }: { appId:string }) {
   </section>;
 }
 
-export function GameActivity({ slug, achievements = false, steamAppId }: { slug: string; achievements?: boolean; steamAppId?: string | null }) {
+export function GameActivity({ slug, title, achievements = false, steamAppId }: { slug: string; title?:string; achievements?: boolean; steamAppId?: string | null }) {
   const [result, setResult] = useState<{ slug: string; data: ActivityPanel | null }>();
   useEffect(() => {
     const controller = new AbortController();
@@ -252,7 +253,7 @@ export function GameActivity({ slug, achievements = false, steamAppId }: { slug:
     );
   const data = result.data;
   if (!data)
-    return <p className="text-sm text-muted-foreground">Game activity is temporarily unavailable.</p>;
+    return <><p className="text-sm text-muted-foreground">Game activity is temporarily unavailable.</p>{achievements&&<RetroProfile slug={slug} title={title}/>}</>;
   const { earned, badges, personal } = data;
   const summary = personal ? earned + " / " + badges.length + " unlocked" : "Sign in to track your progress";
   const bar = (
@@ -263,7 +264,7 @@ export function GameActivity({ slug, achievements = false, steamAppId }: { slug:
       max={badges.length}
     />
   );
-  if (achievements) return <><Achievements data={data} />{personal && steamAppId && /^[1-9]\d{0,9}$/.test(steamAppId) && <SteamProgress key={steamAppId} appId={steamAppId}/>}</>;
+  if (achievements) return <><RetroProfile slug={slug} title={title}/><Achievements data={data} />{personal && steamAppId && /^[1-9]\d{0,9}$/.test(steamAppId) && <SteamProgress key={steamAppId} appId={steamAppId}/>}</>;
   return (
     <section className="rounded-xl border border-border bg-card p-4">
       <h2 className="text-sm font-bold tracking-wide uppercase">Last 30 days</h2>

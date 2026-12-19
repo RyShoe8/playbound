@@ -92,7 +92,8 @@ describe("compact public edition chips", () => {
       const expected = new Map<string, Array<[string, string]>>();
       for (const game of seedGames) {
         const real = (byGame.get(game.slug) ?? []).filter(
-          (edition) => !edition.id.startsWith("virtual:") &&
+          (edition) => !edition.id.startsWith("virtual:") && edition.slug !== "official" &&
+            !(edition.slug === "default" && edition.type === "official") &&
             edition.visibility === "public" && edition.status !== "archived"
         );
         if (real.length === 0) continue;

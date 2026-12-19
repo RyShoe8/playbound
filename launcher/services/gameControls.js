@@ -59,6 +59,7 @@ function resolveQuitHint(slug) {
 function resolveControlsForGame(slug, catalogEntry = null, editionSlug = null) {
   // These editions replace the input layer. The GOG base game's controller
   // guidance is not a binding map for either fan project.
+  if (slug === "mechwarrior-3" && editionSlug === "unmech3") return getGameControls("unmech3");
   if (slug === "resident-evil" && editionSlug && !["official", "base"].includes(editionSlug)) {
     return {
       schemes: [],

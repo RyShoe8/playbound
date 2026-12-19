@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, MessagesSquare } from "lucide-react";
 import type { Game } from "@/lib/data/types";
 import { editionTelemetryProps, type Edition } from "@/lib/editionTypes";
+import { editionNeedsBase } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { canOptimizeImage } from "@/lib/imageHosts";
 import { GameArt } from "@/components/GameArt";
@@ -74,6 +75,7 @@ export function EditionCard({
               </span>
             )}
           </div>
+          <p className="mt-1 text-sm font-semibold text-muted-foreground [overflow-wrap:anywhere]">{game.title}</p>
           {edition.shortDescription && (
             <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
               {edition.shortDescription}
@@ -93,7 +95,7 @@ export function EditionCard({
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-          <EditionInstallButton action={action} telemetryProps={telemetryProps} size="md" />
+          {editionNeedsBase(edition) ? <span className="text-sm font-semibold text-muted-foreground">Base game required</span> : <EditionInstallButton action={action} telemetryProps={telemetryProps} size="md" />}
           {discord && (
             <Link
               href={withOutboundUtm(discord, {

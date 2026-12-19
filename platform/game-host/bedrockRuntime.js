@@ -1,8 +1,9 @@
 import { queryNativeConsole } from "./nativeConsoleQuery.js";
+import {minecraftRules} from "./minecraftRules.js";
 import fs from "node:fs";
 import path from "node:path";
 
-export function prepareBedrock(master, dir, port, name, slots) {
+export function prepareBedrock(master, dir, port, name, slots, settings) {
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   for (const entry of ["behavior_packs", "resource_packs", "data", "definitions", "profanity_filter.wlist"]) {
     const src = path.join(master, entry);
@@ -19,7 +20,7 @@ export function prepareBedrock(master, dir, port, name, slots) {
   const safeName = String(name).replace(/[\r\n\x00-\x1f]/g, " ").trim().slice(0, 64);
   fs.writeFileSync(path.join(dir, "server.properties"), [
     "server-name=" + safeName, "level-name=PlayBound", "server-port=" + port, "server-udp-ports=" + port,
-    "enable-lan-visibility=false", "online-mode=true", "allow-list=true", "max-players=" + slots, "",
+    "enable-lan-visibility=false", "online-mode=true", "allow-list=true", "max-players=" + slots, ...minecraftRules(dir,true,settings), "",
   ].join("\n"), { mode: 0o600 });
 }
 

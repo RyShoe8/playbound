@@ -1,7 +1,7 @@
 import { listGames } from "@/lib/catalog";
 import type { Game } from "@/lib/data/types";
 import { listPublicEditionsForGame } from "@/lib/editions";
-import { hasChoosableEditions, type Edition } from "@/lib/editionTypes";
+import { isAlternateEdition, hasChoosableEditions, type Edition } from "@/lib/editionTypes";
 import { absoluteMediaUrl, sizeLabelFromMB } from "@/lib/launcherInstall";
 import { modsForGame, type CatalogModPublic } from "@/lib/mods";
 
@@ -120,7 +120,7 @@ export function masterCopyUnlocksEmpty(unlocks: MasterCopyUnlocks): boolean {
  * belong in that section.
  */
 export function alternateEditionsUnlockedByMaster(editions: Edition[]): Edition[] {
-  return editions.filter((edition) => !edition.virtual);
+  return editions.filter(isAlternateEdition);
 }
 
 /**
@@ -188,7 +188,7 @@ export async function listUnlockedByMaster(
 
   for (const row of perDependent) {
     if (hasChoosableEditions(row.publicEditions)) {
-      for (const edition of row.publicEditions) {
+      for (const edition of row.publicEditions.filter(isAlternateEdition)) {
         if (isEditionStandalone(edition)) {
           standaloneEditions.push({ game: row.game, edition });
         } else {

@@ -159,6 +159,7 @@ export async function renderServersView(opts = {}) {
   await wireServersBrowser(container, opts.game);
 }
 
+import { uniqueServers, serverInfo } from "./serverTools.js";
 let _serversCache = { slug: null, servers: [], title: "", note: "", error: "" };
 
 function fillModDropdown(baseSlug) {
@@ -303,7 +304,7 @@ async function fetchAndShowServers(baseSlug, mod) {
   const data = isCommunity
     ? await (window.playbound.getCommunityServers?.() || window.playbound.getServers?.("community"))
     : await window.playbound.getServers(baseSlug);
-  let servers = Array.isArray(data?.servers) ? data.servers : [];
+  let servers = uniqueServers(Array.isArray(data?.servers) ? data.servers : []);
   let noteExtra = isCommunity ? "Showing PlayBound community servers." : "";
 
   if (mod && !isCommunity) {
@@ -481,7 +482,7 @@ function paintServersTable() {
   const tbody = table.querySelector("tbody");
 
   for (const s of rows) {
-    const id = `${s.host}:${s.port}`;
+    const {endpoint:id,title} = serverInfo(s);
     const ping = state.serversState.pingById[id];
     const pingLabel =
       ping === undefined ? "…" : ping == null ? "—" : `${ping} ms`;
@@ -496,7 +497,7 @@ function paintServersTable() {
     tr.innerHTML = `
       <td>
         <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
-          ${gameBadge}<strong>${escapeHtml(s.name)}</strong>
+          ${gameBadge}<strong>${escapeHtml(title)}</strong>
         </div>
         <div class="server-meta">
           <button type="button" class="server-ip-copy-btn" data-action="copy-server-ip" data-addr="${escapeHtml(id)}" title="Click to copy IP:port">
@@ -599,7 +600,7 @@ async function pingVisibleServers() {
   const servers = _serversCache.servers || [];
   if (!servers.length || !window.playbound.pingHosts) return;
   const hosts = servers.map((s) => ({
-    id: `${s.host}:${s.port}`,
+    id: serverInfo(s).endpoint,
     host: s.host,
     port: s.port,
   }));

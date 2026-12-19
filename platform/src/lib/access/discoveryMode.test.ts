@@ -313,3 +313,10 @@ describe("price labels", () => {
     expect(requiresGamePriceLine("0 A.D.", null)).toBeNull();
   });
 });
+
+it("keeps paid titles without offers out of free and capped-price results",()=>{
+  const prices:GameTierMap={valheim:{tier:"VALUE",fromPriceCents:null,qualifyingPriceCents:null,requires:[]}};
+  expect(accessPriceLabel(null,"VALUE")).toBe("PAID");
+  expect(accessPriceLabel(1495,"VALUE","ebay")).toBe("eBay $14.95");
+  for(const filter of ["free","under5"] as const)expect(filterGamesByPrice([{slug:"valheim"}],filter,prices)).toEqual([]);
+});

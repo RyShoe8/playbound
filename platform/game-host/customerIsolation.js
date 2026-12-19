@@ -13,6 +13,7 @@ import { NATIVE_PACKAGE_PROFILES, verifyNativePackageInstallation } from "./nati
 
 export { CUSTOMER_IDENTITY_GAMES } from "./customerIdentityProfiles.js";
 import { worldRooms } from "./worldRooms.js";
+import { roomRules } from "./roomRules.js";
 import { managedGames, managedConfig } from "./managedRooms.js";
 import { CUSTOMER_IDENTITY_GAMES, supportsCustomerIdentity } from "./customerIdentityProfiles.js";
 export const TEEWORLDS_ISOLATION = "teeworlds-bwrap-v1";
@@ -350,7 +351,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
     const config={name:String(serverName||"PlayBound").replace(/[^a-zA-Z0-9 ._-]/g,"").slice(0,48)||"PlayBound",
       rconPassword, map:s.map??"ffa_bespin", maxPlayers:s.maxPlayers??s.sv_maxclients??12,
       g_gametype:s.g_gametype??0,fraglimit:s.fraglimit??20,timelimit:s.timelimit??0,
-      capturelimit:s.capturelimit??8,g_friendlyFire:s.g_friendlyFire??false};
+      capturelimit:s.capturelimit??8,g_friendlyFire:s.g_friendlyFire??false,...roomRules(gameSlug,s)};
     return {profile:gameSlug+"-bwrap-v1", resourceLimits,identityProfile,
       identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(config)},
       binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};

@@ -1,4 +1,6 @@
 const ROUTES = [
+  ['GET', /^\/api\/hosting\/availability\?tier=(?:basic|pro|extreme)$/],
+  ['POST', /^\/api\/hosting\/checkout$/],
   ['GET', /^\/api\/hosting\/me$/],
   ['POST', /^\/api\/hosting\/servers$/],
   ['GET|PATCH|DELETE', /^\/api\/hosting\/servers\/[a-f0-9]{24}$/],
@@ -29,7 +31,7 @@ function registerWorkspaceApi({ipcMain, apiFetch, getApiBase, launcherApiHeaders
     try {
       const response = await apiFetch(`${getApiBase()}${input.path}`, {
         method,
-        headers: launcherApiHeaders({accept:'application/json', 'content-type':'application/json'}),
+        headers: launcherApiHeaders({...(input.path==='/api/hosting/checkout'?{origin:new URL(getApiBase()).origin}:{}),accept:'application/json', 'content-type':'application/json'}),
         ...(method !== 'GET' && input.body ? {body:JSON.stringify(input.body)} : {}),
       });
       const data = await response.json();

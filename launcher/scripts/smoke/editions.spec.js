@@ -13,9 +13,16 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await page.locator('#nav-editions').click();
   await expect(page.locator('#view-editions .view-title')).toHaveText('Editions');
   await expect(page.locator('#view-editions .card-title-text')).toHaveText(['Community Fixture']);
+  await expect(page.locator('#view-editions .edition-base-title')).toHaveText('Smoke Fixture Game');
+  await expect(page.locator('#view-editions .card-price')).toHaveText('');
+  await expect(page.locator('#view-editions .card-sale-corner')).toHaveCount(0);
   await expect(page.locator('#games-count')).toHaveText('1 edition');
   await page.locator('#view-editions .card-title-text').click();
   await expect(page.locator('#view-edition-detail')).toHaveClass(/active/);
+  await expect(page.locator('#view-edition-detail .edition-prerequisite').first()).toContainText('Smoke Fixture Game is required');
+  await expect(page.locator('#edition-install,#install-tab-install-btn')).toHaveCount(0);
+  await page.locator('[data-open-required-base]').first().click();
+  await expect(page.locator('#view-game-detail')).toHaveClass(/active/);
   await page.locator('#sidebar [data-view="games"]').click();
   await expect(page.locator('#view-games .view-title')).toHaveText('Games');
   await expect(page.locator('#view-games .card-title-text')).toHaveText(['Smoke Fixture Game']);

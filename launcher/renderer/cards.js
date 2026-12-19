@@ -38,7 +38,7 @@ function categoryChipsHtml(item, { max = 3, controller = false } = {}) {
 
 /** Renders edition badges below tags if distinct community/remaster editions exist. */
 function editionChipsHtml(game, { max = 3 } = {}) {
-  const editions = Array.isArray(game.editions) ? game.editions : [];
+  const editions = Array.isArray(game.editions) ? game.editions.filter(e=>!e.virtual && e.slug!=="official" && !(e.slug==="default" && e.type==="official")) : [];
   if (!editions.length) return "";
   const visible = editions.slice(0, max);
   const overflow = editions.length - max;
@@ -174,7 +174,7 @@ export function createGameCard(game, playingNow) {
   badge.innerHTML = launchBadgeHtml(game);
   art.appendChild(badge);
 
-  const onSale = saleBadgeHtml(game.salePercentOff) !== "";
+  const onSale = !game.editionSlug && saleBadgeHtml(game.salePercentOff) !== "";
   if (onSale) {
     const saleCorner = document.createElement("span");
     saleCorner.className = "card-sale-corner";
@@ -186,7 +186,7 @@ export function createGameCard(game, playingNow) {
 
   const footer = document.createElement("div");
   footer.className = "card-meta";
-  const price = accessPriceLabel(game.fromPriceCents);
+  const price = game.editionSlug ? "" : accessPriceLabel(game.fromPriceCents, game.accessTier, game.priceSource);
   // Owned already: "In Library" rather than a price or "Free".
   const priceSlug = game.parentGameSlug || game.gameSlug || game.slug;
   const priceEdition = game.editionSlug || "";
@@ -202,6 +202,7 @@ export function createGameCard(game, playingNow) {
     : `<p class="card-price${owned ? " card-price-in-library" : ""}" ${priceAttrs}>${escapeHtml(priceText)}</p>`;
   footer.innerHTML = `
     <div class="card-meta-copy">
+      ${game.editionSlug && game.parentGameTitle ? `<p class="edition-base-title">${escapeHtml(game.parentGameTitle)}</p>` : ""}
       ${priceHtml}
       ${categoryChipsHtml(game, { controller: itemSupportsController(game) })}
       ${editionChipsHtml(game)}

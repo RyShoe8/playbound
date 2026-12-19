@@ -784,8 +784,10 @@ const loadPublishedAndTestingGames = cache(async () => [...await instanceMemo("c
 
 /** Visible catalog. Pass `includeTesting` for admin viewers (published + testing + ready). */
 export async function listGames(opts?: { includeTesting?: boolean }): Promise<Game[]> {
-  if (opts?.includeTesting) return loadPublishedAndTestingGames();
-  return loadPublishedGames();
+  const games = await (opts?.includeTesting ? loadPublishedAndTestingGames() : loadPublishedGames());
+  // Keep the old standalone download available until its parent is visible.
+  return games.some(g=>g.slug==="mechwarrior-3") && games.some(g=>g.slug==="unmech3")
+    ? games.filter(g=>g.slug!=="unmech3") : games;
 }
 
 /**

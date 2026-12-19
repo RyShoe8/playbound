@@ -46,8 +46,8 @@ test("imports a large external Steam library, filters all games and undoes witho
     const current=page.locator(".pb-current");
     await expect(current.locator(".library-card-head")).toBeVisible();
     await current.getByRole("button",{name:/Favorite/}).click();
-    await current.getByLabel("Collection name").fill("Game night");
-    await current.getByRole("button",{name:"Save",exact:true}).click();
+    await expect(current.getByLabel("Collection name")).toHaveCount(0);
+    await expect(current.locator(".pb-hubbar").getByRole("button",{name:"Save",exact:true})).toHaveCount(0);
     await current.getByRole("button",{name:/← Library/}).click();
     await expect(first).toContainText("★");
     const filter = page.getByRole("searchbox", {name:"Filter by game name"});
@@ -60,7 +60,7 @@ test("imports a large external Steam library, filters all games and undoes witho
     await expect(filter).toHaveValue("");
     await expect(page.locator("#library-list .pb-face")).toHaveCount(125);
     await expect(page.locator("#global-search-input")).toHaveAccessibleName("Search all of PlayBound");
-    await expect(page.locator("#library-genre option").first()).toHaveText("All genres");
+    await expect(page.locator("#library-genre option").first()).toHaveText("All genres (125)");
     await expect(page.locator("#library-list")).toContainText("Fixture 125");
     await page.getByRole("button",{name:"Find installed games"}).click();
     await expect(page.locator(".library-scan-pick")).toHaveCount(0);

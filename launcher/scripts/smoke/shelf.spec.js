@@ -1,6 +1,6 @@
 const {test,expect,_electron}=require("@playwright/test");
 const fs=require("node:fs"),os=require("node:os"),path=require("node:path");
-test("cover navigation, collection and party shortcuts survive changing screens",async({},testInfo)=>{
+test("cover navigation, favorites and party shortcuts survive changing screens",async({},testInfo)=>{
   test.setTimeout(90000);
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-shelf-"));
   let app;
@@ -37,7 +37,7 @@ test("cover navigation, collection and party shortcuts survive changing screens"
     await expect(tile.locator("..").locator(".pb-fast button").first()).toBeVisible();
     await tile.click();
     await expect(grid.locator(".pb-current .btn-lib-party").first()).toBeVisible();
-    await expect(grid.locator(".pb-current").getByLabel("Collection name")).toHaveValue("Co-op");
+    await expect(grid.locator(".pb-current").getByLabel("Collection name")).toHaveCount(0);
     await page.screenshot({path:testInfo.outputPath("hub.png")});
     await grid.getByRole("button",{name:/Favorite/}).click();
     await page.keyboard.press("Escape");

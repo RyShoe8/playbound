@@ -403,7 +403,9 @@ export function isEditionDesktopCompatible(edition, game) {
  */
 export function filterRealEditions(editions) {
   return (Array.isArray(editions) ? editions : []).filter(
-    (ed) => !String(ed?.id || "").startsWith("virtual:")
+    (ed) => ed && !ed.virtual && !String(ed.editionId || ed.id || "").startsWith("virtual:") &&
+      (ed.editionSlug || ed.slug) !== "official" &&
+      !((ed.editionSlug || ed.slug) === "default" && (ed.editionType || ed.type) === "official")
   );
 }
 

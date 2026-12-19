@@ -17,6 +17,7 @@
  * whole reason this can be cheap.
  */
 
+import {needsPcDisc} from "./discOnly";
 import { unstable_cache } from "next/cache";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
@@ -87,7 +88,23 @@ async function computeGameTiers(): Promise<GameTierMap> {
      * anything true about the game.
      */
     const rows = await CatalogGame.find({}).select("slug title access").lean();
-    return gameTiersFromRows(rows as AccessDoc[]);
+    const tiers = gameTiersFromRows(rows as AccessDoc[]);
+    // Only physical-only titles opt in. Keep resale prices out of eligibility,
+    // digital offers and sale calculations. A failed lookup must not reset tiers.
+    await Promise.all(rows.filter(row=>needsPcDisc(row.slug)).map(async physical=>{
+      const target=tiers[physical.slug];
+      if(target?.tier!=="VALUE" || target.fromPriceCents)return;
+      try {
+        const {physicalCopies} = await import("@/lib/commerce/physicalCopies");
+        const copies = await physicalCopies({slug:physical.slug, title:physical.title});
+        const prices = copies.map(copy=>copy.priceCents).filter(n=>Number.isSafeInteger(n) && n>0);
+        if (prices.length) {
+          target.fromPriceCents = Math.min(...prices);
+          target.priceSource = "ebay";
+        }
+      } catch { /* Keep the paid label while eBay is unavailable. */ }
+    }));
+    return tiers;
   } catch (err) {
     /*
      * A failed read must not make the catalog look paid. Falling back to an
@@ -101,7 +118,7 @@ async function computeGameTiers(): Promise<GameTierMap> {
 }
 
 export function gameAccessTiers(): Promise<GameTierMap> {
-  return unstable_cache(computeGameTiers, ["catalog-access-tiers"], {
+  return unstable_cache(computeGameTiers, ["catalog-access-tiers-v2"], {
     revalidate: 300,
     // Shares the catalog tag: classifying a game in admin drops this with it.
     tags: ["catalog"],

@@ -1,8 +1,19 @@
 "use client";
 
 import {demoRequest} from "./demoSession";
-import { useEffect, useState } from "react";
+import {mountLogFilters} from "../../../public/library-owned/worldTools.mjs";
+import { useEffect, useState, useRef } from "react";
 import type { ManagedLogSnapshot } from "@/lib/gameHost/client";
+
+function FilteredOutput({lines}:{lines:string[]}) {
+  const bar=useRef<HTMLDivElement>(null), output=useRef<HTMLPreElement>(null);
+  const update=useRef<ReturnType<typeof mountLogFilters>|null>(null);
+  useEffect(()=>{
+    update.current ??= mountLogFilters(bar.current!,output.current!);
+    update.current(lines);
+  },[lines]);
+  return <><div ref={bar}/><pre ref={output} aria-label="Server output" className="max-h-96 max-w-full overflow-auto whitespace-pre-wrap break-all rounded-xl border border-border bg-black/80 p-3 font-mono text-xs text-zinc-100"/></>;
+}
 
 export function ServerLogs({ base }: { base: string }) {
   const [snapshot, setSnapshot] = useState<ManagedLogSnapshot | null>(null);
@@ -53,7 +64,7 @@ export function ServerLogs({ base }: { base: string }) {
     {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     {!error && snapshot ? snapshot.available ? <>
       {snapshot.truncated ? <p className="text-xs text-muted-foreground">Showing the newest portion of the log.</p> : null}
-      <pre aria-label="Server output" className="max-h-96 max-w-full overflow-auto whitespace-pre-wrap break-all rounded-xl border border-border bg-black/80 p-3 font-mono text-xs text-zinc-100">{snapshot.lines.join("\n") || "No complete output lines yet."}</pre>
+      {snapshot.lines.length ? <FilteredOutput lines={snapshot.lines} /> : <p>No complete output lines yet.</p>}
     </> : <p className="text-sm text-muted-foreground">No captured output is available for this server yet. Some engines use a separate console transport.</p> : null}
   </div>;
 }

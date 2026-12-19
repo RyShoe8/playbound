@@ -1,3 +1,6 @@
+import {unmech3Fixes} from "./data/unmech3Fixes";
+import {needsPcDisc} from "./access/discOnly";
+import { isAlternateEdition } from "./editionTypes";
 import { mapSoundtrack } from "@/lib/soundtrack";
 import { currentEditionSlug } from "@/lib/editionRedirects";
 import { cache } from "react";
@@ -149,6 +152,10 @@ export function toEdition(doc: LeanEdition): Edition {
     // override with the latest curated seed edition config so launcher installs don't fail.
     const gameSlugStr = str(doc.gameSlug);
     const editionSlugStr = currentEditionSlug(gameSlugStr, str(doc.slug));
+    const unmech = gameSlugStr==="mechwarrior-3" && editionSlugStr==="unmech3";
+    if(unmech && !hasStoredInstallerFixes && installConfig.playbound_installer){
+      installConfig={...installConfig,playbound_installer:{...installConfig.playbound_installer,fixes:unmech3Fixes}};
+    }
     const seedMatch = seedEditions.find(
       (s) => s.gameSlug === gameSlugStr && s.slug === editionSlugStr
     );
@@ -327,7 +334,7 @@ export function toEdition(doc: LeanEdition): Edition {
       : undefined,
     hardwareRequirements: (doc.hardwareRequirements as Edition["hardwareRequirements"]) || null,
     platforms:
-      gameSlugStr === "privateer-gemini-gold" && editionSlugStr === "gemini-gold-1-03"
+      unmech ? ["Windows","macOS","Linux"] : gameSlugStr === "privateer-gemini-gold" && editionSlugStr === "gemini-gold-1-03"
         ? seedMatch?.platforms
         : Array.isArray(doc.platforms) && doc.platforms.length > 0
         ? (doc.platforms as string[])
@@ -737,6 +744,7 @@ export interface EditionQuery {
 type BaseEditionGame = Pick<Game, "slug" | "launcherInstall" | "browserPlayable" | "steamAppId" | "installSteps">;
 
 function gameInstallsOnItsOwn(game: BaseEditionGame): boolean {
+  if (needsPcDisc(game.slug)) return false;
   const recipe = (game.launcherInstall as LauncherInstall | undefined) || launcherInstallBySlug[game.slug];
   if (recipe?.enabled && recipe.kind) return true;
   return Boolean(game.browserPlayable || game.steamAppId || game.installSteps?.length);
@@ -907,7 +915,7 @@ export async function listStoredPublicEditionChips(
       state?.editions ?? [],
       state?.occupiedSeedSlugs ?? new Set<string>()
     )
-      .filter((edition) => edition.visibility === "public" && edition.status !== "archived")
+      .filter((edition) => isAlternateEdition(edition) && edition.visibility === "public" && edition.status !== "archived")
       .sort(compareEditions);
     if (editions.length === 0) continue;
     if (editions.length === 1 &&

@@ -16,6 +16,7 @@ import { managedRecipes } from "./managedRooms.js";
 import { tournamentRecipe } from "./ut99.js";
 import { openSpadesRecipe } from "./openSpades.js";
 import { outcastRecipe } from "./jediOutcast.js";
+import { ruleProfiles } from "./roomRules.js";
 import { sourceRecipes } from "./sourceRooms.js";
 import { createArma3Recipe } from "./arma3.js";
 import { createCwrRecipe } from "./armaCwr.js";
@@ -230,6 +231,8 @@ function typesOf(values) {
  * is why its list is one key long despite the game declaring five settings.
  */
 const RECIPE_SETTING_TYPES = {
+  "minecraft-java":{gamemode:"string",difficulty:"string",allowedPlayers:"string",pvp:"boolean","spawn-monsters":"boolean",maxPlayers:"number"},
+  "minecraft-bedrock":{gamemode:"string",difficulty:"string",allowedPlayers:"string",maxPlayers:"number"},
   "fistful-of-frags": { maxPlayers: "number", map: "string", mp_timelimit: "number" },
   "no-more-room-in-hell": { maxPlayers: "number", map: "string", mp_timelimit: "number" },
   "unreal-tournament": { map: "string", maxPlayers: "number" },
@@ -274,6 +277,9 @@ RECIPE_SETTING_TYPES["rimworld-together"] = {
   messageOfTheDay: "string", loginNotifications: "boolean", disconnectNotifications: "boolean",
   allowAllMods: "boolean", enforceModSettings: "boolean", storyteller: "string",
 };
+for(const [slug,fields] of Object.entries(ruleProfiles)){
+  for(const field of fields) RECIPE_SETTING_TYPES[slug][field.key]=typeof field.options[0].value;
+}
 RECIPE_SETTING_TYPES.unturned = { map: "string", pve: "boolean", perspective: "string", cheats: "boolean" };
 RECIPE_SETTING_TYPES["aneurism-iv"] = {maxPlayers:"number",map:"string"};
 RECIPE_SETTING_TYPES["soldier-of-fortune-platinum-edition"] = { map: "string" };

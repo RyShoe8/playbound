@@ -140,6 +140,7 @@ const { createBrandedPrompt } = require("./services/brandedPrompt");
 const { componentForRuntimeName, promptComponent, firstRunComponents } = require("./services/setupComponents");
 const openMwConfig = require("./services/openMwConfig");
 const daggerfallData = require("./services/daggerfallData");
+const editionGate = require("./services/editionGate");
 const daggerfallBaseFirst = require("./services/daggerfallBaseFirst");
 const gamepadBridge = require("./services/gamepadBridge");
 const { resolveControlsForGame, resolveQuitHint } = require("./services/gameControls");
@@ -716,6 +717,7 @@ ipcMain.handle("play-experience",(event,action,data)=>{
   }
   if(action==="import-details")return require("./services/importedDetails").details(data.slug,loadState()[data.slug]);
   if(action==="achievements")return steamProgress(data);
+  if(action==="retro-profile")return launcherJson("/api/library/retro-profile",{method:data?.action?"POST":"GET",body:data?.action?data:undefined,timeoutMs:20000});
   if(action==="retro-progress")return launcherJson("/api/library/retro-achievements",{method:"POST",body:{user:data.user,game:data.game},timeoutMs:12000});
   if(action==="steam-downloads") return require("./services/steamTransfers").stagedDownloads(steamLibraryRoots());
   if(action==="manage-steam")return shell.openExternal("steam://open/downloads");
@@ -5494,13 +5496,12 @@ async function installSharedMrBoom(editionSlug) {
 let installQueueTail = Promise.resolve();
 
 /** Editions the player already said "install this one only" for, until the launcher restarts. */
-const daggerfallBaseDeclined = new Set();
 const daggerfallBaseChoices = new Map();
 const pendingDaggerfallChoiceReplies = new Map();
 
 ipcMain.handle("daggerfall-base-choice-reply", (event, requestId, choice) => {
   const pending = pendingDaggerfallChoiceReplies.get(requestId);
-  if (!pending || event.sender !== pending.sender || !["base-first", "edition-only", "cancel"].includes(choice)) return false;
+  if (!pending || event.sender !== pending.sender || !["base-first", "cancel"].includes(choice)) return false;
   pending.resolve(choice);
   return true;
 });
@@ -5544,7 +5545,30 @@ function requestDaggerfallBaseChoice(name) {
  */
 async function offerDaggerfallBaseFirst(slug, editionSlug) {
   if (!daggerfallBaseFirst.needsBaseFiles(slug, editionSlug)) return "proceed";
-  if (daggerfallBaseDeclined.has(editionSlug)) return "proceed";
+  if (hasDaggerfallData()) return "proceed";
+  const name = daggerfallBaseFirst.editionTitle(editionSlug);
+  let choice = daggerfallBaseChoices.get(editionSlug);
+  if (!choice) {
+    choice = requestDaggerfallBaseChoice(name);
+    daggerfallBaseChoices.set(editionSlug, choice);
+    void choice.finally(() => daggerfallBaseChoices.delete(editionSlug));
+  }
+  const response = await choice;
+  if (response !== "base-first") return "cancel";
+  // Complete and verify the base install before the engine edition starts.
+  const base = await installGame(slug, null, daggerfallBaseFirst.BASE_EDITION);
+  if (base?.status !== "installed") {
+    throw new Error("Daggerfall's game files did not finish installing. Retry the base game before installing this edition.");
+  }
+  const installed = loadState().daggerfall;
+  const baseDir = installed && listEditionEntries(installed).find((edition) => edition.editionSlug === daggerfallBaseFirst.BASE_EDITION)?.dir;
+  if (!baseDir || !daggerfallBaseFirst.baseFilesPresent({ fs, path, roots: [baseDir], missingArena2: daggerfallData.missingArena2 })) {
+    throw new Error("Daggerfall's game files are incomplete. Retry the Classic DOS install before installing this edition.");
+  }
+  return "proceed";
+}
+
+function hasDaggerfallData() {
   try {
     const roots = [path.join(gamesRoot(), "Daggerfall Game Files")];
     const raw = loadState().daggerfall;
@@ -5565,41 +5589,22 @@ async function offerDaggerfallBaseFirst(slug, editionSlug) {
         /* an unreadable library is simply not searched */
       }
     }
-    if (daggerfallBaseFirst.baseFilesPresent({ fs, path, roots, missingArena2: daggerfallData.missingArena2 })) {
-      return "proceed";
-    }
-  } catch (err) {
-    // If the check itself breaks, do not block the install on it.
-    console.warn("[daggerfall] base-files check skipped:", err?.message || err);
-    return "proceed";
+    return daggerfallBaseFirst.baseFilesPresent({ fs, path, roots, missingArena2: daggerfallData.missingArena2 });
+  } catch { return false; }
+}
+
+function assertEditionBase(edition, slug) {
+  if (daggerfallBaseFirst.needsBaseFiles(slug, edition.editionSlug)) {
+    if (!hasDaggerfallData()) throw new Error("Install Daggerfall Classic DOS first. Its game data is missing or incomplete.");
+    return;
   }
-  const name = daggerfallBaseFirst.editionTitle(editionSlug);
-  let choice = daggerfallBaseChoices.get(editionSlug);
-  if (!choice) {
-    choice = requestDaggerfallBaseChoice(name);
-    daggerfallBaseChoices.set(editionSlug, choice);
-    void choice.finally(() => daggerfallBaseChoices.delete(editionSlug));
-  }
-  const response = await choice;
-  if (response === "cancel") return "cancel";
-  if (response === "edition-only") {
-    daggerfallBaseDeclined.add(editionSlug);
-    return "proceed";
-  }
-  // Complete and verify the base install before the engine edition starts.
-  const base = await installGame(slug, null, daggerfallBaseFirst.BASE_EDITION);
-  if (base?.status !== "installed") {
-    throw new Error("Daggerfall's game files did not finish installing. Retry the base game before installing this edition.");
-  }
-  const installed = loadState().daggerfall;
-  const baseDir = installed && listEditionEntries(installed).find((edition) => edition.editionSlug === daggerfallBaseFirst.BASE_EDITION)?.dir;
-  if (!baseDir || !daggerfallBaseFirst.baseFilesPresent({ fs, path, roots: [baseDir], missingArena2: daggerfallData.missingArena2 })) {
-    throw new Error("Daggerfall's game files are incomplete. Retry the Classic DOS install before installing this edition.");
-  }
-  return "proceed";
+  editionGate.assertReady(edition, installedEditionsPayload(slug));
 }
 
 async function installGame(slug, targetDir, editionSlug, selectedAddons) {
+  if (["crimson-skies","mechwarrior-3"].includes(slug) && (!editionSlug || ["official","base","default"].includes(editionSlug))) {
+    throw new Error("Original PC disc required. Install from the disc, then choose Add to Library to locate your copy.");
+  }
   const key = installJobKey(slug, editionSlug);
   const existing = gameInstallJobs.get(key);
   if (existing) return existing;
@@ -5623,6 +5628,14 @@ async function installGame(slug, targetDir, editionSlug, selectedAddons) {
     return { status: "cancelled", note: "Install cancelled — Daggerfall's game files are needed first." };
   }
   // Another click may have reached this point while the user was choosing.
+  // Check explicit requests before adding a job, including party and URL handoffs.
+  let requestedEdition;
+  if (editionSlug && !["official","base","default","__base__"].includes(editionSlug) &&
+      !(slug === "mrboom" && editionSlug === "retroarch")) {
+    requestedEdition = await resolveEditionForInstall(slug, editionSlug);
+    if (!requestedEdition) throw new Error("Cannot verify this edition. Refresh its game page and try again.");
+    if (editionGate.needsBase(requestedEdition)) assertEditionBase(requestedEdition, slug);
+  }
   const afterChoice = gameInstallJobs.get(key);
   if (afterChoice) return afterChoice;
 
@@ -5746,7 +5759,7 @@ async function installGame(slug, targetDir, editionSlug, selectedAddons) {
     });
 
     try {
-      const result = await installGameInner(slug, targetDir, editionSlug, selectedAddons);
+      const result = await installGameInner(slug, targetDir, editionSlug, selectedAddons, requestedEdition);
       task.status = "completed";
       task.phase = "done";
       task.message = `${title} complete!`;
@@ -6050,7 +6063,7 @@ async function openExternalInstallHandoff(rawUrl, slug) {
   return openUrl;
 }
 
-async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
+async function installGameInner(slug, targetDir, editionSlug, selectedAddons, requestedEdition) {
   editionSlug = require("./services/editionAliases").currentEditionSlug(slug, editionSlug);
   if (slug === "mrboom" && editionSlug === "retroarch") {
     return installSharedMrBoom(editionSlug);
@@ -6058,9 +6071,15 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
   let entry = catalogEntry(slug) || bundledCatalog.find((e) => e.slug === slug);
   let editionMeta = null;
   try {
-    editionMeta = await resolveEditionForInstall(slug, editionSlug || null);
+    editionMeta = requestedEdition || await resolveEditionForInstall(slug, editionSlug || null);
   } catch (err) {
     console.warn("resolveEditionForInstall failed:", err?.message || err);
+  }
+
+  // Do not silently replace a base-game request with a dependent default.
+  if (editionGate.needsBase(editionMeta)) {
+    if (!editionSlug) editionMeta = null;
+    else assertEditionBase(editionMeta, slug);
   }
 
   // Steam installs on its own schedule; record the edition whenever it lands.
@@ -14906,7 +14925,16 @@ ipcMain.handle("get-editions", async (_event, gameSlug) => {
   try {
     const editions = await fetchLauncherEditions(gameSlug || null);
     // A game page lists its editions: pick up any Steam already finished.
-    if (gameSlug) setImmediate(() => recordSteamEditionInstalls(gameSlug, editions));
+    if (gameSlug) {
+      const local = installedEditionsPayload(gameSlug);
+      const hasClassicData = gameSlug === "daggerfall" && hasDaggerfallData();
+      for (const ed of editions) {
+        ed.requiresBaseGame = editionGate.needsBase(ed);
+        ed.baseInstalled = daggerfallBaseFirst.needsBaseFiles(gameSlug, ed.editionSlug)
+          ? hasClassicData : editionGate.basePresent(ed, local);
+      }
+      setImmediate(() => recordSteamEditionInstalls(gameSlug, editions));
+    }
     return { editions };
   } catch {
     return { editions: [] };
@@ -16325,6 +16353,7 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
     commerce: rich?.commerce || null,
     unlocks: rich?.unlocks || { games: [], editions: [], mods: [] },
     accessTier: rich?.accessTier || entry.accessTier || "FREE",
+    priceSource: rich?.priceSource || entry.priceSource,
     fromPriceCents: rich?.fromPriceCents ?? entry.fromPriceCents ?? null,
     installed:
       editionsInstalled.some((e) => e.exe) || Boolean(playableExePath(info)),
@@ -16985,11 +17014,18 @@ ipcMain.handle("get-overlay-shortcut", () => ({
 }));
 ipcMain.handle("set-overlay-shortcut", (_event, accelerator) => {
   const settings = loadSettings();
+  const previous=settings.overlayShortcut;
   const next = String(accelerator || "").trim();
   if (next) settings.overlayShortcut = next;
   else delete settings.overlayShortcut;
   saveSettings(settings);
-  return registerOverlayShortcut();
+  const result=registerOverlayShortcut();
+  if(!result.ok){
+    if(previous) settings.overlayShortcut=previous; else delete settings.overlayShortcut;
+    saveSettings(settings);
+    registerOverlayShortcut();
+  }
+  return result;
 });
 
 ipcMain.handle("get-server-settings", async (_event, partyId) => {

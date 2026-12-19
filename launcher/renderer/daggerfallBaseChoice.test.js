@@ -23,7 +23,7 @@ test("Daggerfall dependency choice uses the shared branded choice sheet", async 
   assert.equal(await ui.prompt("Daggerfall Online"), "base-first");
   const spec = ui.specs[0];
   assert.equal(spec.title, "Daggerfall Online needs Daggerfall");
-  assert.equal(spec.choices.map((c) => c.id).join(","), "base-first,edition-only");
+  assert.equal(spec.choices.map((c) => c.id).join(","), "base-first");
   assert.equal(spec.choices[0].featured, true);
 });
 

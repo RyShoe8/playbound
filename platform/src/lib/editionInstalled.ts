@@ -1,3 +1,32 @@
+import type { Edition } from "./editionTypes";
+
+export function isBaseRelease(e: Edition) {
+  return e.virtual || e.type === "official" || ["official", "base", "__base__"].includes(e.slug);
+}
+
+export function editionNeedsBase(e: Edition) {
+  const recipe = e.installConfig?.playbound_installer;
+  if (e.virtual || e.slug === "official") return false;
+  if (recipe?.requiresBaseDir || recipe?.kind?.startsWith("locate-then-")) return true;
+  return !isBaseRelease(e) && e.installMethod !== "browser" && !e.isStandalone;
+}
+
+export function baseReleaseSlugs(editions: Edition[]) {
+  return [...new Set(["official", "base", "default", "__base__",
+    ...editions.filter(e => isBaseRelease(e) && !editionNeedsBase(e)).map(e => e.slug)])];
+}
+
+// Only call with an installed library row. A different named edition alone
+// does not establish that the original is installed.
+export function baseInstalledFrom(
+  entry: { editionSlug?: string | null; installedEditions?: string[] | null } | null,
+  baseSlugs: string[],
+) {
+  if (!entry) return false;
+  const named = [entry.editionSlug, ...(entry.installedEditions ?? [])].filter(Boolean);
+  return named.length === 0 || named.some(key => key && baseSlugs.includes(key));
+}
+
 /**
  * Whether one edition, not just its game, is installed according to a
  * library row.

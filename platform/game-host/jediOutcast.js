@@ -1,3 +1,4 @@
+import {roomRules} from "./roomRules.js";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
@@ -62,6 +63,7 @@ export function outcastRecipe(root) {
         ...set("sv_hostname",String(ctx.name||"PlayBound").replace(/[^a-zA-Z0-9 ._-]/g,"").slice(0,48)||"PlayBound"),
         ...set("sv_allowDownload",0),...set("sv_maxclients",num(s.maxPlayers??s.sv_maxclients,12,2,32)),
         ...set("g_gametype",mode===0 && s.g_gametype===5?5:mode),
+        ...Object.entries(roomRules(slug,s)).flatMap(([k,v])=>set(k,v)),
         ...set("fraglimit",num(s.fraglimit,20,0,200)),...set("timelimit",num(s.timelimit,0,0,180)),
         ...set("capturelimit",num(s.capturelimit,8,0,99)),...set("g_friendlyFire",s.g_friendlyFire?1:0),
         ...(ctx.rconPassword?["+exec","private.cfg"]:[]),"+map",map

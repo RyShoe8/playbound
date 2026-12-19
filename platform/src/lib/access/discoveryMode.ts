@@ -208,8 +208,9 @@ const PRICE_CAPS: Record<Exclude<PriceFilter, "any" | "free">, number> = {
 };
 
 /** FREE games (null / 0) pass every under-X filter. */
-function priceVisibleIn(fromPriceCents: number | null, filter: PriceFilter): boolean {
+function priceVisibleIn(fromPriceCents: number | null, filter: PriceFilter, tier: AccessTier): boolean {
   if (filter === "any") return true;
+  if (tier === 'VALUE' && !fromPriceCents) return false;
   const price = fromPriceCents ?? 0;
   if (filter === "free") return price === 0;
   return price <= PRICE_CAPS[filter];
@@ -221,13 +222,17 @@ export function filterGamesByPrice<T extends { slug: string }>(
   tiers: GameTierMap
 ): T[] {
   if (filter === "any") return games;
-  return games.filter((g) => priceVisibleIn(tierFor(tiers, g.slug).fromPriceCents, filter));
+  return games.filter((g) => {
+    const t = tierFor(tiers,g.slug);
+    return priceVisibleIn(t.fromPriceCents,filter,t.tier);
+  });
 }
 
 /** Card label. Free, or the lowest listed price — never a "from" floor. */
-export function accessPriceLabel(fromPriceCents: number | null): string {
+export function accessPriceLabel(fromPriceCents: number | null, tier: AccessTier = 'FREE', source?: 'ebay'): string {
+  if (tier === 'VALUE' && !fromPriceCents) return 'PAID';
   if (fromPriceCents == null || fromPriceCents === 0) return "FREE";
-  return `$${(fromPriceCents / 100).toFixed(2)}`;
+  return `${source==="ebay"?"eBay $":"$"}${(fromPriceCents / 100).toFixed(2)}`;
 }
 
 /** Mod / edition line when the base game costs money. Null when the chain is free. */

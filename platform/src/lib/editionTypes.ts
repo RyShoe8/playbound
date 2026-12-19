@@ -441,9 +441,12 @@ export interface Edition {
   updatedAt?: string;
 }
 
-/** True when the player has a real choice between multiple editions. */
+/** Keep the base recipe for installs, but never advertise it as an extra edition. */
+export function isAlternateEdition(e: Pick<Edition,"slug"|"type"|"virtual">): boolean {
+  return !e.virtual && e.slug !== "official" && !(e.slug === "default" && e.type === "official");
+}
 export function hasChoosableEditions(editions: Edition[]): boolean {
-  return Array.isArray(editions) && editions.length > 1;
+  return Array.isArray(editions) && editions.some(isAlternateEdition);
 }
 
 /**

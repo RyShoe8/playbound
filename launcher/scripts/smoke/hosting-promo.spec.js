@@ -16,7 +16,7 @@ test('My Servers lists every game, checks package size and keeps party games sep
     const visible = games.locator('.hosting-tile:visible');
     await expect(visible).toHaveCount(15);
     await expect(party.locator('.hosting-tile:visible')).toHaveCount(16);
-    await expect(page.getByRole('heading',{name:/Party Boost/})).toContainText('+4');
+    await expect(page.getByRole('heading',{name:/Party Boost/})).toHaveText('Party Boost');
     await games.locator('[data-size="4"]').click();
     await expect(visible).toHaveCount(14);
     await expect(page.locator('#hosting-slots')).toHaveValue('4');
@@ -28,9 +28,13 @@ test('My Servers lists every game, checks package size and keeps party games sep
     await expect(visible).toContainText('Original');
     await expect(visible).not.toContainText('Base game');
     await expect(party.locator('.hosting-tile:visible')).toHaveCount(16);
-    await page.locator('[data-demo="1"]').click();
-    await expect(page.locator('[data-example]')).toContainText('Blood Run');
-    await page.locator('.hosting-demo').screenshot({path:testInfo.outputPath('demo.png')});
+    await page.locator('[data-open-panel]').click();
+    const demo=page.locator('[data-practice]');
+    await demo.locator('nav [data-tab="Maps"]').click();
+    await expect(demo).toContainText('Stormkeep');
+    await demo.locator('nav [data-tab="Players"]').click();
+    await expect(demo).toContainText('Sidewinder');
+    await demo.screenshot({path:testInfo.outputPath('demo.png')});
   } finally {
     if(app) await app.close();
     fs.rmSync(root,{recursive:true,force:true,maxRetries:5});

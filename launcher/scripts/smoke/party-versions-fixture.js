@@ -9,18 +9,33 @@ module.exports = (root, mode) => {
     { userId: 'smoke-host', username: 'Fixture Host', role: 'leader', ready: false },
     { userId: 'smoke-user', username: 'Smoke User', role: 'member', ready: false },
   ];
+  if (mode === 'showcase' || mode === 'servers') {
+    members[0].username = "Rook";
+    members[0].ready = true;
+    members[1].username = "Juniper";
+    members.push({userId:"wing",username:"Sidewinder",ready:true,role:"member"});
+    published = true;
+  }
   return {
+    ...(mode==='servers'?{
+      'get-servers':()=>({supported:true,servers:Array.from({length:60},(_,i)=>({
+        id:'provider-'+i,host:'arena'+Math.floor(i/2)+'.example.invalid',port:26000,players:2,maxPlayers:8,
+        gameType:'Arena',name:'Very long multiplayer game server name for the public server browser '+Math.floor(i/2),map:'Stormkeep'
+      }))}),
+      'ping-hosts':(_,hosts)=>hosts.map(h=>({id:h.id,ms:34})),
+    }:{}),
     'get-party-version': () => ({ version: 'fixed' }),
     'get-party-chat': () => ({ messages: [] }),
     'get-party-content': () => ({ mods: [], editions: [] }),
     'get-party-sync': () => {
       record({ event: 'party-read', published });
       return { friends: [], incoming: [], outgoing: [], discoverable: [], myParties: [{
-        id: 'version-party', name: 'Version test party', gameSlug: 'smoke-fixture', gameTitle: 'Smoke Fixture Game',
-        status: 'forming', visibility: 'private', leaderId: 'smoke-host', leaderUsername: 'Fixture Host',
-        maxSize: 4, members, editionSlug: 'official', hostMode: 'self', voiceEnabled: false,
-        configSync: { allInSync: true, hostUserId: 'smoke-host', hostUsername: 'Fixture Host', referenceSource: 'host',
-          editionSlug: 'official', modSlugs: ['fixture-mod'], members: members.map(member => ({
+        id: 'version-party', name: mode==='showcase'?'Friday Night Arena':'Version test party', gameSlug: 'smoke-fixture', gameTitle: mode==='showcase'?'Xonotic':'Smoke Fixture Game',
+        status: 'forming', visibility: 'private', leaderId: mode==='servers'?'smoke-user':'smoke-host', leaderUsername: members[0].username,
+        maxSize: mode==='showcase'?8:4, members, editionSlug: 'official', hostMode: mode==='servers'?'public':'self', voiceEnabled: false,
+        actions: ['servers','showcase'].includes(mode) ? {ready:{enabled:true,visible:true,label:'Ready up',icon:'check',tone:'primary'},notes:[]} : undefined,
+        configSync: { allInSync: true, hostUserId: 'smoke-host', hostUsername: members[0].username, referenceSource: 'host',
+          editionSlug: 'official', modSlugs: mode==='showcase'?[]:['fixture-mod'], members: members.map(member => ({
             ...member, isHost: member.userId === 'smoke-host', hasGame: true, hasEdition: true, missingMods: [],
             versionGaps: member.userId === 'smoke-user' && (!published || mode === 'still-different')
               ? [{ kind: 'mod', slug: 'fixture-mod', theirs: published ? '3.0' : '1.0', host: '2.0', behind: !published }]

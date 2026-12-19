@@ -30,6 +30,7 @@ import { fileURLToPath } from "node:url";
 import { prepareZomboidStaging, firstZomboidConsoleInput } from "./projectZomboidStaging.js";
 import { setTimeout as sleep } from "node:timers/promises";
 import { prepareBedrock, bedrockConsoleCount } from "./bedrockRuntime.js";
+import {minecraftRules} from "./minecraftRules.js";
 import { queryMinecraftJava } from "./minecraftJavaQuery.js";
 import { readCapturedLogFile } from "./managedLogs.js";
 import { isLinuxPortBound } from "./portReadiness.js";
@@ -650,7 +651,7 @@ export function createDedicatedRecipes(deps) {
         startupReadyTimeoutMs: 120000, readinessRequirement: "accept Bedrock signaling and answer its player-list command",
         args: (port, ctx) => {
           requirePrivateOrOutboundStaging("Minecraft Bedrock");
-          prepareBedrock(path.join(GAMES_ROOT, "minecraft-bedrock"), serverDir("minecraft-bedrock-servers", ctx), port, serverName(ctx, "PlayBound Bedrock"), managedPlayerLimit(ctx));
+          prepareBedrock(path.join(GAMES_ROOT, "minecraft-bedrock"), serverDir("minecraft-bedrock-servers", ctx), port, serverName(ctx, "PlayBound Bedrock"), managedPlayerLimit(ctx),ctx.settings);
           return [];
         },
         waitReady: async (room, child, timeoutMs) => {
@@ -689,7 +690,7 @@ export function createDedicatedRecipes(deps) {
           fs.writeFileSync(path.join(dir, "server.properties"), [
             "server-ip=127.0.0.1", "server-port=" + port, "max-players=" + managedPlayerLimit(ctx),
             "online-mode=true", "enable-status=true", "enable-query=false", "enable-rcon=false",
-            "level-name=world", "view-distance=4", "simulation-distance=3", "",
+            "level-name=world", "view-distance=4", "simulation-distance=3", ...minecraftRules(dir,false,ctx.settings), "",
           ].join("\n"), { mode: 0o600 });
           return ["-Xms256M", "-Xmx1500M", "-jar", path.join(master, "server.jar"), "nogui"];
         },

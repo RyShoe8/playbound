@@ -199,9 +199,11 @@ function syncGenreOptions(select, rows) {
   const genres = libraryGenres(rows);
   const current = genres.includes(select.value) ? select.value : "";
   const wanted = ["", ...genres];
-  const have = Array.from(select.options, option => option.value);
-  if (have.join("\n") !== wanted.join("\n")) {
-    const options = wanted.map(value => Object.assign(document.createElement("option"), { value, textContent: value || "All genres" }));
+  const counts = new Map();
+  for (const row of rows) for (const value of new Set(row.genres || [])) counts.set(value,(counts.get(value)||0)+1);
+  const labels = wanted.map(value => (value || "All genres")+" ("+(value ? counts.get(value) : rows.length)+")");
+  if (wanted.length!==select.options.length || wanted.some((value,i)=>select.options[i].value!==value || select.options[i].textContent!==labels[i])) {
+    const options = wanted.map((value,i)=>Object.assign(document.createElement("option"),{value,textContent:labels[i]}));
     HTMLSelectElement.prototype.replaceChildren.call(select, ...options);
   }
   select.value = current;
@@ -424,7 +426,7 @@ function paintLibraryList(list, snapshot) {
     const clear=document.createElement("button");clear.className="btn-secondary";clear.textContent="Clear filters";
     clear.onclick=()=>{for(const id of ["pb-group","pb-name","library-genre","library-source"]){const sel=document.getElementById(id);sel.value="";sel._syncCustomSelect?.();}activeSlug="";paintLibraryList(list,snapshot);};
     if(group||nameFilter||genre||source)message.append(clear);
-    else if(scope==="favorites"||scope==="collections")message.textContent=scope==="favorites"?"Open a game and choose ☆ Favorite to pin it here.":"Open a game and save a collection name to group it here.";
+    else if(scope==="favorites"||scope==="collections")message.textContent=scope==="favorites"?"Open a game and choose ☆ Favorite to pin it here.":"No games in your saved collections.";
     list.append(message);
   }
 }
@@ -462,10 +464,6 @@ function shelfSettings(){
       if(changed&&list&&librarySnapshot&&!activeSlug)paintLibraryList(list,librarySnapshot);
       else if(changed&&list){
         const cell=list.querySelector(".pb-current");
-        const input=cell?.querySelector(".pb-hubbar input");
-        if(input&&document.activeElement!==input&&input.value===input.defaultValue){
-          input.defaultValue=marks[activeSlug]?.folder||"";input.value=input.defaultValue;
-        }
         const favorite=cell?.querySelector(".pb-hubbar [aria-pressed]");
         if(favorite){
           const star=!!marks[activeSlug]?.star;
@@ -542,9 +540,6 @@ function paintShelf(list,rows){
     if(art){
       const backdrop=art.cloneNode();backdrop.loading='lazy';backdrop.className="pb-backdrop";backdrop.onerror=()=>backdrop.remove();block.append(backdrop);
     }
-    const folder=document.createElement("input");folder.placeholder="Collection";folder.maxLength=36;folder.setAttribute("aria-label","Collection name");
-    folder.defaultValue=marks[row.slug]?.folder||"";bar.append(folder);
-    action(bar,"Save",()=>{folder.defaultValue=folder.value=folder.value.trim();void shelf.edit(row.slug,{folder:folder.value});});
     if(!row.slug.startsWith("custom-")&&!block.classList.contains("is-orphan")){
       const links=document.createElement("nav");links.className="pb-hub-links";
       action(links,"Game overview",()=>api.openGameDetail(row.slug,"library"));

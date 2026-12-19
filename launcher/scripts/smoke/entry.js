@@ -31,6 +31,11 @@ const fixture = {
   art: ['#123456', '#654321'], standalone: true, multiplayer: true, features: ['Controller Support'],
   installType: 'zip', downloadUrl: 'http://localhost:1/fixture.zip',
 };
+if(process.env.PLAYBOUND_SMOKE_DISC){
+  fixture.slug=process.env.PLAYBOUND_SMOKE_DISC;
+  fixture.accessTier="VALUE";
+  fixture.commerce={requiresPurchase:true,physicalCopies:[{title:"PC CD-ROM",priceCents:1495,url:"https://www.ebay.com/itm/123456789012"}]};
+}
 const account = process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' ? {connected:false} : { connected: true, userId: 'smoke-user', username: 'Smoke User' };
 // Install is simulated (no download), but it leaves a real game on disk and a
 // real record in installed.json, so Uninstall runs the launcher's own removal
@@ -69,7 +74,7 @@ const handlers = {
   'get-multiplayer-activity': () => ({summary:{totalServerPlayers:0,totalOpenParties:0,totalUsersLooking:0,totalServersOnline:0},games:[]}),
   'get-controller-support': () => ({ supported: false }),
   'get-recently-played': () => [],
-  'get-catalog': () => [detail()],
+  'get-catalog': () => [process.env.PLAYBOUND_SMOKE_EDITIONS ? {...detail(),accessTier:'VALUE',fromPriceCents:499,saleListPriceCents:999,salePercentOff:50} : detail()],
   'get-home-feed': async () => {
     if (process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' && !fs.existsSync(path.join(root, 'home-feed-ready'))) {
       if (!fs.existsSync(path.join(root, 'hold-home-feed'))) return null;
@@ -85,7 +90,7 @@ const handlers = {
   'get-game-guides': () => ({ guides: [{title:'Guide fixture', excerpt:'Excerpt', body:'Full guide <text>'}] }),
   'get-game-discussions': () => ({ topics: [{title:'Discussion fixture', body:'Full topic text'}] }),
   'get-editions': () => ({ editions: process.env.PLAYBOUND_SMOKE_EDITIONS ? [
-    {gameSlug:fixture.slug,editionSlug:'community',editionName:'Community Fixture',editionId:'fixture-edition',platforms:['Windows','macOS','Linux'],genres:['Action'],features:[],tags:[],installMethod:'official_download'},
+    {gameSlug:fixture.slug,editionSlug:'community',editionName:'Community Fixture',requiresBaseGame:true,baseInstalled:installed(),editionId:'fixture-edition',platforms:['Windows','macOS','Linux'],genres:['Action'],features:[],tags:[],installMethod:'official_download'},
     {gameSlug:fixture.slug,editionSlug:'official',editionName:'Virtual Official',virtual:true,editionId:'virtual:fixture'}
   ] : [] }),
   'get-account': () => account,

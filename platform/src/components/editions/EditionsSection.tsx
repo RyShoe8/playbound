@@ -1,7 +1,7 @@
 "use client";
 
 import type { Game } from "@/lib/data/types";
-import { hasChoosableEditions, type Edition } from "@/lib/editionTypes";
+import { hasChoosableEditions, isAlternateEdition, type Edition } from "@/lib/editionTypes";
 import { EditionCard } from "./EditionCard";
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import {
@@ -29,10 +29,11 @@ export function EditionsSection({
 
   if (!hasChoosableEditions(editions)) return null;
 
+  const alternatives=editions.filter(isAlternateEdition);
   const visible =
     mode === "compatible"
-      ? editions.filter((edition) => isEditionCompatible(edition, game, device.type))
-      : sortEditionsByCompatibility(editions, game, device.type);
+      ? alternatives.filter((edition) => isEditionCompatible(edition, game, device.type))
+      : sortEditionsByCompatibility(alternatives, game, device.type);
 
   if (visible.length === 0) return null;
 

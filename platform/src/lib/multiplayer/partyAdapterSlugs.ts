@@ -183,6 +183,7 @@ export const guidedPartySlugs: ReadonlySet<string> = new Set([
   "theotown",
   "ultimate-chicken-horse",
   "umamusume-pretty-derby",
+  "mechwarrior-3",
   "unmech3",
   "unreal-tournament",
   "valheim",

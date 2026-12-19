@@ -483,11 +483,6 @@ export function PartyView({
               ) : null}
             </p>
             <PartyCapacityNote party={party} />
-            <nav className="party-mobile-shortcuts" aria-label="Party shortcuts">
-              <a href={`#party-actions-${party.id}`}>Ready & play</a>
-              <a href={`#party-members-${party.id}`}>Players</a>
-              <a href={`#party-chat-${party.id}`}>Party chat</a>
-            </nav>
             <button
               type="button"
               onClick={async () => {
@@ -669,11 +664,6 @@ export function PartyView({
                     <span className="inline-flex items-center rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-primary">
                       Online multiplayer · Connect
                     </span>
-                    <p className="text-xs text-muted-foreground">
-                      {isLeader
-                        ? "Online multiplayer on your PC — friends join with the link (keyboard & mouse by default)."
-                        : `Online multiplayer on ${party.leaderUsername || "the host"}'s PC — join with the link (keyboard & mouse by default).`}
-                    </p>
                   </div>
                 ) : null}
                 {party.gameSlug && !publicMode && !couchMode ? (
@@ -754,11 +744,6 @@ export function PartyView({
                     <span className="inline-flex items-center rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-primary">
                       Online multiplayer · Connect
                     </span>
-                    <p className="text-xs text-muted-foreground">
-                      {isLeader
-                        ? "Online multiplayer on your PC — friends join with the link (keyboard & mouse by default)."
-                        : `Online multiplayer on ${party.leaderUsername || "the host"}'s PC — join with the link (keyboard & mouse by default).`}
-                    </p>
                   </div>
                 ) : null}
                 {party.gameSlug && !publicMode && !couchMode ? (
@@ -1047,9 +1032,7 @@ export function PartyView({
                 </div>
               </div>
             ) : (
-              <p className={partyNoteClass(actions.couch.status === "failed" ? "error" : "info")}>
-                {actions.couch.note}
-              </p>
+              actions.couch.status === "failed" ? <p className={partyNoteClass("error")}>{actions.couch.note}</p> : null
             ))}
 
           {/*
@@ -1175,7 +1158,7 @@ function PartyCapacityNote({ party }: { party: PartyPayload }) {
   } else if (boost?.state === "available") {
     lines.push(
       <p key="boost" className="flex items-center gap-1 text-xs text-primary">
-        <Zap className="size-3" aria-hidden /> Party Boost available · {boost.seats} extra seats when you need them
+        <Zap className="size-3" aria-hidden /> Party Boost available · {boost.seats} extra slots when you need them
       </p>
     );
   }
@@ -1184,7 +1167,7 @@ function PartyCapacityNote({ party }: { party: PartyPayload }) {
     if (boost?.state === "busy") {
       lines.push(
         <p key="full" className="text-xs text-amber-600 dark:text-amber-500">
-          Community hosting is busy, so Party Boost can&apos;t add seats right now. Host on your PC, find a server, or try
+          Community hosting is busy, so Party Boost can&apos;t add slots right now. Host on your PC, find a server, or try
           again shortly.
         </p>
       );
@@ -1212,7 +1195,7 @@ function PartyCapacityNote({ party }: { party: PartyPayload }) {
     } else {
       lines.push(
         <p key="full" className="text-xs text-amber-600 dark:text-amber-500">
-          All free party seats are in use right now. Someone leaving a party frees one up.
+          All free party slots are in use right now. Someone leaving a party frees one up.
         </p>
       );
     }

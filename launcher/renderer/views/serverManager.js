@@ -1,3 +1,4 @@
+const {companions,mountWorld,mountLogFilters,describeRuleChange}=await import("../library-owned/worldTools.mjs").catch(()=>import("../../../platform/public/library-owned/worldTools.mjs"));
 import {rentalCredential} from "./rentalCredential.js";
 import {renderServerFiles} from './serverFiles.js';
 import {createLogFollower} from './serverLogFollow.mjs';
@@ -19,7 +20,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     ({ server, control } = await request(base));
   }
   function tabs() {
-    return ['Overview', may('configure') && 'Settings', control.files && may('read_files') && 'Files', control.maps && 'Maps',
+    return ['Overview', control.files && may('read_files') && Object.hasOwn(companions,server.gameSlug) && 'World', may('configure') && 'Settings', control.files && may('read_files') && 'Files', control.maps && 'Maps',
       may('configure') && control.definitions.some(d => d.feature === 'bots') && 'Bots',
       control.capabilities.players && 'Players',
       (may('create_backup') || may('restore_backup')) && 'Backups', may('configure') && may('restart') && 'Maintenance',
@@ -44,19 +45,78 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       if (!disposed) host.querySelectorAll('button').forEach(node => { node.disabled = node.dataset.disabled === 'true'; });
     }
   }
+  function pendingRules(form) {
+    const values = {};
+    for (const field of form.querySelectorAll('[data-setting]')) {
+      const def = control.definitions.find(d => d.key === field.dataset.setting);
+      const value = def.type === 'boolean' ? field.checked
+        : def.type === 'number' ? field.valueAsNumber
+        : def.type === 'enum' ? def.options.find(o => String(o.value) === field.value)?.value : field.value;
+      if (value !== undefined && !Number.isNaN(value) && value !== (control.values[def.key] ?? def.default)) values[def.key] = value;
+    }
+    return values;
+  }
+  function syncReview() {
+    const review = host.querySelector('[data-rule-review]');
+    if (!review) return;
+    const form = review.closest('form');
+    const values = pendingRules(form);
+    const keys = Object.keys(values);
+    const submit = form.querySelector('[type=submit]');
+    submit.dataset.disabled = String(!keys.length);
+    submit.disabled = busy || !keys.length;
+    review.hidden = !keys.length;
+    review.replaceChildren();
+    let restart = false;
+    const heading = document.createElement('strong');
+    heading.textContent = keys.length + (keys.length === 1 ? ' pending change' : ' pending changes');
+    review.append(heading);
+    for (const key of keys) {
+      const def = control.definitions.find(d => d.key === key);
+      const mode = control.status.status !== 'running' ? 'Next start' : !control.capabilities.liveApply || def.apply === 'restart' ? 'Restart required' : def.apply === 'next-round' ? 'Next round' : 'Applies immediately';
+      restart ||= mode === 'Restart required';
+      const row = document.createElement('div'), text = document.createElement('span');
+      row.className = 'workspace-manager-row';
+      text.textContent = def.label;
+      const detail = document.createElement('small');
+      detail.textContent = describeRuleChange(def,control.values[key],values[key]) + ' · ' + mode;
+      text.append(detail);
+      const undo = document.createElement('button');
+      undo.type = 'button';
+      undo.className = 'btn-secondary';
+      undo.textContent = 'Undo';
+      undo.setAttribute('aria-label','Undo ' + def.label);
+      undo.dataset.undoRule = key;
+      row.append(text,undo);
+      review.append(row);
+    }
+    submit.textContent = restart ? 'Apply & Restart' : 'Apply changes';
+  }
+  function syncRulePresets() {
+    syncReview();
+    for (const button of host.querySelectorAll('[data-room-rules]')) {
+      const preset = control.rulePresets[Number(button.dataset.roomRules)];
+      const matches = Object.entries(preset.values).every(([key, value]) => {
+        const field = button.form.elements.namedItem(key);
+        return field && (field.type === 'checkbox' ? field.checked === value : field.value === String(value));
+      });
+      button.setAttribute('aria-pressed', String(matches));
+    }
+  }
   function settings(botsOnly) {
     const definitions = control.definitions.filter(d => botsOnly ? d.feature === 'bots' : d.feature !== 'bots' && (!control.maps || d.feature !== 'map'));
     return `<form class="workspace-form" data-form="settings"><h2>${botsOnly ? 'Bots' : 'Game settings'}</h2>
       <p>Changes marked Restart disconnect everyone. Offline changes are saved for the next start.</p>
-      ${definitions.map(d => {
+      ${!botsOnly && control.rulePresets?.length ? `<div class="workspace-rule-presets"><strong>Quick presets</strong><small>Choose a preset, then review the settings before applying.</small><div role="group" aria-label="Quick presets">${control.rulePresets.map((p,i)=>`<button type="button" class="btn-secondary" data-room-rules="${i}">${e(p.name)}</button>`).join("")}</div></div>` : ""}
+      <div class="workspace-rule-grid">${definitions.map(d => {
         const value = control.values[d.key] ?? d.default;
         const attributes = `name="${e(d.key)}" data-setting="${e(d.key)}" data-type="${d.type}"`;
         let input;
         if (d.type === 'enum') input = `<select class="input-text" ${attributes}>${d.options.map(option => `<option value="${e(String(option.value))}" ${String(value) === String(option.value) ? 'selected' : ''}>${e(option.label)}</option>`).join('')}</select>`;
         else if (d.type === 'boolean') input = `<input type="checkbox" ${attributes} ${value ? 'checked' : ''}>`;
-        else input = `<input class="input-text" ${attributes} type="${d.type === 'number' ? 'number' : 'text'}" value="${e(String(value ?? ''))}" ${d.min != null ? `min="${d.min}"` : ''} ${d.max != null ? `max="${d.max}"` : ''}>`;
-        return `<label class="workspace-field">${e(d.label)} <small>${control.status.status !== 'running' ? 'Next start' : !control.capabilities.liveApply || d.apply === 'restart' ? 'Restart' : d.apply === 'next-round' ? 'Next round' : 'Live'}</small>${input}</label>`;
-      }).join('')}${definitions.length ? '<button class="btn-primary">Apply changes</button>' : '<p>No additional game settings.</p>'}</form>`;
+        else input = `<input class="input-text" ${attributes} ${d.type === 'number' ? 'required' : ''} type="${d.type === 'number' ? 'number' : 'text'}" value="${e(String(value ?? ''))}" ${d.min != null ? `min="${d.min}"` : ''} ${d.max != null ? `max="${d.max}"` : ''}>`;
+        return `<label class="workspace-field">${e(d.label)} <small>${control.status.status !== 'running' ? 'Next start' : !control.capabilities.liveApply || d.apply === 'restart' ? 'Restart' : d.apply === 'next-round' ? 'Next round' : 'Live'}</small>${input}${d.help ? `<small>${e(d.help)}</small>` : ""}</label>`;
+      }).join('')}</div>${definitions.length ? '<section hidden data-rule-review aria-label="Pending changes"></section><button type="submit" class="btn-primary">Apply changes</button>' : '<p>No additional game settings.</p>'}</form>`;
   }
   async function content(tab) {
     if (tab === 'Files') return '<div data-file-manager></div>';
@@ -72,11 +132,12 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
         <section class="site-panel site-pad"><h2>Resource usage</h2>${fresh ? `<p>${resources.cpuCores?.toFixed(2) ?? 'Unknown'} CPU cores · ${resources.rssBytes != null ? `${Math.round(resources.rssBytes / 1024 ** 2)} MB memory` : 'Memory unavailable'}</p><p>This server only · ${e(when(resources.collectedAt))}</p>` : '<p>Waiting for a fresh measurement.</p>'}</section></div>
         <div class="workspace-server-grid">${tabs().filter(t => t !== 'Overview').map(t => `<button class="site-panel site-pad workspace-shortcut" data-tab="${t}">${t}</button>`).join('')}</div>`;
     }
+    if(tab==="World")return "<div data-world></div>";
     const credential = tab === 'Settings' && control.role === 'owner' && may('configure') && rentalCredential(server.gameSlug);
     const updateCredential = !credential ? '' : control.status.status === 'stopped' && !server.online
       ? `<form class="workspace-form" data-form="credential"><h2>Change server credentials</h2>${credential}<button class="btn-primary">Save new credential</button></form>`
       : '<p>Stop the server before changing its credentials.</p>';
-    if (tab === 'Settings') return `<form class="workspace-form" data-form="identity"><h2>Server details</h2>${field('Name', 'name', server.name)}<label class="workspace-field">Description<textarea class="input-text" name="description" maxlength="300">${e(server.description || '')}</textarea></label><label class="workspace-field">Visibility<select class="input-text" name="visibility">${['public', 'unlisted', 'private'].map(value => `<option ${value === server.visibility ? 'selected' : ''}>${value}</option>`).join('')}</select></label><p>Private hides the listing; it does not add a game password.</p><button class="btn-primary">Save details</button></form>${updateCredential}${settings(false)}${may('delete') ? `<hr><p>Deleting removes this server and its saved world.</p>${button('Delete saved server', 'delete', '', !['stopped', 'failed'].includes(control.status.status) || server.online)}` : ''}`;
+    if (tab === 'Settings') return `<form class="workspace-form" data-form="identity"><h2>Server details</h2>${field('Name', 'name', server.name)}<label class="workspace-field">Description<textarea class="input-text" name="description" maxlength="300">${e(server.description || '')}</textarea></label><label class="workspace-field">Visibility<select class="input-text" name="visibility">${['public', 'unlisted', 'private'].map(value => `<option ${value === server.visibility ? 'selected' : ''}>${value}</option>`).join('')}</select></label><p>Private hides the listing; it does not add a game password.</p><label><input type="checkbox" name="stopWhenEmpty" ${server.stopWhenEmpty?"checked":""}> Stop after 30 minutes empty when player counts are available</label><button class="btn-primary">Save details</button></form>${updateCredential}${settings(false)}${may('delete') ? `<hr><p>Deleting removes this server and its saved world.</p>${button('Delete saved server', 'delete', '', !['stopped', 'failed'].includes(control.status.status) || server.online)}` : ''}`;
     if (tab === 'Bots') return settings(true);
     if (tab === 'Maps') {
       const maps = await request(`${base}/maps`);
@@ -90,7 +151,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     if (tab === 'Console') return `<h2>Game console</h2><p>Choose a server action to see what it does. Commands are recorded in Activity.</p><pre class="workspace-console" aria-live="polite">${e(consoleLines.join('\n') || 'Responses to your commands appear here.')}</pre><form class="workspace-form" data-form="console"><label class="workspace-field">Server action<select class="input-text" name="presetId"><option value="">Choose an action</option>${(control.commands || []).map(choice => `<option value="${e(choice.id)}">${e(choice.label)}</option>`).join('')}<option value="__advanced">Advanced command</option></select></label><p data-command-help>Choose an action to see what it does.</p><label class="workspace-field" data-command-argument hidden>Value<input class="input-text" name="argument" disabled></label><label class="workspace-field" data-command-raw hidden>Advanced game command<input class="input-text" name="command" disabled></label><button class="btn-primary" disabled>Send command</button></form>`;
     if (tab === 'Logs') {
       const data = await request(`${base}/logs`);
-      return `<h2>Server output</h2><p>Latest captured output, up to 200 lines. Credential-bearing lines are omitted. Live output refreshes every five seconds while visible.</p><button class="btn-secondary" data-log-follow aria-pressed="false">Follow live output</button><p data-log-truncated>${data.truncated ? 'Showing the newest portion of the log.' : ''}</p><pre data-log-output class="workspace-console" style="max-width:100%;max-height:24rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere">${e(data.available ? data.lines.join('\n') || 'No complete output lines yet.' : 'No captured output is available for this server yet. Some engines use a separate console transport.')}</pre>`;
+      return `<h2>Server output</h2><p>Latest captured output, up to 200 lines. Credential-bearing lines are omitted. Live output refreshes every five seconds while visible.</p><button class="btn-secondary" data-log-follow aria-pressed="false">Follow live output</button><p data-log-truncated>${data.truncated ? 'Showing the newest portion of the log.' : ''}</p><div data-log-filter></div><pre data-log-output class="workspace-console" style="max-width:100%;max-height:24rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere">${e(data.available ? data.lines.join('\n') || 'No complete output lines yet.' : 'No captured output is available for this server yet. Some engines use a separate console transport.')}</pre>`;
     }
     if (tab === 'Backups') {
       // A world-data failure must not hide configuration restore points.
@@ -114,12 +175,16 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     try {
       const html = await content(selected);
       if (token === revision && host.isConnected) host.querySelector('[data-content]').innerHTML = html;
+      if (token === revision && host.isConnected && (selected === 'Settings' || selected === 'Bots')) syncRulePresets();
+      if(token===revision && host.isConnected && selected==="World")mountWorld(host.querySelector("[data-world]"),server.gameSlug,body=>request(base+"/files","POST",body));
       if (token === revision && host.isConnected && selected === 'Files') filePanel = await renderServerFiles(host.querySelector('[data-file-manager]'), {request,base,escapeHtml:e,canWrite:may('write_files'),stopped:control.status.status === 'stopped' && !server.online});
       if (token === revision && host.isConnected && selected === 'Logs') {
         const output = host.querySelector('[data-log-output]'), toggle = host.querySelector('[data-log-follow]');
+        const filterLogs=mountLogFilters(host.querySelector("[data-log-filter]"),output);
+        filterLogs(output.textContent.split("\n"));
         const active = () => !disposed && token === revision && output.isConnected && host.getClientRects().length > 0;
         const follower = createLogFollower({read:()=>request(`${base}/logs`),active,visible:()=>!document.hidden && output.getClientRects().length > 0,
-          show:data=>{ output.textContent=data.available ? data.lines.join('\n') || 'No complete output lines yet.' : 'No captured output available.'; host.querySelector('[data-log-truncated]').textContent=data.truncated ? 'Showing the newest portion of the log.' : ''; },
+          show:data=>{ output.textContent=data.available ? data.lines.join('\n') || 'No complete output lines yet.' : 'No captured output available.'; filterLogs(data.available?data.lines:[]); host.querySelector('[data-log-truncated]').textContent=data.truncated ? 'Showing the newest portion of the log.' : ''; },
           error:failure=>{ message(failure.message,true); updateToggle(); }});
         const updateToggle = () => { toggle.textContent=follower.following ? 'Pause live output' : 'Follow live output'; toggle.setAttribute('aria-pressed',String(follower.following)); };
         toggle.onclick = event => {event.stopPropagation();if(follower.following) follower.stop();else follower.start();updateToggle();};
@@ -134,6 +199,31 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     host.querySelectorAll('button').forEach(node => { node.dataset.disabled = String(node.disabled); });
   }
   host.onclick = event => {
+    const undo = event.target.closest('[data-undo-rule]');
+    if (undo && !busy) {
+      const key = undo.dataset.undoRule;
+      const field = undo.form.elements.namedItem(key);
+      const value = control.values[key] ?? control.definitions.find(d => d.key === key).default;
+      if (field.type === 'checkbox') field.checked = value;
+      else field.value = String(value);
+      field._syncCustomSelect?.();
+      syncRulePresets();
+      return;
+    }
+    const preset=event.target.closest("[data-room-rules]");
+    if(preset && !busy){
+      const values=control.rulePresets?.[Number(preset.dataset.roomRules)]?.values;
+      if(!values)return;
+      for(const field of preset.form.querySelectorAll("[data-setting]")){
+        const key=field.dataset.setting;
+        if(!Object.hasOwn(values,key))continue;
+        if(field.type==="checkbox")field.checked=values[key];
+        else field.value=String(values[key]);
+        field.dispatchEvent(new Event("change",{bubbles:true}));
+        field._syncCustomSelect?.();
+      }
+      return;
+    }
     const target = event.target.closest('button');
     if (!target || busy || target.disabled) return;
     if (filePanel?.hasUnsavedChanges() && !confirm('Discard your unsaved file edits?')) return;
@@ -165,7 +255,11 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       void perform(() => request(`${base}/${path}`, method, body), 'Done.');
     }
   };
+  host.oninput = event => {
+    if (event.target.matches('[data-setting]')) syncRulePresets();
+  };
   host.onchange = event => {
+    if (event.target.matches('[data-setting]')) syncRulePresets();
     if (event.target.name !== 'presetId') return;
     const form = event.target.form;
     const choice = (control.commands || []).find(item => item.id === event.target.value);
@@ -197,14 +291,9 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       if (!daysUTC.length) { message('Select at least one day.', true); return; }
       void perform(() => request(`${base}/maintenance`, 'PUT', { enabled: form.elements.enabled.checked, action: data.action, hourUTC: Number(data.hourUTC), daysUTC }), 'Maintenance saved.'); return;
     }
-    if (name === 'identity') { void perform(() => request(base, 'PATCH', data), result => result.restartNeeded ? 'Saved. Restart to show the new name in-game.' : 'Saved.'); return; }
+    if (name === 'identity') { void perform(() => request(base, 'PATCH', {...data,stopWhenEmpty:!!data.stopWhenEmpty}), result => result.restartNeeded ? 'Saved. Restart to show the new name in-game.' : 'Saved.'); return; }
     if (name === 'settings') {
-      const values = {};
-      form.querySelectorAll('[data-setting]').forEach(field => {
-        const definition = control.definitions.find(d => d.key === field.dataset.setting);
-        const value = definition.type === 'boolean' ? field.checked : definition.type === 'number' ? Number(field.value) : definition.type === 'enum' ? definition.options.find(o => String(o.value) === field.value)?.value : field.value;
-        if (value !== control.values[definition.key]) values[definition.key] = value;
-      });
+      const values = pendingRules(form);
       if (!Object.keys(values).length) { message('No changes to apply.'); return; }
       if (control.status.status === 'running' && Object.keys(values).some(key => !control.capabilities.liveApply || control.definitions.find(d => d.key === key)?.apply === 'restart') && !confirmDisconnect('Apply settings and restart')) return;
       void perform(async () => {

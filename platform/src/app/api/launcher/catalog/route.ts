@@ -1,3 +1,4 @@
+import {isAlternateEdition} from "@/lib/editionTypes";
 import { NextResponse } from "next/server";
 import { installerRecipeForClient } from "@/lib/launcherRecipeCompatibility";
 import { unstable_rethrow } from "next/navigation";
@@ -39,13 +40,7 @@ export async function GET(req: Request) {
         const publicActiveEditions = (editionsBySlug.get(g.slug) || []).filter(
           (edition) => edition.visibility === "public"
         );
-        const onlyEdition = publicActiveEditions[0];
-        const gameEditions =
-          publicActiveEditions.length === 1 &&
-          onlyEdition.type === "official" &&
-          (onlyEdition.slug === "official" || onlyEdition.slug === "default")
-            ? []
-            : publicActiveEditions;
+        const gameEditions = publicActiveEditions.filter(isAlternateEdition);
         /*
          * Named as a set, not one at a time. Tidying each name alone turned
          * YSoccer's "(Portable)" and "(Tournament)" editions into two rows

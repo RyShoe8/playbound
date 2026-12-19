@@ -14,7 +14,7 @@ function reply(data: object, status=200) {
 }
 
 export async function POST(req: Request) {
-  const account=await userFromLauncherBearer(req);
+  const account=await userFromLauncherBearer(req) || (!req.headers.has("authorization") ? await webAccount() : null);
   if(!account?._id)return reply({error:"Sign in to PlayBound first."},401);
   if(!req.headers.get("content-type")?.startsWith("application/json"))return reply({error:"Expected JSON."},415);
   if(Number(req.headers.get("content-length"))>512)return reply({error:"Request too large."},413);
@@ -40,4 +40,10 @@ export async function POST(req: Request) {
   } catch {
     return reply({error:"Could not load RetroAchievements right now."},502);
   }
+}
+
+async function webAccount(){
+  const [{getServerSession},{authOptions}]=await Promise.all([import("next-auth/next"),import("@/lib/auth")]);
+  const id=(await getServerSession(authOptions))?.user?.id;
+  return id?{_id:id}:null;
 }

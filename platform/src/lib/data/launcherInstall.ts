@@ -11,6 +11,12 @@ import {
  * Used by seed:launcher-install and as fallback when Mongo has no recipe yet.
  */
 export const launcherInstallBySlug: Record<string, LauncherInstall> = {
+  "mechwarrior-3": {
+    enabled:true, kind:"external", exeHint:"Mech3",
+    knownExePaths:["Mech3.exe","MechWarrior3/Mech3.exe","C:/MicroProse/MechWarrior3/Mech3.exe","%PROGRAMFILES(X86)%/MicroProse/MechWarrior3/Mech3.exe"],
+    url:"https://www.ebay.com/sch/i.html?_nkw=MechWarrior+3+PC+CD-ROM&_sacat=139973&LH_BIN=1",
+    note:"An original MechWarrior 3 PC copy is required. Install from your disc, then locate Mech3.exe. UnMech3 is a separate engine download.",
+  },
   openage: {
     enabled:true, kind:"external",
     url:"https://github.com/SFTtech/openage/blob/v0.6.0/doc/building.md",

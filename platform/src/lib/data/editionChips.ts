@@ -9,7 +9,7 @@
 import { EDITION_CHIPS } from "./editionChipsData";
 
 export function getEditionChips(gameSlug: string): Array<{ slug: string; name: string }> {
-  return (EDITION_CHIPS[gameSlug] || []).map(([slug, name]) => ({ slug, name }));
+  return (EDITION_CHIPS[gameSlug] || []).filter(([slug])=>slug!=="official").map(([slug, name]) => ({ slug, name }));
 }
 
 /** Strip parentheticals from an edition name for chip display. */

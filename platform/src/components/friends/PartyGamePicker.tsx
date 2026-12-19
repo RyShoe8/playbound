@@ -40,9 +40,9 @@ export function PartyGamePicker({
       <label className="block">
         <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Genre</span>
         <PremiumSelect value={genre} onChange={(e) => setGenre(e.target.value)}>
-          <option value="">All genres</option>
+          <option value="">All genres ({games.length})</option>
           {genres.map((g) => (
-            <option key={g} value={g}>{g}</option>
+            <option key={g} value={g}>{g} ({games.filter(game => game.genres?.some(x=>x.trim()===g)).length})</option>
           ))}
         </PremiumSelect>
       </label>

@@ -19,3 +19,10 @@ test('server-management endpoints remain scoped to one server and declared verbs
   for (const endpoint of ['activity','console','world-backups','maintenance']) assert.equal(isWorkspaceRequestAllowed('DELETE',`${base}/${endpoint}`),false);
   for (const suffix of ['/../access','/access?admin=true','/access/other','%2Faccess']) assert.equal(isWorkspaceRequestAllowed('GET',base+suffix),false);
 });
+
+test('tier lookup and subscription checkout are narrowly scoped',()=>{
+  for(const key of ["basic","pro","extreme"]) assert.ok(isWorkspaceRequestAllowed("GET","/api/hosting/availability?tier="+key));
+  assert.ok(!isWorkspaceRequestAllowed("GET","/api/hosting/availability?tier=pro&extra=1"));
+  assert.ok(isWorkspaceRequestAllowed("POST","/api/hosting/checkout"));
+  assert.ok(!isWorkspaceRequestAllowed("GET","/api/hosting/checkout"));
+});

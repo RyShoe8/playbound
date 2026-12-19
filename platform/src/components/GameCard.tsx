@@ -300,11 +300,11 @@ export function GameCard({
   const isBaseGameReq = isBaseGameRequirement(game.access);
   const tier = useGameTier(game.parentGameSlug || game.slug);
   const price = useLibraryPriceLabel(
-    isBaseGameReq ? "FREE" : accessPriceLabel(tier.fromPriceCents),
+    game.editionSlug ? "" : isBaseGameReq ? "FREE" : accessPriceLabel(tier.fromPriceCents, tier.tier, tier.priceSource),
     game.parentGameSlug || game.slug,
     game.editionSlug
   );
-  const sale = isBaseGameReq || price === "IN LIBRARY" ? null : cardSale(game.access, tier.fromPriceCents);
+  const sale = game.editionSlug || isBaseGameReq || price === "IN LIBRARY" ? null : cardSale(game.access, tier.fromPriceCents);
   const editionChips = useEditionChips(game.parentGameSlug || game.slug);
   const displayEditions = game.editionSlug ? [] : editionChips;
 
@@ -345,6 +345,11 @@ export function GameCard({
       <div className="flex flex-1 flex-col justify-between gap-2 border-t border-border/70 bg-card/90 px-2.5 py-2">
         <div className="min-w-0 flex-1">
           <h3 className="new-card-title">{game.title}</h3>
+          {game.editionSlug && game.parentGameTitle && (
+            <p className="text-xs font-semibold text-muted-foreground [overflow-wrap:anywhere]">
+              <span className="sr-only">Base game </span>{game.parentGameTitle}
+            </p>
+          )}
           {sale ? (
             <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide md:text-[11px]">
               <span className="text-play">{price}</span>
@@ -353,7 +358,7 @@ export function GameCard({
               </span>
               <SaleBadge percentOff={sale.percentOff} />
             </p>
-          ) : (
+          ) : price ? (
             <p
               className={cn(
                 "text-xs font-extrabold tracking-wide md:text-[11px]",
@@ -362,7 +367,7 @@ export function GameCard({
             >
               {price}
             </p>
-          )}
+          ) : null}
           <CardCategoryTags
             genres={game.genres}
             features={game.features}

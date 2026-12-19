@@ -15,6 +15,7 @@ import {
 import { Lock, RefreshCw, Server, Users } from "lucide-react";
 import { launcherJoinUrl, launcherPlayUrl, isOneClickSlug } from "@/lib/launcher";
 import type { GameServer } from "@/lib/servers/types";
+import {uniqueServers,serverInfo} from "../../public/library-owned/serverTools.mjs";
 import { estimateLatencyMs } from "@/lib/servers/latencyEstimate";
 import { EmptyHint } from "@/components/ui/bits";
 import { LauncherInstallButton } from "@/components/LauncherInstallButton";
@@ -389,7 +390,7 @@ export function GlobalServerBrowser({
       abortRef.current = ac;
 
       const applyFilters = (raw: GameServer[]) => {
-        let servers = raw;
+        let servers = uniqueServers(raw);
         setFilterNote("");
         if (isCommunity) {
           setFilterNote("Showing PlayBound community servers.");
@@ -777,14 +778,14 @@ export function GlobalServerBrowser({
             </thead>
             <tbody>
               {rows.map((s) => {
-                const addr = `${s.host}:${s.port}`;
+                const {endpoint:addr,title,occupancy} = serverInfo(s);
                 const targetGameSlug = s.gameSlug || effectiveGameSlug;
                 const editionLabel = s.gameType
                   ? editionNameBySlug.get(s.gameType) || s.gameType
                   : null;
                 const isInstalled = targetGameSlug ? installedGames.has(targetGameSlug) : false;
                 return (
-                  <tr key={s.id || addr} className="border-b border-border last:border-0">
+                  <tr key={targetGameSlug+":"+addr} className="border-b border-border last:border-0">
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-2 flex-wrap">
                         {s.gameTitle && (
@@ -792,10 +793,10 @@ export function GlobalServerBrowser({
                         )}
                         {s.pageUrl ? (
                           <Link href={s.pageUrl} className="font-semibold text-foreground/90 hover:text-primary hover:underline">
-                            {s.name}
+                            {title}
                           </Link>
                         ) : (
-                          <span className="font-semibold text-foreground/90">{s.name}</span>
+                          <span className="font-semibold text-foreground/90">{title}</span>
                         )}
                       </div>
                       <div className="mt-1 flex items-center gap-2 flex-wrap">
@@ -820,7 +821,7 @@ export function GlobalServerBrowser({
                     <td className="px-3 py-3">
                       <span className="inline-flex items-center gap-1">
                         <Users className="size-3.5 text-muted-foreground" />
-                        {s.players == null ? "—" : `${s.players}/${s.maxPlayers ?? "—"}`}
+                        {occupancy}
                       </span>
                       {s.bots ? (
                         <span className="block text-xs text-muted-foreground">{s.bots} bots</span>

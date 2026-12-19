@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getGame, listGames } from "@/lib/catalog";
 import { listEditionsForGames } from "@/lib/editions";
+import { baseReleaseSlugs, editionNeedsBase } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { absoluteMediaUrl } from "@/lib/launcherInstall";
@@ -66,6 +67,7 @@ export async function GET(req: Request) {
     const entries = [];
     for (const game of games) {
       const editions = byGame.get(game.slug) || [];
+      const baseSlugs = baseReleaseSlugs(editions);
       for (const edition of editions) {
         if (edition.visibility !== "public" && !(includeTesting && edition.visibility === "hidden")) continue;
         if (!isLauncherInstallable(edition, handsOffToStores)) continue;
@@ -81,6 +83,9 @@ export async function GET(req: Request) {
           editionType: edition.type,
           isDefault: edition.isDefault,
           virtual: edition.virtual,
+          isStandalone: Boolean(edition.isStandalone),
+          requiresBaseGame: editionNeedsBase(edition),
+          baseEditionSlugs: baseSlugs,
 
           shortDescription: edition.shortDescription || game.tagline,
           description: edition.description || "",

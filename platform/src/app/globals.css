@@ -326,3 +326,15 @@ body.is-popout .shell-main {
  .party-panel .party-actions-group button,.party-lobby .party-action-bar button{min-height:44px;white-space:normal}
  .party-members .pb-players>li{padding:10px}
 }
+
+.pb-retro{display:grid;gap:10px;min-width:0;padding:18px;border-radius:15px;background:#0e1b2a;color:#e3f3ff;border:1px solid #29445f;margin:16px 0;overflow-wrap:anywhere}
+.pb-retro>div,.pb-retro section{display:grid;gap:10px;min-width:0}
+.pb-retro form,.pb-retro>div>div,.pb-retro section>div{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.pb-retro button,.pb-retro input{border-radius:9px;border:1px solid #35506b;background:#192e44;color:#eff8ff;padding:10px 14px;font-weight:600;max-width:100%}
+.pb-retro button:hover,.pb-retro summary{cursor:pointer;color:#57cbff}
+.pb-retro form button{background:#1673a4}
+.pb-retro input,.pb-retro b{flex:1 1 190px;min-width:0}
+.pb-retro summary{padding:10px 0;font-weight:600}
+.pb-retro section>div{border-top:1px solid #29445f;padding:10px 0}
+.pb-retro progress{width:100%;height:6px;accent-color:#46ceab}
+.pb-retro small:empty{display:none}

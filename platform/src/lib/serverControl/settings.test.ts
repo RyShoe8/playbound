@@ -299,6 +299,8 @@ describe("coverage of the games PlayBound hosts", () => {
    * to write is what this catches.
    */
   const READY_BUT_NOT_HOSTED: Record<string, string> = {
+    "minecraft-bedrock":"Private staging only. No rental eligibility inferred.",
+    "minecraft-java":"Private staging only. EULA acceptance covers staging only.",
     "unreal-tournament": "Private UT99 staging only. Pending tenant isolation.",
     openspades: "Private Piqueserver only. Not enrolled for customer hosting.",
     "fistful-of-frags": "Loopback-only Source staging until tenant isolation and public joins pass.",

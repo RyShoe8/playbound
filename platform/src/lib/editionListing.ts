@@ -12,6 +12,7 @@ export function toEditionListing(game: Game, editions: Edition[]): DiscoverListi
     ...toDiscoverListingGame(game),
     slug: game.slug + "/editions/" + e.slug,
     parentGameSlug: game.slug,
+    parentGameTitle: game.title,
     editionSlug: e.slug,
     title: e.name,
     coverImage: e.branding.heroImage || game.coverImage,

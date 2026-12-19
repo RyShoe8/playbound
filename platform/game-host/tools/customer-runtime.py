@@ -175,7 +175,10 @@ def config_bytes(text, port):
             return trusted_module('pb_rooms','playbound-customer-managed-rooms').encode(GAME,port,values)
         if GAME == 'star-wars-jedi-knight-ii':
             limits = {'maxPlayers':(2,32),'fraglimit':(0,200),'timelimit':(0,180),'capturelimit':(0,99)}
-            if not isinstance(values,dict) or set(values)!=set(limits)|{'name','map','g_gametype','g_friendlyFire','rconPassword'}:
+            optional={"g_weaponDisable":[0,65531],"g_duelWeaponDisable":[65531,0],"g_forcePowerDisable":[0,2,32767],"g_saberLocking":[1,0]}
+            if not isinstance(values,dict) or set(values)-set(optional)!=set(limits)|{'name','map','g_gametype','g_friendlyFire','rconPassword'}:
+                raise ValueError('Invalid Outcast fields')
+            if any(type(values[k]) is not int or values[k] not in optional[k] for k in set(values)&set(optional)):
                 raise ValueError('Invalid Outcast fields')
             if any(type(values[k]) is not int or not lo<=values[k]<=hi for k,(lo,hi) in limits.items()):
                 raise ValueError('Invalid Outcast limits')
@@ -498,6 +501,8 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
                'sv_hostname':settings['name'],'sv_allowDownload':0,'sv_maxclients':settings['maxPlayers'],
                'g_gametype':mode,'g_friendlyFire':int(settings['g_friendlyFire']),
                'fraglimit':settings['fraglimit'],'timelimit':settings['timelimit'],'capturelimit':settings['capturelimit']}
+        for key in ('g_weaponDisable','g_duelWeaponDisable','g_forcePowerDisable','g_saberLocking'):
+            if key in settings:cvars[key]=settings[key]
         game_args=[p for key,value in cvars.items() for p in ('+set',key,str(value))]
         game_args+=['+exec','private.cfg','+map',settings['map']]
     if GAME == 'openarena': game_args = ['+set','com_basegame','baseoa','+set','fs_basepath','/usr/lib/openarena-server','+set','fs_homepath','/server','+set','com_legacyprotocol','71','+set','com_protocol','71','+set','dedicated','1','+set','net_port',str(port),'+exec','playbound.cfg','+map','oa_dm1']

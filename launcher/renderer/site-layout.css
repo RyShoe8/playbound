@@ -194,8 +194,22 @@ h1.view-title { font-size:clamp(2rem,3.2vw,3rem); }
 
 /* Break on the space left after navigation, rather than the window width. */
 #content { container: launcher-content / inline-size; }
+dialog:has(.workspace-manager-tabs), dialog:has([data-world-tools]) { background:var(--bg-dark); color:var(--text-main); color-scheme:dark; border:1px solid var(--border); border-radius:12px; padding:12px; }
 .workspace-manager-tabs { margin-block:16px; gap:8px; }
 .workspace-manager-content { min-width:0; }
+.workspace-form[data-form=settings] > p { margin:0; }
+.workspace-form[data-form=settings] > .btn-primary { justify-self:start; }
+.workspace-rule-presets { display:grid; gap:8px; min-width:0; padding-bottom:16px; border-bottom:1px solid var(--border); font-size:14px; }
+.workspace-rule-presets [role=group] { display:flex; flex-wrap:wrap; gap:8px; }
+.workspace-rule-presets button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.workspace-rule-presets button[aria-pressed=true] { color:var(--success); background:color-mix(in srgb,var(--success) 10%,transparent); border-color:color-mix(in srgb,var(--success) 50%,transparent); }
+.workspace-manager-content [data-rule-review] { padding:12px; background:var(--bg-secondary); border:1px solid var(--border); border-radius:12px; font-size:14px; }
+.workspace-manager-content [data-rule-review] .workspace-manager-row:last-child { border:0; padding-bottom:0; }
+.workspace-manager-content [data-rule-review] small { margin-top:4px; }
+.workspace-rule-grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+.workspace-rule-grid .workspace-field { min-width:0; overflow-wrap:anywhere; }
+.workspace-rule-grid input[type=checkbox] { align-self:flex-start; }
+.workspace-rule-grid .workspace-field > * { min-width:0; max-width:100%; }
 .workspace-manager-content .workspace-form { margin-bottom:24px; }
 .workspace-manager-content :is(input,select,textarea) { max-width:100%; min-width:0; }
 .workspace-manager-content small { display:block; color:var(--text-muted); font-size:12px; }

@@ -2,6 +2,13 @@
 // into the DOM or the server details payload.
 export function rentalCredential(slug) {
   const fields = {
+    "7-days-to-die": ['World password', '8–32 letters, numbers, underscores or hyphens. Share it only with invited players.', 8, 32, '[A-Za-z0-9_\\-]{8,32}'],
+    "project-zomboid": ['World password', '8–32 letters, numbers, underscores or hyphens. Share it only with invited players.', 8, 32, '[A-Za-z0-9_\\-]{8,32}'],
+    "satisfactory": ['Factory administrator password', '8–32 letters, numbers, underscores or hyphens. Keep this admin password private.', 8, 32, '[A-Za-z0-9_\\-]{8,32}'],
+    "palworld": ['World password', '8–32 letters, numbers, underscores or hyphens. Share it only with invited players.', 8, 32, '[A-Za-z0-9_\\-]{8,32}'],
+    "ark-survival-evolved": ['World password', '8–32 letters, numbers, underscores or hyphens. Share it only with invited players.', 8, 32, '[A-Za-z0-9_\\-]{8,32}'],
+    "ark-survival-ascended": ['World password', '8–32 letters, numbers, underscores or hyphens. Share it only with invited players.', 8, 32, '[A-Za-z0-9_\\-]{8,32}'],
+    "enshrouded": ['World password', '8–32 letters, numbers, underscores or hyphens. Share it only with invited players.', 8, 32, '[A-Za-z0-9_\\-]{8,32}'],
     valheim: ['World password', '8–32 letters, numbers, underscores or hyphens. Share it only with invited players.', 8, 32, '[A-Za-z0-9_\\-]{8,32}'],
     unturned: ['Steam game server login token', 'Use a separate token for each server, with Steam app ID 304930.', 20, 64, '[a-fA-F0-9]{20,64}'],
     'dont-starve-together': ['Klei cluster token', 'Paste the contents of cluster_token.txt, not your Klei password.', 1, 4096, ''],

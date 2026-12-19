@@ -1864,11 +1864,12 @@ function partyGameChoices(party) {
 }
 
 function partyGenreOptionsHtml(party) {
-  const genres = [...new Set(partyGameChoices(party).flatMap((g) => (g.genres || []).map((x) => String(x).trim()).filter(Boolean)))]
+  const choices = partyGameChoices(party);
+  const genres = [...new Set(choices.flatMap((g) => (g.genres || []).map((x) => String(x).trim()).filter(Boolean)))]
     .sort((a, b) => a.localeCompare(b));
   if (partyGenreFilter && !genres.includes(partyGenreFilter)) partyGenreFilter = "";
-  return [`<option value="">All genres</option>`, ...genres.map((g) =>
-    `<option value="${escapeHtml(g)}"${g === partyGenreFilter ? " selected" : ""}>${escapeHtml(g)}</option>`)].join("");
+  return [`<option value="">All genres (${choices.length})</option>`, ...genres.map((g) =>
+    `<option value="${escapeHtml(g)}"${g === partyGenreFilter ? " selected" : ""}>${escapeHtml(g)} (${choices.filter(game => (game.genres || []).some(x=>String(x).trim()===g)).length})</option>`)].join("");
 }
 
 /** The list under the game box: narrowed by genre and by what has been typed. */
@@ -2382,11 +2383,7 @@ function buildPartyViewHtml(party) {
            couchPanel.joinUrl || `https://playbound.club/c/${couchPanel.joinCode}`
          )}">${ICON.phone} Open controller view</button>
        </div>`
-    : `<p class="${
-        couchPanel.status === "failed"
-          ? "party-inline-note party-hosted-error"
-          : "view-sub party-inline-note"
-      }">${escapeHtml(couchPanel.note)}</p>`;
+    : couchPanel.status === "failed" ? `<p class="party-inline-note party-hosted-error">${escapeHtml(couchPanel.note)}</p>` : "";
 
   const playingPillHtml =
     actions && actions.playingPill
@@ -2420,7 +2417,6 @@ function buildPartyViewHtml(party) {
                   party.capacity?.cap ?? (party.maxSize || 8)
                 }</span>
               </p>
-              <nav class="pb-lobby-jump" aria-label="Party shortcuts"><button data-jump="party-actions">Ready & play</button><button data-jump="party-members">Players</button><button data-jump="party-chat">Party chat</button></nav>
               <div class="party-invite-actions">
                 <button type="button" class="btn-primary btn-sm" data-action="show-party-invites" aria-expanded="false">Invite friends</button>
                 <button type="button" class="copy-server-ip-btn" data-action="copy-party-link" data-party-id="${escapeHtml(party.id)}">Copy party link</button>
@@ -2971,14 +2967,14 @@ async function fillPartyOnlineCount(slot, force = false) {
   }
 }
 
+import {uniqueServers,serverInfo} from "./serverTools.js";
 const partyServerPings = new Map();
 
 function partyServerPingBadge(ping) {
-  if (ping == null) return `<span class="party-server-ping ping-unknown" title="Ping probing…">⚡ —</span>`;
+  if (ping == null) return `<span class="party-server-ping ping-unknown" title="Waiting for a response or host does not answer">Ping unavailable</span>`;
   const pingNum = Number(ping);
   const cls = pingNum < 65 ? "ping-fast" : pingNum < 140 ? "ping-medium" : "ping-slow";
-  const icon = pingNum < 65 ? "🟢" : pingNum < 140 ? "🟡" : "🔴";
-  return `<span class="party-server-ping ${cls}" title="${pingNum}ms latency">${icon} ${pingNum}ms</span>`;
+  return `<span class="party-server-ping ${cls}" title="${pingNum}ms latency">${pingNum} ms</span>`;
 }
 
 function partyServerRowHtml(server, { canPick, selectedId, selectedHost, selectedPort }) {
@@ -2986,13 +2982,9 @@ function partyServerRowHtml(server, { canPick, selectedId, selectedHost, selecte
   const selected =
     (selectedId && selectedId === id) ||
     (selectedHost === server.host && String(selectedPort) === String(server.port));
-  const label = server.name || `${server.host}:${server.port}`;
+  const {title:label,occupancy:count,endpoint}=serverInfo(server);
   const loc = partyServerLocation(server);
-  const count =
-    server.players == null
-      ? "—"
-      : `${server.players}${server.maxPlayers ? `/${server.maxPlayers}` : ""}`;
-  const ping = partyServerPings.get(id) ?? server.ping ?? null;
+  const ping = partyServerPings.get(server.host)?.ms ?? server.pingMs ?? server.ping ?? null;
 
   return `<button type="button" class="party-public-server-row${selected ? " is-selected" : ""}"${
     canPick ? "" : " disabled"
@@ -3013,10 +3005,10 @@ function partyServerRowHtml(server, { canPick, selectedId, selectedHost, selecte
       </div>
     </div>
     <div class="party-server-chips">
-      ${server.map ? `<span class="party-server-chip chip-map" title="Map">🗺️ <span>${escapeHtml(server.map)}</span></span>` : ""}
-      ${server.gameType ? `<span class="party-server-chip chip-mode" title="Game Mode">⚔️ <span>${escapeHtml(server.gameType)}</span></span>` : ""}
-      ${loc ? `<span class="party-server-chip chip-loc" title="Server Region">📍 <span>${escapeHtml(loc)}</span></span>` : ""}
-      <span class="party-server-chip chip-addr" title="Server Host:Port">🌐 <code>${escapeHtml(server.host)}:${escapeHtml(String(server.port))}</code></span>
+      ${server.map ? `<span class="party-server-chip chip-map" title="Map">Map <span>${escapeHtml(server.map)}</span></span>` : ""}
+      ${server.gameType ? `<span class="party-server-chip chip-mode" title="Game Mode">Mode <span>${escapeHtml(server.gameType)}</span></span>` : ""}
+      ${loc ? `<span class="party-server-chip chip-loc" title="Server Region">Region <span>${escapeHtml(loc)}</span></span>` : ""}
+      <span class="party-server-chip chip-addr" title="Server Host:Port"><code>${escapeHtml(endpoint)}</code></span>
     </div>
   </button>`;
 }
@@ -3111,7 +3103,7 @@ async function fillPartyPublicServerPicker(slot, force = false) {
   try {
     const data = await loadPartyServers(slug, force);
     const rowsFromApi = Array.isArray(data?.servers) ? data.servers : [];
-    const servers = rowsFromApi.filter(s => s.port > 0 && s.gameType !== "steam-concurrent" && !String(s.id).startsWith("steam-concurrent:"));
+    const servers = uniqueServers(rowsFromApi).filter(s => s.port > 0 && s.gameType !== "steam-concurrent" && !String(s.id).startsWith("steam-concurrent:"));
     const players = servers.reduce((n, s) => n + (Number(s.players) || 0), 0);
     const sorted = [...servers].sort((a, b) => (b.players || 0) - (a.players || 0));
 
@@ -3126,35 +3118,52 @@ async function fillPartyPublicServerPicker(slot, force = false) {
       const rows = sorted
         .map((s) => partyServerRowHtml(s, { canPick, selectedId, selectedHost, selectedPort }))
         .join("");
-      if (listEl.dataset.rowSig !== rows) {
-        const scroll = listEl.scrollTop;
+      // A ping changes only its badge. Preserve the row, scroll and focus on refresh.
+      const signature=JSON.stringify([canPick,selectedId,selectedHost,selectedPort,sorted]);
+      if (listEl.partyRowSignature !== signature) {
+        const scroll = Number(el.dataset.resumeScroll) || listEl.scrollTop;
+        delete el.dataset.resumeScroll;
         listEl.innerHTML = rows;
-        listEl.dataset.rowSig = rows;
+        listEl.partyRowSignature = signature;
         listEl.scrollTop = scroll;
       }
     }
 
-    if (window.playbound?.pingServers && sorted.length > 0) {
-      void window.playbound.pingServers(sorted.slice(0, 25)).then((pings) => {
-        if (pings && typeof pings === "object") {
-          let changed = false;
-          for (const [sId, p] of Object.entries(pings)) {
-            if (partyServerPings.get(sId) !== p) {
-              partyServerPings.set(sId, p);
-              changed = true;
-            }
-          }
-          if (changed && listEl) {
-            const rowsWithPings = sorted
-              .map((s) => partyServerRowHtml(s, { canPick, selectedId, selectedHost, selectedPort }))
-              .join("");
-            const scroll = listEl.scrollTop;
-            listEl.innerHTML = rowsWithPings;
-            listEl.dataset.rowSig = rowsWithPings;
-            listEl.scrollTop = scroll;
-          }
+    if (listEl && window.playbound?.pingHosts && sorted.length) {
+      // Measure visible hosts in bounded batches, including rows reached by scrolling.
+      // Updating only the badge keeps keyboard focus, selection and scroll position.
+      const generation=String((Number(listEl.dataset.batch)||0)+1);
+      listEl.dataset.batch=generation;
+      const measure=async()=>{
+        if(!listEl.isConnected || listEl.dataset.batch!==generation)return;
+        const bounds=listEl.getBoundingClientRect();
+        const batch=new Map();
+        for(const row of listEl.querySelectorAll(".party-public-server-row")) {
+          const rect=row.getBoundingClientRect();
+          if(rect.top>bounds.bottom+180)break;
+          if(rect.bottom<bounds.top-100)continue;
+          const host=row.dataset.host;
+          if(Date.now()-(partyServerPings.get(host)?.time||0)<60000)continue;
+          if(!host || !/^[a-z0-9][a-z0-9.:-]*$/i.test(host))continue;
+          batch.set(host,{host,id:host,port:Number(row.dataset.port)});
+          if(batch.size===12)break;
         }
-      });
+        if(!batch.size)return;
+        const time=Date.now();
+        for(const host of batch.keys())partyServerPings.set(host,{time,ms:null});
+        const results=await window.playbound.pingHosts([...batch.values()]).catch(()=>[]);
+        for(const {id,ms} of Array.isArray(results)?results:[])if(batch.has(id)&&Number.isFinite(ms)&&ms>=0)partyServerPings.set(id,{ms,time});
+        // A party refresh can replace the entire list while a measurement is pending.
+        for(const row of document.querySelectorAll("#party-public-server .party-public-server-row")){
+          const hit=partyServerPings.get(row.dataset.host);
+          const badge=row.querySelector(".party-server-ping");
+          if(hit&&badge)badge.outerHTML=partyServerPingBadge(hit.ms);
+        }
+        if(batch.size===12)void measure();
+      };
+      let frame;
+      listEl.onscroll=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure)};
+      void measure();
     }
   } catch (err) {
     console.warn("fillPartyPublicServerPicker:", err);
@@ -3170,19 +3179,6 @@ function wirePartyPublicServerPicker(el, slot) {
     void fillPartyOnlineCount(slot, true);
   });
 
-  /*
-   * Ready-up from where the order is explained, rather than sending the leader
-   * back down to the actions row and up again to pick.
-   */
-  el.querySelector(".party-public-server-ready")?.addEventListener("click", async (event) => {
-    const btn = event.currentTarget;
-    btn.disabled = true;
-    const ok = await runPartyAction(partyId,
-      () => window.playbound.setPartyReady(partyId, true),
-      "Couldn't update your ready state."
-    );
-    if (!ok) btn.disabled = false;
-  });
 
   el.querySelector(".party-public-server-list")?.addEventListener("click", async (event) => {
     const btn = event.target.closest(".party-public-server-row");
@@ -3352,8 +3348,12 @@ function paintPartyArea(partiesData, { force = false } = {}) {
   slot.dataset.sig = sig;
 
   const expanded=active&&slot.dataset.party===String(active.id)&&slot.querySelector(".pb-lobby-options")?.open;
+  const previousList=active&&slot.dataset.party===String(active.id)&&slot.querySelector(".party-public-server-list");
+  const previousSlug=slot.querySelector("#party-public-server")?.dataset.slug;
   slot.dataset.party=active?String(active.id):"";
   slot.innerHTML = active ? buildPartyViewHtml(active) : buildPartyDiscoveryHtml(discoverable);
+  const picker=slot.querySelector("#party-public-server");
+  if(previousList && picker?.dataset.slug===previousSlug && picker)picker.dataset.resumeScroll=String(previousList.scrollTop);
   if(expanded)slot.querySelector(".pb-lobby-options")?.setAttribute("open","");
   if (active) wirePartyView(slot, active);
   else wirePartyDiscovery(slot);
@@ -3406,12 +3406,6 @@ function isFriendOnline(friend) {
 }
 
 function wirePartyView(slot, party) {
-  for(const button of slot.querySelectorAll("[data-jump]"))button.onclick=()=>{
-    const area=slot.querySelector("."+button.dataset.jump);
-    if(!area)return;
-    area.scrollIntoView({block:"center"});
-    area.tabIndex=-1;area.focus({preventScroll:true});
-  };
   const partyId = party.id;
 
   const inviteToggle = slot.querySelector("[data-action='show-party-invites']");

@@ -1,0 +1,34 @@
+{
+  "fistful-of-frags": [
+    {"key":"loadout","label":"Weapon restrictions","options":[{"value":"standard","label":"Normal selection"},{"value":"weapon_coltnavy","label":"Colt Navy only"},{"value":"weapon_shotgun","label":"Shotguns only"},{"value":"weapon_sharps","label":"Sharps rifles only"},{"value":"weapon_fists","label":"Fists only"}],"help":"Forced loadouts take effect at respawn."},
+    {"key":"fof_sv_currentmode","label":"Match preset","options":[{"value":1,"label":"Shootout"},{"value":2,"label":"Teamplay"}],"help":"Use a compatible map for the selected mode."},
+    {"key":"fof_sv_teambalance_allowed","label":"Team balancing","options":[{"value":1,"label":"Allow balancing"},{"value":0,"label":"Disable balancing"}]},
+    {"key":"fof_sv_weapon_drop","label":"Teamplay weapon drops","options":[{"value":0,"label":"Standard"},{"value":1,"label":"Drop all weapons"},{"value":2,"label":"Drop all with aging"},{"value":3,"label":"No weapon drops"}]},
+    {"key":"fof_sv_weaponmenu","label":"Weapon selection","options":[{"value":1,"label":"Enabled"},{"value":0,"label":"Disabled"}]}
+  ],
+  "no-more-room-in-hell": [
+    {"key":"sv_difficulty","label":"Difficulty preset","options":[{"value":"classic","label":"Classic"},{"value":"casual","label":"Casual"},{"value":"nightmare","label":"Nightmare"}]},
+    {"key":"sv_wave_max","label":"Survival wave limit","options":[{"value":0,"label":"Map default"},{"value":5,"label":"5 waves"},{"value":10,"label":"10 waves"},{"value":15,"label":"15 waves"},{"value":20,"label":"20 waves"}],"help":"Choose a Survival map (nms_) for wave controls."},
+    {"key":"sv_wave_cooldown","label":"Seconds between waves","options":[{"value":15,"label":"15 seconds"},{"value":5,"label":"5 seconds"},{"value":30,"label":"30 seconds"},{"value":60,"label":"60 seconds"}]},
+    {"key":"sv_wave_skip_count","label":"Remaining zombies to start skip timer","options":[{"value":5,"label":"5 zombies"},{"value":1,"label":"1 zombie"},{"value":3,"label":"3 zombies"},{"value":10,"label":"10 zombies"}]}
+  ],
+  "star-wars-jedi-knight-ii": [
+    {"key":"g_weaponDisable","label":"Arena weapons","options":[{"value":0,"label":"All weapons"},{"value":65531,"label":"Sabers only"}]},
+    {"key":"g_duelWeaponDisable","label":"Duel preset","options":[{"value":65531,"label":"Saber duel"},{"value":0,"label":"All weapons duel"}],"help":"Select a duel map such as duel_bespin."},
+    {"key":"g_forcePowerDisable","label":"Force restrictions","options":[{"value":0,"label":"All powers available"},{"value":2,"label":"Disable Force jump"},{"value":32767,"label":"Disable Force powers"}]},
+    {"key":"g_saberLocking","label":"Saber locks","options":[{"value":1,"label":"Enabled"},{"value":0,"label":"Disabled"}]}
+  ],
+  "valheim": [
+    {"key":"combat","label":"Combat difficulty","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"veryeasy","label":"Very easy"},{"value":"easy","label":"Easy"},{"value":"hard","label":"Hard"},{"value":"veryhard","label":"Very hard"}],"help":"Keep saved setting leaves existing world modifiers intact."},
+    {"key":"raids","label":"Raid frequency","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"none","label":"None"},{"value":"muchless","label":"Much less"},{"value":"less","label":"Less"},{"value":"more","label":"More"},{"value":"muchmore","label":"Much more"}]},
+    {"key":"resources","label":"Resource yield","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"muchless","label":"Much less"},{"value":"less","label":"Less"},{"value":"more","label":"More"},{"value":"muchmore","label":"Much more"},{"value":"most","label":"Most"}]}
+  ],
+  "project-zomboid": [
+    {"key":"population","label":"Zombie population","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"low","label":"Half"},{"value":"normal","label":"Normal"},{"value":"high","label":"Double"}],"help":"Changes the target population as areas repopulate."},
+    {"key":"dayLength","label":"Length of a day","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"short","label":"30 minutes"},{"value":"normal","label":"1 hour"},{"value":"long","label":"2 hours"}]},
+    {"key":"PVP","label":"Player versus player","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"true","label":"Yes"},{"value":"false","label":"No"}]},
+    {"key":"PauseEmpty","label":"Pause when empty","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"true","label":"Yes"},{"value":"false","label":"No"}]},
+    {"key":"Open","label":"Allow new accounts","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"true","label":"Yes"},{"value":"false","label":"No"}],"help":"Disabling new accounts restricts joining to existing accounts. The server password still applies."},
+    {"key":"PlayerSafehouse","label":"Player safehouses","options":[{"value":"inherit","label":"Keep saved setting"},{"value":"true","label":"Yes"},{"value":"false","label":"No"}]}
+  ]
+}
