@@ -1,3 +1,4 @@
+import { downloadSize } from "./downloadSize.mjs";
 import { bindGamePartyButton } from "./gamePartyAction.js";
 import {
   accessPriceLabel,
@@ -60,7 +61,7 @@ const ICON_MONITOR_PLAY = `<svg width="12" height="12" viewBox="0 0 24 24" fill=
 function cardSizeLabel(game) {
   const raw = String(game.approxSize || "").trim();
   if (!raw || raw === "Browser") return "";
-  return raw.replace(/^~\s*/, "");
+  return downloadSize(raw);
 }
 
 /**

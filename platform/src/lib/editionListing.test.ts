@@ -3,7 +3,17 @@ import { games } from "./data/games";
 import type { Edition } from "./editionTypes";
 import { baseInstalledFrom, baseReleaseSlugs, editionNeedsBase } from "./editionInstalled";
 import { toEditionListing } from "./editionListing";
+import { editionPayloadSchema } from "./editionPayload";
+import { downloadSize } from "./downloadSize";
 describe("edition browse listing", () => {
+ it("uses an installer archive size independently of the base game", () => {
+   const parsed = editionPayloadSchema.shape.installConfig.parse({
+     playbound_installer: { kind: "direct-zip", url: "https://example.org/game.zip", sizeMB: 125000 }
+   });
+   const installConfig = { playbound_installer: { sizeMB: parsed.playbound_installer?.sizeMB } };
+   const [row] = toEditionListing(game, [{ ...edition, installMethod: "playbound_installer", installConfig }]);
+   expect(downloadSize(row.sizeMB)).toBe("125 GB");
+ });
  const game = games[0];
  const edition: Edition = {id:"fixture",gameSlug:game.slug,shortDescription:"",description:"",type:"community",sortOrder:1,isDefault:false,links:{},aliases:[],languages:[],patchNotes:[],faq:[],verified:false,verificationLevel:"playbound_verified",slug:"community",name:"Community Build",status:"active",visibility:"public",virtual:false,branding:{heroImage:"/edition.jpg",screenshots:[],videos:[]},platforms:["Linux"],features:["Co-op"],tags:[],installMethod:"official_download",installConfig:{official_download:{sizeMB:123}}};
  it("distinguishes the original from other installs", () => {

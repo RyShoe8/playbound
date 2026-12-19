@@ -132,7 +132,7 @@ export async function GET(req: Request) {
             edition.branding.heroImage ?? game.coverImage ?? null,
             origin
           ),
-          sizeMB: edition.installConfig.official_download?.sizeMB ?? game.sizeMB,
+          sizeMB: edition.installConfig.playbound_installer?.sizeMB ?? edition.installConfig.official_download?.sizeMB ?? game.sizeMB,
 
           installMethod: edition.installMethod,
           // The recipe the launcher's existing install engine understands.

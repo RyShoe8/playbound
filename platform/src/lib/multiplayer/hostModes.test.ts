@@ -46,7 +46,7 @@ import {
 } from "./hostModes";
 import { lanPayloadFromDoc } from "@/lib/virtualLan/provision";
 
-it.each(["the-ur-quan-masters","star-wars-empire-at-war-gold-pack","descent","widelands","swat-4-gold-edition","star-wars-jedi-knight-jedi-academy","unreal-tournament","supreme-commander-gold-edition","seven-kingdoms-ancient-adversaries","s-t-a-l-k-e-r-clear-sky"])("keeps %s native until LAN is selected", slug => {
+it.each(["heavy-gear-ii","the-ur-quan-masters","star-wars-empire-at-war-gold-pack","descent","widelands","swat-4-gold-edition","star-wars-jedi-knight-jedi-academy","unreal-tournament","supreme-commander-gold-edition","seven-kingdoms-ancient-adversaries","s-t-a-l-k-e-r-clear-sky"])("keeps %s native until LAN is selected", slug => {
   expect(defaultHostMode(slug)).toBeNull();
   expect(hostModeOptions(slug).filter(x => x.available).map(x => x.mode)).toEqual(["native", "self"]);
   expect(lanPayloadFromDoc(slug, null).enabled).toBe(false);

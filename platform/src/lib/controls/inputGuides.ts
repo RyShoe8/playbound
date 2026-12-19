@@ -11,6 +11,50 @@ type Guide = {
 // Recommendations are PlayBound assignments, never publisher defaults or hardware tests.
 // PC action names follow the respective game's catalog controls and the launcher config writers.
 export const inputGuides: Readonly<Record<string, Guide>> = {
+  "heavy-gear-ii": {
+    mode: "setup",
+    sourceUrl: "https://studiographene.dev/hg2-redux-release-notes",
+    notes: "Redux V1.01 adds native gamepad input. In Game Options open Control Config, then Controller. Assign the two sticks separately and check the button modifiers before saving.",
+    bindings: [
+      { action: "Move and steer", input: "Left stick" },
+      { action: "Aim", input: "Right stick" },
+      { action: "Fire weapon", input: "RT" },
+      { action: "Cycle weapon", input: "RB" },
+      { action: "Nearest enemy", input: "LB" },
+      { action: "Toggle wheels", input: "A" },
+      { action: "Full stop", input: "B" },
+      { action: "Jump", input: "X" },
+      { action: "Toggle radar", input: "Y" },
+    ],
+  },
+  "heavy-gear": {
+    mode: "manual",
+    sourceUrl: "https://studiographene.dev/heavy-gear-downloads",
+    notes: "HG1 Redux V1. Map each direction separately. Practice stopping before you switch to skating.",
+    bindings: [
+      { action: "Steer", input: "Left stick → arrows" },
+      { action: "Torso left / right", input: "LB / RB → comma / period" },
+      { action: "Stop / full throttle", input: "B / Y → 1 / 0" },
+      { action: "Skate", input: "A → W" },
+      { action: "Fire", input: "RT → Space" },
+      { action: "Nearest enemy", input: "X → E" },
+      { action: "Camera", input: "D-pad up → C" },
+      { action: "Mission menu", input: "Menu → Esc" },
+    ],
+  },
+  "mechwarrior-3": {
+    mode: "manual",
+    sourceUrl: "https://www.mogelpower.de/keycards/Mechwarrior_3_Keycard.pdf",
+    notes: "Original PC version only. Leave the number row available for fine throttle control. UnMech3 uses its own controls.",
+    bindings: [
+      { action: "Steer", input: "Left stick → arrows" },
+      { action: "Twist torso", input: "LB / RB → comma / period" },
+      { action: "Target", input: "X → Q" },
+      { action: "Zoom", input: "LT → Numpad 0" },
+      { action: "Flush coolant", input: "Y → F" },
+      { action: "Toggle power", input: "D-pad down → S" },
+    ],
+  },
   "albion-online": {
     mode: "setup",
     notes: "Choose the gamepad interface before leaving town. Test target selection on a resource node, then on a creature. Keep a keyboard nearby for chat.",

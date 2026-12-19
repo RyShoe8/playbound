@@ -100,6 +100,7 @@ const installConfigSchema = z
     itch: z.object({ pageUrl: optionalUrl }).optional(),
     playbound_installer: z
       .object({
+        sizeMB: z.number().min(0).max(1_000_000).optional(),
         bundledModSlugs: z.array(z.string().trim().max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).max(100).optional(),
         kind: z.string().trim().max(50).optional(),
         repo: z.string().trim().max(200).nullish(),

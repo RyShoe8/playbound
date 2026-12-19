@@ -1655,6 +1655,14 @@ function InstallMethodFields({
             value={config.playbound_installer?.url ?? ""}
             onChange={(v) => patchConfig("playbound_installer", { url: v })}
           />
+          <div>
+            <label className={label}>Download size (MB)</label>
+            <SizeInput
+              value={config.playbound_installer?.sizeMB}
+              onChange={(v) => patchConfig("playbound_installer", { sizeMB: v })}
+              className={field}
+            />
+          </div>
           {/*
             Not cosmetic. The launcher names the download from the URL, and an
             endpoint like /download/file/736 has no extension — so it falls back

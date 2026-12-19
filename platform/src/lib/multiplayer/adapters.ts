@@ -169,6 +169,8 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "swat-4-gold-edition": ["SWAT 4 Gold Edition","Agree on SWAT 4 or The Stetchkov Syndicate and match game versions and mods.","Share the reachable server address privately. Choose Join Game, then Direct IP, and enter the address."],
   "the-ur-quan-masters": ["The Ur-Quan Masters","Use matching netplay builds. In Super Melee, make the remote side a network player.","One player waits for an incoming connection. The other enters the agreed host and port, then selects Connect to remote host."],
   "ultimate-chicken-horse": ["Ultimate Chicken Horse","Host an online lobby and share the invitation code privately.","Use the code to join the same lobby before choosing a level."],
+  "heavy-gear": ["Heavy Gear", "Start the same HG1 Redux release and create a pilot. Use LAN on a shared local network or open the Internet browser.", "Agree on a server and map before joining. If the public list is empty, arrange a local LAN game."],
+  "heavy-gear-ii": ["Heavy Gear II", "Match HG2 Redux versions and active mods. Choose the same multiplayer service and agree on a room name.", "Have one pilot create the match and the others join it. Co-op allows five pilots total, Duelist two."],
   "mechwarrior-3": ["MechWarrior 3","Make sure everyone selects the same edition. UnMech3 and the original PC release are separate clients.","Open Multiplayer and agree on a match with your party."],
   "unmech3": ["UnMech3","Update UnMech3 on every PC and finish importing the required original MechWarrior 3 assets.","Open multiplayer and agree on the same available match and map. Check that everyone has connected before starting."],
   "unreal-tournament": ["Unreal Tournament","Agree on a game version and share the server address with the party.","Use Open Location in the original Unreal Tournament client to enter the address."],
@@ -194,6 +196,11 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
 
 // Only clients with direct addressing. NetBird cannot forward LAN broadcasts.
 const optionalLan = new Map<string, string[]>([
+  ["heavy-gear-ii", [
+    "Match Redux versions and mods, then connect every PC to PlayBound Connect. The host opens HG2 Redux Server Launcher.exe and selects the reachable NetBird IPv4 interface and UDP 23157.",
+    "Start Server and wait for Online. With the game closed, share bootserv.txt from Client Files privately. Each guest backs up Game/bootserv.txt and replaces it with that file.",
+    "Keep the service running. Launch HG2 Redux, create a multiplayer match and join the same room. Restore the original bootstrap file after the session."
+  ]],
   ["among-us", [
     "Everyone: use the same game version and wait for PlayBound Connect before opening Local.",
     "Host: in Local, choose Create Game and stay in the lobby.",

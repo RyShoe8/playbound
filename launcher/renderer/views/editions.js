@@ -1,3 +1,4 @@
+import { downloadSize } from "../downloadSize.mjs";
 import { api, state, views, escapeHtml } from "../shared.js";
 import { renderGamesView } from "./games.js";
 
@@ -19,7 +20,7 @@ export function editionBrowseEntries(editions = [], catalog = []) {
       multiplayer: (ed.features || []).some(f => /multiplayer|co.op/i.test(f)),
       isMultiplayer: (ed.features || []).some(f => /multiplayer|co.op/i.test(f)),
       browserPlayable: ed.installMethod === "browser",
-      approxSize: ed.sizeMB ? ed.sizeMB + " MB" : "",
+      approxSize: downloadSize(ed.sizeMB),
     };
   });
 }

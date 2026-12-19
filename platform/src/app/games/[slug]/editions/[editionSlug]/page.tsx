@@ -1,3 +1,4 @@
+import { downloadSize } from "@/lib/downloadSize";
 import { verifiedVideos } from "@/lib/videoMetadata";
 import { GameActivity } from "@/components/GameActivity";
 import { CompletionTimes } from "@/components/CompletionTimes";
@@ -619,11 +620,9 @@ function OverviewTab({
   communityLinks: { href: string; label: string; icon: typeof Globe }[];
   siblings: Edition[];
 }) {
-  const sizeMB = edition.installConfig?.official_download?.sizeMB || game.sizeMB;
-  const sizeText = sizeMB
-    ? sizeMB >= 1000
-      ? `~${(sizeMB / 1000).toFixed(1)} GB`
-      : `~${sizeMB} MB`
+  const size = downloadSize(edition.installConfig?.playbound_installer?.sizeMB ?? edition.installConfig?.official_download?.sizeMB ?? game.sizeMB);
+  const sizeText = size
+    ? `~${size}`
     : "—";
 
   return (

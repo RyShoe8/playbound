@@ -1,3 +1,4 @@
+import { downloadSize } from "../downloadSize.mjs";
 import { bindPackSwitch } from "../packSwitch.js";
 import {uniqueServers,serverInfo} from "./serverTools.js";
 import { mountGameActivity } from "../gameActivity.js";
@@ -2776,11 +2777,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     )
     .join("");
 
-  const sizeText = edition.sizeMB
-    ? edition.sizeMB >= 1000
-      ? `~${(edition.sizeMB / 1000).toFixed(1)} GB`
-      : `~${edition.sizeMB} MB`
-    : gameDetail?.approxSize || "—";
+  const size = downloadSize(edition.sizeMB || gameDetail?.approxSize);
+  const sizeText = size ? "~" + size : "—";
 
   const featureItems = (edition.features || [])
     .map(

@@ -173,6 +173,8 @@ export interface EditionInstallConfig {
    * to supply directly.
    */
   playbound_installer?: {
+    /** Archive download size, separate from the parent game. */
+    sizeMB?: number;
     /** Curated mods shipped together, excluding prerequisites and loaders. */
     bundledModSlugs?: string[];
     kind?: string;

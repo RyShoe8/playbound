@@ -1,3 +1,4 @@
+import { downloadSize } from "./downloadSize";
 import type { Edition, InstallMethod } from "@/lib/editionTypes";
 import { INSTALL_METHOD_LABELS } from "@/lib/editionTypes";
 
@@ -123,7 +124,7 @@ const RESOLVERS: Record<InstallMethod, Resolver> = {
     const cfg = edition.installConfig.official_download;
     const href = cfg?.url || edition.links.website;
     if (!href) return unavailable(edition, "No download URL configured for this edition yet.");
-    const size = cfg?.sizeMB ? `${cfg.sizeMB >= 1024 ? (cfg.sizeMB / 1024).toFixed(1) + " GB" : cfg.sizeMB + " MB"}` : null;
+    const size = downloadSize(cfg?.sizeMB) || null;
     return {
       kind: "link",
       label: "Download",

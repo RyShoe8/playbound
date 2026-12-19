@@ -45,9 +45,7 @@ import { formatEditionChipName } from "@/lib/data/editionChips";
 import { useEditionChips } from "@/components/EditionChipsProvider";
 import { GameDownloadChoiceModal } from "@/components/GameDownloadChoiceModal";
 
-function sizeLabel(sizeMB: number) {
-  return sizeMB >= 1000 ? `${(sizeMB / 1000).toFixed(1)} GB` : `${sizeMB} MB`;
-}
+import { downloadSize as sizeLabel } from "@/lib/downloadSize";
 
 const ctaSizes = {
   sm: "h-8 px-3 text-xs",
