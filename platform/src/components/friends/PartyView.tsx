@@ -437,7 +437,7 @@ export function PartyView({
     <div className="party-lobby rounded-xl border border-border bg-card overflow-hidden">
       {party.importedSlug && party.status !== "ended" && <a className="inline-flex rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground" href={`playbound://play/${encodeURIComponent(party.importedSlug)}`}>Launch my installed copy</a>}
       <div className="pb-ready">
-        {catalogGame?.coverImage&&<img alt="" src={catalogGame.coverImage}/>}
+        {catalogGame?.coverImage&&<img alt={(party.gameTitle || "Party game") + " cover art"} src={catalogGame.coverImage}/>}
         <div><small>Party lobby</small><strong>{party.gameTitle||"Choose a game"}</strong></div>
         <div className="ml-auto"><strong>{party.members.filter(m=>m.ready).length} of {party.members.length} ready</strong>
         <progress aria-label="Players ready" value={party.members.filter(m=>m.ready).length} max={party.members.length||1}/></div>

@@ -26,6 +26,9 @@ test("Control Center, startup preferences and TV library",async()=>{
     await panel.getByText("Enter TV Mode").click();
     await expect(page.locator("body")).toHaveClass(/xp-tv/);
     await expect(page.locator("#view-library")).toBeVisible();
+    // Electron dispatches the modal close event asynchronously. Wait for the old
+    // panel to be removed before toggling F9 or checking the new controls.
+    await expect(panel).toHaveCount(0);
     await page.keyboard.press("F9");
     await expect(panel.getByLabel("Speed limit")).toHaveValue("5");
     await expect(panel.getByLabel("Automatic game updates")).toHaveValue("night");
@@ -33,6 +36,7 @@ test("Control Center, startup preferences and TV library",async()=>{
     await panel.getByRole("button",{name:"A",exact:true}).click();
     await expect(panel.locator("output")).toHaveText("A");
     await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
     await page.keyboard.press("F10");
     await expect(page.locator("body")).not.toHaveClass(/xp-tv/);
     await page.keyboard.press("F9");

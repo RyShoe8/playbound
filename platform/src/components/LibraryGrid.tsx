@@ -1193,7 +1193,7 @@ export function LibraryGrid({
                 {party&&!inParty&&editions.length<2&&<button onClick={e=>{origin.current=e.currentTarget.closest(".pb-cell")!.querySelector("button");setQuickParty(true);selectGame(slug);requestAnimationFrame(()=>top.current?.focus());}}>Party</button>}
               </div>}
               {current&&<>
-                {(game?.screenshots?.[0]||game?.coverImage||entry?.coverImage)&&<img className="pb-backdrop" src={game?.screenshots?.[0]||game?.coverImage||entry?.coverImage||undefined} alt=""/>}
+                {(game?.screenshots?.[0]||game?.coverImage||entry?.coverImage)&&<img className="pb-backdrop" src={game?.screenshots?.[0]||game?.coverImage||entry?.coverImage||undefined} alt={title + (game?.screenshots?.[0] ? " gameplay screenshot" : " cover art")}/>}
                 <div className="pb-hubbar">
                   <button ref={top} onClick={closeGame}>← Library</button>
                   <button aria-pressed={!!mark?.star} onClick={()=>saveMark(slug,{star:!mark?.star})}>{mark?.star?"★":"☆"} Favorite</button>
