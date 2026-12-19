@@ -25,17 +25,19 @@ test("imports a large external Steam library, filters all games and undoes witho
     await expect(page.getByRole("heading",{name:"Good to see you, Smoke User."})).toBeVisible();
     await page.locator('[data-view="library"]').first().click();
     await page.locator("#sidebar").getByRole("button", {name:"Owned", exact:true}).click();
-    // Owned keeps the Installed layout; store imports open from the header button.
+    const addGames = page.locator(".pb-add-menu summary");
     await expect(page.getByRole("button",{name:"Find installed games"})).toBeHidden();
     await expect(page.locator("#library-owned")).toBeHidden();
-    await page.getByRole("button",{name:"Import store libraries"}).click();
+    await addGames.click();
+    await page.locator(".pb-add-menu").getByRole("button",{name:"Import store libraries"}).click();
     await expect(page.locator("#library-owned summary")).toHaveText("Import store libraries");
     await expect(page.locator("#library-owned")).toContainText("Sync libraries on this device");
     await page.locator("#sidebar").getByRole("button", {name:"Installed", exact:true}).click();
     await expect(page.locator("#library-owned")).toBeHidden();
     await expect(page.getByRole("button",{name:"Import store libraries"})).toBeHidden();
     await expect(page.locator("#library-order")).toHaveCount(0);
-    await page.getByRole("button",{name:"Find installed games"}).click();
+    await addGames.click();
+    await page.locator(".pb-add-menu").getByRole("button",{name:"Find installed games"}).click();
     await page.getByRole("button",{name:"Add all 125 games"}).click();
     await expect(page.locator("#library-list .library-game-block")).toHaveCount(125);
     await expect(page.locator("#library-count")).toHaveText("125 games · 0 editions · 0 mods installed here");
@@ -62,7 +64,8 @@ test("imports a large external Steam library, filters all games and undoes witho
     await expect(page.locator("#global-search-input")).toHaveAccessibleName("Search all of PlayBound");
     await expect(page.locator("#library-genre option").first()).toHaveText("All genres (125)");
     await expect(page.locator("#library-list")).toContainText("Fixture 125");
-    await page.getByRole("button",{name:"Find installed games"}).click();
+    await addGames.click();
+    await page.locator(".pb-add-menu").getByRole("button",{name:"Find installed games"}).click();
     await expect(page.locator(".library-scan-pick")).toHaveCount(0);
     await page.getByRole("button",{name:"Undo last import"}).click();
     await expect(page.locator("#library-list")).toContainText("No games yet");
