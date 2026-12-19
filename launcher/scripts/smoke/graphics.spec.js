@@ -14,6 +14,7 @@ test('graphics control explains the wrapper and saves both choices', async ({}, 
     app = await _electron.launch({ args, env });
     const page = await app.firstWindow();
     await page.setViewportSize({ width: 1000, height: 800 });
+    await expect(page.getByRole('heading', { name: 'Good to see you, Smoke User.' })).toBeVisible();
     await page.locator('#sidebar [data-view="games"]').click();
     await page.locator('#view-games .card-title-text').filter({ hasText: 'Smoke Fixture Game' }).first().click();
     const panel = page.locator('#detail-graphics');
