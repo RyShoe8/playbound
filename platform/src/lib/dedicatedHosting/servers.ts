@@ -318,6 +318,12 @@ export async function launchRoom(server: {
   }
   const privateGame = server.privateRuntime;
   const expectedRuntime = privateRuntimeFor(server.profileKey);
+  if ((server.gameSlug === "renegade-x" || recipeSlug === "renegade-x" || expectedRuntime === "renegade-x") &&
+      (recipeSlug !== "renegade-x" || server.gameSlug !== recipeSlug || privateGame !== recipeSlug ||
+       server.profileKey !== "renegade-x:base" || server.mod || server.allocatedSlots > 8 ||
+       (server.editionSlug && !["base", "official"].includes(server.editionSlug)))) {
+    return { status: "failed" as const, error: "Select the base Renegade X server with up to eight players." };
+  }
   if (recipeSlug === "unfortunate-spacemen" && (privateGame !== recipeSlug || server.gameSlug !== recipeSlug || server.mod ||
       (server.editionSlug && !["base","official"].includes(server.editionSlug)))) {
     return {status:"failed" as const,error:"Select the base Unfortunate Spacemen server and save its own Steam token."};
@@ -332,6 +338,7 @@ export async function launchRoom(server: {
   }
   // RVGL's host client owns the lobby limit. The isolated runtime accepts no
   // unverified settings; purchased slots still set its resource envelope.
+  if (recipeSlug === "renegade-x") settings.map = "CNC-Canyon";
   if (recipeSlug !== "re-volt-rvgl") settings.maxPlayers = server.allocatedSlots;
   let resourceLimits;
   try { resourceLimits = await customerRuntimeAllocation(server, recipeSlug); }

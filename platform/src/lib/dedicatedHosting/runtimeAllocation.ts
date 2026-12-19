@@ -3,7 +3,7 @@ import { getTier } from "./tier";
 import { unitEnvelope } from "./resourceEnvelope";
 import type { CustomerResourceLimits } from "@/lib/gameHost/client";
 
-const SCOPED_RECIPES = new Set(["unfortunate-spacemen","arma-3","tf2-classified","alien-swarm-reactive-drop","ddnet","openrct2","aneurism-iv", "openspades", "unreal-tournament", "fistful-of-frags", "no-more-room-in-hell", "star-wars-jedi-knight-ii", "teeworlds", "bzflag", "hedgewars", "openttd", "luanti", "re-volt-rvgl", "arma-cold-war-assault-remastered"]);
+const SCOPED_RECIPES = new Set(["renegade-x","unfortunate-spacemen","arma-3","tf2-classified","alien-swarm-reactive-drop","ddnet","openrct2","aneurism-iv", "openspades", "unreal-tournament", "fistful-of-frags", "no-more-room-in-hell", "star-wars-jedi-knight-ii", "teeworlds", "bzflag", "hedgewars", "openttd", "luanti", "re-volt-rvgl", "arma-cold-war-assault-remastered"]);
 
 /** Use the same plan envelope inventory reserves, never customer-editable settings. */
 export async function customerRuntimeAllocation(server: { dedicatedSubscriptionId?: unknown; allocatedSlots: number }, recipe: string): Promise<CustomerResourceLimits | undefined> {
@@ -16,6 +16,10 @@ export async function customerRuntimeAllocation(server: { dedicatedSubscriptionI
   const cpuMillis = Math.ceil(envelope.cpuCores * 1000);
   const memoryMiB = Math.ceil(envelope.ramBytes / 1024 ** 2);
   if (!Number.isInteger(cpuMillis) || cpuMillis < 250 || cpuMillis > 6000 || !Number.isInteger(memoryMiB) || memoryMiB < 256 || memoryMiB > 8192) throw new Error("Server allocation exceeds supported limits: 0.25–6 CPU cores and 256–8192 MiB RAM");
+  if (recipe === "renegade-x") {
+    if (tier.resourceClass.key !== "rooms_extreme" || cpuMillis < 2000 || memoryMiB < 8192) throw new Error("Renegade X needs an Extreme room with 2 CPU cores and 8192 MiB");
+    return { cpuMillis: 2000, memoryMiB: 8192 };
+  }
   if (recipe === "arma-3") {
     if (cpuMillis < 2000 || memoryMiB < 4096) throw new Error("Arma 3 needs 2 CPU cores and 4096 MiB per room");
     return { cpuMillis: 2000, memoryMiB: 4096 };

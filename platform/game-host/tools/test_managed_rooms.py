@@ -24,6 +24,13 @@ class ManagedRooms(unittest.TestCase):
                     if game in room['PASSWORDS']:
                         self.assertRaises(ValueError,room['launch'],game,last,c,root,work)
                     continue
+                if game=='renegade-x':
+                    c.update(map='CNC-Canyon')
+                    self.assertTrue(room['encode'](game,last,c))
+                    self.assertRaises(ValueError,room['encode'],game,port+1,c)
+                    self.assertRaises(ValueError,room['encode'],game,port,{**c,'map':'CNC-Canyon?exec'})
+                    self.assertRaises(ValueError,room['encode'],game,port,{**c,'maxPlayers':9})
+                    continue
                 if game=='unfortunate-spacemen':
                     from unittest.mock import patch
                     c.update(map='default')

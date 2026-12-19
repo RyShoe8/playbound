@@ -209,7 +209,13 @@ def private_overlay(assets, changes, dest):
     with TemporaryDirectory(dir=dest.parent) as temp:
         overlay = Path(temp) / "room"
         overlay.mkdir(mode=0o700)
+        (overlay / "Shaders/WorkingDirectory").mkdir(parents=True)
         for name in sorted(assets):
+            if name.startswith("Engine/Shaders/"):
+                target = overlay / name.removeprefix("Engine/")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(assets[name].read_bytes())
+                continue
             if name == "UDKGame/Cloud/CloudStorage.ini":
                 (overlay / "UDKGame/Cloud").mkdir(parents=True)
                 (overlay / name).write_bytes(assets[name].read_bytes())
@@ -230,6 +236,12 @@ def renegade_mounts(master, room):
     if master.resolve() != master or room.resolve() != room or room == master or master in room.parents or room in master.parents:
         raise ValueError("Expected separate absolute installation and room paths")
     args = []
+    # The compiler creates WorkerInputOnly.in under Engine/Shaders.
+    # Mount the source read-only and give each room its own scratch tree.
+    shaders = room / "shader-work"
+    shaders.mkdir(mode=0o700, exist_ok=True)
+    if shaders.resolve() != shaders or shaders.stat().st_mode & 0o077:
+        raise ValueError("Unsafe shader workspace")
     for relative in ("Binaries", "Engine", "UDKGame/CookedPC", "UDKGame/Localization",
                      "UDKGame/Movies", "UDKGame/Splash"):
         src = master / relative
@@ -238,6 +250,17 @@ def renegade_mounts(master, room):
         if src.resolve() != src or not src.is_dir():
             raise ValueError("Missing read-only package directory: " + relative)
         args += ["--ro-bind", str(src), "/game/" + relative]
+    source = room / "Shaders"
+    if source.resolve() != source or not (source / "WorkingDirectory").is_dir():
+        raise ValueError("Missing private shader tree")
+    args += ["--ro-bind", str(source), "/game/Engine/Shaders",
+             "--bind", str(shaders), "/game/Engine/Shaders/WorkingDirectory"]
+    for toc in ("PCTOC.txt", "PCTOC_CHN.txt", "PCTOC_JPN.txt", "PCTOC_KOR.txt"):
+        file = master / "UDKGame" / toc
+        if file.exists():
+            if not file.is_file() or file.resolve() != file:
+                raise ValueError("Unexpected table of contents")
+            args += ["--ro-bind", str(file), "/game/UDKGame/" + toc]
     for name in ("Config", "Logs", "Cloud"):
         path = room / "UDKGame" / name
         if path.resolve() != path or not path.is_dir():
@@ -254,6 +277,7 @@ def check_mounts(master, room):
                     "--chdir", "/game", "/usr/bin/sh", "-ec",
                     "test -s Binaries/Win64/UDK.exe; test ! -w Binaries/Win64/UDK.exe; "
                     "test -s UDKGame/CookedPC/Maps/RenX/CNC-Canyon.udk; test ! -w UDKGame/CookedPC; "
+                    "test ! -w Engine/Shaders; test -w Engine/Shaders/WorkingDirectory; "
                     "test -w UDKGame/Config/DefaultGame.ini; echo checked > UDKGame/Logs/probe"],
                    check=True, timeout=10)
     if (room / "UDKGame/Logs/probe").read_text().strip() != "checked":

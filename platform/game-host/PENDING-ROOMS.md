@@ -16,7 +16,7 @@ The command checks every file, prepares a private CNC-Canyon configuration, then
 
     python3 -EBs check_renegade_wine.py "$RX_STAGE"
 
-This initializes two temporary Wine prefixes, checks display authentication and reopens the first prefix to check registry, logs and configuration. No game code runs. Customer hosting still needs runtime supervision, network leases, startup and recovery checks. The previous Wine attempt exhausted 4.8 GiB. Never infer live memory from the downloader or shell check.
+This initializes two temporary Wine prefixes, checks display authentication and reopens the first prefix to check registry, logs and configuration. No game code runs. Extreme rentals use the isolated customer bootstrap on CNC-Canyon with up to eight players. Reserve 2 cores and 8 GiB per room. A private boot peaked at 5.3 GiB. Public joins and production recovery remain unverified. Never infer live memory from the downloader or shell check.
 
 ## Monster Hunter Frontier
 

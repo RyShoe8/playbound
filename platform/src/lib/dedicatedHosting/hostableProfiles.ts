@@ -48,7 +48,7 @@ export function readyPublishedHostableCatalog(
   const eligibleGames = games.filter((game) => !isNonDedicatedCatalogGame(game.slug, game.title) && normalizeStatus(game) === "published" && (readySlugs.has(game.slug) || editions.some(e => e.gameSlug === game.slug && readySlugs.has(rentalTrial(game.slug, e.slug)?.slug || getPartyHostableGame(game.slug, e.slug)?.slug || ""))));
   const allowed = new Set(eligibleGames.map((game) => game.slug));
   const storedKeys = new Set(stored.map((profile) => profile.key));
-  const eligibleEditions = editions.filter((edition) => allowed.has(edition.gameSlug) && (!trialFor(edition.gameSlug, edition.slug) || rentalTrial(edition.gameSlug, edition.slug)) &&
+  const eligibleEditions = editions.filter((edition) => edition.gameSlug !== "renegade-x" && allowed.has(edition.gameSlug) && (!trialFor(edition.gameSlug, edition.slug) || rentalTrial(edition.gameSlug, edition.slug)) &&
     readySlugs.has(rentalTrial(edition.gameSlug, edition.slug)?.slug || getPartyHostableGame(edition.gameSlug, edition.slug)?.slug || edition.gameSlug) &&
     (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced", "star-wars-jedi-knight-ii"].includes(edition.gameSlug) || Boolean(getPartyHostableGame(edition.gameSlug, edition.slug))) &&
     !edition.isDefault && edition.slug !== "official" && edition.slug !== "base" &&
@@ -68,6 +68,7 @@ export function hostableProfileStubs(stored: StoredProfileRef[], editions: Editi
   const slugs = catalogSlugs;
   const stubs: ProfileStub[] = [];
   const add = (gameSlug: string, editionSlug: string | null) => {
+    if (gameSlug === "renegade-x" && editionSlug) return;
     const key = `${gameSlug}:${editionSlug || "base"}`;
     if (storedKeys.has(key) || storedPairs.has(`${gameSlug}:${editionSlug || ""}`)) return;
     storedKeys.add(key);

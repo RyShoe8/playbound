@@ -25,6 +25,7 @@ export const DEFAULT_COMMUNITY_SERVER_ENVELOPE: ResourceEnvelope = {
 };
 
 const HEAVY_GAME_ENVELOPES: Record<string, ResourceEnvelope> = {
+  "renegade-x": { cpuCores: 2, ramBytes: 8192 * 1024 * 1024 },
   "arma-3": { cpuCores: 2, ramBytes: 4096 * 1024 * 1024 },
   // Live-test reservation, including the observed Unity startup peak and headroom.
   "aneurism-iv": { cpuCores: 3, ramBytes: 2048 * 1024 * 1024 },
@@ -39,6 +40,7 @@ const HEAVY_GAME_ENVELOPES: Record<string, ResourceEnvelope> = {
 export const PLAYER_LIMIT_RECIPES = new Set([
   "rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded",
   "valheim",
+  "renegade-x",
   "arma-3",
   "arma-cold-war-assault-remastered",
   "aneurism-iv",

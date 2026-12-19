@@ -85,10 +85,10 @@ class Preparation(unittest.TestCase):
                 (master / folder).mkdir(parents=True)
             (dest / "UDKGame/Cloud").mkdir()
             mounts = rooms.renegade_mounts(master, dest)
-            self.assertEqual(mounts.count("--ro-bind"), 6)
-            self.assertEqual(mounts.count("--bind"), 3)
+            self.assertEqual(mounts.count("--ro-bind"), 7)
+            self.assertEqual(mounts.count("--bind"), 4)
             (master / "UDKGame/Movies").rmdir()
-            self.assertEqual(rooms.renegade_mounts(master, dest).count("--ro-bind"), 5)
+            self.assertEqual(rooms.renegade_mounts(master, dest).count("--ro-bind"), 6)
             with self.assertRaises(ValueError):
                 rooms.renegade_mounts(master, master / "write")
             self.assertIn(b"MaxPlayers=64", game.read_bytes())

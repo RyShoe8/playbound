@@ -1,5 +1,6 @@
 // Only assigned on creation. Existing worlds keep their recorded runtime.
 export const privateRuntimes = {
+  "renegade-x:base": "renegade-x",
   "unfortunate-spacemen:base": "unfortunate-spacemen",
   "aneurism-iv:base": "aneurism-iv",
   "rust:base": "rust",

@@ -16,6 +16,7 @@ WORLDS = ("rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld"
 PASSWORDS = ('valheim',"7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
 DDNET_MAPS = ["Tutorial","LearnToPlay","dm1","Tsunami","coverage","ctf1","ctf2","ctf3","ctf4","ctf5","ctf6","ctf7","dm2","dm6","dm7","dm8","dm9"]
 LIMITS = {
+    'renegade-x': (28500,28506,3,8),
     'unfortunate-spacemen': (28490,28498,2,16),
     'alien-swarm-reactive-drop': (28480,28489,1,8),
     'tf2-classified': (28470,28479,1,32),
@@ -146,6 +147,8 @@ def encode(game, port, config):
             raise ValueError('Missing private console credential')
         if type(config['mp_timelimit']) is not int or not 0<=config['mp_timelimit']<=600:
             raise ValueError('Invalid time limit')
+    elif game=='renegade-x':
+        maps=('CNC-Canyon',)
     elif game=='ddnet':
         maps=DDNET_MAPS
     elif game in ('openrct2','unfortunate-spacemen'):
@@ -340,6 +343,9 @@ def launch(game,port,c,root,work,server=Path("/server")):
     name,level,slots=c['name'],c['map'],c['maxPlayers']
     env={'LANG':'C.UTF-8','PATH':'/usr/bin:/bin','HOME':'/server'}
     rules = c.get('rules',{})
+    if game=='renegade-x':
+        import runpy
+        return runpy.run_path('/rx-start.py')['start'](root, work, port, c)
     if game=='unfortunate-spacemen':
         import subprocess,time
         uid=os.getuid()

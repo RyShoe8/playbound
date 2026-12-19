@@ -30,11 +30,6 @@ export const PENDING_DEDICATED_GAMES = [
     requirement: "No matching server runtime staged. Verify the Shadow of Chornobyl game data, patch and multiplayer connection. Existing LAN parties use a player host.",
   },
   {
-    gameSlug: "renegade-x",
-    title: "Renegade X",
-    requirement: "Patch 18038 passed offline checks for 40 stock maps, private Wine and Mono setup and remote console settings. The last startup exhausted 4.8 GiB. Confirm commercial hosting terms, connect the managed runtime and verify startup and recovery.",
-  },
-  {
     gameSlug: "risk-of-rain-2",
     title: "Risk of Rain 2",
     requirement: "Steam app 1180760 build 20243729 has an empty public Windows depot (1180761). Verify a usable server executable before testing joins.",
@@ -58,6 +53,7 @@ export function isPendingDedicatedGame(gameSlug: string): boolean {
 }
 
 export function isPendingDedicatedProfile(profileKey: string): boolean {
+  if (profileKey.startsWith("renegade-x:")) return profileKey !== "renegade-x:base";
   if (profileKey.startsWith("arma-3:")) return profileKey !== "arma-3:base";
   if (trialByProfile.has(profileKey)) return !enrolledRentalKeys.includes(profileKey);
   return isPendingDedicatedGame(profileKey.split(":", 1)[0]);

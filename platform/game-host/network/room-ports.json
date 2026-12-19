@@ -5,6 +5,7 @@
   "tf2-classified": {"first": 28470, "last": 28479, "stride": 1, "public": ["udp"], "limits": {"udp": "source"}},
   "arma-3": {"first":2402,"last":2425,"stride":6,"public":["udp","udp+1","udp+2","udp+3","udp+4"],"limits":{"udp":"initial","udp+1":"query","udp+2":"initial","udp+3":"initial","udp+4":"initial"}},
   "alien-swarm-reactive-drop": {"first": 28480, "last": 28489, "stride": 1, "public": ["udp"], "limits": {"udp": "source"}},
+  "renegade-x": {"first":28500,"last":28508,"stride":3,"public":["udp"],"limits":{"udp":"initial"}},
   "unfortunate-spacemen": {"first": 28490, "last": 28499, "stride": 2, "public": ["udp+1"], "limits": {"udp+1": "query"}},
   "ddnet": {"first":28460,"last":28469,"stride":1,"public":["udp"],"limits":{"udp":"busy"}},
   "openrct2": {"first":11753,"last":11762,"stride":1,"public":["tcp"],"limits":{"tcp":"connect"}},
