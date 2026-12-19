@@ -1,4 +1,5 @@
 [
+  { "hostname": "totemarts.games", "pathname": "/games/firestorm/press/**" },
   {
     "hostname": "poolsim.com",
     "pathname": "/help-guide/cuesim/table.webp"

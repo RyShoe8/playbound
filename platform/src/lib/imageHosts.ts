@@ -45,7 +45,7 @@ export const OPTIMIZED_IMAGE_HOSTS: readonly string[] = [
   ...catalogImagePaths.map(rule => rule.hostname),
 ];
 
-// Only these seven CDN paths are approved. An unrelated GitHub image must
+// Only the listed CDN paths are approved. An unrelated GitHub image must
 // still bypass optimization, even when the hostname itself matches.
 function pathMatches(pattern: string, pathname: string): boolean {
   const parts = pattern.split("/");
