@@ -34,6 +34,17 @@ def queue(now):
         yield {'at':now-now%1800,'code':'NODE_PRESSURE'}
 
 
+def receiver_ready():
+    # Wait for the web rollout without submitting credentials to a missing route.
+    conn=http.client.HTTPSConnection('playbound.club',timeout=8)
+    try:
+        conn.request('HEAD','/api/cron/network-incidents')
+        response=conn.getresponse()
+        return response.status==204 and response.getheader('X-PlayBound-Receiver')=='network-v1'
+    finally:
+        conn.close()
+
+
 def send(batch):
     # Fixed HTTPS destination. Never follow a redirect with the agent credential.
     conn = http.client.HTTPSConnection('playbound.club', timeout=12)
@@ -67,8 +78,15 @@ def drain(now):
 
 if __name__=='__main__':
     delay=10
+    ready=False
     while True:
         try:
+            if not ready:
+                ready=receiver_ready()
+                if not ready:
+                    time.sleep(900)
+                    continue
+                print('Network incident receiver available',flush=True)
             drain(int(time.time()))
             delay=10
         except Exception as exc:

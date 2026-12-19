@@ -16,6 +16,10 @@ const batch=z.array(z.union([
   }).strict().refine(e=>e.kind==="node"?e.key===""&&e.game==="":!!e.key&&!!e.game),
 ])).min(1).max(32);
 
+export function HEAD(){
+  return new Response(null,{status:204,headers:{"Cache-Control":"no-store","X-PlayBound-Receiver":"network-v1"}});
+}
+
 export async function POST(req:Request){
   const secret=process.env.GAME_HOST_SECRET;
   const actual=Buffer.from(req.headers.get("authorization")||"");
