@@ -1,0 +1,25 @@
+[Unit]
+Description=PlayBound network incident delivery
+After=network-online.target playbound-protection.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/playbound-game-host.env
+ExecStart=/usr/bin/python3 -I -B /etc/playbound-network/dispatch.py
+Restart=always
+RestartSec=20
+UMask=0077
+StateDirectory=playbound-network-alerts
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+MemoryMax=64M
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

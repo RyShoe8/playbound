@@ -29,12 +29,22 @@ async function handle(req:Request,ctx:Context){
       return new Response(null,{status:403});
     const input=await req.json().catch(()=>null);
     if(input?.report===true){
-      const result=await NetworkPreference.updateOne({_id,lastReport:{$ne:Math.floor(Date.now()/900000)}},
-        {$set:{userId,serverId:id,lastReport:Math.floor(Date.now()/900000)}},{upsert:true})
+      const bucket=Math.floor(Date.now()/900000);
+      const result=await NetworkPreference.updateOne({_id,lastReport:{$ne:bucket}},
+        {$set:{userId,serverId:id,lastReport:bucket}},{upsert:true})
         .catch(e=>{if(e.code!==11000)throw e;return null;});
-      if(result)await saveEvent({event:"community_server_reconcile_failed",properties:{
+      if(result)try{
+        const report=await snapshot().catch(()=>null);
+        const traffic=report?customerTraffic(report,id,Date.now()/1000):null;
+        await saveEvent({event:"community_server_reconcile_failed",properties:{
         source:"website",phase:"network_firewall",code:"PLAYER_CONNECTIVITY_REPORT",area:"hosting",
-        message:"A server member reported a possible connectivity issue.",serverId:id,severity:"high"}});
+        gameSlug:auth.server.gameSlug,serverId:id,severity:"high",
+        message:"A member reported connection issues on room "+id+". Traffic "+(traffic?.level??"unavailable")+
+          (traffic?.active?" with temporary limits active.":".") }});
+      }catch{
+        await NetworkPreference.updateOne({_id,lastReport:bucket},{$unset:{lastReport:1}});
+        return Response.json({error:"Report unavailable"},{status:503});
+      }
     }else if(typeof input?.notify==="boolean"&&auth.role==="owner"){
       await NetworkPreference.updateOne({_id},{$set:{userId,serverId:id,notify:input.notify}},{upsert:true});
     }else return new Response(null,{status:400});

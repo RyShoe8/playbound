@@ -93,7 +93,7 @@ export function NetworkPanel(){
             {t.rssBytes!=null&&<p>{Math.round(t.rssBytes/1048576)} MiB resident · {t.cpuCores?.toFixed(2)??"—"} CPU cores</p>}
             <p className="tabular-nums">{t.pps} packets/s in · {t.out} out · {t.attempts} queries or SYN/s · {t.invalid} invalid/s · {t.rejected} rejected/s · {t.filtered} adaptive drops/s</p>
             {!!t.reasons.length&&<p className="text-amber-500">{t.reasons.join(" · ")}</p>}
-            <p className="text-xs text-muted-foreground">{t.supported?t.hours+" / 168 clean hours required for this profile":"Standard rules only for this protocol"}</p>
+            <p className="text-xs text-muted-foreground">{!t.supported?"Standard rules only for this protocol":t.phase==="unknown"?"Waiting for a reliable player count":t.phase==="startup"?"Learning startup traffic":t.hours+" / 168 clean hours for this profile"}</p>
             <div className="flex flex-wrap gap-2">
               {Object.entries({observe:"Observe",baseline:"Use standard limits",auto:"Automatic · 30 days",elevate:"Tighten · 15 min"}).map(([a,label])=>
                 <button key={a} className={button} disabled={busy||t.mode===a||(gated&&(a==="auto"||a==="elevate"))} onClick={()=>refresh(a,r.key)}>{label}</button>)}

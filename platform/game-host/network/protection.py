@@ -146,13 +146,14 @@ def record(db, now, key, profile, m, clean):
 
 def baseline(db, now, profile):
     # Each hour counts once even when many rooms share a profile.
-    rows=db.execute("""SELECT t,max(pps/n),max(attempts/n) FROM samples
+    rows=db.execute("""SELECT t,max(pps/n),max(attempts/n),max(n) FROM samples
         WHERE period=3600 AND profile=? AND t>=? AND t<? AND n>=360 AND clean=1
         GROUP BY t ORDER BY t""",(profile,now-30*86400,now-now%3600)).fetchall()
-    hours=len(rows)
-    ready=hours>=168 and len({r[0]//86400 for r in rows})>=7
+    # Never multiply wall time by the number of concurrent rooms.
+    hours=sum(min(r[3],720) for r in rows)//720
+    ready=hours>=168 and rows[-1][0]-rows[0][0]>=167*3600
     def upper(i):
-        return sorted(r[i] for r in rows)[int(.95*hours)] if rows else 0
+        return sorted(r[i] for r in rows)[int(.95*len(rows))] if rows else 0
     return hours,ready,max(300,upper(1)*4),max(40,upper(2)*4)
 
 
@@ -166,10 +167,12 @@ def decide(m, base, state, pressure):
     if pressure: signals.append('Node pressure')
     strong=m['attempts']>attempts and m['rejected']>=20 and m['rejected']>=m['pps']*.15
     state['hits']=state.get('hits',0)+1 if strong else 0
+    stressed=m['pps']>peak and (m['invalid']>=20 or m['rejected']>=max(20,m['pps']*.15))
+    state['stress']=state.get('stress',0)+1 if stressed else 0
     previous=state.get('level','normal')
     state['quiet']=0 if len(signals)>=2 else state.get('quiet',0)+1
-    if state['hits']>=6 and pressure: level='emergency'
-    elif state['hits']>=3: level='defensive'
+    if max(state['hits'],state['stress'])>=6 and pressure: level='emergency'
+    elif max(state['hits'],state['stress'])>=3: level='defensive'
     elif len(signals)>=2: level='elevated'
     elif previous!='normal' and state['quiet']<12: level='recovery'
     else: level='normal'
@@ -244,11 +247,15 @@ def run():
                 base=cache[profile]
                 opt=modes.get(k,{})
                 mode=opt.get('mode','observe') if opt.get('until',0)>now and opt.get('game')==r['game'] else 'observe'
-                supported=bool(SAFE.intersection(r['limits']))
+                # One unambiguous traffic selector per room for adaptive enforcement.
+                selectors=(SAFE|{'query'}).intersection(r['limits'])
+                supported=len(selectors)==1 and selectors<=SAFE
                 previous_level=s.get('level','normal')
+                if profile!=s.get('profile'):
+                    s.update(hits=0,stress=0,profile=profile)
                 level,reasons=decide(m,base,s,pressure)
-                ready=base[1] and phase!='startup'
-                on=permitted(mode,ready,level,enabled,supported)
+                ready=base[1] and phase not in ('startup','unknown')
+                on=permitted(mode,ready,level,enabled,supported) and (mode=='elevate' or s['hits']>=3)
                 if on: active.add(i)
                 if level!=previous_level or on!=s.get('active',False):
                     new.append(dict(at=now,key=k,game=r['game'],kind=r['kind'],level=level,

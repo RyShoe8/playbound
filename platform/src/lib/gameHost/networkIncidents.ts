@@ -1,4 +1,5 @@
-import {deliverTransitions} from "./trafficAlerts";
+import {NetworkIncident} from "@/lib/models/NetworkIncident";
+import {deliverTransitions,openIncidentStore} from "./trafficAlerts";
 import { hostNetwork, isGameHostConfigured } from "./client";
 import { saveEvent } from "@/lib/telemetry/server/saveEvent";
 
@@ -15,12 +16,36 @@ const messages: Record<string,string> = {
   LEASE_EXPIRED:"The agent did not renew game access before expiration.",
   NETWORK_OFFLINE:"The hosting agent could not confirm current firewall protection.",
 };
-const sent=new Map<string,number>();
+export async function reportFaults(events:{code:string;at:number}[]){
+  const node=process.env.GAME_HOST_NODE_ID||"primary";
+  const unique=new Map<string,{code:string;at:number}>();
+  for(const e of events){
+    if(Object.hasOwn(messages,e.code))unique.set([node,"fault",e.code,Math.floor(e.at/1800)].join("/"),e);
+  }
+  if(!unique.size)return;
+  await openIncidentStore();
+  for(const [_id,{code,at}] of unique){
+    const now=Date.now();
+    const claim=await NetworkIncident.findOneAndUpdate({_id,delivered:{$ne:true},
+      $or:[{claimedAt:{$exists:false}},{claimedAt:{$lt:new Date(now-180000)}}]},
+      {$set:{claimedAt:new Date(now)},$setOnInsert:{at:new Date(at*1000),node,kind:"fault",level:code}},
+      {upsert:true,returnDocument:"after"}).catch((err: {code?:number})=>{if(err.code!==11000)throw err;return null;});
+    if(!claim){
+      if(await NetworkIncident.exists({_id,delivered:true}))continue;
+      throw Error("Incident delivery in progress");
+    }
+    await saveEvent({event:"community_server_reconcile_failed",properties:{
+      source:"website",area:"hosting",phase:"network_firewall",code,message:messages[code],
+      severity:["PROFILE_DENIED","PORT_DENIED","NODE_PRESSURE","ORPHANED_ACCESS","NETWORK_OFFLINE","FIREWALL_DRIFT"].includes(code)?"critical":"high",
+    }});
+    await NetworkIncident.updateOne({_id},{$set:{delivered:true}});
+  }
+}
 export async function reportFirewallIncidents(){
   if(!isGameHostConfigured()) return;
   const now=Math.floor(Date.now()/1000);
   const report=await hostNetwork().catch(()=>null);
-  const events=report?.history.filter(e=>e.at>now-600)??[];
+  const events=report?.history.filter(e=>e.at>now-1800)??[];
   if(!report || now-report.updated>125)events.push({at:now,key:"",code:"NETWORK_OFFLINE",detail:""});
   if(report && report.protection!==undefined){
     const p=report.protection;
@@ -28,15 +53,6 @@ export async function reportFirewallIncidents(){
     if(!p?.valid||now-p.at>25)events.push({at:bucket,key:"",code:"MONITOR_FAILED",detail:""});
     else if(p.node?.pressure)events.push({at:bucket,key:"",code:"NODE_PRESSURE",detail:""});
   }
-  for(const code of new Set(events.map(e=>e.code))){
-    if(!Object.hasOwn(messages,code))continue;
-    const latest=Math.max(...events.filter(e=>e.code===code).map(e=>e.at));
-    if(latest<=(sent.get(code)??0))continue;
-    await saveEvent({event:"community_server_reconcile_failed",properties:{
-      source:"website",area:"hosting",phase:"network_firewall",code,message:messages[code],
-      severity:["PROFILE_DENIED","PORT_DENIED","NODE_PRESSURE","ORPHANED_ACCESS","NETWORK_OFFLINE","FIREWALL_DRIFT"].includes(code)?"critical":"high",
-    }});
-    sent.set(code,latest);
-  }
+  await reportFaults(events);
   await deliverTransitions(report?.protection?.events??[],now);
 }

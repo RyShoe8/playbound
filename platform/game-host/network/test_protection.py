@@ -41,6 +41,13 @@ class ProtectionTest(unittest.TestCase):
         for i in range(12):
             self.assertEqual(p.decide(dict.fromkeys(m,0),base,state,False)[0],'normal' if i==11 else 'recovery')
 
+    def test_non_query_surge_alerts_without_arming(self):
+        s={}
+        m=dict(pps=2000,rejected=900,attempts=0,invalid=200)
+        for _ in range(6):level,_=p.decide(m,(180,True,300,40),s,True)
+        self.assertEqual(level,'emergency')
+        self.assertEqual(s['hits'],0)
+
     def test_history(self):
         db=p.database(':memory:')
         metrics=dict(pps=40,rx=1,tx=2,attempts=10,rejected=0,filtered=0)
@@ -49,6 +56,9 @@ class ProtectionTest(unittest.TestCase):
             p.record(db,i*3600,'x','a',metrics,True)
         self.assertFalse(p.baseline(db,168*3600,'a')[1])
         db.execute('update samples set n=360')
+        self.assertFalse(p.baseline(db,168*3600,'a')[1])
+        self.assertEqual(p.baseline(db,168*3600,'a')[0],84)
+        db.execute('update samples set n=720')
         self.assertTrue(p.baseline(db,168*3600,'a')[1])
         self.assertFalse(p.baseline(db,168*3600,'b')[1])
         p.record(db,3600,'x','a',metrics,False)
