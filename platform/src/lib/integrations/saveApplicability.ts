@@ -1,6 +1,8 @@
 // Reviewed in the rollout inventory or against sources below. Only explicit outcomes
 // qualify. Missing rules and unresolved research still require review.
 const accountProgress = new Set([
+  // https://returnofreckoning.com/en/how-to-install - the realm stores characters, the client stores preferences.
+  "return-of-reckoning",
   // https://villagersandheroes.com/forums/threads/how-to-play-cross-platform-if-you-are-a-steam-player.7709/
   "villagers-and-heroes",
   // Cloud testing TR-E inspected the official client and account FAQ.

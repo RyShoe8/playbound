@@ -392,7 +392,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Soundtrack
   systems.soundtrack = game.soundtrack?.links?.length
     ? e("live", `${game.soundtrack.links.length} soundtrack link${game.soundtrack.links.length === 1 ? "" : "s"}`, "soundtrack")
-    : e("na", "No soundtrack", "soundtrack");
+    : game.soundtrack?.composers?.some(name => name.trim()) || game.soundtrack?.summary?.trim()
+      ? e("live", "Soundtrack information recorded without a listening link", "soundtrack")
+      : e("na", "No soundtrack information recorded", "soundtrack");
 
   // Discord
   const published = game.status === "published";

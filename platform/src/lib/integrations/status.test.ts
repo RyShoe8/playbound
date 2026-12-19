@@ -41,6 +41,18 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it("recognizes server-side RoR characters and soundtrack credits without implying a download", () => {
+    const report = computeGameIntegrations({
+      game: game({slug: "return-of-reckoning", features: ["Multiplayer"], soundtrack: {
+        composers: ["Brad Derrick"], summary: null, links: [], includedWithGame: null, includedNote: null,
+      }}), editions: [], modCount: 0,
+    }, none);
+    expect(report.systems.cloudSaves.status).toBe("na");
+    expect(report.systems.cloudSaves.detail).toContain("account or server");
+    expect(report.systems.soundtrack.status).toBe("live");
+    expect(report.systems.soundtrack.detail).toContain("without a listening link");
+    expect(computeGameIntegrations({ game: game(), editions: [], modCount: 0 }, none).systems.soundtrack.status).toBe("na");
+  });
   it("flags an empty store edition even with a working base game",()=>{
     const alt={name:"Alt",slug:"alt",installMethod:"steam",installConfig:{}} as Edition;
     const report=computeGameIntegrations({game:game({}),editions:[alt],modCount:0},none);
