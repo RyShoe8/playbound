@@ -389,6 +389,7 @@ export const launchFixesSchema = z
     compatibility: perPlatform(z.object({
       preferredRunners: z.array(z.enum(["proton", "wine", "crossover", "whisky"])).max(4),
     }).strict()).optional(),
+    amigaKickstart: z.enum(["1.3", "aros"]).optional(),
     exeHint: perPlatform(shortText).optional(),
     extraExePaths: perPlatform(z.array(shortText).max(20)).optional(),
     storeFolderNames: z.array(z.string().trim().min(1).max(120)).max(10).optional(),

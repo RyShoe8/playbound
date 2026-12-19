@@ -18,6 +18,7 @@ Every key is optional.
 
 | Key | What it does | Example |
 | --- | --- | --- |
+| `amigaKickstart` | Prompt once for a player-supplied A500 ROM before launching a PUAE disk. Use `"aros"` to remove the requirement on an edition. | `"1.3"` |
 | `exeHint` | Which binary to pick at install, once or per platform | `{ "win32": "Game.exe" }` |
 | `extraExePaths` | Extra places to find an existing install | `["%ProgramFiles(x86)%\\7kaa\\7kaa.exe"]` |
 | `storeFolderNames` | Extra store folder names to search (GOG "Collection" folders) | `["fearplatinumcollection"]` |

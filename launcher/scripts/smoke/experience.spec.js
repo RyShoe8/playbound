@@ -19,6 +19,7 @@ test("Control Center, startup preferences and TV library",async()=>{
     await panel.getByRole("option",{name:"5 MiB/s",exact:true}).click();
     await panel.getByRole("button",{name:"Settings",exact:true}).click();
     const prefs=page.locator("#view-settings");
+    await expect(prefs).not.toContainText("Amiga Kickstart ROM");
     const field=page.locator("#set-overlay-shortcut");
     await expect(field).toHaveValue(/^(Ctrl|⌘) \+ P$/);
     await field.press("Control+Shift+K");

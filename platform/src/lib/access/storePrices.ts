@@ -7,7 +7,7 @@
  * to the store's list price the first time we see it.
  */
 
-import { parseEpicProductSlug } from "@/lib/epicStore";
+import { epicListings, epicUsdPrice, parseEpicProductSlug } from "@/lib/epicStore";
 import { detectRetailer, parseFanaticalSlug, parseGogSlug, parseSteamAppId } from "./storeUrls";
 import type { Cents } from "./types";
 import { pickSteamAppEntry } from "@/lib/steamAppDetails";
@@ -269,73 +269,21 @@ async function lookupGog(url: string): Promise<StorePriceLookup> {
   };
 }
 
-type EpicSearchElement = {
-  title?: string;
-  productSlug?: string;
-  urlSlug?: string;
-  catalogNs?: { mappings?: { pageSlug?: string; pageType?: string }[] };
-  offerMappings?: { pageSlug?: string; pageType?: string }[];
-  price?: { totalPrice?: { discountPrice?: number; originalPrice?: number } };
-};
-
-function epicSlugsOn(el: EpicSearchElement): string[] {
-  const out: string[] = [];
-  for (const raw of [el.productSlug, el.urlSlug]) {
-    if (raw) out.push(raw.replace(/\/.*$/, "").toLowerCase());
-  }
-  for (const m of [...(el.catalogNs?.mappings ?? []), ...(el.offerMappings ?? [])]) {
-    if (m.pageSlug) out.push(m.pageSlug.toLowerCase());
-  }
-  return out;
-}
-
 async function lookupEpic(url: string): Promise<StorePriceLookup> {
-  const slug = parseEpicProductSlug(url);
-  if (!slug) throw new StorePriceError("That does not look like an Epic product URL.");
-  const keywords = slug.replace(/-[0-9a-f]{4,8}$/i, "").replace(/-/g, " ");
-  const res = await fetch("https://graphql.epicgames.com/graphql", {
-    method: "POST",
-    headers: { "content-type": "application/json", "user-agent": UA },
-    body: JSON.stringify({
-      query: `query searchStore($keywords: String!) {
-        Catalog {
-          searchStore(count: 8, country: "US", keywords: $keywords, locale: "en-US") {
-            elements {
-              title
-              productSlug
-              urlSlug
-              catalogNs { mappings { pageSlug pageType } }
-              offerMappings { pageSlug pageType }
-              price { totalPrice { discountPrice originalPrice } }
-            }
-          }
-        }
-      }`,
-      variables: { keywords },
-    }),
-    next: { revalidate: 0 },
-  });
-  if (!res.ok) throw new StorePriceError(`Epic did not return a price (${res.status}).`);
-  const json = (await res.json()) as {
-    data?: { Catalog?: { searchStore?: { elements?: EpicSearchElement[] } } };
-  };
-  const elements = json.data?.Catalog?.searchStore?.elements ?? [];
-  const want = slug.toLowerCase();
-  const hit =
-    elements.find((el) => epicSlugsOn(el).includes(want)) ??
-    elements.find((el) => epicSlugsOn(el).some((s) => s.startsWith(want) || want.startsWith(s)));
-  if (!hit) throw new StorePriceError("Epic has no listing matching that URL.");
-  const live = centsInt(hit.price?.totalPrice?.discountPrice);
-  const list = centsInt(hit.price?.totalPrice?.originalPrice);
-  if (live == null || live <= 0) {
-    throw new StorePriceError("Epic did not report a USD price for that product.");
+  const slug = parseEpicProductSlug(url)?.toLowerCase();
+  if (!slug || !/^[a-z0-9_-]+$/.test(slug)) throw new StorePriceError("Paste an Epic Games Store product URL.");
+  const keywords = slug.replace(/-[0-9a-f]{6,8}$/i, "").replace(/[-_]+/g, " ");
+  try {
+    const hit = (await epicListings(keywords)).find(offer => offer.slug === slug);
+    if (!hit) throw new StorePriceError("No current US listing matched that exact Epic product URL.");
+    const price = await epicUsdPrice(hit.id);
+    if (!price) throw new StorePriceError("No USD price is available for this Epic listing.");
+    if (!price.priceCents) throw new StorePriceError("This Epic listing is currently free. A paid price was not saved.");
+    return { retailer: "Epic Games Store", url: `https://store.epicgames.com/p/${slug}`, ...price };
+  } catch (error) {
+    if (error instanceof StorePriceError) throw error;
+    throw new StorePriceError("Epic pricing is temporarily unavailable. Try again shortly.");
   }
-  return {
-    retailer: "Epic Games Store",
-    url: `https://store.epicgames.com/p/${slug}`,
-    priceCents: live,
-    listPriceCents: list && list > 0 ? list : live,
-  };
 }
 
 async function lookupFanatical(url: string): Promise<StorePriceLookup> {

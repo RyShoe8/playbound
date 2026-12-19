@@ -5,6 +5,7 @@
  * list. Manual stores return nothing — paste a URL on the game instead.
  */
 
+import { epicListings, epicUsdPrice } from "@/lib/epicStore";
 import { lookupStorePrice } from "@/lib/access/storePrices";
 import { normalizeTitle } from "@/lib/freeOffers/matching";
 import StoreFeedProduct from "@/lib/models/StoreFeedProduct";
@@ -118,69 +119,18 @@ async function searchGog(title: string): Promise<StoreSearchHit[]> {
   );
 }
 
-type EpicSearchElement = {
-  title?: string;
-  productSlug?: string;
-  urlSlug?: string;
-  catalogNs?: { mappings?: { pageSlug?: string }[] };
-  offerMappings?: { pageSlug?: string }[];
-  price?: { totalPrice?: { discountPrice?: number; originalPrice?: number } };
-};
-
-function epicSlug(el: EpicSearchElement): string {
-  return (
-    el.catalogNs?.mappings?.[0]?.pageSlug ||
-    el.offerMappings?.[0]?.pageSlug ||
-    el.productSlug?.replace(/\/.*$/, "") ||
-    el.urlSlug ||
-    ""
-  );
-}
-
 async function searchEpic(title: string): Promise<StoreSearchHit[]> {
-  const res = await fetch("https://graphql.epicgames.com/graphql", {
-    method: "POST",
-    headers: { "content-type": "application/json", "user-agent": UA },
-    body: JSON.stringify({
-      query: `query searchStore($keywords: String!) {
-        Catalog {
-          searchStore(count: 8, country: "US", keywords: $keywords, locale: "en-US") {
-            elements {
-              title
-              productSlug
-              urlSlug
-              catalogNs { mappings { pageSlug pageType } }
-              offerMappings { pageSlug pageType }
-              price { totalPrice { discountPrice originalPrice } }
-            }
-          }
-        }
-      }`,
-      variables: { keywords: title },
-    }),
-    next: { revalidate: 0 },
-  });
-  if (!res.ok) return [];
-  const json = (await res.json()) as {
-    data?: { Catalog?: { searchStore?: { elements?: EpicSearchElement[] } } };
-  };
-  const hits: StoreSearchHit[] = [];
-  for (const el of json.data?.Catalog?.searchStore?.elements ?? []) {
-    const slug = epicSlug(el);
-    if (!el.title || !slug) continue;
-    const live = el.price?.totalPrice?.discountPrice;
-    const list = el.price?.totalPrice?.originalPrice;
-    hits.push({
-      store: "epic",
-      retailer: "Epic Games Store",
-      title: el.title,
-      url: `https://store.epicgames.com/p/${slug}`,
-      externalId: slug,
-      priceCents: typeof live === "number" && live > 0 ? live : null,
-      listPriceCents: typeof list === "number" && list > 0 ? list : live ?? null,
-    });
-  }
-  return rank(title, hits);
+  const listings = await epicListings(title).catch(() => []);
+  const hits = rank(title, listings.map(({ title, slug }) => ({
+    store: "epic", retailer: "Epic Games Store", title,
+    url: `https://store.epicgames.com/p/${slug}`, externalId: slug,
+    priceCents: null, listPriceCents: null,
+  }))).slice(0, 8);
+  return Promise.all(hits.map(async hit => {
+    const offer = listings.find(item => item.slug === hit.externalId);
+    const price = offer && await epicUsdPrice(offer.id).catch(() => null);
+    return price?.priceCents ? { ...hit, ...price } : hit;
+  }));
 }
 
 async function searchFanatical(title: string): Promise<StoreSearchHit[]> {

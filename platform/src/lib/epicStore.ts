@@ -47,7 +47,7 @@ export function parseEpicProductSlug(url: string): string | null {
   if (!raw) return null;
   try {
     const u = new URL(raw);
-    if (!/epicgames\.com$/i.test(u.hostname) && !/\.epicgames\.com$/i.test(u.hostname)) {
+    if (!/(^|\.)epicgames\.com$/i.test(u.hostname)) {
       return null;
     }
     // /p/{slug} or /{locale}/p/{slug}
@@ -454,6 +454,11 @@ export async function fetchEpicStoreMedia(slug: string): Promise<{
 const EGDATA_API = "https://api.egdata.app";
 
 type EgdataOffer = {
+  productSlug?: string;
+  isCodeRedemptionOnly?: boolean;
+  expiryDate?: string | null;
+  countriesBlacklist?: string[];
+  countriesWhitelist?: string[];
   id?: string;
   title?: string;
   description?: string;
@@ -470,6 +475,7 @@ type EgdataOffer = {
 
 async function egdataJson<T>(pathname: string): Promise<T | null> {
   const res = await fetch(`${EGDATA_API}${pathname}`, {
+    signal: AbortSignal.timeout(5000),
     headers: { "user-agent": "PlayBoundAdmin/1.0" },
     next: { revalidate: 0 },
   });
@@ -525,6 +531,44 @@ export function extractEgdataOffer(
     screenshots: screenshots.filter((url) => url !== coverImage).slice(0, MAX_SCREENSHOTS),
     videos: videos.slice(0, MAX_VIDEOS),
     systemRequirements: { min: "See Epic Games Store", recommended: "See Epic Games Store" },
+  };
+}
+
+// Use offer-level page mappings first. Older offers can retain a productSlug
+// after Epic has reassigned the page (GTA V Premium → Enhanced).
+export async function epicListings(query: string) {
+  const found = await egdataJson<{ elements?: EgdataOffer[] }>(`/autocomplete?query=${encodeURIComponent(query)}`);
+  const listings = new Map<string, { id: string; title: string; slug: string; mapped: boolean }>();
+  for (const offer of found?.elements ?? []) {
+    if (!offer.id || !offer.title || offer.isCodeRedemptionOnly ||
+        (offer.expiryDate && Date.parse(offer.expiryDate) <= Date.now()) ||
+        offer.countriesBlacklist?.includes("US") ||
+        (offer.countriesWhitelist?.length && !offer.countriesWhitelist.includes("US"))) continue;
+    const mapped = offer.offerMappings?.find(m => m.pageType === "productHome")?.pageSlug
+      || offer.offerMappings?.[0]?.pageSlug;
+    const slug = normalizeEpicPageSlug(mapped || offer.productSlug || "");
+    if (!/^[a-z0-9_-]+$/.test(slug)) continue;
+    const prior = listings.get(slug);
+    if (!prior || (!prior.mapped && mapped)) {
+      listings.set(slug, { id: offer.id, title: offer.title, slug, mapped: Boolean(mapped) });
+    }
+  }
+  return [...listings.values()];
+}
+
+export async function epicUsdPrice(id: string) {
+  const result = await egdataJson<{
+    country?: string;
+    offerId?: string;
+    price?: { currencyCode?: string; discountPrice?: number; originalPrice?: number };
+  }>(`/offers/${encodeURIComponent(id)}/price?country=US`);
+  if (result?.country !== "US" || result.offerId !== id || result.price?.currencyCode !== "USD") return null;
+  const { discountPrice, originalPrice } = result.price;
+  if (typeof discountPrice !== "number" || !Number.isSafeInteger(discountPrice) || discountPrice < 0) return null;
+  return {
+    priceCents: discountPrice,
+    listPriceCents: typeof originalPrice === "number" && Number.isSafeInteger(originalPrice) && originalPrice >= discountPrice
+      ? originalPrice : discountPrice,
   };
 }
 

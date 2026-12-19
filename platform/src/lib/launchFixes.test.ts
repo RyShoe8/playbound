@@ -12,6 +12,19 @@ const migrated: Record<string, unknown> = JSON.parse(
 );
 
 describe("launch fixes", () => {
+  it("requests Kickstart only for the Amiga disk and respects catalog overrides", () => {
+    const input = { title: "1942", tagline: "", sizeMB: 1, art: { from: "#000", to: "#fff" } };
+    const recipe = { enabled: true, kind: "direct-zip" } as const;
+    const entry = (slug: string, launcherInstall: LauncherInstall = recipe) =>
+      toLauncherCatalogEntry({ ...input, slug, launcherInstall });
+    expect(launchFixesSchema.parse(entry("1942").fixes)).toEqual({ amigaKickstart: "1.3" });
+    expect(entry("battlefield-1942-anthology").fixes).toBeNull();
+    expect(entry("1942", { ...recipe, fixes: null }).fixes).toBeNull();
+    expect(entry("1942", { ...recipe, fixes: {} }).fixes).toEqual({});
+    expect(entry("1942", { ...recipe, fixes: { exeHint: "disk.adf" } }).fixes)
+      .toEqual({ amigaKickstart: "1.3", exeHint: "disk.adf" });
+    expect(entry("1942", { ...recipe, fixes: { amigaKickstart: "aros" } }).fixes).toEqual({ amigaKickstart: "aros" });
+  });
   it("validates credential-safe JSON leaf projections and their old-client gate", () => {
     const rule = { file: 'config.json', fields: [{ path: ['campaign', 'level'], type: 'number' }] };
     const filter = { directory: { requires: 'json-fields', path: '%HOME%/game' }, files: ['config.json'], jsonFields: [rule] };

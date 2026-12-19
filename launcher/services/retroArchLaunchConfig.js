@@ -12,8 +12,8 @@
  *      Every launch now turns saving off and states the neutral folders, which
  *      also repairs a config that has already leaked.
  *   2. Core options a game needs. The Amiga core (PUAE) looks for a real
- *      Kickstart ROM unless told to use its built-in AROS replacement; Kickstart
- *      ROMs are not ours to ship, so Amiga disks always run on AROS.
+ *      Kickstart ROM unless told to use its built-in AROS replacement.
+ *      Disks use AROS by default and can require a player-supplied ROM.
  *
  * A game with its own appendconfig (Skylance) is given after this one, so its
  * values win where it sets them.

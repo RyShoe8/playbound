@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { gogSlugToQuery, gogTitleMatchesQuery } from "./storePrices";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { gogSlugToQuery, gogTitleMatchesQuery, lookupStorePrice } from "./storePrices";
 import {
   detectRetailer,
   parseFanaticalSlug,
@@ -9,7 +9,46 @@ import {
   withStoreAffiliate,
 } from "./storeUrls";
 
-describe("detectRetailer", () => {
+describe("Epic pricing", () => {
+  const url = "https://store.epicgames.com/p/grand-theft-auto-v?lang=en-US";
+  const offer = { title: "GTA V Enhanced", id: "enhanced", offerMappings: [{ pageType: "productHome", pageSlug: "grand-theft-auto-v" }] };
+  const price = { currencyCode: "USD", discountPrice: 1499, originalPrice: 2999 };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("prefers the current product mapping over the old Premium listing", async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(Response.json({ elements: [
+        { id: "legacy", title: "Premium", productSlug: "grand-theft-auto-v" }, offer,
+      ] }))
+      .mockResolvedValueOnce(Response.json({ country: "US", offerId: "enhanced", price }));
+    vi.stubGlobal("fetch", fetcher);
+    expect(await lookupStorePrice(url)).toMatchObject({priceCents: 1499, listPriceCents: 2999});
+    expect(fetcher.mock.calls[1][0]).toBe("https://api.egdata.app/offers/enhanced/price?country=US");
+  });
+
+  it("never uses a prefix match, expired listing or redemption code", async () => {
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ elements: [
+      { id: "dlc", title: "GTA DLC", productSlug: "grand-theft-auto-v-dlc" },
+      { ...offer, expiryDate: "2020-01-01" }, { ...offer, isCodeRedemptionOnly: true },
+    ] }));
+    vi.stubGlobal("fetch", fetcher);
+    await expect(lookupStorePrice(url)).rejects.toThrow(/exact Epic/);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    {country:"GB", offerId:"enhanced", price},
+    {country:"US", offerId:"other", price},
+    {country:"US", offerId:"enhanced", price:{...price, currencyCode:"CAD"}},
+    {country:"US", offerId:"enhanced", price:{...price, discountPrice:0}},
+  ])("rejects prices that cannot be saved as US paid offers", async response => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json({elements:[offer]}))
+      .mockResolvedValueOnce(Response.json(response)));
+    await expect(lookupStorePrice(url)).rejects.toThrow(/USD|free/);
+  });
+});
+
+describe("detectRetailer" , () => {
   it("maps storefront hosts", () => {
     expect(detectRetailer("https://store.steampowered.com/app/22330")).toBe("Steam");
     expect(

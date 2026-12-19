@@ -366,6 +366,10 @@ export function enableInstallerSupportFields<M extends string>(game: {
   };
 }
 
+const diskDefaults = new Map<string, LaunchFixes>([
+  ["1942", { amigaKickstart: "1.3" }],
+]);
+
 export function toLauncherCatalogEntry(input: {
   slug: string;
   title: string;
@@ -461,7 +465,9 @@ export function toLauncherCatalogEntry(input: {
   if (li.baseExeHint) entry.baseExeHint = li.baseExeHint;
   if (li.windowSize) entry.windowSize = li.windowSize;
   // Explicit null clears a revoked recipe in clients that merge cached fields.
-  entry.fixes = li.fixes ?? null;
+  const disk = diskDefaults.get(input.slug);
+  const cleared = li.fixes === null || (li.fixes && !Object.keys(li.fixes).length);
+  entry.fixes = disk && !cleared ? { ...disk, ...li.fixes } : li.fixes ?? null;
   return entry;
 }
 

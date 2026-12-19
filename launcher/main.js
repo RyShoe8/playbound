@@ -9656,6 +9656,30 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     if (!runtime.ok || !runtime.binary || !runtime.corePath) {
       throw new Error(runtime.error || `Could not prepare RetroArch core for ${ext}.`);
     }
+    const kickstartDir = path.join(app.getPath("userData"), "amiga-kickstart");
+    if (core === "puae" && launchCatalogFixes?.amigaKickstart === "1.3") {
+      const ready = await require("./services/amigaKickstart").ensureKickstart13({
+        title: entry?.title || slug,
+        storeDir: kickstartDir,
+        systemDir: path.join(path.dirname(runtime.binary), "system"),
+        ask: askBranded,
+        pick: async () => {
+          const options = {
+            title: "Choose Kickstart 1.3 for Amiga 500",
+            properties: ["openFile"],
+            filters: [{ name: "Kickstart ROM", extensions: ["rom", "a500", "bin"] }, { name: "All files", extensions: ["*"] }],
+          };
+          const picked = await (win && !win.isDestroyed() ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options));
+          return picked.canceled ? null : picked.filePaths[0];
+        },
+      });
+      if (!ready) {
+        const err = new Error("Launch cancelled. Choose Play to add Kickstart 1.3 when you’re ready.");
+        err.code = "REQUIRED_FILE_MISSING";
+        err.__launchFailedReported = true;
+        throw err;
+      }
+    }
     const romFile = launchPath;
     managedRom = { core, file: path.basename(romFile).toLowerCase() };
     launchPath = runtime.binary;
@@ -9669,7 +9693,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       root: managedRetroArch.root(),
       binary: runtime.binary,
       core,
-      kickstartDir: path.join(app.getPath("userData"), "amiga-kickstart"),
+      kickstartDir,
       extra: skyLanceOwn[0] === "--appendconfig" ? skyLanceOwn[1] : null,
     });
     const skyLanceArgs = ["--appendconfig", appendConfig];
@@ -15043,24 +15067,6 @@ ipcMain.handle("get-fso-hotas-devices", async () => {
  * A player's calibration of a flight device: kept for this PC, offered to the
  * site for review so the next owner of the same device skips it.
  */
-/*
- * Amiga Kickstart: the player's own ROM, for disks PUAE's built-in AROS
- * cannot boot. Kept in PlayBound's data folder and copied to RetroArch's at
- * launch. Verified by checksum so a wrong file fails here, not at boot.
- */
-ipcMain.handle("amiga-kickstart-status", () =>
-  ({ installed: require("./services/amigaKickstart").installedKickstarts(path.join(app.getPath("userData"), "amiga-kickstart")) })
-);
-ipcMain.handle("import-amiga-kickstart", async () => {
-  const picked = await dialog.showOpenDialog(win && !win.isDestroyed() ? win : undefined, {
-    title: "Choose your Kickstart ROM",
-    properties: ["openFile"],
-    filters: [{ name: "Amiga Kickstart ROM", extensions: ["rom", "a500", "a600", "a1200", "bin"] }, { name: "All files", extensions: ["*"] }],
-  });
-  if (picked.canceled || !picked.filePaths?.[0]) return { ok: false, canceled: true };
-  return require("./services/amigaKickstart").importKickstart(picked.filePaths[0], path.join(app.getPath("userData"), "amiga-kickstart"));
-});
-
 ipcMain.handle("save-flight-calibration", async (_event, raw) =>
   require("./services/flightProfileStore").saveCalibration({
     userDataPath: app.getPath("userData"),
