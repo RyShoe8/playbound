@@ -1,7 +1,7 @@
 "use client";
 
 import { usePackage } from "./PackageScope";
-import { useState } from "react";
+import { useEffect,useState } from "react";
 
 type Package = { slots: number; priceCents: number };
 
@@ -10,6 +10,18 @@ export function BasicSlotPicker({ packages, available, region, regionKey, tier="
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const chosen = packages.find((item) => item.slots === selected) ?? packages[0];
+  const [stock,setStock]=useState<number[]|null>(null);
+  useEffect(()=>{
+    if(!available||!regionKey)return;
+    const c=new AbortController();
+    const update=()=>fetch("/api/hosting/availability?tier="+tier,{signal:c.signal,cache:"no-store"})
+      .then(r=>r.json()).then(data=>{if(!c.signal.aborted)setStock(data.region===regionKey&&Array.isArray(data.slots)?data.slots:null)})
+      .catch(()=>{if(!c.signal.aborted)setStock(null)});
+    void update();
+    const timer=setInterval(()=>{if(!document.hidden)void update()},60000);
+    return ()=>{clearInterval(timer);c.abort()};
+  },[available,tier,regionKey]);
+  const full=!!chosen&&!!stock&&!stock.includes(chosen.slots);
   async function checkout() {
     if (!chosen || !available || !regionKey || busy) return;
     setBusy(true);
@@ -50,14 +62,14 @@ export function BasicSlotPicker({ packages, available, region, regionKey, tier="
     <label htmlFor="basic-slots" className="text-sm font-semibold">Slots and monthly price</label>
     <p className="mt-1 text-xs text-muted-foreground">One pool for every game you host. {region} · no setup fee.</p>
     {packages.length ? <select id="basic-slots" value={chosen?.slots ?? 0} onChange={(event) => { setSelected(Number(event.target.value)); setError(null); }} className="mt-3 w-full rounded-lg border border-border bg-background px-3 py-3 text-sm font-semibold text-foreground">
-      {packages.map((item) => <option key={item.slots} value={item.slots}>{item.slots} slots — ${(item.priceCents / 100).toFixed(2)}/month</option>)}
+      {packages.map((item) => <option key={item.slots} value={item.slots}>{item.slots} slots{stock&&!stock.includes(item.slots)?" (full)":""} — ${(item.priceCents / 100).toFixed(2)}/month</option>)}
     </select> : <p className="mt-4 text-sm text-muted-foreground">Packages will be announced soon.</p>}
     {chosen ? <p className="mt-3 text-sm text-muted-foreground">{chosen.slots} slots · {Math.ceil(chosen.slots/8)} running {chosen.slots<=8?"server":"servers"} at a time. Save up to 10 configurations. Stopped servers free their slots.</p> : null}
     {chosen && <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold text-primary">
       <a href="#dedicated-games" onClick={() => setSelected(chosen.slots)}>See games and editions for {chosen.slots} slots ↓</a>
       <a href="#party-games">Party games ↓</a>
     </div>}
-    {available && chosen ? <button type="button" disabled={busy} onClick={() => void checkout()} className="mt-4 w-full rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">{busy ? "Opening checkout…" : `Choose ${chosen.slots} slots`}</button>
+    {available && chosen ? <button type="button" disabled={busy||full} onClick={() => void checkout()} className="mt-4 w-full rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">{full?"Currently full in "+region:busy ? "Opening checkout…" : `Choose ${chosen.slots} slots`}</button>
       : <p className="mt-4 rounded-lg bg-secondary px-3 py-2 text-center text-sm font-medium text-muted-foreground">Early access — coming soon</p>}
     {error ? <p role="alert" className="mt-2 text-sm text-red-500">{error}</p> : null}
   </div>;

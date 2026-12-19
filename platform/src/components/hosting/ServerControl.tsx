@@ -1,4 +1,5 @@
 "use client";
+import {companions,mountWorld} from "../../../public/library-owned/worldTools.mjs";
 import {demoRequest} from "./demoSession";
 import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 
@@ -95,6 +96,12 @@ function uptime(since: string | null) {
   return h < 48 ? `${h}h ${mins % 60}m` : `${Math.floor(h / 24)}d ${h % 24}h`;
 }
 
+function WorldPanel({slug,base}:{slug:string;base:string}){
+  const root=useRef<HTMLDivElement>(null);
+  useEffect(()=>mountWorld(root.current!,slug,payload=>api(base+"/files",{method:"POST",body:JSON.stringify(payload)})),[base,slug]);
+  return <div ref={root}/>;
+}
+
 export function ServerControl({ serverId }: { serverId: string }) {
   const [server, setServer] = useState<Server | null>(null);
   const [control, setControl] = useState<Control | null>(null);
@@ -177,6 +184,7 @@ export function ServerControl({ serverId }: { serverId: string }) {
   const running = control.status.status === "running";
   const tabs = [
     "Overview",
+    control.files && may("server:read_files") && Object.hasOwn(companions,server.gameSlug) ? "World" : null,
     control.files && may("server:read_files") ? "Files" : null,
     may("server:configure") || may("server:delete") ? "Settings" : null,
     control.definitions.some((d) => d.feature === "bots") && may("server:configure") ? "Bots" : null,
@@ -282,7 +290,7 @@ export function ServerControl({ serverId }: { serverId: string }) {
       {notice ? <p className="rounded-lg border border-border bg-secondary/50 p-3 text-sm" role="status">{notice}</p> : null}
 
       <div id="server-tab-panel" role="tabpanel" aria-labelledby={`server-tab-${tab}`}>
-      {tab === "Overview" ? <><Overview server={server} control={control} loadedAt={loadedAt} /><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tabs.filter((name) => name !== "Overview").map((name) => <button key={name} type="button" className="rounded-xl border border-border bg-card p-4 text-left hover:bg-secondary" onClick={() => chooseTab(name)}><strong className="block">{name}</strong><span className="text-sm text-muted-foreground">{({ Settings: "Name, visibility, and game rules", Files: "Saved worlds, downloads, and file history", Maps: "Starting map and rotation", Lobby: "Choose tracks and start a Re-Volt race", Bots: "Fill empty slots with AI players", Players: "See and moderate connected players", Console: "Run advanced game commands", Backups: "Protect your setup and saved world", Access: "Share management with your team", Maintenance: "Schedule configuration backups or empty-server restarts", Activity: "See who changed what" } as Record<string, string>)[name]}</span></button>)}</div></> : null}
+      {tab === "Overview" ? <><Overview server={server} control={control} loadedAt={loadedAt} /><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tabs.filter((name) => name !== "Overview").map((name) => <button key={name} type="button" className="rounded-xl border border-border bg-card p-4 text-left hover:bg-secondary" onClick={() => chooseTab(name)}><strong className="block">{name}</strong><span className="text-sm text-muted-foreground">{({ World: "World map, companion and group history", Settings: "Name, visibility, and game rules", Files: "Saved worlds, downloads, and file history", Maps: "Starting map and rotation", Lobby: "Choose tracks and start a Re-Volt race", Bots: "Fill empty slots with AI players", Players: "See and moderate connected players", Console: "Run advanced game commands", Backups: "Protect your setup and saved world", Access: "Share management with your team", Maintenance: "Schedule configuration backups or empty-server restarts", Activity: "See who changed what" } as Record<string, string>)[name]}</span></button>)}</div></> : null}
       {tab === "Settings" || tab === "Bots" ? (
         <SettingsTab
           key={`${serverId}|${tab}`}
@@ -305,6 +313,7 @@ export function ServerControl({ serverId }: { serverId: string }) {
       ) : null}
       {tab === "Access" ? <AccessTab base={base} canManage={may("server:manage_access")} run={run} /> : null}
       {tab === "Activity" ? <ActivityTab base={base} /> : null}
+      {tab === "World" && control.files && may("server:read_files") ? <WorldPanel key={base} slug={server.gameSlug} base={base}/> : null}
       {tab === "Files" ? <ServerFiles base={base} stopped={!server.online && control.status.status === "stopped"} canWrite={may("server:write_files")} onDirtyChange={setFileDirty} /> : null}
       {tab === "Maintenance" ? <MaintenanceTab base={base} run={run} busy={busy} /> : null}
       </div>

@@ -399,7 +399,7 @@ function PlanTab({ tier, onSave, onSync }: { tier: Tier; onSave: (t: Tier) => vo
             <button type="submit" className="text-primary hover:underline">Add region</button>
             <span className="text-xs text-muted-foreground">Set its map coordinates and enable sales after capacity is ready.</span>
           </form>
-          {t.regions.map((r) => <CapacityStatus key={r.key} regionKey={r.key} />)}
+          {t.regions.map((r) => <CapacityStatus key={t.key+r.key} tier={t.key} regionKey={r.key} />)}
         </section>
         <button type="button" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" onClick={() => onSave({ ...t, packages: pkgs.map((p, i) => ({ ...p, order: i })) })}>
           Save plan
@@ -409,16 +409,16 @@ function PlanTab({ tier, onSave, onSync }: { tier: Tier; onSave: (t: Tier) => vo
   );
 }
 
-function CapacityStatus({ regionKey }: { regionKey: string }) {
+function CapacityStatus({ regionKey,tier }: { regionKey: string;tier:string }) {
   const [capacity, setCapacity] = useState<{ availableSlots: number; reason: string | null } | null>(null);
   const refresh = useCallback(() => {
-    void api(`/api/admin/hosting/capacity?region=${encodeURIComponent(regionKey)}`)
+    void api(`/api/admin/hosting/capacity?tier=${tier}&region=${encodeURIComponent(regionKey)}`)
       .then((data) => setCapacity(data))
       .catch(() => setCapacity({ availableSlots: 0, reason: "CAPACITY_UNAVAILABLE" }));
-  }, [regionKey]);
+  }, [regionKey,tier]);
   useEffect(() => { const timer = setTimeout(refresh, 0); return () => clearTimeout(timer); }, [refresh]);
   return <div className="flex items-center justify-between gap-2 rounded border border-border p-2 text-xs">
-    <span>{regionKey}: {capacity ? capacity.reason ? `Unavailable (${capacity.reason.replaceAll("_", " ").toLowerCase()})` : `${capacity.availableSlots} Basic slots available` : "Checking capacity…"}</span>
+    <span>{regionKey}: {capacity ? capacity.reason ? `Unavailable (${capacity.reason.replaceAll("_", " ").toLowerCase()})` : `${capacity.availableSlots} ${tier} slots available` : "Checking capacity…"}</span>
     <button type="button" className="text-primary" onClick={refresh}>Refresh</button>
   </div>;
 }

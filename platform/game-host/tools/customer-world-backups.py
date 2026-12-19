@@ -130,7 +130,12 @@ def operation(action, server_id, backup_id, runtime, identities, migration, file
         identities.secure_stat(os.fstat(lock))
         # Listing metadata does not need to stop the game. Other operations
         # exclude the supervisor's lifetime lock and all processes of this UID.
-        if action != 'list':
+        # Read-only snapshot from an isolated ASE room. No client file paths.
+        companion = (action == 'files' and game == 'ark-survival-evolved' and isinstance(file_input, dict)
+                     and file_input.get('action') == 'ark-companion')
+        if companion:
+            file_input = {'action': 'ark-companion'}
+        if action != 'list' and not companion:
             global_lock = os.open(ROOT / '.world-snapshots.lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
             identities.secure_stat(os.fstat(global_lock))
             fcntl.flock(global_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -149,7 +154,7 @@ def operation(action, server_id, backup_id, runtime, identities, migration, file
             folder = FILE_WORKER_ROOT
             info = folder.lstat()
             if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022: raise ValueError('Untrusted file worker directory')
-            for name in ['worker.mjs','dedicatedFiles.js','dedicatedDataBackups.js','package.json']:
+            for name in ['worker.mjs','dedicatedFiles.js','dedicatedDataBackups.js','customerIdentityProfiles.js','ark-companion.mjs','package.json']:
                 info = (folder / name).lstat()
                 if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_nlink != 1 or info.st_mode & 0o022 or info.st_size > 1024 ** 2: raise ValueError('Untrusted file worker')
             result = subprocess.run(['/usr/bin/prlimit','--nofile=128','--cpu=20','--core=0','--','/usr/bin/node','--max-old-space-size=128',str(folder/'worker.mjs'),server_id,game],

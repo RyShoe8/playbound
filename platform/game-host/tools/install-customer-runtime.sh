@@ -58,6 +58,8 @@ if test -f "$source_dir/dedicatedFiles.js"; then file_source="$source_dir"; fi
 install -d -o root -g root -m 755 /usr/local/libexec/playbound-customer-files
 install -o root -g root -m 644 "$file_source/dedicatedFiles.js" /usr/local/libexec/playbound-customer-files/dedicatedFiles.js
 install -o root -g root -m 644 "$file_source/dedicatedDataBackups.js" /usr/local/libexec/playbound-customer-files/dedicatedDataBackups.js
+install -o root -g root -m 644 "$file_source/customerIdentityProfiles.js" /usr/local/libexec/playbound-customer-files/customerIdentityProfiles.js
+install -o root -g root -m 644 "$source_dir/ark-companion.mjs" /usr/local/libexec/playbound-customer-files/ark-companion.mjs
 install -o root -g root -m 644 "$source_dir/customer-file-worker.mjs" /usr/local/libexec/playbound-customer-files/worker.mjs
 printf '{"type":"module"}\n' > /usr/local/libexec/playbound-customer-files/package.json
 chown root:root /usr/local/libexec/playbound-customer-files/package.json

@@ -53,7 +53,7 @@ export default async function HostingPage() {
   const cheapest = packages[0];
 
   const faq = [
-    { q: "What is a slot?", a: "One spot for a player on a server PlayBound runs for you. A plan is a pool of slots you can split however you like: one big server, several small ones, or a server plus a party." },
+    { q: "What is a slot?", a: "One spot for a player on a server PlayBound runs for you. You can run one dedicated server for every eight slots, rounded up. A 12-slot subscription supports two running servers. Stopped servers keep their settings." },
     { q: "What happens to my slots when a party ends?", a: "They come straight back to your plan. A party only holds slots while it is running, so you can start another party or another server right away." },
     ...(boost.enabled ? [{ q: "What is Party Boost?", a: `A hosting subscription can add up to ${boost.seats} extra slots to any party you join, even when all your slots are busy. One boost per party and one party at a time per plan, shared with your admins. Game and capacity limits apply. Dedicated server size stays the same.` }] : []),
     { q: "Do my friends need a subscription?", a: "No. Friends join for free. Only the person renting a server needs a plan." },
@@ -121,7 +121,7 @@ export default async function HostingPage() {
               ["Parties for every multiplayer game", "Yes", "Yes"],
               ["Party size", `${marketing.freePartySize} players`, boost.enabled ? `Up to ${boost.seats} extra slots with Party Boost` : "Standard party limits"],
               ["Where party servers run", "Shared community hosting", "Community capacity or spare private slots"],
-              ["Always-on servers", "No", "Yes, as many as your slots allow"],
+              ["Always-on servers", "No", "One per eight slots, rounded up"],
               ["World backups and restore", "No", "Yes, on supported games"],
               ["Admins", "No", "Up to 3"],
             ] as const).map(([label, free, paid]) => <tr key={label} className="border-b border-border last:border-0"><th scope="row" className="p-4 text-left font-medium">{label}</th><td className="p-4 text-muted-foreground">{free}</td><td className="p-4 font-medium">{paid}</td></tr>)}
