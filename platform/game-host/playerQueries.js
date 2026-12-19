@@ -756,7 +756,7 @@ import { parseSourcePlayers } from "./sourceRooms.js";
 
 const A2S_GAMES = new Set(["arma-3", "counter-strike-2", "counter-strike-source", "team-fortress-2", "unturned", "goldeneye-source", "open-fortress", "core-keeper"]);
 // TCP games with no usable query protocol: counted by established connections.
-const TCP_CLIENT_GAMES = new Set(["freeciv", "battle-for-wesnoth", "triplea", "hedgewars", "warzone-2100", "ysoccer", "terraria"]);
+const TCP_CLIENT_GAMES = new Set(["openrct2","freeciv", "battle-for-wesnoth", "triplea", "hedgewars", "warzone-2100", "ysoccer", "terraria"]);
 
 /** Games this module can answer for, so the platform knows to ask. */
 export const LOCAL_QUERY_GAMES = new Set([
@@ -764,7 +764,7 @@ export const LOCAL_QUERY_GAMES = new Set([
   "deus-ex-goty-edition",
   "soldier-of-fortune-platinum-edition",
   ...QUAKE3_GAMES, ...A2S_GAMES, "unreal-tournament", "openspades", "fistful-of-frags", "no-more-room-in-hell", "mindustry", "assaultcube", "space-station-14", "morrowind",
-  "openttd", "bzflag", "teeworlds", "veloren", "supertuxkart", "flightgear", "freedoom", "bombsquad",
+  "openttd", "bzflag", "teeworlds", "ddnet", "veloren", "supertuxkart", "flightgear", "freedoom", "bombsquad",
   ...TCP_CLIENT_GAMES,
   "rimworld-together",
 ]);
@@ -869,7 +869,7 @@ export async function queryRoomOccupancy(room) {
   if (slug === "morrowind") return queryTes3mp(room);
   if (slug === "openttd") return queryOpenTtd(room.port);
   if (slug === "bzflag") return queryBzflag(room.port);
-  if (slug === "teeworlds") return room.networkProfile === "public-game-v1"
+  if (slug === "teeworlds" || slug === "ddnet") return room.networkProfile === "public-game-v1"
     ? queryTeeworlds(room.port, { host: room.host || "" }) : queryTeeworlds(room.port);
   if (slug === "supertuxkart") return querySuperTuxKart(room.port, room.identityProfile);
   if (slug === "flightgear") return queryFlightGear(room.port);

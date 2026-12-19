@@ -13,6 +13,8 @@ SOURCE_EMPTY_DIRS = {'counter-strike-source':('cstrike/cfg','cstrike/logs'), 'te
 ROOT = Path('/usr/local/libexec/playbound-isolated-xonotic-data-086')
 CACHE_ROOT = Path('/var/lib/playbound-customer-runtime/asset-verification-cache')
 ROOM_PINS = {
+    "ddnet": "797456a3432b8eb3f780985d3fc4c1c027b55a4c1f1fb33d4f1668eac570922c",
+    "openrct2": "e989ab767bb6d1b241f3e7b85d646b75b50c573aa545d562b52bcca10a659c0e",
     "palworld": "df257f7e6d353f5198d4260ca7729abd825d19749c8e75a24fb28985f361d49c",
     "rust": "aae764f5f958546a50f2c9b94ef67f82a707a6ece52ef3cbad52cd15369bbb38",
     "satisfactory": "32f9c8908f716cb0d5fac622e072cd19f552876b76e7451279b4cb238b73fa47",

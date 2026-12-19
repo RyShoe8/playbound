@@ -97,7 +97,7 @@ done
 for key in hypersomnia unvanquished; do
   install -d -o playbound -g playbound -m 700 "/var/lib/playbound-host/$key"
 done
-for key in openspades unreal-tournament fistful-of-frags no-more-room-in-hell star-wars-jedi-knight-ii; do
+for key in ddnet openrct2 openspades unreal-tournament fistful-of-frags no-more-room-in-hell star-wars-jedi-knight-ii; do
   install -d -o playbound -g playbound -m 700 "/var/lib/playbound-host/$key-servers"
 done
 install -d -o playbound -g playbound -m 700 /var/lib/playbound-host/arma-cwr-servers

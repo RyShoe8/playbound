@@ -64,6 +64,8 @@ AUXILIARY_PROFILES = {
     "ark-survival-ascended": (33100,33115,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     "enshrouded": (33130,33144,2,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     'valheim': (32456,32483,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP))),
+    "ddnet": (28460,28469,1,()),
+    "openrct2": (11753,11762,1,()),
     'openspades': (32887,32905,2,((-1,socket.IPPROTO_TCP),)),
     'fistful-of-frags': (27650,27659,1,((1000,socket.IPPROTO_UDP),)),
     'no-more-room-in-hell': (27660,27669,1,((1000,socket.IPPROTO_UDP),)),
@@ -101,6 +103,10 @@ def instructions(port, stk_discovery=False, flightgear_status=False, assaultcube
         if not first<=port<=last or (port-first)%stride:raise ValueError('Auxiliary bind allocation differs from profile')
         rows=[(0x61,0x12,24,0),(0x15,0x02,0,socket.htons(port)),(0x61,0x13,36,0)]
         accepts=[1]
+        # OpenRCT2 listens for LAN discovery on fixed UDP 11754, independent
+        # of its leased TCP port. Network leases publish only the TCP socket.
+        if auxiliary_profile == "openrct2":
+            ports = ((11754-port, socket.IPPROTO_UDP),)
         for delta,protocol in ports:
             rows.append((0x55,0x03,1,protocol))
             accepts.append(len(rows));rows.append((0x15,0x02,0,socket.htons(0 if delta is None else port+delta)))

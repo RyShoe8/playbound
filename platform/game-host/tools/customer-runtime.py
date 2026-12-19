@@ -23,8 +23,10 @@ PROFILE = 'teeworlds-unix-v1'
 GAME = 'teeworlds'
 WORLD_ROOMS = ('rust', '7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
 WORLD_PASSWORDS = ('valheim','7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
-MANAGED_ROOMS = WORLD_ROOMS + ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell')
+MANAGED_ROOMS = WORLD_ROOMS + ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','ddnet','openrct2','fistful-of-frags','no-more-room-in-hell')
 NATIVE_GAMES = {
+    'ddnet': ('ddnet-servers',28460,28469),
+    'openrct2': ('openrct2-servers',11753,11762),
     'rust': ('rust-servers',32950,32965),
     '7-days-to-die': ('seven-days-servers',32500,32516),
     'project-zomboid': ('zomboid-servers',32801,32819),

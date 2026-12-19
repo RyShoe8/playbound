@@ -12,7 +12,10 @@ SOURCE = {
 UT_MAPS = ('DM-Deck16][','DM-Agony','DM-Codex','DM-Conveyor','DM-Barricade','CTF-Face','CTF-Coret','CTF-Gauntlet','CTF-LavaGiant','CTF-November')
 WORLDS = ("rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
 PASSWORDS = ('valheim',"7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
+DDNET_MAPS = ["Tutorial","LearnToPlay","dm1","Tsunami","coverage","ctf1","ctf2","ctf3","ctf4","ctf5","ctf6","ctf7","dm2","dm6","dm7","dm8","dm9"]
 LIMITS = {
+    'ddnet': (28460,28469,1,64),
+    'openrct2': (11753,11762,1,16),
     "rust": (32950,32965,3,12),
     "7-days-to-die": (32500,32516,4,8),
     "project-zomboid": (32801,32819,2,8),
@@ -133,6 +136,10 @@ def encode(game, port, config):
             raise ValueError('Missing private console credential')
         if type(config['mp_timelimit']) is not int or not 0<=config['mp_timelimit']<=600:
             raise ValueError('Invalid time limit')
+    elif game=='ddnet':
+        maps=DDNET_MAPS
+    elif game=='openrct2':
+        maps=('default',)
     elif game=='openspades':
         maps=('classicgen','random')
         if config['gameMode'] not in ('ctf','tc'):
@@ -307,7 +314,7 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
     url = f'{level}?listen?SessionName={name}?Port={port}?QueryPort={port+2}?MaxPlayers={slots}?RCONEnabled=False'
     return runtime/folder,(['/usr/lib/wine/wine64'] if wine else [])+[binary,url,'-server','-log','-NoBattlEye'],env
 
-def launch(game,port,c,root,work):
+def launch(game,port,c,root,work,server=Path("/server")):
     password = None
     if game in PASSWORDS:
         c = c.copy()
@@ -318,6 +325,28 @@ def launch(game,port,c,root,work):
     name,level,slots=c['name'],c['map'],c['maxPlayers']
     env={'LANG':'C.UTF-8','PATH':'/usr/bin:/bin','HOME':'/server'}
     rules = c.get('rules',{})
+    if game == 'ddnet':
+        env.update(XDG_DATA_HOME='/server', XDG_CONFIG_HOME='/server')
+        return root, [str(root/'DDNet-Server'),
+            f'sv_register 0; bindaddr 0.0.0.0; sv_port {port}; sv_max_clients {slots}; sv_name {name}; sv_map {level}'], env
+    if game == 'openrct2':
+        home = server/'park'
+        home.mkdir(mode=0o700, exist_ok=True)
+        if home.is_symlink():
+            raise ValueError('Invalid park home')
+        park = home/'park.sv6'
+        if not park.exists():
+            with park.open('xb') as dest:
+                dest.write((root/'park.sv6').read_bytes())
+        if park.is_symlink() or not park.is_file():
+            raise ValueError('Invalid park')
+        cfg = home/('.cfg-'+os.urandom(12).hex())
+        with cfg.open('x') as out:
+            out.write(f'[network]\nadvertise = false\nlisten_address = "0.0.0.0"\nserver_name = "{name}"\nmaxplayers = {slots}\n')
+        cfg.replace(home/'config.ini')
+        return home, [str(root/'usr/bin/openrct2-cli'), 'host', str(park), '--headless',
+                      '--address','0.0.0.0','--port',str(port),'--user-data-path',str(home),
+                      '--openrct2-data-path',str(root/'usr/share/openrct2')], env
     if game in WORLDS:
         return world_command(game,port,name,slots,root,work,Path('/server'),env,password,rules)
     if game == 'valheim':

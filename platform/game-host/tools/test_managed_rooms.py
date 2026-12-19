@@ -15,6 +15,32 @@ class ManagedRooms(unittest.TestCase):
                 work=Path(temp)/'private'
                 work.mkdir()
                 c={'name':'Friends','maxPlayers':cap}
+                if game in room['WORLDS'] or game in ('valheim','sonic-robo-blast-2-kart'):
+                    c['map']='default'
+                    self.assertTrue(room['encode'](game,port,c))
+                    for patch in ({'maxPlayers':True},{'maxPlayers':cap+1},{'map':'../../../bad'},{'script':'code'}):
+                        self.assertRaises(ValueError,room['encode'],game,port,{**c,**patch})
+                    self.assertRaises(ValueError,room['encode'],game,last+1,c)
+                    if game in room['PASSWORDS']:
+                        self.assertRaises(ValueError,room['launch'],game,last,c,root,work)
+                    continue
+                if game in ('ddnet','openrct2'):
+                    root.mkdir()
+                    c['map']='Tutorial' if game=='ddnet' else 'default'
+                    (root/'park.sv6').write_bytes(b'fixture')
+                    for patch in ({'map':'../park'}, {'name':'bad;quit'}, {'maxPlayers':cap+1}, {'maxPlayers':True}):
+                        self.assertRaises(ValueError,room['encode'],game,port,{**c,**patch})
+                    self.assertRaises(ValueError,room['encode'],game,last+1,c)
+                    cwd,args,env=room['launch'](game,last,c,root,work,work)
+                    self.assertIn(str(last),' '.join(args))
+                    if game=='ddnet':
+                        self.assertIn('sv_map Tutorial', args[1])
+                    else:
+                        self.assertIn('maxplayers = 16',(cwd/'config.ini').read_text())
+                        (cwd/'park.sv6').write_bytes(b'changed')
+                        room['launch'](game,last,c,root,work,work)
+                        self.assertEqual((cwd/'park.sv6').read_bytes(),b'changed')
+                    continue
                 if game in room['SOURCE']:
                     folder,engine,maps=room['SOURCE'][game]
                     definitions=json.loads((Path(__file__).parents[1]/'sourceRooms.json').read_text())

@@ -7,7 +7,10 @@ import path from "node:path";
 import { utMaps } from "./ut99.js";
 
 const source = createRequire(import.meta.url)("./sourceRooms.json");
+const nativeTrials = createRequire(import.meta.url)("./stagingGames.json");
 const profiles = {
+  ddnet: {port:28460,end:28469,stride:1,cap:64,maps:nativeTrials.find(game=>game.slug==="ddnet").maps,binary:"DDNet-Server",edition:"ddnet"},
+  openrct2: {port:11753,end:11762,stride:1,cap:16,maps:["default"],binary:"usr/bin/openrct2-cli",protocol:"tcp",edition:"openrct2"},
   ...Object.fromEntries(Object.entries(worldRooms).map(([slug,spec]) => [slug, {
     ...spec, maps:["default"], span:spec.stride,
     binary:"/usr/local/libexec/playbound-isolated-"+slug+"-data-v1/"+spec.engine,
@@ -23,7 +26,7 @@ export const managedGames = Object.freeze(Object.keys(profiles));
 function check(slug, port, ctx) {
   const spec = profiles[slug];
   if (!ctx.customerOwned || !ctx.managed || ctx.identityProfile !== slug+"-unix-v1" || ctx.testSpawn ||
-      ctx.mod || (ctx.editionSlug && !["base","official"].includes(ctx.editionSlug)) ||
+      ctx.mod || (spec.edition ? ctx.editionSlug!==spec.edition : ctx.editionSlug && !["base","official"].includes(ctx.editionSlug)) ||
       !Number.isInteger(port) || port<spec.port || port>spec.end || (port-spec.port)%spec.stride)
     throw Error("Isolated managed room required");
   const s = ctx.settings || {};
@@ -51,7 +54,7 @@ export function managedRecipes(root) {
     const spec = profiles[slug];
     return [slug, {
       portStart:spec.port, portEnd:spec.end + (spec.span ? spec.span-1 : slug==="valheim" ? 2 : Number(slug==="unreal-tournament")),
-      portSpan:spec.span || (slug==="valheim"?3:slug==="unreal-tournament"?2:1), portStride:spec.stride, protocol:"udp",
+      portSpan:spec.span || (slug==="valheim"?3:slug==="unreal-tournament"?2:1), portStride:spec.stride, protocol:spec.protocol || "udp",
       binaries:[spec.binary.startsWith("/") ? spec.binary : path.join(root,slug,spec.binary)], startupReadyTimeoutMs:spec.span?360000:slug==="valheim"?180000:90000,
       ...(spec.span ? {shutdownSignal:"SIGINT",shutdownSignalGraceMs:45000} : slug==="valheim" ? {shutdownSignal:"SIGINT",shutdownSignalGraceMs:30000} : {}),
       ...(["rust","ark-survival-evolved"].includes(slug) ? {async waitReady(room, child, timeout, query) {

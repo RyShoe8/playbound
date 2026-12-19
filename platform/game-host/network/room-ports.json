@@ -2,6 +2,8 @@
   "arma-cold-war-assault-remastered": {"first":1985,"last":2005,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
   "deus-ex-goty-edition": {"first":7790,"last":7850,"stride":3,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}},
   "morrowind": {"first":25565,"last":25585,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
+  "ddnet": {"first":28460,"last":28469,"stride":1,"public":["udp"],"limits":{"udp":"busy"}},
+  "openrct2": {"first":11753,"last":11762,"stride":1,"public":["tcp"],"limits":{"tcp":"connect"}},
   "teeworlds": {"first":8303,"last":8323,"stride":1,"public":["udp"],"limits":{"udp":"busy"}},
   "hypersomnia": {"first":8412,"last":8432,"stride":1,"public":["udp"],"limits":{"udp":"busy"}},
   "assaultcube": {"first":28763,"last":28782,"stride":2,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}},

@@ -26,6 +26,8 @@ PROFILES = {
     'sonic-robo-blast-2-kart': (1, 1024 ** 3, 128),
     'openspades': (1, 1024 ** 3, 128),
     'unreal-tournament': (1, 1024 ** 3, 128),
+    'ddnet': (1, 1024 ** 3, 128),
+    'openrct2': (1, 1024 ** 3, 128),
     'fistful-of-frags': (1, 1024 ** 3, 128),
     'no-more-room-in-hell': (1, 1024 ** 3, 128),
     'arma-cold-war-assault-remastered': (1, 1024 ** 3, 128),
