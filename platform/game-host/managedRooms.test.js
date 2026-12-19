@@ -6,7 +6,7 @@ import { CUSTOMER_IDENTITY_PORTS } from "./customerIdentityProfiles.js";
 for (const [slug,recipe] of Object.entries(managedRecipes("/opt/playbound-host/games"))) {
   test(slug+" customer contract enforces identity, port stride and credentials",()=>{
     const ctx={managed:true,customerOwned:true,name:"New Room",identityProfile:slug+"-unix-v1",rconPassword:"a".repeat(24),settings:{maxPlayers:slug==="valheim"?10:6}};
-    if (slug==="ddnet" || slug==="openrct2") {
+    if (["ddnet","openrct2","tf2-classified","alien-swarm-reactive-drop"].includes(slug)) {
       assert.throws(()=>recipe.args(recipe.portStart,ctx));
       ctx.editionSlug=slug;
       assert.throws(()=>recipe.args(recipe.portStart,{...ctx,editionSlug:"base"}));

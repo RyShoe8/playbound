@@ -96,7 +96,7 @@ export type GameHostRoom = {
   resources?: { available: boolean; rssBytes?: number; cpuCores?: number | null; sampleIntervalMs?: number; scope?: string; collectedAt?: string };
   resourceScope?: string | null;
   resourceLimits?: CustomerResourceLimits | null;
-  identityProfile?: `${PrivateGame}-unix-v1` | "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "ddnet-unix-v1" | "openrct2-unix-v1" | "no-more-room-in-hell-unix-v1" | null;
+  identityProfile?: `${PrivateGame}-unix-v1` | "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "ddnet-unix-v1" | "openrct2-unix-v1" | "tf2-classified-unix-v1" | "alien-swarm-reactive-drop-unix-v1" | "no-more-room-in-hell-unix-v1" | null;
   networkProfile?: "public-game-v1" | null;
   host: string;
   port: number;
@@ -193,7 +193,7 @@ export async function requestManagedHostRoom(opts: {
   customerOwned?: boolean;
   resourceLimits?: CustomerResourceLimits;
   /** Internal only. Never accept this from the customer settings form. */
-  identityProfile?: `${PrivateGame}-unix-v1` | "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "ddnet-unix-v1" | "openrct2-unix-v1" | "no-more-room-in-hell-unix-v1";
+  identityProfile?: `${PrivateGame}-unix-v1` | "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | "star-wars-jedi-knight-ii-unix-v1" | "openspades-unix-v1" | "unreal-tournament-unix-v1" | "fistful-of-frags-unix-v1" | "ddnet-unix-v1" | "openrct2-unix-v1" | "tf2-classified-unix-v1" | "alien-swarm-reactive-drop-unix-v1" | "no-more-room-in-hell-unix-v1";
 }): Promise<ManagedHostStatus | { status: "failed"; error: string }> {
   try {
     const res = await hostFetch("/managed", { method: "POST", ...(opts.startingPark ? {headers:{"x-playbound-park":"1"}} : {}), body: JSON.stringify(opts) });

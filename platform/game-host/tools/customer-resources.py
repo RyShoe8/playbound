@@ -14,6 +14,8 @@ import sys
 import time
 
 PROFILES = {
+    'alien-swarm-reactive-drop': (1, 1024 ** 3, 128),
+    'tf2-classified': (1, 1024 ** 3, 128),
     'rust': (2, 6144 * 1024 ** 2, 256),
     '7-days-to-die': (2, 6144 * 1024 ** 2, 256),
     'project-zomboid': (2, 4096 * 1024 ** 2, 256),

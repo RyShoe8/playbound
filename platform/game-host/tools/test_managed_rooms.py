@@ -46,6 +46,8 @@ class ManagedRooms(unittest.TestCase):
                 if game in room['SOURCE']:
                     folder,engine,maps=room['SOURCE'][game]
                     definitions=json.loads((Path(__file__).parents[1]/'sourceRooms.json').read_text())
+                    if game not in definitions:
+                        definitions={r['slug']:r for r in json.loads((Path(__file__).parents[1]/'stagingGames.json').read_text())}
                     self.assertEqual(maps,definitions[game]['maps'])
                     c.update(map=maps[0],mp_timelimit=24,rconPassword='x'*24)
                     (root/folder/'maps').mkdir(parents=True)
@@ -66,7 +68,15 @@ class ManagedRooms(unittest.TestCase):
                     self.assertRaises(ValueError,room['encode'],game,port,{**c,**patch})
                 self.assertRaises(ValueError,room['encode'],game,last+1,c)
                 if stride==2:self.assertRaises(ValueError,room['encode'],game,port+1,c)
-                cwd,args,env=room['launch'](game,last,c,root,work)
+                from unittest.mock import patch
+                if game=='tf2-classified':
+                    (root/folder/'gameinfo.txt').write_text('original')
+                with patch('os.getuid',return_value=40001),patch('subprocess.Popen') as display,patch.object(Path,'is_socket',return_value=True):
+                    display.return_value.poll.return_value=None
+                    cwd,args,env=room['launch'](game,last,c,root,work)
+                    if game=='alien-swarm-reactive-drop':
+                        self.assertEqual(env['DISPLAY'],':1001')
+                        display.assert_called_once()
                 self.assertNotIn('x'*24,repr([args,env]))
                 if game in room['SOURCE']:
                     self.assertIn('sv_lan 0',(cwd/folder/'cfg/playbound-private.cfg').read_text())

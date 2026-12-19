@@ -754,7 +754,7 @@ import { tournamentOccupancy } from "./ut99.js";
 import { openSpadesOccupancy } from "./openSpades.js";
 import { parseSourcePlayers } from "./sourceRooms.js";
 
-const A2S_GAMES = new Set(["arma-3", "counter-strike-2", "counter-strike-source", "team-fortress-2", "unturned", "goldeneye-source", "open-fortress", "core-keeper"]);
+const A2S_GAMES = new Set(["alien-swarm-reactive-drop", "tf2-classified", "arma-3", "counter-strike-2", "counter-strike-source", "team-fortress-2", "unturned", "goldeneye-source", "open-fortress", "core-keeper"]);
 // TCP games with no usable query protocol: counted by established connections.
 const TCP_CLIENT_GAMES = new Set(["openrct2","freeciv", "battle-for-wesnoth", "triplea", "hedgewars", "warzone-2100", "ysoccer", "terraria"]);
 

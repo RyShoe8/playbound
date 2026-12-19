@@ -21,6 +21,14 @@ it("uses only the verified DDNet rental even with a stored base recipe", () => {
   expect(rentalPlayerLimit(key, 8)).toBe(64);
   expect(slotCapEnforced("ddnet")).toBe(true);
 });
-it.each(["unfortunate-spacemen:base","team-fortress-2:tf2-classified","alien-swarm:alien-swarm-reactive-drop"])("rejects unverified stored selection %s", key => {
+it.each(["unfortunate-spacemen:base"])("rejects unverified stored selection %s", key => {
   expect(isPendingDedicatedProfile(key)).toBe(true);
+});
+
+it.each(["team-fortress-2:tf2-classified","alien-swarm:alien-swarm-reactive-drop","rollercoaster-tycoon:openrct2"])("offers only the exact ready rental %s", key => {
+  const [gameSlug,editionSlug] = key.split(":");
+  expect(isPendingDedicatedProfile(key)).toBe(false);
+  const catalog = readyPublishedHostableCatalog([{slug:gameSlug,title:gameSlug,status:"published"}],[{gameSlug,slug:editionSlug}],[],new Set([editionSlug]));
+  expect(hostableProfileStubs([],catalog.editions)).toContainEqual({key,gameSlug,editionSlug,recipeSlug:editionSlug});
+  expect(getPartyHostableGame(gameSlug,editionSlug)).toBeNull();
 });

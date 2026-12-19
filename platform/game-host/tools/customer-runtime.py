@@ -23,8 +23,10 @@ PROFILE = 'teeworlds-unix-v1'
 GAME = 'teeworlds'
 WORLD_ROOMS = ('rust', '7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
 WORLD_PASSWORDS = ('valheim','7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
-MANAGED_ROOMS = WORLD_ROOMS + ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','ddnet','openrct2','fistful-of-frags','no-more-room-in-hell')
+MANAGED_ROOMS = WORLD_ROOMS + ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','tf2-classified','alien-swarm-reactive-drop','ddnet','openrct2','fistful-of-frags','no-more-room-in-hell')
 NATIVE_GAMES = {
+    'alien-swarm-reactive-drop': ('alien-swarm-reactive-drop-servers',28480,28489),
+    'tf2-classified': ('tf2-classified-servers',28470,28479),
     'ddnet': ('ddnet-servers',28460,28469),
     'openrct2': ('openrct2-servers',11753,11762),
     'rust': ('rust-servers',32950,32965),
@@ -578,16 +580,17 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--ro-bind','/usr/local/libexec/playbound-customer-corekeeper','/corekeeper-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='core-keeper' else []),
             *[part for descriptor, name in identity_files for part in ('--bind','/proc/self/fd/'+str(descriptor),'/game-data/'+name)],
             *(['--ro-bind','/usr/local/libexec/playbound-customer-rvgl','/rvgl-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='re-volt-rvgl' else []),
-            '--proc', '/proc', '--dev', '/dev', '--size', '1073741824' if GAME in ('ark-survival-ascended','enshrouded') or GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
+            '--proc', '/proc', '--dev', '/dev', '--size', '1610612736' if GAME=='alien-swarm-reactive-drop' else '1073741824' if GAME in ('ark-survival-ascended','enshrouded') or GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/'+WORLD_OVERLAYS[GAME],
                '/tmp/runtime/'+WORLD_OVERLAYS[GAME]] if GAME in WORLD_OVERLAYS else []),
             *([*barotrauma_binds(asset_directory,data),'--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='barotrauma' else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/runtime','--bind',str(data/'private-cfg'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/cfg','--bind',str(data/'private-logs'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/logs'] if GAME in ('team-fortress-2','counter-strike-2','counter-strike-source') else []),
-            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='team-fortress-2' else []),
+            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME in ('tf2-classified','team-fortress-2') else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/Packs','/server/runtime/Packs','--tmpfs','/server/runtime/package','--ro-bind','/proc/self/fd/'+str(asset_directory)+'/Packs','/server/runtime/package/Packs','--ro-bind','/proc/self/fd/'+str(asset_directory)+'/TrackmaniaServer','/server/runtime/package/TrackmaniaServer','--symlink','../UserData','/server/runtime/package/UserData','--symlink','../Logs','/server/runtime/package/Logs','--symlink','../CommonData','/server/runtime/package/CommonData'] if GAME=='trackmania' else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/runtime','--bind',str(data),'/runtime/Servers/PlayBound','--bind',str(data),'/game-data/Servers/PlayBound','--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='unturned' else []),
             *(trusted_module('pb_rvgl','playbound-customer-rvgl').mounts(asset_directory) if GAME=='re-volt-rvgl' else []),
             *(trusted_module('pb_openfortress','playbound-customer-openfortress').mounts(asset_directory) if GAME=='open-fortress' else []),
+            *(['--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/fonts','/etc/fonts','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache'] if GAME=='alien-swarm-reactive-drop' else []),
             # Wine resolves through /etc/alternatives; Xvfb needs the font config.
             *(['--ro-bind','/usr/local/libexec/playbound-customer-goldeneye','/goldeneye-bootstrap.py','--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/fonts','/etc/fonts','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache',*trusted_module('pb_goldeneye','playbound-customer-goldeneye').mounts(asset_directory)] if GAME=='goldeneye-source' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-deusex','/deusex-bootstrap.py','--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache',*trusted_module('pb_deusex','playbound-customer-deusex').mounts(asset_directory)] if GAME=='deus-ex-goty-edition' else []),
@@ -601,7 +604,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--setenv','LD_LIBRARY_PATH','/game-data/bin/amd64'] if GAME=='red-eclipse' else []),
             *(['--setenv','LD_LIBRARY_PATH','/game-data/bin'] if GAME=='counter-strike-source' else []),
             *(['--setenv','LD_LIBRARY_PATH','/server/runtime/bin'] if GAME=='open-fortress' else []),
-            *(['--setenv','LD_LIBRARY_PATH','/game-data/bin/linux64:/game-data/linux64'] if GAME=='team-fortress-2' else []),
+            *(['--setenv','LD_LIBRARY_PATH','/game-data/bin/linux64:/game-data/linux64'] if GAME in ('tf2-classified','team-fortress-2') else []),
             *(['--setenv','LD_LIBRARY_PATH','/game-data/game/bin/linuxsteamrt64:/game-data/game/csgo/bin/linuxsteamrt64'] if GAME=='counter-strike-2' else []),
             *(['--setenv','LD_LIBRARY_PATH','/game-data:/game-data/linux64'] if GAME=='unturned' else []),
             *(['--setenv','LD_LIBRARY_PATH','/python/lib','--setenv','PYTHONDONTWRITEBYTECODE','1','--setenv','BA_DEVICE_NAME',settings['name']] if GAME=='bombsquad' else []),
@@ -627,7 +630,7 @@ def verify_supervisor_scope(scope):
 
 # 32-bit engines that open sockets through the socketcall multiplexer. They run inside
 # the enforced per-UID AppArmor profile, which keeps Unix sockets to same-label peers.
-GUARDED_X86_GAMES = ('unreal-tournament','no-more-room-in-hell','counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
+GUARDED_X86_GAMES = ('alien-swarm-reactive-drop','unreal-tournament','no-more-room-in-hell','counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
 # Native engines that need AF_UNIX stream sockets (Daemon's singleton socket), admitted
 # only inside the same enforced per-UID AppArmor profile.
 GUARDED_STREAM_GAMES = ('unvanquished',)

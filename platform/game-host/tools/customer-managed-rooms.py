@@ -6,6 +6,8 @@ import re
 import shutil
 
 SOURCE = {
+    'alien-swarm-reactive-drop': ('reactivedrop', 'srcds_console.exe', ["lobby", "asi-jac1-landingbay_01", "asi-jac2-deima", "asi-jac1-landingbay_02", "asi-jac3-rydberg", "asi-jac4-residential", "asi-jac6-sewerjunction", "asi-jac7-timorstation", "dm_deima", "dm_desert", "dm_residential", "dm_testlab", "rd-acc1_infodep", "rd-acc2_powerhood", "rd-acc3_rescenter", "rd-acc4_confacility", "rd-acc5_j5connector", "rd-acc6_labruins", "rd-acc_complex", "rd-area9800lz", "rd-area9800pp1", "rd-area9800pp2", "rd-area9800wl", "rd-bio1operationx5", "rd-bio2invisiblethreat", "rd-bio3biogenlabs", "rd-bonus10_sewrev", "rd-bonus11_synrev", "rd-bonus12_rydrev", "rd-bonus13_deimrev", "rd-bonus14_cargrev", "rd-bonus15_landrev", "rd-bonus_mission1", "rd-bonus_mission2", "rd-bonus_mission3", "rd-bonus_mission4", "rd-bonus_mission5", "rd-bonus_mission6", "rd-bonus_mission7", "rd-ht-marine_academy", "rd-lan1_bridge", "rd-lan2_sewer", "rd-lan3_maintenance", "rd-lan4_vent", "rd-lan5_complex", "rd-nh01_logisticsarea", "rd-nh02_platformxvii", "rd-nh03_groundworklabs", "rd-ocs1storagefacility", "rd-ocs2landingbay7", "rd-ocs3uscmedusa", "rd-par1unexpected_encounter", "rd-par2hostile_places", "rd-par3close_contact", "rd-par4high_tension", "rd-par5crucial_point", "rd-reduction1", "rd-reduction2", "rd-reduction3", "rd-reduction4", "rd-reduction5", "rd-reduction6", "rd-res1forestentrance", "rd-res2research7", "rd-res3miningcamp", "rd-res4mines", "rd-tft1desertoutpost", "rd-tft2abandonedmaintenance", "rd-tft3spaceport", "rd-til1midnightport", "rd-til2roadtodawn", "rd-til3arcticinfiltration", "rd-til4area9800", "rd-til5coldcatwalks", "rd-til6yanaurusmine", "rd-til7factory", "rd-til8comcenter", "rd-til9syntekhospital"]),
+    'tf2-classified': ('tf2classified', 'srcds_linux64', ["ctf_2fort", "4koth_frigid", "4arena_flask", "4arena_floodgate", "4dom_hydro", "4dom_krepost", "4plr_sisyphus", "arena_badlands", "arena_granary", "arena_lumberyard", "arena_nucleus", "arena_offblast_final", "arena_ravine", "arena_sawmill", "arena_watchtower", "arena_well", "cp_5gorge", "cp_amaranth", "cp_badlands", "cp_coldfront", "cp_degrootkeep", "cp_dustbowl", "cp_egypt_final", "cp_fastlane", "cp_foundry", "cp_freight_final1", "cp_furnace_rc", "cp_gorge", "cp_granary", "cp_gravelpit", "cp_gullywash", "cp_junction_final", "cp_manor_event", "cp_mountainlab", "cp_powerhouse", "cp_steel", "cp_tidal_v4", "cp_well", "cp_yukon_final", "ctf_doublecross", "ctf_landfall", "ctf_pelican_peak", "ctf_sawmill", "ctf_turbine", "ctf_well", "dom_oilcanyon", "dom_railway", "dom_sawtooth", "koth_badlands", "koth_harvest_event", "koth_harvest_final", "koth_lakeside_final", "koth_nucleus", "koth_sawmill", "koth_viaduct", "pl_badwater", "pl_barnblitz", "pl_frontier_final", "pl_goldrush", "pl_hoodoo_final", "pl_jinn", "pl_thundermountain", "pl_upward", "plr_hightower", "plr_nightfall_final", "plr_pipeline", "tc_hydro", "td_caper", "td_sunnyside", "td_sunnyside_event", "vip_avanti", "vip_badwater", "vip_harbor", "vip_mineside", "vip_trainyard", "vipr_2bridge", "vipr_chopper", "vipr_drizzle", "vipr_drizzle_event"]),
     'fistful-of-frags': ('fof', 'srcds_linux64', ["fof_depot","fof_impact","fof_fistful","fof_cripplecreek","fof_desperados","fof_nest","fof_overtop","fof_revenge","fof_robertlee","fof_sweetwater","fof_winterlong","fof_nest_12","fof_robertlee_12","fof_sawmill_12","fof_sweetwater_12","fof_tortuga_12","fof_tramonto_12"]),
     'no-more-room-in-hell': ('nmrih', 'srcds_linux', ["nmo_broadway","nmo_cabin","nmo_anxiety","nmo_asylum","nmo_boardwalk","nmo_broadway2","nmo_brooklyn","nmo_chinatown","nmo_cleopas","nmo_fema","nmo_junction","nmo_lakeside","nmo_quarantine","nmo_rockpit","nmo_shelter","nmo_shoreline","nmo_suzhou","nmo_toxteth","nmo_toxtethdark","nmo_underground","nmo_zephyr","nms_arpley","nms_camilla","nms_campblood","nms_drugstore","nms_favela","nms_flooded","nms_isolated","nms_laundry","nms_midwest","nms_northway","nms_notld","nms_ransack","nms_silence"]),
 }
@@ -14,6 +16,8 @@ WORLDS = ("rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld"
 PASSWORDS = ('valheim',"7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
 DDNET_MAPS = ["Tutorial","LearnToPlay","dm1","Tsunami","coverage","ctf1","ctf2","ctf3","ctf4","ctf5","ctf6","ctf7","dm2","dm6","dm7","dm8","dm9"]
 LIMITS = {
+    'alien-swarm-reactive-drop': (28480,28489,1,8),
+    'tf2-classified': (28470,28479,1,32),
     'ddnet': (28460,28469,1,64),
     'openrct2': (11753,11762,1,16),
     "rust": (32950,32965,3,12),
@@ -409,7 +413,7 @@ def launch(game,port,c,root,work,server=Path("/server")):
     if not (root/folder/'maps'/(level+'.bsp')).is_file():
         raise ValueError('Missing Source map')
     mirror(root,runtime,(folder,))
-    mirror(root/folder,runtime/folder,('cfg','logs'))
+    mirror(root/folder,runtime/folder,('cfg','logs','gameinfo.txt') if game=='tf2-classified' else ('cfg','logs'))
     cfg=runtime/folder/'cfg'
     shutil.copytree(root/folder/'cfg',cfg)
     cfg.chmod(0o700)
@@ -424,6 +428,31 @@ def launch(game,port,c,root,work,server=Path("/server")):
                 continue
             output.write(key+' '+str(value)+'\n')
     env['LD_LIBRARY_PATH']=':'.join(map(str,[runtime,runtime/'bin/linux64',runtime/'bin']))
+    if game=='tf2-classified':
+        env['SteamAppId']=env['SteamGameId']='3557020'
+        (runtime/folder/'gameinfo.txt').write_bytes((root/folder/'gameinfo.txt').read_bytes())
+        (runtime/'steam_appid.txt').write_text('3557020')
+        return runtime,[str(runtime/engine),'-condebug','-tf_path',str(root/'tf-base'),'-game',folder,'-console',
+            '-strictportbind','-ip','0.0.0.0','-port',str(port),'+clientport',str(port+1000),
+            '-nohltv','+sv_lan','0','+servercfgfile','playbound-private.cfg','+exec','playbound-private.cfg',
+            '-maxplayers',str(slots),'+map',level],env
+    if game=='alien-swarm-reactive-drop':
+        uid=os.getuid()
+        if not 40000 <= uid <= 40255:
+            raise ValueError('Reserved room identity required')
+        env.update(WINEPREFIX=str(work/'wine'),WINEARCH='win32',WINEDEBUG='-all',WINEDLLOVERRIDES='mscoree,mshtml=')
+        import subprocess,time
+        env['DISPLAY']=':'+str(1000+uid-40000)
+        x=subprocess.Popen(['/usr/bin/Xvfb',env['DISPLAY'],'-nolisten','tcp','-screen','0','640x480x16'],env=env)
+        for _ in range(50):
+            if x.poll() is not None:
+                raise ValueError('Private display stopped')
+            if (work/'.X11-unix'/('X'+env['DISPLAY'][1:])).is_socket():break
+            time.sleep(.1)
+        return runtime,['/usr/bin/wineconsole',str(runtime/engine),'-game',folder,
+            '-clientport',str(port+1000),'-condebug','-console','-strictportbind','-ip','0.0.0.0','-port',str(port),'+clientport',str(port+1000),
+            '-nohltv','+sv_lan','0','+servercfgfile','playbound-private.cfg','+exec','playbound-private.cfg',
+            '-maxplayers',str(slots),'+map',level],env
     return runtime,[str(runtime/engine),'-game',folder,'-strictportbind','-ip','0.0.0.0','-port',str(port),
                     '+clientport',str(port+1000),'-nohltv','+sv_lan','0','+servercfgfile','playbound-private.cfg',
                     '-maxplayers',str(slots),'+map',level],env
