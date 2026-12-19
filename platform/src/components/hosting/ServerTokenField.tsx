@@ -4,7 +4,7 @@ export function serverTokenName(slug: string) {
   if (slug === "satisfactory") return "Factory administrator password";
   if (["valheim","7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"].includes(slug)) return "World password";
   if (slug === "aneurism-iv") return "SteamID64 and game server login token";
-  if (slug === "unturned") return "Steam game server login token";
+  if (slug === "unfortunate-spacemen" || slug === "unturned") return "Steam game server login token";
   if (slug === "dont-starve-together") return "Klei cluster token";
   return null;
 }
@@ -12,7 +12,8 @@ export function serverTokenName(slug: string) {
 export function ServerTokenField({slug,value,onChange}: {
   slug:string; value:string; onChange:(value:string)=>void;
 }) {
-  const steam = slug === "unturned";
+  const spacemen = slug === "unfortunate-spacemen";
+  const steam = spacemen || slug === "unturned";
   const label = serverTokenName(slug);
   if (!label) return null;
   if (slug === "aneurism-iv") return (
@@ -38,12 +39,12 @@ export function ServerTokenField({slug,value,onChange}: {
   return <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
     <label className="block font-medium">{label}
       <input type="password" autoComplete="off" spellCheck={false} value={value} required
-        maxLength={steam ? 64 : 4096} onChange={e => onChange(e.target.value)}
+        maxLength={spacemen ? 32 : steam ? 64 : 4096} pattern={spacemen ? "[a-fA-F0-9]{32}" : undefined} onChange={e => onChange(e.target.value)}
         className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2"
         placeholder="Paste the token for this server" />
     </label>
     <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-      {steam ? "Use Unturned’s app ID 304930. Create a separate token for each server." :
+      {spacemen ? "Use Steam app ID 408900 for Unfortunate Spacemen. Each server needs its own token. Never enter your Steam password." : steam ? "Use Unturned’s app ID 304930. Create a separate token for each server." :
         "Add a server in your Klei account and paste the contents of cluster_token.txt."}
       {" "}PlayBound encrypts the token before saving it. Never enter your account password.
     </p>

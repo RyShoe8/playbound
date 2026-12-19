@@ -97,6 +97,9 @@ export default async function GameHostingPage({ params }: Props) {
           <p className="text-lg text-muted-foreground">
             Run {game.title} all week and switch your slots to another game tomorrow. No config files, no FTP, no command line.
           </p>
+          {game.gameSlug === "unfortunate-spacemen" && (
+            <p className="text-sm">Each server needs a unique <a className="underline" href="https://steamcommunity.com/dev/managegameservers" target="_blank" rel="noopener noreferrer">Steam game server login token</a>. Use app ID 408900 and enter the token in My Servers during setup.</p>
+          )}
           {catalog?.tagline ? <p className="text-sm text-muted-foreground">{catalog.tagline}</p> : null}
           {connect ? (
             <p className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">

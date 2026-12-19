@@ -102,8 +102,11 @@ def plan(rows,blocked,owner):
         actual=set() if key in blocked else owner(r,expected)
         if not actual<=expected:raise ValueError('PORT_DENIED')
         if leases.keys() & actual:raise ValueError('PORT_CONFLICT')
+        # Spacemen uses Steam networking. Only its server query socket binds locally.
+        # Require ownership of that exact socket before opening the single-port lease.
+        primary = port+1 if game == 'unfortunate-spacemen' else port
         state='quarantined' if key in blocked else 'relay' if not expected else (
-            'open' if any(p==port for _,p in actual) else 'unbound')
+            'open' if any(p==primary for _,p in actual) else 'unbound')
         if state!='open':actual=set()
         for addr in actual:leases[addr]=key
         report.append(dict(key=key,game=game,limits=sorted(set(PROFILES[game]['limits'].values())),kind=r.get('kind'),port=port,state=state,

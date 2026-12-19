@@ -85,7 +85,7 @@ export function preservedPackagePrices(previous: HostingTier, incoming: HostingT
  * save (saveTier).
  */
 const enrolledProfiles = [
-  ...enrolledRentalKeys,
+  ...enrolledRentalKeys.filter(key => key !== "unfortunate-spacemen:base"),
   "valheim:base",
   "openspades:base", "unreal-tournament:base", "fistful-of-frags:base",
   "no-more-room-in-hell:base", "star-wars-jedi-knight-ii:base", "star-wars-jedi-knight-ii:jk2mv",
@@ -93,10 +93,13 @@ const enrolledProfiles = [
 
 export function withEnrolledRooms(tier: HostingTier): HostingTier {
   const additions = tier.key===BASIC_TIER_KEY ? enrolledProfiles : tier.key==="pro" ? ["project-zomboid:base"] : tier.key==="extreme" ? ["satisfactory:base","aneurism-iv:base"] : [];
+  const canRunSpacemen = (tier.key === "pro" || tier.key === "extreme") &&
+    tier.resourceClass?.key === "rooms_" + tier.key && tier.resourceClass.memoryMbPerUnit >= 3072;
+  if (canRunSpacemen) additions.push("unfortunate-spacemen:base");
   // Existing admin selections, including disabled profiles, take precedence.
   const eligibleArma = tier.key === "extreme" && tier.resourceClass?.key === "rooms_extreme" &&
     tier.resourceClass.cpuPerUnit >= 2 && tier.resourceClass.memoryMbPerUnit >= 4096;
-  const games=tier.games.filter(g => !g.profileKey.startsWith("arma-3:") || (eligibleArma && g.profileKey === "arma-3:base"));
+  const games=tier.games.filter(g => canRunSpacemen || g.profileKey !== "unfortunate-spacemen:base").filter(g => !g.profileKey.startsWith("arma-3:") || (eligibleArma && g.profileKey === "arma-3:base"));
   if (eligibleArma && !games.some(g=>g.profileKey==="arma-3:base")) {
     games.push({profileKey:"arma-3:base",enabled:true,newServerCreationEnabled:true,existingServerStartEnabled:true,supportedRegions:["us-central"],allowedMods:[]});
   }

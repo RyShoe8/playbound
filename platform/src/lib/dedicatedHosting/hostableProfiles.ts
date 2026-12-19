@@ -21,7 +21,7 @@ import { editions as seedEditions } from "@/lib/data/editions";
 
 /** Every game the admin can put on a tier: hostable everywhere, plus the paid-plan-only games. */
 function tierSlugs(): string[] {
-  return ["alien-swarm", "rollercoaster-tycoon", ...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES).filter(slug => slug !== "rimworld-together" && slug !== "open-fortress" && slug !== "quake-ii-original"), "rimworld", "quake-ii-enhanced"];
+  return ["unfortunate-spacemen", "alien-swarm", "rollercoaster-tycoon", ...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES).filter(slug => slug !== "rimworld-together" && slug !== "open-fortress" && slug !== "quake-ii-original"), "rimworld", "quake-ii-enhanced"];
 }
 
 export type EditionRef = { gameSlug: string; slug: string; name?: string; features?: string[]; isDefault?: boolean };

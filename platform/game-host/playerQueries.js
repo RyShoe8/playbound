@@ -754,7 +754,7 @@ import { tournamentOccupancy } from "./ut99.js";
 import { openSpadesOccupancy } from "./openSpades.js";
 import { parseSourcePlayers } from "./sourceRooms.js";
 
-const A2S_GAMES = new Set(["alien-swarm-reactive-drop", "tf2-classified", "arma-3", "counter-strike-2", "counter-strike-source", "team-fortress-2", "unturned", "goldeneye-source", "open-fortress", "core-keeper"]);
+const A2S_GAMES = new Set(["unfortunate-spacemen", "alien-swarm-reactive-drop", "tf2-classified", "arma-3", "counter-strike-2", "counter-strike-source", "team-fortress-2", "unturned", "goldeneye-source", "open-fortress", "core-keeper"]);
 // TCP games with no usable query protocol: counted by established connections.
 const TCP_CLIENT_GAMES = new Set(["openrct2","freeciv", "battle-for-wesnoth", "triplea", "hedgewars", "warzone-2100", "ysoccer", "terraria"]);
 
@@ -832,6 +832,7 @@ export async function queryRoomOccupancy(room) {
   }
   if (slug === "valheim") return await queryValheimLog(room) ?? queryA2sOccupancy(room.port + 1, { appId: 892970 });
   if (slug === "red-eclipse") return queryRedEclipse(room.port);
+  if (slug === "unfortunate-spacemen") return queryA2sOccupancy(room.port+1, {appId:408900,zeroAppFolder:"UnfortunateSpacemen"});
   if (slug === "arma-3") return queryA2sOccupancy(room.port + 1, { appId: 107410 });
   if (slug === "arma-cold-war-assault-remastered") return queryArmaCwr(room.port);
   if (slug === "deus-ex-goty-edition") return !room.editionSlug || ["hx-coop", "playbound-hx-coop"].includes(room.editionSlug) ? queryHxOccupancy(room.port) : null;

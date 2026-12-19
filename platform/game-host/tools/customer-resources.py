@@ -14,6 +14,7 @@ import sys
 import time
 
 PROFILES = {
+    'unfortunate-spacemen': (1, 3 * 1024 ** 3, 192),
     'alien-swarm-reactive-drop': (1, 1024 ** 3, 128),
     'tf2-classified': (1, 1024 ** 3, 128),
     'rust': (2, 6144 * 1024 ** 2, 256),

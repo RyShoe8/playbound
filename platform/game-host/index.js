@@ -1128,7 +1128,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
         const runtime = isolated.identityRuntime;
         runtime.config = JSON.stringify({...JSON.parse(runtime.config), startingPark});
       }
-      if (isolated?.identityRuntime && sealedToken && ["dont-starve-together","unturned","valheim","7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"].includes(gameSlug)) {
+      if (isolated?.identityRuntime && sealedToken && ["unfortunate-spacemen","dont-starve-together","unturned","valheim","7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"].includes(gameSlug)) {
         const runtime = isolated.identityRuntime;
         runtime.config = JSON.stringify({...JSON.parse(runtime.config), sealedToken});
       }

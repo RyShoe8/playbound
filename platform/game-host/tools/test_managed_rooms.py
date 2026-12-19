@@ -24,6 +24,22 @@ class ManagedRooms(unittest.TestCase):
                     if game in room['PASSWORDS']:
                         self.assertRaises(ValueError,room['launch'],game,last,c,root,work)
                     continue
+                if game=='unfortunate-spacemen':
+                    from unittest.mock import patch
+                    c.update(map='default')
+                    self.assertRaises(ValueError,room['launch'],game,port,c,root,work)
+                    self.assertRaises(ValueError,room['encode'],game,port+1,c)
+                    self.assertRaises(ValueError,room['encode'],game,port,{**c,'privateToken':'b'*32})
+                    (root/'UnfortunateSpacemen/Binaries/Win64').mkdir(parents=True)
+                    with patch('os.getuid',return_value=40020),patch('subprocess.Popen') as display,patch.object(Path,'is_socket',return_value=True):
+                        display.return_value.poll.return_value=None
+                        cwd,args,env=room['launch'](game,last,{**c,'privateToken':'b'*32},root,work)
+                        self.assertIn('-queryport='+str(last+1),args)
+                        self.assertEqual(env['WINEARCH'],'win64')
+                        ini=(cwd/'UnfortunateSpacemen/Saved/Config/WindowsServer/Game.ini').read_text()
+                        self.assertIn('UseLAN=false',ini)
+                        self.assertNotIn('b'*32,ini)
+                    continue
                 if game in ('ddnet','openrct2'):
                     root.mkdir()
                     c['map']='Tutorial' if game=='ddnet' else 'default'

@@ -18,6 +18,15 @@ class Leases(unittest.TestCase):
         for base in (2402,2408,2414,2420):
             self.assertEqual(m.ports("arma-3",base),{("udp",base+i) for i in range(5)})
             self.assertRaises(ValueError,m.ports,"arma-3",base+5)
+    def test_spacemen_exposes_only_the_bound_steam_query_socket(self):
+        for port in range(28490,28500,2):
+            self.assertEqual(m.ports("unfortunate-spacemen",port),{("udp",port+1)})
+            self.assertRaises(ValueError,m.ports,"unfortunate-spacemen",port+1)
+        row={**self.room,'game':'unfortunate-spacemen','port':28490}
+        for blocked,owns,state in [(False,False,'unbound'),(True,True,'quarantined'),(False,True,'open')]:
+            leases,report=m.plan([row],{row['key']} if blocked else set(),lambda r,e:e if owns else set())
+            self.assertEqual(report[0]['state'],state)
+            self.assertEqual(set(leases),{('udp',28491)} if state=='open' else set())
     def test_console_not_public(self):
         self.assertEqual(m.ports('counter-strike-2',27030),{('udp',27030)})
         self.assertEqual(m.ports('openspades',32887),{('udp',32887)})

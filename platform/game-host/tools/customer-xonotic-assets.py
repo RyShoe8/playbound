@@ -13,6 +13,7 @@ SOURCE_EMPTY_DIRS = {'counter-strike-source':('cstrike/cfg','cstrike/logs'), 'te
 ROOT = Path('/usr/local/libexec/playbound-isolated-xonotic-data-086')
 CACHE_ROOT = Path('/var/lib/playbound-customer-runtime/asset-verification-cache')
 ROOM_PINS = {
+    "unfortunate-spacemen": "a9dc6c7fbb8061b27f7d6faa0be0ef2849d3cdc33dece18bbd19cfa6cbf6593b",
     "alien-swarm-reactive-drop": "86b67430e49d44958c2dffafd323357c77e28079cef7acc68f5cbece1e71e960",
     "tf2-classified": "d9da9cd9776af04fa5fdccf3e7007504158672333f7af5b813db8640ab50fc6a",
     "ddnet": "797456a3432b8eb3f780985d3fc4c1c027b55a4c1f1fb33d4f1668eac570922c",
@@ -223,7 +224,7 @@ def open_assets(root=None, game='xonotic', cache_root=None):
             if not isinstance(name,str) or not re.fullmatch(pattern,name) or name in seen or any(part in ('.','..') for part in name.split('/')):raise ValueError('Invalid immutable asset path')
             if game in SOURCE_EMPTY_DIRS and any(part in ('cfg','logs','addons','custom','download','downloads','downloadlists','replays','workshop','steamapps') for part in name.split('/')):raise ValueError('Private Source content cannot enter the public bundle')
             seen.add(name)
-            size,digest,_,stamp=read_file(name,(package[3] if package else 1024 if game in SOURCE_EMPTY_DIRS else 1024 if game=="tf2-classified" else 768)*1024**2,
+            size,digest,_,stamp=read_file(name,(package[3] if package else 1024 if game in SOURCE_EMPTY_DIRS else 6144 if game=="unfortunate-spacemen" else 1024 if game=="tf2-classified" else 768)*1024**2,
                 cached.get(name) if cached is not None else None,row.get('sha256') if cached is not None else None);total+=size
             if total>(package[4] if package else 24 if game=="tf2-classified" else 8 if game in ROOM_PINS else 2 if game=='red-eclipse' else 8 if game=='arma-cold-war-assault-remastered' else 80 if game=='counter-strike-2' else 20 if game=='team-fortress-2' else 8 if game in ('open-fortress','goldeneye-source') else 4 if game=='counter-strike-source' else 8 if game=='dont-starve-together' else 2)*1024**3 or size!=row.get('bytes') or digest!=row.get('sha256'):raise ValueError('Immutable assets differ from reviewed pins')
             if new_cache is not None:new_cache[name]=stamp

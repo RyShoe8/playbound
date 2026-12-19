@@ -318,6 +318,10 @@ export async function launchRoom(server: {
   }
   const privateGame = server.privateRuntime;
   const expectedRuntime = privateRuntimeFor(server.profileKey);
+  if (recipeSlug === "unfortunate-spacemen" && (privateGame !== recipeSlug || server.gameSlug !== recipeSlug || server.mod ||
+      (server.editionSlug && !["base","official"].includes(server.editionSlug)))) {
+    return {status:"failed" as const,error:"Select the base Unfortunate Spacemen server and save its own Steam token."};
+  }
   if (recipeSlug === "aneurism-iv" && privateGame !== recipeSlug) return {status:"failed" as const,error:"Private ANEURISM room identity required."};
   if (privateGame && (recipeSlug !== privateGame || expectedRuntime !== privateGame)) {
     return { status: "failed" as const, error: "Saved private runtime does not match this server profile." };

@@ -69,6 +69,7 @@ AUXILIARY_PROFILES = {
     'openspades': (32887,32905,2,((-1,socket.IPPROTO_TCP),)),
     'tf2-classified': (28470,28479,1,((1000,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     'alien-swarm-reactive-drop': (28480,28489,1,((1000,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
+    'unfortunate-spacemen': (28490,28498,2,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     'fistful-of-frags': (27650,27659,1,((1000,socket.IPPROTO_UDP),)),
     'no-more-room-in-hell': (27660,27669,1,((1000,socket.IPPROTO_UDP),)),
     'arma-3': (2402,2420,6,tuple((i,socket.IPPROTO_UDP) for i in range(1,5))),

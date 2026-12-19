@@ -23,8 +23,9 @@ PROFILE = 'teeworlds-unix-v1'
 GAME = 'teeworlds'
 WORLD_ROOMS = ('rust', '7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
 WORLD_PASSWORDS = ('valheim','7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
-MANAGED_ROOMS = WORLD_ROOMS + ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','tf2-classified','alien-swarm-reactive-drop','ddnet','openrct2','fistful-of-frags','no-more-room-in-hell')
+MANAGED_ROOMS = WORLD_ROOMS + ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','tf2-classified','alien-swarm-reactive-drop','unfortunate-spacemen','ddnet','openrct2','fistful-of-frags','no-more-room-in-hell')
 NATIVE_GAMES = {
+    'unfortunate-spacemen': ('unfortunate-spacemen-servers',28490,28498),
     'alien-swarm-reactive-drop': ('alien-swarm-reactive-drop-servers',28480,28489),
     'tf2-classified': ('tf2-classified-servers',28470,28479),
     'ddnet': ('ddnet-servers',28460,28469),
@@ -599,7 +600,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--ro-bind','/usr/local/libexec/playbound-customer-corekeeper','/corekeeper-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='core-keeper' else []),
             *[part for descriptor, name in identity_files for part in ('--bind','/proc/self/fd/'+str(descriptor),'/game-data/'+name)],
             *(['--ro-bind','/usr/local/libexec/playbound-customer-rvgl','/rvgl-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='re-volt-rvgl' else []),
-            '--proc', '/proc', '--dev', '/dev', '--size', '1610612736' if GAME=='alien-swarm-reactive-drop' else '1073741824' if GAME in ('ark-survival-ascended','enshrouded') or GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
+            '--proc', '/proc', '--dev', '/dev', '--size', '2684354560' if GAME=='unfortunate-spacemen' else '1610612736' if GAME=='alien-swarm-reactive-drop' else '1073741824' if GAME in ('ark-survival-ascended','enshrouded') or GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/'+WORLD_OVERLAYS[GAME],
                '/tmp/runtime/'+WORLD_OVERLAYS[GAME]] if GAME in WORLD_OVERLAYS else []),
             *([*barotrauma_binds(asset_directory,data),'--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='barotrauma' else []),
@@ -609,7 +610,8 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/runtime','--bind',str(data),'/runtime/Servers/PlayBound','--bind',str(data),'/game-data/Servers/PlayBound','--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='unturned' else []),
             *(trusted_module('pb_rvgl','playbound-customer-rvgl').mounts(asset_directory) if GAME=='re-volt-rvgl' else []),
             *(trusted_module('pb_openfortress','playbound-customer-openfortress').mounts(asset_directory) if GAME=='open-fortress' else []),
-            *(['--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/fonts','/etc/fonts','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache'] if GAME=='alien-swarm-reactive-drop' else []),
+            *(['--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/fonts','/etc/fonts','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache'] if GAME in ('unfortunate-spacemen','alien-swarm-reactive-drop') else []),
+            *(['--ro-bind','/sys/devices/system/cpu/online','/sys/devices/system/cpu/online','--ro-bind','/sys/devices/system/cpu/present','/sys/devices/system/cpu/present'] + [item for sub in sorted(Path('/sys/devices/system/cpu').glob('cpu[0-9]*/topology')) for item in ('--ro-bind',str(sub),str(sub))] if GAME=='unfortunate-spacemen' else []),
             # Wine resolves through /etc/alternatives; Xvfb needs the font config.
             *(['--ro-bind','/usr/local/libexec/playbound-customer-goldeneye','/goldeneye-bootstrap.py','--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/fonts','/etc/fonts','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache',*trusted_module('pb_goldeneye','playbound-customer-goldeneye').mounts(asset_directory)] if GAME=='goldeneye-source' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-deusex','/deusex-bootstrap.py','--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache',*trusted_module('pb_deusex','playbound-customer-deusex').mounts(asset_directory)] if GAME=='deus-ex-goty-edition' else []),
@@ -650,7 +652,7 @@ def verify_supervisor_scope(scope):
 
 # 32-bit engines that open sockets through the socketcall multiplexer. They run inside
 # the enforced per-UID AppArmor profile, which keeps Unix sockets to same-label peers.
-GUARDED_X86_GAMES = ('alien-swarm-reactive-drop','unreal-tournament','no-more-room-in-hell','counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
+GUARDED_X86_GAMES = ('unfortunate-spacemen','alien-swarm-reactive-drop','unreal-tournament','no-more-room-in-hell','counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
 # Native engines that need AF_UNIX stream sockets (Daemon's singleton socket), admitted
 # only inside the same enforced per-UID AppArmor profile.
 GUARDED_STREAM_GAMES = ('unvanquished',)
@@ -921,14 +923,14 @@ def decode_rental_token(envelope, server_id, game):
     from cryptography.hazmat.primitives.asymmetric import padding
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     try:
-        if game not in ('unturned','dont-starve-together') + WORLD_PASSWORDS or not isinstance(envelope,str) or len(envelope)>6500:
+        if game not in ('unfortunate-spacemen','unturned','dont-starve-together') + WORLD_PASSWORDS or not isinstance(envelope,str) or len(envelope)>6500:
             raise ValueError()
         raw=base64.b64decode(envelope,validate=True)
         key=serialization.load_pem_private_key(Path('/etc/playbound-network/rental-token.pem').read_bytes(),password=None)
         label=(game+':'+server_id).encode()
         aes=key.decrypt(raw[:384],padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=label))
         token=AESGCM(aes).decrypt(raw[384:396],raw[396:],label).decode('ascii')
-        if not re.fullmatch(r'[A-Za-z0-9_-]{8,32}' if game in WORLD_PASSWORDS else r'[a-fA-F0-9]{20,64}' if game=='unturned' else r'[!-~]{1,4096}',token):
+        if not re.fullmatch(r'[A-Za-z0-9_-]{8,32}' if game in WORLD_PASSWORDS else r'[a-fA-F0-9]{32}' if game=='unfortunate-spacemen' else r'[a-fA-F0-9]{20,64}' if game=='unturned' else r'[!-~]{1,4096}',token):
             raise ValueError()
         return token
     except Exception:
@@ -938,18 +940,18 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
     port, cpu, memory = extra
     # Opaque until the scope and caller have been authenticated.
     sealed = None
-    if GAME in ('unturned','dont-starve-together') + WORLD_PASSWORDS:
+    if GAME in ('unfortunate-spacemen','unturned','dont-starve-together') + WORLD_PASSWORDS:
         data = json.loads(text)
         sealed = data.pop('sealedToken',None)
         text = json.dumps(data)
-    if GAME in WORLD_PASSWORDS and sealed is None:
+    if GAME in WORLD_PASSWORDS + ('unfortunate-spacemen',) and sealed is None:
         raise ValueError('Private world password required')
     config = config_bytes(text, port)
     resources.verify_caller(pid, pwd.getpwnam('playbound').pw_uid)
     scope = verify_scope(resources, server_id, pid, identity, cpu, memory)
     if sealed is not None:
         payload = json.loads(config)
-        settings = payload[2] if GAME in WORLD_PASSWORDS else payload
+        settings = payload[2] if GAME in WORLD_PASSWORDS + ('unfortunate-spacemen',) else payload
         settings['privateToken'] = decode_rental_token(sealed,server_id,GAME)
         config = json.dumps(payload).encode()
     if GAME in MANAGED_ROOMS or GAME in ('arma-3','star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic', 'counter-strike-2', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'hypersomnia', 'unvanquished', 'red-eclipse', 'triplea', 'veloren', 'dont-starve-together', 'unturned'):

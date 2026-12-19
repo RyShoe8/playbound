@@ -16,6 +16,7 @@ WORLDS = ("rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld"
 PASSWORDS = ('valheim',"7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
 DDNET_MAPS = ["Tutorial","LearnToPlay","dm1","Tsunami","coverage","ctf1","ctf2","ctf3","ctf4","ctf5","ctf6","ctf7","dm2","dm6","dm7","dm8","dm9"]
 LIMITS = {
+    'unfortunate-spacemen': (28490,28498,2,16),
     'alien-swarm-reactive-drop': (28480,28489,1,8),
     'tf2-classified': (28470,28479,1,32),
     'ddnet': (28460,28469,1,64),
@@ -147,7 +148,7 @@ def encode(game, port, config):
             raise ValueError('Invalid time limit')
     elif game=='ddnet':
         maps=DDNET_MAPS
-    elif game=='openrct2':
+    elif game in ('openrct2','unfortunate-spacemen'):
         maps=('default',)
     elif game=='openspades':
         maps=('classicgen','random')
@@ -325,6 +326,11 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
 
 def launch(game,port,c,root,work,server=Path("/server")):
     password = None
+    if game=='unfortunate-spacemen':
+        c=c.copy()
+        password=c.pop('privateToken',None)
+        if not isinstance(password,str) or not re.fullmatch(r'[a-fA-F0-9]{32}',password):
+            raise ValueError('Missing Steam game server token')
     if game in PASSWORDS:
         c = c.copy()
         password = c.pop('privateToken', None)
@@ -334,6 +340,28 @@ def launch(game,port,c,root,work,server=Path("/server")):
     name,level,slots=c['name'],c['map'],c['maxPlayers']
     env={'LANG':'C.UTF-8','PATH':'/usr/bin:/bin','HOME':'/server'}
     rules = c.get('rules',{})
+    if game=='unfortunate-spacemen':
+        import subprocess,time
+        uid=os.getuid()
+        if not 40000<=uid<=40255:
+            raise ValueError('Reserved room identity required')
+        runtime=work/'app'
+        folder='UnfortunateSpacemen'
+        mirror(root,runtime,(folder,))
+        mirror(root/folder,runtime/folder,('Saved','Binaries'))
+        mirror(root/folder/'Binaries',runtime/folder/'Binaries',('Win64',))
+        mirror(root/folder/'Binaries/Win64',runtime/folder/'Binaries/Win64',('steam_appid.txt',))
+        cfg=runtime/folder/'Saved/Config/WindowsServer'
+        cfg.mkdir(parents=True,mode=0o700)
+        (cfg/'Game.ini').write_text(f'[DedicatedServer]\r\nServerName="{name}"\r\nUseLAN=false\r\nTotalPlayers={slots}\r\nLobbyStartMinPlayers=2\r\n')
+        env.update(WINEPREFIX=str(work/'wine'),WINEARCH='win64',CUPS_SERVER='/run/cups/cups.sock',WINEDEBUG='-all',WINEDLLOVERRIDES='mscoree,mshtml=',DISPLAY=':'+str(uid-39000))
+        x=subprocess.Popen(['/usr/bin/Xvfb',env['DISPLAY'],'-nolisten','tcp','-screen','0','640x480x16'],env=env)
+        for _ in range(50):
+            if x.poll() is not None:raise ValueError('Private display stopped')
+            if (work/'.X11-unix'/('X'+env['DISPLAY'][1:])).is_socket():break
+            time.sleep(.1)
+        binary=runtime/folder/'Binaries/Win64/UnfortunateSpacemenServer.exe'
+        return runtime,['/usr/bin/wine',str(binary),'-log','-unattended','-port='+str(port),'-queryport='+str(port+1),'-multihome=0.0.0.0','-SetSteamAccount='+password],env
     if game == 'ddnet':
         env.update(XDG_DATA_HOME='/server', XDG_CONFIG_HOME='/server')
         return root, [str(root/'DDNet-Server'),
@@ -468,6 +496,11 @@ if __name__=='__main__':
     game,port,config = json.loads(Path('/server/server.cfg').read_text())
     cwd,args,env=launch(game,port,config,Path('/game-data'),Path('/tmp'))
     os.chdir(cwd)
+    if game == 'unfortunate-spacemen':
+        # Keep token-bearing argv and Unreal logs out of agent output and bindings.
+        import subprocess
+        child=subprocess.Popen(args,env=env,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        raise SystemExit(child.wait())
     if game in WORLDS or game == 'valheim':
         # Keep the supervisor addressable by its fixed command. The host
         # binding must never persist the engine's password-bearing argv.
