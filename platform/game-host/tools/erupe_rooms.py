@@ -117,18 +117,52 @@ def provision(connect, room, db, schema):
             verify_room(conn, room)
 
 
-def enroll(conn, room, member):
+def invalidate_restored_logins(conn, room):
+    """Run while offline after restoring a backup. Never revive an old password."""
+    with conn, conn.cursor() as cur:
+        verify_room(conn, room)
+        cur.execute("LOCK TABLE playbound_members IN ACCESS EXCLUSIVE MODE")
+        cur.execute("SELECT count(*) FROM users u LEFT JOIN playbound_members p ON p.user_id=u.id WHERE p.member IS NULL")
+        if cur.fetchone()[0]:
+            raise ValueError("Unknown game account in backup")
+        cur.execute("DELETE FROM sign_sessions")
+        cur.execute("UPDATE users SET password='', psn_id=NULL, wiiu_key=NULL, discord_token=NULL")
+
+
+def revoke(conn, room, member):
+    """Operator removal, preserving the account, characters, bans and inventory."""
+    identity(member)
+    with conn, conn.cursor() as cur:
+        verify_room(conn, room)
+        cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (member,))
+        cur.execute("SELECT user_id, psn_id FROM playbound_members JOIN users ON users.id=user_id WHERE member=%s FOR UPDATE", (member,))
+        row = cur.fetchone()
+        if row is None:
+            return False
+        cur.execute("DELETE FROM sign_sessions WHERE user_id=%s OR psn_id=%s", row)
+        cur.execute("UPDATE users SET password='', psn_id=NULL, wiiu_key=NULL, discord_token=NULL WHERE id=%s", (row[0],))
+        return True
+
+
+def enroll(conn, room, member, authorize):
     """Return the new login once. Never change credentials on a duplicate request."""
     identity(member)
     with conn, conn.cursor() as cur:
         verify_room(conn, room)
         cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (member,))
-        cur.execute("SELECT user_id FROM public.playbound_members WHERE member=%s", (member,))
-        if cur.fetchone():
+        if authorize(room, member) is not True:
+            raise PermissionError("Active room membership required")
+        cur.execute("""SELECT u.id, u.username, u.password <> '' FROM users u
+                       JOIN playbound_members p ON p.user_id=u.id WHERE p.member=%s FOR UPDATE""", (member,))
+        existing = cur.fetchone()
+        if existing and existing[2]:
             return None
         name = "pb" + secrets.token_hex(6)
         password = secrets.token_urlsafe(15)
         hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt(rounds=10, prefix=b"2a")).decode()
+        if existing:
+            cur.execute("UPDATE users SET password=%s WHERE id=%s", (hashed, existing[0]))
+            return existing[1], password
         cur.execute("""INSERT INTO public.users(username,password,return_expires)
                        VALUES (%s,%s,now()+interval '30 days') RETURNING id""", (name, hashed))
         uid = cur.fetchone()[0]

@@ -12,7 +12,11 @@ For the smaller private server package, retain the original pinned manifest.json
 
     python3 -IB pending_room_assets.py renegade-x "$RX_STAGE" --portable "$UNPACKED"
 
-The command checks every file, prepares a private CNC-Canyon configuration, then runs a shell in an isolated network and mount namespace. It verifies the engine and maps are read-only and that logs go to the private room. The configuration uses namespace-local ports. Do not forward those ports directly. A future customer runtime needs a private Wine prefix, display, resource limits, network leases, startup and recovery checks. The previous Wine attempt exhausted 4.8 GiB. Never infer live memory from the downloader or shell check.
+The command checks every file, prepares a private CNC-Canyon configuration, then runs a shell in an isolated network and mount namespace. It verifies the engine and maps are read-only and that logs go to the private room. The configuration uses namespace-local ports. Do not forward those ports directly. For the Wine 9.0 host, place wine-mono-8.1.0-x86.msi from https://github.com/madewokherd/wine-mono/releases/tag/wine-mono-8.1.0 beside manifest.json. The check verifies its SHA-256 before installation. Run under a temporary systemd unit with User=playbound, PrivateTmp=yes, MemoryMax=2500M, CPUQuota=100%, TasksMax=160 and RuntimeMaxSec=380. Use an operator-owned script directory. The check requires xvfb-run, xdpyinfo, xauth, Wine and bubblewrap.
+
+    python3 -EBs check_renegade_wine.py "$RX_STAGE"
+
+This initializes two temporary Wine prefixes, checks display authentication and reopens the first prefix to check registry, logs and configuration. No game code runs. Customer hosting still needs runtime supervision, network leases, startup and recovery checks. The previous Wine attempt exhausted 4.8 GiB. Never infer live memory from the downloader or shell check.
 
 ## Monster Hunter Frontier
 
@@ -25,7 +29,7 @@ The recovery check creates a disposable PostgreSQL instance with no network, res
 
     bash check-erupe-rooms.sh "$MHF_STAGE"
 
-The operator module erupe_rooms.py persists a separate database credential per room and creates a game login once per member. The test uses two private rooms, concurrent enrollment, and a restore with room identity verification. Production still needs an authenticated membership check and private delivery of the initial game password. Never send database credentials to players. Verify protocol compatibility and real client save recovery independently.
+The operator module erupe_rooms.py persists a separate database credential per room and creates a game login once per member. The test uses two private rooms, concurrent enrollment, and a restore with room identity verification. The caller must supply an authenticated current membership lookup to enroll. Only a literal True permits enrollment. Call revoke on removal while offline. Immediately after any database restore, call invalidate_restored_logins before allowing access or starting Erupe. This discards restored sessions and credentials while preserving characters. Fail closed if any step fails. The next authorized enrollment returns a fresh password. Production still needs the live membership adapter, private delivery of the initial password and active session disconnection. Never send database credentials to players. Verify protocol compatibility and real client save recovery independently.
 
 ## Jedi Academy
 
