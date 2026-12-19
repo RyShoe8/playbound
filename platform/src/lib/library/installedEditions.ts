@@ -84,6 +84,23 @@ export function groupInstallsBySlug(installs: InstallItem[]): GroupedInstall[] {
   return [...bySlug.values()];
 }
 
+export function editionCountFor(editions: { slug: string }[]) {
+  return editions.filter(ed => ed.slug !== "base" && !isBaseEditionSlug(ed.slug)).length;
+}
+
+// A library Play shortcut should open the original if present. Parties keep
+// using their chosen edition. The synthetic party key is never an executable.
+export function preferredInstall(meta?: LibraryEditionRow) {
+  const installed = meta?.installedEditions;
+  const selected = meta?.editionSlug === BASE_EDITION_KEY ? undefined : meta?.editionSlug || undefined;
+  if (!installed?.length) return selected;
+  for (const key of ["official", "base", "default"]) {
+    if (installed.includes(key)) return key;
+  }
+  if (selected && installed.includes(selected)) return selected;
+  return installed.find(slug => slug !== BASE_EDITION_KEY);
+}
+
 /** A stored row, as far as edition reading is concerned. */
 export interface LibraryEditionRow {
   installed?: boolean;

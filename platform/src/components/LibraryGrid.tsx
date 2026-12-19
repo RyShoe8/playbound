@@ -5,6 +5,7 @@ import {createShelf} from "../../public/library-owned/sync.mjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Download, ExternalLink, FolderOpen, LibraryBig, Play, Trash2, UserPlus, Users } from "lucide-react";
+import { editionCountFor, preferredInstall } from "@/lib/library/installedEditions";
 import type { Game } from "@/lib/data/types";
 import {
   launcherInstallUrl,
@@ -731,7 +732,8 @@ function DesktopLibraryRow({
       : [];
   const installedEditionsSet = new Set(installedEditionsList);
 
-  const hasMultipleEditions = editions.length > 1;
+  const primary = preferredInstall(meta);
+  const hasEditionPanel = editions.length > 1 || editionCountFor(editions) > 0;
   const [editionsOpen, toggleEditions] = useExpandedEditions(game.slug);
 
   return (
@@ -758,7 +760,7 @@ function DesktopLibraryRow({
           />
         </div>
 
-        {hasMultipleEditions && showLauncherActions ? (
+        {hasEditionPanel && showLauncherActions ? (
           <div className="mt-3 rounded-xl border border-border/70 bg-muted/20 p-2.5">
             {/*
               * Collapsed by default, like the launcher's. A game with six
@@ -794,7 +796,7 @@ function DesktopLibraryRow({
                       </Link>
                       {ed.isDefault ? (
                         <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                          Official
+                          Default
                         </span>
                       ) : null}
                       {isEdInstalled ? (
@@ -846,6 +848,9 @@ function DesktopLibraryRow({
               })}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              {installed && !editions.some(ed => ed.slug === primary) && (
+                <LibraryLauncherAction href={launcherPlayUrl(game.slug, primary)} label="Play" className="inline-flex min-h-7 items-center gap-1 rounded-full bg-play px-2.5 text-[11px] font-bold text-play-foreground" />
+              )}
               {canParty ? (
                 <LibraryStartPartyButton
                   slug={game.slug}
@@ -877,7 +882,7 @@ function DesktopLibraryRow({
             {installed && showLauncherActions ? (
               <DesktopInstalledActions
                 slug={game.slug}
-                editionSlug={editions[0]?.slug}
+                editionSlug={primary}
                 title={game.title}
                 hasServerBrowser={hasServerBrowser(game)}
                 canStartParty={canParty}
@@ -1031,7 +1036,7 @@ export function LibraryGrid({
       case "star":return marks[slug]?.star;
       case "mods":return !!modsByBase[slug]?.length;
       case "pad":return game&&supportsController(game);
-      case "editions":return !!editionsByGame[slug]?.length;
+      case "editions":return editionCountFor(editionsByGame[slug] || []) > 0;
       default:return true;
     }
   }
@@ -1173,7 +1178,8 @@ export function LibraryGrid({
             const mark=marks[slug];
             const editions=editionsByGame[slug]||[];
             const current=selected===slug;
-            const play=meta?.installed&&showLauncherActions&&editions.length<2&&(!entry||entry.imported);
+            const count=editionCountFor(editions);
+            const play=meta?.installed&&showLauncherActions&&(!entry||entry.imported);
             return <div key={slug} className={"pb-cell"+(current?" pb-current":"")} onKeyDown={e=>{
               if(current&&e.key==="Escape"&&!e.defaultPrevented&&!document.querySelector("dialog[open],[role=dialog]"))closeGame();
             }}>
@@ -1183,12 +1189,12 @@ export function LibraryGrid({
               }}>
                 <span className="pb-art">{game?<GameArt game={game} showTitle={false} className="size-full"/>:entry?<ImportedCover entry={entry} title={title}/>:title[0]}</span>
                 <strong>{mark?.star?"★ ":""}{title}</strong>
-                <small data-social={party}>{group==="friends"&&playing.has(slug)?playing.get(slug)+" is playing":party?"Play together":entry?.store||(!meta?.installed?"In library":game?.genres[0]||"Installed")}</small>
+                <small>{count ? count + (count === 1 ? " edition" : " editions") : ""}</small>
               </button>
               {!current&&<div className="pb-fast">
-                {play&&<LibraryLauncherAction href={launcherPlayUrl(slug,bySlug.get(slug)?.editionSlug||undefined)} label="Play" className=""/>}
-                {party&&editions.length<2&&inParty&&<Link href="/friends">View party</Link>}
-                {party&&!inParty&&editions.length<2&&<button onClick={e=>{origin.current=e.currentTarget.closest(".pb-cell")!.querySelector("button");setQuickParty(true);selectGame(slug);requestAnimationFrame(()=>top.current?.focus());}}>Party</button>}
+                {play&&<LibraryLauncherAction href={launcherPlayUrl(slug,preferredInstall(bySlug.get(slug)))} label="Play" className=""/>}
+                {party&&inParty&&<Link href="/friends">View party</Link>}
+                {party&&!inParty&&<button onClick={e=>{origin.current=e.currentTarget.closest(".pb-cell")!.querySelector("button");setQuickParty(true);selectGame(slug);requestAnimationFrame(()=>top.current?.focus());}}>Party</button>}
               </div>}
               {current&&<>
                 {(game?.screenshots?.[0]||game?.coverImage||entry?.coverImage)&&<img className="pb-backdrop" src={game?.screenshots?.[0]||game?.coverImage||entry?.coverImage||undefined} alt={title + (game?.screenshots?.[0] ? " gameplay screenshot" : " cover art")}/>}

@@ -1,11 +1,28 @@
 import { describe, it, expect } from "vitest";
 import {
   groupInstallsBySlug,
+  preferredInstall,
+  editionCountFor,
   editionVersionFromRow,
   editionsFromRow,
   primaryEditionFromRow,
 } from "./installedEditions";
 import { libraryHasRequiredEdition, BASE_EDITION_KEY } from "@/lib/playTogether/editionMatch";
+
+describe("library card shortcuts", () => {
+  it("plays OpenRA directly without changing the party edition", () => {
+    const row = { installed: true, editionSlug: "combined-arms", installedEditions: ["combined-arms", "official"] };
+    expect(preferredInstall(row)).toBe("official");
+    expect(primaryEditionFromRow(row)).toBe("combined-arms");
+  });
+  it("counts a single edition and ignores base records", () => {
+    expect(editionCountFor([{slug:"official"},{slug:"openrct2"}])).toBe(1);
+    expect(editionCountFor([{slug:"default"},{slug:"base"}])).toBe(0);
+    expect(preferredInstall({installedEditions:[BASE_EDITION_KEY,"openrct2"]})).toBe("openrct2");
+    expect(preferredInstall({editionSlug:"official",installedEditions:["openrct2"]})).toBe("openrct2");
+    expect(preferredInstall({editionSlug:BASE_EDITION_KEY})).toBeUndefined();
+  });
+});
 
 /**
  * Multi-edition library rows.

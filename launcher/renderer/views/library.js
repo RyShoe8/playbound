@@ -59,7 +59,7 @@ function showLibrarySection(container, showOwned) {
   const wasOwned = container.classList.contains("library-show-owned");
   if (wasOwned !== showOwned) {activeSlug="";for(const id of ["pb-group","pb-name"]){const el=container.querySelector("#"+id);el.value="";el._syncCustomSelect?.();}}
   container.classList.toggle("library-show-owned", showOwned);
-  container.querySelector("[data-add=switch]").textContent=showOwned?"Find installed games":"Import store libraries";
+  container.querySelector(".pb-add-menu").open = false;
   if (!showOwned) toggleOwnedImportPanel(false);
 }
 
@@ -98,13 +98,15 @@ function ensureLibraryShell() {
       <div>
         <h1 class="view-title" style="margin: 0">Library <small id="library-count" class="library-count"></small></h1>
         </div>
-      <div class="pb-add-tools"><button class="btn-primary btn-sm" type="button" id="btn-library-add">Find installed games</button>
-      <button class="btn-primary btn-sm" type="button" id="btn-library-import">Import store libraries</button>
-      <details class="pb-add-menu"><summary aria-label="More ways to add games">⌄</summary><div>
-        <button type="button" data-add="switch">Import store libraries</button>
-        <button type="button" data-add="folder">Scan a folder</button>
-        <button type="button" data-add="manual">Add manually</button>
-      </div></details></div>
+      <details class="pb-add-menu">
+        <summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add games<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div>
+          <button type="button" data-add="scan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6M6 12h12"/></svg>Find installed games</button>
+          <button type="button" data-add="import"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Import store libraries</button>
+          <button type="button" data-add="folder"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 9H4z"/></svg>Scan a folder</button>
+          <button type="button" data-add="manual"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4a2.83 2.83 0 0 1 4 4L9 19zM14 6l4 4"/></svg>Add manually</button>
+        </div>
+      </details>
     </div>
     <section hidden id="library-owned" class="pb-owned library-add-panel"></section>
     <div id="library-add-panel" class="library-add-panel hidden"></div>
@@ -149,23 +151,36 @@ function ensureLibraryShell() {
     }
   });
   const menu=container.querySelector(".pb-add-menu");
-  menu.addEventListener("keydown",e=>{if(e.key==="Escape"){menu.open=false;menu.querySelector("summary").focus();}});
-  menu.addEventListener("focusout",e=>{if(!menu.contains(e.relatedTarget))menu.open=false;});
-  menu.addEventListener("click",async e=>{
-    const mode=e.target.dataset.add;
-    if(!mode)return;
-    menu.open=false;
-    if(mode==="manual")return addManual();
-    const owned=mode==="switch"&&!container.classList.contains("library-show-owned");
-    await api.navigateTo("library",{section:owned?"owned":"installed",force:true});
-    if(owned)await toggleOwnedImportPanel(true);
-    else await toggleLibraryAddPanel(true,mode==="folder");
+  const trigger = menu.querySelector("summary");
+  const choices = [...menu.querySelectorAll("button[data-add]")];
+  menu.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menu.open) {
+      event.stopPropagation();
+      menu.open = false;
+      trigger.focus();
+    }
+    if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
+    event.preventDefault();
+    menu.open = true;
+    const index = choices.indexOf(document.activeElement);
+    const next = event.key === "ArrowDown" ? index + 1 : index <= 0 ? choices.length - 1 : index - 1;
+    choices[next % choices.length].focus();
   });
-  document.getElementById("btn-library-add")?.addEventListener("click", () => {
-    void toggleLibraryAddPanel();
+  menu.addEventListener("focusout", event => {
+    if (!menu.contains(event.relatedTarget)) menu.open = false;
   });
-  document.getElementById("btn-library-import")?.addEventListener("click", () => {
-    void toggleOwnedImportPanel();
+  menu.addEventListener("click", async event => {
+    const mode = event.target.closest("button[data-add]")?.dataset.add;
+    if (!mode) return;
+    menu.open = false;
+    trigger.focus();
+    if (mode === "manual") return addManual();
+    const owned = mode === "import";
+    if (owned !== container.classList.contains("library-show-owned")) {
+      await api.navigateTo("library", { section: owned ? "owned" : "installed", force: true });
+    }
+    if (owned) await toggleOwnedImportPanel(true);
+    else await toggleLibraryAddPanel(true, mode === "folder");
   });
 
   document.getElementById("btn-sync-lib-settings")?.addEventListener("click", () => {
@@ -286,7 +301,6 @@ function paintLibraryList(list, snapshot) {
     .map(e => snapshot.owner(e.gameSlug, e.title))
     .filter(slug => !installedSlugs.has(slug)))];
 
-  const baseEditions = new Set(["__base__", "default", "official", "base"]);
   const localGames = new Set();
   const localEditions = new Set();
   for (const game of installed) {
@@ -294,9 +308,9 @@ function paintLibraryList(list, snapshot) {
     if (game.pending && !game.exe && !editions.length) continue;
     localGames.add(game.slug);
     for (const edition of editions) {
-      if (edition.editionSlug && !baseEditions.has(edition.editionSlug)) localEditions.add(game.slug + "/" + edition.editionSlug);
+      if (namedEdition(edition.editionSlug)) localEditions.add(game.slug + "/" + edition.editionSlug);
     }
-    if (game.exe && game.editionSlug && !baseEditions.has(game.editionSlug)) localEditions.add(game.slug + "/" + game.editionSlug);
+    if (game.exe && namedEdition(game.editionSlug)) localEditions.add(game.slug + "/" + game.editionSlug);
   }
   document.getElementById("library-count").textContent =
     `${localGames.size} ${localGames.size === 1 ? "game" : "games"} · ${localEditions.size} ${localEditions.size === 1 ? "edition" : "editions"} · ${installedMods.length} ${installedMods.length === 1 ? "mod" : "mods"} installed here`;
@@ -408,7 +422,10 @@ function paintLibraryList(list, snapshot) {
     if(group==="friends")return playingFriends.has(row.slug);
     if(group==="ready")return row.local&&game&&!game.pending&&(game.exe||game.installedEditions?.some(e=>e.exe));
     if(group==="server")return game?.hasServerBrowser||cat?.hasServerBrowser;
-    if(group==="editions")return game?.installedEditions?.length>1||cat?.editions?.length>1;
+    if(group==="editions")return namedEdition(game?.editionSlug) ||
+      game?.installedEditions?.some(e=>namedEdition(e.editionSlug)) ||
+      cat?.editions?.some(e=>namedEdition(e.slug) && !e.virtual && e.status!=="archived" &&
+        !["hidden","unlisted"].includes(e.visibility) && isEditionDesktopCompatible(e,cat));
     if(group==="saves")return game?.cloudSavesSupported||game?.installedEditions?.some(e=>e.cloudSavesSupported);
     if(group==="star")return !!marks[row.slug]?.star;
     if(group==="recent")return row.lastPlayed>0;
@@ -489,6 +506,17 @@ if(typeof window!=="undefined"){
   window.addEventListener("online",refreshShelf);
   window.addEventListener("focus",refreshShelf);
 }
+const baseEditionKeys = new Set(["__base__", "default", "official", "base"]);
+function namedEdition(slug) {
+  return !!slug && !baseEditionKeys.has(slug);
+}
+
+function quickPlayButton(card) {
+  return card.querySelector(".library-card-head .btn-lib-play,.library-card-head .xp-import-play")
+    || card.querySelector(".library-edition-row .btn-lib-play[data-preferred]")
+    || card.querySelector(".library-edition-row .btn-lib-play:not(:disabled)");
+}
+
 function paintShelf(list,rows){
   list.classList.add("pb-covers");
   list.dataset.density=document.querySelector("#pb-density").value;
@@ -511,11 +539,9 @@ function paintShelf(list,rows){
     const title=document.createElement("strong"),status=document.createElement("small");
     const star=marks[row.slug]?.star;
     title.textContent=(star?"★ ":"")+row.title;face.title=row.title;
-    const party=block.querySelector(".btn-lib-party");
-    const editionCount=block.querySelectorAll(".library-edition-row").length;
-    status.dataset.social=String(!!party&&row.local&&!block.classList.contains("is-pending"));
-    status.textContent=block.classList.contains("is-pending")?"Check installation":!row.local?"Not installed":block.classList.contains("is-orphan")?"Mods only":party?["Play together",editionCount>1?editionCount+" editions":""].filter(Boolean).join(" · "):editionCount>1?editionCount+" editions":row.genres[0]||"Installed";
-    if(document.querySelector("#pb-group").value==="friends"&&playingFriends.has(row.slug))status.textContent=playingFriends.get(row.slug)+" is playing";
+    const editionCount=Number(block.dataset.editionCount || 0);
+    status.textContent=block.classList.contains("is-pending") ? "Check installation"
+      : editionCount ? editionCount + (editionCount===1 ? " edition" : " editions") : "";
     face.append(thumb,title,status);
     const fast=document.createElement("div");fast.className="pb-fast";
     const bar=document.createElement("div");bar.className="pb-hubbar";
@@ -556,8 +582,7 @@ function paintShelf(list,rows){
       if(e.key==="Escape"&&!e.defaultPrevented&&!block.querySelector(".action-menu-panel:not(.hidden)"))back.click();
     });
     if(activeSlug===row.slug)block.classList.add("pb-current");
-    for(const [label,selector] of [["Play",".btn-lib-play,.xp-import-play"],["Party",".btn-lib-party"]]){
-      const target=block.querySelector(".library-card-head "+selector.split(",").join(",.library-card-head "));
+    for(const [label,target] of [["Play",quickPlayButton(block)],["Party",block.querySelector(".library-card-head .btn-lib-party")]]){
       if(target&&!target.disabled)action(fast,label,()=>target.click()).setAttribute("aria-label",label+" · "+row.title);
     }
     block.prepend(face,fast,bar);return block;
@@ -1113,7 +1138,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
 
   const installedEditions = game.installedEditions || [];
   const soleEdition = installedEditions.length === 1 ? installedEditions[0] : null;
-  const editionLabel = soleEdition && !["__base__", "base", "default", "official"].includes(soleEdition.editionSlug)
+  const editionLabel = soleEdition && namedEdition(soleEdition.editionSlug)
     ? soleEdition.editionName : "";
   const subtitle = opts.store
     ? [game.genres?.[0], opts.store.store].filter(Boolean).join(" · ")
@@ -1437,7 +1462,13 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
       }
     };
 
-    if (allEditions.length > 1) {
+    const editionCount = allEditions.filter(ed => namedEdition(ed.slug) && !ed.catalogRecord?.virtual).length;
+    block.dataset.editionCount = String(editionCount);
+    if (allEditions.length > 1 || editionCount) {
+      const playable = allEditions.filter(ed => ed.installedRecord?.exe);
+      const preferred = playable.find(ed => !namedEdition(ed.slug))
+        || playable.find(ed => ed.slug === game.editionSlug)
+        || playable.find(ed => ed.isDefault) || playable[0];
       const partyBtn = buildStartPartyButton(game, { ...opts, editions: allEditions });
       if (partyBtn) {
         const group = document.createElement("div");
@@ -1459,7 +1490,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
        * panel is still worth opening.
        */
       const installedCount = allEditions.filter((e) => e.isInstalled).length;
-      const open = expandedEditions.has(game.slug);
+      const open = expandedEditions.has(game.slug) || allEditions.length === 1;
 
       const editionsToggle = document.createElement("button");
       editionsToggle.type = "button";
@@ -1494,7 +1525,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
         infoDiv.className = "library-edition-row-info";
         infoDiv.innerHTML = `
           <span class="library-edition-row-name linkish" role="link" tabindex="0" title="View ${escapeHtml(ed.name)}">${escapeHtml(ed.name)}</span>
-          ${ed.isDefault ? `<span class="library-edition-status-badge official">Official</span>` : ""}
+          ${ed.isDefault ? `<span class="library-edition-status-badge official">Default</span>` : ""}
           ${
             ed.isInstalled
               ? `<span class="library-edition-status-badge installed">Installed</span>`
@@ -1511,6 +1542,8 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
           const playBtn = document.createElement("button");
           playBtn.type = "button";
           playBtn.className = "btn-success btn-xs btn-lib-play";
+          if (ed === preferred) playBtn.dataset.preferred = "true";
+          if (!ed.installedRecord?.exe) playBtn.disabled = true;
           playBtn.textContent = "Play";
           playBtn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -2569,7 +2602,7 @@ export function libraryShortcuts(game,entry){
   const open=document.createElement("button");open.className="btn-secondary";open.textContent="Manage";
   open.onclick=()=>api.navigateTo("library",{focusGame:game.slug,force:true});
   const card=buildLibraryGameBlock(game,[],new Map(),{catalogEntry:entry});
-  const play=card.querySelector(".library-card-head .btn-lib-play,.library-card-head .xp-import-play");
+  const play=quickPlayButton(card);
   if(play)actions.append(play);
   else open.textContent="Choose edition";
   const party=card.querySelector(".library-card-head .btn-lib-party");

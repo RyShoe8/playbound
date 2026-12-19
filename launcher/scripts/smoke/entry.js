@@ -187,6 +187,18 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
    features:["Online Multiplayer"],hasServerBrowser:true,lastPlayed:new Date(Date.now()-86400000*i).toISOString(),
    coverImage:require("node:url").pathToFileURL(path.resolve(__dirname,"../../../platform/public/games",slug,"cover.webp")).href
  }));
+ handlers["scan-library-candidates"]=()=>new Promise(resolve=>setTimeout(()=>resolve([]),500));
+ handlers["owned-store-library"]=()=>({games:[]});
+ handlers["local-store-libraries"]=()=>[];
+ const rct=games.find(g=>g.slug==="supertux");
+ Object.assign(rct,{slug:"rollercoaster-tycoon",title:"RollerCoaster Tycoon",editionSlug:"openrct2",
+   editions:[{slug:"openrct2",name:"OpenRCT2",isDefault:true,type:"enhanced"}],
+   installedEditions:[{editionSlug:"openrct2",editionName:"OpenRCT2",exe:"fixture.exe",dir:root}]});
+ const multi=games.find(g=>g.slug==="naev");
+ Object.assign(multi,{slug:"openra",title:"OpenRA",editionSlug:"combined-arms",
+   editions:[{slug:"combined-arms",name:"Combined Arms"}],
+   installedEditions:[{editionSlug:"combined-arms",editionName:"Combined Arms",exe:"mod.exe",dir:root},
+     {editionSlug:"official",editionName:"OpenRA (Official)",exe:"RedAlert.exe",dir:root}]});
  handlers["get-installed"]=handlers["get-catalog"]=()=>games;
  const availability=handlers["get-play-availability"];
  handlers["get-play-availability"]=()=>{

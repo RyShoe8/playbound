@@ -13,13 +13,13 @@
 .pb-face strong{margin:10px 0 3px;font-size:15px;line-height:1.35}
 .pb-covers:not([data-density=list]) .pb-face strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere}
 .pb-face small{padding-block:1px 3px;line-height:1.4;font-size:13px;font-weight:500;color:var(--pb-muted)}
-.pb-face small[data-social=true]{color:#75e4be}
+.pb-face small:empty{display:none}
 .pb-shelf .pb-face:focus-visible,.pb-shelf .pb-face:hover{outline:0;color:var(--pb-sky)}
 .pb-cell:is(:hover,:focus-within) .pb-face>:first-child{outline:2px solid var(--pb-sky);outline-offset:3px}
 .pb-shelf .pb-fast{display:flex;position:absolute;top:auto;bottom:calc(100% - (100cqi * 4 / 3) + 5px);left:5px;right:5px;background:#061523f5;border-radius:9px;opacity:0;pointer-events:none;overflow:hidden}
 .pb-cell:is(:hover,:focus-within) .pb-fast{opacity:1;pointer-events:auto}
 .pb-fast:empty{display:none}
-.pb-shelf .pb-fast :is(a,button){border:0;border-radius:0;background:none;flex:1;min-height:40px;display:grid;place-items:center;color:white;font-size:13px;font-weight:700;cursor:pointer;padding:0 4px}
+.pb-shelf .pb-fast :is(a,button){border:0;border-radius:0;background:none;flex:1;min-height:40px;display:flex;align-items:center;justify-content:center;gap:4px;color:white;font-size:13px;font-weight:700;cursor:pointer;padding:0 4px}
 .pb-shelf .pb-fast :is(a,button):is(:hover,:focus-visible){background:#245573}
 .pb-covers[data-density=list] .pb-face{display:grid;grid-template-columns:50px minmax(0,1fr) 27%;align-items:center;gap:16px;padding:7px 12px;border-bottom:1px solid #809ab52b}
 .pb-covers[data-density=list] .pb-cell{contain-intrinsic-size:auto 84px}
@@ -97,10 +97,8 @@
 .pb-covers[data-density=compact] .pb-face strong{font-size:13px}
 .pb-shelf .pb-fast button:disabled{opacity:.5}
 
-.pb-add-tools{display:flex;gap:4px;align-items:center}
 .pb-add-menu{position:relative;z-index:12}
 .pb-add-menu summary{cursor:pointer;list-style:none;padding:10px 16px;background:#38bdf8;color:#07141c;font-weight:700;border-radius:10px}
-.pb-add-tools .pb-add-menu summary{padding:8px 11px;line-height:18px}
 .pb-add-menu>div{position:absolute;top:calc(100% + 8px);right:0;border-radius:15px;width:min(280px,80vw);padding:8px;background:#101e2b;box-shadow:0 16px 38px #0007;border:1px solid #345168;display:grid;gap:4px}
 .pb-add-menu>div>:is(button,a){display:flex;align-items:center;gap:6px;color:white;background:transparent;padding:10px 12px;border:none;border-radius:8px;cursor:pointer;text-align:left;min-height:44px;font-size:14px}
 .pb-add-menu>div>:is(button,a):hover{background:#204560}
