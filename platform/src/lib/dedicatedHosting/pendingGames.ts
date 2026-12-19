@@ -17,7 +17,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "monster-hunter-frontier",
     title: "Monster Hunter Frontier",
-    requirement: "Erupe 9.4.1 and quest data are staged. Account provisioning, access revocation and save recovery passed isolated database checks. Confirm content permissions, deliver credentials to authorized members and verify recovery with a compatible client.",
+    requirement: "Erupe 9.4.1 passed offline content isolation, account and save recovery checks. Confirm commercial quest rights, connect private networking and member credentials, and verify a compatible client.",
   },
   {
     gameSlug: "s-t-a-l-k-e-r-call-of-pripyat",
@@ -32,7 +32,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "renegade-x",
     title: "Renegade X",
-    requirement: "Patch 18038 passed offline checks for 1,263 server files, 40 stock maps, private configuration and read-only mounts. Private Wine and Mono setup passed. The last game startup exhausted 4.8 GiB. Verify startup memory, recovery and commercial use before offering rentals.",
+    requirement: "Patch 18038 passed offline checks for 40 stock maps, private Wine and Mono setup and remote console settings. The last startup exhausted 4.8 GiB. Confirm commercial hosting terms, connect the managed runtime and verify startup and recovery.",
   },
   {
     gameSlug: "risk-of-rain-2",

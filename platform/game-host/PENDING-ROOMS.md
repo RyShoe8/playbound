@@ -12,7 +12,7 @@ For the smaller private server package, retain the original pinned manifest.json
 
     python3 -IB pending_room_assets.py renegade-x "$RX_STAGE" --portable "$UNPACKED"
 
-The command checks every file, prepares a private CNC-Canyon configuration, then runs a shell in an isolated network and mount namespace. It verifies the engine and maps are read-only and that logs go to the private room. The configuration uses namespace-local ports. Do not forward those ports directly. For the Wine 9.0 host, place wine-mono-8.1.0-x86.msi from https://github.com/madewokherd/wine-mono/releases/tag/wine-mono-8.1.0 beside manifest.json. The check verifies its SHA-256 before installation. Run under a temporary systemd unit with User=playbound, PrivateTmp=yes, MemoryMax=2500M, CPUQuota=100%, TasksMax=160 and RuntimeMaxSec=380. Use an operator-owned script directory. The check requires xvfb-run, xdpyinfo, xauth, Wine and bubblewrap.
+The command checks every file, prepares a private CNC-Canyon configuration, then runs a shell in an isolated network and mount namespace. It verifies the engine and maps are read-only and that logs go to the private room. The configuration uses namespace-local ports. The private overlay disables the bundled remote console, its logging and the default outbound developer bot destination. This does not implement a customer console. Do not forward those ports directly. For the Wine 9.0 host, place wine-mono-8.1.0-x86.msi from https://github.com/madewokherd/wine-mono/releases/tag/wine-mono-8.1.0 beside manifest.json. The check verifies its SHA-256 before installation. Run under a temporary systemd unit with User=playbound, PrivateTmp=yes, MemoryMax=2500M, CPUQuota=100%, TasksMax=160 and RuntimeMaxSec=380. Use an operator-owned script directory. The check requires xvfb-run, xdpyinfo, xauth, Wine and bubblewrap.
 
     python3 -EBs check_renegade_wine.py "$RX_STAGE"
 
@@ -23,7 +23,12 @@ This initializes two temporary Wine prefixes, checks display authentication and 
 Use the Linux package and SCHEMA.sql from https://github.com/Mezeporta/Erupe/releases/tag/v9.4.1 and the quest archive linked in the release README saved as quests.7z. The archive hash records the staged bytes only. It does not establish content rights or client compatibility.
 
     python3 -IB pending_room_assets.py monster-hunter-frontier "$MHF_STAGE"
+    python3 -EBs frontier_runtime.py "$MHF_STAGE"
     bash check-erupe-recovery.sh "$MHF_STAGE/SCHEMA.sql"
+
+Run frontier_runtime.py under a non-root staging account with private temporary storage. It extracts the pinned package once inside an offline namespace, validates 200,712 files including the separate Hunting Road data, and mounts one read-only content tree in two test rooms. Config is read-only in each room. Save backups are private. No game or database is started by this check.
+
+For room_config the optional endpoint is an operator-supplied tuple (advertised IPv4, sign TCP port, entrance TCP port, channel TCP port). Only supply assigned leases. The default address is for offline checks only. Use a normal world and map each leased port unchanged in a private network namespace. Do not publish PostgreSQL, screenshots or the management API. The mount check does not supply the network bridge, the loopback database listener, a client or a live server.
 
 The recovery check creates a disposable PostgreSQL instance with no network, restores a synthetic account and binary save, checks database privileges and stops the instance. It takes no production credentials. For room-specific enrollment and restore, install Python psycopg2 and bcrypt on the operator host and run the following offline check.
 

@@ -24,10 +24,10 @@ def identity(value):
     return value
 
 
-def room_config(root, reference, room, slots):
+def room_config(root, reference, room, slots, *, endpoint=None):
     """Persist only the database secret in a private operator directory."""
     room = identity(room)
-    config = frontier_config(reference, room, slots)
+    config = frontier_config(reference, room, slots, endpoint=endpoint)
     root = Path(root)
     if root.resolve() != root or root.stat().st_uid != os.geteuid() or root.stat().st_mode & 0o077:
         raise PermissionError("Use an owner-only credentials directory")

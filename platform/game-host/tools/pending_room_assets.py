@@ -1,5 +1,6 @@
 """Offline room preparation only. No listeners, game execution or changes to a shared install."""
 import hashlib
+import ipaddress
 import json
 import re
 import secrets
@@ -44,22 +45,39 @@ def bounded(value, maximum):
     return value
 
 
-def frontier_config(reference, room_id, slots):
-    """Per-room isolated network namespace, with a private loopback database."""
+def frontier_config(reference, room_id, slots, *, endpoint=None):
+    """Only operator-assigned IPv4 addresses and three TCP leases are accepted."""
+    host, sign, entrance, channel = "127.0.0.1", 53312, 53310, 54001
+    if endpoint is not None:
+        host, sign, entrance, channel = endpoint
+        ip = ipaddress.IPv4Address(host)
+        if not isinstance(host, str) or ip.is_loopback or ip.is_multicast or ip.is_unspecified or ip.is_link_local or ip.is_reserved:
+            raise ValueError("Invalid room address")
+        ports = (sign, entrance, channel)
+        if any(type(n) is not int or not 1024 <= n <= 65535 or n == 5432 for n in ports) or len(set(ports)) != 3:
+            raise ValueError("Invalid Frontier port lease")
     if not re.fullmatch("[a-f0-9]{24}", room_id):
         raise ValueError("Invalid server identity")
     cfg = json.loads(json.dumps(reference))
     key = "mhf_" + room_id
-    cfg.update(Host="127.0.0.1", ClientMode="ZZ", AutoCreateAccount=False,
+    cfg.update(Host=host, ClientMode="ZZ", AutoCreateAccount=False,
                DisableSaveIntegrityCheck=False, DeleteOnSaveCorruption=False,
                Database=dict(Host="127.0.0.1", Port=5432, Database=key, User=key,
                              Password=secrets.token_hex(32)))
     for service in ["Capture", "Screenshots", "API", "Discord"]:
         cfg[service]["Enabled"] = False
     cfg["DebugOptions"].update(CleanDB=False, DisableTokenCheck=False)
-    world = cfg["Entrance"]["Entries"][0]
-    world.update(Name="PlayBound", IP="127.0.0.1",
-                 Channels=[dict(Port=54001, Enabled=True, MaxPlayers=bounded(slots, 32))])
+    cfg["Sign"].update(Enabled=True, Port=sign)
+    cfg["Channel"]["Enabled"] = True
+    cfg["Entrance"].update(Enabled=True, Port=entrance)
+    for cmd in cfg.get("Commands", []):
+        if cmd["Name"] not in ("Help", "Playtime", "Language", "Timer", "Raviente"):
+            cmd["Enabled"] = False
+    world = next((w for w in cfg["Entrance"]["Entries"] if w.get("Type") == 1), None)
+    if world is None:
+        raise ValueError("Missing normal world")
+    world.update(Name="PlayBound", IP=host,
+                 Channels=[dict(Port=channel, Enabled=True, MaxPlayers=bounded(slots, 32))])
     cfg["Entrance"]["Entries"] = [world]
     return cfg
 
@@ -104,6 +122,7 @@ def renegade_plan(assets, mission, slots, name="PlayBound"):
     slots = bounded(slots, 8)
     configs = {}
     for config_name, values in [
+        ("DefaultRenegadeX", {"bEnableRcon": "False", "bLogRcon": "False"}),
         ("DefaultGame", {"MaxPlayers": str(slots), "MaxSpectators": "0", "ServerName": name}),
         ("DefaultEngine", {"bSerializeStartupPackagesFromMemory": "false", "QueryPort": "27777"}),
     ]:
@@ -114,6 +133,11 @@ def renegade_plan(assets, mission, slots, name="PlayBound"):
                                   (key + "=" + value).encode(), data)
             if count != 1:
                 raise ValueError("Unexpected INI layout: " + key)
+        if config_name == "DefaultRenegadeX":
+            data, count = re.subn(rb"(?im)^(\[RenX_Game\.Rx_Rcon_Out\]\r?\n)Address=[^\r\n]*\r?\nPort=[0-9]+",
+                                  rb"\1Address=\r\nPort=0", data)
+            if count != 1:
+                raise ValueError("Unexpected outbound console layout")
         if config_name == "DefaultEngine":
             if data.count(b"[URL]") != 1 or re.search(rb"(?im)^(?:Peer)?Port=", data):
                 raise ValueError("Unexpected URL port overrides")
