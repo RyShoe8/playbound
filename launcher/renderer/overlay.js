@@ -897,7 +897,7 @@ async function loadPicker() {
       [game.slug, { ...game, playable: !game.pending || Boolean(game.exe || game.installedEditions?.some(e => e.exe)) }]));
     const sorted = () => [...bySlug.values()].sort((a, b) => String(a.title).localeCompare(String(b.title)));
     picker.library = sorted();
-    if (["game", "library"].includes(state.activeTab) && !document.activeElement?.dataset?.picker) render();
+    if (["game", "library"].includes(state.activeTab)) renderAfterRefresh();
     const cloud = await window.playbound.getCloudLibrary?.();
     const titles = new Map(picker.catalog.map(game => [game.slug, game.title]));
     for (const { gameSlug } of cloud?.entries || []) {
@@ -908,7 +908,11 @@ async function loadPicker() {
   } catch { return; }
   // Never repaint under someone typing: this runs just after the overlay opens.
   if (document.activeElement?.dataset?.picker) return;
-  if (["game", "library", "server"].includes(state.activeTab)) render();
+  if (["game", "library", "server"].includes(state.activeTab)) renderAfterRefresh();
+}
+function renderAfterRefresh() {
+  // A late context or catalog response must not replace an open dropdown.
+  if (!root.querySelector(".premium-select.open") && !document.activeElement?.dataset?.picker) render();
 }
 
 function pickerHtml(kind, label, value) {
@@ -1152,7 +1156,7 @@ function renderTabs() {
     <button class="tab ${["friends", "server"].includes(state.activeTab) ? "active" : ""}" data-tab="friends">Play</button>
     <button class="tab ${state.activeTab === "game" ? "active" : ""}" data-tab="game">Games</button>
     <button class="tab ${state.activeTab === "library" ? "active" : ""}" data-tab="library">Library</button>
-    <button class="tab" type="button" data-control-center>Quick</button>
+    <button class="tab" type="button" data-control-center title="Open Control Center" aria-haspopup="dialog">Hub</button>
   `;
   tabsEl.querySelectorAll("[data-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1260,7 +1264,7 @@ async function load() {
     state.controls = local.controls;
     state.guide = local.guide;
     subject.textContent = local.guide?.title || "";
-    if (state.activeTab === "game") render();
+    if (state.activeTab === "game") renderAfterRefresh();
   }
   const context = await window.playbound.getOverlayContext();
   if (request !== loadId) return;
@@ -1300,7 +1304,7 @@ async function load() {
         ? `Open the overlay from a game — ${context.reason}.`
         : "No party is open, and none of your PlayBound servers is running this game.",
     };
-    render();
+    renderAfterRefresh();
     return;
   }
 
@@ -1316,10 +1320,10 @@ async function load() {
   state.mapRotationDraft = null;
   state.draft = data?.supported ? { ...data.values } : {};
   state.error = null;
-  render();
+  renderAfterRefresh();
   if (data?.supported && !isHostedTarget()) {
     await loadTes3mpClaim();
-    render();
+    renderAfterRefresh();
   }
 }
 

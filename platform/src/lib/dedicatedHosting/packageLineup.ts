@@ -1,0 +1,33 @@
+import { cacheLife, cacheTag } from "next/cache";
+import dbConnect from "@/lib/db";
+import { offeredGames } from "./servers";
+import { HOSTING_TIER_TAG, publicGames, type PublicHostingGame } from "./publicTier";
+import type { HostingTier } from "./tier";
+import { hostingChoices } from "./publicLineup";
+
+// Use the same region, edition inheritance and size limits as Create server.
+// One query batch covers every package. A smaller plan can use any fitting size.
+export async function packageLineup(tier: HostingTier, live: boolean): Promise<PublicHostingGame[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(HOSTING_TIER_TAG, "hosting-inventory", "games", "editions");
+  const region = tier.regions.find(r => r.salesEnabled);
+  const largest = Math.max(0, ...tier.packages.filter(p => p.enabled !== false).map(p => p.slots));
+  if (!live || !region || !largest || !tier.salesEnabled) return publicGames(tier);
+  await dbConnect();
+  const offers = await offeredGames(tier, region.key, largest);
+  const grouped = new Map<string, PublicHostingGame>();
+  for (const offer of offers) {
+    const { gameSlug, gameTitle, sizes } = offer;
+    const game: PublicHostingGame = grouped.get(gameSlug) ?? { gameSlug, title: gameTitle, hasBase: false, editions: [], options: [] };
+    const slug = offer.editionSlug || "";
+    if (game.options!.some(o => o.slug === slug)) continue;
+    if (slug) game.editions.push(slug);
+    else game.hasBase = true;
+    const label = hostingChoices({ gameSlug, title: gameTitle, editions: [slug], hasBase: false })[0];
+    const name = slug ? (offer.editionTitle === slug.replace(/-/g," ") ? label : offer.editionTitle || label) : "Base game";
+    game.options!.push({ slug, name, min: Math.min(...sizes), max: Math.max(...sizes) });
+    grouped.set(gameSlug, game);
+  }
+  return [...grouped.values()];
+}

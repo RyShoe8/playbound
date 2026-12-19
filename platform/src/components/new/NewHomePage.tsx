@@ -1,4 +1,3 @@
-import {HomeActivity,GameNightRail} from "./HomeActivity";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -69,12 +68,11 @@ export default async function NewHomePage() {
     return { mod, baseGame: base ? { slug: base.slug, title: base.title, coverImage: base.coverImage, platforms: base.platforms, browserPlayable: base.browserPlayable, steamDeck: base.steamDeck } : null };
   });
   const counts = stats ? playingNowBySlug(stats) : {};
-  return <HomeActivity><div className="new-home new-page">
+  return <div className="new-home new-page">
     <NewHomeHeading />
     <div className="new-home-layout">
       <div className="new-main-stack">
         <NewHomeFeature games={newestForClient} />
-        <GameNightRail games={released.filter(g=>counts[g.slug]||session?.user).map(g=>({title:g.title,slug:g.slug,art:g.coverImage,genres:g.genres,platforms:g.platforms,browserPlayable:g.browserPlayable,steamDeck:g.steamDeck,party:supportsMultiplayer(g),count:counts[g.slug]||0}))} />
         <NewHomeEditions title="Most Popular · Last 14 Days" candidates={popular.map(({ game, edition }) => ({
           game: toHomeCardGame(game),
           edition: edition ? { id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription, platforms: edition.platforms, branding: {heroImage: edition.branding.heroImage, logo: edition.branding.logo} }
@@ -93,5 +91,5 @@ export default async function NewHomePage() {
         <section className="new-panel new-pad"><h2>Discover more</h2><nav className="new-rail-links"><Link href="/collections">Curated collections →</Link><Link href="/deals">Free games & deals →</Link><Link href="/weekly">Weekly newsletter →</Link><Link href="/multiplayer">Community servers →</Link></nav></section>
       </aside>
     </div>
-  </div></HomeActivity>;
+  </div>;
 }

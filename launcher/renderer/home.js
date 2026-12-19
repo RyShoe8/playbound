@@ -5,39 +5,11 @@ import { api, CACHE_TTL, cacheInvoke, cacheInvalidate, escapeHtml, resizedImageU
 import { diversifyOffers, homepageSelections } from './siteLayout.js';
 
 const section = (id, title, view) => `<section><div class="section-header"><h2>${title}</h2><button class="site-text-link" data-home-view="${view}">See all →</button></div><div class="game-grid" id="${id}-grid"></div></section>`;
-let socialSnapshot,playPanel,homeGames=[],homeInstalled=[];
-async function paintTogether(){
-  const host=document.getElementById("pb-for-you");
-  if(!host)return;
-  host.hidden=true;
-  if(!homeGames.length||!socialSnapshot)return;
-  const {partyPicks}=await import("./library-owned/picks.mjs").catch(()=>import("../../platform/public/library-owned/picks.mjs"));
-  if(!socialSnapshot||!host.isConnected)return;
-  const bySlug=new Map(homeGames.map(g=>[g.slug,g]));
-  const choices=partyPicks(homeGames.map(g=>({...g,party:g.partyLaunchable??g.isMultiplayer??g.multiplayer})),socialSnapshot);
-  host.hidden=!choices.length;
-  const rail=host.querySelector(".pb-picks");
-  rail.replaceChildren();
-  for(const {slug,reason} of choices){
-    const g=bySlug.get(slug),installed=homeInstalled.find(i=>i.slug===slug&&!i.pending);
-    const card=document.createElement("button");card.className="pb-pick";card.type="button";
-    const art=document.createElement("span");art.textContent=g.title[0];
-    if(g.coverImage){
-      const img=document.createElement("img");img.loading="lazy";img.alt="";img.src=resizedImageUrl(g.coverImage,256);
-      img.onerror=()=>img.replaceWith(art);card.append(img);
-    }else card.append(art);
-    const name=document.createElement("strong");name.textContent=g.title;
-    const label=document.createElement("small");label.textContent=reason;card.title=g.title+" · "+reason;
-    card.append(name,label);
-    card.onclick=()=>installed?api.navigateTo("library",{focusGame:slug}):api.openGameDetail(slug,"home");
-    rail.append(card);
-  }
-}
+let playPanel;
 let featuredLocal=false;
 async function localHome(current){
   const installed=await cacheInvoke("installed",CACHE_TTL.installed,()=>window.playbound.getInstalled());
   if(current!==generation)return;
-  homeInstalled=installed;
   const recent=installed.filter(g=>!g.pending&&Date.parse(g.lastPlayed)).sort((a,b)=>Date.parse(b.lastPlayed)-Date.parse(a.lastPlayed)).slice(0,9);
   const rail=document.getElementById("pb-recent");
   rail.replaceChildren();rail.hidden=!recent.length;
@@ -77,7 +49,6 @@ function ensureHomeShell() {
     <div class="site-home-layout"><div class="site-main-stack">
     <section id="home-feature" class="site-home-feature" aria-label="Latest released game">Loading your next game…</section>
     <div id="pb-recent" aria-label="Recently played" hidden></div>
-    <section hidden id="pb-for-you"><div class="section-header"><h2>Play together tonight</h2><button class="site-text-link" data-home-view="multiplayer">Find players →</button></div><div class="pb-picks"></div></section>
     ${section('home-popular', 'Most Popular · Last 14 Days', 'games')}
     <section><div class="section-header"><h2>Next game night</h2><button class="site-text-link" data-home-view="events">Full schedule →</button></div><div id="home-next-night" class="site-panel site-pad"></div></section>
     ${section('home-free', 'Free games this week', 'deals')}
@@ -149,13 +120,13 @@ function syncHomeAccount() {
   if (!availabilityHost) return;
   const owner = connected ? username || 'account' : '';
   if (availabilityHost.dataset.owner !== owner) {
-    playPanel?.destroy?.();socialSnapshot=null;void paintTogether();
+    playPanel?.destroy?.();
     availabilityHost.dataset.owner = owner;
     availabilityHost.replaceChildren();
     if (owner) {
       const panel = document.createElement('div');
       availabilityHost.appendChild(panel);
-      playPanel=mountPlayTogether(panel,{onSnapshot:data=>{if(panel.isConnected){socialSnapshot=data;void paintTogether();}}});
+      playPanel=mountPlayTogether(panel);
     } else {
       availabilityHost.innerHTML = '<section class="site-panel site-pad"><h2>Play together</h2><p>Find friends who are free and invite them to play.</p><div class="site-rail-links"><button data-start-party>Start a Party →</button></div><button class="btn-primary" data-sign-in>Sign in to share availability</button></section>';
       availabilityHost.querySelector('[data-start-party]').addEventListener('click', () => api.navigateTo?.('multiplayer'));
@@ -181,7 +152,6 @@ async function loadHome(updatedCatalog) {
     if (current !== generation || !views.home.querySelector('.site-home-layout')) return;
     const catalog = filterCatalogGames(Array.isArray(raw) ? raw : raw?.games || []);
     const selected = homepageSelections(catalog, null);
-    homeGames=catalog;void paintTogether();
     initialSelection = selected;
     paintFeature(selected.released[0]);
     paint('home-newest', selected.newest.map(game => createGameCard(game)));

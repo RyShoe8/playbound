@@ -232,6 +232,14 @@ export function HostingDashboard() {
         </p>
       ) : null}
 
+      <details className="rounded-xl border border-border bg-card p-4">
+        <summary className="cursor-pointer font-semibold">Dedicated games and editions on your plan · {me.games?.length || 0} options</summary>
+        <ul className="my-4 grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
+          {me.games?.map(g=><li key={g.profileKey} className="rounded-lg bg-background p-3 text-sm"><strong>{g.gameTitle}</strong><div className="text-muted-foreground">{hostingEditionName(g)} · {g.sizes[0] === g.sizes.at(-1) ? g.sizes[0] : g.sizes[0]+"–"+g.sizes.at(-1)} slots</div></li>)}
+        </ul>
+        <Link href="/hosting#dedicated-games" className="mr-4 text-sm font-semibold text-primary">Compare packages</Link>
+        <Link href="/hosting#party-games" className="text-sm font-semibold text-primary">Browse all party games</Link>
+      </details>
       {sharedSection}
 
       <section className="rounded-xl border border-border bg-card p-5">

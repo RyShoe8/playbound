@@ -75,6 +75,28 @@ test('Friend Size switches on drag, opens friends, and restores a full launcher'
     await page.locator('#friend-size-toggle').click();
     const companion = await companionOpened;
     await expect(companion.locator('[data-tab="friends"]')).toHaveClass(/active/);
+    await companion.getByRole('button', { name: 'Hub', exact: true }).click();
+    const hub = companion.getByRole('dialog');
+    const sections = hub.getByRole('group', { name: 'Visible sections' });
+    for (const name of ['Playing now', 'Downloads', 'Device', 'Preferences', 'Achievements']) {
+      const section = sections.getByRole('button', { name, exact: true });
+      await expect(section).toBeVisible();
+      await expect(section).toHaveAttribute('aria-pressed', 'true');
+      expect(await section.evaluate(el => {
+        const style = getComputedStyle(el);
+        const luminance = rgb => rgb.match(/\d+/g).slice(0,3).reduce((sum, n, i) => {
+          const c = Number(n) / 255;
+          return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        }, 0);
+        return el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight &&
+          (luminance(style.color) + 0.05) / (luminance(style.backgroundColor) + 0.05) >= 4.5;
+      })).toBe(true);
+    }
+    const downloads = sections.getByRole('button', { name: 'Downloads' });
+    await downloads.click();
+    await expect(downloads).toHaveAttribute('aria-pressed', 'false');
+    await downloads.click();
+    await hub.getByRole('button', { name: /Close/ }).click();
     await companion.locator('[data-tab="game"]').click();
     await expect(companion.locator('[data-tab="game"]')).toHaveClass(/active/);
     const gamePicker = companion.locator('.premium-select[data-for="game-pick"]');

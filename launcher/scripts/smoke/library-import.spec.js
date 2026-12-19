@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-test("imports a large external Steam library, pages and undoes without deleting files", async () => {
+test("imports a large external Steam library, filters all games and undoes without deleting files", async () => {
   test.setTimeout(120000);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-import-"));
   let app;
@@ -22,6 +22,7 @@ test("imports a large external Steam library, pages and undoes without deleting 
     app = await _electron.launch({args,env});
     const page = await app.firstWindow();
     page.on("pageerror", error => console.error(error.message));
+    await expect(page.getByRole("heading",{name:"Good to see you, Smoke User."})).toBeVisible();
     await page.locator('[data-view="library"]').first().click();
     await page.locator("#sidebar").getByRole("button", {name:"Owned", exact:true}).click();
     // Owned keeps the Installed layout; store imports open from the header button.
@@ -36,7 +37,7 @@ test("imports a large external Steam library, pages and undoes without deleting 
     await expect(page.locator("#library-order")).toHaveCount(0);
     await page.getByRole("button",{name:"Find installed games"}).click();
     await page.getByRole("button",{name:"Add all 125 games"}).click();
-    await expect(page.locator("#library-list .library-game-block")).toHaveCount(60);
+    await expect(page.locator("#library-list .library-game-block")).toHaveCount(125);
     await expect(page.locator("#library-count")).toHaveText("125 games · 0 editions · 0 mods installed here");
     const first=page.locator("#library-list .pb-face").first();
     await expect(first).toBeVisible();
@@ -49,24 +50,17 @@ test("imports a large external Steam library, pages and undoes without deleting 
     await current.getByRole("button",{name:"Save",exact:true}).click();
     await current.getByRole("button",{name:/← Library/}).click();
     await expect(first).toContainText("★");
-    await page.locator('[data-for="pb-collection"] button.premium-select-btn').click();
-    await page.getByRole("option",{name:"Game night"}).click();
+    const filter = page.getByRole("searchbox", {name:"Filter by game name"});
+    await expect(page.getByRole("navigation",{name:"Library pages"})).toHaveCount(0);
+    await filter.fill(" FiXtUrE 125 ");
     await expect(page.locator("#library-list .pb-face")).toHaveCount(1);
-    await page.locator('[data-for="pb-collection"] button.premium-select-btn').click();
-    await page.getByRole("option",{name:"Collections",exact:true}).click();
-    const pager = page.getByRole("navigation", { name: "Library pages" });
-    await expect(pager.getByRole("button", { name: "Previous" })).toBeDisabled();
-    await pager.getByRole("button", { name: "Next" }).click();
-    await expect(pager).toContainText("Page 2 of 3");
-    await pager.getByRole("button", { name: "Next" }).click();
-    await expect(page.locator("#library-list .library-game-block")).toHaveCount(5);
-    await expect(pager.getByRole("button", { name: "Next" })).toBeDisabled();
-    await pager.getByRole("button", { name: "Previous" }).click();
-    await expect(pager).toContainText("Page 2 of 3");
-    await expect(page.locator("#library-filter, #library-owned input[type=search]")).toHaveCount(0);
+    await expect(first).toContainText("Fixture 125");
+    await filter.fill("missing title");
+    await page.getByRole("button",{name:"Clear filters"}).click();
+    await expect(filter).toHaveValue("");
+    await expect(page.locator("#library-list .pb-face")).toHaveCount(125);
     await expect(page.locator("#global-search-input")).toHaveAccessibleName("Search all of PlayBound");
     await expect(page.locator("#library-genre option").first()).toHaveText("All genres");
-    await pager.getByRole("button", { name: "Next" }).click();
     await expect(page.locator("#library-list")).toContainText("Fixture 125");
     await page.getByRole("button",{name:"Find installed games"}).click();
     await expect(page.locator(".library-scan-pick")).toHaveCount(0);

@@ -951,7 +951,6 @@ export function LibraryGrid({
 
   const [source, setSource] = useState("");
   const [genre, setGenre] = useState("");
-  const [page, setPage] = useState(0);
   type Mark = {star?:boolean;folder?:string};
   const storageKey="pb-shelf-"+owner;
   const [marks,setMarks]=useState<Record<string,Mark>>({});
@@ -978,7 +977,8 @@ export function LibraryGrid({
     }).catch(()=>{if(!controller.signal.aborted)setFriendHint("Friends unavailable. Try again later.");});
     return ()=>controller.abort();
   },[group,owner]);
-  const [folder,setFolder]=useState("");
+  const [query, setQuery] = useState("");
+  const nameFilter = query.trim().toLowerCase();
   const [selected,selectGame]=useState(()=>linkedGame&&(games.some(g=>g.slug===linkedGame)||orphans.some(o=>o.gameSlug===linkedGame))?linkedGame:"");
   const [feedback,setFeedback]=useState("");
   const [draftFolder,setDraftFolder]=useState<string|null>(null);
@@ -1012,7 +1012,7 @@ export function LibraryGrid({
     void sync.current?.edit(slug,patch);
   }
   function closeGame(){
-    setDraftFolder(null);setPage(current);selectGame("");setQuickParty(false);setFeedback("");
+    setDraftFolder(null);selectGame("");setQuickParty(false);setFeedback("");
     requestAnimationFrame(()=>{const el=origin.current?.isConnected?origin.current:document.getElementById("library-results");el?.focus({preventScroll:true});el?.scrollIntoView({block:"nearest"});});
   }
   const folders=[...new Set(Object.values(marks).map(m=>m?.folder).filter((n):n is string=>!!n))].sort();
@@ -1025,7 +1025,6 @@ export function LibraryGrid({
   function include(slug:string){
     if(selected===slug)return true;
     if(scope==="favorites"&&!marks[slug]?.star||scope==="collections"&&!marks[slug]?.folder)return false;
-    if(folder&&folder!==marks[slug]?.folder)return false;
     const game=catalog.get(slug);
     switch(group){
       case "party":return partyFor(slug);
@@ -1050,15 +1049,13 @@ export function LibraryGrid({
   const ordered = [
     ...matchingGames.map(game => ({ slug: game.slug, title: game.title })),
     ...matchingOrphans.map(entry => ({ slug: entry.gameSlug, title: entry.title || entry.gameSlug.replaceAll("-", " ") })),
-  ].filter(item=>include(item.slug)).sort((a,b) => a.title.localeCompare(b.title));
+  ].filter(item=>include(item.slug) && item.title.toLowerCase().includes(nameFilter)).sort((a,b) => a.title.localeCompare(b.title));
   if(reverse)ordered.reverse();
-  const pages = Math.max(1, Math.ceil(ordered.length / 60));
   const selectedIndex=selected?ordered.findIndex(item=>item.slug===selected):-1;
-  const current = selectedIndex>=0?Math.floor(selectedIndex/60):Math.min(page,pages-1);
-  const rank = new Map(ordered.slice(current * 60, current * 60 + 60).map((entry, index) => [entry.slug, index]));
+  const rank = new Map(ordered.map((entry, index) => [entry.slug, index]));
   const visibleGames = matchingGames.filter(game => rank.has(game.slug)).sort((a,b) => rank.get(a.slug)! - rank.get(b.slug)!);
   const visibleOrphans = matchingOrphans.filter(entry => rank.has(entry.gameSlug)).sort((a,b) => rank.get(a.gameSlug)! - rank.get(b.gameSlug)!);
-  const emptyFiltered = mode === "compatible" && !source && !genre && !group && !folder && ordered.length === 0;
+  const emptyFiltered = mode === "compatible" && !source && !genre && !group && !nameFilter && ordered.length === 0;
 
   const desktopCards: { key: string; node: React.ReactNode }[] = [
     ...visibleGames.map((game) => ({
@@ -1126,29 +1123,27 @@ export function LibraryGrid({
     <LauncherKnownProvider value={launcherKnown}>
     <div className="space-y-4 pb-shelf">
       <div id="library-results" hidden={selectedIndex>=0} tabIndex={-1} aria-label="Library results" className="pb-tools" style={selectedIndex>=0?{display:"none"}:undefined}>
-        <select aria-label="Show games" value={group} onChange={e=>{setGroup(e.target.value);setFriendHint(e.target.value==="friends"?"Checking friends…":"");setPlaying(new Map());setPage(0);}}>
+        <select aria-label="Show games" value={group} onChange={e=>{setGroup(e.target.value);setFriendHint(e.target.value==="friends"?"Checking friends…":"");setPlaying(new Map());}}>
           <option value="">All games</option><option value="party">Play together</option><option value="star">Favorites</option><option value="friends">Friends playing</option><option value="server">Server browser</option><option value="mods">With mods</option><option value="pad">Controller</option><option value="editions">With editions</option>
         </select>
-        <select aria-label="Collections" value={folder} onChange={e=>{setFolder(e.target.value);setPage(0);}}>
-          <option value="">Collections</option>{[...new Set([...folders,...(folder?[folder]:[])])].map(f=><option key={f}>{f}</option>)}
-        </select>
+        <input className="pb-name" type="search" placeholder="Filter by game name" aria-label="Filter by game name" value={query} onChange={e=>setQuery(e.target.value)} />
         <select aria-label="Library layout" value={density} onChange={e=>{setDensity(e.target.value);try{localStorage.setItem("pb-density",e.target.value);}catch{ /* Session only */ }}}>
           <option value="covers">Covers</option><option value="compact">Compact</option><option value="list">List</option>
         </select>
-        <select aria-label="Library source" className="rounded-lg border border-border bg-card p-2" value={source} onChange={event => { setSource(event.target.value); setPage(0); }}>
+        <select aria-label="Library source" className="rounded-lg border border-border bg-card p-2" value={source} onChange={event => { setSource(event.target.value);  }}>
           <option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>
           {["Steam","GOG","Epic","Xbox","Flatpak"].map(store => <option key={store} value={`custom-${store.toLowerCase()}-`}>{store}</option>)}
         </select>
-        <select aria-label="Filter by genre" className="rounded-lg border border-border bg-card p-2" value={genre} onChange={event => { setGenre(event.target.value); setPage(0); }}>
+        <select aria-label="Filter by genre" className="rounded-lg border border-border bg-card p-2" value={genre} onChange={event => { setGenre(event.target.value);  }}>
           <option value="">All genres</option>
           {genreOptions.map(name => <option key={name} value={name}>{name}</option>)}
         </select>
-        <button aria-label="Reverse alphabetical order" aria-pressed={reverse} onClick={()=>{setReverse(!reverse);setPage(0);try{localStorage.setItem("pb-sort",reverse?"forward":"reverse");}catch{/* Session only */}}}>{reverse?"Z–A":"A–Z"}</button>
+        <button aria-label="Reverse alphabetical order" aria-pressed={reverse} onClick={()=>{setReverse(!reverse);try{localStorage.setItem("pb-sort",reverse?"forward":"reverse");}catch{/* Session only */}}}>{reverse?"Z–A":"A–Z"}</button>
       </div>
 
-      {!ordered.length&&!source&&!genre&&!folder&&!group&&<p>{scope==="favorites"?"Open a game and choose ☆ Favorite to pin it here.":scope==="collections"?"Save a collection name on a game to group it here.":"No games in this view."}</p>}
+      {!ordered.length&&!source&&!genre&&!nameFilter&&!group&&<p>{scope==="favorites"?"Open a game and choose ☆ Favorite to pin it here.":scope==="collections"?"Save a collection name on a game to group it here.":"No games in this view."}</p>}
       {group==="friends"&&friendHint&&<p role="status">{friendHint}</p>}
-      {!(group==="friends"&&friendHint)&&!ordered.length && (source || genre || group || folder) && <p>No games match these filters. <button onClick={()=>{setSource("");setGenre("");setGroup("");setFolder("");setPage(0);}}>Clear filters</button></p>}
+      {!(group==="friends"&&friendHint)&&!ordered.length && (source || genre || group || nameFilter) && <p>No games match these filters. <button onClick={()=>{setSource("");setGenre("");setGroup("");setQuery("");}}>Clear filters</button></p>}
       {emptyFiltered ? (
         <div className="rounded-xl border border-border bg-card px-4 py-8 text-center">
           <p className="text-sm text-muted-foreground">
@@ -1221,13 +1216,6 @@ export function LibraryGrid({
             </div>;
           })}
         </div>
-      )}
-      {selectedIndex<0 && pages > 1 && (
-        <nav aria-label="Library pages" className="mt-6 flex items-center justify-between gap-2 border-t border-border pt-4">
-          <button className="min-h-11 rounded-lg border border-border bg-secondary px-3 font-semibold disabled:opacity-45" disabled={!current} onClick={() => { setPage(current - 1); document.getElementById("library-results")?.focus(); }}>Previous</button>
-          <span aria-live="polite" className="text-center text-sm tabular-nums">Page {current + 1} of {pages}</span>
-          <button className="min-h-11 rounded-lg border border-border bg-secondary px-3 font-semibold disabled:opacity-45" disabled={current + 1 === pages} onClick={() => { setPage(current + 1); document.getElementById("library-results")?.focus(); }}>Next</button>
-        </nav>
       )}
     </div>
     </LauncherKnownProvider>

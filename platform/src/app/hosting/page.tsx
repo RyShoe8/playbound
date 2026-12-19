@@ -1,3 +1,5 @@
+import { PanelTour } from "@/components/hosting/PanelTour";
+import { PackageScope } from "@/components/hosting/PackageScope";
 import Link from "next/link";
 import { GameArt } from "@/components/GameArt";
 import type { Metadata } from "next";
@@ -9,7 +11,8 @@ import { JsonLd, faqSchema, graph } from "@/components/JsonLd";
 import { loadHostingMarketing } from "@/lib/dedicatedHosting/marketing";
 import { HostingRegionMap } from "@/components/hosting/HostingRegionMap";
 import { mostPopularGameSlugs } from "@/lib/catalog";
-import { loadPublicTier, publicGames } from "@/lib/dedicatedHosting/publicTier";
+import { packageLineup } from "@/lib/dedicatedHosting/packageLineup";
+import { loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
 import { hostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import { loadHostingInventory } from "@/lib/dedicatedHosting/inventory";
 import { serverChoiceCount, featuredServers, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
@@ -39,7 +42,7 @@ export default async function HostingPage() {
     mostPopularGameSlugs(1000).catch(() => [] as string[]),
     loadHostingMarketing(),
   ]);
-  const games = rankedHostingGames(publicGames(basic.tier), inventory, popular);
+  const games = rankedHostingGames(await packageLineup(basic.tier, basic.live), inventory, popular);
   const artBySlug = await hostingGameArt(games.map((game) => game.gameSlug));
   const packages = [...basic.tier.packages].filter((pkg) => pkg.enabled !== false).sort((a, b) => a.order - b.order);
   const salesRegion = basic.tier.regions.find((r) => r.salesEnabled);
@@ -63,7 +66,7 @@ export default async function HostingPage() {
     ...(boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} seats to any party you join, even when every slot is busy. Your friends see who made room.` }] : []),
   ];
 
-  return <main className="w-full space-y-16 px-4 py-10 sm:px-6 lg:px-8">
+  return <PackageScope><main className="w-full space-y-16 px-4 py-10 sm:px-6 lg:px-8">
     <JsonLd data={graph(faqSchema(faq))} />
 
     <section className="relative overflow-hidden rounded-3xl border border-border bg-card">
@@ -73,8 +76,8 @@ export default async function HostingPage() {
       </div>
       <div className="relative max-w-3xl space-y-6 p-8 sm:p-12 lg:py-20">
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">PlayBound Hosting</p>
-        <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">One subscription. Your whole game night.</h1>
-        <p className="text-lg text-muted-foreground">Keep a server running, spin up a private party on your spare slots{boost.enabled ? `, and bring ${boost.seats} more friends with Party Boost` : ""}. Switch games whenever the night takes a different turn.</p>
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">Rent the slots. Switch the game.</h1>
+        <p className="text-lg text-muted-foreground">A single-game rental sits idle when your group moves on. With PlayBound, stop one server and use its slots for another game. Or split eight slots between a four-player world and a private party. Your friends join without a subscription.</p>
         <dl className="grid max-w-xl grid-cols-2 gap-4 sm:grid-cols-4">
           <Stat value={games.length} label="games to host" />
           <Stat value={marketing.partyGameCount} label="party games" />
@@ -83,6 +86,7 @@ export default async function HostingPage() {
         </dl>
         <div className="flex flex-wrap gap-3">
           <Link href="#plans" className="rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground">{cheapest ? `See plans · from $${(cheapest.priceCents / 100).toFixed(2)}/mo` : "See plans"}</Link>
+          <a href="#panel-tour" className="rounded-lg border border-border bg-card/90 px-5 py-3 font-semibold">Try the panel</a>
           <a href="#dedicated-games" className="rounded-lg border border-border bg-card/90 px-5 py-3 font-semibold">Dedicated servers</a>
           <a href="#party-games" className="rounded-lg border border-border bg-card/90 px-5 py-3 font-semibold">Party games</a>
         </div>
@@ -102,7 +106,8 @@ export default async function HostingPage() {
       </div>
     </section>
 
-    <HostingCatalogs plan="Basic" games={games} art={artBySlug} partyGames={marketing.partyGames} boost={boost} />
+    <PanelTour />
+    <HostingCatalogs packages={packages} plan="Basic" games={games} art={artBySlug} partyGames={marketing.partyGames} boost={boost} />
 
     <section className="space-y-6">
       <div><h2 className="text-3xl font-bold">Free parties, and what hosting adds</h2><p className="text-muted-foreground">Friends never need a subscription to join you.</p></div>
@@ -134,7 +139,7 @@ export default async function HostingPage() {
         </div>
         <div className="space-y-4">
           <ul className="space-y-1 text-sm text-muted-foreground">
-            {packages.slice(0, 3).map((p) => <li key={p.slots}><strong className="text-foreground">{p.slots} slots:</strong> {planExample(p.slots)}</li>)}
+            {packages.map((p) => <li key={p.slots}><strong className="text-foreground">{p.slots} slots</strong> · {planExample(p.slots)}</li>)}
           </ul>
           <BasicSlotPicker packages={packages} available={basic.live && basic.tier.salesEnabled} region={region} regionKey={salesRegion?.key || ""} />
           <Link href="/hosting/basic" className="inline-flex text-sm font-semibold text-primary hover:underline">Full plan details →</Link>
@@ -155,7 +160,7 @@ export default async function HostingPage() {
     </section>
 
     <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6"><div><h2 className="text-xl font-bold">Need a hand with your server?</h2><p className="mt-1 text-sm text-muted-foreground">Open a support request in PlayBound or join the dedicated-server support room on Discord.</p></div><div className="flex flex-wrap gap-3"><Link href="/hosting/servers" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-secondary">PlayBound support</Link><a href="/api/hosting/support/discord" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Discord support ↗</a></div></section>
-  </main>;
+  </main></PackageScope>;
 }
 
 function Stat({ value, label }: { value: number; label: string }) {

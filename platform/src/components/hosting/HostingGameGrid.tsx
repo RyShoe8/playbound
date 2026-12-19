@@ -11,8 +11,8 @@ import type { PublicHostingGame } from "@/lib/dedicatedHosting/publicTier";
  * Every hostable game, searchable, instead of the old top-ten list.
  * Filters are plain toggles so the grid stays one tap from what someone wants.
  */
-export function HostingGameGrid({ games, art }: { games: PublicHostingGame[]; art: Record<string, HostingGameArt> }) {
-  const [expanded, setExpanded] = useState(false);
+export function HostingGameGrid({ games, art, slots }: { slots: number; games: PublicHostingGame[]; art: Record<string, HostingGameArt> }) {
+
   const [query, setQuery] = useState("");
   const [withEditions, setWithEditions] = useState(false);
   const shown = useMemo(() => {
@@ -47,15 +47,15 @@ export function HostingGameGrid({ games, art }: { games: PublicHostingGame[]; ar
         </button>
       </div>
       {shown.length ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {shown.slice(0, expanded ? shown.length : 10).map((game) => <HostingGameTile key={game.gameSlug} game={game} art={art[game.gameSlug]} />)}
+        <div className="grid max-h-[65vh] gap-3 overflow-y-auto p-1 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((game) => <HostingGameTile compact slots={slots} key={game.gameSlug} game={game} art={art[game.gameSlug]} />)}
         </div>
       ) : (
         <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          No dedicated servers match these filters. <a href="#party-games" className="text-primary underline">Browse party games</a>
+          No matches in this selection. Try All packages or clear your search. <a href="#party-games" className="text-primary underline">Browse party games</a>
         </p>
       )}
-      {shown.length > 10 && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-secondary">{expanded ? "Show fewer servers" : "Show all " + shown.length + " dedicated games"}</button>}
+
     </div>
   );
 }

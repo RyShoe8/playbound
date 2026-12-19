@@ -17725,6 +17725,9 @@ if (process.platform === "win32") {
 if (gotLock) {
   app.whenReady().then(async () => {
     if (process.argv.includes("--test-resolve")) return testResolve();
+    if (process.platform === "win32" && app.isPackaged) {
+      require("./services/taskbarIcon").repairLegacyPin(shell, app.getPath("appData"), process.execPath);
+    }
     const installIdx = process.argv.indexOf("--test-install");
     if (installIdx !== -1) return testInstall(process.argv[installIdx + 1]);
     if (process.argv.includes("--test-deep-link")) return testDeepLink();

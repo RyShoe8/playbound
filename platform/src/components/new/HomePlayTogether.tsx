@@ -1,5 +1,4 @@
 "use client";
-import {useShareActivity} from "./HomeActivity";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { type Availability } from "@/lib/friends/availability";
@@ -19,9 +18,7 @@ const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numer
 const step = 15 * 60000;
 
 export function HomePlayTogether({ games }: { games: MatchGame[] }) {
-  const share=useShareActivity();
   const [snapshot, setSnapshot] = useState<Snapshot>();
-  useEffect(()=>{if(snapshot)share(snapshot);},[snapshot,share]);
   const [partyId, setPartyId] = useState("");
   const [now, setNow] = useState(0);
   const [when, setWhen] = useState(0);

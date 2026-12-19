@@ -266,6 +266,8 @@ function switchTools(session,x,d){
 
 function organizeCenter(d){
   const widgets=new Map(), controls=element("div",null,"pb-widgets");
+  controls.setAttribute("role","group");
+  controls.setAttribute("aria-label","Visible sections");
   let group;
   for(const node of [...d.children]){
     if(node.tagName==="H3"){
@@ -302,7 +304,7 @@ function organizeCenter(d){
   draw();
 }
 async function center(){
-  const d=sheet("Control Center","PlayBound");
+  const d=sheet(overlay?"Hub":"Control Center","PlayBound");
   const data=await pb.experience("status");
   if(!d.open)return;
   const p=data.prefs;

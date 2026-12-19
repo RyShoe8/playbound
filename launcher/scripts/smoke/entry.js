@@ -128,6 +128,16 @@ if (process.env.PLAYBOUND_SMOKE_SETUP_OS) {
   handlers['install-vigem'] = slowOk;
   handlers['install-netbird'] = slowOk;
 }
+if (process.env.PLAYBOUND_HOSTING_PROMO) {
+  handlers['workspace-request'] = () => ({subscription:null, shared:[]});
+  handlers['get-hosting-promo'] = () => ({
+    gameCount:15, editionCount:1, available:true, region:'US Central', regionKey:'us-central',
+    boost:{enabled:true,seats:4}, packages:[{slots:4,priceCents:800},{slots:12,priceCents:2100}],
+    games:Array.from({length:15},(_,i)=>({slug:'game-'+i,title:'Game '+i,options:[{name:i===14?'Original':'Base game',min:i===14?10:2,max:10}]})),
+    partyGames:Array.from({length:16},(_,i)=>({slug:'party-'+i,title:'Party '+i})),
+    panelTour:[{name:'Players',headline:'See who’s connected',detail:'Check the roster before restarting a busy room.',rows:[['Gizmo','24 ms']]},{name:'Maps',headline:'Plan the next round',detail:'Set the rotation before everyone votes for the same map again.',rows:[['Thunderstruck','Live'],['Blood Run','Next'],['Fuse','In rotation']]},{name:'Backups'},{name:'Console'}],
+  });
+}
 if (process.env.PLAYBOUND_SMOKE_HOSTING) handlers['workspace-request'] = require('./hosting-fixture').createHostingFixture(root);
 if (process.env.PLAYBOUND_SMOKE_PARTY_VERSIONS) {
   Object.assign(handlers, require('./party-versions-fixture')(root, process.env.PLAYBOUND_SMOKE_PARTY_VERSIONS));

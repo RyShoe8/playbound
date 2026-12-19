@@ -7,7 +7,8 @@ import { GameArt } from "@/components/GameArt";
 import type { HostingMarketing } from "@/lib/dedicatedHosting/marketing";
 import type { HostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import type { PublicHostingGame } from "@/lib/dedicatedHosting/publicTier";
-import { serverChoiceCount } from "@/lib/dedicatedHosting/publicLineup";
+import { usePackage } from "./PackageScope";
+import { forPackage, serverChoiceCount } from "@/lib/dedicatedHosting/publicLineup";
 import { HostingGameGrid } from "./HostingGameGrid";
 
 type Props = {
@@ -16,11 +17,14 @@ type Props = {
   partyGames: HostingMarketing["partyGames"];
   boost: HostingMarketing["boost"];
   plan: string;
+  packages: { slots: number; priceCents: number }[];
 };
 
-export function HostingCatalogs({ games, art, partyGames, boost, plan }: Props) {
+export function HostingCatalogs({ games: lineup, art, partyGames, boost, plan, packages }: Props) {
+  const { slots, select } = usePackage();
+  const games = forPackage(lineup, slots);
   const [search, setSearch] = useState("");
-  const [expanded, setExpanded] = useState(false);
+
   const [mode, setMode] = useState("");
   const query = search.trim().toLowerCase();
   const matches = partyGames.filter(game => (!mode || game.origin === mode) &&
@@ -29,8 +33,16 @@ export function HostingCatalogs({ games, art, partyGames, boost, plan }: Props) 
   return <div id="games" className="space-y-12 scroll-mt-24">
     <section id="dedicated-games" className="scroll-mt-24 space-y-5">
       <h2 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><Server aria-hidden className="shrink-0 text-primary" />Dedicated servers · {games.length}</h2>
-      <p className="max-w-3xl text-muted-foreground">{plan} has {serverChoiceCount(games)} server options across {games.length} games. Choose a game to see the versions you can run, player limits and admin controls. Your server can stay up after you log off.</p>
-      <HostingGameGrid games={games} art={art} />
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter dedicated games by package">
+        {[{slots:0,priceCents:0}, ...packages].map(pkg => <button type="button" key={pkg.slots} aria-pressed={slots === pkg.slots} onClick={()=>select(pkg.slots)}
+          className="rounded-xl border border-border bg-card px-4 py-2 text-left text-sm font-semibold hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary">
+          {pkg.slots ? pkg.slots+" slots" : "All packages"}
+          <span className="block text-xs font-normal text-muted-foreground">{pkg.slots ? "$"+(pkg.priceCents/100).toFixed(2)+"/mo · " : ""}{forPackage(lineup,pkg.slots).length} games</span>
+        </button>)}
+      </div>
+      <p aria-live="polite" className="max-w-3xl text-muted-foreground">{plan}{slots ? " · "+slots+" slots" : ""} has {serverChoiceCount(games)} server options across {games.length} games. Choose a game to see the versions you can run, player limits and admin controls. Your server can stay up after you log off.</p>
+      <HostingGameGrid games={games} art={art} slots={slots} />
+      <a href="#plans" className="inline-block font-semibold text-primary hover:underline">{slots ? "Choose "+slots+" slots" : "Compare prices"} →</a>
     </section>
 
     <section id="party-games" className="scroll-mt-24 space-y-5 rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card p-4 sm:p-8">
@@ -49,8 +61,8 @@ export function HostingCatalogs({ games, art, partyGames, boost, plan }: Props) 
           <button type="button" key={id} aria-pressed={mode === id} onClick={() => setMode(id)} className="rounded-full border border-border px-4 py-2 text-sm font-semibold aria-pressed:border-primary aria-pressed:text-primary">{label}</button>)}
       </div>
       {mode && <p className="text-sm text-muted-foreground">{mode === "lan" ? "PlayBound Connect puts friends on a private network so you can use the game’s LAN menu." : "One person runs the game. Friends join from home with their controllers."}</p>}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {matches.slice(0, expanded ? matches.length : 12).map(game =>
+      <div className="grid max-h-[65vh] gap-3 overflow-y-auto p-1 sm:grid-cols-2 xl:grid-cols-3">
+        {matches.map(game =>
           <Link prefetch={false} href={"/games/" + game.slug} key={game.slug} className="flex items-center gap-3 rounded-xl border border-border bg-background/70 p-2 hover:border-primary">
             <GameArt game={{ ...game, status: "published" }} showTitle={false} iconSize="sm" className="size-14 shrink-0 rounded-lg" />
             <div className="min-w-0">
@@ -60,7 +72,7 @@ export function HostingCatalogs({ games, art, partyGames, boost, plan }: Props) 
           </Link>)}
       </div>
       {!matches.length && <p role="status">{partyGames.length ? "No party games match these filters." : "Party game list currently unavailable."}</p>}
-      {matches.length > 12 && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-secondary">{expanded ? "Show fewer party games" : "Show all " + matches.length + " party games"}</button>}
+
     </section>
   </div>;
 }

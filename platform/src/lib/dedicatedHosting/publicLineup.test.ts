@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { serverChoiceCount, hostingChoices, featuredServers, rankedHostingGames } from "./publicLineup";
+import { forPackage, serverChoiceCount, hostingChoices, featuredServers, rankedHostingGames } from "./publicLineup";
 
 describe("hosting plan lineup", () => {
   it("ranks only selected tier games by play popularity and uses DB titles", () => {
@@ -24,4 +24,15 @@ it("counts a required edition once without inventing a base rental", () => {
   expect(hostingChoices(both)).toEqual(["Base game", "Red Alert 2"]);
   expect(serverChoiceCount([only, both])).toBe(3);
   expect(featuredServers([only, both])).toEqual([both, only]);
+});
+
+it("uses each edition's minimum without claiming a missing base rental", () => {
+  const games = [{ gameSlug:"test", title:"Test", hasBase:true, editions:["classic"], options:[
+    {slug:"",name:"Base game",min:10,max:10}, {slug:"classic",name:"Classic",min:4,max:8}
+  ]}];
+  expect(forPackage(games,2)).toEqual([]);
+  expect(hostingChoices(forPackage(games,4)[0])).toEqual(["Classic"]);
+  expect(forPackage(games,4)[0].hasBase).toBe(false);
+  expect(serverChoiceCount(forPackage(games,12))).toBe(2);
+  expect(serverChoiceCount(forPackage(games,0))).toBe(2);
 });

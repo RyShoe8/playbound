@@ -70,23 +70,22 @@ export async function mountOwned(root, request, openLink, localLibraries, { impo
     <label>Import exported games <input type="file" accept=".json,application/json"></label>
     <p>Also accepts Heroic’s GOG, Epic and Amazon library JSON files. Importing replaces the previous list from that source.</p>
     <div data-sources></div></details></div>
-    <div data-sync></div><p role="status" aria-live="polite"></p>${importOnly ? "" : `<div class="pb-owned-tools"><select aria-label="Filter by store"></select></div>
-    <ul class="pb-owned-list"></ul><nav aria-label="Owned games pages"></nav>`}`;
+    <div data-sync></div><p role="status" aria-live="polite"></p>${importOnly ? "" : `<div class="pb-owned-tools"><input type="search" placeholder="Filter by game name" aria-label="Filter by game name"><select aria-label="Filter by store"></select></div>
+    <ul class="pb-owned-list"></ul>`}`;
   const status = root.querySelector('[role=status]');
-  const list = root.querySelector("ul"), nav = root.querySelector("nav");
+  const list = root.querySelector("ul"), query = root.querySelector('input[type="search"]');
   const stores = root.querySelector("select");
-  let games = [], page = 0;
+  let games = [];
   function button(title, action) {
     const el = document.createElement("button");
     el.type = "button"; el.textContent = title; el.onclick = action; return el;
   }
   function paint() {
     if (importOnly) return;
-    const matches = games.filter(game => (!stores.value || game.store === stores.value));
-    const pages = Math.max(1, Math.ceil(matches.length / 60));
-    page = Math.min(page, pages - 1);
+    const name = query.value.trim().toLowerCase();
+    const matches = games.filter(game => (!stores.value || game.store === stores.value) && game.title.toLowerCase().includes(name));
     list.replaceChildren();
-    for (const game of matches.slice(page*60, (page+1)*60)) {
+    for (const game of matches) {
       const li = document.createElement("li"), name = document.createElement("strong"), badge = document.createElement("small");
       name.textContent = game.title; badge.textContent = game.store;
       const tile = document.createElement("span");
@@ -111,13 +110,6 @@ export async function mountOwned(root, request, openLink, localLibraries, { impo
       list.append(li);
     }
     if (!matches.length) list.textContent = games.length ? "No matching games." : "Import a store library to see games you own, including games you haven’t installed.";
-    nav.replaceChildren();
-    if (pages > 1) {
-      const back = button("Previous", () => { page--; paint(); list.scrollIntoView(); });
-      const next = button("Next", () => { page++; paint(); list.scrollIntoView(); });
-      back.disabled = page === 0; next.disabled = page === pages - 1;
-      nav.append(back, "Page " + (page+1) + " of " + pages, next);
-    }
   }
   async function refresh(changed = true) {
     const result = await request();
@@ -132,7 +124,7 @@ export async function mountOwned(root, request, openLink, localLibraries, { impo
     if (changed) onChange?.(games);
     if (importOnly) { status.textContent ||= games.length ? games.length + " store games imported." : ""; return; }
     stores.replaceChildren(new window.Option("All stores",""), ...[...new Set(games.map(g => g.store))].sort().map(s => new window.Option(s,s)));
-    page = 0; paint();
+    paint();
   }
   async function save(body) {
     status.textContent = "Importing library…";
@@ -154,7 +146,7 @@ export async function mountOwned(root, request, openLink, localLibraries, { impo
       } catch (e) { status.textContent = e.message; }
     }));
   }
-  if (!importOnly) stores.onchange = () => { page = 0; paint(); };
+  if (!importOnly) { stores.onchange = paint; query.oninput = paint; }
   root.querySelector("form").onsubmit = async event => {
     event.preventDefault();
     try { await save({steamId: root.querySelector("[name=steamId]").value.trim()}); }

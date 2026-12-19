@@ -32,9 +32,7 @@ import {
 import { maybeOfferPhoneControllerThenPlay, playModWithInputChoice } from "../phoneController.js";
 
 let librarySnapshot;
-let libraryPage = 0;
 let scanGeneration = 0;
-const pageSize = 60;
 
 let ownedModule;
 /** The shared Owned module (platform/public/library-owned), bundled or from the repo in dev. */
@@ -59,7 +57,7 @@ async function loadOwnedModule() {
 /** Owned keeps the Installed layout; only the list it shows differs. */
 function showLibrarySection(container, showOwned) {
   const wasOwned = container.classList.contains("library-show-owned");
-  if (wasOwned !== showOwned) {libraryPage=0;activeSlug="";for(const id of ["pb-group","pb-collection"]){const el=container.querySelector("#"+id);el.value="";el._syncCustomSelect?.();}}
+  if (wasOwned !== showOwned) {activeSlug="";for(const id of ["pb-group","pb-name"]){const el=container.querySelector("#"+id);el.value="";el._syncCustomSelect?.();}}
   container.classList.toggle("library-show-owned", showOwned);
   container.querySelector("[data-add=switch]").textContent=showOwned?"Find installed games":"Import store libraries";
   if (!showOwned) toggleOwnedImportPanel(false);
@@ -112,7 +110,7 @@ function ensureLibraryShell() {
     <div id="library-add-panel" class="library-add-panel hidden"></div>
     <div class="section-header library-toolbar pb-tools">
       <select id="pb-group" aria-label="Show games"><option value="">All games</option><option value="party">Play together</option><option value="star">Favorites</option><option value="mods">With mods</option><option value="pad">Controller</option><option value="recent">Recently played</option><option value="friends">Friends playing</option><option value="editions">With editions</option><option value="saves">Cloud saves</option><option value="server">Server browser</option><option value="ready">Ready to play</option></select>
-      <select id="pb-collection" aria-label="Collections"><option value="">Collections</option></select>
+      <input id="pb-name" class="pb-name" type="search" aria-label="Filter by game name" placeholder="Filter by game name">
       <select id="pb-density" aria-label="Library layout"><option value="covers">Covers</option><option value="compact">Compact</option><option value="list">List</option></select>
       <select id="library-source" aria-label="Library source"><option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>${["Steam","GOG","Epic","Xbox","Flatpak"].map(store => `<option value="custom-${store.toLowerCase()}-">${store}</option>`).join("")}</select>
       <select id="library-genre" aria-label="Filter by genre"><option value="">All genres</option></select>
@@ -128,9 +126,9 @@ function ensureLibraryShell() {
   const source = container.querySelector("#library-source");
   enhanceSelect(source);
   source.addEventListener("change", filterChanged);
+  container.querySelector("#pb-name").addEventListener("input", filterChanged);
   function filterChanged() {
     activeSlug="";
-    libraryPage = 0;
     if (librarySnapshot) paintLibraryList(container.querySelector("#library-list"), librarySnapshot);
   }
   const sort=container.querySelector("#pb-sort");
@@ -139,7 +137,7 @@ function ensureLibraryShell() {
   sort.onclick=()=>{localStorage.setItem("pb-sort",sort.textContent==="A–Z"?"reverse":"forward");paintSort();filterChanged();};
   const density=container.querySelector("#pb-density");
   density.value=localStorage.getItem("pb-density")||"covers";
-  for(const select of container.querySelectorAll("#pb-group,#pb-density,#pb-collection")){
+  for(const select of container.querySelectorAll("#pb-group,#pb-density")){
     enhanceSelect(select);select.addEventListener("change",async()=>{
       if(select.id==="pb-group"&&select.value==="friends")await friendsPlaying().catch(()=>setStatus("Friends unavailable",true));
       activeSlug="";localStorage.setItem("pb-density",density.value);filterChanged();
@@ -261,9 +259,8 @@ function paintLibraryLoading(list) {
 
 function paintLibraryList(list, snapshot) {
   librarySnapshot = snapshot;
-  shelfSettings();syncFolders();
+  shelfSettings();
   const { installed, installedMods, modTitles, catalog, cloudLib, ownedStore = [] } = snapshot;
-  document.getElementById("library-pager")?.remove();
   const hasLocalGames = installed.length > 0;
   const hasMods = installedMods.length > 0;
 
@@ -399,11 +396,12 @@ function paintLibraryList(list, snapshot) {
   const sectionRows=rows.filter(row=>scope==="favorites"?!!marks[row.slug]?.star:scope==="collections"?!!marks[row.slug]?.folder:showingOwned?!row.local:row.local);
   const genreSelect = document.querySelector("#library-genre");
   const genre = syncGenreOptions(genreSelect, sectionRows);
-  const group=document.querySelector("#pb-group").value,folder=document.querySelector("#pb-collection").value;
+  const group=document.querySelector("#pb-group").value;
+  const nameFilter=document.querySelector("#pb-name").value.trim().toLowerCase();
   const localBySlug=new Map(installed.map(g=>[g.slug,g]));
   const modGames=new Set(installedMods.map(modOwner));
   const matches=filterLibraryRows(sectionRows,{source,genre}).filter(row=>{
-    if(folder&&marks[row.slug]?.folder!==folder)return false;
+    if (nameFilter && !row.title.toLowerCase().includes(nameFilter)) return false;
     const cat=catalogBySlug.get(row.slug), game=localBySlug.get(row.slug)||cat;
     if(group==="friends")return playingFriends.has(row.slug);
     if(group==="ready")return row.local&&game&&!game.pending&&(game.exe||game.installedEditions?.some(e=>e.exe));
@@ -420,36 +418,14 @@ function paintLibraryList(list, snapshot) {
   if(group==="recent"||document.body.classList.contains("xp-tv")&&!showingOwned)matches.sort((a,b)=>b.lastPlayed-a.lastPlayed);
   else if(localStorage.getItem("pb-sort")==="reverse")matches.reverse();
   document.getElementById("pb-sort").hidden=group==="recent"||document.body.classList.contains("xp-tv")&&!showingOwned;
-  const activeIndex=matches.findIndex(r=>r.slug===activeSlug);
-  if(activeIndex>=0)libraryPage=Math.floor(activeIndex/pageSize);
-  libraryPage = Math.max(0, Math.min(libraryPage, Math.ceil(matches.length / pageSize) - 1));
-  const start = libraryPage * pageSize;
-  paintShelf(list,matches.slice(start,start+pageSize));
+  paintShelf(list,matches);
   if (!matches.length) {
     const message=document.createElement("div");message.className="pb-empty";message.textContent="No matching games. ";
     const clear=document.createElement("button");clear.className="btn-secondary";clear.textContent="Clear filters";
-    clear.onclick=()=>{for(const id of ["pb-group","pb-collection","library-genre","library-source"]){const sel=document.getElementById(id);sel.value="";sel._syncCustomSelect?.();}activeSlug="";paintLibraryList(list,snapshot);};
-    if(group||folder||genre||source)message.append(clear);
+    clear.onclick=()=>{for(const id of ["pb-group","pb-name","library-genre","library-source"]){const sel=document.getElementById(id);sel.value="";sel._syncCustomSelect?.();}activeSlug="";paintLibraryList(list,snapshot);};
+    if(group||nameFilter||genre||source)message.append(clear);
     else if(scope==="favorites"||scope==="collections")message.textContent=scope==="favorites"?"Open a game and choose ☆ Favorite to pin it here.":"Open a game and save a collection name to group it here.";
     list.append(message);
-  }
-  if (matches.length > pageSize) {
-    const nav = document.createElement("nav");
-    nav.id = "library-pager";
-    nav.setAttribute("aria-label", "Library pages");
-    for (const [label, offset] of [["Previous", -1], ["Next", 1]]) {
-      const button = document.createElement("button");
-      button.className = "btn-secondary";
-      button.textContent = label;
-      button.disabled = offset < 0 ? !libraryPage : start + pageSize >= matches.length;
-      button.onclick = () => { activeSlug="";libraryPage += offset; paintLibraryList(list, snapshot); list.tabIndex = -1; list.focus(); list.scrollIntoView({ block: "start" }); };
-      nav.append(button);
-    }
-    const pageStatus = document.createElement("span");
-    pageStatus.setAttribute("aria-live", "polite");
-    pageStatus.textContent = `Page ${libraryPage + 1} of ${Math.ceil(matches.length / pageSize)}`;
-    nav.insertBefore(pageStatus, nav.lastElementChild);
-    list.after(nav);
   }
 }
 
@@ -485,7 +461,6 @@ function shelfSettings(){
       const list=document.getElementById("library-list");
       if(changed&&list&&librarySnapshot&&!activeSlug)paintLibraryList(list,librarySnapshot);
       else if(changed&&list){
-        syncFolders();
         const cell=list.querySelector(".pb-current");
         const input=cell?.querySelector(".pb-hubbar input");
         if(input&&document.activeElement!==input&&input.value===input.defaultValue){
@@ -530,7 +505,7 @@ function paintShelf(list,rows){
     if(img){
       img.decoding="async";
       const cached=covers.get(img.src);
-      if(cached)img.loading="eager";
+      img.loading=cached?"eager":"lazy";
       img.addEventListener("load",()=>covers.remember(img),{once:true});
       const original=thumb.dataset.original;
       img.onerror=()=>{if(original&&img.getAttribute("src")!==original)img.src=original;else img.remove();};
@@ -552,7 +527,7 @@ function paintShelf(list,rows){
     const scroll=list.closest(".view");
     const back=action(bar,"← Library",()=>{
       activeSlug="";block.classList.remove("pb-current");
-      if(["favorites","collections"].includes(state.currentViewParams?.section)||document.querySelector("#pb-group").value==="star"||document.querySelector("#pb-collection").value){paintLibraryList(list,librarySnapshot);list.querySelector(".pb-face")?.focus();return;}
+      if(["favorites","collections"].includes(state.currentViewParams?.section)||document.querySelector("#pb-group").value==="star"){paintLibraryList(list,librarySnapshot);list.querySelector(".pb-face")?.focus();return;}
       if(scroll)scroll.scrollTop=returnY;
       face.focus({preventScroll:true});face.scrollIntoView({block:"nearest"});
     });
@@ -608,13 +583,6 @@ function paintShelf(list,rows){
     window.addEventListener("blur",()=>covers.clear());
   }
   window.dispatchEvent(new CustomEvent("pb-library",{detail:list}));
-}
-function syncFolders(){
-  const select=document.querySelector("#pb-collection"),value=select.value;
-  const names=[...new Set(Object.values(marks).map(x=>x?.folder).filter(Boolean))].sort();
-  HTMLSelectElement.prototype.replaceChildren.call(select,new window.Option("Collections",""),...names.map(n=>new window.Option(n,n)));
-  select.value=names.includes(value)?value:"";
-  select._syncCustomSelect?.();
 }
 async function enrichLibraryList(list, local) {
   const needsMods = local.installedMods.length > 0;
@@ -682,12 +650,12 @@ async function renderLibraryView(options = {}) {
   const section=state.currentViewParams?.section||"installed";
   if(container.dataset.section!==section){
     container.dataset.section=section;
-    activeSlug="";libraryPage=0;
-    for(const id of ["pb-group","pb-collection","library-genre","library-source"]){
+    activeSlug="";
+    for(const id of ["pb-group","pb-name","library-genre","library-source"]){
       const select=document.getElementById(id);select.value="";select._syncCustomSelect?.();
     }
   }
-  if(options.focusGame){activeSlug=options.focusGame;for(const id of ["pb-group","pb-collection","library-genre","library-source"]){const sel=document.getElementById(id);sel.value="";sel._syncCustomSelect?.();}}
+  if(options.focusGame){activeSlug=options.focusGame;for(const id of ["pb-group","pb-name","library-genre","library-source"]){const sel=document.getElementById(id);sel.value="";sel._syncCustomSelect?.();}}
   const list = document.getElementById("library-list");
   const local = await loadLibraryLocalData();
   const hasLocal = local.installed.length > 0 || local.installedMods.length > 0;

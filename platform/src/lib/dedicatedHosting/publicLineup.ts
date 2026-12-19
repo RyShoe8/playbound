@@ -20,6 +20,7 @@ const labels: Record<string,string> = {
 };
 
 export function hostingChoices(game: PublicHostingGame) {
+  if (game.options) return game.options.map(o => o.name);
   const names = game.editions.map(slug => labels[slug] || slug.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()));
   return game.hasBase === false ? names : ["Base game", ...names];
 }
@@ -31,4 +32,14 @@ export function serverChoiceCount(games: PublicHostingGame[]) {
 export function featuredServers(games: PublicHostingGame[]) {
   const picks = ["star-wars-jedi-knight-ii", "fistful-of-frags", "no-more-room-in-hell", "vintage-story", "openra", "openspades", "unreal-tournament", "counter-strike-source"];
   return [...games].sort((a,b) => Number(picks.includes(b.gameSlug)) - Number(picks.includes(a.gameSlug))).slice(0,8);
+}
+
+export function forPackage(games: PublicHostingGame[], slots: number): PublicHostingGame[] {
+  if (!slots) return games;
+  return games.flatMap(game => {
+    if (!game.options) return [game];
+    const options = game.options.filter(o => o.min <= slots);
+    return options.length ? [{ ...game, options, hasBase: options.some(o => !o.slug),
+      editions: options.map(o => o.slug).filter(Boolean) }] : [];
+  });
 }

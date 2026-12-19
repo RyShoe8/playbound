@@ -26,7 +26,7 @@ export function NewSiteShell() {
  const mainLinks = links.map(([href,label,icon]) => {
    if (href === "/discover") return <div key={href}>{nav(href,label,icon)}{gamesOpen && <div className="pl-6">{nav("/editions","Editions","editions")}</div>}</div>;
    if (href === "/library" && pathname === href) return <div key={href}>{nav(href,label,icon,false)}
-     <div className="pl-6">{nav("/library","Installed","installed",!owned&&scope!=="favorites"&&scope!=="collections")}{nav("/library?view=owned","Owned","owned",owned)}{nav("/library?view=favorites","Favorites","favorites",scope==="favorites")}{nav("/library?view=collections","Collections","collections",scope==="collections")}</div>
+     <div className="pl-6">{nav("/library","Installed","installed",!owned&&scope!=="favorites"&&scope!=="collections")}{nav("/library?view=owned","Owned","owned",owned)}{nav("/library?view=favorites","Favorites","favorites",scope==="favorites")}</div>
    </div>;
    return nav(href,label,icon);
  });

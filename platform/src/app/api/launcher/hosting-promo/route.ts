@@ -1,3 +1,4 @@
+import { panelTour } from "@/lib/dedicatedHosting/panelTour";
 import { NextResponse } from "next/server";
 import { CONTIGUOUS_US_STATE_PATHS } from "@/components/hosting/usStates";
 import { regionMapPoint } from "@/components/hosting/HostingRegionMap";
@@ -6,7 +7,8 @@ import { hostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import { loadHostingInventory } from "@/lib/dedicatedHosting/inventory";
 import { loadHostingMarketing } from "@/lib/dedicatedHosting/marketing";
 import { hostingChoices, featuredServers, serverChoiceCount, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
-import { loadPublicTier, publicGames } from "@/lib/dedicatedHosting/publicTier";
+import { packageLineup } from "@/lib/dedicatedHosting/packageLineup";
+import { loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
 
 /**
  * Everything the website's /hosting page shows, as JSON, so the launcher's My
@@ -29,7 +31,7 @@ export async function GET(req: Request) {
     loadHostingInventory(),
     mostPopularGameSlugs(1000).catch(() => [] as string[]),
   ]);
-  const games = rankedHostingGames(publicGames(basic.tier), inventory, popular);
+  const games = rankedHostingGames(await packageLineup(basic.tier, basic.live), inventory, popular);
   const art = await hostingGameArt(games.map((game) => game.gameSlug));
   const packages = [...basic.tier.packages].filter((pkg) => pkg.enabled !== false).sort((a, b) => a.order - b.order);
   const salesRegion = basic.tier.regions.find((region) => region.salesEnabled);
@@ -37,6 +39,7 @@ export async function GET(req: Request) {
   const absolute = (value?: string | null) => (value ? (value.startsWith("http") ? value : `${origin}${value}`) : null);
   return NextResponse.json(
     {
+      panelTour,
       hero: featuredServers(games).map(({ gameSlug: slug, title: name }) => ({ slug, name, cover: absolute(art[slug]?.coverImage) })).filter(g => g.cover),
       partyGames: marketing.partyGames.map(({slug, title, coverImage, origin, editions}) => ({ slug, title, cover: absolute(coverImage), origin, editions })),
       boost: marketing.boost,
@@ -53,6 +56,7 @@ export async function GET(req: Request) {
         title: game.title,
         editions: game.editions,
         choices: hostingChoices(game),
+        options: game.options,
         cover: absolute(art[game.gameSlug]?.coverImage || (STATIC.has(game.gameSlug) ? `/games/${game.gameSlug}/cover.webp` : null)),
       })),
       regions: basic.tier.regions.filter((region) => region.salesEnabled).map((region) => ({

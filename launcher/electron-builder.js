@@ -79,7 +79,7 @@ module.exports = {
   beforePack: async () => {
     const destination = path.join(__dirname, "renderer", "library-owned");
     await fs.promises.mkdir(destination, { recursive: true });
-    for (const file of ["owned.mjs", "owned.css", "shelf.css", "sync.mjs", "picks.mjs", "gameIdentity.mjs"]) {
+    for (const file of ["owned.mjs", "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs"]) {
       await fs.promises.copyFile(path.join(__dirname, "../platform/public/library-owned", file), path.join(destination, file));
     }
   },
@@ -115,9 +115,9 @@ module.exports = {
    */
   extraResources: [
     {
-      // A new path per release avoids Windows reusing a cached shortcut icon.
+      // Taskbar pins retain their original icon path across updates.
       from: "assets/icon.ico",
-      to: `icons/playbound-${require("./package.json").version}.ico`,
+      to: "icons/playbound.ico",
     },
     {
       from: "resources/vigem",

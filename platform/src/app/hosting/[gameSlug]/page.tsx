@@ -10,7 +10,8 @@ import { HostingGameTile } from "@/components/hosting/HostingGameTile";
 import { pageMetadata } from "@/lib/seo";
 import { getGame } from "@/lib/catalog";
 import { allowedSlotSizes, type HostingTierKey } from "@/lib/dedicatedHosting/tier";
-import { loadPublicTier, publicGames } from "@/lib/dedicatedHosting/publicTier";
+import { packageLineup } from "@/lib/dedicatedHosting/packageLineup";
+import { loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
 import { getServerSettingProfile, CONTROL_FEATURE_LABELS } from "@/lib/serverControl/settings";
 
 type Props = { params: Promise<{ gameSlug: string }> };
@@ -21,27 +22,29 @@ const planName = (key: HostingTierKey) => key === "basic" ? "Basic" : key === "p
 /** One page per game included in a hosting tier. */
 export async function generateStaticParams() {
   const plans = await Promise.all(TIER_KEYS.map((key) => loadPublicTier(key)));
-  return [...new Set(plans.flatMap(({ tier }) => publicGames(tier).map((game) => game.gameSlug)))]
+  const lineups = await Promise.all(plans.map(({tier, live}) => packageLineup(tier, live)));
+  return [...new Set(lineups.flatMap(games => games.map(game => game.gameSlug)))]
     .map((gameSlug) => ({ gameSlug }));
 }
 
 async function load(gameSlug: string) {
   const plans = await Promise.all(TIER_KEYS.map((key) => loadPublicTier(key)));
-  const index = plans.findIndex(({ tier }) => publicGames(tier).some((game) => game.gameSlug === gameSlug));
+  const lineups = await Promise.all(plans.map(({tier, live}) => packageLineup(tier, live)));
+  const index = lineups.findIndex(games => games.some(game => game.gameSlug === gameSlug));
   if (index < 0) return null;
   const tierKey = TIER_KEYS[index];
   const { tier } = plans[index];
-  const game = publicGames(tier).find((entry) => entry.gameSlug === gameSlug)!;
+  const game = lineups[index].find((entry) => entry.gameSlug === gameSlug)!;
   const catalog = await getGame(gameSlug).catch(() => undefined);
-  const sizes = [
+  const sizes = game.options?.length ? [...new Set(game.options.flatMap(o => Array.from({length:o.max - o.min + 1}, (_,i) => o.min+i)))].sort((a,b)=>a-b) : [
     ...new Set(
       tier.games
         .filter((g) => g.profileKey.startsWith(`${gameSlug}:`) && g.enabled !== false && g.newServerCreationEnabled !== false)
         .flatMap((g) => allowedSlotSizes(tier, g, tier.maxSlotsSold, catalog?.maxPlayers))
     ),
   ].sort((a, b) => a - b);
-  const cheapest = [...tier.packages].filter((p) => p.enabled !== false).sort((a, b) => a.priceCents - b.priceCents)[0];
-  return { tier, tierKey, game, sizes, catalog, cheapest };
+  const cheapest = [...tier.packages].filter((p) => p.enabled !== false && p.slots >= (sizes[0] ?? 1)).sort((a, b) => a.priceCents - b.priceCents)[0];
+  return { tier, tierKey, game, sizes, catalog, cheapest, lineup: lineups[index] };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -65,7 +68,7 @@ export default async function GameHostingPage({ params }: Props) {
   const controls = [
     ...new Set((profile?.settings ?? []).map((s) => s.feature).filter((f): f is NonNullable<typeof f> => Boolean(f) && f !== "slots")),
   ].map((f) => CONTROL_FEATURE_LABELS[f]);
-  const others = publicGames(tier).filter((g) => g.gameSlug !== gameSlug);
+  const others = data.lineup.filter((g) => g.gameSlug !== gameSlug);
   const exampleSize = sizes.find(n => n >= 4) ?? sizes.at(-1) ?? 4;
 
   const marketing = await loadHostingMarketing();
@@ -137,7 +140,7 @@ export default async function GameHostingPage({ params }: Props) {
         <div className="space-y-3 rounded-xl border border-border bg-card p-5">
           <h2 className="font-semibold">Your {game.title} server</h2>
           <ul className="space-y-2 text-sm">
-            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Choose {sizes[0] || 1}–{sizes.at(-1) || tier.maxSlotsSold} player slots, depending on your plan</li>
+            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> {sizes.length === 1 ? `Fixed at ${sizes[0]} player slots` : `Choose ${sizes[0] || 1}–${sizes.at(-1) || tier.maxSlotsSold} player slots, depending on your plan`}</li>
             {game.editions.length ? (
               <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Server options · {hostingChoices(game).join(", ")}</li>
             ) : null}

@@ -44,7 +44,7 @@ export async function loadPublicTier(key: HostingTierKey = "basic"): Promise<{ t
   }
 }
 
-export type PublicHostingGame = { gameSlug: string; title: string; hasBase?: boolean; editions: string[] };
+export type PublicHostingGame = { gameSlug: string; title: string; hasBase?: boolean; editions: string[]; options?: { slug: string; name: string; min: number; max: number }[] };
 
 /** Games on sale for new servers, one entry per game (editions folded in). */
 export function publicGames(tier: HostingTier): PublicHostingGame[] {
