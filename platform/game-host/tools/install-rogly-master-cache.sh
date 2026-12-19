@@ -11,7 +11,7 @@ install -m644 "$source_root"/{archiveServerMasters.mjs,evictIdleMasterFiles.mjs}
 install -m644 "$source_root"/{archiveSteamMasterFiles.mjs,archiveIsolatedInstallations.mjs} "$agent/rogly-maintenance/"
 install -m644 "$source_root"/tools/{steam-master-pack.py,steam-master-inventory.py} "$agent/rogly-maintenance/"
 install -m755 "$source_root/tools/refresh-rogly-masters.sh" "$agent/rogly-maintenance/"
-for helper in rogly-layout-cache build-rogly-master-layouts rogly-master-volume rogly-master-cache provision-rogly-master register-rogly-catalog restore-rogly-steam restore-rogly-portable refresh-rogly-components export-rogly-master-catalog; do
+for helper in steam-room-package rogly-layout-cache build-rogly-master-layouts rogly-master-volume rogly-master-cache provision-rogly-master register-rogly-catalog restore-rogly-steam restore-rogly-portable refresh-rogly-components export-rogly-master-catalog; do
   install -o root -g root -m755 "$source_root/tools/$helper.py" "/usr/local/sbin/pb-$helper"
 done
 install -m755 "$source_root/tools/register-current-rogly-catalog.sh" /usr/local/sbin/pb-register-current-rogly-catalog

@@ -146,7 +146,7 @@ export async function createServer(
   const [, edition] = game.profileKey.split(":");
   const _id = new Types.ObjectId();
   const sealedToken = sealToken(gameSlug,String(_id),input.token);
-  if (requiresRentalToken(gameSlug) && !sealedToken) return fail("Enter a valid private token for this game.");
+  if (requiresRentalToken(gameSlug) && !sealedToken) return fail(gameSlug === "valheim" ? "Use 8–32 letters, numbers, underscores or hyphens for your world password." : "Enter a valid private token for this game.");
   const server = await CommunityServer.create({
     _id, ...(sealedToken ? {sealedToken} : {}),
     // Permanent identity: never derived from the editable name.
@@ -228,11 +228,11 @@ export async function replaceRentalToken(userId: string, serverId: string, token
   if (String(server.ownerId) !== userId || !requiresRentalToken(server.gameSlug) || server.privateRuntime !== server.gameSlug)
     return fail("Only the owner of a private token-based server can update its token.",403);
   const sealedToken = sealToken(server.gameSlug,String(server._id),token);
-  if (!sealedToken) return fail("Enter a valid private server token.");
+  if (!sealedToken) return fail(server.gameSlug === "valheim" ? "Use 8–32 letters, numbers, underscores or hyphens for your world password." : "Enter a valid private server token.");
   const result = await CommunityServer.updateOne({
     _id:server._id, ownerId:userId, ownerType:"user", desiredState:"stopped", slotsHeld:{$ne:true},
   }, {$set:{sealedToken}});
-  if (!result.matchedCount) return fail("Stop the server before replacing its token.",409);
+  if (!result.matchedCount) return fail("Stop the server before changing its credentials.",409);
   return {ok:true, status:200};
 }
 

@@ -16,6 +16,8 @@ p=importlib.machinery.SourceFileLoader("catalog","/usr/local/sbin/pb-provision-r
 v=importlib.machinery.SourceFileLoader("volume","/usr/local/sbin/pb-rogly-master-volume").load_module()
 
 
+rooms=importlib.machinery.SourceFileLoader("rooms","/usr/local/sbin/pb-steam-room-package").load_module()
+
 def download(row,output):
     checksum=row["sha256"]
     if not re.fullmatch("[a-f0-9]{64}",checksum) or row["key"]!=f"artifacts/server-masters/v1/steam/{checksum[:2]}/{checksum}":
@@ -35,6 +37,8 @@ def restore(catalog,name,output):
         raise ValueError("Run as the nonprivileged game-host account")
     if output.exists() or not output.parent.is_dir():
         raise ValueError("Use a new path under an existing staging directory")
+    if name in rooms.PACKAGES:
+        rooms.check(catalog, name)
     inv=catalog["steamDepotFiles"][name]
     parts=catalog["steamPacks"][name]
     large=catalog["steam"][name]
@@ -102,5 +106,15 @@ def restore(catalog,name,output):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("catalog_sha256");parser.add_argument("installation");parser.add_argument("destination",type=Path)
+    parser.add_argument("--room-profile",type=Path,help="Write a separate SHA-256 inventory for isolated room review")
     args=parser.parse_args()
-    restore(p.fetch_catalog(args.catalog_sha256),args.installation,args.destination)
+    if args.room_profile and args.installation not in rooms.PACKAGES:
+        parser.error("Unsupported room package")
+    catalog = p.fetch_catalog(args.catalog_sha256)
+    restore(catalog, args.installation, args.destination)
+    if args.room_profile:
+        profile = rooms.room_profile(args.destination.resolve(), args.installation,
+                                     catalog["steamDepotFiles"][args.installation]["files"])
+        with args.room_profile.open("xb") as output:
+            output.write(profile)
+        print(args.installation, hashlib.sha256(profile).hexdigest())

@@ -1,3 +1,4 @@
+import {rentalCredential} from "./rentalCredential.js";
 import {renderServerFiles} from './serverFiles.js';
 import {createLogFollower} from './serverLogFollow.mjs';
 
@@ -71,7 +72,11 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
         <section class="site-panel site-pad"><h2>Resource usage</h2>${fresh ? `<p>${resources.cpuCores?.toFixed(2) ?? 'Unknown'} CPU cores · ${resources.rssBytes != null ? `${Math.round(resources.rssBytes / 1024 ** 2)} MB memory` : 'Memory unavailable'}</p><p>This server only · ${e(when(resources.collectedAt))}</p>` : '<p>Waiting for a fresh measurement.</p>'}</section></div>
         <div class="workspace-server-grid">${tabs().filter(t => t !== 'Overview').map(t => `<button class="site-panel site-pad workspace-shortcut" data-tab="${t}">${t}</button>`).join('')}</div>`;
     }
-    if (tab === 'Settings') return `<form class="workspace-form" data-form="identity"><h2>Server details</h2>${field('Name', 'name', server.name)}<label class="workspace-field">Description<textarea class="input-text" name="description" maxlength="300">${e(server.description || '')}</textarea></label><label class="workspace-field">Visibility<select class="input-text" name="visibility">${['public', 'unlisted', 'private'].map(value => `<option ${value === server.visibility ? 'selected' : ''}>${value}</option>`).join('')}</select></label><p>Private hides the listing; it does not add a game password.</p><button class="btn-primary">Save details</button></form>${settings(false)}${may('delete') ? `<hr><p>Deleting removes this server and its saved world.</p>${button('Delete saved server', 'delete', '', !['stopped', 'failed'].includes(control.status.status) || server.online)}` : ''}`;
+    const credential = tab === 'Settings' && control.role === 'owner' && may('configure') && rentalCredential(server.gameSlug);
+    const updateCredential = !credential ? '' : control.status.status === 'stopped' && !server.online
+      ? `<form class="workspace-form" data-form="credential"><h2>Change server credentials</h2>${credential}<button class="btn-primary">Save new credential</button></form>`
+      : '<p>Stop the server before changing its credentials.</p>';
+    if (tab === 'Settings') return `<form class="workspace-form" data-form="identity"><h2>Server details</h2>${field('Name', 'name', server.name)}<label class="workspace-field">Description<textarea class="input-text" name="description" maxlength="300">${e(server.description || '')}</textarea></label><label class="workspace-field">Visibility<select class="input-text" name="visibility">${['public', 'unlisted', 'private'].map(value => `<option ${value === server.visibility ? 'selected' : ''}>${value}</option>`).join('')}</select></label><p>Private hides the listing; it does not add a game password.</p><button class="btn-primary">Save details</button></form>${updateCredential}${settings(false)}${may('delete') ? `<hr><p>Deleting removes this server and its saved world.</p>${button('Delete saved server', 'delete', '', !['stopped', 'failed'].includes(control.status.status) || server.online)}` : ''}`;
     if (tab === 'Bots') return settings(true);
     if (tab === 'Maps') {
       const maps = await request(`${base}/maps`);
@@ -181,6 +186,12 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     if (busy) return;
     const data = Object.fromEntries(new window.FormData(form));
     const name = form.dataset.form;
+    if (name === 'credential') {
+      if (control.role !== 'owner' || !may('configure') || control.status.status !== 'stopped' || server.online) return;
+      form.elements.token.value = '';
+      void perform(() => request(base + '/token', 'POST', {token:data.token}), 'Server credential updated.');
+      return;
+    }
     if (name === 'maintenance') {
       const daysUTC = [...form.querySelectorAll('[name="daysUTC"]:checked')].map(input => Number(input.value));
       if (!daysUTC.length) { message('Select at least one day.', true); return; }

@@ -9,12 +9,23 @@ function createHostingFixture(root) {
   const control = { role:moderator ? 'moderator' : 'owner',permissions,maps:true,capabilities:{players:true,console:true,liveApply:true},status:{status:'running',host:server.host,port:server.port,resources:{cpuCores:0.1,rssBytes:256*1024**2,collectedAt:new Date().toISOString()}},definitions:[{key:'bots',label:'Bot fill target',feature:'bots',type:'number',min:0,max:16,default:0,apply:'live'}],values:{bots:0},commands:[{id:'status',label:'Server status',description:'Show the current map and connected players.',command:'status'}] };
   const maintenance = {enabled:false,hourUTC:6,daysUTC:[0,1,2,3,4,5,6],lastDay:null,result:null};
   if (process.env.PLAYBOUND_SMOKE_FILES === '1') { server.online = false; server.runtimeState = 'stopped'; control.status.status = 'stopped'; control.files = !moderator; }
+  if (process.env.PLAYBOUND_SMOKE_HOSTING === 'private') {
+    Object.assign(server,{gameSlug:'valheim',gameTitle:'Valheim',slots:10,online:false,runtimeState:'stopped'});
+    control.status.status='stopped';
+  }
   let saved = '{"day":1}', etag = 'original';
   const history = [];
   let upload = null;
   return (_event,input) => {
     const method = input.method || 'GET', route = input.path;
     if (method !== 'GET') fs.appendFileSync(path.join(root,'hosting-writes.jsonl'),JSON.stringify(input)+'\n');
+    if (process.env.PLAYBOUND_SMOKE_HOSTING === 'private') {
+      if (route === '/api/hosting/me') return {subscription:{status:'active',slotCapacity:12,regionLabel:'US Central'},servers:[server],shared:[],games:[
+        {profileKey:'valheim:base',gameSlug:'valheim',gameTitle:'Valheim',sizes:[10]},
+        {profileKey:'xonotic:base',gameSlug:'xonotic',gameTitle:'Xonotic',sizes:[2,3,4]}
+      ]};
+      if (method === 'POST' && (route === '/api/hosting/servers' || route === BASE+'/token')) return {ok:true};
+    }
     if (route === '/api/hosting/me') return {subscription:{status:'active',tierName:'PlayBound Dedicated',slotCapacity:8,regionLabel:'US Central'},servers:[server],shared:[]};
     if (route === BASE) {
       if (method === 'PATCH') Object.assign(server,input.body);

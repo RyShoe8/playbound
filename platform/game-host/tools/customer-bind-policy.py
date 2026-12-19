@@ -55,6 +55,7 @@ def syscall(command, attribute):
 # reviewed game profile; HTTP callers cannot supply extra ports or bytecode.
 AUXILIARY_PROFILES = {
     'unreal-tournament': (27770,27788,2,((1,socket.IPPROTO_UDP),)),
+    'valheim': (32456,32483,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP))),
     'openspades': (32887,32905,2,((-1,socket.IPPROTO_TCP),)),
     'fistful-of-frags': (27650,27659,1,((1000,socket.IPPROTO_UDP),)),
     'no-more-room-in-hell': (27660,27669,1,((1000,socket.IPPROTO_UDP),)),

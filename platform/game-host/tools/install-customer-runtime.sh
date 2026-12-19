@@ -3,6 +3,8 @@
 set -euo pipefail
 test "$(id -u)" = 0 || { echo 'Run as root'; exit 1; }
 source_dir="$(cd "$(dirname "$0")" && pwd)"
+install -o root -g root -m 755 "$source_dir/publish-steam-room.py" /usr/local/sbin/pb-publish-steam-room
+install -o root -g root -m 644 "$source_dir/steam-room-package.py" /usr/local/libexec/playbound-steam-room-package
 python3 -m py_compile "$source_dir/customer-xonotic-assets.py"
 install -o root -g root -m 755 "$source_dir/customer-xonotic-assets.py" /usr/local/libexec/playbound-customer-xonotic-assets
 java_profiles="$source_dir/../customerJavaProfiles.json"
@@ -83,7 +85,7 @@ printf '%s\n' \
 visudo -cf "$rule"
 install -o root -g root -m 440 "$rule" /etc/sudoers.d/playbound-customer-runtime
 # Existing game data is never migrated or re-permissioned here.
-for key in factorio terraria xonotic counter-strike-2 team-fortress-2 barotrauma necesse space-station-14 rimworld-together core-keeper open-fortress red-eclipse triplea veloren unturned dont-starve-together srb2kart; do
+for key in valheim factorio terraria xonotic counter-strike-2 team-fortress-2 barotrauma necesse space-station-14 rimworld-together core-keeper open-fortress red-eclipse triplea veloren unturned dont-starve-together srb2kart; do
   parent="/var/lib/playbound-host/$key-servers"
   if [ ! -e "$parent" ] && [ ! -L "$parent" ]; then
     install -d -o playbound -g playbound -m 700 "$parent"

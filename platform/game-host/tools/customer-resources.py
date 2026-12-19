@@ -14,6 +14,7 @@ import sys
 import time
 
 PROFILES = {
+    'valheim': (2, 4 * 1024 ** 3, 256),
     'sonic-robo-blast-2-kart': (1, 1024 ** 3, 128),
     'openspades': (1, 1024 ** 3, 128),
     'unreal-tournament': (1, 1024 ** 3, 128),

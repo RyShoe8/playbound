@@ -11,6 +11,7 @@ SOURCE = {
 }
 UT_MAPS = ('DM-Deck16][','DM-Agony','DM-Codex','DM-Conveyor','DM-Barricade','CTF-Face','CTF-Coret','CTF-Gauntlet','CTF-LavaGiant','CTF-November')
 LIMITS = {
+    'valheim': (32456,32483,3,10),
     'sonic-robo-blast-2-kart': (5029,5049,1,16),
     'openspades': (32887,32905,2,32),
     'unreal-tournament': (27770,27788,2,16),
@@ -33,6 +34,8 @@ def encode(game, port, config):
         raise ValueError('Invalid room name')
     if type(config['maxPlayers']) is not int or not 2<=config['maxPlayers']<=cap:
         raise ValueError('Invalid slots')
+    if game == 'valheim' and config['maxPlayers'] != cap:
+        raise ValueError('Valheim requires the full world allocation')
     if game in SOURCE:
         maps=SOURCE[game][2]
         if not isinstance(config['rconPassword'],str) or not re.fullmatch(r'[A-Za-z0-9_-]{24,64}',config['rconPassword']):
@@ -44,7 +47,7 @@ def encode(game, port, config):
         if config['gameMode'] not in ('ctf','tc'):
             raise ValueError('Invalid mode')
     else:
-        maps=('default',) if game=='sonic-robo-blast-2-kart' else UT_MAPS
+        maps=('default',) if game in ('valheim','sonic-robo-blast-2-kart') else UT_MAPS
     if config['map'] not in maps:
         raise ValueError('Unknown map')
     return json.dumps([game,port,config]).encode()
@@ -56,9 +59,20 @@ def mirror(source, dest, skip=()):
             (dest/entry.name).symlink_to(entry)
 
 def launch(game,port,c,root,work):
+    if game == 'valheim':
+        c = c.copy()
+        password = c.pop('privateToken', None)
+        if not isinstance(password, str) or not re.fullmatch(r'[A-Za-z0-9_-]{8,32}', password):
+            raise ValueError('Missing private world password')
     encode(game,port,c)
     name,level,slots=c['name'],c['map'],c['maxPlayers']
     env={'LANG':'C.UTF-8','PATH':'/usr/bin:/bin','HOME':'/server'}
+    if game == 'valheim':
+        env.update(SteamAppId='892970', LD_LIBRARY_PATH=str(root/'linux64'),
+                   XDG_CONFIG_HOME='/server/.config', XDG_DATA_HOME='/server/.local/share')
+        return root, [str(root/'valheim_server.x86_64'), '-nographics', '-batchmode',
+                      '-name', name, '-public', '0', '-port', str(port), '-world', 'Dedicated',
+                      '-savedir', '/server', '-password', password, '-logFile', '/server/server.log'], env
     if game=='sonic-robo-blast-2-kart':
         return root,[str(root/'srb2kart'),'-dedicated','-port',str(port),'-home','/server',
                      '+servername',name,'+maxplayers',str(slots),'+advertise','0'],env
@@ -117,4 +131,15 @@ if __name__=='__main__':
     os.umask(0o077)
     cwd,args,env=launch(*json.loads(Path('/server/server.cfg').read_text()),Path('/game-data'),Path('/tmp'))
     os.chdir(cwd)
+    if args[0] == '/game-data/valheim_server.x86_64':
+        # Keep the supervisor addressable by its fixed command. The host
+        # binding must never persist the engine's password-bearing argv.
+        import signal
+        import subprocess
+        child = subprocess.Popen(args, env=env)
+        def stop(*_):
+            child.send_signal(signal.SIGINT)
+        signal.signal(signal.SIGINT, stop)
+        signal.signal(signal.SIGTERM, stop)
+        raise SystemExit(child.wait())
     os.execve(args[0],args,env)

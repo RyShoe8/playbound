@@ -29,3 +29,13 @@ The authenticated agent serializes component eviction with room starts and updat
 The component publishing service checks installed builds daily. The catalog service records completed archives. For immutable publications with a new manifest, archive the new tree, validate its receipt, and activate the new version. A successful inventory scan alone does not constitute a verified archive. Monitor the per-family receipts and service results. During an upstream outage, a warm installation can continue serving. A cold start requires a successful verified download.
 
 All record counts describe files, packages or installations, according to their section. Several packages may belong to one game. Missing entitlements, incomplete depots, OS libraries and instance-specific secrets must be handled separately when provisioning a new node.
+
+### Private world packages
+
+Both registration and restore check the Steam tool ID, required engine path, matching builds, file limits and exact pack coverage for the nine world packages in `tools/steam-room-package.py`. A valid inventory alone does not enable rentals.
+
+For Valheim, restore as the game-host account into a new directory using the approved catalog hash and add `--room-profile /absolute/new-profile.json` outside the destination. Compare the resulting SHA-256 to the reviewed release pin. Build 27032955 contains 991 depot files. Generated Steam manifests and room secrets must stay outside the publication.
+
+As root, run `pb-publish-steam-room valheim /absolute/restored-valheim /absolute/new-profile.json`. The publisher requires a matching reviewed pin, rehashes the copied tree and refuses existing destinations. Keep existing rooms on their current installation during upgrades. Deploy the matching runtime, agent, network policy and website together before enrolling the node. The private recipe requires a ten-slot allocation, a sealed world password and the pinned read-only installation. The staging override is for isolated staging nodes only.
+
+No other world package is approved for this publisher yet. Review executable dependencies and private writable directories per engine before adding a pin.

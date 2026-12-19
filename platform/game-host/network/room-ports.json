@@ -10,6 +10,7 @@
   "earth-2140-trilogy": {"first":1275,"last":1290,"stride":1,"public":["tcp"],"limits":{"tcp":"connect"}},
   "openttd": {"first":3979,"last":3999,"stride":1,"public":["tcp","udp"],"limits":{"tcp":"connect","udp":"initial"}},
   "luanti": {"first":30000,"last":30020,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
+  "valheim": {"first":32456,"last":32485,"stride":3,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}},
   "sonic-robo-blast-2-kart": {"first":5029,"last":5049,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
   "hurry-curry": {"first":27032,"last":27052,"stride":1,"public":["tcp"],"limits":{"tcp":"connect"}},
   "mindustry": {"first":6567,"last":6587,"stride":1,"public":["tcp","udp"],"limits":{"tcp":"connect","udp":"initial"}},

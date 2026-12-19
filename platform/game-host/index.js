@@ -1107,7 +1107,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     let isolated;
     try {
       isolated = customerIsolationLaunch({ gameSlug, customerOwned: ctx.customerOwned, communityServerId, binary, args, home: hostHome, resourceLimits, identityProfile, settings: ctx.settings, startupPort:port, serverName:ctx.name, rconPassword:ctx.rconPassword, editionSlug:ctx.editionSlug, mod:ctx.mod });
-      if (isolated?.identityRuntime && sealedToken && ["dont-starve-together","unturned"].includes(gameSlug)) {
+      if (isolated?.identityRuntime && sealedToken && ["dont-starve-together","unturned","valheim"].includes(gameSlug)) {
         const runtime = isolated.identityRuntime;
         runtime.config = JSON.stringify({...JSON.parse(runtime.config), sealedToken});
       }

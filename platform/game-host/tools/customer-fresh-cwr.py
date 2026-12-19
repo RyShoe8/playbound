@@ -23,7 +23,7 @@ def fresh_candidate(server_id, root=None, legacy=None):
 
 
 def initialize(server_id, runtime, identities, game='arma-cold-war-assault-remastered'):
-    if game not in ('hypersomnia', 'unvanquished', 'red-eclipse', 'sonic-robo-blast-2-kart', 'triplea', 'veloren', 'dont-starve-together', 'unturned', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'counter-strike-2','team-fortress-2','factorio','terraria','xonotic','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell','star-wars-jedi-knight-ii','arma-cold-war-assault-remastered'):
+    if game not in ('valheim', 'hypersomnia', 'unvanquished', 'red-eclipse', 'sonic-robo-blast-2-kart', 'triplea', 'veloren', 'dont-starve-together', 'unturned', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'counter-strike-2','team-fortress-2','factorio','terraria','xonotic','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell','star-wars-jedi-knight-ii','arma-cold-war-assault-remastered'):
         raise ValueError('Unsupported fresh server')
     parent_path = LEGACY if game=='arma-cold-war-assault-remastered' else HOST / {'hypersomnia':'hypersomnia','unvanquished':'unvanquished','sonic-robo-blast-2-kart':'srb2kart-servers'}.get(game,game+'-servers')
     if not fresh_candidate(server_id, legacy=parent_path):

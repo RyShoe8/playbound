@@ -14,12 +14,13 @@ spDKOhULqIh6MwcP63UyeFUgJyEPo1EFLIyhuzA0AtixXNO5B+kxk5a8NHCoDgvK
 Wz2WYTe6Ljbo74CEQQilvagvT7/atl8NYq/IfNGpJFAZAgMBAAE=
 -----END PUBLIC KEY-----`;
 export function requiresRentalToken(slug: string) {
-  return slug === "dont-starve-together" || slug === "unturned";
+  return slug === "valheim" || slug === "dont-starve-together" || slug === "unturned";
 }
 
 export function sealToken(slug: string, id: string, input: unknown) {
   const token = typeof input === "string" ? input.trim() : "";
   if (!requiresRentalToken(slug) || !/^[a-f0-9]{24}$/.test(id)) return null;
+  if (slug === "valheim" && (input !== token || !/^[A-Za-z0-9_-]{8,32}$/.test(token))) return null;
   if (slug === "unturned" ? !/^[a-f0-9]{20,64}$/i.test(token) : !/^[!-~]{1,4096}$/.test(token)) return null;
   const key = randomBytes(32);
   const iv = randomBytes(12);

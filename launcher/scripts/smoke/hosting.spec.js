@@ -92,3 +92,43 @@ for (const role of ['owner','moderator']) test(`native hosting workspace (${role
     fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});
   }
 });
+
+test('private hosting clears credentials between games and lets the owner rotate them while stopped', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),'pb-valheim-'));
+  let app;
+  try {
+    const env = {...process.env,PLAYBOUND_SMOKE_ROOT:root,PLAYBOUND_SMOKE_HOSTING:'private'};
+    delete env.ELECTRON_RUN_AS_NODE;
+    app = await _electron.launch({args:[path.join(__dirname,'entry.js')],env});
+    const page = await app.firstWindow();
+    await expect(page.locator('#site-account-name')).toHaveText('Smoke User');
+    await page.locator('#site-my-servers').click();
+    const host = page.locator('#view-my-servers');
+    const form = host.locator('form').filter({hasText:'Create a saved server'});
+    const password = form.getByLabel('World password');
+    await expect(password).toHaveAttribute('type','password');
+    await expect(form.locator('[name=slots]')).toHaveValue('10');
+    await password.fill('short');
+    expect(await password.evaluate(el=>el.checkValidity())).toBe(false);
+    await form.locator('[name=profileKey]').selectOption('xonotic:base',{force:true});
+    await expect(form.locator('[name=token]')).toHaveCount(0);
+    await form.locator('[name=profileKey]').selectOption('valheim:base',{force:true});
+    await expect(password).toHaveValue('');
+    await form.locator('[name=name]').fill('Test World');
+    await password.fill('Valid_Test-1');
+    await form.getByRole('button',{name:'Save server'}).click();
+    await expect(password).toHaveValue('');
+    await host.getByRole('button',{name:'Manage server',exact:true}).click();
+    await host.locator('.workspace-manager-tabs').getByRole('button',{name:'Settings'}).click();
+    await host.getByLabel('World password').fill('Valid_Test-2');
+    await host.getByRole('button',{name:'Save new credential'}).click();
+    await expect(host.locator('[data-message]')).toHaveText('Server credential updated.');
+    await expect(host.getByLabel('World password')).toHaveValue('');
+    const calls=fs.readFileSync(path.join(root,'hosting-writes.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
+    expect(calls.map(c=>c.path)).toEqual(['/api/hosting/servers','/api/hosting/servers/0123456789abcdef01234567/token']);
+    expect(calls.map(c=>c.body.token)).toEqual(['Valid_Test-1','Valid_Test-2']);
+  } finally {
+    if(app) await app.close();
+    fs.rmSync(root,{recursive:true,force:true,maxRetries:5});
+  }
+});

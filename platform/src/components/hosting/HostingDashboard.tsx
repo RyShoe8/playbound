@@ -410,7 +410,7 @@ function CreateServer({
         <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={visibility} onChange={(e) => setVisibility(e.target.value)}>
           <option value="public">Public — listed in Multiplayer</option>
           <option value="unlisted">Unlisted — join by link or invite</option>
-          <option value="private">Hidden — no public page (not password protected)</option>
+          <option value="private">Hidden — no public page</option>
         </select>
       </label>
       {needsToken && <ServerTokenField slug={game!.gameSlug} value={token} onChange={setToken} />}

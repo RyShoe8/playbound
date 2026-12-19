@@ -84,6 +84,7 @@ export function preservedPackagePrices(previous: HostingTier, incoming: HostingT
  * save (saveTier).
  */
 const enrolledProfiles = [
+  "valheim:base",
   "openspades:base", "unreal-tournament:base", "fistful-of-frags:base",
   "no-more-room-in-hell:base", "star-wars-jedi-knight-ii:base", "star-wars-jedi-knight-ii:jk2mv",
 ];
@@ -187,6 +188,7 @@ export function slotCapEnforced(recipeSlug: string): boolean {
 /** Any whole number of purchased slots is valid, up to the game's verified cap. */
 export function allowedSlotSizes(tier: HostingTier, game: TierGame, purchasedSlots: number, gameMaxPlayers?: number | null): number[] {
   const max = Math.min(tier.maxSlotsSold, purchasedSlots, rentalPlayerLimit(game.profileKey, gameMaxPlayers));
+  if (game.profileKey === "valheim:base") return max >= 10 ? [10] : [];
   return Array.from({ length: Math.max(0, Math.floor(max) - MIN_RENTAL_PLAYERS + 1) }, (_, i) => i + MIN_RENTAL_PLAYERS);
 }
 

@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 p=importlib.machinery.SourceFileLoader("catalog","/usr/local/sbin/pb-provision-rogly-master").load_module()
+rooms=importlib.machinery.SourceFileLoader("rooms","/usr/local/sbin/pb-steam-room-package").load_module()
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("sha256")
 parser.add_argument("--isolated",action="store_true",help="Register on-demand mounts for missing isolated publications")
@@ -29,6 +30,12 @@ for key,inv in catalog["steamDepotFiles"].items():
     # A Steam tools depot without the game runtime is insufficient.
     if key in ("risk-of-rain-2","starbound"):
         continue
+    if key in rooms.PACKAGES:
+        try:
+            rooms.check(catalog, key)
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            print(f"Skipping invalid dedicated master {key}: {exc}")
+            continue
     games[key]="steam"
 for key in ("star-wars-jedi-knight-ii","unreal-tournament","openspades","fistful-of-frags","no-more-room-in-hell","barotrauma","vintage-story","sonic-robo-blast-2-kart","soldier-of-fortune-platinum-edition","quake-ii-original",
             "openra","factorio","combined-arms","crystallized-nexus","earth-2140-trilogy","openhv","romanovs-vengeance","tiberian-dawn-hd"):

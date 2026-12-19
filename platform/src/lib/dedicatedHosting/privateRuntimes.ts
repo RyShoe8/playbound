@@ -1,5 +1,6 @@
 // Only assigned on creation. Existing worlds keep their recorded runtime.
 export const privateRuntimes = {
+  "valheim:base": "valheim",
   "hypersomnia:base": "hypersomnia",
   "unvanquished:base": "unvanquished",
   "red-eclipse:base": "red-eclipse",

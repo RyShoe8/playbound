@@ -21,8 +21,9 @@ LEGACY_ROOT = Path('/var/lib/playbound-host/customer-sandboxes')
 ENV = {'PATH': '/usr/bin:/usr/games', 'LANG': 'C.UTF-8'}
 PROFILE = 'teeworlds-unix-v1'
 GAME = 'teeworlds'
-MANAGED_ROOMS = ('sonic-robo-blast-2-kart','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell')
+MANAGED_ROOMS = ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell')
 NATIVE_GAMES = {
+    'valheim': ('valheim-servers',32456,32483),
     'sonic-robo-blast-2-kart': ('srb2kart-servers',5029,5049),
     'openspades': ('openspades-servers',32887,32905),
     'unreal-tournament': ('unreal-tournament-servers',27770,27788),
@@ -681,6 +682,7 @@ def stop_runtime(server_id, pid, identity):
         pass  # The root binding still identifies an orphaned scope.
     scope = scope_path(server_id, pid)
     graceful_profiles = {
+        'valheim-unix-v1': (signal.SIGINT, 30),
         'terraria-unix-v1': (signal.SIGINT, 8),
         'factorio-unix-v1': (signal.SIGINT, 8),
         'veloren-unix-v1': (signal.SIGTERM, 8),
@@ -868,14 +870,14 @@ def decode_rental_token(envelope, server_id, game):
     from cryptography.hazmat.primitives.asymmetric import padding
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     try:
-        if game not in ('unturned','dont-starve-together') or not isinstance(envelope,str) or len(envelope)>6500:
+        if game not in ('unturned','dont-starve-together','valheim') or not isinstance(envelope,str) or len(envelope)>6500:
             raise ValueError()
         raw=base64.b64decode(envelope,validate=True)
         key=serialization.load_pem_private_key(Path('/etc/playbound-network/rental-token.pem').read_bytes(),password=None)
         label=(game+':'+server_id).encode()
         aes=key.decrypt(raw[:384],padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=label))
         token=AESGCM(aes).decrypt(raw[384:396],raw[396:],label).decode('ascii')
-        if not re.fullmatch(r'[a-fA-F0-9]{20,64}' if game=='unturned' else r'[!-~]{1,4096}',token):
+        if not re.fullmatch(r'[A-Za-z0-9_-]{8,32}' if game=='valheim' else r'[a-fA-F0-9]{20,64}' if game=='unturned' else r'[!-~]{1,4096}',token):
             raise ValueError()
         return token
     except Exception:
@@ -885,16 +887,19 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
     port, cpu, memory = extra
     # Opaque until the scope and caller have been authenticated.
     sealed = None
-    if GAME in ('unturned','dont-starve-together'):
+    if GAME in ('unturned','dont-starve-together','valheim'):
         data = json.loads(text)
         sealed = data.pop('sealedToken',None)
         text = json.dumps(data)
+    if GAME == 'valheim' and sealed is None:
+        raise ValueError('Private world password required')
     config = config_bytes(text, port)
     resources.verify_caller(pid, pwd.getpwnam('playbound').pw_uid)
     scope = verify_scope(resources, server_id, pid, identity, cpu, memory)
     if sealed is not None:
         payload = json.loads(config)
-        payload['privateToken'] = decode_rental_token(sealed,server_id,GAME)
+        settings = payload[2] if GAME == 'valheim' else payload
+        settings['privateToken'] = decode_rental_token(sealed,server_id,GAME)
         config = json.dumps(payload).encode()
     if GAME in MANAGED_ROOMS or GAME in ('star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic', 'counter-strike-2', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'hypersomnia', 'unvanquished', 'red-eclipse', 'triplea', 'veloren', 'dont-starve-together', 'unturned'):
         fresh=trusted_module('pb_fresh_cwr','playbound-customer-fresh-cwr')
@@ -1058,7 +1063,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             child = subprocess.Popen(arguments, user=account['uid'], group=account['gid'], extra_groups=[], env=ENV, cwd='/', stdin=subprocess.PIPE if GAME in ('terraria','rimworld-together') else subprocess.DEVNULL, pass_fds=inherited)
             wrapper_identity = game_identity(child.pid)
             control = {}
-            if GAME in ('core-keeper','re-volt-rvgl','veloren','factorio','terraria','arma-cold-war-assault-remastered'):
+            if GAME in ('valheim','core-keeper','re-volt-rvgl','veloren','factorio','terraria','arma-cold-war-assault-remastered'):
                 # These bootstraps exec the engine in place. Either exact argv
                 # may be observed; the host PID/start identity is unchanged.
                 alternatives = []

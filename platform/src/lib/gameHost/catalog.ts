@@ -347,6 +347,7 @@ export const HOSTABLE_SLUG_ALIASES: Record<string, string> = {
  * Slugs are the catalog slugs — confirm them in /admin before enabling a game.
  */
 export const DEDICATED_ONLY_GAMES: Record<string, HostableGame> = {
+  valheim: { slug: "valheim", title: "Valheim", defaultPort: 32456, portEnd: 32485, protocol: "udp" },
   "openspades": { slug: "openspades", title: "OpenSpades", defaultPort: 32887, portEnd: 32905, protocol: "udp" },
   "unreal-tournament": { slug: "unreal-tournament", title: "Unreal Tournament (1999)", defaultPort: 27770, portEnd: 27789, protocol: "udp" },
   "fistful-of-frags": { slug: "fistful-of-frags", title: "Fistful of Frags", defaultPort: 27650, portEnd: 27659, protocol: "udp" },

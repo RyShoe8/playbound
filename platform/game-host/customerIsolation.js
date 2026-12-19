@@ -38,6 +38,7 @@ function unlinkedAncestors(filename) {
 // The verified private installation is independent of the mutable
 // community depot. The root runtime still verifies the manifest before bind.
 const privateSource = new Map([
+  ["valheim", "/usr/local/libexec/playbound-isolated-valheim-data-v1/valheim_server.x86_64"],
   ["red-eclipse", "/usr/local/libexec/playbound-isolated-red-eclipse-data-v200/redeclipse_server_linux"],
   ["triplea", "/usr/local/libexec/playbound-isolated-triplea-data-v1/jre/temurin-25/bin/java"],
   ["counter-strike-2", "/usr/local/libexec/playbound-isolated-cs2-data-v1/game/bin/linuxsteamrt64/cs2"],

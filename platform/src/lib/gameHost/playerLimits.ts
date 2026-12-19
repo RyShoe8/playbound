@@ -1,7 +1,7 @@
 /** Fixed limits enforced by the room implementations. An edition can use a
  * different engine from the base game. Never infer tier enrollment from a cap. */
 const recipeCaps = new Map<string, number>([
-  ["supertuxkart", 8], ["0ad", 8], ["0-ad", 8], ["warzone-2100", 8], ["bombsquad", 8],
+  ["valheim", 10], ["supertuxkart", 8], ["0ad", 8], ["0-ad", 8], ["warzone-2100", 8], ["bombsquad", 8],
   ["red-eclipse", 16], ["sonic-robo-blast-2-kart", 16], ["aneurism-iv", 32], ["team-fortress-2", 32],
   ["core-keeper", 8], ["barotrauma", 16], ["open-fortress", 32],
   ["soldier-of-fortune-platinum-edition", 32], ["quake-ii-original", 16],

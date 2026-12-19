@@ -201,6 +201,7 @@ const RECIPE_DEFAULT_SETTINGS = {
   "fistful-of-frags": { map: "fof_depot", maxPlayers: 20, mp_timelimit: 0 },
   "no-more-room-in-hell": { map: "nmo_broadway", maxPlayers: 8, mp_timelimit: 0 },
   "unreal-tournament": { map: "DM-Deck16][", maxPlayers: 12 },
+  valheim: { maxPlayers: 10 },
   openspades: { map: "classicgen", gameMode: "ctf", maxPlayers: 16 },
   "arma-3": {},
   "warzone-2100": WARZONE_DEFAULT_SETTINGS,
@@ -224,6 +225,7 @@ const RECIPE_SETTING_TYPES = {
   "fistful-of-frags": { maxPlayers: "number", map: "string", mp_timelimit: "number" },
   "no-more-room-in-hell": { maxPlayers: "number", map: "string", mp_timelimit: "number" },
   "unreal-tournament": { map: "string", maxPlayers: "number" },
+  valheim: { maxPlayers: "number" },
   openspades: { map: "string", gameMode: "string", maxPlayers: "number" },
   "arma-3": { maxPlayers: "number", password: "string" },
   "arma-cold-war-assault-remastered": { maxPlayers: "number", mission: "string", difficulty: "string", password: "string", voiceOverNet: "boolean", votePercent: "number", voteMissionPlayers: "number" },
@@ -2080,7 +2082,9 @@ recipes["counterstrike2"] = recipes["counter-strike-2"];
 recipes["csgo"] = recipes["counter-strike-2"];
 
 // Only the UID helper can start these rooms. Staging overrides retain loopback-only recipes.
-Object.assign(recipes, managedRecipes(GAMES_ROOT));
+const privateRecipes = managedRecipes(GAMES_ROOT);
+if (recipes.valheim) delete privateRecipes.valheim;
+Object.assign(recipes, privateRecipes);
 if (process.env.PLAYBOUND_UT99_STAGING === "1") recipes["unreal-tournament"] = tournamentRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_OPENSPADES_STAGING === "1") recipes.openspades = openSpadesRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_SOURCE_STAGING === "1") Object.assign(recipes, sourceRecipes(GAMES_ROOT));

@@ -1,3 +1,4 @@
+import {rentalCredential} from "./rentalCredential.js";
 import {api, escapeHtml, state, views, setStatus} from '../shared.js';
 import {renderServerManager} from './serverManager.js';
 
@@ -225,10 +226,29 @@ async function renderMyServersView() {
     if (runnable && data.games?.length) {
       const form = document.createElement('form'); form.className = 'site-panel site-pad workspace-form';
       const games = [...data.games].sort((a,b) => `${a.gameTitle} ${a.editionTitle || ''}`.localeCompare(`${b.gameTitle} ${b.editionTitle || ''}`));
-      form.innerHTML = `<h2>Create a saved server</h2>${input('Server name','name')}<label class="workspace-field">Game & edition<select class="input-text" name="profileKey">${games.filter(game => !game.blocked && game.sizes?.length).map(game => `<option value="${escapeHtml(game.profileKey)}">${escapeHtml(game.gameTitle)}${game.editionTitle ? ` · ${escapeHtml(game.editionTitle)}` : ''}</option>`).join('')}</select></label><label class="workspace-field">Player count<select name="slots" class="input-text"></select></label><button class="btn-primary">Save server</button>`;
-      const sync = () => { const game = games.find(game => game.profileKey === form.elements.profileKey.value); form.elements.slots.innerHTML = (game?.sizes || []).filter(size => size >= 2).map(size => `<option>${size}</option>`).join(''); };
-      form.elements.profileKey.onchange = sync; sync();
-      form.onsubmit = event => { event.preventDefault(); void action(form.querySelector('button'), async () => { await request('/api/hosting/servers','POST',{name:form.elements.name.value,profileKey:form.elements.profileKey.value,slots:Number(form.elements.slots.value)}); await renderMyServersView(); }); };
+      form.innerHTML = `<h2>Create a saved server</h2>${input('Server name','name')}<label class="workspace-field">Game & edition<select class="input-text" name="profileKey">${games.filter(game => !game.blocked && game.sizes?.length).map(game => `<option value="${escapeHtml(game.profileKey)}">${escapeHtml(game.gameTitle)}${game.editionTitle ? ` · ${escapeHtml(game.editionTitle)}` : ''}</option>`).join('')}</select></label><label class="workspace-field">Player count<select name="slots" class="input-text"></select></label><div data-credential></div><button type="submit" class="btn-primary">Save server</button>`;
+      const sync = () => {
+        const game = games.find(game => game.profileKey === form.elements.profileKey.value);
+        form.elements.slots.innerHTML = (game?.sizes || []).filter(size => size >= 2).map(size => `<option>${size}</option>`).join('');
+        form.elements.slots._syncCustomSelect?.();
+        form.querySelector('[data-credential]').innerHTML = rentalCredential(game?.gameSlug);
+        form.querySelector('button[type="submit"]').disabled = !form.elements.slots.value;
+      };
+      form.elements.profileKey.onchange = sync;
+      sync();
+      form.onsubmit = event => {
+        event.preventDefault();
+        const submit = form.querySelector('button[type="submit"]');
+        if (submit.disabled) return;
+        const {name,profileKey,slots,token} = form.elements;
+        const body = {name:name.value,profileKey:profileKey.value,slots:Number(slots.value)};
+        if (token) body.token = token.value;
+        void action(submit, async () => {
+          await request('/api/hosting/servers','POST',body);
+          if (token) token.value = '';
+          await renderMyServersView();
+        });
+      };
       host.append(form);
     }
     if (runnable) {

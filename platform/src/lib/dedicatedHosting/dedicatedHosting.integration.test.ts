@@ -234,7 +234,17 @@ describe("PlayBound Dedicated Basic slot pool", () => {
 });
 
 describe("private customer provisioning", () => {
-  it.each(["factorio", "terraria", "xonotic", "counter-strike-2", "team-fortress-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress", "hypersomnia", "unvanquished", "red-eclipse", "sonic-robo-blast-2-kart", "triplea", "veloren", "dont-starve-together", "unturned"])("keeps %s isolated after a stop and a new start", async game => {
+  it("offers Valheim only where the plan fits a ten-slot private world", async () => {
+    const tier = await getTier();
+    const room = async (slots: number, region = "us-central") =>
+      (await offeredGames(tier, region, slots)).find(game => game.profileKey === "valheim:base");
+    expect(await room(8)).toBeUndefined();
+    expect(await room(12)).toMatchObject({ sizes: [10], gameSlug: "valheim" });
+    expect(await room(32)).toMatchObject({ sizes: [10] });
+    expect(await room(12, "us-east")).toBeUndefined();
+  });
+
+  it.each(["valheim", "factorio", "terraria", "xonotic", "counter-strike-2", "team-fortress-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress", "hypersomnia", "unvanquished", "red-eclipse", "sonic-robo-blast-2-kart", "triplea", "veloren", "dont-starve-together", "unturned"])("keeps %s isolated after a stop and a new start", async game => {
     const profileKey = game === "open-fortress" ? "team-fortress-2:open-fortress" : game === "rimworld-together" ? "rimworld:rimworld-together" : game + ":base";
     const tier = await getTier();
     if (!tier.games.some(g => g.profileKey === profileKey)) {
@@ -242,9 +252,11 @@ describe("private customer provisioning", () => {
         ...tier.games[0], profileKey, enabled: true, newServerCreationEnabled: true, existingServerStartEnabled: true,
       }] });
     }
-    const token = ["unturned","dont-starve-together"].includes(game) ? "f".repeat(32) : undefined;
-    if (token) expect(await createServer(userId,{profileKey,slots:6,name:"Missing"})).toHaveProperty("error");
-    const created = await createServer(userId,{profileKey,slots:6,name:"Private",token});
+    const slots = game === "valheim" ? 10 : 6;
+    const token = ["valheim","unturned","dont-starve-together"].includes(game) ? "f".repeat(32) : undefined;
+    if (token) expect(await createServer(userId,{profileKey,slots,name:"Missing"})).toHaveProperty("error");
+    if (game === "valheim") expect(await createServer(userId,{profileKey,slots:8,name:"Undersized",token})).toHaveProperty("error");
+    const created = await createServer(userId,{profileKey,slots,name:"Private",token});
     if ("error" in created) throw new Error(created.error);
     expect(created.server).not.toHaveProperty("sealedToken");
     const id = String(created.server._id);
@@ -259,13 +271,13 @@ describe("private customer provisioning", () => {
       const result = await startServer(userId,id);
       expect(result).not.toHaveProperty("error");
       expect(requestManagedHostRoom).toHaveBeenLastCalledWith(expect.objectContaining({
-        communityServerId:id, customerOwned:true, identityProfile:game+"-unix-v1", settings:expect.objectContaining({maxPlayers:6}),
+        communityServerId:id, customerOwned:true, identityProfile:game+"-unix-v1", settings:expect.objectContaining({maxPlayers:slots}),
       }));
       if (token) {
         expect(requestManagedHostRoom).toHaveBeenLastCalledWith(expect.objectContaining({sealedToken:expect.any(String)}));
         expect(JSON.stringify(vi.mocked(requestManagedHostRoom).mock.lastCall)).not.toContain(token);
       }
-      expect(await used()).toBe(6);
+      expect(await used()).toBe(slots);
       await stopServer(userId,id);
       expect(await used()).toBe(0);
     }

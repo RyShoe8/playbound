@@ -1,6 +1,7 @@
 "use client";
 
 export function serverTokenName(slug: string) {
+  if (slug === "valheim") return "World password";
   if (slug === "unturned") return "Steam game server login token";
   if (slug === "dont-starve-together") return "Klei cluster token";
   return null;
@@ -12,6 +13,17 @@ export function ServerTokenField({slug,value,onChange}: {
   const steam = slug === "unturned";
   const label = serverTokenName(slug);
   if (!label) return null;
+  if (slug === "valheim") return <label className="block rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm font-medium">
+    {label}
+    <input type="password" autoComplete="new-password" spellCheck={false} value={value} required
+      pattern="[A-Za-z0-9_\-]{8,32}" minLength={8} maxLength={32} onChange={e => onChange(e.target.value)}
+      className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2"
+      placeholder="Set a password for joining this world" />
+    <span className="mt-2 block text-xs font-normal leading-relaxed text-muted-foreground">
+      Use 8–32 letters, numbers, underscores or hyphens. Share it only with players you invite.
+      PlayBound encrypts this password. Keep a copy for yourself.
+    </span>
+  </label>;
   return <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
     <label className="block font-medium">{label}
       <input type="password" autoComplete="off" spellCheck={false} value={value} required

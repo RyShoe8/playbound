@@ -2,7 +2,7 @@ const ROUTES = [
   ['GET', /^\/api\/hosting\/me$/],
   ['POST', /^\/api\/hosting\/servers$/],
   ['GET|PATCH|DELETE', /^\/api\/hosting\/servers\/[a-f0-9]{24}$/],
-  ['POST', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/action$/],
+  ['POST', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/(?:action|token)$/],
   ['GET|POST', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/maps$/],
   ['PATCH', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/settings$/],
   ['GET|POST', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/players$/],

@@ -238,15 +238,15 @@ export function ServerControl({ serverId }: { serverId: string }) {
 
       {control.role === "owner" && serverTokenName(server.gameSlug) && (
         <details className="rounded-xl border border-border p-3">
-          <summary className="cursor-pointer text-sm font-medium">Replace private server token</summary>
-          {running || control.status.status === "pending" ? <p className="mt-2 text-sm">Stop this server to change its token.</p> :
+          <summary className="cursor-pointer text-sm font-medium">Replace {serverTokenName(server.gameSlug)}</summary>
+          {running || control.status.status === "pending" ? <p className="mt-2 text-sm">Stop this server to change this setting.</p> :
             <div className="mt-3 space-y-3">
               <ServerTokenField slug={server.gameSlug} value={token} onChange={setToken} />
               <button type="button" disabled={busy || !token.trim()} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
                 onClick={() => void run(async () => {
                   await api(base + "/token", {method:"POST", body:JSON.stringify({token})});
                   setToken("");
-                }, "Token saved. Start the server to use it.")}>Save token</button>
+                }, "Saved. Start the server to use it.")}>Save changes</button>
             </div>}
         </details>
       )}
