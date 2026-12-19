@@ -12,12 +12,12 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "star-wars-jedi-knight-jedi-academy",
     title: "Jedi Academy",
-    requirement: "OpenJK needs original Jedi Academy assets. Stage licensed base PK3 files with the matching multiplayer server before testing.",
+    requirement: "The OpenJK Linux dedicated engine and multiplayer module are staged. Supply licensed Jedi Academy base assets0.pk3 through assets3.pk3. Jedi Outcast files are incompatible.",
   },
   {
     gameSlug: "monster-hunter-frontier",
     title: "Monster Hunter Frontier",
-    requirement: "Erupe requires a compatible client, quest data and PostgreSQL. Verify data permissions, persistent accounts and backup recovery before hosting.",
+    requirement: "Erupe 9.4.1 and quest data are staged. A sample account and save survived an isolated PostgreSQL restore. Confirm content permissions and a matching client, then verify private account provisioning, connection and recovery.",
   },
   {
     gameSlug: "s-t-a-l-k-e-r-call-of-pripyat",
@@ -32,7 +32,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "renegade-x",
     title: "Renegade X",
-    requirement: "The official Windows server is available. The last isolated Wine launch exhausted its 4.8 GB memory limit. Resolve the memory requirement before enabling customer rooms.",
+    requirement: "Patch 18038 verified against 1,423 files. Private configuration and read-only mounts passed offline checks for the staged package. The last Wine startup exhausted 4.8 GiB. Verify startup memory, recovery and commercial use before offering rentals.",
   },
   {
     gameSlug: "risk-of-rain-2",
@@ -42,7 +42,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "starbound",
     title: "Starbound",
-    requirement: "Needs server files from a Steam account that owns the game; anonymous SteamCMD did not provide them.",
+    requirement: "SteamCMD rejected anonymous installation of server tool 533830 with No subscription. Supply server files from an account that owns Starbound.",
   },
   {
     gameSlug: "stardew-valley",
