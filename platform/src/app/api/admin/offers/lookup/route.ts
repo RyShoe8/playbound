@@ -6,6 +6,7 @@ import { lookupStorePrice, StorePriceError } from "@/lib/access/storePrices";
 export const maxDuration = 15;
 
 const bodySchema = z.object({
+  steamAppId: z.string().regex(/^\d+$/).optional(),
   url: z.string().trim().min(8).max(2000),
 });
 
@@ -14,8 +15,8 @@ export async function POST(req: Request) {
   if (error) return error;
 
   try {
-    const { url } = bodySchema.parse(await req.json());
-    const result = await lookupStorePrice(url);
+    const { url, steamAppId } = bodySchema.parse(await req.json());
+    const result = await lookupStorePrice(url, steamAppId);
     return NextResponse.json({
       ...result,
       lastCheckedAt: new Date().toISOString(),

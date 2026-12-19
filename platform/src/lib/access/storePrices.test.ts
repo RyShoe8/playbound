@@ -221,3 +221,67 @@ describe("gogTitleMatchesQuery", () => {
     expect(gogTitleMatchesQuery("Thief Gold", "")).toBe(false);
   });
 });
+
+describe("Steam bundle offers", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const bundle = "https://store.steampowered.com/bundle/39394/";
+  const app = "https://store.steampowered.com/app/2732960/";
+  const option = {
+    bundleid: 39394, final_price_in_cents: "696", formatted_final_price: "$6.96",
+    price_before_bundle_discount: "1988",
+  };
+  const item = {
+    id: 39394, item_type: 2, success: 1, visible: true,
+    included_appids: [2732960], best_purchase_option: option,
+  };
+  const reply = (row: unknown) => Response.json({ response: { store_items: [row] } });
+  const details = (data: object) => Response.json({ "2732960": { success: true, data } });
+
+  it("keeps bundle IDs out of app batches and does not invent a sale from component totals", async () => {
+    const fetcher = vi.fn().mockResolvedValue(reply(item));
+    vi.stubGlobal("fetch", fetcher);
+    expect(parseSteamAppId(bundle)).toBeNull();
+    expect(await lookupStorePrice(bundle + "Collection/?utm_source=pb", "2732960")).toEqual({
+      retailer: "Steam", url: bundle, priceCents: 696, listPriceCents: 696,
+    });
+    const url = new URL(fetcher.mock.calls[0][0]);
+    expect(url.hostname).toBe("api.steampowered.com");
+    expect(JSON.parse(url.searchParams.get("input_json")!)).toMatchObject({
+      ids: [{ bundleid: 39394 }], context: { country_code: "US" },
+    });
+  });
+
+  it("resolves a bundle-only paid app and checks its membership before returning the purchase link", async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(details({ is_free: false }))
+      .mockResolvedValueOnce(reply({ ...item, id: 2732960, item_type: 0 }))
+      .mockResolvedValueOnce(reply({ ...item, best_purchase_option: { ...option, original_price_in_cents: "899" } }));
+    vi.stubGlobal("fetch", fetcher);
+    expect(await lookupStorePrice(app, "2732960")).toMatchObject({
+      url: bundle, priceCents: 696, listPriceCents: 899,
+    });
+  });
+
+  it.each([
+    { ...item, included_appids: [2453660] },
+    { ...item, id: 42 },
+    { ...item, visible: false },
+    { ...item, best_purchase_option: { ...option, bundleid: 42 } },
+    { ...item, best_purchase_option: { ...option, formatted_final_price: "€6.96" } },
+    { ...item, best_purchase_option: { ...option, final_price_in_cents: "0" } },
+    { ...item, best_purchase_option: { ...option, final_price_in_cents: "696bad" } },
+  ])("rejects unavailable, mismatched and malformed offers %#", async row => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(row)));
+    await expect(lookupStorePrice(bundle, "2732960")).rejects.toThrow(/Steam/);
+  });
+
+  it("leaves standalone offers and free games alone", async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(details({ is_free: false, price_overview: { final: 399, initial: 599 } }))
+      .mockResolvedValueOnce(details({ is_free: true }));
+    vi.stubGlobal("fetch", fetcher);
+    expect(await lookupStorePrice(app)).toMatchObject({ priceCents: 399, listPriceCents: 599 });
+    await expect(lookupStorePrice(app)).rejects.toThrow(/free/);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+});

@@ -5,7 +5,7 @@ import type { GamePayload } from "@/lib/gamePayload";
 import type { AccessTier, PriceType } from "@/lib/access/types";
 import { formatCents, gameRequiresPurchase } from "@/lib/access/resolver";
 import { bestPurchase, KNOWN_RETAILERS } from "@/lib/access/offers";
-import { detectRetailer, retailerHasLivePrice } from "@/lib/access/storeUrls";
+import { detectRetailer, parseSteamBundleId, retailerHasLivePrice } from "@/lib/access/storeUrls";
 import { tierFor, type GameTierMap } from "@/lib/access/tierMap";
 import type { RetailOffer } from "@/lib/access/types";
 
@@ -49,6 +49,7 @@ export function AccessPricingFields({
   catalogTiers,
   onChange,
   gameSlug,
+  steamAppId,
   masterCopy = false,
   onMasterCopyChange,
 }: {
@@ -57,6 +58,7 @@ export function AccessPricingFields({
   catalogTiers: GameTierMap;
   onChange: (next: Access | null) => void;
   gameSlug?: string;
+  steamAppId?: string;
   masterCopy?: boolean;
   onMasterCopyChange?: (next: boolean) => void;
 }) {
@@ -196,6 +198,7 @@ export function AccessPricingFields({
           <PurchaseSources
             offers={access.offers ?? []}
             gameSlug={gameSlug}
+            steamAppId={steamAppId}
             onChange={(offers) => {
               const derived = bestPurchase({ ...access, offers });
               patch({
@@ -359,12 +362,14 @@ export function AccessPricingFields({
 function PurchaseSources({
   offers,
   gameSlug,
+  steamAppId,
   onChange,
   onLookedUp,
   onMatched,
 }: {
   offers: RetailOffer[];
   gameSlug?: string;
+  steamAppId?: string;
   onChange: (offers: RetailOffer[]) => void;
   onLookedUp: (info: {
     offers: RetailOffer[];
@@ -397,7 +402,7 @@ function PurchaseSources({
       const res = await fetch("/api/admin/offers/lookup", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ url: trimmed }),
+        body: JSON.stringify({ url: trimmed, steamAppId: detected === "Steam" ? steamAppId : undefined }),
       });
       const json = (await res.json()) as {
         error?: string;
@@ -420,7 +425,10 @@ function PurchaseSources({
           ? {
               ...offer,
               retailer: json.retailer || offer.retailer,
-              url: offer.url.trim() ? offer.url.trim() : (json.url || offer.url),
+              // Keep manually supplied tracking links unless Steam resolved an app to a bundle.
+              url: json.url && parseSteamBundleId(json.url) && !parseSteamBundleId(trimmed)
+                ? json.url
+                : trimmed,
               priceCents: json.priceCents!,
               listPriceCents: json.listPriceCents ?? null,
               lastCheckedAt: json.lastCheckedAt ?? new Date().toISOString(),
@@ -521,7 +529,7 @@ function PurchaseSources({
         </span>
       </div>
       <p className="text-[11px] text-muted-foreground">
-        Paste a product URL. Fetch the price when the store supports it (Steam, GOG, Epic,
+        Paste a product URL or a Steam bundle link. Fetch the price when the store supports it (Steam, GOG, Epic,
         Fanatical); otherwise type the price. Match stores fills Steam, GOG, Epic, and
         feed-backed stores automatically. Cards and Get Game use the lowest displayed price here.
       </p>
@@ -592,6 +600,11 @@ function PurchaseSources({
                     }}
                     placeholder="https://store.steampowered.com/app/…"
                   />
+                  {parseSteamBundleId(offer.url) && (
+                    <span className="block text-xs text-muted-foreground">
+                      Steam bundle price for a new buyer. Owners of included games may pay less.
+                    </span>
+                  )}
                 </label>
                 <div className="flex flex-wrap items-center gap-4 text-sm">
                   <button
