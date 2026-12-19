@@ -75,6 +75,7 @@ describe("computeGameIntegrations", () => {
     expect(status({})).toBe("na");
     expect(status({pendingDedicated:()=>"Verification pending"})).toBe("blocked");
     expect(status({dedicatedServer:()=>({title:"Test",port:4567,protocol:"udp"})})).toBe("live");
+    expect(status({dedicatedServer:()=>({title:"Test",port:4567,protocol:"udp",protectedPorts:false})})).toBe("blocked");
   });
   it("labels internal counts honestly and requires a working install", () => {
     const counter = (over: Partial<Game>) => computeGameIntegrations({

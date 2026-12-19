@@ -1,4 +1,5 @@
 const ROUTES = [
+  ['GET|POST', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/network$/],
   ['GET', /^\/api\/hosting\/availability\?tier=(?:basic|pro|extreme)$/],
   ['POST', /^\/api\/hosting\/checkout$/],
   ['GET', /^\/api\/hosting\/me$/],

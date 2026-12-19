@@ -20,7 +20,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     ({ server, control } = await request(base));
   }
   function tabs() {
-    return ['Overview', control.files && may('read_files') && Object.hasOwn(companions,server.gameSlug) && 'World', may('configure') && 'Settings', control.files && may('read_files') && 'Files', control.maps && 'Maps',
+    return ['Overview', !id.startsWith('demo-') && 'Network', control.files && may('read_files') && Object.hasOwn(companions,server.gameSlug) && 'World', may('configure') && 'Settings', control.files && may('read_files') && 'Files', control.maps && 'Maps',
       may('configure') && control.definitions.some(d => d.feature === 'bots') && 'Bots',
       control.capabilities.players && 'Players',
       (may('create_backup') || may('restore_backup')) && 'Backups', may('configure') && may('restart') && 'Maintenance',
@@ -124,6 +124,15 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       const data = await request(`${base}/maintenance`);
       const days = data.daysUTC || [0,1,2,3,4,5,6];
       return `<h2>Scheduled maintenance</h2><p>Schedule a configuration restore point, or save one before restarting an empty server. These tasks do not update game files or back up the saved world.</p><form class="workspace-form" data-form="maintenance"><label class="workspace-field"><input type="checkbox" name="enabled" ${data.enabled ? 'checked' : ''}> Enable scheduled task</label><label class="workspace-field">Task<select class="input-text" name="action"><option value="restart" ${data.action !== 'configuration-backup' ? 'selected' : ''}>Back up configuration and restart when empty</option><option value="configuration-backup" ${data.action === 'configuration-backup' ? 'selected' : ''}>Back up configuration only (keep server state)</option></select></label><fieldset><legend>Days (UTC)</legend><div class="workspace-actions">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((label,day)=>`<label class="btn-secondary" style="display:flex;align-items:center;gap:.5rem;min-height:44px"><input type="checkbox" name="daysUTC" value="${day}" ${days.includes(day) ? 'checked' : ''}>${label}</label>`).join('')}</div></fieldset><label class="workspace-field">Task window (UTC)<select class="input-text" name="hourUTC">${Array.from({length:24},(_,hour) => `<option value="${hour}" ${hour === data.hourUTC ? 'selected' : ''}>${String(hour).padStart(2,'0')}:00–${String(hour).padStart(2,'0')}:59 UTC</option>`).join('')}</select></label><p>Checked every 15 minutes within the selected UTC days and hour. Restarts wait for a confirmed empty server; configuration backups also work while stopped or occupied. Missed windows wait for the next selected day.</p>${data.nextWindow ? `<p>Next saved window (your time): ${e(when(data.nextWindow.start))} – ${e(new Date(data.nextWindow.end).toLocaleTimeString())}</p>` : ''}${data.lastCheckedAt ? `<p>Last check: ${e(when(data.lastCheckedAt))} · ${e(data.lastCheckResult || '')}</p>` : ''}${data.lastDay ? `<p>Last attempt: ${e(data.lastDay)} · ${e(data.result || 'Preparing maintenance')}</p>` : ''}<button class="btn-primary">Save maintenance</button></form>`;
+    }
+    if (tab === 'Network') {
+      const t = await request(base+'/network');
+      const status = t.at ? `<p>${e(t.level)} · ${t.active?'Temporary limits active':'Standard limits'} · ${e(when(t.at*1000))}</p>
+        <p>${e(String(t.incoming))} incoming packets/s · ${e(String(t.rejected))} rejected/s</p>` : '<p>No current public traffic sample.</p>';
+      return `<h2>Network protection</h2>${status}
+        ${t.events.map(event=>`<p>${e(when(event.at*1000))} · ${e(event.level)}</p>`).join('')}
+        <div class="workspace-actions">${control.role==='owner'?button(t.notify?'Turn off traffic alerts':'Notify me about incidents and recovery','traffic-alerts','data-id="'+(t.notify?'off':'on')+'"'):''}
+        ${button('Report a connection issue','traffic-report')}</div>`;
     }
     if (tab === 'Overview') {
       const resources = control.status.resources;
@@ -230,6 +239,8 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     filePanel = null;
     if (target.dataset.tab) { selected = target.dataset.tab; void render(); return; }
     const name = target.dataset.action, key = target.dataset.id;
+    if (name === 'traffic-alerts') { void perform(()=>request(base+'/network','POST',{notify:key==='on'}),'Notification preference saved.'); return; }
+    if (name === 'traffic-report') { void perform(()=>request(base+'/network','POST',{report:true}),'Connectivity issue reported.',false); return; }
     if (name === 'back') { disposed = true; revision++; host.onclick = host.onsubmit = null; back(); return; }
     if (name === 'refresh') { void perform(refresh, 'Refreshed.'); return; }
     if (name === 'copy') { void perform(() => navigator.clipboard.writeText(server.steamServerId || `${server.host}:${server.port}`), 'Copied address.', false); return; }

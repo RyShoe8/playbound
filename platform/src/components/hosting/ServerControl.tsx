@@ -10,6 +10,7 @@ import { Copy, RotateCw, TriangleAlert } from "lucide-react";
 import { SettingControl } from "@/components/friends/PartyServerSettings";
 import { ServerFiles } from "./ServerFiles";
 import { ServerLogs } from "./ServerLogs";
+import {RoomProtection} from "./RoomProtection";
 import { RvglLobby } from "./RvglLobby";
 import { MAINTENANCE_DAYS } from "@/lib/dedicatedHosting/maintenancePolicy";
 import type { ServerSettingDefinition, ServerSettingValue, ServerSettingValues } from "@/lib/serverControl/settings";
@@ -105,6 +106,10 @@ function WorldPanel({slug,base}:{slug:string;base:string}){
 }
 
 export function ServerControl({ serverId }: { serverId: string }) {
+  return <ServerWorkspace key={serverId} serverId={serverId}/>;
+}
+
+function ServerWorkspace({ serverId }: { serverId: string }) {
   const [server, setServer] = useState<Server | null>(null);
   const [control, setControl] = useState<Control | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -119,7 +124,6 @@ export function ServerControl({ serverId }: { serverId: string }) {
   }
   const [loadedAt, setLoadedAt] = useState(0);
   const operation = useRef(false);
-  useEffect(() => { setToken(""); }, [serverId]);
   const base = `/api/hosting/servers/${encodeURIComponent(serverId)}`;
 
   const load = useCallback(async () => {
@@ -250,6 +254,7 @@ export function ServerControl({ serverId }: { serverId: string }) {
         </div>
       </div>
 
+      {!serverId.startsWith("demo-")&&<RoomProtection key={serverId} base={base} owner={control.role==="owner"}/>}
       {control.role === "owner" && serverTokenName(server.gameSlug) && (
         <details className="rounded-xl border border-border p-3">
           <summary className="cursor-pointer text-sm font-medium">Replace {serverTokenName(server.gameSlug)}</summary>

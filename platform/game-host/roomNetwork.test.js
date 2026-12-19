@@ -8,6 +8,10 @@ test("every normal game recipe has matching network boundaries",()=>{
   for(const [key,r] of Object.entries(recipes)){
     const p=profiles[key];
     assert.ok(p,key);
+    assert.deepEqual(Object.keys(p.limits).sort(),[...p.public].sort(),key);
+    for(const [offset,kind] of Object.entries(p.limits)){
+      assert.ok(offset.startsWith("tcp")?kind==="connect":["query","initial","busy","source","quake","mohaa"].includes(kind),key);
+    }
     assert.deepEqual([p.first,p.last,p.stride],[r.portStart,r.portEnd,r.portStride||1],key);
   }
 });

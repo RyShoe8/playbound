@@ -8,6 +8,7 @@
 import { MULTIPLAYER_ADAPTERS, getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
 import { isPartyAdapterSlug } from "@/lib/multiplayer/partyAdapterSlugs";
 import { canUseCouch } from "@/lib/multiplayer/hostModes";
+import boundaries from "../../../game-host/network/room-ports.json";
 import { dedicatedIntegration } from "@/lib/gameHost/catalog";
 import { PENDING_DEDICATED_GAMES } from "@/lib/dedicatedHosting/pendingGames";
 import { supportsSavedWorlds } from "@/lib/savedWorldGames";
@@ -31,7 +32,10 @@ export const codeRegistries: RegistryLookups = {
   canUseCouch: (slug) => canUseCouch(slug),
   dedicatedServer(slug, editionSlug) {
     const hosted = dedicatedIntegration(slug, editionSlug);
-    return hosted ? { title: hosted.title, port: hosted.defaultPort, protocol: hosted.protocol } : null;
+    if(!hosted)return null;
+    const profile=Object.hasOwn(boundaries,hosted.slug)?boundaries[hosted.slug as keyof typeof boundaries]:null;
+    const protectedPorts=!!profile && profile.public.every(port=>Object.hasOwn(profile.limits,port));
+    return {title:hosted.title,port:hosted.defaultPort,protocol:hosted.protocol,protectedPorts};
   },
   pendingDedicated(slug) {
     return catalogIntegrations(slug)?.dedicatedServerPending ?? PENDING_DEDICATED_GAMES.find((g) => g.gameSlug === slug)?.requirement ?? null;

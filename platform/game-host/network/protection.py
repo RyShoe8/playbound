@@ -1,0 +1,294 @@
+"""Bounded room network observer. No packet capture or remote dependencies."""
+import sys, time, sqlite3, subprocess, json
+from pathlib import Path
+from collections import defaultdict
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from leases import ROOT, PROFILES, RATES, MARK, TTL, load, write, limit_groups, BOOT, policy_lock
+
+NFT = '/usr/sbin/nft'
+GATE = Path(__file__).with_name('allow-adaptive')
+SAFE = {'source', 'quake', 'mohaa', 'connect'}
+PERIODS = {5:3600, 60:86400, 300:604800, 3600:2592000}
+VERSION = 1
+
+
+def nft(*args, data=None):
+    return subprocess.run([NFT, *args], input=data, text=True, capture_output=True,
+                          timeout=3, check=True).stdout
+
+
+def layout(rows):
+    groups = defaultdict(dict)
+    for i, row in enumerate(rows):
+        for offset, kind in PROFILES[row['game']]['limits'].items():
+            proto, _, delta = offset.partition('+')
+            port = row['port'] + int(delta or 0)
+            if f'{port}/{proto}' in row['ports']:
+                groups[proto, kind][port] = i
+    return groups
+
+
+def counter(proto, direction, items, prefix):
+    values = ', '.join(f'{p} : "{prefix}{i}"' for p, i in items.items())
+    return f'{proto} {direction}port map {{ {values} }}'
+
+
+def rules(rows, enabled=False):
+    lines = ['add table inet pb_watch', 'delete table inet pb_watch', 'table inet pb_watch {']
+    for i in range(len(rows)):
+        for prefix in 'ioaqdm':
+            lines.append(f' counter {prefix}{i} {{ }}')
+    before, after, outbound = [], [], []
+    allports = defaultdict(dict)
+    for (proto, kind), items in layout(rows).items():
+        allports[proto].update(items)
+        if kind not in SAFE and kind != 'query':
+            continue
+        rate, burst, selector = RATES[kind]
+        match = f'{proto} dport {{ '+', '.join(map(str, items))+' } '+selector
+        before.append(f'{match} counter name '+counter(proto,'d',items,'q'))
+        if not enabled or kind not in SAFE:
+            continue
+        lines.append(f' set armed_{kind} {{ type inet_service; flags timeout; timeout 20s; }}')
+        for family, addr in [('ip','ipv4_addr'), ('ip6','ipv6_addr')]:
+            name = f'guard_{kind}_{family}'
+            lines.append(f' set {name} {{ type {addr} . inet_service; flags dynamic,timeout; size 4096; timeout 30s; }}')
+            after.append(f'meta nfproto {addr[:4]} {proto} dport @armed_{kind} {match} '
+                         f'update @{name} {{ {family} saddr . {proto} dport limit rate over {rate//2}/second burst {burst} packets }} '
+                         'counter name '+counter(proto,'d',items,'d')+' drop')
+    for proto, items in allports.items():
+        before.append('counter name '+counter(proto,'d',items,'i'))
+        before.append('ct state invalid counter name '+counter(proto,'d',items,'m'))
+        after.append('counter name '+counter(proto,'d',items,'a'))
+        outbound.append('counter name '+counter(proto,'s',items,'o'))
+    for name, hook, priority, entries in [('incoming','input',-6,before),('passed','input',-4,after),('outgoing','output',0,outbound)]:
+        lines.append(f' chain {name} {{ type filter hook {hook} priority {priority}; policy accept;')
+        lines.extend([' oifname "lo" return'] if hook=='output' else [' iifname "lo" return',' ct direction reply return'])
+        if name=='passed':
+            lines.append(f' meta mark != {MARK} return')
+        lines.extend(' '+entry for entry in entries)
+        lines.append(' }')
+    return '\n'.join(lines+['}', ''])
+
+
+def arm(rows, active):
+    commands = []
+    for (_, kind), items in layout(rows).items():
+        if kind not in SAFE:
+            continue
+        ports = [str(p) for p,i in items.items() if i in active]
+        commands.append('flush set inet pb_watch armed_'+kind)
+        if ports:
+            commands.append('add element inet pb_watch armed_'+kind+' { '+', '.join(ports)+' }')
+    return '\n'.join(commands)+'\n'
+
+
+def read_counts():
+    result = {}
+    for item in json.loads(nft('-j','list','counters'))['nftables']:
+        c = item.get('counter',{})
+        if c.get('table')=='pb_watch' and c.get('family')=='inet':
+            result[c['name']] = c['packets'], c['bytes']
+    return result
+
+
+def rates(i, prev, cur, elapsed):
+    def diff(k, idx=0):
+        name=k+str(i)
+        return round(max(0,cur[name][idx]-prev[name][idx])/elapsed,2)
+    return dict(pps=diff('i'),out=diff('o'),rx=diff('i',1),tx=diff('o',1),
+                attempts=diff('q'),invalid=diff('m'),filtered=diff('d'),
+                rejected=max(0,round(diff('i')-diff('a'),2)))
+
+
+def node_stats():
+    net = [0]*4
+    for line in Path('/proc/net/dev').read_text().splitlines()[2:]:
+        iface, _, data = line.strip().partition(':')
+        if not Path('/sys/class/net',iface,'device').exists():
+            continue
+        fields = data.split()
+        for i,j in enumerate([0,2,8,10]):
+            net[i]+=int(fields[j])
+    mem = {s.split(':')[0]:int(s.split()[1]) for s in Path('/proc/meminfo').read_text().splitlines() if ':' in s}
+    cpu = list(map(int,Path('/proc/stat').read_text().splitlines()[0].split()[1:9]))
+    try:
+        ct = Path('/proc/sys/net/netfilter')
+        pressure = round(100*int((ct/'nf_conntrack_count').read_text())/int((ct/'nf_conntrack_max').read_text()),1)
+    except (OSError,ValueError,ZeroDivisionError):
+        pressure = None
+    return net, sum(cpu), cpu[3]+cpu[4], round(100*(1-mem['MemAvailable']/mem['MemTotal']),1), pressure
+
+
+def database(path):
+    db = sqlite3.connect(path,timeout=1)
+    db.executescript("""
+    PRAGMA journal_mode=WAL;
+    PRAGMA max_page_count=51200;
+    PRAGMA cache_size=-4096;
+    CREATE TABLE IF NOT EXISTS samples(period INTEGER,t INTEGER,k TEXT,profile TEXT,n INTEGER,
+      pps REAL,rx REAL,tx REAL,rejected REAL,attempts REAL,filtered REAL,clean INTEGER,
+      PRIMARY KEY(period,t,k)) WITHOUT ROWID;
+    CREATE INDEX IF NOT EXISTS profiles ON samples(period,profile,t);
+    """)
+    return db
+
+
+def record(db, now, key, profile, m, clean):
+    for step in PERIODS:
+        db.execute("""INSERT INTO samples VALUES(?,?,?,?,1,?,?,?,?,?,?,?)
+        ON CONFLICT(period,t,k) DO UPDATE SET n=n+1,
+        pps=pps+excluded.pps,rx=rx+excluded.rx,tx=tx+excluded.tx,
+        rejected=rejected+excluded.rejected,attempts=attempts+excluded.attempts,
+        filtered=filtered+excluded.filtered,clean=min(clean,excluded.clean,profile=excluded.profile)""",
+        (step,now-now%step,key,profile,m['pps'],m['rx'],m['tx'],m['rejected'],m['attempts'],m['filtered'],int(clean)))
+
+
+def baseline(db, now, profile):
+    # Each hour counts once even when many rooms share a profile.
+    rows=db.execute("""SELECT t,max(pps/n),max(attempts/n) FROM samples
+        WHERE period=3600 AND profile=? AND t>=? AND t<? AND n>=360 AND clean=1
+        GROUP BY t ORDER BY t""",(profile,now-30*86400,now-now%3600)).fetchall()
+    hours=len(rows)
+    ready=hours>=168 and len({r[0]//86400 for r in rows})>=7
+    def upper(i):
+        return sorted(r[i] for r in rows)[int(.95*hours)] if rows else 0
+    return hours,ready,max(300,upper(1)*4),max(40,upper(2)*4)
+
+
+def decide(m, base, state, pressure):
+    hours, ready, peak, attempts = base
+    signals=[]
+    if m['pps']>peak: signals.append('Packet surge')
+    if m['attempts']>attempts: signals.append('Connection or query surge')
+    if m['rejected']>=20 and m['rejected']>=m['pps']*.15: signals.append('High rejection rate')
+    if m['invalid']>=20: signals.append('Invalid traffic')
+    if pressure: signals.append('Node pressure')
+    strong=m['attempts']>attempts and m['rejected']>=20 and m['rejected']>=m['pps']*.15
+    state['hits']=state.get('hits',0)+1 if strong else 0
+    previous=state.get('level','normal')
+    state['quiet']=0 if len(signals)>=2 else state.get('quiet',0)+1
+    if state['hits']>=6 and pressure: level='emergency'
+    elif state['hits']>=3: level='defensive'
+    elif len(signals)>=2: level='elevated'
+    elif previous!='normal' and state['quiet']<12: level='recovery'
+    else: level='normal'
+    state['level']=level
+    return level, signals
+
+
+def permitted(mode,ready,level,enabled,supported):
+    return enabled and supported and ready and (mode=='elevate' or
+        (mode=='auto' and level in ('defensive','emergency')))
+
+def run():
+    limit_groups()
+    db=database(ROOT/'samples.db')
+    events=[e for e in load('events',[]) if time.time()-e['at']<90*86400]
+    seq=None
+    states={}
+    cache={}
+    previous={}
+    old_node=node_stats()
+    last=time.monotonic()
+    bucket=None
+    while True:
+        tick=time.monotonic()
+        elapsed=tick-last
+        now=int(time.time())
+        roster=load('roster',{})
+        valid=roster.get('boot')==BOOT and 0<=now-roster.get('at',0)<TTL-25
+        rows=sorted([r for r in roster.get('rooms',[]) if valid and r['state']=='open'],key=lambda r:r['key'])
+        enabled=GATE.is_file() and valid
+        modes=load('modes',{})
+        topology=(enabled,[(r['key'],r['game'],r['ports'],r.get('instance')) for r in rows])
+        changed=topology!=seq
+        if changed:
+            with policy_lock():
+                nft('-f','-',data=rules(rows,enabled))
+                write('armed',[])
+            seq=topology
+            states={r['key']:states[r['key']] for r in rows if r['key'] in states and
+                    states[r['key']]['instance']==r.get('instance')}
+        cur=read_counts() if rows else {}
+        if len(cur)!=len(rows)*6:
+            raise RuntimeError('Counter set incomplete')
+        current=node_stats()
+        net,total,idle,memory,ct=current
+        cpu=round(100*(1-(idle-old_node[2])/max(1,total-old_node[1])),1)
+        node=dict(memory=memory,conntrack=ct,cpu=cpu)
+        if elapsed>=1:
+            for j,label in enumerate(('rx','rxDrops','tx','txDrops')):
+                node[label]=round(max(0,net[j]-old_node[0][j])/elapsed,1)
+        pressure=(ct or 0)>=85 or (cpu>=95 and node.get('rxDrops',0)>0)
+        node['pressure']=pressure
+        new=[]
+        if bucket!=now//60:
+            for step,age in PERIODS.items():
+                db.execute('DELETE FROM samples WHERE period=? AND t<?',(step,now-age))
+            cache.clear()
+            bucket=now//60
+        if not changed and 3<=elapsed<=10:
+            active=set()
+            metrics={}
+            for i,r in enumerate(rows):
+                k=r['key']
+                s=states.setdefault(k,dict(instance=r.get('instance'),start=now))
+                m=rates(i,previous,cur,elapsed)
+                players=r.get('players')
+                population='unknown' if players is None else 'empty' if not players else 'small' if players<=8 else 'busy'
+                phase='startup' if now-s['start']<180 else population
+                profile=f"{VERSION}/{r['game']}/{r.get('edition','')}/{phase}"
+                if profile not in cache:
+                    cache[profile]=baseline(db,now,profile)
+                base=cache[profile]
+                opt=modes.get(k,{})
+                mode=opt.get('mode','observe') if opt.get('until',0)>now and opt.get('game')==r['game'] else 'observe'
+                supported=bool(SAFE.intersection(r['limits']))
+                previous_level=s.get('level','normal')
+                level,reasons=decide(m,base,s,pressure)
+                ready=base[1] and phase!='startup'
+                on=permitted(mode,ready,level,enabled,supported)
+                if on: active.add(i)
+                if level!=previous_level or on!=s.get('active',False):
+                    new.append(dict(at=now,key=k,game=r['game'],kind=r['kind'],level=level,
+                                    reasons=reasons,active=on,version=VERSION,pps=m['pps'],filtered=m['filtered']))
+                s['active']=on
+                record(db,now,k,profile,m,level=='normal' and not reasons and not on)
+                metrics[k]=dict(**m,level=level,reasons=reasons,mode=mode,active=on,
+                                supported=supported,hours=base[0],ready=ready,phase=phase,players=players)
+            if enabled:
+                with policy_lock():
+                    if roster!=load('roster',{}) or not GATE.is_file() or modes!=load('modes',{}):
+                        active.clear()
+                        for m in metrics.values():m['active']=False
+                        for e in new:e['active']=False
+                    if active:
+                        write('armed',sorted({kind for _,kind in layout(rows) if kind in SAFE}))
+                    nft('-f','-',data=arm(rows,active))
+                    if not active:write('armed',[])
+            if pressure!=getattr(run,'pressure',False):
+                new.append(dict(at=now,key='',game='',kind='node',level='emergency' if pressure else 'normal',
+                                reasons=['Node pressure'] if pressure else [],active=False,version=VERSION))
+            run.pressure=pressure
+            if new or (events and now-events[0]['at']>=90*86400):
+                events=[x for x in (events+new)[-1000:] if now-x['at']<90*86400]
+                write('events',events)
+            db.commit()
+            write('protection',dict(at=now,valid=valid,enabled=enabled,version=VERSION,node=node,
+                                    rooms=metrics,events=events[-60:]))
+        else:
+            db.commit()
+            if not changed:
+                states.clear()
+        previous,last,old_node=cur,tick,current
+        time.sleep(max(.1,5-(time.monotonic()-tick)))
+
+
+if __name__=='__main__':
+    try:
+        run()
+    except Exception:
+        write('protection',dict(at=int(time.time()),valid=False,error='MONITOR_FAILED',
+                                enabled=False,rooms={},events=[]))
+        raise

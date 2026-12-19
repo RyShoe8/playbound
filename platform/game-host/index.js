@@ -1578,10 +1578,21 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/network" && ["GET","POST"].includes(req.method)) {
       try {
         const input=req.method==="GET"?{action:"status"}:await readBody(req);
-        if (!["status","sync","block","release"].includes(input?.action)) {
+        if (!["status","sync","block","release","detail","observe","auto","baseline","elevate"].includes(input?.action)) {
           json(res,400,{error:"Invalid action"}); return;
         }
-        const report=input.action==="status"?await roomNetwork.status():await roomNetwork.sync(input.action,input.key);
+        const report=["sync","block","release"].includes(input.action)?await roomNetwork.sync(input.action,input.key,input.actor):await roomNetwork.status(input);
+        if(report?.protection?.valid){
+          for(const room of rooms.values()){
+            const sample=report.protection.rooms[room.communityServerId||room.roomId];
+            if(!sample||!Object.hasOwn(report.protection.rooms,room.communityServerId||room.roomId))continue;
+            const usage=roomMetrics(room);
+            if(usage?.available){
+              sample.cpuCores=usage.cpuCores;
+              sample.rssBytes=usage.rssBytes;
+            }
+          }
+        }
         json(res,report?.ok?200:503,report||{error:"Unavailable"});
       } catch {json(res,503,{error:"Network supervisor unavailable"});}
       return;
@@ -1667,6 +1678,7 @@ const server = http.createServer(async (req, res) => {
       if (!room) { json(res, 404, { error: "Managed room not found" }); return; }
       // Each game's own local query; null means unknown, never empty.
       const occupancy = await queryRoomOccupancy(room);
+      if(Number.isInteger(occupancy?.players))room.population={at:Date.now(),count:occupancy.players};
       // Fall back to the configured slot limit when the query protocol does
       // not report a cap (e.g. TCP-counting games like Hedgewars, or TES3MP
       // before the config-read was added).

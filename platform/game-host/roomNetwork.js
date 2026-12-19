@@ -29,14 +29,16 @@ export const networkKey = room=>room.communityServerId || room.roomId;
 export function createNetwork(rooms,send=requestNetwork,enabled=fs.existsSync("/etc/playbound-network/enabled")) {
   let tail=Promise.resolve(),snapshot=null;
   const ready=new Set();
-  function sync(action="sync",key) {
+  function sync(action="sync",key,actor) {
     if(!enabled)return Promise.resolve(null);
     const next=tail.then(async()=>{
       const rows=[...rooms.values()].filter(r=>ready.has(r.roomId)).map(r=>({
+        ...(r.editionSlug?{edition:r.editionSlug}:{}),
+        ...(r.population?.at>Date.now()-90000?{players:r.population.count}:{}),
         key:networkKey(r),game:r.gameSlug,port:r.port,pid:r.pid,identity:r.processIdentity,
         kind:r.customerOwned?"customer":r.communityServerId?"community":"party",
       }));
-      snapshot=await send({action,key,rooms:rows});
+      snapshot=await send({action,key,...(actor?{actor}:{}),rooms:rows});
       return snapshot;
     });
     tail=next.catch(e=>{console.error("[room-network]",e.message);});
@@ -44,7 +46,7 @@ export function createNetwork(rooms,send=requestNetwork,enabled=fs.existsSync("/
   }
   return {
     sync,enabled,
-    async status(){return enabled?send({action:"status"}):{ok:false,error:"NOT_ENROLLED"};},
+    async status(input={action:"status"}){return enabled?send(input):{ok:false,error:"NOT_ENROLLED"};},
     state(room){
       if(!enabled)return "unmanaged";
       if(!snapshot || snapshot.expires*1000<=Date.now())return "unknown";

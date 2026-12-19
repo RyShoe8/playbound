@@ -43,7 +43,7 @@ export type RegistryLookups = {
   inPartyList(slug: string): boolean;
   canUseCouch(slug: string): boolean;
   /** Port/protocol when PlayBound can run a dedicated server for this game. */
-  dedicatedServer(slug: string, editionSlug?: string): { title: string; port: number; protocol: string } | null;
+  dedicatedServer(slug: string, editionSlug?: string): { title: string; port: number; protocol: string; protectedPorts?:boolean } | null;
   pendingDedicated(slug: string): string | null;
   savedWorlds(slug: string): boolean;
   hasPlayerCounter(slug: string): boolean;
@@ -299,7 +299,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Classic Quake II uses q2ded. Enhanced and RTX do not speak that protocol.
   const original = slug === "quake-ii-enhanced" && editions.some(ed => ed.slug === "original" && ed.gameSlug === slug)
     ? reg.dedicatedServer(slug, "original") : null;
-  if (dedicated) {
+  if ((dedicated??original)?.protectedPorts===false) {
+    systems.dedicatedServer=e("blocked","Define and validate a network profile for each public game port before hosting.","room-ports.json");
+  } else if (dedicated) {
     systems.dedicatedServer = e("live", `PlayBound server on ${dedicated.protocol.toUpperCase()} ${dedicated.port}${reg.savedWorlds(slug) ? ", saved worlds" : ""}`, "HOSTABLE_GAMES (code)");
   } else if (pending) {
     systems.dedicatedServer = e("blocked", pending, "PENDING_DEDICATED_GAMES (code)");

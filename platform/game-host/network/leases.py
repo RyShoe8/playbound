@@ -275,6 +275,79 @@ def fingerprint():
         return obj
     return hashlib.sha256(json.dumps(stable(data),sort_keys=True).encode()).hexdigest()
 
+from contextlib import contextmanager
+
+@contextmanager
+def policy_lock():
+    with (ROOT/'policy.lock').open('a') as lock:
+        if sys.platform=='linux':
+            import fcntl
+            fcntl.flock(lock,fcntl.LOCK_EX)
+        yield
+
+
+def disarm():
+    # The observer records its own set names before arming. A failed flush
+    # must not let a new tenant inherit another room's temporary rules.
+    armed=load('armed',[])
+    if armed:
+        commands=''.join(f'flush set inet pb_watch armed_{name}\n' for name in armed if name in RATES)
+        try:
+            subprocess.run(['/usr/sbin/nft','-f','-'],input=commands,text=True,check=True,timeout=2)
+        except subprocess.CalledProcessError:
+            if subprocess.run(['/usr/sbin/nft','list','table','inet','pb_watch'],capture_output=True).returncode==0:
+                raise
+        write('armed',[])
+
+
+def save_roster(report, rows, now):
+    rooms=[]
+    for room, raw in zip(report, rows):
+        edition=raw.get('edition')
+        players=raw.get('players')
+        rooms.append(dict(room,instance=raw.get('pid'),
+                          edition=edition if isinstance(edition,str) and ID.fullmatch(edition) else '',
+                          players=players if type(players)==int and 0<=players<=10000 else None))
+    write('roster',dict(rooms=rooms,boot=BOOT,at=now))
+
+
+def observation(key=None,period=60):
+    try:
+        data=load('protection',None)
+        if not data:return None
+        if not data.get('valid') or not 0<=time.time()-data['at']<=25:
+            data.update(valid=False,rooms={},node=None)
+        if key:
+            import sqlite3
+            if not ID.fullmatch(key) or period not in (5,60,300,3600):raise ValueError('PROFILE_DENIED')
+            db=sqlite3.connect((ROOT/'samples.db').as_uri()+'?mode=ro',uri=True,timeout=.1)
+            try:
+                data['series']=list(reversed(db.execute(
+                    'SELECT t,round(pps/n,1),round(rejected/n,1),round(filtered/n,1),round(rx/n),round(tx/n) '
+                    'FROM samples WHERE period=? AND k=? ORDER BY t DESC LIMIT 2016',(period,key)).fetchall()))
+                data['events']=[e for e in load('events',[]) if e['key']==key][-120:]
+                data['rooms']={key:data['rooms'][key]} if key in data['rooms'] else {}
+            finally:db.close()
+        return data
+    except (ValueError,KeyError,OSError,TypeError):
+        return None
+
+
+def configure(rows,action,key,actor):
+    room=next((r for r in rows if r['key']==key and r['state']=='open'),None)
+    if not room or not actor:raise ValueError('PROFILE_DENIED')
+    now=int(time.time())
+    modes={k:v for k,v in load('modes',{}).items() if v['until']>now}
+    if action in ('elevate','auto'):
+        snapshot=observation() or {}
+        m=snapshot.get('rooms',{}).get(key,{})
+        if not (snapshot.get('enabled') and m.get('ready') and m.get('supported')):
+            raise ValueError('MODE_UNAVAILABLE')
+    modes[key]=dict(mode=action,game=room['game'],until=now+(900 if action=='elevate' else 30*86400))
+    write('modes',modes)
+    audit(action,key,actor)
+
+
 class Manager:
     def __init__(self):
         self.blocked=set(load('blocked',[]))
@@ -286,12 +359,18 @@ class Manager:
     def dispatch(self,req):
         action=req.get('action')
         key=req.get('key')
+        actor=req.get('actor')
+        actor=actor if isinstance(actor,str) and ID.fullmatch(actor) else ''
+        if action in ('observe','elevate','auto','baseline'):
+            configure(self.rows,action,key,actor)
+        if action=='detail' and (not isinstance(key,str) or not ID.fullmatch(key)):
+            raise ValueError('PROFILE_DENIED')
         if action in ('block','release'):
             if not isinstance(key,str) or not ID.fullmatch(key):raise ValueError('PROFILE_DENIED')
             if action=='block' and not any(row['key']==key for row in self.rows):raise ValueError('UNKNOWN_ROOM')
             (self.blocked.add if action=='block' else self.blocked.discard)(key)
             write('blocked',sorted(self.blocked))
-            audit(action,key)
+            audit(action,key,actor)
         if action in ('sync','block','release'):
             sockets=socket_owners()
             leases,report=plan(req.get('rooms'),self.blocked,lambda r,e:owns(r.get('pid'),r.get('identity'),sockets,e))
@@ -301,7 +380,11 @@ class Manager:
                 try:drift=fingerprint()!=self.digest
                 except subprocess.CalledProcessError:drift=True
                 if drift:audit('FIREWALL_DRIFT')
-            run(['/usr/sbin/nft','-f','-'],batch(leases) if drift or not self.digest else renew(leases))
+            with policy_lock():
+                if self.leases!=leases:
+                    disarm()
+                    write('roster',{})
+                run(['/usr/sbin/nft','-f','-'],batch(leases) if drift or not self.digest else renew(leases))
             if bridge() and self.last:audit('FIREWALL_DRIFT','','bridge repaired')
             self.digest=fingerprint()
             for addr in leases.keys() | self.leases.keys():
@@ -313,7 +396,9 @@ class Manager:
                 if row['state']=='unbound' and row['key'] not in self.failures:audit('SOCKET_MISSING',row['key'],row['game'])
             self.failures={r['key'] for r in report if r['state']=='unbound'}
             self.rows,self.leases,self.last=report,leases,int(time.time())
-        elif action!='status':raise ValueError('UNKNOWN_ACTION')
+            try:save_roster(report,req['rooms'],self.last)
+            except OSError:audit('MONITOR_FAILED')
+        elif action not in ('status','detail','observe','auto','baseline','elevate'):raise ValueError('UNKNOWN_ACTION')
         orphans=0
         counts={}
         if action=='status':
@@ -323,7 +408,8 @@ class Manager:
             orphans=len(active-self.leases.keys())
             if orphans:audit('ORPHANED_ACCESS','',str(orphans))
             if active!=self.leases.keys():audit('FIREWALL_DRIFT')
-        return dict(ok=True,updated=self.last,expires=self.last+TTL,rooms=self.rows,orphans=orphans,rateDrops=counts,
+        return dict(ok=True,protection=observation(key,req.get('period',60)) if action=='detail' else
+                    observation() if action=='status' else None,updated=self.last,expires=self.last+TTL,rooms=self.rows,orphans=orphans,rateDrops=counts,
                     blocked=sorted(self.blocked),history=load('history',[])[-60:])
 
 def main():

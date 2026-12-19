@@ -71,15 +71,27 @@ export async function fetchRimworldBrowser(): Promise<unknown[]> {
   return data.servers;
 }
 
-export async function hostNetwork(action: "status"|"sync"|"block"|"release"="status",key?:string):Promise<NetworkReport>{
+export type NetworkAction="status"|"sync"|"block"|"release"|"detail"|"auto"|"observe"|"elevate"|"baseline";
+export type RoomTraffic={
+  cpuCores?:number|null;rssBytes?:number;pps:number;out:number;rx:number;tx:number;attempts:number;invalid:number;rejected:number;filtered:number;
+  level:string;mode:string;active:boolean;reasons:string[];hours:number;ready:boolean;supported:boolean;phase:string;players:number|null;
+};
+export type TrafficEvent={at:number;key:string;kind:string;game:string;level:string;active:boolean;reasons:string[];version:number;pps?:number;filtered?:number};
+export type Protection={
+  valid:boolean;enabled:boolean;at:number;version:number;
+  node?:{cpu:number;memory:number;conntrack:number|null;rx:number;tx:number;rxDrops:number;txDrops:number;pressure:boolean};
+  events:TrafficEvent[];rooms:Record<string,RoomTraffic>;series?:number[][];
+};
+export async function hostNetwork(action:NetworkAction="status",key?:string,actor?:string,period?:number):Promise<NetworkReport>{
   const response=await hostFetch("/network", action==="status"?{method:"GET",cache:"no-store"}:
-    {method:"POST",body:JSON.stringify({action,key})},action==="status"?3500:12000);
+    {method:"POST",body:JSON.stringify({action,key,actor,period})},action==="status"?3500:12000);
   if (!response?.ok) throw Error("Game host network service unavailable");
   const data=await response.json();
   if(!data?.ok || !Array.isArray(data.rooms) || !Array.isArray(data.history))throw Error("Incomplete network snapshot");
   return data;
 }
 export type NetworkReport = {
+  protection?:Protection|null;
   updated:number; expires:number; blocked:string[]; orphans:number; rateDrops?:Record<string,number>;
   rooms:Array<{key:string;game:string;port:number;ports:string[];limits?:string[];reserved:number;kind:string;state:string}>;
   history:Array<{code:string;key:string;detail:string;at:number}>;

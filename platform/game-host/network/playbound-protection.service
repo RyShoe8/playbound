@@ -1,0 +1,24 @@
+[Unit]
+Description=PlayBound room traffic observer
+After=playbound-network.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I -B /etc/playbound-network/protection.py
+ExecStopPost=-/usr/sbin/nft delete table inet pb_watch
+Restart=always
+RestartSec=10
+UMask=0077
+StateDirectory=playbound-network
+StateDirectoryMode=0700
+MemoryMax=128M
+CPUQuota=10%
+Nice=10
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_NET_ADMIN
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
