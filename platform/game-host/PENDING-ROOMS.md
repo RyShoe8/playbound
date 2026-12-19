@@ -35,6 +35,9 @@ The operator module erupe_rooms.py persists a separate database credential per r
 
 Use the Linux x86_64 archive from https://github.com/JACoders/OpenJK/releases/tag/latest matching the reviewed hash in the checker. Store it as openjk.tar.gz with openjkded.x86_64 and base/jampgamex86_64.so extracted beside it.
 
+    python3 -EBs academy_room.py "$JA_STAGE"
     python3 -IB pending_room_assets.py jedi-academy "$JA_STAGE"
 
-Exit code 2 indicates the runtime exists but Academy content is missing or incompatible. Supply licensed Jedi Academy assets0.pk3 through assets3.pk3 under base/. The map check is a prerequisite only. Verify asset provenance, runtime and network isolation before enrollment.
+The first command uses two disposable homes to check private credentials, the Linux dynamic loader and read-only mounts without executing the engine. The second checks all four pack CRCs, default.cfg and multiplayer map headers. Exit code 2 from the second command indicates the runtime exists but Academy content is missing or incompatible. Supply licensed Jedi Academy assets0.pk3 through assets3.pk3 under base/. The map check is a prerequisite only. Verify asset provenance, runtime and network isolation before enrollment.
+
+The offline academy_room.prepare function builds a namespace-local command for a fresh home. It accepts ffa, team, duel, ctf and siege with matching installed map names. Only the dedicated engine, multiplayer module and four stock packs are mounted from the master. This command has no public network or host port assignment. Keep the private config out of logs. Do not enroll this candidate until the customer supervisor and port leases are connected.

@@ -127,7 +127,7 @@ def renegade_plan(assets, mission, slots, name="PlayBound"):
 OPENJK_HASH = "12d7a30b49cf71607f09bd91e0d85750a37fc9484fca456a2744b1d6d747f45f"
 
 
-def check_openjk(root):
+def verify_openjk_engine(root):
     import tarfile
     archive = root / "openjk.tar.gz"
     verify(archive, OPENJK_HASH)
@@ -138,17 +138,41 @@ def check_openjk(root):
                 raise ValueError("Missing dedicated runtime")
             with release.extractfile(member) as stream:
                 verify(root / name, hashlib.file_digest(stream, "sha256").hexdigest())
-    # Reject Outcast's three archives and incomplete Academy distributions.
+
+
+def check_openjk(root):
+    verify_openjk_engine(root)
+    return "mp/ffa1" in academy_maps(root)
+
+
+def academy_maps(root):
+    # Outcast has an assets5 pack instead of Academy's assets3.
     files = [root / "base" / f"assets{i}.pk3" for i in range(4)]
     if any(not f.is_file() for f in files):
-        return False
+        return set()
     maps = set()
+    default = False
     for file in files:
         if file.resolve() != file.absolute():
             raise ValueError("Unexpected asset path")
         with zipfile.ZipFile(file) as archive:
-            maps.update(name.lower() for name in archive.namelist() if name.lower().startswith("maps/"))
-    return "maps/mp/ffa1.bsp" in maps
+            entries = archive.infolist()
+            if not entries or sum(e.file_size for e in entries) > 8 * 1024**3:
+                raise ValueError("Empty or oversized Academy pack")
+            for entry in entries:
+                name = entry.filename.lower().replace(chr(92), "/")
+                if name.startswith("/") or ".." in name.split("/") or ":" in name or entry.flag_bits & 1:
+                    raise ValueError("Unexpected Academy pack member")
+                if name == "default.cfg" and entry.file_size:
+                    default = True
+                if re.fullmatch(r"maps/mp/[a-z0-9_]+[.]bsp", name) and entry.file_size:
+                    with archive.open(entry) as stream:
+                        if stream.read(8) != b"RBSP" + (1).to_bytes(4, "little"):
+                            raise ValueError("Invalid multiplayer map header")
+                    maps.add(name[5:-4])
+            if archive.testzip() is not None:
+                raise ValueError("Corrupt Academy pack")
+    return maps if default else set()
 
 
 def private_overlay(assets, changes, dest):

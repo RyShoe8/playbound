@@ -12,12 +12,12 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "star-wars-jedi-knight-jedi-academy",
     title: "Jedi Academy",
-    requirement: "The OpenJK Linux dedicated engine and multiplayer module are staged. Supply licensed Jedi Academy base assets0.pk3 through assets3.pk3. Jedi Outcast files are incompatible.",
+    requirement: "OpenJK dependencies, private room credentials and read-only mounts passed offline checks. Supply licensed Jedi Academy base assets0.pk3 through assets3.pk3. Jedi Outcast files are incompatible.",
   },
   {
     gameSlug: "monster-hunter-frontier",
     title: "Monster Hunter Frontier",
-    requirement: "Erupe 9.4.1 and quest data are staged. Private account provisioning and save recovery passed isolated database checks. Confirm content permissions, deliver credentials to authorized members and verify recovery with a compatible client.",
+    requirement: "Erupe 9.4.1 and quest data are staged. Account provisioning, access revocation and save recovery passed isolated database checks. Confirm content permissions, deliver credentials to authorized members and verify recovery with a compatible client.",
   },
   {
     gameSlug: "s-t-a-l-k-e-r-call-of-pripyat",
@@ -32,7 +32,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "renegade-x",
     title: "Renegade X",
-    requirement: "Patch 18038 passed offline checks for 1,263 server files, 40 stock maps, private configuration and read-only mounts. The last Wine startup exhausted 4.8 GiB. Verify startup memory, recovery and commercial use before offering rentals.",
+    requirement: "Patch 18038 passed offline checks for 1,263 server files, 40 stock maps, private configuration and read-only mounts. Private Wine and Mono setup passed. The last game startup exhausted 4.8 GiB. Verify startup memory, recovery and commercial use before offering rentals.",
   },
   {
     gameSlug: "risk-of-rain-2",
