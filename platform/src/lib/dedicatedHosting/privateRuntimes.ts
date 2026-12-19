@@ -1,5 +1,13 @@
 // Only assigned on creation. Existing worlds keep their recorded runtime.
 export const privateRuntimes = {
+  "hypersomnia:base": "hypersomnia",
+  "unvanquished:base": "unvanquished",
+  "red-eclipse:base": "red-eclipse",
+  "sonic-robo-blast-2-kart:base": "sonic-robo-blast-2-kart",
+  "triplea:base": "triplea",
+  "veloren:base": "veloren",
+  "dont-starve-together:base": "dont-starve-together",
+  "unturned:base": "unturned",
   "core-keeper:base": "core-keeper",
   "team-fortress-2:open-fortress": "open-fortress",
   "factorio:base": "factorio",

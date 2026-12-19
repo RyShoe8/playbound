@@ -35,9 +35,11 @@ function unlinkedAncestors(filename) {
 }
 
 /** Runs before recipes write any generated configuration, not just at spawn. */
-// The verified private Source installation is independent of the mutable
+// The verified private installation is independent of the mutable
 // community depot. The root runtime still verifies the manifest before bind.
 const privateSource = new Map([
+  ["red-eclipse", "/usr/local/libexec/playbound-isolated-red-eclipse-data-v200/redeclipse_server_linux"],
+  ["triplea", "/usr/local/libexec/playbound-isolated-triplea-data-v1/jre/temurin-25/bin/java"],
   ["counter-strike-2", "/usr/local/libexec/playbound-isolated-cs2-data-v1/game/bin/linuxsteamrt64/cs2"],
   ["team-fortress-2", "/usr/local/libexec/playbound-isolated-tf2-data-v1/srcds_linux64"],
 ]);
@@ -47,12 +49,15 @@ export function privateSourceBinary(game, ctx) {
   return privateSource.get(game) ?? null;
 }
 
-const freshGameHomes = new Set([...managedGames, "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic", "team-fortress-2", "counter-strike-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress"]);
+const freshGameHomes = new Set([...managedGames, "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic", "team-fortress-2", "counter-strike-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress", "hypersomnia", "unvanquished", "red-eclipse", "sonic-robo-blast-2-kart", "triplea", "veloren", "dont-starve-together", "unturned"]);
 
 function freshIdentityCandidate(id, home, game = "re-volt-rvgl") {
   if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host") return false;
+  const folder = ["hypersomnia","unvanquished"].includes(game) ? game
+    : game === "sonic-robo-blast-2-kart" ? "srb2kart-servers"
+    : freshGameHomes.has(game) ? game+"-servers" : game === CWR_SLUG ? "arma-cwr-servers" : "rvgl-servers";
   const exists = (filename) => { try { fs.lstatSync(filename); return true; } catch (error) { if (error.code === "ENOENT") return false; throw error; } };
-  return !exists(path.join(home, freshGameHomes.has(game) ? game+"-servers" : game === CWR_SLUG ? "arma-cwr-servers" : "rvgl-servers", `pb-${id}`)) &&
+  return !exists(path.join(home, folder, `pb-${id}`)) &&
     !exists(path.join("/var/lib/playbound-customer-runtime", id));
 }
 
@@ -315,7 +320,7 @@ export function redEclipseIdentityConfiguration({ communityServerId: id, binary,
     const maxPlayers = settings?.maxPlayers ?? 16;
     const map = settings?.map ?? "rift";
     if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host" ||
-        binary !== "/opt/playbound-host/games/red-eclipse/redeclipse_server_linux" ||
+        (binary !== "/opt/playbound-host/games/red-eclipse/redeclipse_server_linux" && binary !== privateSource.get("red-eclipse")) ||
         !Number.isInteger(startupPort) || startupPort < 28801 || startupPort > 28839 || startupPort % 2 !== 1 ||
         !Array.isArray(args) || args.length !== 2 || args[0] !== `-h${expectedHome}` || args[1] !== `-sp${startupPort}` ||
         typeof name !== "string" || !name.length || name.length > 100 || /[\x00-\x1f\x7f"\\;]/.test(name) ||
@@ -347,7 +352,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
       binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if (gameSlug === "red-eclipse") {
-    if (identityProfile !== "red-eclipse-unix-v1" || identityMigrationMetadata(id, home)?.identityProfile !== identityProfile) throw new Error("Red Eclipse migration is required");
+    if (identityProfile !== "red-eclipse-unix-v1" || (identityMigrationMetadata(id, home)?.identityProfile !== identityProfile && !freshIdentityCandidate(id,home,gameSlug))) throw new Error("Red Eclipse migration is required");
     const configuration = redEclipseIdentityConfiguration({ communityServerId: id, binary, args, home, settings, startupPort, serverName });
     return { profile: "red-eclipse-bwrap-v1", resourceLimits, identityProfile,
       identityRuntime: { gameSlug, port: startupPort, config: JSON.stringify(configuration) },
@@ -415,7 +420,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   if(gameSlug==="dont-starve-together") {
     const slots=settings?.maxPlayers??12,configuration={name:serverName,maxPlayers:slots};
     const expected=["-persistent_storage_root",path.join(home,"dont-starve-together-servers",`pb-${id}`),"-conf_dir","PlayBound","-cluster","Cluster_1","-shard","Master","-port",String(startupPort),"-players",String(slots),"-steam_master_server_port",String(startupPort+1),"-steam_authentication_port",String(startupPort+2)];
-    if(binary!=="/opt/playbound-host/games/dont-starve-together/bin64/dontstarve_dedicated_server_nullrenderer_x64"||identityProfile!=="dont-starve-together-unix-v1"||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile||args.join("\0")!==expected.join("\0")||!Number.isInteger(startupPort)||startupPort<11020||startupPort>11041||(startupPort-11020)%3||typeof serverName!=="string"||!serverName.length||serverName.length>80||/[\x00-\x1f\x7f]/.test(serverName)||!Number.isInteger(slots)||slots<2||slots>64)throw new Error("Unexpected DST identity contract");
+    if(binary!=="/opt/playbound-host/games/dont-starve-together/bin64/dontstarve_dedicated_server_nullrenderer_x64"||identityProfile!=="dont-starve-together-unix-v1"||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !freshIdentityCandidate(id,home,gameSlug))||args.join("\0")!==expected.join("\0")||!Number.isInteger(startupPort)||startupPort<11020||startupPort>11041||(startupPort-11020)%3||typeof serverName!=="string"||!serverName.length||serverName.length>80||/[\x00-\x1f\x7f]/.test(serverName)||!Number.isInteger(slots)||slots<2||slots>64)throw new Error("Unexpected DST identity contract");
     return {profile:"dont-starve-together-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if(gameSlug==="trackmania") {
@@ -425,7 +430,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   }
   if(gameSlug==="unturned") {
     const configuration={name:serverName,maxPlayers:settings?.maxPlayers??12,map:settings?.map??"PEI",perspective:settings?.perspective??"Both",pve:settings?.pve===true,cheats:settings?.cheats===true};
-    if(binary!=="/opt/playbound-host/games/unturned/Unturned_Headless.x86_64"||identityProfile!=="unturned-unix-v1"||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile||args.join("\0")!==`+InternetServer/pb-${id}`||!Number.isInteger(startupPort)||startupPort<27075||startupPort>27099||(startupPort-27075)%3||typeof serverName!=="string"||!serverName.length||serverName.length>100||/[\x00-\x1f\x7f]/.test(serverName)||!Number.isInteger(configuration.maxPlayers)||configuration.maxPlayers<2||configuration.maxPlayers>64||!["PEI","Washington","Yukon","Russia","Germany"].includes(configuration.map)||!["Both","First","Third","Vehicle"].includes(configuration.perspective))throw new Error("Unexpected Unturned identity contract");
+    if(binary!=="/opt/playbound-host/games/unturned/Unturned_Headless.x86_64"||identityProfile!=="unturned-unix-v1"||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !freshIdentityCandidate(id,home,gameSlug))||args.join("\0")!==`+InternetServer/pb-${id}`||!Number.isInteger(startupPort)||startupPort<27075||startupPort>27099||(startupPort-27075)%3||typeof serverName!=="string"||!serverName.length||serverName.length>100||/[\x00-\x1f\x7f]/.test(serverName)||!Number.isInteger(configuration.maxPlayers)||configuration.maxPlayers<2||configuration.maxPlayers>64||!["PEI","Washington","Yukon","Russia","Germany"].includes(configuration.map)||!["Both","First","Third","Vehicle"].includes(configuration.perspective))throw new Error("Unexpected Unturned identity contract");
     return {profile:"unturned-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if(gameSlug==="bombsquad") {
@@ -444,7 +449,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
     return {profile:"barotrauma-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if(gameSlug==="veloren") {
-    if(binary!=="/opt/playbound-host/games/veloren/runtime/veloren-server-cli"||identityProfile!=="veloren-unix-v1"||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile||args.length||startupPort!==14004)throw new Error("Unexpected Veloren identity contract");
+    if(binary!=="/opt/playbound-host/games/veloren/runtime/veloren-server-cli"||identityProfile!=="veloren-unix-v1"||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !freshIdentityCandidate(id,home,gameSlug))||args.length||!Number.isInteger(startupPort)||startupPort<14004||startupPort>14022||startupPort%2!==0)throw new Error("Unexpected Veloren identity contract");
     const configuration={name:serverName||"PlayBound Dedicated",maxPlayers:settings?.maxPlayers??16};
     return {profile:"veloren-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
@@ -456,7 +461,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   }
   if(gameSlug==="triplea") {
     const expected=["-server",`-Duser.home=${path.join(home,"triplea-servers",`pb-${id}`)}`,"-Xmx512M","-Djava.awt.headless=true","-jar","/opt/playbound-host/games/triplea/bin/game-headless.jar","-Ptriplea.server=true","-Ptriplea.server.password="];
-    if(binary!=="/opt/playbound-host/jre/temurin-25/bin/java"||identityProfile!=="triplea-unix-v1"||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile||args.join("\0")!==expected.join("\0")||!Number.isInteger(startupPort)||startupPort<3303||startupPort>3323)throw new Error("Unexpected TripleA identity contract");
+    if((binary!=="/opt/playbound-host/jre/temurin-25/bin/java" && binary!==privateSource.get("triplea"))||identityProfile!=="triplea-unix-v1"||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !freshIdentityCandidate(id,home,gameSlug))||args.join("\0")!==expected.join("\0")||!Number.isInteger(startupPort)||startupPort<3303||startupPort>3323)throw new Error("Unexpected TripleA identity contract");
     return {profile:"triplea-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:"{}"},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if(gameSlug==="space-station-14") {
@@ -482,7 +487,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
     return {profile:"openra-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if(gameSlug==="unvanquished") {
-    if(binary!=="/opt/playbound-host/games/unvanquished/daemonded"||identityProfile!=="unvanquished-unix-v1"||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile||args[0]!=="-homepath"||args[1]!==path.join(home,"unvanquished",`pb-${id}`))throw new Error("Unexpected Unvanquished identity contract");
+    if(binary!=="/opt/playbound-host/games/unvanquished/daemonded"||identityProfile!=="unvanquished-unix-v1"||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !freshIdentityCandidate(id,home,gameSlug))||args[0]!=="-homepath"||args[1]!==path.join(home,"unvanquished",`pb-${id}`))throw new Error("Unexpected Unvanquished identity contract");
     let offset=2;const paths=new Set();
     while(args[offset]==="-pakpath") {
       const item=args[offset+1];
@@ -517,7 +522,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   }
   if(gameSlug==="hypersomnia") {
     const expected=["--appimage-extract-and-run","--no-update-on-launch","--dedicated-server","--server-port",String(startupPort),"--appdata-dir",path.join(home,"hypersomnia",`pb-${id}`)];
-    if(binary!=="/opt/playbound-host/games/hypersomnia/Hypersomnia-Headless.AppImage" || identityProfile!=="hypersomnia-unix-v1" || identityMigrationMetadata(id,home)?.identityProfile!==identityProfile || args.join("\0")!==expected.join("\0"))throw new Error("Unexpected Hypersomnia identity contract");
+    if(binary!=="/opt/playbound-host/games/hypersomnia/Hypersomnia-Headless.AppImage" || identityProfile!=="hypersomnia-unix-v1" || (identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !freshIdentityCandidate(id,home,gameSlug)) || args.join("\0")!==expected.join("\0"))throw new Error("Unexpected Hypersomnia identity contract");
     const configuration={name:String(serverName||"PlayBound Party").replace(/[\x00-\x1f\x7f]+/g," ").trim().slice(0,40),maxPlayers:settings?.maxPlayers??16};
     if(!Number.isInteger(startupPort)||startupPort<8412||startupPort>8432||!configuration.name.length||!Number.isInteger(configuration.maxPlayers)||configuration.maxPlayers<2||configuration.maxPlayers>64)throw new Error("Invalid Hypersomnia typed setting");
     return {profile:"hypersomnia-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};

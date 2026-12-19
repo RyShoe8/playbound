@@ -68,3 +68,52 @@ for (const [game, port, binary] of cases) {
     }
   });
 }
+
+const originalHome=process.env.HOME;
+process.env.HOME=home;
+const {recipes,acceptedSettingsFor}=await import("./recipes.js");
+if(originalHome===undefined) delete process.env.HOME;
+else process.env.HOME=originalHome;
+
+for(const [game,port,engine] of [
+  ["sonic-robo-blast-2-kart",5029,"srb2kart"],
+  ["hypersomnia",8412,"Hypersomnia-Headless.AppImage"],
+  ["unvanquished",27965,"daemonded"],
+  ["veloren",14006,"runtime/veloren-server-cli"],
+  ["triplea",3303,"/opt/playbound-host/jre/temurin-25/bin/java"],
+  ["red-eclipse",28801,"redeclipse_server_linux"],
+  ["unturned",27075,"Unturned_Headless.x86_64"],
+  ["dont-starve-together",11020,"bin64/dontstarve_dedicated_server_nullrenderer_x64"],
+]){
+  test(game+" uses the private launch contract from the actual recipe",t=>{
+    t.mock.method(childProcess,"execFileSync",()=>{ throw Error("No migration journal"); });
+    syncBuiltinESMExports();
+    t.after(()=>{ t.mock.restoreAll();syncBuiltinESMExports(); });
+    let existing="";
+    t.mock.method(fs,"lstatSync",file=>{
+      if(file===existing)return {};
+      throw Object.assign(Error("missing"),{code:"ENOENT"});
+    });
+    t.mock.method(fs,"mkdirSync",()=>{throw Error("Premature legacy data creation")});
+    const ctx={managed:true,customerOwned:true,name:"New room",partyId:id,identityProfile:game+"-unix-v1",settings:acceptedSettingsFor(game,{maxPlayers:6})};
+    const binary=game==="sonic-robo-blast-2-kart"?path.join("/opt/playbound-host/games",game,engine):engine.startsWith("/")?engine:"/opt/playbound-host/games/"+game+"/"+engine;
+    const args=recipes[game].args(port,ctx,binary);
+    if (game==="triplea") args[5]=args[5].replaceAll("\\","/"); // The deployment uses POSIX JAR paths.
+    recipes[game].spawnEnv?.(port,ctx);
+    const input={...ctx,gameSlug:game,home,binary,args,communityServerId:id,startupPort:port,serverName:ctx.name};
+    const plan=customerIsolationLaunch(input);
+    assert.equal(plan.identityRuntime.port,port);
+    assert.equal(plan.identityProfile,ctx.identityProfile);
+    if (["red-eclipse","triplea"].includes(game)) {
+      const pinned = privateSourceBinary(game,ctx);
+      assert.ok(pinned);
+      assert.equal(privateSourceBinary(game,{...ctx,customerOwned:false}),null);
+      assert.equal(customerIsolationLaunch({...input,binary:pinned}).identityProfile,ctx.identityProfile);
+    }
+    if(game!=="triplea")assert.equal(JSON.parse(plan.identityRuntime.config).maxPlayers,6);
+    if(game==="veloren")assert.throws(()=>customerIsolationLaunch({...input,startupPort:14005}));
+    const folder=({"sonic-robo-blast-2-kart":"srb2kart-servers",hypersomnia:game,unvanquished:game})[game]||game+"-servers";
+    existing=path.join(home,folder,"pb-"+id);
+    assert.throws(()=>customerIsolationLaunch(input),/migration/i);
+  });
+}

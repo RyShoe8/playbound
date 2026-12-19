@@ -34,6 +34,8 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(m.settings(json.dumps(valid),14004),valid)
         for update in ({'name':'bad\nname'},{'maxPlayers':True},{'maxPlayers':65},{'queryPort':14006}):
             with self.assertRaises(ValueError):m.settings(json.dumps(dict(valid,**update)),14004)
+        self.assertEqual(m.settings(json.dumps(valid),14022),valid)
+        with self.assertRaises(ValueError):m.settings(json.dumps(valid),14024)
         with self.assertRaises(ValueError):m.settings(json.dumps(valid),14005)
 
     def test_preparation_retains_world_seed_and_configures_only_private_metrics(self):

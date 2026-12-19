@@ -1,3 +1,4 @@
+import { requiresRentalToken, sealToken } from "./rentalToken";
 import { privateRuntimeFor } from "./privateRuntimes";
 import { MIN_RENTAL_PLAYERS, rentalPlayerLimit } from "@/lib/gameHost/playerLimits";
 /**
@@ -110,7 +111,7 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
 
 export async function createServer(
   userId: string,
-  input: { profileKey: string; name: unknown; description?: unknown; visibility?: unknown; slots: number; settings?: Record<string, unknown> }
+  input: { token?: unknown; profileKey: string; name: unknown; description?: unknown; visibility?: unknown; slots: number; settings?: Record<string, unknown> }
 ) {
   const sub = await currentSubscription(userId);
   if (!sub) return fail("You need a PlayBound Dedicated subscription to create servers.", 403);
@@ -143,7 +144,11 @@ export async function createServer(
   }
   const profile = await CommunityServerProfile.findOne({ key: game.profileKey }).lean();
   const [, edition] = game.profileKey.split(":");
+  const _id = new Types.ObjectId();
+  const sealedToken = sealToken(gameSlug,String(_id),input.token);
+  if (requiresRentalToken(gameSlug) && !sealedToken) return fail("Enter a valid private token for this game.");
   const server = await CommunityServer.create({
+    _id, ...(sealedToken ? {sealedToken} : {}),
     // Permanent identity: never derived from the editable name.
     slug: `${gameSlug}-${randomBytes(4).toString("hex")}`,
     name,
@@ -164,7 +169,9 @@ export async function createServer(
     allocatedSlots: slots,
     slotsHeld: false,
   });
-  return { server: server.toObject(), status: 201 as const };
+  const created = server.toObject();
+  delete created.sealedToken;
+  return { server: created, status: 201 as const };
 }
 
 export async function updateServer(
@@ -212,6 +219,21 @@ export async function updateServer(
   await server.save();
   if (changes.length) await recordActivity(server._id, { id: userId }, "server_updated", changes.join("; "));
   return { server: server.toObject(), restartNeeded, status: 200 as const };
+}
+
+export async function replaceRentalToken(userId: string, serverId: string, token: unknown) {
+  const auth = await authorizeServer(userId, serverId, "server:configure");
+  if ("error" in auth) return auth;
+  const server = auth.server;
+  if (String(server.ownerId) !== userId || !requiresRentalToken(server.gameSlug) || server.privateRuntime !== server.gameSlug)
+    return fail("Only the owner of a private token-based server can update its token.",403);
+  const sealedToken = sealToken(server.gameSlug,String(server._id),token);
+  if (!sealedToken) return fail("Enter a valid private server token.");
+  const result = await CommunityServer.updateOne({
+    _id:server._id, ownerId:userId, ownerType:"user", desiredState:"stopped", slotsHeld:{$ne:true},
+  }, {$set:{sealedToken}});
+  if (!result.matchedCount) return fail("Stop the server before replacing its token.",409);
+  return {ok:true, status:200};
 }
 
 /** Claim the server's slots, then ask the agent for its room. Releases the slots if the start is refused. */
@@ -290,7 +312,14 @@ export async function launchRoom(server: {
   let resourceLimits;
   try { resourceLimits = await customerRuntimeAllocation(server, recipeSlug); }
   catch (error) { return { status: "failed" as const, error: error instanceof Error ? error.message : "Invalid resource allocation" }; }
+  let sealedToken: string | undefined;
+  if (privateGame && requiresRentalToken(privateGame)) {
+    const record = await CommunityServer.findOne({_id:server._id,ownerType:"user",privateRuntime:privateGame}).select("+sealedToken").lean();
+    if (!record?.sealedToken) return {status:"failed" as const,error:"Save the private server token in My Servers before starting."};
+    sealedToken = record.sealedToken;
+  }
   return requestManagedHostRoom({
+    ...(sealedToken ? {sealedToken} : {}),
     communityServerId: String(server._id),
     gameSlug: recipeSlug,
     editionSlug: server.editionSlug || null,

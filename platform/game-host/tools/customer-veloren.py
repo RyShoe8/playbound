@@ -14,7 +14,7 @@ def settings(text,port):
     if not isinstance(text,str) or len(text.encode())>16384:raise ValueError('Invalid Veloren settings')
     value=json.loads(text)
     if not isinstance(value,dict) or set(value)!={'name','maxPlayers'} or not isinstance(value['name'],str) or not 1<=len(value['name'])<=100 or re.search(r'[\x00-\x1f\x7f]',value['name']):raise ValueError('Invalid Veloren setting')
-    if type(port) is not int or port!=14004 or type(value['maxPlayers']) is not int or not 2<=value['maxPlayers']<=64:raise ValueError('Invalid Veloren allocation')
+    if type(port) is not int or not 14004<=port<=14022 or port%2 or type(value['maxPlayers']) is not int or not 2<=value['maxPlayers']<=64:raise ValueError('Invalid Veloren allocation')
     return value
 
 
@@ -99,19 +99,20 @@ def write_ron(file,changes):
         if os.path.exists(temporary):os.unlink(temporary)
 
 
-def prepare(root,value):
+def prepare(root,value,port=14004):
+    settings(json.dumps(value),port)
     quote=lambda text:json.dumps(text,ensure_ascii=False)
     write_ron(root/'userdata/server/server_config/settings.ron',{
-        'gameserver_protocols':'[Tcp(address: "0.0.0.0:14004")]',
+        'gameserver_protocols':f'[Tcp(address: "0.0.0.0:{port}")]',
         'query_address':'None','auth_server_address':'Some("https://auth.veloren.net")',
         'max_players':str(value['maxPlayers']),'server_name':quote(value['name'])})
     write_ron(root/'userdata/server-cli/settings.ron',{
-        'web_address':'"127.0.0.1:14005"','shutdown_signals':'[SIGTERM]',
+        'web_address':f'"127.0.0.1:{port+1}"','shutdown_signals':'[SIGTERM]',
         'update_shutdown_grace_period_secs':'0','web_chat_secret':'None','ui_api_secret':'None'})
 
 
 if __name__=='__main__':
     if not 40000<=os.getuid()<=40255 or not Path('/game-data/veloren-server-cli').is_file():raise SystemExit('Reserved runtime namespace required')
-    value=settings(Path('/server/server.cfg').read_text(),14004)
-    prepare(Path('/server'),value)
+    value=json.loads(Path('/server/server.cfg').read_text())
+    prepare(Path('/server'),value,value.pop('port',14004))
     os.execv('/game-data/veloren-server-cli',['/game-data/veloren-server-cli'])

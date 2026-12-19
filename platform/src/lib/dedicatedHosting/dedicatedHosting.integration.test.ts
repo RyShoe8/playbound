@@ -234,7 +234,7 @@ describe("PlayBound Dedicated Basic slot pool", () => {
 });
 
 describe("private customer provisioning", () => {
-  it.each(["factorio", "terraria", "xonotic", "counter-strike-2", "team-fortress-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress"])("keeps %s isolated after a stop and a new start", async game => {
+  it.each(["factorio", "terraria", "xonotic", "counter-strike-2", "team-fortress-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress", "hypersomnia", "unvanquished", "red-eclipse", "sonic-robo-blast-2-kart", "triplea", "veloren", "dont-starve-together", "unturned"])("keeps %s isolated after a stop and a new start", async game => {
     const profileKey = game === "open-fortress" ? "team-fortress-2:open-fortress" : game === "rimworld-together" ? "rimworld:rimworld-together" : game + ":base";
     const tier = await getTier();
     if (!tier.games.some(g => g.profileKey === profileKey)) {
@@ -242,7 +242,18 @@ describe("private customer provisioning", () => {
         ...tier.games[0], profileKey, enabled: true, newServerCreationEnabled: true, existingServerStartEnabled: true,
       }] });
     }
-    const id = await make(profileKey, 6);
+    const token = ["unturned","dont-starve-together"].includes(game) ? "f".repeat(32) : undefined;
+    if (token) expect(await createServer(userId,{profileKey,slots:6,name:"Missing"})).toHaveProperty("error");
+    const created = await createServer(userId,{profileKey,slots:6,name:"Private",token});
+    if ("error" in created) throw new Error(created.error);
+    expect(created.server).not.toHaveProperty("sealedToken");
+    const id = String(created.server._id);
+    if (token) {
+      const { replaceRentalToken } = await import("./servers");
+      expect(await replaceRentalToken(userId,id,"")).toHaveProperty("error");
+      expect(await replaceRentalToken(userId,id,"e".repeat(32))).toMatchObject({ok:true});
+      expect(await CommunityServer.findById(id).lean()).not.toHaveProperty("sealedToken");
+    }
     expect((await CommunityServer.findById(id).lean())?.privateRuntime).toBe(game);
     for (let run = 0; run < 2; run++) {
       const result = await startServer(userId,id);
@@ -250,6 +261,10 @@ describe("private customer provisioning", () => {
       expect(requestManagedHostRoom).toHaveBeenLastCalledWith(expect.objectContaining({
         communityServerId:id, customerOwned:true, identityProfile:game+"-unix-v1", settings:expect.objectContaining({maxPlayers:6}),
       }));
+      if (token) {
+        expect(requestManagedHostRoom).toHaveBeenLastCalledWith(expect.objectContaining({sealedToken:expect.any(String)}));
+        expect(JSON.stringify(vi.mocked(requestManagedHostRoom).mock.lastCall)).not.toContain(token);
+      }
       expect(await used()).toBe(6);
       await stopServer(userId,id);
       expect(await used()).toBe(0);

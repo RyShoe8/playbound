@@ -1,4 +1,5 @@
 "use client";
+import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -357,7 +358,10 @@ function CreateServer({
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState("public");
   const size = sizes.includes(slots) ? slots : sizes[0];
-  const body = { profileKey, slots: size, name, description, visibility };
+  const [token, setToken] = useState("");
+  const needsToken = Boolean(serverTokenName(game?.gameSlug ?? ""));
+  const missingToken = needsToken && !token.trim();
+  const body = { profileKey, slots: size, name, description, visibility, ...(needsToken ? {token} : {}) };
 
   if (!games.length) return <p className="text-sm text-muted-foreground">No games are available for new servers right now.</p>;
 
@@ -366,13 +370,13 @@ function CreateServer({
       <h2 className="text-lg font-semibold">Create a server</h2>
       <label className="block text-sm">
         Game
-        <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={game?.gameSlug || ""} onChange={(e) => setProfileKey(games.find((g) => g.gameSlug === e.target.value)?.profileKey || "")}>
+        <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={game?.gameSlug || ""} onChange={(e) => { setToken(""); setProfileKey(games.find((g) => g.gameSlug === e.target.value)?.profileKey || ""); }}>
           {gameGroups.map(([slug, title]) => <option key={slug} value={slug}>{title}</option>)}
         </select>
       </label>
       {editionsForGame.length > 1 ? <label className="block text-sm">
         Edition
-        <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={profileKey} onChange={(e) => setProfileKey(e.target.value)}>
+        <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={profileKey} onChange={(e) => {setToken(""); setProfileKey(e.target.value);}}>
           {editionsForGame.map((g) => <option key={g.profileKey} value={g.profileKey}>
             {hostingEditionName(g)}
           </option>)}
@@ -401,14 +405,15 @@ function CreateServer({
           <option value="private">Hidden — no public page (not password protected)</option>
         </select>
       </label>
+      {needsToken && <ServerTokenField slug={game!.gameSlug} value={token} onChange={setToken} />}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary" onClick={() => onCreate(body, false)}>
+        <button disabled={missingToken} type="button" className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-secondary" onClick={() => onCreate(body, false)}>
           Save Setup
         </button>
         <button
           type="button"
           className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-          disabled={!size || size > free}
+          disabled={missingToken || !size || size > free}
           title={size && size > free ? `Needs ${size} free slots` : undefined}
           onClick={() => onCreate(body, true)}
         >

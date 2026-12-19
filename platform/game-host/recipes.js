@@ -1086,9 +1086,10 @@ export const recipes = {
     cwd: () => path.join(GAMES_ROOT, "sonic-robo-blast-2-kart"),
     startupReadyTimeoutMs: 45_000,
     prepareSpawn: async (_port, ctx) => {
+      if (ctx.identityProfile === "sonic-robo-blast-2-kart-unix-v1") return;
       fs.mkdirSync(srb2kartHome(ctx), { recursive: true, mode: 0o700 });
     },
-    args: (port, ctx) => [
+    args: (port, ctx) => ctx.identityProfile === "sonic-robo-blast-2-kart-unix-v1" ? [] : [
       "-dedicated",
       "-port", String(port),
       "-home", srb2kartHome(ctx),
@@ -1795,17 +1796,7 @@ export const recipes = {
     },
   },
   veloren: {
-    portStart: 14004,
-    /*
-     * One port, not a range.
-     *
-     * veloren-server-cli takes its address from its own settings file and has
-     * no port argument, so scanning a range was theatre: the agent would move
-     * to 14005, the server would bind 14004 anyway, and the room would fail
-     * with a timeout that named a port nothing had ever tried to open. Failing
-     * to find a free port says what actually happened.
-     */
-    portEnd: 14004,
+    portStart: 14004, portEnd: 14023, portStride: 2, portSpan: 2, // private rooms reserve the adjacent loopback API port
     protocol: "both",
     shutdownCommand: "shutdown immediate\n",
     shutdownGraceMs: 20_000,

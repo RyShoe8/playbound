@@ -1,6 +1,6 @@
 from pathlib import Path
 import os,stat,hashlib,json,sys
-families = ('openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell')
+families = ('sonic-robo-blast-2-kart','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell')
 def inventory(base,game):
     root=base/game
     if root.is_symlink() or not root.is_dir():

@@ -40,6 +40,7 @@ const CommunityServerSchema = new Schema({
    * display name.
    */
   // Persist the selected runtime for new rooms. Existing worlds need a separate migration.
+  sealedToken: { type: String, select: false },
   privateRuntime: { type: String, enum: Object.values(privateRuntimes), immutable: true },
   ownerType: { type: String, enum: ["community", "user"], default: "community", index: true },
   ownerId: { type: Schema.Types.ObjectId, ref: "User", default: null, index: true },

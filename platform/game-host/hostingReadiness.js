@@ -50,9 +50,9 @@ const RESTORE_ACCEPTED = Object.freeze({
 });
 
 // Private masters do not have anonymous installation update handlers.
-export const MANUAL_IDENTITY_MASTERS=Object.freeze(["arma-cold-war-assault-remastered","star-wars-jedi-knight-ii","openspades","unreal-tournament"]);
+export const MANUAL_IDENTITY_MASTERS=Object.freeze(["arma-cold-war-assault-remastered","star-wars-jedi-knight-ii","openspades","unreal-tournament","sonic-robo-blast-2-kart"]);
 export function hostingReadiness(key) {
-  if (["openspades", "unreal-tournament", "fistful-of-frags", "no-more-room-in-hell"].includes(key)) return {
+  if (["sonic-robo-blast-2-kart", "openspades", "unreal-tournament", "fistful-of-frags", "no-more-room-in-hell"].includes(key)) return {
     identityProfile:key+"-unix-v1", isolation:"operator_rollout",
     reason:"Requires a pinned Rogly installation and per-room Unix identity. Customer gameplay has not been live-tested.",
     executableContentEnabled:false, contentReason:"Only operator-enrolled game files may execute."

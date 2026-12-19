@@ -13,6 +13,7 @@ SOURCE_EMPTY_DIRS = {'counter-strike-source':('cstrike/cfg','cstrike/logs'), 'te
 ROOT = Path('/usr/local/libexec/playbound-isolated-xonotic-data-086')
 CACHE_ROOT = Path('/var/lib/playbound-customer-runtime/asset-verification-cache')
 ROOM_PINS = {
+    "sonic-robo-blast-2-kart": "f5909527090687d8498e21a7f4b58af898c304b0ec211b034cd9344d5e0099eb",
     "openspades": "da1d526035480d0c8681dd62fc25b56e63df15300d7ffec0c478a51f3e76a5d8",
     "unreal-tournament": "5f6c2c7c8f9da40a3a7eb9aeaf862c68458320844f59c6be9ad69e143630ae1c",
     "fistful-of-frags": "564a9b9f102b61f8a36ba2bb74a0e7a2bfab41dfe4e62d1053ab315b16248a7e",

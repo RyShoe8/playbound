@@ -63,7 +63,7 @@ AUXILIARY_PROFILES = {
     # Permit only an OS-assigned UDP socket; no caller-selected extra listener.
     'arma-cold-war-assault-remastered': (1985,2005,1,((None,socket.IPPROTO_UDP),)),
     'trackmania': (23520,23538,2,((1,socket.IPPROTO_TCP),)),
-    'veloren': (14004,14004,1,((1,socket.IPPROTO_TCP),)),
+    'veloren': (14004,14022,2,((1,socket.IPPROTO_TCP),)),
     'barotrauma': (27220,27238,2,((1,socket.IPPROTO_UDP),)),
     'core-keeper': (1300,1320,2,((1,socket.IPPROTO_UDP),)),
     'unturned': (27075,27099,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP))),

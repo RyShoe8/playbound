@@ -4,6 +4,7 @@ import { utMaps } from "./ut99.js";
 
 const source = createRequire(import.meta.url)("./sourceRooms.json");
 const profiles = {
+  "sonic-robo-blast-2-kart": {port:5029,end:5049,stride:1,maps:["default"],cap:16,binary:"srb2kart"},
   openspades: {port:32887, end:32905, stride:2, maps:["classicgen","random"], cap:32, binary:"lib/piqueserver/__main__.py"},
   "unreal-tournament": {port:27770, end:27788, stride:2, maps:utMaps, cap:16, binary:"System/ucc-bin"},
   ...Object.fromEntries(Object.entries(source).map(([key, spec]) => [key, {...spec, end:spec.port+9, stride:1}])),
@@ -35,7 +36,7 @@ function check(slug, port, ctx) {
 }
 
 export function managedRecipes(root) {
-  return Object.fromEntries(managedGames.map(slug => {
+  return Object.fromEntries(managedGames.filter(slug => slug !== "sonic-robo-blast-2-kart").map(slug => {
     const spec = profiles[slug];
     return [slug, {
       portStart:spec.port, portEnd:spec.end + Number(slug==="unreal-tournament"),

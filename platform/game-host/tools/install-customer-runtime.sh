@@ -83,11 +83,14 @@ printf '%s\n' \
 visudo -cf "$rule"
 install -o root -g root -m 440 "$rule" /etc/sudoers.d/playbound-customer-runtime
 # Existing game data is never migrated or re-permissioned here.
-for key in factorio terraria xonotic counter-strike-2 team-fortress-2 barotrauma necesse space-station-14 rimworld-together core-keeper open-fortress; do
+for key in factorio terraria xonotic counter-strike-2 team-fortress-2 barotrauma necesse space-station-14 rimworld-together core-keeper open-fortress red-eclipse triplea veloren unturned dont-starve-together srb2kart; do
   parent="/var/lib/playbound-host/$key-servers"
   if [ ! -e "$parent" ] && [ ! -L "$parent" ]; then
     install -d -o playbound -g playbound -m 700 "$parent"
   fi
+done
+for key in hypersomnia unvanquished; do
+  install -d -o playbound -g playbound -m 700 "/var/lib/playbound-host/$key"
 done
 for key in openspades unreal-tournament fistful-of-frags no-more-room-in-hell star-wars-jedi-knight-ii; do
   install -d -o playbound -g playbound -m 700 "/var/lib/playbound-host/$key-servers"

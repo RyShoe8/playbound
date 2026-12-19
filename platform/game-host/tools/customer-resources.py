@@ -14,6 +14,7 @@ import sys
 import time
 
 PROFILES = {
+    'sonic-robo-blast-2-kart': (1, 1024 ** 3, 128),
     'openspades': (1, 1024 ** 3, 128),
     'unreal-tournament': (1, 1024 ** 3, 128),
     'fistful-of-frags': (1, 1024 ** 3, 128),

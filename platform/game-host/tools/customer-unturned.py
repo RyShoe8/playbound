@@ -25,8 +25,15 @@ def settings(text, port):
     return value
 
 
-def prepare(root, value, port):
+def prepare(root, value, port, private_token=None):
     settings(json.dumps(value), port)
+    if private_token is not None:
+        if not re.fullmatch(r'[a-fA-F0-9]{20,64}',private_token):
+            raise ValueError('Invalid private server token')
+        destination = root/'gslt.txt'
+        with tempfile.NamedTemporaryFile(dir=destination.parent,delete=False) as tmp:
+            tmp.write(private_token.encode('ascii'))
+        os.replace(tmp.name,destination)
     descriptor = os.open(root/'gslt.txt', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(descriptor, 'rb') as source:
         info = os.fstat(source.fileno())
@@ -79,7 +86,7 @@ if __name__ == '__main__':
         raise SystemExit('Reserved runtime namespace required')
     payload = json.loads(Path('/server/server.cfg').read_text())
     value = settings(json.dumps(payload['configuration']), payload['port'])
-    prepare(Path('/server'), value, payload['port'])
+    prepare(Path('/server'), value, payload['port'], payload.get('privateToken'))
     command = arguments()
     os.chdir('/runtime')
     os.execv(command[0], command)

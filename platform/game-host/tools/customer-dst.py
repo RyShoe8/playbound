@@ -68,7 +68,7 @@ def merge(file, changes):
             os.unlink(temporary)
 
 
-def prepare(root, value, port):
+def prepare(root, value, port, private_token=None):
     settings(json.dumps(value), port)
     for relative in ('PlayBound', 'PlayBound/Cluster_1', 'PlayBound/Cluster_1/Master'):
         directory = root / relative
@@ -78,6 +78,13 @@ def prepare(root, value, port):
             raise ValueError('Unsafe private DST directory')
     cluster = root / 'PlayBound/Cluster_1'
     # The token stays in the private filesystem and never enters argv or logs.
+    if private_token is not None:
+        if not re.fullmatch(r'[!-~]{1,4096}',private_token):
+            raise ValueError('Invalid private server token')
+        destination = cluster/'cluster_token.txt'
+        with tempfile.NamedTemporaryFile(dir=destination.parent,delete=False) as tmp:
+            tmp.write(private_token.encode('ascii'))
+        os.replace(tmp.name,destination)
     token = private_read(cluster/'cluster_token.txt', 4096).strip()
     if not token or re.search(r'[\x00-\x20\x7f]', token):
         raise ValueError('Private Klei cluster token required')
@@ -108,7 +115,7 @@ if __name__ == '__main__':
         raise SystemExit('Reserved runtime namespace required')
     payload = json.loads(Path('/server/server.cfg').read_text())
     value = settings(json.dumps(payload['configuration']), payload['port'])
-    prepare(Path('/server'), value, payload['port'])
+    prepare(Path('/server'), value, payload['port'], payload.get('privateToken'))
     command = arguments(payload['port'], value['maxPlayers'])
     os.chdir('/game-data/bin64')
     os.execv(command[0], command)

@@ -21,8 +21,9 @@ LEGACY_ROOT = Path('/var/lib/playbound-host/customer-sandboxes')
 ENV = {'PATH': '/usr/bin:/usr/games', 'LANG': 'C.UTF-8'}
 PROFILE = 'teeworlds-unix-v1'
 GAME = 'teeworlds'
-MANAGED_ROOMS = ('openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell')
+MANAGED_ROOMS = ('sonic-robo-blast-2-kart','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell')
 NATIVE_GAMES = {
+    'sonic-robo-blast-2-kart': ('srb2kart-servers',5029,5049),
     'openspades': ('openspades-servers',32887,32905),
     'unreal-tournament': ('unreal-tournament-servers',27770,27788),
     'fistful-of-frags': ('fistful-of-frags-servers',27650,27659),
@@ -61,7 +62,7 @@ NATIVE_GAMES = {
     'space-station-14': ('space-station-14-servers',1212,1222),
     'triplea': ('triplea-servers',3303,3323),
     'necesse': ('necesse-servers',14160,14180),
-    'veloren': ('veloren-servers',14004,14004),
+    'veloren': ('veloren-servers',14004,14022),
     'barotrauma': ('barotrauma-servers',27220,27238),
     'morrowind': ('morrowind-servers',25565,25585),
     'bombsquad': ('bombsquad-servers',43210,43230),
@@ -147,6 +148,7 @@ def request(args):
         if GAME == 'barotrauma' and (port-27220)%2:raise ValueError('Invalid Barotrauma port pair')
         if GAME == 'deus-ex-goty-edition' and (port-7790)%3:raise ValueError('Invalid Deus Ex port triple')
         if GAME == 'assaultcube' and port % 2 != 1: raise ValueError('Invalid AssaultCube port pair')
+        if GAME == 'veloren' and port % 2: raise ValueError('Invalid Veloren port pair')
         if GAME == 'red-eclipse' and port % 2 != 1: raise ValueError('Invalid Red Eclipse port pair')
         if GAME == 'flightgear' and port % 2: raise ValueError('Invalid FlightGear port stride')
         if GAME == 'supertuxkart' and (port % 2 != 1 or port > 2777): raise ValueError('Invalid SuperTuxKart port pair')
@@ -219,7 +221,9 @@ def config_bytes(text, port):
             value=trusted_module('pb_barotrauma','playbound-customer-barotrauma').settings(text,port)
             return json.dumps({'configuration':value,'port':port}).encode()
         if GAME=='veloren':
-            return json.dumps(trusted_module('pb_veloren','playbound-customer-veloren').settings(text,port)).encode()
+            value = trusted_module('pb_veloren','playbound-customer-veloren').settings(text,port)
+            if port != 14004: value['port'] = port
+            return json.dumps(value).encode()
         if GAME=='necesse':
             if not isinstance(values,dict) or set(values)!={'maxPlayers'} or type(values['maxPlayers']) is not int or not 2<=values['maxPlayers']<=64:raise ValueError('Invalid Necesse settings')
             return text.encode()
@@ -857,12 +861,42 @@ def migration_network_profile(server_id, uid):
     return profile
 
 
+def decode_rental_token(envelope, server_id, game):
+    """Open only the sealed token for this game and customer room."""
+    import base64
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import padding
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    try:
+        if game not in ('unturned','dont-starve-together') or not isinstance(envelope,str) or len(envelope)>6500:
+            raise ValueError()
+        raw=base64.b64decode(envelope,validate=True)
+        key=serialization.load_pem_private_key(Path('/etc/playbound-network/rental-token.pem').read_bytes(),password=None)
+        label=(game+':'+server_id).encode()
+        aes=key.decrypt(raw[:384],padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=label))
+        token=AESGCM(aes).decrypt(raw[384:396],raw[396:],label).decode('ascii')
+        if not re.fullmatch(r'[a-fA-F0-9]{20,64}' if game=='unturned' else r'[!-~]{1,4096}',token):
+            raise ValueError()
+        return token
+    except Exception:
+        raise ValueError('Private server token unavailable. Save it again in My Servers.') from None
+
 def run_runtime(identities, resources, server_id, pid, identity, extra, text):
     port, cpu, memory = extra
+    # Opaque until the scope and caller have been authenticated.
+    sealed = None
+    if GAME in ('unturned','dont-starve-together'):
+        data = json.loads(text)
+        sealed = data.pop('sealedToken',None)
+        text = json.dumps(data)
     config = config_bytes(text, port)
     resources.verify_caller(pid, pwd.getpwnam('playbound').pw_uid)
     scope = verify_scope(resources, server_id, pid, identity, cpu, memory)
-    if GAME in MANAGED_ROOMS or GAME in ('star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic', 'counter-strike-2', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress'):
+    if sealed is not None:
+        payload = json.loads(config)
+        payload['privateToken'] = decode_rental_token(sealed,server_id,GAME)
+        config = json.dumps(payload).encode()
+    if GAME in MANAGED_ROOMS or GAME in ('star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic', 'counter-strike-2', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'hypersomnia', 'unvanquished', 'red-eclipse', 'triplea', 'veloren', 'dont-starve-together', 'unturned'):
         fresh=trusted_module('pb_fresh_cwr','playbound-customer-fresh-cwr')
         if fresh.fresh_candidate(server_id,legacy=LEGACY_ROOT):
             fresh.initialize(server_id,sys.modules[__name__],identities,GAME)
@@ -987,7 +1021,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             host_guard.install(account['uid'], self_udp=port if GAME in ('morrowind','arma-cold-war-assault-remastered') else None)
             guard_installed = True
             binder = trusted_module('pb_bind', 'playbound-customer-bind-policy')
-            bind_programs = binder.apply_current(port,stk_discovery=True) if GAME == 'supertuxkart' else binder.apply_current(port,flightgear_status=True) if GAME == 'flightgear' else binder.apply_current(port,assaultcube_query=True) if GAME == 'assaultcube' else binder.apply_current(port,auxiliary_profile=GAME) if GAME in MANAGED_ROOMS or GAME in ('veloren','barotrauma','dont-starve-together','team-fortress-2','trackmania','unturned','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','core-keeper','arma-cold-war-assault-remastered','red-eclipse') else binder.apply_current(port)
+            bind_programs = binder.apply_current(port,stk_discovery=True) if GAME == 'supertuxkart' else binder.apply_current(port,flightgear_status=True) if GAME == 'flightgear' else binder.apply_current(port,assaultcube_query=True) if GAME == 'assaultcube' else binder.apply_current(port,auxiliary_profile=GAME) if (GAME in MANAGED_ROOMS and GAME != 'sonic-robo-blast-2-kart') or GAME in ('veloren','barotrauma','dont-starve-together','team-fortress-2','trackmania','unturned','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','core-keeper','arma-cold-war-assault-remastered','red-eclipse') else binder.apply_current(port)
             dns_fd = os.memfd_create('pb-public-dns',os.MFD_CLOEXEC|os.MFD_ALLOW_SEALING)
             os.write(dns_fd,b'nameserver 1.1.1.1\nnameserver 1.0.0.1\noptions timeout:2 attempts:2\n')
             os.lseek(dns_fd,0,os.SEEK_SET)

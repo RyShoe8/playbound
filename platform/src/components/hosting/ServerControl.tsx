@@ -1,4 +1,5 @@
 "use client";
+import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 
 import Link from "next/link";
 import { pageHref } from "@/lib/designPreview";
@@ -97,6 +98,7 @@ export function ServerControl({ serverId }: { serverId: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState("Overview");
+  const [token, setToken] = useState("");
   const [fileDirty, setFileDirty] = useState(false);
   function chooseTab(next: string) {
     if (next !== tab && fileDirty && !window.confirm("Discard your unsaved file edits?")) return;
@@ -104,6 +106,7 @@ export function ServerControl({ serverId }: { serverId: string }) {
   }
   const [loadedAt, setLoadedAt] = useState(0);
   const operation = useRef(false);
+  useEffect(() => { setToken(""); }, [serverId]);
   const base = `/api/hosting/servers/${encodeURIComponent(serverId)}`;
 
   const load = useCallback(async () => {
@@ -233,6 +236,20 @@ export function ServerControl({ serverId }: { serverId: string }) {
         </div>
       </div>
 
+      {control.role === "owner" && serverTokenName(server.gameSlug) && (
+        <details className="rounded-xl border border-border p-3">
+          <summary className="cursor-pointer text-sm font-medium">Replace private server token</summary>
+          {running || control.status.status === "pending" ? <p className="mt-2 text-sm">Stop this server to change its token.</p> :
+            <div className="mt-3 space-y-3">
+              <ServerTokenField slug={server.gameSlug} value={token} onChange={setToken} />
+              <button type="button" disabled={busy || !token.trim()} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                onClick={() => void run(async () => {
+                  await api(base + "/token", {method:"POST", body:JSON.stringify({token})});
+                  setToken("");
+                }, "Token saved. Start the server to use it.")}>Save token</button>
+            </div>}
+        </details>
+      )}
       <div className="flex flex-wrap gap-2 border-b border-border" role="tablist" aria-label="Server management">
         {tabs.map((t) => (
           <button

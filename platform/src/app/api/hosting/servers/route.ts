@@ -11,6 +11,7 @@ export async function POST(req: Request) {
   if (!body) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   const result = await createServer(userId, {
     profileKey: String(body.profileKey || ""),
+    token: body.token,
     name: body.name,
     description: body.description,
     visibility: body.visibility,

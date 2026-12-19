@@ -182,6 +182,7 @@ export async function queryManagedHostOccupancy(communityServerId: string): Prom
 export type CustomerResourceLimits = { cpuMillis: number; memoryMiB: number };
 
 export async function requestManagedHostRoom(opts: {
+  sealedToken?: string;
   communityServerId: string;
   gameSlug: string;
   editionSlug?: string | null;

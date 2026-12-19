@@ -30,7 +30,7 @@
   "counter-strike-2": {"first":27030,"last":27040,"stride":1,"public":["udp"],"limits":{"udp":"source"}},
   "unvanquished": {"first":27965,"last":27975,"stride":1,"public":["udp"],"limits":{"udp":"quake"}},
   "battle-for-wesnoth": {"first":15000,"last":15020,"stride":1,"public":["tcp"],"limits":{"tcp":"connect"}},
-  "veloren": {"first":14004,"last":14004,"stride":1,"public":["tcp","udp"],"limits":{"tcp":"connect","udp":"initial"}},
+  "veloren": {"first":14004,"last":14023,"stride":2,"public":["tcp","udp"],"limits":{"tcp":"connect","udp":"initial"}},
   "freedoom": {"first":10666,"last":10686,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
   "space-station-14": {"first":1212,"last":1222,"stride":1,"public":["tcp","udp"],"limits":{"tcp":"connect","udp":"initial"}},
   "flightgear": {"first":5000,"last":5010,"stride":2,"public":["udp"],"limits":{"udp":"initial"}},

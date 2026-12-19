@@ -11,6 +11,7 @@ SOURCE = {
 }
 UT_MAPS = ('DM-Deck16][','DM-Agony','DM-Codex','DM-Conveyor','DM-Barricade','CTF-Face','CTF-Coret','CTF-Gauntlet','CTF-LavaGiant','CTF-November')
 LIMITS = {
+    'sonic-robo-blast-2-kart': (5029,5049,1,16),
     'openspades': (32887,32905,2,32),
     'unreal-tournament': (27770,27788,2,16),
     'fistful-of-frags': (27650,27659,1,20),
@@ -43,7 +44,7 @@ def encode(game, port, config):
         if config['gameMode'] not in ('ctf','tc'):
             raise ValueError('Invalid mode')
     else:
-        maps=UT_MAPS
+        maps=('default',) if game=='sonic-robo-blast-2-kart' else UT_MAPS
     if config['map'] not in maps:
         raise ValueError('Unknown map')
     return json.dumps([game,port,config]).encode()
@@ -58,6 +59,9 @@ def launch(game,port,c,root,work):
     encode(game,port,c)
     name,level,slots=c['name'],c['map'],c['maxPlayers']
     env={'LANG':'C.UTF-8','PATH':'/usr/bin:/bin','HOME':'/server'}
+    if game=='sonic-robo-blast-2-kart':
+        return root,[str(root/'srb2kart'),'-dedicated','-port',str(port),'-home','/server',
+                     '+servername',name,'+maxplayers',str(slots),'+advertise','0'],env
     if game=='openspades':
         maps=work/'maps'
         maps.mkdir(mode=0o700)
