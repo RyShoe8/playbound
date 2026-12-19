@@ -74,12 +74,13 @@ export default async function GameHostingPage({ params }: Props) {
   const marketing = await loadHostingMarketing();
   const connect = marketing.connectGames.find((g) => g.slug === gameSlug) || null;
   const boost = marketing.boost;
-  const partyAvailable = marketing.partyGames.some(g => g.slug === gameSlug);
+  const canyon = gameSlug === "renegade-x";
+  const partyAvailable = !canyon && marketing.partyGames.some(g => g.slug === gameSlug);
   const related = others.slice(0, 5);
   const art = await hostingGameArt([gameSlug, ...related.map((g) => g.gameSlug)]);
   const heroArt = art[gameSlug];
   const ways = [
-    { icon: Server, title: "Always-on server", text: `A ${game.title} server that runs all week on your slots, with backups, settings and admin tools.` },
+    { icon: Server, title: "Always-on server", text: canyon ? "Host a match on CNC-Canyon. Start or stop the room from My Servers and share its address with your players." : `A ${game.title} server that runs all week on your slots, with backups, settings and admin tools.` },
     ...(partyAvailable ? [{ icon: Users, title: "Party server", text: `Start a ${game.title} party on your spare slots. It runs while you play and hands the slots back when you're done.` }] : []),
     ...(partyAvailable && boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} slots to any ${game.title} party you join, even when every slot is busy.` }] : []),
   ];
@@ -100,7 +101,9 @@ export default async function GameHostingPage({ params }: Props) {
           {game.gameSlug === "unfortunate-spacemen" && (
             <p className="text-sm">Each server needs a unique <a className="underline" href="https://steamcommunity.com/dev/managegameservers" target="_blank" rel="noopener noreferrer">Steam game server login token</a>. Use app ID 408900 and enter the token in My Servers during setup.</p>
           )}
-          {catalog?.tagline ? <p className="text-sm text-muted-foreground">{catalog.tagline}</p> : null}
+          {canyon ? (
+            <p className="text-sm font-medium">Base game only. Host CNC-Canyon for {sizes[0]} to {sizes.at(-1)} players in US Central. Use direct IP to join. Custom maps, mods and remote console commands are unavailable.</p>
+          ) : catalog?.tagline ? <p className="text-sm text-muted-foreground">{catalog.tagline}</p> : null}
           {connect ? (
             <p className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">
               <Network className="size-3.5" aria-hidden /> {connect.origin === "lan" ? "LAN-only game" : "Couch co-op game"} · online with PlayBound Connect
@@ -156,7 +159,7 @@ export default async function GameHostingPage({ params }: Props) {
             {profile?.maps ? (
               <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Change maps{profile.maps.rotation ? " and set a rotation" : ""} while people play</li>
             ) : null}
-            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Listed in PlayBound Multiplayer with one-click join</li>
+            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> {canyon ? "Invite friends using your server IP and port" : "Listed in PlayBound Multiplayer with one-click join"}</li>
             <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Up to 3 admins on your plan</li>
           </ul>
         </div>
