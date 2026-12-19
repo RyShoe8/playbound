@@ -50,7 +50,7 @@ const RESTORE_ACCEPTED = Object.freeze({
 });
 
 // Private masters do not have anonymous installation update handlers.
-export const MANUAL_IDENTITY_MASTERS=Object.freeze(["alien-swarm-reactive-drop","tf2-classified","ddnet","openrct2","ark-survival-ascended","enshrouded","arma-cold-war-assault-remastered","star-wars-jedi-knight-ii","openspades","unreal-tournament","sonic-robo-blast-2-kart"]);
+export const MANUAL_IDENTITY_MASTERS=Object.freeze(["arma-3","alien-swarm-reactive-drop","tf2-classified","ddnet","openrct2","ark-survival-ascended","enshrouded","arma-cold-war-assault-remastered","star-wars-jedi-knight-ii","openspades","unreal-tournament","sonic-robo-blast-2-kart"]);
 export function hostingReadiness(key) {
   if (["rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"].includes(key)) return {
     identityProfile:key+"-unix-v1", isolation:"operator_rollout",
@@ -66,6 +66,11 @@ export function hostingReadiness(key) {
     identityProfile:key+"-unix-v1", isolation:"operator_rollout",
     reason:"Jedi Outcast and JK2MV use the shared pinned Rogly master. Private restart, RCON and public UDP status verified. Enroll each node with the read-only JK2 runtime. Customer gameplay has not been live-tested.",
     executableContentEnabled:false, contentReason:"Only the verified Outcast and JK2MV master is permitted."
+  };
+  if (key === "arma-3") return {
+    identityProfile: "arma-3-unix-v1", isolation: "operator_rollout",
+    reason: "Base server with a private Unix identity, signed addons and built-in missions. Offline configuration checks only. Live startup and recovery remain unverified.",
+    executableContentEnabled: false, contentReason: "Custom Workshop content is disabled.",
   };
   if (key === "arma-cold-war-assault-remastered") return {
     identityProfile: `${key}-unix-v1`, isolation: "operator_rollout",

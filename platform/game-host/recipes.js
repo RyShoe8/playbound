@@ -252,7 +252,7 @@ const RECIPE_SETTING_TYPES = {
   "alien-swarm-reactive-drop": { map: "string", maxPlayers: "number", mp_timelimit: "number" },
   ddnet: {map:"string", maxPlayers:"number"}, openrct2:{maxPlayers:"number"},
   openspades: { map: "string", gameMode: "string", maxPlayers: "number" },
-  "arma-3": { maxPlayers: "number", password: "string" },
+  "arma-3": { maxPlayers: "number", password: "string", mission: "string" },
   "arma-cold-war-assault-remastered": { maxPlayers: "number", mission: "string", difficulty: "string", password: "string", voiceOverNet: "boolean", votePercent: "number", voteMissionPlayers: "number" },
   "battlefield-1942-anthology": { map: "string", gameMode: "string", botSkill: "number" },
   "counter-strike-2": { maxPlayers: "number" },
@@ -2116,7 +2116,7 @@ Object.assign(recipes, privateRecipes);
 if (process.env.PLAYBOUND_UT99_STAGING === "1") recipes["unreal-tournament"] = tournamentRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_OPENSPADES_STAGING === "1") recipes.openspades = openSpadesRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_SOURCE_STAGING === "1") Object.assign(recipes, sourceRecipes(GAMES_ROOT));
-if (process.env.PLAYBOUND_ARMA3_STAGING === "1") {
+{
   recipes["arma-3"] = createArma3Recipe({ gamesRoot: GAMES_ROOT, homeRoot: HOST_HOME, playerLimit: managedPlayerLimit });
 }
 

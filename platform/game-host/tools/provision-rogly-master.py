@@ -40,8 +40,19 @@ def fetch_catalog(digest):
 def provision(catalog,name,verify_only):
     if not re.fullmatch(r"playbound-isolated-[a-z0-9-]+",name):
         raise ValueError("Invalid runtime name")
-    item=catalog["isolated"][name]
-    if not re.fullmatch(r"artifacts/server-masters/v1/isolated/"+name+r"/[a-f0-9]{64}/linux\.tar\.zst",item["key"]):
+    if name == "playbound-isolated-arma-3-data-v1":
+        # The private volume and the host cache share one immutable publisher
+        # object. Permit only this reviewed inventory, never arbitrary portable media.
+        item=catalog["portableInventory"]["portable-arma-3"]
+        pin="2a0397af2d343badf97940a2b1ba11ef8dcd53bfb76692b1ce58bf832d18b7ae"
+        if (item["key"] != "artifacts/server-masters/v1/portable/portable-arma-3/"+pin+"/linux.tar.zst"
+                or item["sha256"] != "74476e115304490df2dc6f9afa09c216ed283484b471bde34d4f47b2295f8a47"
+                or item["bytes"] != 2785164305 or item["files"]["profile.json"] != [0o444,135485,pin]
+                or item["files"]["arma3server_x64"][0] != 0o555 or "steamFiles" in item):
+            raise ValueError("Unexpected Arma 3 server master")
+    else:
+        item=catalog["isolated"][name]
+    if name != "playbound-isolated-arma-3-data-v1" and not re.fullmatch(r"artifacts/server-masters/v1/isolated/"+name+r"/[a-f0-9]{64}/linux\.tar\.zst",item["key"]):
         raise ValueError("Invalid runtime object")
     for rel,(mode,size,digest) in item["files"].items():
         if rel!="." and (Path(rel).is_absolute() or ".." in Path(rel).parts or str(Path(rel))!=rel):

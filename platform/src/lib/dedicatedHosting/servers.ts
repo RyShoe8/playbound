@@ -25,7 +25,7 @@ import { authorizeServer, recordActivity } from "./access";
 import { applyLiveState } from "./liveControl";
 import { validPark } from "./park";
 import { allowedSlotSizes, getTier, OPENRA_HOSTED_EDITIONS, slotCapEnforced, tierGame, type HostingTier } from "./tier";
-import { getHostableGame } from "@/lib/gameHost/catalog";
+import { DEDICATED_ONLY_GAMES, getHostableGame } from "@/lib/gameHost/catalog";
 import { isPendingDedicatedProfile } from "./pendingGames";
 import { customerRuntimeAllocation } from "./runtimeAllocation";
 
@@ -101,7 +101,7 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
     return {
       profileKey: g.profileKey,
       gameSlug: slug,
-      gameTitle: gameNames.get(slug) || getHostableGame(slug)?.title || slug.replace(/-/g, " "),
+      gameTitle: gameNames.get(slug) || getHostableGame(slug)?.title || DEDICATED_ONLY_GAMES[slug]?.title || slug.replace(/-/g, " "),
       editionTitle: editionNames.get(`${slug}:${profile?.editionSlug ?? edition}`) || (edition === "base" ? null : edition?.replace(/-/g, " ")),
       editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition),
       capEnforced: slotCapEnforced(profileRecipeSlug({ gameSlug: slug, editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition), recipeSlug: profile?.recipeSlug })),
@@ -311,6 +311,11 @@ export async function launchRoom(server: {
   }
   const profile = await CommunityServerProfile.findOne({ key: server.profileKey }).select({ recipeSlug: 1 }).lean();
   const recipeSlug = profileRecipeSlug({ gameSlug: server.gameSlug, editionSlug: server.editionSlug, recipeSlug: profile?.recipeSlug });
+  if ((server.gameSlug === "arma-3" || recipeSlug === "arma-3") &&
+      (recipeSlug !== "arma-3" || server.gameSlug !== "arma-3" || server.profileKey !== "arma-3:base" ||
+       server.mod || (server.editionSlug && !["base", "official"].includes(server.editionSlug)))) {
+    return { status: "failed" as const, error: "Only the base Arma 3 server is supported." };
+  }
   const privateGame = server.privateRuntime;
   const expectedRuntime = privateRuntimeFor(server.profileKey);
   if (recipeSlug === "aneurism-iv" && privateGame !== recipeSlug) return {status:"failed" as const,error:"Private ANEURISM room identity required."};
@@ -349,7 +354,7 @@ export async function launchRoom(server: {
     customerOwned: true,
     // ANEURISM uses the Steam namespace supervisor with its own UID per room.
     ...(privateGame && expectedRuntime && expectedRuntime !== "aneurism-iv" ? { identityProfile: `${expectedRuntime}-unix-v1` as const } : {}),
-    ...(recipeSlug === "tf2-classified" || recipeSlug === "alien-swarm-reactive-drop" || recipeSlug === "ddnet" || recipeSlug === "openrct2" ? {identityProfile: `${recipeSlug}-unix-v1` as const} : {}),
+    ...(recipeSlug === "arma-3" || recipeSlug === "tf2-classified" || recipeSlug === "alien-swarm-reactive-drop" || recipeSlug === "ddnet" || recipeSlug === "openrct2" ? {identityProfile: `${recipeSlug}-unix-v1` as const} : {}),
     ...(recipeSlug === "openspades" ? { identityProfile: "openspades-unix-v1" as const } : {}),
     ...(recipeSlug === "unreal-tournament" ? { identityProfile: "unreal-tournament-unix-v1" as const } : {}),
     ...(recipeSlug === "fistful-of-frags" ? { identityProfile: "fistful-of-frags-unix-v1" as const } : {}),

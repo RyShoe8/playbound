@@ -14,6 +14,10 @@ class Leases(unittest.TestCase):
             self.assertIsInstance(m.ports(slug,s['first']),set)
         self.assertRaises(ValueError,m.ports,'unknown',22)
         self.assertRaises(ValueError,m.ports,'openspades',True)
+    def test_arma3_room_boundaries(self):
+        for base in (2402,2408,2414,2420):
+            self.assertEqual(m.ports("arma-3",base),{("udp",base+i) for i in range(5)})
+            self.assertRaises(ValueError,m.ports,"arma-3",base+5)
     def test_console_not_public(self):
         self.assertEqual(m.ports('counter-strike-2',27030),{('udp',27030)})
         self.assertEqual(m.ports('openspades',32887),{('udp',32887)})

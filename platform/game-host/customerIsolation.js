@@ -40,6 +40,7 @@ function unlinkedAncestors(filename) {
 // The verified private installation is independent of the mutable
 // community depot. The root runtime still verifies the manifest before bind.
 const privateSource = new Map([
+  ["arma-3", "/usr/local/libexec/playbound-isolated-arma-3-data-v1/arma3server_x64"],
   ...Object.entries(worldRooms).map(([slug,spec]) => [slug, "/usr/local/libexec/playbound-isolated-"+slug+"-data-v1/"+spec.engine]),
   ["valheim", "/usr/local/libexec/playbound-isolated-valheim-data-v1/valheim_server.x86_64"],
   ["red-eclipse", "/usr/local/libexec/playbound-isolated-red-eclipse-data-v200/redeclipse_server_linux"],
@@ -53,7 +54,8 @@ export function privateSourceBinary(game, ctx) {
   return privateSource.get(game) ?? null;
 }
 
-const freshGameHomes = new Set([...managedGames, "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic", "team-fortress-2", "counter-strike-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress", "hypersomnia", "unvanquished", "red-eclipse", "sonic-robo-blast-2-kart", "triplea", "veloren", "dont-starve-together", "unturned"]);
+import { privateArmaSettings } from "./arma3.js";
+const freshGameHomes = new Set([...managedGames, "arma-3", "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic", "team-fortress-2", "counter-strike-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress", "hypersomnia", "unvanquished", "red-eclipse", "sonic-robo-blast-2-kart", "triplea", "veloren", "dont-starve-together", "unturned"]);
 
 function freshIdentityCandidate(id, home, game = "re-volt-rvgl") {
   if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host") return false;
@@ -340,6 +342,14 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
       managed:true, customerOwned:true, editionSlug, mod},binary,args);
     return {profile:gameSlug+"-bwrap-v1", resourceLimits,identityProfile,
       identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(config)},
+      binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
+  }
+  if (gameSlug === "arma-3") {
+    if (binary !== privateSource.get("arma-3") || !Array.isArray(args) || args.length)
+      throw Error("Invalid Arma 3 executable or arguments");
+    const values = privateArmaSettings(startupPort, {identityProfile, settings, name: serverName, editionSlug, mod});
+    return {profile:"arma-3-bwrap-v1", resourceLimits, identityProfile,
+      identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(values)},
       binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
   if (gameSlug === "star-wars-jedi-knight-ii") {

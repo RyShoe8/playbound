@@ -1702,6 +1702,21 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
       { key: "timelimit", label: "Time limit (minutes)", feature: "timeLimit", type: "number", default: 20, min: 0, max: 120, apply: "live", backend: "rcon" },
     ],
   },
+  "arma-3": {
+    slug: "arma-3",
+    settings: [
+      { key: "mission", label: "Starting mission", feature: "map", type: "enum", default: "MP_COOP_m01.Stratis",
+        options: [
+          { value: "MP_COOP_m01.Stratis", label: "Co-op 01 · Stratis" },
+          { value: "MP_COOP_m02.Stratis", label: "Co-op 02 · Stratis" },
+          { value: "MP_COOP_m03.Altis", label: "Co-op 03 · Altis" },
+          { value: "MP_COOP_m04.Stratis", label: "Co-op 04 · Stratis" },
+          { value: "MP_Warlords_01.Altis", label: "Warlords 01 · Altis" },
+        ], apply: "restart", backend: "config-file", help: "Each mission has its own playable roles. Changing missions restarts the session." },
+      { key: "password", label: "Join password", feature: "password", type: "string", default: "", maxLength: 64, apply: "restart", backend: "config-file" },
+      { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number", default: 8, min: 2, max: 32, apply: "restart", backend: "config-file" },
+    ],
+  },
   "arma-cold-war-assault-remastered": {
     slug: "arma-cold-war-assault-remastered",
     settings: [
@@ -1958,6 +1973,8 @@ export function coerceSettingValues(
     if (setting.type === "string") {
       if (typeof raw !== "string") {
         rejected.push({ key, reason: "expected text" });
+      } else if (slug === "arma-3" && key === "password" && /["\\;{}\x00-\x1f\x7f]/.test(raw)) {
+        rejected.push({ key, reason: "Use a password without quotes, backslashes, semicolons, braces or control characters." });
       } else if (key==="allowedPlayers" && raw!=="" && raw!=="-" && !validPlayerList(raw,slug==="minecraft-bedrock")) {
         rejected.push({key,reason:"Enter unique gamertags or Java name:UUID pairs, separated by commas."});
       } else if (setting.maxLength !== undefined && raw.length > setting.maxLength) {

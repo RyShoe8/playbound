@@ -91,10 +91,15 @@ const enrolledProfiles = [
   "no-more-room-in-hell:base", "star-wars-jedi-knight-ii:base", "star-wars-jedi-knight-ii:jk2mv",
 ];
 
-function withEnrolledRooms(tier: HostingTier): HostingTier {
+export function withEnrolledRooms(tier: HostingTier): HostingTier {
   const additions = tier.key===BASIC_TIER_KEY ? enrolledProfiles : tier.key==="pro" ? ["project-zomboid:base"] : tier.key==="extreme" ? ["satisfactory:base","aneurism-iv:base"] : [];
   // Existing admin selections, including disabled profiles, take precedence.
-  const games=[...tier.games];
+  const eligibleArma = tier.key === "extreme" && tier.resourceClass?.key === "rooms_extreme" &&
+    tier.resourceClass.cpuPerUnit >= 2 && tier.resourceClass.memoryMbPerUnit >= 4096;
+  const games=tier.games.filter(g => !g.profileKey.startsWith("arma-3:") || (eligibleArma && g.profileKey === "arma-3:base"));
+  if (eligibleArma && !games.some(g=>g.profileKey==="arma-3:base")) {
+    games.push({profileKey:"arma-3:base",enabled:true,newServerCreationEnabled:true,existingServerStartEnabled:true,supportedRegions:["us-central"],allowedMods:[]});
+  }
   if(tier.resourceClass?.key==="rooms_extreme")for(const slug of ["rust","7-days-to-die","palworld","ark-survival-evolved","enshrouded"]){
     const profileKey=slug+":base";
     if(!games.some(g=>g.profileKey===profileKey))games.push({profileKey,enabled:true,newServerCreationEnabled:true,existingServerStartEnabled:true,supportedRegions:["us-central"],allowedMods:[]});

@@ -967,6 +967,9 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
   // internal purpose without creating a Party or entering byParty.
   const roomCtx = { identityProfile, editionSlug, mod, partyId: partyId || communityServerId, managed: Boolean(communityServerId), customerOwned: Boolean(customerOwned && communityServerId), testSpawn, name, settings, leaderUsername, saveKey };
   const pinnedBinary = privateSourceBinary(gameSlug, roomCtx);
+  if (gameSlug === "arma-3" && !pinnedBinary && (customerOwned || process.env.PLAYBOUND_ARMA3_STAGING !== "1")) {
+    return { error: "Arma 3 requires a private managed rental." };
+  }
   if (pinnedBinary) {
     const info = await fs.promises.lstat(pinnedBinary).catch(() => null);
     if (!info?.isFile() || info.uid !== 0 || info.nlink !== 1 || (info.mode & 0o7777) !== 0o555 ||

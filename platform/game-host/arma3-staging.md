@@ -1,6 +1,8 @@
-# Arma 3 party server validation
+# Arma 3 base rentals and separate Workshop staging
 
-Keep Arma 3 dedicated hosting pending in the catalog until live joins pass. The staging flag enables temporary party rooms only. Customer-owned hosting needs a separate isolation review.
+Extreme subscriptions in us-central can select the base server. Each room uses a private Unix identity, two CPU cores and 4096 MiB. The supervisor mounts the verified read-only Rogly package and writes a room-specific configuration. The five built-in templates have their own role limits. No persistent world or custom mission uploads are offered.
+
+Keep PLAYBOUND_ARMA3_STAGING off on production. It is only for party staging. The paid route requires a customer identity and rejects mod lists and conversion editions. The operator approved paid hosting. The [server license](https://store.steampowered.com/eula/107410_eula_0) contains commercial restrictions and no separate publisher permission was verified here. Offline checks cover configuration and isolation. The live checks below have not been performed.
 
 ## Staging setup
 

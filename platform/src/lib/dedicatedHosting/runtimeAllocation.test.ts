@@ -15,6 +15,11 @@ it("rounds slot blocks using the inventory envelope for every scoped engine", as
     expect(await customerRuntimeAllocation(server, game)).toEqual({ cpuMillis: 1500, memoryMiB: 3072 });
   }
 });
+it("requires a full private Arma 3 allocation even for a small room", async () => {
+  await expect(customerRuntimeAllocation(server, "arma-3")).rejects.toThrow(/Arma 3 needs/);
+  mocks.tier.mockResolvedValue({resourceClass:{key:"rooms_extreme",slotsPerUnit:8,cpuPerUnit:2,memoryMbPerUnit:8192,storageGbPerUnit:10}});
+  expect(await customerRuntimeAllocation({...server,allocatedSlots:2},"arma-3")).toEqual({cpuMillis:2000,memoryMiB:4096});
+});
 it("does not claim enforcement or fetch a subscription for other engines", async () => {
   expect(await customerRuntimeAllocation(server, "openra")).toBeUndefined();
   expect(mocks.find).not.toHaveBeenCalled();

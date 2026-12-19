@@ -5,11 +5,6 @@ import { catalogIntegrations } from "@/lib/integrations/overlay";
  * These are informational listings, never tier profiles or server choices. */
 export const PENDING_DEDICATED_GAMES = [
   {
-    gameSlug: "arma-3",
-    title: "Arma 3",
-    requirement: "Use a signed-in Steam account to download dedicated tool 233780. The server account does not need to own Arma 3. Matching mission files and mod keys are required.",
-  },
-  {
     gameSlug: "project-reality-bf2",
     title: "Project Reality: BF2",
     requirement: "Requires an approved Project Reality server license and the matching server files before staging.",
@@ -63,6 +58,7 @@ export function isPendingDedicatedGame(gameSlug: string): boolean {
 }
 
 export function isPendingDedicatedProfile(profileKey: string): boolean {
+  if (profileKey.startsWith("arma-3:")) return profileKey !== "arma-3:base";
   if (trialByProfile.has(profileKey)) return !enrolledRentalKeys.includes(profileKey);
   return isPendingDedicatedGame(profileKey.split(":", 1)[0]);
 }

@@ -39,6 +39,8 @@ ENGINES = {
 def sealed_engine_for(game):
     if game in ("rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded", 'valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','tf2-classified','alien-swarm-reactive-drop','ddnet','openrct2','fistful-of-frags','no-more-room-in-hell'):
         return None, '/usr/bin/python3'
+    if game == 'arma-3':
+        return None, '/game-data/arma3server_x64'
     if game == 'star-wars-jedi-knight-ii':
         return None, '/game-data/linux-amd64/jk2mvded'
     if game == 'arma-cold-war-assault-remastered':

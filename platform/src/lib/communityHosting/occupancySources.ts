@@ -7,6 +7,7 @@
  * query, so they are never rotated automatically.
  */
 export const QUERY_BY_GAME: Record<string, string> = {
+  "arma-3": "agent-local",
   "arma-cold-war-assault-remastered": "agent-local",
   "aneurism-iv": "agent-local",
   unturned: "agent-local",

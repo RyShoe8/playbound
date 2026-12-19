@@ -10,7 +10,7 @@ export function customerResourceLimits(game, input) {
       throw Error("Invalid dedicated world allocation");
     return { cpuMillis: 2000, memoryMiB };
   }
-  if (input === undefined && game === "valheim") return { cpuMillis: 2000, memoryMiB: 4096 };
+  if (input === undefined && ["valheim","arma-3"].includes(game)) return { cpuMillis: 2000, memoryMiB: 4096 };
   // Match the private CS2 runtime envelope in customer-resources.py.
   if (input === undefined && game === "counter-strike-2") return { cpuMillis: 2000, memoryMiB: 3072 };
   if (input === undefined) return { cpuMillis: ["luanti","0-ad"].includes(game) ? 2000 : 1000, memoryMiB: ["space-station-14","openra","openhv","earth-2140-trilogy"].includes(game) ? 4096 : ["luanti","0-ad","core-keeper","factorio","barotrauma","rimworld-together"].includes(game) ? 2048 : 1024 };

@@ -18,10 +18,16 @@ test("Arma 3 isolates rooms, caps slots and refuses absent CWR dependencies", t 
     fs.writeFileSync(path.join(folder, "fixture"), "");
   }
   fs.writeFileSync(recipe.binaries[0], "", { mode: 0o700 });
+  assert.throws(() => recipe.prepareSpawn(2402, ctx), /mission archive/);
+  fs.writeFileSync(path.join(root, "arma-3", "addons", "missions_f.pbo"), "fixture");
   recipe.prepareSpawn(2402, ctx);
   const config = recipe.args(2402, ctx).find(arg => arg.startsWith("-config=")).slice(8);
   assert.match(fs.readFileSync(config, "utf8"), /maxPlayers=8;/);
-  assert.equal(fs.statSync(config).mode & 0o777, 0o600);
+  assert.match(fs.readFileSync(config, "utf8"), /MP_COOP_m01.Stratis/);
+  assert.throws(() => recipe.prepareSpawn(2402, {...ctx, settings:{mission:"../other"}}), /Unsupported/);
+  recipe.prepareSpawn(2402, {...ctx, settings:{mission:"MP_COOP_m02.Stratis"}});
+  assert.match(fs.readFileSync(config, "utf8"), /MP_COOP_m02.Stratis/);
+  if (process.platform !== "win32") assert.equal(fs.statSync(config).mode & 0o777, 0o600);
   assert.equal(recipe.args(2402, ctx).join(" ").includes("private"), false);
   assert.throws(() => recipe.prepareSpawn(2402, { ...ctx, editionSlug: "cold-war-rearmed-iii" }));
   assert.throws(() => recipe.prepareSpawn(2402, { ...ctx, customerOwned: true }));
@@ -54,4 +60,23 @@ test("the Workshop preset is ordered and readiness requires a live query", async
     live.exitCode = 1;
     return { players: 0 };
   }), false);
+});
+
+test("private Arma 3 only hands typed mission settings to the Unix supervisor", async () => {
+  const {customerIsolationLaunch} = await import("./customerIsolation.js");
+  const plan = {
+    gameSlug:"arma-3", identityProfile:"arma-3-unix-v1", customerOwned:true,
+    communityServerId:"b9d3802dbaac2bf16eec0f63", home:"/var/lib/playbound-host",
+    binary:"/usr/local/libexec/playbound-isolated-arma-3-data-v1/arma3server_x64", args:[], startupPort:2408,
+    serverName:"Friday", settings:{maxPlayers:6, password:"private",mission:"MP_COOP_m03.Altis"},
+  };
+  const { privateSourceBinary } = await import("./customerIsolation.js");
+  assert.equal(privateSourceBinary("arma-3", {...plan, managed:true}), plan.binary);
+  assert.equal(privateSourceBinary("arma-3", {...plan, managed:false}), null);
+  const handoff = customerIsolationLaunch(plan);
+  assert.deepEqual(JSON.parse(handoff.identityRuntime.config), {name:"Friday",...plan.settings});
+  assert.equal(handoff.args.length,0);
+  for (const bad of [{args:["-mod=untrusted"]},{startupPort:2409},{editionSlug:"cold-war-rearmed-iii"},
+    {settings:{...plan.settings,maxPlayers:33}}, {settings:{...plan.settings,password:'";'}},
+    {binary:"/tmp/arma3server_x64"}]) assert.throws(()=>customerIsolationLaunch({...plan,...bad}));
 });

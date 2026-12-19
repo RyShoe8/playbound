@@ -37,7 +37,7 @@ for key,inv in catalog["steamDepotFiles"].items():
             print(f"Skipping invalid dedicated master {key}: {exc}")
             continue
     games[key]="steam"
-for key in ("star-wars-jedi-knight-ii","unreal-tournament","openspades","fistful-of-frags","no-more-room-in-hell","barotrauma","vintage-story","sonic-robo-blast-2-kart","soldier-of-fortune-platinum-edition","quake-ii-original",
+for key in ("arma-3","star-wars-jedi-knight-ii","unreal-tournament","openspades","fistful-of-frags","no-more-room-in-hell","barotrauma","vintage-story","sonic-robo-blast-2-kart","soldier-of-fortune-platinum-edition","quake-ii-original",
             "openra","factorio","combined-arms","crystallized-nexus","earth-2140-trilogy","openhv","romanovs-vengeance","tiberian-dawn-hd"):
     if "portable-"+key in catalog["portableInventory"]:
         games.setdefault(key,"portable")

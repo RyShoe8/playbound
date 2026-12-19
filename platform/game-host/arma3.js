@@ -7,6 +7,46 @@ import { randomUUID } from "node:crypto";
 // when a group requests the Workshop conversion.
 const cwrMods = ["450814997", "497660133", "497661914", "541888371", "583496184", "2316343124"];
 
+// Built-in multiplayer templates verified in Steam tool 233780's missions_f PBOs.
+const missions = new Map([
+  ["MP_COOP_m01.Stratis", "missions_f.pbo"],
+  ["MP_COOP_m02.Stratis", "missions_f.pbo"],
+  ["MP_COOP_m03.Altis", "missions_f_gamma.pbo"],
+  ["MP_COOP_m04.Stratis", "missions_f_beta.pbo"],
+  ["MP_Warlords_01.Altis", "missions_f_warlords.pbo"],
+]);
+
+export function privateArmaSettings(port, ctx) {
+  const s = ctx.settings || {};
+  if (ctx.identityProfile !== "arma-3-unix-v1" || ![2402,2408,2414,2420].includes(port) || mods(ctx).length)
+    throw Error("Unsupported private Arma 3 profile");
+  const mission = s.mission ?? "MP_COOP_m01.Stratis";
+  if (!missions.has(mission) || !Number.isInteger(s.maxPlayers) || s.maxPlayers < 2 || s.maxPlayers > 32)
+    throw Error("Invalid private Arma 3 mission or player count");
+  const name = ctx.name || "PlayBound";
+  const password = s.password ?? "";
+  quoted(name);
+  quoted(password);
+  if (/[;{}]/.test(name + password)) throw Error("Invalid private server setting");
+  return { name, password, mission, maxPlayers: s.maxPlayers };
+}
+
+function missionConfig(base, ctx) {
+  const requested = ctx.settings?.mission;
+  if (ctx.editionSlug === "cold-war-rearmed-iii") {
+    if (requested) throw Error("A reviewed Cold War Rearmed III mission is required");
+    return [];
+  }
+  const template = requested ?? "MP_COOP_m01.Stratis";
+  const archive = missions.get(template);
+  if (!archive) throw Error("Unsupported Arma 3 mission");
+  const file = path.join(base, "addons", archive);
+  if (!fs.lstatSync(file, {throwIfNoEntry:false})?.isFile() || fs.realpathSync(file) !== file) {
+    throw Error("Missing Arma 3 mission archive: " + archive);
+  }
+  return ['class Missions { class PlayBound { template=' + quoted(template) + '; difficulty="Regular"; }; };'];
+}
+
 function mods(ctx) {
   if (ctx.mod) throw new Error("Custom Arma 3 mod lists are not enabled");
   if (ctx.editionSlug === "cold-war-rearmed-iii") return cwrMods;
@@ -31,10 +71,10 @@ export function createArma3Recipe({ gamesRoot, homeRoot, playerLimit }) {
   }
   return {
     portStart: 2402, portEnd: 2425, portStride: 6, portSpan: 6, protocol: "udp",
-    binaries: [binary], cwd: () => base, startupReadyTimeoutMs: 120000,
-    spawnEnv: (_, ctx) => ({ HOME: room(ctx) }),
-    prepareSpawn(_, ctx) {
-      if (ctx.customerOwned) throw new Error("Arma 3 customer isolation has not been verified");
+    binaries: [binary], cwd: (_, ctx) => ctx?.customerOwned ? "/" : base, startupReadyTimeoutMs: 120000,
+    spawnEnv: (_, ctx) => ({ HOME: room(ctx), LD_LIBRARY_PATH: base }),
+    prepareSpawn(port, ctx) {
+      if (ctx.customerOwned) { privateArmaSettings(port, ctx); return; }
       const dir = room(ctx);
       fs.accessSync(binary, fs.constants.X_OK);
       for (const folder of ["addons", "keys", ...mods(ctx).map(id => "workshop/" + id + "/addons")]) {
@@ -49,6 +89,7 @@ export function createArma3Recipe({ gamesRoot, homeRoot, playerLimit }) {
         "password=" + quoted(ctx.settings?.password || "") + ";",
         "maxPlayers=" + Math.min(requested, cap) + ";",
         "verifySignatures=2;", "BattlEye=1;", "persistent=0;",
+        ...missionConfig(base, ctx),
       ].join("\n") + "\n";
       fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
       if (fs.realpathSync(dir) !== dir) throw new Error("Invalid Arma 3 profile directory");
@@ -57,6 +98,7 @@ export function createArma3Recipe({ gamesRoot, homeRoot, playerLimit }) {
       fs.renameSync(temp, path.join(dir, "server.cfg"));
     },
     args(port, ctx) {
+      if (ctx.customerOwned) { privateArmaSettings(port, ctx); return []; }
       const folders = mods(ctx).map(id => "workshop/" + id);
       return ["-port=" + port, "-config=" + path.join(room(ctx), "server.cfg"),
         "-profiles=" + room(ctx), "-name=server", ...(folders.length ? ["-mod=" + folders.join(";")] : [])];

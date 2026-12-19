@@ -71,6 +71,7 @@ AUXILIARY_PROFILES = {
     'alien-swarm-reactive-drop': (28480,28489,1,((1000,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     'fistful-of-frags': (27650,27659,1,((1000,socket.IPPROTO_UDP),)),
     'no-more-room-in-hell': (27660,27669,1,((1000,socket.IPPROTO_UDP),)),
+    'arma-3': (2402,2420,6,tuple((i,socket.IPPROTO_UDP) for i in range(1,5))),
     'red-eclipse': (28801,28839,2,((1,socket.IPPROTO_UDP),)),
     # Remastered's dedicated transport also creates a client peer with bind(0).
     # Permit only an OS-assigned UDP socket; no caller-selected extra listener.
