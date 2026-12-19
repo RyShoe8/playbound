@@ -34,7 +34,7 @@ export async function completeCheckoutSession(sessionId: string, event?: Stripe.
     if (!hold || hold.state === "released" ||
         (hold.checkoutSessionId && hold.checkoutSessionId !== session.id) ||
         String(hold.userId) !== session.client_reference_id ||
-        hold.tier !== "basic" || !hold.stripePriceId || !hold.monthlyPriceCents || !hold.currency) {
+        !["basic","pro","extreme"].includes(hold.tier) || !hold.stripePriceId || !hold.monthlyPriceCents || !hold.currency) {
       throw new Error("Paid Checkout does not match its capacity hold");
     }
     const subId = session.subscription as string;
@@ -42,7 +42,7 @@ export async function completeCheckoutSession(sessionId: string, event?: Stripe.
     if (existing) {
       const remote = await retrieveBillingSubscription(subId);
       if ((hold.checkoutSessionId && hold.checkoutSessionId !== session.id) ||
-          String(existing.userId) !== String(hold.userId) || existing.regionKey !== hold.regionKey ||
+          existing.tier !== hold.tier || String(existing.userId) !== String(hold.userId) || existing.regionKey !== hold.regionKey ||
           existing.source !== "stripe" || existing.stripeCustomerId !== session.customer ||
           String(remote.customer) !== session.customer || remote.metadata?.playbound_hold_id !== String(hold._id)) {
         throw new Error("Existing paid entitlement does not match Checkout");
@@ -80,11 +80,11 @@ export async function completeCheckoutSession(sessionId: string, event?: Stripe.
     }
     await DedicatedSubscription.init(); // Enforce unique Stripe subscription ID before granting access.
     const competing = await DedicatedSubscription.exists({
-        userId: hold.userId, tier: hold.tier, status: { $in: ["active", "past_due", "suspended"] },
+        userId: hold.userId, status: { $in: ["active", "past_due", "suspended"] },
     });
     if (competing) throw new Error("Account already has an active Dedicated entitlement");
     if (hold.expiresAt <= new Date()) {
-      const inventory = await regionalInventory(hold.regionKey);
+      const inventory = await regionalInventory(hold.regionKey,new Date(),hold.tier);
       if (inventory.availableSlots < hold.slots) throw new Error("Paid Checkout hold expired and capacity is unavailable");
     }
     await DedicatedSubscription.create({
@@ -182,7 +182,7 @@ export async function syncDedicatedStripeSubscription(subId: string, event?: Str
           $or: [{ slotsHeld: true }, { runtimeState: { $in: ["pending", "running"] } }],
         }).select({ allocatedSlots: 1, maxPlayerCount: 1 }).lean();
         const alreadyOccupied = Math.min(local.slotCapacity, rooms.reduce((sum, room) => sum + Math.max(room.allocatedSlots || 0, room.maxPlayerCount || 0, tier.minAllocation), 0));
-        const inventory = await regionalInventory(local.regionKey);
+        const inventory = await regionalInventory(local.regionKey,new Date(),local.tier);
         if (inventory.availableSlots < local.slotCapacity - alreadyOccupied) {
           throw new Error("Recovered payment cannot be reactivated until regional capacity is available");
         }

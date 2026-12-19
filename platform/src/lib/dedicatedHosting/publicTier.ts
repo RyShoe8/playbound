@@ -31,7 +31,7 @@ export async function loadPublicTier(key: HostingTierKey = "basic"): Promise<{ t
       allocationIncrement: 4,
       maxSlotsSold: 32,
       maxSavedServers: 10,
-      packages: BASIC_DEFAULTS.packages.map((p) => ({ ...p, currency: "usd", enabled: true, stripePriceId: null })),
+      packages: key !== "basic" ? [] : BASIC_DEFAULTS.packages.map((p) => ({ ...p, currency: "usd", enabled: true, stripePriceId: null })),
       games: BASIC_DEFAULTS.games.map((g) => ({
         ...g,
         enabled: true,

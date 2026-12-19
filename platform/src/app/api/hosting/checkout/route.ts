@@ -4,12 +4,13 @@ import { getFriendsUserId } from "@/lib/friendsAuth";
 import { prepareBasicCheckout } from "@/lib/dedicatedHosting/checkout";
 
 const checkoutSchema = z.object({
+  tier: z.enum(["basic","pro","extreme"]).optional(),
   regionKey: z.string().regex(/^[a-z0-9-]{2,40}$/),
   slots: z.number().int().min(1).max(512),
   checkoutKey: z.string().regex(/^[a-zA-Z0-9_-]{8,100}$/),
 });
 
-/** Paid Basic checkout opens only after the admin enables a complete Stripe-backed plan. */
+/** Paid hosting checkout opens only after the admin enables a complete Stripe-backed plan. */
 export async function POST(req: Request) {
   const origin = req.headers.get("origin");
   if (!origin || origin !== new URL(req.url).origin) {

@@ -1,3 +1,4 @@
+import { factoryReady } from "./customerRuntime.js";
 import net from "node:net";
 import fs from "node:fs";
 
@@ -51,6 +52,7 @@ export function createNetwork(rooms,send=requestNetwork,enabled=fs.existsSync("/
     },
     async open(room){
       if(!enabled)return;
+      if(room.gameSlug==="satisfactory" && !await factoryReady(room)) throw Error("Factory administrator login not confirmed");
       if(rooms.get(room.roomId)!==room)throw Error("Room stopped");
       ready.add(room.roomId);
       const reply=await sync();
@@ -70,7 +72,10 @@ export function createNetwork(rooms,send=requestNetwork,enabled=fs.existsSync("/
       setTimeout(retry,1500).unref();
     },
     recover(){
-      for(const room of rooms.values())ready.add(room.roomId);
+      for(const room of rooms.values()){
+        if(room.gameSlug==="satisfactory") void this.open(room).catch(()=>{});
+        else ready.add(room.roomId);
+      }
       void sync().catch(()=>{});
       if(enabled)setInterval(()=>void sync().catch(()=>{}),60000).unref();
     }

@@ -57,12 +57,20 @@ export function launchIdentityRuntime(id, pid, plan) {
 async function identityOperation(action, room, execute = runFile) {
   resourceScope(room.communityServerId, room.pid);
   if (!room.processIdentity || !supportsCustomerIdentityProfile(room.identityProfile)) throw new Error("Invalid identity operation");
-  const timeout = action === "stop" && room.identityProfile === "valheim-unix-v1" ? 40000 : action === "stop" ? (["core-keeper-unix-v1","re-volt-rvgl-unix-v1"].includes(room.identityProfile) ? 30000 : 12000) : 4000;
+  const worldStop = ["rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"].some(game => room.identityProfile === game+"-unix-v1");
+  const timeout = action === "stop" && worldStop ? 55000 : action === "stop" && room.identityProfile === "valheim-unix-v1" ? 40000 : action === "stop" ? (["core-keeper-unix-v1","re-volt-rvgl-unix-v1"].includes(room.identityProfile) ? 30000 : 12000) : 4000;
   const { stdout } = await execute("/usr/bin/sudo", ["-n", IDENTITY_HELPER, action, room.communityServerId, String(room.pid), room.processIdentity], { timeout, maxBuffer: 4096, env: { PATH: "/usr/bin:/bin", LANG: "C.UTF-8" } });
   return JSON.parse(stdout);
 }
 export async function stopIdentityRuntime(room, execute = runFile) {
   try { return (await identityOperation("stop", room, execute)).stopped === true; } catch { return false; }
+}
+export async function factoryReady(room) {
+  if (room.identityProfile !== "satisfactory-unix-v1") return false;
+  try {
+    const result = await identityOperation("status", room);
+    return result.running === true && result.factoryClaimed === true && result.socketBindPort === room.port;
+  } catch { return false; }
 }
 export async function identityRuntimeHealthy(room) {
   try {

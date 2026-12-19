@@ -12,7 +12,7 @@ export async function customerRuntimeAllocation(server: { dedicatedSubscriptionI
   if (!sub) throw new Error("Subscription not found for resource allocation");
   const tier = await getTier(sub.tier);
   if (!Number.isInteger(server.allocatedSlots) || server.allocatedSlots <= 0 || !Number.isFinite(tier.resourceClass.slotsPerUnit) || tier.resourceClass.slotsPerUnit <= 0) throw new Error("Invalid server resource allocation");
-  const envelope = unitEnvelope(tier, server.allocatedSlots);
+  const envelope = unitEnvelope(tier, tier.resourceClass.key?.startsWith('rooms_')?tier.resourceClass.slotsPerUnit:server.allocatedSlots);
   const cpuMillis = Math.ceil(envelope.cpuCores * 1000);
   const memoryMiB = Math.ceil(envelope.ramBytes / 1024 ** 2);
   if (!Number.isInteger(cpuMillis) || cpuMillis < 250 || cpuMillis > 6000 || !Number.isInteger(memoryMiB) || memoryMiB < 256 || memoryMiB > 8192) throw new Error("Server allocation exceeds supported limits: 0.25–6 CPU cores and 256–8192 MiB RAM");

@@ -1,0 +1,106 @@
+export function address(row) {
+  const host=String(row.host||"").trim().replace(/^\[|\]$/g,"").replace(/\.$/,"").toLowerCase();
+  return (host.includes(":")?"["+host+"]":host)+":"+Number(row.port);
+}
+
+// A provider ID or display name can cover several rooms. A join endpoint
+// identifies one room within a game, even when two directories report it.
+export function uniqueServers(rows) {
+  const seen=new Map();
+  for(const row of rows) {
+    const network=row.host && Number(row.port)>0 && row.gameType!=="steam-concurrent";
+    const key=network?(row.gameSlug||"")+"|"+address(row):Symbol();
+    const old=seen.get(key);
+    if(!old) {seen.set(key,row); continue;}
+    const prefer=row.sourceType==="playbound_hosted" || (old.sourceType!=="playbound_hosted" && row.players!=null && old.players==null);
+    const [main,other]=prefer?[row,old]:[old,row];
+    const merged={...main,protected:Boolean(row.protected||old.protected)};
+    for(const field of ["name","players","maxPlayers","map","gameType","location","mod","ping","pingMs"]) {
+      if(merged[field]==null || merged[field]==="") merged[field]=other[field];
+    }
+    seen.set(key,merged);
+  }
+  return [...seen.values()];
+}
+
+export function serverInfo(row) {
+  const endpoint=address(row);
+  return {endpoint,title:row.name?.trim()||endpoint,
+    occupancy:row.players==null?"Unknown":String(row.players)+(row.maxPlayers?"/"+row.maxPlayers:""),
+    map:row.map||"", mode:row.gameType||"",locked:!!row.protected};
+}
+
+// A fresh in-memory server per demo. No transport, storage or account access.
+export function createPanelDemo(id) {
+  const base="/api/hosting/servers/"+encodeURIComponent(id);
+  const now=()=>new Date().toISOString();
+  const server={id,gameSlug:"xonotic",gameTitle:"Xonotic",name:"Friday Night Arena",description:"Friends-only arena rotation",
+    editionSlug:null,visibility:"unlisted",slots:8,online:true,host:"arena.example.invalid",port:26000,onlineSince:now()};
+  let players=["Rook","Juniper","Sidewinder"].map((name,i)=>({id:String(i+1),name,pingMs:24+i*13,score:8-i}));
+  let bans=[],people=[{userId:"owner",username:"You",role:"owner"}],serial=10;
+  const activity=[];
+  const record=(action,detail="")=>activity.unshift({action,detail,actor:"You",actorKind:"user",at:now(),id:String(++serial)});
+  const maps={current:"stormkeep",mode:"live",rotation:["stormkeep","darkzone","finalrage"],canNext:true,canRotate:true,
+    options:["Stormkeep","Darkzone","Finalrage","Oilrig"].map(label=>({label,value:label.toLowerCase()}))};
+  const values={fraglimit:30,timelimit:15};
+  const control={role:"owner",maps:true,files:false,permissions:"start stop restart change_map configure kick_players ban_players create_backup restore_backup console read_logs manage_access".split(" ").map(k=>"server:"+k),
+    capabilities:{players:true,console:true,liveApply:true},
+    commands:[{id:"status",label:"Server status"},{id:"list",label:"List players"}],
+    definitions:Object.keys(values).map(key=>({key,type:"number",label:key==="fraglimit"?"Frag limit":"Minutes per round",min:1,max:100,step:1,apply:"live",default:values[key]})),values};
+  const backup=label=>({label,id:String(++serial),summary:"Game settings and map rotation",kind:"manual",at:now(),snapshot:structuredClone({values,maps,bans,people})});
+  let backups=[backup("Before map changes")];
+  let maintenance={enabled:false,daysUTC:[0,6],hourUTC:5,action:"restart"};
+  record("server_started");
+  return async (path,method="GET",body={})=>{
+    if(path!==base&&!path.startsWith(base+"/"))throw Error("Outside the demo server");
+    const route=path.slice(base.length);
+    const write=method!=="GET";
+    if(write)record(route==="/action"?(body.action==="stop"?"server_stopped":body.action==="restart"?"server_restarted":"server_started"):"server_updated",route.slice(1));
+    switch(route){
+      case "":
+        if(method==="PATCH")for(const key of ["name","visibility","description"])if(typeof body[key]==="string")server[key]=body[key];
+        server.players=players.length;
+        server.runtimeState=server.online?"running":"stopped";
+        control.status={status:server.runtimeState,host:server.host,port:server.port,players:server.players,maxPlayers:8,
+          networkAccess:server.online?"open":"closed",resources:server.online?{collectedAt:now(),cpuCores:0.42,rssBytes:394*1048576}:null};
+        return structuredClone({server,control});
+      case "/action":
+        server.online=body.action!=="stop";server.onlineSince=server.online?now():null;players=[];return {ok:true};
+      case "/players":
+        if(write)players=players.filter(p=>p.id!==body.playerId);
+        return {players};
+      case "/bans":
+        if(method==="POST"){
+          const p=players.find(p=>p.id===body.playerId);
+          bans.push({id:String(++serial),playerName:p?.name,playerId:body.playerId,createdAt:now()});
+          players=players.filter(row=>row.id!==body.playerId);
+        }
+        if(method==="DELETE")bans=bans.filter(b=>b.id!==body.banId);
+        return {bans};
+      case "/maps":
+        if(body.action==="rotation")maps.rotation=body.maps;
+        if(body.action==="change")maps.current=body.map;
+        if(body.action==="next")maps.rotation=[body.map,...maps.rotation.filter(m=>m!==body.map)];
+        return structuredClone({...maps,running:server.online});
+      case "/settings": Object.assign(values,body.settings);return {ok:true,applied:true};
+      case "/maintenance": if(write)maintenance={...maintenance,...body};return maintenance;
+      case "/access":
+        if(method==="POST")people.push({userId:String(++serial),username:body.username,role:body.role});
+        if(method==="DELETE")people=people.filter(p=>p.userId!==body.userId);
+        return {people};
+      case "/activity":return {activity:[...activity]};
+      case "/backups":
+        if(body.action==="create")backups=[backup(body.label||"Manual backup"),...backups].slice(0,3);
+        if(method==="DELETE")backups=backups.filter(b=>b.id!==body.backupId);
+        if(body.action==="restore"){
+          const snap=structuredClone(backups.find(b=>b.id===body.backupId).snapshot);
+          Object.assign(values,snap.values);Object.assign(maps,snap.maps);bans=snap.bans;people=snap.people;
+        }
+        return {backups:[...backups],retention:3};
+      case "/world-backups":return {supported:false,backups:[]};
+      case "/console":return {output:body.presetId==="list"?players.map(p=>p.name).join(", ")||"Empty":server.name+" · "+maps.current+" · "+players.length+"/8"};
+      case "/logs":return {available:true,lines:activity.map(a=>a.at+" "+a.action+" "+a.detail).reverse()};
+      default:throw Error("Unavailable in this demo");
+    }
+  };
+}

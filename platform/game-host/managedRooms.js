@@ -1,9 +1,16 @@
 import { createRequire } from "node:module";
+import { worldRooms } from "./worldRooms.js";
+import { factoryReady } from "./customerRuntime.js";
+import { setTimeout as delay } from "node:timers/promises";
 import path from "node:path";
 import { utMaps } from "./ut99.js";
 
 const source = createRequire(import.meta.url)("./sourceRooms.json");
 const profiles = {
+  ...Object.fromEntries(Object.entries(worldRooms).map(([slug,spec]) => [slug, {
+    ...spec, maps:["default"], span:spec.stride,
+    binary:"/usr/local/libexec/playbound-isolated-"+slug+"-data-v1/"+spec.engine,
+  }])),
   valheim: {port:32456,end:32483,stride:3,maps:["default"],cap:10,fixed:true,binary:"/usr/local/libexec/playbound-isolated-valheim-data-v1/valheim_server.x86_64"},
   "sonic-robo-blast-2-kart": {port:5029,end:5049,stride:1,maps:["default"],cap:16,binary:"srb2kart"},
   openspades: {port:32887, end:32905, stride:2, maps:["classicgen","random"], cap:32, binary:"lib/piqueserver/__main__.py"},
@@ -40,10 +47,26 @@ export function managedRecipes(root) {
   return Object.fromEntries(managedGames.filter(slug => slug !== "sonic-robo-blast-2-kart").map(slug => {
     const spec = profiles[slug];
     return [slug, {
-      portStart:spec.port, portEnd:spec.end + (slug==="valheim" ? 2 : Number(slug==="unreal-tournament")),
-      portSpan:slug==="valheim"?3:slug==="unreal-tournament"?2:1, portStride:spec.stride, protocol:"udp",
-      binaries:[spec.binary.startsWith("/") ? spec.binary : path.join(root,slug,spec.binary)], startupReadyTimeoutMs:slug==="valheim"?180000:90000,
-      ...(slug==="valheim" ? {shutdownSignal:"SIGINT",shutdownSignalGraceMs:30000} : {}),
+      portStart:spec.port, portEnd:spec.end + (spec.span ? spec.span-1 : slug==="valheim" ? 2 : Number(slug==="unreal-tournament")),
+      portSpan:spec.span || (slug==="valheim"?3:slug==="unreal-tournament"?2:1), portStride:spec.stride, protocol:"udp",
+      binaries:[spec.binary.startsWith("/") ? spec.binary : path.join(root,slug,spec.binary)], startupReadyTimeoutMs:spec.span?360000:slug==="valheim"?180000:90000,
+      ...(spec.span ? {shutdownSignal:"SIGINT",shutdownSignalGraceMs:45000} : slug==="valheim" ? {shutdownSignal:"SIGINT",shutdownSignalGraceMs:30000} : {}),
+      ...(["rust","ark-survival-evolved"].includes(slug) ? {async waitReady(room, child, timeout, query) {
+        const deadline = Date.now()+timeout;
+        while (child.exitCode == null && !child.signalCode && Date.now()<deadline) {
+          if (await query(room)) return true;
+          await delay(1500);
+        }
+        return false;
+      }, readinessRequirement:"answer the dedicated server query"} : {}),
+      ...(slug==="satisfactory" ? {async waitReady(room, child, timeout) {
+        const deadline = Date.now()+timeout;
+        while (child.exitCode == null && !child.signalCode && Date.now()<deadline) {
+          if (await factoryReady(room)) return true;
+          await delay(2500);
+        }
+        return false;
+      }, readinessRequirement:"confirm factory administrator ownership"} : {}),
       cwd:()=>"/", args(port,ctx){ check(slug,port,ctx); return []; },
       ...(spec.game ? {rcon:"source", afterStartCommands:ctx=>["mp_timelimit "+(ctx.settings?.mp_timelimit??0)]} : {}),
     }];
@@ -51,7 +74,7 @@ export function managedRecipes(root) {
 }
 
 export function managedConfig(slug, port, ctx, binary, args) {
-  if (!managedGames.includes(slug) || binary!==(slug==="valheim" ? profiles[slug].binary : path.join("/opt/playbound-host/games",slug,profiles[slug].binary)) ||
+  if (!managedGames.includes(slug) || binary!==(path.isAbsolute(profiles[slug].binary) ? profiles[slug].binary : path.join("/opt/playbound-host/games",slug,profiles[slug].binary)) ||
       !Array.isArray(args) || args.length) throw Error("Unexpected customer engine");
   return check(slug,port,ctx);
 }

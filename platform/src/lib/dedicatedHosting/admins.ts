@@ -13,7 +13,7 @@ const fail = (error: string, status: 400 | 403 | 404 | 409 | 429 = 400) => ({ er
 async function ownedSubscription(ownerId: string) {
   await dbConnect();
   if (!Types.ObjectId.isValid(ownerId)) return null;
-  return DedicatedSubscription.findOne({ userId: ownerId, tier: "basic", status: { $ne: "expired" } }).sort({ createdAt: -1 });
+  return DedicatedSubscription.findOne({ userId: ownerId, status: { $ne: "expired" } }).sort({ createdAt: -1 });
 }
 
 /** Called only after the user has proved ownership of the email address. */

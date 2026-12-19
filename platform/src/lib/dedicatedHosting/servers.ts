@@ -47,10 +47,10 @@ function cleanDescription(raw: unknown): string {
 }
 
 /** The customer's current subscription for a tier (newest not yet expired). */
-export async function currentSubscription(userId: string, tier = "basic") {
+export async function currentSubscription(userId: string, tier?: string) {
   await dbConnect();
   if (!Types.ObjectId.isValid(userId)) return null;
-  return DedicatedSubscription.findOne({ userId, tier, status: { $ne: "expired" } }).sort({ createdAt: -1 });
+  return DedicatedSubscription.findOne({ userId, ...(tier ? {tier}:{}), status: { $ne: "expired" } }).sort({ createdAt: -1 });
 }
 
 export async function listCustomerServers(subscriptionId: string) {
@@ -177,13 +177,21 @@ export async function createServer(
 export async function updateServer(
   userId: string,
   serverId: string,
-  input: { name?: unknown; description?: unknown; visibility?: unknown; slots?: unknown }
+  input: { name?: unknown; description?: unknown; visibility?: unknown; slots?: unknown; stopWhenEmpty?:unknown }
 ) {
   const auth = await authorizeServer(userId, serverId, "server:configure");
   if ("error" in auth) return auth;
   const server = auth.server;
   const changes: string[] = [];
   let restartNeeded = false;
+  if(input.stopWhenEmpty!==undefined){
+    if(typeof input.stopWhenEmpty!=="boolean")return fail("Invalid idle preference");
+    if(input.stopWhenEmpty!==server.stopWhenEmpty){
+      server.stopWhenEmpty=input.stopWhenEmpty;
+      server.emptySince=null;
+      changes.push(input.stopWhenEmpty?"Enabled idle shutdown":"Disabled idle shutdown");
+    }
+  }
   if (input.name !== undefined) {
     const name = cleanServerName(input.name);
     if (!name) return fail(`Server name must be 2–${SERVER_NAME_MAX} characters.`);
@@ -251,7 +259,8 @@ export async function startServer(userId: string, serverId: string) {
   if (!game || !game.enabled || !game.existingServerStartEnabled) return fail("This game is temporarily unavailable for hosting.", 503);
 
   const held = await allocateSlots(String(sub._id), String(server._id), server.allocatedSlots);
-  if (!held.ok && held.code !== "ALREADY_HELD") return fail(held.error, held.code === "INSUFFICIENT_SLOTS" ? 409 : 403);
+  if(!held.ok && held.code==="ALREADY_HELD")return server.desiredState==="running"?{ok:true as const,status:200 as const}:fail("Server is starting. Refresh to see its status.",409);
+  if (!held.ok) return fail(held.error, held.code === "INSUFFICIENT_SLOTS" ? 409 : 403);
 
   const result = await launchRoom(server);
   if (result.status === "failed") {

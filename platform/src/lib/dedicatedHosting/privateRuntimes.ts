@@ -1,5 +1,13 @@
 // Only assigned on creation. Existing worlds keep their recorded runtime.
 export const privateRuntimes = {
+  "rust:base": "rust",
+  "7-days-to-die:base": "7-days-to-die",
+  "project-zomboid:base": "project-zomboid",
+  "satisfactory:base": "satisfactory",
+  "palworld:base": "palworld",
+  "ark-survival-evolved:base": "ark-survival-evolved",
+  "ark-survival-ascended:base": "ark-survival-ascended",
+  "enshrouded:base": "enshrouded",
   "valheim:base": "valheim",
   "hypersomnia:base": "hypersomnia",
   "unvanquished:base": "unvanquished",

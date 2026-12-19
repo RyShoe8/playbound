@@ -201,6 +201,14 @@ const RECIPE_DEFAULT_SETTINGS = {
   "fistful-of-frags": { map: "fof_depot", maxPlayers: 20, mp_timelimit: 0 },
   "no-more-room-in-hell": { map: "nmo_broadway", maxPlayers: 8, mp_timelimit: 0 },
   "unreal-tournament": { map: "DM-Deck16][", maxPlayers: 12 },
+  "rust": { maxPlayers: 12 },
+  "7-days-to-die": { maxPlayers: 8 },
+  "project-zomboid": { maxPlayers: 8 },
+  "satisfactory": { maxPlayers: 8 },
+  "palworld": { maxPlayers: 8 },
+  "ark-survival-evolved": { maxPlayers: 8 },
+  "ark-survival-ascended": { maxPlayers: 8 },
+  "enshrouded": { maxPlayers: 8 },
   valheim: { maxPlayers: 10 },
   openspades: { map: "classicgen", gameMode: "ctf", maxPlayers: 16 },
   "arma-3": {},
@@ -225,6 +233,14 @@ const RECIPE_SETTING_TYPES = {
   "fistful-of-frags": { maxPlayers: "number", map: "string", mp_timelimit: "number" },
   "no-more-room-in-hell": { maxPlayers: "number", map: "string", mp_timelimit: "number" },
   "unreal-tournament": { map: "string", maxPlayers: "number" },
+  "rust": { maxPlayers: "number" },
+  "7-days-to-die": { maxPlayers: "number" },
+  "project-zomboid": { maxPlayers: "number" },
+  "satisfactory": { maxPlayers: "number" },
+  "palworld": { maxPlayers: "number" },
+  "ark-survival-evolved": { maxPlayers: "number" },
+  "ark-survival-ascended": { maxPlayers: "number" },
+  "enshrouded": { maxPlayers: "number" },
   valheim: { maxPlayers: "number" },
   openspades: { map: "string", gameMode: "string", maxPlayers: "number" },
   "arma-3": { maxPlayers: "number", password: "string" },
@@ -2083,7 +2099,7 @@ recipes["csgo"] = recipes["counter-strike-2"];
 
 // Only the UID helper can start these rooms. Staging overrides retain loopback-only recipes.
 const privateRecipes = managedRecipes(GAMES_ROOT);
-if (recipes.valheim) delete privateRecipes.valheim;
+for (const slug of ["valheim", "rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"]) if (recipes[slug]) delete privateRecipes[slug];
 Object.assign(recipes, privateRecipes);
 if (process.env.PLAYBOUND_UT99_STAGING === "1") recipes["unreal-tournament"] = tournamentRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_OPENSPADES_STAGING === "1") recipes.openspades = openSpadesRecipe(GAMES_ROOT);

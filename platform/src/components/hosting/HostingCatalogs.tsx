@@ -52,8 +52,10 @@ export function HostingCatalogs({ games: lineup, art, partyGames, boost, plan, p
       </div>
       <p className="max-w-3xl text-muted-foreground">Every game that works with PlayBound parties is included. Invite friends for a session, even if the game has no dedicated server rental. Each player still needs access to the game where required.</p>
       {boost.enabled && <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-background/70 p-4">
-        <strong className="text-lg text-primary">+{boost.seats} Party Boost</strong>
-        <p className="min-w-[min(100%,16rem)] flex-1 text-sm">Subscribers can bring up to {boost.seats} more players into one party at a time, even with all rental slots in use. One boost per party. Game limits and available capacity apply.</p>
+        <div className="min-w-[min(100%,16rem)] flex-1 p-2"><h3 className="text-xl font-bold text-primary">Party Boost</h3>
+          <p className="mt-2">Get up to {boost.seats} extra slots for any party you join, even when every server slot is in use.</p>
+          <p className="mt-2 text-sm text-muted-foreground">One boost per party, one party at a time. Game limits and available capacity apply.</p></div>
+        <img src="/hosting-party.png" alt="Three friends getting ready for Xonotic in a PlayBound party" loading="lazy" className="w-full rounded-xl md:w-1/2"/>
       </div>}
       <div className="flex flex-wrap gap-2">
         <input aria-label="Search party games and editions" type="search" placeholder="Search party games and editions" value={search} onChange={e => setSearch(e.target.value)} className="min-w-[min(100%,16rem)] flex-1 rounded-full border border-border bg-background px-4 py-2.5 text-sm" />

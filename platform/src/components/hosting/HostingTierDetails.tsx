@@ -1,3 +1,4 @@
+import { PlanLinks } from "@/components/hosting/PlanLinks";
 import { PanelTour } from "@/components/hosting/PanelTour";
 import { PackageScope } from "@/components/hosting/PackageScope";
 import Link from "next/link";
@@ -35,18 +36,19 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
   const artBySlug = await hostingGameArt(games.map((game) => game.gameSlug));
   const packages = [...tier.packages].filter((pkg) => pkg.enabled !== false).sort((a, b) => a.order - b.order);
   const salesRegion = tier.regions.find((entry) => entry.salesEnabled);
-  const region = salesRegion?.label || "US Central";
+  const region = salesRegion?.label || "Regions pending";
   const options = serverChoiceCount(games);
 
   return <PackageScope><main className="w-full space-y-12 px-4 py-10 sm:px-6 lg:px-8">
+    <PlanLinks current={tierKey} />
     <Link href="/hosting" className="text-sm font-semibold text-primary hover:underline">← All hosting plans</Link>
     <header className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card p-7 sm:p-10">
       <div className="absolute -right-12 -top-12 size-64 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
       <div className="relative max-w-3xl space-y-4">
         <p className="text-sm font-bold uppercase tracking-widest text-primary">PlayBound Dedicated {name}</p>
         <h1 className="text-4xl font-extrabold sm:text-5xl">Your server, your games, your people.</h1>
-        <p className="text-lg text-muted-foreground">{tierKey === "basic" ? "Put your slots into one busy server or split them across several. Change games whenever your group does." : `${name} is coming soon. It will include every game from lower plans, plus its own growing lineup.`}</p>
-        <p className="text-sm font-semibold"><a href="#dedicated-games" className="hover:underline">{games.length} dedicated games · {options} server options</a> · <a href="#party-games" className="text-primary hover:underline">{marketing.partyGames.length} party games{marketing.boost.enabled && " · +" + marketing.boost.seats + " Party Boost"}</a></p>
+        <p className="text-lg text-muted-foreground">Choose your games and switch between saved servers. Run one server per eight slots, rounded up. {tier.salesEnabled ? "" : "Sales are currently closed."}</p>
+        <p className="text-sm font-semibold"><a href="#dedicated-games" className="hover:underline">{games.length} dedicated games · {options} server options</a> · <a href="#party-games" className="text-primary hover:underline">{marketing.partyGames.length} party games{marketing.boost.enabled && " with Party Boost"}</a></p>
       </div>
     </header>
 
@@ -58,7 +60,8 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
       </div>
       <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
         <h2 id="plans" className="text-2xl font-bold">Plan and slots</h2>
-        {tierKey === "basic" ? <div className="mt-4"><BasicSlotPicker packages={packages} available={live && tier.salesEnabled} region={region} regionKey={salesRegion?.key || ""} /></div> : <p className="mt-4 text-sm text-muted-foreground">Pricing and additional capacity will be announced when {name} opens.</p>}
+        <div className="mt-4"><BasicSlotPicker packages={packages} tier={tierKey} available={live && tier.salesEnabled && !!salesRegion} region={region} regionKey={salesRegion?.key || ""} /></div>
+        <p className="mt-3 text-sm">{tier.maxSavedServers} saved servers · {tier.backupRetention} backups per server · {tier.cancellationRetentionDays} days of retention after cancellation</p>
         <Link href="/hosting/servers" className="mt-5 inline-block text-sm font-semibold text-primary hover:underline">Manage my servers →</Link>
       </div>
     </section>
@@ -75,10 +78,7 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
       <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
         <div className="flex items-center gap-3"><SlidersHorizontal className="size-5 text-primary" /><h2 className="text-2xl font-bold">The in-game overlay</h2></div>
         <p className="mt-4 text-sm text-muted-foreground">Press Ctrl+P on Windows or Linux, or Command+P on Mac, to open PlayBound’s shared overlay while you play. Its Server tab shows the controls your game supports; changes tell you whether they apply live, next round, or after a restart.</p>
-        <div className="mt-6 rounded-xl border border-primary/30 bg-background p-4 shadow-inner">
-          <div className="flex gap-4 border-b border-border pb-3 text-xs font-semibold"><span>Game</span><span className="text-primary">Server</span><span>Controls</span></div>
-          <div className="mt-4 space-y-3 text-sm"><p className="font-semibold">Your server controls</p><p className="text-muted-foreground">Maps, players and game-specific settings in one place.</p><p className="rounded-lg bg-secondary px-3 py-2 text-xs text-muted-foreground">PlayBound shows when a change takes effect.</p></div>
-        </div>
+        <a href="#panel-tour" className="mt-4 block text-primary">Try the control panel →</a>
       </div>
     </section>
 

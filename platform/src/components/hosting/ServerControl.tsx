@@ -1,4 +1,5 @@
 "use client";
+import {demoRequest} from "./demoSession";
 import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 
 import Link from "next/link";
@@ -19,6 +20,7 @@ type Server = {
   id: string;
   name: string;
   description: string;
+  stopWhenEmpty?:boolean;
   visibility: "public" | "unlisted" | "private";
   gameTitle: string;
   editionSlug: string | null;
@@ -77,6 +79,8 @@ const ROLE_LABELS: Record<string, string> = { owner: "Owner", administrator: "Ad
 const MODE_LABEL = { live: "Applies immediately", "next-round": "Next round", restart: "Restart required" } as const;
 
 async function api(path: string, init?: RequestInit) {
+  const local=demoRequest(path,init);
+  if(local)return local;
   const res = await fetch(path, { cache: "no-store", ...init, headers: { "content-type": "application/json", ...(init?.headers || {}) } });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
@@ -297,7 +301,7 @@ export function ServerControl({ serverId }: { serverId: string }) {
       {tab === "Console" ? <ConsoleTab base={base} running={running} commands={control.commands || []} /> : null}
       {tab === "Logs" ? <ServerLogs key={base} base={base} /> : null}
       {tab === "Backups" ? (
-        <BackupsTab base={base} status={control.status.status} canCreate={may("server:create_backup")} canRestore={may("server:restore_backup")} canExport={may("server:configure")} run={run} />
+        <BackupsTab base={base} status={control.status.status} canCreate={may("server:create_backup")} canRestore={may("server:restore_backup")} canExport={!serverId.startsWith("demo-") && may("server:configure")} run={run} />
       ) : null}
       {tab === "Access" ? <AccessTab base={base} canManage={may("server:manage_access")} run={run} /> : null}
       {tab === "Activity" ? <ActivityTab base={base} /> : null}
@@ -417,6 +421,7 @@ function SettingsTab({
   const [identityDirty, setIdentityDirty] = useState<string[]>([]);
   const [name, setName] = useState(server.name);
   const [description, setDescription] = useState(server.description);
+  const [stopWhenEmpty,setStopWhenEmpty]=useState(!!server.stopWhenEmpty);
   const [visibility, setVisibility] = useState(server.visibility);
   const running = control.status.status === "running";
   const configure = may("server:configure");
@@ -446,6 +451,7 @@ function SettingsTab({
               <option value="private">Hidden — no public page (not password protected)</option>
             </select>
           </label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={identityDirty.includes("stopWhenEmpty")?stopWhenEmpty:!!server.stopWhenEmpty} onChange={e=>{setStopWhenEmpty(e.target.checked);setIdentityDirty(keys=>[...new Set([...keys,"stopWhenEmpty"])])}}/> Stop after 30 minutes with no players where player counts are available</label>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -453,7 +459,7 @@ function SettingsTab({
               className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
               onClick={() =>
                 void run(async () => {
-                  const r = await api(base, { method: "PATCH", body: JSON.stringify(Object.fromEntries(Object.entries({ name, description, visibility }).filter(([key]) => identityDirty.includes(key)))) });
+                  const r = await api(base, { method: "PATCH", body: JSON.stringify(Object.fromEntries(Object.entries({ name, description, visibility, stopWhenEmpty }).filter(([key]) => identityDirty.includes(key)))) });
                   setIdentityDirty([]);
                   return r.restartNeeded ? "Saved. Restart the server to show the new name in-game." : "Saved.";
                 }, "Saved.")

@@ -13,6 +13,14 @@ SOURCE_EMPTY_DIRS = {'counter-strike-source':('cstrike/cfg','cstrike/logs'), 'te
 ROOT = Path('/usr/local/libexec/playbound-isolated-xonotic-data-086')
 CACHE_ROOT = Path('/var/lib/playbound-customer-runtime/asset-verification-cache')
 ROOM_PINS = {
+    "palworld": "df257f7e6d353f5198d4260ca7729abd825d19749c8e75a24fb28985f361d49c",
+    "rust": "aae764f5f958546a50f2c9b94ef67f82a707a6ece52ef3cbad52cd15369bbb38",
+    "satisfactory": "32f9c8908f716cb0d5fac622e072cd19f552876b76e7451279b4cb238b73fa47",
+    "project-zomboid": "257849a497f1b56cc26adf95aa64f0d5083aee83c815ad147721d1f8e0c7fad7",
+    "enshrouded": "c9d11c449e68df630499546fc62041d6fdefcbf7a638fb4be5d90c115147fc90",
+    "7-days-to-die": "d152b157e0b308dea0ce216cfed0e9953bfcf6486f61422f8233c3f30da77c65",
+    "ark-survival-evolved": "1fde9da070b3089d2e246c11755311634a597d3f512e5b59c5c16468b494469e",
+    "ark-survival-ascended": "1bceffda3dae3cc67d56135fdd8c19fd8d35f033fe817641b8af0b0126182e85",
     "valheim": "eead0ee388c6f7b29f49bffae7817c8cf506163a96a30ce4696aef7d2a832d36",
     "sonic-robo-blast-2-kart": "f5909527090687d8498e21a7f4b58af898c304b0ec211b034cd9344d5e0099eb",
     "openspades": "da1d526035480d0c8681dd62fc25b56e63df15300d7ffec0c478a51f3e76a5d8",

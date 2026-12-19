@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
  *
  * A visitor picks a plan size, gives some slots to an always-on server and
  * some to a party, and watches the bar split. Party Boost lights up extra
- * seats on the party, and ending the party hands its slots back. Ten seconds
+ * slots on the party, and ending the party hands its slots back. Ten seconds
  * of this replaces paragraphs about pools and allocation.
  *
  * Purely illustrative: nothing here talks to the server.
@@ -97,7 +97,7 @@ export function SlotPlanner({
             className="grid gap-1.5"
             style={{ gridTemplateColumns: `repeat(${Math.min(cells.length, 16)}, minmax(0, 1fr))` }}
             role="img"
-            aria-label={`${plan} slots: ${serverSlots} for an always-on server, ${partySlots} for a party, ${freeSlots} free${boostOn ? `, plus ${boostSeats} Party Boost seats` : ""}`}
+            aria-label={`${plan} slots: ${serverSlots} for an always-on server, ${partySlots} for a party, ${freeSlots} free${boostOn ? `, plus ${boostSeats} Party Boost slots` : ""}`}
           >
             {cells.map((kind, i) => (
               <span
@@ -133,7 +133,7 @@ export function SlotPlanner({
             <label className="flex items-center justify-between gap-3 rounded-xl border border-border p-3 text-sm">
               <span>
                 <span className="font-semibold">⚡ Party Boost</span>
-                <span className="block text-xs text-muted-foreground">+{boostSeats} party seats, subject to capacity and game limits</span>
+                <span className="block text-xs text-muted-foreground">+{boostSeats} party slots, subject to capacity and game limits</span>
               </span>
               <input type="checkbox" className="size-4" checked={boost} onChange={(e) => setBoost(e.target.checked)} />
             </label>

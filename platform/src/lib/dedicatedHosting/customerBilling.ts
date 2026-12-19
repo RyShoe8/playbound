@@ -11,7 +11,7 @@ import { syncDedicatedStripeSubscription } from "./billingEvents";
  * end-of-period cancellation; a failed local sync is repaired by billing cron. */
 export async function setCustomerCancellation(userId: string, cancel: boolean) {
   await dbConnect();
-  let local = await DedicatedSubscription.findOne({ userId, tier: "basic", source: "stripe", status: { $in: ["active", "past_due"] } })
+  let local = await DedicatedSubscription.findOne({ userId, source: "stripe", status: { $in: ["active", "past_due"] } })
     .select({ stripeSubscriptionId: 1, stripeCustomerId: 1, scheduledChange: 1, stripePriceId: 1 }).lean();
   if (!local?.stripeSubscriptionId || !local.stripeCustomerId) return { error: "No paid Dedicated Basic subscription found.", status: 404 as const };
   if (local.scheduledChange) {
@@ -47,7 +47,7 @@ export async function setCustomerCancellation(userId: string, cancel: boolean) {
 export async function upgradeCustomerPlan(userId: string, targetSlots: number) {
   if (!Number.isSafeInteger(targetSlots)) return { error: "Choose a valid slot package.", status: 400 as const };
   await dbConnect();
-  const local = await DedicatedSubscription.findOne({ userId, tier: "basic", source: "stripe", status: "active" }).lean();
+  const local = await DedicatedSubscription.findOne({ userId, source: "stripe", status: "active" }).lean();
   if (!local?.stripeSubscriptionId || !local.stripeCustomerId) return { error: "No active paid Dedicated Basic plan found.", status: 404 as const };
   if (local.cancelAtPeriodEnd) return { error: "Keep your plan before upgrading it.", status: 409 as const };
   if (local.scheduledChange) return { error: "A downgrade is scheduled. Contact hosting support before upgrading.", status: 409 as const };
@@ -84,7 +84,7 @@ export async function upgradeCustomerPlan(userId: string, targetSlots: number) {
       return { hold: existing };
     }
     const delta = targetSlots - local.slotCapacity;
-    const inventory = await regionalInventory(local.regionKey);
+    const inventory = await regionalInventory(local.regionKey,new Date(),local.tier);
     if (inventory.availableSlots < delta) return { error: inventory.reason || "Not enough regional capacity for this upgrade.", status: 409 as const };
     const hold = await DedicatedCapacityHold.create({
       userId, tier: local.tier, regionKey: local.regionKey, slots: delta,
@@ -115,7 +115,7 @@ export async function upgradeCustomerPlan(userId: string, targetSlots: number) {
 export async function scheduleCustomerDowngrade(userId: string, targetSlots: number) {
   if (!Number.isSafeInteger(targetSlots)) return { error: "Choose a valid slot package.", status: 400 as const };
   await dbConnect();
-  const local = await DedicatedSubscription.findOne({ userId, tier: "basic", source: "stripe", status: "active" });
+  const local = await DedicatedSubscription.findOne({ userId, source: "stripe", status: "active" });
   if (!local?.stripeSubscriptionId || !local.stripeCustomerId) return { error: "No active paid Dedicated Basic plan found.", status: 404 as const };
   if (local.cancelAtPeriodEnd) return { error: "Keep your plan before changing it.", status: 409 as const };
   if (targetSlots >= local.slotCapacity) return { error: "Choose a smaller slot package.", status: 400 as const };
@@ -143,6 +143,7 @@ export async function scheduleCustomerDowngrade(userId: string, targetSlots: num
     const claimed = await DedicatedSubscription.findOneAndUpdate({
       _id: local._id, scheduledChange: null, status: "active", slotCapacity: local.slotCapacity,
       allocatedSlots: { $lte: targetSlots },
+      $expr: { $lte: [{ $ifNull: ["$runningServers",0] },Math.ceil(targetSlots/8)] },
     }, { $set: { scheduledChange: {
       targetSlots, stripePriceId: pkg.stripePriceId, monthlyPriceCents: pkg.priceCents,
       currency: pkg.currency.toLowerCase(), effectiveAt: new Date(item.current_period_end * 1000),

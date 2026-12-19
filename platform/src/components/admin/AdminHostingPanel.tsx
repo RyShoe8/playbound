@@ -55,6 +55,7 @@ type ProfileInfo = {
   fit: "unknown" | "safe" | "warning" | "exceeds";
 };
 type Sub = {
+  tier:string; reservedShare?:number|null; monthlyCents?:number|null;
   id: string;
   username: string | null;
   email: string | null;
@@ -129,12 +130,12 @@ export function AdminHostingPanel() {
   async function savePlanTier(next: Tier) {
     const key = selectedPlanTier;
     if (next.salesEnabled && !tierCatalogs?.[key].tier.salesEnabled &&
-        !window.confirm("This opens Basic checkout to every signed-in visitor. A live Stripe key charges real money. Use a Preview deployment with test keys to test payments. Open sales?")) return;
+        !window.confirm("This opens checkout for this plan to every signed-in visitor. A live Stripe key charges real money. Use a Preview deployment with test keys to test payments. Open sales?")) return;
     setMessage(null);
     try {
       await api(`/api/admin/hosting/tiers/${key}`, { method: "PUT", body: JSON.stringify(next) });
       await load();
-      setMessage(next.salesEnabled ? "Saved. Basic checkout is open for the configured Stripe mode." : "Saved. Sales are closed.");
+      setMessage(next.salesEnabled ? "Saved. Plan checkout is open for the configured Stripe mode." : "Saved. Sales are closed.");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Save failed");
     }
@@ -181,6 +182,7 @@ export function AdminHostingPanel() {
       </div>
       {message ? <p className="rounded-lg border border-border bg-secondary/50 p-2 text-sm" role="status">{message}</p> : null}
       {tab === "Plan" && tierCatalogs ? <>
+        <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm" onClick={()=>{if(window.confirm("Apply approved pricing, catalog and resource limits for "+selectedPlanTier+", sync Stripe and open capacity-checked sales?"))void act(()=>api("/api/admin/hosting/publish-plan",{method:"POST",body:JSON.stringify({tier:selectedPlanTier,confirm:"publish-rooms-v1"})}),"Plan published. Checkout checks available capacity.")}}>Publish {selectedPlanTier} slot packages</button>
         <div className="flex flex-wrap gap-2" aria-label="Hosting plan tier">
           {HOSTING_TIERS.map((key) => <button key={key} type="button" aria-pressed={selectedPlanTier === key}
             onClick={() => setSelectedPlanTier(key)}
@@ -319,10 +321,10 @@ function PlanTab({ tier, onSave, onSync }: { tier: Tier; onSave: (t: Tier) => vo
           Description
           <textarea className={`${input} mt-1 w-full`} rows={3} value={t.description} onChange={(e) => set("description", e.target.value)} />
         </label>
-        {t.key === "basic" ? <label className="flex items-start gap-2 text-sm">
+        <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={t.salesEnabled} onChange={(e) => set("salesEnabled", e.target.checked)} />
-          <span><strong>Open Basic checkout</strong><span className="block text-xs text-muted-foreground">Requires a webhook signing secret, synced prices, a sales region, and an enabled game. Test payments belong on a Preview deployment with Stripe test keys and a separate test database. Live keys charge real money.</span></span>
-        </label> : <p className="text-xs text-muted-foreground">{t.name} price sync is available, but paid checkout is not wired for this tier yet. Sales stay closed.</p>}
+          <span><strong>Open {t.name} checkout</strong><span className="block text-xs text-muted-foreground">Requires a webhook signing secret, synced prices, a sales region, and an enabled game. Test payments belong on a Preview deployment with Stripe test keys and a separate test database. Live keys charge real money.</span></span>
+        </label>
         <label className="flex items-center gap-2 text-sm text-red-500">
           <input type="checkbox" checked={t.startsDisabled} onChange={(e) => set("startsDisabled", e.target.checked)} /> Emergency: disable all server starts
           (running servers stop on the next reconcile)
@@ -522,6 +524,7 @@ function GamesTab({ tier, tierKey, profiles, inheritedFrom, onSave }: { tier: Ti
 
 function SubscriptionsTab({ tier, subs, act }: { tier: Tier; subs: Sub[]; act: (w: () => Promise<unknown>, done: string) => void }) {
   const [user, setUser] = useState("");
+  const [nodeCost,setNodeCost]=useState("");
   const [slots, setSlots] = useState(16);
   const [region, setRegion] = useState(tier.regions[0]?.key || "");
   const patch = (id: string, body: Record<string, unknown>, done: string) =>
@@ -529,6 +532,8 @@ function SubscriptionsTab({ tier, subs, act }: { tier: Tier; subs: Sub[]; act: (
   return (
     <div className="space-y-4">
       <section className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-card p-4">
+        <label className="w-full text-sm">Monthly node cost ($) <input type="number" min="0" className="rounded border border-border bg-background px-3 py-2" value={nodeCost} onChange={e=>setNodeCost(e.target.value)}/></label>
+        <p className="w-full text-xs text-muted-foreground">Estimated hardware margin uses the larger reserved CPU or RAM share after safety reserve. Excludes support, processing and storage costs.</p>
         <h2 className="w-full font-semibold">Grant a subscription</h2>
         <p className="w-full text-xs text-muted-foreground">For rollout testing. Manual grants are separate from Stripe billing.</p>
         <label className="text-sm">Username or email<input className={`${input} mt-1 block w-56`} value={user} onChange={(e) => setUser(e.target.value)} /></label>
@@ -555,7 +560,7 @@ function SubscriptionsTab({ tier, subs, act }: { tier: Tier; subs: Sub[]; act: (
             {subs.map((s) => (
               <tr key={s.id} className="border-t border-border">
                 <td className="p-2">{s.username || "?"}<span className="block text-xs text-muted-foreground">{s.email}</span></td>
-                <td>{s.allocatedSlots} / {s.slotCapacity}</td>
+                <td>{s.tier} · {s.allocatedSlots} / {s.slotCapacity} slots<br/>{s.onlineServers} / {Math.ceil(s.slotCapacity/8)} running {s.monthlyCents!=null&&<div className="text-xs text-muted-foreground">${(s.monthlyCents/100).toFixed(2)}/mo · 50% hardware budget ${(s.monthlyCents/200).toFixed(2)}{s.reservedShare!=null&&Number(nodeCost)>0&&s.monthlyCents>0&&<p>Estimated margin {(100-10000*s.reservedShare*Number(nodeCost)/s.monthlyCents).toFixed(1)}% · ${(s.monthlyCents/100-s.reservedShare*Number(nodeCost)).toFixed(2)}/mo</p>}</div>}</td>
                 <td>{s.regionKey}</td>
                 <td>{s.onlineServers} online · {s.savedServers} saved</td>
                 <td>{s.status}</td>

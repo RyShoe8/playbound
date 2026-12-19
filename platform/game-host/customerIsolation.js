@@ -12,6 +12,7 @@ import { identityMigrationMetadata } from "./customerMigration.js";
 import { NATIVE_PACKAGE_PROFILES, verifyNativePackageInstallation } from "./nativePackageUpdates.js";
 
 export { CUSTOMER_IDENTITY_GAMES } from "./customerIdentityProfiles.js";
+import { worldRooms } from "./worldRooms.js";
 import { managedGames, managedConfig } from "./managedRooms.js";
 import { CUSTOMER_IDENTITY_GAMES, supportsCustomerIdentity } from "./customerIdentityProfiles.js";
 export const TEEWORLDS_ISOLATION = "teeworlds-bwrap-v1";
@@ -38,6 +39,7 @@ function unlinkedAncestors(filename) {
 // The verified private installation is independent of the mutable
 // community depot. The root runtime still verifies the manifest before bind.
 const privateSource = new Map([
+  ...Object.entries(worldRooms).map(([slug,spec]) => [slug, "/usr/local/libexec/playbound-isolated-"+slug+"-data-v1/"+spec.engine]),
   ["valheim", "/usr/local/libexec/playbound-isolated-valheim-data-v1/valheim_server.x86_64"],
   ["red-eclipse", "/usr/local/libexec/playbound-isolated-red-eclipse-data-v200/redeclipse_server_linux"],
   ["triplea", "/usr/local/libexec/playbound-isolated-triplea-data-v1/jre/temurin-25/bin/java"],
@@ -56,6 +58,7 @@ function freshIdentityCandidate(id, home, game = "re-volt-rvgl") {
   if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host") return false;
   const folder = ["hypersomnia","unvanquished"].includes(game) ? game
     : game === "sonic-robo-blast-2-kart" ? "srb2kart-servers"
+    : Object.hasOwn(worldRooms,game) ? worldRooms[game].home
     : freshGameHomes.has(game) ? game+"-servers" : game === CWR_SLUG ? "arma-cwr-servers" : "rvgl-servers";
   const exists = (filename) => { try { fs.lstatSync(filename); return true; } catch (error) { if (error.code === "ENOENT") return false; throw error; } };
   return !exists(path.join(home, folder, `pb-${id}`)) &&

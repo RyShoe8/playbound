@@ -17,7 +17,7 @@ import { loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
  */
 const FEATURES = [
   "Switch games whenever you want",
-  "Split slots across several servers",
+  "Split slots across different servers or games",
   "Back up and restore supported worlds",
   "Manage maps and players from PlayBound",
   "List public servers on PlayBound.club",
@@ -25,47 +25,32 @@ const FEATURES = [
 
 export async function GET(req: Request) {
   const origin = new URL(req.url).origin;
-  const [basic, marketing, inventory, popular] = await Promise.all([
-    loadPublicTier("basic"),
-    loadHostingMarketing(),
-    loadHostingInventory(),
-    mostPopularGameSlugs(1000).catch(() => [] as string[]),
+  const [tiers,marketing,inventory,popular] = await Promise.all([
+    Promise.all((["basic","pro","extreme"] as const).map(key=>loadPublicTier(key))),
+    loadHostingMarketing(),loadHostingInventory(),mostPopularGameSlugs(1000).catch(()=>[] as string[]),
   ]);
-  const games = rankedHostingGames(await packageLineup(basic.tier, basic.live), inventory, popular);
-  const art = await hostingGameArt(games.map((game) => game.gameSlug));
-  const packages = [...basic.tier.packages].filter((pkg) => pkg.enabled !== false).sort((a, b) => a.order - b.order);
-  const salesRegion = basic.tier.regions.find((region) => region.salesEnabled);
-  const STATIC = new Set(["openra", "xonotic", "supertuxkart", "mindustry", "openttd", "warzone-2100", "hedgewars"]);
-  const absolute = (value?: string | null) => (value ? (value.startsWith("http") ? value : `${origin}${value}`) : null);
-  return NextResponse.json(
-    {
-      panelTour,
-      hero: featuredServers(games).map(({ gameSlug: slug, title: name }) => ({ slug, name, cover: absolute(art[slug]?.coverImage) })).filter(g => g.cover),
-      partyGames: marketing.partyGames.map(({slug, title, coverImage, origin, editions}) => ({ slug, title, cover: absolute(coverImage), origin, editions })),
-      boost: marketing.boost,
-      features: [...FEATURES, "All party games included", ...(marketing.boost.enabled ? ["+" + marketing.boost.seats + " Party Boost per party, subject to game limits and capacity"] : [])],
-      available: basic.live && basic.tier.salesEnabled,
-      region: salesRegion?.label || "US Central",
-      regionKey: salesRegion?.key || "",
-      packages: packages.map((pkg) => ({ slots: pkg.slots, priceCents: pkg.priceCents })),
-      gameCount: games.length,
-      editionCount: serverChoiceCount(games) - games.length,
-      serverChoiceCount: serverChoiceCount(games),
-      games: games.map((game) => ({
-        slug: game.gameSlug,
-        title: game.title,
-        editions: game.editions,
-        choices: hostingChoices(game),
-        options: game.options,
-        cover: absolute(art[game.gameSlug]?.coverImage || (STATIC.has(game.gameSlug) ? `/games/${game.gameSlug}/cover.webp` : null)),
-      })),
-      regions: basic.tier.regions.filter((region) => region.salesEnabled).map((region) => ({
-        key: region.key,
-        label: region.label,
-        point: region.latitude != null && region.longitude != null ? regionMapPoint(region.latitude, region.longitude) : null,
-      })),
-      statePaths: CONTIGUOUS_US_STATE_PATHS,
-    },
-    { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=60", "Access-Control-Allow-Origin": "*" } }
-  );
+  const lineups=await Promise.all(tiers.map(async ({tier,live})=>rankedHostingGames(await packageLineup(tier,live),inventory,popular)));
+  const art=await hostingGameArt([...new Set(lineups.flatMap(games=>games.map(g=>g.gameSlug)))]);
+  const absolute=(value?:string|null)=>value?.startsWith("/")?origin+value:value||null;
+  const plans=tiers.map(({tier,live},i)=>{
+    const games=lineups[i];
+    const region=tier.regions.find(r=>r.salesEnabled);
+    return {
+      key:tier.key,name:["Basic","Pro","Extreme"][i],
+      available:live&&tier.salesEnabled&&!!region,
+      region:region?.label||"Region pending",regionKey:region?.key||"",
+      packages:tier.packages.filter(p=>p.enabled!==false).sort((a,b)=>a.order-b.order).map(({slots,priceCents})=>({slots,priceCents})),
+      features:[...FEATURES,`Keep ${tier.backupRetention} backups per server`,"All party games included",
+        ...(marketing.boost.enabled?[`Party Boost adds up to ${marketing.boost.seats} extra slots to any party you join`]:[])],
+      gameCount:games.length,editionCount:games.reduce((sum,g)=>sum+g.editions.length,0),serverChoiceCount:serverChoiceCount(games),
+      hero:featuredServers(games).map(({gameSlug:slug,title:name})=>({slug,name,cover:absolute(art[slug]?.coverImage)})).filter(g=>g.cover),
+      games:games.map(game=>({slug:game.gameSlug,title:game.title,editions:game.editions,choices:hostingChoices(game),
+        options:game.options,cover:absolute(art[game.gameSlug]?.coverImage)})),
+      regions:tier.regions.filter(r=>r.salesEnabled).map(r=>({key:r.key,label:r.label,point:r.latitude!=null&&r.longitude!=null?regionMapPoint(r.latitude,r.longitude):null})),
+    };
+  });
+  return NextResponse.json({
+    ...plans[0],plans,panelTour,boost:marketing.boost,statePaths:CONTIGUOUS_US_STATE_PATHS,partyImage:origin+"/hosting-party.png",
+    partyGames:marketing.partyGames.map(({slug,title,coverImage,origin,editions})=>({slug,title,cover:absolute(coverImage),origin,editions})),
+  },{headers:{"Cache-Control":"public, s-maxage=120, stale-while-revalidate=60","Access-Control-Allow-Origin":"*"}});
 }

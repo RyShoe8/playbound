@@ -1,8 +1,15 @@
+import { worldRooms } from "./worldRooms.js";
 import { supportsCustomerIdentity } from "./customerIdentityProfiles.js";
 
 /** Wire units are integers; no caller selects cgroup properties or task/swap policy. */
 export function customerResourceLimits(game, input) {
   if (!supportsCustomerIdentity(game)) throw new Error("Unsupported resource profile");
+  if (Object.hasOwn(worldRooms, game)) {
+    const memoryMiB = worldRooms[game].memoryMiB;
+    if (input !== undefined && (input?.cpuMillis !== 2000 || input?.memoryMiB !== memoryMiB || Object.keys(input).length !== 2))
+      throw Error("Invalid dedicated world allocation");
+    return { cpuMillis: 2000, memoryMiB };
+  }
   if (input === undefined && game === "valheim") return { cpuMillis: 2000, memoryMiB: 4096 };
   // Match the private CS2 runtime envelope in customer-resources.py.
   if (input === undefined && game === "counter-strike-2") return { cpuMillis: 2000, memoryMiB: 3072 };

@@ -21,8 +21,18 @@ LEGACY_ROOT = Path('/var/lib/playbound-host/customer-sandboxes')
 ENV = {'PATH': '/usr/bin:/usr/games', 'LANG': 'C.UTF-8'}
 PROFILE = 'teeworlds-unix-v1'
 GAME = 'teeworlds'
-MANAGED_ROOMS = ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell')
+WORLD_ROOMS = ('rust', '7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
+WORLD_PASSWORDS = ('valheim','7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
+MANAGED_ROOMS = WORLD_ROOMS + ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','fistful-of-frags','no-more-room-in-hell')
 NATIVE_GAMES = {
+    'rust': ('rust-servers',32950,32965),
+    '7-days-to-die': ('seven-days-servers',32500,32516),
+    'project-zomboid': ('zomboid-servers',32801,32819),
+    'satisfactory': ('satisfactory-servers',32777,32795),
+    'palworld': ('palworld-servers',33010,33025),
+    'ark-survival-evolved': ('ark-evolved-servers',32970,32988),
+    'ark-survival-ascended': ('ark-ascended-servers',33100,33115),
+    'enshrouded': ('enshrouded-servers',33130,33144),
     'valheim': ('valheim-servers',32456,32483),
     'sonic-robo-blast-2-kart': ('srb2kart-servers',5029,5049),
     'openspades': ('openspades-servers',32887,32905),
@@ -140,7 +150,7 @@ def request(args):
         if not all(re.fullmatch(r'[1-9][0-9]{0,4}', value) for value in args[4:]):
             raise ValueError('Invalid runtime allocation')
         port, cpu, memory = map(int, args[4:])
-        if not NATIVE_GAMES[GAME][1] <= port <= NATIVE_GAMES[GAME][2] or not 250 <= cpu <= 6000 or not 256 <= memory <= 8192:
+        if not NATIVE_GAMES[GAME][1] <= port <= NATIVE_GAMES[GAME][2] or not 250 <= cpu <= 6000 or not 256 <= memory <= (12288 if GAME == 'ark-survival-ascended' else 8192):
             raise ValueError('Unsupported runtime allocation')
         if GAME == 'dont-starve-together' and (port-11020)%3:raise ValueError('Invalid DST port triple')
         if GAME == 'core-keeper' and (port-1300)%2:raise ValueError('Invalid Core Keeper port pair')
@@ -418,7 +428,7 @@ def verify_scope(resources, server_id, pid, identity, cpu, memory):
     scope = scope_path(server_id, pid)
     if (Path('/proc') / str(pid) / 'cgroup').read_text().strip() != '0::/system.slice/' + scope.name: raise ValueError('Gate is not placed')
     quota, period = (scope / 'cpu.max').read_text().split()
-    if quota == 'max' or int(quota) * 1000 != cpu * int(period) or (scope / 'memory.max').read_text().strip() != str(memory * 1024 ** 2) or (scope / 'memory.swap.max').read_text().strip() != '0' or (scope / 'pids.max').read_text().strip() != ('256' if GAME in ('goldeneye-source','deus-ex-goty-edition') else '128') or (scope / 'memory.oom.group').read_text().strip() != '1': raise ValueError('Runtime allocation differs')
+    if quota == 'max' or int(quota) * 1000 != cpu * int(period) or (scope / 'memory.max').read_text().strip() != str(memory * 1024 ** 2) or (scope / 'memory.swap.max').read_text().strip() != '0' or (scope / 'pids.max').read_text().strip() != ('256' if GAME in WORLD_ROOMS or GAME in ('goldeneye-source','deus-ex-goty-edition') else '128') or (scope / 'memory.oom.group').read_text().strip() != '1': raise ValueError('Runtime allocation differs')
     return scope
 
 
@@ -453,6 +463,14 @@ def barotrauma_binds(asset_directory,data):
         result+=['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/'+name,'/game-data/'+name]
     return result
 
+
+WORLD_OVERLAYS = {
+    'rust': "RustDedicated",
+    'palworld': "Pal/Binaries/Linux/PalServer-Linux-Shipping",
+    'ark-survival-evolved': "ShooterGame/Binaries/Linux/ShooterGameServer",
+    'ark-survival-ascended': "ShooterGame/Binaries/Win64/ArkAscendedServer.exe",
+    'enshrouded': "enshrouded_server.exe",
+}
 
 def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccomp_fd=None, dns_fd=None, assets=(), asset_directory=None, identity_fd=None, python_directory=None, dependency_directory=None, identity_files=()):
     if GAME == 'arma-cold-war-assault-remastered' and asset_directory is None:
@@ -526,7 +544,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
     if GAME == 'luanti': game_args = ['--port',str(port),'--world','/server/world','--gameid','minetest','--config','/server/server.cfg','--logfile','/server/minetest.log']
     # ARMA's mapped content and network-thread stacks exceed 2 GiB of virtual
     # space with FDF. This does not raise the independently enforced RAM cap.
-    return ['/usr/bin/prlimit', '--as=' + str(max(16 * 1024 ** 3 if GAME == 'core-keeper' else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
+    return ['/usr/bin/prlimit', '--as=' + str(max(256 * 1024 ** 3 if GAME in WORLD_ROOMS else 16 * 1024 ** 3 if GAME == 'core-keeper' else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=8192' if GAME in WORLD_ROOMS else '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
             *(['--seccomp', str(seccomp_fd)] if seccomp_fd is not None else []),
             '--unshare-user', '--unshare-pid', '--unshare-ipc', '--unshare-uts', '--unshare-cgroup', '--disable-userns', '--cap-drop', 'ALL', '--die-with-parent',
             *([arg for item in ('/usr/bin','/usr/lib','/usr/lib64','/usr/share') for arg in ('--ro-bind',item,item)]
@@ -553,7 +571,9 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--ro-bind','/usr/local/libexec/playbound-customer-corekeeper','/corekeeper-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='core-keeper' else []),
             *[part for descriptor, name in identity_files for part in ('--bind','/proc/self/fd/'+str(descriptor),'/game-data/'+name)],
             *(['--ro-bind','/usr/local/libexec/playbound-customer-rvgl','/rvgl-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='re-volt-rvgl' else []),
-            '--proc', '/proc', '--dev', '/dev', '--size', '1073741824' if GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
+            '--proc', '/proc', '--dev', '/dev', '--size', '1073741824' if GAME in ('ark-survival-ascended','enshrouded') or GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
+            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/'+WORLD_OVERLAYS[GAME],
+               '/tmp/runtime/'+WORLD_OVERLAYS[GAME]] if GAME in WORLD_OVERLAYS else []),
             *([*barotrauma_binds(asset_directory,data),'--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='barotrauma' else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/runtime','--bind',str(data/'private-cfg'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/cfg','--bind',str(data/'private-logs'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/logs'] if GAME in ('team-fortress-2','counter-strike-2','counter-strike-source') else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='team-fortress-2' else []),
@@ -682,6 +702,7 @@ def stop_runtime(server_id, pid, identity):
         pass  # The root binding still identifies an orphaned scope.
     scope = scope_path(server_id, pid)
     graceful_profiles = {
+        **{key+'-unix-v1': (signal.SIGINT, 45) for key in WORLD_ROOMS},
         'valheim-unix-v1': (signal.SIGINT, 30),
         'terraria-unix-v1': (signal.SIGINT, 8),
         'factorio-unix-v1': (signal.SIGINT, 8),
@@ -870,14 +891,14 @@ def decode_rental_token(envelope, server_id, game):
     from cryptography.hazmat.primitives.asymmetric import padding
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     try:
-        if game not in ('unturned','dont-starve-together','valheim') or not isinstance(envelope,str) or len(envelope)>6500:
+        if game not in ('unturned','dont-starve-together') + WORLD_PASSWORDS or not isinstance(envelope,str) or len(envelope)>6500:
             raise ValueError()
         raw=base64.b64decode(envelope,validate=True)
         key=serialization.load_pem_private_key(Path('/etc/playbound-network/rental-token.pem').read_bytes(),password=None)
         label=(game+':'+server_id).encode()
         aes=key.decrypt(raw[:384],padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=label))
         token=AESGCM(aes).decrypt(raw[384:396],raw[396:],label).decode('ascii')
-        if not re.fullmatch(r'[A-Za-z0-9_-]{8,32}' if game=='valheim' else r'[a-fA-F0-9]{20,64}' if game=='unturned' else r'[!-~]{1,4096}',token):
+        if not re.fullmatch(r'[A-Za-z0-9_-]{8,32}' if game in WORLD_PASSWORDS else r'[a-fA-F0-9]{20,64}' if game=='unturned' else r'[!-~]{1,4096}',token):
             raise ValueError()
         return token
     except Exception:
@@ -887,18 +908,18 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
     port, cpu, memory = extra
     # Opaque until the scope and caller have been authenticated.
     sealed = None
-    if GAME in ('unturned','dont-starve-together','valheim'):
+    if GAME in ('unturned','dont-starve-together') + WORLD_PASSWORDS:
         data = json.loads(text)
         sealed = data.pop('sealedToken',None)
         text = json.dumps(data)
-    if GAME == 'valheim' and sealed is None:
+    if GAME in WORLD_PASSWORDS and sealed is None:
         raise ValueError('Private world password required')
     config = config_bytes(text, port)
     resources.verify_caller(pid, pwd.getpwnam('playbound').pw_uid)
     scope = verify_scope(resources, server_id, pid, identity, cpu, memory)
     if sealed is not None:
         payload = json.loads(config)
-        settings = payload[2] if GAME == 'valheim' else payload
+        settings = payload[2] if GAME in WORLD_PASSWORDS else payload
         settings['privateToken'] = decode_rental_token(sealed,server_id,GAME)
         config = json.dumps(payload).encode()
     if GAME in MANAGED_ROOMS or GAME in ('star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic', 'counter-strike-2', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'hypersomnia', 'unvanquished', 'red-eclipse', 'triplea', 'veloren', 'dont-starve-together', 'unturned'):
@@ -1004,8 +1025,9 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
                 directory(root/'data'/'autohost',uid=account['uid'],mode=0o700)
             if GAME == 'freeciv':
                 directory(root/'data'/'saves',uid=account['uid'],mode=0o700)
-            if GAME == 'freedoom':
+            if GAME in WORLD_ROOMS or GAME == 'freedoom':
                 identity_fd=identity_database(account['uid'],account['gid'])
+            if GAME == 'freedoom':
                 for name in ('.config','.config/zandronum','saves'):
                     directory(root/'data'/name,uid=account['uid'],mode=0o700)
             if GAME == 'assaultcube':
@@ -1063,7 +1085,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             child = subprocess.Popen(arguments, user=account['uid'], group=account['gid'], extra_groups=[], env=ENV, cwd='/', stdin=subprocess.PIPE if GAME in ('terraria','rimworld-together') else subprocess.DEVNULL, pass_fds=inherited)
             wrapper_identity = game_identity(child.pid)
             control = {}
-            if GAME in ('valheim','core-keeper','re-volt-rvgl','veloren','factorio','terraria','arma-cold-war-assault-remastered'):
+            if GAME in WORLD_ROOMS or GAME in ('valheim','core-keeper','re-volt-rvgl','veloren','factorio','terraria','arma-cold-war-assault-remastered'):
                 # These bootstraps exec the engine in place. Either exact argv
                 # may be observed; the host PID/start identity is unchanged.
                 alternatives = []
@@ -1074,6 +1096,19 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
                 control_pid, control_identity = scoped_command_identity(child.pid,wrapper_identity,account['uid'],scope,expected_command,alternatives)
                 control = {'controlPid':control_pid,'controlIdentity':control_identity}
             binding_write(root, {'profile': PROFILE, 'serverId': server_id, 'gatePid': pid, 'gateIdentity': identity, 'uid': account['uid'], 'gid': account['gid'], 'gamePid': child.pid, 'gameIdentity': wrapper_identity, **control, 'networkProfile': network_profile, 'hostNetworkGuard': 'host-egress-v1', 'socketBindPort': port, 'bindPrograms': bind_programs})
+            if GAME == 'satisfactory':
+                # Keep credentials off the command line. This client has no root
+                # privileges and grants no extra egress to the game sandbox.
+                client = pwd.getpwnam('nobody')
+                result = subprocess.run(['/usr/bin/python3','-I','-B','/usr/local/libexec/playbound-customer-managed-rooms','claim-factory'],
+                    input=json.dumps([port, account['uid'], settings['name'], settings['privateToken']]).encode(),
+                    user=client.pw_uid, group=client.pw_gid, extra_groups=[], env=ENV, cwd='/',
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=240)
+                if result.returncode or child.poll() is not None:
+                    child.terminate()
+                    raise ValueError('Factory administrator login was not confirmed')
+                binding = binding_read(server_id,pid,identity)
+                binding_write(root,{**binding, 'factoryClaimed': True})
             while child.poll() is None:
                 try:
                     resources.verify_process(pid, identity, pwd.getpwnam('playbound').pw_uid)

@@ -1,5 +1,6 @@
 "use client";
 
+import {demoRequest} from "./demoSession";
 import { useEffect, useState } from "react";
 import type { ManagedLogSnapshot } from "@/lib/gameHost/client";
 
@@ -15,10 +16,16 @@ export function ServerLogs({ base }: { base: string }) {
     async function load() {
       if (document.hidden) { setBusy(false); return; }
       try {
+        const local=demoRequest(base+"/logs");
+        if(local){
+          const data=await local;
+          if(!controller.signal.aborted){setSnapshot(data);setError("");}
+        } else {
         const response = await fetch(`${base}/logs`, { cache: "no-store", signal: controller.signal });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Could not load server output.");
         if (!controller.signal.aborted) { setSnapshot(data); setError(""); }
+        }
       } catch (failure) {
         if (!controller.signal.aborted) {
           setError(failure instanceof Error ? failure.message : "Could not load server output.");

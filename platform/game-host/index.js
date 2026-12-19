@@ -21,6 +21,7 @@ import dgram from "node:dgram";
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import path from "node:path";
+import { worldRooms, worldMemoryError } from "./worldRooms.js";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import { createReadStream, createWriteStream } from "node:fs";
@@ -892,6 +893,7 @@ async function startRoom(opts) {
   return startCoordinator.withPartyLock(key, () => startRoomUnlocked(opts));
 }
 
+let pendingWorldMiB = 0;
 async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, testSpawn = false }) {
   if (shuttingDown) return { error: "Agent is shutting down" };
   if (identityProfile && gameSlug==="freedoom" && editionSlug!=="zandronum") return {error:"This isolated profile supports only the Zandronum edition"};
@@ -919,12 +921,18 @@ async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, e
     }
   }
 
+  const worldMiB = customerOwned && Object.hasOwn(worldRooms, gameSlug) ? worldRooms[gameSlug].memoryMiB : 0;
+  if (worldMiB) {
+    const error = worldMemoryError(gameSlug, rooms.values(), pendingWorldMiB);
+    if (error) return { error };
+  }
   if (!startCoordinator.reserveCapacity()) {
     return { error: `Host is at capacity` };
   }
   lookup.set(ownerId, existingId || "pending");
   const releaseInstallation = installationUpdates.beginStart(gameSlug);
 
+  pendingWorldMiB += worldMiB;
   try {
     return await startRoomReserved({
       gameSlug,
@@ -942,6 +950,7 @@ async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, e
       testSpawn,
     });
   } finally {
+    pendingWorldMiB -= worldMiB;
     releaseInstallation();
     startCoordinator.releaseCapacity();
     if (lookup.get(ownerId) === "pending") lookup.delete(ownerId);
@@ -1107,7 +1116,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     let isolated;
     try {
       isolated = customerIsolationLaunch({ gameSlug, customerOwned: ctx.customerOwned, communityServerId, binary, args, home: hostHome, resourceLimits, identityProfile, settings: ctx.settings, startupPort:port, serverName:ctx.name, rconPassword:ctx.rconPassword, editionSlug:ctx.editionSlug, mod:ctx.mod });
-      if (isolated?.identityRuntime && sealedToken && ["dont-starve-together","unturned","valheim"].includes(gameSlug)) {
+      if (isolated?.identityRuntime && sealedToken && ["dont-starve-together","unturned","valheim","7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"].includes(gameSlug)) {
         const runtime = isolated.identityRuntime;
         runtime.config = JSON.stringify({...JSON.parse(runtime.config), sealedToken});
       }

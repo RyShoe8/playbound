@@ -347,6 +347,14 @@ export const HOSTABLE_SLUG_ALIASES: Record<string, string> = {
  * Slugs are the catalog slugs — confirm them in /admin before enabling a game.
  */
 export const DEDICATED_ONLY_GAMES: Record<string, HostableGame> = {
+  "rust": { slug: "rust", title: "Rust", defaultPort: 32950, portEnd: 32967, protocol: "udp" },
+  "7-days-to-die": { slug: "7-days-to-die", title: "7 Days to Die", defaultPort: 32500, portEnd: 32519, protocol: "udp" },
+  "project-zomboid": { slug: "project-zomboid", title: "Project Zomboid", defaultPort: 32801, portEnd: 32820, protocol: "udp" },
+  "satisfactory": { slug: "satisfactory", title: "Satisfactory", defaultPort: 32777, portEnd: 32796, protocol: "udp" },
+  "palworld": { slug: "palworld", title: "Palworld", defaultPort: 33010, portEnd: 33027, protocol: "udp" },
+  "ark-survival-evolved": { slug: "ark-survival-evolved", title: "ARK: Survival Evolved", defaultPort: 32970, portEnd: 32990, protocol: "udp" },
+  "ark-survival-ascended": { slug: "ark-survival-ascended", title: "ARK: Survival Ascended", defaultPort: 33100, portEnd: 33117, protocol: "udp" },
+  "enshrouded": { slug: "enshrouded", title: "Enshrouded", defaultPort: 33130, portEnd: 33145, protocol: "udp" },
   valheim: { slug: "valheim", title: "Valheim", defaultPort: 32456, portEnd: 32485, protocol: "udp" },
   "openspades": { slug: "openspades", title: "OpenSpades", defaultPort: 32887, portEnd: 32905, protocol: "udp" },
   "unreal-tournament": { slug: "unreal-tournament", title: "Unreal Tournament (1999)", defaultPort: 27770, portEnd: 27789, protocol: "udp" },

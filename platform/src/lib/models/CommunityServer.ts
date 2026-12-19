@@ -46,6 +46,8 @@ const CommunityServerSchema = new Schema({
   ownerId: { type: Schema.Types.ObjectId, ref: "User", default: null, index: true },
   dedicatedSubscriptionId: { type: Schema.Types.ObjectId, ref: "DedicatedSubscription", default: null, index: true },
   /** Slots this server uses while online; the entitlement counts it only while allocated. */
+  stopWhenEmpty: {type:Boolean,default:false},
+  emptySince: {type:Date,default:null},
   allocatedSlots: { type: Number, default: 0, min: 0 },
   /** True while `allocatedSlots` is charged against the subscription. */
   slotsHeld: { type: Boolean, default: false },

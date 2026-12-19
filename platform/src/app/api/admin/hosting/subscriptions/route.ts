@@ -4,6 +4,8 @@ import dbConnect from "@/lib/db";
 import { requireAdminSession, requireAdminViewSession } from "@/lib/requireAdmin";
 import DedicatedSubscription from "@/lib/models/DedicatedSubscription";
 import CommunityServer from "@/lib/models/CommunityServer";
+import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
+import {unitEnvelope} from "@/lib/dedicatedHosting/resourceEnvelope";
 import User from "@/lib/models/User";
 import { getTier } from "@/lib/dedicatedHosting/tier";
 import { regionalInventory, withRegionCapacityLease } from "@/lib/dedicatedHosting/capacity";
@@ -16,6 +18,9 @@ export async function GET() {
   if (error) return error;
   await dbConnect();
   const subs = await DedicatedSubscription.find({}).sort({ createdAt: -1 }).limit(500).lean();
+  const config=await CommunityHostingConfig.findOne({key:"global"}).lean();
+  const plans=new Map<string,Awaited<ReturnType<typeof getTier>>>();
+  for(const s of subs)if(!plans.has(s.tier))plans.set(s.tier,await getTier(s.tier));
   const users = await User.find({ _id: { $in: subs.map((s) => s.userId) } }).select({ username: 1, email: 1 }).lean();
   const userById = new Map(users.map((u) => [String(u._id), u]));
   const counts = await CommunityServer.aggregate<{ _id: unknown; saved: number; online: number }>([
@@ -41,6 +46,13 @@ export async function GET() {
         tier: s.tier,
         regionKey: s.regionKey,
         slotCapacity: s.slotCapacity,
+        reservedShare: (() => {
+          const plan=plans.get(s.tier);
+          if(!plan||config?.node?.regionKey!==s.regionKey||!config?.budget?.cpuCores||!config.budget.ramBytes)return null;
+          const reserved=unitEnvelope(plan,s.slotCapacity);
+          return Math.max(reserved.cpuCores/config.budget.cpuCores,reserved.ramBytes/config.budget.ramBytes)/Math.max(.01,1-plan.safetyReservePercent/100);
+        })(),
+        monthlyCents: s.source==="stripe"&&s.billingSnapshot?.currency==="usd" ? s.billingSnapshot.monthlyPriceCents : null,
         allocatedSlots: s.allocatedSlots,
         status: s.status,
         source: s.source,
@@ -54,6 +66,7 @@ export async function GET() {
 }
 
 const grantSchema = z.object({
+  tier: z.enum(["basic","pro","extreme"]).optional(),
   user: z.string().trim().min(1).max(200), // username or email
   slotCapacity: z.number().int().min(1).max(512),
   regionKey: z.string().min(1).max(40),
@@ -81,7 +94,7 @@ export async function POST(req: Request) {
     .select({ _id: 1 })
     .lean();
   if (!user) return NextResponse.json({ error: "No user with that username or email" }, { status: 404 });
-  const tier = await getTier();
+  const tier = await getTier(parsed.data.tier??"basic");
   if (!tier.regions.some((r) => r.key === parsed.data.regionKey)) {
     return NextResponse.json({ error: "Unknown region" }, { status: 400 });
   }
@@ -99,7 +112,7 @@ export async function POST(req: Request) {
       if (existing) {
         return NextResponse.json({ error: "That user already has a subscription; change its slots instead." }, { status: 409 });
       }
-      const inventory = await regionalInventory(parsed.data.regionKey);
+      const inventory = await regionalInventory(parsed.data.regionKey,new Date(),tier.key);
       if (inventory.availableSlots < parsed.data.slotCapacity) {
         return NextResponse.json({ error: inventory.reason || "Not enough regional capacity" }, { status: 409 });
       }

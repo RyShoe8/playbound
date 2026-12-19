@@ -113,15 +113,16 @@ describe("PlayBound Dedicated Basic slot pool", () => {
     await CommunityServerProfile.deleteMany({ key: { $in: communityBlockedSlugs.map((slug) => `${slug}:base`) } });
     await saveTier("basic", { games: tier.games });
   });
-  it("runs four 4-slot servers and refuses a fifth", async () => {
+  it("limits 16 slots to two simultaneous servers even with free slots", async () => {
     const ids = await Promise.all([1, 2, 3, 4, 5].map((n) => make("xonotic:base", 4, `X ${n}`)));
-    for (const id of ids.slice(0, 4)) expect(await startServer(userId, id)).toMatchObject({ ok: true });
+    const results=await Promise.all(ids.slice(0,4).map(id=>startServer(userId,id)));
+    expect(results.filter(r=>"ok" in r&&r.ok)).toHaveLength(2);
     const fifth = await startServer(userId, ids[4]);
     expect(fifth).toMatchObject({ status: 409 });
-    expect(await used()).toBe(16);
+    expect(await used()).toBe(8);
   });
 
-  it("reuses stopped slots for one 16-slot server, then 8 + 4 + 4", async () => {
+  it("reuses stopped slots for one 16-slot server, then 8 + 8", async () => {
     const small = await Promise.all([1, 2, 3, 4].map((n) => make("xonotic:base", 4, `S ${n}`)));
     for (const id of small) await startServer(userId, id);
     for (const id of small) await stopServer(userId, id);
@@ -130,7 +131,7 @@ describe("PlayBound Dedicated Basic slot pool", () => {
     expect(await startServer(userId, big)).toMatchObject({ ok: true });
     await stopServer(userId, big);
     const eight = await make("openttd:base", 8);
-    for (const id of [eight, small[0], small[1]]) expect(await startServer(userId, id)).toMatchObject({ ok: true });
+    for (const id of [eight, await make("openttd:base",8,"Second room")]) expect(await startServer(userId, id)).toMatchObject({ ok: true });
     expect(await used()).toBe(16);
   });
 
@@ -244,7 +245,7 @@ describe("private customer provisioning", () => {
     expect(await room(12, "us-east")).toBeUndefined();
   });
 
-  it.each(["valheim", "factorio", "terraria", "xonotic", "counter-strike-2", "team-fortress-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress", "hypersomnia", "unvanquished", "red-eclipse", "sonic-robo-blast-2-kart", "triplea", "veloren", "dont-starve-together", "unturned"])("keeps %s isolated after a stop and a new start", async game => {
+  it.each(["rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded", "valheim", "factorio", "terraria", "xonotic", "counter-strike-2", "team-fortress-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress", "hypersomnia", "unvanquished", "red-eclipse", "sonic-robo-blast-2-kart", "triplea", "veloren", "dont-starve-together", "unturned"])("keeps %s isolated after a stop and a new start", async game => {
     const profileKey = game === "open-fortress" ? "team-fortress-2:open-fortress" : game === "rimworld-together" ? "rimworld:rimworld-together" : game + ":base";
     const tier = await getTier();
     if (!tier.games.some(g => g.profileKey === profileKey)) {
@@ -253,7 +254,7 @@ describe("private customer provisioning", () => {
       }] });
     }
     const slots = game === "valheim" ? 10 : 6;
-    const token = ["valheim","unturned","dont-starve-together"].includes(game) ? "f".repeat(32) : undefined;
+    const token = ["7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded", "valheim","unturned","dont-starve-together"].includes(game) ? "f".repeat(32) : undefined;
     if (token) expect(await createServer(userId,{profileKey,slots,name:"Missing"})).toHaveProperty("error");
     if (game === "valheim") expect(await createServer(userId,{profileKey,slots:8,name:"Undersized",token})).toHaveProperty("error");
     const created = await createServer(userId,{profileKey,slots,name:"Private",token});

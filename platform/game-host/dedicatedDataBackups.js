@@ -43,6 +43,8 @@ const WORLD_SOURCES = {
   // the install on every start, so they are not part of a restore point.
   morrowind: (folder) => ["morrowind-servers", folder, "server", "data"],
   // Paid-plan games (dedicatedRecipes.js). Each folder is the one that recipe writes the world to.
+  "ark-survival-ascended": (folder) => ["ark-ascended-servers", folder, "ShooterGame", "Saved", "SavedArks"],
+  enshrouded: (folder) => ["enshrouded-servers", folder, "savegame"],
   "ark-survival-evolved": (folder) => ["ark-evolved-servers", folder, "ShooterGame", "Saved", "SavedArks"],
   "minecraft-bedrock": (folder) => ["minecraft-bedrock-servers", folder, "worlds", "PlayBound"],
   "minecraft-java": (folder) => ["minecraft-java-servers", folder, "world"],

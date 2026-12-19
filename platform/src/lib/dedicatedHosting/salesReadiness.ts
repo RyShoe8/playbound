@@ -15,7 +15,7 @@ export function basicSalesBlockers(
   env: { secretKey?: string; webhookSecret?: string; vercelEnv?: string },
 ): string[] {
   const blockers: string[] = [];
-  if (tier.key !== "basic") blockers.push("Paid checkout is currently available only for Basic");
+  if (!["basic","pro","extreme"].includes(tier.key)) blockers.push("Unknown hosting plan");
   const mode = stripeMode(env.secretKey);
   if (mode === "missing" || mode === "unknown") blockers.push("Configure a valid Stripe secret key");
   if (env.vercelEnv === "production" && mode !== "live") blockers.push("Production requires a live Stripe key; use a Preview deployment for test payments");

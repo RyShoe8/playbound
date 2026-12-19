@@ -25,6 +25,7 @@ import { automaticBackups } from "./backups";
 import { runMaintenance } from "./maintenance";
 import { parseCurrentMap } from "@/lib/serverControl/rcon";
 import { getServerSettingProfile } from "@/lib/serverControl/settings";
+import {unitEnvelope} from "./resourceEnvelope";
 import { getTier, slotCapEnforced } from "./tier";
 import { reconcileDedicatedCapacityReservations } from "./reservations";
 import { isPendingDedicatedProfile } from "./pendingGames";
@@ -69,7 +70,8 @@ export async function reconcileDedicatedServers(now = new Date()) {
   const subById = new Map(subs.map((s) => [String(s._id), s]));
   const profiles = await CommunityServerProfile.find({ key: { $in: [...new Set(servers.map((s) => s.profileKey))] } }).lean();
   const profileByKey = new Map(profiles.map((p) => [p.key, p]));
-  const tier = await getTier();
+  const tiers=new Map<string,Awaited<ReturnType<typeof getTier>>>();
+  for(const sub of subs)if(!tiers.has(sub.tier))tiers.set(sub.tier,await getTier(sub.tier));
 
   let recovered = 0;
   let stopped = 0;
@@ -79,7 +81,7 @@ export async function reconcileDedicatedServers(now = new Date()) {
     const sub = subById.get(String(server.dedicatedSubscriptionId));
     const runnable = Boolean(sub && (RUNNABLE_STATUSES as readonly string[]).includes(String(sub.status)));
     const planned = isPendingDedicatedProfile(server.profileKey);
-    const wantOnline = server.desiredState === "running" && runnable && !tier.startsDisabled && !planned;
+    const wantOnline = server.desiredState === "running" && runnable && !tiers.get(sub?.tier)?.startsDisabled && !planned;
 
     if (!wantOnline) {
       if (room) {
@@ -116,7 +118,11 @@ export async function reconcileDedicatedServers(now = new Date()) {
       const occupancy = queryKind
         ? await queryManagedOccupancy({ queryKind, host: room.host, port: room.port, communityServerId: id }).catch(() => null)
         : null;
-      if (shouldStopUnboundedIdleServer({
+      // Require a continuous run of confirmed zero-player samples.
+      if(!server.stopWhenEmpty || occupancy?.players!==0 || server.runtimeId!==room.roomId ||
+        !server.playerCountCheckedAt || now.getTime()-server.playerCountCheckedAt.getTime()>15*60000)server.emptySince=null;
+      if(server.stopWhenEmpty && occupancy?.players===0 && !server.emptySince)server.emptySince=now;
+      if ((server.emptySince && now.getTime()-server.emptySince.getTime()>=UNBOUNDED_IDLE_MS) || shouldStopUnboundedIdleServer({
         capEnforced, players: occupancy?.players ?? null,
         lastOccupiedAt: server.lastOccupiedAt,
         onlineSince: server.runtimeId === room.roomId ? server.onlineSince : now,
@@ -205,7 +211,7 @@ export async function paidReservedEnvelope(regionKey: string): Promise<{ cpuCore
   await dbConnect();
   const [subs, holds] = await Promise.all([DedicatedSubscription.find({ regionKey, status: { $in: ["active", "past_due", "suspended"] } })
     .select({ _id: 1, slotCapacity: 1, tier: 1, status: 1 })
-    .lean(), DedicatedCapacityHold.find({ regionKey, state: "held", expiresAt: { $gt: new Date() } }).select({ slots: 1 }).lean()]);
+    .lean(), DedicatedCapacityHold.find({ regionKey, state: "held", expiresAt: { $gt: new Date() } }).select({ slots: 1,tier:1 }).lean()]);
   if (!subs.length && !holds.length) return { cpuCores: 0, ramBytes: 0 };
   const suspendedIds = subs.filter((s) => s.status === "suspended").map((s) => s._id);
   const activeSuspendedRooms = suspendedIds.length ? await CommunityServer.find({
@@ -214,9 +220,14 @@ export async function paidReservedEnvelope(regionKey: string): Promise<{ cpuCore
   }).select({ dedicatedSubscriptionId: 1 }).lean() : [];
   const activeSuspendedIds = new Set(activeSuspendedRooms.map((s) => String(s.dedicatedSubscriptionId)));
   const owedSubs = subs.filter((s) => s.status !== "suspended" || activeSuspendedIds.has(String(s._id)));
-  const tier = await getTier();
-  const rc = tier.resourceClass;
-  const units = owedSubs.reduce((sum, s) => sum + Math.ceil(Number(s.slotCapacity) / Math.max(1, rc.slotsPerUnit)), 0) +
-    holds.reduce((sum, h) => sum + Math.ceil(Number(h.slots) / Math.max(1, rc.slotsPerUnit)), 0);
-  return { cpuCores: units * rc.cpuPerUnit, ramBytes: units * rc.memoryMbPerUnit * 1024 * 1024 };
+  const tiers=new Map<string,Awaited<ReturnType<typeof getTier>>>();
+  let cpuCores=0,ramBytes=0;
+  for(const item of [...owedSubs.map(s=>({tier:s.tier,slots:s.slotCapacity})),...holds]){
+    const key=item.tier||"basic";
+    if(!tiers.has(key))tiers.set(key,await getTier(key));
+    const cost=unitEnvelope(tiers.get(key)!,item.slots);
+    cpuCores+=cost.cpuCores;
+    ramBytes+=cost.ramBytes;
+  }
+  return {cpuCores,ramBytes};
 }

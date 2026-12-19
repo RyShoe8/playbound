@@ -42,18 +42,18 @@ export async function PATCH(req: Request, ctx: Ctx) {
       const nextSlots = parsed.data.slotCapacity ?? current.slotCapacity;
       const nextStatus = parsed.data.status ?? current.status;
       if (parsed.data.slotCapacity !== undefined) {
-        const tier = await getTier();
+        const tier = await getTier(current.tier);
         if (nextSlots > tier.maxSlotsSold || nextSlots < tier.minAllocation || nextSlots % tier.allocationIncrement !== 0) {
           return NextResponse.json({ error: "Slot count is outside the Basic plan's supported sizes" }, { status: 400 });
         }
-        if (nextSlots < current.allocatedSlots) {
+        if (nextSlots < current.allocatedSlots || Number(current.runningServers)>Math.ceil(nextSlots/8)) {
           return NextResponse.json({ error: "More slots are in use than that. Stop servers first." }, { status: 409 });
         }
       }
       const reserves = (status: string) => ["active", "past_due"].includes(status);
       const added = (reserves(nextStatus) ? nextSlots : 0) - (reserves(current.status) ? current.slotCapacity : 0);
       if (added > 0) {
-        const inventory = await regionalInventory(current.regionKey);
+        const inventory = await regionalInventory(current.regionKey,new Date(),current.tier);
         if (inventory.availableSlots < added) {
           return NextResponse.json({ error: inventory.reason || "Not enough regional capacity" }, { status: 409 });
         }

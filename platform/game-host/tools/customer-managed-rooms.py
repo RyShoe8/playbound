@@ -10,7 +10,17 @@ SOURCE = {
     'no-more-room-in-hell': ('nmrih', 'srcds_linux', ["nmo_broadway","nmo_cabin","nmo_anxiety","nmo_asylum","nmo_boardwalk","nmo_broadway2","nmo_brooklyn","nmo_chinatown","nmo_cleopas","nmo_fema","nmo_junction","nmo_lakeside","nmo_quarantine","nmo_rockpit","nmo_shelter","nmo_shoreline","nmo_suzhou","nmo_toxteth","nmo_toxtethdark","nmo_underground","nmo_zephyr","nms_arpley","nms_camilla","nms_campblood","nms_drugstore","nms_favela","nms_flooded","nms_isolated","nms_laundry","nms_midwest","nms_northway","nms_notld","nms_ransack","nms_silence"]),
 }
 UT_MAPS = ('DM-Deck16][','DM-Agony','DM-Codex','DM-Conveyor','DM-Barricade','CTF-Face','CTF-Coret','CTF-Gauntlet','CTF-LavaGiant','CTF-November')
+WORLDS = ("rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
+PASSWORDS = ('valheim',"7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
 LIMITS = {
+    "rust": (32950,32965,3,12),
+    "7-days-to-die": (32500,32516,4,8),
+    "project-zomboid": (32801,32819,2,8),
+    "satisfactory": (32777,32795,2,8),
+    "palworld": (33010,33025,3,8),
+    "ark-survival-evolved": (32970,32988,3,8),
+    "ark-survival-ascended": (33100,33115,3,8),
+    "enshrouded": (33130,33144,2,8),
     'valheim': (32456,32483,3,10),
     'sonic-robo-blast-2-kart': (5029,5049,1,16),
     'openspades': (32887,32905,2,32),
@@ -47,7 +57,7 @@ def encode(game, port, config):
         if config['gameMode'] not in ('ctf','tc'):
             raise ValueError('Invalid mode')
     else:
-        maps=('default',) if game in ('valheim','sonic-robo-blast-2-kart') else UT_MAPS
+        maps=('default',) if game in WORLDS or game in ('valheim','sonic-robo-blast-2-kart') else UT_MAPS
     if config['map'] not in maps:
         raise ValueError('Unknown map')
     return json.dumps([game,port,config]).encode()
@@ -58,8 +68,164 @@ def mirror(source, dest, skip=()):
         if entry.name not in skip:
             (dest/entry.name).symlink_to(entry)
 
+def claim_factory(port, owner, name, password):
+    """Unprivileged, loopback-only client. Refuse even a local listener with the wrong UID."""
+    import http.client
+    import ssl
+    import time
+
+    def call(function, data, token=None):
+        conn = http.client.HTTPSConnection('127.0.0.1', port, timeout=3, context=ssl._create_unverified_context())
+        try:
+            conn.connect()
+            # The server generates a self-signed certificate. Match this exact
+            # established connection to the isolated room UID before sending data.
+            peer = conn.sock.getsockname()[1]
+            pair = [f'0100007F:{v:04X}' for v in (port,peer)]
+            mapped = ['0000000000000000FFFF0000'+v for v in pair]
+            for table, addresses in (('tcp',pair),('tcp6',mapped)):
+                file = Path('/proc/net')/table
+                if file.exists() and any(x[1:3]==addresses and x[3]=='01' and x[7]==str(owner)
+                                         for x in map(str.split,file.read_text().splitlines()[1:])):
+                    break
+            else:
+                raise ValueError('Unexpected factory endpoint')
+            headers = {'Content-Type':'application/json'}
+            if token:
+                headers['Authorization']='Bearer '+token
+            conn.request('POST','/api/v1',json.dumps({'function':function,'data':data}),headers)
+            response = conn.getresponse()
+            if response.status != 200:
+                return None
+            body = json.loads(response.read(65536) or b'{}').get('data',{})
+            return body.get('authenticationToken') or body.get('AuthenticationToken')
+        finally:
+            conn.close()
+
+    for _ in range(90):
+        try:
+            initial = call('PasswordlessLogin',{'minimumPrivilegeLevel':'InitialAdmin'})
+            if initial:
+                call('ClaimServer',{'serverName':name,'adminPassword':password},initial)
+            if call('PasswordLogin',{'minimumPrivilegeLevel':'Administrator','password':password}):
+                return True
+        except (OSError,ValueError,AttributeError,http.client.HTTPException):
+            pass
+        time.sleep(2)
+    return False
+
+def world_command(game, port, name, slots, root, work, home, env, password):
+    # Never execute a customer-writable copy. The helper overlays the original
+    # executable read-only in tmpfs for engines that resolve their own path.
+    env.update(HOME=str(home), XDG_CONFIG_HOME=str(home/'.config'),
+               XDG_DATA_HOME=str(home/'.local/share'),
+               LD_LIBRARY_PATH=f'{root}/linux64:{root}')
+    runtime = work/'runtime'
+    def links(source, target, skip):
+        target.mkdir(mode=0o700, parents=True, exist_ok=True)
+        for child in source.iterdir():
+            if child.name not in skip:
+                (target/child.name).symlink_to(child)
+
+    if game == 'project-zomboid':
+        vm = json.loads((root/'ProjectZomboid64.json').read_text())
+        directory = home/'Server'
+        directory.mkdir(mode=0o700, exist_ok=True)
+        ini = directory/'PlayBound.ini'
+        settings = dict(PublicName=name, MaxPlayers=slots, DefaultPort=port, UDPPort=port+1,
+                        Public='false', UPnP='false', RCONPort=0, Password=password,
+                        Mods='', WorkshopItems='')
+        lines = ini.read_text().splitlines() if ini.exists() else []
+        lines = [line for line in lines if line.partition('=')[0].strip() not in settings]
+        ini.write_text('\n'.join(lines+[f'{k}={v}' for k,v in settings.items()])+'\n')
+        args = [arg for arg in vm['vmArgs'] if not re.match(r'^-Xm[sx]|^-Dzomboid\.steam=',arg)]
+        return root, [str(root/'jre64/bin/java'), *args, '-Xmx2g','-Dzomboid.steam=1',
+                      '-cp', ':'.join(vm['classpath']), vm['mainClass'].replace('/','.'),
+                      '-cachedir='+str(home), '-servername','PlayBound','-port',str(port),
+                      '-udpport',str(port+1)], env
+
+    if game == '7-days-to-die':
+        import xml.etree.ElementTree as ET
+        tree = ET.parse(root/'serverconfig.xml')
+        doc = tree.getroot()
+        if doc.tag != 'ServerSettings':
+            raise ValueError('Unexpected server XML')
+        for key,value in dict(ServerName=name, ServerPort=port, ServerMaxPlayerCount=slots,
+                              ServerVisibility=0, TelnetEnabled='false', WebDashboardEnabled='false',
+                              UserDataFolder=home/'data', GameWorld='Navezgane', GameName='PlayBound',
+                              ServerPassword=password).items():
+            matches = doc.findall(f"property[@name='{key}']")
+            if len(matches)>1:
+                raise ValueError('Duplicate property')
+            prop = matches[0] if matches else ET.SubElement(doc,'property',name=key)
+            prop.set('value',str(value))
+        tree.write(work/'serverconfig.xml', encoding='utf-8', xml_declaration=True)
+        return root,[str(root/'7DaysToDieServer.x86_64'),'-batchmode','-nographics','-dedicated',
+                     '-configfile='+str(work/'serverconfig.xml'),'-logfile',str(home/'server.log')],env
+
+    if game == 'rust':
+        links(root,runtime,('server','RustDedicated'))
+        (home/'server/playbound').mkdir(parents=True,exist_ok=True)
+        (runtime/'server').symlink_to(home/'server')
+        return runtime,[str(runtime/'RustDedicated'),'-batchmode','-nographics',
+                        '+server.ip','0.0.0.0','+server.port',str(port),'+server.queryport',str(port+1),
+                        '+rcon.port','0','+app.port','1-','+server.identity','playbound',
+                        '+server.hostname',name,'+server.maxplayers',str(slots),
+                        '+server.worldsize','1000','+server.seed','101','-logfile',str(home/'server.log')],env
+
+    if game == 'satisfactory':
+        return root,[str(root/'Engine/Binaries/Linux/FactoryServer-Linux-Shipping'),'FactoryGame',
+                     '-unattended','-Port='+str(port),'-ReliablePort='+str(port+1),
+                     '-ini:Game:[/Script/Engine.GameSession]:MaxPlayers='+str(slots)],env
+
+    wine = game in ('ark-survival-ascended','enshrouded')
+    if wine:
+        env.update(WINEPREFIX=str(work/'wine'),WINEDEBUG='-all',WINEDLLOVERRIDES='mscoree,mshtml=')
+        env.pop('LD_LIBRARY_PATH')
+    if game == 'enshrouded':
+        links(root,runtime,('enshrouded_server.exe','enshrouded_server.json','savegame','logs'))
+        for folder in ('savegame','logs'):
+            (home/folder).mkdir(exist_ok=True)
+            (runtime/folder).symlink_to(home/folder)
+        group = dict(name='Friend',password=password,canKickBan=False,canAccessInventories=True,
+                     canEditWorld=True,canEditBase=True,canExtendBase=True,reservedSlots=0)
+        (runtime/'enshrouded_server.json').write_text(json.dumps(dict(name=name,queryPort=port,
+            slotCount=slots,saveDirectory='./savegame',logDirectory='./logs',userGroups=[group])))
+        return runtime,['/usr/lib/wine/wine64',str(runtime/'enshrouded_server.exe')],env
+
+    pal = game == 'palworld'
+    project = 'Pal' if pal else 'ShooterGame'
+    platform = 'Win64' if wine else 'Linux'
+    engine = 'PalServer-Linux-Shipping' if pal else 'ArkAscendedServer.exe' if wine else 'ShooterGameServer'
+    folder = Path(project)/'Binaries'/platform
+    links(root,runtime,(project,))
+    links(root/project,runtime/project,('Saved','Binaries'))
+    links(root/folder.parent,runtime/folder.parent,(platform,))
+    links(root/folder,runtime/folder,(engine,))
+    saved = home/project/'Saved'
+    saved.mkdir(parents=True,exist_ok=True)
+    (runtime/project/'Saved').symlink_to(saved)
+    binary = str(runtime/folder/engine)
+    if pal:
+        steam = runtime/folder/'steamclient.so'
+        if not steam.is_symlink():
+            steam.symlink_to(root/'linux64/steamclient.so')
+        cfg = saved/'Config/LinuxServer'
+        cfg.mkdir(parents=True,exist_ok=True)
+        (cfg/'PalWorldSettings.ini').write_text('[/Script/Pal.PalGameWorldSettings]\n'
+            f'OptionSettings=(ServerName="{name}",ServerPlayerMaxNum={slots},ServerPassword="{password}",'
+            f'PublicPort={port},RESTAPIEnabled=False,RCONEnabled=False)\n')
+        return runtime,[binary,'Pal','-useperfthreads',f'-port={port}',f'-queryport={port+2}'],env
+    level = 'TheIsland_WP' if wine else 'TheIsland'
+    cfg = saved/'Config'/('WindowsServer' if wine else 'LinuxServer')
+    cfg.mkdir(parents=True,exist_ok=True)
+    (cfg/'GameUserSettings.ini').write_text('[ServerSettings]\nServerPassword='+password+'\nRCONEnabled=False\n')
+    url = f'{level}?listen?SessionName={name}?Port={port}?QueryPort={port+2}?MaxPlayers={slots}?RCONEnabled=False'
+    return runtime/folder,(['/usr/lib/wine/wine64'] if wine else [])+[binary,url,'-server','-log','-NoBattlEye'],env
+
 def launch(game,port,c,root,work):
-    if game == 'valheim':
+    password = None
+    if game in PASSWORDS:
         c = c.copy()
         password = c.pop('privateToken', None)
         if not isinstance(password, str) or not re.fullmatch(r'[A-Za-z0-9_-]{8,32}', password):
@@ -67,6 +233,8 @@ def launch(game,port,c,root,work):
     encode(game,port,c)
     name,level,slots=c['name'],c['map'],c['maxPlayers']
     env={'LANG':'C.UTF-8','PATH':'/usr/bin:/bin','HOME':'/server'}
+    if game in WORLDS:
+        return world_command(game,port,name,slots,root,work,Path('/server'),env,password)
     if game == 'valheim':
         env.update(SteamAppId='892970', LD_LIBRARY_PATH=str(root/'linux64'),
                    XDG_CONFIG_HOME='/server/.config', XDG_DATA_HOME='/server/.local/share')
@@ -128,16 +296,33 @@ def launch(game,port,c,root,work):
 if __name__=='__main__':
     if os.getuid()==0:
         raise SystemExit('Only run in an isolated room')
+    import sys
+    if sys.argv[1:] == ['claim-factory']:
+        details = json.load(sys.stdin)
+        raise SystemExit(0 if claim_factory(*details) else 1)
     os.umask(0o077)
-    cwd,args,env=launch(*json.loads(Path('/server/server.cfg').read_text()),Path('/game-data'),Path('/tmp'))
+    game,port,config = json.loads(Path('/server/server.cfg').read_text())
+    cwd,args,env=launch(game,port,config,Path('/game-data'),Path('/tmp'))
     os.chdir(cwd)
-    if args[0] == '/game-data/valheim_server.x86_64':
+    if game in WORLDS or game == 'valheim':
         # Keep the supervisor addressable by its fixed command. The host
         # binding must never persist the engine's password-bearing argv.
         import signal
         import subprocess
-        child = subprocess.Popen(args, env=env)
+        zomboid = game == 'project-zomboid'
+        child = subprocess.Popen(args, env=env, stdin=subprocess.PIPE if zomboid else subprocess.DEVNULL)
+        if zomboid and not Path('/server/db/PlayBound.db').exists():
+            import secrets
+            child.stdin.write((secrets.token_hex(24)+'\n').encode()*2)
+            child.stdin.flush()
         def stop(*_):
+            if zomboid:
+                try:
+                    child.stdin.write(b'save\nquit\n')
+                    child.stdin.flush()
+                    return
+                except BrokenPipeError:
+                    pass
             child.send_signal(signal.SIGINT)
         signal.signal(signal.SIGINT, stop)
         signal.signal(signal.SIGTERM, stop)

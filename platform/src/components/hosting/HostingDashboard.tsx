@@ -227,7 +227,7 @@ export function HostingDashboard() {
               <Link href={`/party/${me.boost.inUse.partyId}`} className="text-primary hover:underline">open party</Link>
             </span>
           ) : (
-            <span>Party Boost available · adds {me.boost.seats} seats to any party you or your admins join</span>
+            <span>Party Boost available · adds {me.boost.seats} slots to any party you or your admins join</span>
           )}
         </p>
       ) : null}

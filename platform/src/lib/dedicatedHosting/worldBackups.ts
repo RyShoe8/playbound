@@ -14,6 +14,7 @@ import { authorizeServer, recordActivity, type Fail } from "./access";
 import { retentionFor } from "./backups";
 
 export const WORLD_BACKUP_GAMES = [
+  "ark-survival-ascended", "enshrouded",
   "ark-survival-evolved", "minecraft-bedrock", "minecraft-java", "7-days-to-die", "palworld", "project-zomboid", "satisfactory", "rust", "valheim",
   "teeworlds", "bzflag", "hedgewars", "openarena", "battle-for-wesnoth",
   "mindustry", "openttd", "luanti", "freeciv", "morrowind",

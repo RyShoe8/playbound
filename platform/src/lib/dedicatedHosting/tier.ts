@@ -90,10 +90,14 @@ const enrolledProfiles = [
 ];
 
 function withEnrolledRooms(tier: HostingTier): HostingTier {
-  if(tier.key!==BASIC_TIER_KEY)return tier;
+  const additions = tier.key===BASIC_TIER_KEY ? enrolledProfiles : tier.key==="pro" ? ["project-zomboid:base"] : tier.key==="extreme" ? ["satisfactory:base"] : [];
   // Existing admin selections, including disabled profiles, take precedence.
   const games=[...tier.games];
-  for(const profileKey of enrolledProfiles){
+  if(tier.resourceClass?.key==="rooms_extreme")for(const slug of ["rust","7-days-to-die","palworld","ark-survival-evolved","enshrouded"]){
+    const profileKey=slug+":base";
+    if(!games.some(g=>g.profileKey===profileKey))games.push({profileKey,enabled:true,newServerCreationEnabled:true,existingServerStartEnabled:true,supportedRegions:["us-central"],allowedMods:[]});
+  }
+  for(const profileKey of additions){
     if(!games.some(g=>g.profileKey===profileKey)) games.push({profileKey,enabled:true,
       newServerCreationEnabled:true,existingServerStartEnabled:true,supportedRegions:["us-central"],allowedMods:[]});
   }

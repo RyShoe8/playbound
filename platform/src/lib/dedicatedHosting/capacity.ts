@@ -99,9 +99,9 @@ export async function withRegionCapacityLease<T>(regionKey: string, work: () => 
 /** Fail closed on missing node/config data; count subscriptions even if a future
  * reservation backfill has not run, so existing manual grants cannot vanish.
  */
-export async function regionalInventory(regionKey: string, now = new Date()): Promise<Inventory> {
+export async function regionalInventory(regionKey: string, now = new Date(), tierKey="basic"): Promise<Inventory> {
   await dbConnect();
-  const tier = await getTier();
+  const tier = await getTier(tierKey);
   const config = await CommunityHostingConfig.findOne({ key: "global" }).lean();
   if (!config?.node.enabled || config.node.draining || config.node.regionKey !== regionKey ||
       !tier.regions.some((r) => r.key === regionKey && r.salesEnabled)) {
@@ -111,8 +111,8 @@ export async function regionalInventory(regionKey: string, now = new Date()): Pr
   if (!result.ok || !agent.ok) return { availableUnits: 0, availableSlots: 0, reason: "NODE_UNREACHABLE" };
 
   const [subs, holds, userServers] = await Promise.all([
-    DedicatedSubscription.find({ regionKey, status: { $in: ["active", "past_due"] } }).select({ _id: 1, slotCapacity: 1 }).lean(),
-    DedicatedCapacityHold.find({ regionKey, state: "held", $or: [{ expiresAt: { $gt: now } }, { planChangeSubscriptionId: { $type: "objectId" } }] }).select({ slots: 1 }).lean(),
+    DedicatedSubscription.find({ regionKey, status: { $in: ["active", "past_due"] } }).select({ _id: 1, slotCapacity: 1, tier:1 }).lean(),
+    DedicatedCapacityHold.find({ regionKey, state: "held", $or: [{ expiresAt: { $gt: now } }, { planChangeSubscriptionId: { $type: "objectId" } }] }).select({ slots: 1,tier:1 }).lean(),
     // A canceled subscription can still have a room until reconcile confirms
     // it stopped. Do not sell those resources a second time in that gap.
     CommunityServer.find({ regionKey, ownerType: "user", $or: [{ slotsHeld: true }, { runtimeState: { $in: ["pending", "running"] } }] })
@@ -122,9 +122,11 @@ export async function regionalInventory(regionKey: string, now = new Date()): Pr
   // first, and the community reconciler scales free rooms down to fit what
   // remains. Charging free rooms here would mark sellable slots SOLD_OUT.
   const countedSubIds = new Set(subs.map((s) => String(s._id)));
+  const tiers = new Map<string,HostingTier>([[tier.key,tier]]);
+  for (const item of [...subs,...holds]) if(item.tier&&!tiers.has(item.tier)) tiers.set(item.tier,await getTier(item.tier));
   const occupied: Envelope[] = [
-    ...subs.map((s) => unitEnvelope(tier, s.slotCapacity)),
-    ...holds.map((h) => unitEnvelope(tier, h.slots)),
+    ...subs.map((s) => unitEnvelope(tiers.get(s.tier)??tier, s.slotCapacity)),
+    ...holds.map((h) => unitEnvelope(tiers.get(h.tier)??tier, h.slots)),
     ...userServers.filter((s) => !countedSubIds.has(String(s.dedicatedSubscriptionId)))
       .map((s) => unitEnvelope(tier, Math.max(s.allocatedSlots || 0, s.maxPlayerCount || 0, tier.minAllocation))),
   ];
@@ -141,16 +143,17 @@ export async function regionalInventory(regionKey: string, now = new Date()): Pr
   });
 }
 
-export async function createCapacityHold(input: { userId: string; regionKey: string; slots: number; checkoutKey: string; stripePriceId?: string; monthlyPriceCents?: number; currency?: string }, now = new Date()) {
+export async function createCapacityHold(input: { tier?:string; userId: string; regionKey: string; slots: number; checkoutKey: string; stripePriceId?: string; monthlyPriceCents?: number; currency?: string }, now = new Date()) {
   if (!Types.ObjectId.isValid(input.userId) || !/^[a-z0-9-]{2,40}$/.test(input.regionKey) ||
       !/^[a-zA-Z0-9_-]{8,100}$/.test(input.checkoutKey)) throw new Error("Invalid capacity request");
   await dbConnect();
   return withRegionCapacityLease(input.regionKey, async () => {
-    const tier = await getTier();
+    const tier = await getTier(input.tier??"basic");
+    if(input.tier && input.stripePriceId && (!tier.salesEnabled || !tier.packages.some(p=>p.enabled&&p.slots===input.slots&&p.stripePriceId===input.stripePriceId&&p.priceCents===input.monthlyPriceCents)))throw Error("This package changed. Refresh and try again.");
     if (!tier.packages.some((p) => p.enabled && p.slots === input.slots)) throw new Error("Unavailable slot package");
     const existing = await DedicatedCapacityHold.findOne({ checkoutKey: input.checkoutKey });
     if (existing) {
-      if (String(existing.userId) !== input.userId || existing.regionKey !== input.regionKey || existing.slots !== input.slots ||
+      if (String(existing.userId) !== input.userId || existing.tier !== tier.key || existing.regionKey !== input.regionKey || existing.slots !== input.slots ||
           (input.stripePriceId && (existing.stripePriceId !== input.stripePriceId || existing.monthlyPriceCents !== input.monthlyPriceCents || existing.currency !== input.currency))) {
         throw new Error("Checkout key already belongs to another request");
       }
@@ -159,7 +162,7 @@ export async function createCapacityHold(input: { userId: string; regionKey: str
     }
     const anotherHold = await DedicatedCapacityHold.exists({ userId: input.userId, regionKey: input.regionKey, state: "held", expiresAt: { $gt: now } });
     if (anotherHold) throw new Error("An active checkout already holds capacity for this account");
-    const inventory = await regionalInventory(input.regionKey, now);
+    const inventory = await regionalInventory(input.regionKey, now,tier.key);
     if (inventory.availableSlots < input.slots) throw new Error(inventory.reason || "SOLD_OUT");
     return DedicatedCapacityHold.create({ ...input, tier: tier.key, state: "held", expiresAt: new Date(now.getTime() + HOLD_MINUTES * 60_000) });
   });

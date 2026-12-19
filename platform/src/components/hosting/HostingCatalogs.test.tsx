@@ -24,7 +24,7 @@ it("renders the entire rental and party lists separately with every package", ()
   expect(servers).not.toContain("Base game");
   expect(servers).not.toContain("Party title");
   expect(parties).toContain("Party title 172");
-  expect(parties).toContain("+4 Party Boost");
+  expect(parties).toContain("4 extra slots");
   expect(parties).not.toContain("Rental 53");
 });
 it("labels the interactive example and presents each management view",()=>{

@@ -1,3 +1,5 @@
+import { rentalPlayerLimit } from "@/lib/gameHost/playerLimits";
+import { planIncludes } from "./planFit";
 import { cacheLife, cacheTag } from "next/cache";
 import dbConnect from "@/lib/db";
 import { offeredGames } from "./servers";
@@ -13,7 +15,20 @@ export async function packageLineup(tier: HostingTier, live: boolean): Promise<P
   cacheTag(HOSTING_TIER_TAG, "hosting-inventory", "games", "editions");
   const region = tier.regions.find(r => r.salesEnabled);
   const largest = Math.max(0, ...tier.packages.filter(p => p.enabled !== false).map(p => p.slots));
-  if (!live || !region || !largest || !tier.salesEnabled) return publicGames(tier);
+  // A closed plan previews its hardware grouping. Do not withdraw games
+  // currently included with Basic while the upgrade plans have no checkout.
+  if (!tier.salesEnabled && tier.key !== "basic") {
+    tier={...tier,games:tier.games.filter(g=>planIncludes(tier.key,g.profileKey))};
+  }
+  if (!live) return publicGames(tier);
+  if (!region || !largest || !tier.salesEnabled) {
+    const fallback=publicGames(tier);
+    return fallback.map(game=>({...game,options:[
+      ...(game.hasBase?[{slug:"",name:"Base game"}]:[]),
+      ...game.editions.map(slug=>({slug,name:hostingChoices({...game,options:undefined,hasBase:false,editions:[slug]})[0]}))
+    ].map(o=>({...o,min:game.gameSlug==="valheim"?10:Math.max(2,tier.minAllocation||2),
+      max:Math.min(tier.maxSlotsSold,rentalPlayerLimit(game.gameSlug+":"+(o.slug||"base")))}))}));
+  }
   await dbConnect();
   const offers = await offeredGames(tier, region.key, largest);
   const grouped = new Map<string, PublicHostingGame>();

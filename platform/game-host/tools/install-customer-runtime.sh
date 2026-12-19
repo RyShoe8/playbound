@@ -85,7 +85,7 @@ printf '%s\n' \
 visudo -cf "$rule"
 install -o root -g root -m 440 "$rule" /etc/sudoers.d/playbound-customer-runtime
 # Existing game data is never migrated or re-permissioned here.
-for key in valheim factorio terraria xonotic counter-strike-2 team-fortress-2 barotrauma necesse space-station-14 rimworld-together core-keeper open-fortress red-eclipse triplea veloren unturned dont-starve-together srb2kart; do
+for key in rust seven-days zomboid satisfactory palworld ark-evolved ark-ascended enshrouded valheim factorio terraria xonotic counter-strike-2 team-fortress-2 barotrauma necesse space-station-14 rimworld-together core-keeper open-fortress red-eclipse triplea veloren unturned dont-starve-together srb2kart; do
   parent="/var/lib/playbound-host/$key-servers"
   if [ ! -e "$parent" ] && [ ! -L "$parent" ]; then
     install -d -o playbound -g playbound -m 700 "$parent"

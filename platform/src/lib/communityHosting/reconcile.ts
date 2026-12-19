@@ -36,6 +36,7 @@ const HEAVY_GAME_ENVELOPES: Record<string, ResourceEnvelope> = {
 // Only recipes with a server-enforced admission limit belong here. Reporting a
 // cap for another engine without enforcing it would mislead hosts and players.
 export const PLAYER_LIMIT_RECIPES = new Set([
+  "rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded",
   "valheim",
   "arma-cold-war-assault-remastered",
   "aneurism-iv",

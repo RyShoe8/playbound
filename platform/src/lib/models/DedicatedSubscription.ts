@@ -29,6 +29,7 @@ const DedicatedSubscriptionSchema = new Schema(
     tier: { type: String, required: true, default: "basic" },
     regionKey: { type: String, required: true },
     slotCapacity: { type: Number, required: true, min: 1 },
+    runningServers: { type: Number, default: 0, min: 0 },
     allocatedSlots: { type: Number, default: 0, min: 0 },
     status: {
       type: String,

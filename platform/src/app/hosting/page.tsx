@@ -1,3 +1,4 @@
+import { PlanLinks } from "@/components/hosting/PlanLinks";
 import { PanelTour } from "@/components/hosting/PanelTour";
 import { PackageScope } from "@/components/hosting/PackageScope";
 import Link from "next/link";
@@ -26,7 +27,7 @@ export const metadata: Metadata = pageMetadata({
 
 const BASIC_FEATURES = [
   "Switch games whenever you want",
-  "Split slots across servers and parties",
+  "Split slots across different servers or games",
   "Unused slots host private parties, and come back when the party ends",
   "Back up and restore supported worlds",
   "Manage maps and players from PlayBound",
@@ -52,9 +53,9 @@ export default async function HostingPage() {
   const cheapest = packages[0];
 
   const faq = [
-    { q: "What is a slot?", a: "One player's seat on a server PlayBound runs for you. A plan is a pool of slots you can split however you like: one big server, several small ones, or a server plus a party." },
+    { q: "What is a slot?", a: "One spot for a player on a server PlayBound runs for you. A plan is a pool of slots you can split however you like: one big server, several small ones, or a server plus a party." },
     { q: "What happens to my slots when a party ends?", a: "They come straight back to your plan. A party only holds slots while it is running, so you can start another party or another server right away." },
-    ...(boost.enabled ? [{ q: "What is Party Boost?", a: `A hosting subscription can add up to ${boost.seats} extra seats to any party you join, even when all your slots are busy. One boost per party and one party at a time per plan, shared with your admins. Game and capacity limits apply. Dedicated server size stays the same.` }] : []),
+    ...(boost.enabled ? [{ q: "What is Party Boost?", a: `A hosting subscription can add up to ${boost.seats} extra slots to any party you join, even when all your slots are busy. One boost per party and one party at a time per plan, shared with your admins. Game and capacity limits apply. Dedicated server size stays the same.` }] : []),
     { q: "Do my friends need a subscription?", a: "No. Friends join for free. Only the person renting a server needs a plan." },
     { q: "Are party worlds saved?", a: `On supported games, choose Save this world before you start. Saved worlds you don't play for ${marketing.savedWorldRetentionDays} days are deleted.` },
     { q: "Can I switch games?", a: "Yes. Stop a server and start a different game on the same slots, with no charge for switching. Stopped servers keep their settings." },
@@ -63,10 +64,11 @@ export default async function HostingPage() {
   const ways = [
     { icon: Server, title: "Always-on server", text: "Persistent worlds and community servers that run all week, with backups, maps, admin tools and up to 3 admins." },
     { icon: Users, title: "Private party server", text: "Start a party on your spare slots. It runs while you play and hands the slots back the moment you're done." },
-    ...(boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} seats to any party you join, even when every slot is busy. Your friends see who made room.` }] : []),
+    ...(boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} slots to any party you join, even when every slot is busy. Your friends see who made room.` }] : []),
   ];
 
   return <PackageScope><main className="w-full space-y-16 px-4 py-10 sm:px-6 lg:px-8">
+    <PlanLinks current="basic" />
     <JsonLd data={graph(faqSchema(faq))} />
 
     <section className="relative overflow-hidden rounded-3xl border border-border bg-card">
@@ -82,7 +84,7 @@ export default async function HostingPage() {
           <Stat value={games.length} label="games to host" />
           <Stat value={marketing.partyGameCount} label="party games" />
           <Stat value={options} label="server options" />
-          {boost.enabled && <div><dt className="text-xs font-semibold text-primary">Party Boost</dt><dd className="text-3xl font-bold">+{boost.seats} seats</dd></div>}
+          {boost.enabled && <div><dt className="text-xs font-semibold text-primary">Party Boost</dt><dd className="text-3xl font-bold">+{boost.seats} slots</dd></div>}
         </dl>
         <div className="flex flex-wrap gap-3">
           <Link href="#plans" className="rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground">{cheapest ? `See plans · from $${(cheapest.priceCents / 100).toFixed(2)}/mo` : "See plans"}</Link>
@@ -117,7 +119,7 @@ export default async function HostingPage() {
           <tbody>
             {([
               ["Parties for every multiplayer game", "Yes", "Yes"],
-              ["Party size", `${marketing.freePartySize} players`, boost.enabled ? `Up to ${boost.seats} extra seats with Party Boost` : "Standard party limits"],
+              ["Party size", `${marketing.freePartySize} players`, boost.enabled ? `Up to ${boost.seats} extra slots with Party Boost` : "Standard party limits"],
               ["Where party servers run", "Shared community hosting", "Community capacity or spare private slots"],
               ["Always-on servers", "No", "Yes, as many as your slots allow"],
               ["World backups and restore", "No", "Yes, on supported games"],
@@ -135,7 +137,7 @@ export default async function HostingPage() {
           <Server className="mb-4 text-primary" aria-hidden />
           <h3 className="text-2xl font-bold">Basic</h3>
           <p className="mt-2 text-sm text-muted-foreground">Flexible game hosting for your group or community.</p>
-          <ul className="mt-5 space-y-2 text-sm">{[...BASIC_FEATURES, ...(boost.enabled ? [`Party Boost: +${boost.seats} seats in any party you join`] : [])].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{feature}</li>)}</ul>
+          <ul className="mt-5 space-y-2 text-sm">{[...BASIC_FEATURES, ...(boost.enabled ? [`Party Boost: +${boost.seats} slots in any party you join`] : [])].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{feature}</li>)}</ul>
         </div>
         <div className="space-y-4">
           <ul className="space-y-1 text-sm text-muted-foreground">

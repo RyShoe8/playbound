@@ -14,6 +14,14 @@ import sys
 import time
 
 PROFILES = {
+    'rust': (2, 6144 * 1024 ** 2, 256),
+    '7-days-to-die': (2, 6144 * 1024 ** 2, 256),
+    'project-zomboid': (2, 4096 * 1024 ** 2, 256),
+    'satisfactory': (2, 5120 * 1024 ** 2, 256),
+    'palworld': (2, 8192 * 1024 ** 2, 256),
+    'ark-survival-evolved': (2, 8192 * 1024 ** 2, 256),
+    'ark-survival-ascended': (2, 12288 * 1024 ** 2, 256),
+    'enshrouded': (2, 8192 * 1024 ** 2, 256),
     'valheim': (2, 4 * 1024 ** 3, 256),
     'sonic-robo-blast-2-kart': (1, 1024 ** 3, 128),
     'openspades': (1, 1024 ** 3, 128),
@@ -95,10 +103,10 @@ def allocation(game, limits=None):
     if limits is None:
         return PROFILES[game]
     cpu_millis, memory_mib = limits
-    if not 250 <= cpu_millis <= 6000 or not 256 <= memory_mib <= 8192:
+    if not 250 <= cpu_millis <= 6000 or not 256 <= memory_mib <= (12288 if game == 'ark-survival-ascended' else 8192):
         raise ValueError('Resource allocation exceeds rollout bounds')
-    # Wine's process tree needs its profile's task budget; every other engine keeps 128.
-    return cpu_millis / 1000, memory_mib * 1024 ** 2, PROFILES[game][2] if game in ('goldeneye-source', 'deus-ex-goty-edition') else 128
+    # Keep the reviewed thread budget for JVM, Unity, Unreal and Wine.
+    return cpu_millis / 1000, memory_mib * 1024 ** 2, PROFILES[game][2] if game in ('rust', '7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded', 'goldeneye-source', 'deus-ex-goty-edition') else 128
 
 
 def verify_process(pid, identity, uid):

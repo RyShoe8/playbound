@@ -26,7 +26,7 @@ describe("hosting sales readiness", () => {
     expect(basicSalesBlockers(tier, { ...testEnv, vercelEnv: "production" })).toContain("Production requires a live Stripe key; use a Preview deployment for test payments");
     expect(basicSalesBlockers(tier, { ...testEnv, secretKey: "sk_live_example", vercelEnv: "production" })).toEqual([]);
   });
-  it("does not mistake a priced Pro plan for a complete checkout flow", () => {
-    expect(basicSalesBlockers({ ...tier, key: "pro" }, testEnv)).toContain("Paid checkout is currently available only for Basic");
+  it("accepts a fully configured Pro plan", () => {
+    expect(basicSalesBlockers({ ...tier, key: "pro" }, testEnv)).toEqual([]);
   });
 });

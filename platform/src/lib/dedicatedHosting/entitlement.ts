@@ -40,9 +40,11 @@ export async function allocateSlots(subscriptionId: string, serverId: string, sl
     {
       _id: subscriptionId,
       status: { $in: [...RUNNABLE_STATUSES] },
-      $expr: { $lte: [{ $add: ["$allocatedSlots", slots] }, { $min: ["$slotCapacity", { $ifNull: ["$scheduledChange.targetSlots", "$slotCapacity"] }] }] },
+      $expr: { $and: [{ $lte: [{ $add: ["$allocatedSlots", slots] }, { $min: ["$slotCapacity", { $ifNull: ["$scheduledChange.targetSlots", "$slotCapacity"] }] }] },
+        { $lt: [{ $ifNull: ["$runningServers",0] }, { $ceil: { $divide: [{ $min: ["$slotCapacity", { $ifNull: ["$scheduledChange.targetSlots","$slotCapacity"] }] },8] } }] }
+      ] },
     },
-    { $inc: { allocatedSlots: slots } },
+    { $inc: { allocatedSlots: slots, runningServers: 1 } },
     { returnDocument: "after" }
   );
   if (updated) return { ok: true };
@@ -53,6 +55,8 @@ export async function allocateSlots(subscriptionId: string, serverId: string, sl
   if (!(RUNNABLE_STATUSES as readonly string[]).includes(String(sub.status))) {
     return { ok: false, code: "NOT_RUNNABLE", error: "Your hosting subscription is not active" };
   }
+  const limit=Math.ceil(Math.min(Number(sub.slotCapacity),Number(sub.scheduledChange?.targetSlots)||Number(sub.slotCapacity))/8);
+  if(Number(sub.runningServers)>=limit)return {ok:false,code:"INSUFFICIENT_SLOTS",error:"This plan allows "+limit+" running server(s). Stop one to start another."};
   const free = Math.max(0, Math.min(Number(sub.slotCapacity), Number(sub.scheduledChange?.targetSlots) || Number(sub.slotCapacity)) - Number(sub.allocatedSlots));
   return {
     ok: false,
@@ -74,7 +78,7 @@ export async function releaseSlots(serverId: string): Promise<void> {
   if (slots <= 0) return;
   await DedicatedSubscription.updateOne(
     { _id: server.dedicatedSubscriptionId, allocatedSlots: { $gte: slots } },
-    { $inc: { allocatedSlots: -slots } }
+    { $inc: { allocatedSlots: -slots, runningServers: -1 } }
   );
 }
 
@@ -163,9 +167,9 @@ export async function releaseEndedPartySlots(): Promise<number> {
 export async function reconcileAllocations(): Promise<number> {
   await dbConnect();
   const [held, parties] = await Promise.all([
-    CommunityServer.aggregate<{ _id: Types.ObjectId; total: number }>([
+    CommunityServer.aggregate<{ _id: Types.ObjectId; total: number; count:number }>([
       { $match: { ownerType: "user", slotsHeld: true, dedicatedSubscriptionId: { $ne: null } } },
-      { $group: { _id: "$dedicatedSubscriptionId", total: { $sum: "$allocatedSlots" } } },
+      { $group: { _id: "$dedicatedSubscriptionId", count: { $sum: 1 }, total: { $sum: "$allocatedSlots" } } },
     ]),
     // Live parties running on a plan hold slots too; ended ones have released theirs.
     Party.aggregate<{ _id: Types.ObjectId; total: number }>([
@@ -173,14 +177,16 @@ export async function reconcileAllocations(): Promise<number> {
       { $group: { _id: "$subscriptionId", total: { $sum: "$subscriptionSlots" } } },
     ]),
   ]);
+  const counts = new Map(held.map(h=>[String(h._id),h.count]));
   const totals = new Map<string, number>();
   for (const h of [...held, ...parties]) totals.set(String(h._id), (totals.get(String(h._id)) || 0) + h.total);
   let fixed = 0;
-  const subs = await DedicatedSubscription.find({}).select({ allocatedSlots: 1 }).lean();
+  const subs = await DedicatedSubscription.find({}).select({ allocatedSlots: 1, runningServers:1 }).lean();
   for (const sub of subs) {
     const actual = totals.get(String(sub._id)) || 0;
-    if (Number(sub.allocatedSlots) !== actual) {
-      await DedicatedSubscription.updateOne({ _id: sub._id }, { $set: { allocatedSlots: actual } });
+    const runningServers=counts.get(String(sub._id))||0;
+    if (Number(sub.allocatedSlots) !== actual || runningServers!==Number(sub.runningServers||0)) {
+      await DedicatedSubscription.updateOne({ _id: sub._id,allocatedSlots:sub.allocatedSlots,runningServers:sub.runningServers }, { $set: { allocatedSlots: actual,runningServers } });
       fixed += 1;
     }
   }

@@ -81,7 +81,7 @@ export default async function GameHostingPage({ params }: Props) {
   const ways = [
     { icon: Server, title: "Always-on server", text: `A ${game.title} server that runs all week on your slots, with backups, settings and admin tools.` },
     ...(partyAvailable ? [{ icon: Users, title: "Party server", text: `Start a ${game.title} party on your spare slots. It runs while you play and hands the slots back when you're done.` }] : []),
-    ...(partyAvailable && boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} seats to any ${game.title} party you join, even when every slot is busy.` }] : []),
+    ...(partyAvailable && boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} slots to any ${game.title} party you join, even when every slot is busy.` }] : []),
   ];
 
   return (
@@ -132,7 +132,7 @@ export default async function GameHostingPage({ params }: Props) {
         <h2 className="text-lg font-bold">How many slots for your group?</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           A {exampleSize}-player dedicated server uses {exampleSize} rental slots while running. Stopping it returns those slots to your plan.
-          {boost.enabled && " Party Boost adds seats to parties only. It does not increase rental capacity."}
+          {boost.enabled && " Party Boost adds slots to parties only. It does not increase rental capacity."}
         </p>
       </section>
 

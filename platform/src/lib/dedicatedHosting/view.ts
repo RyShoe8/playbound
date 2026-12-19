@@ -14,6 +14,7 @@ export function customerServerView(s: Record<string, unknown>) {
     gameTitle: s.gameSlug === "rimworld" ? "RimWorld Together" : getHostableGame(String(s.gameSlug))?.title || String(s.gameSlug),
     editionSlug: (s.editionSlug as string | null) || null,
     profileKey: String(s.profileKey),
+    stopWhenEmpty: Boolean(s.stopWhenEmpty),
     slots: Number(s.allocatedSlots) || 0,
     online: s.desiredState === "running",
     runtimeState: String(s.runtimeState || "stopped"),

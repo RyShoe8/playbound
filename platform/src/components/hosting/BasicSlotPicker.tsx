@@ -5,7 +5,7 @@ import { useState } from "react";
 
 type Package = { slots: number; priceCents: number };
 
-export function BasicSlotPicker({ packages, available, region, regionKey }: { packages: Package[]; available: boolean; region: string; regionKey: string }) {
+export function BasicSlotPicker({ packages, available, region, regionKey, tier="basic" }: { tier?:string; packages: Package[]; available: boolean; region: string; regionKey: string }) {
   const { slots: selected, select: setSelected } = usePackage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -15,7 +15,7 @@ export function BasicSlotPicker({ packages, available, region, regionKey }: { pa
     setBusy(true);
     setError(null);
     try {
-      const storageKey = `playbound-basic-checkout:${regionKey}:${chosen.slots}`;
+      const storageKey = `playbound-${tier}-checkout:${regionKey}:${chosen.slots}`;
       let checkoutKey = window.sessionStorage.getItem(storageKey);
       if (!checkoutKey) {
         checkoutKey = crypto.randomUUID().replaceAll("-", "");
@@ -23,7 +23,7 @@ export function BasicSlotPicker({ packages, available, region, regionKey }: { pa
       }
       const res = await fetch("/api/hosting/checkout", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ regionKey, slots: chosen.slots, checkoutKey }),
+        body: JSON.stringify({ tier, regionKey, slots: chosen.slots, checkoutKey }),
       });
       if (res.status === 401) {
         window.location.assign(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
@@ -52,7 +52,7 @@ export function BasicSlotPicker({ packages, available, region, regionKey }: { pa
     {packages.length ? <select id="basic-slots" value={chosen?.slots ?? 0} onChange={(event) => { setSelected(Number(event.target.value)); setError(null); }} className="mt-3 w-full rounded-lg border border-border bg-background px-3 py-3 text-sm font-semibold text-foreground">
       {packages.map((item) => <option key={item.slots} value={item.slots}>{item.slots} slots — ${(item.priceCents / 100).toFixed(2)}/month</option>)}
     </select> : <p className="mt-4 text-sm text-muted-foreground">Packages will be announced soon.</p>}
-    {chosen ? <p className="mt-3 text-sm text-muted-foreground">{chosen.slots} slots can run one server or be divided among several games. Stopped servers free their slots.</p> : null}
+    {chosen ? <p className="mt-3 text-sm text-muted-foreground">{chosen.slots} slots · {Math.ceil(chosen.slots/8)} running {chosen.slots<=8?"server":"servers"} at a time. Save up to 10 configurations. Stopped servers free their slots.</p> : null}
     {chosen && <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold text-primary">
       <a href="#dedicated-games" onClick={() => setSelected(chosen.slots)}>See games and editions for {chosen.slots} slots ↓</a>
       <a href="#party-games">Party games ↓</a>

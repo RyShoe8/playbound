@@ -12,7 +12,7 @@ export async function reconcileDedicatedCapacityReservations(now = new Date()): 
   await dbConnect();
   const subs = await DedicatedSubscription.find({}).select({ _id: 1, userId: 1, tier: 1, regionKey: 1, slotCapacity: 1, status: 1 }).lean();
   if (!subs.length) return 0;
-  const tier = await getTier();
+  const tiers=new Map<string,Awaited<ReturnType<typeof getTier>>>();
   const ids = subs.map((s) => s._id);
   const existing = await DedicatedCapacityReservation.find({ subscriptionId: { $in: ids } }).lean();
   const bySubId = new Map(existing.map((r) => [String(r.subscriptionId), r]));
@@ -25,7 +25,8 @@ export async function reconcileDedicatedCapacityReservations(now = new Date()): 
   for (const sub of subs) {
     const owed = ["active", "past_due"].includes(sub.status);
     const state = owed ? "active" : activeIds.has(String(sub._id)) ? "releasing" : "released";
-    const envelope = unitEnvelope(tier, sub.slotCapacity);
+    if(!tiers.has(sub.tier))tiers.set(sub.tier,await getTier(sub.tier));
+    const envelope = unitEnvelope(tiers.get(sub.tier)!, sub.slotCapacity);
     const prior = bySubId.get(String(sub._id));
     if (prior && String(prior.userId) === String(sub.userId) && prior.tier === sub.tier && prior.regionKey === sub.regionKey &&
         prior.slots === sub.slotCapacity && prior.cpuCores === envelope.cpuCores && prior.ramBytes === envelope.ramBytes &&

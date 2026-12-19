@@ -26,24 +26,24 @@ async function stripeSession(path: string, fields?: Record<string, string>, idem
   return data;
 }
 
-export async function prepareBasicCheckout(input: { userId: string; regionKey: string; slots: number; checkoutKey: string; returnOrigin?: string }) {
+export async function prepareBasicCheckout(input: { tier?: "basic"|"pro"|"extreme"; userId: string; regionKey: string; slots: number; checkoutKey: string; returnOrigin?: string }) {
   await dbConnect();
-  const tier = await getTier();
-  if (!tier.salesEnabled) throw new Error("Dedicated Basic checkout is not open");
+  const tier = await getTier(input.tier ?? "basic");
+  if (!tier.salesEnabled) throw new Error("Dedicated hosting checkout is not open");
   const blockers = basicSalesBlockers(tier, {
     secretKey: process.env.STRIPE_SECRET_KEY,
     webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
     vercelEnv: process.env.VERCEL_ENV,
   });
-  if (blockers.length) throw new Error(`Dedicated Basic checkout is unavailable: ${blockers.join("; ")}`);
+  if (blockers.length) throw new Error(`Dedicated hosting checkout is unavailable: ${blockers.join("; ")}`);
   if (!tier.regions.some((r) => r.key === input.regionKey && r.salesEnabled)) throw new Error("Region is not for sale");
   const pkg = tier.packages.find((p) => p.slots === input.slots && p.enabled);
   if (!pkg?.stripePriceId || !/^price_[a-zA-Z0-9_]+$/.test(pkg.stripePriceId)) throw new Error("Package price is not synced");
-  if (await DedicatedSubscription.exists({ userId: input.userId, tier: tier.key, status: { $in: ["active", "past_due", "suspended"] } })) {
-    throw new Error("This account already has Dedicated Basic");
+  if (await DedicatedSubscription.exists({ userId: input.userId, status: { $in: ["active", "past_due", "suspended"] } })) {
+    throw new Error("This account already has Dedicated hosting");
   }
   const hold = await createCapacityHold({
-    ...input, stripePriceId: pkg.stripePriceId, monthlyPriceCents: pkg.priceCents, currency: pkg.currency.toLowerCase(),
+    ...input, tier:tier.key, stripePriceId: pkg.stripePriceId, monthlyPriceCents: pkg.priceCents, currency: pkg.currency.toLowerCase(),
   });
   if (hold.checkoutSessionId) {
     const existing = await stripeSession(`checkout/sessions/${encodeURIComponent(hold.checkoutSessionId)}`);
