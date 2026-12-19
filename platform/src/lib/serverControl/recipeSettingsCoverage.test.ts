@@ -17,6 +17,7 @@ vi.hoisted(()=>{
   vi.stubEnv("PLAYBOUND_SOURCE_STAGING", "1");
 });
 import { SERVER_SETTING_PROFILES, type ServerSettingDefinition } from "./settings";
+import {anivSettings} from "../../../game-host/anivControl.js";
 import {managedConfig} from "../../../game-host/managedRooms.js";
 import * as recipesModule from "../../../game-host/recipes.js";
 
@@ -51,6 +52,10 @@ describe("declared server settings reach the server", () => {
         const accepted = acceptedSettingsFor(recipeSlug, { [def.key]: value });
         expect(accepted, `${slug}.${def.key} is dropped by the agent`).toHaveProperty(def.key);
         // These isolated games pass a validated JSON contract, never party arguments.
+        if(slug==="aneurism-iv"){
+          expect(anivSettings(accepted)).toMatchObject(accepted);
+          continue;
+        }
         if(slug==="valheim" || slug==="project-zomboid"){
           const ctx={customerOwned:true,managed:true,identityProfile:slug+"-unix-v1",settings:accepted};
           const binary=(recipe as unknown as {binaries:string[]}).binaries[0];

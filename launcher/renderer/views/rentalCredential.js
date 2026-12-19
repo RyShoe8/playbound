@@ -10,6 +10,7 @@ export function rentalCredential(slug) {
     "ark-survival-ascended": ['World password', '8–32 letters, numbers, underscores or hyphens. Share it only with invited players.', 8, 32, '[A-Za-z0-9_\\-]{8,32}'],
     "enshrouded": ['World password', '8–32 letters, numbers, underscores or hyphens. Share it only with invited players.', 8, 32, '[A-Za-z0-9_\\-]{8,32}'],
     valheim: ['World password', '8–32 letters, numbers, underscores or hyphens. Share it only with invited players.', 8, 32, '[A-Za-z0-9_\\-]{8,32}'],
+    'aneurism-iv': ['SteamID64 and game server login token', 'Enter your 17-digit SteamID64, a colon and a unique server token for app 2773280 (SteamID64:GSLT). Never enter your Steam password.', 50, 50, '76561[0-9]{12}:[a-fA-F0-9]{32}'],
     unturned: ['Steam game server login token', 'Use a separate token for each server, with Steam app ID 304930.', 20, 64, '[a-fA-F0-9]{20,64}'],
     'dont-starve-together': ['Klei cluster token', 'Paste the contents of cluster_token.txt, not your Klei password.', 1, 4096, ''],
   };

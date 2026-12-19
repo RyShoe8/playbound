@@ -5,6 +5,15 @@ import { createManagedVpsAdapter } from "./managedVps";
 import { requestManagedHostRoom } from "@/lib/gameHost/client";
 const adapter = () => createManagedVpsAdapter({ id: "customer", gameSlug: "xonotic", recipeSlug: "xonotic", editionSlug: null, mod: null, name: "Customer server", settings: {} });
 beforeEach(() => vi.resetAllMocks());
+it("uses the rental start path rather than a shared request for a private Steam room", async () => {
+  const startRental = vi.fn().mockResolvedValue({status:"pending"});
+  list.mockResolvedValue({ok:true,rooms:[],jobs:{customer:{status:"pending"}}});
+  const panel = createManagedVpsAdapter({ id:"customer", gameSlug:"aneurism-iv", recipeSlug:"aneurism-iv",
+    editionSlug:null, mod:null, name:"Example", settings:{map:"misery"}, customerOwned:true, startRental });
+  expect((await panel.start()).status).toBe("pending");
+  expect(startRental).toHaveBeenCalledWith({map:"misery"});
+  expect(requestManagedHostRoom).not.toHaveBeenCalled();
+});
 it("selects the edition's native settings without changing catalog identity", async () => {
   const managed = createManagedVpsAdapter({ id: "customer", gameSlug: "team-fortress-2", recipeSlug: "open-fortress", editionSlug: "open-fortress", mod: null, name: "Open Fortress", settings: {} });
   expect(await managed.getSettings()).toMatchObject({ gameSlug: "open-fortress", values: { map: "dm_2fort", maxPlayers: 16 } });

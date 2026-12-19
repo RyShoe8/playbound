@@ -1723,6 +1723,14 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
       apply: "restart", backend: "startup",
     }],
   },
+  "aneurism-iv": {
+    slug: "aneurism-iv",
+    settings: [
+      { key: "map", label: "World map", feature: "map", type: "enum", default: "aneurismiv",
+        options: [{value:"aneurismiv",label:"ANEURISM IV"},{value:"misery",label:"Misery"}], apply: "restart", backend: "startup" },
+      { key: "maxPlayers", label: "Max players", feature: "slots", type: "number", min: 2, max: 32, default: 4, apply: "restart", backend: "startup" },
+    ],
+  },
   unturned: {
     slug: "unturned",
     unavailable: { bots: "Unturned has zombies and animals, but no native player bots or bot-fill quota." },

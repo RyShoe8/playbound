@@ -308,6 +308,7 @@ export async function launchRoom(server: {
   const recipeSlug = profileRecipeSlug({ gameSlug: server.gameSlug, editionSlug: server.editionSlug, recipeSlug: profile?.recipeSlug });
   const privateGame = server.privateRuntime;
   const expectedRuntime = privateRuntimeFor(server.profileKey);
+  if (recipeSlug === "aneurism-iv" && privateGame !== recipeSlug) return {status:"failed" as const,error:"Private ANEURISM room identity required."};
   if (privateGame && (recipeSlug !== privateGame || expectedRuntime !== privateGame)) {
     return { status: "failed" as const, error: "Saved private runtime does not match this server profile." };
   }
@@ -336,7 +337,8 @@ export async function launchRoom(server: {
     name: server.name,
     settings,
     customerOwned: true,
-    ...(privateGame && expectedRuntime ? { identityProfile: `${expectedRuntime}-unix-v1` as const } : {}),
+    // ANEURISM uses the Steam namespace supervisor with its own UID per room.
+    ...(privateGame && expectedRuntime && expectedRuntime !== "aneurism-iv" ? { identityProfile: `${expectedRuntime}-unix-v1` as const } : {}),
     ...(recipeSlug === "openspades" ? { identityProfile: "openspades-unix-v1" as const } : {}),
     ...(recipeSlug === "unreal-tournament" ? { identityProfile: "unreal-tournament-unix-v1" as const } : {}),
     ...(recipeSlug === "fistful-of-frags" ? { identityProfile: "fistful-of-frags-unix-v1" as const } : {}),
@@ -362,7 +364,7 @@ export async function stopServer(userId: string, serverId: string) {
   }
   await CommunityServer.updateOne(
     { _id: server._id },
-    { $set: { runtimeState: "stopped", health: "unknown", playerCount: null, host: null, port: null, onlineSince: null } }
+    { $set: { runtimeState: "stopped", health: "unknown", playerCount: null, host: null, port: null, steamServerId: null, onlineSince: null } }
   );
   await releaseSlots(String(server._id));
   return { ok: true as const, status: 200 as const };
@@ -386,7 +388,7 @@ export async function restartServer(userId: string, serverId: string) {
   const result = await launchRoom(server);
   await CommunityServer.updateOne(
     { _id: server._id },
-    { $set: { runtimeState: result.status === "failed" ? "failed" : result.status === "running" ? "running" : "pending", host: null, port: null, playerCount: null, decisionReason: result.status === "failed" ? `RESTART_FAILED: ${result.error || ""}` : "OWNER_RESTART" } }
+    { $set: { runtimeState: result.status === "failed" ? "failed" : result.status === "running" ? "running" : "pending", host: null, port: null, steamServerId: null, playerCount: null, decisionReason: result.status === "failed" ? `RESTART_FAILED: ${result.error || ""}` : "OWNER_RESTART" } }
   );
   if (result.status === "failed") return fail(result.error || "The server didn't come back up; PlayBound will keep trying.", 503);
   await applyLiveStateNow(server);

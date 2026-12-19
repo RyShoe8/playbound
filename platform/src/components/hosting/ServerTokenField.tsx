@@ -3,6 +3,7 @@
 export function serverTokenName(slug: string) {
   if (slug === "satisfactory") return "Factory administrator password";
   if (["valheim","7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"].includes(slug)) return "World password";
+  if (slug === "aneurism-iv") return "SteamID64 and game server login token";
   if (slug === "unturned") return "Steam game server login token";
   if (slug === "dont-starve-together") return "Klei cluster token";
   return null;
@@ -14,6 +15,15 @@ export function ServerTokenField({slug,value,onChange}: {
   const steam = slug === "unturned";
   const label = serverTokenName(slug);
   if (!label) return null;
+  if (slug === "aneurism-iv") return (
+    <label className="block rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm font-medium">
+      {label}
+      <input type="password" autoComplete="new-password" spellCheck={false} value={value} required
+        pattern="76561[0-9]{12}:[a-fA-F0-9]{32}" maxLength={50} onChange={e => onChange(e.target.value)}
+        className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2" placeholder="SteamID64:GSLT" />
+      <span className="mt-2 block text-xs text-muted-foreground">Enter your 17-digit SteamID64, a colon and a unique Steam game server login token for app 2773280. Never enter your Steam password.</span>
+    </label>
+  );
   if (!steam && slug !== "dont-starve-together") return <label className="block rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm font-medium">
     {label}
     <input type="password" autoComplete="new-password" spellCheck={false} value={value} required

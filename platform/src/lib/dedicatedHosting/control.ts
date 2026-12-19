@@ -37,7 +37,7 @@ function stripLocked(server: { gameSlug: string; editionSlug?: string | null }, 
 
 async function adapterFor(server: {
   _id: unknown; gameSlug: string; profileKey: string; editionSlug?: string | null; mod?: string | null;
-  name: string; allocatedSlots: number; dedicatedSubscriptionId?: unknown; settings?: Record<string, unknown> | null;
+  name: string; allocatedSlots: number; privateRuntime?: string | null; dedicatedSubscriptionId?: unknown; settings?: Record<string, unknown> | null;
 }) {
   const profile = await CommunityServerProfile.findOne({ key: server.profileKey }).select({ recipeSlug: 1 }).lean();
   const recipeSlug = profileRecipeSlug({ gameSlug: server.gameSlug, editionSlug: server.editionSlug, recipeSlug: profile?.recipeSlug });
@@ -50,6 +50,13 @@ async function adapterFor(server: {
     mod: server.mod || null,
     name: server.name,
     customerOwned: true,
+    // Restarts must use the same sealed credentials and private identity as initial starts.
+    startRental: server.privateRuntime ? async settings => {
+      const { launchRoom } = await import("./servers");
+      return launchRoom({ _id: server._id, gameSlug: server.gameSlug, profileKey: server.profileKey,
+        editionSlug: server.editionSlug, mod: server.mod, name: server.name, privateRuntime: server.privateRuntime,
+        allocatedSlots: server.allocatedSlots, dedicatedSubscriptionId: server.dedicatedSubscriptionId, settings });
+    } : undefined,
     resourceLimits: () => customerRuntimeAllocation(server, recipeSlug),
     settings: { ...saved, maxPlayers: server.allocatedSlots },
     onChanged: async (values) => {

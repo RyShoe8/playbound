@@ -2,7 +2,7 @@
  * paths; the managed server ID and recipe select one isolated directory. */
 import fs from "node:fs";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 const MAX_BYTES = 5 * 1024 ** 3;
 const MAX_FILES = 50_000;
@@ -11,6 +11,9 @@ const BACKUP_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 // World data for each game, relative to the shared home. Every path sits
 // inside one customer server's own pb-<id> folder — never a shared directory.
 const WORLD_SOURCES = {
+  // The Steam supervisor names rooms by digest. Never snapshot the room root
+  // (status, private configuration and home are siblings of the saved world).
+  "aneurism-iv": folder => ["aneurism-iv-servers", "pb-"+createHash("sha256").update(folder.slice(3)).digest("hex").slice(0,24), "data"],
   teeworlds: (folder) => ["customer-sandboxes", folder],
   bzflag: (folder) => ["bzflag-servers", folder],
   hedgewars: (folder) => ["hedgewars-servers", folder],

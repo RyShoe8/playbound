@@ -86,13 +86,13 @@ test("new native family candidates cannot claim accepted isolation",()=>{
   }
 });
 
-test("unimplemented legacy/display/special supervisors have explicit limitations",()=>{
+test("special supervisors have explicit limitations",()=>{
   for(const game of ["aneurism-iv"]){
     const value=hostingReadiness(game);
-    assert.equal(value.isolation,"pending",game);
+    assert.equal(value.isolation,"operator_rollout",game);
     assert.equal(value.identityProfile,null);
     assert.equal(value.executableContentEnabled,false);
-    assert.match(value.reason,/Wine|32-bit|Xvfb|shared service/);
+    assert.match(value.reason,/Private Steam supervisor/);
   }
   const bombsquad=hostingReadiness("bombsquad");
   assert.equal(bombsquad.isolation,"operator_rollout");

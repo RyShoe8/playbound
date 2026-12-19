@@ -98,6 +98,7 @@ export async function reconcileDedicatedServers(now = new Date()) {
       server.playerCount = null;
       server.host = null;
       server.port = null;
+      server.steamServerId = null;
       server.onlineSince = null;
       await server.save();
       await releaseSlots(id);
@@ -136,6 +137,7 @@ export async function reconcileDedicatedServers(now = new Date()) {
         server.playerCount = 0;
         server.host = null;
         server.port = null;
+        server.steamServerId = null;
         server.onlineSince = null;
         await server.save();
         await releaseSlots(id);
@@ -147,7 +149,8 @@ export async function reconcileDedicatedServers(now = new Date()) {
       server.runtimeId = room.roomId;
       server.host = room.host;
       server.port = room.port;
-      server.runtimeState = "running";
+      server.steamServerId = room.join?.kind === "steam" ? room.join.serverId : null;
+      server.runtimeState = room.join?.kind === "steam" && !room.join.serverId ? "pending" : "running";
       server.playerCount = occupancy?.players ?? null;
       server.bots = occupancy?.bots ?? null;
       server.maxPlayerCount = capEnforced ? server.allocatedSlots : null;

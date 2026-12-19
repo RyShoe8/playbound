@@ -3,6 +3,7 @@ import type {HostingTierKey} from "./tier";
 // Classify the edition independently. A resource-heavy mod need not move its base game.
 // Treat startup-only readings as provisional. Keep unknown legacy profiles accessible.
 const minimum:Record<string,HostingTierKey>={
+  "aneurism-iv:base":"extreme",
   "openra:base":"pro","openra:combined-arms":"pro","openra:tiberian-dawn-hd":"pro",
   "openra:crystallized-nexus":"pro","openra:ra2":"pro","openhv:base":"pro",
   "openarena:base":"pro","freedoom:zandronum":"pro","goldeneye-source:base":"pro",

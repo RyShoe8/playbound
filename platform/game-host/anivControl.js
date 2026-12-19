@@ -63,13 +63,22 @@ export function anivAction(config) {
       limits.memoryMiB<256 || limits.memoryMiB>8192) throw new Error("Invalid ANEURISM customer allocation");
   return "run-customer";
 }
+export function validAnivEnvelope(value) {
+  // 384 RSA + 12 IV + 50 credential + 16 authentication tag.
+  return typeof value === "string" && /^[A-Za-z0-9+/]{616}$/.test(value);
+}
+export function anivSettings(settings) {
+  return { maxPlayers:settings.maxPlayers || 4, map:settings.map || "aneurismiv" };
+}
 export function spawnAniv(port, ctx, options) {
   anivAction(ctx);
+  if (ctx.customerOwned && (!/^[a-f0-9]{24}$/.test(ctx.partyId) || !validAnivEnvelope(ctx.sealedToken)))
+    throw new Error("Missing private ANEURISM registration");
   const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "run", String(port), ctx.partyId], {
     ...options, detached: true, stdio: ["pipe", "pipe", "pipe"],
   });
-  child.stdin.end(JSON.stringify({name:ctx.name, maxPlayers:ctx.settings.maxPlayers || 4, map:ctx.settings.map || "aneurismiv", customerOwned:ctx.customerOwned === true,
-    ...(ctx.customerOwned ? { resourceLimits: ctx.resourceLimits } : {})})+"\n");
+  child.stdin.end(JSON.stringify({name:ctx.name, ...anivSettings(ctx.settings), customerOwned:ctx.customerOwned === true,
+    ...(ctx.customerOwned ? { resourceLimits: ctx.resourceLimits, sealedToken:ctx.sealedToken } : {})})+"\n");
   return child;
 }
 

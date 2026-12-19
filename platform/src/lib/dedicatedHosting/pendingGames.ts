@@ -6,7 +6,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "arma-3",
     title: "Arma 3",
-    requirement: "Anonymous SteamCMD rejected app 233780. Provision the server using an authorized account, then test a mission with matching keys and mods.",
+    requirement: "Use a signed-in Steam account to download dedicated tool 233780. The server account does not need to own Arma 3. Matching mission files and mod keys are required.",
   },
   {
     gameSlug: "project-reality-bf2",
@@ -36,12 +36,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "renegade-x",
     title: "Renegade X",
-    requirement: "The party adapter uses player hosting. Stage a compatible Windows server package and verify unattended startup, query, join and restart on Linux.",
-  },
-  {
-    gameSlug: "aneurism-iv",
-    title: "ANEURISM IV",
-    requirement: "Customer rooms require the private runtime helper, a separate Steam login token per concurrent server and verified recovery. Community credentials cannot be shared.",
+    requirement: "The official Windows server is available. The last isolated Wine launch exhausted its 4.8 GB memory limit. Resolve the memory requirement before enabling customer rooms.",
   },
   {
     gameSlug: "risk-of-rain-2",

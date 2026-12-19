@@ -14,6 +14,7 @@ import { authorizeServer, recordActivity, type Fail } from "./access";
 import { retentionFor } from "./backups";
 
 export const WORLD_BACKUP_GAMES = [
+  "aneurism-iv",
   "ark-survival-ascended", "enshrouded",
   "ark-survival-evolved", "minecraft-bedrock", "minecraft-java", "7-days-to-die", "palworld", "project-zomboid", "satisfactory", "rust", "valheim",
   "teeworlds", "bzflag", "hedgewars", "openarena", "battle-for-wesnoth",
@@ -62,6 +63,7 @@ export async function createWorldDataBackup(userId: string, serverId: string) {
   if ("error" in auth) return auth;
   const recipe = await recipeFor(auth.server);
   if (!hasWorldBackups(recipe)) return { error: "This game has no world data to back up.", status: 400 } satisfies Fail;
+  if (recipe === "aneurism-iv" && !isStoppedForRestore(auth.server)) return { error: "Stop ANEURISM IV before backing up its world.", status: 409 } satisfies Fail;
   if (recipe === "rust" && !isStoppedForRestore(auth.server)) return { error: "Stop Rust before backing up its world and player databases.", status: 409 } satisfies Fail;
   const result = await worldBackupOnHost(serverId, { action: "create", gameSlug: recipe, retention: Math.max(1, await retentionFor(auth.server)) });
   if (!result.ok) return { error: result.error, status: 409 } satisfies Fail;

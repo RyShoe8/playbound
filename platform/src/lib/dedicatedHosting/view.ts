@@ -11,7 +11,7 @@ export function customerServerView(s: Record<string, unknown>) {
     description: String(s.description || ""),
     visibility: String(s.visibility || "public"),
     gameSlug: String(s.gameSlug),
-    gameTitle: s.gameSlug === "rimworld" ? "RimWorld Together" : getHostableGame(String(s.gameSlug))?.title || String(s.gameSlug),
+    gameTitle: s.gameSlug === "aneurism-iv" ? "ANEURISM IV" : s.gameSlug === "rimworld" ? "RimWorld Together" : getHostableGame(String(s.gameSlug))?.title || String(s.gameSlug),
     editionSlug: (s.editionSlug as string | null) || null,
     profileKey: String(s.profileKey),
     stopWhenEmpty: Boolean(s.stopWhenEmpty),
@@ -20,6 +20,8 @@ export function customerServerView(s: Record<string, unknown>) {
     runtimeState: String(s.runtimeState || "stopped"),
     health: String(s.health || "unknown"),
     players: typeof s.playerCount === "number" ? s.playerCount : null,
+    steamServerId: s.gameSlug === "aneurism-iv" && s.runtimeState === "running" && s.desiredState === "running" &&
+      typeof s.steamServerId === "string" && /^\d{17}$/.test(s.steamServerId) ? s.steamServerId : null,
     host: (s.host as string | null) || null,
     port: typeof s.port === "number" ? s.port : null,
     onlineSince: s.onlineSince ? new Date(s.onlineSince as string).toISOString() : null,

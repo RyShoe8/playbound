@@ -54,7 +54,7 @@ import { processMetrics } from "./processMetrics.js";
 import { createPortReservations, isLinuxPortBound, startupReadyTimeout } from "./portReadiness.js";
 import { queryRoomOccupancy } from "./playerQueries.js";
 import { spawnRimworld, sendRimworldCommand, queryRimworldBrowser } from "./rimworldControl.js";
-import { spawnAniv, waitForAniv, anivStatus, queryAnivLogs, retainAnivLogs } from "./anivControl.js";
+import { validAnivEnvelope, spawnAniv, waitForAniv, anivStatus, queryAnivLogs, retainAnivLogs } from "./anivControl.js";
 import { isWorldBackupGame } from "./dedicatedDataBackups.js";
 import { runWorldBackup, runIsolatedWorldBackup, runIsolatedFileOperation } from "./worldBackupRunner.js";
 import { manageDedicatedFiles } from "./dedicatedFiles.js";
@@ -898,6 +898,10 @@ async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, e
   if (shuttingDown) return { error: "Agent is shutting down" };
   if (identityProfile && gameSlug==="freedoom" && editionSlug!=="zandronum") return {error:"This isolated profile supports only the Zandronum edition"};
   if (identityProfile !== undefined && (!supportsCustomerIdentity(gameSlug) || identityProfile !== `${gameSlug}-unix-v1` || !customerOwned || !communityServerId)) return { error: "Unsupported customer identity handoff" };
+  if (gameSlug === "aneurism-iv" && customerOwned &&
+      (!/^[a-f0-9]{24}$/.test(communityServerId || "") || !validAnivEnvelope(sealedToken))) {
+    return {error:"Private ANEURISM credentials required"};
+  }
   if (customerOwned && CUSTOMER_ISOLATION_GAMES.includes(gameSlug)) {
     try { resourceLimits = customerResourceLimits(gameSlug, resourceLimits); }
     catch (error) { return { error: error.message }; }
@@ -1128,7 +1132,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     let inputIdentity;
     const spawnGame = () => {
       const launchMode=runtimeLaunchMode({isolated,communityServerId,gameSlug});
-      if (launchMode === "aniv") return spawnAniv(port, {...ctx,resourceLimits}, {cwd,env:spawnEnv});
+      if (launchMode === "aniv") return spawnAniv(port, {...ctx,resourceLimits,sealedToken}, {cwd,env:spawnEnv});
       if (launchMode === "rimworld") return spawnRimworld(binary, args, { cwd, env: spawnEnv });
       // Give every room its own process group so wrappers and their children
       // stop together. Without this, an AppImage can orphan a live server.
@@ -1776,7 +1780,7 @@ const server = http.createServer(async (req, res) => {
         const profile = managedJobs.get(serverId)?.identityProfile;
         const active = byManaged.get(serverId);
         const running = Boolean((active && rooms.has(active)) || managedJobs.get(serverId)?.status === "pending");
-        if (running && (fn === "restoreWorldBackup" || ((profile || gameSlug === "rust" || gameSlug === "palworld") && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
+        if (running && (fn === "restoreWorldBackup" || ((profile || gameSlug === "rust" || gameSlug === "palworld" || gameSlug === "aneurism-iv") && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
         return profile ? runIsolatedWorldBackup(fn,args) : runWorldBackup(fn,args);
       });
       try {

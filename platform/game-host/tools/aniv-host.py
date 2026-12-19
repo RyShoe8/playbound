@@ -340,6 +340,28 @@ def query_occupancy(slot, server_id):
             return None
 
 
+def customer_credentials(envelope, server_id, key_file=Path('/etc/playbound-network/rental-token.pem')):
+    """Authenticate the room ID before parsing the owner's SteamID64 and GSLT."""
+    try:
+        import base64
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import padding
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        if not re.fullmatch(r'[a-f0-9]{24}', server_id) or not isinstance(envelope, str) or len(envelope) != 616:
+            raise ValueError()
+        raw = base64.b64decode(envelope, validate=True)
+        label = ('aneurism-iv:' + server_id).encode()
+        key = serialization.load_pem_private_key(key_file.read_bytes(), password=None)
+        aes = key.decrypt(raw[:384], padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=label))
+        clear = AESGCM(aes).decrypt(raw[384:396], raw[396:], label).decode('ascii')
+        if not re.fullmatch(r'76561[0-9]{12}:[a-fA-F0-9]{32}', clear):
+            raise ValueError()
+        owner, token = clear.split(':')
+        return owner, token.lower()
+    except Exception:
+        raise ValueError('Invalid private ANEURISM registration. Save the credentials again.') from None
+
+
 def supervise(slot, server_id, config):
     digest = identity(server_id)
     ns, host, peer, gateway, address = placement(slot)
@@ -349,6 +371,7 @@ def supervise(slot, server_id, config):
     limits = config.get('resourceLimits')
     if customer:
         private_limits(limits)
+    credentials = customer_credentials(config.get('sealedToken'), server_id) if customer else None
     config = settings(config)
     account = pwd.getpwnam('playbound')
     runtime_account = account
@@ -356,13 +379,16 @@ def supervise(slot, server_id, config):
     # Agent preparation owns this path; root never creates files through it.
     if not data.is_dir() or data.resolve() != data or data.stat().st_uid != account.pw_uid:
         raise ValueError('Server data directory must be prepared by the agent')
-    token_path = data / 'gslt.txt' if customer or (data / 'gslt.txt').exists() else CREDENTIALS / 'gslt.txt'
-    owner_path = data / 'owner-steamid64.txt' if customer or (data / 'owner-steamid64.txt').exists() else CREDENTIALS / 'owner-steamid64.txt'
-    token = private_value(token_path, account.pw_uid)
-    owner = private_value(owner_path, account.pw_uid)
+    if customer:
+        owner, token = credentials
+    else:
+        token_path = data / 'gslt.txt' if (data / 'gslt.txt').exists() else CREDENTIALS / 'gslt.txt'
+        owner_path = data / 'owner-steamid64.txt' if (data / 'owner-steamid64.txt').exists() else CREDENTIALS / 'owner-steamid64.txt'
+        token = private_value(token_path, account.pw_uid)
+        owner = private_value(owner_path, account.pw_uid)
     if not re.fullmatch(r'[a-fA-F0-9]{32}', token) or not re.fullmatch(r'\d{17}', owner):
         raise ValueError('A valid private Steam token and owner SteamID64 are required')
-    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    token_hash = hashlib.sha256(token.lower().encode()).hexdigest()
     lock = open(CONTROL / ('token-' + token_hash + '.lock'), 'a')
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

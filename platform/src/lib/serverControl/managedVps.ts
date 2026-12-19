@@ -26,6 +26,7 @@ type ManagedRef = {
   mod: string | null;
   name: string;
   customerOwned?: boolean;
+  startRental?: (settings: ServerSettingValues) => Promise<{ status: string; error?: string | null }>;
   resourceLimits?: () => Promise<CustomerResourceLimits | undefined>;
   /**
    * What the room is started with. For a customer server this includes
@@ -91,6 +92,10 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
   }
 
   async function start(): Promise<ServerRuntimeState> {
+    if (ref.customerOwned && ref.startRental) {
+      const result = await ref.startRental(ref.settings);
+      return result.status === "failed" ? down("failed", result.error || "Start failed") : state();
+    }
     let resourceLimits: CustomerResourceLimits | undefined;
     try { resourceLimits = ref.customerOwned ? await ref.resourceLimits?.() : undefined; }
     catch (error) { return down("failed", error instanceof Error ? error.message : "Invalid resource allocation"); }

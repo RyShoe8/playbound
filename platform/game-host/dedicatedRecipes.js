@@ -318,7 +318,7 @@ export function createDedicatedRecipes(deps) {
       shutdownSignalGraceMs: 130000,
       prepareSpawn: async (_port, ctx) => {
         if (!ctx.managed) throw new Error("ANEURISM requires a persistent managed server identity");
-        if (ctx.customerOwned) throw new Error("ANEURISM paid hosting awaits client Join and save/restore verification");
+        if (ctx.customerOwned && !/^[a-f0-9]{24}$/.test(ctx.partyId)) throw new Error("Invalid ANEURISM customer room");
         const directory = anivDirectory(ctx.partyId);
         fs.mkdirSync(directory, {recursive:true,mode:0o700});
         for (const name of ["home", "data"]) fs.mkdirSync(path.join(directory,name), {recursive:true,mode:0o700});

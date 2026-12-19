@@ -1,5 +1,6 @@
 // Only assigned on creation. Existing worlds keep their recorded runtime.
 export const privateRuntimes = {
+  "aneurism-iv:base": "aneurism-iv",
   "rust:base": "rust",
   "7-days-to-die:base": "7-days-to-die",
   "project-zomboid:base": "project-zomboid",

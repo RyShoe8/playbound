@@ -14,6 +14,28 @@ spec.loader.exec_module(module)
 
 
 class Boundaries(unittest.TestCase):
+    def test_customer_registration_is_bound_to_game_and_room(self):
+        import base64
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import padding, rsa
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+        with tempfile.TemporaryDirectory() as tmp:
+            pem = Path(tmp) / 'synthetic.pem'
+            pem.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+            room = 'a'*24
+            owner, token = '76561198000000000', 'B'*32
+            aes, iv = os.urandom(32), os.urandom(12)
+            label = ('aneurism-iv:' + room).encode()
+            wrapped = key.public_key().encrypt(aes, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=label))
+            ciphertext = AESGCM(aes).encrypt(iv, (owner + ':' + token).encode(), label)
+            blob = base64.b64encode(wrapped + iv + ciphertext).decode()
+            self.assertEqual(len(blob), 616)
+            self.assertEqual(module.customer_credentials(blob, room, pem), (owner, token.lower()))
+            for bad, ident in [(blob, 'b'*24), (blob[:-2]+'==', room), (None,room), (token,room)]:
+                with self.assertRaisesRegex(ValueError, 'Invalid private ANEURISM registration'):
+                    module.customer_credentials(bad, ident, pem)
+
     def test_customer_limits_require_bounded_explicit_allocation(self):
         self.assertEqual(module.private_limits({'cpuMillis': 1500, 'memoryMiB': 768}), (1500, 768))
         for bad in (None, {}, {'cpuMillis': True, 'memoryMiB': 768}, {'cpuMillis': 6001, 'memoryMiB': 768},

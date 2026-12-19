@@ -347,6 +347,7 @@ export const HOSTABLE_SLUG_ALIASES: Record<string, string> = {
  * Slugs are the catalog slugs — confirm them in /admin before enabling a game.
  */
 export const DEDICATED_ONLY_GAMES: Record<string, HostableGame> = {
+  "aneurism-iv": { slug: "aneurism-iv", title: "ANEURISM IV", defaultPort: 27700, portEnd: 27715, protocol: "udp" },
   "rust": { slug: "rust", title: "Rust", defaultPort: 32950, portEnd: 32967, protocol: "udp" },
   "7-days-to-die": { slug: "7-days-to-die", title: "7 Days to Die", defaultPort: 32500, portEnd: 32519, protocol: "udp" },
   "project-zomboid": { slug: "project-zomboid", title: "Project Zomboid", defaultPort: 32801, portEnd: 32820, protocol: "udp" },

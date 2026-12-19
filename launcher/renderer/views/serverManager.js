@@ -128,7 +128,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     if (tab === 'Overview') {
       const resources = control.status.resources;
       const fresh = resources?.collectedAt && Date.now() - Date.parse(resources.collectedAt) < 120000;
-      return `<div class="workspace-server-grid"><section class="site-panel site-pad"><h2>Connection</h2><p>${server.host && server.port ? e(`${server.host}:${server.port}`) : 'Address available when online.'}</p>${server.host && server.port ? button('Copy address', 'copy') : ''}<p>${e(server.description || '')}</p><p>${e(server.visibility)} · ${server.slots} player slots</p></section>
+      return `<div class="workspace-server-grid"><section class="site-panel site-pad"><h2>Connection</h2><p>${server.steamServerId ? 'Steam server ID ' + e(server.steamServerId) : server.host && server.port ? e(`${server.host}:${server.port}`) : 'Address available when online.'}</p>${server.steamServerId ? button('Copy Steam server ID', 'copy') : server.host && server.port ? button('Copy address', 'copy') : ''}<p>${e(server.description || '')}</p><p>${e(server.visibility)} · ${server.slots} player slots</p></section>
         <section class="site-panel site-pad"><h2>Resource usage</h2>${fresh ? `<p>${resources.cpuCores?.toFixed(2) ?? 'Unknown'} CPU cores · ${resources.rssBytes != null ? `${Math.round(resources.rssBytes / 1024 ** 2)} MB memory` : 'Memory unavailable'}</p><p>This server only · ${e(when(resources.collectedAt))}</p>` : '<p>Waiting for a fresh measurement.</p>'}</section></div>
         <div class="workspace-server-grid">${tabs().filter(t => t !== 'Overview').map(t => `<button class="site-panel site-pad workspace-shortcut" data-tab="${t}">${t}</button>`).join('')}</div>`;
     }
@@ -232,7 +232,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     const name = target.dataset.action, key = target.dataset.id;
     if (name === 'back') { disposed = true; revision++; host.onclick = host.onsubmit = null; back(); return; }
     if (name === 'refresh') { void perform(refresh, 'Refreshed.'); return; }
-    if (name === 'copy') { void perform(() => navigator.clipboard.writeText(`${server.host}:${server.port}`), 'Copied address.', false); return; }
+    if (name === 'copy') { void perform(() => navigator.clipboard.writeText(server.steamServerId || `${server.host}:${server.port}`), 'Copied address.', false); return; }
     if (['start', 'stop', 'restart'].includes(name)) {
       if (name !== 'start' && !confirmDisconnect(name === 'stop' ? 'Stop server' : 'Restart server')) return;
       void perform(() => request(`${base}/action`, 'POST', { action: name }), `${name === 'start' ? 'Starting' : name === 'stop' ? 'Stopping' : 'Restarting'}…`); return;

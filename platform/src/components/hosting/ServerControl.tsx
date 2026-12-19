@@ -17,6 +17,7 @@ import type { ServerControlCapabilities, ServerRuntimeState } from "@/lib/server
 import type { ServerCommandChoice } from "@/lib/serverControl/commandCatalog";
 
 type Server = {
+  steamServerId?: string | null;
   gameSlug: string;
   id: string;
   name: string;
@@ -354,7 +355,7 @@ function Overview({ server, control, loadedAt }: { server: Server; control: Cont
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const st = control.status;
-  const address = st.status === "running" && st.host && st.port ? `${st.host}:${st.port}` : null;
+  const address = st.status === "running" ? server.steamServerId || (st.host && st.port ? `${st.host}:${st.port}` : null) : null;
   const label =
     st.status === "running" ? "Online" : st.status === "pending" ? "Starting" : st.status === "failed" ? "Problem" : st.status === "unknown" ? "Status unavailable" : server.online ? "Recovering" : "Offline";
   const tone = st.status === "running" ? "text-emerald-500" : st.status === "stopped" && !server.online ? "text-muted-foreground" : "text-amber-500";
@@ -369,6 +370,7 @@ function Overview({ server, control, loadedAt }: { server: Server; control: Cont
           </p>
         ) : null}
         {st.error ? <p className="text-sm text-destructive">{st.error}</p> : null}
+        {server.steamServerId && address && <p className="text-xs text-muted-foreground">Steam server ID</p>}
         {address ? (
           <button
             type="button"
