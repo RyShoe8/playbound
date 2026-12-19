@@ -7,6 +7,7 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
  try {
   const args=[path.join(__dirname,'entry.js')]; if(process.platform==='linux' && process.env.CI) args.push('--no-sandbox');
   app=await _electron.launch({args,env}); const page=await app.firstWindow();
+  await expect(page.getByRole('heading', { name: 'Good to see you, Smoke User.' })).toBeVisible();
   await page.locator('#sidebar [data-view="games"]').click();
   await expect(page.locator('#nav-editions')).toBeVisible();
   await page.locator('#nav-editions').click();
