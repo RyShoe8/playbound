@@ -37,16 +37,12 @@ async function renderGearView() {
         <h1 class="view-title">Gear</h1>
         <p class="view-sub">Hardware recommendations driven by the games you actually play. Playbound Certified and tested by the community.</p>
       </div>
-      <button class="btn-secondary btn-sm" id="btn-open-gear-web">Open playbound.club/gear</button>
     </div>
     <div id="gear-directory" class="gear-directory">
       <p class="view-sub">Loading gear recommendations…</p>
     </div>
   `;
 
-  document.getElementById("btn-open-gear-web")?.addEventListener("click", () => {
-    window.playbound.openExternal("https://playbound.club/gear");
-  });
 
   const dir = document.getElementById("gear-directory");
   try {
@@ -114,9 +110,6 @@ async function renderGearView() {
           <section class="gear-category-section">
             <div class="gear-category-header">
               <h2 class="gear-category-title">${escapeHtml(category)}</h2>
-              <button type="button" class="btn-secondary btn-sm gear-view-all" data-category="${escapeHtml(
-                String(category).toLowerCase()
-              )}">View all ${escapeHtml(category)} on web →</button>
             </div>
             <div class="gear-card-grid">${cards}</div>
           </section>
@@ -140,12 +133,6 @@ async function renderGearView() {
       });
     });
 
-    dir.querySelectorAll(".gear-view-all").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const cat = btn.getAttribute("data-category");
-        window.playbound.openExternal(`https://playbound.club/gear/${encodeURIComponent(cat || "")}`);
-      });
-    });
   } catch (err) {
     dir.innerHTML = `<p class="view-sub" style="color: var(--danger)">Failed to load gear: ${escapeHtml(
       err?.message || String(err)
@@ -302,7 +289,6 @@ async function renderGearDetailView(slug) {
             <span class="gear-breadcrumb-sep">/</span>
             <span class="gear-breadcrumb-current">${escapeHtml(gear.title)}</span>
           </div>
-          <button type="button" class="btn-secondary btn-sm" id="gear-detail-web">Open on Web</button>
         </div>
 
         <!-- Header -->
@@ -413,7 +399,7 @@ async function renderGearDetailView(slug) {
               `
                     )
                     .join("")
-                : `<p class="view-sub" style="text-align: center; padding: 40px 0;">No reviews yet. Be the first to review on playbound.club!</p>`
+                : `<p class="view-sub" style="text-align: center; padding: 40px 0;">No reviews yet.</p>`
             }
           </div>
         </div>
@@ -440,7 +426,7 @@ async function renderGearDetailView(slug) {
               `
                     )
                     .join("")
-                : `<p class="view-sub" style="text-align: center; padding: 40px 0;">No active discussion topics yet. Start one on playbound.club!</p>`
+                : `<p class="view-sub" style="text-align: center; padding: 40px 0;">No active discussion topics yet.</p>`
             }
           </div>
         </div>
@@ -456,13 +442,6 @@ async function renderGearDetailView(slug) {
     });
     document.getElementById("breadcrumb-cat")?.addEventListener("click", () => {
       api.navigateTo("gear");
-    });
-    document.getElementById("gear-detail-web")?.addEventListener("click", () => {
-      window.playbound.openExternal(
-        `https://playbound.club/gear/${encodeURIComponent(
-          String(gear.category || "").toLowerCase()
-        )}/${encodeURIComponent(gear.slug)}`
-      );
     });
 
     // Tab switching

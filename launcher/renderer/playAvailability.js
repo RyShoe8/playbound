@@ -8,7 +8,7 @@
  * small IPC calls, so a window saved here shows up on the web and the other
  * way round. The overlap maths mirrors lib/friends/availability.ts.
  */
-import { escapeHtml } from './shared.js';
+import { api, escapeHtml } from './shared.js';
 import { catalogGameSupportsParty } from './partyGameEligibility.js';
 import { availableAt } from './playMatch.js';
 
@@ -110,7 +110,7 @@ export function mountPlayAvailability(host, { compact = false } = {}) {
       if (!res?.ok) throw new Error(res?.error || 'Could not create event');
       s.notice = 'Game Night created. Share its link with your friends so they can RSVP.';
       s.eventTime = ''; s.title = '';
-      if (res.event?.id) window.playbound.openExternal?.(`https://playbound.club/events/${res.event.id}`);
+      if (res.event?.id) void api.openEventDetail(res.event.id, 'events');
     } catch (err) { s.error = err.message || 'Could not create event'; }
     s.busy = false; paint();
   }

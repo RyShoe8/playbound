@@ -28,7 +28,6 @@ import {
  * given day — that should still look deliberate, not broken.
  */
 
-const DEALS_WEB_URL = "https://playbound.club/deals";
 
 /** `599` → `"$5.99"`. Mirrors formatCents in platform/src/lib/deals.ts. */
 function formatCents(cents, currency = "USD") {
@@ -307,7 +306,6 @@ async function renderDealsView() {
           giveaways alongside store discounts of 75% or deeper.
         </p>
       </div>
-      <button class="btn-secondary btn-sm" id="btn-open-deals-web">Open playbound.club/deals</button>
     </div>
     <div class="games-filter-card">
       <div class="games-filter-row">
@@ -340,9 +338,6 @@ async function renderDealsView() {
     </section>
   `;
 
-  document.getElementById("btn-open-deals-web")?.addEventListener("click", () => {
-    window.playbound.openExternal?.(DEALS_WEB_URL);
-  });
 
   markViewReady(container);
 

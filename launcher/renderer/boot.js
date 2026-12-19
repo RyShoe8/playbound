@@ -16,7 +16,6 @@ import {
   cacheInvalidate,
   cachePut,
   DISCORD_INVITE,
-  FEEDBACK_URL,
   endGameSession,
   fmtBytes,
   fmtElapsed,
@@ -407,10 +406,6 @@ function wireShell() {
     window.playbound.openDiscordInvite(DISCORD_INVITE);
   });
 
-  document.getElementById("sidebar-feedback")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    window.playbound.openExternal(FEEDBACK_URL, { campaign: "launcher_sidebar" });
-  });
 
   document.querySelectorAll('input[name="compat-filter"]').forEach((input) => {
     input.addEventListener("change", () => {

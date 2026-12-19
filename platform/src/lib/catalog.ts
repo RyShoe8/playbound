@@ -1230,7 +1230,7 @@ export interface EditionSearchHit {
 
 export interface SearchResults {
   games: Game[];
-  developers: Developer[];
+  developers: (Developer & { gameSlugs?: string[] })[];
   collections: Collection[];
   /**
    * Editions matching by name, tag or slug. Searching "Turtle" has to surface
@@ -1270,7 +1270,10 @@ export async function searchAll(
     // Aliases catch the shorthand people actually type ("WoW", "C&C") which
     // appears nowhere in the title or tags.
     games: games.filter((g) => has(g.title, g.tagline, g.tags, g.genres, g.aliases ?? [])),
-    developers: allDevelopers.filter((d) => has(d.name, d.tagline)),
+    developers: allDevelopers.filter((d) => has(d.name, d.tagline)).map(d => ({
+      ...d,
+      gameSlugs: games.filter(game => game.developerSlug === d.slug).map(game => game.slug),
+    })),
     collections: allCollections.filter((c) => has(c.title, c.description)),
     editions,
   };

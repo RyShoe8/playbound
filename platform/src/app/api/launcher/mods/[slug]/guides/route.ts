@@ -27,6 +27,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
       title: g.title,
       username: g.username,
       createdAt: g.createdAt instanceof Date ? g.createdAt.toISOString() : String(g.createdAt),
+      body: String(g.body || ""),
       excerpt: String(g.body || "").slice(0, 280),
       url: `${origin}/mods/${encodeURIComponent(slug)}?tab=guides`,
     }));

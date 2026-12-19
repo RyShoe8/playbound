@@ -24,7 +24,6 @@ function ensureModsShell() {
         <h1 class="view-title" style="margin: 0">Mods</h1>
         <p class="view-sub" style="margin: 4px 0 0 0">Browse mods you can install with PlayBound.</p>
       </div>
-      <button class="btn-secondary btn-sm" id="btn-open-mods-web">Open playbound.club/mods</button>
     </div>
     <div class="games-filters" id="mods-filters">
       <input type="search" class="input-text" id="mods-search" placeholder="Search mods or games…" />
@@ -35,9 +34,6 @@ function ensureModsShell() {
     <p class="view-sub" id="mods-count" style="margin: 10px 0 0 0"></p>
     <div id="mods-grid" class="game-grid" style="margin-top: 16px"></div>
   `;
-  document.getElementById("btn-open-mods-web")?.addEventListener("click", () => {
-    window.playbound.openExternal("https://playbound.club/mods");
-  });
   document.getElementById("mods-search")?.addEventListener("input", () => paintModsGrid());
   document.getElementById("mods-game")?.addEventListener("change", () => paintModsGrid());
   return true;

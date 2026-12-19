@@ -87,11 +87,10 @@ function ensureHomeShell() {
     </div><aside class="site-home-rail">
     <div id="home-availability"></div>
     <section class="site-panel site-pad site-friend-view"><p class="site-eyebrow">Friend View</p><h2>Your friends, on top of any game</h2><img src="friend-view.png" alt="The Friend View window, showing friends online, the next friend free to play, and an Invite button" loading="lazy"><p>Shrink PlayBound to a small window that floats over whatever you're playing. See who's free and send an invite without alt-tabbing.</p><button type="button" class="btn-primary" id="home-friend-size">Try Friend View</button><p><kbd>Ctrl / ⌘ + P</kbd> opens it in game.</p><button class="btn-secondary" data-home-view="couch">Controller setup</button></section>
-    <section class="site-panel site-pad"><h2>Discover more</h2><nav class="site-rail-links"><button data-home-web="/collections">Curated collections →</button><button data-home-view="deals">Free games & deals →</button><button data-home-web="/weekly">Weekly newsletter →</button><button data-home-view="multiplayer">Community servers →</button></nav></section>
+    <section class="site-panel site-pad"><h2>Discover more</h2><nav class="site-rail-links"><button data-home-view="deals">Free games & deals →</button><button data-home-view="multiplayer">Community servers →</button></nav></section>
     </aside></div>`;
   document.getElementById('home-friend-size').onclick = () => window.playbound.setFriendSize(true);
   views.home.querySelectorAll('[data-home-view]').forEach(button => button.addEventListener('click', () => api.navigateTo?.(button.dataset.homeView)));
-  views.home.querySelectorAll('[data-home-web]').forEach(button => button.addEventListener('click', () => window.playbound.openExternal(`https://playbound.club${button.dataset.homeWeb}`)));
 }
 function paintFeature(game) {
   if(featuredLocal)return;
@@ -112,7 +111,11 @@ function paintNight(events, catalog) {
   host.className = night ? '' : 'site-panel site-pad';
   if (!night) {
     host.innerHTML = '<h3>Make the next game night happen</h3><p>Gather your friends around a game you love.</p><button class="btn-primary">Create event</button>';
-    host.querySelector('button').addEventListener('click', () => window.playbound.openExternal('https://playbound.club/events/create')); return;
+    host.querySelector('button').addEventListener('click', async () => {
+      await api.navigateTo('events');
+      document.getElementById('btn-create-event')?.click();
+    });
+    return;
   }
   const start = new Date(night.startsAt);
   const end = night.endsAt ? new Date(night.endsAt) : null;

@@ -19,5 +19,14 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await page.locator('#sidebar [data-view="games"]').click();
   await expect(page.locator('#view-games .view-title')).toHaveText('Games');
   await expect(page.locator('#view-games .card-title-text')).toHaveText(['Smoke Fixture Game']);
+  await page.locator('#view-games .card-title-text').click();
+  for (const [tab,body] of [['guides','Full guide <text>'],['discussion','Full topic text']]) {
+    await page.locator('#view-game-detail [data-tab="'+tab+'"]:visible').first().click();
+    const panel = page.locator('#detail-'+tab+'-sec');
+    await panel.locator('summary').click();
+    await expect(panel.locator('.community-body')).toBeVisible();
+    await expect(panel.locator('.community-body')).toHaveText(body);
+  }
+  await expect(page.locator('[id$="-open-site"],[id^="btn-open-"][id$="web"],[data-home-web],#sidebar-link-playbound')).toHaveCount(0);
  } finally {if(app)await app.close(); fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
 });

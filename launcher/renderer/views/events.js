@@ -77,7 +77,6 @@ async function renderEventsView() {
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <button class="btn-primary btn-sm" id="btn-create-event" type="button">+ Create Event</button>
-        <button class="btn-secondary btn-sm" id="btn-open-events-web" type="button">Open playbound.club/events</button>
       </div>
     </div>
 
@@ -189,9 +188,6 @@ async function renderEventsView() {
     </div>
   `;
 
-  document.getElementById("btn-open-events-web")?.addEventListener("click", () => {
-    window.playbound.openExternal("https://playbound.club/events");
-  });
 
   // Modal controls
   const modal = document.getElementById("modal-create-event");

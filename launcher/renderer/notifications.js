@@ -289,15 +289,18 @@ async function markRead(id, all = false) {
 
 /**
  * Map a site notification href onto launcher navigation when we can.
- * Falls back to opening the site in the browser.
  */
 async function openHref(href, meta = {}) {
-  const reply = /^\/\?friend=([a-f0-9]{24})$/i.exec(String(href));
-  if (reply) {
-    void window.playbound.openExternal?.(`https://playbound.club/?friend=${reply[1]}`);
+  const url = new URL(href || "/friends", "https://playbound.club");
+  if (!["playbound.club", "www.playbound.club"].includes(url.hostname)) {
+    if (url.protocol === "https:") await window.playbound.openExternal?.(url.href);
     return;
   }
-  const path = String(href || "/friends").split("?")[0];
+  const path = url.searchParams.has("friend") ? "/friends" : url.pathname;
+  const mod = path.match(/^\/mods\/([^/]+)/);
+  if (mod) return api.openModDetail(decodeURIComponent(mod[1]), state.currentView);
+  const gear = path.match(/^\/gear\/[^/]+\/([^/]+)/);
+  if (gear) return api.openGearDetail(decodeURIComponent(gear[1]), state.currentView);
   const editionMatch = path.match(/^\/games\/([^/]+)\/editions\/([^/]+)/);
   if (editionMatch) {
     await api.openEditionDetail?.(decodeURIComponent(editionMatch[1]), decodeURIComponent(editionMatch[2]));
@@ -324,9 +327,12 @@ async function openHref(href, meta = {}) {
     await api.navigateTo?.("events");
     return;
   }
-  const base = (await window.playbound.getAccount?.())?.apiBase || "https://playbound.club";
-  const url = path.startsWith("http") ? path : `${String(base).replace(/\/$/, "")}${path}`;
-  void window.playbound.openExternal?.(url);
+  const routes = { library: "library", hosting: "myServers", developer: "developer", deals: "deals",
+    discover: "games", games: "games", editions: "editions", mods: "mods", gear: "gear",
+    multiplayer: "multiplayer", settings: "settings", "looking-to-party": "friends", "": "home" };
+  const section = path.split("/")[1];
+  if (Object.hasOwn(routes, section)) return api.navigateTo(routes[section]);
+  setStatus("This notification has no launcher view yet.");
 }
 
 function paintList() {

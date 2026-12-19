@@ -28,7 +28,6 @@ export {
 };
 
 export const DISCORD_INVITE = "https://discord.gg/yc7WdxATar";
-export const FEEDBACK_URL = "https://playbound.club/feedback";
 export const PODIUM_MEDALS = ["🥇", "🥈", "🥉"];
 export const OPENCIV3_DATA_HINT =
   "OpenCiv3 runs standalone with placeholder art. Optional: install Civilization III Complete (Steam/GOG) for original graphics — it auto-detects common installs.";

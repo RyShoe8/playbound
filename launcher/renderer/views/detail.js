@@ -497,6 +497,7 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
         </div>
       </div>
 
+      ${detail.website || detail.discord || detail.discordInvite || detail.githubRepo ? `
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-light)"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
@@ -518,12 +519,8 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
             <span>💻 GitHub Repository</span>
             <span>↗</span>
           </button>` : ""}
-          <button class="detail-sidebar-link-btn" type="button" id="sidebar-link-playbound">
-            <span>🚀 View on playbound.club</span>
-            <span>↗</span>
-          </button>
         </div>
-      </div>
+      </div>` : ""}
     </aside>
   `;
 }
@@ -1191,9 +1188,6 @@ async function renderGameDetailView(slug, opts = {}) {
       <div class="detail-tab-panel ${state.detailActiveTab === "mods" ? "active" : ""}" data-panel="mods" id="detail-mods-sec"></div>
       <div class="detail-tab-panel ${state.detailActiveTab === "guides" ? "active" : ""}" data-panel="guides" id="detail-guides-sec"><p class="view-sub">Loading guides…</p></div>
       <div class="detail-tab-panel ${state.detailActiveTab === "achievements" ? "active" : ""}" data-panel="achievements" id="detail-achievements-sec">
-        <div class="tab-panel-header" style="justify-content:flex-end">
-          <button class="btn-secondary btn-sm" id="achievements-open-site">View on playbound.club</button>
-        </div>
         <div data-play-awards>Loading achievements…</div>
       </div>
       <div class="detail-tab-panel ${state.detailActiveTab === "news" ? "active" : ""}" data-panel="news" id="detail-news-sec"><p class="view-sub">Loading releases…</p></div>
@@ -1296,9 +1290,6 @@ async function renderGameDetailView(slug, opts = {}) {
   });
   document.getElementById("sidebar-link-github")?.addEventListener("click", () => {
     if (detail.githubRepo) window.playbound.openExternal(`https://github.com/${detail.githubRepo}`, { campaign: "launcher_sidebar", content: slug });
-  });
-  document.getElementById("sidebar-link-playbound")?.addEventListener("click", () => {
-    window.playbound.openExternal(`https://playbound.club/games/${encodeURIComponent(slug)}`);
   });
 
   /**
@@ -1440,12 +1431,6 @@ async function renderGameDetailView(slug, opts = {}) {
     }
   });
   void mountGameActivity(container, slug);
-  document.getElementById("achievements-open-site")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    window.playbound.openExternal(
-      `https://playbound.club/games/${encodeURIComponent(slug)}?tab=achievements`
-    );
-  });
 
   /*
    * Live stats, folded in whenever they land. The page has already painted by
@@ -1493,44 +1478,27 @@ async function renderGameDetailView(slug, opts = {}) {
           <div class="tab-empty">
             <div class="tab-empty-icon">📖</div>
             <h3>No guides published yet</h3>
-            <p>Share your tips, walkthroughs, and strategies with the PlayBound community.</p>
-            <button class="btn-primary btn-sm" id="guides-open-site">Write a guide on playbound.club</button>
           </div>
         `;
-        document.getElementById("guides-open-site")?.addEventListener("click", (e) => {
-          e.preventDefault();
-          window.playbound.openExternal(
-            `https://playbound.club/games/${encodeURIComponent(slug)}?tab=guides`
-          );
-        });
       } else {
         guidesSec.innerHTML = `
           <div class="tab-panel-header">
             <h2>Community Guides</h2>
-            <button class="btn-secondary btn-sm" id="guides-top-open-site">Write a Guide ↗</button>
           </div>
           <div class="guide-cards-grid">${guides
             .map(
               (g) =>
-                `<div class="guide-full-card" data-url="${escapeHtml(g.url)}">
+                `<details class="guide-full-card"><summary>
                   <div class="guide-card-title">📖 ${escapeHtml(g.title)}</div>
                   <div class="guide-card-excerpt">${escapeHtml(g.excerpt || "")}</div>
                   <div class="guide-card-footer">
                     <span>${escapeHtml(g.username || "Community")} · ${escapeHtml(
                   g.createdAt ? new Date(g.createdAt).toLocaleDateString() : ""
                 )}</span>
-                    <span style="color:var(--accent-light);font-weight:600">Read guide ↗</span>
                   </div>
-                </div>`
+                </summary><div class="community-body">${escapeHtml(g.body || g.excerpt || "")}</div></details>`
             )
             .join("")}</div>`;
-        guidesSec.querySelectorAll("[data-url]").forEach((el) => {
-          el.addEventListener("click", () => window.playbound.openExternal(el.dataset.url));
-        });
-        document.getElementById("guides-top-open-site")?.addEventListener("click", (e) => {
-          e.preventDefault();
-          window.playbound.openExternal(`https://playbound.club/games/${encodeURIComponent(slug)}?tab=guides`);
-        });
       }
     }
     const releases = releasesRes?.releases || [];
@@ -1602,29 +1570,23 @@ async function renderGameDetailView(slug, opts = {}) {
     }
     if (discussionSec) {
       const topics = discussionsRes?.topics || [];
-      const boardUrl =
-        discussionsRes?.boardUrl ||
-        `https://playbound.club/games/${encodeURIComponent(slug)}?tab=discussion`;
       if (!topics.length) {
         discussionSec.innerHTML = `
           <div class="tab-panel-header"><h2>Community Discussion</h2></div>
           <div class="tab-empty">
             <div class="tab-empty-icon">💬</div>
             <h3>No discussions yet</h3>
-            <p>Start the conversation with other players on the PlayBound discussion board.</p>
-            <button class="btn-primary btn-sm" id="discussion-open-site">Start a discussion on playbound.club</button>
           </div>
         `;
       } else {
         discussionSec.innerHTML = `
           <div class="tab-panel-header">
             <h2>Community Discussion</h2>
-            <button class="btn-secondary btn-sm" id="discussion-top-open-site">Start Discussion ↗</button>
           </div>
           <div class="discussions-list">${topics
             .map(
               (t) =>
-                `<div class="discussion-full-card" data-url="${escapeHtml(t.url)}">
+                `<details class="discussion-full-card"><summary>
                   <div class="discussion-main">
                     <div style="display:flex;align-items:center;gap:8px">
                       ${t.isPinned ? '<span style="font-size:12px">📌</span>' : ""}
@@ -1636,24 +1598,13 @@ async function renderGameDetailView(slug, opts = {}) {
                       ${t.isSolved ? `<span style="color:#34d27b;font-weight:700">· Solved</span>` : ""}
                     </div>
                   </div>
-                  <div class="chip" style="flex-shrink:0">💬 ${Number(t.replyCount) || 0}</div>
-                </div>`
+                  <div class="chip">${Number(t.replyCount) || 0} replies</div>
+                </summary><div class="community-body">${escapeHtml(t.body || "No post text available.")}</div></details>`
             )
             .join(
               ""
             )}</div>`;
-        discussionSec.querySelectorAll("[data-url]").forEach((el) => {
-          el.addEventListener("click", () => window.playbound.openExternal(el.dataset.url));
-        });
-        document.getElementById("discussion-top-open-site")?.addEventListener("click", (e) => {
-          e.preventDefault();
-          window.playbound.openExternal(boardUrl);
-        });
       }
-      document.getElementById("discussion-open-site")?.addEventListener("click", (e) => {
-        e.preventDefault();
-        window.playbound.openExternal(boardUrl);
-      });
     }
     if (reviewsSec) {
       const reviews = reviewsRes?.reviews || [];
@@ -1664,8 +1615,6 @@ async function renderGameDetailView(slug, opts = {}) {
           <div class="tab-empty">
             <div class="tab-empty-icon">⭐</div>
             <h3>No reviews written yet</h3>
-            <p>Be the first to review ${escapeHtml(detail.title || "this game")} and let other players know what you think.</p>
-            <button class="btn-primary btn-sm" id="reviews-open-site">Write a review on playbound.club</button>
           </div>
         `;
       } else {
@@ -1674,7 +1623,6 @@ async function renderGameDetailView(slug, opts = {}) {
           ${ratingsPanelHtml(ratingsRes, { subject: detail.title || "this game" })}
           <div class="tab-panel-header">
             <h2>Player Reviews</h2>
-            <button class="btn-secondary btn-sm" id="reviews-top-open-site">Write a Review ↗</button>
           </div>
           <div class="reviews-summary-card">
             <div class="reviews-summary-score">
@@ -1685,7 +1633,7 @@ async function renderGameDetailView(slug, opts = {}) {
           <div class="reviews-list">${reviews
             .map(
               (r) =>
-                `<div class="review-full-card" data-url="${escapeHtml(r.url)}">
+                `<div class="review-full-card">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
                     <div style="display:flex;align-items:center;gap:8px">
                       <span class="review-rating-stars">${"★".repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)))}${"☆".repeat(
@@ -1700,28 +1648,14 @@ async function renderGameDetailView(slug, opts = {}) {
                   <p class="detail-prose" style="font-size:13.5px">${escapeHtml(r.body || "")}</p>
                   <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto;font-size:12px;color:var(--text-muted)">
                     <span>${escapeHtml(r.username || "Verified Player")}</span>
-                    <span style="color:var(--accent-light);font-weight:600">Read on site ↗</span>
                   </div>
                 </div>`
             )
             .join(
               ""
             )}</div>`;
-        reviewsSec.querySelectorAll("[data-url]").forEach((el) => {
-          el.addEventListener("click", () => window.playbound.openExternal(el.dataset.url));
-        });
-        document.getElementById("reviews-top-open-site")?.addEventListener("click", (e) => {
-          e.preventDefault();
-          window.playbound.openExternal(`https://playbound.club/games/${encodeURIComponent(slug)}?tab=reviews`);
-        });
       }
       bindRatingsPanel(reviewsSec, window.playbound.openExternal);
-      document.getElementById("reviews-open-site")?.addEventListener("click", (e) => {
-        e.preventDefault();
-        window.playbound.openExternal(
-          `https://playbound.club/games/${encodeURIComponent(slug)}?tab=reviews`
-        );
-      });
     }
     if (mediaSec) {
       const vids = (Array.isArray(detail.videos) ? detail.videos : [])
@@ -1851,10 +1785,6 @@ async function renderGameDetailView(slug, opts = {}) {
     }
   })();
 
-  document.getElementById("detail-open-site")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    window.playbound.openExternal(`https://playbound.club/games/${encodeURIComponent(slug)}`);
-  });
   void api.fillGameHardwareCompat(slug);
   void mountGraphicsEnhancement(document.getElementById("detail-graphics"), slug);
   void mountHardwareDefaults(document.getElementById("detail-tuning"), slug);
@@ -2282,13 +2212,8 @@ async function renderGameDetailView(slug, opts = {}) {
         <div class="tab-empty-icon">🔧</div>
         <h3>No mods listed yet</h3>
         <p>Community mods, maps, and texture packs for ${escapeHtml(detail.title || "this game")} will appear here.</p>
-        <button class="btn-secondary btn-sm" id="mods-empty-site">Check playbound.club</button>
       </div>
     `;
-    document.getElementById("mods-empty-site")?.addEventListener("click", (e) => {
-      e.preventDefault();
-      window.playbound.openExternal(`https://playbound.club/games/${encodeURIComponent(slug)}?tab=mods`);
-    });
   }
 
   async function loadDetailServers() {
@@ -2517,11 +2442,6 @@ async function renderModDetailView(slug) {
               )}</p></section>`
             : ""
         }
-        <div class="detail-hero-actions" style="margin-top:12px">
-          <button type="button" class="btn-secondary btn-sm" data-web-tab="reviews">Reviews on site</button>
-          <button type="button" class="btn-secondary btn-sm" data-web-tab="discussion">Discussion on site</button>
-          <button type="button" class="btn-secondary btn-sm" id="mod-detail-open-site">Open on playbound.club</button>
-        </div>
       </div>
       <div class="detail-tab-panel ${state.modDetailActiveTab === "install" ? "active" : ""}" data-panel="install">
         <section class="detail-section">
@@ -2558,46 +2478,22 @@ async function renderModDetailView(slug) {
     const guides = guidesRes?.guides || [];
     if (!guidesSec) return;
     if (!guides.length) {
-      guidesSec.innerHTML = `<p class="view-sub">No guides yet. <a href="#" id="mod-guides-open-site">Write one on playbound.club</a></p>`;
-      document.getElementById("mod-guides-open-site")?.addEventListener("click", (e) => {
-        e.preventDefault();
-        window.playbound.openExternal(
-          `https://playbound.club/mods/${encodeURIComponent(slug)}?tab=guides`
-        );
-      });
+      guidesSec.innerHTML = `<p class="view-sub">No guides yet.</p>`;
     } else {
       guidesSec.innerHTML = `<div class="guide-list">${guides
         .map(
           (g) =>
-            `<a class="guide-card" href="#" data-url="${escapeHtml(g.url || "")}"><strong>${escapeHtml(
+            `<details class="guide-card"><summary><strong>${escapeHtml(
               g.title
             )}</strong><span class="view-sub">${escapeHtml(g.username || "")}${
               g.createdAt ? ` · ${escapeHtml(String(g.createdAt).slice(0, 10))}` : ""
-            }</span><p>${escapeHtml(g.excerpt || "")}</p></a>`
+            }</span></summary><p class="community-body">${escapeHtml(g.body || g.excerpt || "")}</p></details>`
         )
         .join("")}</div>`;
-      guidesSec.querySelectorAll("[data-url]").forEach((el) => {
-        el.addEventListener("click", (e) => {
-          e.preventDefault();
-          if (el.dataset.url) window.playbound.openExternal(el.dataset.url);
-        });
-      });
     }
   })();
 
 
-  document.getElementById("mod-detail-open-site")?.addEventListener("click", () => {
-    window.playbound.openExternal(`https://playbound.club/mods/${encodeURIComponent(slug)}`);
-  });
-  container.querySelectorAll("[data-web-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      window.playbound.openExternal(
-        `https://playbound.club/mods/${encodeURIComponent(slug)}?tab=${encodeURIComponent(
-          btn.dataset.webTab
-        )}`
-      );
-    });
-  });
   container.querySelectorAll("a.shot-thumb").forEach((a) => {
     a.addEventListener("click", (e) => {
       e.preventDefault();
@@ -2937,7 +2833,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                  ${libraryButtonHtml("edition-library")}
                  ${buyBaseGameBtn}`
           }
-          <button type="button" class="btn-secondary" id="edition-open-site" title="View this edition on playbound.club">View on Web ↗</button>
           ${editionInstalled ? `<button class="btn-danger" id="edition-uninstall">Uninstall</button>` : ""}
         </div>
       </div>
@@ -3367,9 +3262,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   document.getElementById("edition-uninstall")?.addEventListener("click", triggerUninstall);
   document.getElementById("install-tab-uninstall")?.addEventListener("click", triggerUninstall);
 
-  document.getElementById("edition-open-site")?.addEventListener("click", () => {
-    window.playbound.openExternal(`https://playbound.club/games/${encodeURIComponent(gameSlug)}/editions/${encodeURIComponent(editionSlug)}`);
-  });
 
   container.querySelectorAll("[data-ext]").forEach((btn) => {
     btn.addEventListener("click", () =>
@@ -3409,34 +3301,25 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
           <div class="tab-empty">
             <div class="tab-empty-icon">📖</div>
             <h3>No guides published yet</h3>
-            <p>Share your tips, walkthroughs, and strategies with the PlayBound community.</p>
-            <button class="btn-primary btn-sm" id="edition-guides-open-site">Write a guide on playbound.club</button>
           </div>
         `;
-        document.getElementById("edition-guides-open-site")?.addEventListener("click", () => {
-          window.playbound.openExternal(`https://playbound.club/games/${encodeURIComponent(gameSlug)}/editions/${encodeURIComponent(editionSlug)}?tab=guides`);
-        });
       } else {
         guidesSec.innerHTML = `
           <div class="tab-panel-header"><h2>Community Guides</h2></div>
           <div class="guide-cards-grid">${guides
             .map(
               (g) =>
-                `<div class="guide-full-card" data-url="${escapeHtml(g.url)}">
+                `<details class="guide-full-card"><summary>
                   <div class="guide-card-title">📖 ${escapeHtml(g.title)}</div>
                   <div class="guide-card-excerpt">${escapeHtml(g.excerpt || "")}</div>
                   <div class="guide-card-footer">
                     <span>${escapeHtml(g.username || "Community")} · ${escapeHtml(
                   g.createdAt ? new Date(g.createdAt).toLocaleDateString() : ""
                 )}</span>
-                    <span style="color:var(--accent-light);font-weight:600">Read guide ↗</span>
                   </div>
-                </div>`
+                </summary><div class="community-body">${escapeHtml(g.body || g.excerpt || "")}</div></details>`
             )
             .join("")}</div>`;
-        guidesSec.querySelectorAll("[data-url]").forEach((el) => {
-          el.addEventListener("click", () => window.playbound.openExternal(el.dataset.url));
-        });
       }
     }
 
@@ -3477,28 +3360,20 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
           <div class="tab-empty">
             <div class="tab-empty-icon">💬</div>
             <h3>No topics yet</h3>
-            <p>Start a conversation about ${escapeHtml(edition.editionName)} on the website.</p>
-            <button class="btn-primary btn-sm" id="edition-discussion-open-site">Join Discussion on Site</button>
           </div>
         `;
-        document.getElementById("edition-discussion-open-site")?.addEventListener("click", () => {
-          window.playbound.openExternal(`https://playbound.club/games/${encodeURIComponent(gameSlug)}/editions/${encodeURIComponent(editionSlug)}?tab=discussion`);
-        });
       } else {
         discussionSec.innerHTML = `
           <div class="tab-panel-header"><h2>Community Topics</h2></div>
           <div class="discussion-topics-list">${topics
             .map(
               (t) =>
-                `<div class="topic-row-card" data-url="${escapeHtml(t.url)}">
+                `<details class="topic-row-card"><summary>
                   <div style="font-weight:600;font-size:14px;color:var(--text-main);">${escapeHtml(t.title)}</div>
                   <div style="font-size:12px;color:var(--text-muted);margin-top:3px">${escapeHtml(t.username || "Community")} · ${escapeHtml(t.replyCount || 0)} replies</div>
-                </div>`
+                </summary><div class="community-body">${escapeHtml(t.body || "No post text available.")}</div></details>`
             )
             .join("")}</div>`;
-        discussionSec.querySelectorAll("[data-url]").forEach((el) => {
-          el.addEventListener("click", () => window.playbound.openExternal(el.dataset.url));
-        });
       }
     }
 
@@ -3511,13 +3386,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
           <div class="tab-empty">
             <div class="tab-empty-icon">⭐</div>
             <h3>No reviews yet</h3>
-            <p>Be the first to review ${escapeHtml(edition.editionName)} on playbound.club!</p>
-            <button class="btn-primary btn-sm" id="edition-reviews-open-site">Write a review on playbound.club</button>
           </div>
         `;
-        document.getElementById("edition-reviews-open-site")?.addEventListener("click", () => {
-          window.playbound.openExternal(`https://playbound.club/games/${encodeURIComponent(gameSlug)}/editions/${encodeURIComponent(editionSlug)}?tab=reviews`);
-        });
       } else {
         reviewsSec.innerHTML = `
           ${ratingsPanelHtml(ratingsRes, { subject: `the ${edition.editionName} edition` })}
@@ -3525,7 +3395,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
           <div class="reviews-list">${reviews
             .map(
               (r) =>
-                `<div class="review-full-card" data-url="${escapeHtml(r.url)}">
+                `<div class="review-full-card">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
                     <div style="display:flex;align-items:center;gap:8px">
                       <span class="review-rating-stars">${"★".repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)))}${"☆".repeat(Math.max(0, 5 - (Number(r.rating) || 0)))}</span>
@@ -3537,9 +3407,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 </div>`
             )
             .join("")}</div>`;
-        reviewsSec.querySelectorAll("[data-url]").forEach((el) => {
-          el.addEventListener("click", () => window.playbound.openExternal(el.dataset.url));
-        });
       }
       bindRatingsPanel(reviewsSec, window.playbound.openExternal);
     }

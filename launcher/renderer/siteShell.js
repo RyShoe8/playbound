@@ -9,8 +9,6 @@ export function mountSiteShell() {
   mods.classList.remove('sub-nav-btn'); gamesGroup.after(mods);
   const library = nav.querySelector('[data-view="library"]');
   library.closest(".nav-group").after(nav.querySelector('[data-view="deals"]'));
-  const feedback = document.getElementById('sidebar-feedback');
-  feedback.lastChild.textContent = 'Feedback'; nav.append(feedback);
   const workspace = document.createElement('div'); workspace.className = 'site-workspace';
   workspace.innerHTML = '<p class="site-workspace-label">Your workspace</p><button class="nav-btn" id="site-my-servers">' + navIconSvg('servers') + '<span>My servers</span></button><button class="nav-btn" id="site-developer">' + navIconSvg('developer') + '<span>Developer tools</span></button>';
   sidebar.querySelector('.sidebar-scroll').append(workspace);

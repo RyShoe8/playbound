@@ -52,7 +52,7 @@ function promoCatalog(games, party) {
   const tiles = games.map((g, i) => {
     const detail = party ? [g.origin === 'lan' ? 'Virtual LAN' : g.origin === 'couch' ? 'Remote couch co-op' : 'Party play', ...(g.editions || [])]
       : g.choices || (g.editions?.length ? g.editions.map(editionLabel) : ['Base game']);
-    return `<button type="button" class="hosting-tile" data-web="/${party ? 'games' : 'hosting'}/${escapeHtml(encodeURIComponent(g.slug))}" data-match="${escapeHtml([g.slug, g.title, ...detail, ...(g.editions || [])].join(' ').toLowerCase())}" ${i >= 8 ? 'hidden' : ''}>
+    return `<button type="button" class="hosting-tile" data-game-slug="${escapeHtml(g.slug)}" data-match="${escapeHtml([g.slug, g.title, ...detail, ...(g.editions || [])].join(' ').toLowerCase())}" ${i >= 8 ? 'hidden' : ''}>
       <span class="hosting-tile-art">${g.cover ? `<img src="${escapeHtml(g.cover)}" alt="" loading="lazy">` : ''}</span>
       <span class="hosting-tile-copy"><strong>${escapeHtml(g.title)}</strong><small>${escapeHtml(detail.join(' · '))}</small></span></button>`;
   }).join('');
@@ -102,7 +102,7 @@ function hostingPromoHtml(promo) {
   return `<div class="hosting-promo-page">
     <section class="hosting-hero"><div class="hosting-hero-art" aria-hidden="true">${heroCovers}<div class="hosting-hero-fade"></div></div>
       <div class="hosting-hero-copy"><p class="site-eyebrow">PlayBound Dedicated</p><h2>Your games deserve a place to play.</h2><p>Host the games your people love. Give one game the whole room, or split your plan across several. Switch whenever the night takes a different turn.</p>
-      <div class="hosting-hero-actions"><button type="button" class="btn-primary" id="hosting-explore">Explore plans</button><button type="button" class="btn-secondary" data-web="/hosting/servers">Manage my servers</button></div></div></section>
+      <div class="hosting-hero-actions"><button type="button" class="btn-primary" id="hosting-explore">Explore plans</button></div></div></section>
     <section id="hosting-plans" class="hosting-section"><div><h2>Choose how you host</h2><p class="view-sub">Flexible slots for the games your group loves.</p></div>
       <article class="hosting-plan"><div class="hosting-plan-head"><span class="hosting-plan-icon">${SERVER_ICON}</span><h3>Basic</h3><p>Flexible game hosting for your group or community.</p><p class="hosting-plan-count">${promo.gameCount} dedicated games · ${promo.serverChoiceCount ?? promo.gameCount + promo.editionCount} server options</p>${promo.partyGames ? `<p class="hosting-plan-count">${promo.partyGames.length} party games${promo.boost?.enabled ? ` · +${promo.boost.seats} Party Boost` : ""}</p>` : ""}</div>
         <ul class="hosting-features">${(promo.features || []).map((f) => `<li>${CHECK_ICON}${escapeHtml(f)}</li>`).join('')}</ul>
@@ -110,14 +110,13 @@ function hostingPromoHtml(promo) {
       </article></section>
     ${promoCatalog(promo.games || [], false)}
     ${promo.partyGames ? promoCatalog(promo.partyGames, true) : ''}
-    <section class="hosting-section hosting-card"><div class="hosting-card-head"><div><h2>Where we host</h2><p class="view-sub">Available hosting regions appear on this map as they come online. Choose the region closest to your players when you subscribe.</p></div><button type="button" class="btn-link" data-web="/hosting/servers">Manage your servers →</button></div>${hostingMapSvg(promo)}</section>
-    <section class="hosting-card hosting-support"><div><h2>Need a hand with your server?</h2><p class="view-sub">Open a support request in PlayBound or join the dedicated-server support room on Discord.</p></div><div class="hosting-hero-actions"><button type="button" class="btn-secondary" data-web="/hosting/servers">PlayBound support</button><button type="button" class="btn-primary" data-web="/api/hosting/support/discord">Discord support ↗</button></div></section>
+    <section class="hosting-section hosting-card"><h2>Where we host</h2><p class="view-sub">Choose the region closest to your players when you subscribe.</p>${hostingMapSvg(promo)}</section>
   </div>`;
 }
 
 function wireHostingPromo(root, promo) {
   root.querySelectorAll("[data-catalog]").forEach(wirePromoCatalog);
-  root.querySelectorAll('[data-web]').forEach((button) => button.addEventListener('click', () => openWeb(button.dataset.web)));
+  root.querySelectorAll('[data-game-slug]').forEach(button => button.addEventListener('click', () => api.openGameDetail(button.dataset.gameSlug, 'myServers')));
   root.querySelector('#hosting-explore')?.addEventListener('click', () => root.querySelector('#hosting-plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   const select = root.querySelector('#hosting-slots');
   const checkout = root.querySelector('#hosting-checkout');
@@ -159,8 +158,8 @@ async function renderMyServersView() {
         host.innerHTML = `${hostingPromoHtml(promo)}<div class="workspace-server-grid"></div>`;
         wireHostingPromo(host, promo);
       } else {
-        host.innerHTML = `<section class="site-panel site-pad"><p class="site-eyebrow">PlayBound Dedicated</p><h2>Your games deserve a place to play.</h2><p>Host the games your people love. Give one game the whole room, or split your plan across several.</p><button class="btn-primary" id="hosting-fallback">See hosting plans →</button></section><div class="workspace-server-grid"></div>`;
-        host.querySelector('#hosting-fallback').onclick = () => openWeb('/hosting');
+        host.innerHTML = `<section class="site-panel site-pad"><p class="site-eyebrow">PlayBound Dedicated</p><h2>Your games deserve a place to play.</h2><p>Host the games your people love. Give one game the whole room, or split your plan across several.</p><button class="btn-primary" id="hosting-fallback">Retry loading plans →</button></section><div class="workspace-server-grid"></div>`;
+        host.querySelector('#hosting-fallback').onclick = renderMyServersView;
       }
     } else {
       host.innerHTML = `<section class="site-panel site-pad"><h2>${escapeHtml(data.subscription?.tierName || 'PlayBound Dedicated')}</h2><p>${`${data.subscription.slotCapacity} player slots · ${escapeHtml(data.subscription.regionLabel)}`}</p></section><div class="workspace-server-grid"></div>`;
@@ -200,7 +199,6 @@ const DEV_ICONS = {
   edit: devIcon('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
   link: devIcon('<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'),
 };
-const openWeb = (route) => window.playbound.openExternal(`https://playbound.club${route}`);
 
 /*
  * Same layout as the website's Developer Dashboard: the editorial-standard
@@ -218,7 +216,6 @@ async function renderDeveloperView() {
     const role = String(state.accountState?.role || 'user');
     host.innerHTML = `<div class="dev-dashboard">
       <div class="dev-notice">${DEV_ICONS.shield}<div><h2>PlayBound Editorial Standard &amp; Developer Ownership</h2><p>You own your game’s presentation — descriptions, trailers, screenshots, system requirements, and installation links. PlayBound’s Quality Bar assessments, editorial reviews, and staff highlights are independently authored and maintained by our editorial staff to preserve reader trust and neutrality.</p></div></div>
-      <div class="dev-header"><div class="dev-actions"><button class="btn-secondary btn-sm" data-dev-web="/developer/claim">Claim Another Game</button><button class="btn-primary btn-sm" data-dev-web="/submit-game">Submit New Game</button></div></div>
       <div class="dev-stats">
         <div class="dev-stat"><span class="dev-stat-label">${DEV_ICONS.games}Games Managed</span><strong>${gameList.length}</strong></div>
         <div class="dev-stat"><span class="dev-stat-label">${DEV_ICONS.studio}Studios Linked</span><strong>${studios.length}</strong></div>
@@ -227,20 +224,18 @@ async function renderDeveloperView() {
       <section class="dev-section"><h2>Your Games</h2><div id="dev-games"></div></section>
       <section class="dev-section"><h2>Your Studio Profiles</h2><div id="dev-studios"></div></section>
     </div>`;
-    host.querySelectorAll('[data-dev-web]').forEach((button) => button.addEventListener('click', () => openWeb(button.dataset.devWeb)));
 
     const gamesHost = host.querySelector('#dev-games');
     if (!gameList.length) {
-      gamesHost.innerHTML = `<div class="dev-empty">${DEV_ICONS.games}<h3>No games linked yet</h3><p>If your game is already listed on PlayBound, claim ownership to start managing its page, screenshots, and download links.</p><button class="btn-primary btn-sm">Claim an Existing Game</button></div>`;
-      gamesHost.querySelector('button').onclick = () => openWeb('/developer/claim');
+      gamesHost.innerHTML = `<div class="dev-empty">${DEV_ICONS.games}<h3>No games linked yet</h3></div>`;
     } else {
       const grid = document.createElement('div'); grid.className = 'dev-game-grid'; gamesHost.append(grid);
       for (const game of gameList) {
         const card = document.createElement('div'); card.className = 'dev-game-card';
         card.innerHTML = `<div class="dev-game-art">${game.coverImage ? `<img src="${escapeHtml(game.coverImage)}" alt="" loading="lazy">` : '<span>No cover image</span>'}<span class="dev-status">${escapeHtml(String(game.status || 'published'))}</span></div>
           <div class="dev-game-body"><h3>${escapeHtml(game.title)}</h3><p>${escapeHtml(game.tagline || 'No tagline set')}</p>
-          <div class="dev-game-actions"><button class="btn-primary btn-sm dev-edit">${DEV_ICONS.edit}Edit Page</button><button class="btn-secondary btn-sm dev-view" title="View Public Page">${DEV_ICONS.link}</button></div></div>`;
-        card.querySelector('.dev-view').onclick = () => openWeb(`/games/${game.slug}`);
+          <div class="dev-game-actions"><button class="btn-primary btn-sm dev-edit">${DEV_ICONS.edit}Edit Page</button><button class="btn-secondary btn-sm dev-view" title="View game" aria-label="View game">${DEV_ICONS.link}</button></div></div>`;
+        card.querySelector('.dev-view').onclick = () => api.openGameDetail(game.slug, 'developer');
         const editButton = card.querySelector('.dev-edit');
         editButton.onclick = () => action(editButton, async () => {
           if (card.querySelector('form')) { card.querySelector('form').remove(); return; }
@@ -257,14 +252,12 @@ async function renderDeveloperView() {
 
     const studiosHost = host.querySelector('#dev-studios');
     if (!studios.length) {
-      studiosHost.innerHTML = `<div class="dev-empty dev-empty-small">${DEV_ICONS.studio}<p>No developer studio profile is linked to your account yet. Claim your studio profile to manage your bio, website, and team links.</p><button class="btn-secondary btn-sm">Claim Studio Profile →</button></div>`;
-      studiosHost.querySelector('button').onclick = () => openWeb('/developer/claim');
+      studiosHost.innerHTML = `<div class="dev-empty dev-empty-small">${DEV_ICONS.studio}<p>No developer studio profile is linked to your account yet.</p></div>`;
     } else {
       const list = document.createElement('div'); list.className = 'dev-studio-list'; studiosHost.append(list);
       for (const profile of studios) {
         const row = document.createElement('div'); row.className = 'dev-studio';
-        row.innerHTML = `<div class="dev-studio-head"><div><h3>${escapeHtml(profile.name)}</h3><p>${escapeHtml(profile.tagline || profile.location || 'Studio profile')}</p></div><div class="dev-game-actions"><button class="btn-secondary btn-sm dev-edit">${DEV_ICONS.edit}Edit Studio</button><button class="btn-secondary btn-sm dev-view" title="View Studio on Site">${DEV_ICONS.link}</button></div></div>`;
-        row.querySelector('.dev-view').onclick = () => openWeb(`/developers/${profile.slug}`);
+        row.innerHTML = `<div class="dev-studio-head"><div><h3>${escapeHtml(profile.name)}</h3><p>${escapeHtml(profile.tagline || profile.location || 'Studio profile')}</p></div><div class="dev-game-actions"><button class="btn-secondary btn-sm dev-edit">${DEV_ICONS.edit}Edit Studio</button></div></div>`;
         row.querySelector('.dev-edit').onclick = () => {
           const open = row.querySelector('form'); if (open) { open.remove(); return; }
           const form = document.createElement('form'); form.className = 'workspace-form dev-inline-form';

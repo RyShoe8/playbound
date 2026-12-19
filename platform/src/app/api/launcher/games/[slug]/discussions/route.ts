@@ -36,6 +36,7 @@ export async function GET(
     const topics = docs.map((t) => ({
       id: String(t._id),
       title: t.title,
+      body: t.body,
       category: t.category,
       username: t.authorUsername,
       replyCount: t.replyCount ?? 0,

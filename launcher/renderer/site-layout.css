@@ -46,7 +46,6 @@
 .workspace-field { display:flex; flex-direction:column; gap:8px; font-size:13px; }
 .workspace-actions { display:flex; flex-wrap:wrap; gap:12px; }
 .edition-feature-icon,.detail-section-count { background:#38bdf820; border-color:#38bdf840; color:var(--accent-light); }
-#sidebar-feedback { text-decoration:none; }
 .sidebar-status { font-size:11px; }
 .site-workspace-label { font-size:9px; letter-spacing:1.4px; text-transform:uppercase; color:var(--text-dim); margin:22px 12px 10px; }
 .site-preferences { font-size:11px; margin:4px 8px; }

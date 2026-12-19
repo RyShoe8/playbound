@@ -40,7 +40,6 @@ function ensureGamesShell() {
         <h1 class="view-title" style="margin: 0">${browseMode === "editions" ? "Editions" : "Games"}</h1>
         <p class="view-sub" style="margin: 5px 0 0">${browseMode === "editions" ? "Browse alternate builds, remasters, and community editions from across the catalog." : "Free to play, or worth every cent — deep discounts and deep mod support. Tested by PlayBound, with one memorable reason to play."}</p>
       </div>
-      <button class="btn-secondary btn-sm" id="btn-open-web">Open playbound.club</button>
     </div>
 
     <!--
@@ -84,9 +83,6 @@ function ensureGamesShell() {
     <div id="games-grid" class="game-grid" style="margin-top: 16px"></div>
   `;
 
-  document.getElementById("btn-open-web").addEventListener("click", () => {
-    window.playbound.openExternal(`https://playbound.club/${browseMode === "editions" ? "editions" : "discover"}`);
-  });
 
   const apply = () => paintGamesGrid(browseCatalog);
   document.getElementById("games-sort").addEventListener("change", (e) => {

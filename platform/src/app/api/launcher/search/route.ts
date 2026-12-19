@@ -26,7 +26,7 @@ export async function GET(req: Request) {
           art: game.art,
           coverImage: absoluteMediaUrl(edition.branding?.heroImage || edition.branding?.screenshots?.[0] || game.coverImage, url.origin),
         })),
-        developers: developers.map((d) => ({ slug: d.slug, name: d.name, tagline: d.tagline, artHue: d.artHue })),
+        developers: developers.map((d) => ({ slug: d.slug, name: d.name, tagline: d.tagline, artHue: d.artHue, gameSlugs: d.gameSlugs })),
         collections: collections.map((c) => ({ slug: c.slug, title: c.title, description: c.description, gameSlugs: c.gameSlugs })),
       },
       {

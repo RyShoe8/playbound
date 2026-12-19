@@ -80,7 +80,6 @@ const SORT_OPTIONS = [
 
 let searchPlayingNow = new Map();
 
-const SITE_URL = "https://playbound.club";
 let siteResults = null;
 let siteResultsFor = "";
 let siteTimer = null;
@@ -133,22 +132,46 @@ function editionCard(hit) {
   return card;
 }
 
-function developerCard(dev) {
+function showRelatedGames(title, slugs, catalog) {
+  const related = new Set(slugs || []);
+  const dialog = document.createElement("dialog");
+  dialog.className = "related-games";
+  dialog.setAttribute("aria-label", title);
+  dialog.innerHTML = '<header><h2></h2><button type="button" class="btn-secondary btn-sm">Close</button></header><section></section>';
+  dialog.querySelector("h2").textContent = title;
+  dialog.querySelector("button").onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  const list = dialog.querySelector("section");
+  for (const game of filterCatalogGames(catalog)) {
+    if (!related.has(game.slug)) continue;
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "btn-secondary";
+    row.textContent = game.title;
+    row.onclick = () => { dialog.close(); api.openGameDetail(game.slug, "search"); };
+    list.append(row);
+  }
+  if (!list.childElementCount) list.textContent = "No matching games in your current catalog.";
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+function developerCard(dev, catalog) {
   const hue = Number(dev.artHue) || 0;
   return resultCard(
     `linear-gradient(135deg, hsl(${hue} 55% 28%), hsl(${hue} 65% 16%))`,
     `<span class="search-dev-avatar" style="background:hsl(${hue} 60% 45%)">${escapeHtml((dev.name || "?").charAt(0))}</span>`,
     `<h3 class="search-card-title">${escapeHtml(dev.name)}</h3><p class="search-card-text">${escapeHtml(dev.tagline || "")}</p>`,
-    () => window.playbound.openExternal?.(`${SITE_URL}/developers/${encodeURIComponent(dev.slug)}`)
+    () => showRelatedGames(dev.name, dev.gameSlugs, catalog)
   );
 }
 
-function collectionCard(collection) {
+function collectionCard(collection, catalog) {
   const card = document.createElement("button");
   card.type = "button";
   card.className = "search-collection-card";
   card.innerHTML = `<strong>${escapeHtml(collection.title)}</strong><span>${escapeHtml(collection.description || "")}</span>`;
-  card.addEventListener("click", () => window.playbound.openExternal?.(`${SITE_URL}/collections/${encodeURIComponent(collection.slug)}`));
+  card.addEventListener("click", () => showRelatedGames(collection.title, collection.gameSlugs, catalog));
   return card;
 }
 
@@ -441,8 +464,8 @@ export function paintSearchResults(catalog = state.catalogCache) {
   const developers = siteResults?.developers || [];
   const collections = (siteResults?.collections || []).filter((c) => (c.gameSlugs || []).some((slug) => visibleSlugs.has(slug)));
   paintSection("editions", editions, editionCard);
-  paintSection("developers", developers, developerCard);
-  paintSection("collections", collections, collectionCard);
+  paintSection("developers", developers, dev => developerCard(dev, catalog));
+  paintSection("collections", collections, collection => collectionCard(collection, catalog));
   const total = list.length + editions.length + developers.length + collections.length;
   const gamesTitle = document.getElementById("search-games-title");
   if (gamesTitle) gamesTitle.textContent = `Games (${list.length})`;

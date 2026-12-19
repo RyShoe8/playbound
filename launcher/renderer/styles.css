@@ -12282,3 +12282,24 @@ button.pb-pack-switch::before {
 button.pb-pack-switch[aria-checked="true"]::before {
   background: radial-gradient(circle at 18px 50%, white 5px, transparent 6px), #003c75;
 }
+
+/* Keep search and community reading in the launcher. */
+.related-games {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: min(430px, 88vw);
+  padding: 20px;
+}
+.related-games::backdrop { background: rgb(0 0 0 / 65%); }
+.related-games header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.related-games h2 { font-size: 18px; margin: 0; overflow-wrap: anywhere; }
+.related-games section { display: grid; gap: 8px; max-height: 60vh; overflow: auto; margin-top: 16px; }
+.related-games section button { justify-content: flex-start; text-align: left; white-space: normal; }
+.detail-tab-panel details:has(> .community-body) { display: block; }
+.detail-tab-panel details > summary { cursor: pointer; }
+.detail-tab-panel details[open] .guide-card-excerpt { display: none; }
+.community-body { white-space: pre-wrap; line-height: 1.65; margin-top: 12px; overflow-wrap: anywhere; cursor: text; user-select: text; }
+.detail-tab-panel .review-full-card { cursor: text; }
+.detail-tab-panel .review-full-card:hover { transform: none; }
