@@ -7,12 +7,11 @@
  * to the store's list price the first time we see it.
  */
 
+import { z } from "zod";
 import { epicListings, epicUsdPrice, parseEpicProductSlug } from "@/lib/epicStore";
-import { detectRetailer, parseFanaticalSlug, parseGogSlug, parseSteamAppId } from "./storeUrls";
+import { detectRetailer, parseFanaticalSlug, parseGogSlug, parseSteamAppId, parseSteamBundleId } from "./storeUrls";
 import type { Cents } from "./types";
 import { pickSteamAppEntry } from "@/lib/steamAppDetails";
-
-;
 
 export type StorePriceLookup = {
   retailer: string;
@@ -47,7 +46,66 @@ function centsInt(raw: unknown): Cents | null {
 
 const UA = "PlayBoundAdmin/1.0";
 
-async function lookupSteam(url: string): Promise<StorePriceLookup> {
+const steamItem = z.object({
+  id: z.number().int(),
+  item_type: z.number().int(),
+  success: z.literal(1),
+  visible: z.literal(true),
+  included_appids: z.array(z.number().int()).optional(),
+  best_purchase_option: z.object({
+    bundleid: z.number().int().positive(),
+    final_price_in_cents: z.union([z.string().regex(/^\d+$/), z.number()]),
+    formatted_final_price: z.string(),
+    original_price_in_cents: z.union([z.string().regex(/^\d+$/), z.number()]).optional(),
+  }),
+});
+
+/** Anonymous US pricing avoids Steam's personalized complete-your-collection totals. */
+async function steamPurchase(kind: "appid" | "bundleid", id: string) {
+  const input = {
+    ids: [{ [kind]: Number(id) }],
+    context: { country_code: "US", language: "english" },
+    data_request: { include_all_purchase_options: true },
+  };
+  const res = await fetch(
+    `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`,
+    { headers: { "user-agent": UA }, cache: "no-store", signal: AbortSignal.timeout(4500) }
+  );
+  if (!res.ok) throw new StorePriceError(`Steam bundle lookup failed (${res.status}).`);
+  const result = await res.json().catch(() => null);
+  const item = steamItem.safeParse(result?.response?.store_items?.[0]).data;
+  if (!item || item.id !== Number(id) || item.item_type !== (kind === "appid" ? 0 : 2)) {
+    throw new StorePriceError("Steam did not return an available bundle for that listing.");
+  }
+  return item;
+}
+
+async function lookupSteamBundle(id: string, appId?: string): Promise<StorePriceLookup> {
+  const item = await steamPurchase("bundleid", id);
+  const option = item.best_purchase_option;
+  if (option.bundleid !== Number(id) || (appId && !item.included_appids?.includes(Number(appId)))) {
+    throw new StorePriceError("Steam could not confirm that this bundle includes the selected game.");
+  }
+  const price = Number(option.final_price_in_cents);
+  // price_before_bundle_discount is the sum of the components, not a prior bundle
+  // price. Using it as the list price would advertise a permanent sale.
+  const list = Number(option.original_price_in_cents ?? price);
+  const usd = option.formatted_final_price.replaceAll(",", "");
+  if (!/^\$\d+\.\d{2}$/.test(usd) || Number(usd.slice(1).replace(".", "")) !== price ||
+      !Number.isSafeInteger(price) || price <= 0 || !Number.isSafeInteger(list) || list < price) {
+    throw new StorePriceError("Steam did not report a valid USD price for that bundle.");
+  }
+  return {
+    retailer: "Steam",
+    url: `https://store.steampowered.com/bundle/${id}/`,
+    priceCents: price,
+    listPriceCents: list,
+  };
+}
+
+async function lookupSteam(url: string, expectedAppId?: string): Promise<StorePriceLookup> {
+  const bundleId = parseSteamBundleId(url);
+  if (bundleId) return lookupSteamBundle(bundleId, expectedAppId);
   const appId = parseSteamAppId(url);
   if (!appId) throw new StorePriceError("That does not look like a Steam store URL.");
   const res = await fetch(
@@ -74,6 +132,15 @@ async function lookupSteam(url: string): Promise<StorePriceLookup> {
   }
   const live = centsInt(entry.data.price_overview?.final);
   const list = centsInt(entry.data.price_overview?.initial);
+  // Only consider Steam's own best purchase option when there is no standalone offer.
+  // Never turn a free game, a giveaway or a failed app lookup into a paid bundle.
+  if (!entry.data.price_overview && entry.data.is_free === false) {
+    const app = await steamPurchase("appid", appId);
+    if (expectedAppId && expectedAppId !== appId) {
+      throw new StorePriceError("The Steam app does not match the selected game.");
+    }
+    return lookupSteamBundle(String(app.best_purchase_option.bundleid), appId);
+  }
   if (live == null || live <= 0) {
     throw new StorePriceError("Steam did not report a USD price for that app.");
   }
@@ -313,7 +380,7 @@ async function lookupFanatical(url: string): Promise<StorePriceLookup> {
   };
 }
 
-export async function lookupStorePrice(url: string): Promise<StorePriceLookup> {
+export async function lookupStorePrice(url: string, steamAppId?: string): Promise<StorePriceLookup> {
   const trimmed = url.trim();
   let parsed: URL;
   try {
@@ -326,7 +393,7 @@ export async function lookupStorePrice(url: string): Promise<StorePriceLookup> {
   }
 
   const retailer = detectRetailer(trimmed);
-  if (retailer === "Steam") return lookupSteam(trimmed);
+  if (retailer === "Steam") return lookupSteam(trimmed, steamAppId);
   if (retailer === "GOG") return lookupGog(trimmed);
   if (retailer === "Epic Games Store") return lookupEpic(trimmed);
   if (retailer === "Fanatical") return lookupFanatical(trimmed);

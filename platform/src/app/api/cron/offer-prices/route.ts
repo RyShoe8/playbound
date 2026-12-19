@@ -65,7 +65,7 @@ async function run(req: Request) {
     "access.priceType": { $in: ["PAID", "PAID_BASE_GAME_REQUIRED"] },
     "access.offers.0": { $exists: true },
   })
-    .select("slug access")
+    .select("slug access steamAppId")
     .lean();
 
   /*
@@ -164,7 +164,7 @@ async function run(req: Request) {
       summary.checked += 1;
       lookedUp = true;
       try {
-        const live = await lookupStorePrice(offer.url);
+        const live = await lookupStorePrice(offer.url, game.steamAppId || undefined);
         nextOffers.push({
           ...offer,
           retailer: live.retailer || offer.retailer,

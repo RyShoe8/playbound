@@ -13,13 +13,25 @@ export function retailerHasLivePrice(name: string): boolean {
   return (LIVE_PRICE_RETAILERS as readonly string[]).includes(name);
 }
 
+/** Bundle IDs and app IDs are separate namespaces, even when their digits match. */
+export function parseSteamBundleId(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol) || u.hostname !== "store.steampowered.com" || u.username || u.password || u.port) return null;
+    const id = u.pathname.match(/^\/bundle\/([1-9]\d{0,9})(?:\/[^/]*)?\/?$/i)?.[1];
+    return id && Number(id) <= 0xffffffff ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 export function parseSteamAppId(url: string): string | null {
   try {
     const u = new URL(url);
     if (!/(^|\.)steampowered\.com$/i.test(u.hostname) && u.hostname.toLowerCase() !== "s.team") {
       return null;
     }
-    const m = u.pathname.match(/\/app\/(\d+)/i);
+    const m = u.pathname.match(/^\/app\/(\d+)/i);
     return m?.[1] || null;
   } catch {
     return null;

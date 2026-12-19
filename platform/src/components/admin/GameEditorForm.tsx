@@ -1062,6 +1062,7 @@ export function GameEditorForm({
 
         <AdminCollapsibleSection {...groupProps("details")} title="Access & pricing" defaultOpen>
           <AccessPricingFields
+            steamAppId={form.steamAppId?.trim() || undefined}
             value={form.access}
             catalogGames={catalogGames.filter((g) => g.slug !== form.slug)}
             catalogTiers={catalogTiers}
