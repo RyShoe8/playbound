@@ -1,4 +1,593 @@
 {
-  "id": null,
-  "operations": []
+  "id": "game-editorial-03",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "deadeus",
+      "expected": {
+        "whyWePickedIt": "We picked Daedus because it shows how far the homebrew scene has moved past nostalgia. Building for the Game Boy in 2020 is not a tribute act — GB Studio handed a generation of developers a real toolchain for a real machine, and the results ship as working ROMs that run on hardware older than most of the people playing them. Daedus uses those limits deliberately rather than apologising for them, and it is frightening in a way that has nothing to do with fidelity. It is also entirely free, from a developer who chose to release it that way. A living platform, a free toolchain and work good enough to stand on its own is exactly the part of gaming that gets overlooked — and this is more than a curiosity for retro collectors, it is a horror game worth finishing several times.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Three days is just enough time to get to know the people in this village and start worrying about which of them you can save. Deadeus makes a second trip through the same little Game Boy streets feel quite different once you know what to listen for.",
+        "verdictHighlight": "PlayBound cloud saves keep your place in that strange three-day countdown. You can come back on a different machine to pursue the lead that’s been nagging at you."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "diablo-hellfire",
+      "expected": {
+        "verdictHighlight": null
+      },
+      "set": {
+        "verdictHighlight": "On Mac, PlayBound installs the community’s native DevilutionX build for you. Bring your game data and enjoy that first descent beneath the cathedral all over again."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dont-starve-together",
+      "expected": {
+        "whyWePickedIt": "We picked Don't Starve Together because its best moments come from cooperation under pressure. The game is a complete standalone multiplayer experience, the world can persist on a dedicated server, and its hazards make every group's survival story feel earned.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Winter has a way of settling disagreements in Don’t Starve Together. Suddenly the friend who spent three days hoarding grass looks like a visionary. We like how the seasons give a group its own history of narrow escapes, questionable meals and hard-earned rules about fire.",
+        "verdictHighlight": "We’ll host the world on PlayBound so the whole group can join together. Our advice is to sort out who’s packing food before anyone volunteers for the much more exciting job of exploring."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dungeon-keeper-gold",
+      "expected": {
+        "whyWePickedIt": "Dungeon Keeper can be summed up in one word: Fun.  You're an evil dungeon master slapping your minions around while setting traps to murder heroes in the most maniacal way possible.  It's easy to pick up, has a solid variety of traps to deal out death, and will keep you entertained as you play through the hilarious campaign.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Our favorite thing about Dungeon Keeper is how much trouble the staff can cause before a single hero arrives. Put the wrong creatures in adjoining quarters and you’ll soon be breaking up fights in the lair.",
+        "verdictHighlight": "Raise a dungeon full of temperamental creatures and you’ll want to keep it. PlayBound cloud saves let you bring the whole squabbling population to your next PC."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "enshrouded",
+      "expected": {
+        "verdictHighlight": null
+      },
+      "set": {
+        "verdictHighlight": "A dedicated PlayBound server rental gives your builders a place to work while the explorers are away. Come home from the Shroud and the little hut you left behind might have a whole village around it."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "f-e-a-r-platinum",
+      "expected": {
+        "whyWePickedIt": "We picked F.E.A.R. because its squad AI still changes how a shooter feels in your hands. It rewards noticing a flank and moving before the room closes around you. Platinum also gives one purchase three campaigns, and the GOG copy remains accessible without a mandatory client. We want to preserve the sharp parts of that experience while being candid about the original online service and the controller setup that still needs testing.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Switch off the slow motion for a fight or two and listen. Orders come from one room, boots from the next, and a desk goes over somewhere just out of sight. F.E.A.R. gives you enough information to make a pretty good guess about what happens next.",
+        "verdictHighlight": "PlayBound Connect also gives the old LAN multiplayer a private route online for anyone keen to try those ambushes on friends."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "factorio",
+      "expected": {
+        "whyWePickedIt": "We picked Factorio because few games make a shared project this compelling. The factory gives every player a useful job, every mistake a visible consequence, and every clever fix a story to tell. Its mod scene stretches that value even further without replacing the strength of the original game.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The most dangerous thought in Factorio is that a belt would look a little tidier one tile to the left. An hour later you’ve moved the smelters, redesigned the junction and discovered a shortage of green circuits. There’s always a satisfying reason to walk a little farther down the line.",
+        "verdictHighlight": "We can host the factory on PlayBound. The night shift gets to reroute the trains and the morning shift gets the exquisite pleasure of trying to work out why."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "flightgear",
+      "expected": {
+        "whyWePickedIt": "Most free ‘flight games’ are toys. FlightGear is a simulator with worldwide scenery and a living aircraft library, and it remains the open-source answer when someone asks whether they have to pay for that kind of depth.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A small airfield close to home is a wonderful place to start in FlightGear. Try finding your way back by following roads and rivers you know from the ground.",
+        "verdictHighlight": "PlayBound sets up the first controller bindings for you, so you can spend that first afternoon working out which bend in the river is yours. Any adjustments you make to the bindings afterward are yours to keep."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "fountains",
+      "expected": {
+        "whyWePickedIt": "We picked it for players who want exploration to matter between encounters. Remembering where a path leads is as much a part of the appeal as mastering combat.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Finding a door back to somewhere familiar in FOUNTAINS can be as satisfying as winning a boss fight. The world folds back on itself in ways that reward a good memory, especially when the next stretch of dangerous ground has you looking for a shorter way home.",
+        "verdictHighlight": "We’ve added PlayBound cloud saves so you can leave a trail unexplored on one computer and follow it the next time you sit down at another."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "freeciv",
+      "expected": {
+        "whyWePickedIt": "If you want Civilization without a storefront, Freeciv is the honest answer: not a clone with a new coat of paint, but a thirty-year ruleset laboratory that is still played online.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Start a game of Freeciv with the rules you remember, then let somebody talk you into changing them. A few adjustments to borders or the way cities grow can turn a familiar race to the stars into a very different contest between neighbors.",
+        "verdictHighlight": "We’ll host the match on PlayBound. Hand each friend a civilization and see how many turns the promises you made before anyone discovered iron actually last."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "freedoom",
+      "expected": {
+        "whyWePickedIt": "Freedoom proves that legendary fast-paced boomer-shooter gameplay doesn't require commercial game files or grey-market ROM downloads. With GZDoom as the engine, it delivers dozens of hours of relentless demon-slaying and map exploration in a single, perfectly packaged one-click install.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Freedoom has become our favorite answer to the friend who wants to try a community Doom map and owns precisely none of the old games. Its two campaigns are worth taking for a spin first.",
+        "verdictHighlight": "PlayBound can set up the controller bindings and host a server for a group, giving you somewhere to try that map together."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "goldeneye-source",
+      "expected": {
+        "whyWePickedIt": "GoldenEye's four-player split-screen is arguably the reason local multiplayer shooters became a console living-room staple, and until this mod existed there was no legitimate way to play it on a PC — only an N64, a CRT and three friends with their own controllers. GoldenEye: Source is not an emulator and not a ROM; it is every asset redrawn from nothing by volunteers who have kept at it since 2005 with no commercial stake in the outcome. Some would wave that off as 'just a fan mod.' Twenty years of unpaid, from-scratch work rebuilding a legendary game so a new generation could play it says otherwise.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A sliver of movement in a Facility vent is still enough to make us stop in our tracks. GoldenEye Source rebuilds those familiar spaces for a mouse and keyboard, and it’s a delight to relearn the corners against players who know the layout just as well.",
+        "verdictHighlight": "PlayBound Connect helps friends join the player hosting the match. The person who remembers exactly where to find the body armor is about to become very popular again."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hedgewars",
+      "expected": {
+        "whyWePickedIt": "We picked Hedgewars because it's the perfect \"just give it five minutes\" game. You can explain the entire concept instantly, hand someone a controller or mouse, and they're already laughing at something going horribly wrong. Underneath the chaos is a genuinely clever strategy game, and the fact that it's free and open source makes it one of the easiest multiplayer recommendations we can make.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Give somebody a rope, a grenade and a generous amount of thinking time and they’ll invent an extraordinary way to fall into the sea. Hedgewars is at its best when the whole group can watch a plan develop.",
+        "verdictHighlight": "PlayBound Couch keeps the local turn-taking game intact over the internet, including the audience for every missed swing."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hurrican",
+      "expected": {
+        "whyWePickedIt": "We picked Hurrican because freeware this complete deserves to stay visible. It offers nine substantial levels, a full arsenal, original music, major boss fights, and local two-player co-op without an account or storefront maze. More importantly, it understands the joyful excess that made Turrican special. The controls take practice and the presentation wears its age openly, but the game rewards that adjustment with speed, secrets, and relentless forward motion.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Hurrican understands the precise joy of finding a wall that isn’t really a wall. Its nine enormous levels invite you to poke around, even as the screen fills with things that would very much like you to leave.",
+        "verdictHighlight": "PlayBound Couch lets a friend bring a second gun to the local co-op campaign over the internet."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hydorah",
+      "expected": {
+        "whyWePickedIt": "We picked Hydorah because it is the kind of game free software was supposed to produce: a complete 16-level shooter with 30 bosses, original music and illustrations, given away by an indie developer who made it a childhood dream. It is small, finished and still easy to get from the author's own site. It is more than a nostalgic curiosity — it is a tough, handsome shmup that gets better the more you learn it.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Listen to the way Gryzor87’s score pushes you into the next stretch of Hydorah. Each route through Locomalito’s shooter has its own rhythm, and the chance to choose weapons before a mission makes a second attempt feel like you’ve arrived with a plan.",
+        "verdictHighlight": "We added cloud saves for Hydorah. Once you’ve fought your way to a save point, PlayBound can carry that hard-won bit of progress over to your other PC."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hyperdisc-arena",
+      "expected": {
+        "whyWePickedIt": null,
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Catching the disc buys you a delicious moment to watch your opponent commit. A curve punishes a player who hugs the middle, and a lob can make an eager defender look very foolish. HyperDisc Arena gets two people reading each other’s habits in minutes.",
+        "verdictHighlight": "PlayBound Connect lets you share a room code for a rematch online."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "initial-unity",
+      "expected": {
+        "whyWePickedIt": "We picked Initial Unity: Reborn because its online racing grows naturally out of solo practice. Time Attack and ghosts give players a way to learn the passes before meeting a rival, while the free Windows release makes it straightforward for a group to try the same build. We are keeping the community project’s actual download and online service distinct from unsupported platform claims, guessed hosting options, and older Initial Unity packages.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "We like racing games that give a stretch of road enough personality to become a meeting place. In Initial Unity: Reborn, a few runs down a mountain pass are enough to start an argument about which corners to cut and where to leave room. The free Windows build makes it easy to get a second opinion from the driver behind you.",
+        "verdictHighlight": "PlayBound cloud saves make it easy to carry your progress across machines. Come back to the mountain on a different PC and put another evening into getting that downhill line right."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "loria",
+      "expected": {
+        "whyWePickedIt": "Loria offers two complete fantasy RTS campaigns and a free, DRM-free way to play them on three desktop platforms. Its hero items and veteran units add a little personal history to otherwise familiar base-building battles. We keep its limitations clear: skirmish is solo against AI, with no verified multiplayer or controller path.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "We came for the hand-drawn fantasy battles and stayed for the troops who survived them. Loria gives individual units experience and heroes equipment, so a risky push can cost you a lot more than the resources it took to build that army.",
+        "verdictHighlight": "We’ve added PlayBound cloud saves to Loria. That campaign you started on the desktop can come with you on the laptop, right down to the battle you’ve been putting off."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "luanti",
+      "expected": {
+        "whyWePickedIt": "We picked Luanti because the rabbit hole is the game. You download what looks like a simple voxel sandbox, open the content browser, and suddenly you're staring at thousands of community creations. That sense of discovery—and the fact that you can eventually go from playing someone else's game to making your own—is what makes Luanti much more interesting to us than simply calling it a free Minecraft alternative.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A Luanti world can be a quiet place to build with a younger player one week and an elaborate survival game the next. What keeps us interested is how far the community takes the same basic set of building blocks.",
+        "verdictHighlight": "PlayBound can handle the first controller setup and host a private server, leaving the choice of what to build entirely up to you."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "marathon-2",
+      "expected": {
+        "whyWePickedIt": "Most free classics are free because nobody wanted them. Marathon 2 is free because Bungie chose to release it, and it happens to contain some of the best writing in the genre's history.  Its AI narrator, which games spent the next twenty years imitating badly, ties the atmosphere together in ways that most games never accomplish. That it now installs in one click with mouselook and widescreen, rather than requiring an emulator and a prayer, is the entire reason preservation projects matter.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The shotgun is a persuasive argument for playing Marathon 2. The terminals are the reason we’re still thinking about it afterward. Aleph One gives Durandal a comfortable home on modern machines and leaves all those strange, funny, increasingly worrying messages intact.",
+        "verdictHighlight": "We’ve brought Aleph One’s multiplayer into PlayBound Connect. Invite a friend into Durandal’s world and see how quickly two people can disagree about the safest way through a room full of Pfhor."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mega-man-unlimited",
+      "expected": {
+        "whyWePickedIt": "It is one of the few Mega Man fangames that feels like a full numbered entry, it costs nothing, and the honest download is still the creator’s own site.  Respect",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The name Glue Man sounds like a joke until you’re stuck to the floor trying to dodge him. Mega Man Unlimited understands that the best Robot Masters have a good gimmick, a better stage and a weapon you immediately want to try somewhere else. Figuring out the boss order from scratch again is a rare pleasure.",
+        "verdictHighlight": "We back up your progress with PlayBound cloud saves. After a close call with the last Robot Master, it’s a relief to have those hard-earned weapons with you on the next PC."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "meteorite",
+      "expected": {
+        "whyWePickedIt": "We picked Meteorite because its 64-by-64 presentation is not a filter pasted over ordinary design. It changes navigation, threat recognition, atmosphere, and the way your brain completes every room. Underneath the visual trick is a real, compact metroidvania with upgrades, backtracking, combat, and a memorable boss. It is free, open source, and available on all three desktop platforms. The rough edges are visible, but so is the imagination.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A giant laser-firing eye reads surprisingly well at 64 by 64 pixels. Meteorite makes every beam, ledge and moving speck count. Getting a new way to move through the facility is an especially good excuse to look again at what you thought was just scenery.",
+        "verdictHighlight": "PlayBound offers a native Mac install and cloud saves for Meteorite. It’s a great little world to keep on a laptop for the next time you have a few minutes to chase down a secret."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mindustry",
+      "expected": {
+        "whyWePickedIt": "We picked Mindustry because we didn't expect a tower defense game to turn into an industrial engineering problem. The moment you realize your turret isn't firing because three production lines upstream aren't supplying enough ammunition, the game has you. We love that every part of the base is connected—and fixing one problem inevitably seems to create another.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The moment a turret runs dry, you can follow the empty belt all the way back to the person who diverted the copper. Mindustry gives a tower defense game the best part of a factory game, including the arguments.",
+        "verdictHighlight": "A private PlayBound server gives the aspiring industrialists and the people actually holding the line a place to work it out together."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "morrowind",
+      "expected": {
+        "whyWePickedIt": "Morrowind is Bethesda's crowning artistic achievement: a genuinely alien, uncompromising fantasy world where you feel like an authentic stranger unraveling an ancient culture. With OpenMW providing modern engine stability and widescreen brilliance, it is the ultimate single-player RPG sandbox.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A stranger gives you directions that sound perfectly sensible in town. Half an hour later you’re standing at a fork in the road wondering which of three identical rocks they meant. We wouldn’t trade that feeling for a waypoint.",
+        "verdictHighlight": "PlayBound can set up your controller bindings and back up supported saves, two small conveniences that leave the pleasures of being hopelessly lost in Vvardenfell alone."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mrboom",
+      "expected": {
+        "whyWePickedIt": "We picked Mr. Boom because is pure party gaming perfection: plug in up to eight gamepads on one PC, add intelligent AI bots, and enjoy instantaneous explosive mayhem without loading screens or microtransactions.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Somebody will always put down a bomb in the only gap you left yourself. Mr.Boom gets even better once there are enough players around the maze that you genuinely can’t tell who did it.",
+        "verdictHighlight": "PlayBound Connect brings the RetroArch netplay setup into the launcher, so friends can join the same frantic round from separate PCs."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "necesse",
+      "expected": {
+        "whyWePickedIt": "We picked Necesse because its multiplayer world gives friends distinct ways to contribute. The settler system respects your time between adventures, while bosses and exploration give the group a reason to come back. That combination is unusually good value for a persistent party game.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A trip underground in Necesse feels different once you have a settlement waiting for you. You start looking at every new resource in terms of who could use it back home. Watching a job you used to do by hand become part of the town’s routine is a particular pleasure.",
+        "verdictHighlight": "We can host your settlement on PlayBound. The farmer, the builder and the friend who disappears down a hole for two hours can all come and go on their own schedule."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openarena",
+      "expected": {
+        "whyWePickedIt": "We picked OpenArena because it represents something we think free gaming does exceptionally well: keeping great game design accessible long after the original commercial ecosystem has moved on. It's effectively a fully free, standalone take on the Quake III-style arena shooter, built from open-source technology and original community-created content. That makes it more than a nostalgic curiosity, it is a genuinely playable piece of FPS history that anyone can jump into without owning the game that inspired it.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Take a wrong turn in OpenArena and somebody will teach you where the rocket launcher is. After a few rounds you’ll know when the armor comes back, too. It’s an excellent place to learn the wonderfully unforgiving geography of an arena shooter.",
+        "verdictHighlight": "PlayBound can set up a controller and run a private server while you and a few friends learn the routes."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openclonk",
+      "expected": {
+        "whyWePickedIt": "We picked OpenClonk because few multiplayer games let a group solve problems this physically. A bridge, tunnel or improvised machine can be a plan, a weapon, or the start of a much better disaster.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "In OpenClonk a gap in the landscape is a group project. You can build a bridge, dig a tunnel or let the friend carrying explosives demonstrate a third option. We especially enjoy the rescue operations that tend to follow that last one.",
+        "verdictHighlight": "With PlayBound Connect, friends can join your game by direct connection. Give everyone digging tools and see how long the first beautifully engineered plan survives."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openhv",
+      "expected": {
+        "whyWePickedIt": "OpenHV represents the best of open-source indie development: rescuing beautiful forgotten 90s pixel art and pairing it with the modern engine power of OpenRA. It provides an immediate, balanced, DRM-free strategy experience that runs flawlessly on any computer.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "You can tell a surprising amount about an OpenHV battle by watching the supply traffic. Follow it back from the front and you’ll usually find a much better target than the tank you were about to shoot. We like how much character this little pixel-art war gets out of the OpenRA engine.",
+        "verdictHighlight": "PlayBound can host a private match for your group. We recommend swapping armies after the first round to see how the ambush looked from the other end of the supply line."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openra",
+      "expected": {
+        "whyWePickedIt": "We picked OpenRA because it made us want to play Red Alert again. That's honestly the test. The first few minutes feel familiar enough to trigger the nostalgia, and then the modern controls and multiplayer immediately remind you that you're not just booting up an old game. Someone took these classics seriously enough to keep developing them. That combination of nostalgia and genuinely modern gameplay is hard to resist.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The first time a friend uses a transport to slip past your beautiful line of defenses, Red Alert comes right back into focus. OpenRA keeps those gloriously uneven armies and gives you modern orders, production queues and replays.",
+        "verdictHighlight": "A PlayBound server lets the whole group join the same battle, and the replay gives you a chance to see exactly when that transport went missing."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "opents",
+      "expected": {
+        "whyWePickedIt": "Preserving Westwood's RTS golden era requires more than compatibility wrappers. OpenTS shows what dedicated preservation engineers can accomplish: a faithful, modern, open-source engine that keeps classic Tiberian Sun vibrant, moddable, and playable for decades to come.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A subterranean APC is a wonderfully effective cure for an opponent who spends every spare credit on walls. OpenTS brings back the strange little tricks that gave Tiberian Sun its personality.",
+        "verdictHighlight": "PlayBound Connect lets you use LAN play over a private network, so a friend can put that expensive perimeter to the test from home."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openttd",
+      "expected": {
+        "whyWePickedIt": "We picked OpenTTD because it turns something completely ordinary—moving cargo from A to B—into an obsession. There's a special satisfaction in looking at a messy transportation network, spotting the bottleneck, rebuilding half the system, and watching everything suddenly flow. It's less about \"winning\" than building something that works beautifully, and we find that incredibly hard to put down.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Somewhere in every OpenTTD network there’s a junction so complicated that even the person who built it is afraid to touch it. We love the moment a second player takes one look and suggests a bridge.",
+        "verdictHighlight": "PlayBound can host the map so your group can work on the same tangle of track together."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "opentyrian-2000",
+      "expected": {
+        "whyWePickedIt": "We picked OpenTyrian 2000 because it is what happens when everyone involved does the right thing. The rights holders released the game data as freeware instead of letting it rot, the community ported the original source to C rather than settling for an emulator, and the result is a native, maintained build that runs properly on hardware three decades newer than the game. It is also a reminder that free does not mean slight: this is a full-length shooter with an upgrade economy more interesting than most paid games manage, and it costs nothing because the people who owned it decided it should not disappear.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Half the fun of Tyrian is taking the money you meant to spend on armor and blowing it on a gloriously impractical gun. OpenTyrian keeps the workshop as rewarding as the shooting.",
+        "verdictHighlight": "PlayBound sets up your initial controller bindings, and Couch lets a friend join the local two-player mode online to help make up for that missing armor."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "outrun",
+      "expected": {
+        "whyWePickedIt": "Because it's 80's racing personified.  The graphics, the music, the controls.  It's everything you want in a fun, simple racing package.  If you can beat this game, you'll be Tom Cruise in Cocktail.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The best decision in OutRun comes at a fork. You can take the route you know will get you to the next checkpoint, or spend the last few seconds on the clock finding out what’s over the other hill. This C++ rebuild keeps that invitation intact.",
+        "verdictHighlight": "On Windows, the optional PlayBound Controls profile lets you take the wheel with a gamepad."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "palworld",
+      "expected": {
+        "verdictHighlight": null
+      },
+      "set": {
+        "verdictHighlight": "With a dedicated server rental through PlayBound, friends can tend the base on their own schedules. We like returning from a hunt to find a whole new production line up and running."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "panzer-marshal",
+      "expected": {
+        "whyWePickedIt": "We picked Panzer Marshal because it preserves the brisk campaign structure of classic Panzer General games in a genuinely accessible browser build.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A veteran unit in Panzer Marshal is an investment you can lose in a single bad turn. We keep coming back for the risk of pushing it one hex farther than we should.",
+        "verdictHighlight": "PlayBound Couch lets friends share the local game remotely, so you can hand the next turn to someone whose ambushes you’ve learned to fear."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pinball-fx",
+      "expected": {
+        "whyWePickedIt": "We picked Pinball FX because it is the one legitimate way to play licensed real pinball machines on PC for free. Three tables, including the licensed Williams machine Fish Tales, are free to play for as long as you like, and they are some of the best-made digital pinball available. We are upfront that the rest of the library is paid.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Fish Tales is a generous introduction to Pinball FX. Getting the ball around the boat once feels good. Getting it back onto the right flipper for another clean loop can occupy an entire lunch break. Start with the free tables before deciding which ones deserve a place in your collection.",
+        "verdictHighlight": "We’ve brought the pleasure of passing a pinball table back and forth to friends online. PlayBound Couch lets you share a local hot-seat game and watch the whole run that beats your score."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "privateer-gemini-gold",
+      "expected": {
+        "whyWePickedIt": "We added Privateer Gemini Gold because it exemplifies the very best of community-led game preservation. Rather than letting a landmark 90s space trading sim fade into DOSBox compatibility quirks, the team rebuilt the entire sector on an open-source engine and gave it away freely. It delivers the genuine thrill of open-ended space capitalism and tactical dogfighting with zero monetization and complete standalone independence.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The first time you can afford a proper upgrade in Privateer, it’s awfully tempting to spend the money on cargo space and trust your luck with the pirates. Gemini Gold rebuilds that dangerous little economy in Vega Strike.",
+        "verdictHighlight": "PlayBound handles the initial controller bindings, so you can get straight to finding out whether you should have bought shields instead."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "project-zomboid",
+      "expected": {
+        "verdictHighlight": null
+      },
+      "set": {
+        "verdictHighlight": "We’ve made split screen work across the internet with PlayBound Couch. A friend can take the other local slot from home and help you get the groceries back in one piece."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "re-volt-rvgl",
+      "expected": {
+        "whyWePickedIt": "Re-Volt is an absolute classic of arcade driving design, and RVGL represents the gold standard of community game preservation. With pitch-perfect RC car handling, modern 4K widescreen support, split-screen and online lobbies, and hundreds of community tracks, it is an essential arcade racer.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A supermarket aisle at full speed is a very different proposition when your car is barely taller than a box of cereal. RVGL gets the steering and the scale just right.",
+        "verdictHighlight": "PlayBound can set up your controller bindings and host a private race, so the first problem you have to solve is how to get a tiny car around a very large shopping cart."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "red-eclipse",
+      "expected": {
+        "whyWePickedIt": "We picked Red Eclipse because it treats movement as play instead of transportation. It is open, moddable, quick to install, and unusually generous with modes and mutators for a compact multiplayer shooter.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Wall running in Red Eclipse makes a familiar arena feel twice as big. Once you start stringing jumps together you see routes everywhere, including a very satisfying one over the head of the player waiting for you to come through the door.",
+        "verdictHighlight": "PlayBound Connect helps friends join your match directly. Start everyone on the same map, change a mutator and watch yesterday’s best shortcut become today’s quickest way to get caught."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil",
+      "expected": {
+        "whyWePickedIt": "We picked the original Resident Evil because the mansion is still a remarkably precise machine for turning limited space and limited supplies into tension. GOG makes a legitimate, DRM-free PC copy easy to own, while the mod community keeps finding new ways to preserve or reinterpret it. SHATTERED also gives that owned copy a separate cooperative life. The base game deserves its own page so those additions inherit the right dependency and players can see clearly which experience they are installing.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Having to leave a perfectly good shotgun behind because you need space for a key is a very particular kind of horror. The original Resident Evil makes you learn the mansion well enough to plan an entire trip before you open the first door. We still think the walk back to an item box is one of its best scares.",
+        "verdictHighlight": "If you’re trying the SHATTERED edition, PlayBound takes care of the .NET setup. That leaves the evening free for a fresh scare in familiar surroundings."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rimworld",
+      "expected": {
+        "whyWePickedIt": "We picked RimWorld because its systems turn management into memorable stories, and its mod community gives players years of ways to reshape those stories. The base game stands on its own; we keep multiplayer clearly attached to the separate RimWorld Together edition.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "RimWorld can turn a missing dining chair into a diplomatic incident. We love how the small irritations accumulate until the person you were counting on to save the colony decides they’ve had enough. The original gives you sole responsibility for that mess. The separate RimWorld Together mod lets friends run neighboring colonies and trade their way out of trouble.",
+        "verdictHighlight": "We added PlayBound cloud saves so the colony can follow you from desktop to laptop. Somehow the story of the cook who saved everyone always takes another evening to finish."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "risk-of-rain-2",
+      "expected": {
+        "whyWePickedIt": "We picked Risk of Rain 2 because its item combinations and character kits make repeated co-op sessions feel genuinely different. The base game is substantial without optional DLC, and its best moments are the decisions a group makes together under a rapidly rising clock.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Hand a fresh stack of Soldier’s Syringes to a Commando and listen to what happens to the fire rate. Risk of Rain 2 is at its funniest when a perfectly sensible decision about who should take the next item turns a friend into a walking natural disaster.",
+        "verdictHighlight": "PlayBound cloud saves bring your unlocks along to a second machine. You can put that new survivor through a proper run the next time the team gets together."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rollercoaster-tycoon",
+      "expected": {
+        "whyWePickedIt": "RollerCoaster Tycoon proves that depth does not require obscurity. Its guests, queues, finances, and ride physics expose their logic clearly enough for a new player to learn by watching, yet they combine into scenarios that remain absorbing decades later. It is not free, so we classify it as value rather than pretend otherwise: the standard edition is a modest one-time purchase and the game contains no recurring monetization. This is preservation with a point—a complete classic that still earns the space it occupies.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Watch a guest leave a coaster smiling, buy a drink and promptly get lost on the way to the exit. RollerCoaster Tycoon lets you follow that whole little tragedy and fix it with six squares of footpath. For all the wonderful things you can do with steel track, that attention to the people in the park is why we still play.",
+        "verdictHighlight": "We added cloud saves for the park you’ve spent weeks building. With PlayBound you can pull it up on another machine and have one more go at getting the excitement rating just right."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rust",
+      "expected": {
+        "verdictHighlight": null
+      },
+      "set": {
+        "verdictHighlight": "Rent a dedicated server through PlayBound and you can put the people you trust in charge of the island. Choosing which of them gets the door code is still very much your problem."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "satisfactory",
+      "expected": {
+        "verdictHighlight": null
+      },
+      "set": {
+        "verdictHighlight": "With a dedicated server rental through PlayBound, a friend can spend the afternoon threading a train through the hills and have it waiting for your first shipment that evening."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "seven-kingdoms-ancient-adversaries",
+      "expected": {
+        "whyWePickedIt": "Most RTS games ask how quickly you can build an army. Seven Kingdoms asks whether that army trusts you, whether your towns can afford it, and whether the officer beside your king is secretly working for somebody else. We picked it because those systems create stories instead of merely adding complexity. The community release is free, actively maintained, and compact enough to try on a whim. Its interface shows its age, but the political and economic tension remains startlingly fresh.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The officer beside your king might be working for somebody else. Seven Kingdoms makes loyalty as tangible as the gold in your treasury. Sending a brilliant general to a restless town can buy you peace or hand a rival the keys to the gates.",
+        "verdictHighlight": "PlayBound cloud saves let you take the same kingdom between computers, even when a supposedly quick campaign has grown into a week of fragile alliances."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shattered-pixel-dungeon",
+      "expected": {
+        "whyWePickedIt": "We picked Shattered Pixel Dungeon because it reminded us how satisfying a game can be when every decision actually matters. There's no giant progression treadmill telling you to keep playing—the game simply gives you a dungeon, some questionable equipment, and enough information to make dangerous choices. When a run finally comes together, you know you earned it.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A room full of wooden barricades is a useful clue about that unidentified potion in your bag. Shattered Pixel Dungeon rewards players who look around before taking a risk. The best runs leave you feeling clever about the supplies you managed to save for later.",
+        "verdictHighlight": "We’ve added cloud saves so a promising dungeon run can follow you to another PC. Take your time deciding whether to drink that unidentified potion."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "simcity-2000",
+      "expected": {
+        "whyWePickedIt": "We picked SimCity 2000 because it gives you room to care about a place. You can measure success in tax revenue, population or the fact that you finally got a train out to the coast without touching the park. We especially like this edition for the scenarios. Inheriting somebody else’s streets and a very immediate problem is a terrific way to learn what all those little buttons do. GOG includes the reference card and the Urban Renewal Kit, two extras worth digging out of your library.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Lay a railway through a neighborhood you’ve spent an hour coaxing into life and see how quickly urban planning gets personal. SimCity 2000 gives every new project a history. You can read it in the odd bend in a road where you couldn’t bear to demolish the library.",
+        "verdictHighlight": "For Mac players revisiting the city through OpenSC2K, we’ve brought the native build into the PlayBound launcher. You can install that edition and get straight to picking a patch of riverfront."
+      }
+    }
+  ]
 }
