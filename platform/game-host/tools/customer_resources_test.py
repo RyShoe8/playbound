@@ -45,7 +45,12 @@ class ResourceBoundaries(unittest.TestCase):
             self.assertEqual(command[0], '/usr/bin/busctl')
             self.assertIn(str(cores * 1000000), command)
             self.assertIn(str(memory), command)
-            self.assertIn(tasks, (128, 256, 512))
+            if game == 'unfortunate-spacemen':
+                self.assertEqual(tasks, 192)
+            else:
+                self.assertIn(tasks, (128, 256, 512), game)
+            index = command.index('TasksMax')
+            self.assertEqual(command[index:index + 3], ['TasksMax', 't', str(tasks)], game)
             self.assertIn('MemorySwapMax', command)
             self.assertNotIn('ExecStart', command)
 

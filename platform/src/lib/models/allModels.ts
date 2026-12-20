@@ -78,6 +78,7 @@ import '@/lib/models/MultiplayerSession';
 import '@/lib/models/MultiplayerSignal';
 import '@/lib/models/NewsletterEmailTemplate';
 import '@/lib/models/NewsletterSubscriber';
+import '@/lib/models/NetworkIncident';
 import '@/lib/models/Notification';
 import '@/lib/models/Party';
 import '@/lib/models/PartyMessage';
