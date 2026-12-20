@@ -21,11 +21,17 @@ describe("repairMorrowindMultiplayerFromSeed", () => {
       steamDeck: false,
       launcherInstall: { enabled: true, kind: "github-installer" as const },
     };
-    expect(supportsMultiplayer(broken)).toBe(false);
+    // The dedicated server keeps Morrowind party-eligible even before the
+    // repair restores the catalog markers used by filters and launch menus.
+    expect(broken.features).not.toContain("Multiplayer");
+    expect(broken.launchMethods).not.toContain("server");
+    expect(supportsMultiplayer(broken)).toBe(true);
+    expect(supportsLauncherParty(broken)).toBe(true);
 
     const fixed = repairMorrowindMultiplayerFromSeed(broken, SEED);
     expect(supportsMultiplayer(fixed)).toBe(true);
     expect(supportsLauncherParty(fixed)).toBe(true);
+    expect(fixed.tags).toContain("Multiplayer");
     expect(fixed.launchMethods).toContain("server");
     expect(fixed.features).toEqual(
       expect.arrayContaining(["Multiplayer", "Dedicated Servers"])
