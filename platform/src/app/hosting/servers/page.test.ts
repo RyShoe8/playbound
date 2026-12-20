@@ -5,6 +5,7 @@ vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/lib/dedicatedHosting/servers", () => ({ currentSubscription: mocks.subscription }));
 vi.mock("@/lib/dedicatedHosting/entitlement", () => ({ RUNNABLE_STATUSES: ["active", "past_due"] }));
 vi.mock("@/components/hosting/HostingDashboard", () => ({ HostingDashboard: () => null }));
+vi.mock("@/lib/dedicatedHosting/plannerData",()=>({plannerData:async()=>({plans:[],games:[],online:true})}));
 vi.mock("../page", () => ({ default: () => null }));
 import HostingServersPage from "./page";
 import HostingPage from "../page";

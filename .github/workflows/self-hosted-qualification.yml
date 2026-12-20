@@ -1,0 +1,57 @@
+name: Self-Hosted clean machine qualification
+# No pushes, schedules, pull requests or workflow calls. Manual billing consent only.
+on:
+  workflow_dispatch:
+    inputs:
+      approve_minutes:
+        description: Run hosted VMs and consume GitHub Actions minutes
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    if: inputs.approve_minutes && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify offline deployment logic
+        run: node --test launcher/services/selfHosted/lightsail.test.js launcher/services/selfHosted/remote.test.js
+      - run: python3 self-hosted/ci/connector_test.py
+      - name: Test Ubuntu installation, restart and removal
+        env:
+          PB_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: bash self-hosted/ci/ubuntu.sh
+  windows:
+    if: inputs.approve_minutes && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run --project self-hosted/ci/connector/Offline.csproj
+      - name: Install and exercise isolated local service
+        shell: pwsh
+        env:
+          PB_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./self-hosted/ci/windows.ps1

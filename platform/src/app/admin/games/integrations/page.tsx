@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { HostingCoverage } from "@/components/admin/integrations/HostingCoverage";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { loadIntegrationReports } from "@/lib/integrations/report.server";
@@ -18,6 +20,7 @@ export default async function AdminIntegrationGridPage() {
           Read-only.
         </p>
       </div>
+      <Suspense fallback={<p>Checking hosting coverage…</p>}><HostingCoverage reports={reports} /></Suspense>
       <IntegrationGrid reports={reports} />
     </div>
   );

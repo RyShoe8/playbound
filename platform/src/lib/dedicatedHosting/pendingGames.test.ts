@@ -45,3 +45,10 @@ it("only advertises distinct server profiles accepting new rentals", () => {
     expect.objectContaining({gameSlug:"openra", hasBase:true, editions:[]}),
   ]));
 });
+
+it("shows only the online RVGL edition even in a fallback catalog", () => {
+  const tier = { games: [{profileKey:"re-volt-rvgl:base"}, {profileKey:"re-volt-rvgl:rvgl-online"}] } as HostingTier;
+  expect(publicGames(tier)).toEqual([expect.objectContaining({
+    gameSlug:"re-volt-rvgl", hasBase:false, editions:["rvgl-online"],
+  })]);
+});

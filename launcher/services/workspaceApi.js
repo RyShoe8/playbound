@@ -1,6 +1,10 @@
 const ROUTES = [
+  ['GET|POST', /^\/api\/hosting\/plan$/],
+  ['POST', /^\/api\/hosting\/software$/],
+  ['POST', /^\/api\/hosting\/self-hosted$/],
   ['GET|POST', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/network$/],
-  ['GET', /^\/api\/hosting\/availability\?tier=(?:basic|pro|extreme)$/],
+  ['GET', /^\/api\/hosting\/availability\?tier=(?:basic|pro|extreme)(?:&region=[a-z0-9-]{2,40})?$/],
+
   ['POST', /^\/api\/hosting\/checkout$/],
   ['GET', /^\/api\/hosting\/me$/],
   ['POST', /^\/api\/hosting\/servers$/],
@@ -29,10 +33,11 @@ function registerWorkspaceApi({ipcMain, apiFetch, getApiBase, launcherApiHeaders
   ipcMain.handle('workspace-request', async (_event, input = {}) => {
     const method = String(input.method || 'GET').toUpperCase();
     if (!isWorkspaceRequestAllowed(method, input.path)) return {error:'Unsupported workspace request'};
+    if(input.path==='/api/hosting/self-hosted' && !['list','enqueue','result'].includes(input.body?.op))return {error:'Unsupported machine action'};
     try {
       const response = await apiFetch(`${getApiBase()}${input.path}`, {
         method,
-        headers: launcherApiHeaders({...(input.path==='/api/hosting/checkout'?{origin:new URL(getApiBase()).origin}:{}),accept:'application/json', 'content-type':'application/json'}),
+        headers: launcherApiHeaders({...(['/api/hosting/checkout','/api/hosting/software'].includes(input.path)?{origin:new URL(getApiBase()).origin}:{}),accept:'application/json', 'content-type':'application/json'}),
         ...(method !== 'GET' && input.body ? {body:JSON.stringify(input.body)} : {}),
       });
       const data = await response.json();

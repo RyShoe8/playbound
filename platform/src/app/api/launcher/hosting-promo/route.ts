@@ -1,3 +1,4 @@
+import { plannerData } from "@/lib/dedicatedHosting/plannerData";
 import { panelTour } from "@/lib/dedicatedHosting/panelTour";
 import { NextResponse } from "next/server";
 import { CONTIGUOUS_US_STATE_PATHS } from "@/components/hosting/usStates";
@@ -25,9 +26,9 @@ const FEATURES = [
 
 export async function GET(req: Request) {
   const origin = new URL(req.url).origin;
-  const [tiers,marketing,inventory,popular] = await Promise.all([
+  const [tiers,marketing,inventory,popular,planner] = await Promise.all([
     Promise.all((["basic","pro","extreme"] as const).map(key=>loadPublicTier(key))),
-    loadHostingMarketing(),loadHostingInventory(),mostPopularGameSlugs(1000).catch(()=>[] as string[]),
+    loadHostingMarketing(),loadHostingInventory(),mostPopularGameSlugs(1000).catch(()=>[] as string[]),plannerData(),
   ]);
   const lineups=await Promise.all(tiers.map(async ({tier,live})=>rankedHostingGames(await packageLineup(tier,live),inventory,popular)));
   const art=await hostingGameArt([...new Set(lineups.flatMap(games=>games.map(g=>g.gameSlug)))]);
@@ -50,7 +51,7 @@ export async function GET(req: Request) {
     };
   });
   return NextResponse.json({
-    ...plans[0],plans,panelTour,boost:marketing.boost,statePaths:CONTIGUOUS_US_STATE_PATHS,partyImage:origin+"/hosting-party.png",
+    ...plans[0],plans,planner,panelTour,boost:marketing.boost,statePaths:CONTIGUOUS_US_STATE_PATHS,partyImage:origin+"/hosting-party.png",
     partyGames:marketing.partyGames.map(({slug,title,coverImage,origin,editions})=>({slug,title,cover:absolute(coverImage),origin,editions})),
   },{headers:{"Cache-Control":"public, s-maxage=120, stale-while-revalidate=60","Access-Control-Allow-Origin":"*"}});
 }

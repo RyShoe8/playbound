@@ -58,3 +58,8 @@ export function isPendingDedicatedProfile(profileKey: string): boolean {
   if (trialByProfile.has(profileKey)) return !enrolledRentalKeys.includes(profileKey);
   return isPendingDedicatedGame(profileKey.split(":", 1)[0]);
 }
+
+/** A base catalog row may represent a game with only an online edition for rent. */
+export function rentalProfileAllowed(profileKey: string): boolean {
+  return profileKey !== "re-volt-rvgl:base" && !isPendingDedicatedProfile(profileKey);
+}

@@ -15,6 +15,8 @@ const eq = (name, got, want) =>
 
 /* ── the shapes main.js dispatches on ────────────────────────────────── */
 
+eq("hosting", parseDeepLink("playbound://hosting"), { action: "hosting" });
+eq("hosting cannot install", parseDeepLink("playbound://hosting?install=1"), null);
 eq("install", parseDeepLink("playbound://install/openra"), { action: "install", slug: "openra" });
 eq("play", parseDeepLink("playbound://play/warzone-2100"), { action: "play", slug: "warzone-2100" });
 eq("uninstall", parseDeepLink("playbound://uninstall/openra"), { action: "uninstall", slug: "openra" });

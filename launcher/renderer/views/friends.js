@@ -2441,6 +2441,7 @@ function buildPartyViewHtml(party) {
               ${buildPartyConfigSyncHtml(party, userId)}
             </div>
           </div>
+          ${publicPicked?.accessId && party.visibility==="friends" && !ended ? (isLeader ? '<p class="party-member-sub">Review guest requests in Orbit → Game access for friends → View access.</p>' : '<div><button type="button" class="btn btn-secondary" data-orbit-share="yes">Request server access</button> <button type="button" class="btn btn-ghost" data-orbit-share="no">Withdraw request</button><p role="status" data-orbit-result></p></div>') : ""}
           ${publicServerHtml ? `<div class="party-header-public">${publicServerHtml}</div>` : ""}
         </div>
 
@@ -3406,6 +3407,14 @@ function isFriendOnline(friend) {
 }
 
 function wirePartyView(slot, party) {
+  for (const button of slot.querySelectorAll("[data-orbit-share]")) button.onclick=async()=>{
+    button.disabled=true;
+    const share=button.dataset.orbitShare==="yes";
+    const result=await window.playbound.orbitGuestRequest(party.id,party.publicServer.accessId,share).catch(()=>null);
+    const note=slot.querySelector("[data-orbit-result]");
+    if(note && button.isConnected)note.textContent=result?.cancelled?"":result?.ok?(share?"Sent for review. The owner has 10 minutes to approve.":"Request withdrawn. Only the owner can revoke existing access."):result?.error||"Request failed.";
+    button.disabled=false;
+  };
   const partyId = party.id;
 
   const inviteToggle = slot.querySelector("[data-action='show-party-invites']");

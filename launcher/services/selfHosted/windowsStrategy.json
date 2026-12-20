@@ -1,0 +1,51 @@
+[
+  {
+    "slug": "openra",
+    "mod": "ra",
+    "port": 1234,
+    "url": "https://github.com/OpenRA/OpenRA/releases/download/release-20250330/OpenRA-release-20250330-x64-winportable.zip",
+    "sha256": "880D46098DBDAFAABF26A1C2411F23D60ABE0A5C78F5B9EAF23C1E45CE6CB6FC"
+  },
+  {
+    "slug": "openhv",
+    "mod": "hv",
+    "port": 1255,
+    "url": "https://github.com/OpenHV/OpenHV/releases/download/20250725/OpenHV-20250725-x64-winportable.zip",
+    "sha256": "857275BB6343213A4638735920CBA9B9B2FE708F756BC0667F07D6FC598259F1"
+  },
+  {
+    "slug": "earth-2140-trilogy:opene2140",
+    "mod": "e2140",
+    "port": 1275,
+    "url": "https://github.com/OpenE2140/OpenE2140/releases/download/release-20261122/OpenE2140-release-20261122-x64-winportable.zip",
+    "sha256": "8F79CA7FCD655CEF3C100793724D4D3218348C6CA18A9FEA5997D7FA0DBDE841"
+  },
+  {
+    "slug": "openra:combined-arms",
+    "mod": "ca",
+    "port": 1295,
+    "url": "https://github.com/Inq8/CAmod/releases/download/1.09/CombinedArms-1.09-x64-winportable.zip",
+    "sha256": "229EBB20E1DBB518AB9D2085EE4E09F5BBD44C5E7FB9688FD9FEECB50B1110C2"
+  },
+  {
+    "slug": "openra:tiberian-dawn-hd",
+    "mod": "cnc",
+    "port": 1315,
+    "url": "https://github.com/OpenRA/TiberianDawnHD/releases/download/release-20250330-v4/TiberianDawnHD-release-20250330-x64-winportable.zip",
+    "sha256": "0280A0B9AA3DA29870B29107686129BD68D5B7EE0676089D994B50BF698CFE9F"
+  },
+  {
+    "slug": "openra:ra2",
+    "mod": "rv",
+    "port": 1335,
+    "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/releases/download/playtest-20241215/Romanovs.Vengeance-playtest-20241215-x64-winportable.zip",
+    "sha256": "FB98D3E6A98AEFBB18A68A97CF8A3067B0804EECA98C93018CE71F14C1146AA3"
+  },
+  {
+    "slug": "openra:crystallized-nexus",
+    "mod": "cn",
+    "port": 1355,
+    "url": "https://github.com/DoGyAUT/crystallized-nexus/releases/download/playtest-20260820/CrystallizedNexus-playtest-20260820-x64-winportable.zip",
+    "sha256": "1A2CA14357B3797A03D6E970FF1EBAF8D320D48B798CEBAEF72CB4B06846D576"
+  }
+]

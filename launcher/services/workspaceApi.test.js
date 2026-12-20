@@ -27,3 +27,10 @@ test('tier lookup and subscription checkout are narrowly scoped',()=>{
   assert.ok(isWorkspaceRequestAllowed("POST","/api/hosting/checkout"));
   assert.ok(!isWorkspaceRequestAllowed("GET","/api/hosting/checkout"));
 });
+
+test('the machine bridge does not grant provisioning or disconnect',async()=>{
+ let handler;let forwarded=0;
+ require('./workspaceApi').registerWorkspaceApi({ipcMain:{handle:(_,fn)=>handler=fn},getApiBase:()=>'https://playbound.club',launcherApiHeaders:()=>({}),apiFetch:async()=>{forwarded++;return {ok:true,json:async()=>({})}}});
+ for(const op of ['list','enqueue','result','issue','bindCloud','disconnect','reserveCloud'])await handler(null,{method:'POST',path:'/api/hosting/self-hosted',body:{op}});
+ assert.equal(forwarded,3);
+});

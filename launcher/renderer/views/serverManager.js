@@ -24,7 +24,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       may('configure') && control.definitions.some(d => d.feature === 'bots') && 'Bots',
       control.capabilities.players && 'Players',
       (may('create_backup') || may('restore_backup')) && 'Backups', may('configure') && may('restart') && 'Maintenance',
-      'Access', 'Activity', control.capabilities.console && may('console') && 'Console', may('read_logs') && 'Logs'].filter(Boolean);
+      !server.localTest && 'Access', !server.localTest && 'Activity', control.capabilities.console && may('console') && 'Console', may('read_logs') && 'Logs'].filter(Boolean);
   }
   function message(text, error = false) {
     const node = host.querySelector('[data-message]');
@@ -180,8 +180,14 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     disposeLogs();
     const token = ++revision;
     if (!tabs().includes(selected)) selected = 'Overview';
-    host.innerHTML = `${button('← My servers', 'back')}<section class="site-panel site-pad"><h2>${e(server.name)}</h2><p>${e(server.gameTitle)} · ${e(control.status.status)} · ${server.players ?? 'Unknown'} / ${server.slots} players · ${e(control.role)}</p>${control.status.error ? `<p role="alert">${e(control.status.error)}</p>` : ''}<div class="workspace-actions">${control.status.status === 'running' ? `${may('restart') ? button('Restart', 'restart') : ''}${may('stop') ? button('Stop', 'stop') : ''}` : may('start') ? button(control.status.status === 'pending' ? 'Starting…' : 'Start', 'start', '', ['pending', 'unknown'].includes(control.status.status)) : ''}${button('Refresh', 'refresh')}</div></section><nav class="workspace-actions workspace-manager-tabs" aria-label="Server management">${tabs().map(t => `<button class="${selected === t ? 'btn-primary' : 'btn-secondary'}" data-tab="${t}" aria-current="${selected === t ? 'page' : 'false'}">${t}</button>`).join('')}</nav><p data-message role="status"></p><section class="site-panel site-pad workspace-manager-content" data-content><p role="status">Loading…</p></section>`;
+    host.innerHTML = `${button('← My servers', 'back')}<section class="site-panel site-pad"><h2>${e(server.name)}</h2><p>${e(server.gameTitle)} · ${e(control.status.status)} · ${server.players ?? 'Unknown'} / ${server.slots} players · ${e(control.role)}</p>${control.status.error ? `<p role="alert">${e(control.status.error)}</p>` : ''}<div class="workspace-actions">${server.localTest && server.online ? button('Join game','join-local') : ''}${control.status.status === 'running' ? `${may('restart') ? button('Restart', 'restart') : ''}${may('stop') ? button('Stop', 'stop') : ''}` : may('start') ? button(control.status.status === 'pending' ? 'Starting…' : 'Start', 'start', '', ['pending', 'unknown'].includes(control.status.status)) : ''}${button('Refresh', 'refresh')}</div></section><nav class="workspace-actions workspace-manager-tabs" aria-label="Server management">${tabs().map(t => `<button class="${selected === t ? 'btn-primary' : 'btn-secondary'}" data-tab="${t}" aria-current="${selected === t ? 'page' : 'false'}">${t}</button>`).join('')}</nav><p data-message role="status"></p><section class="site-panel site-pad workspace-manager-content" data-content><p role="status">Loading…</p></section>`;
     try {
+      // The header renders before async tabs finish. Keep its buttons visibly
+      // disabled until perform() can accept clicks again.
+      if (busy) host.querySelectorAll('button').forEach(node => {
+        node.dataset.disabled = String(node.disabled);
+        node.disabled = true;
+      });
       const html = await content(selected);
       if (token === revision && host.isConnected) host.querySelector('[data-content]').innerHTML = html;
       if (token === revision && host.isConnected && (selected === 'Settings' || selected === 'Bots')) syncRulePresets();
@@ -205,7 +211,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
         disposeLogs = dispose;
       }
     } catch (error) { if (token === revision && host.isConnected) { host.querySelector('[data-content]').textContent = 'This section is unavailable. Use Refresh to retry.'; message(error.message, true); } }
-    host.querySelectorAll('button').forEach(node => { node.dataset.disabled = String(node.disabled); });
+    host.querySelectorAll('button').forEach(node => { node.dataset.disabled ??= String(node.disabled); });
   }
   host.onclick = event => {
     const undo = event.target.closest('[data-undo-rule]');
@@ -243,6 +249,11 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     if (name === 'traffic-report') { void perform(()=>request(base+'/network','POST',{report:true}),'Connectivity issue reported.',false); return; }
     if (name === 'back') { disposed = true; revision++; host.onclick = host.onsubmit = null; back(); return; }
     if (name === 'refresh') { void perform(refresh, 'Refreshed.'); return; }
+    if (name === 'join-local' && server.localTest && server.online) {
+      const query = new URLSearchParams({host:server.host,port:String(server.port),name:server.name});
+      void window.playbound.openDeepLink('playbound://join/openarena?'+query);
+      return;
+    }
     if (name === 'copy') { void perform(() => navigator.clipboard.writeText(server.steamServerId || `${server.host}:${server.port}`), 'Copied address.', false); return; }
     if (['start', 'stop', 'restart'].includes(name)) {
       if (name !== 'start' && !confirmDisconnect(name === 'stop' ? 'Stop server' : 'Restart server')) return;

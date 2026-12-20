@@ -323,6 +323,17 @@ export function resolvedHostMode(
   return defaultHostMode(gameSlug, editionSlug);
 }
 
+/** A verified machine can supply its address even without a public server browser. */
+export function canJoinMachineServer(gameSlug: string, editionSlug?: string | null) {
+  if (isValidHostMode(gameSlug, "public", editionSlug)) return true;
+  const key = editionSlug ? gameSlug + ":" + editionSlug : gameSlug;
+  // Hurry Curry accepts a WebSocket address in its Connect dialog only.
+  if (["hurry-curry", "factorio", "terraria"].includes(key)) return getMultiplayerAdapter(gameSlug).client?.inGameJoinPrompt === true;
+  if (!["red-eclipse", "xonotic", "flightgear", "hypersomnia", "bzflag", "assaultcube", "ysoccer", "openhv", "earth-2140-trilogy:opene2140"].includes(key)) return false;
+  const args = getMultiplayerAdapter(gameSlug).client?.launchArguments?.join(" ") ?? "";
+  return args.includes("{host}") && args.includes("{port}");
+}
+
 /** Is this a mode the game actually supports? Guards untrusted input. */
 export function isValidHostMode(gameSlug: string, mode: unknown, editionSlug?: string | null): mode is PartyHostMode {
   return typeof mode === "string" && hostModesFor(gameSlug, editionSlug).includes(mode as PartyHostMode);

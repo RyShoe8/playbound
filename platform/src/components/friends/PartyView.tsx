@@ -71,6 +71,27 @@ export type PartyGameOption = {
   genres?: string[];
 };
 
+function OrbitGuestAccess({party,accessId}:{party:string,accessId:string}){
+  const [message,setMessage]=useState("");
+  const [busy,setBusy]=useState(false);
+  async function request(share:boolean){
+    setBusy(true);
+    try {
+      const response=await fetch("/api/hosting/self-hosted",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"guestRequest",party,accessId,share})});
+      const data=await response.json();
+      setMessage(data.ok?(share?"Request sent for review.":"Request withdrawn. Only the owner can revoke existing access."):data.error || "Couldn’t send the request.");
+    } catch { setMessage("Couldn’t send the request. Try again."); }
+    finally {setBusy(false);}
+  }
+  return <details className="my-3 rounded-lg border border-border p-3 text-sm">
+    <summary className="cursor-pointer font-semibold">Request server access</summary>
+    <p className="my-2">Share your public IPv4 address with the server owner for 10 minutes. If approved, anyone using that address can reach this game port until the owner removes access.</p>
+    <button type="button" disabled={busy} className="rounded-md bg-primary px-3 py-2 text-primary-foreground" onClick={()=>void request(true)}>Share and request access</button>
+    <button type="button" disabled={busy} className="px-3 py-2 underline" onClick={()=>void request(false)}>Withdraw request</button>
+    <p role="status">{message}</p>
+  </details>;
+}
+
 export function PartyView({
   party,
   games = [],
@@ -775,6 +796,9 @@ export function PartyView({
           */}
         {publicMode && party.gameSlug ? (
           <div className="border-t border-border p-4">
+            {party.publicServer?.accessId && party.visibility==="friends" && (isLeader ?
+              <p className="mb-2 text-sm">Review guest requests in the launcher under Orbit → Game access for friends → View access.</p> :
+              <OrbitGuestAccess key={party.publicServer.accessId} party={party.id} accessId={party.publicServer.accessId}/>)}
             <PartyPublicServerPicker
               partyId={party.id}
               gameSlug={party.gameSlug}

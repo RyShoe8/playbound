@@ -1,3 +1,5 @@
+import { ServerPlanner } from "@/components/hosting/ServerPlanner";
+import { plannerData } from "@/lib/dedicatedHosting/plannerData";
 import { PlanLinks } from "@/components/hosting/PlanLinks";
 import { PanelTour } from "@/components/hosting/PanelTour";
 import { PackageScope } from "@/components/hosting/PackageScope";
@@ -20,7 +22,7 @@ import { serverChoiceCount, featuredServers, rankedHostingGames } from "@/lib/de
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Game Server Hosting — One Subscription, Your Whole Game Night",
+  title: "Game Server Hosting | Arena, Forge and Orbit",
   description: "Keep a server running, host a private party on your spare slots, and bring four more friends with Party Boost. Switch games whenever you want.",
   path: "/hosting",
 });
@@ -37,11 +39,11 @@ const BASIC_FEATURES = [
 
 
 export default async function HostingPage() {
-  const [basic, inventory, popular, marketing] = await Promise.all([
+  const [basic, inventory, popular, marketing, planner] = await Promise.all([
     loadPublicTier("basic"),
     loadHostingInventory(),
     mostPopularGameSlugs(1000).catch(() => [] as string[]),
-    loadHostingMarketing(),
+    loadHostingMarketing(), plannerData(),
   ]);
   const games = rankedHostingGames(await packageLineup(basic.tier, basic.live), inventory, popular);
   const artBySlug = await hostingGameArt(games.map((game) => game.gameSlug));
@@ -49,6 +51,7 @@ export default async function HostingPage() {
   const salesRegion = basic.tier.regions.find((r) => r.salesEnabled);
   const region = salesRegion?.label || "US Central";
   const options = serverChoiceCount(games);
+  const directory=[...new Map(planner.games.map(g=>[g.slug,g.title]))];
   const boost = marketing.boost;
   const cheapest = packages[0];
 
@@ -62,13 +65,14 @@ export default async function HostingPage() {
   ];
 
   const ways = [
-    { icon: Server, title: "Always-on server", text: "Persistent worlds and community servers that run all week, with backups, maps, admin tools and up to 3 admins." },
+    { icon: Server, title: "Your own server", text: "Manage your server with up to three admins. Check each game for map controls, world backups and idle limits." },
     { icon: Users, title: "Private party server", text: "Start a party on your spare slots. It runs while you play and hands the slots back the moment you're done." },
     ...(boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} slots to any party you join, even when every slot is busy. Your friends see who made room.` }] : []),
   ];
 
   return <PackageScope><div className="w-full space-y-16 px-4 py-10 sm:px-6 lg:px-8">
-    <PlanLinks current="basic" />
+
+
     <JsonLd data={graph(faqSchema(faq))} />
 
     <section className="relative overflow-hidden rounded-3xl border border-border bg-card">
@@ -78,8 +82,8 @@ export default async function HostingPage() {
       </div>
       <div className="relative max-w-3xl space-y-6 p-8 sm:p-12 lg:py-20">
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">PlayBound Hosting</p>
-        <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">Rent the slots. Switch the game.</h1>
-        <p className="text-lg text-muted-foreground">A single-game rental sits idle when your group moves on. With PlayBound, stop one server and use its slots for another game. Or split eight slots between a four-player world and a private party. Your friends join without a subscription.</p>
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">What do you want to play?</h1>
+        <p className="text-lg text-muted-foreground">Pick your games and tell us how many friends are joining. Compare PlayBound hosting with running a server on your own hardware or cloud account.</p>
         <dl className="grid max-w-xl grid-cols-2 gap-4 sm:grid-cols-4">
           <Stat value={games.length} label="games to host" />
           <Stat value={marketing.partyGameCount} label="party games" />
@@ -87,7 +91,7 @@ export default async function HostingPage() {
           {boost.enabled && <div><dt className="text-xs font-semibold text-primary">Party Boost</dt><dd className="text-3xl font-bold">+{boost.seats} slots</dd></div>}
         </dl>
         <div className="flex flex-wrap gap-3">
-          <Link href="#plans" className="rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground">{cheapest ? `See plans · from $${(cheapest.priceCents / 100).toFixed(2)}/mo` : "See plans"}</Link>
+          <Link href="#server-planner" className="rounded-lg bg-primary px-5 py-3 font-semibold text-primary-foreground">{cheapest ? `Plan a server · from $${(cheapest.priceCents / 100).toFixed(2)}/mo` : "See plans"}</Link>
           <a href="#panel-tour" className="rounded-lg border border-border bg-card/90 px-5 py-3 font-semibold">Try the panel</a>
           <a href="#dedicated-games" className="rounded-lg border border-border bg-card/90 px-5 py-3 font-semibold">Dedicated servers</a>
           <a href="#party-games" className="rounded-lg border border-border bg-card/90 px-5 py-3 font-semibold">Party games</a>
@@ -95,6 +99,8 @@ export default async function HostingPage() {
       </div>
     </section>
 
+    <ServerPlanner data={planner} />
+    <section className="space-y-5"><h2 className="text-3xl font-bold">PlayBound Arena</h2><PlanLinks current="basic" /></section>
     <SlotPlanner freePartySize={marketing.freePartySize} packages={packages} boostSeats={boost.seats} boostEnabled={boost.enabled} />
 
     <section className="space-y-6">
@@ -109,6 +115,12 @@ export default async function HostingPage() {
     </section>
 
     <PanelTour />
+    {directory.length>0 && <details className="rounded-xl border border-border bg-card p-5">
+      <summary className="cursor-pointer font-semibold">Server guides for {directory.length} games</summary>
+      <p className="my-3 text-muted-foreground">Check supported editions, hardware estimates and which games you can rent today.</p>
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {directory.map(([slug,title])=><li key={slug}><Link className="block rounded-lg px-3 py-3 hover:bg-secondary hover:underline" prefetch={false} href={`/hosting/${slug}`}>{title}</Link></li>)}
+      </ul></details>}
     <HostingCatalogs packages={packages} plan="Basic" games={games} art={artBySlug} partyGames={marketing.partyGames} boost={boost} />
 
     <section className="space-y-6">
@@ -121,7 +133,7 @@ export default async function HostingPage() {
               ["Parties for every multiplayer game", "Yes", "Yes"],
               ["Party size", `${marketing.freePartySize} players`, boost.enabled ? `Up to ${boost.seats} extra slots with Party Boost` : "Standard party limits"],
               ["Where party servers run", "Shared community hosting", "Community capacity or spare private slots"],
-              ["Always-on servers", "No", "One per eight slots, rounded up"],
+              ["Simultaneous servers", "No", "One per eight slots, rounded up"],
               ["World backups and restore", "No", "Yes, on supported games"],
               ["Admins", "No", "Up to 3"],
             ] as const).map(([label, free, paid]) => <tr key={label} className="border-b border-border last:border-0"><th scope="row" className="p-4 text-left font-medium">{label}</th><td className="p-4 text-muted-foreground">{free}</td><td className="p-4 font-medium">{paid}</td></tr>)}
@@ -131,7 +143,7 @@ export default async function HostingPage() {
     </section>
 
     <section id="plans" className="space-y-6">
-      <div><h2 className="text-3xl font-bold">Pick your slots</h2><p className="text-muted-foreground">Start small, change size any time. {region}.</p></div>
+      <div><h2 className="text-3xl font-bold">Pick your Arena slots</h2><p className="text-muted-foreground">Start small, change size any time. {region}.</p></div>
       <article className="grid gap-8 rounded-2xl border border-primary/50 bg-card p-5 sm:p-8 lg:grid-cols-2">
         <div>
           <Server className="mb-4 text-primary" aria-hidden />
@@ -143,7 +155,7 @@ export default async function HostingPage() {
           <ul className="space-y-1 text-sm text-muted-foreground">
             {packages.map((p) => <li key={p.slots}><strong className="text-foreground">{p.slots} slots</strong> · {planExample(p.slots)}</li>)}
           </ul>
-          <BasicSlotPicker packages={packages} available={basic.live && basic.tier.salesEnabled} region={region} regionKey={salesRegion?.key || ""} />
+          <BasicSlotPicker regions={basic.tier.regions.filter(r=>r.salesEnabled).map(({key,label})=>({key,label}))} packages={packages} available={basic.live && basic.tier.salesEnabled} region={region} regionKey={salesRegion?.key || ""} />
           <Link href="/hosting/basic" className="inline-flex text-sm font-semibold text-primary hover:underline">Full plan details →</Link>
         </div>
       </article>
@@ -171,8 +183,8 @@ function Stat({ value, label }: { value: number; label: string }) {
 
 /** Plain examples of what a plan size covers, so a number means a night. */
 function planExample(slots: number): string {
-  if (slots <= 4) return "a 4-player world running all week, or a 4-player party whenever you want.";
-  if (slots <= 8) return "a 4-player world running all week, plus a 4-player party tonight.";
+  if (slots <= 4) return "a server for four friends, or a 4-player party whenever you want.";
+  if (slots <= 8) return "a server for four regulars, plus a 4-player party tonight.";
   if (slots <= 12) return "an 8-player server for your regulars, plus a 4-player party on the side.";
   return `a ${slots - 8}-player community server, plus an 8-player party when the group grows.`;
 }

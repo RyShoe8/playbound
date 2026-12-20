@@ -50,11 +50,15 @@
   "author": "PlayBound",
   "license": "MIT",
   "dependencies": {
+    "@aws-sdk/client-lightsail": "3.1194.0",
+    "@aws-sdk/client-sso": "3.1194.0",
+    "@aws-sdk/client-sso-oidc": "3.1194.0",
+    "@aws-sdk/client-sts": "3.1194.0",
+    "@xmldom/xmldom": "0.9.12",
     "7zip-bin": "^5.2.0",
     "electron-updater": "^6.8.9",
     "systeminformation": "^5.33.1",
-    "ws": "^8.21.0",
-    "@xmldom/xmldom": "0.9.12"
+    "ws": "^8.21.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

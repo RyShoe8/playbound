@@ -19,6 +19,8 @@ const CommunityServerProfileSchema = new Schema({
   baselineVersion: { type: Number, default: 1, min: 1 },
   measurementResetAt: { type: Date, default: null },
   measurementResetBy: { type: String, default: null },
+  // Independent of scheduling, reservations and automated telemetry.
+  sizingReviews: { type: [Schema.Types.Mixed], default: undefined },
   candidateEnvelope: { cpuCores: { type: Number, default: 0 }, ramBytes: { type: Number, default: 0 }, measuredThroughPlayers: { type: Number, default: 0 } },
   envelope: {
     cpuCores: { type: Number, default: 0, min: 0 },

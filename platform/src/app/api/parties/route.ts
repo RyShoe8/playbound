@@ -64,7 +64,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid visibility" }, { status: 400 });
     }
 
+    let machine;
+    if (body.machineJob != null) {
+      const { managementEnabled } = await import("@/lib/selfHosted/availability");
+      if (!managementEnabled()) return new Response(null, { status: 404 });
+      if (typeof gameSlug !== "string" || hostMode !== "public" || visibility !== "friends" ||
+          modSlugs || eventId || savedWorldId || body.subscriptionSlots || body.importedSlug)
+        return NextResponse.json({error:"Choose a friends party for this server."},{status:400});
+      const { partyServer } = await import("@/lib/selfHosted/registry");
+      machine = await partyServer(userId, gameSlug, body.machineJob, editionSlug);
+      if (!machine) return NextResponse.json({error:"Check server status and capacity again before starting a party."},{status:409});
+    }
     const result = await createParty({
+      machineServer: machine?.server,
       userId,
       importedSlug: typeof body.importedSlug === "string" ? body.importedSlug : null,
       name: typeof name === "string" ? name : null,
@@ -72,7 +84,7 @@ export async function POST(req: Request) {
       editionSlug: editionSlug || null,
       modSlugs: Array.isArray(modSlugs) ? modSlugs : [],
       visibility: (visibility as PartyVisibility) || "friends",
-      maxSize: typeof maxSize === "number" ? maxSize : undefined,
+      maxSize: machine ? Math.min(8, machine.limit) : typeof maxSize === "number" ? maxSize : undefined,
       eventId: eventId || null,
       password: typeof password === "string" ? password : null,
       wantVoice: wantVoice !== false,

@@ -530,13 +530,15 @@ function renderHostedControls() {
     : "";
   const logsHtml = isHostedTarget() && may("server:read_logs") && window.playbound?.workspaceRequest
     ? `<p class="guide-section">Server output</p><p class="note">Up to 200 captured lines. Credential-bearing lines are omitted.</p><button class="tab" id="hosted-refresh-logs" ${state.hostedLogsBusy ? "disabled" : ""}>${state.hostedLogsBusy ? "Loading…" : "Refresh output"}</button>${state.hostedLogs ? `<pre class="note" style="max-width:100%;max-height:16rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(state.hostedLogs.error || (state.hostedLogs.available ? state.hostedLogs.lines.join("\n") || "No complete output lines yet." : "No captured output is available for this server yet."))}</pre>` : ""}` : "";
-  return `${lifecycle ? `<p class="guide-section">Server</p>${lifecycle}<p class="note">Stop and Restart disconnect everyone. Saved worlds are kept.</p>` : ""}${playersHtml}${data.capabilities?.players && running ? `<button class="tab" id="hosted-refresh-players" ${state.hostedBusy ? "disabled" : ""}>Refresh players</button>` : ""}${consoleHtml}${logsHtml}`;
+  const tools=data.roomInfo?`<p class="note">${Number.isInteger(data.roomInfo.players)?data.roomInfo.players+" / ":"Up to "}${Number(data.roomInfo.limit)} players · ${running?(data.roomInfo.world?"Stop to change capacity, back up or restore your world.":"Stop to change capacity or restore settings."):"Settings apply on start."}</p>${["backup","restore"].filter(op=>may("server:"+op)).map(op=>`<button class="tab" data-hosted-action="${op}" ${state.hostedBusy?"disabled":""}>${(op==="backup"?"Back up ":"Restore ")+(data.roomInfo.world?"world":"settings")}</button>`).join("")}`:"";
+  const members=may("server:kick")?(data.roomInfo?.roster||[]).map(p=>`<div class="row"><span>${escapeHtml(p.name)}</span><button class="tab" data-hosted-action="kick" data-member="${escapeHtml(p.id)}" ${state.hostedBusy?"disabled":""}>Kick</button></div>`).join(""):"";
+  return `${members}${tools}${lifecycle ? `<p class="guide-section">Server</p>${lifecycle}<p class="note">Stop and Restart disconnect everyone. Saved worlds are kept.</p>` : ""}${playersHtml}${data.capabilities?.players && running ? `<button class="tab" id="hosted-refresh-players" ${state.hostedBusy ? "disabled" : ""}>Refresh players</button>` : ""}${consoleHtml}${logsHtml}`;
 }
 
 function wireHostedControls() {
   if (!isHostedTarget() && !isControllableParty()) return;
   root.querySelectorAll("[data-hosted-action]").forEach((button) => {
-    button.addEventListener("click", () => void runHostedAction(button.dataset.hostedAction));
+    button.addEventListener("click", () => void runHostedAction(button.dataset.hostedAction,button.dataset.member));
   });
   root.querySelector("#hosted-console-command")?.addEventListener("input", (event) => {
     state.hostedConsoleDraft = event.target.value;
@@ -600,24 +602,31 @@ async function moderateHostedPlayer(action, playerId) {
   finally { state.hostedBusy = false; render(); }
 }
 
-async function runHostedAction(action) {
+async function runHostedAction(action,player) {
   if (!isHostedTarget() || state.hostedBusy || !window.playbound?.hostedServerAction) return;
   if (!state.data?.permissions?.includes(`server:${action}`)) return;
-  if (action !== "start" && !window.confirm(`${action === "stop" ? "Stop" : "Restart"} this server? Everyone connected will be disconnected. Saved worlds are kept.`)) return;
+  const settingsAction=action==="backup"||action==="restore";
+  if(settingsAction&&!window.confirm(state.data.roomInfo?.world?(action==="backup"?"Replace the local world snapshot?":"Replace the current game save with the saved snapshot?"):action==="backup"?"Replace the backup of this server’s settings?":"Restore the saved server settings?"))return;
+  if(action==="kick"){
+    const member=state.data.roomInfo?.roster?.find(m=>m.id===player);
+    if(!member||!window.confirm("Remove "+member.name+" from the game?"))return;
+  }
+  if (action!=="kick"&&!settingsAction&&action !== "start" && !window.confirm(`${action === "stop" ? "Stop" : "Restart"} this server? Everyone connected will be disconnected. Saved worlds are kept.`)) return;
   state.hostedBusy = true;
   state.error = null;
   render();
   try {
-    const result = await window.playbound.hostedServerAction(state.partyId, action);
+    const result = await window.playbound.hostedServerAction(state.partyId, action,player);
     if (result?.error) state.error = result.error;
     else {
-      state.notice = action === "start" ? "Server is starting." : action === "stop" ? "Server stopped." : "Server is restarting.";
+      state.notice = action==="kick"?"Player removed.":settingsAction?(action==="backup"?"Backup saved.":"Backup restored."):action === "start" ? "Server is starting." : action === "stop" ? "Server stopped." : "Server is restarting.";
       // Keep this server selected after Stop. The general overlay context only
       // discovers running servers, so a full load would lose the Start action.
       const data = await window.playbound.getServerSettings(state.partyId);
       if (data?.error) state.error = data.error;
       else {
         state.data = data;
+        if(data.roomInfo)state.draft={...data.values};
         state.hostedPlayers = data.capabilities?.players && data.status?.status === "running" && window.playbound.getHostedServerPlayers
           ? await window.playbound.getHostedServerPlayers(state.partyId) : null;
       }

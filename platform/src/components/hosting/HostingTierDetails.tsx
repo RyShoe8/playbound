@@ -50,8 +50,9 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
     <header className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card p-7 sm:p-10">
       <div className="absolute -right-12 -top-12 size-64 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
       <div className="relative max-w-3xl space-y-4">
-        <p className="text-sm font-bold uppercase tracking-widest text-primary">PlayBound Dedicated {name}</p>
-        <h1 className="text-4xl font-extrabold sm:text-5xl">{name} game server hosting</h1>
+        <p className="text-sm font-bold uppercase tracking-widest text-primary">PlayBound Arena · {name}</p>
+        <h1 className="text-4xl font-extrabold sm:text-5xl">Your server, your games, your people.</h1>
+
         <p className="text-lg text-muted-foreground">Choose your games and switch between saved servers. Run one server per eight slots, rounded up. {tier.salesEnabled ? "" : "Sales are currently closed."}</p>
         <p className="text-sm font-semibold"><a href="#dedicated-games" className="hover:underline">{games.length} dedicated games · {options} server options</a> · <a href="#party-games" className="text-primary hover:underline">{marketing.partyGames.length} party games{marketing.boost.enabled && " with Party Boost"}</a></p>
       </div>
@@ -65,7 +66,7 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
       </div>
       <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
         <h2 id="plans" className="text-2xl font-bold">Plan and slots</h2>
-        <div className="mt-4"><BasicSlotPicker packages={packages} tier={tierKey} available={live && tier.salesEnabled && !!salesRegion} region={region} regionKey={salesRegion?.key || ""} /></div>
+        <div className="mt-4"><BasicSlotPicker regions={tier.regions.filter(r=>r.salesEnabled).map(({key,label})=>({key,label}))} packages={packages} tier={tierKey} available={live && tier.salesEnabled && !!salesRegion} region={region} regionKey={salesRegion?.key || ""} /></div>
         <p className="mt-3 text-sm">{tier.maxSavedServers} saved servers · {tier.backupRetention} backups per server · {tier.cancellationRetentionDays} days of retention after cancellation</p>
         <Link href="/hosting/servers" className="mt-5 inline-block text-sm font-semibold text-primary hover:underline">Manage my servers →</Link>
       </div>

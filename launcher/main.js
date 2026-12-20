@@ -1352,6 +1352,7 @@ async function handleSyncDeepLink() {
 
 function handleDeepLink(parsed) {
   if (!parsed) return;
+  if (parsed.action === "hosting") { showMainWindow({navigate:{view:"myServers",force:true}}); return; }
   if (parsed.action === "import-library") { showMainWindow({navigate:{view:"library", importLibrary:true, force:true}}); return; }
   if (parsed.action === "play" && parsed.slug?.startsWith("custom-") && !loadState()[parsed.slug]?.custom) {
     showMainWindow({navigate:{view:"library", importLibrary:true, force:true}});
@@ -13770,6 +13771,7 @@ ipcMain.handle("get-catalog", async (_event, opts = {}) => {
   return mapCatalogList();
 });
 ipcMain.handle("get-bootstrap-state", () => ({
+  localMachinePilot: !app.isPackaged && process.argv.includes('--playbound-local-host') && !process.env.PLAYBOUND_SMOKE_ROOT,
   catalog: mapCatalogList(),
   recent: listRecentlyPlayed(),
   account: buildBootstrapAccount(),
@@ -16939,6 +16941,8 @@ ipcMain.handle("overlay-local-context", async () => {
   return localOverlayContext(external);
 });
 
+const machineOverlay = require("./services/selfHosted/overlay").registerMachineOverlay({ipcMain,launcherJson,getApiBase,allow:event=>isTrustedIpcSender(event)&&event.sender===win?.webContents&&event.senderFrame===event.sender.mainFrame});
+const localHost = require("./services/selfHosted/control").registerLocalHost({app,ipcMain,launcherJson,getApiBase});
 async function overlayContext() {
   const { controls, guide } = localOverlayContext();
   const sync = await launcherJson("/api/party-sync?discoverable=0").catch(() => ({}));
@@ -16952,6 +16956,13 @@ async function overlayContext() {
   const running = [...activeLaunches.keys()];
   const forRunning = live.find((p) => running.includes(String(p.gameSlug)));
   const party = forRunning || (live.length === 1 ? live[0] : null);
+  if(localHost.enabled && forRunning?.gameSlug==="openarena" && forRunning.hostMode==="public"){
+    const selected=forRunning.publicServer || forRunning.hosted;
+    if(selected?.host && selected.host===process.env.PLAYBOUND_PILOT_GAME_IP && Number(selected.port)===27960){
+      const hosted=await overlayHostedServer();
+      if(hosted?.id===localHost.target)return {party:hosted,controls,guide};
+    }
+  }
   if (!party) return { party: null, reason: "several parties are open", controls, guide };
   return {
     party: {
@@ -16976,6 +16987,12 @@ async function overlayContext() {
 async function overlayHostedServer() {
   const running = [...activeLaunches.keys()];
   if (!running.length) return null;
+  const chosenMachine=machineOverlay.context(running, activeLaunches);
+  if(chosenMachine)return chosenMachine;
+  if(localHost.enabled && running.includes("openarena")){
+    const {server}=await localHost.request({op:"overview"});
+    if(server?.online)return {id:localHost.target,gameSlug:server.gameSlug,gameTitle:server.name,memberCount:server.players,hosted:true};
+  }
   const me = await launcherJson("/api/hosting/me").catch(() => null);
   const servers = [...(Array.isArray(me?.servers) ? me.servers : []), ...(Array.isArray(me?.shared) ? me.shared : [])];
   const match = servers.find((s) => s && s.online && running.includes(String(s.gameSlug)));
@@ -17075,6 +17092,8 @@ ipcMain.handle("set-overlay-shortcut", (_event, accelerator) => {
 ipcMain.handle("get-server-settings", async (_event, partyId) => {
   if (!partyId) return { error: "No party" };
   try {
+    if(String(partyId).startsWith("hosted:machine-"))return machineOverlay.request(partyId,"overlay");
+    if(partyId===localHost.target) return localHost.request({op:"overlay"});
     return await launcherJson(serverSettingsPath(partyId));
   } catch (err) {
     return { error: err.message };
@@ -17089,6 +17108,8 @@ ipcMain.handle("get-server-control-info", async (_event, slug) => {
 
 ipcMain.handle("get-server-maps", async (_event, target) => {
   if (!target) return { error: "No server selected" };
+  if(String(target).startsWith("hosted:machine-"))return machineOverlay.request(target,"maps");
+  if(target===localHost.target) return localHost.request({op:"maps"});
   try { return await launcherJson(serverMapsPath(target)); }
   catch (err) { return { error: err.message }; }
 });
@@ -17097,6 +17118,8 @@ ipcMain.handle("server-map-action", async (_event, target, action) => {
   if (!target) return { error: "No server selected" };
   if (!["change", "next", "rotation"].includes(action?.action)) return { error: "Invalid map action" };
   if (action.action === "rotation" && !String(target).startsWith("hosted:")) return { error: "Party map rotations are unavailable" };
+  if(String(target).startsWith("hosted:machine-"))return action.action==="change"?machineOverlay.request(target,"change",action.map):{error:"Choose a map"};
+  if(target===localHost.target) return action.action==="change" ? localHost.request({op:"change",map:action.map}) : {error:"Choose a map"};
   try { return await launcherJson(serverMapsPath(target), { method: "POST", body: action }); }
   catch (err) { return { error: err.message }; }
 });
@@ -17108,7 +17131,10 @@ ipcMain.handle("hosted-server-players", async (_event, target) => {
   catch (err) { return { error: err.message }; }
 });
 
-ipcMain.handle("hosted-server-action", async (_event, target, action) => {
+ipcMain.handle("hosted-server-action", async (_event, target, action, player) => {
+  if(String(target).startsWith("hosted:machine-")&&action==="kick")return machineOverlay.request(target,"kick",player);
+  if(String(target).startsWith("hosted:machine-") && ["start","stop","restart","backup","restore"].includes(action))return machineOverlay.request(target,action);
+  if(target===localHost.target && ["start","restart","stop"].includes(action)) return localHost.request({op:action});
   const path = hostedControlPath(target, "action");
   if (!path || !["start", "stop", "restart"].includes(action)) return { error: "Invalid server action" };
   try { return await launcherJson(path, { method: "POST", body: { action } }); }
@@ -17144,6 +17170,7 @@ ipcMain.handle("send-rvgl-lobby-input", async (_event, partyId, input) => {
 });
 
 ipcMain.handle("apply-server-settings", async (_event, partyId, settings) => {
+  if(String(partyId).startsWith("hosted:machine-"))return machineOverlay.request(partyId,"configure",settings?.limit);
   if (!partyId) return { error: "No party" };
   try {
     return await launcherJson(serverSettingsPath(partyId), {

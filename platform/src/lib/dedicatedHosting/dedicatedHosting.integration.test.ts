@@ -88,6 +88,7 @@ describe("PlayBound Dedicated Basic slot pool", () => {
     ]);
     await Edition.collection.insertMany([
       { gameSlug: "openra", slug: "combined-arms", name: "Combined Arms", status: "active", visibility: "public" },
+      { gameSlug: "openra", slug: "ra2", name: "Hidden", status: "active", visibility: "hidden" },
       { gameSlug: "openra", slug: "singleplayer-mod", name: "Singleplayer Mod", status: "active", visibility: "public" },
       { gameSlug: "deus-ex-goty-edition", slug: "playbound-hx-coop", name: "HX Co-op", status: "active", visibility: "public" },
     ]);
@@ -103,6 +104,8 @@ describe("PlayBound Dedicated Basic slot pool", () => {
     const keys = offered.map((game) => game.profileKey);
     expect(keys).toContain("openra:combined-arms");
     expect(keys).not.toContain("openra:singleplayer-mod");
+    const stale = {...withHx, games:[...withHx.games, {...withHx.games[0], profileKey:"openra:ra2", enabled:true, newServerCreationEnabled:true}]};
+    expect((await offeredGames(stale, "us-central", 4)).some(g => g.profileKey === "openra:ra2")).toBe(false);
     expect(keys).toContain("deus-ex-goty-edition:playbound-hx-coop");
     for (const slug of communityBlockedSlugs) expect(keys).toContain(`${slug}:base`);
     expect(keys).not.toContain("re-volt-rvgl:base");

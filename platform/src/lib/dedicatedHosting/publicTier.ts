@@ -10,7 +10,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { DEDICATED_ONLY_GAMES, getHostableGame } from "@/lib/gameHost/catalog";
 import { BASIC_DEFAULTS, getTier, type HostingTier, type HostingTierKey } from "./tier";
-import { isPendingDedicatedProfile } from "./pendingGames";
+import { rentalProfileAllowed } from "./pendingGames";
 
 export const HOSTING_TIER_TAG = "hosting-tier";
 
@@ -50,7 +50,7 @@ export type PublicHostingGame = { gameSlug: string; title: string; hasBase?: boo
 export function publicGames(tier: HostingTier): PublicHostingGame[] {
   const byGame = new Map<string, PublicHostingGame>();
   for (const g of tier.games || []) {
-    if (g.enabled === false || g.newServerCreationEnabled === false || isPendingDedicatedProfile(g.profileKey)) continue;
+    if (g.enabled === false || g.newServerCreationEnabled === false || !rentalProfileAllowed(g.profileKey)) continue;
     const [gameSlug, edition] = g.profileKey.split(":");
     const current = byGame.get(gameSlug) || {
       gameSlug,

@@ -26,9 +26,10 @@ async function stripeSession(path: string, fields?: Record<string, string>, idem
   return data;
 }
 
-export async function prepareBasicCheckout(input: { tier?: "basic"|"pro"|"extreme"; userId: string; regionKey: string; slots: number; checkoutKey: string; returnOrigin?: string }) {
+export async function prepareBasicCheckout(input: { tier?: "basic"|"pro"|"extreme"; userId: string; regionKey: string; slots: number; checkoutKey: string; expectedPriceCents?: number; returnOrigin?: string }) {
   await dbConnect();
   const tier = await getTier(input.tier ?? "basic");
+  if (tier.startsDisabled) throw Error("New starts are paused. Please check availability again later.");
   if (!tier.salesEnabled) throw new Error("Dedicated hosting checkout is not open");
   const blockers = basicSalesBlockers(tier, {
     secretKey: process.env.STRIPE_SECRET_KEY,
@@ -39,6 +40,7 @@ export async function prepareBasicCheckout(input: { tier?: "basic"|"pro"|"extrem
   if (!tier.regions.some((r) => r.key === input.regionKey && r.salesEnabled)) throw new Error("Region is not for sale");
   const pkg = tier.packages.find((p) => p.slots === input.slots && p.enabled);
   if (!pkg?.stripePriceId || !/^price_[a-zA-Z0-9_]+$/.test(pkg.stripePriceId)) throw new Error("Package price is not synced");
+  if(input.expectedPriceCents !== undefined && input.expectedPriceCents !== pkg.priceCents) throw Error("The price has changed. Refresh and review the new price before continuing.");
   if (await DedicatedSubscription.exists({ userId: input.userId, status: { $in: ["active", "past_due", "suspended"] } })) {
     throw new Error("This account already has Dedicated hosting");
   }

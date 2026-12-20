@@ -25,8 +25,8 @@ import { authorizeServer, recordActivity } from "./access";
 import { applyLiveState } from "./liveControl";
 import { validPark } from "./park";
 import { allowedSlotSizes, getTier, OPENRA_HOSTED_EDITIONS, slotCapEnforced, tierGame, type HostingTier } from "./tier";
-import { DEDICATED_ONLY_GAMES, getHostableGame } from "@/lib/gameHost/catalog";
-import { isPendingDedicatedProfile } from "./pendingGames";
+import { getHostableGame } from "@/lib/gameHost/catalog";
+import { isPendingDedicatedProfile, rentalProfileAllowed } from "./pendingGames";
 import { customerRuntimeAllocation } from "./runtimeAllocation";
 
 export type Fail = { error: string; status: 400 | 403 | 404 | 409 | 503 };
@@ -80,10 +80,12 @@ export async function sharedServers(userId: string) {
 export async function offeredGames(tier: HostingTier, regionKey: string, purchasedSlots: number) {
   const openraEditions = await Edition.find({ gameSlug: "openra", slug: { $in: [...OPENRA_HOSTED_EDITIONS] }, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } })
     .select("gameSlug slug name").lean();
+  const visibleEditions = new Set(openraEditions.map(e => "openra:" + e.slug));
   const games = [...tier.games, ...openraEditions.map((edition) => tierGame(tier, `openra:${edition.slug}`))
     .filter((game): game is NonNullable<typeof game> => Boolean(game))]
+    .filter(g => !g.profileKey.startsWith("openra:") || g.profileKey === "openra:base" || visibleEditions.has(g.profileKey))
     .filter((game, index, all) => all.findIndex((other) => other.profileKey === game.profileKey) === index)
-    .filter((g) => g.profileKey !== "re-volt-rvgl:base" && g.enabled && g.newServerCreationEnabled && !isPendingDedicatedProfile(g.profileKey) && (!g.supportedRegions.length || g.supportedRegions.includes(regionKey)));
+    .filter((g) => g.enabled && g.newServerCreationEnabled && rentalProfileAllowed(g.profileKey) && (!g.supportedRegions.length || g.supportedRegions.includes(regionKey)));
   const profiles = await CommunityServerProfile.find({ key: { $in: games.map((g) => g.profileKey) } })
     .select({ key: 1, gameSlug: 1, editionSlug: 1, recipeSlug: 1, blockedReason: 1, verification: 1 })
     .lean();
@@ -101,7 +103,7 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
     return {
       profileKey: g.profileKey,
       gameSlug: slug,
-      gameTitle: gameNames.get(slug) || getHostableGame(slug)?.title || DEDICATED_ONLY_GAMES[slug]?.title || slug.replace(/-/g, " "),
+      gameTitle: gameNames.get(slug) || getHostableGame(slug)?.title || slug.replace(/-/g, " "),
       editionTitle: editionNames.get(`${slug}:${profile?.editionSlug ?? edition}`) || (edition === "base" ? null : edition?.replace(/-/g, " ")),
       editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition),
       capEnforced: slotCapEnforced(profileRecipeSlug({ gameSlug: slug, editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition), recipeSlug: profile?.recipeSlug })),

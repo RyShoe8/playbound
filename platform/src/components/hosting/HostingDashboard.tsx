@@ -1,4 +1,7 @@
 "use client";
+import { ServerPlanner } from "./ServerPlanner";
+import type { PlannerData } from "@/lib/dedicatedHosting/plannerData";
+
 import { ParkPicker } from "./ParkPicker";
 import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 
@@ -41,6 +44,7 @@ type Me = {
     regionLabel: string;
     slotCapacity: number;
     allocatedSlots: number;
+    runningServers: number;
     status: string;
     source: "manual" | "stripe";
     cancelAtPeriodEnd?: boolean;
@@ -73,7 +77,8 @@ function statusOf(s: Server) {
   return { label: "Starting", tone: "text-amber-500" };
 }
 
-export function HostingDashboard() {
+export function HostingDashboard({planner}:{planner?:PlannerData}) {
+  const [preset,setPreset]=useState<{key:string;size:number}>();
   const [me, setMe] = useState<Me | null>(null);
   const [authError, setAuthError] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -160,7 +165,7 @@ export function HostingDashboard() {
         <p className="text-sm font-semibold tracking-wide text-primary uppercase">{sub.tierName}</p>
         <h1 className="text-2xl font-bold">My Servers</h1>
         <p className="text-sm text-muted-foreground">
-          {sub.regionLabel} · {sub.slotCapacity} slots · <strong>{sub.allocatedSlots} / {sub.slotCapacity}</strong> in use
+          {sub.regionLabel} · {sub.runningServers ?? 0} / {Math.ceil(Math.min(sub.slotCapacity,sub.scheduledChange?.targetSlots||sub.slotCapacity)/8)} servers running · <strong>{sub.allocatedSlots} / {sub.slotCapacity}</strong> in use
           {sub.status !== "active" ? ` · ${sub.status.replace("_", " ")}` : ""}
         </p>
         <div className="h-2 w-full max-w-md overflow-hidden rounded bg-secondary" aria-hidden>
@@ -242,19 +247,25 @@ export function HostingDashboard() {
         <Link href="/hosting#party-games" className="text-sm font-semibold text-primary">Browse all party games</Link>
       </details>
       {sharedSection}
-
-      <section className="rounded-xl border border-border bg-card p-5">
+      {planner && !creating && !atLimit && <details className="rounded-xl border border-border bg-card p-5">
+        <summary className="cursor-pointer font-semibold">Plan another server</summary>
+        <ServerPlanner data={planner} account={me} create={(key,size)=>{
+          setPreset({key,size});setCreating(true);
+          requestAnimationFrame(()=>document.getElementById("create-server")?.scrollIntoView({block:"start"}));
+        }}/>
+      </details>}
+      <section id="create-server" className="scroll-mt-20 rounded-xl border border-border bg-card p-5">
         {creating ? (
-          <CreateServer
+          <CreateServer preset={preset}
             games={me.games || []}
             free={free}
             capacity={sub.slotCapacity}
-            onCancel={() => setCreating(false)}
+            onCancel={() => {setPreset(undefined);setCreating(false)}}
             onCreate={(body, start) =>
               run("create", async () => {
                 const { server } = await api("/api/hosting/servers", { method: "POST", body: JSON.stringify(body) });
                 if (start) await api(`/api/hosting/servers/${server.id}/action`, { method: "POST", body: JSON.stringify({ action: "start" }) });
-                setCreating(false);
+                setPreset(undefined);setCreating(false);
               }, start ? "Server created and starting." : "Server saved.")
             }
           />
@@ -345,24 +356,25 @@ function ServerRow({
 }
 
 function CreateServer({
-  games,
+  preset, games,
   free,
   capacity,
   onCancel,
   onCreate,
 }: {
+  preset?: {key:string;size:number};
   games: Game[];
   free: number;
   capacity: number;
   onCancel: () => void;
   onCreate: (body: Record<string, unknown>, start: boolean) => void;
 }) {
-  const [profileKey, setProfileKey] = useState(games[0]?.profileKey || "");
+  const [profileKey, setProfileKey] = useState(preset?.key || games[0]?.profileKey || "");
   const game = games.find((g) => g.profileKey === profileKey);
   const gameGroups = [...new Map(games.map((g) => [g.gameSlug, g.gameTitle])).entries()];
   const editionsForGame = games.filter((g) => g.gameSlug === game?.gameSlug);
   const sizes = (game?.sizes || []).filter((n) => n >= 2 && n <= capacity);
-  const [slots, setSlots] = useState<number>(sizes[0] || 2);
+  const [slots, setSlots] = useState<number>(preset?.size || sizes[0] || 2);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState("public");

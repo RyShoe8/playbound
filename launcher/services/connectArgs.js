@@ -94,6 +94,8 @@ const CLIENT_CONNECT_ARGS = {
   hypersomnia: ["--connect", "{host}:{port}"],
   // SRB2Kart's -connect parameter takes host:port as the next argument.
   "sonic-robo-blast-2-kart": ["-connect", "{host}:{port}"],
+  openrct2: ["join", "{host}", "--port", "{port}"],
+  "tf2-classified": ["+connect", "{host}:{port}"],
   teeworlds: ['"connect {host}:{port}"'],
   ddnet: ['"connect {host}:{port}"'],
   /*
@@ -124,6 +126,7 @@ const CLIENT_CONNECT_ARGS = {
   freeciv: ["--autoconnect", "--server", "{host}", "--port", "{port}"],
   bzflag: ["{host}:{port}"],
   // Quake-lineage engines all inherit the same console command.
+  "red-eclipse": ["redeclipse://{host}:{port}"],
   xonotic: ["+connect", "{host}:{port}"],
   "star-wars-jedi-knight-ii": ["+connect", "{host}:{port}"],
   openarena: ["+connect", "{host}:{port}"],
@@ -325,6 +328,12 @@ const DEFAULT_GAME_PORTS = {
   "star-wars-jedi-knight-ii": 28070,
   openarena: 27960,
   "wolfenstein-enemy-territory": 27960,
+  flightgear: 5000,
+  factorio: 34197,
+  terraria: 7777,
+  ysoccer: 24500,
+  "battle-for-wesnoth": 15000,
+  "red-eclipse": 28801,
   xonotic: 26000,
   freeciv: 5556,
   srb2: 5029,
@@ -336,6 +345,9 @@ const DEFAULT_GAME_PORTS = {
   openra: 1234,
   openhv: 1255,
   hypersomnia: 8412,
+  openrct2: 11753,
+  "tf2-classified": 27015,
+  ddnet: 8303,
   teeworlds: 8303,
   "sonic-robo-blast-2-kart": 5029,
   bombsquad: 43210,
@@ -390,9 +402,17 @@ const DEFAULT_GAME_PROTOCOLS = {
   bombsquad: "udp",
   "star-wars-jedi-knight-ii": "udp",
   openarena: "udp",
+  luanti: "udp",
+  flightgear: "udp",
+  factorio: "udp",
+  "red-eclipse": "udp",
   xonotic: "udp",
   "wolfenstein-enemy-territory": "udp",
   hypersomnia: "udp",
+  ddnet: "udp",
+  "tf2-classified": "udp",
+  "alien-swarm-reactive-drop": "udp",
+  openrct2: "tcp",
   teeworlds: "udp",
   assaultcube: "udp",
 };
@@ -409,6 +429,9 @@ function defaultGameProtocol(slug) {
 /** Templates for a slug, or null when the client cannot join from the CLI. */
 function clientConnectArgs(slug, editionSlug) {
   if (slug === "quake-ii-enhanced" && editionSlug === "original") return ["+connect", "{host}:{port}"];
+  if (slug === "rollercoaster-tycoon" && editionSlug === "openrct2") return CLIENT_CONNECT_ARGS.openrct2;
+  if (slug === "teeworlds" && editionSlug === "ddnet") return CLIENT_CONNECT_ARGS.ddnet;
+  if (slug === "team-fortress-2" && editionSlug === "tf2-classified") return CLIENT_CONNECT_ARGS["tf2-classified"];
   const key = String(slug || "");
   if (!Object.prototype.hasOwnProperty.call(CLIENT_CONNECT_ARGS, key)) return undefined;
   return CLIENT_CONNECT_ARGS[key];
