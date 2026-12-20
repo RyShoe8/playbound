@@ -5,7 +5,8 @@ import { topics, kinds } from "@/lib/publicFacts/evidence";
 import { guideHref, guidePublished } from "@/lib/publicFacts/guides";
 import { gameAccessTiers } from "@/lib/access/tiers";
 import { listPublicEditionsForGame } from "@/lib/editions";
-import { comparison, factsEnabled, technicalFacts } from "@/lib/publicFacts";
+import { gameOptions } from "@/lib/publicFacts/readiness";
+import { factsEnabled, technicalFacts } from "@/lib/publicFacts";
 import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { getGame } from "@/lib/catalog";
 import { getDeveloper } from "@/lib/developers";
@@ -67,7 +68,7 @@ export async function GET(
   if (tier?.tier === "VALUE") out.push("- Access: Requires ownership or purchase. Check the game page for options.");
   out.push(`- Genres: ${game.genres.join(", ")}`);
   out.push(`- Released: ${game.releaseYear}`);
-  out.push(`- Download size: ${sizeLabel(game.sizeMB)}`);
+  if (game.sizeMB > 0) out.push(`- Download size: ${sizeLabel(game.sizeMB)}`);
   out.push(`- Platforms: ${game.platforms.join(", ")}`);
   if (game.steamDeck) out.push("- Steam Deck: Compatible");
   if (developer) out.push(`- Developer: ${developer.name} (${developer.website})`);
@@ -91,6 +92,11 @@ export async function GET(
     }
   }
   if (enabled) {
+    const { rows, matrix, ownership } = gameOptions(game, editions);
+    if (ownership) out.push(ownership, "");
+    for (const [key, value] of rows) {
+      if (key !== "Listed platforms" && key !== "Listed download") out.push(`- ${key}: ${value}`);
+    }
     const hardware = hardwareFacts({game});
     if (hardware.length) out.push("## Hardware requirements and sources", "", ...hardware.map(([k,v]) => "- " + k + ": " + v), "");
     const online = multiplayerFacts({game});
@@ -104,7 +110,6 @@ export async function GET(
       }
       out.push("See the layouts at " + SITE_URL + guideHref(game, "controls"), "");
     }
-    const matrix = comparison(game, editions);
     if (matrix) {
       out.push("## Edition differences", "");
       matrix.choices.forEach((choice, index) => {

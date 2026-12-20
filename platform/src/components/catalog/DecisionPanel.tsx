@@ -1,4 +1,4 @@
-import { hardwareFacts, multiplayerFacts } from "@/lib/publicFacts/details";
+import { hardwareFacts } from "@/lib/publicFacts/details";
 import type { Subject } from "@/lib/publicFacts/context";
 import { guideHref } from "@/lib/publicFacts/guides";
 import Link from "next/link";
@@ -7,13 +7,10 @@ import type { ReactNode } from "react";
 import type { Edition } from "@/lib/editionTypes";
 import type { Game } from "@/lib/data/types";
 import type { CatalogModPublic } from "@/lib/mods";
-import { isBaseGameRequirement } from "@/lib/access/resolver";
-import { needsPcDisc } from "@/lib/access/discOnly";
-import { hasControls } from "@/lib/controls/types";
 import { editionPagePath } from "@/lib/editionRedirects";
 import { isBrowserGame } from "@/lib/gameLaunch";
-import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
-import { comparison, editionFacts, editionForMod, modFacts, technicalFacts } from "@/lib/publicFacts";
+import { gameOptions, editionOptions, modOptions } from "@/lib/publicFacts/readiness";
+import { editionForMod, technicalFacts } from "@/lib/publicFacts";
 import { EditionComparison } from "./EditionComparison";
 import { FactInteractions } from "./FactInteractions";
 
@@ -72,23 +69,19 @@ function Setup({ game, edition }: { game: Game; edition?: Edition }) {
 }
 
 export function GameDecision({ game, editions }: { game: Game; editions: Edition[] }) {
-  const matrix = comparison(game, editions);
-  const disc = needsPcDisc(game.slug);
-  const ownership = disc ? "The original PC disc is required for the base game." :
-    isBaseGameRequirement(game.access) ? "You need your own copy of the base game or its original files." : null;
-  const controls = hasControls(game.controls) || (game.controls?.unlistedControllerSource && game.controls.notes?.trim());
-  const online = Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug);
+  const { ready, rows, matrix, audience, ownership, controls, online } = gameOptions(game, editions);
+  if (!ready) return null;
   const browser = isBrowserGame(game);
-  const tech = technicalFacts(game);
-  if (!hardwareFacts({ game }).length && !ownership && !matrix && !controls && !online && !tech.saves.length && !tech.setup.length) return null;
   return <FactInteractions gameSlug={game.slug} surface="game">
     <section id="play-options" className={panel}>
       <div className="space-y-3 p-5">
         <h2 className={heading + " flex items-center gap-2"}><Settings2 aria-hidden className="size-5 shrink-0 text-primary" />Playing {game.title}</h2>
-        {online && <p className={muted}>{multiplayerFacts({ game })}</p>}
+        {rows.length > 0 && <dl className="divide-y divide-border">{rows.map(([label, value]) => <Fact key={label} label={label}>{value}</Fact>)}</dl>}
+        {online && <p className={muted}>{online}</p>}
         {ownership && <p className="text-sm font-medium">{ownership}</p>}
         <div className="flex flex-wrap gap-2">
           <Link data-fact="install" className={link} href={guideHref(game, "install")}>{browser ? "How to play" : "Installation steps"}</Link>
+          {audience && <a data-fact="audience" className={link} href="#player-fit">Who it’s for</a>}
           {controls && <Link data-fact="controls" className={link} href={guideHref(game, "controls")}>Controls</Link>}
           {game.systemRequirements?.min && <a data-fact="requirements" className={link} href="#system-requirements">System requirements</a>}
           {online && <Link data-fact="multiplayer" className={link} href={`/play-with-friends/${game.slug}`}>Play with friends</Link>}
@@ -106,8 +99,8 @@ export function GameDecision({ game, editions }: { game: Game; editions: Edition
 }
 
 export function EditionDecision({ game, edition, siblings }: { game: Game; edition: Edition; siblings: Edition[] }) {
-  const { facts } = editionFacts(game, edition);
-  const compare = comparison(game, [edition, ...siblings]);
+  const { ready, rows, facts, compare, reference } = editionOptions(game, edition, siblings);
+  if (!ready) return null;
   const original = compare?.choices.slice(1).find(c => c.href === "/games/" + game.slug);
   const differences = original ? ["Base files", "Version", "Platforms", "Controller support", "Languages"]
     .filter(key => facts[key] && original.facts[key] && facts[key] !== original.facts[key]) : [];
@@ -116,8 +109,7 @@ export function EditionDecision({ game, edition, siblings }: { game: Game; editi
       <div className="px-5 pt-5">
         <h2 className={heading}>Before you play {edition.name}</h2>
         <dl className="mt-2 divide-y divide-border">
-          {["Best for", "Less suited to", "Base files", "Installation", "Platforms"].map(label =>
-            facts[label] && <Fact key={label} label={label}>{facts[label]}</Fact>)}
+          {rows.map(([label, value]) => <Fact key={label} label={label}>{value}</Fact>)}
         </dl>
       </div>
       {original && differences.length > 0 && <details id="original-differences" className="border-t border-border px-5">
@@ -130,6 +122,7 @@ export function EditionDecision({ game, edition, siblings }: { game: Game; editi
       <Hardware game={game} edition={edition} />
       <Setup game={game} edition={edition} />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3">
+        {reference && <a href={reference.href} className={link} data-fact="documentation">{reference.label}<ArrowUpRight aria-hidden className="size-4" /></a>}
         {compare && <Link data-fact="compare" className={link} href={`/games/${game.slug}#edition-comparison`}><Layers className="size-4" aria-hidden /> Compare editions</Link>}
         <Evidence />
       </div>
@@ -139,6 +132,8 @@ export function EditionDecision({ game, edition, siblings }: { game: Game; editi
 
 export function ModDecision({ mod, game, editions }: { mod: CatalogModPublic; game: Game; editions: Edition[] }) {
   const edition = editionForMod(mod, game, editions);
+  const { ready, rows } = modOptions(mod, game, edition);
+  if (!ready) return null;
   return <FactInteractions gameSlug={game.slug} surface="mod" entitySlug={mod.slug}>
     <section id="mod-requirements" className={panel + " p-5"}>
       <h2 className={heading}>What do I need for {mod.title}?</h2>
@@ -147,7 +142,7 @@ export function ModDecision({ mod, game, editions }: { mod: CatalogModPublic; ga
         {mod.editionSlug && <Fact label="Required edition">{edition ?
           <Link data-fact="edition" className="font-semibold text-primary hover:underline" href={editionPagePath(game.slug, edition)}>{edition.name}</Link> :
           "This listing targets a specific edition. Check with the author before installing."}</Fact>}
-        {modFacts(mod).map(([label, value]) => <Fact key={label} label={label}>{value}</Fact>)}
+        {rows.map(([label, value]) => <Fact key={label} label={label}>{value}</Fact>)}
       </dl>
       <Hardware game={game} edition={edition} mod={mod} />
       <Evidence />

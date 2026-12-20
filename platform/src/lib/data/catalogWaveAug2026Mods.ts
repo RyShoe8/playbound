@@ -193,6 +193,7 @@ export const catalogWaveAug2026Mods: ModSeed[] = [
       "Era of Magic (EoMa) is a user-made Wesnoth era: extra factions with their own unit trees and portraits, including Runemasters (runic dwarves and steam machines), Barbarians (goblin/orc/cyclops/troll tribes), the Dark Blood Alliance, and the anti-magic Destroyers. Source lives on GitHub; the playable add-on is the version-matched build from Wesnoth's add-on server, same reason Invasion from the Unknown is not a github-zip.",
     changes:
       "Adds a full alternate era with new factions, unit lines, and artwork for multiplayer and era-compatible campaigns. It does not replace the default era unless you select it in game setup.",
+    compatibility: "Use Wesnoth’s Add-ons manager (Main Menu → Add-ons → Connect) to find a build for your game version. The GitHub source archive is not an installable add-on.",
     installHint: WESNOTH_INSTALL_HINT,
     faq: [
       {

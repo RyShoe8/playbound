@@ -91,6 +91,7 @@ export const verifiedModsWave: ModSeed[] = [
       "Iris Morelle's campaign is one of the oldest continuously maintained Wesnoth add-ons, and its README currently targets Wesnoth 1.18 and 1.20 — matching the 1.18.x build PlayBound installs.",
     changes:
       "Adds a full multi-chapter campaign with custom unit lines, original portraits and terrain art, and a bespoke soundtrack.",
+    compatibility: "Use Wesnoth’s Add-ons manager (Main Menu → Add-ons → Connect) to find a build for your game version. The GitHub source archive is not an installable add-on.",
     installHint: WESNOTH_INSTALL_HINT,
   }),
   ghMod({
@@ -113,6 +114,7 @@ export const verifiedModsWave: ModSeed[] = [
       "Picks up directly from Invasion from the Unknown and runs across three episodes. Still actively developed, with its README targeting Wesnoth 1.18 and 1.20.",
     changes:
       "Adds a three-episode sequel campaign with new factions, unit lines and characters built on the shared Naia library.",
+    compatibility: "Use Wesnoth’s Add-ons manager (Main Menu → Add-ons → Connect) to find a build for your game version. The GitHub source archive is not an installable add-on.",
     installHint: WESNOTH_INSTALL_HINT,
   }),
   ghMod({
@@ -135,6 +137,7 @@ export const verifiedModsWave: ModSeed[] = [
       "Two hundred scenarios split into two parts of five chapters each, layering item drops, equipment socketing and per-character skill trees over Wesnoth's tactics. Still receiving commits.",
     changes:
       "Adds a 200-scenario campaign plus RPG systems: loot drops, socketed equipment, character skill trees and extra advancement paths.",
+    compatibility: "Use Wesnoth’s Add-ons manager (Main Menu → Add-ons → Connect) to find a build for your game version. The GitHub source archive is not an installable add-on.",
     installHint: WESNOTH_INSTALL_HINT,
   }),
 ];

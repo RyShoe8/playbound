@@ -1,5 +1,6 @@
 import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
 import { listPublicEditionsForGame } from "@/lib/editions";
+import { modOptions } from "@/lib/publicFacts/readiness";
 import { editionForMod, factsEnabled } from "@/lib/publicFacts";
 import { ModDecision } from "@/components/catalog/DecisionPanel";
 import Link from "next/link";
@@ -126,7 +127,7 @@ export default async function ModPage({
 
   const session = await getServerSession(authOptions);
   const baseGame = await getGame(mod.baseGameSlug, { includeTesting });
-  const showFacts = factsEnabled(mod.baseGameSlug) && Boolean(baseGame);
+  const showFacts = factsEnabled(mod.baseGameSlug) && Boolean(baseGame) && modOptions(mod).ready;
   const editions = showFacts && baseGame && mod.editionSlug ? await listPublicEditionsForGame(baseGame) : [];
   const requiredEdition = showFacts && baseGame ? editionForMod(mod, baseGame, editions) : undefined;
   const canOneClickBase = baseGame ? isLauncherInstallable(baseGame) : false;

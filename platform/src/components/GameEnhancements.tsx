@@ -1,3 +1,4 @@
+import { gameOptions, editionOptions } from "@/lib/publicFacts/readiness";
 import { factsEnabled } from "@/lib/publicFacts";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
@@ -67,7 +68,8 @@ function qualifier(e: GameEnhancement): string | null {
 export async function GameEnhancementChips({ game, editions = [], edition, href = "#playbound-enhancements" }: { game: Game; editions?: Edition[]; edition?: Edition; href?: string }) {
   const list = await loadGameEnhancements(game, editions, edition);
   if (!list.length) return null;
-  const visible = factsEnabled(game.slug) ? list.slice(0, 4) : list;
+  const compact = factsEnabled(game.slug) && (edition ? editionOptions(game, edition, editions) : gameOptions(game, editions)).ready;
+  const visible = compact ? list.slice(0, 4) : list;
   return (
     <a
       href={href}

@@ -29,7 +29,7 @@ export async function DiscoveryReport() {
     <p className="text-sm text-muted-foreground">Top 500 event groups since {since.toISOString().slice(0,10)} UTC. Includes events with a game slug and a non-bot flag. Counts can include repeat visits. Current rollout settings can differ from earlier assignments. These events cannot establish a successful install journey or an AI citation.</p>
     {!rows.length ? <p>No matching events.</p> : <div className="max-h-96 overflow-auto">
       <table className="w-full text-left text-sm"><thead className="sticky top-0 bg-card"><tr>
-        {["Game", "Panels now", "Event", "Surface", "Section", "Events"].map(title => <th key={title} className="p-2">{title}</th>)}
+        {["Game", "Family eligible", "Event", "Surface", "Section", "Events"].map(title => <th key={title} className="p-2">{title}</th>)}
       </tr></thead><tbody>{rows.map(({ _id: id, count }, i) => <tr key={i} className="border-b border-border">
         <td>{label(id.game)}</td><td>{typeof id.game === "string" && factsEnabled(id.game) ? "On" : "Off"}</td>
         <td>{id.event}</td><td>{label(id.surface)}</td><td>{label(id.section)}</td><td>{count.toLocaleString()}</td>

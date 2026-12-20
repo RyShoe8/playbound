@@ -8,14 +8,16 @@ Set these server variables at build and runtime. Rebuild and invalidate catalog 
 
 | Variable | Example | Default |
 | --- | --- | --- |
-| PLAYBOUND_FACT_GAMES | openra,xonotic | All in development, none in other environments. Empty disables panels. A literal * selects all. |
+| PLAYBOUND_FACT_GAMES | openra,xonotic | Unset enables automatic display everywhere. Empty disables panels. A literal * allows all families. An explicit list restricts eligibility to its members. |
 | PLAYBOUND_GROUP_NAV | off | Group secondary tabs on enabled games. Set off to restore the original navigation. |
 | PLAYBOUND_ANSWER_GAMES | openra,xonotic | Inherits PLAYBOUND_FACT_GAMES. Pin this separately to preserve reviewed guides during a panel rollback. |
 | NEXT_PUBLIC_CATALOG_ASSIGNMENT | pilot-v1 | unassigned. Public build-time value for detail events. |
 | PLAYBOUND_APPROVED_METRICS | JSON array of approved summaries | Empty. Never include raw events or the internal report. |
 | PLAYBOUND_REVIEWED_GUIDES | openra/install,xonotic/controls | No standalone guides. Only exact game/topic pairs count. |
 
-Examples illustrate syntax and do not certify a title. Assign the entire game family together. Panels, smaller hero chip rows, interaction tracking and extra Markdown facts use the family setting. Accuracy corrections to check labels, metadata, schema and installation copy apply globally. The support methodology lives at /standards#catalog-evidence.
+Examples illustrate syntax and do not certify a title. The family setting allows a page to display useful data. It does not force empty sections. Each page uses its own public data on render, including after normal catalog cache refresh. Game panels need an actionable comparison, ownership rule, controls, multiplayer or technical information, or two useful details such as platform and download size. Edition panels require differences, technical information, or at least two useful details including documentation. A mod must have a specific requirement, source status, package size or other concrete detail. Generic compatibility disclaimers alone do not qualify. Sections disappear when their supporting data disappears. Approval, expiry and build checks still apply to reviewed answers. Standalone guide promotion, measurement releases and version tracking retain separate controls.
+
+Assign the entire game family together. Panels, smaller hero chip rows, interaction tracking and extra Markdown facts use the family setting. Accuracy corrections to check labels, metadata, schema and installation copy apply globally. The support methodology lives at /standards#catalog-evidence.
 
 Guide selection is a publication decision. Inspect the live instructions, official source, access terms, affected release and operating systems before adding an entry. Keep a review record with reviewer, URL, version, date and next check. Remove approval when the source or instructions materially change. Controls need a supported scheme with at least four bindings and verification or a source. Installation needs three distinct steps and no failed source check, physical-disc restriction or browser-only route. These minimums cannot replace editorial review.
 
@@ -27,6 +29,9 @@ Run from platform after npm ci.
 
     node_modules/.bin/tsx scripts/audit-public-facts.ts --fixtures
     node_modules/.bin/tsx scripts/audit-public-facts.ts --database
+    node_modules/.bin/tsx scripts/audit-public-facts.ts --snapshot
+
+The fixture report includes offline development records, including draft and testing parents, and deduplicates slugs. Use the snapshot command for a separate historical estimate using the archived editorial baseline, playbound-features and cloud-completion public projections. The snapshot contains no mod inventory. A panel.ready flag describes available data, independent of publication, approval and family settings. Unmatched children are reported separately. Never import these reports into the catalog.
 
 Use the second command with an existing read-only MONGODB_URI for the intended database. It reads three collections and emits counts, public routes, source hosts, release and platform information, without printing recipes, local paths, source notes, credentials or player data. It deliberately excludes seed merges and generated Official rows. Data is raw, so a missing edition link calls for investigation against the normalized page. Never use the offline report to make live coverage claims. A zero save-path count can mean that only dynamic or legacy locations exist.
 

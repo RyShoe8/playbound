@@ -7,8 +7,8 @@ import { modSourceUnavailable } from "@/lib/modSourceReview";
 
 /** Roll out entire families together. No cookies, random assignment or crawler exceptions. */
 export function factsEnabled(slug: string, setting = process.env.PLAYBOUND_FACT_GAMES) {
-  const scope = setting ?? (process.env.NODE_ENV === "development" ? "*" : "");
-  return scope === "*" || scope.split(",").some((key) => key.trim() === slug);
+  const scope = setting?.trim() ?? "*";
+  return scope === "*" || !!slug && scope.split(",").some((key) => key.trim() === slug);
 }
 
 export function publicEditions(game: Game, editions: Edition[]) {
@@ -191,7 +191,7 @@ export function modFacts(mod: CatalogModPublic, now = Date.now()) {
   const held = modSourceUnavailable(mod);
   const checked = held ? undefined : checkedDate(mod.versionCheckStatus, mod.lastVersionCheckAt, now);
   const fields = {
-    "Compatibility": mod.compatibility || "Version compatibility has not been confirmed.",
+    "Compatibility": mod.compatibility?.trim() || "Version compatibility has not been confirmed.",
     "Listed platforms": mod.platforms?.join(", "),
     "Detected release": checked ? mod.detectedVersion : undefined,
     "Source check": held ? "Under review" : mod.versionCheckStatus === "broken" ? "Last check failed" : checked,

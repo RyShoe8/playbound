@@ -5,7 +5,7 @@ const path = z.string().regex(/^\/(?!\/)[a-zA-Z0-9_/?=.-]+$/);
 const slug = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,149}$/);
 const page = z.object({ url: path });
 const auditSchema = z.object({
-  source: z.enum(["database","fixtures"]),
+  source: z.enum(["database","fixtures","snapshot"]),
   redirects: z.array(z.object({ from: path, target: path })),
   rows: z.array(page.extend({
     game: slug, aliases: z.array(path), guides: z.array(path), editionPages: z.array(page),

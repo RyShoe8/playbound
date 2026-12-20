@@ -4,6 +4,7 @@ import { ObservedActivity } from "@/components/catalog/ObservedActivity";
 import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
 import { guideHref, guidePublished } from "@/lib/publicFacts/guides";
+import { gameOptions } from "@/lib/publicFacts/readiness";
 import { factsEnabled, technicalFacts } from "@/lib/publicFacts";
 import { GameDecision } from "@/components/catalog/DecisionPanel";
 import {needsPcDisc} from "@/lib/access/discOnly";
@@ -234,7 +235,7 @@ export async function GamePageFrame({
   const activeOffer = gameOffers.find((o) => o.isActive) || null;
   const historicalOffers = gameOffers.filter((o) => !o.isActive);
 
-  const panels = factsEnabled(game.slug);
+  const panels = factsEnabled(game.slug) && gameOptions(game, editions).ready;
   const grouped = panels && process.env.PLAYBOUND_GROUP_NAV !== "off";
   const root = "/games/" + game.slug;
   const setup = grouped ? technicalFacts(game) : undefined;
@@ -474,6 +475,7 @@ export async function GamePageFrame({
       <div className="px-4 py-8 sm:px-6 lg:px-8">
         {tab === "overview" && (
           <OverviewTab
+            panels={panels}
             game={game}
             developer={developer}
             editions={editions}
@@ -595,6 +597,7 @@ export default function GamePage(props: GamePageProps) {
 /* ────────────────────────── Tabs ────────────────────────── */
 
 async function OverviewTab({
+  panels,
   game,
   developer,
   editions,
@@ -602,6 +605,7 @@ async function OverviewTab({
 }: {
   game: Game;
   developer: Developer | undefined;
+  panels: boolean;
   editions: Edition[];
   includeTesting: boolean;
 }) {
@@ -645,9 +649,9 @@ async function OverviewTab({
     <div className="new-game-overview grid gap-10 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0 space-y-10">
         <ReviewedAnswers game={game} editions={editions} />
-        {factsEnabled(game.slug) && <GameDecision game={game} editions={editions} />}
+        {panels && <GameDecision game={game} editions={editions} />}
         <ObservedActivity slug={game.slug} />
-        {factsEnabled(game.slug) && <Suspense fallback={null}><GameHeroRatings slug={game.slug} /></Suspense>}
+        {panels && <Suspense fallback={null}><GameHeroRatings slug={game.slug} /></Suspense>}
         {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
 
         <GameCommerceSection game={game} affiliates={affiliates} />
@@ -733,7 +737,7 @@ async function OverviewTab({
         )}
 
         {(game.bestFor?.length || game.notFor?.length) && (
-          <section>
+          <section id="player-fit" className="scroll-mt-24">
             <h2 className="text-lg font-bold">Who it&apos;s for</h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               {game.bestFor?.length ? (

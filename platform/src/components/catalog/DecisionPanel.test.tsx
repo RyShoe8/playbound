@@ -1,9 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import type { CatalogModPublic } from "@/lib/mods";
 import { checkedDate, comparison, editionForMod, factsEnabled, modFacts, platformFacts, technicalFacts } from "@/lib/publicFacts";
+import { gameOptions, editionOptions, modOptions } from "@/lib/publicFacts/readiness";
 import { GameDecision, EditionDecision, ModDecision } from "./DecisionPanel";
 import { InstallHealthNotice } from "../InstallHealthNotice";
 
@@ -20,6 +21,43 @@ const base = { ...edition, virtual: true, name: "Official", slug: "official", ty
 const mod = { title: "Map pack", slug: "maps", baseGameSlug: game.slug, editionSlug: "community" } as CatalogModPublic;
 
 describe("public catalog facts", () => {
+  it("automatically shows useful facts in production and withdraws sparse panels", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("PLAYBOUND_FACT_GAMES", undefined);
+    try {
+      expect(factsEnabled(game.slug)).toBe(true);
+      const sparse = { slug: game.slug, title: game.title, platforms: ["Windows"] } as Game;
+      expect(renderToStaticMarkup(<GameDecision game={sparse} editions={[]} />)).toBe("");
+      expect(gameOptions({ ...sparse, sizeMB: 30 }, []).ready).toBe(true);
+      expect(gameOptions({ ...sparse, sizeMB: 0 }, []).ready).toBe(false);
+      expect(gameOptions(game, []).ready).toBe(true);
+      expect(editionOptions(sparse, { ...edition, installConfig: {}, installMethod: undefined } as unknown as Edition, []).ready).toBe(false);
+      expect(editionOptions(sparse, edition, []).ready).toBe(true);
+      vi.stubEnv("PLAYBOUND_FACT_GAMES", "");
+      expect(factsEnabled(game.slug)).toBe(false);
+    } finally { vi.unstubAllEnvs(); }
+  });
+
+  it("withholds placeholder-only mods and distinguishes listed platforms from tested support", () => {
+    const sparse = { ...mod, editionSlug: null, downloadKind: "external" as const, sizeMB: 0 };
+    expect(modOptions(sparse).ready).toBe(false);
+    expect(modOptions({ ...sparse, compatibility: "Unknown" }).ready).toBe(false);
+    expect(modOptions({ ...sparse, compatibility: "Requires the original files" }).ready).toBe(true);
+    const scoped = { ...mod, platforms: ["Linux" as const] };
+    expect(modOptions(scoped, game).rows.flat()).not.toContain("Platforms listed for both");
+    const result = modOptions(scoped, game, { ...edition, platforms: ["Windows"] });
+    expect(JSON.stringify(result)).toContain("No shared platform listed");
+    expect(JSON.stringify(result)).toContain("Requires an existing game folder");
+    expect(JSON.stringify(modOptions({ ...sparse, sourceReviewStatus: "unverified", sizeMB: 45 }))).not.toContain("45 MB");
+  });
+
+  it("links public edition manuals without leaking credentials or signed links", () => {
+    const reference = (wiki: string) => editionOptions(game, { ...edition, links: { ...edition.links, wiki } }, []).reference;
+    expect(reference("https://example.org/manual.pdf?t=173")?.label).toContain("PDF");
+    for (const url of ["javascript:void(0)", "https://a:b@example.org/", "https://example.org/?token=secret"])
+      expect(reference(url)).toBeUndefined();
+  });
+
   it("assigns all surfaces in a family together", () => {
     expect(factsEnabled("example", "one, example")).toBe(true);
     expect(factsEnabled("exam", "example")).toBe(false);
