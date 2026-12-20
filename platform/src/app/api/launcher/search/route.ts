@@ -14,7 +14,7 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
     const includeTesting = await requestIncludesTesting(req);
-    const { editions, developers, collections } = await searchAll(q, { includeTesting });
+    const { editions, developers, collections } = await searchAll(q, { includeTesting, skipGames: true });
     return NextResponse.json(
       {
         editions: editions.map(({ edition, game }) => ({

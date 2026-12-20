@@ -19,7 +19,7 @@ import type { DiscoveryMode } from "@/lib/access/discoveryMode";
 import { useTelemetry } from "@/lib/telemetry";
 import { cn } from "@/lib/utils";
 
-type SortOption = "title" | "releaseYear" | "players" | "plays";
+type SortOption = "relevance" | "title" | "releaseYear" | "players" | "plays";
 type SortDir = "asc" | "desc";
 
 const PRICE_OPTIONS: { label: string; value: string }[] = [
@@ -31,6 +31,7 @@ const PRICE_OPTIONS: { label: string; value: string }[] = [
 ];
 
 const SORT_OPTIONS: { label: string; value: SortOption }[] = [
+  { label: "Best match", value: "relevance" },
   { label: "Title", value: "title" },
   { label: "Release Year", value: "releaseYear" },
   { label: "Players", value: "players" },
@@ -119,7 +120,8 @@ export function SearchFilters({
   const tags = useMemo(() => sp.getAll("tag"), [sp]);
   const platforms = useMemo(() => sp.getAll("platform"), [sp]);
   const features = useMemo(() => sp.getAll("feature"), [sp]);
-  const sort = (sp.get("sort") ?? "title") as SortOption;
+  const defaultSort = q.trim() ? "relevance" : "title";
+  const sort = (sp.get("sort") ?? defaultSort) as SortOption;
   const sortDir = (sp.get("sortDir") ?? "asc") as SortDir;
   const price = sp.get("price") ?? "any";
 
@@ -136,7 +138,7 @@ export function SearchFilters({
   const featureSet = useMemo(() => new Set(features), [features]);
 
   const activePriceCount = discoveryMode === "ALL" && price !== "any" ? 1 : 0;
-  const hasSortOverride = sort !== "title" || sortDir !== "asc";
+  const hasSortOverride = sort !== defaultSort || (sort !== "relevance" && sortDir !== "asc");
 
   const activeFilterCount =
     genres.length +
@@ -182,7 +184,7 @@ export function SearchFilters({
         tag: tags,
         platform: platforms,
         feature: features,
-        sort,
+        sort: sort === defaultSort ? null : sort,
         sortDir,
         price: discoveryMode === "ALL" && price !== "any" ? price : null,
         ...overrides,
@@ -197,11 +199,12 @@ export function SearchFilters({
           params.set(key, val);
         }
       }
-      if (params.get("sort") === "title") params.delete("sort");
+      if (params.get("sort") === "relevance") params.delete("sortDir");
+      if (params.get("sort") === "relevance" || (!params.get("q") && params.get("sort") === "title")) params.delete("sort");
       if (params.get("sortDir") === "asc") params.delete("sortDir");
       return `/search?${params.toString()}`;
     },
-    [q, genres, tags, platforms, features, sort, sortDir, price, discoveryMode]
+    [q, genres, tags, platforms, features, sort, sortDir, price, discoveryMode, defaultSort]
   );
 
   function handleSearchSubmit(e: React.FormEvent) {
@@ -372,8 +375,7 @@ export function SearchFilters({
             <button
               type="button"
               onClick={() => {
-                setSort("title");
-                if (sortDir !== "asc") toggleSortDir();
+                navigate(buildUrl({ sort: null, sortDir: null }));
               }}
               className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/25"
             >
@@ -520,7 +522,7 @@ export function SearchFilters({
           />
           {openSections.sort && (
             <div className="flex flex-wrap items-center gap-1.5 pt-1 pb-3">
-              {SORT_OPTIONS.map((o) => (
+              {SORT_OPTIONS.filter(o => q.trim() || o.value !== "relevance").map((o) => (
                 <CompactFilterChip
                   key={o.value}
                   label={o.label}
@@ -528,11 +530,11 @@ export function SearchFilters({
                   onClick={() => setSort(o.value)}
                 />
               ))}
-              <CompactFilterChip
+              {sort !== "relevance" && <CompactFilterChip
                 label={sortDir === "asc" ? "↑ Ascending" : "↓ Descending"}
                 active
                 onClick={toggleSortDir}
-              />
+              />}
             </div>
           )}
         </div>

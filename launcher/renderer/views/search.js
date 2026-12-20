@@ -25,6 +25,10 @@ import {
  */
 import { TAGS, FEATURES } from "../vocabulary.js";
 
+// The packaged launcher bundles the same matcher as the web catalog.
+const { rankGames } = await import("../library-owned/gameSearch.mjs")
+  .catch(() => import("../../../platform/public/library-owned/gameSearch.mjs"));
+
 // Re-exported because other views import them from here.
 export { TAGS, FEATURES };
 
@@ -72,6 +76,7 @@ const PRICE_OPTIONS = [
 ];
 
 const SORT_OPTIONS = [
+  { label: "Best match", value: "relevance" },
   { label: "Title", value: "title" },
   { label: "Release Year", value: "releaseYear" },
   { label: "Players", value: "players" },
@@ -255,7 +260,7 @@ function ensureSearchShell() {
     state.searchFilters.tags = [];
     state.searchFilters.platforms = [];
     state.searchFilters.features = [];
-    state.searchFilters.sort = "title";
+    state.searchFilters.sort = "relevance";
     state.searchFilters.sortDir = "asc";
     state.searchFilters.price = "any";
     state.searchFilters.q = "";
@@ -295,7 +300,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
   const tagSet = new Set(state.searchFilters.tags || []);
   const platformSet = new Set(state.searchFilters.platforms || []);
   const featureSet = new Set(state.searchFilters.features || []);
-  const sort = state.searchFilters.sort || "title";
+  const sort = !q && state.searchFilters.sort === "relevance" ? "title" : state.searchFilters.sort || "relevance";
   const sortDir = state.searchFilters.sortDir || "asc";
   const price = parsePriceFilter(state.searchFilters.price);
   const showPrice = state.discoveryMode === "ALL";
@@ -388,11 +393,11 @@ export function paintSearchResults(catalog = state.catalogCache) {
   const sortHost = document.getElementById("search-sort-chips");
   if (sortHost) {
     sortHost.innerHTML = `
-      ${SORT_OPTIONS.map(
+      ${SORT_OPTIONS.filter(o => q || o.value !== "relevance").map(
         (o) =>
           `<button type="button" class="filter-chip ${sort === o.value ? "active" : ""}" data-sort="${o.value}">${o.label}</button>`
       ).join("")}
-      <button type="button" class="filter-chip active" id="search-toggle-sort-dir">${
+      <button type="button" class="filter-chip active" id="search-toggle-sort-dir" ${sort === "relevance" ? "hidden" : ""}>${
         sortDir === "asc" ? "↑ Asc" : "↓ Desc"
       }</button>
     `;
@@ -412,14 +417,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
   let list = filterCatalogGames(catalog).slice();
   if (showPrice) list = filterGamesByPrice(list, price);
 
-  if (q) {
-    list = list.filter((g) => {
-      const blob = `${g.title || ""} ${g.tagline || ""} ${g.description || ""} ${(g.genres || []).join(" ")} ${(g.tags || []).join(" ")} ${(g.features || []).join(" ")}`
-        .toLowerCase();
-      return blob.includes(q);
-    });
-  }
-
+  if (q) list = rankGames(list, q);
   if (genreSet.size > 0) {
     list = list.filter((g) => (g.genres || []).some((gen) => genreSet.has(gen)));
   }
@@ -452,7 +450,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
         ((Number(b.plays) || 0) - (Number(a.plays) || 0)) * dir ||
         String(a.title).localeCompare(String(b.title))
     );
-  } else {
+  } else if (sort === "title") {
     list.sort((a, b) => String(a.title).localeCompare(String(b.title)) * dir);
   }
 
@@ -490,7 +488,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
       emptyHint.innerHTML = `
         <div class="search-empty-box">
           <p class="search-empty-title">Nothing matched your search</p>
-          <p class="search-empty-sub">Try fewer filters, a different query, or clear your filters to explore the whole library.</p>
+          <p class="search-empty-sub">${state.discoveryMode === "FREE" ? "Only free games are shown. " : ""}${state.compatibilityFilter === "compatible" ? "Compatibility filtering is on. " : ""}Try fewer filters or a shorter title.</p>
         </div>
       `;
       emptyHint.classList.remove("hidden");
@@ -527,11 +525,13 @@ async function installedHits(q){
   if(!section)return;
   section.hidden=true;
   if(!q)return;
-  const norm=s=>s.normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
-  const needle=norm(q);if(!needle)return;
   const games=await cacheInvoke("installed",CACHE_TTL.installed,()=>window.playbound.getInstalled());
   if(id!==lookup)return;
-  const hits=games.filter(g=>!g.pending&&norm(g.title||g.slug).includes(needle)).sort((a,b)=>Number(norm(b.title||b.slug)===needle)-Number(norm(a.title||a.slug)===needle));
+  const catalog = Array.isArray(state.catalogCache) ? state.catalogCache : [];
+  const bySlug = new Map(catalog.map(game => [game.slug, game]));
+  const hits = rankGames(games.filter(game => !game.pending).map(game => ({
+    ...game, searchAliases: bySlug.get(game.slug)?.searchAliases,
+  })), q, { titlesOnly: true });
   if(!hits.length)return;
   section.hidden=false;
   section.innerHTML="<h2>Installed · "+hits.length+"</h2>";
@@ -539,7 +539,7 @@ async function installedHits(q){
     const line=document.createElement("div");line.className="pb-hit";
     const title=document.createElement("button");title.textContent=game.title||game.slug;
     title.onclick=()=>api.navigateTo("library",{focusGame:game.slug});
-    line.append(title,libraryShortcuts(game,Array.isArray(state.catalogCache)?state.catalogCache.find(g=>g.slug===game.slug):null));section.append(line);
+    line.append(title,libraryShortcuts(game,bySlug.get(game.slug)));section.append(line);
   }
   document.getElementById("search-empty-hint")?.classList.add("hidden");
 }

@@ -1,3 +1,4 @@
+export { rankGames } from "./gameSearch.mjs";
 import { steamArt } from "./steamArt.mjs";
 export { steamArt };
 export { installedGameOwner } from "./gameIdentity.mjs";

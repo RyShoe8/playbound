@@ -45,7 +45,7 @@ async function loadOwnedModule() {
   let view;
   try {
     view = await import(new URL("owned.mjs", base).href);
-    if (!view.installedGameOwner || !view.steamArt) throw new Error("Outdated library assets");
+    if (!view.installedGameOwner || !view.steamArt || !view.rankGames) throw new Error("Outdated library assets");
   }
   catch {
     base = new URL("../../../platform/public/library-owned/", import.meta.url);
@@ -426,8 +426,11 @@ function paintLibraryList(list, snapshot) {
   const nameFilter=document.querySelector("#pb-name").value.trim().toLowerCase();
   const localBySlug=new Map(installed.map(g=>[g.slug,g]));
   const modGames=new Set(installedMods.map(modOwner));
-  const matches=filterLibraryRows(sectionRows,{source,genre}).filter(row=>{
-    if (nameFilter && !row.title.toLowerCase().includes(nameFilter)) return false;
+  const filtered = filterLibraryRows(sectionRows, { source, genre });
+  const ranked = nameFilter ? ownedModule.view.rankGames(filtered.map(row => ({
+    ...row, searchAliases: catalogBySlug.get(row.slug)?.searchAliases,
+  })), nameFilter, { titlesOnly: true }) : filtered;
+  const matches=ranked.filter(row=>{
     const cat=catalogBySlug.get(row.slug), game=localBySlug.get(row.slug)||cat;
     if(group==="friends")return playingFriends.has(row.slug);
     if(group==="ready")return row.local&&game&&!game.pending&&(game.exe||game.installedEditions?.some(e=>e.exe));

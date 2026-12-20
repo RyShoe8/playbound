@@ -1,3 +1,4 @@
+import { rankGames } from "../../public/library-owned/gameSearch.mjs";
 import { gameEngine } from "./gameEngines";
 import { withInputGuide } from "./controls/inputGuides";
 import { withSaveDefaults } from "./catalogSaveDefaults";
@@ -1250,7 +1251,7 @@ export interface SearchResults {
 
 export async function searchAll(
   query: string,
-  opts?: { includeTesting?: boolean }
+  opts?: { includeTesting?: boolean; skipGames?: boolean }
 ): Promise<SearchResults> {
   const q = query.trim().toLowerCase();
   const has = (...fields: (string | string[])[]) =>
@@ -1277,7 +1278,7 @@ export async function searchAll(
   return {
     // Aliases catch the shorthand people actually type ("WoW", "C&C") which
     // appears nowhere in the title or tags.
-    games: games.filter((g) => has(g.title, g.tagline, g.tags, g.genres, g.aliases ?? [])),
+    games: opts?.skipGames ? [] : rankGames(games, q),
     developers: allDevelopers.filter((d) => has(d.name, d.tagline)).map(d => ({
       ...d,
       gameSlugs: games.filter(game => game.developerSlug === d.slug).map(game => game.slug),
@@ -1336,7 +1337,7 @@ export interface GameFilter {
    * question ("what fits on my disk"); ordering the whole catalog by megabytes
    * ranks games by something nobody is shopping for.
    */
-  sort?: "title" | "releaseYear" | "players" | "plays";
+  sort?: "relevance" | "title" | "releaseYear" | "players" | "plays";
   sortDir?: "asc" | "desc";
   maxSizeMB?: number;
 }
@@ -1355,17 +1356,7 @@ export async function searchGames(
 ): Promise<Game[]> {
   let games = await listGames({ includeTesting: opts?.includeTesting });
 
-  if (filter.q) {
-    const q = filter.q.trim().toLowerCase();
-    if (q) {
-      games = games.filter((g) => {
-        const haystack = [g.title, g.tagline, ...g.tags, ...g.genres, ...g.features]
-          .join(" ")
-          .toLowerCase();
-        return haystack.includes(q);
-      });
-    }
-  }
+  if (filter.q?.trim()) games = rankGames(games, filter.q);
 
   if (filter.genres?.length) {
     const set = new Set(filter.genres);
@@ -1397,7 +1388,8 @@ export async function searchGames(
     games = games.filter((g) => g.sizeMB <= filter.maxSizeMB!);
   }
 
-  const sortKey = filter.sort ?? "title";
+  const sortKey = filter.sort ?? (filter.q?.trim() ? "relevance" : "title");
+  if (sortKey === "relevance" && filter.q?.trim()) return games;
   const dir = filter.sortDir ?? "asc";
 
   const players = sortKey === "players" ? opts?.playingNow ?? {} : null;

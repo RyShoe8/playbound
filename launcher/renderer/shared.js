@@ -90,7 +90,7 @@ export const state = {
     tags: [],
     platforms: [],
     features: [],
-    sort: "title",
+    sort: "relevance",
     sortDir: "asc",
     price: "any",
   },

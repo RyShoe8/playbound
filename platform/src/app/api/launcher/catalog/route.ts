@@ -93,6 +93,8 @@ export async function GET(req: Request) {
           return entry
             ? {
                 ...entry,
+                searchAliases: g.aliases ?? [],
+                developerSlug: g.developerSlug,
                 /*
                  * How this game's dedicated server is started, so the launcher
                  * can host one on the player's own PC — see
@@ -127,6 +129,8 @@ export async function GET(req: Request) {
           slug: g.slug,
           title: g.title,
           blurb: g.tagline,
+          searchAliases: g.aliases ?? [],
+          developerSlug: g.developerSlug,
           kind: "external" as const,
           url: g.website,
           art: [g.art.from, g.art.to],

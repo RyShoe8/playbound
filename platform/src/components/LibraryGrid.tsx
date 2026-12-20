@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import { rankGames } from "../../public/library-owned/gameSearch.mjs";
 import { steamArt } from "../../public/library-owned/steamArt.mjs";
 import {createShelf} from "../../public/library-owned/sync.mjs";
 import Link from "next/link";
@@ -1053,10 +1054,11 @@ export function LibraryGrid({
     (mode !== "compatible" || isGameCompatible(game, device.type))
   );
   const matchingOrphans = orphans.filter(entry => (source === "catalog" ? !entry.imported : entry.gameSlug.startsWith(source)) && (!genre || entry.genre?.trim() === genre));
-  const ordered = [
-    ...matchingGames.map(game => ({ slug: game.slug, title: game.title })),
+  const candidates = [
+    ...matchingGames.map(game => ({ slug: game.slug, title: game.title, aliases: game.aliases })),
     ...matchingOrphans.map(entry => ({ slug: entry.gameSlug, title: entry.title || entry.gameSlug.replaceAll("-", " ") })),
-  ].filter(item=>include(item.slug) && item.title.toLowerCase().includes(nameFilter)).sort((a,b) => a.title.localeCompare(b.title));
+  ].filter(item=>include(item.slug));
+  const ordered = nameFilter ? rankGames(candidates, nameFilter, { titlesOnly:true }) : candidates.sort((a,b) => a.title.localeCompare(b.title));
   if(reverse)ordered.reverse();
   const selectedIndex=selected?ordered.findIndex(item=>item.slug===selected):-1;
   const rank = new Map(ordered.map((entry, index) => [entry.slug, index]));

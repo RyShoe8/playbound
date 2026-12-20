@@ -1,4 +1,5 @@
 import {getServerSession} from "next-auth/next";
+import {rankGames} from "../../public/library-owned/gameSearch.mjs";
 import {authOptions} from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import LibraryEntry from "@/lib/models/LibraryEntry";
@@ -18,8 +19,8 @@ export async function InstalledMatches({query,games}:{query:string;games:{slug:s
    ]);
    const installed=new Set(rows.map(g=>g.gameSlug));
    const matches=new Map<string,{slug:string;title:string}>();
-   for(const game of [...games.filter(g=>installed.has(g.slug)),...devices.flatMap(d=>d.games||[])]){
-     if(!game.title||!game.slug||!norm(game.title).includes(key))continue;
+   for(const game of rankGames([...games.filter(g=>installed.has(g.slug)),...devices.flatMap(d=>d.games||[])],query,{titlesOnly:true})){
+     if(!game.title||!game.slug)continue;
      if(!matches.has(norm(game.title)))matches.set(norm(game.title),game);
    }
    if(!matches.size)return null;

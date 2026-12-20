@@ -45,7 +45,7 @@ export default async function SearchPage({
   // Cache Components will not allow during a prerender.
   await connection();
   const params = await searchParams;
-  const q = params.q ?? "";
+  const q = (Array.isArray(params.q) ? params.q[0] : params.q ?? "").trim().slice(0, 100);
 
   const toArray = (v: string | string[] | undefined): string[] => {
     if (!v) return [];
@@ -56,7 +56,7 @@ export default async function SearchPage({
   const tags = toArray(params.tag);
   const platforms = toArray(params.platform);
   const features = toArray(params.feature);
-  const sort = (params.sort ?? "title") as GameFilter["sort"];
+  const sort = (params.sort ?? (q ? "relevance" : "title")) as GameFilter["sort"];
   const sortDir = (params.sortDir ?? "asc") as GameFilter["sortDir"];
   const price = parsePriceFilter(params.price);
 
@@ -86,6 +86,7 @@ export default async function SearchPage({
    * stats before searching, so every other sort keeps the parallel fetch.
    */
   const ctxPromise = getDiscoveryContext();
+  const related = hasSearch ? searchAll(q, { includeTesting, skipGames: true }) : Promise.resolve(null);
   const liveStatsPromise = hasAny ? getCatalogLiveStats() : Promise.resolve(null);
   let games = hasAny
     ? await searchGames(filter, {
@@ -93,14 +94,13 @@ export default async function SearchPage({
         playingNow: sort === "players" ? playingNowBySlug((await liveStatsPromise)!) : undefined,
       })
     : ([] as Awaited<ReturnType<typeof searchGames>>);
-  const [liveStats, ctx] = await Promise.all([liveStatsPromise, ctxPromise]);
+  const [liveStats, ctx, otherResults] = await Promise.all([liveStatsPromise, ctxPromise, related]);
 
   games = filterGamesByMode(games, ctx.mode, ctx.tiers);
   if (ctx.mode === "ALL") {
     games = filterGamesByPrice(games, price, ctx.tiers);
   }
 
-  const otherResults = hasSearch ? await searchAll(q, { includeTesting }) : null;
   const developerResults = otherResults?.developers ?? [];
   const collectionResults = filterCollectionsByMode(
     otherResults?.collections ?? [],
@@ -128,7 +128,8 @@ export default async function SearchPage({
 
       {hasAny && total === 0 && (
         <EmptyHint icon={SlidersHorizontal}>
-          No catalog matches. Try fewer filters, a different query, or browse{" "}
+          No catalog matches. {ctx.mode === "FREE" ? "Only free games are shown. " : ""}
+          {hasFilters ? "Try removing a filter or " : "Try a shorter title or "}browse{" "}
           <Link href="/discover" className="font-semibold text-primary hover:underline">
             Discover
           </Link>
