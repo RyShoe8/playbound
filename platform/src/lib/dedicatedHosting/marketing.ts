@@ -5,6 +5,9 @@
  * hosting tier at render time, so the pages never carry a hand-typed count
  * that drifts from what the product actually does.
  */
+import { HOSTING_TIER_TAG, loadPublicTier, type PublicHostingGame } from "./publicTier";
+import { packageLineup } from "./packageLineup";
+import { hostingChoices } from "./publicLineup";
 import { listEditionsForGames, isVirtualId } from "@/lib/editions";
 import { editionSupportsMultiplayer } from "@/lib/multiplayer/support";
 import { cacheLife, cacheTag } from "next/cache";
@@ -32,7 +35,7 @@ export type MarketingGame = {
 
 export type ConnectGame = MarketingGame & { origin: OnlineOrigin };
 
-export type PartyGame = MarketingGame & { editions: string[]; origin?: OnlineOrigin };
+export type PartyGame = MarketingGame & { editions: string[]; origin?: OnlineOrigin; hostingOnly?: boolean };
 
 export type HostingMarketing = {
   partyGames: PartyGame[];
@@ -66,25 +69,49 @@ export function onlineAddedGames(
   return out.sort((a, b) => a.title.localeCompare(b.title));
 }
 
+// Use the same public offerings as the plan pages. Rental eligibility is
+// sufficient for party discovery, independently of automatic room provisioning.
+export function includeDedicatedGames(parties: PartyGame[], dedicated: PublicHostingGame[], games: Game[]) {
+  const catalog = new Map(games.map(g => [g.slug, g]));
+  const bySlug = new Map(parties.map(g => [g.slug, g]));
+  for (const offer of dedicated) {
+    const slug = offer.gameSlug;
+    const game = catalog.get(slug);
+    const existing = bySlug.get(slug);
+    const editions = new Set(existing?.editions);
+    for (const name of hostingChoices(offer)) if (name !== "Base game") editions.add(name);
+    bySlug.set(slug, {
+      ...(existing ?? (game ? toMarketingGame(game) : { slug, title: offer.title, art: FALLBACK_ART, hostingOnly: true })),
+      editions: [...editions],
+    });
+  }
+  return [...bySlug.values()].sort((a, b) => a.title.localeCompare(b.title));
+}
+
 export async function loadHostingMarketing(): Promise<HostingMarketing> {
   "use cache";
   cacheLife("minutes");
-  cacheTag("party-limits", "games", "editions");
-  const [games, limits] = await Promise.all([
+  cacheTag("party-limits", "games", "editions", "catalog", HOSTING_TIER_TAG, "hosting-inventory");
+  const [games, limits, offers] = await Promise.all([
     listGames().catch(() => [] as Game[]),
     getPlatformLimits().catch(() => null),
+    Promise.all((["basic", "pro", "extreme"] as const).map(async key => {
+      const { tier, live } = await loadPublicTier(key);
+      return packageLineup(tier, live);
+    })),
   ]);
   const editions = await listEditionsForGames(games, { includeInactive: false });
   const connectGames = onlineAddedGames(games, listVirtualLanGames().map(a => a.gameSlug), couchOnlyGameSlugs());
   const origins = new Map(connectGames.map(g => [g.slug, g.origin]));
-  const partyGames: PartyGame[] = games.flatMap(game => {
+  const playableGames = games.flatMap(game => {
     const playable = (editions.get(game.slug) || []).filter(ed =>
       ed.visibility === "public" && ed.status === "active" && !isVirtualId(ed.id) && editionSupportsMultiplayer(ed, game)
     );
     const origin = origins.get(game.slug);
     if (!origin && !gameSupportsParty(game, playable)) return [];
     return [{ ...toMarketingGame(game), origin, editions: playable.map(ed => ed.name) }];
-  }).sort((a,b) => a.title.localeCompare(b.title));
+  });
+  const partyGames = includeDedicatedGames(playableGames, offers.flat(), games);
   return {
     partyGames,
     partyGameCount: partyGames.length,

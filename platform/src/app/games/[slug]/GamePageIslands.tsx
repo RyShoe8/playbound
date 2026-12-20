@@ -32,7 +32,7 @@ import {
   type StoreAffiliateMap,
 } from "@/components/GameCommerce";
 import { bestPurchase } from "@/lib/access/offers";
-import { directPurchaseRequired, isBaseGameRequirement } from "@/lib/access/resolver";
+import { directPurchaseRequired, gameRequiresPurchase, isBaseGameRequirement } from "@/lib/access/resolver";
 import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
 import { Badge } from "@/components/ui/bits";
 import { CommunityCard } from "@/components/discussion/CommunityCard";
@@ -106,7 +106,7 @@ export async function GameHeroActions({
   hasBase?: boolean;
 }) {
   const { initiallyInLibrary } = await resolveInitiallyInLibrary(game.slug);
-  const buy = bestPurchase(game.access);
+  const buy = gameRequiresPurchase(game.access) ? bestPurchase(game.access) : null;
   const isBaseGameReq = isBaseGameRequirement(game.access);
   const isCommercialPurchaseOnly = directPurchaseRequired(game.access);
   const installEmphasis = buy && !isBaseGameReq ? "secondary" : "primary";
@@ -153,7 +153,7 @@ export function GameHeroActionsFallback({
   choosable: boolean;
   hasBase?: boolean;
 }) {
-  const buy = bestPurchase(game.access);
+  const buy = gameRequiresPurchase(game.access) ? bestPurchase(game.access) : null;
   const isBaseGameReq = isBaseGameRequirement(game.access);
   const isCommercialPurchaseOnly = directPurchaseRequired(game.access);
   return (
@@ -332,6 +332,7 @@ export async function GameCommerceSection({
   game: Game;
   affiliates?: StoreAffiliateMap;
 }) {
+  if (!gameRequiresPurchase(game.access) && !needsPcDisc(game.slug)) return null;
   const [{ initiallyInLibrary }, copies] = await Promise.all([resolveInitiallyInLibrary(game.slug), physicalCopiesByPlatform(game, affiliates)]);
   return <GameCommerce copies={copies.pc} macCopies={copies.mac} game={game} affiliates={affiliates} marketplaceOnly={initiallyInLibrary} />;
 }

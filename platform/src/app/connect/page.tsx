@@ -1,3 +1,4 @@
+import { FeatureStory } from "@/components/FeatureStory";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -47,22 +48,17 @@ export default function ConnectPage() {
         )}
       />
 
-      <header className="overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/25 via-card to-card p-6 sm:p-10">
+      <FeatureStory screenshot src="/hosting-party.png" alt="Three players in a PlayBound Xonotic party with readiness indicators"
+        label="Friday Night Arena" caption="Pick Xonotic, invite the group and see who’s ready. PlayBound can run the match so everyone gets to play." href="/games/xonotic">
         <Badge tone="brand">
           <Wifi className="size-3" /> PlayBound Connect
         </Badge>
         <h1 className="mt-3 max-w-2xl text-4xl font-extrabold tracking-tight">
-          Click Join Game. Land in the same game.
+          Get everyone into the same game.
         </h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Most home internet cannot accept inbound game traffic. Connect hosts the room on a public
-          server. Every player connects out. No port forwarding, no &quot;host migration,&quot; no hoping
-          someone&apos;s NAT cooperates.
-        </p>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Some games never had a server to host. They look for friends on the local network and stop
-          there. For those, Connect puts your whole party on one shared network instead, so a LAN
-          session works from four different houses.
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+          Start a party and pick a game. Connect can host a match, link friends on a private LAN
+          or let a friend join a local co-op game from home. The game determines how you connect.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
@@ -78,13 +74,13 @@ export default function ConnectPage() {
             <Users className="size-4" /> Open Friends
           </Link>
         </div>
-      </header>
+      </FeatureStory>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {[
           {
             icon: Server,
-            title: "Party hosted rooms",
+            title: "Private matches",
             text: "Start a party, pick a supported game, hit Join Game. Connect starts the dedicated server and drops everyone in.",
           },
           {
@@ -93,14 +89,19 @@ export default function ConnectPage() {
             text: "For LAN-only games. Your party shares one private network, and the game's own discovery finds everyone on it.",
           },
           {
-            icon: Gamepad2,
+            icon: Users,
             title: "Public servers",
-            text: "Browse live community servers for dozens of titles — the same catalog, a different path than a private party room.",
+            text: "Choose a map and check the player count before you drop into a community match.",
+          },
+          {
+            icon: Gamepad2,
+            title: "Remote couch co-op",
+            text: "One player runs the game. Friends see the shared screen and use their own controllers to take local player slots.",
           },
           {
             icon: Shield,
             title: "Official games",
-            text: "We coordinate the party. Their network stays theirs. Presence, ready-up, and launch — not a PlayBound relay.",
+            text: "Get everyone ready in PlayBound, then use the game’s own lobby or matchmaking to meet up.",
           },
         ].map(({ icon: Icon, title, text }) => (
           <div key={title} className="rounded-xl border border-border bg-card p-5">

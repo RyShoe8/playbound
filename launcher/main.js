@@ -5436,6 +5436,8 @@ async function offerInstallFolderAfterDiskFull(error) {
   error.message = "Default install folder changed. Click Install again to retry. Existing installed games stay in their current folders.";
 }
 
+const { invalidateInstallProfile, profileFolderChanged } = require("./services/hardwareSync");
+
 function updateDefaultGamesDir(settings, directory) {
   const prev = String(settings.gamesDir || DEFAULT_GAMES_DIR || "").trim();
   const next = String(directory || "").trim();
@@ -5448,6 +5450,13 @@ function updateDefaultGamesDir(settings, directory) {
       list.push(prev);
       settings.formerGamesDirs = list.slice(-12);
     }
+  }
+  if (!sameFsPath(prev, next || DEFAULT_GAMES_DIR)) {
+    invalidateInstallProfile(settings);
+    _hardwareProfile = null;
+    hardwareCompatCache.clear();
+    // Both callers persist the directory synchronously before this runs.
+    if (settings.launcherToken) queueMicrotask(() => void syncHardwareProfile({ quiet: true }));
   }
   settings.gamesDir = next;
   healFormerGamesDirsFromInstalls();
@@ -15850,7 +15859,14 @@ ipcMain.handle("block-user", async (_event, targetUserId) => {
   }
 });
 
-async function syncHardwareProfile({ quiet = false, force = false, account = null } = {}) {
+// Serialize uploads so an earlier scan cannot overwrite a newer drive on the account.
+let hardwareSyncPending = Promise.resolve();
+function syncHardwareProfile(options) {
+  hardwareSyncPending = hardwareSyncPending.then(() => runHardwareSync(options)).catch(err => ({ error: err.message }));
+  return hardwareSyncPending;
+}
+
+async function runHardwareSync({ quiet = false, force = false, account = null } = {}) {
   const settings = loadSettings();
   if (!settings.launcherToken) {
     return { error: "Not signed in" };
@@ -15862,7 +15878,12 @@ async function syncHardwareProfile({ quiet = false, force = false, account = nul
     // Forces a fresh read and refreshes the shared hourly cache, so the panel
     // cannot keep showing a profile older than the one just synced.
     const profile = await cachedHardwareProfile({ force: true });
-    const next = { ...settings, hardwareProfile: profile, hardwareProfileCollectedAt: profile.collectedAt };
+    const latest = loadSettings();
+    if (latest.launcherToken !== settings.launcherToken || latest.gamesDir !== settings.gamesDir) {
+      return { success: false, skipped: true };
+    }
+    const next = { ...latest, hardwareProfile: profile, hardwareProfileCollectedAt: profile.collectedAt,
+      hardwareProfileGamesDir: latest.gamesDir || "", hardwareProfileSyncedAt: null };
     saveSettings(next);
     const res = await apiFetch(`${getApiBase()}/api/hardware/profile`, {
       method: "PUT",
@@ -15877,8 +15898,12 @@ async function syncHardwareProfile({ quiet = false, force = false, account = nul
     if (!res.ok) {
       throw new Error(data?.error || `HTTP ${res.status}`);
     }
+    const current = loadSettings();
+    if (current.launcherToken !== settings.launcherToken || current.gamesDir !== settings.gamesDir) {
+      return { success: false, skipped: true };
+    }
     saveSettings({
-      ...loadSettings(),
+      ...current,
       hardwareProfileSyncedAt: new Date().toISOString(),
       ...(account ? { hardwareProfileSyncedFor: account } : {}),
     });
@@ -15916,13 +15941,17 @@ async function syncHardwareProfile({ quiet = false, force = false, account = nul
 const HARDWARE_PROFILE_TTL_MS = 60 * 60 * 1000;
 let _hardwareProfile = null;
 let _hardwareProfileAt = 0;
+let _hardwareProfileRoot;
 
 async function cachedHardwareProfile({ force = false } = {}) {
   const now = Date.now();
-  if (!force && _hardwareProfile && now - _hardwareProfileAt < HARDWARE_PROFILE_TTL_MS) {
+  const root = gamesRoot();
+  if (!force && _hardwareProfileRoot === root && _hardwareProfile && now - _hardwareProfileAt < HARDWARE_PROFILE_TTL_MS) {
     return _hardwareProfile;
   }
   const profile = await collectHardwareProfile();
+  if (root !== gamesRoot()) return cachedHardwareProfile();
+  _hardwareProfileRoot = root;
   _hardwareProfile = profile;
   _hardwareProfileAt = Date.now();
   return profile;
@@ -15930,17 +15959,18 @@ async function cachedHardwareProfile({ force = false } = {}) {
 
 ipcMain.handle("get-hardware-profile", async (_event, opts = {}) => {
   try {
+    await hardwareSyncPending;
     const settings = loadSettings();
     // The stored profile is the answer; scanning is for Resync or a PC that
     // has never been scanned.
     const profile =
-      !opts?.force && settings.hardwareProfile
+      !opts?.force && settings.hardwareProfile && !profileFolderChanged(settings)
         ? settings.hardwareProfile
         : await cachedHardwareProfile({ force: Boolean(opts?.force) });
     return {
       profile,
-      cached: settings.hardwareProfile || null,
-      syncedAt: settings.hardwareProfileSyncedAt || null,
+      cached: profileFolderChanged(settings) ? null : settings.hardwareProfile || null,
+      syncedAt: profileFolderChanged(settings) ? null : settings.hardwareProfileSyncedAt || null,
     };
   } catch (err) {
     return { error: err.message };
@@ -15960,6 +15990,7 @@ const hardwareCompatCache = new Map();
 
 ipcMain.handle("get-hardware-compatibility", async (_event, gameSlug, opts = {}) => {
   try {
+    await hardwareSyncPending;
     const settings = loadSettings();
     if (!settings.launcherToken) {
       return { hasProfile: false, result: null, signedIn: false };

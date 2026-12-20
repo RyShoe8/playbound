@@ -23,7 +23,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import { gamePageSession } from "./session";
 import { GameLiveProvider, GameHeroPlayingNow } from "./GameLive";
-import { ChevronDown, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Wrench } from "lucide-react";
+import { ChevronDown, Radio, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Wrench } from "lucide-react";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
@@ -411,6 +411,12 @@ export async function GamePageFrame({
               <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} hasBase={hasBase} />}>
                 <GameHeroActions game={game} choosable={choosable} hasBase={hasBase} />
               </Suspense>
+              {Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug) && (
+                <Link href={`/play-with-friends/${game.slug}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 font-bold text-primary hover:bg-primary/20">
+                  <Radio aria-hidden className="size-5" /> Play online
+                </Link>
+              )}
               {panels && game.launcherInstall?.versionCheckStatus === "broken" &&
                 <div className="basis-full"><InstallHealthNotice game={game} /></div>}
             </div>
@@ -430,12 +436,7 @@ export async function GamePageFrame({
 
       {/* ── Tabs ───────────────────────────────────────────────── */}
       <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
-      <CatalogNav surface="Game" active={tab} grouped={grouped} items={[
-        ...sections,
-        ...(grouped && Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug)
-          ? [{ key: "online", href: `/play-with-friends/${game.slug}`, label: "Play online" }] : []),
-        ...extras,
-      ]} />
+      <CatalogNav surface="Game" active={tab} grouped={grouped} items={[...sections, ...extras]} />
 
       <div className="game-content px-4 py-8 sm:px-6 lg:px-8">
         {tab === "overview" && (
@@ -620,7 +621,7 @@ async function OverviewTab({
         <OverviewDescription
           title={game.title}
           text={game.longDescription || game.description}
-          summaries={[game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict]}
+          summaries={[game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
         />
 
         {(game.bestFor?.length || game.notFor?.length) && (
@@ -696,6 +697,7 @@ async function OverviewTab({
             ...(!panels && game.sizeMB > 0 ? [["Download size", game.sizeMB >= 1000 ? `${(game.sizeMB / 1000).toFixed(1)} GB` : `${game.sizeMB} MB`]] : []),
             ["Launch", game.launchMethods.map((m) => (m === "install" ? "Install" : m === "server" ? "Dedicated Servers" : "Browser")).join(" · ")],
             ...(game.steamDeck ? [["Steam Deck", "Compatible"]] : []),
+            ...(game.engine ? [["Engine", game.engine]] : []),
           ].map(([k, v]) => (
             <div key={k} className="flex items-start justify-between gap-4">
               <span className="text-muted-foreground">{k}</span>

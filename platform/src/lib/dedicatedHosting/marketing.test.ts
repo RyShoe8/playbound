@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("./publicTier", () => ({ HOSTING_TIER_TAG: "tiers", loadPublicTier: async (key: string) => ({ tier: { key }, live: true }) }));
+vi.mock("./packageLineup", () => ({ packageLineup: async ({ key }: { key: string }) =>
+  key === "basic" ? [] : [{ gameSlug: "rental", title: "Rental", editions: ["coop"], hasBase: false },
+    { gameSlug: "alpha", title: "Alpha", editions: [] }] }));
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
 vi.mock("@/lib/catalog", () => ({ listGames: async () => ["alpha", "beta", "gamma", "solo"].map(slug => ({slug, title: slug, features: ["Singleplayer"]})) }));
 vi.mock("@/lib/entitlements/pool", () => ({ getPlatformLimits: async () => ({ partyBoostEnabled: true, partyBoostSeats: 4 }) }));
@@ -37,7 +41,9 @@ vi.mock("@/lib/editions", () => ({
 it("includes a playable edition without leaking hidden, future or synthetic editions", async () => {
   const { loadHostingMarketing } = await import("./marketing");
   const result = await loadHostingMarketing();
-  expect(result.partyGames.map(g => g.slug)).toEqual(["alpha"]);
-  expect(result.partyGameCount).toBe(1);
+  expect(result.partyGames.map(g => g.slug)).toEqual(["alpha", "rental"]);
+  expect(result.partyGames[1]).toMatchObject({ hostingOnly: true, editions: ["Coop"] });
+  expect(result.partyGames[0].editions).toEqual(["Co-op"]);
+  expect(result.partyGameCount).toBe(2);
   expect(result.boost).toEqual({enabled: true, seats: 4});
 });

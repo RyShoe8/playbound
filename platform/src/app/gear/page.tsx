@@ -1,3 +1,4 @@
+import { FeatureStory } from "@/components/FeatureStory";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { GearCard } from "@/components/gear/GearCard";
@@ -20,9 +21,15 @@ export default async function GearDirectoryPage() {
   return (
     <div className="space-y-12 px-4 py-8 sm:px-6 lg:px-8">
       <JsonLd data={graph(breadcrumbSchema([{ name: "Gear", path: "/gear" }]))} />
-      <header className="text-center">
-        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Gear</h1>
-      </header>
+      <FeatureStory src="/games/richard-burns-rally-rally-sim-fans/cockpit.webp"
+        alt="A narrow forest stage seen over the steering wheel in Richard Burns Rally"
+        label="Richard Burns Rally" caption="A tight forest stage puts small steering corrections to the test. That’s where the feel of a stick or a wheel matters." href="/games/richard-burns-rally-rally-sim-fans">
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Gear for the games you play.</h1>
+        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+          Start with the change you want to feel. A steadier line through a turn, clearer voice chat
+          or a better grip during a long session can guide your next upgrade.
+        </p>
+      </FeatureStory>
 
       {categories.length === 0 ? (
         <div className="text-center text-muted-foreground py-12">

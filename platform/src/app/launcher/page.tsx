@@ -1,3 +1,4 @@
+import { FeatureStory } from "@/components/FeatureStory";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -66,12 +67,12 @@ const pillars = [
   {
     icon: Cpu,
     title: "Knows your PC",
-    text: "Reads your hardware once and can hide anything that will not run well on it, so the catalog you browse is the catalog you can actually play.",
+    text: "Compare your hardware with a game’s requirements and check free space on the drive you chose for installs.",
   },
   {
     icon: Cloud,
     title: "Cloud saves",
-    text: "Saves are backed up after every session, and you can upload them and restore them on another machine.",
+    text: "For supported games, back up progress after a session and restore it on another computer.",
   },
   {
     icon: Wrench,
@@ -172,49 +173,33 @@ export default async function LauncherPage() {
         )}
       />
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/25 via-card to-card p-6 sm:p-10">
+      <FeatureStory dialog src="/launcher-screens/prompt-controller-setup.png"
+        alt="PlayBound asking whether to set up an Xbox controller for OpenTyrian"
+        label="Ready for takeoff." caption="Choose Set it up to start OpenTyrian with gamepad controls. Fine-tune the buttons later and the launcher keeps your changes." href="/games/opentyrian-2000">
         <Badge tone="brand">
           <MonitorPlay className="size-3" /> Desktop App · Beta
         </Badge>
         <h1 className="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">
-          Free games, one click away.
+          Install your games. Bring your friends.
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-          The PlayBound Launcher installs, updates, and launches free PC games for you — pulling
-          every build from the project&apos;s own release, never a mirror. No account required to
-          install anything.
+          The free PlayBound Launcher installs and updates supported PC games.
+          Pick an edition, set up your controls and invite friends from the same library.
+          You can install games without a PlayBound account.
         </p>
         <LauncherHeroDownload />
-        <Link
-          href="/open-platform"
-          className="mt-4 inline-flex items-center gap-3 rounded-xl border border-primary/40 bg-background/70 px-4 py-3 text-sm transition-colors hover:border-primary hover:bg-primary/10"
-        >
-          <ShieldCheck className="size-5 shrink-0 text-play" />
-          <span>
-            <strong className="block text-foreground">The launcher is open source</strong>
-            <span className="text-muted-foreground">Read our Trust &amp; Architecture page →</span>
-          </span>
-        </Link>
-        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-          <span className="flex items-center gap-2">
-            <ShieldCheck className="size-4 text-play" /> Official sources only
-          </span>
-          {/* A failed catalog read would otherwise advertise "0 games installable". */}
-          {installable.length > 0 ? (
-            <span className="flex items-center gap-2">
-              <Download className="size-4 text-play" /> {installable.length} games installable today
-            </span>
-          ) : null}
-          <span className="flex items-center gap-2">
-            <Cloud className="size-4 text-play" /> Free, no account to install
-          </span>
-        </div>
-      </section>
+        {installable.length > 0 && (
+          <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+            <ShieldCheck className="size-4 shrink-0 text-play" aria-hidden />
+            {installable.length} games available to install
+          </p>
+        )}
+      </FeatureStory>
 
       <section>
         <SectionHeader
           title="How it works"
-          subtitle="Three steps, and only the first one is ever more than a click."
+          subtitle="From choosing a game to joining your first session."
         />
         <ol className="grid gap-4 sm:grid-cols-3">
           {steps.map((step, i) => (
@@ -336,7 +321,7 @@ export default async function LauncherPage() {
           <Badge tone="brand">Open Source & Transparent</Badge>
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">Built on an open, auditable engine</h2>
           <p className="text-sm text-muted-foreground max-w-xl">
-            Zero background bloatware, no crypto miners, and completely open manifest recipes. Anyone can inspect the code and submit source port recipes.
+            See how the launcher installs games, why it offers optional tools for multiplayer and where you can read the code.
           </p>
         </div>
         <Link

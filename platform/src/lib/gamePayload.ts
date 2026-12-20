@@ -572,6 +572,7 @@ export const gamePayloadSchema = z.object({
   tags: z.preprocess(normalizeTags, z.array(z.string().trim().min(1).max(40)).max(30).default([])),
   aliases: z.array(z.string().trim().min(1).max(60)).max(20).default([]),
   license: z.string().trim().min(1).max(120),
+  engine: z.string().trim().max(120).optional(),
   releaseYear: z.number().int().min(1970).max(2100),
   sizeMB: z.number().min(0).max(1_000_000),
   platforms: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
@@ -712,6 +713,7 @@ export const gamePayloadSchema = z.object({
   // installSteps and faq are auto-derived at import (see lib/enrich.ts).
   // The rest is human judgement and is gated by editorialReadiness() before
   // a game can be published.
+  verdictHighlight: z.string().trim().optional(),
   qualityBar: qualityBarSchema.optional().nullable(),
   longDescription: optionalProse(20000),
   whyWePickedIt: optionalProse(4000),

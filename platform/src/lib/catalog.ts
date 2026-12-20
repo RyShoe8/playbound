@@ -1,3 +1,4 @@
+import { gameEngine } from "./gameEngines";
 import { withInputGuide } from "./controls/inputGuides";
 import { withSaveDefaults } from "./catalogSaveDefaults";
 import { PLAY_END_MATCH } from "./admin/gameplayEvents";
@@ -12,7 +13,7 @@ import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import type { Game, Genre, LaunchMethod } from "@/lib/data/types";
 import type { LauncherInstall } from "@/lib/launcherInstall";
 import { withStoredLauncherFixes } from "@/lib/launcherInstall";
-import { games as seedGames } from "@/lib/data/games";
+import { games as seedRows } from "@/lib/data/games";
 import { editorial } from "@/lib/data/editorial";
 import {
   DUNGEON_KEEPER_GOLD_SLUG,
@@ -461,6 +462,7 @@ export function toGame(doc: LeanGame): Game {
       return fromDoc.length ? fromDoc : (seed?.tags ?? []);
     })(),
     aliases: (doc.aliases as string[])?.length ? (doc.aliases as string[]) : (seed?.aliases ?? []),
+    engine: gameEngine(String(doc.slug), doc.engine),
     license: String(doc.license) || seed?.license || "",
     releaseYear: (typeof doc.releaseYear === "number" && doc.releaseYear > 1970 ? doc.releaseYear : seed?.releaseYear) || 0,
     sizeMB: (typeof doc.sizeMB === "number" && doc.sizeMB > 0 ? doc.sizeMB : seed?.sizeMB) || 0,
@@ -518,6 +520,7 @@ export function toGame(doc: LeanGame): Game {
      */
     controls: (doc.controls as Game["controls"]) ?? undefined,
 
+    verdictHighlight: (doc.verdictHighlight as string | undefined)?.trim() || undefined,
     qualityBar:
       normalizeQualityBar(
         (doc.qualityBar && typeof doc.qualityBar === "object" && (doc.qualityBar as { verdict?: string }).verdict)
@@ -630,6 +633,9 @@ function mapCommunityLinks(raw: unknown): Game["communityLinks"] | undefined {
   return out.officialDiscord || out.playboundDiscord ? out : undefined;
 }
 
+// The fallback list must agree with detail lookup when legacy rows share a slug.
+const seedGames = [...new Map(seedRows.map(game => [game.slug, game])).values()];
+
 /** Seed lookup, used to backfill editorial fields absent from DB documents. */
 const seedBySlug = new Map<string, Game>();
 for (const g of seedGames) {
@@ -659,7 +665,7 @@ function seedGameWithInstall(g: Game): Game {
   const seed = seedBySlug.get(g.slug);
   return repairControllerClaims(
     repairBrowserOnlyFromSeed(
-      attachLauncherInstall(repairMorrowindMultiplayerFromSeed(g, seed || g))
+      attachLauncherInstall(repairMorrowindMultiplayerFromSeed({ ...g, engine: gameEngine(g.slug, g.engine) }, seed || g))
     )
   );
 }
@@ -766,7 +772,7 @@ async function readCachedVisibleGames(includeTesting: boolean): Promise<Game[]> 
       const upper = bounds[i + 1];
       return unstable_cache(
         () => readVisibleGames(includeTesting, lower, upper),
-        ["catalog-games", "slug-shard-v1", includeTesting ? "with-testing" : "published", lower ?? "", upper ?? ""],
+        ["catalog-games", "slug-shard-v2", includeTesting ? "with-testing" : "published", lower ?? "", upper ?? ""],
         { revalidate: 300, tags: ["catalog"] }
       )();
     }))));
@@ -958,7 +964,7 @@ const loadVisibleGame = cache((slug: string, includeTesting: boolean): Promise<G
         );
       }
     },
-    ["catalog-game-v2", includeTesting ? "published+testing+ready" : "published", slug],
+    ["catalog-game-v3", includeTesting ? "published+testing+ready" : "published", slug],
     { revalidate: 300, tags: catalogGameTags([slug]) }
   )()
 );

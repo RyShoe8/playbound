@@ -199,34 +199,41 @@ async function tryElectronGpu(app) {
   }
 }
 
-function resolveInstallDrive(gameDir, fsSize) {
-  if (!gameDir || !Array.isArray(fsSize) || !fsSize.length) return null;
+function resolveInstallDrive(gameDir, fsSize = [], statfs = fs.statfsSync) {
+  if (!gameDir) return null;
   try {
-    const resolved = path.resolve(gameDir);
-    const root = path.parse(resolved).root;
-    const match =
-      fsSize.find((d) => {
-        const mount = String(d.mount || d.fs || "");
-        return mount && resolved.toLowerCase().startsWith(mount.toLowerCase());
-      }) ||
-      fsSize.find((d) => String(d.mount || "").toLowerCase() === root.toLowerCase());
-    if (!match) {
-      return {
-        mount: root,
-        freeMB: null,
-        totalMB: null,
-        type: "unknown",
-      };
+    const windows = /^[a-z]:[\\/]/i.test(gameDir);
+    const paths = windows ? path.win32 : path;
+    const resolved = paths.resolve(gameDir);
+    const root = paths.parse(resolved).root;
+    // Match complete path segments, preferring a nested mount over its parent.
+    const match = fsSize.filter(d => {
+      const mount = d.mount || d.fs;
+      if (!mount) return false;
+      const base = windows && /^[a-z]:$/i.test(mount) ? mount + "\\" : mount;
+      if (!paths.isAbsolute(base)) return false;
+      const relative = paths.relative(base, resolved);
+      return relative !== ".." && !relative.startsWith(".." + paths.sep) && !paths.isAbsolute(relative);
+    }).sort((a, b) => (b.mount || b.fs).length - (a.mount || a.fs).length)[0];
+    // Ask the actual install folder first, including junctions and mounted volumes.
+    let disk;
+    for (let dir = resolved; ; dir = paths.dirname(dir)) {
+      try {
+        disk = statfs(dir);
+        break;
+      } catch (err) {
+        if (err.code !== "ENOENT" || paths.dirname(dir) === dir) break;
+      }
     }
     let type = "unknown";
-    const t = String(match.type || "").toLowerCase();
+    const t = String(match?.type || "").toLowerCase();
     if (/nvme/.test(t)) type = "nvme";
     else if (/ssd/.test(t)) type = "ssd";
     else if (/hdd/.test(t)) type = "hdd";
     return {
-      mount: match.mount || root,
-      freeMB: mb(match.available),
-      totalMB: mb(match.size),
+      mount: (match?.mount || root).slice(0, 20),
+      freeMB: mb(disk ? disk.bavail * disk.bsize : match?.available),
+      totalMB: mb(disk ? disk.blocks * disk.bsize : match?.size),
       type,
     };
   } catch {
@@ -269,7 +276,7 @@ async function minimalHardwareFallback(opts = {}) {
       totalMB: mb(os.totalmem()),
       availableMB: null,
     },
-    storage: {},
+    storage: { installDrive: resolveInstallDrive(opts.gameDir) },
     detectionErrors: errors,
   };
 }
@@ -353,4 +360,4 @@ async function detectHardware(opts = {}) {
   }
 }
 
-module.exports = { detectHardware, pickPrimaryGpu, minimalHardwareFallback };
+module.exports = { resolveInstallDrive, detectHardware, pickPrimaryGpu, minimalHardwareFallback };

@@ -243,3 +243,19 @@ describe("Project Celeste", () => {
     expect(adapter.client?.inGameSteps?.length).toBeGreaterThanOrEqual(2);
   });
 });
+
+it("includes dedicated games even when a stale catalog flag says singleplayer", () => {
+  for (const slug of ["renegade-x", "rust", "xonotic", "unfortunate-spacemen"]) {
+    const game = { slug, multiplayer: false, features: ["Singleplayer"] };
+    expect(supportsMultiplayer(game), slug).toBe(true);
+    expect(supportsOnlineMultiplayer(game), slug).toBe(true);
+    expect(supportsLauncherParty({ ...game, launcherInstall: { enabled: true, kind: "steam" } }), slug).toBe(true);
+    expect(supportsLauncherParty(game), slug).toBe(false);
+  }
+});
+
+it("requires the corresponding edition for an edition-only dedicated profile", () => {
+  const game = { slug: "rollercoaster-tycoon", multiplayer: false };
+  expect(supportsMultiplayer(game)).toBe(false);
+  expect(supportsMultiplayer({ ...game, editions: [{ slug: "openrct2" }] })).toBe(true);
+});

@@ -82,9 +82,8 @@ async function buildLlmsTxt(): Promise<string> {
     lines.push(
       `- [${game.title}](${SITE_URL}/games/${game.slug}): ${game.tagline} (${facts})`
     );
-    if (game.qualityBar?.verdict) {
-      lines.push(`  - Verdict: ${game.qualityBar.verdict}`);
-    }
+    const verdict = [...new Set([game.qualityBar?.verdict, game.verdictHighlight].filter(Boolean))].join(" ");
+    if (verdict) lines.push(`  - Verdict: ${verdict}`);
     if (game.qualityBar?.lastVerified) {
       lines.push(`  - Last verified: ${game.qualityBar.lastVerified}`);
     }

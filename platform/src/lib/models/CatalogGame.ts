@@ -178,6 +178,7 @@ const CatalogGameSchema = new Schema(
     /** Alternate search names — "WoW", "C&C". Indexed; never displayed. */
     aliases: { type: [String], default: [], index: true },
     license: { type: String, required: true },
+    engine: { type: String, trim: true, maxlength: 120 },
     releaseYear: { type: Number, required: true },
     sizeMB: { type: Number, required: true },
     platforms: { type: [String], default: [] },
@@ -266,6 +267,7 @@ const CatalogGameSchema = new Schema(
     installCount: { type: Number, default: 0 },
 
     // Editorial depth — see SEO-STRATEGY.md §4.3.
+    verdictHighlight: { type: String, trim: true },
     qualityBar: { type: QualityBarSchema, default: null },
     longDescription: { type: String, default: null },
     whyWePickedIt: { type: String, default: null },

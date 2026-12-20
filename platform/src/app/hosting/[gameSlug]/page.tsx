@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Network, Server, Users, Zap } from "lucide-react";
 import { GameArt } from "@/components/GameArt";
+import { canUseDedicated } from "@/lib/multiplayer/hostModes";
 import { loadHostingMarketing } from "@/lib/dedicatedHosting/marketing";
 import { hostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import { HostingGameTile } from "@/components/hosting/HostingGameTile";
@@ -76,14 +77,14 @@ export default async function GameHostingPage({ params }: Props) {
   const connect = marketing.connectGames.find((g) => g.slug === gameSlug) || null;
   const boost = marketing.boost;
   const canyon = gameSlug === "renegade-x";
-  const partyAvailable = !canyon && marketing.partyGames.some(g => g.slug === gameSlug);
+  const automaticRoom = canUseDedicated(gameSlug, game.hasBase === false ? game.editions[0] : undefined);
   const related = others.slice(0, 5);
   const art = await hostingGameArt([gameSlug, ...related.map((g) => g.gameSlug)]);
   const heroArt = art[gameSlug];
   const ways = [
     { icon: Server, title: "Always-on server", text: canyon ? "Host a match on CNC-Canyon. Start or stop the room from My Servers and share its address with your players." : `A ${game.title} server that runs all week on your slots, with backups, settings and admin tools.` },
-    ...(partyAvailable ? [{ icon: Users, title: "Party server", text: `Start a ${game.title} party on your spare slots. It runs while you play and hands the slots back when you're done.` }] : []),
-    ...(partyAvailable && boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} slots to any ${game.title} party you join, even when every slot is busy.` }] : []),
+    { icon: Users, title: "Play with your party", text: automaticRoom ? `Start a ${game.title} party on your spare slots. It runs while you play and hands the slots back when you're done.` : `Invite your party to your ${game.title} server. Share the server address with your group so everyone joins the same match.` },
+    ...(boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} slots to any ${game.title} party you join, even when every slot is busy.` }] : []),
   ];
 
   return (

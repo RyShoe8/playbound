@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Server, Users } from "lucide-react";
 import { GameArt } from "@/components/GameArt";
@@ -50,12 +51,12 @@ export function HostingCatalogs({ games: lineup, art, partyGames, boost, plan, p
         <h2 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><Users aria-hidden className="shrink-0 text-primary" />Party games · {partyGames.length}</h2>
         <Link href="/multiplayer?startParty=1" className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Start a party</Link>
       </div>
-      <p className="max-w-3xl text-muted-foreground">Every game that works with PlayBound parties is included. Invite friends for a session, even if the game has no dedicated server rental. Each player still needs access to the game where required.</p>
+      <p className="max-w-3xl text-muted-foreground">Every dedicated server game is a party game. You can also play together through virtual LAN, remote couch co-op and the game’s own online modes. Each player still needs access to the game where required.</p>
       {boost.enabled && <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-background/70 p-4">
         <div className="min-w-[min(100%,16rem)] flex-1 p-2"><h3 className="text-xl font-bold text-primary">Party Boost</h3>
           <p className="mt-2">Get up to {boost.seats} extra slots for any party you join, even when every server slot is in use.</p>
           <p className="mt-2 text-sm text-muted-foreground">One boost per party, one party at a time. Game limits and available capacity apply.</p></div>
-        <img src="/hosting-party.png" alt="Three friends getting ready for Xonotic in a PlayBound party" loading="lazy" className="w-full rounded-xl md:w-1/2"/>
+        <Image width={1349} height={698} src="/hosting-party.png" alt="Three friends getting ready for Xonotic in a PlayBound party" loading="lazy" className="w-full rounded-xl md:w-1/2"/>
       </div>}
       <div className="flex flex-wrap gap-2">
         <input aria-label="Search party games and editions" type="search" placeholder="Search party games and editions" value={search} onChange={e => setSearch(e.target.value)} className="min-w-[min(100%,16rem)] flex-1 rounded-full border border-border bg-background px-4 py-2.5 text-sm" />
@@ -65,7 +66,7 @@ export function HostingCatalogs({ games: lineup, art, partyGames, boost, plan, p
       {mode && <p className="text-sm text-muted-foreground">{mode === "lan" ? "PlayBound Connect puts friends on a private network so you can use the game’s LAN menu." : "One person runs the game. Friends join from home with their controllers."}</p>}
       <div className="grid max-h-[65vh] gap-3 overflow-y-auto p-1 sm:grid-cols-2 xl:grid-cols-3">
         {matches.map(game =>
-          <Link prefetch={false} href={"/games/" + game.slug} key={game.slug} className="flex items-center gap-3 rounded-xl border border-border bg-background/70 p-2 hover:border-primary">
+          <Link prefetch={false} href={(game.hostingOnly ? "/hosting/" : "/games/") + game.slug} key={game.slug} className="flex items-center gap-3 rounded-xl border border-border bg-background/70 p-2 hover:border-primary">
             <GameArt game={{ ...game, status: "published" }} showTitle={false} iconSize="sm" className="size-14 shrink-0 rounded-lg" />
             <div className="min-w-0">
               <p className="text-sm font-bold break-words">{game.title}</p>

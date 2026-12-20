@@ -109,6 +109,7 @@ export interface Game {
    */
   aliases?: string[];
   license: string;
+  engine?: string;
   releaseYear: number;
   /** Approximate download size in MB */
   sizeMB: number;
@@ -186,6 +187,7 @@ export interface Game {
   // content is backfilled. Pages degrade gracefully when absent.
 
   /** Score against the published criteria. The centrepiece. */
+  verdictHighlight?: string;
   qualityBar?: QualityBar;
   /** 400–600 words of unique editorial. Replaces the ~44-word description. */
   longDescription?: string;

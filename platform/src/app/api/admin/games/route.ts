@@ -28,11 +28,11 @@ export const maxDuration = 180;
 // catalog wave can compare every proposed field with the database value.
 const DRAFT_AUDIT_FIELDS = [
   "slug", "title", "status", "published", "tagline", "description", "developerSlug", "developerName",
-  "genres", "tags", "aliases", "license", "releaseYear", "sizeMB", "platforms", "features",
+  "genres", "tags", "aliases", "license", "engine", "releaseYear", "sizeMB", "platforms", "features",
   "hasControllerSupport", "hasFlightstickSupport", "maxPlayers", "launchMethods",
   "browserPlayable", "steamDeck", "website", "steamAppId", "androidStoreUrl", "iosStoreUrl",
   "githubRepo", "access", "art", "coverImage", "screenshots", "videos", "systemRequirements",
-  "hardwareRequirements", "qualityBar", "longDescription", "whyWePickedIt",
+  "hardwareRequirements", "qualityBar", "verdictHighlight", "longDescription", "whyWePickedIt",
   "thatOneThing", "installSteps", "firstPlaySteps", "multiplayerGamingSteps",
   "faq", "bestFor", "notFor", "comparableTo", "soundtrack", "controls", "launcherInstall",
   "communityLinks",

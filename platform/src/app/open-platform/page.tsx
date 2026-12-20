@@ -1,35 +1,23 @@
+import { FeatureStory } from "@/components/FeatureStory";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
   ArrowRight,
   CheckCircle2,
   Code2,
-  Cpu,
   Download,
-  ExternalLink,
-  Flame,
   Gamepad2,
-  GitBranch,
   GitPullRequest,
-  Globe2,
   Layers,
-  Lock,
-  Package,
   Radio,
-  Server,
-  Shield,
-  ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Terminal,
-  Users,
   Zap,
 } from "lucide-react";
 import { Badge, SectionHeader } from "@/components/ui/bits";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, graph, breadcrumbSchema, ORGANIZATION_ID } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
-import { LauncherHeroDownload } from "@/components/LauncherHeroDownload";
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -45,9 +33,9 @@ function GitHubIcon({ className }: { className?: string }) {
 }
 
 export const metadata: Metadata = pageMetadata({
-  title: "Open Platform — Auditable, No Spyware",
+  title: "Open Platform — How the PlayBound Launcher Works",
   description:
-    "Explore PlayBound's 100% open-source launcher architecture. Zero background spyware, no bloatware, open manifest recipes, and a clear boundary for exclusive community games.",
+    "See how PlayBound installs games, handles optional controller and networking tools, and separates the open-source launcher from game files.",
   path: "/open-platform",
 });
 
@@ -56,50 +44,31 @@ const GITHUB_REPO_URL = "https://github.com/RyShoe8/playbound";
 const guarantees = [
   {
     icon: Code2,
-    badge: "100% Transparent",
-    title: "Auditable, Open-Source Core",
-    text: "The PlayBound desktop app is open-source. Anyone can inspect every single line of code, verify that we do not bundle spyware or crypto miners, and build it themselves from scratch.",
-    highlight: "Inspect every process & IPC call",
+    badge: "Source code",
+    title: "Read the launcher code",
+    text: "See how the desktop app finds an installed game, checks for an update and starts the process on your computer.",
+    highlight: "Build the launcher yourself",
   },
   {
     icon: Zap,
-    badge: "Ultra Lightweight",
-    title: "Zero Bloatware, Zero Memory Leaks",
-    text: "Unlike corporate launchers that hog gigabytes of RAM and keep heavy background telemetry services running 24/7, PlayBound stays lean and goes completely quiet when your game starts.",
-    highlight: "< 90 MB memory footprint",
+    badge: "Setup",
+    title: "Choose the tools you need",
+    text: "The optional controller driver lets a remote player take a local seat. The networking tool connects players across homes for LAN games.",
+    highlight: "Skip optional setup until you need it",
   },
   {
     icon: GitPullRequest,
-    badge: "Community Manifests",
-    title: "Pull Requests for Any Game or Port",
-    text: "Engine source ports and fan restorations move fast. Our installation recipes and manifest definitions are open for community Pull Requests, fixes, and engine updates.",
-    highlight: "Submit source ports & fixes",
+    badge: "Community",
+    title: "Help a game run better",
+    text: "Found a launch issue on your PC? Share the game, edition, operating system and steps to reproduce it so others can check the fix.",
+    highlight: "Report a bug or propose a code change",
   },
   {
     icon: ShieldCheck,
-    badge: "Safe Downloads",
-    title: "Official Releases & Checksum Verification",
-    text: "Downloads are resolved directly from official creator repositories, developer GitHub releases, or authoritative mirrors. Every archive is verified with SHA-256 and MD5 hashes before execution.",
-    highlight: "Cryptographic hash verified",
-  },
-];
-
-const fatiguePoints = [
-  {
-    bad: "Heavy background daemons running 24/7",
-    good: "Zero persistent services. Exits cleanly when you close it.",
-  },
-  {
-    bad: "Invasive tracking, data mining, and targeted ads",
-    good: "No user tracking, no data brokers.",
-  },
-  {
-    bad: "Locked proprietary storefronts with closed ecosystems",
-    good: "Open manifest architecture that supports community source ports.",
-  },
-  {
-    bad: "Walled-garden friends lists and isolated parties",
-    good: "Cross-game room matching with seamless Discord integration.",
+    badge: "Downloads",
+    title: "Know where the files come from",
+    text: "Each install recipe directs the launcher to the game files it needs. Some community engines require data from a copy you already own.",
+    highlight: "Check game requirements before installing",
   },
 ];
 
@@ -123,11 +92,9 @@ export default function OpenPlatformPage() {
         )}
       />
 
-      {/* Hero Header */}
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/20 via-card to-card p-6 sm:p-12 lg:p-16">
-        <div className="absolute right-0 top-0 -mr-16 -mt-16 size-96 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-        
-        <div className="max-w-3xl space-y-6">
+      <FeatureStory screenshot src="/launcher-screens/first-run-windows.png" alt="Windows setup showing separate choices for ViGEmBus controller support and NetBird networking"
+        label="On first launch" caption="Choose the controller driver, private networking or both. You can skip this step and come back when a game needs it.">
+        <div className="space-y-6">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="brand">
               <Code2 className="size-3" /> Open Platform
@@ -139,14 +106,12 @@ export default function OpenPlatformPage() {
           </div>
 
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-foreground">
-            A launcher you can actually <span className="text-primary">trust</span>.
+            See what the launcher does on your PC.
           </h1>
-
-          <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed">
-            Gamers are tired of heavy, invasive launchers that hog system resources and mine user data.
-            PlayBound is built on an <strong className="text-foreground">open-source, transparent foundation</strong> designed to be fast, neutral, and respectful of your PC.
+          <p className="text-lg leading-relaxed text-muted-foreground">
+            Installing a game means trusting software with your files. We publish the launcher’s
+            source code so you can see how it downloads games, handles updates and connects friends.
           </p>
-
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <a
               href={GITHUB_REPO_URL}
@@ -164,44 +129,12 @@ export default function OpenPlatformPage() {
             </Link>
           </div>
         </div>
-      </section>
+      </FeatureStory>
 
-      {/* Why PlayBound is Different: Addressing Launcher Fatigue */}
       <section className="space-y-6">
-        <SectionHeader
-          title="Ending 'Launcher Fatigue'"
-          subtitle="Why another launcher? Because every existing corporate launcher got bloated, intrusive, and closed."
-        />
+        <SectionHeader title="What you control" subtitle="From optional setup to contributing a fix, here’s where you have a say." />
 
         <div className="grid gap-4 sm:grid-cols-2">
-          {fatiguePoints.map((item, idx) => (
-            <div
-              key={idx}
-              className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/40"
-            >
-              <div className="space-y-3">
-                <div className="flex items-start gap-2.5 text-sm text-destructive font-medium line-through opacity-85">
-                  <ShieldAlert className="size-4 shrink-0 text-destructive mt-0.5" />
-                  <span>{item.bad}</span>
-                </div>
-                <div className="flex items-start gap-2.5 text-base font-bold text-foreground">
-                  <CheckCircle2 className="size-5 shrink-0 text-play mt-0.5" />
-                  <span>{item.good}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* The 4 Guarantees */}
-      <section className="space-y-6">
-        <SectionHeader
-          title="The Open Platform Guarantee"
-          subtitle="Built from first principles for total security, zero surveillance, and complete user control."
-        />
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {guarantees.map((g) => {
             const Icon = g.icon;
             return (
@@ -239,10 +172,10 @@ export default function OpenPlatformPage() {
             <Layers className="size-3" /> Visual Architecture
           </Badge>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            How the pieces connect cleanly
+            What happens when you click Install?
           </h2>
           <p className="text-sm text-muted-foreground">
-            A clear architectural boundary separates the open-source client engine from the distribution manifest and standalone game projects.
+            The launcher reads a recipe, downloads the required files and starts the game. The game’s own license still applies.
           </p>
         </div>
 

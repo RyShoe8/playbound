@@ -122,8 +122,8 @@ export async function GET(req: Request) {
         gpuTier: "unknown",
         vramMB: primary?.vramMB ?? null,
         ramMB: profile.memory?.totalMB ?? null,
-        storageMB:
-          profile.storage?.installDrive?.freeMB ?? profile.storage?.totalAvailableMB ?? null,
+        // Other drives cannot contribute space to a single installation.
+        storageMB: profile.storage?.installDrive?.freeMB ?? null,
       };
       if (primary?.hardwareGpuId) {
         const gpuDoc = await HardwareGpu.findById(primary.hardwareGpuId).lean();

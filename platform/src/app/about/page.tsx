@@ -1,3 +1,4 @@
+import { FeatureStory } from "@/components/FeatureStory";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -6,12 +7,9 @@ import {
   Download,
   Gamepad2,
   Users,
-  Server,
   Zap,
   Gift,
-  HeartHandshake,
   ArrowRight,
-  Terminal,
   Layers,
 } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
@@ -32,7 +30,6 @@ const mediaShopHref = withOutboundUtm("https://themediashop.co", { campaign: "ab
 
 export default async function AboutPage() {
   const games = await listGames();
-  const verifiedCount = games.filter((g) => g.qualityBar).length;
   // Deliberately not a "free games" count: Free vs Value resolves from the
   // dependency graph, not from a price on the game row, and this page does
   // not load that graph. Mod support is the other half of the new standard
@@ -98,42 +95,28 @@ export default async function AboutPage() {
         )}
       />
 
-      {/* Hero Header */}
-      <header className="space-y-4 text-center sm:text-left">
-        <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-          <Zap className="h-3.5 w-3.5" />
-          The PlayBound Mission
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-          Great Games. Friendly Prices. <br className="hidden sm:inline" />
-          <span className="bg-gradient-to-r from-primary via-accent-foreground to-primary bg-clip-text text-transparent">
-            Actually Worth Your Time.
-          </span>
-        </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          We built PlayBound around a simple belief: a small budget can still lead to years of great
-          play. We look for games that earn your time, whether that means an unforgettable solo
-          adventure, a deep library of mods, or a multiplayer night you want to repeat.
-        </p>
-      </header>
+      <FeatureStory src="/games/beyond-all-reason/cover.webp" href="/games/beyond-all-reason"
+        alt="An armored mech advances under incoming fire in Beyond All Reason"
+        label="Beyond All Reason" caption="A free strategy game where friends can run an economy, hold the front and coordinate an attack together.">
+        <div className="flex items-center gap-2 text-sm font-semibold text-primary"><Zap className="size-4" aria-hidden /> About PlayBound</div>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">Find a game worth keeping.</h1>
+        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">We play free games and affordable classics, recommend the editions worth installing and help you get them running. For game night, use PlayBound to invite friends and get everyone into the same session.</p>
+        <Link href="/discover" className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground">Find your next game</Link>
+      </FeatureStory>
 
       {/* Quick Stats Grid */}
-      <div className="my-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="my-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-border/70 bg-card/50 p-4 text-center">
-          <div className="text-2xl font-black text-foreground sm:text-3xl">{games.length}+</div>
-          <div className="mt-1 text-xs font-medium text-muted-foreground">Curated Games</div>
+          <div className="text-2xl font-black text-foreground sm:text-3xl">{games.length.toLocaleString("en-US")}</div>
+          <div className="mt-1 text-xs font-medium text-muted-foreground">Games that cleared the bar</div>
         </div>
         <div className="rounded-xl border border-border/70 bg-card/50 p-4 text-center">
           <div className="text-2xl font-black text-primary sm:text-3xl">{modSupportedCount}</div>
           <div className="mt-1 text-xs font-medium text-muted-foreground">Mod-Supported</div>
         </div>
         <div className="rounded-xl border border-border/70 bg-card/50 p-4 text-center">
-          <div className="text-2xl font-black text-foreground sm:text-3xl">{verifiedCount}</div>
-          <div className="mt-1 text-xs font-medium text-muted-foreground">Quality Verified</div>
-        </div>
-        <div className="rounded-xl border border-border/70 bg-card/50 p-4 text-center">
           <div className="text-2xl font-black text-primary sm:text-3xl">4</div>
-          <div className="mt-1 text-xs font-medium text-muted-foreground">Criteria, No Filler</div>
+          <div className="mt-1 text-xs font-medium text-muted-foreground">Review criteria</div>
         </div>
       </div>
 

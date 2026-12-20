@@ -993,7 +993,12 @@ export function GameEditorForm({
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label htmlFor="game-engine" className={label}>Game engine</label>
+            <input id="game-engine" maxLength={120} value={form.engine ?? ""}
+              onChange={(e) => patch("engine", e.target.value)} className={field} />
+          </div>
           <div>
             <label className={label}>Release year</label>
             <input
@@ -1257,6 +1262,15 @@ export function GameEditorForm({
           />
 
           <ProseField
+            title="Our Verdict · PlayBound highlight (optional)"
+            hint="What did we make better for this player? Tell a friend what they can do now, in the language of this game. Check the feature and edition first. Credit community work, skip internal notes, and leave blank if the verdict already covers it."
+            value={form.verdictHighlight ?? ""}
+            minWords={0}
+            rows={3}
+            onChange={(v) => patch("verdictHighlight", v)}
+          />
+
+          <ProseField
             title="That One Thing"
             hint="One punchy sentence: the hook you would excitedly tell a friend about. Be specific to this game. The callout stays hidden until this is written."
             value={form.thatOneThing ?? ""}
@@ -1276,7 +1290,7 @@ export function GameEditorForm({
 
           <ProseField
             title="Why we picked it"
-            hint="~100 words in your own voice. The curation rationale — this is what separates PlayBound from a directory listing."
+            hint="Give a specific reason to play. Show a decision, surprise or moment that sticks with you. Give readers something beyond the hook and verdict. Keep testing and publishing notes private."
             value={form.whyWePickedIt ?? ""}
             minWords={20}
             rows={5}

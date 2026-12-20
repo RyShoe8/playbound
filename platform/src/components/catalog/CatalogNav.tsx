@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import {
-  LayoutGrid, Layers, Puzzle, Radio, Gamepad2, UsersRound, Ellipsis,
+  LayoutGrid, Layers, Puzzle, Gamepad2, Ellipsis,
   Download, Images, Star, Trophy, Server, BookOpen, Newspaper, MessagesSquare,
-  Wrench, HardDrive, Monitor, SlidersHorizontal, CircleHelp, X, type LucideIcon,
+  Wrench, HardDrive, Monitor, SlidersHorizontal, X, type LucideIcon,
 } from "lucide-react";
 import styles from "./CatalogNav.module.css";
 
@@ -17,18 +17,14 @@ export type SectionLink = {
 };
 
 const icons: Record<string, LucideIcon> = {
-  overview: LayoutGrid, editions: Layers, online: Radio, mods: Puzzle,
+  overview: LayoutGrid, editions: Layers, mods: Puzzle,
   install: Download, controls: Gamepad2, media: Images, reviews: Star,
   achievements: Trophy, servers: Server, guides: BookOpen, news: Newspaper,
   discussion: MessagesSquare, fixes: Wrench, saves: HardDrive,
   requirements: Monitor, launch: SlidersHorizontal,
 };
 
-const groups = [
-  { label: "Support", icon: CircleHelp, keys: ["install", "controls", "fixes", "saves", "requirements", "launch"] },
-  { label: "Community", icon: UsersRound, keys: ["servers", "reviews", "discussion", "guides"] },
-  { label: "More", icon: Ellipsis, keys: ["media", "achievements", "news"] },
-];
+const primary = ["overview", "editions", "mods", "media", "controls", "reviews", "discussion", "guides"];
 
 function navigate(event: KeyboardEvent<HTMLDetailsElement>) {
   const panel = event.currentTarget;
@@ -79,6 +75,16 @@ export function CatalogNav({ surface, active, items, grouped = true }: {
         onClick={event => {
           const panel = event.currentTarget.closest("details");
           if (panel) panel.open = false;
+          if (item.key !== "overview" || active !== "overview" || event.button !== 0 ||
+              event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const bar = nav.current;
+          const content = surface === "Mod" ? bar?.parentElement?.nextElementSibling : bar?.nextElementSibling;
+          if (!bar || !content) return;
+          event.preventDefault();
+          window.scrollBy({
+            top: content.getBoundingClientRect().top - bar.offsetHeight,
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+          });
         }}>
         <Icon aria-hidden />
         <span>{item.label ?? item.key}</span>
@@ -87,35 +93,29 @@ export function CatalogNav({ surface, active, items, grouped = true }: {
     );
   }
 
-  // Editions only have one setup destination. Keep Install one tap away.
-  const menus = grouped ? groups.map(group => ({
-    ...group,
-    entries: items.filter(item => group.keys.includes(item.key.split("-")[0])),
-  })).filter(menu => menu.entries.length && !(surface === "Edition" && menu.entries.length === 1)) : [];
-  const direct = items.filter(item => !menus.some(menu => menu.entries.includes(item)));
+  const main = surface === "Edition" ? [...primary, "install"] : primary;
+  const direct = grouped ? main.flatMap(key => items.filter(item => item.key === key)) : items;
+  const extra = items.filter(item => !direct.includes(item));
+  const current = extra.find(item => item.key === active);
 
   return (
     <nav ref={nav} aria-label={surface + " sections"} className={styles.nav} data-surface={surface}>
       <div className={styles.row}>
-        <div className={styles.direct}>{direct.map(link)}</div>
-        {menus.length > 0 && <div className={styles.groups}>
-          {menus.map(({ label, icon: Icon, entries }) => {
-            const current = entries.find(entry => entry.key === active);
-            return (
-              <details key={label + active} name={surface + "-sections"} onKeyDown={navigate}
-                onToggle={event => {
-                  const panel = event.currentTarget;
-                  if (panel.open) panel.lastElementChild?.scrollIntoView({ block: "nearest" });
-                }}>
-                <summary data-active={current ? "true" : undefined} aria-label={current ? label + ", " + current.key : label}>
-                  <Icon aria-hidden /><X aria-hidden />
-                  <span>{current?.label ?? current?.key ?? label}</span>
-                </summary>
-                <div className={styles.menu}>{entries.map(link)}</div>
-              </details>
-            );
-          })}
-        </div>}
+        {direct.map(link)}
+        {extra.length > 0 && (
+          <details key={active} onKeyDown={navigate}
+            onToggle={event => {
+              const panel = event.currentTarget;
+              if (panel.open) panel.lastElementChild?.scrollIntoView({ block: "nearest" });
+            }}>
+            <summary data-active={current ? "true" : undefined}
+              aria-label={current ? "More, " + (current.label ?? current.key) : "More"}>
+              <Ellipsis aria-hidden /><X aria-hidden />
+              <span>{current?.label ?? current?.key ?? "More"}</span>
+            </summary>
+            <div className={styles.menu}>{extra.map(link)}</div>
+          </details>
+        )}
       </div>
     </nav>
   );

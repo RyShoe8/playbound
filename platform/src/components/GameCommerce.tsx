@@ -148,6 +148,7 @@ export function GetGameStoreButtons({
   size?: "sm" | "md" | "lg";
   affiliates?: StoreAffiliateMap;
 }) {
+  if (!gameRequiresPurchase(game.access)) return null;
   const { primary, secondary } = heroPurchases(game.access);
   if (!primary) return null;
   return (
@@ -187,15 +188,16 @@ export function GameCommerce({
   // Same device detection as the site's platform filter.
   const mac = useDevice().type === "macos";
   const disc = needsPcDisc(game.slug);
+  const tier = useGameTier(game.slug);
+  if (!gameRequiresPurchase(game.access) && !disc) return null;
+
   const copies = mac && !disc ? macCopies : pcCopies;
   const search = game.slug !== "firestorm" && game.title?.trim() ? ebaySearchLink(game, mac && !disc ? "mac" : "pc", affiliates) : null;
-  const paid = gameRequiresPurchase(game.access);
   const buy = marketplaceOnly ? null : bestPurchase(game.access);
   const sources = marketplaceOnly ? [] : activeOffers(game.access).slice().sort((a, b) => a.priceCents - b.priceCents);
-  const tier = useGameTier(game.slug);
   const required = marketplaceOnly ? [] : tier.requires.filter((r) => r.slug && r.slug !== game.slug);
 
-  if ((!paid || marketplaceOnly) && !copies.length && !search && !buy && !sources.length && !required.length) return null;
+  if (marketplaceOnly && !copies.length && !search) return null;
 
   const sale = offerSale(buy, game.access);
 
@@ -211,7 +213,7 @@ export function GameCommerce({
           On sale at {buy?.retailer} · {sale.percentOff}% off
         </p>
       ) : null}
-      <h2 className="text-lg font-bold">{buy ? `Get ${game.title}` : paid && !marketplaceOnly ? `To play ${game.title}` : "Marketplace"}</h2>
+      <h2 className="text-lg font-bold">{buy ? `Get ${game.title}` : !marketplaceOnly ? `To play ${game.title}` : "Marketplace"}</h2>
       {buy ? (
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <p className={cn("text-3xl font-extrabold tabular-nums", sale && "text-play")}>
@@ -318,7 +320,6 @@ export function GameCommerce({
         </TelemetryAnchor>)}
         <p className="mt-2 text-xs text-muted-foreground">
           Includes listed US shipping. Check condition, edition and activation before buying.
-          {!paid ? " This game is available to play free. A marketplace purchase is optional." : ""}
           {copies.some(c => c.affiliate) ? " PlayBound may earn a commission from qualifying purchases." : ""}
         </p>
       </div> : search && (
@@ -330,12 +331,12 @@ export function GameCommerce({
             Search eBay for {mac && !disc ? "Mac" : "PC"} copies <ExternalLink className="size-4" />
           </TelemetryAnchor>
           <p className="mt-2 text-xs text-muted-foreground">
-            {paid ? "" : "This game is free to play. Buying a copy is optional. "}Check availability, edition and activation on eBay.
+            Check availability, edition and activation on eBay.
             {search.affiliate && " PlayBound may earn a commission from qualifying purchases."}
           </p>
         </div>
       )}
-      {paid && !marketplaceOnly ? <p className="mt-4 text-xs text-muted-foreground">
+      {!marketplaceOnly ? <p className="mt-4 text-xs text-muted-foreground">
         {disc ? "You need the original PC disc. PlayBound does not supply the base game." : "Buy this game from a store above."} Already own it? Use Add to Library and
         the PlayBound launcher will find it on your PC.
       </p> : null}

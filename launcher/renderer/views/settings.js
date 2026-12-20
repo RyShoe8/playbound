@@ -231,6 +231,7 @@ async function renderSettingsView() {
     const picked = await window.playbound.chooseDirectory(settings.gamesDir);
     if (picked) {
       await window.playbound.saveSettings({ gamesDir: picked });
+      cachedHwHtml = null;
       api.renderSettingsView();
     }
   });
@@ -341,10 +342,12 @@ async function renderSettingsView() {
             : `${p.memory.totalMB} MB`
           : "Unknown";
       const errs = Array.isArray(p.detectionErrors) ? p.detectionErrors.filter(Boolean) : [];
+      const drive = p.storage?.installDrive;
       cachedHwHtml = `
         <div><strong>CPU</strong> ${escapeHtml(cpuLabel)}</div>
         <div><strong>GPU</strong> ${escapeHtml(gpuLabel)}</div>
         <div><strong>Memory</strong> ${escapeHtml(ram)}</div>
+        ${drive ? `<div><strong>Install drive</strong> ${escapeHtml(drive.mount || "")} · ${drive.freeMB == null ? "Space unavailable" : (drive.freeMB / 1024).toFixed(1) + " GB free"}</div>` : ""}
         <div><strong>OS</strong> ${escapeHtml([p.os?.name || p.os?.family, p.os?.version].filter(Boolean).join(" ") || "Unknown")}</div>
         ${res?.syncedAt ? `<div style="margin-top:6px;opacity:0.8;">Last synced: ${escapeHtml(String(res.syncedAt).slice(0, 19).replace("T", " "))}</div>` : ""}
         ${

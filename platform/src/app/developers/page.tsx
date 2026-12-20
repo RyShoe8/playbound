@@ -1,3 +1,4 @@
+import { FeatureStory } from "@/components/FeatureStory";
 import { Users } from "lucide-react";
 import { listGames } from "@/lib/catalog";
 import { DeveloperDirectory } from "@/components/access/DeveloperDirectory";
@@ -76,16 +77,17 @@ export default async function DevelopersIndexPage() {
         )}
       />
 
-      <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-        <Users className="size-4" /> Makers
-      </div>
-      <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-        The teams behind the games
-      </h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-        Almost everything in the catalog is built by volunteers who have kept a project
-        alive for a decade or more without charging anyone a penny. Here they are.
-      </p>
+      <FeatureStory src="/games/unmech3/cover.webp" alt="A detailed mech and its equipment in the UnMech3 loadout screen"
+        label="UnMech3" href="/games/unmech3" caption="Sake906 rebuilt MechWarrior 3 in Unity. Owners can bring their original game data and climb back into the cockpit.">
+        <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+          <Users className="size-4" aria-hidden /> Developers
+        </div>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">Meet the people behind the games.</h1>
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+          Find the studio behind a favorite or the volunteers keeping a classic alive.
+          Open a profile to follow their work and see what else they’ve made.
+        </p>
+      </FeatureStory>
 
       <DeveloperDirectory
         developers={active.map((dev) => ({

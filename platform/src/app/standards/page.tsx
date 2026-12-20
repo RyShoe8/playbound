@@ -1,7 +1,8 @@
+import { FeatureStory, StoryImage } from "@/components/FeatureStory";
 import Link from "next/link";
-import { Check, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { listGames } from "@/lib/catalog";
-import { QUALITY_BAR, SITE_NAME } from "@/lib/site";
+import { QUALITY_BAR } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, graph, breadcrumbSchema, faqSchema, ORGANIZATION_ID } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
@@ -19,8 +20,8 @@ const FAQ = [
     a: "The game is free, or it gives you far more than its price suggests. A deep discount, years of mods and total conversions, or a lively multiplayer community can add lasting value. There is no fixed price ceiling. Optional cosmetics and expansions are fine, but paid competitive advantages, disguised trials, and paywalled core content fail the bar. Price alone never makes a game good enough to recommend.",
   },
   {
-    q: "Why does PlayBound have so few games?",
-    a: "Because the catalog is the recommendation. Adding a mediocre game to reach a bigger number would weaken the only thing that makes the list useful. Every title is here because an editor installed it, played it, and it cleared all four criteria — comprehensiveness is not a goal.",
+    q: "How does a game earn a place on PlayBound?",
+    a: "An editor installs the game, plays it and checks all four criteria. Every published game has cleared the bar, including games with an older review format.",
   },
   {
     q: "Do you actually play the games before listing them?",
@@ -31,8 +32,8 @@ const FAQ = [
     a: "No. We love great single-player games. But good multiplayer is a major reason we choose a game: a lasting community, a memorable co-op night, or a competitive scene you can actually join makes a game more valuable. When we recommend multiplayer, we test how it works rather than relying on a store badge.",
   },
   {
-    q: "How often is the standard re-checked?",
-    a: "Each game carries a last-verified date shown on its page. If a game stops meeting the bar, that is recorded rather than hidden.",
+    q: "Where can I check a review?",
+    a: "Open Our Verdict on a game page. When a detailed assessment is available, expand it to see the criteria and the date we last checked the game.",
   },
   {
     q: "What is 'That One Thing'?",
@@ -44,13 +45,14 @@ const FAQ = [
   },
   {
     q: "Who decides?",
-    a: "PlayBound's editors. The criteria are published here precisely so the judgement can be checked against a stated standard rather than taken on trust. Each game page shows which criteria it met and when that was last verified.",
+    a: "PlayBound’s editors make the call. We publish our criteria so you can judge the recommendation for yourself.",
   },
 ];
 
 export default async function StandardsPage() {
   const games = await listGames();
-  const verified = games.filter((g) => g.qualityBar).length;
+  // Publication is the editorial decision. Older records can lack a scorecard.
+  const published = games.length;
 
   return (
     <div className="px-4 py-12 sm:px-6 lg:px-8">
@@ -72,90 +74,56 @@ export default async function StandardsPage() {
         )}
       />
 
-      <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-        <ShieldCheck className="size-4" /> Our standard
-      </div>
-      <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-        The PlayBound Bar
-      </h1>
-      <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted-foreground">
-        A great game should reward the time and money you put into it. That might mean
-        a brilliant solo experience, years of mods and total conversions, or a
-        multiplayer community that makes you want to come back. We look for the
-        games that deliver, then make it easier to play their best versions.
-      </p>
-      <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
-        So {SITE_NAME} is deliberately small. Every game is tested and played
-        before it is added. A title earns a place here only if it clears all four
-        criteria below — and we publish them so you can check our judgement
-        against a stated standard rather than taking it on trust.
-      </p>
-
-      <ol className="mt-10 grid gap-5 sm:grid-cols-2">
-        {QUALITY_BAR.map((criterion, i) => (
-          <li
-            key={criterion.key}
-            className="rounded-xl border border-border bg-card p-5"
-          >
-            <div className="flex items-start gap-4">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-                {i + 1}
-              </span>
-              <div className="min-w-0">
-                <h2 className="text-lg font-bold">{criterion.title}</h2>
-                <p className="mt-1.5 leading-relaxed text-muted-foreground">
-                  {criterion.description}
-                </p>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <section className="mt-12 overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-card to-card p-6 sm:p-8">
-        <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">The value rule</p>
-        <h2 className="mt-2 text-2xl font-extrabold tracking-tight">Small price. Ridiculous value.</h2>
-        <div className="mt-3 max-w-3xl space-y-3 leading-relaxed text-muted-foreground">
-          <p>
-            We focus on games that return far more than they ask for: genuinely good free games,
-            and affordable paid games whose depth, discounts, mods, editions, or multiplayer
-            communities make them easy to keep playing.
-          </p>
-          <p>
-            A deep sale can open the door, but the game still has to be good. Mods and total
-            conversions can turn one purchase into whole new experiences; a thriving co-op or
-            competitive scene can make every session different. We weigh what you get against
-            what you pay, without a fixed price ceiling.
-          </p>
-          <p>
-            None of this is a claim that developers should work for less. Good developers deserve
-            to be paid. We simply know who we are building for: players who want a deep library,
-            great multiplayer nights, and far more game than their budget should normally buy.
-          </p>
+      <FeatureStory src="/games/veloren/cover.webp" alt="A trail winds through the green hills and timber houses of Veloren"
+        label="Veloren" href="/games/veloren" caption="Climb a ridge with a friend and open your gliders. Picking a place to land can change the entire afternoon.">
+        <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+          <ShieldCheck className="size-4" aria-hidden /> Our standards
         </div>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">The PlayBound Bar</h1>
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+          Before we recommend a game, we install it, play it and find the moment we’d tell a friend about.
+          Then we ask whether the whole experience is worth your time and money.
+        </p>
+        {published > 0 && (
+          <p className="mt-5 flex items-center gap-2 text-sm font-semibold sm:text-base">
+            <Check className="size-5 shrink-0 text-primary" aria-hidden />
+            {published.toLocaleString("en-US")} {published === 1 ? "published game has" : "published games have"} cleared the bar.
+          </p>
+        )}
+        <Link href="/discover" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground hover:opacity-90">
+          Explore the catalog <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </FeatureStory>
+
+      <section className="mt-12">
+        <h2 className="text-3xl font-extrabold tracking-tight">How we choose a game</h2>
+        <ol className="mt-6 grid gap-5 sm:grid-cols-2">
+          {QUALITY_BAR.map((criterion, i) => (
+            <li key={criterion.key} className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="flex items-baseline gap-3 text-xl font-bold">
+                <span className="font-mono text-sm text-primary">0{i + 1}</span>{criterion.title}
+              </h3>
+              <p className="mt-3 leading-relaxed text-muted-foreground">{criterion.description}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="mt-12 rounded-xl border-l-4 border-primary bg-card p-6">
-        <h2 className="text-xl font-bold">What this rules out</h2>
-        <p className="mt-3 leading-relaxed text-muted-foreground">
-          Plenty of well-known free games fail this standard, and that is the point.
-          A game that sells competitive advantages or locks its core experience behind later payments fails criterion one. A promising early-access
-          project that is not enjoyable yet fails criterion two. A game we could not
-          get running, or that falls over in a normal session, fails criterion
-          three. Games without a memorable hook fail criterion four — fair pricing
-          alone is not a recommendation; there has to be one thing worth telling a friend about.
+      <section className="mt-12">
+        <h2 className="text-3xl font-extrabold tracking-tight">What earns a second evening?</h2>
+        <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
+          A discount gets our attention. A new way to play with friends, a thriving mod scene or a skill
+          you’re still learning after ten hours can make a game a bargain at full price.
         </p>
-        <p className="mt-3 leading-relaxed text-muted-foreground">
-          {verified > 0 ? (
-            <>
-              {verified} {verified === 1 ? "game has" : "games have"} been assessed
-              against the bar so far, each with a visible verdict and verification
-              date on its page.
-            </>
-          ) : (
-            <>Every game page carries its verdict and a verification date.</>
-          )}
-        </p>
+        <div className="mt-6 grid gap-7 md:grid-cols-2">
+          <StoryImage src="/games/holocure/editions/playbound.webp" href="/games/holocure"
+            alt="HoloCure PlayBound Edition artwork with a crowd of pixel characters and projectiles"
+            label="A solo favorite becomes a group game."
+            caption="PippleCultist’s HoloCure mod adds multiplayer. PlayBound sets up the mod loader and Connect lets friends join the LAN game from home." />
+          <StoryImage src="/games/luanti/cover.webp" href="/games/luanti"
+            alt="A staircase descends through a block-built interior in Luanti" label="A building project becomes a survival game."
+            caption="Luanti is free. Its community makes entire games, so the same group can design a town one weekend and struggle to survive the first night the next." />
+        </div>
       </section>
 
       <section id="catalog-evidence" className="mt-12 scroll-mt-24 rounded-2xl border border-border bg-card p-6">
@@ -179,12 +147,12 @@ export default async function StandardsPage() {
         <h2 className="text-2xl font-bold">Questions</h2>
         <div className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">
           {FAQ.map((item) => (
-            <div key={item.q} className="p-5">
-              <h3 className="font-semibold">{item.q}</h3>
+            <details key={item.q} className="p-5">
+              <summary className="cursor-pointer font-semibold">{item.q}</summary>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {item.a}
               </p>
-            </div>
+            </details>
           ))}
         </div>
       </section>

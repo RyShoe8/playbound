@@ -18,7 +18,7 @@
  * import looks correct either way. Hence one name, one module, no re-exports
  * that could grow their own logic later.
  *
- * Types only, so this is safe to import from client components.
+ * Keep dependencies safe for the browser party picker.
  */
 
 /**
@@ -50,6 +50,8 @@ const MULTIPLAYER_PATTERNS: readonly RegExp[] = [
   /\bmatchmaking\b/i,
 ];
 
+import { dedicatedIntegration } from "../gameHost/catalog";
+import { enrolledRentalKeys } from "../gameHost/stagingGames";
 import { isCouchPartySlug, isPartyAdapterSlug } from "./partyAdapterSlugs";
 
 type MultiplayerInput = {
@@ -72,9 +74,20 @@ export function isEditionDrivenPartyGame(slug?: string | null): boolean {
   return slug === "stalker-anomaly" || slug === "rimworld" || slug === "daggerfall" || slug === "resident-evil";
 }
 
+// A dedicated game can be picked by a party even if its catalog tags are
+// incomplete. Keep edition-only recipes tied to the matching playable build.
+function dedicatedParty(game: MultiplayerInput): boolean {
+  const slug = game.slug;
+  if (!slug) return false;
+  const eligible = (edition?: string) => Boolean(dedicatedIntegration(slug, edition))
+    || enrolledRentalKeys.includes(slug + ":" + (edition || "base"));
+  return eligible() || Boolean(game.editions?.some(ed => ed.slug && eligible(ed.slug)));
+}
+
 /** Card CTA: local-only play must not be advertised as an online party. */
 export function supportsOnlineMultiplayer(game: MultiplayerInput | null | undefined): boolean {
   if (!game) return false;
+  if (dedicatedParty(game)) return true;
   if (isEditionDrivenPartyGame(game.slug) && game.editions?.some(editionSupportsPartyPlay)) return true;
   if ((game as { isMultiplayer?: boolean }).isMultiplayer === false || game.multiplayer === false) return false;
   // A Connect adapter (virtual LAN, direct IP, managed server) is proof enough.
@@ -96,12 +109,12 @@ export function hasServerBrowser(game: { launchMethods?: string[] } | null | und
 /**
  * True when the game is played with other people, server list or not.
  *
- * An explicit `multiplayer` boolean wins over everything — including a false,
- * which is how a curator says "no" about a game whose tags would otherwise
- * read as yes.
+ * Dedicated servers and party editions establish support directly. Otherwise
+ * an explicit multiplayer flag takes precedence over inferred feature tags.
  */
 export function supportsMultiplayer(game: MultiplayerInput | null | undefined): boolean {
   if (!game) return false;
+  if (dedicatedParty(game)) return true;
   if (isEditionDrivenPartyGame(game.slug) && game.editions?.some(editionSupportsPartyPlay)) return true;
   if (typeof (game as { isMultiplayer?: boolean })?.isMultiplayer === "boolean") {
     return Boolean((game as { isMultiplayer?: boolean }).isMultiplayer);
@@ -153,7 +166,7 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
     } catch { /* Not a store URL. */ }
     // A supported couch game can stream an owned copy after Locate, regardless
     // of whether it was bought on Steam or GOG.
-    if (isCouchPartySlug(game.slug)) return true;
+    if (isCouchPartySlug(game.slug) || (dedicatedParty(game) && install.knownExePaths?.length)) return true;
     // The parent links to the community sites. Parties launch a selected
     // edition's installed client (or the manually located Dogma Rising copy).
     if (game.slug === "dragons-dogma-online" && game.editions?.some(editionSupportsPartyPlay)) return true;
@@ -252,7 +265,7 @@ export function gameSupportsParty(
   editions?: EditionMultiplayerInput[] | null
 ): boolean {
   if (!game) return false;
-  if (supportsMultiplayer(game)) return true;
+  if (supportsMultiplayer(game) || (editions && dedicatedParty({ ...game, editions }))) return true;
   if (Array.isArray(editions) && editions.some((ed) => editionSupportsMultiplayer(ed, game))) {
     return true;
   }

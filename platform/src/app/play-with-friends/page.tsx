@@ -1,3 +1,4 @@
+import { FeatureStory } from "@/components/FeatureStory";
 import Link from "next/link";
 import { Users, Wifi, Server, Sparkles, Gamepad2, ArrowRight } from "lucide-react";
 import { listGames } from "@/lib/catalog";
@@ -76,8 +77,8 @@ export default async function PlayWithFriendsIndexPage() {
         )}
       />
 
-      {/* Hero Header */}
-      <div className="max-w-3xl">
+      <FeatureStory src="/games/unvanquished/cover.webp" alt="A player checks a dark corridor in Unvanquished"
+        label="Unvanquished" caption="One friend defends the corridor. Another crawls along the ceiling. A private match gives both sides a chance to learn the map." href="/games/unvanquished">
         <Badge tone="play">
           <Users className="size-3.5" /> Play Together
         </Badge>
@@ -85,11 +86,10 @@ export default async function PlayWithFriendsIndexPage() {
           How to Play PC Games With Friends
         </h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
-          No port forwarding, no decade-old VPN tutorials, no broken Hamachi rooms. Every guide
-          explains exactly how multiplayer works for that game, whether it needs a private virtual
-          LAN, a dedicated server, or 1-click party launch.
+          Find your game below. Each guide explains which version to install, who starts
+          the session and how everyone else joins. Check the steps before the first invite goes out.
         </p>
-      </div>
+      </FeatureStory>
 
       {/* Feature Highlights Banner */}
       <div className="mt-8 grid gap-4 sm:grid-cols-3">

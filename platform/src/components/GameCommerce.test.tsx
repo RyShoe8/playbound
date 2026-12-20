@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Game } from "@/lib/data/types";
 import { FREE_ACCESS } from "@/lib/access/types";
 import { FREE_TIER } from "@/lib/access/tierMap";
-import { GameCommerce } from "./GameCommerce";
+import { GameCommerce, GetGameStoreButtons } from "./GameCommerce";
 
 vi.mock("@/components/AccessTiersProvider", () => ({ useGameTier: () => FREE_TIER }));
 
@@ -12,14 +12,27 @@ const affiliates = { eBay: { id: "test-account", param: "campid" } };
 
 const copies = [{ id: "123", title: "Example PC CD", priceCents: 699, shippingCents: 0, url: "https://www.ebay.com/itm/123?campid=test-account", affiliate: true }];
 describe("GameCommerce marketplace", () => {
-  it("offers a sponsored physical listing on free games while explaining that purchase is optional", () => {
-    const html = renderToStaticMarkup(<GameCommerce copies={copies} game={game} affiliates={affiliates} />);
+  it("hides physical listings and fallback searches on free games, including owned games", () => {
+    expect(renderToStaticMarkup(<GameCommerce copies={copies} game={game} affiliates={affiliates} />)).toBe("");
+    expect(renderToStaticMarkup(<GameCommerce game={game} marketplaceOnly />)).toBe("");
+    expect(renderToStaticMarkup(<GameCommerce game={{ ...game, access: undefined }} />)).toBe("");
+  });
+
+  it("ignores stale store offers on free games", () => {
+    const offer = { retailer: "Store", url: "https://example.com", priceCents: 999,
+      isActive: true, affiliate: false, lastCheckedAt: null, matchSource: "manual" as const };
+    const free = { ...game, access: { ...FREE_ACCESS, offers: [offer] } };
+    expect(renderToStaticMarkup(<GameCommerce game={free} />)).toBe("");
+    expect(renderToStaticMarkup(<GetGameStoreButtons game={free} />)).toBe("");
+  });
+
+  it("keeps physical listings when paid base game assets are required", () => {
+    const port = { ...game, access: { ...FREE_ACCESS, requiresBaseGameAssets: true } };
+    const html = renderToStaticMarkup(<GameCommerce copies={copies} game={port} affiliates={affiliates} />);
     expect(html).toContain("Example PC CD");
     expect(html).toContain("campid=test-account");
     expect(html).toContain('rel="sponsored noopener noreferrer"');
-    expect(html).toContain("purchase is optional");
     expect(html).toContain("may earn a commission");
-    expect(html).not.toContain("Get Game —");
   });
 
   it("shows a PC disc price for Crimson Skies without a digital offer",()=>{
@@ -40,7 +53,7 @@ describe("GameCommerce marketplace", () => {
 });
 
 it("keeps tracked eBay search available without claiming a price or inventory", () => {
-  const html = renderToStaticMarkup(<GameCommerce game={{...game, title: "A & B"}} affiliates={affiliates} marketplaceOnly />);
+  const html = renderToStaticMarkup(<GameCommerce game={{...game, title: "A & B", access: { ...FREE_ACCESS, priceType: "PAID", purchaseRequired: true }}} affiliates={affiliates} marketplaceOnly />);
   expect(html).toContain("Search eBay for PC copies");
   expect(html).toContain("_nkw=A+%26+B+PC+game");
   expect(html).toContain("campid=test-account");
@@ -49,6 +62,6 @@ it("keeps tracked eBay search available without claiming a price or inventory", 
 });
 
 it("does not send Firestorm players to Tiberian Sun discs", () => {
-  const html = renderToStaticMarkup(<GameCommerce game={{...game, slug:"firestorm", title:"Firestorm"}} affiliates={affiliates} marketplaceOnly />);
+  const html = renderToStaticMarkup(<GameCommerce game={{...game, slug:"firestorm", title:"Firestorm", access: { ...FREE_ACCESS, priceType: "PAID", purchaseRequired: true }}} affiliates={affiliates} marketplaceOnly />);
   expect(html).not.toContain("eBay");
 });

@@ -35,6 +35,9 @@ export type MaintenanceCheck =
  * `qualityBar.verdict` — how the game feels to play. Short, present tense,
  * concrete about sensation and mechanics. Never a summary of which criteria
  * passed; the checkboxes beside it already say that.
+ * `verdictHighlight` — optional continuation of Our Verdict. Celebrate a
+ * verified PlayBound improvement through what the player gets to do with it.
+ * Choose what matters for this game and credit native or community work.
  *
  * `longDescription` — expository and specific, well past 450 characters.
  * Themed paragraphs: what it is and how it came to exist, what the
@@ -43,9 +46,9 @@ export type MaintenanceCheck =
  * framing why it matters to PlayBound in particular. Informative beats
  * literary: no aphorisms, no clever fragments.
  *
- * `whyWePickedIt` — mission-framed. What does this game demonstrate about free
- * gaming, preservation, or the communities keeping something alive? Not an
- * anecdote. Finish by lifting it past the obvious dismissal.
+ * `whyWePickedIt` — make the case for playing through a particular choice,
+ * encounter or detail. Keep it distinct from the hook and verdict. Leave
+ * internal testing, packaging and publishing decisions out of public copy.
  *
  * Facts may come from source material. Sentences may not — every entry is
  * written from scratch.

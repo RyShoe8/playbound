@@ -36,3 +36,15 @@ it("uses the edition recommendation without attributing the base review to it", 
   expect(html).toContain(game.thatOneThing);
   expect(html).not.toMatch(/Our Verdict|Great local play/);
 });
+
+it("keeps a handwritten PlayBound benefit in the game verdict only, even without a scorecard", () => {
+  const verdictHighlight = "A distant friend can take the second local seat.";
+  const featured = { ...game, verdictHighlight };
+  const html = renderToStaticMarkup(<GameEditorial game={featured} />);
+  expect(html.split("<details")[0]).toContain(verdictHighlight);
+  expect(html.split(verdictHighlight)).toHaveLength(2);
+  expect(renderToStaticMarkup(<GameEditorial game={featured} edition={{}} />)).not.toContain(verdictHighlight);
+  const standalone = renderToStaticMarkup(<GameEditorial game={{ title: game.title, verdictHighlight }} />);
+  expect(standalone).toContain("Our Verdict");
+  expect(standalone).not.toContain("<details");
+});

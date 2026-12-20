@@ -62,6 +62,7 @@ export async function GET(
 
   out.push("## Facts");
   out.push("");
+  if (game.engine) out.push(`- Engine: ${game.engine}`);
   out.push(`- License: ${game.license}`);
   const tier = tiers[game.slug];
   if (tier?.tier === "FREE") out.push("- Access: Free");
@@ -136,13 +137,15 @@ export async function GET(
     out.push(`Evidence and limitations: ${SITE_URL}/standards#catalog-evidence`, "");
   }
 
+  const verdict = game.qualityBar?.verdict?.trim();
+  const payoff = game.verdictHighlight?.trim();
+  if (verdict || payoff) {
+    out.push("## Our Verdict", "");
+    if (verdict) out.push(verdict, "");
+    if (payoff && payoff !== verdict && payoff !== game.thatOneThing) out.push(payoff, "");
+  }
   if (game.qualityBar) {
-    out.push("## PlayBound Bar assessment");
-    out.push("");
-    if (game.qualityBar.verdict) {
-      out.push(game.qualityBar.verdict);
-      out.push("");
-    }
+    out.push("## PlayBound Bar assessment", "");
     for (const criterion of QUALITY_BAR) {
       out.push(
         `- [${game.qualityBar[criterion.key] ? "x" : " "}] ${criterion.title}`
