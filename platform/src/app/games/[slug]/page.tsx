@@ -1,3 +1,11 @@
+import { answersFor } from "@/lib/publicFacts/store";
+import { isBaseGameRequirement } from "@/lib/access/resolver";
+import { ObservedActivity } from "@/components/catalog/ObservedActivity";
+import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
+import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
+import { guideHref, guidePublished } from "@/lib/publicFacts/guides";
+import { factsEnabled, technicalFacts } from "@/lib/publicFacts";
+import { GameDecision } from "@/components/catalog/DecisionPanel";
 import {needsPcDisc} from "@/lib/access/discOnly";
 import { GameCheckin } from "@/components/GameCheckin";
 import { hasCheckins } from "@/lib/gameCheckins";
@@ -23,7 +31,7 @@ import { getGame, canonicalSlugFor } from "@/lib/catalog";
 import { isTestingGameStatus } from "@/lib/catalogStatus";
 import { listUnlockedByMaster } from "@/lib/masterCopy";
 import { getDeveloper } from "@/lib/developers";
-import { gamePageModified } from "@/lib/pageModified";
+import { latestModified, gamePageModified } from "@/lib/pageModified";
 import { listPublicEditionsForGame, hasChoosableEditions } from "@/lib/editions";
 import type { Edition } from "@/lib/editionTypes";
 import { isBrowserGame } from "@/lib/gameLaunch";
@@ -205,9 +213,10 @@ export async function GamePageFrame({
   const heroMedia = heroMediaItems(game.videos, game.screenshots);
 
   // Critical path only: developer + editions for hero chooser and static schema.
-  const [developer, editions, gameMods, gameOffers] = await Promise.all([
+  const editionList = listPublicEditionsForGame(game);
+  const [developer, editions, gameMods, gameOffers, answers] = await Promise.all([
     getDeveloper(game.developerSlug),
-    listPublicEditionsForGame(game),
+    editionList,
     // Awaited here so the Mods tab can be hidden when a game has none. The tab
     // filter below used to call modsForGame() without awaiting and read .length
     // off the Promise, which is undefined — so the comparison never matched and
@@ -215,14 +224,92 @@ export async function GamePageFrame({
     // so ModsTab re-reading this costs nothing.
     modsForGame(game.slug, { includeTesting }),
     offersForGame(game.slug),
+    editionList.then(editions => answersFor({ game, editions })),
   ]);
   const choosable = hasChoosableEditions(editions);
   const hasBase = editions.some(e=>e.virtual || e.slug==="official" || (e.type==="official" && e.slug==="default"));
-  const lastModified = gamePageModified(game, editions, gameMods);
+  const lastModified = latestModified(gamePageModified(game, editions, gameMods), answers.map(item => item.published));
   const signedIn = Boolean(session?.user);
 
   const activeOffer = gameOffers.find((o) => o.isActive) || null;
   const historicalOffers = gameOffers.filter((o) => !o.isActive);
+
+  const panels = factsEnabled(game.slug);
+  const grouped = panels && process.env.PLAYBOUND_GROUP_NAV !== "off";
+  const root = "/games/" + game.slug;
+  const setup = grouped ? technicalFacts(game) : undefined;
+  const available = GAME_NAV_ORDER.filter((key) => {
+    // Hide tabs that could only ever say "nothing here". An explicitly
+    // opened tab stays visible, and old links to hidden tabs still work.
+    if (key === tab) return true;
+    switch (key) {
+      case "editions":
+        // Only for games that actually have a choice; the generated
+        // Official edition alone is not one.
+        return choosable;
+      case "mods":
+        return gameMods.length > 0;
+      case "media":
+        return hasMedia(game);
+      case "controls":
+        // A sourced setup guide can help players even before default bindings are verified.
+        return (
+          hasControls(game.controls) ||
+          Boolean(game.controls?.unlistedControllerSource && game.controls.notes?.trim())
+        );
+      case "servers":
+        return hasServerBrowser(game.slug);
+      case "news":
+        return Boolean(game.githubRepo);
+      default:
+        return true;
+    }
+  });
+  const renderTab = (key: NavKey) => (
+    <Link
+      key={key}
+      href={
+        key === "overview"
+          ? `/games/${game.slug}`
+          : key === "servers"
+            ? `/multiplayer?game=${encodeURIComponent(game.slug)}`
+            : key === "controls" || key === "install"
+              ? guideHref(game, key)
+              : `/games/${game.slug}?tab=${key}`
+      }
+      data-tab={key}
+      aria-current={tab === key ? "page" : undefined}
+      className={cn(
+        "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
+        tab === key
+          ? "border-primary text-foreground"
+          : "border-transparent text-muted-foreground hover:text-foreground"
+      )}
+    >
+      {key === "mods"
+        ? modNounFor(game.slug).many
+        : key === "install" && isBrowserGame(game)
+          ? // A browser game has nothing to install; the tab keeps the
+            // how-to-play steps, so it is relabelled, not hidden.
+            "play"
+          : key}
+      {(key === "discussion" || key === "reviews") && (
+        <Suspense fallback={null}>
+          <GameTabCount gameSlug={game.slug} kind={key} />
+        </Suspense>
+      )}
+    </Link>
+  );
+  function group(label: string, keys: NavKey[], extra?: React.ReactNode) {
+    const entries = keys.filter(k => available.includes(k));
+    if (!entries.length && !extra) return null;
+    return <details key={label + tab} name="sections" className="text-sm">
+      <summary className={cn("cursor-pointer px-3 py-3 font-semibold", keys.includes(tab) && "text-primary")}>{label}</summary>
+      <div className="absolute inset-x-2 top-full z-30 flex flex-wrap rounded-b-xl border border-border bg-card p-2 shadow-xl">
+        {entries.map(renderTab)}{extra}
+      </div>
+    </details>;
+  }
 
   return (
     <GameLiveProvider key={game.slug} slug={game.slug}>
@@ -330,20 +417,24 @@ export async function GamePageFrame({
               <div className="mt-3">
                 <GameHeroPlayingNow />
               </div>
-              <div className="mt-3 empty:hidden">
+              {panels && (needsPcDisc(game.slug) || isBaseGameRequirement(game.access)) &&
+                <p className="mt-2 text-sm font-semibold">{needsPcDisc(game.slug) ? "Original PC disc required for the base game" : "Requires your own copy or original game files"}</p>}
+              {!panels && <div className="mt-3 empty:hidden">
                 <Suspense fallback={null}>
                   <GameHeroRatings slug={game.slug} />
                 </Suspense>
-              </div>
+              </div>}
               <Suspense fallback={null}>
-                <GameEnhancementChips game={game} editions={editions} />
+                <GameEnhancementChips game={game} editions={editions} href={`/games/${game.slug}#playbound-enhancements`} />
               </Suspense>
             </div>
             <div className="pointer-events-auto flex flex-wrap items-center gap-2 [&>:is(a,button)]:h-11 [&>:is(a,button)]:px-5 [&>:is(a,button)]:text-[15px] [&>:is(a,button)>svg]:size-[18px]">
               <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} hasBase={hasBase} />}>
                 <GameHeroActions game={game} choosable={choosable} hasBase={hasBase} />
               </Suspense>
-              <ShareButtons url={`${SITE_URL}/games/${game.slug}`} title={game.title} text={game.tagline} kind="game" slug={game.slug} tone="onImage" className="[&>button]:h-11 [&>button]:px-5 [&>button]:text-[15px] [&>button>svg]:size-[18px]" />
+              {panels && game.launcherInstall?.versionCheckStatus === "broken" &&
+                <div className="basis-full"><InstallHealthNotice game={game} /></div>}
+              {!panels && <ShareButtons url={`${SITE_URL}/games/${game.slug}`} title={game.title} text={game.tagline} kind="game" slug={game.slug} tone="onImage" className="[&>button]:h-11 [&>button]:px-5 [&>button]:text-[15px] [&>button>svg]:size-[18px]" />}
             </div>
           </div>
 
@@ -360,67 +451,24 @@ export async function GamePageFrame({
       </Suspense>
 
       {/* ── Tabs ───────────────────────────────────────────────── */}
-      <nav className="new-game-tabs no-scrollbar sticky top-0 z-20 flex gap-1 overflow-x-auto border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+      <nav aria-label="Game sections" className={cn("new-game-tabs no-scrollbar sticky top-0 z-20 flex gap-1 border-b border-border bg-background/95 px-2 backdrop-blur-md sm:px-6 lg:px-8", grouped ? "flex-wrap items-center" : "overflow-x-auto")}>
         <ScrollActiveTab activeKey={tab} />
         <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
-        {GAME_NAV_ORDER.filter((key) => {
-          // Hide tabs that could only ever say "nothing here". An explicitly
-          // opened tab stays visible, and old links to hidden tabs still work.
-          if (key === tab) return true;
-          switch (key) {
-            case "editions":
-              // Only for games that actually have a choice; the generated
-              // Official edition alone is not one.
-              return choosable;
-            case "mods":
-              return gameMods.length > 0;
-            case "media":
-              return hasMedia(game);
-            case "controls":
-              // A sourced setup guide can help players even before default bindings are verified.
-              return (
-                hasControls(game.controls) ||
-                Boolean(game.controls?.unlistedControllerSource && game.controls.notes?.trim())
-              );
-            case "servers":
-              return hasServerBrowser(game.slug);
-            case "news":
-              return Boolean(game.githubRepo);
-            default:
-              return true;
-          }
-        }).map((key) => (
-          <Link
-            key={key}
-            href={
-              key === "overview"
-                ? `/games/${game.slug}`
-                : key === "servers"
-                  ? `/multiplayer?game=${encodeURIComponent(game.slug)}`
-                  : `/games/${game.slug}?tab=${key}`
-            }
-            data-tab={key}
-            className={cn(
-              "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
-              tab === key
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {key === "mods"
-              ? modNounFor(game.slug).many
-              : key === "install" && isBrowserGame(game)
-                ? // A browser game has nothing to install; the tab keeps the
-                  // how-to-play steps, so it is relabelled, not hidden.
-                  "play"
-                : key}
-            {(key === "discussion" || key === "reviews") && (
-              <Suspense fallback={null}>
-                <GameTabCount gameSlug={game.slug} kind={key} />
-              </Suspense>
-            )}
-          </Link>
-        ))}
+        {grouped ? <>
+          {available.filter(key => key === "overview" || key === "editions").map(renderTab)}
+          {Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug) &&
+            <Link className="px-3 py-3 text-sm font-semibold" href={`/play-with-friends/${game.slug}`}>Play online</Link>}
+          {available.includes("mods") && renderTab("mods")}
+          {group("Support", ["install", "controls"], <>
+            {answers.filter(a => a.guide && ["fixes", "saves", "requirements"].includes(a.scope.topic)).map(a =>
+              <Link key={a.scope.topic} className="p-3 capitalize" href={root + "/" + a.scope.topic}>{a.scope.topic} guide</Link>)}
+            {!!setup?.setup.length && <Link className="p-3" href={root + "#launch-fixes"}>Launch settings</Link>}
+            {!!setup?.saves.length && <Link className="p-3" href={root + "#save-locations"}>Saves</Link>}
+            {game.systemRequirements?.min && <Link className="p-3" href={root + "#system-requirements"}>Requirements</Link>}
+          </>)}
+          {group("Community", ["servers", "reviews", "discussion", "guides"])}
+          {group("More", ["media", "achievements", "news"])}
+        </> : available.map(renderTab)}
       </nav>
 
       <div className="px-4 py-8 sm:px-6 lg:px-8">
@@ -443,6 +491,8 @@ export async function GamePageFrame({
             slug={game.slug}
           />
         )}
+        {(tab === "install" || tab === "controls") && guidePublished(game, tab) &&
+          <p className="mb-4"><Link href={guideHref(game, tab)} className="text-sm font-semibold text-primary underline">Open the standalone {tab === "controls" ? "controls" : "installation"} guide</Link></p>}
         {tab === "controls" && (
           <section id="controls" className="scroll-mt-24">
             {hasControls(game.controls) ? (
@@ -594,6 +644,10 @@ async function OverviewTab({
   return (
     <div className="new-game-overview grid gap-10 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0 space-y-10">
+        <ReviewedAnswers game={game} editions={editions} />
+        {factsEnabled(game.slug) && <GameDecision game={game} editions={editions} />}
+        <ObservedActivity slug={game.slug} />
+        {factsEnabled(game.slug) && <Suspense fallback={null}><GameHeroRatings slug={game.slug} /></Suspense>}
         {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
 
         <GameCommerceSection game={game} affiliates={affiliates} />
@@ -737,7 +791,7 @@ async function OverviewTab({
           </Suspense>
         </section>
 
-        <section>
+        <section id="system-requirements" className="scroll-mt-24">
           <h2 className="text-lg font-bold">System Requirements</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div className="rounded-lg border border-border bg-card p-4">

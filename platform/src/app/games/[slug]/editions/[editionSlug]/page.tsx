@@ -1,3 +1,7 @@
+import { EditionControls } from "@/components/catalog/EditionControls";
+import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
+import { factsEnabled } from "@/lib/publicFacts";
+import { EditionDecision } from "@/components/catalog/DecisionPanel";
 import { downloadSize } from "@/lib/downloadSize";
 import { verifiedVideos } from "@/lib/videoMetadata";
 import { GameActivity } from "@/components/GameActivity";
@@ -56,7 +60,7 @@ import { GameFeatureIcon } from "@/components/GameFeatureIcon";
 import { SectionHeader } from "@/components/ui/bits";
 import { GameEnhancementChips, GameEnhancementsSection } from "@/components/GameEnhancements";
 import { Badge, EmptyHint } from "@/components/ui/bits";
-import { JsonLd, graph, breadcrumbSchema, faqSchema } from "@/components/JsonLd";
+import { JsonLd, graph, breadcrumbSchema, faqSchema, gameId } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
 import { editionPagePath, retiredEditionRedirect } from "@/lib/editionRedirects";
 import { withPageQuery } from "@/lib/pagePaths";
@@ -336,32 +340,30 @@ export default async function EditionPage({
           ]),
           faqSchema(edition.faq ?? []),
           tab === "media" ? verifiedVideos(edition.branding.videos?.length ? edition.name : game.title, videos) : null,
-          // Who made this edition, so search engines can attribute the software.
-          edition.developerName || edition.license || edition.releaseYear
-            ? {
-                // VideoGame, not SoftwareApplication: Google validates the latter as a
-                // rich result and requires a rating or review an edition does not have.
-                "@type": "VideoGame",
-                "@id": `${absoluteUrl(pageBase)}#software`,
-                name: edition.name,
-                url: absoluteUrl(pageBase),
-                applicationCategory: "GameApplication",
-                ...(edition.developerName
-                  ? {
-                      author: {
-                        "@type": "Organization",
-                        name: edition.developerName,
-                        ...(edition.developerSlug
-                          ? { url: absoluteUrl(`/developers/${edition.developerSlug}`) }
-                          : {}),
-                      },
-                    }
-                  : {}),
-                ...(edition.license ? { license: edition.license } : {}),
-                ...(edition.releaseYear ? { datePublished: String(edition.releaseYear) } : {}),
-                ...(edition.version ? { softwareVersion: edition.version } : {}),
-              }
-            : null
+          {
+            // VideoGame, not SoftwareApplication: Google validates the latter as a
+            // rich result and requires a rating or review an edition does not have.
+            "@type": "VideoGame",
+            "@id": `${absoluteUrl(pageBase)}#software`,
+            name: edition.name,
+            isBasedOn: { "@id": gameId(game.slug), name: game.title, "@type": "VideoGame" },
+            url: absoluteUrl(pageBase),
+            applicationCategory: "GameApplication",
+            ...(edition.developerName
+              ? {
+                  author: {
+                    "@type": "Organization",
+                    name: edition.developerName,
+                    ...(edition.developerSlug
+                      ? { url: absoluteUrl(`/developers/${edition.developerSlug}`) }
+                      : {}),
+                  },
+                }
+              : {}),
+            ...(edition.license ? { license: edition.license } : {}),
+            ...(edition.releaseYear ? { datePublished: String(edition.releaseYear) } : {}),
+            ...(edition.version ? { softwareVersion: edition.version } : {}),
+          }
         )}
       />
 
@@ -628,6 +630,9 @@ function OverviewTab({
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0 space-y-10">
+        <ReviewedAnswers game={game} edition={edition} />
+        {factsEnabled(game.slug) && <EditionDecision game={game} edition={edition} siblings={siblings} />}
+        {factsEnabled(game.slug) && <EditionControls game={game} edition={edition} />}
         <GameEnhancementsSection game={game} edition={edition} />
         {game.thatOneThing && (
           <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-card to-card p-6 shadow-sm sm:p-7">
@@ -738,6 +743,7 @@ function OverviewTab({
         {requirements && (requirements.min || requirements.recommended) && (
           <section>
             <SectionHeader title="System requirements" />
+            {!edition.requirements && <p className="mt-2 text-sm text-muted-foreground">These requirements come from {game.title}. This edition has no separate requirements listed.</p>}
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               {requirements.min && (
                 <div className="rounded-xl border border-border bg-card p-5">

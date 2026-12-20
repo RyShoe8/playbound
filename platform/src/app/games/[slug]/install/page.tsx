@@ -1,11 +1,9 @@
-import { permanentRedirect } from "next/navigation";
+import { CatalogGuide, guideMetadata, type GuideProps } from "../CatalogGuide";
 
-/** Legacy SEO URL — install lives on the game hub as ?tab=install. */
-export default async function InstallPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  permanentRedirect(`/games/${slug}?tab=install`);
+export function generateMetadata(props: GuideProps) {
+  return guideMetadata(props, "install");
+}
+
+export default function Page({ params }: GuideProps) {
+  return <CatalogGuide params={params} kind="install" />;
 }

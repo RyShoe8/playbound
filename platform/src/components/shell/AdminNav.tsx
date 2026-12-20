@@ -74,7 +74,7 @@ export const links: NavItem[] = [
     href: "/admin/games",
     label: "Catalog",
     icon: Gamepad2,
-    family: ["/admin/games", "/admin/mods", "/admin/collections", "/admin/developers", "/admin/control-profiles", "/admin/device-profiles"],
+    family: ["/admin/games", "/admin/catalog-evidence", "/admin/mods", "/admin/collections", "/admin/developers", "/admin/control-profiles", "/admin/device-profiles"],
   },
   {
     href: "/admin/connect/parties",
@@ -128,6 +128,7 @@ const TAB_ICONS: Record<(typeof GAME_WORKSPACE_TABS)[number]["key"], LucideIcon>
 
 /** Section-wide entries — the same wherever you are inside Games. */
 const GLOBAL_GAME_CHILDREN: NavChild[] = [
+  { label: "Catalog evidence", icon: ListChecks, href: "/admin/catalog-evidence", match: (p) => p.startsWith("/admin/catalog-evidence") },
   {
     label: "Add Games",
     icon: DownloadCloud,

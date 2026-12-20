@@ -417,23 +417,20 @@ export function collectionPageSchema(
 
 export function howToSchema(
   game: Game,
-  steps: { text: string; command?: string }[]
+  steps: { text: string; command?: string }[],
+  guide?: { path: string; name?: string; description?: string },
 ): Json | null {
   if (!steps.length) return null;
   return {
     "@type": "HowTo",
-    name: `How to install ${game.title} for free`,
-    description: `Step-by-step instructions for installing ${game.title}, a free ${game.genres[0]} game, on ${game.platforms.join(", ")}.`,
-    totalTime: "PT10M",
-    estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: 0 },
-    supply: [],
-    tool: [],
+    name: guide?.name ?? `How to install ${game.title}`,
+    description: guide?.description ?? `Installation instructions for ${game.title}.`,
     step: steps.map((s, i) => ({
       "@type": "HowToStep",
       position: i + 1,
       name: `Step ${i + 1}`,
       text: s.command ? `${s.text} Command: ${s.command}` : s.text,
-      url: absoluteUrl(`/games/${game.slug}/install#step-${i + 1}`),
+      url: absoluteUrl(`${guide?.path ?? `/games/${game.slug}?tab=install`}#step-${i + 1}`),
     })),
   };
 }

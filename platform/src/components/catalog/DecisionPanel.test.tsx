@@ -1,0 +1,116 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { Game } from "@/lib/data/types";
+import type { Edition } from "@/lib/editionTypes";
+import type { CatalogModPublic } from "@/lib/mods";
+import { checkedDate, comparison, editionForMod, factsEnabled, modFacts, platformFacts, technicalFacts } from "@/lib/publicFacts";
+import { GameDecision, EditionDecision, ModDecision } from "./DecisionPanel";
+import { InstallHealthNotice } from "../InstallHealthNotice";
+
+const save = { path: "%APPDATA%/Example/Saves", verified: "internal check notes" };
+const game = {
+  slug: "example", title: "Example", platforms: ["Windows", "Linux"],
+  launcherInstall: { enabled: true, fixes: { saves: { win32: save } } },
+} as Game;
+const edition = {
+  gameSlug: game.slug, name: "Community", slug: "community", status: "active", visibility: "public",
+  installMethod: "playbound_installer", type: "community", installConfig: { playbound_installer: { requiresBaseDir: true } },
+} as Edition;
+const base = { ...edition, virtual: true, name: "Official", slug: "official", type: "official", installConfig: {} } as Edition;
+const mod = { title: "Map pack", slug: "maps", baseGameSlug: game.slug, editionSlug: "community" } as CatalogModPublic;
+
+describe("public catalog facts", () => {
+  it("assigns all surfaces in a family together", () => {
+    expect(factsEnabled("example", "one, example")).toBe(true);
+    expect(factsEnabled("exam", "example")).toBe(false);
+    expect(factsEnabled("example", "")).toBe(false);
+    expect(factsEnabled("example", "*")).toBe(true);
+  });
+
+  it("omits sparse comparison tables, duplicate destinations and hidden choices", () => {
+    expect(comparison(game, [base, base, { ...edition, visibility: "unlisted" },
+      { ...edition, status: "archived" }, { ...edition, gameSlug: "other" }])).toBeUndefined();
+    expect(comparison(game, [base, edition])?.choices.map(c => c.href)).toEqual([
+      "/games/example", "/games/example/editions/community",
+    ]);
+  });
+
+  it("does not link an invalid, hidden or retired mod target", () => {
+    expect(editionForMod(mod, game, [{ ...edition, visibility: "hidden" }])).toBeUndefined();
+    expect(editionForMod(mod, game, [{ ...edition, status: "deprecated" }])).toBeUndefined();
+    expect(editionForMod({ ...mod, baseGameSlug: "other" }, game, [edition])).toBeUndefined();
+  });
+
+  it("resolves per-OS opt-outs, edition key replacement and external launch paths", () => {
+    expect(platformFacts({ saves: { default: save, linux: false } }, game.platforms).saves.map(s => s.system)).toEqual(["Windows"]);
+    expect(technicalFacts(game, { ...edition, installMethod: "browser" }).saves).toEqual([]);
+    expect(technicalFacts(game, { ...edition, installConfig: {
+      playbound_installer: { ...edition.installConfig.playbound_installer!, fixes: { saves: { linux: false } } },
+    } }).saves).toEqual([]);
+    expect(technicalFacts(game, { ...edition, platforms: ["Linux"] }).saves).toEqual([]);
+  });
+
+  it("does not leak machine paths, dynamic selectors or traversal", () => {
+    for (const path of ["C:/Users/Private/save", "/home/user/game", "{installDir}/../secret", "%APPDATA%/a?token=x",
+      ["{installDir}/ok", "/home/user"], { parents: "%APPDATA%", child: "saves" }]) {
+      expect(platformFacts({ saves: { ...save, path } }, game.platforms).saves).toEqual([]);
+    }
+  });
+
+  it("reports filtered files and account selection without exposing selectors", () => {
+    const saves = (path: unknown) => platformFacts({ saves: { ...save, path } } as Parameters<typeof platformFacts>[0], ["Windows"]).saves;
+    expect(saves({ directory: save.path, files: ["*.sav","players/*.dat"] })[0].included).toEqual(["*.sav","players/*.dat"]);
+    expect(saves({ directory: save.path, files: ["../secret"] })[0].included).toBeUndefined();
+    const account = saves({ directory: { requires: "steam-account-root", path: "sensitive" }, files: ["*.sav"] });
+    expect(account[0].selection).toContain("Steam account");
+    expect(JSON.stringify(account)).not.toContain("sensitive");
+    expect(saves({ directory: { requires: "picked-world" } })[0].selection).toContain("picker");
+  });
+
+  it("describes graphics and runner preferences only for matching systems", () => {
+    const facts = platformFacts({
+      graphics: { win32: { wrapper: "dgvoodoo", api: "directdraw", arch: "x86" } },
+      compatibility: { linux: { preferredRunners: ["proton", "wine"] } },
+    }, ["Linux"]);
+    expect(facts.setup).toEqual([{ system: "Linux", detail: "Preferred compatibility software in order: Proton, Wine" }]);
+  });
+
+  it("expires version checks and withholds held releases", () => {
+    const now = Date.parse("2026-01-05T00:00:00Z");
+    expect(checkedDate("updated", "2026-01-01", now)).toBe("2026-01-01");
+    for (const date of ["2025-12-31", "2026-01-06", "invalid"]) expect(checkedDate("ok", date, now)).toBeUndefined();
+    expect(checkedDate("skipped", "2026-01-05", now)).toBeUndefined();
+    const held = modFacts({ ...mod, sourceReviewStatus: "unverified", detectedVersion: "private-build",
+      versionCheckStatus: "ok", lastVersionCheckAt: "2026-01-04" }, now);
+    expect(JSON.stringify(held)).not.toContain("private-build");
+  });
+
+  it("keeps download checks distinct from gameplay and suppresses raw diagnostics", () => {
+    const html = (status: string) => renderToStaticMarkup(<InstallHealthNotice game={{ ...game,
+      launcherInstall: { ...game.launcherInstall!, versionCheckStatus: status, lastVersionCheckAt: new Date(), versionCheckNote: "secret" } }} />);
+    expect(html("ok")).toContain("Release source checked");
+    expect(html("ok")).not.toContain("Verified working");
+    expect(html("broken")).not.toContain("secret");
+  });
+
+  it("server renders linkable answers, safe paths and semantic comparisons", () => {
+    const html = renderToStaticMarkup(<GameDecision game={game} editions={[base, edition]} />);
+    expect(html).toContain('id="edition-comparison"');
+    expect(html).toContain('scope="col"');
+    expect(html).toContain('scope="row"');
+    expect(html).toContain(save.path);
+    expect(html).not.toContain(save.verified);
+    expect(html).toContain("Existing game folder required");
+    expect(html).toContain("/standards#catalog-evidence");
+  });
+
+  it("keeps the game, edition and mod linked", () => {
+    const page = renderToStaticMarkup(<EditionDecision game={game} edition={edition} siblings={[base]} />);
+    expect(page).toContain("/games/example#edition-comparison");
+    const html = renderToStaticMarkup(<ModDecision game={game} editions={[edition]} mod={{ ...mod,
+      hardwareRequirements: { additional: { ramMB: 4096 } } }} />);
+    expect(html).toContain("4096 MB");
+    expect(html).toContain("/games/example/editions/community");
+    expect(html).toContain("Version compatibility has not been confirmed");
+  });
+});

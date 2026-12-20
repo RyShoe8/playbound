@@ -94,7 +94,7 @@ export function deriveInstallSteps(game: InstallStepSource): InstallStep[] {
   if (game.steamAppId) {
     steps.push({
       platform: "all",
-      text: `${game.title} is also on Steam and is free there. Open the store page and press Play Game to add it to your library.`,
+      text: `${game.title} is also on Steam. Check the store page for access requirements and installation options.`,
       command: `steam://install/${game.steamAppId}`,
     });
   }

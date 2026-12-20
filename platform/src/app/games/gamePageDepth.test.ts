@@ -125,13 +125,16 @@ describe("controls on the game page", () => {
     expect(full).not.toMatch(/max-w-4xl/);
   });
 
-  it("the old URLs redirect to the section instead of being separate pages", () => {
+  it("the legacy controls route delegates eligibility and preserves the hub tab", () => {
     expect(PAGE).not.toContain('if (rawTab === "controls") permanentRedirect');
     const route = readFileSync(
       path.join(process.cwd(), "src", "app", "games", "[slug]", "controls", "page.tsx"),
       "utf8"
     );
-    expect(route).toMatch(/permanentRedirect\(`\/games\/\$\{game\.slug\}\?tab=controls`\)/);
+    expect(route).toContain('kind="controls"');
+    const guide = readFileSync(path.join(process.cwd(), "src/app/games/[slug]/CatalogGuide.tsx"), "utf8");
+    expect(guide).toContain("const url = guideHref(game, kind)");
+    expect(guide).toContain("if (!guidePublished(game, kind) || slug !== game.slug) permanentRedirect(url)");
   });
 
   it("only games with documented controls get the section", () => {

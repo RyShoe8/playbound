@@ -1,3 +1,4 @@
+import { observeRelease } from "@/lib/publicFacts/releases";
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
@@ -66,7 +67,7 @@ async function run(req: Request) {
     $or: [{ published: true }, { status: { $in: ["testing", "ready", "playtest"] } }],
     "launcherInstall.enabled": true,
   })
-    .select("slug website launcherInstall")
+    .select("slug website launcherInstall status published")
     .lean();
 
   await checkSlice(games.filter(g => catalogVersionSlot("game", String(g.slug)) === sweepSlot), async (g) => {
@@ -124,6 +125,9 @@ async function run(req: Request) {
     tally(summary.games, result.status, patched);
 
     await CatalogGame.updateOne({ slug: row.slug }, { $set: set }, { timestamps: false });
+    if (g.status === "published" || (!g.status && g.published)) {
+      await observeRelease({ game: row.slug, entity: "game", target: row.slug }, result);
+    }
     await queueArchiveUpdates({ slug: row.slug, autoUpdate: install.autoUpdatePinned !== false }, result);
   });
 
@@ -144,7 +148,7 @@ async function run(req: Request) {
     visibility: { $ne: "hidden" },
     installMethod: "playbound_installer",
   })
-    .select("gameSlug slug installConfig")
+    .select("gameSlug slug installConfig visibility")
     .lean();
 
   await checkSlice(editions.filter(e => catalogVersionSlot("edition", `${e.gameSlug}:${e.slug}`) === sweepSlot), async (e) => {
@@ -184,12 +188,15 @@ async function run(req: Request) {
         },
       }
     );
+    if (e.visibility === "public") {
+      await observeRelease({ game: edition.gameSlug, entity: "edition", target: edition.slug }, probed);
+    }
     await queueArchiveUpdates({ slug: edition.gameSlug, editionSlug: edition.slug, autoUpdate: install.autoUpdatePinned !== false }, probed);
   });
 
   const mods = await CatalogMod.find({ published: true })
     .select(
-      "slug downloadKind githubRepo assetPattern directUrl detectedVersion autoUpdatePinned"
+      "slug baseGameSlug canonicalModSlug sourceReviewStatus status downloadKind githubRepo assetPattern directUrl detectedVersion autoUpdatePinned"
     )
     .lean();
 
@@ -219,6 +226,9 @@ async function run(req: Request) {
     tally(summary.mods, result.status, Object.keys(patch).length > 0);
 
     await CatalogMod.updateOne({ slug: mod.slug }, { $set: set });
+    if (m.baseGameSlug && !m.canonicalModSlug && m.sourceReviewStatus !== "unverified" && (!m.status || m.status === "published")) {
+      await observeRelease({ game: String(m.baseGameSlug), entity: "mod", target: mod.slug }, result);
+    }
     await queueArchiveUpdates({ slug: mod.slug, mod: true, autoUpdate: mod.autoUpdatePinned !== false }, result);
   });
 

@@ -1,3 +1,4 @@
+import { factsEnabled } from "@/lib/publicFacts";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { Cloud, Cpu, Gamepad2, Globe, Laptop, MonitorCheck, Puzzle, Server, Sparkles, Users, Wrench, Joystick } from "lucide-react";
@@ -66,6 +67,7 @@ function qualifier(e: GameEnhancement): string | null {
 export async function GameEnhancementChips({ game, editions = [], edition, href = "#playbound-enhancements" }: { game: Game; editions?: Edition[]; edition?: Edition; href?: string }) {
   const list = await loadGameEnhancements(game, editions, edition);
   if (!list.length) return null;
+  const visible = factsEnabled(game.slug) ? list.slice(0, 4) : list;
   return (
     <a
       href={href}
@@ -75,7 +77,7 @@ export async function GameEnhancementChips({ game, editions = [], edition, href 
       <span className="inline-flex items-center gap-1 font-bold text-primary">
         <Sparkles className="size-3.5" aria-hidden /> Better with PlayBound:
       </span>
-      {list.map((e) => {
+      {visible.map((e) => {
         const Icon = ENHANCEMENT_ICONS[e.key];
         return (
           <span
@@ -86,6 +88,7 @@ export async function GameEnhancementChips({ game, editions = [], edition, href 
           </span>
         );
       })}
+      {visible.length < list.length && <span className="font-semibold text-primary">+{list.length - visible.length} more</span>}
     </a>
   );
 }

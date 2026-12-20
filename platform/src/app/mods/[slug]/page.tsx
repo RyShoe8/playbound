@@ -1,3 +1,7 @@
+import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
+import { listPublicEditionsForGame } from "@/lib/editions";
+import { editionForMod, factsEnabled } from "@/lib/publicFacts";
+import { ModDecision } from "@/components/catalog/DecisionPanel";
 import Link from "next/link";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SITE_URL } from "@/lib/site";
@@ -36,6 +40,7 @@ import {
   graph,
   faqSchema,
   breadcrumbSchema,
+  gameId,
   ORGANIZATION_ID,
 } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
@@ -85,7 +90,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: buildDescription([
       mod.whatItChanges || mod.tagline,
       `Free add-on for ${base}${mod.sizeMB ? `, roughly ${sizeLabel(mod.sizeMB)}` : ""}.`,
-      mod.compatibility && `Works with ${mod.compatibility}.`,
+      mod.compatibility && `Compatibility: ${mod.compatibility}`,
       mod.license && `Released under ${mod.license}.`,
       mod.downloadKind === "external" ? "Find the project's download and setup details." : "Download and setup details for the PlayBound launcher.",
     ]),
@@ -121,6 +126,9 @@ export default async function ModPage({
 
   const session = await getServerSession(authOptions);
   const baseGame = await getGame(mod.baseGameSlug, { includeTesting });
+  const showFacts = factsEnabled(mod.baseGameSlug) && Boolean(baseGame);
+  const editions = showFacts && baseGame && mod.editionSlug ? await listPublicEditionsForGame(baseGame) : [];
+  const requiredEdition = showFacts && baseGame ? editionForMod(mod, baseGame, editions) : undefined;
   const canOneClickBase = baseGame ? isLauncherInstallable(baseGame) : false;
 
   let modInstalled = false;
@@ -168,6 +176,7 @@ export default async function ModPage({
              * rich result and demands a rating or review that mods do not have.
              */
             "@type": "VideoGame",
+            "@id": `${absoluteUrl(`/mods/${canonical.slug}`)}#mod`,
             name: mod.title,
             url: absoluteUrl(`/mods/${canonical.slug}`),
             description: mod.longDescription || mod.description,
@@ -183,9 +192,15 @@ export default async function ModPage({
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
             ...(baseGame
               ? {
-                  softwareRequirements: `Requires ${baseGame.title}`,
+                  softwareRequirements: [
+                    baseGame.title,
+                    requiredEdition?.name,
+                    showFacts && mod.compatibility,
+                  ].filter(Boolean).join(" · "),
+                  ...(showFacts && mod.platforms?.length ? { operatingSystem: mod.platforms } : {}),
                   isPartOf: {
                     "@type": "VideoGame",
+                    "@id": gameId(baseGame.slug),
                     name: baseGame.title,
                     url: absoluteUrl(`/games/${baseGame.slug}`),
                   },
@@ -309,6 +324,8 @@ export default async function ModPage({
         {tab === "overview" && (
           <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
             <div className="min-w-0 space-y-8">
+              {baseGame && <ReviewedAnswers game={baseGame} mod={mod} />}
+              {showFacts && baseGame && <ModDecision mod={mod} game={baseGame} editions={editions} />}
               {mod.whatItChanges && (
                 <section className="rounded-xl border-l-4 border-primary bg-card p-5">
                   <h2 className="text-xs font-semibold tracking-wide text-primary uppercase">
@@ -342,7 +359,7 @@ export default async function ModPage({
                 />
               </section>
 
-              {mod.compatibility && (
+              {!showFacts && mod.compatibility && (
                 <p className="rounded-lg border border-border bg-card px-4 py-3 text-sm">
                   <span className="font-semibold">Compatibility: </span>
                   <span className="text-muted-foreground">{mod.compatibility}</span>

@@ -1,0 +1,116 @@
+import { editionPagePath, retiredEditionRedirect } from "@/lib/editionRedirects";
+import { documentedSchemes } from "@/lib/controls/types";
+import { guideHref } from "@/lib/publicFacts/guides";
+import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
+/** Read only. Run with --fixtures for offline development or --database for public stored records. */
+import { loadEnvConfig } from "@next/env";
+import mongoose from "mongoose";
+import { mongoVisibleFilter } from "@/lib/catalogStatus";
+import type { Game } from "@/lib/data/types";
+import type { Edition } from "@/lib/editionTypes";
+import type { CatalogModPublic } from "@/lib/mods";
+import { checkedDate, comparison, editionForMod, publicEditions, technicalFacts } from "@/lib/publicFacts";
+import { modSourceUnavailable } from "@/lib/modSourceReview";
+
+type Inventory = { games: Game[]; editions: Edition[]; mods: CatalogModPublic[] };
+
+async function inventory(mode: string): Promise<Inventory> {
+  if (mode === "--fixtures") {
+    const { games } = await import("@/lib/data/games");
+    const { editions } = await import("@/lib/data/editions");
+    const { mods } = await import("@/lib/data/mods");
+    return {
+      games,
+      editions: editions.filter(e => e.status === "active" && e.visibility === "public") as Edition[],
+      mods: mods.filter(m => m.published) as CatalogModPublic[],
+    };
+  }
+  if (mode !== "--database") throw new Error("Specify --fixtures or --database.");
+  loadEnvConfig(process.cwd());
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("Set MONGODB_URI for a read-only catalog account.");
+  // No model initialization, index creation, seed merge or catalog writes.
+  const client = new mongoose.mongo.MongoClient(uri, { serverSelectionTimeoutMS: 10000 });
+  try {
+    const db = client.db();
+    const [games, editions, mods] = await Promise.all([
+      db.collection("cataloggames").find(mongoVisibleFilter()).project({ slug: 1, platforms: 1, license: 1, updatedAt: 1,
+        previousSlugs: 1, website: 1, controls: 1, installSteps: 1, launchMethods: 1, systemRequirements: 1,
+        "launcherInstall.detectedVersion": 1, "launcherInstall.versionLabel": 1, "launcherInstall.fixes": 1, "launcherInstall.versionCheckStatus": 1, "launcherInstall.lastVersionCheckAt": 1 }).toArray(),
+      db.collection("editions").find({ status: "active", visibility: "public", suppressesSeed: { $ne: true } })
+        .project({ name: 1, gameSlug: 1, verifiedAt: 1, updatedAt: 1, features: 1, slug: 1, platforms: 1, status: 1, visibility: 1, type: 1,
+          shortDescription: 1, version: 1, bestFor: 1, notFor: 1, languages: 1, installMethod: 1,
+          hasControllerSupport: 1, isStandalone: 1, "installConfig.playbound_installer.fixes": 1,
+          "installConfig.playbound_installer.requiresBaseDir": 1 }).toArray(),
+      db.collection("catalogmods").find(mongoVisibleFilter()).project({ slug: 1, updatedAt: 1, detectedVersion: 1, platforms: 1, downloadKind: 1, baseGameSlug: 1, editionSlug: 1,
+        compatibility: 1, versionCheckStatus: 1, lastVersionCheckAt: 1, sourceReviewStatus: 1, canonicalModSlug: 1 }).toArray(),
+    ]);
+    if (!games.length) throw new Error("No public games found. Check the selected database.");
+    return { games, editions, mods } as unknown as Inventory;
+  } finally {
+    await client.close();
+  }
+}
+
+async function run() {
+  const mode = process.argv[2];
+  const { games, editions, mods } = await inventory(mode);
+  const rows = games.map(game => {
+    const choices = publicEditions(game, editions);
+    const related = mods.filter(m => m.baseGameSlug === game.slug && !m.canonicalModSlug);
+    const facts = [technicalFacts(game), ...choices.map(e => technicalFacts(game, e))];
+    const li = game.launcherInstall;
+    const url = "/games/" + game.slug;
+    const multiplayer = Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug);
+    const previous = (game as Game & { previousSlugs?: string[] }).previousSlugs ?? [];
+    const byPlatform = (tech: ReturnType<typeof technicalFacts>, platforms: string[]) => (platforms ?? []).map(os => ({
+      os, saves: tech.saves.some(s => s.system === os), setup: tech.setup.some(s => s.system === os),
+    }));
+    return {
+      url, aliases: previous.map(s => "/games/" + s), updated: game.updatedAt, license: game.license,
+      sourceHost: URL.canParse(game.website) ? new URL(game.website).hostname : undefined,
+      version: li?.detectedVersion || li?.versionLabel, check: li?.versionCheckStatus, systems: byPlatform(facts[0], game.platforms),
+      controls: documentedSchemes(game.controls).filter(c => c.supported && c.bindings?.length).map(c => ({
+        scheme: c.scheme, layout: c.layout, verified: !!c.verified, sourced: !!c.sourceUrl,
+      })),
+      requirements: !!game.systemRequirements?.min, multiplayer,
+      guides: [guideHref(game, "install"), guideHref(game, "controls"), ...(multiplayer ? ["/play-with-friends/" + game.slug] : [])],
+      editionPages: choices.map((e,i) => ({
+        url: editionPagePath(game.slug, e), version: e.version, method: e.installMethod, checked: e.verifiedAt, updated: e.updatedAt,
+        systems: byPlatform(facts[i+1], e.platforms?.length ? e.platforms : game.platforms),
+      })),
+      modPages: related.map(m => ({ url: "/mods/" + m.slug, edition: m.editionSlug, held: modSourceUnavailable(m),
+        version: m.detectedVersion, method: m.downloadKind, platforms: m.platforms, updated: m.updatedAt,
+        checked: checkedDate(m.versionCheckStatus, m.lastVersionCheckAt), compatibility: !!m.compatibility?.trim() })),
+      game: game.slug, editions: choices.length, comparison: Boolean(comparison(game, choices)),
+      saveLocations: facts.some(f => f.saves.length), compatibilitySetup: facts.some(f => f.setup.length),
+      recentSourceCheck: Boolean(checkedDate(li?.versionCheckStatus, li?.lastVersionCheckAt)),
+      mods: related.length, modCompatibility: related.filter(m => m.compatibility?.trim()).length,
+      modHolds: related.filter(modSourceUnavailable).length,
+      missingEditionLinks: related.filter(m => m.editionSlug && !editionForMod(m, game, choices)).length,
+    };
+  });
+  const coverage = Object.fromEntries((["comparison","saveLocations","compatibilitySetup","recentSourceCheck","requirements",
+    "multiplayer","mods","modCompatibility","modHolds","missingEditionLinks","version"] as const).map(field => {
+    const present = rows.filter(r => r[field]);
+    const absent = rows.filter(r => !r[field]);
+    return [field, { present: present.length, absent: absent.length,
+      checkPresent: present.slice(0,10).map(r => r.game), checkAbsent: absent.slice(0,10).map(r => r.game) }];
+  }));
+  const redirects = [
+    ...editions.flatMap(e => {
+      const target = retiredEditionRedirect(e.gameSlug, e.slug) ?? editionPagePath(e.gameSlug,e);
+      const from = "/games/" + e.gameSlug + "/editions/" + e.slug;
+      return from !== target ? [{ from, target }] : [];
+    }),
+    ...mods.filter(m => m.canonicalModSlug).map(m => ({ from: "/mods/" + m.slug, target: "/mods/" + m.canonicalModSlug })),
+  ];
+  console.log(JSON.stringify({ coverage, redirects, source: mode.slice(2), generatedAt: new Date().toISOString(),
+    summary: { games: rows.length, comparisons: rows.filter(r => r.comparison).length,
+      gamesWithMods: rows.filter(r => r.mods).length, gamesWithPaths: rows.filter(r => r.saveLocations).length,
+      gamesWithSetup: rows.filter(r => r.compatibilitySetup).length }, rows }, null, 2));
+}
+run().catch(error => {
+  console.error(error instanceof mongoose.mongo.MongoError ? "MongoDB audit failed. Check read access." : error.message);
+  process.exitCode = 1;
+});
