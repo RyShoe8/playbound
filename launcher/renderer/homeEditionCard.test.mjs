@@ -8,7 +8,7 @@ const { api, state } = await import("./shared.js");
 
 test("popular cards open base games and real editions through their own routes", () => {
   globalThis.document = {
-    createElement: () => Object.assign(new EventTarget(), {
+    createElement: () => Object.assign(new globalThis.EventTarget(), {
       style: {}, appendChild() {}, querySelectorAll: () => [],
     }),
   };
@@ -18,14 +18,14 @@ test("popular cards open base games and real editions through their own routes",
   api.openEditionDetail = (...args) => clicks.push(["edition", ...args]);
   for (const slug of ["mega-man-unlimited", "arma-3", "star-wars-jedi-knight-ii"]) {
     const game = { slug, title: slug };
-    createGameCard({ ...game, editionSlug: "official" }).dispatchEvent(new Event("click"));
+    createGameCard({ ...game, editionSlug: "official" }).dispatchEvent(new globalThis.Event("click"));
     assert.deepEqual(clicks.pop(), ["game", slug, "home"]);
     for (const edition of [null, { slug: "official" }, { slug: "default", type: "official" }]) {
-      homeEditionCard({ game, edition }).dispatchEvent(new Event("click"));
+      homeEditionCard({ game, edition }).dispatchEvent(new globalThis.Event("click"));
       assert.deepEqual(clicks.pop(), ["game", slug, "home"]);
     }
   }
   homeEditionCard({ game: { slug: "openra", title: "OpenRA" }, edition: { slug: "combined-arms" } })
-    .dispatchEvent(new Event("click"));
+    .dispatchEvent(new globalThis.Event("click"));
   assert.deepEqual(clicks, [["edition", "openra", "combined-arms"]]);
 });
