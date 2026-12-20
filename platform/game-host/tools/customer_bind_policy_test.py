@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import socket
 import struct
@@ -11,6 +12,10 @@ spec.loader.exec_module(module)
 
 
 class BindPolicyTests(unittest.TestCase):
+    def test_openrct2_lan_discovery_is_not_a_public_lease(self):
+        profiles=json.loads((Path(__file__).resolve().parents[1]/"network"/"room-ports.json").read_text())
+        self.assertEqual(profiles["openrct2"]["public"], ["tcp"])
+
     def test_future_profiles_allow_only_fixed_auxiliary_protocols_and_ports(self):
         for profile,(first,last,stride,auxiliary) in module.AUXILIARY_PROFILES.items():
             for allocation in {first,last}:
@@ -26,9 +31,15 @@ class BindPolicyTests(unittest.TestCase):
                         elif code==0x95:return registers[0]
                         position+=1
                     self.fail('Unterminated bind program')
+                candidates={0,allocation,allocation-1,allocation+1,allocation+2,allocation+3,allocation+1000,allocation+1001,60000}
+                if profile == "openrct2":
+                    # Discovery stays fixed even when the TCP allocation moves.
+                    candidates.update({11753,11754,11755})
                 for protocol in (socket.IPPROTO_TCP,socket.IPPROTO_UDP):
-                    for port in {0,allocation,allocation-1,allocation+1,allocation+2,allocation+3,allocation+1000,allocation+1001,60000}:
+                    for port in candidates:
                         expected=port==allocation or any(port==(0 if delta is None else allocation+delta) and protocol==kind for delta,kind in auxiliary)
+                        if profile == "openrct2":
+                            expected=port==allocation or (port==11754 and protocol==socket.IPPROTO_UDP)
                         self.assertEqual(evaluate(port,protocol),int(expected),(profile,allocation,port,protocol))
             for invalid in (first-1,last+1):
                 with self.assertRaises(ValueError):module.instructions(invalid,auxiliary_profile=profile)
