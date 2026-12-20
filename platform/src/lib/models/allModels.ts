@@ -6,6 +6,7 @@ import '@/lib/models/ActivePartyMembership';
 import '@/lib/models/IndexMaintenance';
 import '@/lib/models/ImportedDeviceLibrary';
 import '@/lib/models/OwnedStoreLibrary';
+import '@/lib/models/OrbitJournal';
 import '@/lib/models/TelemetryDaySummary';
 import '@/lib/models/PlayTogetherLease';
 import '@/lib/models/Artifact';

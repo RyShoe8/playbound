@@ -15,9 +15,10 @@ test("a thousand Steam games share one state read across the shelf and edition s
   }
   let reads = 0;
   const context = {
-    process, path, require: name => require(name.replace("./services/", "./")),
+    process: { platform: "win32", env: {} }, path, require: name => require(name.replace("./services/", "./")),
     loadSettings: () => ({}), loadState() { reads++; return state; },
     ensureGameInstallRecord: record => record, syncGameInstallSummary() {},
+    importUninstallAvailable: record => record.custom,
     playableExePath: record => record.exe, catalogEntry: () => null,
     listEditionEntries: game => Object.values(game.editions), maybeDiscoverBaseGameInEditionDir() {},
     resolveMediaUrl: url => url, app: { getPath: () => "" },
@@ -39,6 +40,7 @@ test("a thousand Steam games share one state read across the shelf and edition s
   }
   const games = context.listInstalledGames();
   assert.equal(games.length, 1000);
+  assert.ok(games.every(game => game.canUninstall));
   assert.ok(games.every(game => game.cloudSavesSupported && game.installedEditions[0].cloudSavesSupported));
   assert.equal(reads, 1);
   context.saveContextFor("custom-steam-1", "default");
