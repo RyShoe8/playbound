@@ -385,13 +385,12 @@ html[data-warm-preview] .new-game-overview {
   line-height: 1.2;
   letter-spacing: -.025em;
 }
-.game-story p { max-width: 78ch; text-wrap: pretty; }
+.game-story p, .game-faq p { overflow-wrap: anywhere; }
 .game-story > section > .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .new-game-page #editions > .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .new-game-page #editions > .grid > div > .flex { padding: clamp(1rem, 1.5cqi, 1.5rem); gap: .875rem; }
 .game-faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .game-faq > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-.game-faq p { max-width: 85ch; }
 .new-game-page [id] { scroll-margin-top: 5.25rem; }
 :is(.game-content details, .design-preview-mobile) > summary {
   display: flex;

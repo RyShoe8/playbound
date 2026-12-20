@@ -379,7 +379,7 @@ export async function GamePageFrame({
           */}
         <div className="new-game-intro pointer-events-none relative z-10 mt-auto px-4 pt-24 pb-14 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="pointer-events-auto max-w-2xl">
+            <div className="pointer-events-auto w-full min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <LaunchBadge game={game} />
                 <Suspense fallback={null}>
