@@ -17,7 +17,10 @@ describe("Ready-game control documentation", () => {
   });
 
   it("keeps generic shooter inputs out of games whose defaults remain unknown", () => {
-    expect(bundled.tung.schemes).toHaveLength(1);
+    expect(bundled.tung.schemes).toHaveLength(2);
+    expect(bundled.tung.schemes[1]).toMatchObject({scheme:"controller",supported:true});
+    expect(bundled.tung.schemes[1].bindings.map((b:{input:string})=>b.input)).toEqual(
+      ["Left stick","Right stick","RT / R2","A / Cross","Start / Options"]);
     expect(bundled.tung.schemes[0].scheme).toBe("keyboard");
     expect(bundled.tung.schemes[0].bindings.map((b: {input:string}) => b.input)).toEqual(["Move the mouse", "R"]);
     expect(bundled.tung.schemes[0].sourceUrl).toContain("1840944183789428");

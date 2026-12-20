@@ -724,10 +724,39 @@
         "sourceUrl": "https://store.steampowered.com/news/app/4341400/view/1840944183789428",
         "sourceLabel": "TUNG developer update - speedrun restart and intro controls",
         "notes": "Check the controls shown at the start of the maze. Tune mouse sensitivity in Settings before starting a timed run. The restart shortcut was documented before the full release."
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Send W / A / S / D",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look around or move the pointer",
+            "input": "Right stick"
+          },
+          {
+            "action": "Left click or hold",
+            "input": "RT / R2"
+          },
+          {
+            "action": "Send Space",
+            "input": "A / Cross"
+          },
+          {
+            "action": "Send Escape",
+            "input": "Start / Options"
+          }
+        ],
+        "sourceUrl": "https://playbound.club/controls",
+        "sourceLabel": "PlayBound Windows keyboard and mouse mapping",
+        "notes": "Mapped controls for Windows. Check the movement prompts at the maze entrance. If Steam Input is also translating your buttons, use just one mapper. Restart stays on the keyboard so you can’t accidentally reset a speedrun."
       }
     ],
     "unlistedControllerSource": "https://store.steampowered.com/app/4341400/TUNG/",
-    "notes": "TUNG’s Steam page does not list native controller support. Plan on a keyboard and mouse. A custom Steam Input layout can emulate keys, but we haven’t verified a layout for TUNG."
+    "notes": "Steam does not list native gamepad support. This layout sends keyboard and mouse inputs. On older PlayBound launchers, choose the controller preview. You can also set the same bindings in Steam Input."
   },
   "baseball-9": {
     "schemes": [

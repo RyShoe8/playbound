@@ -92,7 +92,7 @@ export async function gameSupportsController(detail, slug) {
   for (const candidate of uniqueCandidates) {
     try {
       const support = await window.playbound.getControllerSupport?.(candidate, detail?.editionSlug || null);
-      if (support && (support.kind === "native" || support.kind === "config" || support.kind === "unwritable")) {
+      if (support && (support.kind === "native" || support.kind === "mapped" || support.kind === "config" || support.kind === "unwritable")) {
         return true;
       }
       if (support?.kind === "unsupported") return false;

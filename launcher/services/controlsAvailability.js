@@ -45,7 +45,11 @@ async function resolveControlsAvailability({
 
   const approved = profile.status === "verified" && profile.antiCheatCompatibility === "verified";
   const testing = allowPreview && profile.status === "testing";
-  if (!approved && !testing) {
+  // Only an installed, executable-matched local mapping can use this path.
+  // A downloaded profile cannot self-approve by setting its status to mapped.
+  const bundledMapping = profile.status === "mapped" && profile.gameSlug === slug &&
+    require("./inputEngine/catalogPreviews").isShippedMapping(profile);
+  if (!approved && !testing && !bundledMapping) {
     return { profile: null, reason: profile.status === "testing" ? REASONS.NEEDS_PREVIEW : REASONS.NOT_VERIFIED };
   }
   if (profile.inputStrategy !== "keyboard_mouse") return { profile: null, reason: REASONS.BAD_STRATEGY };

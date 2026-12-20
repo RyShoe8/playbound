@@ -50,6 +50,9 @@ test("latency is 1 under 50ms and 0 past 150ms", () => {
 });
 
 test("controller confidence ladder outranks the catalog's claim", () => {
+  const mapped = controllerFit({kind:"mapped"}, null);
+  assert.equal(mapped.confidence,"mapped");
+  assert.equal(mapped.label,"PlayBound controller mapping");
   const native = controllerFit({ kind: "native" }, null);
   const verified = controllerFit({ kind: "config", verified: true }, null);
   const config = controllerFit({ kind: "config", verified: false }, null);

@@ -14641,7 +14641,14 @@ ipcMain.handle("get-controller-support", (_event, slug, editionSlug = null) => {
     const known = controllerSupportFor(slug, editionSlug);
     const game = loadState()[slug];
     const installed = editionSlug ? game?.editions?.[editionSlug] : game;
-    return known.kind !== "unknown" ? known : require("./services/storeControllerSupport").storeControllerSupport(installed) || known;
+    if (known.kind !== "unknown") return known;
+    if (process.platform === "win32" && slug === "tung" && require("./services/couch/windowsVigem").hasControlsHost()) {
+      const profile = bundledControlProfile(slug, editionSlug);
+      if (require("./services/inputEngine/catalogPreviews").isShippedMapping(profile)) {
+        return {kind:"mapped", note:profile.notes};
+      }
+    }
+    return require("./services/storeControllerSupport").storeControllerSupport(installed) || known;
   } catch (err) {
     return { kind: "unknown", note: err?.message };
   }

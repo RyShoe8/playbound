@@ -96,6 +96,9 @@ export function controllerFit(support, features) {
   if (kind === "native") {
     return { score: 1, label: null, confidence: "native" };
   }
+  if (kind === "mapped") {
+    return { score: 0.6, label: "PlayBound controller mapping", confidence: "mapped" };
+  }
   if (kind === "config") {
     return support.verified
       ? { score: 0.8, label: "Controller ready — we set it up", confidence: "verified" }

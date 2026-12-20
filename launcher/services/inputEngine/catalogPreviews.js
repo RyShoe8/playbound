@@ -1,8 +1,9 @@
 "use strict";
 const path = require("node:path");
 
-// Single outputs only. The existing availability gate requires an explicit
-// Preview choice on Windows, and the catalog and store profiles win first.
+// Single outputs only. TUNG ships as a Windows mapping. The other
+// layouts require explicit preview. Keep that distinction local to this module.
+const shipped = new WeakSet();
 const move = [
   ["LEFT_UP","W","Forward"], ["LEFT_DOWN","S","Back"],
   ["LEFT_LEFT","A","Left"], ["LEFT_RIGHT","D","Right"],
@@ -19,7 +20,7 @@ const specs = {
   },
   // https://store.steampowered.com/news/app/4341400/view/1840944183789428
   tung: {
-    title:"TUNG", exe:"tung.exe", steam:"4341400", speed:1,
+    shipped:true, title:"TUNG", exe:"tung.exe", steam:"4341400", speed:1,
     help:"Partial keyboard layout. Check the intro for movement keys. Left stick sends W/A/S/D, right stick moves the mouse, RT clicks and A sends Space. Restart stays on the keyboard so an accidental button press won't reset a run.",
     keys:[...move,...cursor,["A","Space","Space"],menu],
   },
@@ -92,15 +93,17 @@ function catalogPreview(slug, edition, installed) {
   const exe = installed?.exe;
   if (typeof exe !== "string" || !path.win32.isAbsolute(exe) || !/\.exe$/i.test(exe)) return null;
   if (spec.exe && path.win32.basename(exe).toLowerCase() !== spec.exe) return null;
-  return {
-    gameSlug:slug, editionSlug:"official", name:"PlayBound Preview - " + spec.title,
+  const profile = {
+    gameSlug:slug, editionSlug:"official", name:(spec.shipped?"PlayBound Controls - ":"PlayBound Preview - ") + spec.title,
     version:"0.1.0", platform:"windows", inputStrategy:"keyboard_mouse",
-    status:"testing", antiCheatCompatibility:"unknown", testedControllers:[],
+    status:spec.shipped?"mapped":"testing", antiCheatCompatibility:"unknown", testedControllers:[],
     notes:spec.help, contexts:[],
     actions:spec.keys.map(([id,key,label])=>({id,label,output:key.startsWith("mouse:")
       ? {type:"mouseButton",button:key.slice(6)} : {type:"key",vk:key}})),
     bindings:spec.keys.map(([id])=>({actionId:id,physicalInput:id})),
     stickMouseSettings:{...require("./responseCurve").DEFAULT_SETTINGS,enabled:spec.speed>0,sensitivity:spec.speed||1},
   };
+  if(spec.shipped)shipped.add(profile);
+  return profile;
 }
-module.exports = { catalogPreview };
+module.exports = { catalogPreview, isShippedMapping: profile => shipped.has(profile) };

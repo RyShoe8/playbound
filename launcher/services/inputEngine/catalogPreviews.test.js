@@ -9,16 +9,24 @@ const {VK} = require("./vkCodes");
 const {getGameControls} = require("../gameControls");
 const {controllerSupportFor} = require("../gameControllerConfig");
 const games = ["sport-animals","tung","resident-evil-containment","poco","steel-legions","world-of-sea-battle","bfme-arena","norco-act-one","tribes-games","eden-daoc-net-fight-for-your-realm"];
-for (const slug of games) test(slug + " accepts explicit Preview only and releases every binding",async()=>{
+for (const slug of games) test(slug + " respects launch policy and releases every binding",async()=>{
   const installed = {exe:slug==="sport-animals"?"C:/Games/Sport Animals.exe":slug==="tung"?"C:/Games/TUNG.exe":slug==="tribes-games"?"C:/Tribes/Tribes.exe":"C:/Games/game.exe"};
   const get = (id,ed) => catalogPreview(id,ed,installed);
   const opts={platform:"win32",hasControlsHost:true,slug,bundledProfile:get,fetchProfile:async()=>null};
-  assert.equal((await resolveControlsAvailability(opts)).profile,null);
+  const regular=await resolveControlsAvailability(opts);
+  if(slug==="tung"){
+    assert.equal(regular.profile.status,"mapped");
+    assert.equal(regular.profile.antiCheatCompatibility,"unknown");
+    const copy=JSON.parse(JSON.stringify(regular.profile));
+    assert.equal((await resolveControlsAvailability({...opts,fetchProfile:async()=>copy})).profile,null);
+    assert.equal((await resolveControlsAvailability({...opts,platform:"darwin"})).profile,null);
+    assert.equal((await resolveControlsAvailability({...opts,editionSlug:"other"})).profile,null);
+  }else assert.equal(regular.profile,null);
   assert.equal((await resolveControlsAvailability({...opts,allowPreview:true,couchDisqualifies:true})).profile,null);
   assert.equal(get(slug,"other"),null);
   assert.equal(catalogPreview(slug,null,{exe:"https://example.org"}),null);
   const {profile}=await resolveControlsAvailability({...opts,allowPreview:true});
-  assert.equal(profile.status,"testing");
+  assert.equal(profile.status,slug==="tung"?"mapped":"testing");
   assert.deepEqual(profile.testedControllers,[]);
   const idle={buttons:0,lx:0,ly:0,rx:0,ry:0,lt:0,rt:0};
   const engine=createInputEngine(profile);
