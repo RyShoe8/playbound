@@ -25,7 +25,14 @@ test("Add Game shows detected titles without fetching or rendering the catalog p
       getInstalled: async () => [],
       getSettings: async () => ({}),
       scanLibraryCandidates: async () => ({ games: [{ slug: "custom-steam-99", title: "Found game" }] }),
-      addScannedGames: async () => ({ added: [] }),
+      addScannedGames: async (_slugs, progress) => {
+        const button = elements.get("btn-add-scanned");
+        assert.equal(button.disabled, true);
+        assert.equal(button.textContent, "Checking 0 of 1…");
+        progress(1, 1);
+        assert.equal(button.textContent, "Saving library…");
+        return { added: [] };
+      },
     } },
     isMacOS: () => false, executableNoun: () => "executable", escapeHtml: (s) => s,
     setStatus: (s) => messages.push(s), api: { renderLibraryView() {} },
@@ -38,4 +45,24 @@ test("Add Game shows detected titles without fetching or rendering the catalog p
   assert.match(panel.innerHTML, /Add a missing game/);
   await listeners.get("btn-add-scanned")();
   assert.match(messages.at(-1), /Added 0 of 1/);
+});
+
+test("batch progress is scoped to the import and removed on both success and failure", async () => {
+  const { EventEmitter } = await import("node:events");
+  const ipcRenderer = new EventEmitter();
+  const preload = fs.readFileSync(new URL("../preload.js", import.meta.url), "utf8");
+  const handler = preload.slice(preload.indexOf("  addScannedGames:"), preload.indexOf("  addCustomGame:"));
+  const run = vm.runInNewContext("let importRequest = 0; ({" + handler + "}).addScannedGames", { ipcRenderer });
+  const updates = [];
+  ipcRenderer.invoke = async (_, slugs, id) => {
+    ipcRenderer.emit("library-import-progress", {}, id + 1, 1, 2);
+    ipcRenderer.emit("library-import-progress", {}, id, 2, 2);
+    if (!slugs.length) throw Error("invalid scan");
+  };
+  const event = "library-import-progress";
+  await run(["a","b"], (...args) => updates.push(args));
+  assert.deepEqual(updates, [[2, 2]]);
+  assert.equal(ipcRenderer.listenerCount(event), 0);
+  await assert.rejects(run([]), /invalid scan/);
+  assert.equal(ipcRenderer.listenerCount(event), 0);
 });

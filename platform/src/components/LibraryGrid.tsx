@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import { steamArt } from "../../public/library-owned/steamArt.mjs";
 import {createShelf} from "../../public/library-owned/sync.mjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -572,13 +573,16 @@ function MobileLibraryRow({
   );
 }
 
-function ImportedCover({ entry, title }: { entry: LibraryOrphan; title: string }) {
-  const [failed, setFailed] = useState("");
-  if (entry.coverImage && entry.coverImage !== failed) return (
-    <img src={entry.coverImage} alt={`${title} cover art`} loading="lazy" className="absolute inset-0 size-full object-cover"
-      onError={() => setFailed(entry.coverImage!)} />
+function ImportedCover({ entry, title, backdrop = false }: { entry: LibraryOrphan; title: string; backdrop?: boolean }) {
+  const sources = steamArt(entry.gameSlug, entry.coverImage);
+  const [failure, setFailure] = useState({ first: "", index: 0 });
+  const index = failure.first === sources[0] ? failure.index : 0;
+  if (sources[index]) return (
+    <img key={sources[index]} src={sources[index]} alt={backdrop ? "" : `${title} cover art`} loading="lazy"
+      className={backdrop ? "pb-backdrop" : "absolute inset-0 size-full object-cover"}
+      onError={() => setFailure({ first: sources[0], index: index + 1 })} />
   );
-  return <span aria-hidden="true">{title.charAt(0)}</span>;
+  return backdrop ? null : <span aria-hidden="true">{title.charAt(0)}</span>;
 }
 
 function MobileOrphanRow({
@@ -1197,7 +1201,7 @@ export function LibraryGrid({
                 {party&&!inParty&&<button onClick={e=>{origin.current=e.currentTarget.closest(".pb-cell")!.querySelector("button");setQuickParty(true);selectGame(slug);requestAnimationFrame(()=>top.current?.focus());}}>Party</button>}
               </div>}
               {current&&<>
-                {(game?.screenshots?.[0]||game?.coverImage||entry?.coverImage)&&<img className="pb-backdrop" src={game?.screenshots?.[0]||game?.coverImage||entry?.coverImage||undefined} alt={title + (game?.screenshots?.[0] ? " gameplay screenshot" : " cover art")}/>}
+                {entry ? <ImportedCover entry={entry} title={title} backdrop /> : (game?.screenshots?.[0]||game?.coverImage)&&<img className="pb-backdrop" src={game?.screenshots?.[0]||game?.coverImage||undefined} alt={title + (game?.screenshots?.[0] ? " gameplay screenshot" : " cover art")}/>}
                 <div className="pb-hubbar">
                   <button ref={top} onClick={closeGame}>← Library</button>
                   <button aria-pressed={!!mark?.star} onClick={()=>saveMark(slug,{star:!mark?.star})}>{mark?.star?"★":"☆"} Favorite</button>

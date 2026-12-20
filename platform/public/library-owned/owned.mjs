@@ -1,3 +1,5 @@
+import { steamArt } from "./steamArt.mjs";
+export { steamArt };
 export { installedGameOwner } from "./gameIdentity.mjs";
 export function parseLibraryFile(text, filename) {
   const value = JSON.parse(text.replace(/^\uFEFF/, ""));
@@ -43,6 +45,7 @@ export function coverSources(game) {
   const store = /^gog(?:\.com| galaxy)?$/i.test(game.store) ? "gog" : /^steam$/i.test(game.store) ? "steam" : "";
   const microsoft = /^(?:xbox(?: game pass)?|microsoft(?: store)?|windows store)$/i.test(game.store) && /^[a-z0-9]{12}$/i.test(game.id);
   const exact = microsoft ? base + "custom-xbox-" + game.id.toUpperCase() : store && /^[1-9]\d{0,15}$/.test(game.id) ? base + "custom-" + store + "-" + game.id : "";
+  if (store === "steam" && exact) return steamArt(storeSlug(game), game.coverUrl, origin);
   return [...new Set([game.coverUrl, exact, base + "custom-title-lookup?title=" + encodeURIComponent(game.title)].filter(Boolean))];
 }
 

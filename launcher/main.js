@@ -1650,7 +1650,7 @@ function installedEditionsPayload(slug, state = loadState()) {
         dir: e.dir || null,
         exe,
         pending: Boolean(e.pending) && !exe,
-        cloudSavesSupported: libraryCloudSavesSupported(slug, edSlug),
+        cloudSavesSupported: libraryCloudSavesSupported(slug, edSlug, state),
         isMultiplayer: catEd?.isMultiplayer ?? e.isMultiplayer ?? null,
         multiplayer: catEd?.multiplayer ?? e.multiplayer ?? null,
         partyFeatures: pickList(catEd?.features, e.features),
@@ -4522,20 +4522,42 @@ function importRecordDigest(record) {
   return require("node:crypto").createHash("sha256").update(JSON.stringify(record)).digest("hex");
 }
 
-function addScannedLibraryGames(slugs) {
+async function addScannedLibraryGames(slugs, progress) {
+  let lastUpdate = 0;
+  const reviewed = reviewedLibraryCandidates;
+  const selected = [...new Set(Array.isArray(slugs) ? slugs : [])].filter(slug => reviewed.has(slug));
+  const verified = [];
+  // Bound filesystem concurrency even on removable drives. Don't hold a
+  // state snapshot while waiting for I/O: installs can finish in the meantime.
+  for (let i = 0; i < selected.length; i += 16) {
+    const batch = await Promise.all(selected.slice(i, i + 16).map(async slug => {
+      const candidate = reviewed.get(slug);
+      const custom = Boolean(candidate.custom || candidate.provider || candidate.steamId);
+      const entry = custom ? null : catalogEntry(slug);
+      if (!custom && !entry) return;
+      try {
+        await fs.promises.access(candidate.exe);
+        const dir = candidate.dir || resolveInstallDir(entry, candidate.exe);
+        if (!dir) return;
+        await fs.promises.access(dir);
+        return { slug, candidate, custom, entry, dir };
+      } catch { /* A reviewed installation can disappear before import. */ }
+    }));
+    if (reviewed !== reviewedLibraryCandidates) return { added: [] };
+    verified.push(...batch.filter(Boolean));
+    const checked = i + batch.length;
+    if (progress && (checked === selected.length || Date.now() - lastUpdate >= 100)) {
+      lastUpdate = Date.now();
+      progress(checked, selected.length);
+    }
+  }
   const added = [];
   const journal = [];
   const state = loadState();
   const installedAt = new Date().toISOString();
-  for (const slug of new Set(Array.isArray(slugs) ? slugs : [])) {
-    const candidate = reviewedLibraryCandidates.get(slug);
+  for (const { slug, candidate, custom, entry, dir } of verified) {
     const previous = state[slug];
-    if (!candidate || !fs.existsSync(candidate.exe) || previous?.pending || exeOnDisk(previous)) continue;
-    const custom = Boolean(candidate.custom || candidate.provider || candidate.steamId);
-    const entry = custom ? null : catalogEntry(slug);
-    if (!custom && !entry) continue;
-    const dir = candidate.dir || resolveInstallDir(entry, candidate.exe);
-    if (!dir || !fs.existsSync(dir)) continue;
+    if (previous?.pending || exeOnDisk(previous)) continue;
     const key = entry?.editionSlug || (custom ? "default" : DEFAULT_EDITION_SLUG);
     const game = ensureGameInstallRecord(previous);
     const edition = {
@@ -12111,9 +12133,9 @@ async function uninstallGame(slug, editionSlug = null) {
   return { status: "uninstalled", dir: game.dir || null, warning: warnings[0] || null };
 }
 
-function libraryCloudSavesSupported(slug, editionSlug) {
+function libraryCloudSavesSupported(slug, editionSlug, state) {
   try {
-    return saveLocations.supportsCloudSaves(slug, saveContextFor(slug, editionSlug));
+    return saveLocations.supportsCloudSaves(slug, resolveSaveContext(slug, editionSlug, undefined, state));
   } catch {
     return false;
   }
@@ -12158,7 +12180,8 @@ function listInstalledGames() {
       // older catalog payloads for server-browser support. Keep them distinct.
       isMultiplayer: entry?.isMultiplayer ?? raw.isMultiplayer ?? null,
       multiplayer: entry?.multiplayer ?? raw.multiplayer ?? null,
-      cloudSavesSupported: libraryCloudSavesSupported(slug, game.editionSlug),
+      cloudSavesSupported: editions.find(ed => ed.editionSlug === game.editionSlug)?.cloudSavesSupported
+        ?? libraryCloudSavesSupported(slug, game.editionSlug, state),
       platforms: Array.isArray(entry?.platforms) ? entry.platforms : [isCustom ? ({win32:"Windows", darwin:"macOS", linux:"Linux"}[process.platform] || process.platform) : "Windows"],
       browserPlayable: Boolean(entry?.browserPlayable),
       steamDeck: Boolean(entry?.steamDeck),
@@ -12435,7 +12458,25 @@ ipcMain.handle("manage-library-import", (_event, action, slugs) => {
   }
   saveSettings(settings);
 });
-ipcMain.handle("add-scanned-games", (_event, slugs) => addScannedLibraryGames(slugs));
+let steamArtRoots;
+const steamArtReads = new Map();
+ipcMain.handle("steam-library-art", (event, id) => {
+  requireTrustedIpc(event);
+  if (typeof id !== "string" || !/^[1-9]\d{0,9}$/.test(id)) return null;
+  const { cacheRoots, findArtwork } = require("./services/steamLibraryArt");
+  steamArtRoots ??= cacheRoots(app.getPath("home"));
+  if (!steamArtReads.has(id)) {
+    steamArtReads.set(id, steamArtRoots.then(roots => findArtwork(roots, id))
+      .finally(() => steamArtReads.delete(id)));
+  }
+  return steamArtReads.get(id);
+});
+ipcMain.handle("add-scanned-games", (event, slugs, requestId) => {
+  requireTrustedIpc(event);
+  return addScannedLibraryGames(slugs, (checked, total) => {
+    if (!event.sender.isDestroyed()) event.sender.send("library-import-progress", requestId, checked, total);
+  });
+});
 ipcMain.handle("add-custom-game", (_event, customTitle) =>
   addCustomGameExecutable(customTitle || null)
 );
@@ -12740,8 +12781,14 @@ ipcMain.handle("library-set-saved", async (event, payload) => {
 /* ── saves ─────────────────────────────────────────────────── */
 
 function saveContextFor(slug, editionSlug, launchInputs) {
+  return resolveSaveContext(slug, editionSlug, launchInputs);
+}
+
+// Library enumeration already has a consistent snapshot. Live save operations
+// still read current state, without caching it across launches or installs.
+function resolveSaveContext(slug, editionSlug, launchInputs, state) {
   const entry = catalogEntry(slug);
-  const context = buildSaveContext(slug, editionSlug, { entry, launchInputs });
+  const context = buildSaveContext(slug, editionSlug, { entry, launchInputs, state });
   if (context.platform === "linux" && /\/playbound-flatpak\.sh$/.test(context.executable || "")) {
     context.fixes = flatpakInstall.saveFixes(
       catalogFixes.mergeFixes(entry?.fixes, context.editionFixes),
@@ -12770,7 +12817,7 @@ function saveContextFor(slug, editionSlug, launchInputs) {
     } : null;
   }
   if (!launchInputs && saveLocations.effectiveRetroArchRuleFor(slug, context)) {
-    const game = ensureGameInstallRecord(loadState()[slug]);
+    const game = ensureGameInstallRecord((state ?? loadState())[slug]);
     const info = game.editions?.[editionSlug || game.editionSlug || DEFAULT_EDITION_SLUG];
     context.retroArchLaunch = require("./services/managedRetroArchSaveLaunch").currentManagedRetroArchSaveLaunch({
       slug, executable: context.executable, info, entry, editionSlug, runtime: managedRetroArch,

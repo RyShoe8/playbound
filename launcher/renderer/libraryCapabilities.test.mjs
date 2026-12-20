@@ -74,7 +74,7 @@ test("Start Party submits the selected multiplayer edition", async () => {
 test("cloud visibility uses the same edition context and policy as save operations", () => {
   const main = fs.readFileSync(new URL("../main.js", import.meta.url), "utf8");
   const received = [];
-  const c = { saveContextFor: (slug, edition) => ({ slug, edition }), saveLocations: {
+  const c = { resolveSaveContext: (slug, edition) => ({ slug, edition }), saveLocations: {
     supportsCloudSaves: (slug, context) => { received.push([slug, context.edition]); return context.edition === "supported"; },
   } };
   vm.createContext(c);

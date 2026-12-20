@@ -11,7 +11,7 @@ function scannerContext(context) {
   const inventory = context.require();
   const empty = async () => [];
   Object.assign(context, {
-    fs: context.fs || { existsSync: () => true },
+    fs: context.fs || { existsSync: () => true, promises: { async access() {} } },
     app: { getPath: () => os.tmpdir() }, process: { platform: "win32", env: {} },
     steamLibraryRoots: () => [], steamAppIdFor: () => null, steamAppIdForEntry: () => null,
     loadSettings: () => ({}), saveSettings() {}, scheduleQuietLibrarySyncRetry() {},
@@ -110,7 +110,7 @@ test("Add Game checks Steam manifests, imports selected non-catalog records, and
   let exists = true;
   const entry = { slug: "catalog-game", title: "Catalog Game" };
   const context = {
-    fs: { existsSync: () => exists },
+    fs: { existsSync: () => exists, promises: { async access() { if (!exists) throw Error("missing"); } } },
     path,
     _steamLibraryDirs: [], _steamLibraryRoots: [], catalog: [entry], process: { platform: "win32" },
     loadState: () => stored, saveState: (next) => Object.assign(stored, next),
@@ -129,12 +129,12 @@ test("Add Game checks Steam manifests, imports selected non-catalog records, and
   vm.runInContext(source.slice(start, end >= 0 ? end : endCrlf), context);
   const found = await context.listLibraryScanCandidates();
   assert.equal(found.games.length, 2);
-  assert.equal(context.addScannedLibraryGames(["custom-steam-99", "custom-steam-777"]).added.length, 1);
+  assert.equal((await context.addScannedLibraryGames(["custom-steam-99", "custom-steam-777"])).added.length, 1);
   assert.equal(stored["custom-steam-99"].editions.default.storeId, "99");
   assert.equal(stored["catalog-game"], undefined);
   delete stored["custom-steam-99"];
   exists = false;
-  assert.equal(context.addScannedLibraryGames(["custom-steam-99"]).added.length, 0);
+  assert.equal((await context.addScannedLibraryGames(["custom-steam-99"])).added.length, 0);
 });
 
 test("standard folder discovery accepts short exact titles and nested Xbox Content executables, not sequels", (t) => {
@@ -179,7 +179,7 @@ test("Epic's manifest executable and launch route survive a catalog folder match
   const found = await context.listLibraryScanCandidates();
   assert.equal(found.games.length, 1);
   assert.equal(found.games[0].slug, entry.slug);
-  context.addScannedLibraryGames([entry.slug]);
+  await context.addScannedLibraryGames([entry.slug]);
   assert.equal(stored[entry.slug].exe, exe);
   assert.equal(stored[entry.slug].store, "epic");
   assert.equal(stored[entry.slug].editions.default.storeId, "Artifact");

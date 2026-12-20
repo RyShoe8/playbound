@@ -24,8 +24,7 @@ const { verifiedSaveLaunch, currentSaveLaunchArgs } = require("../saveLaunchCont
  * being held open. Failures are logged and swallowed; a backup must never be
  * able to interfere with having just finished playing.
  */
-function saveContextFor(slug, editionSlug = null, { entry, launchInputs, platform = process.platform } = {}) {
-  const state = loadState();
+function saveContextFor(slug, editionSlug = null, { entry, launchInputs, platform = process.platform, state = loadState() } = {}) {
   const game = ensureGameInstallRecord(state[slug]);
   const edition =
     game?.editions ? game.editions[editionSlug || game.editionSlug] : null;

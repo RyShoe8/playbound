@@ -64,9 +64,30 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   }
   const [, store, id] = match;
   const headers = { "Cache-Control": "public, max-age=86400" };
-  if (store === "steam") return NextResponse.redirect(
-    `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${id}/header.jpg`, { headers }
-  );
+  if (store === "steam") {
+    // Newer assets can have a content hash between the app ID and file
+    // name. Only consult the store after the client's static URLs fail.
+    try {
+      const result = await fetch(`https://store.steampowered.com/api/appdetails?appids=${id}&filters=basic`, {
+        next: { revalidate: 86400 }, signal: AbortSignal.timeout(4000),
+      });
+      if (result.ok) {
+        const data = (await result.json())?.[id]?.data;
+        for (const image of [data?.header_image, data?.capsule_image, data?.capsule_imagev5]) {
+          if (typeof image !== "string" || !URL.canParse(image)) continue;
+          const url = new URL(image);
+          if (url.protocol !== "https:" || url.username || url.password || url.port ||
+              !url.hostname.endsWith(".steamstatic.com") ||
+              !url.pathname.startsWith(`/store_item_assets/steam/apps/${id}/`)) continue;
+          return NextResponse.redirect(url, { headers });
+        }
+      }
+    } catch { /* The other Steam CDN may still have a legacy header. */ }
+    return NextResponse.redirect(
+      `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${id}/header.jpg`,
+      { headers: { "Cache-Control": "public, max-age=300" } }
+    );
+  }
   try {
     const response = await fetch(`https://api.gog.com/products/${id}`, {
       next: { revalidate: 86400 }, signal: AbortSignal.timeout(5000),

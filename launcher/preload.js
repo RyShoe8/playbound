@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
+let importRequest = 0;
 contextBridge.exposeInMainWorld("playbound", {
   experience: (action, data) => ipcRenderer.invoke("play-experience", action, data),
   onExperience: cb => ipcRenderer.on("play-experience", (_e,data)=>cb(data)),
@@ -28,7 +29,19 @@ contextBridge.exposeInMainWorld("playbound", {
   getLibraryElevation: () => ipcRenderer.invoke("get-library-elevation"),
   scanLibraryCandidates: (folder) => ipcRenderer.invoke("scan-library-candidates", folder === true),
   manageLibraryImport: (action, slugs) => ipcRenderer.invoke("manage-library-import", action, slugs),
-  addScannedGames: (slugs) => ipcRenderer.invoke("add-scanned-games", slugs || []),
+  steamLibraryArt: id => ipcRenderer.invoke("steam-library-art", id),
+  addScannedGames: async (slugs, onProgress) => {
+    const requestId = ++importRequest;
+    const listener = (_event, id, checked, total) => {
+      if (id === requestId) onProgress?.(checked, total);
+    };
+    ipcRenderer.on("library-import-progress", listener);
+    try {
+      return await ipcRenderer.invoke("add-scanned-games", slugs || [], requestId);
+    } finally {
+      ipcRenderer.removeListener("library-import-progress", listener);
+    }
+  },
   addCustomGame: (customTitle) => ipcRenderer.invoke("add-custom-game", customTitle || null),
   dismissPendingInstall: (slug) => ipcRenderer.invoke("dismiss-pending-install", slug),
   play: (slug, join, editionSlug, opts) => {

@@ -1,3 +1,4 @@
+import { createSteamCoverLoader } from "../steamCoverLoader.mjs";
 import {covers} from "../artCache.mjs";
 import {itemSupportsController} from "../controllerTag.js";
 import { bindPackSwitch } from "../packSwitch.js";
@@ -32,6 +33,8 @@ import {
 import { maybeOfferPhoneControllerThenPlay, playModWithInputChoice } from "../phoneController.js";
 
 let librarySnapshot;
+let libraryRevision = 0;
+let steamCovers;
 let scanGeneration = 0;
 
 let ownedModule;
@@ -42,7 +45,7 @@ async function loadOwnedModule() {
   let view;
   try {
     view = await import(new URL("owned.mjs", base).href);
-    if (!view.installedGameOwner) throw new Error("Outdated library assets");
+    if (!view.installedGameOwner || !view.steamArt) throw new Error("Outdated library assets");
   }
   catch {
     base = new URL("../../../platform/public/library-owned/", import.meta.url);
@@ -268,13 +271,17 @@ async function loadLibraryLocalData() {
 }
 
 function paintLibraryLoading(list) {
+  steamCovers?.reset();
   // No columns while loading; the redistribute listener keys off this being
   // empty, so it must not hold cards that are no longer on the page.
 
+  clearTimeout(shelfTimers.get(list));
   list.innerHTML = `<p class="view-sub" style="text-align:center;padding:40px 0">Loading library…</p>`;
 }
 
 function paintLibraryList(list, snapshot) {
+  steamCovers?.reset();
+  clearTimeout(shelfTimers.get(list));
   librarySnapshot = snapshot;
   shelfSettings();
   const { installed, installedMods, modTitles, catalog, cloudLib, ownedStore = [] } = snapshot;
@@ -284,13 +291,16 @@ function paintLibraryList(list, snapshot) {
   const catalogList = catalogListFrom(catalog);
   const catalogBySlug = new Map(catalogList.map((g) => [g.slug, g]));
 
+  const storeCovers = new Map(ownedStore.map(game => [game.slug, game.covers]));
   const catalogByTitle = new Map(catalogList.map(game => [game.title?.trim().toLowerCase(), game]));
   function withImportedArt(game) {
     if (!game.slug.startsWith("custom-")) return game;
     const match = catalogByTitle.get(game.title?.trim().toLowerCase());
-    const storeArt = /^custom-/.test(game.slug)
-      ? `https://playbound.club/api/library/artwork/${encodeURIComponent(game.slug)}?title=${encodeURIComponent(game.title || "")}` : null;
-    return { ...game, description:match?.description||match?.blurb, coverImage: game.coverImage || match?.coverImage || storeArt,
+    const art = game.coverImage || match?.coverImage;
+    const fallback = `https://playbound.club/api/library/artwork/${encodeURIComponent(game.slug)}?title=${encodeURIComponent(game.title || "")}`;
+    const covers = storeCovers.get(game.slug) || ownedModule.view.steamArt(game.slug, null, "https://playbound.club");
+    return { ...game, description:match?.description||match?.blurb, coverImage: art || covers[0] || fallback,
+      covers: covers.length ? covers : [fallback],
       genres: game.genres?.some(g=>g!=="Custom") ? game.genres : match?.genres||game.genres };
   }
   const installedSlugs = new Set(installed.flatMap(game => [game.slug, ...(game.libraryAliases || [])]));
@@ -403,7 +413,7 @@ function paintLibraryList(list, snapshot) {
     if (installedSlugs.has(snapshot.owner(game.slug, game.title)) || shownTitles.has(key)) continue;
     shownTitles.add(key);
     const match = catalogByTitle.get(key);
-    const storeGame = { slug: game.slug, title: game.title, coverImage: game.covers?.[0] || match?.coverImage || null, genres: match?.genres || [], art: ["#1e1b4b", "#6366f1"] };
+    const storeGame = { slug: game.slug, title: game.title, coverImage: game.coverUrl || match?.coverImage || game.covers?.[0] || null, covers: game.covers, genres: match?.genres || [], art: ["#1e1b4b", "#6366f1"] };
     addRow(game.title, false, () => buildLibraryGameBlock(storeGame, [], modTitles, { store: game }), game.slug, "", storeGame.genres);
   }
 
@@ -495,6 +505,8 @@ function shelfSettings(){
   void shelf.refresh();
 }
 api.changeShelfOwner=()=>{
+  ++libraryRevision;
+  steamCovers?.reset();
   shelf?.stop();shelf=null;marks={};activeSlug="";librarySnapshot=null;
   cacheInvalidate("cloudLibrary");cacheInvalidate("ownedStore");
   if(state.currentView==="library")void renderLibraryView();
@@ -517,10 +529,34 @@ function quickPlayButton(card) {
     || card.querySelector(".library-edition-row .btn-lib-play:not(:disabled)");
 }
 
+// Keep input responsive on large imports. A newer filter or enrichment
+// supersedes any remaining work from the prior render.
+const shelfTimers = new WeakMap();
+function renderShelfBatches(list, rows, buildCell, complete) {
+  clearTimeout(shelfTimers.get(list));
+  list.replaceChildren();
+  let index = 0;
+  function next() {
+    const deadline = performance.now() + 8;
+    const nodes = [];
+    while (index < rows.length && nodes.length < 32) {
+      nodes.push(buildCell(rows[index++]));
+      if (performance.now() >= deadline) break;
+    }
+    list.append(...nodes);
+    if (index < rows.length) shelfTimers.set(list, setTimeout(next, 0));
+    else {
+      shelfTimers.delete(list);
+      complete?.();
+    }
+  }
+  next();
+}
+
 function paintShelf(list,rows){
   list.classList.add("pb-covers");
   list.dataset.density=document.querySelector("#pb-density").value;
-  const nodes=rows.map(row=>{
+  const buildCell = row => {
     const block=row.build();
     block.classList.add("pb-cell");
     block.dataset.game=row.slug;
@@ -533,8 +569,7 @@ function paintShelf(list,rows){
       const cached=covers.get(img.src);
       img.loading=cached?"eager":"lazy";
       img.addEventListener("load",()=>covers.remember(img),{once:true});
-      const original=thumb.dataset.original;
-      img.onerror=()=>{if(original&&img.getAttribute("src")!==original)img.src=original;else img.remove();};
+      bindCoverFallback(img, thumb);
     }
     const title=document.createElement("strong"),status=document.createElement("small");
     const star=marks[row.slug]?.star;
@@ -564,7 +599,7 @@ function paintShelf(list,rows){
     favorite.setAttribute("aria-pressed",String(!!star));
     const art=thumb.querySelector("img");
     if(art){
-      const backdrop=art.cloneNode();backdrop.loading='lazy';backdrop.className="pb-backdrop";backdrop.onerror=()=>backdrop.remove();block.append(backdrop);
+      const backdrop=art.cloneNode();backdrop.loading='lazy';backdrop.className="pb-backdrop";bindCoverFallback(backdrop, thumb);block.append(backdrop);
     }
     if(!row.slug.startsWith("custom-")&&!block.classList.contains("is-orphan")){
       const links=document.createElement("nav");links.className="pb-hub-links";
@@ -586,8 +621,11 @@ function paintShelf(list,rows){
       if(target&&!target.disabled)action(fast,label,()=>target.click()).setAttribute("aria-label",label+" · "+row.title);
     }
     block.prepend(face,fast,bar);return block;
+  };
+  // TV's Jump back in shelf needs the played dates from every card.
+  renderShelfBatches(list, rows, buildCell, () => {
+    window.dispatchEvent(new CustomEvent("pb-library", { detail: list }));
   });
-  list.replaceChildren(...nodes);
   if(!list.dataset.prefetch){
     list.dataset.prefetch="true";
     const warm=e=>{
@@ -602,9 +640,8 @@ function paintShelf(list,rows){
     list.addEventListener("pointerover",warm);
     window.addEventListener("blur",()=>covers.clear());
   }
-  window.dispatchEvent(new CustomEvent("pb-library",{detail:list}));
 }
-async function enrichLibraryList(list, local) {
+async function enrichLibraryList(list, local, revision) {
   const needsMods = local.installedMods.length > 0;
   const [modsCat, cloudLib, ownedStore] = await Promise.all([
     needsMods
@@ -616,7 +653,10 @@ async function enrichLibraryList(list, local) {
     loadOwnedStoreGames(),
   ]);
 
-  if (state.currentView !== "library" || !document.getElementById("library-list")) return;
+  if (revision !== libraryRevision || state.currentView !== "library" ||
+      list !== document.getElementById("library-list")) return;
+  // Keep the first paint and scroll position when nothing was added.
+  if (local.installed.length && !needsMods && !cloudLib?.entries?.length && !ownedStore.length) return;
 
   const modTitles = new Map((modsCat?.mods || []).map((m) => [m.slug, m.title]));
   paintLibraryList(list, {
@@ -640,10 +680,12 @@ async function loadOwnedStoreGames() {
 }
 
 async function renderLibraryList() {
+  const revision = ++libraryRevision;
   const list = document.getElementById("library-list");
   if (!list) return;
 
   const local = await loadLibraryLocalData();
+  if (revision !== libraryRevision) return;
   const hasLocal = local.installed.length > 0 || local.installedMods.length > 0;
 
   if (hasLocal) {
@@ -656,13 +698,15 @@ async function renderLibraryList() {
     paintLibraryLoading(list);
   }
 
-  await enrichLibraryList(list, local);
+  await enrichLibraryList(list, local, revision);
 }
 
 async function renderLibraryView(options = {}) {
+  const revision = ++libraryRevision;
   const container = views.library;
   ensureLibraryShell();
   await loadOwnedModule();
+  if (revision !== libraryRevision) return;
   const before=shelf;
   shelfSettings();
   if(before===shelf)void shelf.refresh(false);
@@ -678,11 +722,13 @@ async function renderLibraryView(options = {}) {
   if(options.focusGame){activeSlug=options.focusGame;for(const id of ["pb-group","pb-name","library-genre","library-source"]){const sel=document.getElementById(id);sel.value="";sel._syncCustomSelect?.();}}
   const list = document.getElementById("library-list");
   const local = await loadLibraryLocalData();
+  if (revision !== libraryRevision) return;
   const hasLocal = local.installed.length > 0 || local.installedMods.length > 0;
 
   // Before painting: the menu item's label depends on this, and it cannot wait
   // on IPC while the menu is opening.
-  await loadRunAsAdminState(local.installed.map((g) => g.slug).filter(Boolean));
+  await loadRunAsAdminState(local.installed.map((g) => g.slug).filter(Boolean), revision);
+  if (revision !== libraryRevision) return;
 
   if (hasLocal) {
     paintLibraryList(list, {
@@ -696,7 +742,7 @@ async function renderLibraryView(options = {}) {
 
   markViewReady(container);
   if (options.importLibrary) void toggleLibraryAddPanel(true);
-  void enrichLibraryList(list, local);
+  void enrichLibraryList(list, local, revision);
 }
 
 async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
@@ -740,7 +786,7 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
       ${candidates.length > 100 ? '<input type="search" id="scan-filter" placeholder="Find a detected game" aria-label="Find a detected game">' : ""}
       <div id="library-scan-list" style="max-height:42vh;overflow:auto"></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-        <button type="button" class="btn-primary btn-sm" id="btn-add-scanned" ${candidates.length ? "" : "disabled"}>Add selected</button>
+        <button type="button" class="btn-primary btn-sm" id="btn-add-scanned" aria-live="polite" ${candidates.length ? "" : "disabled"}>Add selected</button>
         <button type="button" class="btn-secondary btn-sm" id="library-folder">Add a scan folder</button>
         ${scanned?.rootCount ? '<button type="button" class="btn-secondary btn-sm" id="library-forget">Forget scan folders</button>' : ""}
         ${candidates.length ? '<button type="button" class="btn-secondary btn-sm" id="library-ignore">Hide unchecked</button>' : ""}
@@ -786,9 +832,13 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
   const scanList = document.getElementById("library-scan-list");
   const selected = new Set(candidates.filter(game => !game.review).map(game => game.slug));
   let scanPage = 0;
+  let adding = false;
+  let importStatus = "Adding games…";
   function refreshSelection() {
     const button = panel.querySelector("#btn-add-scanned");
-    button.disabled = !selected.size;
+    if (!button) return;
+    button.disabled = adding || !selected.size;
+    if (adding) { button.textContent = importStatus; return; }
     button.textContent = selected.size === candidates.length && selected.size ? `Add all ${selected.size} games` : `Add selected (${selected.size})`;
   }
   function paintScan() {
@@ -835,26 +885,37 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
     });
   }
   document.getElementById("btn-add-scanned")?.addEventListener("click", async () => {
+    if (adding) return;
     const slugs = [...selected];
     if (!slugs.length) {
       setStatus("Select at least one game to add.");
       return;
     }
     try {
+      adding = true;
+      importStatus = `Checking 0 of ${slugs.length}…`;
+      refreshSelection();
       setStatus(`Adding ${slugs.length} game${slugs.length === 1 ? "" : "s"}…`);
-      const res = await window.playbound.addScannedGames(slugs);
+      const res = await window.playbound.addScannedGames(slugs, (checked, total) => {
+        if (generation !== scanGeneration || !panel.querySelector("#btn-add-scanned")) return;
+        importStatus = checked === total ? "Saving library…" : `Checking ${checked} of ${total}…`;
+        refreshSelection();
+      });
       cacheInvalidate("installed");
       const added = res?.added?.length || 0;
       setStatus(`Added ${added} of ${slugs.length} selected game${slugs.length === 1 ? "" : "s"} to your library.${added < slugs.length ? " Some installs could no longer be found; scan again or browse to locate them." : ""}`);
-      toggleLibraryAddPanel(false);
-      api.renderLibraryView();
+      // A successful import emits install-detected, which refreshes the view.
+      if (generation === scanGeneration) toggleLibraryAddPanel(false);
     } catch (err) {
+      adding = false;
+      if (generation === scanGeneration) refreshSelection();
       setStatus(err.message || String(err), true);
     }
   });
 
   document.getElementById("btn-add-custom-exe")?.addEventListener("click",addManual);
   document.getElementById("library-add-close")?.addEventListener("click", () => {
+    ++scanGeneration;
     panel.classList.add("hidden");
     panel.replaceChildren();
   });
@@ -1054,6 +1115,33 @@ function isMeaningfulEditionName(name) {
   return !/^(official|default|standard|base|vanilla)\b/i.test(trimmed);
 }
 
+// Event handlers do not survive cloneNode. Rebind the same ordered
+// fallbacks to the thumbnail, shelf face and expanded backdrop.
+function bindCoverFallback(img, thumb) {
+  const sources = JSON.parse(thumb.dataset.sources);
+  const id = thumb.dataset.steamAppId;
+  // Preserve explicit catalog/import covers. Check disk before the first
+  // automatically generated Steam URL, even if an explicit cover failed.
+  const localIndex = id && window.playbound.steamLibraryArt
+    ? sources.findIndex(src => src.startsWith("https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/" + id + "/"))
+    : -1;
+  let index = 0;
+  function remote() {
+    img.onerror = () => { index++; next(); };
+    img.src = sources[index];
+  }
+  function next() {
+    if (index >= sources.length) {
+      img.onerror = null;
+      img.remove();
+    } else if (index === localIndex) {
+      steamCovers ??= createSteamCoverLoader(appId => window.playbound.steamLibraryArt(appId));
+      steamCovers.observe(img, id, remote);
+    } else remote();
+  }
+  next();
+}
+
 function buildLibraryThumb(game) {
   const thumb = document.createElement("div");
   thumb.className = "library-thumb";
@@ -1067,14 +1155,13 @@ function buildLibraryThumb(game) {
   if (game.coverImage) {
     const img = document.createElement("img");
     const original = game.coverImage;
-    thumb.dataset.original=original;
+    const sources = [...new Set([resizedImageUrl(original, 256), original, ...(game.covers || [])].filter(Boolean))];
+    thumb.dataset.sources = JSON.stringify(sources);
+    const steamId = /^custom-steam-([1-9]\d{0,9})$/.exec(game.slug)?.[1];
+    if (steamId) thumb.dataset.steamAppId = steamId;
     img.alt = "";
     img.loading = "lazy";
-    img.onerror = () => {
-      if (img.getAttribute("src") !== original) img.src = original;
-      else img.remove();
-    };
-    img.src = resizedImageUrl(original, 256);
+    bindCoverFallback(img, thumb);
     thumb.appendChild(img);
   }
   return thumb;
@@ -2172,9 +2259,10 @@ async function toggleOpenCiv3DisplayPanel(block, game) {
  */
 const runAsAdminState = new Map();
 
-async function loadRunAsAdminState(slugs) {
-  runAsAdminState.clear();
+async function loadRunAsAdminState(slugs, revision) {
   const {fixed, enabled} = await window.playbound.getLibraryElevation();
+  if (revision !== libraryRevision) return;
+  runAsAdminState.clear();
   const catalog = new Set(fixed);
   const player = new Set(enabled);
   for (const slug of slugs) runAsAdminState.set(slug, {enabled:catalog.has(slug) || player.has(slug),fromCatalog:catalog.has(slug)});
