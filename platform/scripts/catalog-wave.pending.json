@@ -1,4 +1,563 @@
 {
-  "id": null,
-  "operations": []
+  "id": "game-editorial-04",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "soldier-of-fortune-platinum-edition",
+      "expected": {
+        "whyWePickedIt": "Raven's fast combat and precise hit reactions give this affordable classic an identity beyond its shock value. The LAN and direct-IP modes also make it worth preserving for friends willing to set up a match together.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Listen to the quick change of pace when a firefight spills out of a corridor into the open. Raven gives the shotgun real authority up close and plenty of reasons to switch weapons as soon as you have room. Soldier of Fortune still plays beautifully at a sprint.",
+        "verdictHighlight": "We’ve given the old LAN mode some reach. PlayBound Connect puts your group on a private network over the internet so you can play those close-quarters maps with friends back home."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stalker-lost-alpha",
+      "expected": {
+        "whyWePickedIt": "Lost Alpha belongs here because preservation becomes creation in its hands. The team did not merely restore a few cut maps; it built a complete standalone campaign around the abandoned shape of an enormously influential game. Its rough edges are real, and the multipart installer is undeniably dated, but neither cancels the thrill of exploring a Zone that feels familiar and genuinely unknown at once. We value games that give players something unavailable anywhere else. Lost Alpha does that constantly: not as the definitive S.T.A.L.K.E.R., but as the most ambitious playable answer to what it might have been.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Even if you know the Cordon by heart, take a map into Lost Alpha. A road that should feel like a shortcut can lead into an enormous stretch of unfamiliar country. We love the way this reimagining of the early S.T.A.L.K.E.R. maps makes a veteran stop and check the skyline again.",
+        "verdictHighlight": "We added cloud saves for Lost Alpha so the long trip across the Zone can carry on from your last camp when you change PCs."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-empire-at-war-gold-pack",
+      "expected": {
+        "whyWePickedIt": "We picked Empire at War because it is still the best way to command Star Wars fleets on PC, and its mod scene, led by Thrawn's Revenge, keeps turning it into new games. The Gold Pack includes Forces of Corruption and is DRM-free on GOG.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Sending a small fighter wing around a Star Destroyer to knock out a particular system feels like issuing an order straight from the films. Empire at War lets you follow that decision all the way down to the planet the fleet was protecting.",
+        "verdictHighlight": "PlayBound cloud saves give you room to take a Galactic Conquest campaign at your own pace. You can plan the invasion on one PC and command the landing on another."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-galactic-battlegrounds-saga",
+      "expected": {
+        "whyWePickedIt": "Too many licensed games treat beloved universes as mere cosmetic skins. Galactic Battlegrounds took the undisputed pinnacle of 2D real-time strategy engines and rebuilt it into a legitimate, deeply strategic Star Wars conflict. We curated it because its campaign depth, faction variety, and thriving community expansion scene make it just as exhilarating to command today as it was in 2001.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The first time a line of Imperial walkers lumbers into range of a base you built one worker at a time, you appreciate the scale Galactic Battlegrounds gets out of the Age of Empires formula. We’re especially fond of the Gungans and their wonderfully improbable mobile shields.",
+        "verdictHighlight": "The LAN option is useful again even when the other commander lives miles away. We link your PCs through PlayBound Connect so the two of you can settle the fate of Naboo in private."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-jedi-knight-ii",
+      "expected": {
+        "whyWePickedIt": "Moving from gunfights to saber duels gives the campaign two distinct rhythms, and multiplayer lets friends concentrate on the second one.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Jedi Outcast makes you earn the lightsaber. By the time Kyle gets it back, you know exactly how dangerous a corridor full of stormtroopers can be. Walking into the next one and sending their own fire back at them is among the great payoffs in a Star Wars game.",
+        "verdictHighlight": "We’d keep Jedi Outcast installed for duels alone. PlayBound can host a private server where you and a friend can trade saber blows until one of you finally figures out the other’s opening move."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-knights-of-the-old-republic",
+      "expected": {
+        "whyWePickedIt": "We picked KOTOR because it shows why party RPGs endure: the journey matters because the people traveling with you remember it. Its inexpensive GOG master is a complete, DRM-free classic without a mandatory launcher, and the community has improved reliability without turning preservation into revision. The famous twist is only part of the appeal. The stronger achievement is a crew and a set of choices that remain worth discussing after the ending.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Check in with your crew between planets. A trip across the Ebon Hawk that starts with a question about repairs can end in a conversation about loyalty, grief or the finer points of assassination. BioWare makes the company you keep as compelling as the mystery you’re chasing.",
+        "verdictHighlight": "With PlayBound cloud saves you can bring the whole crew along to a second PC, including the decisions you’re still wondering about several planets later."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
+      "expected": {
+        "whyWePickedIt": "We picked KOTOR II because it treats companions as participants in the story rather than approval meters attached to combat builds. Influence changes what people reveal, what they believe, and who they can become. The inexpensive DRM-free master remains easy to own without a mandatory launcher, while TSLRCM demonstrates community preservation at its best: careful restoration in service of the original work. It is imperfect, but its ideas have outlasted much smoother RPGs.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Kreia has an unnerving habit of asking what good your last act of kindness actually did. The companions in The Sith Lords pay close attention to the example you set, and their changing loyalties make a second journey irresistible. We recommend the community’s Restored Content Mod for the extra time it gives those relationships.",
+        "verdictHighlight": "PlayBound backs up your saves so you can carry the Exile’s story between PCs. Keep the same mods installed on both machines if you’re playing with restored content."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "starbound",
+      "expected": {
+        "whyWePickedIt": "We picked Starbound because its planets and building systems turn multiplayer into collaborative exploration. It offers a big canvas for friends and a deep mod community, while its paid base game still gives a group plenty to do without any expansion purchase.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Every planet in Starbound is a potential source of building materials, including the furniture. We like coming back to a ship where each room tells you exactly which strange little world a crewmate visited while you were away.",
+        "verdictHighlight": "PlayBound Connect links friends on a private network for a shared trip through the stars. Bring someone who’ll happily spend an hour making the ship feel like home."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "starcraft",
+      "expected": {
+        "whyWePickedIt": "We picked StarCraft because free doesn't get much more significant than this. This is one of the games that shaped an entire genre and helped establish competitive gaming as something people could take seriously. Being able to jump into the original today without paying anything feels like getting handed a piece of gaming history—and we think everyone should take advantage of it at least once.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Listen for the first warning that your base is under attack. Somewhere on the map a handful of cheap units just pulled your attention away from a much bigger problem. StarCraft still makes scouting a thrilling game of working out which threat your opponent wanted you to see.",
+        "verdictHighlight": "PlayBound Connect helps friends join a direct game. A private rematch with the player who taught you your first build order is still our favorite way to find out how much you’ve learned."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stardew-valley",
+      "expected": {
+        "whyWePickedIt": "We picked Stardew Valley because it respects the player's time and imagination. A shared farm makes cooperation feel natural rather than mandatory, and its steady updates and mod community keep a modestly priced game valuable long after the first harvest.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "There’s a particular pleasure in handing a neighbor a strawberry in Stardew Valley. You grew it, you know it’s their favorite and you remembered their birthday. A whole season of planning can come down to a gesture that takes a second.",
+        "verdictHighlight": "We love the split-screen farm for couples. With PlayBound Couch a partner away from home can take the second local slot online and help get the crops in before the season turns."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "streets-of-rage-remake",
+      "expected": {
+        "whyWePickedIt": "We picked Streets of Rage Remake because it demonstrates what fan devotion can accomplish when it is allowed to become gloriously excessive. The combat is immediately inviting, local co-op still creates perfect couch chaos, and the branching campaign gives an arcade format far more life than a straight remake would. Its preservation story requires a clear warning: this is an unofficial fan project distributed through a community mirror, not a Sega release. With that honesty in place, the game’s value is hard to ignore. Few free beat ’em ups offer this much craft, variety, music, and replayable material in one portable folder.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Take a different exit in Streets of Rage Remake and an evening you thought you had memorized starts throwing surprises at you. Familiar fighters, moves and music from across the trilogy turn up in delightful new combinations. This unofficial fan project survives through a community mirror.",
+        "verdictHighlight": "A second player makes those branching streets even better. We’ve brought the local co-op online through PlayBound Couch, so you can reunite with your old partner for another run through the trilogy."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "supertux",
+      "expected": {
+        "whyWePickedIt": "We picked SuperTux because there's something genuinely lovable about a community deciding, \"Let's make our own Mario game,\" and then actually sticking with it for years. It's nostalgic without being a carbon copy, charming without being shallow, and completely free. It's a little piece of open-source gaming history that remains fun on its own merits.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "SuperTux gives a good running jump exactly the right amount of commitment. By the time you’ve bounced your way through the snowballs on a particularly satisfying stretch of ice, the level editor starts looking awfully tempting. Surely there’s room for one more gap.",
+        "verdictHighlight": "Our cloud saves bring your SuperTux progress along to another computer. You get to pick up the trail where you left it, even if that last icy jump took the better part of an evening."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "team-fortress-2",
+      "expected": {
+        "whyWePickedIt": "Team Fortress 2 is an enduring masterpiece of multiplayer game design. Its asymmetric class balance, rocket jumping mechanics, timeless art direction, and massive community-hosted server scene offer endless tactical variety with zero pay-to-win barriers.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A Medic and a Heavy can spend a whole round getting to know each other without saying a word. The Heavy starts checking behind him. The Medic learns when his partner will commit. Then a perfectly timed ÜberCharge carries them both through a defense that seemed impossible five minutes earlier.",
+        "verdictHighlight": "A private PlayBound server is a great place to give everyone a turn with the Medigun. Pick a favorite map and learn the timing together before you take on a crowded public match."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "teeworlds",
+      "expected": {
+        "whyWePickedIt": "We picked Teeworlds because it reaches the fun before the setup can become a problem. The hook creates a real skill ceiling, while the tiny download and clear modes make it unusually easy to share.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "In Teeworlds a wall is an invitation to swing, another player is a moving anchor and a missed shot can still send you flying somewhere useful. We love how much mischief fits on a tiny map once everyone starts using the grappling hook.",
+        "verdictHighlight": "We set up the first controller bindings in the PlayBound launcher and can host the match too. That leaves a whole evening for learning to steal a flag without touching the floor."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "terraria",
+      "expected": {
+        "whyWePickedIt": "We picked Terraria because one affordable game can support years of building, exploration, boss fights, and shared servers. It makes room for different kinds of friends in the same world and gives every return trip a reason to dig a little farther.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Somewhere between digging your first shelter and building a glowing sky bridge to fight a giant floating eye, Terraria changes your idea of what a house is for. We love that nearly every grand construction project begins with a very practical problem.",
+        "verdictHighlight": "Let PlayBound host a world for your group. Someone can be adding rooms to the house while a friend on a completely different schedule is digging a hole straight through the map."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tes-arena",
+      "expected": {
+        "whyWePickedIt": "We include Arena for the same reason a museum keeps first drafts. It is not the best Elder Scrolls game and we are not going to pretend it is — but it is the one where the series' whole design philosophy shows up fully formed, thirty years ago, and Bethesda gave it away rather than reselling it. That deserves a proper entry rather than a footnote.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The first time you ask a stranger for directions in Arena, the sheer ambition of the place starts to sink in. A whole town stands between you and the inn. Beyond it lies a continent full of rumors to follow, provided you can survive the walk out of the Imperial sewers.",
+        "verdictHighlight": "We’ve taken care of installing and configuring DOSBox in PlayBound. Your first real puzzle is how to escape that cell, exactly where an Elder Scrolls adventure ought to begin."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "expected": {
+        "whyWePickedIt": "Mystery of Solarus DX is a complete fan adventure with a real place in the history of its engine. The revised bosses, items and dungeons give it more to offer than nostalgia alone. Its official quest file is free, and verified joypad support makes it accessible once the compatible player is in place.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The best part of finding an item in a Zelda dungeon is remembering three places you could have used it an hour ago. Mystery of Solarus DX builds a whole new adventure around that itch. It’s a lovely way to revisit the world of A Link to the Past with fresh puzzles to solve.",
+        "verdictHighlight": "We’ve tidied up the launch so PlayBound opens the quest for you. Solarus supplies the gamepad support, a particularly good match for these familiar sword swings."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "thief-2-the-metal-age",
+      "expected": {
+        "whyWePickedIt": "We picked Thief II because its stealth is not a visibility meter pasted onto an action game. The whole world participates: flooring changes your noise, light changes your safety, patrols create timing windows, and tools let you rewrite a route. It remains approachable through GOG's offline build, grows for years through NewDark fan missions, and gives us an honest reason to keep recommending a game from 2000: nobody has replaced what it does best.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Try following a guard across a marble floor with a single moss arrow left. Thief II makes you think about every footstep, then gives you enormous, intricate buildings full of tempting reasons to stray from the quiet route you planned.",
+        "verdictHighlight": "PlayBound cloud saves let you leave Garrett somewhere safe and resume the job on another computer. There’s a lot to be said for coming back to a tricky patrol with fresh eyes."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "thief-gold",
+      "expected": {
+        "whyWePickedIt": "We picked Thief Gold because it established a form of stealth built from physical rules rather than scripted takedowns. Sound, surface, light, patrols, and player-made routes all matter at once. The GOG build keeps the commercial classic accessible without a mandatory launcher, while NewDark and AngelLoader open a huge body of community missions. It is uneven in honest, visible ways, but the central idea remains exceptional: the safest player is the one who understands the room.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Listen at a door before you open it. A guard muttering to himself, a second pair of boots on tile and a sudden change in the music can give you a remarkably detailed picture of the room beyond. We still love Thief Gold for the pleasure of moving through a place by ear.",
+        "verdictHighlight": "With PlayBound cloud saves, you can carry a painstaking run through the city to another PC. We’d pair it with the community’s NewDark update for modern displays."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tomb-raider-123",
+      "expected": {
+        "whyWePickedIt": "We picked it because the first three Tomb Raiders still deliver a kind of lonely, deliberate exploration modern action games rarely attempt. The $9.99 GOG bundle is DRM-free, keeps all three originals together, and provides the legal game data that community editions such as OpenLara can build on. It is equal parts museum piece and still-good adventure: demanding controls, readable spaces, memorable traps, and no glowing trail telling you where to go next.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Walk Lara to the edge, hop back once and take a running jump. The exactness of those early Tomb Raider controls turns a chasm into something you can measure. Few adventures give you so much quiet time to study an enormous room and work out how to cross it.",
+        "verdictHighlight": "We added cloud saves for Lara’s early adventures. When you finally land the jump you’ve been measuring out all evening, PlayBound can bring that progress to your next PC."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unknown-horizons",
+      "expected": {
+        "whyWePickedIt": "Unknown Horizons earns attention because it finds drama in the quiet work of keeping a settlement alive. Its economy is approachable enough to begin with roads and lumber, then layered enough that one missing good can send you tracing an entire production chain across an island. We like games that make players understand systems instead of merely upgrading numbers, and this one makes logistics visible, tactile, and surprisingly personal. The current Windows packaging needs renewed verification, so Testing is the honest status, but the design underneath remains distinctive: a patient, open-source colony builder with real affection for the machinery of everyday prosperity.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Follow a single load of goods from the edge of an island into town. Somewhere along the route is the answer to why a perfectly promising colony has ground to a halt. Unknown Horizons makes finding that missing link nearly as satisfying as watching the first ship sail out of a busy harbor.",
+        "verdictHighlight": "We’ve smoothed out startup in the PlayBound launcher and added cloud saves. The little port you laid out on a laptop can keep growing on your desktop."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unturned",
+      "expected": {
+        "whyWePickedIt": "We picked Unturned because its free base game supports meaningful online and LAN sessions, including dedicated servers. The workshop and server settings give a group room to make the game theirs without requiring everyone to buy in first.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A bright little town in Unturned looks extremely inviting from the road. Up close, the trip to the pharmacy starts to involve a detour through a back garden, a desperate search for fuel and a spirited discussion about who left the truck running.",
+        "verdictHighlight": "PlayBound can host a private survival game for your group. Start with a road trip, stop for supplies and see how many of you make it back with the same vehicle."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "valheim",
+      "expected": {
+        "verdictHighlight": null
+      },
+      "set": {
+        "verdictHighlight": "Give your longhouse a home on a dedicated server rented through PlayBound. Your crew can keep building between expeditions, and everyone gets to come home to the same fire."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "vintage-story",
+      "expected": {
+        "whyWePickedIt": "We picked Vintage Story because its detailed survival systems make cooperation meaningful. A shared world can be a genuine long-term project, and its careful approach to crafting and seasons offers a different kind of value from faster, shallower sandboxes.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "Knapping a stone tool in Vintage Story means deciding which little pieces to chip away. By the time you’re pouring metal into a mold you’ve made yourself, the distance between those two technologies feels enormous. Every workshop has a story about how its owner learned a trade.",
+        "verdictHighlight": "A shared PlayBound server gives a group room to specialize. The friend who knows how to fire pottery can leave the next batch ready for whoever comes home with the harvest."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "warzone-2100",
+      "expected": {
+        "whyWePickedIt": "We picked Warzone 2100 because the vehicle designer hooked us immediately. There's something satisfying about deciding exactly what your army needs, building it yourself, and then finding out whether your theory survives contact with the enemy. It turns an otherwise familiar RTS into something much more personal—and that's the kind of mechanical twist we look for.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A chassis, a propulsion system and a weapon are enough to start a very long argument in Warzone 2100. Do you want armor that can hold the road or hovercraft that can ignore it altogether? Designing your own units makes the next field test a personal affair.",
+        "verdictHighlight": "We can host a private war on PlayBound. Bring the tank design you’ve been perfecting and a friend who takes great pleasure in finding the one thing it can’t handle."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wendyquest-legend-of-the-four-corner-stones",
+      "expected": {
+        "whyWePickedIt": "We picked WendyQuest because its brand joke leads into an actual little RPG: timed attacks, a party with distinct strengths, and regions worth exploring. Free promotional games rarely need you to think about your next turn. This one does, while remaining honest about its narrow Windows and single-player scope.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A food pun might get you through the door. Landing a perfectly timed attack and realizing you’ve finally worked out what each member of Wendy’s party is good at will get you to the next region. WendyQuest takes the business of making a good turn-based battle delightfully seriously.",
+        "verdictHighlight": "The game has native Xbox controller support. We added PlayBound cloud saves so a party halfway through Dr. Mechborg’s army can pick up the fight on a second PC."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "widelands",
+      "expected": {
+        "whyWePickedIt": "We picked Widelands because its multiplayer tension comes from planning rather than click speed. A shared economy becomes a story the whole party can read: the road that bottlenecked, the mine that starved, the border that held. It is generous, mature and unusually good at rewarding patient teamwork.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "A flag piled high with goods is a surprisingly dramatic sight in Widelands. Somewhere beyond it a builder is waiting for a single plank. Add a short stretch of road and watch the whole economy breathe again. We could spend hours following those little carriers around.",
+        "verdictHighlight": "With PlayBound cloud saves, your settlement can follow you between PCs. Take a break while the roads are still quiet and come back ready to untangle the next bottleneck."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wolfenstein",
+      "expected": {
+        "whyWePickedIt": "We picked Wolfenstein 3D via ECWolf because ECWolf modernizes the parts that aged poorly while preserving the speed and spatial memory that still make Wolf3D distinctive.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "The sound of a door sliding open somewhere behind you is still remarkably effective. Wolfenstein 3D makes a sharp memory for turns and secret walls every bit as valuable as a quick trigger finger. ECWolf keeps that breakneck pace comfortable on modern screens.",
+        "verdictHighlight": "ECWolf adds a multiplayer twist to a famously solo escape. With PlayBound Connect a friend can join the player hosting the game and help check those suspicious stretches of wall."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wolfenstein-enemy-territory",
+      "expected": {
+        "whyWePickedIt": "Enemy Territory is one of the most influential multiplayer FPS games in PC gaming history. Splash Damage and id Software created a timeless masterpiece of objective warfare, class synergy, and construction mechanics that inspired Dirty Bomb, Brink, and Overwatch — completely free forever.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "On Gold Rush, the moment an engineer gets the tank moving, a whole team’s priorities change. Medics rush forward, soldiers cover the street and somebody has to get to the next barrier. Enemy Territory still has some of the best jobs in team shooters, especially for the player carrying the pliers.",
+        "verdictHighlight": "We’ve made it easier to get the old squad back together. PlayBound can host your own campaign and set up the first gamepad bindings for anyone who’d like to defend the convoy with a controller."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "xonotic",
+      "expected": {
+        "whyWePickedIt": "We picked Xonotic because we miss when getting better at an FPS meant learning the game rather than unlocking things in it. Your movement, aim, weapon knowledge, and map awareness are what make you dangerous. There's something refreshing about launching into a match with the entire arsenal available and realizing that the only progression that matters is getting better yourself.",
+        "verdictHighlight": null
+      },
+      "set": {
+        "whyWePickedIt": "There’s a point in Xonotic where the fastest route to the next weapon starts to look like a series of explosions. A well-placed shot at your own feet sends you up a ledge and into the perfect position for another. We could spend hours learning a map that way.",
+        "verdictHighlight": "We’ll set up your first controller bindings in PlayBound and can host a private arena. Bring a friend, practice the jumps and enjoy the moment one of you lands a midair shot on purpose."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "albion-online",
+      "expected": {
+        "whyWePickedIt": "Albion belongs here because its systems respect player agency. Gathering is not filler, crafting is not a side menu, and danger is not painted scenery. The economy works because players make things other players can lose. It asks for patience and accepts that loss can sting, but few free MMOs make ordinary decisions feel this consequential."
+      },
+      "set": {
+        "whyWePickedIt": "A blacksmith in Albion has a surprisingly good reason to care about the war two towns over. Every set of armor somebody loses out there is another order for somebody back home. We picked it for the rare pleasure of making a living in a multiplayer world where the other players actually need your trade."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "among-us",
+      "expected": {
+        "whyWePickedIt": "We picked Among Us because its minimal rules create stories that belong to the people in the room, not to a scripted campaign."
+      },
+      "set": {
+        "whyWePickedIt": "A perfectly truthful account of your last thirty seconds can sound awfully suspicious when you have to say it out loud. Among Us gives a group of friends just enough information to build a case and just enough time to convince themselves the wrong person did it."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "apex-legends",
+      "expected": {
+        "whyWePickedIt": "We picked Apex Legends because its ping language and movement systems make teamwork expressive even before a squad says a word."
+      },
+      "set": {
+        "whyWePickedIt": "One ping marks a good place to land. A second tells the squad somebody else had the same idea. Apex Legends gives three strangers a wonderfully fluent way to change plans in midair, then hands them the slides, climbs and abilities to pull it off."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "beyond-all-reason",
+      "expected": {
+        "whyWePickedIt": "We picked Beyond All Reason because we wanted to see just how far a classic RTS could be pushed when nobody had to worry about fitting the game into a box from 1997. BAR takes the old-school formula seriously, then scales it up until the battlefield becomes almost ridiculous. When you zoom out and watch your entire war machine move at once, you understand the appeal immediately."
+      },
+      "set": {
+        "whyWePickedIt": "Zoom right out in Beyond All Reason and you can watch a front line buckle in three places at once. Zoom in and the wreckage of the last assault is already being reclaimed to pay for the next one. Even a field full of scrap gives you something worth fighting over."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bigboard",
+      "expected": {
+        "whyWePickedIt": "We picked Bigboard because it uses devices people already bring to a gathering. A shared air-hockey rink stretching across neighbouring screens is a clear, playful idea, and browser joining lowers the setup cost. This is a touch-driven experience around a table, not a downloadable PC title or a gamepad game."
+      },
+      "set": {
+        "whyWePickedIt": "Set two phones next to each other and watch a group of adults start negotiating table space down to the millimeter. Bigboard makes arranging the rink part of the game. It’s a clever use of the little computers everybody brought to dinner, especially once a third person offers to extend the playing surface."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "call-of-duty-mobile",
+      "expected": {
+        "whyWePickedIt": "We picked Call of Duty: Mobile because the controls are the product, not an afterthought. It scales from two-thumb automatic fire to demanding multi-finger layouts without flattening the speed that makes Call of Duty recognizable. The surrounding monetization is noisy enough to deserve a warning, and we would never call its Lucky Draw economy elegant. Still, the free multiplayer foundation is deep, responsive and actively maintained, with enough modes to serve both a five-minute break and a serious ranked night."
+      },
+      "set": {
+        "whyWePickedIt": "Try moving the fire button a thumb’s width across the screen. The freedom to rearrange the controls in Call of Duty Mobile makes a real difference when you’re trying to cover two entrances on a map you know by heart. We like how much of the old muscle memory comes back."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "caravan-sandwitch",
+      "expected": {
+        "whyWePickedIt": "We picked Caravan SandWitch because it is a rare exploration game willing to have zero combat and zero difficulty curve and still hold attention purely through movement — the traversal upgrades are the entire progression system, and the game trusts that driving somewhere interesting is enough of a reward on its own."
+      },
+      "set": {
+        "whyWePickedIt": "Park the van wherever the view looks promising. Caravan SandWitch lets you spend a whole afternoon climbing ruins, talking to neighbors and working out how to reach a ledge you spotted from the road. The search for a missing sister gives those gentle detours a real pull."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "castlevania-revamped",
+      "expected": {
+        "whyWePickedIt": "We picked Castlevania ReVamped because it is the rare fan recreation that transcends homage—reimagining an 8-bit classic into a tight, responsive, and wonderfully atmospheric Metroidvania."
+      },
+      "set": {
+        "whyWePickedIt": "Coming back to an early stretch of Dracula’s castle with a new way to get around is a delicious piece of mischief. ReVamped takes the severe little rooms of the first Castlevania and joins them into a place where it pays to remember every unreachable platform."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "castlevania-simons-destiny",
+      "expected": {
+        "whyWePickedIt": "Six authored levels turn a familiar castle into a place you navigate from the inside. We like fan projects that follow one strong gameplay idea through to a complete game, and Simon's Destiny earns that place. We also want its install explained accurately: the free IPK3 needs the separate free GZDoom engine."
+      },
+      "set": {
+        "whyWePickedIt": "The first time you hear something flapping behind you, you’ll appreciate the luxury of seeing an entire room in the NES original. Simon’s Destiny rebuilds those six levels in first person, right down to the candles you can lash for supplies. The free GZDoom engine is the other piece you’ll need to take that walk through Dracula’s front door."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "city-of-heroes-homecoming",
+      "expected": {
+        "whyWePickedIt": "We picked City of Heroes: Homecoming because it's a genuine, officially-licensed revival of a game that was switched off in 2012 — run by volunteers, free with no cash shop, and still actively growing seven years past where it died. That's preservation working exactly as it should."
+      },
+      "set": {
+        "whyWePickedIt": "Getting a costume just right can eat up your first evening in City of Heroes. Then you see eight wildly different ideas of what a superhero looks like hurtling down the street together. Homecoming’s volunteer team has given Paragon City a second life, complete with new reasons to dust off an old cape."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cityrt",
+      "expected": {
+        "whyWePickedIt": "A free browser city builder with an advertised online mode has a low barrier for friends who want to start building together. Roads, public services and budget decisions provide the familiar pressure of the genre. We are keeping it in Draft until the actual play flow, screenshots and party join path are tested."
+      },
+      "set": {
+        "whyWePickedIt": "CityRT makes a remarkably good argument for keeping a city in a browser tab. There’s time over lunch to lay out a neighborhood, run the clock and see whether anyone wants to live there. The online mode also gives you somebody to consult when a beautifully symmetrical street plan turns out to be a terrible idea."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dc-universe-online",
+      "expected": {
+        "whyWePickedIt": "We picked DCUO because no current alternative combines original-character creation, recognizable DC stories, and action-led MMO combat at this scale. It is messy, crowded with legacy systems, and unmistakably itself. Free players can discover whether that identity clicks before spending anything."
+      },
+      "set": {
+        "whyWePickedIt": "Flying up the side of a Metropolis skyscraper in a costume you designed yourself is a pretty persuasive opening argument. DC Universe Online keeps the fantasy going by giving your homemade hero a job alongside the characters whose costumes you spent half an hour borrowing ideas from."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "deponia",
+      "expected": {
+        "whyWePickedIt": "We picked Deponia because it commits fully to an unlikeable protagonist instead of softening him into an antihero with a heart of gold — his selfishness is the puzzle-design engine, not a character flaw the plot apologises for, and that is rarer in the genre than it should be."
+      },
+      "set": {
+        "whyWePickedIt": "Every time Rufus lays out a plan to escape the junk heaps of Deponia, take a moment to consider who’s going to have to clean up afterward. The puzzles have a wicked knack for making you an enthusiastic accomplice in his worst ideas."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dota-2",
+      "expected": {
+        "whyWePickedIt": "Dota 2 is the most generous and strategically profound competitive game on PC. By offering every single hero completely free from day one without grinding or paywalls, it sets the standard for consumer-friendly esports while maintaining an unmatched competitive skill ceiling."
+      },
+      "set": {
+        "whyWePickedIt": "You can spend a whole evening learning when to buy a single item. Then a friend picks a hero you’ve never played alongside and suddenly there’s a much better use for that gold. Having the entire hero roster available from the start makes experimenting together particularly rewarding."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "endless-sky",
+      "expected": {
+        "whyWePickedIt": "We picked Endless Sky because it captures something we don't think enough modern games do: the joy of simply having a ship and going somewhere. There isn't a giant checklist demanding your attention. You can make money, get into trouble, find something bizarre, upgrade your ship, and do it all over again. Ten years of community development have only made that galaxy bigger"
+      },
+      "set": {
+        "whyWePickedIt": "The first time a passenger asks to go a little farther than you’ve ever flown, have a good look at the map. A perfectly ordinary fare in Endless Sky can introduce you to a whole new economy. We love how naturally the job of making a living turns into an expedition."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "enlisted",
+      "expected": {
+        "whyWePickedIt": "We picked Enlisted because the squad system changes what a multiplayer death means. Losing one soldier does not end the push; it asks which surviving specialist can rescue it. The economy is grind-heavy, but engineers, combined arms and flexible squads create stories a conventional respawn shooter cannot."
+      },
+      "set": {
+        "whyWePickedIt": "Go down in a firefight in Enlisted and you can find yourself a few yards back, looking over the sights of the rifleman who was following you. Suddenly you have a pretty good idea where the shot came from. Keeping a squad alive gives you the chance to do something with that information."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "eve-online",
+      "expected": {
+        "whyWePickedIt": "We picked EVE because few games trust players with this much consequence. Industry, espionage, logistics and diplomacy are not side systems; they are how wars happen. The free Alpha account is constrained, but it offers enough of the real economy to understand why people build careers inside New Eden."
+      },
+      "set": {
+        "whyWePickedIt": "Pick a ship in EVE Online and follow the money backward. Someone mined the ore, somebody hauled it through dangerous space and another pilot built the hull. When it goes up in smoke, there’s an entire economy of people ready to sell you the replacement."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "final-fantasy-xi",
+      "expected": {
+        "whyWePickedIt": "We picked Final Fantasy XI because Horizon is the strongest argument we know for community preservation of a living game. Square Enix still runs FFXI, but the game it runs is twenty years of level-cap inflation away from the one that made people care, and there is no official way back to it. A hundred volunteers rebuilt that version, committed to never raising the cap, and then did the harder work of rebalancing later expansions downward so the world keeps growing without invalidating itself. It is free, the launcher ships the client, and a couple of thousand people are in there right now — which is what makes it a place rather than an archive."
+      },
+      "set": {
+        "whyWePickedIt": "Getting to Valkurm Dunes is an adventure. Getting six strangers there to work together is where Final Fantasy XI starts to sing. We love the rhythm of building TP, calling a skillchain and watching a mage land the burst. HorizonXI offers a community take on that early party life alongside the continuing official game."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "fishing-planet",
+      "expected": {
+        "whyWePickedIt": "We picked Fishing Planet because its interlocking weather, species and tackle models make a successful catch feel prepared rather than randomly awarded."
+      },
+      "set": {
+        "whyWePickedIt": "Keep the lure and change the depth. Try the same spot an hour later. Fishing Planet makes it wonderfully hard to tell which little adjustment finally earned you a bite, and wonderfully tempting to cast again to prove a theory."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "gamebuddies-io",
+      "expected": {
+        "whyWePickedIt": "We picked GameBuddies.io because this is exactly the kind of thing we want sitting in someone's bookmarks before a game night. You don't have to convince six friends to buy something, download something, create accounts, or learn a complicated setup. You send them a link, everyone grabs their phone, and five minutes later you're arguing over who just gave the most suspicious answer. That's the kind of frictionless multiplayer we love."
+      },
+      "set": {
+        "whyWePickedIt": "Every group has a friend whose download finishes just as everyone else calls it a night. GameBuddies lets you send that friend a room link and get straight into a party game in the browser. It’s a particularly good pick for the last twenty minutes of a call."
+      }
+    }
+  ]
 }
