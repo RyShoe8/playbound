@@ -49,7 +49,7 @@ function GameHeroPartyButton({ game }: { game: Game }) {
   return (
     <Link
       href={`/friends?game=${encodeURIComponent(game.slug)}`}
-      className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-base font-bold text-primary-foreground transition hover:opacity-90"
+      className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-secondary px-7 text-base font-bold text-foreground transition hover:bg-secondary/80"
     >
       <Users className="size-5" aria-hidden />
       Start Party

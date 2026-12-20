@@ -55,11 +55,13 @@ export function QualityBarPanel({
   gameTitle,
   compact = false,
   dismissible = true,
+  showVerdict = true,
 }: {
   bar: QualityBar;
   gameTitle: string;
   compact?: boolean;
   dismissible?: boolean;
+  showVerdict?: boolean;
 }) {
   const dismissed = useSyncExternalStore(
     subscribeDismissed,
@@ -109,7 +111,7 @@ export function QualityBarPanel({
         </div>
       </div>
 
-      {bar.verdict && (
+      {showVerdict && bar.verdict && (
         <p className="mt-3 leading-relaxed font-medium">{bar.verdict}</p>
       )}
 

@@ -1,3 +1,4 @@
+import { GameEditorial } from "@/components/catalog/GameEditorial";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { answersFor } from "@/lib/publicFacts/store";
 import { isBaseGameRequirement } from "@/lib/access/resolver";
@@ -22,7 +23,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import { gamePageSession } from "./session";
 import { GameLiveProvider, GameHeroPlayingNow } from "./GameLive";
-import { ChevronDown, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Sparkles, Wrench } from "lucide-react";
+import { ChevronDown, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Wrench } from "lucide-react";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
@@ -53,7 +54,7 @@ import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/
 import { getRatings } from "@/lib/ratingsData";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { GameUpcomingEvents } from "@/components/events/GameUpcomingEvents";
-import { ScrollActiveTab } from "@/components/discussion/ScrollActiveTab";
+import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { visibleCategories } from "@/lib/discussion/categories";
 import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
 import { getDiscordPresence } from "@/lib/discordPresence";
@@ -65,7 +66,6 @@ import { GameAdminStatusBar } from "@/components/game/GameAdminStatusBar";
 import { canViewAdmin } from "@/lib/adminAccess";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { Avatar, Badge, EmptyHint } from "@/components/ui/bits";
-import { cn } from "@/lib/utils";
 import { modsForGame } from "@/lib/mods";
 import { LauncherInstallButton } from "@/components/LauncherInstallButton";
 import { MasterCopyUnlocks } from "@/components/MasterCopyUnlocks";
@@ -268,51 +268,27 @@ export async function GamePageFrame({
         return true;
     }
   });
-  const renderTab = (key: NavKey) => (
-    <Link
-      key={key}
-      href={
-        key === "overview"
-          ? `/games/${game.slug}`
-          : key === "servers"
-            ? `/multiplayer?game=${encodeURIComponent(game.slug)}`
-            : key === "controls" || key === "install"
-              ? guideHref(game, key)
-              : `/games/${game.slug}?tab=${key}`
-      }
-      data-tab={key}
-      aria-current={tab === key ? "page" : undefined}
-      className={cn(
-        "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
-        tab === key
-          ? "border-primary text-foreground"
-          : "border-transparent text-muted-foreground hover:text-foreground"
-      )}
-    >
-      {key === "mods"
-        ? modNounFor(game.slug).many
-        : key === "install" && isBrowserGame(game)
-          ? // A browser game has nothing to install; the tab keeps the
-            // how-to-play steps, so it is relabelled, not hidden.
-            "play"
-          : key}
-      {(key === "discussion" || key === "reviews") && (
-        <Suspense fallback={null}>
-          <GameTabCount gameSlug={game.slug} kind={key} />
-        </Suspense>
-      )}
-    </Link>
-  );
-  function group(label: string, keys: NavKey[], extra?: React.ReactNode) {
-    const entries = keys.filter(k => available.includes(k));
-    if (!entries.length && !extra) return null;
-    return <details key={label + tab} name="sections" className="text-sm">
-      <summary className={cn("cursor-pointer px-3 py-3 font-semibold", keys.includes(tab) && "text-primary")}>{label}</summary>
-      <div className="absolute inset-x-2 top-full z-30 flex flex-wrap rounded-b-xl border border-border bg-card p-2 shadow-xl">
-        {entries.map(renderTab)}{extra}
-      </div>
-    </details>;
-  }
+  const sections = available.map(key => ({
+    key,
+    href: key === "overview" ? root
+      : key === "servers" ? `/multiplayer?game=${encodeURIComponent(game.slug)}`
+      : key === "controls" || key === "install" ? guideHref(game, key)
+      : `${root}?tab=${key}`,
+    label: key === "mods" ? modNounFor(game.slug).many
+      : key === "install" && isBrowserGame(game) ? "Play" : key,
+    count: (key === "discussion" || key === "reviews") && (
+      <Suspense fallback={null}>
+        <GameTabCount gameSlug={game.slug} kind={key} />
+      </Suspense>
+    ),
+  }));
+  const extras = grouped ? [
+    ...answers.filter(a => a.guide && ["fixes", "saves", "requirements"].includes(a.scope.topic))
+      .map(({ scope: { topic } }) => ({ key: topic + "-guide", href: root + "/" + topic, label: topic + " guide" })),
+    ...(setup?.setup.length ? [{ key: "launch", href: root + "#launch-fixes", label: "Launch settings" }] : []),
+    ...(setup?.saves.length ? [{ key: "saves", href: root + "#save-locations", label: "Save locations" }] : []),
+    { key: "requirements", href: root + "#system-requirements", label: "System requirements" },
+  ] : [];
 
   return (
     <GameLiveProvider key={game.slug} slug={game.slug}>
@@ -453,27 +429,15 @@ export async function GamePageFrame({
       </Suspense>
 
       {/* ── Tabs ───────────────────────────────────────────────── */}
-      <nav aria-label="Game sections" className={cn("new-game-tabs no-scrollbar sticky top-0 z-20 flex gap-1 border-b border-border bg-background/95 px-2 backdrop-blur-md sm:px-6 lg:px-8", grouped ? "flex-wrap items-center" : "overflow-x-auto")}>
-        <ScrollActiveTab activeKey={tab} />
-        <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
-        {grouped ? <>
-          {available.filter(key => key === "overview" || key === "editions").map(renderTab)}
-          {Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug) &&
-            <Link className="px-3 py-3 text-sm font-semibold" href={`/play-with-friends/${game.slug}`}>Play online</Link>}
-          {available.includes("mods") && renderTab("mods")}
-          {group("Support", ["install", "controls"], <>
-            {answers.filter(a => a.guide && ["fixes", "saves", "requirements"].includes(a.scope.topic)).map(a =>
-              <Link key={a.scope.topic} className="p-3 capitalize" href={root + "/" + a.scope.topic}>{a.scope.topic} guide</Link>)}
-            {!!setup?.setup.length && <Link className="p-3" href={root + "#launch-fixes"}>Launch settings</Link>}
-            {!!setup?.saves.length && <Link className="p-3" href={root + "#save-locations"}>Saves</Link>}
-            <Link className="p-3" href={root + "#system-requirements"}>Requirements</Link>
-          </>)}
-          {group("Community", ["servers", "reviews", "discussion", "guides"])}
-          {group("More", ["media", "achievements", "news"])}
-        </> : available.map(renderTab)}
-      </nav>
+      <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
+      <CatalogNav surface="Game" active={tab} grouped={grouped} items={[
+        ...sections,
+        ...(grouped && Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug)
+          ? [{ key: "online", href: `/play-with-friends/${game.slug}`, label: "Play online" }] : []),
+        ...extras,
+      ]} />
 
-      <div className="px-4 py-8 sm:px-6 lg:px-8">
+      <div className="game-content px-4 py-8 sm:px-6 lg:px-8">
         {tab === "overview" && (
           <OverviewTab
             panels={panels}
@@ -647,12 +611,16 @@ async function OverviewTab({
   );
 
   return (
-    <div className="new-game-overview grid gap-10 lg:grid-cols-[1fr_320px]">
-      <div className="min-w-0 space-y-10">
+    <div className="new-game-overview grid">
+      <div className="game-story min-w-0 space-y-10">
+        <GameEditorial
+          game={game}
+          weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
+        />
         <OverviewDescription
           title={game.title}
           text={game.longDescription || game.description}
-          summaries={[game.tagline, game.whyWePickedIt, game.thatOneThing]}
+          summaries={[game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict]}
         />
 
         {(game.bestFor?.length || game.notFor?.length) && (
@@ -705,7 +673,75 @@ async function OverviewTab({
             ))}
           </div>
         </section>}
-
+      </div>
+      <aside className="game-aside min-w-0">
+        {developer && (
+          <Link
+            href={`/developers/${developer.slug}`}
+            className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
+          >
+            <Avatar name={developer.name} hue={developer.artHue} size="lg" />
+            <div className="min-w-0">
+              <p className="text-[10px] font-extrabold tracking-wider text-muted-foreground uppercase">Developer</p>
+              <p className="truncate font-bold">{developer.name}</p>
+              <p className="text-xs break-words text-muted-foreground">{developer.tagline}</p>
+            </div>
+          </Link>
+        )}
+        <div className="space-y-3 rounded-xl border border-border bg-card p-4 text-sm">
+          {[
+            ["Released", String(game.releaseYear)],
+            ["License", game.license],
+            ...(!panels && game.platforms.length ? [["Platforms", game.platforms.join(", ")]] : []),
+            ...(!panels && game.sizeMB > 0 ? [["Download size", game.sizeMB >= 1000 ? `${(game.sizeMB / 1000).toFixed(1)} GB` : `${game.sizeMB} MB`]] : []),
+            ["Launch", game.launchMethods.map((m) => (m === "install" ? "Install" : m === "server" ? "Dedicated Servers" : "Browser")).join(" · ")],
+            ...(game.steamDeck ? [["Steam Deck", "Compatible"]] : []),
+          ].map(([k, v]) => (
+            <div key={k} className="flex items-start justify-between gap-4">
+              <span className="text-muted-foreground">{k}</span>
+              <span className="text-right font-medium">{v}</span>
+            </div>
+          ))}
+          <a
+            href={withOutboundUtm(game.website, { campaign: "game_page", content: game.slug })}
+            target="_blank"
+            rel="noreferrer"
+            className="block pt-1 text-sm font-semibold text-primary hover:underline"
+          >
+            Official website →
+          </a>
+        </div>
+        <ObservedActivity slug={game.slug} />
+        {hasCheckins(game.slug) && <GameCheckin key={game.slug} slug={game.slug} />}
+        <CompletionTimes gameSlug={game.slug} />
+        <Suspense fallback={<GameActivityAsideFallback />}>
+          <GameActivityAside gameSlug={game.slug} />
+        </Suspense>
+        <GameActivity slug={game.slug} />
+        <div className="hidden empty:hidden lg:block">
+          <GameFriendsWidget gameSlug={game.slug} />
+        </div>
+        <Suspense fallback={null}>
+          <GameUpcomingEvents gameSlug={game.slug} />
+        </Suspense>
+        <Suspense fallback={<div className="h-32 animate-pulse rounded-xl bg-muted/40" />}>
+          <GameCommunityAside game={game} />
+        </Suspense>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Tags</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {game.tags.map((t) => (
+              <Link key={t} href={`/discover?tag=${encodeURIComponent(t)}`}>
+                <Badge tone="neutral">{t}</Badge>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <Suspense fallback={null}>
+          <GameFeaturingAside gameSlug={game.slug} />
+        </Suspense>
+      </aside>
+      <div className="game-depth min-w-0 space-y-10">
         {panels && <GameDecision game={game} editions={editions} />}
         {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
 
@@ -719,7 +755,9 @@ async function OverviewTab({
         <GameCommerceSection game={game} affiliates={affiliates} />
         <SystemRequirements game={game} showDetails={panels} />
         {supportsMultiplayer(game) && (
-          <PlayTogetherPanel slug={game.slug} title={game.title} maxPlayers={game.maxPlayers} />
+          <Suspense fallback={null}>
+            <PlayTogetherPanel game={game} editions={editions} />
+          </Suspense>
         )}
 
         {supportsMultiplayer(game) && (
@@ -735,38 +773,6 @@ async function OverviewTab({
         </Suspense>
 
         <ReviewedAnswers game={game} editions={editions} />
-        {game.whyWePickedIt && (
-          <section className="rounded-xl border-l-4 border-primary bg-card p-5">
-            <h2 className="text-lg font-bold">Why we picked it</h2>
-            <p className="mt-2 leading-relaxed text-muted-foreground">{game.whyWePickedIt}</p>
-            <Suspense fallback={null}>
-              <GameWhyIssueLink gameSlug={game.slug} />
-            </Suspense>
-          </section>
-        )}
-
-        {game.thatOneThing && (
-          <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-card to-card p-6 shadow-sm sm:p-7">
-            <div aria-hidden className="absolute -right-10 -top-12 size-36 rounded-full bg-primary/15 blur-3xl" />
-            <div className="relative flex gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/15 text-primary shadow-sm">
-                <Sparkles className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
-                  That One Thing
-                </p>
-                <h2 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
-                  Why {game.title} sticks with us
-                </h2>
-                <p className="mt-2 text-base leading-relaxed text-foreground/85 sm:text-lg">
-                  {game.thatOneThing}
-                </p>
-              </div>
-            </div>
-          </section>
-        )}
-
         <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
 
         {/* Question-shaped headings that mirror real queries. Paired with
@@ -776,9 +782,9 @@ async function OverviewTab({
             <h2 className="text-lg font-bold">
               Frequently asked questions about {game.title}
             </h2>
-            <div className="mt-3 divide-y divide-border rounded-xl border border-border bg-card">
+            <div className="game-faq mt-3 grid gap-px overflow-hidden rounded-2xl border border-border bg-border">
               {game.faq.map((item) => (
-                <div key={item.q} className="p-4">
+                <div key={item.q} className="bg-card p-5">
                   <h3 className="font-semibold">{item.q}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                     {item.a}
@@ -853,74 +859,6 @@ async function OverviewTab({
           <GameSimilarBlock game={game} />
         </Suspense>
       </div>
-
-      <aside className="min-w-0 space-y-4">
-        <ObservedActivity slug={game.slug} />
-        {hasCheckins(game.slug) && <GameCheckin key={game.slug} slug={game.slug} />}
-        <CompletionTimes gameSlug={game.slug} />
-        <Suspense fallback={<GameActivityAsideFallback />}>
-          <GameActivityAside gameSlug={game.slug} />
-        </Suspense>
-        <GameActivity slug={game.slug} />
-        <div className="hidden lg:block">
-          <GameFriendsWidget gameSlug={game.slug} />
-        </div>
-        <Suspense fallback={null}>
-          <GameUpcomingEvents gameSlug={game.slug} />
-        </Suspense>
-        {developer && (
-          <Link
-            href={`/developers/${developer.slug}`}
-            className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
-          >
-            <Avatar name={developer.name} hue={developer.artHue} size="lg" />
-            <div className="min-w-0">
-              <p className="text-[10px] font-extrabold tracking-wider text-muted-foreground uppercase">Developer</p>
-              <p className="truncate font-bold">{developer.name}</p>
-              <p className="text-xs break-words text-muted-foreground">{developer.tagline}</p>
-            </div>
-          </Link>
-        )}
-        <div className="space-y-3 rounded-xl border border-border bg-card p-4 text-sm">
-          {[
-            ["Released", String(game.releaseYear)],
-            ["License", game.license],
-            ...(!panels && game.platforms.length ? [["Platforms", game.platforms.join(", ")]] : []),
-            ...(!panels && game.sizeMB > 0 ? [["Download size", game.sizeMB >= 1000 ? `${(game.sizeMB / 1000).toFixed(1)} GB` : `${game.sizeMB} MB`]] : []),
-            ["Launch", game.launchMethods.map((m) => (m === "install" ? "Install" : m === "server" ? "Dedicated Servers" : "Browser")).join(" · ")],
-            ...(game.steamDeck ? [["Steam Deck", "Compatible"]] : []),
-          ].map(([k, v]) => (
-            <div key={k} className="flex items-start justify-between gap-4">
-              <span className="text-muted-foreground">{k}</span>
-              <span className="text-right font-medium">{v}</span>
-            </div>
-          ))}
-          <a
-            href={withOutboundUtm(game.website, { campaign: "game_page", content: game.slug })}
-            target="_blank"
-            rel="noreferrer"
-            className="block pt-1 text-sm font-semibold text-primary hover:underline"
-          >
-            Official website →
-          </a>
-        </div>
-        <Suspense fallback={<div className="h-32 animate-pulse rounded-xl bg-muted/40" />}>
-          <GameCommunityAside game={game} />
-        </Suspense>
-        <div className="rounded-xl border border-border bg-card p-4">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Tags</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {game.tags.map((t) => (
-              <Link key={t} href={`/discover?tag=${encodeURIComponent(t)}`}>
-                <Badge tone="neutral">{t}</Badge>
-              </Link>
-            ))}
-          </div>
-        </div>
-        <Suspense fallback={null}>
-          <GameFeaturingAside gameSlug={game.slug} />
-        </Suspense>
-      </aside>
     </div>
   );
 }

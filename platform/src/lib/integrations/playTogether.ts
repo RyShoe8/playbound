@@ -4,6 +4,7 @@
  * reads (catalog integrations first, then the code registries). Nothing here
  * is a hand-written claim.
  */
+import type { GameEnhancement } from "../launcherEnhancements";
 import type { RegistryLookups } from "./status";
 
 export type PlayTogetherItem = { key: string; title: string; detail: string };
@@ -47,4 +48,29 @@ export function playTogetherItems(slug: string, reg: RegistryLookups, opts: { ma
     items.push({ key: "players", title: "Live player counts", detail: "See how many people are playing right now before you jump in." });
   }
   return items;
+}
+
+/** Keep launcher details next to the matching play mode. Edition and platform
+ * exceptions stay with the qualified enhancements. */
+export function combinePlayDetails(items: PlayTogetherItem[], enhancements: GameEnhancement[], maxPlayers?: number | null) {
+  const modes = items.map(item => ({ ...item }));
+  const remaining = enhancements.filter(item => {
+    if (item.editions?.length || item.platforms?.length) return true;
+    const target = modes.find(mode =>
+      (item.key === "party" && mode.key === "party") ||
+      (item.key === "dedicated_servers" && mode.key === "managed") ||
+      (item.key === "multiplayer_connect" && (mode.key === "connect" || mode.key === "lan"))
+    );
+    if (!target) return true;
+    if (item.key === "party") {
+      target.detail = "Everyone gets the same version and mods. " + item.detail;
+    } else if (item.key === "multiplayer_connect") {
+      target.detail = item.detail;
+      if (maxPlayers && maxPlayers > 1) target.detail += ` Up to ${maxPlayers} players.`;
+    } else {
+      target.detail += " " + item.detail;
+    }
+    return false;
+  });
+  return { items: modes, enhancements: remaining };
 }

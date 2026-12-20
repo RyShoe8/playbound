@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Users } from "lucide-react";
-import { codeRegistries } from "@/lib/integrations/registries";
-import { playTogetherItems } from "@/lib/integrations/playTogether";
+import type { Game } from "@/lib/data/types";
+import type { Edition } from "@/lib/editionTypes";
+import { gamePresentation } from "@/components/GameEnhancements";
 
-/** What PlayBound offers for playing this game together, with one way in. */
-export function PlayTogetherPanel({ slug, title, maxPlayers }: { slug: string; title: string; maxPlayers?: number | null }) {
-  const items = playTogetherItems(slug, codeRegistries, { maxPlayers });
+export async function PlayTogetherPanel({ game, editions }: { game: Game; editions: Edition[] }) {
+  const { title, slug } = game;
+  const { items } = await gamePresentation(game, editions);
   if (!items.length) return null;
   return (
     <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">

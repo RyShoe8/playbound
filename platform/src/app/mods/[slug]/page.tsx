@@ -32,7 +32,7 @@ import { ModArt } from "@/components/ModArt";
 import { ContentForm } from "@/components/ContentForm";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
-import { ScrollActiveTab } from "@/components/discussion/ScrollActiveTab";
+import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { CATEGORY_META, visibleCategories } from "@/lib/discussion/categories";
 import { pageMetadata, privateMetadata, sizeLabel, buildDescription } from "@/lib/seo";
 import { resolveModVisual } from "@/lib/modMedia";
@@ -49,7 +49,6 @@ import { absoluteUrl } from "@/lib/site";
 import { getModLiveStats } from "@/lib/liveActivity";
 import { PlayingNowBadge } from "@/components/ActivityStats";
 import { ActivityStatsCard } from "@/components/ActivityStatsCard";
-import { cn } from "@/lib/utils";
 import { TelemetryOnce } from "@/components/TelemetryOnce";
 
 const PLATFORM_LABELS: Record<string, string> = {
@@ -302,24 +301,10 @@ export default async function ModPage({
           )}
         </div>
 
-        <div className="no-scrollbar flex gap-1 overflow-x-auto border-b border-border pb-px">
-          <ScrollActiveTab activeKey={tab} />
-          {MOD_TABS.map((t) => (
-            <Link
-              key={t}
-              data-tab={t}
-              href={t === "overview" ? `/mods/${mod.slug}` : `/mods/${mod.slug}?tab=${t}`}
-              className={cn(
-                "shrink-0 border-b-2 px-3 py-2.5 text-sm font-semibold capitalize transition-colors",
-                tab === t
-                  ? "border-primary text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {t}
-            </Link>
-          ))}
-        </div>
+        <CatalogNav surface="Mod" active={tab} grouped={false}
+          items={MOD_TABS.map(key => ({
+            key, href: key === "overview" ? `/mods/${mod.slug}` : `/mods/${mod.slug}?tab=${key}`,
+          }))} />
       </div>
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">

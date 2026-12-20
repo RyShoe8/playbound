@@ -76,7 +76,6 @@ html[data-warm-preview] .new-game-hero>:first-child{position:relative;inset:auto
 html[data-warm-preview] .new-game-hero>.pointer-events-none.absolute{display:none}
 html[data-warm-preview] .new-game-intro{padding:26px;margin:0;align-self:center;pointer-events:auto}
 html[data-warm-preview] .new-game-intro>div{flex-direction:column;align-items:flex-start;gap:16px}
-html[data-warm-preview] .new-game-tabs{margin-top:22px}
 html[data-warm-preview] .new-game-overview{gap:24px}
 html[data-warm-preview] .new-multiplayer-heading{padding:20px;border-radius:12px;background:var(--card);box-shadow:none}
 html[data-warm-preview] .new-multiplayer-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
@@ -341,3 +340,87 @@ html[data-warm-preview] .search-card-grid .new-game-card{width:100%;max-width:10
 .new-account .new-signup{display:flex;width:100%;margin-bottom:8px}
 @media(max-width:640px){.new-topbar .new-signup{padding:6px 10px;font-size:12px}}
 .new-account:has(.new-signup){flex-direction:column;align-items:stretch}
+
+/* Game hub. Size the page against the space left by the site rail. */
+html[data-warm-preview] .shell-main main .new-game-page {
+  container: game / inline-size;
+  max-width: 100rem;
+  margin-inline: auto;
+  --inset: clamp(.75rem, 2.5cqi, 2.5rem);
+  --rhythm: clamp(1.35rem, 3cqi, 3rem);
+}
+html[data-warm-preview] .new-game-hero {
+  margin: var(--inset) var(--inset) .5rem;
+  border-radius: clamp(1rem, 1.8cqi, 1.75rem);
+  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--primary) 10%, transparent), transparent 65%), var(--card);
+}
+html[data-warm-preview] .new-game-intro {
+  min-width: 0;
+  padding: clamp(1.125rem, 2.35cqi, 2.5rem);
+  overflow-wrap: anywhere;
+}
+.new-game-intro h1 {
+  font-size: clamp(2rem, 4cqi, 4.25rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.new-game-intro h1 + p { text-wrap: pretty; font-size: clamp(1rem, 1.48cqi, 1.25rem); }
+.new-game-intro > div > div { max-width: 100%; }
+.new-game-intro > div > div.flex > :is(a,button) { flex: 1 1 40%; justify-content: center; white-space: nowrap; }
+.new-game-page > nav[data-surface] { margin-inline: var(--inset); }
+.new-game-page > .game-content { padding: clamp(.75rem, 1.75cqi, 2rem) var(--inset) var(--rhythm); }
+html[data-warm-preview] .new-game-overview {
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 28%, 24rem);
+  gap: var(--rhythm);
+  align-items: start;
+}
+.game-aside { display: grid; gap: 1rem; grid-template-columns: minmax(0,1fr); }
+.game-aside > * { min-width: 0; overflow-wrap: anywhere; }
+.game-depth { grid-column: 1 / -1; }
+.new-game-overview :is(.game-story,.game-depth) > :not(:last-child) {
+  margin-block-end: var(--rhythm);
+}
+.game-story > section > h2, .game-depth > section > h2 {
+  font-size: clamp(1.2rem, 1.85cqi, 1.65rem);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+.game-story p { max-width: 78ch; text-wrap: pretty; }
+.game-story > section > .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.new-game-page #editions > .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.new-game-page #editions > .grid > div > .flex { padding: clamp(1rem, 1.5cqi, 1.5rem); gap: .875rem; }
+.game-faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.game-faq > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.game-faq p { max-width: 85ch; }
+.new-game-page [id] { scroll-margin-top: 5.25rem; }
+:is(.game-content details, .design-preview-mobile) > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  list-style: none;
+}
+:is(.game-content, .design-preview-mobile) summary::-webkit-details-marker { display: none; }
+:is(.game-content details, .design-preview-mobile) > summary::after {
+  content: "";
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  border-radius: 50%;
+  color: var(--primary);
+  background: linear-gradient(currentColor 0 0) center / 10px 2px no-repeat,
+    linear-gradient(currentColor 0 0) center / 2px 10px no-repeat,
+    color-mix(in srgb, currentColor 10%, transparent);
+}
+:is(.game-content details, .design-preview-mobile)[open] > summary::after { background-size: 10px 2px, 0 0, auto; }
+@container game (width < 60rem) {
+  html[data-warm-preview] :is(.new-game-hero, .new-game-overview) { grid-template-columns: minmax(0, 1fr); }
+  .game-aside { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start; }
+  .game-content [id] { scroll-margin-top: 9rem; }
+}
+@container game (width < 45rem) {
+  .game-faq { grid-template-columns: minmax(0, 1fr); }
+  .new-game-intro > div > div.flex { width: 100%; }
+  .new-game-page .new-game-intro > div > div.flex > :is(a,button) { padding-inline: .75rem; font-size: .875rem; }
+}

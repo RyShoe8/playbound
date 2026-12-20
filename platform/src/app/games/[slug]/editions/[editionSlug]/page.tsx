@@ -1,3 +1,4 @@
+import { GameEditorial } from "@/components/catalog/GameEditorial";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { EditionControls } from "@/components/catalog/EditionControls";
 import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
@@ -25,7 +26,6 @@ import {
   Play,
   ScrollText,
   Server,
-  Sparkles,
   Wrench,
 } from "lucide-react";
 import { getServerSession } from "next-auth/next";
@@ -42,7 +42,7 @@ import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/
 import { getRatings } from "@/lib/ratingsData";
 import { ContentForm } from "@/components/ContentForm";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
-import { ScrollActiveTab } from "@/components/discussion/ScrollActiveTab";
+import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { visibleCategories } from "@/lib/discussion/categories";
 import { editionScopedUgcFilter } from "@/lib/ugcTarget";
 import { canonicalSlugFor, getGame } from "@/lib/catalog";
@@ -88,7 +88,6 @@ import { ModCard } from "@/components/ModCard";
 import { LauncherInstallButton } from "@/components/LauncherInstallButton";
 import { launcherPlayModUrl } from "@/lib/launcher";
 import { modsForEdition } from "@/lib/mods";
-import { cn } from "@/lib/utils";
 import { classifyMediaUrl } from "@/lib/mediaEmbed";
 import { TrailerFrame } from "@/components/TrailerFrame";
 import { HlsVideo } from "@/components/HlsVideo";
@@ -455,43 +454,16 @@ export default async function EditionPage({
       </section>
 
       {/* ── Sticky tab nav ───────────────────────────────────────── */}
-      <nav className="no-scrollbar sticky top-0 z-20 flex gap-1 overflow-x-auto border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-        <ScrollActiveTab activeKey={tab} />
-        {EDITION_NAV_ORDER.map((t) => {
-          if (t === "servers") {
-            return (
-              <Link
-                key={t}
-                href={serversHref(game.slug, edition.slug)}
-                data-tab="servers"
-                className="border-b-2 border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize text-muted-foreground transition-colors hover:text-foreground"
-              >
-                servers
-              </Link>
-            );
-          }
-          const count =
-            t === "discussion" ? discussionCount : t === "reviews" ? reviewCount : null;
-          return (
-            <Link
-              key={t}
-              href={t === "overview" ? pageBase : `${pageBase}?tab=${t}`}
-              data-tab={t}
-              className={cn(
-                "border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors",
-                tab === t
-                  ? "border-primary text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {t}
-              {count != null && count > 0 ? (
-                <span className="ml-1 text-xs font-normal text-muted-foreground">{count}</span>
-              ) : null}
-            </Link>
-          );
-        })}
-      </nav>
+      <CatalogNav surface="Edition" active={tab}
+        items={EDITION_NAV_ORDER.map(t => {
+          const count = t === "discussion" ? discussionCount : t === "reviews" ? reviewCount : null;
+          return {
+            key: t,
+            href: t === "servers" ? serversHref(game.slug, edition.slug)
+              : t === "overview" ? pageBase : `${pageBase}?tab=${t}`,
+            count: count ? <span className="ml-auto text-xs text-muted-foreground">{count}</span> : null,
+          };
+        })} />
 
       <div className="px-4 py-8 sm:px-6 lg:px-8">
         {tab === "overview" && (
@@ -625,10 +597,11 @@ function OverviewTab({
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0 space-y-10">
+        <GameEditorial game={game} edition={edition} />
         <OverviewDescription
           title={edition.name}
           text={edition.longDescription || edition.description}
-          summaries={[edition.shortDescription, edition.whyWePickedIt]}
+          summaries={[edition.shortDescription, edition.whyWePickedIt, game.thatOneThing]}
         />
 
         {edition.features.length > 0 && (
@@ -703,35 +676,6 @@ function OverviewTab({
         {factsEnabled(game.slug) && <EditionControls game={game} edition={edition} />}
         <GameEnhancementsSection game={game} edition={edition} />
         <ReviewedAnswers game={game} edition={edition} />
-        {edition.whyWePickedIt && (
-          <section>
-            <SectionHeader title="Why we picked it" />
-            <p className="mt-3 leading-relaxed text-muted-foreground">{edition.whyWePickedIt}</p>
-          </section>
-        )}
-
-        {game.thatOneThing && (
-          <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-card to-card p-6 shadow-sm sm:p-7">
-            <div aria-hidden className="absolute -right-10 -top-12 size-36 rounded-full bg-primary/15 blur-3xl" />
-            <div className="relative flex gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/15 text-primary shadow-sm">
-                <Sparkles className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
-                  That One Thing
-                </p>
-                <h2 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
-                  Why {game.title} sticks with us
-                </h2>
-                <p className="mt-2 text-base leading-relaxed text-foreground/85 sm:text-lg">
-                  {game.thatOneThing}
-                </p>
-              </div>
-            </div>
-          </section>
-        )}
-
         <GameSoundtrack title={edition.name} soundtrack={edition.soundtrack} />
 
         {communityLinks.length > 0 && (
