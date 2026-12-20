@@ -1,7 +1,7 @@
 import { libraryShortcuts } from "./views/library.js";
 import { mountPlayTogether } from "./playTogether.js";
 import { createFreeOfferCard, createGameCard, createModCard } from './cards.js';
-import { api, CACHE_TTL, cacheInvoke, cacheInvalidate, escapeHtml, resizedImageUrl, filterCatalogGames, markViewReady, state, views } from './shared.js';
+import { api, CACHE_TTL, cacheInvoke, cacheInvalidate, escapeHtml, resizedImageUrl, filterCatalogGames, hasEditionDetail, markViewReady, state, views } from './shared.js';
 import { diversifyOffers, homepageSelections } from './siteLayout.js';
 
 const section = (id, title, view) => `<section><div class="section-header"><h2>${title}</h2><button class="site-text-link" data-home-view="${view}">See all →</button></div><div class="game-grid" id="${id}-grid"></div></section>`;
@@ -107,6 +107,21 @@ function paintNight(events, catalog) {
     </div></a>`;
   host.querySelector('a').addEventListener('click', event => { event.preventDefault(); api.openEventDetail?.(night.id, 'home'); });
 }
+// Older home feeds can still contain a synthesized base edition. Use the
+// normal game card for it, including the same click target and library state.
+export function homeEditionCard({ game, edition }) {
+  if (!hasEditionDetail(edition)) return createGameCard(game);
+  return createGameCard({
+    ...game,
+    parentGameSlug: game.slug,
+    parentGameTitle: game.title,
+    editionSlug: edition.slug,
+    title: edition.name || game.title,
+    coverImage: edition.coverImage || edition.branding?.heroImage || game.coverImage,
+    editions: [],
+  });
+}
+
 let feedRetried = false;
 /**
  * The parts of home that depend on who is signed in. Home can paint before the
@@ -199,12 +214,9 @@ async function loadHome(updatedCatalog) {
       if (selected.released[0] !== initialSelection?.released[0]) paintFeature(selected.released[0]);
       document.querySelector('#home-popular-grid').previousElementSibling.querySelector('h2').textContent = 'Most Popular · Last 14 Days';
       const failed = !feed;
-      paint('home-popular', feed ? (Array.isArray(feed.popularEditions) ? selected.popularEditions.map(({game,edition}) => {
-        if (!edition) return createGameCard(game);
-        const card = createGameCard({...game,title:edition.slug === 'official' || /^official$/i.test(edition.name || '') ? game.title : edition.name,coverImage:edition.coverImage || game.coverImage,editions:[]});
-        card.addEventListener('click', event => {event.stopImmediatePropagation(); api.openEditionDetail?.(game.slug,edition.slug);}, {capture:true});
-        return card;
-      }) : selected.popular.map(game => createGameCard(game))) : [], failed);
+      paint('home-popular', feed ? (Array.isArray(feed.popularEditions)
+        ? selected.popularEditions.map(homeEditionCard)
+        : selected.popular.map(game => createGameCard(game))) : [], failed);
       paint('home-mods', selected.mods.map(mod => createModCard({
         ...mod,
         baseGameTitle: catalog.find(game => game.slug === mod.baseGameSlug)?.title || mod.baseGameTitle,
@@ -213,10 +225,7 @@ async function loadHome(updatedCatalog) {
           selected.newest.some((game, i) => game !== initialSelection.newest[i])) {
         paint('home-newest', selected.newest.map(game => createGameCard(game)), failed);
       }
-      paint('home-editions', selected.editions.map(({game, edition}) => {
-        const card = createGameCard({...game, title: edition.name || game.title, coverImage: edition.coverImage || game.coverImage, editions: []});
-        card.addEventListener('click', event => { event.stopImmediatePropagation(); api.openEditionDetail?.(game.slug, edition.slug); }, { capture: true }); return card;
-      }), failed);
+      paint('home-editions', selected.editions.filter(({ edition }) => hasEditionDetail(edition)).map(homeEditionCard), failed);
       markViewReady(views.home);
     }),
   ];

@@ -154,23 +154,9 @@ export async function GameInstallContent({ game }: { game: Game }) {
         </section>
       )}
 
-      <section>
-        <h3 className="text-xl font-bold">System requirements</h3>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-lg border border-border bg-card p-4">
-            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Minimum
-            </p>
-            <p className="mt-1.5 text-sm">{game.systemRequirements.min}</p>
-          </div>
-          <div className="rounded-lg border border-border bg-card p-4">
-            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Recommended
-            </p>
-            <p className="mt-1.5 text-sm">{game.systemRequirements.recommended}</p>
-          </div>
-        </div>
-      </section>
+      <Link className="text-sm font-semibold text-primary underline" href={`/games/${game.slug}#system-requirements`}>
+        Check system requirements and PC compatibility
+      </Link>
 
       <section>
         <h3 className="text-xl font-bold">Install questions</h3>

@@ -17,6 +17,7 @@ import {
   cachePut,
   DISCORD_INVITE,
   endGameSession,
+  hasEditionDetail,
   fmtBytes,
   fmtElapsed,
   fmtEta,
@@ -263,7 +264,7 @@ async function navigateToView(viewName, params = {}) {
   const isBack = Boolean(params.__back);
   const cameFromView = state.currentView;
   const cameFromParams = state.currentViewParams;
-  if (!isBack && cameFromView && routeKeyFor(cameFromView, cameFromParams) !== routeKeyFor(viewName, params)) {
+  if (!isBack && !params.replace && cameFromView && routeKeyFor(cameFromView, cameFromParams) !== routeKeyFor(viewName, params)) {
     pushNavHistory();
     scrollContentToTop();
   }
@@ -337,10 +338,10 @@ async function navigateToView(viewName, params = {}) {
   if (viewName === "deepLink") return api.renderDeepLinkView?.(params.ctx ?? state.deepLinkCtx);
 }
 
-export async function openGameDetail(slug, fromView) {
+export async function openGameDetail(slug, fromView, { replace = false } = {}) {
   state.detailReturnView = fromView || "games";
   state.currentDetailSlug = slug;
-  return navigateTo("gameDetail", { slug });
+  return navigateTo("gameDetail", replace ? { slug, replace } : { slug });
 }
 
 export async function openModDetail(slug, fromView) {
@@ -355,6 +356,7 @@ export async function openGearDetail(slug, fromView) {
 }
 
 export async function openEditionDetail(gameSlug, editionSlug) {
+  if (!hasEditionDetail({ editionSlug })) return openGameDetail(gameSlug, state.currentView);
   state.currentEditionDetail = { gameSlug, editionSlug };
   return navigateTo("editionDetail", { gameSlug, editionSlug });
 }

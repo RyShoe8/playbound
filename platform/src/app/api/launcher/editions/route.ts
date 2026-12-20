@@ -7,7 +7,7 @@ import { baseReleaseSlugs, editionNeedsBase } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { absoluteMediaUrl } from "@/lib/launcherInstall";
-import type { Edition } from "@/lib/editionTypes";
+import { isLauncherInstallable } from "@/lib/launcherEditionEligibility";
 import { supportsController } from "@/lib/controller/support";
 
 /**
@@ -23,27 +23,6 @@ import { supportsController } from "@/lib/controller/support";
  * synthesized Official edition. That is what lets an existing launcher build
  * keep working unchanged while a newer one becomes edition-aware.
  */
-
-/** Editions the desktop launcher can actually act on. */
-function isLauncherInstallable(edition: Edition, handsOffToStores: boolean): boolean {
-  if (edition.status === "archived" || edition.status === "coming_soon") return false;
-  if (
-    edition.installMethod === "playbound_installer" ||
-    edition.installMethod === "official_download" ||
-    edition.installMethod === "external_installer"
-  ) {
-    return true;
-  }
-  // Older launchers would install the parent game for these, so a launcher has to ask.
-  return (
-    handsOffToStores &&
-    (edition.installMethod === "steam" ||
-      edition.installMethod === "gog" ||
-      edition.installMethod === "epic" ||
-      edition.installMethod === "browser" ||
-      edition.installMethod === "manual")
-  );
-}
 
 export async function GET(req: Request) {
   try {

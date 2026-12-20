@@ -1,3 +1,4 @@
+import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
 import { listPublicEditionsForGame } from "@/lib/editions";
 import { modOptions } from "@/lib/publicFacts/readiness";
@@ -275,7 +276,7 @@ export default async function ModPage({
               </p>
             );
           })()}
-          {sourceNotice && <p role="status" className="rounded-xl border border-border bg-card p-4 text-sm"><strong>Download unavailable.</strong> {sourceNotice}</p>}
+          {tab !== "overview" && sourceNotice && <p role="status" className="rounded-xl border border-border bg-card p-4 text-sm"><strong>Download unavailable.</strong> {sourceNotice}</p>}
           {liveStats && <PlayingNowBadge count={liveStats.playingNow} />}
           {baseGame && (
             <p className="text-sm text-muted-foreground">
@@ -325,9 +326,7 @@ export default async function ModPage({
         {tab === "overview" && (
           <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
             <div className="min-w-0 space-y-8">
-              {baseGame && <ReviewedAnswers game={baseGame} mod={mod} />}
-              {showFacts && baseGame && <ModDecision mod={mod} game={baseGame} editions={editions} />}
-              {mod.whatItChanges && (
+              {mod.whatItChanges && mod.whatItChanges.trim() !== mod.tagline?.trim() && (
                 <section className="rounded-xl border-l-4 border-primary bg-card p-5">
                   <h2 className="text-xs font-semibold tracking-wide text-primary uppercase">
                     What it changes
@@ -336,30 +335,13 @@ export default async function ModPage({
                 </section>
               )}
 
-              <section>
-                <h2 className="sr-only">About {mod.title}</h2>
-                {mod.longDescription ? (
-                  <div className="space-y-4 leading-relaxed text-muted-foreground">
-                    {mod.longDescription.split("\n\n").map((para, i) => (
-                      <p key={i}>{para}</p>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">
-                    {mod.description}
-                  </p>
-                )}
-                <ShareButtons
-                  variant="row"
-                  className="mt-6"
-                  url={`${SITE_URL}/mods/${mod.slug}`}
-                  title={mod.title}
-                  text={mod.tagline}
-                  kind="mod"
-                  slug={mod.slug}
-                />
-              </section>
+              <OverviewDescription
+                title={mod.title}
+                text={mod.longDescription || mod.description}
+                summaries={[mod.tagline, mod.whatItChanges]}
+              />
 
+              {showFacts && baseGame && <ModDecision mod={mod} game={baseGame} editions={editions} />}
               {!showFacts && mod.compatibility && (
                 <p className="rounded-lg border border-border bg-card px-4 py-3 text-sm">
                   <span className="font-semibold">Compatibility: </span>
@@ -481,6 +463,7 @@ export default async function ModPage({
                 </section>
               ) : null}
 
+              {baseGame && <ReviewedAnswers game={baseGame} mod={mod} />}
               {mod.faq?.length ? (
                 <section>
                   <h2 className="text-xl font-bold">
@@ -502,7 +485,6 @@ export default async function ModPage({
 
             <aside className="min-w-0 space-y-4">
               {liveStats && <ActivityStatsCard
-                playingNow={liveStats.playingNow}
                 rows={[
                   { label: "Players this month", value: liveStats.playersThisMonth },
                   ...(liveStats.installsThisMonth > 0

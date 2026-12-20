@@ -1,3 +1,6 @@
+import { supportsMultiplayer } from "@/lib/multiplayer/support";
+import { codeRegistries } from "@/lib/integrations/registries";
+import { playTogetherItems } from "@/lib/integrations/playTogether";
 import { gameOptions, editionOptions } from "@/lib/publicFacts/readiness";
 import { factsEnabled } from "@/lib/publicFacts";
 import Link from "next/link";
@@ -48,10 +51,20 @@ const CHIP_LABELS: Record<EnhancementKey, string> = {
 export async function loadGameEnhancements(game: Game, editions: Edition[], edition?: Edition): Promise<GameEnhancement[]> {
   const coverage = await activatableControlProfileCoverage().catch(() => ({}) as Record<string, never>);
   if (edition) return deriveEditionEnhancements({ game, edition, controlProfiles: coverage[game.slug] ?? null });
-  return deriveGameEnhancements({
+  const enhancements = deriveGameEnhancements({
     game,
     editions,
     controlProfiles: (coverage as Record<string, { base: boolean; editionSlugs: string[] }>)[game.slug] ?? null,
+  });
+  if (!supportsMultiplayer(game)) return enhancements;
+  // Specific edition and platform caveats are not covered by the general play panel.
+  const covered = new Set(playTogetherItems(game.slug, codeRegistries).map(item => item.key));
+  return enhancements.filter(item => {
+    if (item.editions?.length || item.platforms?.length) return true;
+    if (item.key === "party") return !covered.has("party");
+    if (item.key === "dedicated_servers") return !covered.has("managed");
+    if (item.key === "multiplayer_connect") return !covered.has("connect") && !covered.has("lan");
+    return true;
   });
 }
 

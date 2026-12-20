@@ -1,3 +1,4 @@
+import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { EditionControls } from "@/components/catalog/EditionControls";
 import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
 import { factsEnabled } from "@/lib/publicFacts";
@@ -14,14 +15,12 @@ import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import {
   BookOpen,
   ChevronDown,
-  Download,
   Film,
   Gamepad2,
   Globe,
   Image as ImageIcon,
   Languages,
   MessagesSquare,
-  Monitor,
   Newspaper,
   Play,
   ScrollText,
@@ -93,7 +92,8 @@ import { cn } from "@/lib/utils";
 import { classifyMediaUrl } from "@/lib/mediaEmbed";
 import { TrailerFrame } from "@/components/TrailerFrame";
 import { HlsVideo } from "@/components/HlsVideo";
-import { GameHardwareCompatibility } from "@/components/hardware/GameHardwareCompatibility";
+import { SystemRequirements } from "@/components/catalog/SystemRequirements";
+import { editionOptions } from "@/lib/publicFacts/readiness";
 
 type Params = Promise<{ slug: string; editionSlug: string }>;
 
@@ -317,7 +317,6 @@ export default async function EditionPage({
   const videos = edition.branding.videos?.length
     ? edition.branding.videos.filter(Boolean)
     : (game.videos ?? []).filter(Boolean);
-  const requirements = edition.requirements ?? game.systemRequirements;
   const heroImage = edition.branding.heroImage;
 
   const communityLinks = [
@@ -500,8 +499,6 @@ export default async function EditionPage({
             game={game}
             edition={edition}
             liveStats={liveStats}
-            screenshots={screenshots}
-            requirements={requirements}
             communityLinks={communityLinks}
             siblings={siblings}
           />
@@ -610,16 +607,12 @@ function OverviewTab({
   game,
   edition,
   liveStats,
-  screenshots,
-  requirements,
   communityLinks,
   siblings,
 }: {
   game: Game;
   edition: Edition;
   liveStats: EntityLiveStats | null;
-  screenshots: string[];
-  requirements: Edition["requirements"] | Game["systemRequirements"];
   communityLinks: { href: string; label: string; icon: typeof Globe }[];
   siblings: Edition[];
 }) {
@@ -627,35 +620,16 @@ function OverviewTab({
   const sizeText = size
     ? `~${size}`
     : "—";
+  const panels = factsEnabled(game.slug) && editionOptions(game, edition, siblings).ready;
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0 space-y-10">
-        <ReviewedAnswers game={game} edition={edition} />
-        {factsEnabled(game.slug) && <EditionDecision game={game} edition={edition} siblings={siblings} />}
-        {factsEnabled(game.slug) && <EditionControls game={game} edition={edition} />}
-        <GameEnhancementsSection game={game} edition={edition} />
-        {game.thatOneThing && (
-          <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-card to-card p-6 shadow-sm sm:p-7">
-            <div aria-hidden className="absolute -right-10 -top-12 size-36 rounded-full bg-primary/15 blur-3xl" />
-            <div className="relative flex gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/15 text-primary shadow-sm">
-                <Sparkles className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
-                  That One Thing
-                </p>
-                <h2 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
-                  Why {edition.name} sticks with us
-                </h2>
-                <p className="mt-2 text-base leading-relaxed text-foreground/85 sm:text-lg">
-                  {game.thatOneThing}
-                </p>
-              </div>
-            </div>
-          </section>
-        )}
+        <OverviewDescription
+          title={edition.name}
+          text={edition.longDescription || edition.description}
+          summaries={[edition.shortDescription, edition.whyWePickedIt]}
+        />
 
         {edition.features.length > 0 && (
           <section>
@@ -671,26 +645,6 @@ function OverviewTab({
                 </li>
               ))}
             </ul>
-          </section>
-        )}
-
-        {(edition.longDescription || edition.description) && (
-          <section className="rounded-xl border border-border bg-card p-5">
-            <h2 className="text-lg font-bold">About {edition.name}</h2>
-            <div className="mt-3 space-y-4 leading-relaxed text-muted-foreground">
-              {(edition.longDescription || edition.description).split("\n\n").map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <GameSoundtrack title={edition.name} soundtrack={edition.soundtrack} />
-
-        {edition.whyWePickedIt && (
-          <section>
-            <SectionHeader title="Why we picked it" />
-            <p className="mt-3 leading-relaxed text-muted-foreground">{edition.whyWePickedIt}</p>
           </section>
         )}
 
@@ -734,40 +688,9 @@ function OverviewTab({
           </section>
         )}
 
-        <section>
-          <SectionHeader title="Will this run on your PC?" />
-          <div className="mt-3">
-            <GameHardwareCompatibility gameSlug={game.slug} editionSlug={edition.slug} />
-          </div>
-        </section>
-
-        {requirements && (requirements.min || requirements.recommended) && (
-          <section>
-            <SectionHeader title="System requirements" />
-            {!edition.requirements && <p className="mt-2 text-sm text-muted-foreground">These requirements come from {game.title}. This edition has no separate requirements listed.</p>}
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              {requirements.min && (
-                <div className="rounded-xl border border-border bg-card p-5">
-                  <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-muted-foreground uppercase">
-                    <Monitor className="size-4 text-primary" /> Minimum Requirements
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-foreground/90">{requirements.min}</p>
-                </div>
-              )}
-              {requirements.recommended && (
-                <div className="rounded-xl border border-border bg-card p-5">
-                  <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-muted-foreground uppercase">
-                    <Monitor className="size-4 text-primary" /> Recommended Requirements
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-foreground/90">{requirements.recommended}</p>
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-
-        {edition.languages.length > 0 && (
+        {panels && <EditionDecision game={game} edition={edition} siblings={siblings} />}
+        <SystemRequirements game={game} edition={edition} showDetails={panels} />
+        {!panels && edition.languages.length > 0 && (
           <section>
             <SectionHeader title="Supported Languages" />
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground">
@@ -776,6 +699,40 @@ function OverviewTab({
             </p>
           </section>
         )}
+
+        {factsEnabled(game.slug) && <EditionControls game={game} edition={edition} />}
+        <GameEnhancementsSection game={game} edition={edition} />
+        <ReviewedAnswers game={game} edition={edition} />
+        {edition.whyWePickedIt && (
+          <section>
+            <SectionHeader title="Why we picked it" />
+            <p className="mt-3 leading-relaxed text-muted-foreground">{edition.whyWePickedIt}</p>
+          </section>
+        )}
+
+        {game.thatOneThing && (
+          <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-card to-card p-6 shadow-sm sm:p-7">
+            <div aria-hidden className="absolute -right-10 -top-12 size-36 rounded-full bg-primary/15 blur-3xl" />
+            <div className="relative flex gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/15 text-primary shadow-sm">
+                <Sparkles className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
+                  That One Thing
+                </p>
+                <h2 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
+                  Why {game.title} sticks with us
+                </h2>
+                <p className="mt-2 text-base leading-relaxed text-foreground/85 sm:text-lg">
+                  {game.thatOneThing}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <GameSoundtrack title={edition.name} soundtrack={edition.soundtrack} />
 
         {communityLinks.length > 0 && (
           <section>
@@ -804,7 +761,6 @@ function OverviewTab({
           <SectionHeader title="PlayBound Certification" />
           <div className="mt-3 rounded-xl border border-border bg-card p-5">
             <div className="flex flex-wrap items-center gap-3">
-              <VerificationBadge level={edition.verificationLevel} />
               {edition.verifiedAt && (
                 <span className="text-xs text-muted-foreground">
                   Last checked {edition.verifiedAt.slice(0, 10)}
@@ -840,8 +796,8 @@ function OverviewTab({
         {siblings.length > 0 && (
           <section>
             <SectionHeader
-              title="Other ways to play"
-              href={`/games/${game.slug}#editions`}
+              title="Other editions"
+              href={`/games/${game.slug}?tab=editions`}
               linkLabel="View all editions"
             />
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -852,23 +808,11 @@ function OverviewTab({
           </section>
         )}
 
-        <section className="rounded-xl border border-border bg-secondary/30 p-5 text-sm">
-          <p className="flex items-center gap-2 font-bold text-foreground">
-            <Download className="size-4 text-primary" /> Looking for the base game?
-          </p>
-          <p className="mt-1.5 leading-relaxed text-muted-foreground">
-            <Link href={`/games/${game.slug}`} className="font-semibold text-primary hover:underline">
-              {game.title}
-            </Link>{" "}
-            has an overview, reviews, guides, and discussions covering every edition.
-          </p>
-        </section>
       </div>
 
       <aside className="min-w-0 space-y-6">
         <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
         {liveStats && <ActivityStatsCard
-          playingNow={liveStats.playingNow}
           rows={[
             { label: "Players this month", value: liveStats.playersThisMonth },
             { label: "Live servers", value: liveStats.serverCount },
@@ -889,10 +833,10 @@ function OverviewTab({
                 </Link>
               </dd>
             </div>
-            <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
+            {!panels && <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
               <dt className="text-muted-foreground">Install Method</dt>
               <dd className="font-semibold text-right">{INSTALL_METHOD_LABELS[edition.installMethod]}</dd>
-            </div>
+            </div>}
             <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
               <dt className="text-muted-foreground">Approx. Size</dt>
               <dd className="font-semibold text-right">{sizeText}</dd>
@@ -923,7 +867,7 @@ function OverviewTab({
                 <dd className="font-semibold text-right">{edition.releaseYear}</dd>
               </div>
             )}
-            {edition.version && (
+            {!panels && edition.version && (
               <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
                 <dt className="shrink-0 text-muted-foreground">Version</dt>
                 <dd className="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">{edition.version}</dd>
@@ -961,31 +905,9 @@ function OverviewTab({
               <Server className="size-4" />
               Browse {edition.name} Servers
             </Link>
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              {liveStats.serverCount} live server{liveStats.serverCount === 1 ? "" : "s"} with {liveStats.playingNow} active player{liveStats.playingNow === 1 ? "" : "s"}.
-            </p>
           </div>
         )}
 
-        {siblings.length > 0 && (
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-sm font-extrabold tracking-wider text-muted-foreground uppercase">
-              Other Editions
-            </h2>
-            <div className="mt-3 space-y-2">
-              {siblings.slice(0, 3).map((sib) => (
-                <Link
-                  key={sib.id}
-                  href={editionPagePath(game.slug, sib)}
-                  className="block rounded-xl border border-border/60 bg-secondary/30 p-2.5 transition-colors hover:border-primary/50 hover:bg-secondary/60"
-                >
-                  <p className="text-sm font-bold text-foreground truncate">{sib.name}</p>
-                  <p className="text-xs text-muted-foreground capitalize">{sib.type || "edition"}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
       </aside>
     </div>
   );

@@ -36,7 +36,6 @@ export function GameActivityDisplay({ topPlayers }: { topPlayers: TopPlayer[] })
   const installTotal = liveStats.installsAllTime ?? 0;
   return (
     <ActivityStatsCard
-      playingNow={liveStats.playingNow}
       topPlayers={topPlayers}
       rows={[
         { label: "Players this month", value: liveStats.playersThisMonth },

@@ -5,6 +5,7 @@ import {
   api,
   escapeHtml,
   isGameDesktopCompatible,
+  hasEditionDetail,
   saleBadgeHtml,
   saleSuffixHtml,
   prefetchGameDetail,
@@ -39,7 +40,7 @@ function categoryChipsHtml(item, { max = 3, controller = false } = {}) {
 
 /** Renders edition badges below tags if distinct community/remaster editions exist. */
 function editionChipsHtml(game, { max = 3 } = {}) {
-  const editions = Array.isArray(game.editions) ? game.editions.filter(e=>!e.virtual && e.slug!=="official" && !(e.slug==="default" && e.type==="official")) : [];
+  const editions = Array.isArray(game.editions) ? game.editions.filter(e => e?.slug && hasEditionDetail(e)) : [];
   if (!editions.length) return "";
   const visible = editions.slice(0, max);
   const overflow = editions.length - max;
@@ -251,9 +252,10 @@ export function createGameCard(game, playingNow) {
     });
   });
 
-  card.addEventListener("click", () => game.editionSlug
-    ? api.openEditionDetail?.(game.parentGameSlug, game.editionSlug)
-    : api.openGameDetail?.(game.slug, state.currentView));
+  const parent = game.parentGameSlug || game.gameSlug;
+  card.addEventListener("click", () => parent && game.editionSlug && hasEditionDetail(game)
+    ? api.openEditionDetail?.(parent, game.editionSlug)
+    : api.openGameDetail?.(parent || game.slug, state.currentView));
   return card;
 }
 

@@ -13,8 +13,11 @@ test("edition lookup does not wait for a cold live-stats request", async () => {
   window.playbound.getEditions = async () => ({ editions: [] });
   window.playbound.getGameDetail = async () => null;
   window.playbound.getLiveStats = () => new Promise(() => {});
-  await shared.api.renderEditionDetailView("slow-stats", "official");
-  assert.match(shared.views.editionDetail.innerHTML, /Edition not found/);
+  const opened = [];
+  shared.api.openGameDetail = (...args) => opened.push(args);
+  await shared.api.renderEditionDetailView("slow-stats", "retired");
+  assert.deepEqual(opened, [["slow-stats", undefined, { replace: true }]]);
+  assert.equal(shared.state.currentEditionDetail, null);
 });
 
 test("editions start before a slow detail request finishes", async () => {
@@ -57,4 +60,27 @@ test("an older failed request cannot overwrite a newer game page", async () => {
     await newRender;
   }
   assert.match(shared.views.gameDetail.innerHTML, /Game not found/);
+});
+
+test("cached base-game cards and virtual rows never require an edition page", () => {
+  for (const gameSlug of ["mega-man-unlimited", "arma-3", "star-wars-jedi-knight-ii"]) {
+    for (const row of [{slug: "official"}, {editionSlug: "official"}, {slug: "default", type: "official"},
+      {slug: "legacy", id: "virtual:" + gameSlug}, {slug: "legacy", virtual: true}]) {
+      assert.equal(shared.hasEditionDetail(row), false);
+    }
+  }
+  assert.equal(shared.hasEditionDetail({editionSlug: "java", editionType: "official"}), true);
+  assert.equal(shared.hasEditionDetail({editionSlug: "combined-arms"}), true);
+});
+
+test("a stale edition request cannot redirect a later selection", async () => {
+  shared.state.currentView = "editionDetail";
+  let resolve;
+  window.playbound.getEditions = () => new Promise(done => { resolve = done; });
+  window.playbound.getGameDetail = async () => null;
+  shared.api.openGameDetail = () => assert.fail("left the newer view");
+  const pending = shared.api.renderEditionDetailView("example", "old");
+  shared.state.currentView = "home";
+  resolve({ editions: [] });
+  await pending;
 });

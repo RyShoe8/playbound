@@ -1,3 +1,4 @@
+import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { answersFor } from "@/lib/publicFacts/store";
 import { isBaseGameRequirement } from "@/lib/access/resolver";
 import { ObservedActivity } from "@/components/catalog/ObservedActivity";
@@ -45,7 +46,7 @@ import { GameFeatureIcon } from "@/components/GameFeatureIcon";
 import { GameSoundtrack } from "@/components/GameSoundtrack";
 import { LaunchBadge } from "@/components/GameCard";
 import { CompatibleGearList } from "@/components/gear/CompatibleGearList";
-import { GameHardwareCompatibility } from "@/components/hardware/GameHardwareCompatibility";
+import { SystemRequirements } from "@/components/catalog/SystemRequirements";
 import { ContentForm } from "@/components/ContentForm";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/reviews/Ratings";
@@ -421,11 +422,11 @@ export async function GamePageFrame({
               </div>
               {panels && (needsPcDisc(game.slug) || isBaseGameRequirement(game.access)) &&
                 <p className="mt-2 text-sm font-semibold">{needsPcDisc(game.slug) ? "Original PC disc required for the base game" : "Requires your own copy or original game files"}</p>}
-              {!panels && <div className="mt-3 empty:hidden">
+              <div className="mt-3 empty:hidden">
                 <Suspense fallback={null}>
                   <GameHeroRatings slug={game.slug} />
                 </Suspense>
-              </div>}
+              </div>
               <Suspense fallback={null}>
                 <GameEnhancementChips game={game} editions={editions} href={`/games/${game.slug}#playbound-enhancements`} />
               </Suspense>
@@ -436,7 +437,6 @@ export async function GamePageFrame({
               </Suspense>
               {panels && game.launcherInstall?.versionCheckStatus === "broken" &&
                 <div className="basis-full"><InstallHealthNotice game={game} /></div>}
-              {!panels && <ShareButtons url={`${SITE_URL}/games/${game.slug}`} title={game.title} text={game.tagline} kind="game" slug={game.slug} tone="onImage" className="[&>button]:h-11 [&>button]:px-5 [&>button]:text-[15px] [&>button>svg]:size-[18px]" />}
             </div>
           </div>
 
@@ -466,7 +466,7 @@ export async function GamePageFrame({
               <Link key={a.scope.topic} className="p-3 capitalize" href={root + "/" + a.scope.topic}>{a.scope.topic} guide</Link>)}
             {!!setup?.setup.length && <Link className="p-3" href={root + "#launch-fixes"}>Launch settings</Link>}
             {!!setup?.saves.length && <Link className="p-3" href={root + "#save-locations"}>Saves</Link>}
-            {game.systemRequirements?.min && <Link className="p-3" href={root + "#system-requirements"}>Requirements</Link>}
+            <Link className="p-3" href={root + "#system-requirements"}>Requirements</Link>
           </>)}
           {group("Community", ["servers", "reviews", "discussion", "guides"])}
           {group("More", ["media", "achievements", "news"])}
@@ -649,93 +649,11 @@ async function OverviewTab({
   return (
     <div className="new-game-overview grid gap-10 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0 space-y-10">
-        <ReviewedAnswers game={game} editions={editions} />
-        {panels && <GameDecision game={game} editions={editions} />}
-        <ObservedActivity slug={game.slug} />
-        {panels && <Suspense fallback={null}><GameHeroRatings slug={game.slug} /></Suspense>}
-        {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
-
-        <GameCommerceSection game={game} affiliates={affiliates} />
-
-        {supportsMultiplayer(game) && (
-          <PlayTogetherPanel slug={game.slug} title={game.title} maxPlayers={game.maxPlayers} />
-        )}
-
-        {supportsMultiplayer(game) && (
-          <GameMultiplayerSection gameSlug={game.slug} gameTitle={game.title} />
-        )}
-
-        {game.thatOneThing && (
-          <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-card to-card p-6 shadow-sm sm:p-7">
-            <div aria-hidden className="absolute -right-10 -top-12 size-36 rounded-full bg-primary/15 blur-3xl" />
-            <div className="relative flex gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/15 text-primary shadow-sm">
-                <Sparkles className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
-                  That One Thing
-                </p>
-                <h2 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
-                  Why {game.title} sticks with us
-                </h2>
-                <p className="mt-2 text-base leading-relaxed text-foreground/85 sm:text-lg">
-                  {game.thatOneThing}
-                </p>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* What the launcher adds to this game: cloud saves, Connect, fixes,
-            controller setup. Each claim comes from the data the launcher acts
-            on (see lib/launcherEnhancements.ts); renders nothing when the
-            launcher does nothing special for this game. */}
-        <Suspense fallback={null}>
-          <GameEnhancementsSection game={game} editions={editions} />
-        </Suspense>
-
-        {/* Editions sit high on the page: when a game has several, which one
-            to install is the reader's first decision, ahead of the blurb.
-            Renders nothing for games with only the generated Official one.
-
-            Skipped on a master copy that already listed editions above:
-            "What this copy unlocks" shows the same cards, so a second
-            "Available editions" block further down just repeats them —
-            Morrowind rendered OpenMW, TES3MP, Classic GOTY and Tamriel
-            Rebuilt twice on one page. Games with no master-copy block still
-            need this, and it is the only place their editions appear. */}
-        {unlocks && (unlocks.editions.length > 0 || (unlocks.standaloneEditions?.length ?? 0) > 0) ? null : (
-          <Suspense fallback={<EditionsSectionFallback game={game} editions={editions} />}>
-            <GameEditionsBlock game={game} editions={editions} />
-          </Suspense>
-        )}
-
-        {/* Carded like "Why we picked it" and "Who it's for" below. This was
-            the one bare block in the column, so the longest prose on the page
-            was also the only part with no container to sit in. */}
-        <section className="rounded-xl border border-border bg-card p-5">
-          <h2 className="text-lg font-bold">About {game.title}</h2>
-          {game.longDescription ? (
-            <div className="mt-3 space-y-4 leading-relaxed text-muted-foreground">
-              {game.longDescription.split("\n\n").map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-3 leading-relaxed text-muted-foreground">{game.description}</p>
-          )}
-        </section>
-
-        {game.whyWePickedIt && (
-          <section className="rounded-xl border-l-4 border-primary bg-card p-5">
-            <h2 className="text-lg font-bold">Why we picked it</h2>
-            <p className="mt-2 leading-relaxed text-muted-foreground">{game.whyWePickedIt}</p>
-            <Suspense fallback={null}>
-              <GameWhyIssueLink gameSlug={game.slug} />
-            </Suspense>
-          </section>
-        )}
+        <OverviewDescription
+          title={game.title}
+          text={game.longDescription || game.description}
+          summaries={[game.tagline, game.whyWePickedIt, game.thatOneThing]}
+        />
 
         {(game.bestFor?.length || game.notFor?.length) && (
           <section id="player-fit" className="scroll-mt-24">
@@ -777,7 +695,7 @@ async function OverviewTab({
           </section>
         )}
 
-        <section>
+        {game.features.length > 0 && <section>
           <h2 className="text-lg font-bold">Features</h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {game.features.map((f) => (
@@ -786,29 +704,70 @@ async function OverviewTab({
               </div>
             ))}
           </div>
-        </section>
+        </section>}
+
+        {panels && <GameDecision game={game} editions={editions} />}
+        {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
+
+
+        {unlocks && (unlocks.editions.length > 0 || (unlocks.standaloneEditions?.length ?? 0) > 0) ? null : (
+          <Suspense fallback={<EditionsSectionFallback game={game} editions={editions} />}>
+            <GameEditionsBlock game={game} editions={editions} />
+          </Suspense>
+        )}
+
+        <GameCommerceSection game={game} affiliates={affiliates} />
+        <SystemRequirements game={game} showDetails={panels} />
+        {supportsMultiplayer(game) && (
+          <PlayTogetherPanel slug={game.slug} title={game.title} maxPlayers={game.maxPlayers} />
+        )}
+
+        {supportsMultiplayer(game) && (
+          <GameMultiplayerSection gameSlug={game.slug} gameTitle={game.title} />
+        )}
+
+        {/* What the launcher adds to this game: cloud saves, Connect, fixes,
+            controller setup. Each claim comes from the data the launcher acts
+            on (see lib/launcherEnhancements.ts); renders nothing when the
+            launcher does nothing special for this game. */}
+        <Suspense fallback={null}>
+          <GameEnhancementsSection game={game} editions={editions} />
+        </Suspense>
+
+        <ReviewedAnswers game={game} editions={editions} />
+        {game.whyWePickedIt && (
+          <section className="rounded-xl border-l-4 border-primary bg-card p-5">
+            <h2 className="text-lg font-bold">Why we picked it</h2>
+            <p className="mt-2 leading-relaxed text-muted-foreground">{game.whyWePickedIt}</p>
+            <Suspense fallback={null}>
+              <GameWhyIssueLink gameSlug={game.slug} />
+            </Suspense>
+          </section>
+        )}
+
+        {game.thatOneThing && (
+          <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-card to-card p-6 shadow-sm sm:p-7">
+            <div aria-hidden className="absolute -right-10 -top-12 size-36 rounded-full bg-primary/15 blur-3xl" />
+            <div className="relative flex gap-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/15 text-primary shadow-sm">
+                <Sparkles className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
+                  That One Thing
+                </p>
+                <h2 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">
+                  Why {game.title} sticks with us
+                </h2>
+                <p className="mt-2 text-base leading-relaxed text-foreground/85 sm:text-lg">
+                  {game.thatOneThing}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
 
         <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
-
-        <section>
-          <Suspense fallback={<div className="h-24 animate-pulse rounded-xl bg-muted/30" />}>
-            <GameHardwareCompatibility gameSlug={game.slug} />
-          </Suspense>
-        </section>
-
-        <section id="system-requirements" className="scroll-mt-24">
-          <h2 className="text-lg font-bold">System Requirements</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-border bg-card p-4">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Minimum</p>
-              <p className="mt-1.5 text-sm">{game.systemRequirements.min}</p>
-            </div>
-            <div className="rounded-lg border border-border bg-card p-4">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Recommended</p>
-              <p className="mt-1.5 text-sm">{game.systemRequirements.recommended}</p>
-            </div>
-          </div>
-        </section>
 
         {/* Question-shaped headings that mirror real queries. Paired with
             FAQPage schema, this is the highest-yield block for AI citation. */}
@@ -896,6 +855,7 @@ async function OverviewTab({
       </div>
 
       <aside className="min-w-0 space-y-4">
+        <ObservedActivity slug={game.slug} />
         {hasCheckins(game.slug) && <GameCheckin key={game.slug} slug={game.slug} />}
         <CompletionTimes gameSlug={game.slug} />
         <Suspense fallback={<GameActivityAsideFallback />}>
@@ -925,8 +885,8 @@ async function OverviewTab({
           {[
             ["Released", String(game.releaseYear)],
             ["License", game.license],
-            ["Platforms", game.platforms.join(", ")],
-            ["Download size", game.sizeMB >= 1000 ? `${(game.sizeMB / 1000).toFixed(1)} GB` : `${game.sizeMB} MB`],
+            ...(!panels && game.platforms.length ? [["Platforms", game.platforms.join(", ")]] : []),
+            ...(!panels && game.sizeMB > 0 ? [["Download size", game.sizeMB >= 1000 ? `${(game.sizeMB / 1000).toFixed(1)} GB` : `${game.sizeMB} MB`]] : []),
             ["Launch", game.launchMethods.map((m) => (m === "install" ? "Install" : m === "server" ? "Dedicated Servers" : "Browser")).join(" · ")],
             ...(game.steamDeck ? [["Steam Deck", "Compatible"]] : []),
           ].map(([k, v]) => (

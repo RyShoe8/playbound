@@ -1,5 +1,4 @@
 import { hardwareFacts } from "@/lib/publicFacts/details";
-import type { Subject } from "@/lib/publicFacts/context";
 import { guideHref } from "@/lib/publicFacts/guides";
 import Link from "next/link";
 import { ArrowUpRight, Layers, Settings2 } from "lucide-react";
@@ -32,12 +31,11 @@ function Evidence() {
   </Link>;
 }
 
-function Hardware(subject: Subject) {
-  const facts = hardwareFacts(subject);
+function Hardware({ facts }: { facts: ReturnType<typeof hardwareFacts> }) {
   if (!facts.length) return null;
   return <details className="border-t border-border px-5" id="hardware-evidence">
     <summary className="cursor-pointer py-4 text-sm font-semibold">Hardware requirements and sources</summary>
-    <dl>{facts.map(([label,value]) => <Fact key={label} label={label}>{value}</Fact>)}</dl>
+    <dl>{facts.filter(([key, value]) => key !== "Recommended" || !facts.some(([k, v]) => k === "Minimum" && v === value)).map(([label,value]) => <Fact key={label} label={label}>{value}</Fact>)}</dl>
     <p className={muted + " pb-4"}>Requirements combine the listed minimums. A performance target describes a goal. Frame rates can vary by build, settings and device.</p>
   </details>;
 }
@@ -61,15 +59,15 @@ function Setup({ game, edition }: { game: Game; edition?: Edition }) {
     {setup.length > 0 && <details id="launch-fixes" className="scroll-mt-24 px-5">
       <summary className="cursor-pointer py-4 text-sm font-semibold">Graphics and compatibility settings</summary>
       <p className={muted}>These settings come from the launcher configuration. Your runtime and hardware can affect the result.</p>
-      {(edition?.version || (!edition && game.launcherInstall?.versionLabel)) &&
-        <p className={muted}>Listed build · {edition?.version || game.launcherInstall?.versionLabel}</p>}
       <dl className="divide-y divide-border">{setup.map((s, i) => <Fact key={i} label={s.system}>{s.detail}</Fact>)}</dl>
     </details>}
   </div>;
 }
 
 export function GameDecision({ game, editions }: { game: Game; editions: Edition[] }) {
-  const { ready, rows, matrix, audience, ownership, controls, online } = gameOptions(game, editions);
+  const { ready, rows: allRows, matrix, audience, controls, online } = gameOptions(game, editions);
+  // The feature grid owns play modes and the hero owns purchase prerequisites.
+  const rows = allRows.filter(([key]) => key !== "Play modes");
   if (!ready) return null;
   const browser = isBrowserGame(game);
   return <FactInteractions gameSlug={game.slug} surface="game">
@@ -78,7 +76,6 @@ export function GameDecision({ game, editions }: { game: Game; editions: Edition
         <h2 className={heading + " flex items-center gap-2"}><Settings2 aria-hidden className="size-5 shrink-0 text-primary" />Playing {game.title}</h2>
         {rows.length > 0 && <dl className="divide-y divide-border">{rows.map(([label, value]) => <Fact key={label} label={label}>{value}</Fact>)}</dl>}
         {online && <p className={muted}>{online}</p>}
-        {ownership && <p className="text-sm font-medium">{ownership}</p>}
         <div className="flex flex-wrap gap-2">
           <Link data-fact="install" className={link} href={guideHref(game, "install")}>{browser ? "How to play" : "Installation steps"}</Link>
           {audience && <a data-fact="audience" className={link} href="#player-fit">Who it’s for</a>}
@@ -87,11 +84,10 @@ export function GameDecision({ game, editions }: { game: Game; editions: Edition
           {online && <Link data-fact="multiplayer" className={link} href={`/play-with-friends/${game.slug}`}>Play with friends</Link>}
         </div>
       </div>
-      {matrix && <details id="edition-comparison" open={matrix.choices.length <= 3} className="scroll-mt-24 border-t border-border">
+      {matrix && <details id="edition-comparison" className="scroll-mt-24 border-t border-border">
         <summary className="cursor-pointer px-5 py-4 font-semibold">Compare {matrix.choices.length} versions of {game.title}</summary>
         <EditionComparison title={game.title} names={matrix.choices.map(({ name, href }) => ({ name, href }))} rows={matrix.rows} />
       </details>}
-      <Hardware game={game} />
       <Setup game={game} />
       <div className="border-t border-border px-5 py-3"><Evidence /></div>
     </section>
@@ -99,7 +95,9 @@ export function GameDecision({ game, editions }: { game: Game; editions: Edition
 }
 
 export function EditionDecision({ game, edition, siblings }: { game: Game; edition: Edition; siblings: Edition[] }) {
-  const { ready, rows, facts, compare, reference } = editionOptions(game, edition, siblings);
+  const { ready, rows: allRows, facts, compare, reference } = editionOptions(game, edition, siblings);
+  // The full feature and audience lists are immediately above this panel.
+  const rows = allRows.filter(([key]) => !["Features", "Best for", "Less suited to"].includes(key));
   if (!ready) return null;
   const original = compare?.choices.slice(1).find(c => c.href === "/games/" + game.slug);
   const differences = original ? ["Base files", "Version", "Platforms", "Controller support", "Languages"]
@@ -115,11 +113,9 @@ export function EditionDecision({ game, edition, siblings }: { game: Game; editi
       {original && differences.length > 0 && <details id="original-differences" className="border-t border-border px-5">
         <summary className="cursor-pointer py-4 font-semibold">What changes from the original?</summary>
         <dl>{differences.map(key => <Fact key={key} label={key}>
-          <span className="block text-muted-foreground">Original · {original.facts[key]}</span>
-          {edition.name} · {facts[key]}
+          Original · {original.facts[key]}
         </Fact>)}</dl>
       </details>}
-      <Hardware game={game} edition={edition} />
       <Setup game={game} edition={edition} />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3">
         {reference && <a href={reference.href} className={link} data-fact="documentation">{reference.label}<ArrowUpRight aria-hidden className="size-4" /></a>}
@@ -132,7 +128,11 @@ export function EditionDecision({ game, edition, siblings }: { game: Game; editi
 
 export function ModDecision({ mod, game, editions }: { mod: CatalogModPublic; game: Game; editions: Edition[] }) {
   const edition = editionForMod(mod, game, editions);
-  const { ready, rows } = modOptions(mod, game, edition);
+  const { ready, rows: allRows } = modOptions(mod, game, edition);
+  const hardware = hardwareFacts({ game, edition, mod });
+  const rows = hardware.some(([key]) => key === "Minimum")
+    ? allRows.filter(([key]) => !key.endsWith("requirement") && key !== "Graphics APIs")
+    : allRows;
   if (!ready) return null;
   return <FactInteractions gameSlug={game.slug} surface="mod" entitySlug={mod.slug}>
     <section id="mod-requirements" className={panel + " p-5"}>
@@ -144,7 +144,7 @@ export function ModDecision({ mod, game, editions }: { mod: CatalogModPublic; ga
           "This listing targets a specific edition. Check with the author before installing."}</Fact>}
         {rows.map(([label, value]) => <Fact key={label} label={label}>{value}</Fact>)}
       </dl>
-      <Hardware game={game} edition={edition} mod={mod} />
+      <Hardware facts={hardware} />
       <Evidence />
     </section>
   </FactInteractions>;

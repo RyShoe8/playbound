@@ -401,12 +401,14 @@ export function isEditionDesktopCompatible(edition, game) {
  * purchase CTA. `getEditions()` callers should filter through this before
  * using length/defaults/rendering a grid.
  */
+export function hasEditionDetail(ed) {
+  const slug = ed?.editionSlug || ed?.slug;
+  return Boolean(slug && !ed.virtual && !String(ed.editionId || ed.id || "").startsWith("virtual:") &&
+    slug !== "official" && !(slug === "default" && (ed.editionType || ed.type) === "official"));
+}
+
 export function filterRealEditions(editions) {
-  return (Array.isArray(editions) ? editions : []).filter(
-    (ed) => ed && !ed.virtual && !String(ed.editionId || ed.id || "").startsWith("virtual:") &&
-      (ed.editionSlug || ed.slug) !== "official" &&
-      !((ed.editionSlug || ed.slug) === "default" && (ed.editionType || ed.type) === "official")
-  );
+  return (Array.isArray(editions) ? editions : []).filter(hasEditionDetail);
 }
 
 export function sortEditionsByCompatibility(editions, game) {

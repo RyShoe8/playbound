@@ -2682,18 +2682,20 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     window.playbound.getLiveStats?.({ game: gameSlug, edition: editionSlug })
   ).catch(() => null);
   const [editionsRes, gameDetail] = await Promise.all([
-    window.playbound.getEditions?.(gameSlug) || Promise.resolve({ editions: [] }),
-    window.playbound.getGameDetail(gameSlug),
+    Promise.resolve(window.playbound.getEditions?.(gameSlug)).catch(() => null),
+    cacheInvoke(`game:${gameSlug}`, CACHE_TTL.gameDetail, () => window.playbound.getGameDetail(gameSlug)).catch(() => null),
   ]);
   if (renderToken !== editionDetailRenderToken || state.currentView !== "editionDetail") return;
   const liveStats = cachePeek(liveKey, CACHE_TTL.liveStatsEdition)?.data || null;
   const allEditions = filterRealEditions(editionsRes?.editions);
   const edition = allEditions.find((e) => e.editionSlug === editionSlug);
   if (!edition) {
-    container.innerHTML = `
-      <p class="view-sub" style="margin-top:12px">Edition not found.</p>
-    `;
-    return;
+    // A cached card or deep link may outlive an edition. Replace the dead
+    // route so Back returns to the list. Never install a different edition.
+    state.currentEditionDetail = null;
+    const previous = state.navStack.at(-1);
+    if (previous?.view === "gameDetail" && previous.params.slug === gameSlug) return api.goBack();
+    return api.openGameDetail(gameSlug, previous?.view, { replace: true });
   }
 
   const siblings = allEditions.filter((e) => e.editionSlug !== editionSlug);

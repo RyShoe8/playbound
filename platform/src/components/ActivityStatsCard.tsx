@@ -36,18 +36,18 @@ export function ActivityStatsCard({
   topPlayers,
 }: {
   title?: string;
-  playingNow: number;
+  playingNow?: number;
   rows: ActivityStatsRow[];
   topPlayers?: TopPlayer[];
 }) {
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</p>
-      <div className="mt-3 flex items-baseline gap-2">
+      {playingNow != null && <div className="mt-3 flex items-baseline gap-2">
         <Users className="size-4 text-primary" />
         <p className="text-2xl font-extrabold tracking-tight">{playingNow.toLocaleString()}</p>
         <p className="text-sm text-muted-foreground">playing now</p>
-      </div>
+      </div>}
       {rows.length > 0 && (
         <dl className="mt-4 space-y-2.5 border-t border-border pt-3 text-sm">
           {rows.map((row) => (

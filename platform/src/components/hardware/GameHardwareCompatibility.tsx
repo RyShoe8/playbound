@@ -144,7 +144,7 @@ export function GameHardwareCompatibility({
   if (loading) {
     return (
       <section className="rounded-xl border border-border bg-card p-4">
-        <h2 className="text-lg font-bold">Will this run on your PC?</h2>
+        <h3 className="font-semibold">Will this run on your PC?</h3>
         <p className="mt-2 text-sm text-muted-foreground">Checking…</p>
       </section>
     );
@@ -153,7 +153,7 @@ export function GameHardwareCompatibility({
   if (!hasProfile || !result) {
     return (
       <section className="rounded-xl border border-border bg-card p-4">
-        <h2 className="text-lg font-bold">Will this run on your PC?</h2>
+        <h3 className="font-semibold">Will this run on your PC?</h3>
         <p className="mt-2 text-sm text-muted-foreground">
           {syncing
             ? "Waiting for hardware sync…"
@@ -174,12 +174,11 @@ export function GameHardwareCompatibility({
 
   const label = VERDICT_LABEL[result.verdict] || "Unknown";
   const color = VERDICT_COLOR[result.verdict] || "text-muted-foreground";
-  const rec = result.compared.required.recommended || result.compared.required.min;
   const reasons = visibleCompatibilityReasons(result);
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">
-      <h2 className="text-lg font-bold">Will this run on your PC?</h2>
+      <h3 className="font-semibold">Will this run on your PC?</h3>
       <p className={`mt-2 text-base font-extrabold ${color}`}>{label}</p>
       <p className="mt-1 text-sm text-muted-foreground">{result.summary}</p>
 
@@ -191,8 +190,7 @@ export function GameHardwareCompatibility({
         </ul>
       ) : null}
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div>
+      <div className="mt-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Your PC
           </p>
@@ -203,40 +201,6 @@ export function GameHardwareCompatibility({
               <li>{formatRam(result.compared.user.ramMB)} RAM</li>
             ) : null}
           </ul>
-        </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Game
-          </p>
-          <ul className="mt-1.5 space-y-0.5 text-sm">
-            {rec?.gpuText || rec?.gpuTier ? (
-              <li>Recommended GPU: {rec.gpuText || rec.gpuTier}</li>
-            ) : null}
-            {rec?.ramMB ? <li>Recommended RAM: {formatRam(rec.ramMB)}</li> : null}
-            {result.compared.required.target?.resolution ||
-            result.compared.required.target?.fps ||
-            result.compared.required.target?.preset ? (
-              <li>
-                Target:{" "}
-                {[
-                  result.compared.required.target?.resolution,
-                  result.compared.required.target?.fps
-                    ? `${result.compared.required.target.fps} FPS`
-                    : null,
-                  result.compared.required.target?.preset,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </li>
-            ) : null}
-            {!rec?.gpuText &&
-            !rec?.gpuTier &&
-            !rec?.ramMB &&
-            !result.compared.required.target ? (
-              <li className="text-muted-foreground">Requirements not specified</li>
-            ) : null}
-          </ul>
-        </div>
       </div>
     </section>
   );
