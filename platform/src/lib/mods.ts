@@ -464,6 +464,11 @@ export async function getMod(
   slug: string,
   opts?: { includeUnpublished?: boolean; includeTesting?: boolean }
 ): Promise<CatalogModPublic | undefined> {
+  // Offline development only. Never substitute seeds for a failed database request.
+  if (process.env.NODE_ENV === "development" && !process.env.MONGODB_URI) {
+    const seed = seedBySlug.get(slug);
+    return seed?.published ? seedToModPublic(seed) : undefined;
+  }
   let docExistsInMongo = false;
   try {
     await dbConnect();

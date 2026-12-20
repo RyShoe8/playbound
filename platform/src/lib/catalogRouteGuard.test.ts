@@ -67,3 +67,14 @@ describe("synthetic Official HTTP redirects", () => {
     expect(await createOfficialEditionRedirectGuard(() => json({}, 503))(path, "https://example.com")).toBeNull();
   });
 });
+
+it("checks reviewed topic eligibility directly and fails open during outages", async () => {
+  const path = "/games/openra/saves";
+  const fetcher = vi.fn().mockImplementationOnce(() => json({ version: 1, path, exists: false }))
+    .mockImplementationOnce(() => json({}, 503));
+  const check = createCatalogRouteGuard(fetcher);
+  expect(await check(path + "/", "https://example.org")).toBe(true);
+  expect(await check(path, "https://example.org")).toBe(false);
+  expect(await check("/games/openra/install", "https://example.org")).toBe(false);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});

@@ -422,6 +422,8 @@ export interface Edition {
   notFor?: string[];
 
   version?: string;
+  detectedVersion?: string;
+  versionCheckStatus?: string;
   firstPlaySteps?: InstallStep[];
   multiplayerGamingSteps?: InstallStep[];
   patchNotes: EditionPatchNote[];

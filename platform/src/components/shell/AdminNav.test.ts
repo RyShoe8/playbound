@@ -74,12 +74,19 @@ describe("admin nav structure", () => {
     }
   });
 
+  it("keeps the review queue in Catalog and highlights only the current tool", () => {
+    const row = subRow("/admin/catalog-evidence");
+    expect(row?.section).toBe("Catalog");
+    expect(row?.children.filter(child => child.active).map(child => child.label)).toEqual(["Catalog evidence"]);
+  });
+
   it("puts reference data and the integration grid under Catalog", () => {
     expect(subRow("/admin/games")).toMatchObject({
       section: "Catalog",
       children: [
         { label: "Mods" },
         { label: "Editions" },
+        { label: "Catalog evidence", href: "/admin/catalog-evidence", active: false },
         { label: "Add Games" },
         { label: "Integration Status" },
         { label: "Control Profiles" },

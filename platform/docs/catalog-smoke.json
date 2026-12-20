@@ -1,0 +1,10 @@
+[
+  {"path":"/games/openra","status":200,"schemaTypes":["VideoGame","BreadcrumbList"],"anchors":["edition-comparison"],"links":["/games/openra/editions/combined-arms"]},
+  {"path":"/games/openra/editions/combined-arms","status":200,"schemaTypes":["VideoGame","BreadcrumbList"],"parentGame":"/games/openra","anchors":["edition-requirements"]},
+  {"path":"/mods/openra-combined-arms","status":200,"schemaTypes":["VideoGame","BreadcrumbList"],"parentGame":"/games/openra","anchors":["mod-requirements"]},
+  {"path":"/games/openra/saves","status":404},
+  {"path":"/games/openra/fixes","status":404},
+  {"path":"/games/openra/requirements","status":404},
+  {"path":"/games/openra/mods","status":404},
+  {"path":"/games/openra/editions","status":404}
+]

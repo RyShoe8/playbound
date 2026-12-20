@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import {
@@ -61,8 +62,14 @@ export function useFilteredGames<T extends GameLike>(
   return filtered.slice(0, limit);
 }
 
+const subscribeToHydration = () => () => {};
+export function useHydratedDevice() {
+  return useSyncExternalStore(subscribeToHydration, () => true, () => false);
+}
+
 export function useIncompatibilityLabel(game: GameLike): string | null {
   const { mode, device } = useCompatibilityFilter();
-  if (mode !== "all") return null;
+  const hydrated = useHydratedDevice();
+  if (!hydrated || mode !== "all") return null;
   return incompatibilityBadge(game, device.type);
 }

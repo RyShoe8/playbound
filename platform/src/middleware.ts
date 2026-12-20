@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { previewPagePath } from "@/lib/designPreview";
 import { getToken } from "next-auth/jwt";
-import { catalogDocumentPath, missingCatalogDocument, CATALOG_NOT_FOUND_HTML, officialEditionBasePath, syntheticOfficialRedirect } from "@/lib/catalogRouteGuard";
+import { topicDocumentPath, catalogDocumentPath, missingCatalogDocument, CATALOG_NOT_FOUND_HTML, officialEditionBasePath, syntheticOfficialRedirect } from "@/lib/catalogRouteGuard";
 import { SITE_URL } from "@/lib/site";
 
 /**
@@ -62,7 +62,7 @@ export async function middleware(req: NextRequest) {
   if (!hasSessionCookie(req)) {
     if (!previewPath && (req.method === "GET" || req.method === "HEAD") &&
         !req.headers.has("rsc") && !req.headers.has("next-router-prefetch") &&
-        (catalogDocumentPath(pathname) || officialEditionBasePath(pathname))) {
+        (topicDocumentPath(pathname) || catalogDocumentPath(pathname) || officialEditionBasePath(pathname))) {
       // Fixed trusted origin, never an arbitrary incoming Host header. Local
       // development talks to its own route handler; previews fail open if gated.
       const origin = process.env.NODE_ENV === "development" && ["localhost", "127.0.0.1"].includes(req.nextUrl.hostname)

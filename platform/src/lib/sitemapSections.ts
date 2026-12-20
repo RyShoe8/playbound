@@ -1,3 +1,5 @@
+import { guideInventory } from "@/lib/publicFacts/store";
+import { guidePublished } from "@/lib/publicFacts/guides";
 import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { listGames } from "@/lib/catalog";
@@ -124,12 +126,20 @@ async function gamesSection(): Promise<Entries> {
   cacheLife("hours");
   cacheTag("catalog");
   const games = await listGames();
-  return games.map((g) => ({
-    url: `${SITE_URL}/games/${g.slug}`,
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-    ...lastMod(g.updatedAt),
-  }));
+  const reviewed = await guideInventory(games);
+  return games.flatMap((game) => {
+    const base = `${SITE_URL}/games/${game.slug}`;
+    const guides = (["install", "controls"] as const).filter(kind => guidePublished(game, kind));
+    return [
+      { url: base, changeFrequency: "weekly" as const, priority: 0.8, ...lastMod(game.updatedAt) },
+      ...reviewed.filter(item => item.scope.game === game.slug).map(item => ({
+        url: base + "/" + item.scope.topic, changeFrequency: "monthly" as const, priority: 0.6, ...lastMod(item.published),
+      })),
+      ...guides.map(kind => ({
+        url: `${base}/${kind}`, changeFrequency: "monthly" as const, priority: 0.6, ...lastMod(game.updatedAt),
+      })),
+    ];
+  });
 }
 
 /*

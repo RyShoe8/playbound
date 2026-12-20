@@ -13,6 +13,7 @@ import type { StoreAffiliateStamp } from "@/lib/access/storeUrls";
 export type { StoreAffiliateStamp };
 
 async function readAffiliateMap(): Promise<Record<string, StoreAffiliateStamp>> {
+  if (process.env.NODE_ENV === "development" && !process.env.MONGODB_URI) return {};
   await dbConnect();
   const docs = await StoreProvider.find()
     .select("slug affiliateId affiliateParam affiliateUrlTemplate affiliateDefault")

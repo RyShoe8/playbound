@@ -158,6 +158,23 @@ export default async function StandardsPage() {
         </p>
       </section>
 
+      <section id="catalog-evidence" className="mt-12 scroll-mt-24 rounded-2xl border border-border bg-card p-6">
+        <h2 className="text-2xl font-bold">How to read the catalog</h2>
+        <dl className="mt-4 space-y-4 text-sm leading-relaxed">
+          {[
+            ["Reviewed answers", "A second administrator reviews each submitted answer, source and limitation. Test results apply to the named build and platform. Community reports describe individual experiences. Editorial recommendations explain a trade-off. We hide answers when their review expires, within 90 days of observation."],
+            ["Observed activity", "We count at most one initial attempt and one completed session per consenting installation in a 30-day UTC window. We omit retries and suppress groups below 50 installations, including small outcome groups. Missing or conflicting outcomes remain unknown. Volunteers and completed sessions may differ from the wider player population."],
+            ["Source checks", "An automated check looks for a release or download at the listed source. The date applies to that check only. It cannot confirm installation or gameplay on your device."],
+            ["Launcher settings", "Save folders and compatibility options come from the configuration for that game or edition. They describe what the launcher looks for or applies. A folder listing alone cannot confirm that saves transfer between versions."],
+            ["Edition comparisons", "We show differences between active public editions. A platform marked as coming from the game listing is inherited. A missing detail means we lack a specific catalog entry."],
+            ["Mod requirements", "Check the named game, edition and version before installing. Hardware figures for a mod are minimum requirements to meet alongside the game’s own requirements."],
+          ].map(([term, explanation]) => <div key={term}>
+            <dt className="font-semibold">{term}</dt>
+            <dd className="mt-1 text-muted-foreground">{explanation}</dd>
+          </div>)}
+        </dl>
+      </section>
+
       <section className="mt-12">
         <h2 className="text-2xl font-bold">Questions</h2>
         <div className="mt-4 divide-y divide-border rounded-xl border border-border bg-card">

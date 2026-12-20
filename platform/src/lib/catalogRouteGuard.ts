@@ -7,6 +7,11 @@ export function catalogDocumentPath(pathname: string): string | null {
     ? pathname.replace(/\/$/, "") : null;
 }
 
+export function topicDocumentPath(pathname: string) {
+  return /^\/games\/[a-z0-9][a-z0-9_-]{0,149}\/(editions|saves|requirements|mods|fixes)\/?$/.test(pathname)
+    ? pathname.replace(/\/$/, "") : null;
+}
+
 export function officialEditionBasePath(pathname: string): string | null {
   const match = /^\/games\/([a-z0-9][a-z0-9_-]{0,149})\/editions\/official\/?$/.exec(pathname);
   return match ? `/games/${match[1]}` : null;
@@ -57,10 +62,11 @@ export function createCatalogRouteGuard(fetcher: typeof fetch = fetch) {
     try { return await value; } finally { if (pending?.value === value) pending = undefined; }
   }
   return async (pathname: string, origin: string): Promise<boolean> => {
-    const path = catalogDocumentPath(pathname);
+    const topic = topicDocumentPath(pathname);
+    const path = topic ?? catalogDocumentPath(pathname);
     if (!path) return false;
     try {
-      if ((await inventory(origin)).has(path)) return false;
+      if (!topic && (await inventory(origin)).has(path)) return false;
       const response = await fetcher(`${origin}/api/catalog/routes?path=${encodeURIComponent(path)}`, {
         cache: "no-store", signal: AbortSignal.timeout(1500), redirect: "error",
       });

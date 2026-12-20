@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { listGames } from "@/lib/catalog";
 import { settleWithLimit } from "@/lib/settleWithLimit";
 import { hasServerProvider, listServersForGame } from "@/lib/servers/registry";
@@ -25,6 +26,8 @@ type GameServerSummary = {
  * so this is deliberately open and CORS-enabled.
  */
 export async function GET() {
+  // Resolve live populations at request time. The shared five-minute HTTP cache controls freshness.
+  await connection();
   const games = await listGames();
   await ensureCatalogIntegrations();
   const multiplayer = games.filter((g) => g.launchMethods.includes("server") || hasServerProvider(g.slug));

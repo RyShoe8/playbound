@@ -1,3 +1,5 @@
+import { adapterTypeLabel } from "@/lib/publicFacts/details";
+import { originalMultiplayer } from "@/lib/launcherEnhancements";
 import Link from "next/link";
 import { getGame, listGames } from "@/lib/catalog";
 import { notFound } from "next/navigation";
@@ -75,22 +77,6 @@ export async function generateMetadata({
   });
 }
 
-/** Plain-language name for an adapter type, for readers who don't know the jargon. */
-function adapterTypeLabel(type: string): string {
-  switch (type) {
-    case "managed-server":
-      return "dedicated server";
-    case "direct-ip":
-      return "direct connect";
-    case "virtual-lan":
-      return "LAN-only (bridged over Connect)";
-    case "playbound-native":
-      return "PlayBound-built multiplayer";
-    default:
-      return "the game's own service";
-  }
-}
-
 export default async function PlayWithFriendsPage({
   params,
 }: {
@@ -107,6 +93,7 @@ export default async function PlayWithFriendsPage({
    */
   if (!game || !(slug in MULTIPLAYER_ADAPTERS)) notFound();
 
+  const original = originalMultiplayer(slug);
   const adapter = getMultiplayerAdapter(slug);
   const managed = isPlayBoundManagedMultiplayer(slug);
   const modes = hostModeOptions(slug);
@@ -216,7 +203,11 @@ export default async function PlayWithFriendsPage({
             isAccessibleForFree: true,
           },
           faqSchema(faq),
-          howToSchema(game, howToSteps),
+          howToSchema(game, howToSteps, {
+            path: `/play-with-friends/${game.slug}`,
+            name: `How to play ${game.title} with friends`,
+            description: leadAnswer,
+          }),
           breadcrumbSchema([
             { name: "Home", path: "/" },
             { name: game.title, path: `/games/${game.slug}` },
@@ -286,6 +277,10 @@ export default async function PlayWithFriendsPage({
         <div className="mt-4 overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-left text-sm">
             <tbody className="divide-y divide-border">
+              {original && <tr>
+                <th scope="row" className="px-4 py-3 font-semibold">Original multiplayer</th>
+                <td className="px-4 py-3 text-muted-foreground">{{ local: "Local play on one device", lan: "Local network (LAN)", online: "Online play" }[original]}</td>
+              </tr>}
               <tr>
                 <th scope="row" className="px-4 py-3 font-semibold whitespace-nowrap">
                   Max players
@@ -330,7 +325,7 @@ export default async function PlayWithFriendsPage({
         <h2 className="text-2xl font-bold">Step by step</h2>
         <ol className="mt-4 space-y-3">
           {howToSteps.map((step, i) => (
-            <li key={i} className="flex gap-3 rounded-xl border border-border bg-card p-4">
+            <li id={`step-${i + 1}`} key={i} className="flex gap-3 rounded-xl border border-border bg-card p-4">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                 {i + 1}
               </span>

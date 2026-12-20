@@ -37,12 +37,11 @@ export async function GameInstallContent({ game }: { game: Game }) {
     <div className="space-y-10">
       <div>
         <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-          How to install {game.title} for free
+          How to install {game.title}
         </h2>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-          {game.title} is a free {game.genres[0]?.toLowerCase()} game released under{" "}
-          {game.license}. It runs on {game.platforms.join(", ")}, needs about{" "}
-          {sizeLabel(game.sizeMB)} of disk space, and requires no account, payment or trial.{" "}
+          {game.title} is listed for {game.platforms.join(", ")}.{" "}
+          {game.sizeMB > 0 && `The listed download size is ${sizeLabel(game.sizeMB)}. `}
           {oneClick
             ? "On a computer, the fastest route is the PlayBound Launcher. On a phone or tablet, use the official store or site instead."
             : `Download it from the official site at ${game.website}.`}

@@ -1,3 +1,5 @@
+import { guideInventory } from "@/lib/publicFacts/store";
+import { guideHref } from "@/lib/publicFacts/guides";
 import { listGames, collections } from "@/lib/catalog";
 import { cacheLife, cacheTag } from "next/cache";
 import { gameAccessTiers, tierFor } from "@/lib/access/tiers";
@@ -21,6 +23,7 @@ async function buildCatalogJson() {
 
   const [games, tiers] = await Promise.all([listGames(), gameAccessTiers()]);
 
+  const guides = await guideInventory(games);
   return {
       source: `PlayBound (${SITE_URL})`,
       documentation: `${SITE_URL}/llms.txt`,
@@ -42,7 +45,10 @@ async function buildCatalogJson() {
         tagline: game.tagline,
         url: `${SITE_URL}/games/${game.slug}`,
         markdown: `${SITE_URL}/games/${game.slug}.md`,
-        installGuide: `${SITE_URL}/games/${game.slug}/install`,
+        installGuide: SITE_URL + guideHref(game, "install"),
+        reviewedGuides: guides.filter(item => item.scope.game === game.slug).map(item => ({
+          topic: item.scope.topic, url: SITE_URL + "/games/" + game.slug + "/" + item.scope.topic, reviewed: item.published,
+        })),
         genres: game.genres,
         tags: game.tags,
         license: game.license,

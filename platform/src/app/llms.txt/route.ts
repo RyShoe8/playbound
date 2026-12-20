@@ -157,6 +157,7 @@ async function buildLlmsTxt(): Promise<string> {
   lines.push(
     `- Live multiplayer server counts across every catalog title: ${SITE_URL}/api/public/servers`
   );
+  lines.push(`- How to interpret catalog evidence: ${SITE_URL}/standards#catalog-evidence`);
   lines.push(`- Full catalog as JSON: ${SITE_URL}/api/public/catalog`);
   lines.push(`- Per-game markdown: ${SITE_URL}/games/{slug}.md`);
   lines.push("");

@@ -29,8 +29,15 @@ export const catalogRouteInventory = () => instanceMemo("catalog-route-inventory
 }, ["catalog-route-inventory-v1"], { revalidate: 300, tags: ["catalog", "mods"] })());
 
 export async function catalogRouteExists(path: string): Promise<boolean> {
+  const [, kind, slug, topic] = path.split("/");
+  if (topic) {
+    const [{ getGame }, { reviewedGuide }] = await Promise.all([import("@/lib/catalog"), import("@/lib/publicFacts/store")]);
+    if (!process.env.MONGODB_URI && process.env.NODE_ENV === "production") throw new Error("No database");
+    if (process.env.MONGODB_URI) await dbConnect();
+    const game = await getGame(slug);
+    return Boolean(game && game.slug === slug && await reviewedGuide(game, topic));
+  }
   await dbConnect();
-  const [, kind, slug] = path.split("/");
   if (kind === "games") {
     return Boolean(await CatalogGame.exists({ $and: [mongoVisibleFilter(), { $or: [{ slug }, { previousSlugs: slug }] }] }));
   }

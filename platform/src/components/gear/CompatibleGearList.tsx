@@ -4,6 +4,7 @@ import Gear from "@/lib/models/Gear";
 import { GearCard } from "./GearCard";
 
 export async function CompatibleGearList({ gameSlug, gameTitle }: { gameSlug: string; gameTitle: string }) {
+  if (process.env.NODE_ENV === "development" && !process.env.MONGODB_URI) return null;
   await dbConnect();
   
   // Find all recommendations for this game

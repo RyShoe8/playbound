@@ -24,7 +24,18 @@ type EditionProps = {
   editionType?: string;
 };
 
+type CatalogInteraction = {
+  gameSlug: string;
+  surface: "game" | "edition" | "mod";
+  entitySlug?: string;
+  section: string;
+  cohort: string;
+  assignmentVersion: string;
+};
+
 export type TelemetryEventMap = {
+  catalog_detail_selected: CatalogInteraction & Extra;
+  catalog_detail_viewed: CatalogInteraction & Extra;
   page_view: { path?: string; title?: string } & Extra;
   signup: { method?: string } & Extra;
   login: { method?: string } & Extra;

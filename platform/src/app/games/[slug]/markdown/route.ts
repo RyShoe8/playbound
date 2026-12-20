@@ -1,3 +1,12 @@
+import { hardwareFacts, multiplayerFacts, releaseSummary } from "@/lib/publicFacts/details";
+import { documentedSchemes, CONTROL_SCHEME_LABELS } from "@/lib/controls/types";
+import { answersEnabled, answersFor } from "@/lib/publicFacts/store";
+import { topics, kinds } from "@/lib/publicFacts/evidence";
+import { guideHref, guidePublished } from "@/lib/publicFacts/guides";
+import { gameAccessTiers } from "@/lib/access/tiers";
+import { listPublicEditionsForGame } from "@/lib/editions";
+import { comparison, factsEnabled, technicalFacts } from "@/lib/publicFacts";
+import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { getGame } from "@/lib/catalog";
 import { getDeveloper } from "@/lib/developers";
 import { modsForGame } from "@/lib/mods";
@@ -31,10 +40,12 @@ export async function GET(
     });
   }
 
-  const developer = await getDeveloper(game.developerSlug);
-  const mods = await modsForGame(game.slug);
-  const issue = await issueForGame(game.slug);
-  const cmps = await availableComparisonsFeaturing(game.slug);
+  const enabled = factsEnabled(game.slug);
+  const [developer, mods, issue, cmps, tiers, editions] = await Promise.all([
+    getDeveloper(game.developerSlug), modsForGame(game.slug), issueForGame(game.slug),
+    availableComparisonsFeaturing(game.slug), gameAccessTiers(),
+    enabled || answersEnabled(game.slug) ? listPublicEditionsForGame(game) : [],
+  ]);
   const alts = alternativePages.filter((p) =>
     p.picks.some((pick) => pick.slug === game.slug)
   );
@@ -50,7 +61,10 @@ export async function GET(
 
   out.push("## Facts");
   out.push("");
-  out.push(`- Price: Free (${game.license})`);
+  out.push(`- License: ${game.license}`);
+  const tier = tiers[game.slug];
+  if (tier?.tier === "FREE") out.push("- Access: Free");
+  if (tier?.tier === "VALUE") out.push("- Access: Requires ownership or purchase. Check the game page for options.");
   out.push(`- Genres: ${game.genres.join(", ")}`);
   out.push(`- Released: ${game.releaseYear}`);
   out.push(`- Download size: ${sizeLabel(game.sizeMB)}`);
@@ -60,6 +74,62 @@ export async function GET(
   out.push(`- Official site: ${game.website}`);
   if (game.githubRepo) out.push(`- Source code: https://github.com/${game.githubRepo}`);
   out.push("");
+
+  if (answersEnabled(game.slug)) {
+    for (const item of await answersFor({ game, editions })) {
+      out.push("## " + topics[item.scope.topic], "", item.answer, "", item.limitations, "",
+        ...item.details.map(step => "- " + step),
+        [kinds[item.kind], item.scope.platform, item.version, item.observed].filter(Boolean).join(" · "),
+        "Source: " + item.source, "Reviewed by PlayBound " + item.published.slice(0,10), "");
+      if (item.archive) out.push(item.archive.name + " SHA-256 " + item.archive.sha256);
+      if (item.restore) out.push("Excluded: " + item.restore.excluded, "Restore result: " + item.restore.result);
+      if (item.recommendedEdition) out.push("Recommended edition: " + item.recommendedEdition, item.audience ?? "");
+      const { history, cadence } = releaseSummary(item);
+      for (const change of history) out.push("- " + [change.date,change.version,change.source].join(" · "));
+      if (cadence) out.push(cadence);
+      if (item.guide) out.push(`Guide: ${SITE_URL}/games/${game.slug}/${item.scope.topic}`, "");
+    }
+  }
+  if (enabled) {
+    const hardware = hardwareFacts({game});
+    if (hardware.length) out.push("## Hardware requirements and sources", "", ...hardware.map(([k,v]) => "- " + k + ": " + v), "");
+    const online = multiplayerFacts({game});
+    if (online) out.push(online, "");
+    const layouts = documentedSchemes(game.controls).filter(s => s.supported && s.bindings?.length);
+    if (layouts.length) {
+      out.push("## Controls", "");
+      for (const layout of layouts) {
+        out.push("- " + [CONTROL_SCHEME_LABELS[layout.scheme], layout.layout, layout.bindings.length + " bindings",
+          layout.verified && "Verified", layout.notes].filter(Boolean).join(" · "));
+      }
+      out.push("See the layouts at " + SITE_URL + guideHref(game, "controls"), "");
+    }
+    const matrix = comparison(game, editions);
+    if (matrix) {
+      out.push("## Edition differences", "");
+      matrix.choices.forEach((choice, index) => {
+        out.push(`### ${choice.name}`, "", `Source: ${SITE_URL}${choice.href}`);
+        for (const row of matrix.rows) out.push(`- ${row.label}: ${row.values[index]}`);
+        out.push("");
+      });
+    }
+    const { saves, setup } = technicalFacts(game);
+    if (saves.length) {
+      out.push("## Save locations and selection", "");
+      for (const save of saves) {
+        out.push(`- ${save.system}: ${save.selection ?? save.paths.join(" or ")}${save.filtered ? " (selected files only)" : ""}`);
+        if (save.included) out.push("  - Included patterns: " + save.included.join(", "));
+      }
+      out.push("", "Folder locations do not establish save compatibility between versions.", "");
+    }
+    if (setup.length) {
+      out.push("## Launcher configuration", "", ...setup.map(s => `- ${s.system}: ${s.detail}`), "");
+    }
+    if (Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug)) {
+      out.push(`Play with friends: ${SITE_URL}/play-with-friends/${game.slug}`, "");
+    }
+    out.push(`Evidence and limitations: ${SITE_URL}/standards#catalog-evidence`, "");
+  }
 
   if (game.qualityBar) {
     out.push("## PlayBound Bar assessment");
@@ -150,7 +220,8 @@ export async function GET(
     });
     out.push("");
   }
-  out.push(`Full install guide: ${SITE_URL}/games/${game.slug}/install`);
+  out.push(`Full install guide: ${SITE_URL}${guideHref(game, "install")}`);
+  if (guidePublished(game, "controls")) out.push(`Controls: ${SITE_URL}${guideHref(game, "controls")}`);
   out.push("");
 
   if (game.faq?.length) {
@@ -203,7 +274,7 @@ export async function GET(
     headers: {
       "content-type": "text/markdown; charset=utf-8",
       "link": `<${SITE_URL}/games/${game.slug}>; rel="canonical"`,
-      "cache-control": "public, max-age=3600, s-maxage=3600",
+      "cache-control": enabled || answersEnabled(game.slug) ? "no-store" : "public, max-age=3600, s-maxage=3600",
     },
   });
 }

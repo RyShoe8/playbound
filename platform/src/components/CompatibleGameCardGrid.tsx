@@ -8,6 +8,7 @@ import { GameCard } from "@/components/GameCard";
 import {
   CompatibleGamesFade,
   useFilteredGames,
+  useHydratedDevice,
 } from "@/components/compatibility/useFilteredGames";
 import { cn } from "@/lib/utils";
 import { useProgressiveList } from "@/hooks/useProgressiveList";
@@ -62,6 +63,8 @@ export function CompatibleGameCardGrid({
   );
 }
 
+// The device provider can switch OS before this streamed boundary hydrates.
+// Preserve the server ranking for its first render, then apply the local preference.
 export function CompatibleMoreLikeThis({
   games,
   playingNowBySlug = {},
@@ -69,7 +72,9 @@ export function CompatibleMoreLikeThis({
   games: CardGame[];
   playingNowBySlug?: Record<string, number>;
 }) {
-  const ordered = useFilteredGames(games, { soft: true, limit: 6, ratio: 0.9 });
+  const hydrated = useHydratedDevice();
+  const filtered = useFilteredGames(games, { soft: true, limit: 6, ratio: 0.9 });
+  const ordered = hydrated ? filtered : games.slice(0, 6);
   if (!ordered.length) return null;
   return (
     <CompatibleGamesFade animKey={ordered.map((g) => g.slug).join(",")}>

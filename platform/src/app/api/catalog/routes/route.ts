@@ -1,10 +1,10 @@
 import { catalogRouteExists, catalogRouteInventory, catalogOfficialRedirect } from "@/lib/catalogRoutes.server";
-import { catalogDocumentPath, officialEditionBasePath } from "@/lib/catalogRouteGuard";
+import { topicDocumentPath, catalogDocumentPath, officialEditionBasePath } from "@/lib/catalogRouteGuard";
 
 export async function GET(request: Request) {
   const path = new URL(request.url).searchParams.get("path");
   const official = path !== null && officialEditionBasePath(path);
-  if (path !== null && catalogDocumentPath(path) !== path && `${official}/editions/official` !== path) {
+  if (path !== null && topicDocumentPath(path) !== path && catalogDocumentPath(path) !== path && `${official}/editions/official` !== path) {
     return Response.json({ error: "Invalid catalog path" }, { status: 400 });
   }
   try {

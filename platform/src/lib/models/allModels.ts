@@ -16,6 +16,8 @@ import '@/lib/models/BugReport';
 import '@/lib/models/CapacityReservation';
 import '@/lib/models/CatalogCollection';
 import '@/lib/models/CatalogGame';
+import '@/lib/models/CatalogEvidence';
+import '@/lib/models/ReleaseObservation';
 import '@/lib/models/CatalogMod';
 import '@/lib/models/CommunityHostingConfig';
 import '@/lib/models/CommunityHostingLease';

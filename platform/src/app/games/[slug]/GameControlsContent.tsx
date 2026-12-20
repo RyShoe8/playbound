@@ -7,7 +7,7 @@ import { ControlSupportBadge } from "@/components/ControlSupportBadge";
 
 export async function GameControlsContent({ game }: { game: Game }) {
   const hasNativeSupport = documentedSchemes(game.controls).some(
-    (s) => s.scheme === "controller" && s.supported && !/PlayBound Controls/i.test(s.sourceLabel || "")
+    (s) => s.scheme === "controller" && s.supported && (!s.layout || s.layout === "Default layout") && !/PlayBound Controls/i.test(s.sourceLabel || "")
   );
   const supportLevel = await classifyControlSupport(game.slug, "official", hasNativeSupport);
   const guideMode = game.controls?.guideMode;
@@ -49,7 +49,7 @@ export async function GameControlsContent({ game }: { game: Game }) {
       <div className="space-y-1"><h3 className="text-lg font-semibold">{CONTROL_SCHEME_LABELS[block.scheme]}</h3><p className="text-sm text-muted-foreground">{block.supported ? (block.layout || CONTROL_SCHEME_BLURBS[block.scheme]) : `${game.title} does not support this input method.`}</p></div>
       {block.notes ? <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm">{block.notes}</p> : null}
       {groupBindings(block.bindings).map(({ group, bindings }) => <div key={group} className="overflow-x-auto"><table className="w-full border-collapse text-sm"><caption className="pb-2 text-left font-semibold">{group} — {CONTROL_SCHEME_LABELS[block.scheme]}</caption><thead><tr className="border-b border-border text-left"><th scope="col" className="py-2 pr-4 font-semibold">Action</th><th scope="col" className="py-2 font-semibold">{block.layout === "Suggested layout" ? "Suggested input" : block.layout === "Launcher configuration" ? "Launcher input" : "Default input"}</th></tr></thead><tbody>{bindings.map((binding) => <tr key={`${binding.action}-${binding.input}`} className="border-b border-border/50"><th scope="row" className="py-2 pr-4 text-left font-normal">{binding.action}{binding.note ? <span className="block text-xs text-muted-foreground">{binding.note}</span> : null}</th><td className="py-2"><kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs">{binding.input}</kbd></td></tr>)}</tbody></table></div>)}
-      {block.sourceUrl ? <p className="text-xs text-muted-foreground">Source: <a href={block.sourceUrl} rel="nofollow noopener noreferrer" target="_blank" className="underline">{block.sourceLabel || "official documentation"}</a>{block.verified ? " · verified against the game by PlayBound" : null}</p> : block.verified ? <p className="text-xs text-muted-foreground">Verified against the game by PlayBound.</p> : null}
+      {block.sourceUrl ? <p className="text-xs text-muted-foreground">Source: <a href={block.sourceUrl} rel="nofollow noopener noreferrer" target="_blank" className="underline">{block.sourceLabel || "Control reference"}</a>{block.verified ? " · verified against the game by PlayBound" : null}</p> : block.verified ? <p className="text-xs text-muted-foreground">Verified against the game by PlayBound.</p> : null}
     </section> })),
     ]} />
   </div>;
