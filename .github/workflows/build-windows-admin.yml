@@ -1,0 +1,47 @@
+name: Build unsigned Windows launcher
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-launcher-admin
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            platform/package-lock.json
+            launcher/package-lock.json
+      - run: npm ci
+        working-directory: platform
+      - run: npm ci
+        working-directory: launcher
+      - name: Build and test the unsigned installer
+        working-directory: launcher
+        run: npm run dist:dev
+      - name: Check the admin manifest
+        working-directory: launcher
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if (!(Test-Path "dist/PlayBound-Setup-$version.exe")) { throw "Installer missing" }
+          if (!(Select-String -Path dist/admin.yml -SimpleMatch "version: $version" -Quiet)) { throw "Wrong admin version" }
+          if (Test-Path dist/latest.yml) { throw "Unexpected public manifest" }
+      - name: Upload and verify Windows admin release
+        working-directory: platform
+        run: npm run upload:launcher
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN || vars.BLOB_READ_WRITE_TOKEN }}
