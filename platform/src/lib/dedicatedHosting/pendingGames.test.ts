@@ -6,7 +6,7 @@ import type { HostingTier } from "./tier";
 describe("planned Dedicated games", () => {
   it("shows all blocked games with a requirement and excludes Witchbrook", () => {
     expect(PENDING_DEDICATED_GAMES.map((game) => game.gameSlug)).toEqual([
-      "arma-3", "project-reality-bf2", "star-wars-jedi-knight-jedi-academy", "monster-hunter-frontier", "s-t-a-l-k-e-r-call-of-pripyat", "s-t-a-l-k-e-r-shadow-of-chernobyl", "renegade-x",
+      "project-reality-bf2", "star-wars-jedi-knight-jedi-academy", "monster-hunter-frontier", "s-t-a-l-k-e-r-call-of-pripyat", "s-t-a-l-k-e-r-shadow-of-chernobyl",
       "risk-of-rain-2", "starbound", "stardew-valley",
     ]);
     expect(PENDING_DEDICATED_GAMES.every((game) => game.requirement.length > 30)).toBe(true);
@@ -44,4 +44,11 @@ it("only advertises distinct server profiles accepting new rentals", () => {
     expect.objectContaining({gameSlug:"morrowind", hasBase:false, editions:["tes3mp"]}),
     expect.objectContaining({gameSlug:"openra", hasBase:true, editions:[]}),
   ]));
+});
+
+it("shows only the online RVGL edition even in a fallback catalog", () => {
+  const tier = { games: [{profileKey:"re-volt-rvgl:base"}, {profileKey:"re-volt-rvgl:rvgl-online"}] } as HostingTier;
+  expect(publicGames(tier)).toEqual([expect.objectContaining({
+    gameSlug:"re-volt-rvgl", hasBase:false, editions:["rvgl-online"],
+  })]);
 });

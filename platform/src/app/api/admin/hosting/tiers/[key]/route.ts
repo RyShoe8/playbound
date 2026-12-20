@@ -5,6 +5,9 @@ import dbConnect from "@/lib/db";
 import { requireAdminSession, requireAdminViewSession } from "@/lib/requireAdmin";
 import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
 import { getTier, preservedPackagePrices, saveTier, slotCapEnforced, HOSTING_TIER_KEYS, retainLowerTierSelections, type HostingTierKey } from "@/lib/dedicatedHosting/tier";
+import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
+import { rentalProfileAllowed } from "@/lib/dedicatedHosting/pendingGames";
+import { packageLineup } from "@/lib/dedicatedHosting/packageLineup";
 import { HOSTING_TIER_TAG } from "@/lib/dedicatedHosting/publicTier";
 import { HOSTING_INVENTORY_TAG } from "@/lib/dedicatedHosting/inventory";
 import { getEffectiveEnvelope } from "@/lib/communityHosting/reconcile";
@@ -80,7 +83,9 @@ export async function GET(_req: Request, ctx: Ctx) {
   const rc = tier.resourceClass;
   const unitRam = rc.memoryMbPerUnit * 1024 * 1024;
   // Hostable games with no stored row yet are listed too, so admin can pick them.
-  const [editionRefs, catalogRefs, health] = await Promise.all([loadHostableEditionRefs(), loadHostableCatalogRefs(), fetchGameHostHealth()]);
+  const [editionRefs, catalogRefs, health, lineup] = await Promise.all([
+    loadHostableEditionRefs(), loadHostableCatalogRefs(), fetchGameHostHealth(), packageLineup(tier, true),
+  ]);
   const readySlugs = new Set(health.configured ? Object.entries(health.health.gameStatus || {})
     .filter(([, status]) => status.ready).map(([slug]) => slug) : []);
   const eligible = readyPublishedHostableCatalog(catalogRefs, editionRefs, profiles, readySlugs);
@@ -89,11 +94,15 @@ export async function GET(_req: Request, ctx: Ctx) {
     ...eligible.editions.map((edition) => `${edition.gameSlug}:${edition.slug}`),
   ]);
   const stubs = hostableProfileStubs(profiles, eligible.editions, eligible.games.map((game) => game.slug));
+  // Already enrolled rows retain their measurements even when missing from
+  // the publication picker. This does not authorize a new enrollment.
+  const enrolled = new Set(tier.games.map(g => g.profileKey));
   const allProfiles = [
-    ...profiles.filter((p) => eligibleKeys.has(p.key)).map((p) => ({ ...p, stored: true })),
+    ...profiles.filter((p) => eligibleKeys.has(p.key) || enrolled.has(p.key)).map((p) => ({ ...p, stored: true })),
     ...stubs.map((s) => ({ ...s, stored: false, envelope: undefined, sampleCount: 0, verification: "testing", queryVerified: false, joinVerified: false, lastVerifiedAt: null })),
   ];
   const titleBySlug = new Map(eligible.games.map((game) => [game.slug, game.title]));
+  for (const game of lineup) titleBySlug.set(game.gameSlug, game.title);
   const editionNameByKey = new Map(eligible.editions.map((edition) => [`${edition.gameSlug}:${edition.slug}`, edition.name || edition.slug]));
   const profileInfo = allProfiles.map((p) => {
     const env = getEffectiveEnvelope(p.envelope, p.gameSlug, p.sampleCount);
@@ -103,6 +112,7 @@ export async function GET(_req: Request, ctx: Ctx) {
     return {
       key: p.key,
       stored: p.stored,
+      eligible: eligibleKeys.has(p.key),
       gameSlug: p.gameSlug,
       title: titleBySlug.get(p.gameSlug) || p.gameSlug,
       editionName: p.editionSlug ? editionNameByKey.get(`${p.gameSlug}:${p.editionSlug}`) || p.editionSlug : null,
@@ -113,7 +123,7 @@ export async function GET(_req: Request, ctx: Ctx) {
       joinVerified: Boolean(p.joinVerified),
       measuredThroughPlayers: p.envelope?.measuredThroughPlayers || 0,
       lastVerifiedAt: p.lastVerifiedAt || null,
-      capEnforced: slotCapEnforced(p.recipeSlug || p.gameSlug),
+      capEnforced: slotCapEnforced(profileRecipeSlug(p)),
       samples: p.sampleCount || 0,
       idleTest,
       cpuCores: env.cpuCores,
@@ -124,7 +134,7 @@ export async function GET(_req: Request, ctx: Ctx) {
       fit: (p.sampleCount || 0) < 3 || !p.envelope?.cpuCores || !p.envelope?.ramBytes ? "unknown" : worst <= 0.8 ? "safe" : worst <= 1 ? "warning" : "exceeds",
     };
   });
-  return NextResponse.json({ tier, profiles: profileInfo });
+  return NextResponse.json({ tier, profiles: profileInfo, lineup });
 }
 
 export async function PUT(req: Request, ctx: Ctx) {
@@ -163,7 +173,7 @@ export async function PUT(req: Request, ctx: Ctx) {
     const eligible = readyPublishedHostableCatalog(catalogRefs, editionRefs, stored, ready);
     const keys = new Set([...eligible.games.map((game) => `${game.slug}:base`),
       ...eligible.editions.map((edition) => `${edition.gameSlug}:${edition.slug}`)]);
-    const ineligible = newSelections.find((game) => !keys.has(game.profileKey));
+    const ineligible = newSelections.find((game) => !keys.has(game.profileKey) || !rentalProfileAllowed(game.profileKey));
     if (ineligible) return NextResponse.json({ error: `${ineligible.profileKey} must be published and VPS-ready before subscription enrollment` }, { status: 409 });
   }
   const inheritedGames = await retainLowerTierSelections(key as HostingTierKey, { ...previous, ...parsed.data, packages });

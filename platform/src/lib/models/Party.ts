@@ -20,6 +20,8 @@ import {
 
 const PartyPublicServerSchema = new Schema(
   {
+    orbitMachine: String,
+    accessId: String,
     id: { type: String, default: null },
     name: { type: String, default: null },
     host: { type: String, default: null },
@@ -415,7 +417,7 @@ PartySchema.index(
 // Event-linked parties (4K).
 PartySchema.index(
   { eventId: 1, status: 1 },
-  { partialFilterExpression: { eventId: { $ne: null } } }
+  { partialFilterExpression: { eventId: { $type: "objectId" } } }
 );
 
 // Party history: ended parties ordered newest first.
@@ -466,6 +468,8 @@ export type PartyDoc = {
     protocol?: "udp" | "tcp" | "both";
   } | null;
   publicServer?: {
+    orbitMachine?: string;
+    accessId?: string;
     id?: string | null;
     name?: string | null;
     host?: string | null;

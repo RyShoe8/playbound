@@ -20,9 +20,19 @@ function createHostingFixture(root) {
   }
   let saved = '{"day":1}', etag = 'original';
   const history = [];
-  let upload = null;
+  let upload = null, machineGame = null;
   return (_event,input) => {
     const method = input.method || 'GET', route = input.path;
+    if (process.env.PLAYBOUND_SMOKE_MACHINES === '1') {
+      if(route==='/api/hosting/software' && input.body.op==='status')return {state:'available'};
+      if(route==='/api/hosting/me')return {softwareSandbox:true,machinePilot:true,subscription:{status:'active',slotCapacity:12,allocatedSlots:0,runningServers:0,regionLabel:'Dallas'},servers:[],games:[{profileKey:'a:base',gameSlug:'openarena',gameTitle:'OpenArena',sizes:[2,3,4,5]}]};
+      if(route==='/api/hosting/self-hosted'){
+        if(input.body.op==='list')return {limit:3,machines:[{id:'test',name:'Workshop',pairedAt:'2026-01-01',cloud:'ubuntu',joinAddress:'192.0.2.1',lastSeen:new Date().toISOString(),capabilities:{system:'ubuntu',availableMB:4096,cores:4,idleCores:2.4,free:32212254720,games:['openarena','teeworlds','luanti'],rooms:2,settingsV1:true,rosterV1:true}}]};
+        if(input.body.op==='enqueue'){machineGame=input.body.action.game;return {state:'queued'};}
+        if(input.body.op==='result' && machineGame==='luanti')return {state:'done',output:{online:false,worldReady:true,backup:true,port:30000,limit:8,map:null,players:null}};
+        if(input.body.op==='result')return {state:'done',output:{online:true,players:3,map:'oa_dm3',port:27960,limit:8,rssMB:245,cpuCores:0.13,roster:[{id:'a'.repeat(32),name:'Fixture Player'}]}};
+      }
+    }
     if (method !== 'GET') fs.appendFileSync(path.join(root,'hosting-writes.jsonl'),JSON.stringify(input)+'\n');
     if (process.env.PLAYBOUND_SMOKE_HOSTING === 'private') {
       if (route === '/api/hosting/me') return {subscription:{status:'active',slotCapacity:12,regionLabel:'US Central'},servers:[server],shared:[],games:[

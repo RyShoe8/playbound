@@ -23,9 +23,10 @@ import { listManagedHostRooms, requestManagedHostRoom, stopManagedHostRoom } fro
 import { allocateSlots, releaseSlots, RUNNABLE_STATUSES } from "./entitlement";
 import { authorizeServer, recordActivity } from "./access";
 import { applyLiveState } from "./liveControl";
+import { validPark } from "./park";
 import { allowedSlotSizes, getTier, OPENRA_HOSTED_EDITIONS, slotCapEnforced, tierGame, type HostingTier } from "./tier";
 import { getHostableGame } from "@/lib/gameHost/catalog";
-import { isPendingDedicatedProfile } from "./pendingGames";
+import { isPendingDedicatedProfile, rentalProfileAllowed } from "./pendingGames";
 import { customerRuntimeAllocation } from "./runtimeAllocation";
 
 export type Fail = { error: string; status: 400 | 403 | 404 | 409 | 503 };
@@ -79,10 +80,12 @@ export async function sharedServers(userId: string) {
 export async function offeredGames(tier: HostingTier, regionKey: string, purchasedSlots: number) {
   const openraEditions = await Edition.find({ gameSlug: "openra", slug: { $in: [...OPENRA_HOSTED_EDITIONS] }, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } })
     .select("gameSlug slug name").lean();
+  const visibleEditions = new Set(openraEditions.map(e => "openra:" + e.slug));
   const games = [...tier.games, ...openraEditions.map((edition) => tierGame(tier, `openra:${edition.slug}`))
     .filter((game): game is NonNullable<typeof game> => Boolean(game))]
+    .filter(g => !g.profileKey.startsWith("openra:") || g.profileKey === "openra:base" || visibleEditions.has(g.profileKey))
     .filter((game, index, all) => all.findIndex((other) => other.profileKey === game.profileKey) === index)
-    .filter((g) => g.profileKey !== "re-volt-rvgl:base" && g.enabled && g.newServerCreationEnabled && !isPendingDedicatedProfile(g.profileKey) && (!g.supportedRegions.length || g.supportedRegions.includes(regionKey)));
+    .filter((g) => g.enabled && g.newServerCreationEnabled && rentalProfileAllowed(g.profileKey) && (!g.supportedRegions.length || g.supportedRegions.includes(regionKey)));
   const profiles = await CommunityServerProfile.find({ key: { $in: games.map((g) => g.profileKey) } })
     .select({ key: 1, gameSlug: 1, editionSlug: 1, recipeSlug: 1, blockedReason: 1, verification: 1 })
     .lean();
@@ -111,7 +114,7 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
 
 export async function createServer(
   userId: string,
-  input: { token?: unknown; profileKey: string; name: unknown; description?: unknown; visibility?: unknown; slots: number; settings?: Record<string, unknown> }
+  input: { park?: unknown; token?: unknown; profileKey: string; name: unknown; description?: unknown; visibility?: unknown; slots: number; settings?: Record<string, unknown> }
 ) {
   const sub = await currentSubscription(userId);
   if (!sub) return fail("You need a PlayBound Dedicated subscription to create servers.", 403);
@@ -147,7 +150,10 @@ export async function createServer(
   const _id = new Types.ObjectId();
   const sealedToken = sealToken(gameSlug,String(_id),input.token);
   if (requiresRentalToken(gameSlug) && !sealedToken) return fail(gameSlug === "valheim" ? "Use 8–32 letters, numbers, underscores or hyphens for your world password." : "Enter a valid private token for this game.");
+  const needsPark = game.profileKey === "rollercoaster-tycoon:openrct2";
+  if (needsPark && !validPark(input.park)) return fail("Choose a park or scenario up to 3 MiB.");
   const server = await CommunityServer.create({
+    ...(needsPark ? { startingPark: input.park } : {}),
     _id, ...(sealedToken ? {sealedToken} : {}),
     // Permanent identity: never derived from the editable name.
     slug: `${gameSlug}-${randomBytes(4).toString("hex")}`,
@@ -171,6 +177,7 @@ export async function createServer(
   });
   const created = server.toObject();
   delete created.sealedToken;
+  delete created.startingPark;
   return { server: created, status: 201 as const };
 }
 
@@ -306,8 +313,23 @@ export async function launchRoom(server: {
   }
   const profile = await CommunityServerProfile.findOne({ key: server.profileKey }).select({ recipeSlug: 1 }).lean();
   const recipeSlug = profileRecipeSlug({ gameSlug: server.gameSlug, editionSlug: server.editionSlug, recipeSlug: profile?.recipeSlug });
+  if ((server.gameSlug === "arma-3" || recipeSlug === "arma-3") &&
+      (recipeSlug !== "arma-3" || server.gameSlug !== "arma-3" || server.profileKey !== "arma-3:base" ||
+       server.mod || (server.editionSlug && !["base", "official"].includes(server.editionSlug)))) {
+    return { status: "failed" as const, error: "Only the base Arma 3 server is supported." };
+  }
   const privateGame = server.privateRuntime;
   const expectedRuntime = privateRuntimeFor(server.profileKey);
+  if ((server.gameSlug === "renegade-x" || recipeSlug === "renegade-x" || expectedRuntime === "renegade-x") &&
+      (recipeSlug !== "renegade-x" || server.gameSlug !== recipeSlug || privateGame !== recipeSlug ||
+       server.profileKey !== "renegade-x:base" || server.mod || server.allocatedSlots > 8 ||
+       (server.editionSlug && !["base", "official"].includes(server.editionSlug)))) {
+    return { status: "failed" as const, error: "Select the base Renegade X server with up to eight players." };
+  }
+  if (recipeSlug === "unfortunate-spacemen" && (privateGame !== recipeSlug || server.gameSlug !== recipeSlug || server.mod ||
+      (server.editionSlug && !["base","official"].includes(server.editionSlug)))) {
+    return {status:"failed" as const,error:"Select the base Unfortunate Spacemen server and save its own Steam token."};
+  }
   if (recipeSlug === "aneurism-iv" && privateGame !== recipeSlug) return {status:"failed" as const,error:"Private ANEURISM room identity required."};
   if (privateGame && (recipeSlug !== privateGame || expectedRuntime !== privateGame)) {
     return { status: "failed" as const, error: "Saved private runtime does not match this server profile." };
@@ -318,6 +340,7 @@ export async function launchRoom(server: {
   }
   // RVGL's host client owns the lobby limit. The isolated runtime accepts no
   // unverified settings; purchased slots still set its resource envelope.
+  if (recipeSlug === "renegade-x") settings.map = "CNC-Canyon";
   if (recipeSlug !== "re-volt-rvgl") settings.maxPlayers = server.allocatedSlots;
   let resourceLimits;
   try { resourceLimits = await customerRuntimeAllocation(server, recipeSlug); }
@@ -328,7 +351,12 @@ export async function launchRoom(server: {
     if (!record?.sealedToken) return {status:"failed" as const,error:"Save the private server token in My Servers before starting."};
     sealedToken = record.sealedToken;
   }
+  const startingPark = recipeSlug === "openrct2" ? (await CommunityServer.findOne({
+    _id: server._id, ownerType: "user", profileKey: "rollercoaster-tycoon:openrct2",
+  }).select("+startingPark").lean())?.startingPark : undefined;
+  if (recipeSlug === "openrct2" && !validPark(startingPark)) return {status:"failed" as const,error:"Missing starting park."};
   return requestManagedHostRoom({
+    ...(startingPark ? { startingPark } : {}),
     ...(sealedToken ? {sealedToken} : {}),
     communityServerId: String(server._id),
     gameSlug: recipeSlug,
@@ -339,6 +367,7 @@ export async function launchRoom(server: {
     customerOwned: true,
     // ANEURISM uses the Steam namespace supervisor with its own UID per room.
     ...(privateGame && expectedRuntime && expectedRuntime !== "aneurism-iv" ? { identityProfile: `${expectedRuntime}-unix-v1` as const } : {}),
+    ...(recipeSlug === "arma-3" || recipeSlug === "tf2-classified" || recipeSlug === "alien-swarm-reactive-drop" || recipeSlug === "ddnet" || recipeSlug === "openrct2" ? {identityProfile: `${recipeSlug}-unix-v1` as const} : {}),
     ...(recipeSlug === "openspades" ? { identityProfile: "openspades-unix-v1" as const } : {}),
     ...(recipeSlug === "unreal-tournament" ? { identityProfile: "unreal-tournament-unix-v1" as const } : {}),
     ...(recipeSlug === "fistful-of-frags" ? { identityProfile: "fistful-of-frags-unix-v1" as const } : {}),

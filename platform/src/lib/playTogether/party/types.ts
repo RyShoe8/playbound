@@ -28,6 +28,7 @@ export type PartyDoc = Document & {
 };
 
 export type PublicServerFields = {
+  accessId?: string;
   id?: string | null;
   name?: string | null;
   host?: string | null;

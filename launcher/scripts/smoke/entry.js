@@ -134,8 +134,16 @@ if (process.env.PLAYBOUND_SMOKE_SETUP_OS) {
   handlers['install-netbird'] = slowOk;
 }
 if (process.env.PLAYBOUND_HOSTING_PROMO) {
-  handlers['workspace-request'] = () => ({subscription:null, shared:[]});
+  let savedPlan;
+  handlers['workspace-request'] = (_event,input) => {
+    if(input.path==='/api/hosting/plan'){
+      if(input.method==='POST')savedPlan=input.body;
+      return {choice:savedPlan};
+    }
+    return {subscription:null, shared:[]};
+  };
   handlers['get-hosting-promo'] = () => ({
+    planner:{online:true,games:[{key:'a:base',title:'OpenArena',name:'Base game',slug:'openarena',edition:'',sample:{cores:1,ram:2,players:8,count:12,date:'2026-12-01'}}],plans:[{tier:'basic',region:'us-central',label:'Dallas',packages:[{slots:4,price:800},{slots:12,price:2100}],sizes:{'a:base':[2,3,4,5,6,7,8]}}]},
     gameCount:15, editionCount:1, available:true, region:'US Central', regionKey:'us-central',
     boost:{enabled:true,seats:4}, packages:[{slots:4,priceCents:800},{slots:12,priceCents:2100}],
     games:Array.from({length:15},(_,i)=>({slug:'game-'+i,title:'Game '+i,options:[{name:i===14?'Original':'Base game',min:i===14?10:2,max:10}]})),
@@ -216,6 +224,17 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
    return {owner:account.userId,saved:true};
  };
 }
+if(process.env.PLAYBOUND_SMOKE_MACHINES==="1"){
+ let signedIn=false;
+ handlers['hosting-orbit']=(_event,input)=>{
+  if(input.op==='inventory')return {available:true,entries:[]};
+  if(input.op==='select')return {ok:true};
+  if(input.op==='cloudLogin'){signedIn=true;return {account:"123456789012"}}
+  if(input.op==='cloudInfo')return {guided:true,regions:['us-east-1'],account:signedIn?'123456789012':undefined};
+  if(input.op==='cloudDiscover')return {account:"123456789012",hosts:[]};
+  return {error:"Unexpected simulated action"};
+ };
+}
 const handle = ipcMain.handle.bind(ipcMain);
 if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   handlers['get-hardware-defaults'] = () => ({ profiles: ['Balanced'] });
@@ -224,6 +243,6 @@ if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   handlers['set-graphics-enhancement'] = (_event, _slug, _edition, value) => ({ enabled: (enabled = value) });
 }
 ipcMain.handle = (name, listener) => handle(name, name === 'get-bootstrap-state'
-  ? async (...args) => ({ ...await listener(...args), catalog: process.env.PLAYBOUND_SMOKE_SHELF==="1"?handlers["get-catalog"]():[detail()], account, recent: [] })
+  ? async (...args) => ({ ...await listener(...args), ...(process.env.PLAYBOUND_PREVIEW_HOME==="1"?{localMachinePilot:true}:{}), catalog: process.env.PLAYBOUND_SMOKE_SHELF==="1"?handlers["get-catalog"]():[detail()], account, recent: [] })
   : handlers[name] || listener);
 require('../../bootstrap');

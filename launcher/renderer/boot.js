@@ -1061,7 +1061,9 @@ async function boot() {
     applyCompatibilitySetting(bootState.settings);
     applyDiscoverySetting(bootState.settings);
     applyAccountToSidebar(bootState.account);
-    if (bootState.context) {
+    if (bootState.localMachinePilot) {
+      await navigateTo('myServers');
+    } else if (bootState.context) {
       state.deepLinkCtx = bootState.context;
       if (bootState.context.action === "install" && bootState.context.slug) {
         if (bootState.context.editionSlug) {
@@ -1094,7 +1096,7 @@ async function boot() {
   void accountReady.then(() => onNotificationsAccountChanged());
 
   // Once, after PlayBound is installed: explain NetBird and controller support.
-  void maybeShowFirstRunSetup();
+  if (!bootState?.localMachinePilot) void maybeShowFirstRunSetup();
 
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
   idle(() => {

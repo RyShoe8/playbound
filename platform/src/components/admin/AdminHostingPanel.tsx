@@ -1,8 +1,13 @@
 "use client";
 
+import { NetworkPanel } from "./NetworkPanel";
+import {SelfHostedGrants} from "./SelfHostedGrants";
 import { useCallback, useEffect, useState } from "react";
+import type { PublicHostingGame } from "@/lib/dedicatedHosting/publicTier";
+import { serverChoiceCount } from "@/lib/dedicatedHosting/publicLineup";
+import {PlannerSizing} from "./PlannerSizing";
 import { HostingSupport } from "@/components/hosting/HostingSupport";
-import { PENDING_DEDICATED_GAMES, isPendingDedicatedProfile } from "@/lib/dedicatedHosting/pendingGames";
+import { PENDING_DEDICATED_GAMES, isPendingDedicatedProfile, rentalProfileAllowed } from "@/lib/dedicatedHosting/pendingGames";
 
 type TierGame = {
   profileKey: string;
@@ -34,6 +39,7 @@ type Tier = {
   games: TierGame[];
 };
 type ProfileInfo = {
+  eligible: boolean;
   key: string;
   title: string;
   editionName: string | null;
@@ -95,10 +101,24 @@ async function api(path: string, init?: RequestInit) {
 
 const input = "rounded border border-border bg-background px-2 py-1 text-sm";
 
-export function AdminHostingPanel() {
+export function AdminHostingPanel({privateTesting=false,canManage=false}:{privateTesting?:boolean;canManage?:boolean}={}) {
+  const [software,setSoftware]=useState(false);
+  return <div className="space-y-5">
+    <div role="group" aria-label="Hosting product" className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-1.5 sm:max-w-xl">
+      {["Arena","Forge & Orbit"].map((label,i)=><button type="button" key={label} aria-pressed={software===Boolean(i)} onClick={()=>setSoftware(Boolean(i))}
+        className="min-h-12 rounded-lg px-3 py-2 text-left hover:bg-secondary aria-pressed:bg-primary/15 aria-pressed:ring-1 aria-pressed:ring-primary">
+        <span className="block font-semibold">{label}</span><span className="text-sm text-muted-foreground">{i?"Machine licenses":"Hosted slots"}</span>
+      </button>)}
+    </div>
+    <div hidden={software}><ArenaAdmin canManage={canManage} /></div>
+    {software && <SelfHostedGrants privateTesting={privateTesting} />}
+  </div>;
+}
+
+function ArenaAdmin({canManage}:{canManage:boolean}) {
   const [tab, setTab] = useState<Tab>("Plan");
   const [tier, setTier] = useState<Tier | null>(null);
-  const [tierCatalogs, setTierCatalogs] = useState<Record<HostingTierKey, { tier: Tier; profiles: ProfileInfo[] }> | null>(null);
+  const [tierCatalogs, setTierCatalogs] = useState<Record<HostingTierKey, { tier: Tier; lineup: PublicHostingGame[]; profiles: ProfileInfo[] }> | null>(null);
   const [selectedCatalogTier, setSelectedCatalogTier] = useState<HostingTierKey>("basic");
   const [selectedPlanTier, setSelectedPlanTier] = useState<HostingTierKey>("basic");
   const [subs, setSubs] = useState<Sub[]>([]);
@@ -163,7 +183,7 @@ export function AdminHostingPanel() {
     }
   }
 
-  if (!tier) return <p className="text-sm text-muted-foreground">{message || "Loading…"}</p>;
+  if (!tier) return <p className="text-sm text-muted-foreground">{message || "Loading Arena…"} {message && <button className="underline" onClick={()=>void load().then(()=>setMessage(null)).catch(e=>setMessage(e.message))}>Retry</button>}</p>;
 
   return (
     <div className="space-y-4">
@@ -182,7 +202,7 @@ export function AdminHostingPanel() {
       </div>
       {message ? <p className="rounded-lg border border-border bg-secondary/50 p-2 text-sm" role="status">{message}</p> : null}
       {tab === "Plan" && tierCatalogs ? <>
-        <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm" onClick={()=>{if(window.confirm("Apply approved pricing, catalog and resource limits for "+selectedPlanTier+", sync Stripe and open capacity-checked sales?"))void act(()=>api("/api/admin/hosting/publish-plan",{method:"POST",body:JSON.stringify({tier:selectedPlanTier,confirm:"publish-rooms-v1"})}),"Plan published. Checkout checks available capacity.")}}>Publish {selectedPlanTier} slot packages</button>
+        <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm" onClick={()=>{if(window.confirm("Apply approved pricing, catalog and resource limits for "+selectedPlanTier+", sync Stripe and open capacity-checked sales?"))void act(()=>api("/api/admin/hosting/publish-plan",{method:"POST",body:JSON.stringify({tier:selectedPlanTier,confirm:"publish-rooms-v1"})}),"Plan published. Checkout checks available capacity.")}}>Publish Arena {selectedPlanTier} slot packages</button>
         <div className="flex flex-wrap gap-2" aria-label="Hosting plan tier">
           {HOSTING_TIERS.map((key) => <button key={key} type="button" aria-pressed={selectedPlanTier === key}
             onClick={() => setSelectedPlanTier(key)}
@@ -198,15 +218,16 @@ export function AdminHostingPanel() {
             onClick={() => setSelectedCatalogTier(key)}
             className={`rounded-lg px-3 py-1.5 text-sm capitalize ${selectedCatalogTier === key ? "bg-primary text-primary-foreground" : "border border-border hover:bg-secondary"}`}>{key}</button>)}
         </div>
-        <GamesTab key={`${selectedCatalogTier}:${tierCatalogs[selectedCatalogTier].tier.games.length}`} tier={tierCatalogs[selectedCatalogTier].tier}
-          tierKey={selectedCatalogTier} profiles={tierCatalogs[selectedCatalogTier].profiles} onSave={saveCatalogTier}
+        <GamesTab key={JSON.stringify([selectedCatalogTier, tierCatalogs[selectedCatalogTier].tier.games])} tier={tierCatalogs[selectedCatalogTier].tier}
+          tierKey={selectedCatalogTier} lineup={tierCatalogs[selectedCatalogTier].lineup} profiles={tierCatalogs[selectedCatalogTier].profiles} onSave={saveCatalogTier}
           inheritedFrom={new Map([
             ...(selectedCatalogTier === "basic" ? [] : tierCatalogs.basic.tier.games.filter((game) => game.enabled).map((game) => [game.profileKey, "Basic"] as const)),
             ...(selectedCatalogTier === "extreme" ? tierCatalogs.pro.tier.games.filter((game) => game.enabled && !tierCatalogs.basic.tier.games.some((basic) => basic.profileKey === game.profileKey && basic.enabled))
               .map((game) => [game.profileKey, "Pro"] as const) : []),
           ])} />
       </> : null}
-      {tab === "Subscriptions" ? <SubscriptionsTab tier={tier} subs={subs} act={act} /> : null}
+      {tab === "Customer servers" && <NetworkPanel />}
+      {tab === "Subscriptions" && tierCatalogs ? <SubscriptionsTab canManage={canManage} tiers={tierCatalogs} subs={subs} act={act} /> : null}
       {tab === "Customer servers" ? <ServersTab servers={servers} act={act} /> : null}
       {tab === "Billing" ? <BillingTab /> : null}
       {tab === "Support" ? <HostingSupport admin /> : null}
@@ -425,15 +446,14 @@ function CapacityStatus({ regionKey,tier }: { regionKey: string;tier:string }) {
 
 const FIT_TONE = { safe: "text-emerald-500", warning: "text-amber-500", exceeds: "text-amber-500", unknown: "text-muted-foreground" } as const;
 
-function GamesTab({ tier, tierKey, profiles, inheritedFrom, onSave }: { tier: Tier; tierKey: HostingTierKey; profiles: ProfileInfo[]; inheritedFrom: Map<string, string>; onSave: (t: Tier) => void }) {
+function GamesTab({ tier, tierKey, lineup, profiles, inheritedFrom, onSave }: { tier: Tier; tierKey: HostingTierKey; lineup: PublicHostingGame[]; profiles: ProfileInfo[]; inheritedFrom: Map<string, string>; onSave: (t: Tier) => void }) {
   const [games, setGames] = useState<TierGame[]>(tier.games);
   const byKey = new Map(profiles.map((p) => [p.key, p]));
   const update = (i: number, patch: Partial<TierGame>) => setGames((g) => g.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-  const available = profiles.filter((p) => !isPendingDedicatedProfile(p.key) && !games.some((g) => g.profileKey === p.key));
-  const rentalKeys = new Set(games.filter(g => g.enabled !== false && g.newServerCreationEnabled !== false && !isPendingDedicatedProfile(g.profileKey)).map(g => g.profileKey));
-  const rentalGames = new Set([...rentalKeys].map(key => key.split(":")[0]));
-  const catalogGameCount = new Set(profiles.filter((p) => !isPendingDedicatedProfile(p.key)).map((p) => p.gameSlug)).size;
-  const catalogEditionCount = profiles.filter((p) => !isPendingDedicatedProfile(p.key) && p.key.split(":")[1] !== "base").length;
+  const available = profiles.filter((p) => p.eligible && rentalProfileAllowed(p.key) && !games.some((g) => g.profileKey === p.key));
+  const offered = new Map(lineup.flatMap(game => [
+    ...(game.hasBase ? ["base"] : []), ...game.editions,
+  ].map(slug => [game.gameSlug + ":" + slug, game] as const)));
   const addProfile = (key: string) => {
     setGames((current) => current.some((game) => game.profileKey === key) ? current : [...current, { profileKey: key, enabled: true, newServerCreationEnabled: false, existingServerStartEnabled: false, supportedRegions: tier.regions.map((r) => r.key), allowedMods: [] }]);
   };
@@ -441,8 +461,17 @@ function GamesTab({ tier, tierKey, profiles, inheritedFrom, onSave }: { tier: Ti
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4">
       <h2 className="font-semibold">Subscription Management</h2>
-      <p className="text-sm">{catalogGameCount} ready, published dedicated-server games · {catalogEditionCount} supported editions · {games.length} profiles selected for {tierKey[0].toUpperCase() + tierKey.slice(1)}</p>
-      <p className="text-sm font-semibold">{rentalGames.size} dedicated games · {rentalKeys.size} options enabled for new rentals. Party games are listed separately.</p>
+      <PlannerSizing profiles={profiles}/>
+      <p className="text-sm font-semibold">{lineup.length} dedicated games � {serverChoiceCount(lineup)} server options in the public {tier.name} {tier.salesEnabled ? "catalog" : "preview"}</p>
+      <p className="text-sm text-muted-foreground">Counts reflect the saved plan across package sizes. Changes appear after saving. Party games are listed separately.</p>
+      <details className="text-sm">
+        <summary className="cursor-pointer text-primary">View public games and editions</summary>
+        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+          {lineup.map(game => <li key={game.gameSlug}><strong>{game.title}</strong>
+            <div className="text-xs text-muted-foreground">{game.options?.map(o => o.name).join(", ")}</div>
+          </li>)}
+        </ul>
+      </details>
       <p className="text-xs text-muted-foreground">
         Basic selections also appear on Pro and Extreme; Pro selections also appear on Extreme. New server creation stays off until you enable it. Removing a game from new servers does not touch existing customer servers; &ldquo;Existing starts&rdquo; controls whether theirs can still start.
         Resource fit compares settled usage including headroom with one tier unit ({rc.cpuPerUnit} CPU / {rc.memoryMbPerUnit} MB). The displayed RAM estimate is not a hard memory limit. Larger games may need several units; a short startup test is not an idle baseline.
@@ -467,12 +496,12 @@ function GamesTab({ tier, tierKey, profiles, inheritedFrom, onSave }: { tier: Ti
               }
               return (
                 <tr key={g.profileKey} className="border-t border-border align-top">
-                  <td className="py-2 text-xs"><span className="font-medium">{p ? `${p.title}${p.editionName ? ` · ${p.editionName}` : " · Base game"}` : g.profileKey}</span><span className="block font-mono text-[10px] text-muted-foreground">{g.profileKey}</span>{sourceTier ? <span className="block text-primary">Included with {sourceTier}</span> : null}{!p ? <span className="block text-amber-500">No longer ready and published</span> : null}</td>
+                  <td className="py-2 text-xs"><span className="font-medium">{p ? `${p.title}${p.editionName ? ` · ${p.editionName}` : " · Base game"}` : g.profileKey}</span><span className="block font-mono text-[10px] text-muted-foreground">{g.profileKey}</span>{sourceTier ? <span className="block text-primary">Included with {sourceTier}</span> : null}{offered.has(g.profileKey) ? <span className="block text-primary">In public catalog</span> : <span className="block text-muted-foreground">Outside public catalog</span>}{!p?.eligible ? <span className="block text-amber-500">Outside the published, VPS-ready picker</span> : null}</td>
                   <td><input type="checkbox" checked={g.enabled} disabled={Boolean(sourceTier)} onChange={(e) => update(i, { enabled: e.target.checked })} /></td>
                   <td><input type="checkbox" checked={g.newServerCreationEnabled} onChange={(e) => update(i, { newServerCreationEnabled: e.target.checked })} /></td>
                   <td><input type="checkbox" checked={g.existingServerStartEnabled} onChange={(e) => update(i, { existingServerStartEnabled: e.target.checked })} /></td>
                   <td className="text-xs">
-                    {p?.capEnforced ? (
+                    {!p ? <span className="text-muted-foreground">Unverified</span> : p.capEnforced ? (
                       <span className="text-emerald-500">Enforced</span>
                     ) : (
                       <span className="text-amber-500" title="The game host does not yet enforce a player cap for this recipe, so a server may accept more players than its slots.">
@@ -522,51 +551,68 @@ function GamesTab({ tier, tierKey, profiles, inheritedFrom, onSave }: { tier: Ti
   );
 }
 
-function SubscriptionsTab({ tier, subs, act }: { tier: Tier; subs: Sub[]; act: (w: () => Promise<unknown>, done: string) => void }) {
+function SubscriptionsTab({ tiers, subs, act,canManage }: { canManage:boolean; tiers: Record<HostingTierKey,{tier:Tier}>; subs: Sub[]; act: (w: () => Promise<unknown>, done: string) => void }) {
   const [user, setUser] = useState("");
   const [nodeCost,setNodeCost]=useState("");
-  const [slots, setSlots] = useState(16);
+  const [filter,setFilter]=useState("");
+  const [plan,setPlan]=useState<HostingTierKey>("basic");
+  const tier=tiers[plan].tier;
+  const [slots, setSlots] = useState(Math.min(tier.maxSlotsSold,16));
+  const results=subs.filter(s=>[s.username,s.email,s.tier].some(v=>v?.toLowerCase().includes(filter.trim().toLowerCase())));
+  const [granting,setGranting]=useState(false);
+  const [pending,setPending]=useState(false);
   const [region, setRegion] = useState(tier.regions[0]?.key || "");
   const patch = (id: string, body: Record<string, unknown>, done: string) =>
     act(() => api(`/api/admin/hosting/subscriptions/${id}`, { method: "PATCH", body: JSON.stringify(body) }), done);
   return (
     <div className="space-y-4">
-      <section className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <input type="search" className={input+" min-h-10 grow"} aria-label="Search Arena subscriptions" placeholder="Find a customer or plan" value={filter} onChange={e=>setFilter(e.target.value)}/>
+        {canManage&&<button type="button" className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground" aria-expanded={granting} onClick={()=>setGranting(!granting)}>{granting?"Close":"Grant Arena slots"}</button>}
+      </div>
+      {granting && <section className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4">
+        <p className="w-full text-sm text-muted-foreground">Manual access uses PlayBound hosting capacity. No Stripe charge.</p>
+        <label className="text-sm">Plan
+          <select className={input+" mt-1 block capitalize"} value={plan} onChange={e=>{
+            const next=e.target.value as HostingTierKey, config=tiers[next].tier;
+            setPlan(next);setRegion(config.regions[0]?.key||"");
+            setSlots(config.packages.find(p=>p.enabled)?.slots||config.minAllocation);
+          }}>{HOSTING_TIERS.map(key=><option key={key} value={key}>{key}</option>)}</select>
+        </label>
+        <label className="text-sm">Username or email<input className={input+" mt-1 block w-56"} value={user} onChange={e=>setUser(e.target.value)} /></label>
+        <label className="text-sm">Slots<input className={input+" mt-1 block w-20"} type="number" min={tier.minAllocation} max={tier.maxSlotsSold} step={tier.allocationIncrement} value={slots} onChange={e=>setSlots(num(e.target.value))} /></label>
+        <label className="text-sm">Region<select className={input+" mt-1 block"} value={region} onChange={e=>setRegion(e.target.value)}>
+          {tier.regions.map(r=><option key={r.key} value={r.key}>{r.label}</option>)}</select></label>
+        <button type="button" className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          disabled={pending||!user.trim()||!region||slots<tier.minAllocation||slots>tier.maxSlotsSold||slots%tier.allocationIncrement!==0}
+          onClick={async()=>{
+           setPending(true);
+           try{await act(async()=>{
+             await api("/api/admin/hosting/subscriptions",{method:"POST",body:JSON.stringify({user,tier:plan,slotCapacity:slots,regionKey:region})});
+             setUser("");setGranting(false);
+           },"Arena access granted.")}finally{setPending(false)}
+          }}>{pending?"Granting…":"Save grant"}</button>
+      </section>}
+      <details className="rounded-lg border border-border px-4 py-2"><summary className="cursor-pointer text-sm font-medium">Estimate hardware margin</summary>
         <label className="w-full text-sm">Monthly node cost ($) <input type="number" min="0" className="rounded border border-border bg-background px-3 py-2" value={nodeCost} onChange={e=>setNodeCost(e.target.value)}/></label>
         <p className="w-full text-xs text-muted-foreground">Estimated hardware margin uses the larger reserved CPU or RAM share after safety reserve. Excludes support, processing and storage costs.</p>
-        <h2 className="w-full font-semibold">Grant a subscription</h2>
-        <p className="w-full text-xs text-muted-foreground">For rollout testing. Manual grants are separate from Stripe billing.</p>
-        <label className="text-sm">Username or email<input className={`${input} mt-1 block w-56`} value={user} onChange={(e) => setUser(e.target.value)} /></label>
-        <label className="text-sm">Slots<input className={`${input} mt-1 block w-20`} type="number" value={slots} onChange={(e) => setSlots(num(e.target.value))} /></label>
-        <label className="text-sm">Region
-          <select className={`${input} mt-1 block`} value={region} onChange={(e) => setRegion(e.target.value)}>
-            {tier.regions.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
-          onClick={() => act(() => api("/api/admin/hosting/subscriptions", { method: "POST", body: JSON.stringify({ user, slotCapacity: slots, regionKey: region }) }), "Subscription granted.")}
-        >
-          Grant
-        </button>
-      </section>
+      </details>
       <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[800px] text-sm">
           <thead className="bg-secondary/50 text-left text-xs text-muted-foreground">
             <tr><th className="p-2">Customer</th><th>Slots in use</th><th>Region</th><th>Servers</th><th>Status</th><th>Source</th><th>Actions</th></tr>
           </thead>
           <tbody>
-            {subs.map((s) => (
+            {results.map((s) => (
               <tr key={s.id} className="border-t border-border">
-                <td className="p-2">{s.username || "?"}<span className="block text-xs text-muted-foreground">{s.email}</span></td>
+                <td className="p-2">{s.username || "?"}<span className="block text-xs text-muted-foreground">{s.email}</span><span className="text-xs font-semibold capitalize">{s.tier}</span></td>
                 <td>{s.tier} · {s.allocatedSlots} / {s.slotCapacity} slots<br/>{s.onlineServers} / {Math.ceil(s.slotCapacity/8)} running {s.monthlyCents!=null&&<div className="text-xs text-muted-foreground">${(s.monthlyCents/100).toFixed(2)}/mo · 50% hardware budget ${(s.monthlyCents/200).toFixed(2)}{s.reservedShare!=null&&Number(nodeCost)>0&&s.monthlyCents>0&&<p>Estimated margin {(100-10000*s.reservedShare*Number(nodeCost)/s.monthlyCents).toFixed(1)}% · ${(s.monthlyCents/100-s.reservedShare*Number(nodeCost)).toFixed(2)}/mo</p>}</div>}</td>
                 <td>{s.regionKey}</td>
                 <td>{s.onlineServers} online · {s.savedServers} saved</td>
                 <td>{s.status}</td>
                 <td>{s.source}</td>
                 <td className="space-x-2 whitespace-nowrap">
-                  {s.source === "manual" ? <><button type="button" className="text-xs text-primary" onClick={() => {
+                  {!canManage?"Read only":s.source === "manual" ? <><button type="button" className="text-xs text-primary" onClick={() => {
                     const v = window.prompt("New slot capacity", String(s.slotCapacity));
                     if (v) patch(s.id, { slotCapacity: num(v) }, "Slots updated.");
                   }}>Resize</button>
@@ -581,7 +627,7 @@ function SubscriptionsTab({ tier, subs, act }: { tier: Tier; subs: Sub[]; act: (
                 </td>
               </tr>
             ))}
-            {subs.length === 0 ? <tr><td className="p-3 text-muted-foreground" colSpan={7}>No subscriptions yet.</td></tr> : null}
+            {results.length === 0 ? <tr><td className="p-3 text-muted-foreground" colSpan={7}>{subs.length?"No matching subscriptions.":"No subscriptions yet."}</td></tr> : null}
           </tbody>
         </table>
       </div>

@@ -5,7 +5,7 @@ vi.mock("next/server", async (importOriginal) => ({
   ...await importOriginal<typeof import("next/server")>(),
   after: (callback: () => Promise<void>) => { state.callbacks.push(callback); },
 }));
-vi.mock("@/lib/dedicatedHosting/stripeWebhook", () => ({ verifyStripeWebhook: () => ({ id: "evt_test_1", type: state.type, data: { object: { id: "cs_test_1" } } }) }));
+vi.mock("@/lib/dedicatedHosting/stripeWebhook", () => ({ verifyStripeWebhook: () => ({ id: "evt_test_1", livemode:false, type: state.type, data: { object: { id: "cs_test_1", ...(state.type==="checkout.session.async_payment_failed"?{metadata:{product:"playbound_machine_license",intent:"fixture",owner:"owner"}}:{}) } } }) }));
 vi.mock("@/lib/dedicatedHosting/billingEvents", () => ({ processDedicatedStripeEvent: async (event: { type: string }) => { if (state.fail) throw new Error("processing failed"); state.processed.push(event.type); } }));
 vi.mock("@/lib/communityHosting/reconcile", () => ({ reconcileCommunityHosting: async () => { state.reclaimed++; } }));
 
@@ -29,6 +29,12 @@ describe("Dedicated Stripe webhook gate", () => {
     expect(state.callbacks).toHaveLength(1);
     await state.callbacks[0]();
     expect(state.reclaimed).toBe(1);
+  });
+  it("isolates machine license events from paid slot allocation and community capacity",async()=>{
+    state.type="checkout.session.async_payment_failed";
+    expect((await POST(req())).status).toBe(200);
+    expect(state.processed).toEqual([]);
+    expect(state.callbacks).toHaveLength(0);
   });
   it("asks Stripe to retry a failed billing event", async () => {
     state.fail = true;

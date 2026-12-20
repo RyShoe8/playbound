@@ -1,10 +1,11 @@
+import {plannerData} from "./plannerData";
 import { rentalPlayerLimit } from "@/lib/gameHost/playerLimits";
 import { planIncludes } from "./planFit";
 import { cacheLife, cacheTag } from "next/cache";
 import dbConnect from "@/lib/db";
 import { offeredGames } from "./servers";
-import { HOSTING_TIER_TAG, publicGames, type PublicHostingGame } from "./publicTier";
-import type { HostingTier } from "./tier";
+import { HOSTING_TIER_TAG, loadPublicTier, publicGames, type PublicHostingGame } from "./publicTier";
+import { HOSTING_TIER_KEYS, type HostingTier } from "./tier";
 import { hostingChoices } from "./publicLineup";
 
 // Use the same region, edition inheritance and size limits as Create server.
@@ -30,7 +31,7 @@ export async function packageLineup(tier: HostingTier, live: boolean): Promise<P
       max:Math.min(tier.maxSlotsSold,rentalPlayerLimit(game.gameSlug+":"+(o.slug||"base")))}))}));
   }
   await dbConnect();
-  const offers = await offeredGames(tier, region.key, largest);
+  const offers = (await Promise.all(tier.regions.filter(r=>r.salesEnabled).map(r=>offeredGames(tier,r.key,largest)))).flat();
   const grouped = new Map<string, PublicHostingGame>();
   for (const offer of offers) {
     const { gameSlug, gameTitle, sizes } = offer;
@@ -45,4 +46,14 @@ export async function packageLineup(tier: HostingTier, live: boolean): Promise<P
     grouped.set(gameSlug, game);
   }
   return [...grouped.values()];
+}
+
+export async function hostingPageSlugs() {
+  const data=await plannerData();
+  if(data.online)return [...new Set(data.games.map(g=>g.slug))];
+  const lineups = await Promise.all(HOSTING_TIER_KEYS.map(async key => {
+    const { tier, live } = await loadPublicTier(key);
+    return packageLineup(tier, live);
+  }));
+  return [...new Set(lineups.flatMap(games => games.map(game => game.gameSlug)))];
 }

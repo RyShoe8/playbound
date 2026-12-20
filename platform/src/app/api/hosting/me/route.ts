@@ -1,3 +1,5 @@
+import {managementEnabled,billingTest} from "@/lib/selfHosted/availability";
+import { softwareBillingEnabled } from "@/lib/selfHosted/billing";
 import { NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { getTier } from "@/lib/dedicatedHosting/tier";
@@ -15,8 +17,11 @@ export async function GET(req: Request) {
   const userId = await getFriendsUserId(req);
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const [sub, shared] = await Promise.all([currentSubscription(userId), sharedServers(userId)]);
+  const softwareBilling=softwareBillingEnabled();
+  const softwareSandbox=softwareBilling && billingTest();
+  const machinePilot=managementEnabled();
   const sharedView = shared.map((s) => ({ ...customerServerView(s as Record<string, unknown>), role: s.role }));
-  if (!sub) return NextResponse.json({ subscription: null, servers: [], shared: sharedView }, { headers: { "cache-control": "no-store" } });
+  if (!sub) return NextResponse.json({ machinePilot, softwareBilling, softwareSandbox, subscription: null, servers: [], shared: sharedView }, { headers: { "cache-control": "no-store" } });
   const tier = await getTier(sub.tier);
   const [servers, games, pendingUpgrade] = await Promise.all([
     listCustomerServers(String(sub._id)), offeredGames(tier, sub.regionKey, sub.slotCapacity),
@@ -47,6 +52,7 @@ export async function GET(req: Request) {
   }
   return NextResponse.json(
     {
+      machinePilot,softwareBilling,softwareSandbox,
       subscription: {
         id: String(sub._id),
         tierName: tier.name,
@@ -54,6 +60,7 @@ export async function GET(req: Request) {
         regionLabel: region?.label || sub.regionKey,
         slotCapacity: sub.slotCapacity,
         allocatedSlots: sub.allocatedSlots,
+        runningServers: sub.runningServers ?? 0,
         status: sub.status,
         source: sub.source,
         cancelAtPeriodEnd: sub.cancelAtPeriodEnd,

@@ -17,7 +17,7 @@ import { setPresenceParty, clearPresenceForParty } from "@/lib/presence/server";
 import { cleanupPartyDiscordVoice, type PartyVoiceFollowup } from "@/lib/playTogether/discordPartyProvision";
 import { releasePartyHost } from "@/lib/gameHost/provision";
 import { releasePartyLan } from "@/lib/virtualLan/provision";
-import { defaultHostMode, isValidHostMode, type PartyHostMode } from "@/lib/multiplayer/hostModes";
+import { canJoinMachineServer, defaultHostMode, isValidHostMode, type PartyHostMode } from "@/lib/multiplayer/hostModes";
 import { requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
 import { capacitySource, getPartySlotContext } from "@/lib/entitlements/pool";
 import { subscriptionsHeldBy } from "@/lib/entitlements/subscriber";
@@ -36,6 +36,7 @@ export async function createParty(opts: {
   importedSlug?: string | null;
   availabilityMatch?: { key: string; userIds: string[]; expiresAt: Date };
   name?: string | null;
+  machineServer?: { id: string; name: string; host: string; port: number; mod: null; protected: boolean };
   gameSlug?: string | null;
   editionSlug?: string | null;
   modSlugs?: string[];
@@ -72,16 +73,20 @@ export async function createParty(opts: {
   }
   const game = gameSlug ? await getGame(gameSlug, { includeTesting: true }) : null;
   if (gameSlug && !game) return { error: "Game not found", status: 404 };
-  const partyEditionSlug = gameSlug === "stalker-anomaly" ? requiredPartyEditionSlug(gameSlug) : opts.editionSlug || requiredPartyEditionSlug(gameSlug);
+  const required = requiredPartyEditionSlug(gameSlug);
+  const partyEditionSlug = gameSlug === "stalker-anomaly" || required === "official" ? required : opts.editionSlug || required;
 
-  if (opts.availabilityMatch && await Party.exists({ status: { $ne: "ended" }, "members.userId": opts.userId })) {
+  if (opts.machineServer && (opts.hostMode !== "public" || !canJoinMachineServer(gameSlug, partyEditionSlug))) {
+    return { error: "This game cannot join by address.", status: 400 };
+  }
+  if ((opts.availabilityMatch || opts.machineServer) && await Party.exists({ status: { $ne: "ended" }, "members.userId": opts.userId })) {
     return { error: "You already have a party", status: 400 };
   }
 
   // One active party per leader — return it idempotently instead of 409/500 races.
   const existing = await findActiveLeaderParty(opts.userId);
   if (existing) {
-    if (opts.availabilityMatch) return { error: "You already have a party", status: 400 };
+    if (opts.availabilityMatch || opts.machineServer) return { error: "You already have a party", status: 400 };
     const existingId = String(existing._id);
     await leaveOtherActiveParties(opts.userId, existingId);
     await reserveActiveMembership(opts.userId, existingId);
@@ -104,7 +109,7 @@ export async function createParty(opts: {
   }
 
   // An automatic availability match must never evict a membership claimed concurrently.
-  if (!opts.availabilityMatch) await leaveOtherActiveParties(opts.userId);
+  if (!opts.availabilityMatch && !opts.machineServer) await leaveOtherActiveParties(opts.userId);
 
   const visibility = opts.visibility || "friends";
   if (visibility === "event") {
@@ -146,7 +151,7 @@ export async function createParty(opts: {
   // pool; creation must do the same or a zero/full pool can still create
   // one-person parties and their dedicated VPS rooms.
   const hostMode = gameSlug
-    ? isValidHostMode(gameSlug, opts.hostMode, partyEditionSlug)
+    ? opts.machineServer || isValidHostMode(gameSlug, opts.hostMode, partyEditionSlug)
       ? (opts.hostMode as PartyHostMode)
       : defaultHostMode(gameSlug, partyEditionSlug)
     : null;
@@ -220,6 +225,7 @@ export async function createParty(opts: {
        * unsupported or absent value falls back to the game's own default.
        */
       hostMode,
+      ...(opts.machineServer ? { publicServer: opts.machineServer } : {}),
       eventId: opts.eventId || null,
       lastActivity: now,
     });

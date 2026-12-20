@@ -10,6 +10,7 @@ test('workspace bridge permits declared operations only', () => {
 
 test('server-management endpoints remain scoped to one server and declared verbs', () => {
   const base = '/api/hosting/servers/0123456789abcdef01234567';
+  for (const verb of ['GET','POST','PATCH','DELETE']) assert.equal(isWorkspaceRequestAllowed(verb,base+'/network'),['GET','POST'].includes(verb));
   for (const endpoint of ['players','bans','backups','world-backups','access','activity','maintenance','logs']) assert.equal(isWorkspaceRequestAllowed('GET',`${base}/${endpoint}`),true);
   assert.equal(isWorkspaceRequestAllowed('POST',`${base}/logs`),false);
   assert.equal(isWorkspaceRequestAllowed('POST',base+'/token'),true);
@@ -25,4 +26,11 @@ test('tier lookup and subscription checkout are narrowly scoped',()=>{
   assert.ok(!isWorkspaceRequestAllowed("GET","/api/hosting/availability?tier=pro&extra=1"));
   assert.ok(isWorkspaceRequestAllowed("POST","/api/hosting/checkout"));
   assert.ok(!isWorkspaceRequestAllowed("GET","/api/hosting/checkout"));
+});
+
+test('the machine bridge does not grant provisioning or disconnect',async()=>{
+ let handler;let forwarded=0;
+ require('./workspaceApi').registerWorkspaceApi({ipcMain:{handle:(_,fn)=>handler=fn},getApiBase:()=>'https://playbound.club',launcherApiHeaders:()=>({}),apiFetch:async()=>{forwarded++;return {ok:true,json:async()=>({})}}});
+ for(const op of ['list','enqueue','result','issue','bindCloud','disconnect','reserveCloud'])await handler(null,{method:'POST',path:'/api/hosting/self-hosted',body:{op}});
+ assert.equal(forwarded,3);
 });

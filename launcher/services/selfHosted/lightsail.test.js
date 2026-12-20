@@ -1,0 +1,340 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { gunzipSync } = require("node:zlib");
+const { previewProvider } = require("./cloudPreview");
+const { provision, choices } = require("./lightsail");
+const { cloudBoot, ubuntuBundle, verifyUbuntuBundle } = require("./cloudBoot");
+const { randomUUID } = require("node:crypto");
+
+function setup(os = "ubuntu", overrides = {}) {
+  const provider = previewProvider();
+  Object.assign(provider, overrides);
+  const { dispatch } = provision(provider);
+  const quote = () => dispatch({ op: "cloudQuote", os, region: "us-east-1" });
+  const create = async () =>
+    dispatch({ op: "cloudCreate", bundle: (await quote()).plans[0].id });
+  const refresh = () => dispatch({ op: "cloudRefresh" });
+  return { provider, dispatch, quote, create, refresh };
+}
+for (const os of ["ubuntu", "windows"]) {
+  test(
+    os + " creates once, resumes after relaunch and confirms deletion",
+    async () => {
+      const { create, provider } = setup(os);
+      const d = await create();
+      const { dispatch } = provision(provider);
+      assert.equal((await dispatch({ op: "cloudRefresh" })).stage, "connected");
+      await assert.rejects(dispatch({ op: "cloudCreate", bundle: d.plan.id }));
+      assert.equal(
+        provider.calls.filter((op) => op === "create-instances").length,
+        1,
+      );
+      await assert.rejects(dispatch({ op: "cloudDelete", id: "wrong" }));
+      const remove = () => dispatch({ op: "cloudDelete", id: d.id });
+      assert.match((await remove()).stage, /Deletion/);
+      assert.equal(await remove(), null);
+    },
+  );
+}
+test("Orbit checks the exact published Ubuntu installer before provisioning", async () => {
+  const { artifact } = require("../../scripts/prepare-forge-ubuntu.cjs");
+  const published = require("node:fs").readFileSync(artifact, "utf8");
+  await verifyUbuntuBundle(async () => new Response(published));
+  await assert.rejects(
+    verifyUbuntuBundle(async () => new Response(published + "# stale")),
+    /unavailable/,
+  );
+  await assert.rejects(
+    verifyUbuntuBundle(async () => new Response("", { status: 404 })),
+    /unavailable/,
+  );
+});
+test("cloud launch scripts contain no owner, gateway or provider secrets", () => {
+  const id = randomUUID(),
+    ip = "192.0.2.1";
+  const linux = cloudBoot("ubuntu", id, ip);
+  const { script: text, url, digest } = ubuntuBundle();
+  assert.ok(
+    linux.includes(url) &&
+      linux.includes(digest + "  $file") &&
+      linux.includes(id),
+  );
+  assert.ok(linux.indexOf("sha256sum -c") < linux.indexOf('bash "$file"'));
+  const inline = cloudBoot("ubuntu", id, ip, {}, true);
+  assert.equal(
+    gunzipSync(Buffer.from(inline.split("'")[3], "base64")).toString(),
+    text,
+  );
+  assert.ok(!text.includes(id));
+  assert.ok(text.includes("ReadWritePaths=/var/lib/playbound-connector"));
+  assert.match(text, /ExecStart=\/usr\/local\/bin\/playbound-connector cloud/);
+  const windows = cloudBoot("windows", id, ip, previewProvider().release);
+  assert.ok(windows.includes("--install-cloud " + id));
+  assert.match(windows, /Get-AuthenticodeSignature/);
+  assert.ok(windows.includes("-RemoteAddress " + ip));
+  for (const data of [linux, windows]) {
+    assert.ok(Buffer.byteLength(data) < 16384);
+    assert.doesNotMatch(
+      data,
+      /AWS_SECRET|GAME_HOST_SECRET|MONGODB_URI|Bearer /,
+    );
+  }
+  assert.throws(() => cloudBoot("windows", id, ip), /signed/);
+  assert.throws(() => cloudBoot("ubuntu", "bad", ip));
+  assert.throws(() =>
+    cloudBoot("windows", id, "0.0.0.0/0", previewProvider().release),
+  );
+});
+test("approval and entitlement are required before a paid create", async () => {
+  const { create, provider } = setup("ubuntu", {
+    preview: false,
+    confirm: async () => false,
+  });
+  await assert.rejects(create(), /Canceled/);
+  assert.equal(provider.calls.includes("create-instances"), false);
+  const full = setup("ubuntu", {
+    api: async () => ({ ip: "192.0.2.1", limit: 1, machines: [{}] }),
+  });
+  await assert.rejects(full.create(), /available/);
+  assert.ok(!full.provider.calls.includes("create-instances"));
+});
+test("unavailable Ubuntu bundle blocks reservation and instance creation", async () => {
+  const base = previewProvider();
+  const operations = [];
+  const { create } = setup("ubuntu", {
+    preview: false,
+    confirm: async () => true,
+    aws: base.aws,
+    api: async (request) => {
+      operations.push(request.op);
+      return base.api(request);
+    },
+    checkBundle: async () => {
+      throw new Error("Bundle unavailable");
+    },
+  });
+  await assert.rejects(create(), /Bundle unavailable/);
+  assert.ok(!operations.includes("reserveCloud"));
+  assert.ok(!base.calls.includes("create-instances"));
+});
+test("changed price fails before deployment", async () => {
+  const base = previewProvider();
+  let count = 0;
+  const { create } = setup("ubuntu", {
+    aws: async (...args) => {
+      const result = await base.aws(...args);
+      if (result.bundles) result.bundles[0].price += count++;
+      return result;
+    },
+  });
+  await assert.rejects(create(), /Pricing/);
+  assert.ok(!base.calls.includes("create-instances"));
+});
+test("unknown provider outcome is resumed rather than purchased twice", async () => {
+  const base = previewProvider();
+  const { create, refresh, provider } = setup("ubuntu", {
+    aws: async (...args) => {
+      const result = await base.aws(...args);
+      if (args[1] === "create-instances") throw Error("Timed out");
+      return result;
+    },
+  });
+  await assert.rejects(create(), /Timed out/);
+  assert.equal((await refresh()).stage, "connected");
+  assert.equal(base.calls.filter((c) => c === "create-instances").length, 1);
+  assert.ok((await provider.record.read()).bound);
+});
+test("never configure or delete a mismatched cloud machine", async () => {
+  const base = previewProvider();
+  const { create, refresh, dispatch } = setup("ubuntu", {
+    aws: async (...args) => {
+      const result = await base.aws(...args);
+      if (result?.instance) result.instance.tags = [];
+      return result;
+    },
+  });
+  const d = await create();
+  await assert.rejects(refresh(), /ownership/);
+  await assert.rejects(dispatch({ op: "cloudDelete", id: d.id }), /ownership/);
+  assert.ok(!base.calls.includes("delete-instance"));
+  assert.ok(!base.calls.includes("put-instance-public-ports"));
+});
+test("Windows rules and room probes only target the configured Windows server ports", async () => {
+  const base = previewProvider();
+  const ports = [];
+  const { create, refresh, dispatch } = setup("windows", {
+    aws: base.aws,
+    probe: async (ip, port) => {
+      ports.push([ip, port]);
+      return true;
+    },
+    run: async (_, action) => {
+      assert.equal(action.game, "teeworlds");
+      assert.equal(action.room, 1);
+      return { port: 8303, online: true };
+    },
+    api: async (action) => {
+      const reply = await base.api(action);
+      for (const m of reply.machines)
+        m.capabilities = { games: ["openarena", "teeworlds"], rooms: 1 };
+      return reply;
+    },
+  });
+  const { id } = await create();
+  await refresh();
+  const { portStates } = await base.aws(
+    "us-east-1",
+    "get-instance-port-states",
+    {},
+  );
+  assert.deepEqual(
+    portStates.map((p) => p.fromPort),
+    [
+      27960,
+      8303,
+      28460,
+      ...require("./windowsStrategy.json").map((p) => p.port),
+    ],
+  );
+  for (const rule of portStates) {
+    assert.deepEqual(rule.cidrs, ["192.0.2.1/32"]);
+    assert.equal(rule.fromPort, rule.toPort);
+    assert.equal(
+      rule.protocol,
+      [27960, 8303, 28460].includes(rule.fromPort) ? "udp" : "tcp",
+    );
+  }
+  for (const port of [8304, 30000, 22])
+    await assert.rejects(dispatch({ op: "cloudCheck", id, port }));
+  await dispatch({ op: "cloudCheck", id, port: 8303 });
+  assert.deepEqual(ports, [["203.0.113.7", 8303]]);
+});
+test("additional public ports prevent enrollment", async () => {
+  const base = previewProvider();
+  const { create, refresh, provider } = setup("windows", {
+    aws: async (...args) => {
+      const result = await base.aws(...args);
+      if (result?.portStates)
+        result.portStates.push({ state: "open", fromPort: 3389 });
+      return result;
+    },
+  });
+  await create();
+  assert.match((await refresh()).stage, /firewall/);
+  assert.ok(!(await provider.record.read()).bound);
+});
+test("excludes private-only and incompatible offers", () => {
+  assert.throws(
+    () =>
+      choices(
+        "windows",
+        [
+          {
+            platform: "WINDOWS",
+            isActive: true,
+            blueprintId: "windows_server_2022",
+            type: "os",
+            minPower: 1,
+          },
+        ],
+        [{ isActive: true, publicIpv4AddressCount: 0 }],
+      ),
+    /IPv4/,
+  );
+});
+
+test("a disabled provider cannot start the AWS CLI", async () => {
+  const { cli } = require("./lightsail");
+  const original = process.env.PLAYBOUND_LIGHTSAIL_LIVE;
+  const programFiles = process.env.ProgramFiles;
+  try {
+    process.env.PLAYBOUND_LIGHTSAIL_LIVE = "0";
+    process.env.ProgramFiles = "unused";
+    await assert.rejects(cli()("us-east-1", "login"), /disabled/);
+  } finally {
+    if (original === undefined) delete process.env.PLAYBOUND_LIGHTSAIL_LIVE;
+    else process.env.PLAYBOUND_LIGHTSAIL_LIVE = original;
+    if (programFiles === undefined) delete process.env.ProgramFiles;
+    else process.env.ProgramFiles = programFiles;
+  }
+});
+test("deletion waits for provider confirmation before releasing the reserved seat", async () => {
+  const { provider, dispatch, create, refresh } = setup();
+  const d = await create();
+  await refresh();
+  await dispatch({ op: "cloudDelete", id: d.id });
+  assert.equal((await provider.api({ op: "list" })).machines.length, 1);
+  assert.equal(await refresh(), null);
+  assert.equal((await provider.api({ op: "list" })).machines.length, 0);
+});
+test("provider login change blocks ordering even after confirmation", async () => {
+  let switched = false;
+  const p = previewProvider();
+  const { create } = setup("ubuntu", {
+    preview: false,
+    confirm: async () => {
+      switched = true;
+      return true;
+    },
+    aws: (...args) =>
+      switched && args[1] === "get-caller-identity"
+        ? { Account: "999999999999" }
+        : p.aws(...args),
+  });
+  await assert.rejects(create(), /account changed/);
+  assert.ok(!p.calls.includes("create-instances"));
+});
+
+test("Ubuntu import only installs after confirmation and never changes firewall or deletes AWS resources", async () => {
+  const p = previewProvider();
+  let approved = false,
+    installs = 0;
+  const service = provision({
+    ...p,
+    preview: false,
+    confirm: async () => approved,
+    installExisting: async (ip, script) => {
+      assert.equal(ip, "203.0.113.44");
+      assert.match(script, /gzip/);
+      installs++;
+    },
+  });
+  const { dispatch } = service;
+  const result = await dispatch({ op: "cloudDiscover", region: "us-east-1" });
+  assert.equal(result.hosts.length, 1);
+  await assert.rejects(dispatch({ op: "cloudImport", name: "another-host" }));
+  const request = { op: "cloudImport", name: result.hosts[0].name };
+  await assert.rejects(dispatch(request), /canceled/);
+  assert.equal(installs, 0);
+  approved = true;
+  const d = await dispatch(request);
+  assert.equal(installs, 1);
+  assert.equal((await dispatch({ op: "cloudRefresh" })).stage, "connected");
+  await assert.rejects(dispatch({ op: "cloudDelete", id: d.id }));
+  assert.equal(await dispatch({ op: "cloudDetach", id: d.id }), null);
+  assert.equal((await p.api({ op: "list" })).machines.length, 0);
+  assert.ok(
+    p.calls.every((op) =>
+      ["get-instances", "get-caller-identity"].includes(op),
+    ),
+  );
+});
+
+test("rejects a changed price even after the owner opens confirmation", async () => {
+  const base = previewProvider();
+  let approved = false;
+  const { create } = setup("ubuntu", {
+    preview: false,
+    confirm: async () => {
+      approved = true;
+      return true;
+    },
+    aws: async (...args) => {
+      const value = await base.aws(...args);
+      if (value.bundles && approved) value.bundles[0].price += 5;
+      return value;
+    },
+  });
+  await assert.rejects(create(), /during approval/);
+  assert.ok(!base.calls.includes("create-instances"));
+});

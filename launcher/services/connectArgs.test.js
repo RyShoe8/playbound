@@ -267,3 +267,19 @@ test("Wolfenstein 3D joins, hosts and ports off one slug", () => {
   assert.equal(clientConnectArgs("wolfenstein-3d"), undefined);
   assert.equal(hasArbiterLaunch("wolfenstein-3d"), false);
 });
+
+test("machine game joins use the allocated port and the correct protocol", () => {
+  const games = require("./selfHosted/games.json");
+  const join = {host:"192.0.2.3", port:28999};
+  for (const slug of ["red-eclipse", "xonotic", "hypersomnia", "flightgear", "factorio", "terraria"]) {
+    assert.equal(defaultGamePort(slug), games[slug].port, slug);
+    assert.equal(defaultGameProtocol(slug), games[slug].tcp ? "tcp" : "udp", slug);
+    if (["factorio","terraria"].includes(slug)) {
+      assert.equal(joinsFromInGameMenu(slug), true);
+    } else {
+      const args = applyConnectTemplates(CLIENT_CONNECT_ARGS[slug], join);
+      assert.ok(args.includes("redeclipse://192.0.2.3:28999") || slug !== "red-eclipse");
+      assert.match(args.join(" "), /192\.0\.2\.3[:,]28999/);
+    }
+  }
+});

@@ -1,0 +1,307 @@
+.pb-planner {
+  container-type: inline-size;
+  --pbp-surface: var(--bg-card, var(--card));
+  --pbp-accent: var(--primary, #8b5cf6);
+  --pbp-border: color-mix(in srgb, currentColor 17%, transparent);
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.5;
+  scroll-margin: 6rem;
+}
+.pb-planner :is(h2, h3, h4, p) {
+  margin: 0;
+}
+.pb-planner :is(button, summary, select) {
+  cursor: pointer;
+}
+.pb-planner :is(button, select, input, summary) {
+  min-height: 44px;
+  font: inherit;
+}
+.pb-planner :is(button, input, select) {
+  border-radius: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--pbp-border);
+  background: var(--bg-dark, var(--background));
+  color: inherit;
+}
+.pb-planner :is(button, summary) {
+  font-weight: 650;
+}
+.pb-planner :is(button, summary):hover {
+  border-color: currentColor;
+}
+.pb-planner :focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 3px;
+}
+.pb-planner button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pb-planner button.pbp-primary {
+  background: var(--pbp-accent);
+  color: var(--primary-foreground, #fff);
+}
+.pb-planner :is(label, input, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.pb-planner label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.pb-planner :is(input, select) {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.pb-planner [hidden] {
+  display: none !important;
+}
+.pb-planner :is(.pbp-cards, .pbp-body, .pbp-pair) {
+  display: grid;
+  gap: 16px;
+}
+.pb-planner :is(.pbp-cards article, .pbp-body, .pbp-license) {
+  background: var(--pbp-surface);
+  border: 1px solid var(--pbp-border);
+  border-radius: 18px;
+  padding: clamp(16px, 2.1cqw, 30px);
+}
+.pb-planner .pbp-cards article {
+  border-top: 3px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pb-planner .pbp-cards strong {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.pb-planner .pbp-cards button {
+  margin-top: 8px;
+}
+.pb-planner .pbp-Arena {
+  --ink: #f59e43;
+}
+.pb-planner .pbp-Forge {
+  --ink: #b183ff;
+}
+.pb-planner .pbp-Orbit {
+  --ink: #30c8df;
+}
+.pb-planner small {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink, var(--pbp-accent)) 68%, currentColor);
+  font-size: 0.8rem;
+}
+.pb-planner p {
+  color: var(--text-muted, var(--muted-foreground));
+  font-size: 0.97rem;
+}
+.pb-planner h2 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 32px 0 16px;
+}
+.pb-planner h3 {
+  font-size: 1.45rem;
+  font-weight: 750;
+}
+.pb-planner h4 {
+  font-size: 1rem;
+  margin-top: 12px;
+  border-top: 1px solid var(--pbp-border);
+  padding-top: 16px;
+  font-weight: 700;
+}
+.pb-planner :is(details, h2, summary) {
+  scroll-margin-top: 6rem;
+}
+.pb-planner summary {
+  padding: 10px 0;
+}
+.pb-planner details > * + * {
+  margin-top: 10px;
+}
+.pb-planner .pbp-body > div {
+  min-width: 0;
+}
+.pb-planner .pbp-body > div > * + * {
+  margin-top: 14px;
+}
+.pb-planner .pbp-pair {
+  grid-template-columns: 1fr 1fr;
+}
+.pb-planner .pbp-row > * + * {
+  margin-top: 12px;
+}
+.pb-planner .pbp-row + .pbp-row {
+  border-top: 1px solid var(--pbp-border);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.pb-planner aside {
+  align-self: start;
+  display: grid;
+  gap: 10px;
+  background: color-mix(in srgb, var(--pbp-accent) 9%, transparent);
+  padding: 20px;
+  border-radius: 14px;
+}
+.pb-planner .pbp-license {
+  margin-top: 16px;
+  padding-block: 12px;
+}
+@container (min-width:720px) {
+  .pb-planner .pbp-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .pb-planner .pbp-body {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 28px;
+  }
+}
+
+.pb-planner .pbp-search {
+  display: grid;
+  gap: 6px;
+}
+.pb-planner .pbp-search button {
+  text-align: left;
+}
+.pb-planner .pbp-search:empty {
+  display: none;
+}
+.pb-planner .premium-select-btn {
+  width: 100%;
+}
+.pb-host-setup {
+  border-top: 3px solid #ab88fa;
+  line-height: 1.6;
+}
+.pb-host-setup:has(.site-select) {
+  border-top-color: #30c8df;
+}
+.pb-host-setup :is(h2, p, .workspace-actions) {
+  margin-block: 12px;
+}
+.pb-host-setup p:not(.site-eyebrow) {
+  color: var(--text-muted);
+  max-width: 78ch;
+}
+.pb-host-setup [role="status"]:not(:empty) {
+  padding: 14px;
+  background: var(--bg-dark);
+  border-radius: 12px;
+}
+.pb-host-setup .workspace-actions {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pb-host-setup .workspace-actions label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pb-host-setup .workspace-actions button {
+  min-height: 44px;
+}
+dialog.pb-host-setup {
+  margin: auto;
+  width: min(480px, 92vw);
+  color: var(--text-main);
+  background: var(--bg-card);
+}
+dialog.pb-host-setup::backdrop {
+  background: #060715bf;
+}
+
+.pb-machines:not(:empty) {
+  padding: 22px;
+  margin-block: 20px;
+  border: 1px solid var(--pbp-border);
+  border-radius: 16px;
+  background: var(--pbp-surface);
+}
+.pb-machines h2 {
+  margin-top: 0;
+}
+.pb-machines article {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--pbp-border);
+}
+.pb-machines article div:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.pb-machines article select {
+  width: auto;
+  margin-top: 0;
+}
+
+.pb-planner .pbp-cards article > svg {
+  width: 34px;
+  height: 34px;
+  stroke: var(--ink);
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.pb-planner .pbp-cards article button {
+  width: 100%;
+}
+.pb-planner .pbp-cards article > p:last-of-type {
+  min-height: 3em;
+}
+.pb-planner .pbp-cards article > strong {
+  font-size: 1.15rem;
+}
+
+.pb-machines > div:not(:empty) {
+  display: grid;
+  gap: 14px;
+  margin-block: 16px;
+}
+.pb-machines > div > button {
+  justify-self: start;
+}
+
+.pb-planner .pbp-game-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pb-planner .pbp-game-choice label {
+  flex: 1;
+  min-width: 0;
+}
+.pb-planner .pbp-game-choice img {
+  width: clamp(48px, 8vw, 84px);
+  height: 52px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.pb-planner .pbp-game-choice img[hidden] {
+  display: none;
+}
+.pb-planner .pbp-row .pbp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pb-planner .pbp-row .pbp-actions button {
+  flex: 1;
+  min-height: 44px;
+}

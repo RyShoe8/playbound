@@ -7,6 +7,7 @@ const checkoutSchema = z.object({
   tier: z.enum(["basic","pro","extreme"]).optional(),
   regionKey: z.string().regex(/^[a-z0-9-]{2,40}$/),
   slots: z.number().int().min(1).max(512),
+  expectedPriceCents: z.number().int().positive().optional(),
   checkoutKey: z.string().regex(/^[a-zA-Z0-9_-]{8,100}$/),
 });
 

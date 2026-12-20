@@ -1,0 +1,689 @@
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import {
+  Schema,
+  model,
+  models,
+  type Model,
+  type InferSchemaType,
+} from "mongoose";
+import { z } from "zod";
+
+export const plans = [
+  { machines: 1, monthly: 499, yearly: 3500 },
+  { machines: 3, monthly: 999, yearly: 7000 },
+  { machines: 10, monthly: 2499, yearly: 17500 },
+] as const;
+import { hostGames } from "../dedicatedHosting/hostGames";
+type Game = keyof typeof hostGames;
+const game = z.enum(Object.keys(hostGames) as [Game, ...Game[]]);
+const allowedMap = (slug: Game, map: string) =>
+  (hostGames[slug].maps as string[]).includes(map);
+export const capabilities = z
+  .object({
+    system: z.enum(["windows", "ubuntu"]).optional(),
+    cores: z.number().int().min(1).max(4096).optional(),
+    idleCores: z.number().min(0).max(4096).optional(),
+    rosterV1: z.literal(true).optional(),
+    settingsV1: z.literal(true).optional(),
+    games: z.array(game).min(1).max(Object.keys(hostGames).length),
+    rooms: z.number().int().min(1).max(10),
+    basePort: z.union([z.literal(27960), z.literal(27969)]).optional(),
+    free: z.number().int().nonnegative().safe(),
+    availableMB: z.number().int().nonnegative().optional(),
+  })
+  .strict();
+const level = z
+  .string()
+  .refine(
+    (map) =>
+      map === "default" ||
+      map === "world" ||
+      Object.values(hostGames).some((g) => (g.maps as string[]).includes(map)),
+  );
+export const operation = z
+  .object({
+    action: z.enum([
+      "start",
+      "restart",
+      "stop",
+      "map",
+      "status",
+      "configure",
+      "backup",
+      "restore",
+      "kick",
+    ]),
+    player: z
+      .string()
+      .regex(/^[a-f0-9]{32}$/)
+      .optional(),
+    limit: z.number().int().min(1).max(16).optional(),
+    game: game.optional(),
+    room: z.number().int().min(1).max(10).optional(),
+    map: level.optional(),
+  })
+  .strict()
+  .refine((x) => {
+    if (
+      (x.action === "kick") !== (x.player !== undefined) ||
+      (x.action === "kick" && x.game !== "openarena")
+    )
+      return false;
+    if ((x.action === "configure") !== (x.limit !== undefined)) return false;
+    const spec = hostGames[x.game ?? "openarena"];
+    if (
+      "lobby" in spec &&
+      spec.lobby &&
+      ["configure", "backup", "restore"].includes(x.action)
+    )
+      return false;
+    if ("rooms" in spec && (x.room ?? 1) > spec.rooms) return false;
+    if (x.limit && "max" in spec && x.limit > spec.max) return false;
+    if (x.limit && "min" in spec && x.limit < spec.min) return false;
+    if (x.map && !["start", "restart", "map"].includes(x.action)) return false;
+    if (x.action === "map" && !x.map) return false;
+    if (!x.map) return true;
+    return allowedMap(x.game ?? "openarena", x.map);
+  }, "Select a supported map for this game.");
+const digest = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
+const secret = () => randomBytes(32).toString("hex");
+const machine = new Schema(
+  {
+    id: { type: String, required: true },
+    name: { type: String, required: true },
+    credential: { type: String, required: true },
+    cloud: { type: String, enum: ["ubuntu", "windows"] },
+    expectedIp: String,
+    observedIp: String,
+    claimReceipt: String,
+    claimUntil: Date,
+    lastSeen: Date,
+    pairedAt: Date,
+    version: String,
+    capabilities: Schema.Types.Mixed,
+  },
+  { _id: false },
+);
+const schema = new Schema(
+  {
+    owner: { type: String, required: true, unique: true },
+    limit: { type: Number, enum: [1, 3, 10], required: true },
+    active: { type: Boolean, default: true },
+    grantedBy: String,
+    billingKey: String,
+    billingRefunds: [String],
+    billingLive: Boolean,
+    billingPrice: String,
+    billingCreditInvoice: String,
+    billingRequestedPrice: String,
+    billingRequestedLimit: Number,
+    billingInterval: { type: String, enum: ["month", "year"] },
+    billingCheckout: String,
+    billingSubscription: String,
+    billingCustomer: String,
+    billingState: String,
+    billingCancel: Boolean,
+    billingRevision: Number,
+    paidUntil: Date,
+    machines: [machine],
+    pending: String,
+    pendingUntil: Date,
+  },
+  { timestamps: true },
+);
+schema.index({ "machines.id": 1 }, { unique: true, sparse: true });
+schema.index({ billingSubscription: 1 }, { unique: true, sparse: true });
+schema.index({ pending: 1 }, { unique: true, sparse: true });
+const jobs = new Schema(
+  {
+    key: { type: String, unique: true, required: true },
+    owner: { type: String, required: true },
+    machineId: { type: String, required: true },
+    state: {
+      type: String,
+      enum: ["queued", "leased", "done", "failed"],
+      required: true,
+    },
+    payload: Schema.Types.Mixed,
+    output: Schema.Types.Mixed,
+    lease: String,
+    leaseEnds: Date,
+    expires: Date,
+    purgeAt: { type: Date, expires: 0 },
+  },
+  { timestamps: true },
+);
+jobs.index({ owner: 1, machineId: 1, state: 1, createdAt: 1 });
+export const Accounts: Model<InferSchemaType<typeof schema>> =
+  models.SelfHostedAccount || model("SelfHostedAccount", schema);
+const Jobs: Model<InferSchemaType<typeof jobs>> =
+  models.SelfHostedJob || model("SelfHostedJob", jobs);
+export async function initialize() {
+  await Promise.all([Accounts.init(), Jobs.init()]);
+}
+
+export async function grant(owner: string, limit: number, actor: string) {
+  if (!owner || !actor || !plans.some((p) => p.machines === limit))
+    throw Error("Invalid machine allowance");
+  const existing = await Accounts.exists({ owner });
+  const result = await Accounts.updateOne(
+    {
+      owner,
+      billingKey: { $exists: false },
+      [`machines.${limit}`]: { $exists: false },
+    },
+    { $set: { limit, active: true, grantedBy: actor } },
+    { upsert: !existing },
+  );
+  if (!result.matchedCount && !result.upsertedCount)
+    throw Error("Disconnect extra machines before reducing this plan.");
+}
+// A cloud install may take longer than an interactive SSH enrollment. Reserve
+// its seat before creating anything billable. An expired reservation is never
+// authorization to touch the provider's instance.
+async function releaseExpired(owner: string, now = new Date()) {
+  await Accounts.updateOne(
+    { owner, "machines.claimUntil": { $lte: now } },
+    { $pull: { machines: { claimUntil: { $lte: now } } } },
+  );
+}
+
+function access() {
+  return {
+    active: true,
+    $or: [
+      { billingKey: { $exists: false } },
+      {
+        paidUntil: { $gt: new Date() },
+        billingLive:
+          process.env.VERCEL_ENV === "production" ? true : { $ne: true },
+      },
+    ],
+  };
+}
+export async function list(owner: string) {
+  await releaseExpired(owner);
+  const account = await Accounts.findOne({ owner, ...access() })
+    .select("-pending -machines.credential")
+    .lean();
+  if (!account) throw Error("No active Self-Hosted subscription.");
+  return {
+    limit: account.limit,
+    machines: account.machines.map(
+      ({
+        id,
+        name,
+        version,
+        lastSeen,
+        pairedAt,
+        cloud,
+        claimUntil,
+        expectedIp,
+        observedIp,
+        capabilities,
+      }) => ({
+        ...(capabilities ? { capabilities } : {}),
+        ...(!cloud && pairedAt && observedIp
+          ? { joinAddress: observedIp }
+          : {}),
+        ...(cloud
+          ? {
+              cloud,
+              claimUntil,
+              ...(pairedAt && expectedIp ? { joinAddress: expectedIp } : {}),
+            }
+          : {}),
+        id,
+        name,
+        version,
+        lastSeen,
+        pairedAt,
+      }),
+    ),
+  };
+}
+const room = {
+  $expr: {
+    $lt: [
+      { $size: "$machines" },
+      { $min: ["$limit", { $ifNull: ["$billingRequestedLimit", "$limit"] }] },
+    ],
+  },
+};
+export async function issue(owner: string, now = new Date()) {
+  await releaseExpired(owner, now);
+  const token = secret();
+  const result = await Accounts.updateOne(
+    { owner, ...access(), ...room },
+    { $set: { pending: digest(token), pendingUntil: new Date(+now + 300000) } },
+  );
+  if (!result.matchedCount) throw Error("No available machine slots.");
+  return token;
+}
+export async function reserveCloud(
+  owner: string,
+  id: string,
+  os: "ubuntu" | "windows",
+  now = new Date(),
+) {
+  await releaseExpired(owner, now);
+  const claimUntil = new Date(+now + 30 * 60_000);
+  const result = await Accounts.updateOne(
+    { owner, ...access(), ...room, "machines.id": { $ne: id } },
+    {
+      $push: {
+        machines: {
+          id,
+          name: "Lightsail " + os + " " + id.slice(0, 8),
+          cloud: os,
+          credential: digest(secret()),
+          claimUntil,
+        },
+      },
+    },
+  );
+  if (
+    !result.modifiedCount &&
+    !(await Accounts.exists({
+      owner,
+      ...access(),
+      machines: { $elemMatch: { id, cloud: os, claimUntil: { $gt: now } } },
+    }))
+  )
+    throw Error("No available machine slots.");
+}
+
+export async function bindCloud(
+  owner: string,
+  id: string,
+  ip: string,
+  now = new Date(),
+) {
+  const bound = await Accounts.updateOne(
+    {
+      owner,
+      ...access(),
+      machines: {
+        $elemMatch: {
+          id,
+          claimUntil: { $gt: now },
+          $or: [{ expectedIp: { $exists: false } }, { expectedIp: ip }],
+        },
+      },
+    },
+    { $set: { "machines.$.expectedIp": ip } },
+  );
+  if (!bound.matchedCount) throw Error("Cloud reservation unavailable.");
+}
+
+// The provider launch script contains only a public deployment id. The agent
+// generates its identity locally. Only the instance IP bound by the owner can
+// complete the first claim. Repeating it with the same key recovers a lost reply.
+export async function claimCloud(
+  id: string,
+  ip: string,
+  identity: string,
+  now = new Date(),
+) {
+  const credential = digest(identity);
+  const result = await Accounts.updateOne(
+    {
+      ...access(),
+      machines: {
+        $elemMatch: {
+          id,
+          expectedIp: ip,
+          claimUntil: { $gt: now },
+        },
+      },
+    },
+    {
+      $set: { "machines.$.credential": credential, "machines.$.pairedAt": now },
+      $unset: { "machines.$.claimUntil": 1 },
+    },
+  );
+  if (
+    !result.modifiedCount &&
+    !(await Accounts.exists({
+      ...access(),
+      machines: {
+        $elemMatch: {
+          id,
+          expectedIp: ip,
+          credential,
+          pairedAt: { $exists: true },
+        },
+      },
+    }))
+  )
+    throw Error("Cloud enrollment unavailable.");
+  return id;
+}
+export async function enroll(
+  token: string,
+  key: string,
+  label: string,
+  now = new Date(),
+  recover = false,
+) {
+  const name = z.string().trim().min(1).max(64).parse(label);
+  const credential = digest(
+    z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .parse(key),
+  );
+  const id = randomUUID();
+  const claimReceipt = digest(token + ":" + key);
+  // Claim, consume and count in one document. No capacity check outside this update can reserve a machine.
+  const result = await Accounts.updateOne(
+    {
+      pending: digest(token),
+      pendingUntil: { $gt: now },
+      ...access(),
+      ...room,
+    },
+    {
+      $push: {
+        machines: { id, name, credential, claimReceipt, pairedAt: now },
+      },
+      $unset: { pending: 1, pendingUntil: 1 },
+    },
+  );
+  if (!result.modifiedCount) {
+    if (!recover) throw Error("Pairing expired or already used.");
+    // A lost response can be recovered only by the exact claiming agent.
+    const match = {
+      claimReceipt,
+      credential,
+      pairedAt: { $gte: new Date(now.getTime() - 120000) },
+    };
+    const retry = await Accounts.findOne(
+      { ...access(), machines: { $elemMatch: match } },
+      { "machines.$": 1 },
+    ).lean();
+    if (retry?.machines[0]?.id) return retry.machines[0].id;
+    throw Error("Pairing expired or already used.");
+  }
+  return id;
+}
+export async function disconnect(
+  owner: string,
+  id: string,
+  allowMissing = false,
+) {
+  const result = await Accounts.updateOne(
+    { owner, "machines.id": id },
+    { $pull: { machines: { id } }, $unset: { pending: 1, pendingUntil: 1 } },
+  );
+  if (!allowMissing && !result.modifiedCount)
+    throw Error("Machine is unavailable.");
+  await Jobs.updateMany(
+    { owner, machineId: id, state: { $in: ["queued", "leased"] } },
+    { $set: { state: "failed" } },
+  );
+}
+export async function authorize(owner: string, id: string) {
+  if (!(await Accounts.exists({ owner, ...access(), "machines.id": id })))
+    throw Error("Machine is unavailable.");
+}
+export async function enqueue(
+  owner: string,
+  machineId: string,
+  raw: unknown,
+  key: string = randomUUID(),
+  now = new Date(),
+) {
+  const payload = operation.parse(raw);
+  const machine = (await list(owner)).machines.find((m) => m.id === machineId);
+  if (!machine?.pairedAt) throw Error("Machine is unavailable.");
+  const caps = machine.capabilities;
+  if (
+    (payload.action === "kick" && !caps?.rosterV1) ||
+    (["configure", "backup", "restore"].includes(payload.action) &&
+      !caps?.settingsV1) ||
+    (payload.room ?? 1) > (caps?.rooms ?? 1) ||
+    !(caps?.games ?? ["openarena"]).includes(payload.game ?? "openarena")
+  )
+    throw Error("Unsupported game or room.");
+  const job = await Jobs.findOneAndUpdate(
+    { key, owner, machineId },
+    {
+      $setOnInsert: {
+        payload,
+        state: "queued",
+        expires: new Date(+now + 60000),
+        purgeAt: new Date(+now + 86400000),
+      },
+    },
+    { upsert: true, returnDocument: "after" },
+  ).lean();
+  if (JSON.stringify(job.payload) !== JSON.stringify(payload))
+    throw Error("Operation already assigned.");
+  return job;
+}
+export class LicensePaused extends Error {}
+export async function pauseMachineJobs(owner: string) {
+  await Jobs.updateMany(
+    { owner, state: { $in: ["queued", "leased"] } },
+    { $set: { state: "failed" }, $unset: { lease: 1, leaseEnds: 1 } },
+  );
+}
+export async function poll(
+  machineId: string,
+  key: string,
+  now = new Date(),
+  info?: z.infer<typeof capabilities>,
+  observedIp?: string,
+) {
+  const account = await Accounts.findOneAndUpdate(
+    {
+      ...access(),
+      machines: { $elemMatch: { id: machineId, credential: digest(key) } },
+    },
+    {
+      $set: {
+        "machines.$.observedIp": observedIp ?? null,
+        "machines.$.lastSeen": now,
+        "machines.$.version": info ? "pilot-2" : "pilot-1",
+        "machines.$.capabilities": info ? capabilities.parse(info) : null,
+      },
+    },
+    { returnDocument: "after" },
+  ).lean();
+  if (!account) {
+    // A valid installation can recover after a missed renewal. Only permanent
+    // revocation or invalid credentials should terminate the connector.
+    if (
+      await Accounts.exists({
+        billingKey: { $exists: true },
+        machines: { $elemMatch: { id: machineId, credential: digest(key) } },
+      })
+    )
+      throw new LicensePaused();
+    throw Error("Machine is unavailable.");
+  }
+  const head = await Jobs.findOne({
+    owner: account.owner,
+    machineId,
+    expires: { $gt: now },
+    state: { $in: ["queued", "leased"] },
+  })
+    .sort({ createdAt: 1, _id: 1 })
+    .select("_id")
+    .lean();
+  if (!head) return null;
+  const job = await Jobs.findOneAndUpdate(
+    {
+      _id: head._id,
+      owner: account.owner,
+      machineId,
+      expires: { $gt: now },
+      $or: [{ state: "queued" }, { state: "leased", leaseEnds: { $lte: now } }],
+    },
+    {
+      $set: {
+        state: "leased",
+        lease: secret(),
+        leaseEnds: new Date(+now + 45000),
+      },
+    },
+    { sort: { createdAt: 1 }, returnDocument: "after" },
+  ).lean();
+  if (!job) return null;
+  const payload = operation.parse(job.payload);
+  if (
+    (payload.action === "kick" && !info?.rosterV1) ||
+    (["configure", "backup", "restore"].includes(payload.action) &&
+      !info?.settingsV1) ||
+    (payload.room ?? 1) > (info?.rooms ?? 1) ||
+    !(info?.games ?? ["openarena"]).includes(payload.game ?? "openarena")
+  ) {
+    await complete(machineId, job.key, job.lease!, false, now);
+    return null;
+  }
+  return { key: job.key, lease: job.lease, payload };
+}
+export const report = z
+  .object({
+    roster: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^[a-f0-9]{32}$/),
+            name: z.string().min(1).max(64),
+          })
+          .strict(),
+      )
+      .max(16)
+      .optional(),
+    online: z.boolean(),
+    phase: z.enum(["starting", "failed"]).optional(),
+    map: level.nullable(),
+    port: z
+      .number()
+      .int()
+      .refine((p) =>
+        Object.values(hostGames).some(
+          (g) => p >= g.port && p < g.port + ("rooms" in g ? g.rooms : 10),
+        ),
+      )
+      .optional(),
+    players: z.number().int().min(0).max(16).nullable(),
+    bots: z.number().int().min(0).max(16).nullable(),
+    limit: z.number().int().min(1).max(16).optional(),
+    savedMap: level.optional(),
+    worldReady: z.boolean().optional(),
+    backup: z.boolean().optional(),
+    cpuCores: z.number().nonnegative().finite().optional(),
+    rssMB: z.number().int().nonnegative().optional(),
+    free: z.number().int().nonnegative(),
+  })
+  .strict();
+export async function partyServer(
+  owner: string,
+  gameSlug: string,
+  key: string,
+  editionSlug?: string | null,
+) {
+  if (
+    !/^[a-z0-9-]+$/.test(gameSlug) ||
+    (editionSlug != null &&
+      (typeof editionSlug !== "string" || !/^[a-z0-9-]+$/.test(editionSlug)))
+  )
+    return null;
+  const recipe = editionSlug ? gameSlug + ":" + editionSlug : gameSlug;
+  if (
+    !Object.hasOwn(hostGames, recipe) ||
+    !z.string().uuid().safeParse(key).success
+  )
+    return null;
+  const job = await Jobs.findOne({
+    owner,
+    key,
+    state: "done",
+    updatedAt: { $gte: new Date(Date.now() - 120000) },
+  }).lean();
+  if (
+    !job?.output?.online ||
+    job.output.phase ||
+    (job.payload.game ?? "openarena") !== recipe
+  )
+    return null;
+  const newer = await Jobs.exists({
+    owner,
+    machineId: job.machineId,
+    createdAt: { $gt: job.createdAt },
+    "payload.game": job.payload.game,
+    "payload.room": job.payload.room,
+    "payload.action": { $ne: "status" },
+  });
+  if (newer) return null;
+  const machine = (await list(owner)).machines.find(
+    (m) => m.id === job.machineId,
+  );
+  if (!machine?.pairedAt || !("joinAddress" in machine) || !machine.joinAddress)
+    return null;
+  const definition = hostGames[recipe as Game];
+  const port =
+    (gameSlug === "openarena"
+      ? (machine.capabilities?.basePort ?? definition.port)
+      : definition.port) +
+    (job.payload.room ?? 1) -
+    1;
+  if (job.output.port !== port || job.output.limit === 1) return null;
+  const host = machine.joinAddress;
+  return {
+    server: {
+      ...("cloud" in machine && machine.cloud === "ubuntu"
+        ? { orbitMachine: machine.id, accessId: randomUUID() }
+        : {}),
+      id: host + ":" + port,
+      name: "PlayBound · " + definition.title,
+      host,
+      port,
+      protected: false,
+      mod: null,
+    },
+    limit: job.output.limit ?? 16,
+  };
+}
+export async function readJob(owner: string, machineId: string, key: string) {
+  await authorize(owner, machineId);
+  const job = await Jobs.findOne({ owner, machineId, key })
+    .select("state output expires")
+    .lean();
+  if (!job) throw Error("Unknown operation.");
+  const stale =
+    ["leased", "queued"].includes(job.state) &&
+    Number(job.expires) <= Date.now();
+  return { state: stale ? "expired" : job.state, output: job.output };
+}
+export async function complete(
+  machineId: string,
+  key: string,
+  lease: string,
+  ok: boolean,
+  now = new Date(),
+  output?: z.infer<typeof report>,
+) {
+  const result = await Jobs.updateOne(
+    {
+      machineId,
+      key,
+      lease,
+      state: "leased",
+      leaseEnds: { $gt: now },
+      expires: { $gt: now },
+    },
+    {
+      $set: {
+        state: ok ? "done" : "failed",
+        output: output ? report.parse(output) : undefined,
+      },
+      $unset: { lease: 1 },
+    },
+  );
+  if (!result.modifiedCount) throw Error("Operation is no longer active.");
+}

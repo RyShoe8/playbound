@@ -1,3 +1,5 @@
+import { plannerData } from "@/lib/dedicatedHosting/plannerData";
+import { ServerPlanner } from "@/components/hosting/ServerPlanner";
 import { hostingChoices } from "@/lib/dedicatedHosting/publicLineup";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,9 +12,9 @@ import { HostingGameTile } from "@/components/hosting/HostingGameTile";
 import { pageMetadata } from "@/lib/seo";
 import { getGame } from "@/lib/catalog";
 import { allowedSlotSizes, type HostingTierKey } from "@/lib/dedicatedHosting/tier";
-import { packageLineup } from "@/lib/dedicatedHosting/packageLineup";
+import { hostingPageSlugs, packageLineup } from "@/lib/dedicatedHosting/packageLineup";
 import { loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
-import { getServerSettingProfile, CONTROL_FEATURE_LABELS } from "@/lib/serverControl/settings";
+import {HostingEditions} from "@/components/hosting/HostingEditions";
 
 type Props = { params: Promise<{ gameSlug: string }> };
 
@@ -21,20 +23,26 @@ const planName = (key: HostingTierKey) => key === "basic" ? "Basic" : key === "p
 
 /** One page per game included in a hosting tier. */
 export async function generateStaticParams() {
-  const plans = await Promise.all(TIER_KEYS.map((key) => loadPublicTier(key)));
-  const lineups = await Promise.all(plans.map(({tier, live}) => packageLineup(tier, live)));
-  return [...new Set(lineups.flatMap(games => games.map(game => game.gameSlug)))]
-    .map((gameSlug) => ({ gameSlug }));
+  return (await hostingPageSlugs()).map(gameSlug => ({ gameSlug }));
 }
 
 async function load(gameSlug: string) {
   const plans = await Promise.all(TIER_KEYS.map((key) => loadPublicTier(key)));
   const lineups = await Promise.all(plans.map(({tier, live}) => packageLineup(tier, live)));
-  const index = lineups.findIndex(games => games.some(game => game.gameSlug === gameSlug));
-  if (index < 0) return null;
+  const listed = lineups.findIndex(games => games.some(game => game.gameSlug === gameSlug));
+  const planner=await plannerData();
+  const profiles=planner.games.filter(g=>g.slug===gameSlug);
+  if(planner.online && !profiles.length)return null;
+  const index=planner.online?lineups.findIndex((games,i)=>games.some(g=>g.gameSlug===gameSlug)&&planner.plans.some(p=>p.tier===TIER_KEYS[i]&&profiles.some(g=>p.sizes[g.key]))):listed;
+  if (index < 0 && !profiles.length) return null;
+  if(index<0){
+    return {guide:true as const,title:profiles[0].title,profiles,planner};
+  }
   const tierKey = TIER_KEYS[index];
   const { tier } = plans[index];
-  const game = lineups[index].find((entry) => entry.gameSlug === gameSlug)!;
+  const original = lineups[index].find((entry) => entry.gameSlug === gameSlug)!;
+  const options=original.options?.filter(o=>profiles.some(p=>p.edition===o.slug));
+  const game=planner.online && options?.length ? {...original,options,hasBase:options.some(o=>!o.slug),editions:options.map(o=>o.slug).filter(Boolean)} : original;
   const catalog = await getGame(gameSlug).catch(() => undefined);
   const sizes = game.options?.length ? [...new Set(game.options.flatMap(o => Array.from({length:o.max - o.min + 1}, (_,i) => o.min+i)))].sort((a,b)=>a-b) : [
     ...new Set(
@@ -43,17 +51,18 @@ async function load(gameSlug: string) {
         .flatMap((g) => allowedSlotSizes(tier, g, tier.maxSlotsSold, catalog?.maxPlayers))
     ),
   ].sort((a, b) => a - b);
-  const cheapest = [...tier.packages].filter((p) => p.enabled !== false && p.slots >= (sizes[0] ?? 1)).sort((a, b) => a.priceCents - b.priceCents)[0];
-  return { tier, tierKey, game, sizes, catalog, cheapest, lineup: lineups[index] };
+  const cheapest = [...tier.packages].filter((p) => p.enabled !== false && p.stripePriceId && p.slots >= (sizes[0] ?? 1)).sort((a, b) => a.priceCents - b.priceCents)[0];
+  return { guide:false as const,planner,profiles,tier, tierKey, game, sizes, catalog, cheapest, lineup: lineups[index] };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { gameSlug } = await params;
   const data = await load(gameSlug);
   if (!data) return { title: "Not Found" };
+  const title=data.guide?data.title:data.game.title;
   return pageMetadata({
-    title: `${data.game.title} Server Hosting — PlayBound Dedicated`,
-    description: `Host a ${data.game.title} server with PlayBound Dedicated ${planName(data.tierKey)}: use your slots for ${data.game.title} today and switch them to another supported game tomorrow. Maps, admin tools, server-configuration backups and one-click joining included.`,
+    title: `${title} Server Hosting | PlayBound`,
+    description: `Explore ${title} dedicated server support, compatible editions, hardware estimates and current hosting availability on PlayBound.`,
     path: `/hosting/${gameSlug}`,
   });
 }
@@ -62,24 +71,36 @@ export default async function GameHostingPage({ params }: Props) {
   const { gameSlug } = await params;
   const data = await load(gameSlug);
   if (!data) notFound();
+  if(data.guide){
+    const catalog=await getGame(gameSlug).catch(()=>null);
+    return <main className="space-y-8 px-4 py-10 lg:px-8">
+      <Link className="text-primary" href="/hosting">← Hosting</Link>
+      <section className="grid gap-6 rounded-2xl border border-border bg-card p-6 md:grid-cols-[1fr_35%]">
+        <div className="space-y-4"><h1 className="text-4xl font-bold">{data.title} server hosting</h1>
+        {catalog?.tagline && <p>{catalog.tagline}</p>}
+        <p>Dedicated server support · {data.profiles.map(p=>p.name).join(", ")}</p>
+        <p className="text-muted-foreground">No Arena packages are currently available for this game. Check server details for other hosting options.</p>
+        <Link className="inline-flex text-primary" href={`/games/${gameSlug}`}>View {data.title} →</Link></div>
+        {catalog && <GameArt game={catalog} className="aspect-video w-full rounded-xl" showTitle={false}/>}
+      </section>
+      <HostingEditions profiles={data.profiles} planner={data.planner}/>
+      <ServerPlanner data={data.planner} slug={gameSlug}/>
+    </main>
+  }
   const { tier, tierKey, game, sizes, catalog, cheapest } = data;
-  const profile = getServerSettingProfile(gameSlug, game.hasBase === false ? game.editions[0] : undefined);
-  const live = Boolean(profile?.controlChannel);
-  const controls = [
-    ...new Set((profile?.settings ?? []).map((s) => s.feature).filter((f): f is NonNullable<typeof f> => Boolean(f) && f !== "slots")),
-  ].map((f) => CONTROL_FEATURE_LABELS[f]);
   const others = data.lineup.filter((g) => g.gameSlug !== gameSlug);
   const exampleSize = sizes.find(n => n >= 4) ?? sizes.at(-1) ?? 4;
 
   const marketing = await loadHostingMarketing();
   const connect = marketing.connectGames.find((g) => g.slug === gameSlug) || null;
   const boost = marketing.boost;
-  const partyAvailable = marketing.partyGames.some(g => g.slug === gameSlug);
+  const canyon = gameSlug === "renegade-x";
+  const partyAvailable = !canyon && marketing.partyGames.some(g => g.slug === gameSlug);
   const related = others.slice(0, 5);
   const art = await hostingGameArt([gameSlug, ...related.map((g) => g.gameSlug)]);
   const heroArt = art[gameSlug];
   const ways = [
-    { icon: Server, title: "Always-on server", text: `A ${game.title} server that runs all week on your slots, with backups, settings and admin tools.` },
+    { icon: Server, title: "Your own server", text: canyon ? "Host a match on CNC-Canyon. Start or stop the room from My Servers and share its address with your players." : `A ${game.title} server you manage from My Servers. Stop it to free your slots.` },
     ...(partyAvailable ? [{ icon: Users, title: "Party server", text: `Start a ${game.title} party on your spare slots. It runs while you play and hands the slots back when you're done.` }] : []),
     ...(partyAvailable && boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} slots to any ${game.title} party you join, even when every slot is busy.` }] : []),
   ];
@@ -95,9 +116,14 @@ export default async function GameHostingPage({ params }: Props) {
           <p className="text-sm font-semibold tracking-wide text-primary uppercase">Included with PlayBound Hosting {planName(tierKey)}</p>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{game.title} Server Hosting</h1>
           <p className="text-lg text-muted-foreground">
-            Run {game.title} all week and switch your slots to another game tomorrow. No config files, no FTP, no command line.
+            Choose a server size for {game.title}. Stop the server when you’re done to free the slots for another game.
           </p>
-          {catalog?.tagline ? <p className="text-sm text-muted-foreground">{catalog.tagline}</p> : null}
+          {game.gameSlug === "unfortunate-spacemen" && (
+            <p className="text-sm">Each server needs a unique <a className="underline" href="https://steamcommunity.com/dev/managegameservers" target="_blank" rel="noopener noreferrer">Steam game server login token</a>. Use app ID 408900 and enter the token in My Servers during setup.</p>
+          )}
+          {canyon ? (
+            <p className="text-sm font-medium">Base game only. Host CNC-Canyon for {sizes[0]} to {sizes.at(-1)} players in US Central. Use direct IP to join. Custom maps, mods and remote console commands are unavailable.</p>
+          ) : catalog?.tagline ? <p className="text-sm text-muted-foreground">{catalog.tagline}</p> : null}
           {connect ? (
             <p className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">
               <Network className="size-3.5" aria-hidden /> {connect.origin === "lan" ? "LAN-only game" : "Couch co-op game"} · online with PlayBound Connect
@@ -115,6 +141,9 @@ export default async function GameHostingPage({ params }: Props) {
         </div>
       </section>
 
+
+      <HostingEditions profiles={data.profiles} planner={data.planner}/>
+      <ServerPlanner data={data.planner} slug={gameSlug}/>
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">Hosting options for {game.title}</h2>
         <div className={`grid gap-4 ${ways.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
@@ -144,16 +173,7 @@ export default async function GameHostingPage({ params }: Props) {
             {game.editions.length ? (
               <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Server options · {hostingChoices(game).join(", ")}</li>
             ) : null}
-            {controls.length ? (
-              <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Settings you can change: {controls.join(", ")}</li>
-            ) : null}
-            {live ? (
-              <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Live server controls for supported commands</li>
-            ) : null}
-            {profile?.maps ? (
-              <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Change maps{profile.maps.rotation ? " and set a rotation" : ""} while people play</li>
-            ) : null}
-            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Listed in PlayBound Multiplayer with one-click join</li>
+            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> {canyon ? "Invite friends using your server IP and port" : "Share the server address with your group from My Servers"}</li>
             <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> Up to 3 admins on your plan</li>
           </ul>
         </div>
@@ -168,7 +188,7 @@ export default async function GameHostingPage({ params }: Props) {
 
       {related.length ? (
         <section className="space-y-3">
-          <h2 className="text-xl font-bold">Groups who host this also play</h2>
+          <h2 className="text-xl font-bold">More games to host</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {related.map((g) => <HostingGameTile key={g.gameSlug} game={g} art={art[g.gameSlug]} />)}
           </div>

@@ -16,6 +16,7 @@ export function serializePublicServer(
 ): PartyPayload["publicServer"] {
   if (!server?.host || !server?.port) return null;
   return {
+    ...(server.accessId ? {accessId:server.accessId} : {}),
     id: server.id || null,
     name: server.name || null,
     host: server.host,

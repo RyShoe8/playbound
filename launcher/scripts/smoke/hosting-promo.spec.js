@@ -11,6 +11,27 @@ test('My Servers lists every game, checks package size and keeps party games sep
     const page = await app.firstWindow();
     await expect(page.locator('#site-account-name')).toHaveText('Smoke User');
     await page.locator('#site-my-servers').click();
+    const planner=page.locator('.pb-planner');
+    await expect(planner.getByText('PlayBound Forge')).toBeVisible();
+    await planner.locator('.pbp-row .premium-select-btn').first().click();
+    await page.locator('.premium-select-item:visible').filter({hasText:'OpenArena'}).click();
+    await expect(planner.locator('aside')).toContainText('Arena Basic · 4 slots');
+    await planner.locator('.pbp-row .premium-select-btn').last().click();
+    await page.locator('.premium-select-item:visible').filter({hasText:/^2$/}).click();
+    await expect(planner.locator('aside')).toContainText('Arena Basic · 12 slots');
+    await planner.getByText('Use this plan on another device').click();
+    await planner.getByRole('button',{name:'Save plan'}).click();
+    await expect(planner).toContainText("Saved. Open the planner");
+    await planner.getByLabel('Players per server').fill('8');
+    await planner.getByRole('button',{name:'Resume saved plan'}).click();
+    await expect(planner.getByLabel('Players per server')).toHaveValue('4');
+    await expect(planner.locator('aside')).toContainText('Arena Basic · 12 slots');
+    await planner.getByText('What fits on my hardware?').click();
+    await planner.getByLabel('Available cores').fill('4');
+    await planner.getByLabel('Available RAM').fill('8');
+    await expect(planner.locator('aside')).toContainText('2 simultaneous servers');
+    await planner.getByText('Review Basic plan').click();
+    await expect(page.locator('#hosting-slots')).toHaveValue('12');
     const games = page.locator('[data-catalog="dedicated"]');
     const party = page.locator('[data-catalog="party"]');
     const visible = games.locator('.hosting-tile:visible');
@@ -37,6 +58,64 @@ test('My Servers lists every game, checks package size and keeps party games sep
     await demo.screenshot({path:testInfo.outputPath('demo.png')});
   } finally {
     if(app) await app.close();
+    fs.rmSync(root,{recursive:true,force:true,maxRetries:5});
+  }
+});
+
+test('owner sees the paired machine and can use existing slots',async()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'pb-machine-promo-'));
+  let app;
+  try{
+    const env={...process.env,PLAYBOUND_SMOKE_ROOT:root,PLAYBOUND_HOSTING_PROMO:'1',PLAYBOUND_SMOKE_HOSTING:'owner',PLAYBOUND_SMOKE_MACHINES:'1'};
+    delete env.ELECTRON_RUN_AS_NODE;
+    app=await _electron.launch({args:[path.join(__dirname,'entry.js')],env});
+    const page=await app.firstWindow();
+    await expect(page.locator('#site-account-name')).toHaveText('Smoke User');
+    await page.locator('#site-my-servers').click();
+    const license=page.locator('.pb-machines').filter({hasText:'Stripe sandbox'});
+    await expect(license).toContainText('$35 USD due today');
+    await license.locator('.premium-select-btn').first().click();
+    await page.locator('.premium-select-item:visible').filter({hasText:'3 machines'}).click();
+    await expect(license).toContainText('$70 USD due today');
+    await license.locator('.premium-select-btn').last().click();
+    await page.locator('.premium-select-item:visible').filter({hasText:'Monthly'}).click();
+    await expect(license).toContainText('$9.99 USD due today');
+    await page.locator('.pb-machines').getByText("Check status",{exact:true}).click();
+    await expect(page.locator('.pb-machines article')).toContainText("oa_dm3 · 3 players");
+    await expect(page.locator('.pb-machines article')).toContainText('192.0.2.1:27960');
+    await expect(page.locator('.pb-machines article').getByRole('button',{name:'Join game'})).toBeVisible();
+    const machine=page.locator('.pb-machines article');
+    await expect(machine.getByRole("button",{name:"Start a party"})).toBeVisible();
+    await expect(machine).toContainText("245 MB RAM");
+    await expect(machine.getByRole("button",{name:"Restore settings"})).toBeDisabled();
+    await machine.getByRole("button",{name:"Kick",exact:true}).click();
+    await expect(machine).toContainText("Remove Fixture Player");
+    await machine.getByRole("button",{name:"Cancel",exact:true}).click();
+    await machine.getByRole("button",{name:"Back up settings"}).click();
+    await expect(machine).toContainText("replaces the previous settings backup");
+    await machine.getByRole("button",{name:"Cancel",exact:true}).click();
+    await machine.locator(".premium-select-btn:visible").first().click();
+    await page.locator(".premium-select-item:visible").filter({hasText:"Luanti"}).click();
+    await expect(machine).toContainText("UDP 30000");
+    await machine.getByText("Check status",{exact:true}).click();
+    await expect(machine.getByRole("button",{name:"Back up world"})).toBeEnabled();
+    await machine.getByRole("button",{name:"Restore world"}).click();
+    await expect(machine).toContainText("previous world is retained");
+    await machine.getByRole("button",{name:"Cancel",exact:true}).click();
+    await page.getByText('Orbit · Amazon Lightsail',{exact:true}).click();
+    await page.getByLabel('AWS access portal').fill('https://example.awsapps.com/start');
+    await page.getByLabel('Identity Center home region').fill('us-east-1');
+    await page.getByRole('button',{name:'Connect AWS account'}).click();
+    await page.getByRole('button',{name:'Use existing Ubuntu server'}).click();
+    await expect(page.getByText(/No compatible running Ubuntu/)).toBeVisible();
+    await page.getByText('Plan another server',{exact:true}).click();
+    await page.getByPlaceholder('Search by title or edition').fill('OpenArena');
+    await page.locator('.pbp-search button').click();
+    await expect(page.locator('.pbp-body aside')).toContainText('Fits your Arena plan');
+    await page.getByText("Set up a server",{exact:true}).click();
+    await expect(page.locator('form select[name=slots]')).toHaveValue('4');
+  } finally {
+    if(app)await app.close();
     fs.rmSync(root,{recursive:true,force:true,maxRetries:5});
   }
 });

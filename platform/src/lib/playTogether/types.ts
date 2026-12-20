@@ -332,6 +332,7 @@ export type PartyPayload = {
    * launchers still connect.
    */
   publicServer: {
+    accessId?: string;
     id: string | null;
     name: string | null;
     host: string | null;

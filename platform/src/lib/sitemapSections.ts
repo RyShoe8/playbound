@@ -14,7 +14,8 @@ import { listPublishedGear } from "@/lib/gear";
 import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { SITE_URL } from "@/lib/site";
 import { lastMod, newestUpdate } from "@/lib/sitemapDates";
-import { HOSTING_TIER_TAG, loadPublicTier, publicGames } from "@/lib/dedicatedHosting/publicTier";
+import { hostingPageSlugs } from "@/lib/dedicatedHosting/packageLineup";
+import { HOSTING_TIER_TAG } from "@/lib/dedicatedHosting/publicTier";
 import { editionPagePath, retiredEditionRedirect } from "@/lib/editionRedirects";
 import { gearPagePath } from "@/lib/pagePaths";
 
@@ -43,15 +44,14 @@ async function pagesSection(): Promise<Entries> {
   cacheTag("collections");
   cacheTag("weekly");
   cacheTag("blog");
-  cacheTag(HOSTING_TIER_TAG);
-  const [weekly, collections, blogPosts, hosting, comparisons] = await Promise.all([
+  cacheTag(HOSTING_TIER_TAG, "hosting-inventory", "games", "editions");
+  const [weekly, collections, blogPosts, hostingGames, comparisons] = await Promise.all([
     listWeeklyIssues(),
     listCollections(),
     listPublishedBlogPosts(),
-    loadPublicTier(),
+    hostingPageSlugs(),
     availableComparisons(),
   ]);
-  const hostingGames = publicGames(hosting.tier);
   return [
     { url: SITE_URL, changeFrequency: "weekly", priority: 1.0 },
     { url: `${SITE_URL}/standards`, changeFrequency: "monthly", priority: 0.9 },
@@ -68,7 +68,7 @@ async function pagesSection(): Promise<Entries> {
     { url: `${SITE_URL}/multiplayer`, changeFrequency: "hourly", priority: 0.8 },
     { url: `${SITE_URL}/connect`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/hosting`, changeFrequency: "weekly", priority: 0.8 },
-    ...hostingGames.map((g) => ({ url: `${SITE_URL}/hosting/${g.gameSlug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...hostingGames.map((slug) => ({ url: `${SITE_URL}/hosting/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/play-with-friends`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/guides`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/guides/lan-over-internet`, changeFrequency: "monthly", priority: 0.8 },
