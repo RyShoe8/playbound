@@ -67,7 +67,7 @@ export default async function HostingPage() {
     ...(boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} slots to any party you join, even when every slot is busy. Your friends see who made room.` }] : []),
   ];
 
-  return <PackageScope><main className="w-full space-y-16 px-4 py-10 sm:px-6 lg:px-8">
+  return <PackageScope><div className="w-full space-y-16 px-4 py-10 sm:px-6 lg:px-8">
     <PlanLinks current="basic" />
     <JsonLd data={graph(faqSchema(faq))} />
 
@@ -162,7 +162,7 @@ export default async function HostingPage() {
     </section>
 
     <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6"><div><h2 className="text-xl font-bold">Need a hand with your server?</h2><p className="mt-1 text-sm text-muted-foreground">Open a support request in PlayBound or join the dedicated-server support room on Discord.</p></div><div className="flex flex-wrap gap-3"><Link href="/hosting/servers" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-secondary">PlayBound support</Link><a href="/api/hosting/support/discord" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Discord support ↗</a></div></section>
-  </main></PackageScope>;
+  </div></PackageScope>;
 }
 
 function Stat({ value, label }: { value: number; label: string }) {

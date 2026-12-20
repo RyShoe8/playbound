@@ -73,6 +73,7 @@ export async function generateMetadata({
     title: `How to Play ${game.title} With Friends`,
     description,
     path: `/play-with-friends/${game.slug}`,
+    imageAlt: game.coverImage ? `${game.title} cover art` : undefined,
     images: game.coverImage ? [game.coverImage] : undefined,
   });
 }

@@ -141,6 +141,16 @@ export default async function RootLayout({
         {IS_PRODUCTION ? (
           <Script src={COOKIE_SCRIPT_SRC} strategy="beforeInteractive" charSet="UTF-8" />
         ) : null}
+        {/* React streams completed Suspense sections outside the shell. Without
+            scripts its placement callbacks never run. Reveal only these response
+            segments, never arbitrary hidden controls, dialogs or templates. */}
+        <noscript><style>{`
+          @layer base { body > div[hidden][id^="S:"] { display: block !important; max-width: 80rem; margin-inline: auto; } }
+          [data-page-loading], .shell-mobilenav, .new-sidebar { display: none !important; }
+          body { display: flex; flex-direction: column; }
+          .shell-main { display: contents !important; }
+          .shell-footer { order: 1; }
+        `}</style></noscript>
       </head>
       <body className="min-h-full">
         {/* Site-wide entity graph. Present on every page so Organization and

@@ -86,8 +86,8 @@ describe("Game SEO", () => {
       path: "/games/regular-human-basketball",
       images: [image],
     });
-    expect(metadata.openGraph?.images).toEqual([image]);
-    expect(metadata.twitter?.images).toEqual([image]);
+    expect(metadata.openGraph?.images).toEqual([{ url: image, alt: "Regular Human Basketball" }]);
+    expect(metadata.twitter?.images).toEqual([{ url: image, alt: "Regular Human Basketball" }]);
   });
   it("generates free titles and descriptions for free FOSS games", () => {
     const game = createMockGame({
@@ -214,11 +214,11 @@ describe("OpenGraph Image & Metadata Generation", () => {
       path: "/standards",
     });
 
-    const ogImages = meta.openGraph?.images as string[];
+    const ogImages = meta.openGraph?.images as { url: string; alt: string }[];
     expect(ogImages).toBeDefined();
     expect(ogImages.length).toBe(1);
-    expect(ogImages[0]).toMatch(/^https:\/\/playbound\.club\/api\/og\?/);
-    expect(ogImages[0]).toContain("title=PlayBound+Standards");
+    expect(ogImages[0].url).toMatch(/^https:\/\/playbound\.club\/api\/og\?/);
+    expect(ogImages[0].url).toContain("title=PlayBound+Standards");
   });
 
   it("pageMetadata turns relative custom images into absolute URLs", () => {
@@ -229,9 +229,9 @@ describe("OpenGraph Image & Metadata Generation", () => {
       images: ["/deals/opengraph-image"],
     });
 
-    const ogImages = meta.openGraph?.images as string[];
+    const ogImages = meta.openGraph?.images as { url: string; alt: string }[];
     expect(ogImages).toBeDefined();
-    expect(ogImages[0]).toBe("https://playbound.club/deals/opengraph-image");
+    expect(ogImages[0].url).toBe("https://playbound.club/deals/opengraph-image");
   });
 });
 

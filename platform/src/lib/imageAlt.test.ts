@@ -23,7 +23,7 @@ describe("image alt text", () => {
     const offenders: string[] = [];
     for (const file of walk(SRC)) {
       const source = fs.readFileSync(file, "utf8");
-      const tags = source.matchAll(/<(img|Image|NextImage)\b([\s\S]*?)\/>/g);
+      const tags = source.matchAll(/<(img|Image|NextImage|CoverImage)\b([\s\S]*?)\/>/g);
       for (const tag of tags) {
         const attrs = tag[2];
         const alt = attrs.match(/\balt=("[^"]*"|\{(?:[^{}]|\{[^{}]*\})*\})/);

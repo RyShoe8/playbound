@@ -16,7 +16,9 @@ import { listPublishedGear } from "@/lib/gear";
 import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { SITE_URL } from "@/lib/site";
 import { lastMod, newestUpdate } from "@/lib/sitemapDates";
-import { HOSTING_TIER_TAG, loadPublicTier, publicGames } from "@/lib/dedicatedHosting/publicTier";
+import { modAuthorsBySlug } from "./data/modAuthors";
+import { packageLineup } from "./dedicatedHosting/packageLineup";
+import { HOSTING_TIER_TAG, loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
 import { editionPagePath, retiredEditionRedirect } from "@/lib/editionRedirects";
 import { gearPagePath } from "@/lib/pagePaths";
 
@@ -46,14 +48,19 @@ async function pagesSection(): Promise<Entries> {
   cacheTag("weekly");
   cacheTag("blog");
   cacheTag(HOSTING_TIER_TAG);
+  cacheTag("hosting-inventory", "games", "editions", "catalog");
+  const plans = ["basic", "pro", "extreme"] as const;
   const [weekly, collections, blogPosts, hosting, comparisons] = await Promise.all([
     listWeeklyIssues(),
     listCollections(),
     listPublishedBlogPosts(),
-    loadPublicTier(),
+    Promise.all(plans.map(async key => {
+      const { tier, live } = await loadPublicTier(key);
+      return packageLineup(tier, live);
+    })),
     availableComparisons(),
   ]);
-  const hostingGames = publicGames(hosting.tier);
+  const hostingGames = [...new Set(hosting.flat().map(game => game.gameSlug))];
   return [
     { url: SITE_URL, changeFrequency: "weekly", priority: 1.0 },
     { url: `${SITE_URL}/standards`, changeFrequency: "monthly", priority: 0.9 },
@@ -70,9 +77,13 @@ async function pagesSection(): Promise<Entries> {
     { url: `${SITE_URL}/multiplayer`, changeFrequency: "hourly", priority: 0.8 },
     { url: `${SITE_URL}/connect`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/hosting`, changeFrequency: "weekly", priority: 0.8 },
-    ...hostingGames.map((g) => ({ url: `${SITE_URL}/hosting/${g.gameSlug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...plans.map(key => ({ url: `${SITE_URL}/hosting/${key}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+    ...hostingGames.map(slug => ({ url: `${SITE_URL}/hosting/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/play-with-friends`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/guides`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/controls`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/editions`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/guides/retroarch-netplay`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/guides/lan-over-internet`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/guides/phone-as-controller`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/launcher`, changeFrequency: "monthly", priority: 0.7 },
@@ -184,14 +195,19 @@ async function modsSection(): Promise<Entries> {
   // A mod's status is independent of its base game's, so a published mod can hang
   // off a game that is not publicly visible. /mods drops those from the grid, so
   // they are not advertised here either.
-  return mods
-    .filter((m) => slugs.has(m.baseGameSlug) && !modSourceUnavailable(m))
-    .map((m) => ({
+  const eligible = mods.filter(m => slugs.has(m.baseGameSlug) && !modSourceUnavailable(m) && !m.canonicalModSlug);
+  const authors = new Set(eligible.map(m => m.developerSlug).filter(slug => modAuthorsBySlug.has(slug)));
+  return [
+    ...[...authors].map(slug => ({
+      url: `${SITE_URL}/mod-authors/${slug}`, changeFrequency: "monthly" as const, priority: 0.5,
+    })),
+    ...eligible.map((m) => ({
       url: `${SITE_URL}/mods/${m.slug}`,
       changeFrequency: "monthly" as const,
       priority: 0.5,
       ...lastMod(m.updatedAt),
-    }));
+    })),
+  ];
 }
 
 async function gearSection(): Promise<Entries> {

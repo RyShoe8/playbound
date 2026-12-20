@@ -56,6 +56,7 @@ export async function generateMetadata({
       gear.description ||
       `${gear.title}${gear.manufacturer ? ` from ${gear.manufacturer}` : ""} — what it is good at, who it is not for, and where to get it.`,
     path,
+    imageAlt: gear.coverImage ? `${gear.title} product photo` : undefined,
     images: gear.coverImage ? [gear.coverImage] : undefined,
   });
 }

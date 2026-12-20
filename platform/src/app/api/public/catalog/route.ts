@@ -1,6 +1,7 @@
 import { guideInventory } from "@/lib/publicFacts/store";
 import { guideHref } from "@/lib/publicFacts/guides";
-import { listGames, collections } from "@/lib/catalog";
+import { listCollections } from "@/lib/collections";
+import { listGames } from "@/lib/catalog";
 import { cacheLife, cacheTag } from "next/cache";
 import { gameAccessTiers, tierFor } from "@/lib/access/tiers";
 import { SITE_URL, QUALITY_BAR } from "@/lib/site";
@@ -21,7 +22,8 @@ async function buildCatalogJson() {
   cacheLife("hours");
   cacheTag("catalog");
 
-  const [games, tiers] = await Promise.all([listGames(), gameAccessTiers()]);
+  cacheTag("collections");
+  const [games, tiers, collections] = await Promise.all([listGames(), gameAccessTiers(), listCollections()]);
 
   const guides = await guideInventory(games);
   return {

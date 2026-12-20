@@ -152,6 +152,7 @@ export function pageMetadata(opts: {
   description: string;
   path: string;
   images?: string[];
+  imageAlt?: string;
   type?: "website" | "article";
   publishedTime?: string;
   noIndex?: boolean;
@@ -182,6 +183,11 @@ export function pageMetadata(opts: {
       : `${SITE_URL}${img.startsWith("/") ? img : `/${img}`}`
   );
 
+  const images = absoluteImages.map(url => ({
+    url,
+    alt: opts.imageAlt?.trim() || fitted.text,
+  }));
+
   return {
     title: fitted.absolute ? { absolute: fitted.text } : fitted.text,
     description,
@@ -199,14 +205,14 @@ export function pageMetadata(opts: {
       siteName: SITE_NAME,
       title: fitted.text,
       description,
-      images: absoluteImages,
+      images,
       ...(opts.publishedTime ? { publishedTime: opts.publishedTime } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: fitted.text,
       description,
-      images: absoluteImages,
+      images,
     },
   };
 }

@@ -34,7 +34,7 @@ export async function generateMetadata({
     if (!topic) return privateMetadata("Discussion");
     return pageMetadata({
       title: `${topic.title} · ${game.title} discussion`,
-      description: `Discussion about ${game.title} on PlayBound.`,
+      description: `${topic.title} — Discussion about ${game.title} on PlayBound.`,
       path: `/games/${slug}/discussion/${topicSlug}`,
     });
   } catch {

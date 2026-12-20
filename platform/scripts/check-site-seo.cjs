@@ -1,7 +1,7 @@
 /** Read-only release guard: canonical URLs, schema, private-page robots and retired preview redirects. */
 const assert = require('node:assert/strict');
 const origin = new URL(process.argv[2] || 'https://playbound.club').origin;
-const pages = ['/', '/discover', '/games/openra', '/games/openra/editions/combined-arms', '/mods', '/mods/openra-combined-arms', '/multiplayer', '/events', '/events/create', '/hosting', '/developer', '/developers', '/launcher', '/controls', '/connect', '/weekly', '/guides', '/blog', '/collections', '/standards', '/about', '/friends', '/library'];
+const pages = ['/', '/discover', '/games/openra', '/games/openra/editions/combined-arms', '/mods', '/mods/openra-combined-arms', '/multiplayer', '/events', '/events/create', '/hosting', '/hosting/basic', '/hosting/pro', '/hosting/extreme', '/editions', '/guides/retroarch-netplay', '/developer', '/developers', '/launcher', '/controls', '/connect', '/weekly', '/guides', '/blog', '/collections', '/standards', '/about', '/friends', '/library'];
 let eventDetailPath;
 const privatePages = new Set(['/developer', '/friends', '/library']);
 const requiredTypes = { '/discover': ['ItemList', 'BreadcrumbList'], '/games/openra': ['VideoGame', 'Review', 'FAQPage'], '/events': ['CollectionPage', 'BreadcrumbList'], '/events/create': ['WebPage', 'BreadcrumbList'], '/launcher': ['SoftwareApplication'], '/weekly': ['CollectionPage', 'ItemList'], '/standards': ['FAQPage'], '/about': ['AboutPage'] };
@@ -82,7 +82,10 @@ async function check(path) {
   assert.ok(paths.includes('/games/openra/editions/combined-arms'), 'Real editions must retain their own pages');
   assert.ok(paths.includes('/mods/openra-combined-arms'), 'Mods must retain their own section');
   const eventUrls = paths.filter(path => path.startsWith('/events/'));
-  assert.deepEqual(eventUrls, ['/events/create'], 'Only public creation may accompany the Events listing in the sitemap');
+  assert.deepEqual(eventUrls, [], 'Event forms and short-lived events stay out of the sitemap');
+  for (const path of ['/hosting/basic','/hosting/pro','/hosting/extreme','/controls','/editions','/guides/retroarch-netplay']) {
+    assert.ok(paths.includes(path), 'Missing sitemap entry ' + path);
+  }
   assert.ok(!paths.some(path => /^\/admin(?:\/|$)/.test(path)), 'Private event creation/admin must stay out of the sitemap');
   for (const path of paths.filter(path => path.startsWith('/gear/'))) {
     assert.equal(path, path.toLowerCase(), 'Gear paths must agree with their lowercase canonicals');

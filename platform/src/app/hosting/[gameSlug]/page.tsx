@@ -1,3 +1,4 @@
+import { JsonLd, breadcrumbSchema, graph } from "@/components/JsonLd";
 import { hostingChoices } from "@/lib/dedicatedHosting/publicLineup";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -53,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return { title: "Not Found" };
   return pageMetadata({
     title: `${data.game.title} Server Hosting — PlayBound Dedicated`,
-    description: `Host a ${data.game.title} server with PlayBound Dedicated ${planName(data.tierKey)}: use your slots for ${data.game.title} today and switch them to another supported game tomorrow. Maps, admin tools, server-configuration backups and one-click joining included.`,
+    description: `Explore ${data.game.title} server hosting with PlayBound Dedicated ${planName(data.tierKey)}. Check player slots, server settings and connection options for your group.`,
     path: `/hosting/${gameSlug}`,
   });
 }
@@ -87,6 +88,10 @@ export default async function GameHostingPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
+      <JsonLd data={graph(breadcrumbSchema([
+        { name: "Home", path: "/" }, { name: "Server hosting", path: "/hosting" },
+        { name: game.title, path: `/hosting/${gameSlug}` },
+      ]))} />
       <section className="relative overflow-hidden rounded-3xl border border-border bg-card">
         <div className="absolute inset-0" aria-hidden>
           <GameArt game={{ art: heroArt?.art || { from: "#1e293b", to: "#0f172a", icon: "Gamepad2" }, coverImage: heroArt?.coverImage || catalog?.coverImage, title: game.title, status: "published" }} showTitle={false} iconSize="lg" className="h-full w-full" />

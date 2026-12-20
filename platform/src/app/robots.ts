@@ -1,3 +1,4 @@
+import { AI_CRAWLERS } from "@/lib/crawlerAgents";
 import { SITEMAP_SECTIONS } from "@/lib/sitemapIndex";
 import type { MetadataRoute } from "next";
 import { SITE_URL, IS_PRODUCTION } from "@/lib/site";
@@ -7,26 +8,9 @@ import { SITE_URL, IS_PRODUCTION } from "@/lib/site";
  * cited authority* in the free-games niche, so opting content into grounding
  * and training corpora is a deliberate trade, not an oversight.
  */
-const AI_CRAWLERS = [
-  "GPTBot",
-  "OAI-SearchBot",
-  "ChatGPT-User",
-  "ClaudeBot",
-  "Claude-SearchBot",
-  "Claude-User",
-  "PerplexityBot",
-  "Perplexity-User",
-  "Google-Extended",
-  "Applebot-Extended",
-  "CCBot",
-  "cohere-ai",
-  "Meta-ExternalAgent",
-  "Bytespider",
-];
-
 // Longer, more specific Allow rules win over Disallow in Google's and Bing's
 // implementations, so the public data endpoints stay crawlable despite /api/.
-const ALLOWED = ["/", "/api/public/"];
+const ALLOWED = ["/", "/api/public/", "/api/og?", "/api/og$"];
 
 const DISALLOWED = [
   "/admin",

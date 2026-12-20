@@ -24,7 +24,7 @@ export default async function PartyLinkPage({ params }: { params: Promise<{ id: 
   const signupHref = `/signup?from=party&next=${encodeURIComponent(`${prefix}/party/${id}`)}`;
   const loginHref = `/login?callbackUrl=${encodeURIComponent(`${prefix}/party/${id}`)}`;
   return (
-    <main className="mx-auto flex min-h-[65vh] max-w-xl flex-col justify-center px-4 py-12 text-center sm:px-6">
+    <div className="mx-auto flex min-h-[65vh] max-w-xl flex-col justify-center px-4 py-12 text-center sm:px-6">
       <div className="rounded-2xl border border-border bg-card p-8">
         <h1 className="text-3xl font-extrabold">Join a PlayBound party</h1>
         <p className="mt-4 text-muted-foreground">
@@ -37,6 +37,6 @@ export default async function PartyLinkPage({ params }: { params: Promise<{ id: 
           <Link href={loginHref} className="rounded-lg border border-border px-5 py-2.5 text-sm font-bold">Sign In</Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

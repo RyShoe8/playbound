@@ -1,6 +1,6 @@
 export default function DiscoverLoading() {
   return (
-    <div className="space-y-4 px-4 py-6 sm:px-6 lg:px-8">
+    <div data-page-loading="" className="space-y-4 px-4 py-6 sm:px-6 lg:px-8">
       <div>
         <div className="h-9 w-40 animate-pulse rounded bg-muted" />
         <div className="mt-2 h-5 max-w-md animate-pulse rounded bg-muted/70" />

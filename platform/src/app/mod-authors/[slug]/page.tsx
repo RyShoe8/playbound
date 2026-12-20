@@ -74,7 +74,7 @@ export default async function ModAuthorPage({ params }: { params: Promise<{ slug
       <JsonLd
         data={graph([
           breadcrumbSchema([
-            { name: "Mod authors", path: "/mod-authors" },
+            { name: "Mods", path: "/mods" },
             { name: author.name, path: `/mod-authors/${author.slug}` },
           ]),
         ])}

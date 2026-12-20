@@ -96,7 +96,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       mod.downloadKind === "external" ? "Find the project's download and setup details." : "Download and setup details for the PlayBound launcher.",
     ]),
     path: `/mods/${canonical.slug}`,
-    noIndex: modSourceUnavailable(mod),
+    noIndex: !baseGame || modSourceUnavailable(mod) || baseGame.status === "testing" || baseGame.status === "ready",
     images: (() => {
       const visual = resolveModVisual(mod, baseGame);
       return visual.kind === "image" ? [visual.url] : undefined;

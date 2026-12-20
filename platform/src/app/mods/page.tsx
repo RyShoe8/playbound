@@ -13,7 +13,7 @@ import { absoluteUrl } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Free Game Mods & Add-ons",
   description:
-    "Every mod, total conversion and add-on pack for games in the PlayBound catalog — searchable by game, all free, one-click installable.",
+    "Browse mods, total conversions and add-ons by game. Check required editions, compatibility and installation options on PlayBound.",
   path: "/mods",
   images: ["/mods/opengraph-image"],
 });

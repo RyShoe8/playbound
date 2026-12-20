@@ -1,6 +1,6 @@
 export default function GameLoading() {
   return (
-    <div>
+    <div data-page-loading="">
       <div className="relative overflow-hidden border-b border-border">
         <div className="h-64 animate-pulse bg-muted/50 sm:h-80" />
         <div className="absolute inset-x-0 bottom-0 px-4 pb-6 sm:px-6 lg:px-8">

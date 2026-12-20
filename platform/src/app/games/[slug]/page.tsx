@@ -164,6 +164,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: gameTitle(game),
     description: gameDescription(game),
     path: `/games/${game.slug}`,
+    imageAlt: game.coverImage ? `${game.title} cover art` : game.title,
     images: [game.coverImage || `/api/og?title=${encodeURIComponent(game.title)}`],
   });
 }

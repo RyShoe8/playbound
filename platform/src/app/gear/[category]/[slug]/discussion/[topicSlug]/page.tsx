@@ -31,7 +31,7 @@ export async function generateMetadata({
     const categoryPath = String(gear.category || category).toLowerCase();
     return pageMetadata({
       title: `${topic.title} · ${gear.title} discussion`,
-      description: `Discussion about ${gear.title} on PlayBound.`,
+      description: `${topic.title} — Discussion about ${gear.title} on PlayBound.`,
       path: `/gear/${categoryPath}/${slug}/discussion/${topicSlug}`,
     });
   } catch {

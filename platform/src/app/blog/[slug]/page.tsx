@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/blog/${post.slug}`,
     type: "article",
     publishedTime: post.publishedAt || undefined,
+    imageAlt: post.coverImageUrl ? `Cover for ${post.title}` : undefined,
     images: post.coverImageUrl ? [post.coverImageUrl] : undefined,
   });
 }
@@ -39,7 +40,7 @@ export default async function BlogPostPage({ params }: Props) {
   });
   const articleUrl = absoluteUrl(`/blog/${post.slug}`);
   return (
-    <main className="w-full px-4 py-12 sm:px-6 lg:px-8">
+    <div className="w-full px-4 py-12 sm:px-6 lg:px-8">
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": "BlogPosting",
@@ -83,6 +84,6 @@ export default async function BlogPostPage({ params }: Props) {
         </article>
         <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"><ArrowLeft className="size-4" /> More from the blog</Link>
       </div>
-    </main>
+    </div>
   );
 }

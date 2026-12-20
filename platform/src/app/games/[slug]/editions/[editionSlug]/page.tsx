@@ -177,6 +177,7 @@ export async function generateMetadata({ params, searchParams }: {
     title: editionTitleOptions(edition, game),
     description: editionDescription(edition, game),
     path: canonicalPath,
+    imageAlt: edition.branding.heroImage ? `${game.title} — ${edition.name} artwork` : game.coverImage ? `${game.title} cover art` : undefined,
     images: edition.branding.heroImage
       ? [edition.branding.heroImage]
       : game.coverImage

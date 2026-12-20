@@ -32,6 +32,7 @@ export async function generateMetadata({
     path: `/weekly/${slug}`,
     type: "article",
     publishedTime: issue.publishedAt,
+    imageAlt: game?.coverImage ? `${game.title} cover art` : undefined,
     images: game?.coverImage ? [game.coverImage] : undefined,
   });
 }

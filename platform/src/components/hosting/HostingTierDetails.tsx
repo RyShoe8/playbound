@@ -1,3 +1,4 @@
+import { JsonLd, breadcrumbSchema, graph } from "@/components/JsonLd";
 import { PlanLinks } from "@/components/hosting/PlanLinks";
 import { PanelTour } from "@/components/hosting/PanelTour";
 import { PackageScope } from "@/components/hosting/PackageScope";
@@ -39,14 +40,18 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
   const region = salesRegion?.label || "Regions pending";
   const options = serverChoiceCount(games);
 
-  return <PackageScope><main className="w-full space-y-12 px-4 py-10 sm:px-6 lg:px-8">
+  return <PackageScope><div className="w-full space-y-12 px-4 py-10 sm:px-6 lg:px-8">
+    <JsonLd data={graph(breadcrumbSchema([
+      { name: "Home", path: "/" }, { name: "Server hosting", path: "/hosting" },
+      { name, path: `/hosting/${tierKey}` },
+    ]))} />
     <PlanLinks current={tierKey} />
     <Link href="/hosting" className="text-sm font-semibold text-primary hover:underline">← All hosting plans</Link>
     <header className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card p-7 sm:p-10">
       <div className="absolute -right-12 -top-12 size-64 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
       <div className="relative max-w-3xl space-y-4">
         <p className="text-sm font-bold uppercase tracking-widest text-primary">PlayBound Dedicated {name}</p>
-        <h1 className="text-4xl font-extrabold sm:text-5xl">Your server, your games, your people.</h1>
+        <h1 className="text-4xl font-extrabold sm:text-5xl">{name} game server hosting</h1>
         <p className="text-lg text-muted-foreground">Choose your games and switch between saved servers. Run one server per eight slots, rounded up. {tier.salesEnabled ? "" : "Sales are currently closed."}</p>
         <p className="text-sm font-semibold"><a href="#dedicated-games" className="hover:underline">{games.length} dedicated games · {options} server options</a> · <a href="#party-games" className="text-primary hover:underline">{marketing.partyGames.length} party games{marketing.boost.enabled && " with Party Boost"}</a></p>
       </div>
@@ -86,5 +91,5 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
     <HostingCatalogs packages={packages} plan={name} games={games} art={artBySlug} partyGames={marketing.partyGames} boost={marketing.boost} />
 
     <section className="rounded-2xl border border-border bg-card p-6 sm:p-8"><h2 className="text-2xl font-bold">Where we host</h2><p className="mt-2 text-sm text-muted-foreground">Regions update as PlayBound brings them online.</p><HostingRegionMap regions={tier.regions} /></section>
-  </main></PackageScope>;
+  </div></PackageScope>;
 }

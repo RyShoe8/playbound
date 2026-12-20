@@ -1,5 +1,8 @@
+import { guideHref } from "@/lib/publicFacts/guides";
+import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { listGames, collections } from "@/lib/catalog";
+import { listCollections } from "@/lib/collections";
+import { listGames } from "@/lib/catalog";
 import { cacheLife, cacheTag } from "next/cache";
 import { listDevelopers } from "@/lib/developers";
 import { alternativePages } from "@/lib/data/alternatives";
@@ -28,8 +31,9 @@ async function buildLlmsTxt(): Promise<string> {
   cacheLife("hours");
   cacheTag("catalog");
 
-  const games = await listGames();
-  const issues = await listWeeklyIssues();
+  cacheTag("collections", "weekly");
+  const [games, issues, collections] = await Promise.all([listGames(), listWeeklyIssues(), listCollections()]);
+  const developerSlugs = new Set(games.map(game => game.developerSlug));
   const lines: string[] = [];
 
   lines.push(`# ${SITE_NAME}`);
@@ -37,13 +41,8 @@ async function buildLlmsTxt(): Promise<string> {
   lines.push(
     "> A curated catalog of great value games, standout mods and total conversions, and multiplayer worth coming back to."
   );
-  lines.push(
-    "> Free games are not scarce; good ones are. Every title listed here has been"
-  );
-  lines.push(
-    "> tested, played, and assessed against four published criteria (the PlayBound Bar). Our weekly newsletter features new games,"
-  );
-  lines.push("> awesome free games, and PlayBound updates.");
+  lines.push("> The PlayBound Bar explains how games are assessed. Check individual pages for evidence, requirements and review dates.");
+  lines.push("> The weekly newsletter covers new games, free games and PlayBound updates.");
   lines.push("");
   lines.push(`Canonical domain: ${SITE_URL}`);
   lines.push(`Publisher: The Media Shop (https://themediashop.co)`);
@@ -64,16 +63,22 @@ async function buildLlmsTxt(): Promise<string> {
   lines.push(`Full standard: ${SITE_URL}/standards`);
   lines.push("");
 
-  lines.push("## Games");
+  lines.push("## Public directories", "");
+  for (const [name, path] of Object.entries({
+    Editions: "/editions", Mods: "/mods", Controls: "/controls", Hardware: "/gear",
+    "Server hosting": "/hosting", "Setup guides": "/guides", "RetroArch netplay": "/guides/retroarch-netplay",
+    "Site map": "/sitemap.xml", "Public servers": "/api/public/servers",
+  })) lines.push(`- [${name}](${SITE_URL}${path})`);
+  lines.push("", "## Games");
   lines.push("");
   for (const game of games) {
     const facts = [
       game.genres.join("/"),
-      sizeLabel(game.sizeMB),
+      game.sizeMB > 0 && sizeLabel(game.sizeMB),
       game.license,
       game.platforms.join("/"),
-      `released ${game.releaseYear}`,
-    ].join(", ");
+      game.releaseYear && `released ${game.releaseYear}`,
+    ].filter(Boolean).join(", ");
     lines.push(
       `- [${game.title}](${SITE_URL}/games/${game.slug}): ${game.tagline} (${facts})`
     );
@@ -83,7 +88,10 @@ async function buildLlmsTxt(): Promise<string> {
     if (game.qualityBar?.lastVerified) {
       lines.push(`  - Last verified: ${game.qualityBar.lastVerified}`);
     }
-    lines.push(`  - Install guide: ${SITE_URL}/games/${game.slug}/install`);
+    lines.push(`  - Install guide: ${SITE_URL}${guideHref(game, "install")}`);
+    if (Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug)) {
+      lines.push(`  - Play with friends: ${SITE_URL}/play-with-friends/${game.slug}`);
+    }
     if (game.launchMethods.includes("server")) {
       lines.push(
         `  - Live multiplayer & servers: ${SITE_URL}/multiplayer?game=${game.slug}`
@@ -135,6 +143,7 @@ async function buildLlmsTxt(): Promise<string> {
   lines.push("## Developers");
   lines.push("");
   for (const d of await listDevelopers()) {
+    if (!developerSlugs.has(d.slug)) continue;
     lines.push(
       `- [${d.name}](${SITE_URL}/developers/${d.slug}): ${d.tagline} (${d.website})`
     );

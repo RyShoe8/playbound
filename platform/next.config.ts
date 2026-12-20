@@ -1,5 +1,6 @@
 import catalogImagePaths from "./src/lib/catalogImagePaths.json";
 import type { NextConfig } from "next";
+import { searchAgents } from "./src/lib/crawlerAgents";
 import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -96,7 +97,7 @@ const nextConfig: NextConfig = {
   // Keep Next's preview/crawler coverage and give search crawlers complete
   // metadata without requiring them to execute the hydration payload.
   htmlLimitedBots: new RegExp(
-    `${HTML_LIMITED_BOT_UA_RE.source}|Googlebot|OAI-SearchBot|GPTBot|ClaudeBot|Claude-SearchBot|PerplexityBot`,
+    `${HTML_LIMITED_BOT_UA_RE.source}|${searchAgents}`,
     "i"
   ),
   /*
