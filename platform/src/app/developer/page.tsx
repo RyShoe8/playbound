@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { listManageableGames, listManageableDevelopers, listManageableEditions, listManageableMods } from "@/lib/developerAccess";
 import { Gamepad2, Building2, ExternalLink, Edit3, ShieldCheck, Sparkles } from "lucide-react";
-import Image from "next/image";
+import { CoverImage } from "@/components/CoverImage";
 
 export default async function DeveloperDashboard() {
   const session = await getServerSession(authOptions);
@@ -115,11 +115,10 @@ export default async function DeveloperDashboard() {
               >
                 <div className="relative h-36 w-full bg-secondary">
                   {g.coverImage ? (
-                    <Image
+                    <CoverImage
                       src={String(g.coverImage)}
                       alt={`${String(g.title)} cover art`}
-                      fill
-                      className="object-cover"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-muted-foreground">

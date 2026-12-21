@@ -2,7 +2,6 @@
 
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
 import {
   Clock,
   Crown,
@@ -18,6 +17,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
+import { CoverImage } from "@/components/CoverImage";
 import { LocalTime } from "@/components/LocalTime";
 import type {
   ConnectAdminPartyHistoryPayload,
@@ -309,13 +309,11 @@ export function ConnectPartyHistory() {
                               className="flex items-center gap-2 rounded-md border border-border/50 bg-background/50 px-2 py-1"
                             >
                               {game.coverUrl ? (
-                                <div className="relative size-6 shrink-0 overflow-hidden rounded">
-                                  <Image
+                                <div className="relative size-6 shrink-0 overflow-hidden rounded bg-secondary">
+                                  <CoverImage
                                     src={game.coverUrl}
                                     alt={`${game.title} cover art`}
-                                    fill
                                     sizes="24px"
-                                    className="object-cover"
                                   />
                                 </div>
                               ) : (
