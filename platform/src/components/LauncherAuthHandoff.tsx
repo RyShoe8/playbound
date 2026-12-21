@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useRef, useState } from "react";
 import { KeyRound, MonitorPlay } from "lucide-react";
 import { launcherLinkUrl } from "@/lib/launcher";
@@ -99,7 +100,7 @@ export function LauncherAuthHandoff({ username, autoConnect = false }: Props) {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
       <KeyRound className="size-10 text-primary" />
-      <h1 className="text-2xl font-extrabold">Connected as {username}</h1>
+      <h1 className="text-2xl font-extrabold">Connected as {username}<MultiPassBadge name={username}/></h1>
       <p className="text-sm text-muted-foreground">
         {autoConnect
           ? "Handing off to the PlayBound app. This window can close once the app says you are signed in."

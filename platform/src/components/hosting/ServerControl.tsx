@@ -1,4 +1,5 @@
 "use client";
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import {companions,mountWorld,describeRuleChange} from "../../../public/library-owned/worldTools.mjs";
 import {demoRequest} from "./demoSession";
 import { ServerTokenField, serverTokenName } from "./ServerTokenField";
@@ -1118,7 +1119,7 @@ function AccessTab({ base, canManage, run }: { base: string; canManage: boolean;
         {(people || []).map((p) => (
           <li key={p.userId} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
             <span>
-              {p.username || "Unknown user"} <span className="text-xs text-muted-foreground">{ROLE_LABELS[p.role] || p.role}</span>
+              {p.username || "Unknown user"}<MultiPassBadge name={p.username}/> <span className="text-xs text-muted-foreground">{ROLE_LABELS[p.role] || p.role}</span>
             </span>
             {canManage && p.role !== "owner" ? (
               <button

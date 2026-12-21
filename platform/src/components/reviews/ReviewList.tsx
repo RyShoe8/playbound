@@ -1,3 +1,4 @@
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -152,7 +153,7 @@ export function ReviewList({
                   {r.body}
                 </p>
                 <p className="mt-3 text-xs text-muted-foreground">
-                  {r.username}
+                  {r.username}<MultiPassBadge name={r.username}/>
                   {r.createdAt ? ` · ${new Date(r.createdAt).toLocaleDateString()}` : ""}
                 </p>
               </article>

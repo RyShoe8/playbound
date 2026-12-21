@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Users, Crown, Gamepad2, Sparkles, Plus } from "lucide-react";
@@ -156,7 +157,7 @@ export function MultiplayerOpenParties({
                   <span className="text-[11px] text-muted-foreground mr-1">Host:</span>
                   <span className="text-xs font-semibold text-foreground flex items-center gap-1">
                     <Crown className="size-3 text-amber-400" />
-                    {party.leaderUsername}
+                    {party.leaderUsername}<MultiPassBadge name={party.leaderUsername}/>
                   </span>
                   {count > 1 && (
                     <span className="text-xs text-muted-foreground">

@@ -1,3 +1,4 @@
+import {partyAllowed,watchPartyAccess} from "./passAccess.mjs";
 import { downloadSize } from "./downloadSize.mjs";
 import { bindGamePartyButton } from "./gamePartyAction.js";
 import {
@@ -176,7 +177,7 @@ export function createGameCard(game, playingNow) {
   badge.innerHTML = launchBadgeHtml(game);
   art.appendChild(badge);
 
-  const onSale = !game.editionSlug && saleBadgeHtml(game.salePercentOff) !== "";
+  const onSale = !game.multiPassExclusive && !game.editionSlug && saleBadgeHtml(game.salePercentOff) !== "";
   if (onSale) {
     const saleCorner = document.createElement("span");
     saleCorner.className = "card-sale-corner";
@@ -188,7 +189,7 @@ export function createGameCard(game, playingNow) {
 
   const footer = document.createElement("div");
   footer.className = "card-meta";
-  const price = game.editionSlug ? "" : accessPriceLabel(game.fromPriceCents, game.accessTier, game.priceSource);
+  const price = game.multiPassExclusive ? "Multi Pass" : game.editionSlug ? "" : accessPriceLabel(game.fromPriceCents, game.accessTier, game.priceSource);
   // Owned already: "In Library" rather than a price or "Free".
   const priceSlug = game.parentGameSlug || game.gameSlug || game.slug;
   const priceEdition = game.editionSlug || "";
@@ -234,6 +235,7 @@ export function createGameCard(game, playingNow) {
         api.navigateTo("friends");
       });
     }
+    watchPartyAccess(partyButton,()=>partyAllowed(game,state.accountState,state._installedGameSlugs?.has(game.slug)));
     card.appendChild(partyButton);
   }
 

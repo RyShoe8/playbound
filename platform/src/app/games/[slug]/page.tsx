@@ -1,3 +1,4 @@
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { GameEditorial } from "@/components/catalog/GameEditorial";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { answersFor } from "@/lib/publicFacts/store";
@@ -1189,7 +1190,7 @@ function GuidesTab({ gameSlug, isSignedIn, items }: { gameSlug: string; isSigned
               <p className="font-semibold">{g.title}</p>
               <p className="mt-1.5 line-clamp-4 whitespace-pre-line text-sm text-muted-foreground">{g.body}</p>
               <p className="mt-2 text-xs text-muted-foreground">
-                {g.username} · {new Date(g.createdAt).toLocaleDateString()}
+                {g.username}<MultiPassBadge name={g.username}/> · {new Date(g.createdAt).toLocaleDateString()}
               </p>
             </div>
           ))}

@@ -1,3 +1,4 @@
+import {canEnterGame} from "@/lib/multiPass/access";
 /** Joining, leaving, launching and ending the game session. */
 import { releasePartySlots } from "@/lib/dedicatedHosting/entitlement";
 import dbConnect from "@/lib/db";
@@ -41,6 +42,7 @@ export async function joinPartyGame(
     return { error: "Ready up before joining the game", status: 400 };
   }
 
+  if(!await canEnterGame(doc.gameSlug,userId))return {error:"Multi Pass or ownership required",status:403};
   const firstLaunch = doc.status !== "playing" && doc.status !== "launching";
   if (firstLaunch) {
     const { allReady } = readySummary(doc.members);
@@ -205,6 +207,7 @@ export async function launchParty(
   }
 
   const rp = toRuleParty(doc.toObject());
+  if(!await canEnterGame(doc.gameSlug,leaderId))return {error:"Multi Pass or ownership required",status:403};
   const check = canLaunch(rp, leaderId);
   if (!check.ok) return { error: check.reason || "Cannot launch", status: 403 };
 

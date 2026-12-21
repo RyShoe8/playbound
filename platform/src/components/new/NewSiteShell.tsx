@@ -1,4 +1,5 @@
 "use client";
+import { MultiPassMark,MultiPassBadge } from "@/components/MultiPassBadge";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -34,17 +35,17 @@ export function NewSiteShell() {
  <aside className="new-sidebar">
  <NewWordmark />
  <nav aria-label="Main navigation">{mainLinks}</nav>
- <p className="new-nav-label">Your workspace</p><nav aria-label="Workspace">{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
+ <p className="new-nav-label">Your workspace</p><nav aria-label="Workspace"><Link href="/multi-pass" aria-current={pathname==="/multi-pass"?"page":undefined}><MultiPassMark/><span>Multi Pass</span></Link>{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
  <details className="new-sidebar-preferences"><summary>Discovery & compatibility</summary><DiscoveryModeToggle variant="sidebar"/><GameCompatibilityToggle variant="sidebar"/></details>
  <button className="new-discord" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}><NavIcon name="discord" size={17}/>Join Discord ↗</button>
- <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{initials}</span><span>{name}<small>Profile & PC</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile">Account settings</Link><SignOutButton/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
+ <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{initials}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>Profile & PC</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile">Account settings</Link><SignOutButton/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
  </aside>
  <header className="new-topbar">
  <details key={pathname + (scope||"")} className="new-mobile-menu">
  <summary aria-label="Open navigation menu"><NavIcon name="menu" size={22}/></summary>
  <div className="new-mobile-menu-panel">
  <NewWordmark />
- <nav aria-label="Mobile navigation">{mainLinks}{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
+ <nav aria-label="Mobile navigation">{mainLinks}<Link href="/multi-pass" aria-current={pathname==="/multi-pass"?"page":undefined}><MultiPassMark/><span>Multi Pass</span></Link>{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
  {session?.user?<><Link href="/profile">Account settings</Link><SignOutButton/></>:<><Link href="/login?callbackUrl=/">Sign in</Link><Link href="/signup">Create a free account</Link></>}
  </div>
  </details>

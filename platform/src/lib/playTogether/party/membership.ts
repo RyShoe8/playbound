@@ -21,7 +21,7 @@ import { canJoinMachineServer, defaultHostMode, isValidHostMode, type PartyHostM
 import { requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
 import { capacitySource, getPartySlotContext } from "@/lib/entitlements/pool";
 import { subscriptionsHeldBy } from "@/lib/entitlements/subscriber";
-import { baseSeats, canSeatAnother, joinNeedsBoost } from "@/lib/entitlements/slots";
+import { baseSeats, canSeatAnother, joinNeedsBoost, partySizeLimit } from "@/lib/entitlements/slots";
 import { claimBoost, rebalanceBoost } from "@/lib/playTogether/party/boost";
 import { allocatePartySlots, releasePartySlots } from "@/lib/dedicatedHosting/entitlement";
 import { canJoinParty, canLeaveParty, canRemoveMember, nextLeader, derivePartyStatus } from "@/lib/playTogether/partyRules";
@@ -382,8 +382,16 @@ export async function joinParty(
     };
   }
 
+  const seatCtx = await getPartySlotContext({
+    leaderId: rp.leaderId,
+    memberCount: rp.members.length,
+    fresh: true,
+    party: capacitySource(doc.toObject()),
+    joiningUserId: userId,
+  });
+  const limit=partySizeLimit(rp.maxSize,seatCtx);
   const check = canJoinParty(
-    rp,
+    {...rp,maxSize:seatCtx.multiPassSeats ? limit : rp.maxSize},
     userId,
     isFriend || hasInvite,
     passwordOk,
@@ -403,13 +411,6 @@ export async function joinParty(
    * of overshoot on a soft budget is not worth a lock, and the next join is
    * refused because usage is recomputed from the parties themselves.
    */
-  const seatCtx = await getPartySlotContext({
-    leaderId: rp.leaderId,
-    memberCount: rp.members.length,
-    fresh: true,
-    party: capacitySource(doc.toObject()),
-    joiningUserId: userId,
-  });
   const seat = canSeatAnother(seatCtx);
   if (!seat.ok) return { error: seat.reason || "Party is full", status: 403 };
 
@@ -449,8 +450,15 @@ export async function joinParty(
       _id: doc._id,
       status: { $nin: ["ended", "launching", "playing"] },
       "members.userId": { $nin: userIdObj ? [userId, userIdObj] : [userId] },
-      $expr: { $lt: [{ $size: "$members" }, { $cond: [
-        { $eq: ["$gameSlug", "stalker-anomaly"] }, { $min: ["$maxSize", 5] }, "$maxSize",
+      // Recheck both capacity and the original sponsors atomically. A
+      // concurrent departure must not leave the join relying on a stale pass.
+      ...(seatCtx.multiPassSeats ? {"members.userId": {
+        $nin:userIdObj?[userId,userIdObj]:[userId],
+        $all:doc.members.map((m:{userId:unknown})=>m.userId),
+      }}:{}),
+      $expr: { $lt: [{ $size: "$members" }, { $min:[
+        seatCtx.multiPassSeats ? limit : "$maxSize", seatCtx.absoluteCap,
+        baseSeats(seatCtx)+Math.max(seatCtx.multiPassSeats,boostClaimed||seatCtx.boostState==="active"?seatCtx.boostSeats:0),
       ] }] },
     },
     {

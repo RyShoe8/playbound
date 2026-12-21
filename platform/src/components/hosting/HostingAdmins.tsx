@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState } from "react";
 
 type Admin = { userId: string; username: string; email: string };
@@ -47,7 +48,7 @@ export function HostingAdmins() {
     </div>
     {message ? <p role="status" className="text-sm text-muted-foreground">{message}</p> : null}
     <ul className="space-y-2 text-sm">
-      {admins.map((admin) => <li key={admin.userId} className="flex items-center justify-between gap-3"><span>{admin.username} <span className="text-muted-foreground">({admin.email})</span></span><button disabled={busy} onClick={() => void change("DELETE", { userId: admin.userId })} className="text-primary hover:underline">Remove</button></li>)}
+      {admins.map((admin) => <li key={admin.userId} className="flex items-center justify-between gap-3"><span>{admin.username}<MultiPassBadge name={admin.username}/> <span className="text-muted-foreground">({admin.email})</span></span><button disabled={busy} onClick={() => void change("DELETE", { userId: admin.userId })} className="text-primary hover:underline">Remove</button></li>)}
       {invites.map((invite) => <li key={invite.id} className="flex items-center justify-between gap-3"><span>{invite.email} <span className="text-muted-foreground">· invitation pending</span></span><button disabled={busy} onClick={() => void change("DELETE", { inviteId: invite.id })} className="text-primary hover:underline">Cancel</button></li>)}
     </ul>
   </section>;

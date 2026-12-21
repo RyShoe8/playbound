@@ -1,4 +1,5 @@
 "use client";
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 import { useState } from "react";
@@ -280,7 +281,7 @@ export function AddFriends({
               <div className="min-w-0">
                 <p className="truncate font-semibold">
                   <a href={`/users/${encodeURIComponent(u.username)}`} className="hover:underline">
-                    {u.username}
+                    {u.username}<MultiPassBadge name={u.username}/>
                   </a>
                 </p>
                 {u.sharedGames && u.sharedGames.length > 0 && (

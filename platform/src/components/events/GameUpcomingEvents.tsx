@@ -10,8 +10,7 @@ export async function GameUpcomingEvents({ gameSlug }: { gameSlug: string }) {
       <h2 className="font-bold">Make the next game night happen</h2>
       <p className="text-sm text-muted-foreground">Nothing scheduled yet. Bring your friends together for a game night.</p>
       <Link href={`/events/create?game=${encodeURIComponent(gameSlug)}`} className="inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Create event</Link>
-      <p className="text-xs text-muted-foreground">Sign in to publish a community event, or start a party and play now.</p>
-      <Link href={`/friends?game=${encodeURIComponent(gameSlug)}`} className="block text-sm font-semibold text-primary">Start a party →</Link>
+      <p className="text-xs text-muted-foreground">Sign in to publish a community event.</p>
     </section>
   );
 

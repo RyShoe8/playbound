@@ -23,7 +23,7 @@ import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { accessId, type AccessNode } from "./types";
 import { buildAccessGraph, resolveAccess } from "./resolver";
-import { accessFromDoc, gameDependencies, type AccessDoc } from "./docs";
+import { catalogAccess, gameDependencies, type AccessDoc } from "./docs";
 import { type GameTierMap } from "./tierMap";
 
 export type { GameTier, GameTierMap } from "./tierMap";
@@ -44,7 +44,7 @@ export function gameTiersFromRows(rows: AccessDoc[]): GameTierMap {
       id: accessId.game(slug),
       kind: "game",
       label: String(row.title || slug),
-      access: accessFromDoc(row.access),
+      access: catalogAccess(row),
       dependsOn: gameDependencies(row.access),
     });
   }
@@ -87,7 +87,7 @@ async function computeGameTiers(): Promise<GameTierMap> {
      * VALUE, but for a reason that is an artefact of the query rather than
      * anything true about the game.
      */
-    const rows = await CatalogGame.find({}).select("slug title access").lean();
+    const rows = await CatalogGame.find({}).select("slug title access multiPassExclusive").lean();
     const tiers = gameTiersFromRows(rows as AccessDoc[]);
     // Only physical-only titles opt in. Keep resale prices out of eligibility,
     // digital offers and sale calculations. A failed lookup must not reset tiers.
@@ -118,7 +118,7 @@ async function computeGameTiers(): Promise<GameTierMap> {
 }
 
 export function gameAccessTiers(): Promise<GameTierMap> {
-  return unstable_cache(computeGameTiers, ["catalog-access-tiers-v2"], {
+  return unstable_cache(computeGameTiers, ["catalog-access-tiers-v3"], {
     revalidate: 300,
     // Shares the catalog tag: classifying a game in admin drops this with it.
     tags: ["catalog"],

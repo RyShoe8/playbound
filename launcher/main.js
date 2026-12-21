@@ -5792,6 +5792,13 @@ async function installGame(slug, targetDir, editionSlug, selectedAddons) {
 
     try {
       const result = await installGameInner(slug, targetDir, editionSlug, selectedAddons, requestedEdition);
+      if (requestedEdition?.multiPassExclusive || catalogEntry(slug)?.multiPassExclusive) {
+        const installed = loadState();
+        if (installed[slug]) {
+          installed[slug].multiPassExclusive = true;
+          saveState(installed);
+        }
+      }
       task.status = "completed";
       task.phase = "done";
       task.message = `${title} complete!`;
@@ -6108,6 +6115,10 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     console.warn("resolveEditionForInstall failed:", err?.message || err);
   }
 
+  const exclusive = entry?.multiPassExclusive || editionMeta?.multiPassExclusive;
+  if (exclusive && editionMeta && !editionMeta.virtual && editionMeta.installMethod !== "playbound_installer")
+    throw Error("This exclusive needs a private PlayBound package.");
+  if (exclusive && !loadSettings().launcherToken) throw Error("Sign in to access this PlayBound Exclusive.");
   // Do not silently replace a base-game request with a dependent default.
   if (editionGate.needsBase(editionMeta)) {
     if (!editionSlug) editionMeta = null;
@@ -6221,6 +6232,13 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
 
   require("./services/installAddons").assertRequiredArchitecture(entry);
 
+  if(exclusive || entry?.multiPassExclusive){
+    const request = new URLSearchParams({game:slug,edition:editionMeta?.virtual?"base":editionSlug||"base",platform:process.platform});
+    const access=await launcherJson("/api/multi-pass/download?"+request);
+    if(!access?.url || !access.url.startsWith("https://"))throw Error(access?.error||"Multi Pass or ownership required.");
+    registerDownloadHostFromUrl(access.url);
+    entry={...entry,kind:"direct-zip",url:access.url,urlMac:null,urlLinux:null,urlMacX64:null,urlLinuxArm64:null,urlWinArm64:null,steamAppId:null};
+  }
   entry = require("./services/downloadSelection").nativePackageRoute(entry);
   const platformSteam = require("./services/downloadSelection").platformSteamRoute(entry);
   if (platformSteam) entry = { ...entry, kind: "external", url: platformSteam.url, steamAppId: platformSteam.appId };
@@ -8746,6 +8764,10 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
   try {
     const local = loadState()[slug];
     const meta = catalogEntry(slug);
+    if(meta?.multiPassExclusive || local?.multiPassExclusive) {
+      const access=await launcherJson("/api/multi-pass/access?game="+encodeURIComponent(slug));
+      if (!access?.allowed) throw Error(access?.error||"Connect to verify Multi Pass or ownership.");
+    }
     experience.prepare?.(slug,editionSlug||local?.editionSlug,local,meta);
     if(experience.prefs().curtain){
       const edKey=editionSlug||local?.editionSlug;
@@ -13692,6 +13714,10 @@ ipcMain.handle("clipboard-write", (_event, text) => {
   clipboard.writeText(String(text || ""));
   return true;
 });
+ipcMain.handle("get-multi-pass", async () => {
+  if (!loadSettings().launcherToken) return null;
+  return launcherJson("/api/me/entitlements",{timeoutMs:8000});
+});
 ipcMain.handle("get-account", async () => {
   const settings = loadSettings();
   if (!settings.launcherToken) {
@@ -16445,7 +16471,9 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
     masterCopy: Boolean(rich?.masterCopy),
     commerce: rich?.commerce || null,
     unlocks: rich?.unlocks || { games: [], editions: [], mods: [] },
-    accessTier: rich?.accessTier || entry.accessTier || "FREE",
+    multiPassExclusive: Boolean(entry.multiPassExclusive || rich?.multiPassExclusive),
+    accessTier: rich?.accessTier || entry.accessTier,
+    partyRequirements: rich?.partyRequirements ?? entry.partyRequirements,
     priceSource: rich?.priceSource || entry.priceSource,
     fromPriceCents: rich?.fromPriceCents ?? entry.fromPriceCents ?? null,
     installed:

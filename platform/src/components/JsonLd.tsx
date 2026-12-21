@@ -209,7 +209,7 @@ export function videoGameSchema(
     datePublished: String(game.releaseYear),
     ...(opts?.dateModified ? { dateModified: opts.dateModified } : {}),
     license: game.license,
-    isAccessibleForFree: priceCents === 0,
+    isAccessibleForFree: !game.multiPassExclusive && priceCents === 0,
     ...(sameAs.length ? { sameAs } : {}),
     ...(game.coverImage ? { image: absImage(game.coverImage) } : {}),
     ...(game.screenshots?.length
@@ -225,7 +225,7 @@ export function videoGameSchema(
       : undefined,
     publisher: { "@id": ORGANIZATION_ID },
     playMode: playModes(game),
-    offers: {
+    offers: game.multiPassExclusive ? undefined : {
       "@type": "Offer",
       price: (priceCents / 100).toFixed(2),
       priceCurrency: game.access?.currency ?? "USD",
@@ -383,7 +383,7 @@ export function itemListSchema(
         description: game.tagline,
         applicationCategory: "Game",
         operatingSystem: game.platforms.join(", "),
-        offers: {
+        offers: game.multiPassExclusive ? undefined : {
           "@type": "Offer",
           price: (gamePriceCents(game) / 100).toFixed(2),
           priceCurrency: game.access?.currency ?? "USD",

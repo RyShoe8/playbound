@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useFriendsStore } from "@/stores/friendsStore";
@@ -110,7 +111,7 @@ export function InviteFriendsPanel({ gameSlug }: { gameSlug: string }) {
                             return next;
                           });
                         }}
-                        label={<span className="font-semibold">{f.username}</span>}
+                        label={<span className="font-semibold">{f.username}<MultiPassBadge name={f.username}/></span>}
                       />
                     </div>
                   </li>

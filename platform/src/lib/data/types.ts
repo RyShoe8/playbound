@@ -147,6 +147,7 @@ export interface Game {
    * Overview leads with games, editions, and mods that require owning this
    * copy. Does not change FREE vs VALUE.
    */
+  multiPassExclusive?: boolean;
   masterCopy?: boolean;
   /**
    * Admin checklist: all catalog info for this title has been entered.

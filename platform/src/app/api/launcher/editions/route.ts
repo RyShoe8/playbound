@@ -1,3 +1,4 @@
+import {privateRecipe} from "@/lib/multiPass/recipe";
 import { completionTimes } from "@/lib/completionTimes";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
@@ -51,9 +52,12 @@ export async function GET(req: Request) {
         if (edition.visibility !== "public" && !(includeTesting && edition.visibility === "hidden")) continue;
         if (!isLauncherInstallable(edition, handsOffToStores)) continue;
 
+        const installer=edition.installConfig.playbound_installer;
+        if(game.multiPassExclusive && (!installer||edition.installMethod!=="playbound_installer"))continue;
         entries.push({
           // Identity — every launcher analytics event echoes these back.
           gameSlug: game.slug,
+          multiPassExclusive:!!game.multiPassExclusive,
           gameTitle: game.title,
           editionId: edition.id,
           editionSlug: edition.slug,
@@ -115,8 +119,8 @@ export async function GET(req: Request) {
 
           installMethod: edition.installMethod,
           // The recipe the launcher's existing install engine understands.
-          installConfig: edition.installConfig,
-          installAction: resolveInstallAction(edition),
+          installConfig: game.multiPassExclusive && installer ? {playbound_installer:privateRecipe(installer,origin,game.slug,edition.virtual?"base":edition.slug)} : edition.installConfig,
+          installAction: game.multiPassExclusive ? undefined : resolveInstallAction(edition),
 
           requirements: edition.requirements ?? game.systemRequirements ?? null,
           links: edition.links,

@@ -1,3 +1,5 @@
+import {exclusiveLibrary} from "@/lib/multiPass/access";
+import {membership} from "@/lib/multiPass/store";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { z } from "zod";
@@ -110,11 +112,14 @@ export async function GET(req: Request) {
       all.map((r) => [String(r.gameSlug), new Date(r.addedAt).toISOString()])
     );
 
+    const included=platform==="desktop"?(await exclusiveLibrary(userId,(await membership(userId)).active)).filter(g=>g.included):[];
     const currentDevice = req.headers.get("x-playbound-device");
     const devices = await ImportedDeviceLibrary.find({ userId, ...(currentDevice ? {deviceId:{$ne:currentDevice}} : {}) }).select("games").lean<{games:{slug:string;title:string}[]}[]>();
     const imports = new Map(devices.flatMap(device => device.games.map(game => [game.slug,game] as const)));
     return NextResponse.json({
-      entries: [...entries.filter(e => !imports.has(e.gameSlug)).map((e) =>
+      entries: [...included.filter(g=>!imports.has(g.slug)&&!entries.some(e=>e.gameSlug===g.slug)).map(g=>({
+        ...toDto({gameSlug:g.slug,saved:true,installed:false}),title:g.title,multiPassExclusive:true
+      })),...entries.filter(e => !imports.has(e.gameSlug)).map((e) =>
         toDto({
           ...e,
           addedAt: addedBySlug.get(e.gameSlug),

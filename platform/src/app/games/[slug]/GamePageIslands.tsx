@@ -1,3 +1,7 @@
+import {mayPlay} from "@/lib/multiPass/access";
+import {MultiPassMark} from "@/components/MultiPassBadge";
+import {PartyAccess} from "@/components/PartyAccess";
+import {gameAccessTiers,tierFor} from "@/lib/access/tiers";
 import {needsPcDisc} from "@/lib/access/discOnly";
 import {ebaySearchLink} from "@/lib/commerce/marketplaceSearch";
 import {TelemetryAnchor} from "@/components/TelemetryAnchor";
@@ -44,16 +48,17 @@ import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { supportsOnlineMultiplayer } from "@/lib/multiplayer/support";
 
-function GameHeroPartyButton({ game }: { game: Game }) {
+async function GameHeroPartyButton({ game }: { game: Game }) {
   if (!supportsOnlineMultiplayer(game)) return null;
   return (
+    <PartyAccess game={game} tier={tierFor(await gameAccessTiers(),game.slug)}>
     <Link
       href={`/friends?game=${encodeURIComponent(game.slug)}`}
       className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-secondary px-7 text-base font-bold text-foreground transition hover:bg-secondary/80"
     >
       <Users className="size-5" aria-hidden />
       Start Party
-    </Link>
+    </Link></PartyAccess>
   );
 }
 
@@ -106,6 +111,13 @@ export async function GameHeroActions({
   hasBase?: boolean;
 }) {
   const { initiallyInLibrary } = await resolveInitiallyInLibrary(game.slug);
+  if(game.multiPassExclusive){
+    const included=await mayPlay((await gamePageSession())?.user?.id??null,game.slug);
+    return <>
+      <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark size={24}/>PlayBound Exclusive · Included with Multi Pass</Link>
+      {included&&<><PlayCta game={game} installed={initiallyInLibrary} size="lg"/><GameHeroPartyButton game={game}/></>}
+    </>;
+  }
   const buy = gameRequiresPurchase(game.access) ? bestPurchase(game.access) : null;
   const isBaseGameReq = isBaseGameRequirement(game.access);
   const isCommercialPurchaseOnly = directPurchaseRequired(game.access);
@@ -153,6 +165,7 @@ export function GameHeroActionsFallback({
   choosable: boolean;
   hasBase?: boolean;
 }) {
+  if(game.multiPassExclusive)return null;
   const buy = gameRequiresPurchase(game.access) ? bestPurchase(game.access) : null;
   const isBaseGameReq = isBaseGameRequirement(game.access);
   const isCommercialPurchaseOnly = directPurchaseRequired(game.access);
@@ -172,7 +185,7 @@ export function GameHeroActionsFallback({
       {choosable && hasBase && !isCommercialPurchaseOnly ? <PlayCta game={game} size="lg" emphasis="secondary" /> : null}
       {/* Omit Get Game here — GameHeroActions hides it once library membership resolves. */}
       <LocateGameButton slug={game.slug} size="lg" label="Add to Library" />
-      <GameHeroPartyButton game={game} />
+
     </>
   );
 }

@@ -119,6 +119,7 @@ describe("admin nav structure", () => {
       children: [
         { label: "Parties", href: "/admin/connect/parties" },
         { label: "Game Servers", href: "/admin/connect/game-servers" },
+        { label: "Multi Pass", href: "/admin/multi-pass" },
         { label: "Hosting", href: "/admin/hosting" },
         { label: "Streaming", href: "/admin/connect/streaming" },
         { label: "Events", href: "/admin/events" },

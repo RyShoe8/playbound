@@ -1,3 +1,4 @@
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
@@ -124,7 +125,7 @@ export default async function PublicUserProfilePage({ params }: Props) {
       <div className="flex items-start gap-4">
         <Avatar name={user.username} hue={265} size="xl" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-extrabold tracking-tight">{user.username}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">{user.username}<MultiPassBadge name={user.username}/></h1>
           {activity}
           {discordConn ? (
             <p className="mt-1 text-xs text-muted-foreground">Discord connected</p>

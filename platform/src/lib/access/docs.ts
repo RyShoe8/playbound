@@ -18,6 +18,7 @@ export interface AccessDoc {
   slug?: unknown;
   title?: unknown;
   access?: unknown;
+  multiPassExclusive?: unknown;
 }
 
 /**
@@ -58,4 +59,12 @@ export function gameDependencies(raw: unknown): string[] {
   const slugs = (raw as { requiresGameSlugs?: unknown }).requiresGameSlugs;
   if (!Array.isArray(slugs)) return [];
   return slugs.filter((s): s is string => typeof s === "string" && s.length > 0).map(accessId.game);
+}
+
+// Membership has no per-game price. Keep exclusives out of free-only
+// discovery, including when they are prerequisites for other games.
+export function catalogAccess(row:AccessDoc){
+  return accessFromDoc(row.multiPassExclusive===true
+    ? {priceType:"PAID",purchaseRequired:true}
+    : row.access);
 }

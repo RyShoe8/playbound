@@ -1,3 +1,4 @@
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import type { ConfigSyncMember } from "@/lib/playTogether/types";
 
 export function PartyVersionWarnings({ members, currentUserId, gameSlug, editionSlug }: {
@@ -15,7 +16,7 @@ export function PartyVersionWarnings({ members, currentUserId, gameSlug, edition
       <ul className="mt-2 space-y-2">
         {mismatched.map(member => (
           <li key={member.userId}>
-            <span className="font-semibold">{member.userId === currentUserId ? "You" : member.username}</span>
+            <span className="font-semibold">{member.userId === currentUserId ? "You" : <>{member.username}<MultiPassBadge name={member.username}/></>}</span>
             <ul>
               {member.versionGaps?.map((gap, index) => (
                 <li key={`${gap.kind}:${gap.slug}:${index}`}>

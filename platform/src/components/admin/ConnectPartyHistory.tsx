@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import {
@@ -226,7 +227,7 @@ export function ConnectPartyHistory() {
                           <div className="mt-1 flex items-center gap-1.5">
                             <span className="inline-flex items-center gap-1 rounded bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium text-amber-400 border border-amber-500/20">
                               <Crown className="size-3 shrink-0" />
-                              <span className="truncate max-w-[110px]">{party.host.username}</span>
+                              <span className="truncate max-w-[110px]">{party.host.username}<MultiPassBadge name={party.host.username}/></span>
                             </span>
                           </div>
                           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
@@ -264,7 +265,7 @@ export function ConnectPartyHistory() {
                               )}
                             </div>
                             <span className="font-medium truncate max-w-[100px]" title={member.username}>
-                              {member.username}
+                              {member.username}<MultiPassBadge name={member.username}/>
                             </span>
                             <span
                               className="rounded bg-secondary/80 px-1 py-0.5 font-mono text-[10px] text-muted-foreground"

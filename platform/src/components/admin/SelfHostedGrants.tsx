@@ -1,4 +1,5 @@
 "use client";
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useState, useEffect } from "react";
 import { ChevronDown, RefreshCw, Search, Plus } from "lucide-react";
 
@@ -206,7 +207,7 @@ export function SelfHostedGrants({
           </p>
           {data.attention.map((item) => (
             <p key={item.username + item.reference}>
-              {item.username} · {item.region} ·{" "}
+              {item.username}<MultiPassBadge name={item.username}/> · {item.region} ·{" "}
               {item.imported ? "Imported" : "Created"} · {item.reference} ·{" "}
               {item.reason}
             </p>
@@ -337,7 +338,7 @@ export function SelfHostedGrants({
               <details key={a.owner} className="group px-4">
                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1 py-4">
                   <strong className="min-w-32 flex-1 break-all">
-                    {a.username}
+                    {a.username}<MultiPassBadge name={a.username}/>
                   </strong>
                   <span className="text-sm text-muted-foreground">
                     {a.billingState

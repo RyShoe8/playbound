@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -50,7 +51,7 @@ export function EventFriendsAttending({ eventId }: { eventId: string }) {
                     playing ? "bg-violet-400" : online ? "bg-emerald-400" : "bg-muted-foreground/40"
                   }`}
                 />
-                {f.username}
+                {f.username}<MultiPassBadge name={f.username}/>
               </Link>
               <span className="text-xs font-medium capitalize text-muted-foreground">
                 {f.rsvpStatus === "going" ? "Going" : "Maybe"}

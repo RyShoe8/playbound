@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useRef, useState } from "react";
 import { usePartyStore } from "@/stores/partyStore";
 import { useFriendsStore } from "@/stores/friendsStore";
@@ -239,7 +240,7 @@ export function CreatePartyPanel({
                       else next.delete(f.id);
                       setSelectedFriends(next);
                     }}
-                    label={<span className="text-sm font-medium">{f.username}</span>}
+                    label={<span className="text-sm font-medium">{f.username}<MultiPassBadge name={f.username}/></span>}
                   />
                 </div>
               </li>

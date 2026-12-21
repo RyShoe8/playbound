@@ -143,6 +143,7 @@ export async function GET(
         steamDeck: Boolean(game.steamDeck),
         status: game.status || "published",
         testing: game.status === "testing" || game.status === "ready",
+        multiPassExclusive:!!game.multiPassExclusive,
         masterCopy: Boolean(game.masterCopy),
         ...accessFieldsForLauncher(gameTier, game.access as GameAccess | undefined),
         commerce: toLauncherCommerce(game, gameTier, affiliates, copies.pc, copies.mac),

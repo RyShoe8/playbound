@@ -26,6 +26,10 @@ export function mountSiteShell() {
   menu.innerHTML = '<summary aria-label="Account menu">•••</summary><div></div>';
   const settings = footer.querySelector('[data-view="settings"]');
   menu.querySelector('div').append(settings, footer.querySelector('.sidebar-status'));
+  const pass = document.createElement("button");
+  pass.className="nav-btn"; pass.textContent="Manage Multi Pass";
+  pass.onclick=()=>window.playbound.openExternal((state.accountState?.apiBase||"https://playbound.club")+"/multi-pass");
+  menu.querySelector("div").append(pass);
   const signOut = document.createElement('button'); signOut.className = 'nav-btn'; signOut.textContent = 'Sign out'; signOut.id = 'site-signout';
   signOut.addEventListener('click', async () => { signOut.disabled = true; try { await window.playbound.clearLauncherToken(); await refreshAccountStatus(); menu.open = false; api.paintHomeGrids?.(); } finally { signOut.disabled = false; } });
   menu.querySelector('div').append(signOut);

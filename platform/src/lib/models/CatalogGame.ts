@@ -204,6 +204,7 @@ const CatalogGameSchema = new Schema(
     gameOfWeek: { type: Boolean, default: false },
     hiddenGem: { type: Boolean, default: false },
     /** Overview leads with catalog content unlocked by owning this copy. */
+    multiPassExclusive: { type:Boolean, default:false },
     masterCopy: { type: Boolean, default: false },
     /** Admin checklist: catalog info for this title is fully entered. */
     complete: { type: Boolean, default: false },

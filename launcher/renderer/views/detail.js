@@ -1,3 +1,4 @@
+import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { downloadSize } from "../downloadSize.mjs";
 import { bindPackSwitch } from "../packSwitch.js";
 import {uniqueServers,serverInfo} from "./serverTools.js";
@@ -43,6 +44,7 @@ import {
   setProgress,
   toggleQueuePopover,
   modsLabel,
+  refreshMultiPass,
 } from "../shared.js";
 import { maybeOfferPhoneControllerThenPlay, playModWithInputChoice } from "../phoneController.js";
 
@@ -602,6 +604,7 @@ function paintMasterCopyUnlocks(detail) {
       const wrap = document.createElement("div");
       wrap.className = "unlock-game-wrap";
       wrap.appendChild(createGameCard(game));
+      if(game.multiPassExclusive){grid.appendChild(wrap);continue;}
       const buy = game.commerce?.buy;
       const paid = Boolean(game.commerce?.requiresPurchase);
       if (buy?.url) {
@@ -996,7 +999,7 @@ async function renderGameDetailView(slug, opts = {}) {
 
   const genreFirst = (detail.genres || ["game"])[0]?.toLowerCase() || "game";
   const paid = gameRequiresPurchase(detail);
-  const commerceHtml = buildGameCommerceHtml(detail, {
+  const commerceHtml = detail.multiPassExclusive ? "" : buildGameCommerceHtml(detail, {
     owned: Boolean(detail.installed || detail.pendingInstaller) || inLibrary(slug),
   });
   const reqGridHtml = detail.systemRequirements
@@ -1127,11 +1130,11 @@ async function renderGameDetailView(slug, opts = {}) {
 
       <!-- ── Install Tab ─────────────────────────────────────── -->
       <div class="detail-tab-panel ${state.detailActiveTab === "install" ? "active" : ""}" data-panel="install">
-        <div class="tab-panel-header"><h2>How to install ${escapeHtml(detail.title)}${paid ? "" : " for free"}</h2></div>
+        <div class="tab-panel-header"><h2>How to install ${escapeHtml(detail.title)}${paid || detail.multiPassExclusive ? "" : " for free"}</h2></div>
         <div class="install-header-card">
           <p class="install-header-prose">
             ${
-              discOnly ? "You need an original PC disc. Install the game from your own copy and use Add to Library to locate it. PlayBound downloads only the separate edition." : paid
+              detail.multiPassExclusive ? "Sign in with your PlayBound account to install this exclusive. An active Multi Pass or a permanent purchase gives you access." : discOnly ? "You need an original PC disc. Install the game from your own copy and use Add to Library to locate it. PlayBound downloads only the separate edition." : paid
                 ? `PlayBound does not sell ${escapeHtml(detail.title)}. After you buy it, add your existing install to Library or install the PlayBound edition below.`
                 : `${escapeHtml(detail.title)} is a free ${escapeHtml(genreFirst)} game released under ${escapeHtml(detail.license || "an open license")}. It runs on ${escapeHtml((detail.platforms || ["Windows"]).join(", "))}, needs about ${escapeHtml(detail.approxSize || "disk space")}, and requires no account or payment.`
             }
@@ -1840,6 +1843,7 @@ async function renderGameDetailView(slug, opts = {}) {
   });
 
   const actions = document.getElementById("detail-actions");
+  const canParty=state.accountState.connected;
   if (detail.installed) {
     const outcast = slug === "star-wars-jedi-knight-ii" && window.playbound.platform.getOS() === "windows" &&
       ["official", "base"].includes(detail.installedEditionSlug || "official");
@@ -1847,7 +1851,7 @@ async function renderGameDetailView(slug, opts = {}) {
       <button class="btn-success" id="act-play">${outcast ? "Single Player" : "Play Now"}</button>
       ${outcast ? '<button class="btn-secondary" id="act-jk2-mp">Multiplayer</button>' : ""}
       <button class="btn-secondary" id="act-folder">${window.playbound.platform.getOS() === "macos" ? "Open in Finder" : "Open Folder"}</button>
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
+      ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
       <button class="btn-danger" id="act-uninstall">Uninstall</button>
       ${gamePlayHintHtml(slug)}
@@ -1904,7 +1908,7 @@ async function renderGameDetailView(slug, opts = {}) {
       <button class="btn-primary" id="act-locate">${locateLabel}</button>
       <button class="btn-secondary" id="act-dismiss-pending">Dismiss</button>
       <button class="btn-secondary" id="act-install">Re-run installer</button>
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
+      ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
     `;
     setStatus(
@@ -1958,7 +1962,7 @@ async function renderGameDetailView(slug, opts = {}) {
     const physical=needsPcDisc(slug);
     const copy=physical ? detail.commerce?.physicalCopies?.[0] : null;
     const buy = physical ? copy || detail.commerce?.ebaySearch?.pc : detail.commerce?.buy;
-    const paidHero = gameRequiresPurchase(detail);
+    const paidHero = !detail.multiPassExclusive && gameRequiresPurchase(detail);
     const getGameBtn = physical && buy?.url
       ? `<button class="btn-primary" id="act-get-game">PC disc on eBay${copy ? " · "+escapeHtml(formatCents(copy.priceCents)) : ""}</button>`
       : buy?.url
@@ -2015,13 +2019,13 @@ async function renderGameDetailView(slug, opts = {}) {
       ${getGameBtn}
       ${noStoreNoteHtml}
       ${libraryButtonHtml("act-library")}
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
+      ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
     `
       : `
       <button class="${installBtnClass}" id="act-install" title="${inQueue ? "Click to view queue" : ""}">${installBtnLabel}</button>
       ${libraryButtonHtml("act-library")}
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
+      ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
     `;
     document.getElementById("act-get-game")?.addEventListener("click", () => openStoreUrl(buy?.url));
@@ -2039,6 +2043,8 @@ async function renderGameDetailView(slug, opts = {}) {
     });
   }
 
+  if(detail.multiPassExclusive)bindExclusiveAccess(container,actions,slug,()=>state.accountState,refreshMultiPass);
+  watchPartyAccess(document.getElementById("act-create-party"),()=>state.accountState.connected && partyAllowed(detail,state.accountState));
   bindGamePartyButton(document.getElementById("act-create-party"), {
     gameSlug: slug, title: detail.title, bridge: window.playbound,
     navigate: (view, params) => api.navigateTo(view, params), report: setStatus,
@@ -3282,6 +3288,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     }
   };
 
+  if(edition.multiPassExclusive||gameDetail?.multiPassExclusive)bindExclusiveAccess(container,container.querySelector(".detail-hero-actions"),gameSlug,()=>state.accountState,refreshMultiPass);
   document.getElementById("edition-install")?.addEventListener("click", triggerInstall);
   document.getElementById("edition-buy-base")?.addEventListener("click", () => openStoreUrl(baseBuy?.url));
   document.getElementById("install-tab-install-btn")?.addEventListener("click", triggerInstall);

@@ -1,3 +1,4 @@
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import dbConnect from "@/lib/db";
@@ -65,7 +66,7 @@ export default async function AdminUsersPage() {
             {rows.map((u) => (
               <tr key={u.id} className="border-b border-border bg-card last:border-0 align-top">
                 <td className="px-4 py-2.5">
-                  <p className="font-semibold">{u.username}</p>
+                  <p className="font-semibold">{u.username}<MultiPassBadge name={u.username}/></p>
                   <p className="text-xs text-muted-foreground">{u.email}</p>
                 </td>
                 <td className="px-4 py-2.5">

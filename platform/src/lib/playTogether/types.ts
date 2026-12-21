@@ -221,6 +221,7 @@ export type PartyMemberPayload = {
 export type PartyCapacity = {
   /** Largest this party can currently be. */
   capacity: number;
+  multiPassSeats?: number;
   /** Seats it could still fill. */
   seatsRemaining: number;
   /** Of the capacity, how much the host's own plan covers. */

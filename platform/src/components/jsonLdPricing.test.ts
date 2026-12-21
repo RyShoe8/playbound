@@ -172,3 +172,12 @@ describe("collection ItemList pricing", () => {
     expect(offersOf([base, paid])).toEqual(["0.00", "5.99"]);
   });
 });
+
+it("does not advertise a zero-dollar offer for Multi Pass titles",()=>{
+ const exclusive={...base,multiPassExclusive:true};
+ const game=videoGameSchema(exclusive);
+ expect(game.isAccessibleForFree).toBe(false);
+ expect(game.offers).toBeUndefined();
+ const list=itemListSchema("Library","Games","/library",[exclusive]);
+ expect(JSON.stringify(list)).not.toContain('"offers"');
+});

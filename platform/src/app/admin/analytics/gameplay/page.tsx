@@ -1,3 +1,4 @@
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
 import { connection } from "next/server";
 import { cookies } from "next/headers";
@@ -809,7 +810,7 @@ export default async function GameplayAnalyticsPage({
                             {doc.userId ? (
                               data.usernamesById[String(doc.userId)] ? (
                                 <span className="font-semibold">
-                                  {data.usernamesById[String(doc.userId)]}
+                                  {data.usernamesById[String(doc.userId)]}<MultiPassBadge name={data.usernamesById[String(doc.userId)]}/>
                                 </span>
                               ) : (
                                 <span

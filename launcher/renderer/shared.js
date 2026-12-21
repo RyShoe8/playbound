@@ -1073,9 +1073,33 @@ export function toggleQueuePopover() {
   }
 }
 
+let passRequest=0;
+export async function refreshMultiPass(){
+  const version=++passRequest;
+  const account=state.accountState;
+  if(!account?.connected||!window.playbound.getMultiPass)return;
+  const result=await window.playbound.getMultiPass().catch(()=>null);
+  if(version!==passRequest||!state.accountState?.connected||account.userId!==state.accountState.userId)return;
+  state.accountState.entitlements=result||{error:true};
+  const active=result?.multiPass?.active;
+  const label=document.getElementById("site-account-name");
+  label?.querySelector(".multi-pass-mark")?.remove();
+  if(label&&active){
+    const icon=document.createElement("img");
+    icon.src="./multi-pass.svg";icon.className="multi-pass-mark";icon.alt="Multi Pass";icon.width=18;icon.height=18;
+    icon.style.cssText="display:inline-block;vertical-align:middle;margin-left:4px";
+    label.append(icon);
+  }
+  const description=document.getElementById("site-account-description");
+  if(description)description.textContent=active?"Multi Pass · +"+result.multiPass.additionalPartySlots+" slots":"Profile & PC";
+  document.dispatchEvent(new Event("pass-access"));
+}
+if(typeof window!=="undefined" && window.addEventListener)window.addEventListener("focus",refreshMultiPass);
 export function applyAccountToSidebar(acc) {
   const oldAccount=state.accountState?.userId;
   state.accountState = acc || { connected: false };
+  document.dispatchEvent(new Event("pass-access"));
+  void refreshMultiPass();
   if(oldAccount!==state.accountState.userId)api.changeShelfOwner?.();
   api.syncHomeAccount?.();
   const accountName = document.getElementById("site-account-name");
