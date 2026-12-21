@@ -493,6 +493,7 @@ export function toGame(doc: LeanGame): Game {
     githubRepo: (doc.githubRepo as string) || seed?.githubRepo,
     gameOfWeek: Boolean(doc.gameOfWeek ?? seed?.gameOfWeek),
     hiddenGem: Boolean(doc.hiddenGem ?? seed?.hiddenGem),
+    multiPassExclusive: doc.multiPassExclusive===true,
     masterCopy: Boolean(doc.masterCopy ?? seed?.masterCopy),
     complete: Boolean(doc.complete ?? seed?.complete),
     // Left undefined when unclassified, which every consumer reads as free.

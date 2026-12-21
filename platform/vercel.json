@@ -61,6 +61,9 @@
       "schedule": "45 4 * * *"
     },
     {
+      "path": "/api/cron/multi-pass", "schedule": "*/10 * * * *"
+    },
+    {
       "path": "/api/cron/dedicated-billing",
       "schedule": "*/10 * * * *"
     },

@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { NetworkPanel } from "./NetworkPanel";
 import {SelfHostedGrants} from "./SelfHostedGrants";
 import { useCallback, useEffect, useState } from "react";
@@ -471,7 +472,7 @@ function SubscriptionsTab({ tiers, subs, act,canManage }: { canManage:boolean; t
           <tbody>
             {results.map((s) => (
               <tr key={s.id} className="border-t border-border">
-                <td className="p-2">{s.username || "?"}<span className="block text-xs text-muted-foreground">{s.email}</span><span className="text-xs font-semibold capitalize">{s.tier}</span></td>
+                <td className="p-2">{s.username || "?"}<MultiPassBadge name={s.username}/><span className="block text-xs text-muted-foreground">{s.email}</span><span className="text-xs font-semibold capitalize">{s.tier}</span></td>
                 <td>{s.tier} · {s.allocatedSlots} / {s.slotCapacity} slots<br/>{s.onlineServers} / {Math.ceil(s.slotCapacity/8)} running {s.monthlyCents!=null&&<div className="text-xs text-muted-foreground">${(s.monthlyCents/100).toFixed(2)}/mo · 50% hardware budget ${(s.monthlyCents/200).toFixed(2)}{s.reservedShare!=null&&Number(nodeCost)>0&&s.monthlyCents>0&&<p>Estimated margin {(100-10000*s.reservedShare*Number(nodeCost)/s.monthlyCents).toFixed(1)}% · ${(s.monthlyCents/100-s.reservedShare*Number(nodeCost)).toFixed(2)}/mo</p>}</div>}</td>
                 <td>{s.regionKey}</td>
                 <td>{s.onlineServers} online · {s.savedServers} saved</td>

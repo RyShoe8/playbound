@@ -5,7 +5,7 @@ import CatalogMod from "@/lib/models/CatalogMod";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 import { accessId, type AccessGraph, type AccessNode } from "./types";
 import { buildAccessGraph } from "./resolver";
-import { accessFromDoc, gameDependencies } from "./docs";
+import { catalogAccess, gameDependencies } from "./docs";
 import { canonicalCatalogGameSlug } from "@/lib/catalogGameAliases";
 
 /**
@@ -45,7 +45,7 @@ export async function loadAccessGraph(): Promise<AccessGraph> {
   await dbConnect();
 
   const [games, editions, mods, events] = await Promise.all([
-    CatalogGame.find({}).select("slug title access").lean(),
+    CatalogGame.find({}).select("slug title access multiPassExclusive").lean(),
     Edition.find({}).select("gameSlug slug name isStandalone").lean(),
     CatalogMod.find({ status: { $ne: "archived" } }).select("slug title baseGameSlug").lean(),
     PlatformEvent.find({}).select("_id title gameSlug editionSlug").lean(),
@@ -60,7 +60,7 @@ export async function loadAccessGraph(): Promise<AccessGraph> {
       id: accessId.game(slug),
       kind: "game",
       label: String(g.title || slug),
-      access: accessFromDoc(g.access),
+      access: catalogAccess(g),
       dependsOn: gameDependencies(g.access),
     });
   }

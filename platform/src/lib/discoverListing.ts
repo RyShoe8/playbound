@@ -16,7 +16,7 @@ export type DiscoverListingGame = Pick<Game,
   | "slug" | "title" | "genres" | "tags" | "features" | "sizeMB"
   | "launchMethods" | "art" | "coverImage" | "browserPlayable"
   | "steamDeck" | "platforms" | "hardwareRequirements" | "access"
-  | "status" | "website"
+  | "status" | "website" | "multiPassExclusive"
   | "hasControllerSupport"
 > & { parentGameSlug?: string; parentGameTitle?: string; editionSlug?: string; multiplayer?: boolean; isMultiplayer?: boolean };
 
@@ -37,6 +37,7 @@ export function toDiscoverListingGame(game: Game): DiscoverListingGame {
     platforms: game.platforms,
     hardwareRequirements: cardRequirements(game.hardwareRequirements),
     access: game.access,
+    ...(game.multiPassExclusive?{multiPassExclusive:true}:{}),
     status: game.status,
     website: game.website,
     hasControllerSupport: game.hasControllerSupport,

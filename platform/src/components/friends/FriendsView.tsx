@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useFriendsStore, type FriendUser } from "@/stores/friendsStore";
@@ -136,7 +137,7 @@ function FriendCard({
                 href={`/users/${encodeURIComponent(friend.username)}`}
                 className="hover:underline"
               >
-                {friend.username}
+                {friend.username}<MultiPassBadge name={friend.username}/>
               </Link>
               {friend.discordLinked ? (
                 <span
@@ -714,7 +715,7 @@ export function FriendsView({
 
       {addOpen ? <AddFriends games={games} genres={genres} /> : null}
       {createOpen ? (
-        <CreatePartyPanel gameSlug={createGameSlug} onCreated={() => { setCreateOpen(false); setCreateGameSlug(undefined); }} />
+        <CreatePartyPanel gameSlug={createGameSlug} editionSlug={createGameSlug && createGameSlug===gameParam?searchParams.get("edition")||undefined:undefined} onCreated={() => { setCreateOpen(false); setCreateGameSlug(undefined); }} />
       ) : null}
       {lfgPickerOpen && !lfgActive ? (
         <LfgGamePicker
@@ -909,7 +910,7 @@ export function FriendsView({
                       href={`/users/${encodeURIComponent(req.user.username)}`}
                       className="text-lg font-extrabold hover:underline"
                     >
-                      {req.user.username}
+                      {req.user.username}<MultiPassBadge name={req.user.username}/>
                     </Link>
                     <p className="text-sm text-muted-foreground">Wants to be friends</p>
                   </div>
@@ -949,7 +950,7 @@ export function FriendsView({
                       href={`/users/${encodeURIComponent(req.user.username)}`}
                       className="text-lg font-extrabold hover:underline"
                     >
-                      {req.user.username}
+                      {req.user.username}<MultiPassBadge name={req.user.username}/>
                     </Link>
                     <p className="text-sm text-muted-foreground">Pending</p>
                   </div>

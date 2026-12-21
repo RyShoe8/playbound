@@ -1066,6 +1066,8 @@ export function GameEditorForm({
         </AdminCollapsibleSection>
 
         <AdminCollapsibleSection {...groupProps("details")} title="Access & pricing" defaultOpen>
+          <label className="flex gap-2 items-center py-3"><input type="checkbox" checked={!!form.multiPassExclusive} onChange={e=>patch("multiPassExclusive",e.target.checked)} />PlayBound Exclusive · Include with Multi Pass</label>
+          <p className="text-xs text-muted-foreground">Only use for PlayBound-controlled titles with private packages. Public download URLs cannot be protected by this setting.</p>
           <AccessPricingFields
             steamAppId={form.steamAppId?.trim() || undefined}
             value={form.access}

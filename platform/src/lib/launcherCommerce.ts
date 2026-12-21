@@ -19,6 +19,7 @@ import { ebaySearchLink, type PhysicalCopy } from "@/lib/commerce/marketplaceSea
 export type { StoreAffiliateMap };
 
 export type LauncherAccessFields = {
+  partyRequirements?: (string|null)[];
   priceSource?: 'ebay';
   accessTier: GameTier["tier"];
   fromPriceCents: number | null;
@@ -67,6 +68,7 @@ export function accessFieldsForLauncher(
   const sale = access ? cardSale(access, t.fromPriceCents) : null;
   return {
     accessTier: t.tier,
+    ...(t.requires?.length ? {partyRequirements:t.requires.map(r=>r.slug)} : {}),
     ...(t.priceSource ? {priceSource:t.priceSource} : {}),
     fromPriceCents: t.fromPriceCents,
     ...(sale ? { saleListPriceCents: sale.listPriceCents, salePercentOff: sale.percentOff } : {}),

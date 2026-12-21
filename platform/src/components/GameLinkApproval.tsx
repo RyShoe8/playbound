@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useState } from "react";
 import { CheckCircle2, Gamepad2, ShieldAlert } from "lucide-react";
 
@@ -71,12 +72,12 @@ export function GameLinkApproval({ username, initialCode, gameTitle, deviceName,
       {codeFound ? (
         <p className="text-sm text-muted-foreground">
           {gameTitle}
-          {deviceName ? ` on ${deviceName}` : ""} wants to sign in as <strong>{username}</strong>. It will see your
+          {deviceName ? ` on ${deviceName}` : ""} wants to sign in as <strong>{username}<MultiPassBadge name={username}/></strong>. It will see your
           friends list and can send play invites for you. Only approve if you started this in the game yourself.
         </p>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Type the code your game is showing to sign it in as <strong>{username}</strong>.
+          Type the code your game is showing to sign it in as <strong>{username}<MultiPassBadge name={username}/></strong>.
         </p>
       )}
       <input

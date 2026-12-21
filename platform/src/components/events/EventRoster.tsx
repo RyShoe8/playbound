@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -133,7 +134,7 @@ export function EventRoster({
                     </div>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {t.members.map((m) => m.username).join(", ") || "Empty"}
+                    {t.members.length?t.members.map((m,i)=><span key={m.username}>{i?", ":""}{m.username}<MultiPassBadge name={m.username}/></span>):"Empty"}
                   </p>
                 </li>
               );
@@ -151,7 +152,7 @@ export function EventRoster({
                 className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-sm"
               >
                 <Link href={`/users/${encodeURIComponent(p.username)}`} className="font-semibold hover:underline">
-                  {p.username}
+                  {p.username}<MultiPassBadge name={p.username}/>
                 </Link>
                 {isAdmin && isTournament ? (
                   <button
@@ -208,7 +209,7 @@ export function EventRoster({
               .map((p) => (
                 <li key={p.userId} className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-sm">
                   <Link href={`/users/${encodeURIComponent(p.username)}`} className="font-semibold hover:underline">
-                    {p.username}
+                    {p.username}<MultiPassBadge name={p.username}/>
                   </Link>
                   {isAdmin && isTournament ? (
                     <button

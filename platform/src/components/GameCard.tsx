@@ -1,5 +1,7 @@
 "use client";
 
+import {MultiPassMark} from "./MultiPassBadge";
+import {PartyAccess} from "./PartyAccess";
 import { useLauncherOs } from "@/hooks/useLauncherOs";
 import { useLauncherKnown } from "@/components/LauncherKnownContext";
 
@@ -55,7 +57,7 @@ const ctaSizes = {
 
 /** The fields PlayCta reads, so card-sized projections can use it too. */
 export type PlayCtaGame = Pick<Game,
-  "slug" | "title" | "access" | "website" | "browserPlayable" | "launchMethods" | "androidStoreUrl" | "iosStoreUrl"
+  "slug" | "title" | "multiPassExclusive" | "access" | "website" | "browserPlayable" | "launchMethods" | "androidStoreUrl" | "iosStoreUrl"
 > & { launcherInstall?: { kind?: string; url?: string; enabled?: boolean } | Game["launcherInstall"] };
 
 export function PlayCta({
@@ -78,7 +80,7 @@ export function PlayCta({
   const os = useLauncherOs();
   const launcherKnown = useLauncherKnown();
   const isInstalled = Boolean(installed || (game as { installed?: boolean }).installed);
-  const paid = directPurchaseRequired(game.access);
+  const paid = !!game.multiPassExclusive || directPurchaseRequired(game.access);
   const oneClickInstall = Boolean(
     game.launcherInstall?.kind &&
     game.launcherInstall.kind !== "external" &&
@@ -302,7 +304,7 @@ export function GameCard({
     game.parentGameSlug || game.slug,
     game.editionSlug
   );
-  const sale = game.editionSlug || isBaseGameReq || price === "IN LIBRARY" ? null : cardSale(game.access, tier.fromPriceCents);
+  const sale = game.multiPassExclusive || game.editionSlug || isBaseGameReq || price === "IN LIBRARY" ? null : cardSale(game.access, tier.fromPriceCents);
   const editionChips = useEditionChips(game.parentGameSlug || game.slug);
   const displayEditions = game.editionSlug ? [] : editionChips;
 
@@ -348,7 +350,9 @@ export function GameCard({
               <span className="sr-only">Base game </span>{game.parentGameTitle}
             </p>
           )}
-          {sale ? (
+          {game.multiPassExclusive ? (
+            <p className="inline-flex items-center gap-1 text-xs font-bold"><MultiPassMark size={16}/>Multi Pass</p>
+          ) : sale ? (
             <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide md:text-[11px]">
               <span className="text-play">{price}</span>
               <span className="font-semibold text-muted-foreground line-through">
@@ -407,12 +411,13 @@ export function GameCard({
       </div>
       </Link>
       {!game.editionSlug && supportsOnlineMultiplayer(game) && (
+        <PartyAccess game={game} tier={tier}>
         <Link
           href={`/friends?game=${encodeURIComponent(game.slug)}`}
           className="m-2.5 mt-0 rounded-lg bg-primary px-3 py-2 text-center text-sm font-bold text-primary-foreground transition hover:opacity-90 md:text-xs"
         >
           Start Party
-        </Link>
+        </Link></PartyAccess>
       )}
     </div>
   );

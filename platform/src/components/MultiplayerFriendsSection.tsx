@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Users, Radio, Gamepad2, ArrowRight, UserPlus, LogIn, ExternalLink } from "lucide-react";
@@ -160,7 +161,7 @@ export function MultiplayerFriendsSection({ signedIn, onJoinLtpWithFriend }: Pro
               <div className="flex items-center gap-3 min-w-0">
                 <Avatar name={friend.username} size="md" />
                 <div className="min-w-0">
-                  <div className="font-bold text-sm text-foreground truncate">{friend.username}</div>
+                  <div className="font-bold text-sm text-foreground truncate">{friend.username}<MultiPassBadge name={friend.username}/></div>
                   {friend.currentGameTitle ? (
                     <div className="text-xs text-muted-foreground truncate flex items-center gap-1">
                       <Gamepad2 className="size-3 text-cyan-400" />

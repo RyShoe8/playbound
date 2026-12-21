@@ -80,7 +80,7 @@ export const links: NavItem[] = [
     href: "/admin/connect/parties",
     label: "Play",
     icon: Plug,
-    family: ["/admin/connect", "/admin/game-servers", "/admin/hosting", "/admin/events"],
+    family: ["/admin/multi-pass", "/admin/connect", "/admin/game-servers", "/admin/hosting", "/admin/events"],
   },
   {
     href: "/admin/blog",
@@ -237,6 +237,7 @@ const PLAY_CHILDREN: NavChild[] = [
     href: "/admin/connect/game-servers",
     match: (p) => starts("/admin/connect/game-servers")(p) || starts("/admin/game-servers")(p),
   },
+  { label: "Multi Pass", icon: Server, href: "/admin/multi-pass", match: starts("/admin/multi-pass") },
   { label: "Hosting", icon: Server, href: "/admin/hosting", match: starts("/admin/hosting") },
   { label: "Streaming", icon: MonitorPlay, href: "/admin/connect/streaming", match: starts("/admin/connect/streaming") },
   { label: "Events", icon: CalendarDays, href: "/admin/events", match: starts("/admin/events") },

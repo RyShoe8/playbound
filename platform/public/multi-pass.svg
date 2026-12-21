@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<title>PlayBound Multi Pass</title>
+<defs><linearGradient id="h" x1="10" y1="9" x2="47" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE797"/><stop offset=".5" stop-color="#FFA341"/><stop offset="1" stop-color="#FF582C"/></linearGradient></defs>
+<g transform="rotate(-12 32 32)" stroke-linejoin="round">
+<path d="M5 21Q5 15 11 15H53Q59 15 59 21V49L51 57H11Q5 57 5 51Z" fill="#29F1E4" stroke="#102033" stroke-width="3"/>
+<path d="M3 14Q3 8 9 8H55Q61 8 61 14V24A6 6 0 0 0 61 36V42L53 50H9Q3 50 3 44Z" fill="url(#h)" stroke="#102033" stroke-width="3"/>
+<path d="M10 41V17H17L25 28L33 17H40V41H33V28L25 39L17 28V41Z" fill="#102033"/>
+<path d="M46 15V43" stroke="#102033" stroke-width="3" stroke-dasharray="4 3"/>
+<circle cx="54" cy="17" r="4" fill="#44FFF0" stroke="#102033" stroke-width="2"/>
+</g></svg>

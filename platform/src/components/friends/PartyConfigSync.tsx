@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Download, HardDriveDownload } from "lucide-react";
@@ -158,7 +159,7 @@ export function PartyConfigSync({
               </>
             ) : sync.hostUsername ? (
               <>
-                This party is playing {sync.hostUsername}&apos;s setup. Anyone who doesn&apos;t
+                This party is playing {sync.hostUsername}<MultiPassBadge name={sync.hostUsername}/>&apos;s setup. Anyone who doesn&apos;t
                 have it yet can install it from their own party panel.
               </>
             ) : (
@@ -196,7 +197,7 @@ export function PartyConfigSync({
                   <div className="flex size-6 items-center justify-center rounded-full bg-muted text-[10px] font-bold">
                     {m.username.charAt(0).toUpperCase()}
                   </div>
-                  <span className="font-semibold">{isYou ? "You" : m.username}</span>
+                  <span className="font-semibold">{isYou ? "You" : <>{m.username}<MultiPassBadge name={m.username}/></>}</span>
                   <span className="truncate text-muted-foreground">
                     {waitingOnHost
                       ? "waiting for the host to pick a version"

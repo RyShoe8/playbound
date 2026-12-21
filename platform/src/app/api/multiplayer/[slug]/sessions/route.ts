@@ -1,3 +1,5 @@
+import {canEnterGame} from "@/lib/multiPass/access";
+import {getFriendsUserId} from "@/lib/friendsAuth";
 import { NextResponse } from "next/server";
 import { createMultiplayerSession } from "@/lib/multiplayer/sessionManager";
 
@@ -12,6 +14,7 @@ interface RouteContext {
 export async function POST(req: Request, context: RouteContext) {
   try {
     const { slug } = await context.params;
+    if(!await canEnterGame(slug,await getFriendsUserId(req)))return NextResponse.json({error:"Multi Pass or ownership required"},{status:403});
     const body = await req.json().catch(() => ({}));
     const { gameVersion, modVersion, packageHash, maxPlayers, extraConfig } = body;
 

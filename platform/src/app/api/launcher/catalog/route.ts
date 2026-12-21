@@ -1,3 +1,4 @@
+import {privateRecipe} from "@/lib/multiPass/recipe";
 import {isAlternateEdition} from "@/lib/editionTypes";
 import { NextResponse } from "next/server";
 import { installerRecipeForClient } from "@/lib/launcherRecipeCompatibility";
@@ -34,6 +35,7 @@ export async function GET(req: Request) {
       gameAccessTiers(),
     ]);
     const editionsBySlug = await listEditionsForGames(games, { includeInactive: false });
+    const exclusive=new Set(games.filter(g=>g.multiPassExclusive).map(g=>g.slug));
     const entries = (
       await Promise.all(
         games.map(async (g) => {
@@ -82,7 +84,7 @@ export async function GET(req: Request) {
             tagline: g.tagline,
             sizeMB: g.sizeMB,
             art: g.art,
-            launcherInstall: installerRecipeForClient(recipe, req),
+            launcherInstall: g.multiPassExclusive ? privateRecipe(recipe,origin,g.slug) : installerRecipeForClient(recipe, req),
             coverImage: g.coverImage,
             genres: g.genres,
             tags: g.tags,
@@ -170,7 +172,7 @@ export async function GET(req: Request) {
      * step. Older launchers ignore the extra fields.
      */
     return NextResponse.json(
-      { games: entries, tags: TAGS, features: FEATURES },
+      { games: entries.map(entry=>entry && exclusive.has(entry.slug)?{...entry,multiPassExclusive:true}:entry), tags: TAGS, features: FEATURES },
       {
         headers: {
           "Cache-Control": includeTesting

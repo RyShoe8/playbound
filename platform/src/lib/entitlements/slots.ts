@@ -62,6 +62,7 @@ export type SlotContext = {
   absoluteCap: number;
   /** Seats a Party Boost adds (admin setting, 4 by default). */
   boostSeats?: number;
+  multiPassSeats?: number;
   /** This party's boost standing. Absent reads as "off". */
   boostState?: BoostState;
 };
@@ -83,8 +84,8 @@ export function usableBoostSeats(ctx: Pick<SlotContext, "boostSeats" | "boostSta
 }
 
 /** The cap that actually applies to this party. */
-function effectiveCap(ctx: SlotContext): number {
-  return Math.min(baseSeats(ctx) + usableBoostSeats(ctx), safe(ctx.absoluteCap));
+export function effectiveCap(ctx: SlotContext): number {
+  return Math.min(baseSeats(ctx) + Math.max(usableBoostSeats(ctx),safe(ctx.multiPassSeats)), safe(ctx.absoluteCap));
 }
 
 /**
@@ -102,10 +103,21 @@ export function unusedPlanSlots(memberCount: number, planSlots: number): number 
   return Math.max(0, safe(planSlots) - safe(memberCount));
 }
 
+/** A pass funds its own seats. A member joining with a pass can release
+ * community seats already occupied by the group, even at a full pool. */
+function funded(ctx:SlotContext){
+  return safe(ctx.planSlots)+safe(ctx.multiPassSeats);
+}
+
+export function partySizeLimit(maxSize:number,ctx:SlotContext){
+  const base=baseSeats(ctx);
+  return Math.min(ctx.absoluteCap,maxSize<base||!ctx.multiPassSeats?maxSize:effectiveCap(ctx),effectiveCap(ctx));
+}
+
 /** The largest this party can be right now. */
 export function partyCapacity(ctx: SlotContext): number {
   const members = safe(ctx.memberCount);
-  const headroom = unusedPlanSlots(members, ctx.planSlots) + safe(ctx.poolAvailable);
+  const headroom = unusedPlanSlots(members, funded(ctx)) + safe(ctx.poolAvailable);
   return Math.min(members + headroom, effectiveCap(ctx));
 }
 
@@ -122,7 +134,7 @@ export function seatsRemaining(ctx: SlotContext): number {
  * is only ever taken when someone actually needs one of its seats.
  */
 export function joinNeedsBoost(ctx: SlotContext): boolean {
-  return boostState(ctx) === "available" && safe(ctx.memberCount) >= baseSeats(ctx);
+  return boostState(ctx) === "available" && safe(ctx.boostSeats)>safe(ctx.multiPassSeats) && safe(ctx.memberCount) >= baseSeats(ctx)+safe(ctx.multiPassSeats);
 }
 
 /**
@@ -158,7 +170,7 @@ export function canSeatAnother(ctx: SlotContext): { ok: boolean; reason?: string
     }
     return { ok: false, reason: `This party is full at ${cap} players` };
   }
-  if (unusedPlanSlots(members, ctx.planSlots) > 0) return { ok: true };
+  if (unusedPlanSlots(members, funded(ctx)) > 0) return { ok: true };
   if (safe(ctx.poolAvailable) > 0) return { ok: true };
   return {
     ok: false,
@@ -172,6 +184,7 @@ export function describeCapacity(ctx: SlotContext): {
   seatsRemaining: number;
   fromPlan: number;
   fromPool: number;
+  multiPassSeats?: number;
   poolAvailable: number;
   atHardCap: boolean;
   cap: number;
@@ -188,11 +201,12 @@ export function describeCapacity(ctx: SlotContext): {
     capacity,
     seatsRemaining: Math.max(0, capacity - members),
     fromPlan,
-    fromPool: Math.max(0, capacity - fromPlan),
+    ...(ctx.multiPassSeats ? {multiPassSeats:ctx.multiPassSeats}:{}),
+    fromPool: Math.max(0, capacity - fromPlan - safe(ctx.multiPassSeats)),
     poolAvailable: safe(ctx.poolAvailable),
     atHardCap: capacity >= cap,
     cap,
-    capIsFreeLimit: boostState(ctx) === "none" && safe(ctx.boostSeats) > 0 && cap < safe(ctx.absoluteCap),
+    capIsFreeLimit: boostState(ctx) === "none" && safe(ctx.boostSeats) > safe(ctx.multiPassSeats) && cap < safe(ctx.absoluteCap),
     baseSeats: baseSeats(ctx),
     boost: { state: boostState(ctx), seats: safe(ctx.boostSeats) },
   };

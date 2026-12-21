@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -175,7 +176,7 @@ export function LookingToPartyView() {
                       href={`/users/${encodeURIComponent(player.username)}`}
                       className="text-lg font-extrabold tracking-tight hover:underline"
                     >
-                      {player.username}
+                      {player.username}<MultiPassBadge name={player.username}/>
                     </Link>
                     {player.currentGame ? (
                       <p className="mt-0.5 flex items-center gap-1 text-sm text-primary">

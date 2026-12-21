@@ -1,3 +1,4 @@
+import {partyAllowed,watchPartyAccess} from "./passAccess.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -10,7 +11,8 @@ const requireCjs = createRequire(new URL("../main.js", import.meta.url));
 const source = fs.readFileSync(new URL("./views/library.js", import.meta.url), "utf8");
 function harness() {
   const calls = [];
-  const context = { state: {}, document: { createElement: () => ({ addEventListener(_event, fn) { this.click = fn; } }) },
+  const context = { partyAllowed,watchPartyAccess,state: {}, document: { createElement: () => ({ dataset:{},
+    style:{setProperty(k,v){this[k]=v;},removeProperty(k){delete this[k];}}, addEventListener(_event, fn) { this.click = fn; } }) },
     toggleSavesPanel: (...args) => calls.push(args) };
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf("const MULTIPLAYER_PATTERNS"), source.indexOf("function buildPlayOnlineButton")), context);
@@ -19,9 +21,14 @@ function harness() {
 
 test("online multiplayer does not require server browser or direct joining", () => {
   const { context: c } = harness();
-  const game = { slug: "online", isMultiplayer: true, multiplayer: false, hasServerBrowser: false };
+  const game = { slug: "online", accessTier:"FREE", isMultiplayer: true, multiplayer: false, hasServerBrowser: false };
   assert.equal(c.gameSupportsParty(game), true);
-  assert.equal(c.buildStartPartyButton(game).textContent, "Start Party");
+  const free=c.buildStartPartyButton(game);
+  assert.equal(free.textContent, "Start Party");
+  assert.notEqual(free.style.display,"none");
+  const paid={...game,accessTier:"VALUE"};
+  assert.equal(c.buildStartPartyButton(paid).style.display,"none");
+  assert.notEqual(c.buildStartPartyButton(paid,{installedHere:true}).style.display,"none");
   assert.equal(c.editionSupportsParty({ slug: "official" }, game), true);
 });
 
@@ -64,9 +71,10 @@ test("Start Party submits the selected multiplayer edition", async () => {
   c.window = { playbound: { createParty: async (value) => { payload = value; return { party: { id: "party-1" } }; } } };
   c.api = { navigateTo(view, options) { destination = [view, options.partyId]; } };
   c.setStatus = () => {};
-  const button = c.buildStartPartyButton({ slug: "example", title: "Example", isMultiplayer: false }, {}, {
+  const button = c.buildStartPartyButton({ slug: "example", title: "Example", isMultiplayer: false }, {installedHere:true}, {
     slug: "online-edition", name: "Online", installedRecord: { isMultiplayer: true },
   });
+  assert.notEqual(button.style.display,"none");
   await button.click({ stopPropagation() {} });
   assert.equal(payload.gameSlug, "example");
   assert.equal(payload.editionSlug, "online-edition");

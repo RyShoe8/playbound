@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useState } from "react";
 import Link from "next/link";
 import { Avatar, Badge } from "@/components/ui/bits";
@@ -243,7 +244,7 @@ function PostCard({
       <div className="flex items-center gap-3">
         <Avatar name={username} hue={hueFromName(username)} size="sm" />
         <div>
-          <p className="text-sm font-bold">{username}</p>
+          <p className="text-sm font-bold">{username}<MultiPassBadge name={username}/></p>
           <p className="text-xs text-muted-foreground">
             {formatRelative(date)}
             {edited ? " · edited" : ""}

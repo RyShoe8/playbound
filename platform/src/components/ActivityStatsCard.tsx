@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Users } from "lucide-react";
@@ -73,7 +74,7 @@ export function ActivityStatsCard({
                   href={`/users/${player.username}`}
                   className="text-sm font-medium hover:text-primary hover:underline truncate"
                 >
-                  {player.username}
+                  {player.username}<MultiPassBadge name={player.username}/>
                 </Link>
               </li>
             ))}

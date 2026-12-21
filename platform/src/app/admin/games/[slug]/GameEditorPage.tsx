@@ -75,6 +75,7 @@ export async function GameEditorPage({ slug, focus }: { slug: string; focus: Gam
     aliases: game.aliases ?? [],
     maxPlayers: game.maxPlayers ?? null,
     complete: Boolean(game.complete),
+    multiPassExclusive: Boolean(game.multiPassExclusive),
     masterCopy: Boolean(game.masterCopy),
     steamAppId: game.steamAppId ?? null,
     androidStoreUrl: game.androidStoreUrl ?? null,

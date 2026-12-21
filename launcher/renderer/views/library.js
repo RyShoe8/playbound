@@ -1,3 +1,4 @@
+import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { partyStore } from "../partyStore.js";
 import { createSteamCoverLoader } from "../steamCoverLoader.mjs";
 import {covers} from "../artCache.mjs";
@@ -30,6 +31,7 @@ import {
   views,
   resizedImageUrl,
   modsLabel,
+  refreshMultiPass,
 } from "../shared.js";
 import { maybeOfferPhoneControllerThenPlay, playModWithInputChoice } from "../phoneController.js";
 
@@ -354,7 +356,7 @@ function paintLibraryList(list, snapshot) {
     const game = withImportedArt(item);
     addRow(game.title || game.slug, true, () =>
       buildLibraryGameBlock(game, installedMods.filter(m => modOwner(m) === game.slug || game.libraryAliases?.includes(m.baseGameSlug)), modTitles, {
-        catalogEntry: catalogBySlug.get(game.slug),
+        installedHere: !game.pending, catalogEntry: catalogBySlug.get(game.slug),
       }), game.slug, game.lastPlayed || "", game.genres?.length ? game.genres : catalogBySlug.get(game.slug)?.genres
     );
   }
@@ -1826,6 +1828,10 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
     }
     block.appendChild(extra);
   }
+  if(game.multiPassExclusive||opts.catalogEntry?.multiPassExclusive){
+    if(!actions.parentElement)head.appendChild(actions);
+    bindExclusiveAccess(block,actions,game.slug,()=>state.accountState,refreshMultiPass);
+  }
   return block;
 }
 
@@ -2417,6 +2423,8 @@ function gameSupportsParty(game, opts = {}) {
 function buildStartPartyButton(game, opts = {}, edition = null) {
   const imported = game.custom || game.slug?.startsWith("custom-");
   if (edition && imported) return null;
+  const accessGame=game.multiPassExclusive?game:opts.catalogEntry||game;
+
   if (edition) {
     if (!editionSupportsParty(edition, game, opts)) return null;
   } else {
@@ -2429,6 +2437,7 @@ function buildStartPartyButton(game, opts = {}, edition = null) {
   btn.className = edition
     ? "btn-secondary btn-xs btn-lib-party"
     : "btn-secondary btn-sm btn-lib-party";
+  watchPartyAccess(btn,()=>partyAllowed(accessGame,state.accountState,opts.installedHere||!!opts.store,edition));
   btn.textContent = inParty ? "View Party" : "Start Party";
   const targetTitle = edition
     ? `${game?.title || game?.slug} (${edition.name})`

@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   Activity,
@@ -515,7 +516,7 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
                     <td className="py-2 pr-4">
                       <p className="font-medium">{party.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {party.leaderUsername} · {party.visibility} ·{" "}
+                        {party.leaderUsername}<MultiPassBadge name={party.leaderUsername}/> · {party.visibility} ·{" "}
                         <span className="font-mono">{party.id.slice(-8)}</span>
                       </p>
                     </td>

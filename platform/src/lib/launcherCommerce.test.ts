@@ -62,6 +62,7 @@ describe("accessFieldsForLauncher", () => {
   it("passes through VALUE and the card price", () => {
     expect(accessFieldsForLauncher(valueTier)).toEqual({
       accessTier: "VALUE",
+      partyRequirements:["dungeon-keeper-gold"],
       fromPriceCents: 599,
     });
   });

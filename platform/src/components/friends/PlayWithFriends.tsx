@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -162,7 +163,7 @@ export function PlayWithFriends({
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold">
                   <Gamepad2 className="mr-1 inline size-3.5 text-violet-500" />
-                  {f.username}
+                  {f.username}<MultiPassBadge name={f.username}/>
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
                   {f.gameTitle || f.gameSlug} · Playing now

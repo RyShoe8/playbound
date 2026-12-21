@@ -1,4 +1,5 @@
 "use client";
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { type Availability } from "@/lib/friends/availability";
@@ -142,12 +143,12 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
     {when > 0 && plans[when] ? <Link href={`/events/${plans[when]}`}>Open scheduled party →</Link> : null}
     <section className="play-group">
     <h3>Next available</h3>
-    {matches.slice(0,3).map(({friend,game,at:t,installed})=><div className="play-match" key={friend.id}><button onClick={()=>pick(friend.id)}><strong>{friend.username}</strong> <span className="play-time">{t===now?"Free now":clock(t)}</span><small>{game.title} · {installed?"Both installed":"Free download"}</small></button>{friend.id && <button className={style} disabled={busy || sent.includes(friend.id+":"+(t>now?t:0))} onClick={()=>void run(()=>invite(friend,t,game.slug))}>{sent.includes(friend.id+":"+(t>now?t:0))?"Invited":"Invite"}</button>}</div>)}
+    {matches.slice(0,3).map(({friend,game,at:t,installed})=><div className="play-match" key={friend.id}><button onClick={()=>pick(friend.id)}><strong>{friend.username}<MultiPassBadge name={friend.username}/></strong> <span className="play-time">{t===now?"Free now":clock(t)}</span><small>{game.title} · {installed?"Both installed":"Free download"}</small></button>{friend.id && <button className={style} disabled={busy || sent.includes(friend.id+":"+(t>now?t:0))} onClick={()=>void run(()=>invite(friend,t,game.slug))}>{sent.includes(friend.id+":"+(t>now?t:0))?"Invited":"Invite"}</button>}</div>)}
     {snapshot && !matches.length && <p>No matching players in the next six hours.</p>}
     </section>
     <section className="play-group">
     <h3>Friends online</h3>
-    {snapshot ? online.length ? <div className="play-friend-list">{online.map(f=><div key={f.id} className="home-play-friend"><button onClick={()=>pick(f.id)}>{f.username}</button>{f.playing && <small>Playing <Link href={`/games/${f.playing.slug}`}>{f.playing.title}</Link></small>}{f.openTo && <small>Open to {f.openTo.games.map((g,i)=><span key={g.slug}>{i>0&&", "}<Link href={`/games/${g.slug}`}>{g.title}</Link></span>)}{f.openTo.genres.join(", ")}{f.openTo.moreCount>0&&` +${f.openTo.moreCount} more`}{f.openTo.downloads&&" · free downloads OK"}</small>}</div>)}</div> : <p>No friends online right now.</p> : <p>Loading friends…</p>}
+    {snapshot ? online.length ? <div className="play-friend-list">{online.map(f=><div key={f.id} className="home-play-friend"><button onClick={()=>pick(f.id)}>{f.username}<MultiPassBadge name={f.username}/></button>{f.playing && <small>Playing <Link href={`/games/${f.playing.slug}`}>{f.playing.title}</Link></small>}{f.openTo && <small>Open to {f.openTo.games.map((g,i)=><span key={g.slug}>{i>0&&", "}<Link href={`/games/${g.slug}`}>{g.title}</Link></span>)}{f.openTo.genres.join(", ")}{f.openTo.moreCount>0&&` +${f.openTo.moreCount} more`}{f.openTo.downloads&&" · free downloads OK"}</small>}</div>)}</div> : <p>No friends online right now.</p> : <p>Loading friends…</p>}
     </section>
     <section className="play-group">
     <div><h3>Play preferences</h3><button disabled={!snapshot} onClick={()=>{setNotice("");setPrefs(activePrefs);setEdit(!edit);}}>{edit?"Close":"Edit"}</button></div>
@@ -158,7 +159,7 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
     <div className="home-play-dialog-actions"><button className="new-button primary" disabled={busy} onClick={()=>void run(async()=>{const data=await request("/api/friends/availability","PATCH",prefs);setSnapshot(old=>old && {...old,preferences:data.preferences});setEdit(false);return "Preferences saved.";})}>Save preferences</button><button className="new-button" onClick={()=>setEdit(false)}>Cancel</button></div>{edit && notice && <p role="status">{notice}</p>}</fieldset></dialog>
     {!!snapshot?.recentGames?.length && <div className="play-recent"><small>Recently played</small><ul>{snapshot.recentGames.map(title=><li key={title}>{title}</li>)}</ul></div>}
     </section>
-    {target && <div><h3>{target.username}</h3><p>{target.recentGames?.length ? "Recently played · "+target.recentGames.join(", "):""}</p><button className={style} disabled={busy || alreadySent} onClick={()=>void run(()=>invite(target,at,chosen?.game.slug))}>{alreadySent?"Invited":at>now?`Invite for ${clock(at)}`:"Invite to party"}</button>
+    {target && <div><h3>{target.username}<MultiPassBadge name={target.username}/></h3><p>{target.recentGames?.length ? "Recently played · "+target.recentGames.join(", "):""}</p><button className={style} disabled={busy || alreadySent} onClick={()=>void run(()=>invite(target,at,chosen?.game.slug))}>{alreadySent?"Invited":at>now?`Invite for ${clock(at)}`:"Invite to party"}</button>
     <label>Message <input maxLength={500} value={message} onChange={e=>setMessage(e.target.value)} /></label><button disabled={busy || !message.trim()} onClick={()=>void run(async()=>{await request("/api/friends/message","POST",{friendId:selected,message});setMessage("");return "Message sent.";})}>Send message</button></div>}
     {!edit && !planningAt && notice && <p role="status">{notice}</p>}
     <div><Link href="/friends">Friends & schedule →</Link></div>

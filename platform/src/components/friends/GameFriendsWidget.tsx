@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -98,7 +99,7 @@ export function GameFriendsWidget({ gameSlug }: { gameSlug: string }) {
           </p>
           <div className="rounded-lg border border-border bg-secondary/20 p-3">
             <p className="text-sm font-medium mb-3">
-              {partyFriends.map((f) => f.username).join(", ")}
+              {partyFriends.map((f,i)=><span key={f.username}>{i?", ":""}{f.username}<MultiPassBadge name={f.username}/></span>)}
             </p>
             {viewerPartyId === partyId ? (
               <span className="text-xs font-semibold text-muted-foreground">In your party</span>
@@ -124,7 +125,7 @@ export function GameFriendsWidget({ gameSlug }: { gameSlug: string }) {
               <div key={f.id} className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                   <Avatar name={f.username} size="sm" />
-                  <span className="truncate text-sm font-semibold">{f.username}</span>
+                  <span className="truncate text-sm font-semibold">{f.username}<MultiPassBadge name={f.username}/></span>
                 </div>
                 {f.join?.href && f.join.capability !== "unsupported" ? (
                   <Link
@@ -157,7 +158,7 @@ export function GameFriendsWidget({ gameSlug }: { gameSlug: string }) {
             {friendsLooking.map((f) => (
               <div key={f.id} className="flex items-center gap-2">
                 <Avatar name={f.username} size="sm" />
-                <span className="truncate text-sm font-semibold">{f.username}</span>
+                <span className="truncate text-sm font-semibold">{f.username}<MultiPassBadge name={f.username}/></span>
               </div>
             ))}
           </div>
@@ -173,7 +174,7 @@ export function GameFriendsWidget({ gameSlug }: { gameSlug: string }) {
             {friendsViewing.map((f) => (
               <div key={f.id} className="flex items-center gap-2 opacity-80">
                 <Avatar name={f.username} size="sm" />
-                <span className="truncate text-sm font-semibold">{f.username}</span>
+                <span className="truncate text-sm font-semibold">{f.username}<MultiPassBadge name={f.username}/></span>
               </div>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
 import { listPublicEditionsForGame } from "@/lib/editions";
@@ -509,7 +510,7 @@ export default async function ModPage({
                         {g.body}
                       </p>
                       <p className="mt-2 text-xs text-muted-foreground">
-                        {g.username} · {new Date(g.createdAt).toLocaleDateString()}
+                        {g.username}<MultiPassBadge name={g.username}/> · {new Date(g.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                   ))}

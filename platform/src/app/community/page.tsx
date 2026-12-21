@@ -1,3 +1,4 @@
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
@@ -158,7 +159,7 @@ export default async function CommunityPage() {
                       <Icon className="size-4 text-primary" />
                     </span>
                     <p className="min-w-0 flex-1 truncate text-sm">
-                      <span className="font-semibold">{a.username}</span> {kindLabel[a.kind]}{" "}
+                      <span className="font-semibold">{a.username}<MultiPassBadge name={a.username}/></span> {kindLabel[a.kind]}{" "}
                       {game ? (
                         <Link href={a.href} className="font-semibold hover:underline">
                           {game.title}

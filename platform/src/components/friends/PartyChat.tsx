@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { CADENCE } from "@/lib/realtime/cadence";
@@ -109,7 +110,7 @@ export function PartyChat({
         ) : (
           messages.map((m) => (
             <div key={m.id} className="text-sm break-words [overflow-wrap:anywhere]">
-              <span className="font-semibold text-primary">{m.username}:</span>
+              <span className="font-semibold text-primary">{m.username}<MultiPassBadge name={m.username}/>:</span>
               <span className="ml-2 text-foreground">{m.content}</span>
             </div>
           ))

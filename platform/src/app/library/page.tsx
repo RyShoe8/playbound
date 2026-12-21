@@ -1,3 +1,5 @@
+import {membership} from "@/lib/multiPass/store";
+import {exclusiveLibrary} from "@/lib/multiPass/access";
 import { isBaseEditionSlug } from "@/lib/playTogether/editionMatch";
 import { OwnedStoreImportButton } from "@/components/OwnedStoreLibraryPanel";
 import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
@@ -136,7 +138,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       savedEditionsByGame[key] = [...new Set([...(savedEditionsByGame[key] || []), ...saved])];
     }
 
-    const candidateSlugs = [...new Set(rows.map((r) => String(r.gameSlug)))];
+    const existing=new Set(rows.map(r=>String(r.gameSlug)));
+    const included=(await exclusiveLibrary(session.user.id,(await membership(session.user.id)).active))
+      .filter(g=>g.included&&!existing.has(g.slug)).map(g=>({gameSlug:g.slug,platform:"desktop",installed:false,saved:true,editionSlug:null,installedEditions:[] as string[]}));
+    const candidateSlugs = [...existing,...included.map(g=>g.gameSlug)];
     const catalogGames = await gamesFor(candidateSlugs, { includeUnpublished: true });
     const gamesBySlug = new Map(catalogGames.map((g) => [g.slug, g]));
 
@@ -148,7 +153,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     const owner = installedGameOwner(catalogGames.filter(game => localCatalog.has(game.slug)));
     resolveImport = (slug, title) => owner(slug, title || importedTitles.get(slug));
     const union = buildLibraryUnionEntries(
-      rows.filter(r => resolveImport(String(r.gameSlug)) === r.gameSlug).map((r) => ({
+      [...rows,...included].filter(r => resolveImport(String(r.gameSlug)) === r.gameSlug).map((r) => ({
         gameSlug: String(r.gameSlug),
         platform: r.platform as string | undefined,
         installed: Boolean(r.installed),

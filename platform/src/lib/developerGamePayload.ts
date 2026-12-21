@@ -19,6 +19,7 @@ export const FORBIDDEN_EDITORIAL_FIELDS = [
   "faq",
   "gameOfWeek",
   "hiddenGem",
+  "multiPassExclusive",
   "masterCopy",
   "complete",
   "access",

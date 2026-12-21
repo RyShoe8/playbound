@@ -1,4 +1,5 @@
 "use client";
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { ServerPlanner } from "./ServerPlanner";
 import type { PlannerData } from "@/lib/dedicatedHosting/plannerData";
 
@@ -229,7 +230,7 @@ export function HostingDashboard({planner}:{planner?:PlannerData}) {
           <span aria-hidden className="text-primary">⚡</span>
           {me.boost.inUse ? (
             <span>
-              Party Boost in use by {me.boost.inUse.holderUsername} ·{" "}
+              Party Boost in use by {me.boost.inUse.holderUsername}<MultiPassBadge name={me.boost.inUse.holderUsername}/> ·{" "}
               <Link href={`/party/${me.boost.inUse.partyId}`} className="text-primary hover:underline">open party</Link>
             </span>
           ) : (

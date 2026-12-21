@@ -1,3 +1,10 @@
+import {mayPlay} from "@/lib/multiPass/access";
+import {MultiPassMark} from "@/components/MultiPassBadge";
+import {PartyAccess} from "@/components/PartyAccess";
+import {editionSupportsPartyPlay} from "@/lib/multiplayer/support";
+import {gameAccessTiers,tierFor} from "@/lib/access/tiers";
+import {isBaseRelease} from "@/lib/editionInstalled";
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { GameEditorial } from "@/components/catalog/GameEditorial";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { EditionControls } from "@/components/catalog/EditionControls";
@@ -415,7 +422,8 @@ export default async function EditionPage({
           <RatingBadges ratings={ratings} href={`${pageBase}?tab=reviews`} />
           <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            {missingBase ? (<>{prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
+            {game.multiPassExclusive && <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link>}
+            {game.multiPassExclusive && !await mayPlay(session?.user?.id??null,game.slug) ? null : missingBase ? (<>{prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
               <PlayCta game={game} installed editionSlug={edition.slug} size="lg" />
             ) : (
               <>
@@ -441,6 +449,10 @@ export default async function EditionPage({
                 ))}
               </>
             )}
+            {editionSupportsPartyPlay(edition) && <PartyAccess game={game} tier={tierFor(await gameAccessTiers(),game.slug)}
+              standalone={!!edition.isStandalone && !isBaseRelease(edition) && !needsBase && !["steam","gog","epic"].includes(edition.installMethod)}>
+              <Link className="inline-flex items-center rounded-full bg-secondary px-5 py-3 font-bold" href={`/friends?game=${encodeURIComponent(game.slug)}&edition=${encodeURIComponent(edition.slug)}`}>Start Party</Link>
+            </PartyAccess>}
             <ShareButtons
               url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
               title={`${edition.name} · ${game.title}`}
@@ -1168,7 +1180,7 @@ function GuidesTab({
                 {g.body}
               </p>
               <p className="mt-2 text-xs text-muted-foreground">
-                {g.username} · {new Date(g.createdAt).toLocaleDateString()}
+                {g.username}<MultiPassBadge name={g.username}/> · {new Date(g.createdAt).toLocaleDateString()}
               </p>
             </div>
           ))}

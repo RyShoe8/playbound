@@ -14,6 +14,8 @@ vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/lib/library", () => ({
   userFromLauncherBearer: (...args: unknown[]) => userFromLauncherBearer(...args),
 }));
+vi.mock("@/lib/multiPass/store",()=>({membership:async()=>({active:false})}));
+vi.mock("@/lib/multiPass/access",()=>({exclusiveLibrary:async()=>[]}));
 vi.mock("@/lib/db", () => ({ default: vi.fn(async () => undefined) }));
 vi.mock("@/lib/models/ImportedDeviceLibrary", () => ({
   default: { find: () => ({ select: () => ({ lean: async () => [] }) }) },

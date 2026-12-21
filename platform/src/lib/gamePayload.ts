@@ -663,6 +663,7 @@ export const gamePayloadSchema = z.object({
     .nullable(),
   gameOfWeek: z.boolean().default(false),
   hiddenGem: z.boolean().default(false),
+  multiPassExclusive: z.boolean().optional(),
   masterCopy: z.boolean().default(false),
   complete: z.boolean().default(false),
   access: gameAccessSchema.optional().nullable(),

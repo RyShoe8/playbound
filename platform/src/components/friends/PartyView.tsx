@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { PartyGamePicker } from "@/components/friends/PartyGamePicker";
 import { ArmaPartyContent } from "@/components/friends/ArmaPartyContent";
 import { armaCwrJoinContent } from "@/lib/multiplayer/armaCwrSelection";
@@ -1110,7 +1111,7 @@ export function PartyView({
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-sm flex items-center gap-1.5">
-                    <span className="truncate" title={m.username}>{m.username}</span>
+                    <span className="truncate" title={m.username}>{m.username}<MultiPassBadge name={m.username}/></span>
                     {m.role === "leader" && <Crown className="size-3.5 text-primary" />}
                     {m.userId === userId && <span className="text-xs text-muted-foreground font-normal">(You)</span>}
                   </p>
@@ -1170,12 +1171,17 @@ function PartyCapacityNote({ party }: { party: PartyPayload }) {
     );
   }
 
-  if (boost?.state === "active") {
+  if (cap.multiPassSeats) {
+    lines.push(<p key="pass" className="text-xs font-semibold text-primary">Multi Pass · +{cap.multiPassSeats} party slots</p>);
+  } else if (!cap.seatsRemaining && cap.source !== "subscription") {
+    lines.push(<a key="pass" href="/multi-pass" className="text-xs underline">Need more seats? Explore Multi Pass</a>);
+  }
+  if (boost?.state === "active" && boost.seats>(cap.multiPassSeats??0)) {
     lines.push(
       <p key="boost" className="flex items-center gap-1 text-xs font-semibold text-primary">
         <Zap className="size-3" aria-hidden /> Party Boost active
         <span className="font-normal text-muted-foreground">
-          · {boost.holderUsername || "A subscriber"} added {boost.seats} extra player slots
+          · {boost.holderUsername || "A subscriber"}<MultiPassBadge name={boost.holderUsername}/> added {boost.seats} extra player slots
         </span>
       </p>
     );

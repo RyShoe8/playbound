@@ -115,3 +115,9 @@ describe("tier map", () => {
     );
   });
 });
+
+it("keeps Multi Pass games and their dependents out of free discovery without inventing a retail price",()=>{
+ const map=gameTiersFromRows([{...free("exclusive"),multiPassExclusive:true},{...free("dependent"),access:{priceType:"FREE",requiresGameSlugs:["exclusive"]}}]);
+ expect(map.exclusive).toMatchObject({tier:"VALUE",fromPriceCents:null});
+ expect(map.dependent.tier).toBe("VALUE");
+});

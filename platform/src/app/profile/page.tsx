@@ -1,3 +1,4 @@
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import {RetroProfile} from "@/components/RetroProfile";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -98,7 +99,7 @@ export default async function ProfilePage() {
           <div className="-mt-10 flex flex-wrap items-end gap-4">
             <Avatar name={session.user.username} hue={265} size="xl" className="ring-4 ring-card" />
             <div className="min-w-0 flex-1 pt-4">
-              <h1 className="text-2xl font-extrabold tracking-tight">{session.user.username}</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight">{session.user.username}<MultiPassBadge name={session.user.username}/></h1>
               <p className="text-sm text-muted-foreground">{session.user.email}</p>
             </div>
             {session.user.role === "admin" && (

@@ -1,5 +1,6 @@
 "use client";
 
+import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -166,7 +167,7 @@ export function AdminCommunityClient({
         <h2 className="pt-4 text-lg font-bold">Suspended users</h2>
         {suspended.map((u) => (
           <div key={u.id} className="rounded-xl border border-border bg-card p-3 text-sm">
-            <p className="font-semibold">{u.username}</p>
+            <p className="font-semibold">{u.username}<MultiPassBadge name={u.username}/></p>
             <p className="text-xs text-muted-foreground">
               Until <LocalTime value={u.until || null} />
             </p>
@@ -185,7 +186,7 @@ export function AdminCommunityClient({
         <div className="max-h-80 space-y-2 overflow-y-auto text-xs">
           {audit.map((a) => (
             <div key={a.id} className="rounded border border-border px-2 py-1.5">
-              <span className="font-semibold">{a.actorUsername}</span> {a.action} {a.targetType}{" "}
+              <span className="font-semibold">{a.actorUsername}<MultiPassBadge name={a.actorUsername}/></span> {a.action} {a.targetType}{" "}
               {a.targetId.slice(-6)} · <LocalTime value={a.createdAt} />
               {a.note ? ` — ${a.note}` : ""}
             </div>

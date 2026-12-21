@@ -1,3 +1,4 @@
+import {seatMap} from "@/lib/multiPass/store";
 /** Turning Party documents into the payloads clients read. */
 import { createHash } from "crypto";
 import { supportsSavedWorlds } from "@/lib/savedWorlds";
@@ -161,7 +162,9 @@ function serializeParty(
     visibility: (doc.visibility as PartyVisibility) || "friends",
     hasPassword: Boolean(doc.passwordHash),
     voiceEnabled: doc.voiceEnabled !== false,
-    maxSize: (doc.maxSize as number) || PARTY_MAX_SIZE,
+    maxSize: capacity.multiPassSeats && Number(doc.maxSize)>=capacity.baseSeats
+      ? capacity.cap
+      : (doc.maxSize as number) || PARTY_MAX_SIZE,
     /*
      * Resolved server-side and sent down, rather than each client working it
      * out. The launcher cannot import the adapter registry at all, and a
@@ -406,8 +409,8 @@ export async function serializePartyDocs(
     allMemberIds.push(...partyMemberIds(d));
     if (d.gameSlug) slugs.add(String(d.gameSlug));
   }
-  const [people, games] = await Promise.all([
-    resolvePartyPeople(allMemberIds),
+  const [people,passes,games] = await Promise.all([
+    resolvePartyPeople(allMemberIds),seatMap([...allMemberIds]),
     Promise.all(
       [...slugs].map(async (s) => {
         const g = await getGame(s, { includeTesting: true });
@@ -426,7 +429,7 @@ export async function serializePartyDocs(
       const ctx = await getPartySlotContext({
         leaderId: String(d.leaderId),
         memberCount: ((d.members as unknown[]) || []).length,
-        party: capacitySource(d),
+        party: capacitySource(d),passes,
       });
       return serializeParty(
         d,

@@ -1,3 +1,4 @@
+import { processMultiPassEvent } from "@/lib/multiPass/billing";
 import { processSoftwareEvent } from "@/lib/selfHosted/billing";
 import { after, NextResponse } from "next/server";
 import { processDedicatedStripeEvent } from "@/lib/dedicatedHosting/billingEvents";
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid Stripe signature or webhook configuration" }, { status: 400 });
   }
   try {
+    if(await processMultiPassEvent(event))return NextResponse.json({received:true});
     if(await processSoftwareEvent(event))return NextResponse.json({received:true});
     await processDedicatedStripeEvent(event);
     if (event.type === "checkout.session.completed" || event.type === "customer.subscription.updated") {

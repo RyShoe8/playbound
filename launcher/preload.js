@@ -129,6 +129,7 @@ contextBridge.exposeInMainWorld("playbound", {
   /** PlayBound Controls: main tells the renderer when to run the frame-polling loop for keyboard/mouse synthesis (never creates a virtual pad). */
   onPlayBoundControlsActivate: (cb) => ipcRenderer.on("playbound-controls-activate", () => cb()),
   onPlayBoundControlsDeactivate: (cb) => ipcRenderer.on("playbound-controls-deactivate", () => cb()),
+  getMultiPass: () => ipcRenderer.invoke("get-multi-pass"),
   getAccount: () => ipcRenderer.invoke("get-account"),
   setLauncherToken: (token) => ipcRenderer.invoke("set-launcher-token", token),
   clearLauncherToken: () => ipcRenderer.invoke("clear-launcher-token"),

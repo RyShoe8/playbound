@@ -1,3 +1,4 @@
+import {largest,seatMap} from "@/lib/multiPass/store";
 import { hostedPartyLimit } from "@/lib/gameHost/partyLimits";
 import dbConnect from "@/lib/db";
 import Party from "@/lib/models/Party";
@@ -107,10 +108,13 @@ async function computePoolStatus(): Promise<PoolStatus> {
     { members: 1, subscriptionSlots: 1 }
   ).lean();
 
+  const ids = live.map(party=>capacitySource(party).memberIds??[]);
+  const passes = await seatMap(ids.flat());
+  let index=0;
   let inUse = 0;
   for (const party of live as Array<{ members?: unknown[]; subscriptionSlots?: number }>) {
     const memberCount = Array.isArray(party.members) ? party.members.length : 0;
-    inUse += poolSlotsUsed(memberCount, Number(party.subscriptionSlots) || 0);
+    inUse += poolSlotsUsed(memberCount, (Number(party.subscriptionSlots)||0)+largest(ids[index++],passes));
   }
 
   return {
@@ -159,8 +163,13 @@ export async function getPartySlotContext(opts: {
   fresh?: boolean;
   party?: PartyCapacitySource | null;
   joiningUserId?: string | null;
+  passes?: Map<string,number>;
 }) {
   const [status, limits] = await Promise.all([getPoolStatus({ fresh: opts.fresh }), cachedPlatformLimits(opts.fresh)]);
+  const members=opts.party?.memberIds??(opts.leaderId?[opts.leaderId]:[]);
+  const ids=opts.joiningUserId?[...members,opts.joiningUserId]:members;
+  const passes=opts.passes??await seatMap(ids);
+  const multiPassSeats=largest(ids,passes);
   const planSlots = Math.max(0, Number(opts.party?.subscriptionSlots) || 0);
   const boost = await resolveBoost({
     enabled: limits.partyBoostEnabled,
@@ -176,7 +185,10 @@ export async function getPartySlotContext(opts: {
   });
   return {
     planSlots,
-    poolAvailable: status.available,
+    multiPassSeats,
+    poolAvailable: status.available + Math.max(0,
+      poolSlotsUsed(opts.memberCount,planSlots+largest(members,passes)) -
+      poolSlotsUsed(opts.memberCount,planSlots+multiPassSeats)),
     memberCount: opts.memberCount,
     freeHardCap: status.maxFreePartySize,
     absoluteCap: Math.min(PARTY_STRUCTURAL_MAX, opts.party?.playerLimit ?? PARTY_STRUCTURAL_MAX),
