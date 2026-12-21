@@ -31,6 +31,9 @@ const CommunityServerSchema = new Schema({
   operationKey: { type: String, default: null },
   recoveryAttempts: { type: Number, default: 0, min: 0 },
   nextRecoveryAt: { type: Date, default: null },
+  /** Failed rotation starts in a row, and when rotation may try this game again. */
+  startFailures: { type: Number, default: 0, min: 0 },
+  retryStartAt: { type: Date, default: null },
   lastReconciledAt: { type: Date, default: null },
   /*
    * PlayBound Dedicated. `ownerType: "user"` rows are a customer's saved

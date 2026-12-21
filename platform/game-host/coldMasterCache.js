@@ -115,7 +115,24 @@ async function restoreInstallation(root, key) {
   await fs.promises.rm(path.join(coldState, record.slug), { force: true });
   return restored;
 }
-export async function restoreMasterFile(file,r,secret,request=fetch) {
+// The archive connection can drop partway through a large game. undici reports
+// that only as "terminated" or "fetch failed", so retry it with a freshly signed
+// link and, if it keeps failing, say what was interrupted.
+function interruptedDownload(error) {
+  return ["terminated","fetch failed"].includes(error?.message) || error?.name==="TimeoutError" ||
+    /^(UND_ERR_\w+|ECONNRESET|EPIPE|ETIMEDOUT)$/.test(error?.code || error?.cause?.code || "");
+}
+export async function restoreMasterFile(file,r,secret,request=fetch,wait=ms=>new Promise(done=>setTimeout(done,ms))) {
+  for(let attempt=1;;attempt++){
+    try{return await downloadMasterFile(file,r,secret,request);}
+    catch(error){
+      if(!interruptedDownload(error))throw error;
+      if(attempt===3)throw Error("Private master download was interrupted",{cause:error});
+      await wait(attempt*2000);
+    }
+  }
+}
+async function downloadMasterFile(file,r,secret,request) {
   const resp=await request("https://playbound.club/api/internal/archive-transfer",{
     method:"POST",headers:{authorization:"Bearer "+secret,"content-type":"application/json"},
     body:JSON.stringify({action:"get",key:r.key}),signal:AbortSignal.timeout(60000)
