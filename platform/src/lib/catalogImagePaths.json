@@ -83,5 +83,9 @@
   {
     "hostname": "blog.openage.dev",
     "pathname": "/images/news/2023-08/openage_modpack_units.png"
+  },
+  {
+    "hostname": "playeaw.com",
+    "pathname": "/icons/share.jpg"
   }
 ]
