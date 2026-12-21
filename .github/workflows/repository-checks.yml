@@ -72,6 +72,11 @@ jobs:
           name: game-host-test-failure
           path: /tmp/game-host-tests.tap
           retention-days: 7
+      - name: Check Forge and Orbit inventory, room commands and private package offline
+        run: |
+          node --test ../../self-hosted/ci/rooms.test.cjs ../../launcher/scripts/hosting-coverage.test.mjs
+          python3 -B ../../self-hosted/ci/connector_test.py
+          python3 -B tools/test_forge_package.py
       - run: cd network && python3 -B -m unittest test_leases test_protection test_dispatch
       - run: python3 tools/customer_resources_test.py
       - run: python3 tools/customer_identities_test.py

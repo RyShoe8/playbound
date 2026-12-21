@@ -31,6 +31,8 @@ it("checks public routes, sitemap, prices and measurements independently", () =>
       name: game.title + " · " + game.name,
       arena: [],
       ubuntu: false,
+      ubuntuPrepared: false,
+      windowsTrial: false,
       windows: false,
     },
   ]);
@@ -49,4 +51,17 @@ it("checks public routes, sitemap, prices and measurements independently", () =>
   expect(result.issues[2].reasons).toContain(
     "Guide only · no priced Arena package for Edition",
   );
+});
+
+it("separates standard packages from prepared hosts and Windows trials", () => {
+  const games = ["terraria", "arma-cold-war-assault-remastered"].map(slug => ({
+    key: slug, slug, title: slug, name: slug, edition: "",
+  }));
+  const { machines } = auditHosting([], { games, plans: [], online: true }, [], []);
+  expect(machines[0]).toMatchObject({
+    ubuntu: true, ubuntuPrepared: false, windows: false, windowsTrial: true,
+  });
+  expect(machines[1]).toMatchObject({
+    ubuntu: false, ubuntuPrepared: true, windows: false, windowsTrial: false,
+  });
 });

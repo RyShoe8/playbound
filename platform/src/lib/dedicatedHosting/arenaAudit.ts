@@ -1,3 +1,4 @@
+import { machineReadiness } from "../selfHosted/machineReadiness";
 import { createHash } from "node:crypto";
 import { catalogSnapshot } from "../gameHost/catalogSnapshot";
 import PlatformEvent from "../models/PlatformEvent";
@@ -279,6 +280,7 @@ export async function arenaAudit() {
     grants,
     rules,
     view: {
+      machines: machineReadiness(snapshot.describe),
       rollback,
       eventIssues,
       rotationIssues,

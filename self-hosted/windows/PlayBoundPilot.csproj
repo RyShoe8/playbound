@@ -11,6 +11,8 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../launcher/services/selfHosted/windowsStrategy.json" LogicalName="windowsStrategy.json" />
+    <EmbeddedResource Include="../../launcher/services/selfHosted/windowsJava.json" LogicalName="windowsJava.json" />
+    <EmbeddedResource Include="../../launcher/services/selfHosted/windowsNative.json" LogicalName="windowsNative.json" />
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
   </ItemGroup>
 </Project>

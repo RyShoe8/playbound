@@ -10,11 +10,17 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
+if (args is ["--qualify-game", var gameId]) {
+    if (!Environment.UserInteractive || new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)) return 5;
+    RoomJob.Bind();
+    await StrategyRoom.Qualify(gameId);
+    return 0;
+}
 #if DEBUG
 if (args is ["--stage-strategy-fixture"]) {
     if (!Environment.UserInteractive || new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)) return 5;
     using var install=new Strategy.Install();
-    try { install.Stage(AppContext.BaseDirectory); }
+    try { install.Stage(AppContext.BaseDirectory,includeJava:File.Exists(Path.Combine(AppContext.BaseDirectory,"game","jre.zip")),fixture:true); }
     catch (InvalidDataException e) { Console.Error.WriteLine(e.Message); return 12; }
     install.Commit();
     return 0;
@@ -22,6 +28,8 @@ if (args is ["--stage-strategy-fixture"]) {
 #endif
 if (args is ["--install-cloud", var deployment] && Guid.TryParseExact(deployment,"D",out var cloudId)) {
     if (!WindowsIdentity.GetCurrent().IsSystem) return 5;
+    try { await Strategy.FetchCloudWheels(); }
+    catch (Exception e) { Console.Error.WriteLine(e.Message); return 12; }
     return Setup.Execute("--install","S-1-5-18",cloudId);
 }
 if (args is ["--install" or "--install-forge" or "--remove" or "--repair", var sid]) {
@@ -45,7 +53,7 @@ sealed class WindowsHost(SecurityIdentifier owner) : ServiceBase {
         loop = Task.Run(() => new Pilot(owner, true, cloud:cloud).Run(cancel.Token));
         _ = loop.ContinueWith(_ => Environment.Exit(1), TaskContinuationOptions.OnlyOnFaulted);
     }
-    protected override void OnStop() { cancel.Cancel(); loop?.Wait(TimeSpan.FromSeconds(15)); }
+    protected override void OnStop() { cancel.Cancel(); loop?.Wait(TimeSpan.FromSeconds(27)); }
     protected override void OnShutdown() => OnStop();
 }
 
@@ -142,7 +150,8 @@ sealed class Pilot(SecurityIdentifier owner, bool service, bool test = false, bo
                         var root = json.RootElement;
                         var operation=root.GetProperty("action").GetString();
                         if(root.TryGetProperty("game",out var key) && strategies.TryGetValue(key.GetString()??"",out var strategy)){
-                            result=await strategy.Apply(operation);
+                            result=await strategy.Apply(operation,root.TryGetProperty("limit",out var n) && n.ValueKind==JsonValueKind.Number ? n.GetInt32() : null,
+                                root.TryGetProperty("map",out var level)?level.GetString():null);
                         }else if(forge && operation=="pair"){
                             var id=await CloudConnector.Pair(home,root.GetProperty("ticket").GetString()??"",token);
                             Link(id,token);
@@ -172,7 +181,15 @@ sealed class Pilot(SecurityIdentifier owner, bool service, bool test = false, bo
                 finally { pipe.Disconnect(); }
             }
         } catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        finally { foreach(var s in strategies.Values)await s.Stop(); if(race!=null) await race.Stop(); if(secondary!=null) await secondary.Stop(); await Stop(); }
+        finally {
+            // Give every world a chance to flush inside the service shutdown window.
+            // One slow engine must not prevent a different room from saving.
+            var stops=strategies.Values.Select(room=>Task.Run(room.Stop)).ToList();
+            if(race!=null)stops.Add(race.Stop());
+            if(secondary!=null)stops.Add(secondary.Stop());
+            stops.Add(Stop());
+            await Task.WhenAll(stops);
+        }
     }
 
     readonly Queue<long> attempts = new();

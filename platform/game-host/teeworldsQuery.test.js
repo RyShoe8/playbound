@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import dgram from "node:dgram";
-import { queryTeeworlds, queryRoomOccupancy } from "./playerQueries.js";
+import { parseDDNetInfo, queryTeeworlds, queryRoomOccupancy } from "./playerQueries.js";
 
 const info = (players) => Buffer.concat([
   Buffer.from("inf3"), Buffer.from([1]),
@@ -51,4 +51,34 @@ test("filtered managed rooms require their public host; absent configuration is 
 test("Teeworlds rejects invalid endpoints as unknown rather than empty or an exception", async () => {
   for (const port of [0, -1, 65536, NaN, 1.5, "8303"]) assert.equal(await queryTeeworlds(port), null);
   for (const host of ["localhost", "::1", "https://example.com", "127.0.0.1;id", null]) assert.equal(await queryTeeworlds(8303, { host }), null);
+});
+
+function ddnetInfo(players, capacity, clients = players) {
+  const fields = ["iext1", "0.6.4, 19.1", "PlayBound", "dm1", "-233464210", "5805",
+    "DDraceNetwork", 0, players, capacity, clients, capacity, "", ""];
+  return Buffer.concat([Buffer.alloc(10, 0xff), Buffer.from(fields.join("\0"))]);
+}
+
+test("DDNet reads decimal counts, excludes spectators and preserves larger capacities", () => {
+  assert.deepEqual(parseDDNetInfo(ddnetInfo(0, 6)), { players: 0, maxPlayers: 6 });
+  assert.deepEqual(parseDDNetInfo(ddnetInfo(21, 64, 23)), { players: 21, maxPlayers: 64 });
+  for (const packet of [info(2), ddnetInfo(1, 6).subarray(0, -3), ddnetInfo("", 6),
+    ddnetInfo(7, 6), ddnetInfo(2, 6, 1), ddnetInfo(1, 65)]) {
+    assert.equal(parseDDNetInfo(packet), null);
+  }
+});
+
+test("DDNet requests extended info and requires the configured endpoint", async t => {
+  const socket = dgram.createSocket("udp4");
+  await new Promise(resolve => socket.bind(0, "127.0.0.1", resolve));
+  t.after(() => socket.close());
+  socket.on("message", (message, peer) => {
+    assert.equal(message.toString("hex"), "786500000000ffffffff6769653301");
+    socket.send(ddnetInfo(0, 32), peer.port, peer.address);
+  });
+  const room = { gameSlug: "ddnet", port: socket.address().port };
+  assert.deepEqual(await queryRoomOccupancy(room), { players: 0, maxPlayers: 32 });
+  room.networkProfile = "public-game-v1";
+  assert.equal(await queryRoomOccupancy(room), null);
+  assert.deepEqual(await queryRoomOccupancy({ ...room, host: "127.0.0.1" }), { players: 0, maxPlayers: 32 });
 });

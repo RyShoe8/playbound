@@ -7,7 +7,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../windows/CloudConnector.cs" Link="CloudConnector.cs"/>
-    <Compile Include="../../windows/Strategy.cs" Link="Strategy.cs"/>
-    <EmbeddedResource Include="../../../launcher/services/selfHosted/windowsStrategy.json" LogicalName="windowsStrategy.json"/>
+    <!-- Exercise the same capability detection and room types as the service. -->
+    <Compile Include="../../windows/Strategy.cs;../../windows/CandidateRooms.cs;../../windows/JavaRooms.cs;../../windows/BuilderRooms.cs;../../windows/RimWorldRoom.cs;../../windows/MatchRooms.cs;../../windows/Spades.cs;../../windows/ServerArchives.cs;../../windows/Station.cs" />
+    <EmbeddedResource Include="../../../launcher/services/selfHosted/windowsStrategy.json" LogicalName="windowsStrategy.json" />
+    <EmbeddedResource Include="../../../launcher/services/selfHosted/windowsJava.json" LogicalName="windowsJava.json" />
+    <EmbeddedResource Include="../../../launcher/services/selfHosted/windowsNative.json" LogicalName="windowsNative.json" />
   </ItemGroup>
 </Project>

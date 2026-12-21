@@ -76,7 +76,10 @@ const { injectPlayboundAdmin, listTes3mpAccounts, claimTes3mpAdmin, requestTes3m
   "./tes3mp/injectPlayboundAdmin.cjs"
 );
 
-const SECRET = process.env.GAME_HOST_SECRET || "";
+import { fixedRecipe } from "./forgeControl.js";
+const forgeMode = ["--forge-local", "--forge-qualify"].includes(process.argv[2]);
+if (forgeMode) process.env.GAME_HOST_STATE_DIR = "/var/lib/playbound-forge/state";
+const SECRET = forgeMode ? crypto.randomBytes(32).toString("hex") : process.env.GAME_HOST_SECRET || "";
 const PUBLIC_IP = process.env.GAME_HOST_PUBLIC_IP || "";
 const PORT = Number(process.env.GAME_HOST_PORT || 8741);
 const BIND_ADDRESS = process.env.GAME_HOST_BIND_ADDRESS || "0.0.0.0";
@@ -778,6 +781,27 @@ function stopRoom(room) {
   return shutdownWaitMs;
 }
 
+async function stopManagedRoom(room) {
+  const pid = room.pid;
+  const identity = room.processIdentity;
+  await roomNetwork.close(room);
+  const save = recipes[room.gameSlug]?.saveBeforeManagedStop;
+  if (save && isSameProcess(pid, identity)) {
+    try { await save(room); }
+    catch {
+      await roomNetwork.open(room).catch(()=>{});
+      return { status: 503, error: "World save unconfirmed. The server is still running. Retry the stop." };
+    }
+  }
+  const stopWaitMs = stopRoom(room);
+  if (room.stopPromise && !(await room.stopPromise)) {
+    return { status: 500, error: "Customer runtime scope did not confirm shutdown" };
+  }
+  if (!(await waitForStoppedRoom(pid, identity, stopWaitMs + 750))) {
+    return { status: 500, error: "Managed process did not stop; inspect the host before retrying" };
+  }
+}
+
 async function waitForStoppedRoom(pid, identity, timeoutMs = 650) {
   if (!pid || !identity) return true;
   const deadline = Date.now() + timeoutMs;
@@ -979,7 +1003,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
         await fs.promises.realpath(pinnedBinary) !== pinnedBinary) {
       return { error: "Private Source server files require verified publication on this host." };
     }
-  } else {
+  } else if (!forgeMode) {
     for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT, dependency);
     if (!Object.hasOwn(worldRooms, gameSlug) || !(await prepareVolume(gameSlug, recipes[gameSlug]?.binaries)))
       await provisionPrivateMaster(GAMES_ROOT, gameSlug);
@@ -990,7 +1014,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
   if (gameSlug === ET_SLUG) {
     const gameDir = path.join(GAMES_ROOT, ET_SLUG);
     let check = await verifyEtLegacyReady(gameDir);
-    if (!check.ok && canEnsure(ET_SLUG)) {
+    if (!forgeMode && !check.ok && canEnsure(ET_SLUG)) {
       console.log(`[ensure] repairing ${ET_SLUG} before startRoom (${check.missing.join(", ")})`);
       const ensured = await ensureGame(ET_SLUG);
       if (!ensured.ok) {
@@ -1005,7 +1029,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     }
   }
 
-  if (!resolved.binary && canEnsure(gameSlug)) {
+  if (!forgeMode && !resolved.binary && canEnsure(gameSlug)) {
     console.log(`[ensure] auto-installing ${gameSlug} before startRoom`);
     const ensured = await ensureGame(gameSlug);
     if (!ensured.ok) {
@@ -1071,7 +1095,8 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
   // clear â€” e.g. a root-owned systemd unit this agent's unprivileged user
   // can't signal. Rather than surface that as a hard failure on the very
   // first port, retry across a few ports in the recipe's range.
-  const maxAttempts = testSpawn ? 1 : Math.min(5, recipe.portEnd - recipe.portStart + 1);
+  if (forgeMode) recipe = fixedRecipe(recipe, gameSlug);
+  const maxAttempts = (testSpawn || forgeMode) ? 1 : Math.min(5, recipe.portEnd - recipe.portStart + 1);
   let lastError = `No free ports for ${gameSlug}`;
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     if (gameSlug === "aneurism-iv" && communityServerId && managedJobs.get(communityServerId)?.status === "stopped") return {error:"ANEURISM startup was canceled"};
@@ -1143,6 +1168,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     }
     let inputIdentity;
     const spawnGame = () => {
+      if (forgeMode && !forgeLaunchAllowed?.(communityServerId)) throw Error("Private room requires qualification");
       const launchMode=runtimeLaunchMode({isolated,communityServerId,gameSlug});
       if (launchMode === "aniv") return spawnAniv(port, {...ctx,resourceLimits,sealedToken}, {cwd,env:spawnEnv});
       if (launchMode === "rimworld") return spawnRimworld(binary, args, { cwd, env: spawnEnv });
@@ -1868,27 +1894,8 @@ const server = http.createServer(async (req, res) => {
       const roomId = byManaged.get(communityServerId);
       const room = roomId ? rooms.get(roomId) : null;
       if (room) {
-        const pid = room.pid;
-        const identity = room.processIdentity;
-        await roomNetwork.close(room);
-        const save = recipes[room.gameSlug]?.saveBeforeManagedStop;
-        if (save && isSameProcess(pid, identity)) {
-          try { await save(room); }
-          catch {
-            await roomNetwork.open(room).catch(()=>{});
-            json(res, 503, { error: "World save unconfirmed. The server is still running. Retry the stop." });
-            return;
-          }
-        }
-        const stopWaitMs = stopRoom(room);
-        if (room.stopPromise && !(await room.stopPromise)) {
-          json(res, 500, { error: "Customer runtime scope did not confirm shutdown" });
-          return;
-        }
-        if (!(await waitForStoppedRoom(pid, identity, stopWaitMs + 750))) {
-          json(res, 500, { error: "Managed process did not stop; inspect the host before retrying" });
-          return;
-        }
+        const failure = await stopManagedRoom(room);
+        if (failure) { json(res, failure.status, {error:failure.error}); return; }
       }
       // Retain the explicit stop result for the next control-plane reconcile.
       managedJobs.set(communityServerId, { status: "stopped", at: Date.now() });
@@ -2329,14 +2336,52 @@ function shutdown() {
   }
   // Let stopRoom's delayed SIGKILL run before the agent exits. Managed rooms
   // are untouched and remain available for reattachment on restart.
-  server.close();
+  if (forgeMode) forgeServer?.close();
+  else server.close();
   setTimeout(() => process.exit(0), 750);
 }
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 
+let forgeServer, forgeLaunchAllowed;
 Promise.resolve().then(() => stopOrphanedPartyRooms()).then(() => recoverManagedRooms()).then(() => {
   roomNetwork.recover();
+  if (forgeMode) {
+    return import("./forgeRuntime.js").then(async ({ launchForge }) => {
+      forgeServer = await launchForge({
+        guard(check) { forgeLaunchAllowed = check; },
+        find(id) {
+          reapExitedManagedRooms();
+          return rooms.get(byManaged.get(id));
+        },
+        async start(plan) {
+          const id = plan.communityServerId;
+          managedJobs.set(id, {status:"pending",gameSlug:plan.gameSlug,startedAt:Date.now()});
+          try {
+            const result = await startRoom(plan);
+            if (result.error) throw Error("Room startup failed");
+            managedJobs.set(id, {status:"running",gameSlug:plan.gameSlug,at:Date.now()});
+            return result;
+          } catch (error) {
+            managedJobs.set(id, {status:"failed",gameSlug:plan.gameSlug,at:Date.now()});
+            throw error;
+          }
+        },
+        async stop(room) {
+          const failure = await stopManagedRoom(room);
+          if (failure) throw Error(failure.error);
+          managedJobs.set(room.communityServerId, {status:"stopped",at:Date.now()});
+        },
+        healthy(room) {
+          if (room.gameSlug === "aneurism-iv") return anivStatus(room)?.ready === true;
+          const protocol = recipes[room.gameSlug].protocol;
+          return isSameProcess(room.pid, room.processIdentity) &&
+            (protocol === "both" ? ["tcp","udp"] : [protocol]).every(p => isLinuxPortBound(room.port, p));
+        },
+        metrics:roomMetrics, occupancy:queryRoomOccupancy,
+      });
+    });
+  }
   const checkUpdates = () => {
     if (!shuttingDown) void installationUpdates.tick().catch(() => console.error("Installation update coordinator needs inspection"));
   };

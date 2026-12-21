@@ -2012,8 +2012,7 @@ export const recipes = {
     // RobustToolbox takes any CVar as --cvar name=value, overriding both its
     // defaults and the config file, so nothing has to be written to disk.
     args: (port, ctx) => [
-      "--port",
-      String(port),
+      "--cvar", `net.port=${port}`,
       "--data-dir", spaceStation14Paths(GAMES_ROOT,HOST_HOME,ctx).data,
       "--config-file", spaceStation14Paths(GAMES_ROOT,HOST_HOME,ctx).config,
       "--cvar", `log.path=${path.join(spaceStation14Paths(GAMES_ROOT,HOST_HOME,ctx).data,"logs")}`,

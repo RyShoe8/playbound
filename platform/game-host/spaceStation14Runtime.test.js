@@ -36,6 +36,8 @@ test("SS14 recipe binds its status port and sends the configured server name",as
   const {recipes}=await import('./recipes.js');
   const args=recipes['space-station-14'].args(1215,{name:'Friends Station',settings:{}});
   assert.ok(args.includes('status.bind=*:1215'));
+  assert.ok(args.includes('net.port=1215'));
+  assert.ok(!args.includes('--port'));
   assert.ok(args.includes('game.hostname=Friends Station'));
   assert.ok(args.includes('--data-dir'));
   assert.equal(recipes['space-station-14'].protocol,'both');

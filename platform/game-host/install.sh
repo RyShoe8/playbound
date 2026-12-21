@@ -211,7 +211,7 @@ echo "==> copy agent"
 # rather than a glob, so a newly added file stays invisible until someone adds
 # it — and the agent then dies at startup importing a module that was never
 # copied. platform/src/lib/gameHost/chain.test.ts checks the two agree.
-cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/firestormRooms.js" "$AGENT_SRC/roomNetwork.js" "$AGENT_SRC/masterHedgewars.js" "$AGENT_SRC/recipes.js" "$AGENT_SRC/ensureGame.js" \
+cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/forgeControl.js" "$AGENT_SRC/forgeRuntime.js" "$AGENT_SRC/forgeGames.json" "$AGENT_SRC/stagingGames.json" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/firestormRooms.js" "$AGENT_SRC/roomNetwork.js" "$AGENT_SRC/masterHedgewars.js" "$AGENT_SRC/recipes.js" "$AGENT_SRC/ensureGame.js" \
   "$AGENT_SRC/deusExHx.js" \
   "$AGENT_SRC/hxRuntimeFiles.js" \
   "$AGENT_SRC/crystallizedNexusUpdates.js" \
@@ -239,7 +239,8 @@ cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/firestormRoo
   "$AGENT_SRC/aneurismUpdateCompatibility.js" "$AGENT_SRC/projectZomboidStaging.js" "$AGENT_SRC/minecraftJavaQuery.js" "$AGENT_SRC/bedrockRuntime.js" "$AGENT_SRC/nativeConsoleQuery.js" "$AGENT_SRC/arkEvolvedStaging.js" "$AGENT_SRC/palworldStaging.js" "$AGENT_SRC/valheimReadiness.js" "$AGENT_SRC/satisfactoryReadiness.js" \
   "$AGENT_SRC/battlefield1943.js" "$AGENT_SRC/dedicatedRecipes.js" "$AGENT_SRC/arma3.js" "$AGENT_SRC/ut99.js" "$AGENT_SRC/openSpades.js" "$AGENT_SRC/jediOutcast.js" "$AGENT_SRC/worldRooms.js" "$AGENT_SRC/roomRules.js" "$AGENT_SRC/roomRules.json" "$AGENT_SRC/minecraftRules.js" "$AGENT_SRC/managedRooms.js" "$AGENT_SRC/sourceRooms.js" "$AGENT_SRC/sourceRooms.json" "$AGENT_SRC/armaCwr.js" "$AGENT_SRC/armaCwrQuery.js" "$AGENT_SRC/barotraumaRuntime.js" "$AGENT_SRC/rimworldControl.js" "$AGENT_SRC/rimworldDifficulty.json" "$AGENT_SRC/anivControl.js" \
   "$AGENT_SRC/package.json" "$AGENT_DIR/"
-install -d "$AGENT_DIR/tools"
+install -d "$AGENT_DIR/tools" "$AGENT_DIR/tes3mp"
+install -m 0644 "$AGENT_SRC/tes3mp/injectPlayboundAdmin.cjs" "$AGENT_SRC/tes3mp/playboundAdmin.lua" "$AGENT_DIR/tes3mp/"
 install -m 0644 "$AGENT_SRC/tools/seven-days-observer.py" "$AGENT_SRC/tools/PlayBoundOccupancy.cs" "$AGENT_DIR/tools/"
 install -m 0644 "$AGENT_SRC/tools/seven-days-config.py" "$AGENT_DIR/tools/seven-days-config.py"
 mkdir -p "$AGENT_DIR/assets" "$AGENT_DIR/rimworld"

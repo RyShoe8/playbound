@@ -16,6 +16,7 @@
   "medal-of-honor-allied-assault": {
     "title": "Medal of Honor: Allied Assault",
     "recipe": "medal-of-honor-allied-assault",
+    "requiredFiles": ["main/Pak0.pk3", "game.so"],
     "port": 12203,
     "span": 1,
     "protocol": "udp"
@@ -31,6 +32,7 @@
   "triplea": {
     "title": "TripleA",
     "recipe": "triplea",
+    "requiredFiles": ["bin/game-headless.jar"],
     "port": 3303,
     "span": 1,
     "protocol": "tcp"
@@ -38,6 +40,7 @@
   "bombsquad": {
     "title": "BombSquad",
     "recipe": "bombsquad",
+    "requiredFiles": ["run-server", "runtime/dist/bombsquad_headless"],
     "port": 43210,
     "span": 1,
     "protocol": "udp"
@@ -45,6 +48,7 @@
   "wolfenstein-enemy-territory": {
     "title": "Wolfenstein: Enemy Territory",
     "recipe": "wolfenstein-enemy-territory",
+    "requiredFiles": ["etmain/pak0.pk3", "etmain/pak1.pk3", "etmain/pak2.pk3"],
     "port": 27950,
     "span": 1,
     "protocol": "udp"
@@ -66,6 +70,7 @@
   "freedoom:zandronum": {
     "title": "Freedoom · Zandronum",
     "recipe": "freedoom",
+    "requiredFiles": ["freedoom2.wad", "zandronum.pk3", "skulltag_actors.pk3"],
     "port": 10666,
     "span": 1,
     "protocol": "udp"
@@ -73,6 +78,7 @@
   "re-volt-rvgl:rvgl-online": {
     "title": "Re-Volt · RVGL Online",
     "recipe": "re-volt-rvgl",
+    "requiredFiles": ["rvgl.64", "gamecontrollerdb.txt", "lib/libunistring.so.2"],
     "port": 2310,
     "span": 1,
     "protocol": "udp"
@@ -111,6 +117,7 @@
   "battlefield-1942-anthology": {
     "title": "Battlefield 1942",
     "recipe": "battlefield-1942-anthology",
+    "requiredFiles": ["mods/bf1942/archives/bf1942/game.rfa", "mods/bf1942/settings/serversettings.con", "mods/bf1942/settings/maplist.con"],
     "port": 14567,
     "span": 1,
     "protocol": "udp"

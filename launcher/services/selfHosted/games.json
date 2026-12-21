@@ -190,6 +190,7 @@
     "world": true
   },
   "teeworlds:ddnet": {
+    "recipe": "ddnet",
     "title": "DDNet",
     "windows": true,
     "port": 28460,
@@ -203,6 +204,8 @@
     ]
   },
   "battlefield-1943:reborn": {
+    "recipe": "battlefield-1943-reborn",
+    "requiresData": true,
     "title": "Battlefield 1943 Reborn",
     "port": 18300,
     "rooms": 10,
@@ -384,6 +387,7 @@
     "mode": "Station rounds"
   },
   "rimworld:rimworld-together": {
+    "recipe": "rimworld-together",
     "title": "RimWorld Together",
     "windows": true,
     "port": 25590,
@@ -393,6 +397,7 @@
     "mode": "Shared planet"
   },
   "rollercoaster-tycoon:openrct2": {
+    "recipe": "openrct2",
     "title": "OpenRCT2",
     "port": 11753,
     "maps": [],

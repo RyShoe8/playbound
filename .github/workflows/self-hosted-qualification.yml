@@ -9,6 +9,12 @@ on:
         type: boolean
         default: false
 
+      all_rooms:
+        description: Check all standard game configurations on disposable hosts (extra downloads and runner minutes)
+        required: true
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -16,7 +22,7 @@ jobs:
   ubuntu:
     if: inputs.approve_minutes && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: ${{ inputs.all_rooms && 90 || 20 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,11 +32,22 @@ jobs:
           node-version: 22
       - name: Verify offline deployment logic
         run: node --test launcher/services/selfHosted/lightsail.test.js launcher/services/selfHosted/remote.test.js
+      - run: node --test self-hosted/ci/rooms.test.cjs
       - run: python3 self-hosted/ci/connector_test.py
       - name: Test Ubuntu installation, restart and removal
         env:
+          PB_ALL_ROOMS: ${{ inputs.all_rooms }}
           PB_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+          PB_IMAGE: ubuntu-24.04
         run: bash self-hosted/ci/ubuntu.sh
+      - name: Preserve per-game checks
+        if: always() && inputs.all_rooms
+        uses: actions/upload-artifact@v4
+        with:
+          name: rooms-ubuntu-24.04-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rooms.json
+          if-no-files-found: error
+          retention-days: 30
   windows:
     if: inputs.approve_minutes && github.ref == 'refs/heads/main'
     strategy:
@@ -38,7 +55,7 @@ jobs:
       matrix:
         image: [windows-2022, windows-2025]
     runs-on: ${{ matrix.image }}
-    timeout-minutes: 25
+    timeout-minutes: ${{ inputs.all_rooms && 60 || 25 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,5 +70,15 @@ jobs:
       - name: Install and exercise isolated local service
         shell: pwsh
         env:
+          PB_ALL_ROOMS: ${{ inputs.all_rooms }}
           PB_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+          PB_IMAGE: ${{ matrix.image }}
         run: ./self-hosted/ci/windows.ps1
+      - name: Preserve per-game checks
+        if: always() && inputs.all_rooms
+        uses: actions/upload-artifact@v4
+        with:
+          name: rooms-${{ matrix.image }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rooms.json
+          if-no-files-found: error
+          retention-days: 30

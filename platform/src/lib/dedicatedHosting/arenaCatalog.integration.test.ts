@@ -116,7 +116,13 @@ afterAll(async () => {
 it("allows a viewer to read the preview while denying direct writes", async () => {
   auth.viewer = true;
   try {
-    expect((await GET()).status).toBe(200);
+    const response = await GET();
+    expect(response.status).toBe(200);
+    const { machines } = await response.json();
+    expect(machines.rows).toEqual(expect.arrayContaining([
+      expect.objectContaining({key:"openra:base", arena:"Startup verified", mapped:true}),
+      expect.objectContaining({key:"battlefield-1943:reborn", recipe:"battlefield-1943-reborn", mapped:true}),
+    ]));
     expect(
       (await PUT(new Request("https://example.org", { method: "PUT" }))).status,
     ).toBe(403);

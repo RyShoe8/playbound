@@ -1,6 +1,7 @@
 {
   "arma-cold-war-assault-remastered": {
     "title": "Arma: Cold War Assault Remastered",
+    "recipe": "arma-cold-war-assault-remastered",
     "access": [
       "udp"
     ],
@@ -14,6 +15,7 @@
   },
   "deus-ex-goty-edition:hx-coop": {
     "title": "Deus Ex · HX Co-op",
+    "recipe": "deus-ex-goty-edition",
     "access": [
       "udp",
       "udp+1"
@@ -28,6 +30,7 @@
   },
   "medal-of-honor-allied-assault": {
     "title": "Medal of Honor: Allied Assault",
+    "recipe": "medal-of-honor-allied-assault",
     "access": [
       "udp"
     ],
@@ -41,6 +44,7 @@
   },
   "star-wars-jedi-knight-ii": {
     "title": "Star Wars Jedi Knight II: Jedi Outcast",
+    "recipe": "star-wars-jedi-knight-ii",
     "access": [
       "udp"
     ],
@@ -54,6 +58,7 @@
   },
   "triplea": {
     "title": "TripleA",
+    "recipe": "triplea",
     "access": [
       "tcp"
     ],
@@ -68,6 +73,7 @@
   },
   "bombsquad": {
     "title": "BombSquad",
+    "recipe": "bombsquad",
     "access": [
       "udp"
     ],
@@ -81,6 +87,7 @@
   },
   "wolfenstein-enemy-territory": {
     "title": "Wolfenstein: Enemy Territory",
+    "recipe": "wolfenstein-enemy-territory",
     "access": [
       "udp"
     ],
@@ -94,6 +101,7 @@
   },
   "team-fortress-2": {
     "title": "Team Fortress 2",
+    "recipe": "team-fortress-2",
     "access": [
       "udp"
     ],
@@ -107,6 +115,7 @@
   },
   "counter-strike-2": {
     "title": "Counter-Strike 2",
+    "recipe": "counter-strike-2",
     "access": [
       "udp"
     ],
@@ -120,6 +129,7 @@
   },
   "freedoom:zandronum": {
     "title": "Freedoom · Zandronum",
+    "recipe": "freedoom",
     "access": [
       "udp"
     ],
@@ -133,6 +143,7 @@
   },
   "re-volt-rvgl:rvgl-online": {
     "title": "Re-Volt · RVGL Online",
+    "recipe": "re-volt-rvgl",
     "access": [
       "udp"
     ],
@@ -146,6 +157,7 @@
   },
   "quake-ii-enhanced:original": {
     "title": "Quake II · Original",
+    "recipe": "quake-ii-original",
     "access": [
       "udp"
     ],
@@ -159,6 +171,7 @@
   },
   "soldier-of-fortune-platinum-edition": {
     "title": "Soldier of Fortune Platinum",
+    "recipe": "soldier-of-fortune-platinum-edition",
     "access": [
       "udp",
       "udp+1"
@@ -173,6 +186,7 @@
   },
   "team-fortress-2:open-fortress": {
     "title": "Open Fortress",
+    "recipe": "open-fortress",
     "access": [
       "udp"
     ],
@@ -186,6 +200,7 @@
   },
   "aneurism-iv": {
     "title": "ANEURISM IV",
+    "recipe": "aneurism-iv",
     "access": [],
     "port": 27700,
     "span": 1,
@@ -197,6 +212,7 @@
   },
   "battlefield-1942-anthology": {
     "title": "Battlefield 1942",
+    "recipe": "battlefield-1942-anthology",
     "access": [
       "udp"
     ],
@@ -210,6 +226,7 @@
   },
   "goldeneye-source": {
     "title": "GoldenEye: Source",
+    "recipe": "goldeneye-source",
     "access": [
       "udp"
     ],
@@ -223,6 +240,7 @@
   },
   "counter-strike-source": {
     "title": "Counter-Strike: Source",
+    "recipe": "counter-strike-source",
     "access": [
       "udp"
     ],
@@ -236,6 +254,7 @@
   },
   "unturned": {
     "title": "Unturned",
+    "recipe": "unturned",
     "access": [
       "udp",
       "udp+1",
@@ -251,6 +270,7 @@
   },
   "core-keeper": {
     "title": "Core Keeper",
+    "recipe": "core-keeper",
     "access": [
       "udp",
       "udp+1"
@@ -265,6 +285,7 @@
   },
   "vintage-story": {
     "title": "Vintage Story",
+    "recipe": "vintage-story",
     "access": [
       "tcp",
       "udp"
@@ -280,6 +301,7 @@
   },
   "necesse": {
     "title": "Necesse",
+    "recipe": "necesse",
     "access": [
       "udp"
     ],
@@ -293,6 +315,7 @@
   },
   "dont-starve-together": {
     "title": "Don’t Starve Together",
+    "recipe": "dont-starve-together",
     "access": [
       "udp",
       "udp+1",
@@ -308,6 +331,7 @@
   },
   "barotrauma": {
     "title": "Barotrauma",
+    "recipe": "barotrauma",
     "access": [
       "udp",
       "udp+1"
@@ -322,6 +346,7 @@
   },
   "trackmania": {
     "title": "Trackmania",
+    "recipe": "trackmania",
     "access": [
       "udp",
       "tcp"
@@ -337,6 +362,7 @@
   },
   "renegade-x": {
     "title": "Renegade X",
+    "recipe": "renegade-x",
     "access": [
       "udp"
     ],
@@ -350,6 +376,7 @@
   },
   "unfortunate-spacemen": {
     "title": "Unfortunate Spacemen",
+    "recipe": "unfortunate-spacemen",
     "access": [
       "udp+1"
     ],
@@ -363,6 +390,7 @@
   },
   "alien-swarm:alien-swarm-reactive-drop": {
     "title": "Alien Swarm: Reactive Drop",
+    "recipe": "alien-swarm-reactive-drop",
     "access": [
       "udp"
     ],
@@ -376,6 +404,7 @@
   },
   "team-fortress-2:tf2-classified": {
     "title": "Team Fortress 2 Classified",
+    "recipe": "tf2-classified",
     "access": [
       "udp"
     ],
@@ -389,6 +418,7 @@
   },
   "rust": {
     "title": "Rust",
+    "recipe": "rust",
     "access": [
       "udp",
       "udp+1"
@@ -403,6 +433,7 @@
   },
   "7-days-to-die": {
     "title": "7 Days to Die",
+    "recipe": "7-days-to-die",
     "access": [
       "tcp",
       "udp",
@@ -420,6 +451,7 @@
   },
   "project-zomboid": {
     "title": "Project Zomboid",
+    "recipe": "project-zomboid",
     "access": [
       "udp",
       "udp+1"
@@ -434,6 +466,7 @@
   },
   "satisfactory": {
     "title": "Satisfactory",
+    "recipe": "satisfactory",
     "access": [
       "tcp",
       "udp",
@@ -449,6 +482,7 @@
   },
   "palworld": {
     "title": "Palworld",
+    "recipe": "palworld",
     "access": [
       "udp",
       "udp+2"
@@ -463,6 +497,7 @@
   },
   "ark-survival-evolved": {
     "title": "ARK: Survival Evolved",
+    "recipe": "ark-survival-evolved",
     "access": [
       "udp",
       "udp+1",
@@ -478,6 +513,7 @@
   },
   "ark-survival-ascended": {
     "title": "ARK: Survival Ascended",
+    "recipe": "ark-survival-ascended",
     "access": [
       "udp",
       "udp+1",
@@ -493,6 +529,7 @@
   },
   "enshrouded": {
     "title": "Enshrouded",
+    "recipe": "enshrouded",
     "access": [
       "udp",
       "udp+1"
@@ -507,6 +544,7 @@
   },
   "valheim": {
     "title": "Valheim",
+    "recipe": "valheim",
     "access": [
       "udp",
       "udp+1"
@@ -521,6 +559,7 @@
   },
   "unreal-tournament": {
     "title": "Unreal Tournament",
+    "recipe": "unreal-tournament",
     "access": [
       "udp",
       "udp+1"
@@ -535,6 +574,7 @@
   },
   "fistful-of-frags": {
     "title": "Fistful of Frags",
+    "recipe": "fistful-of-frags",
     "access": [
       "udp"
     ],
@@ -548,6 +588,7 @@
   },
   "no-more-room-in-hell": {
     "title": "No More Room in Hell",
+    "recipe": "no-more-room-in-hell",
     "access": [
       "udp"
     ],
@@ -561,6 +602,7 @@
   },
   "arma-3": {
     "title": "Arma 3",
+    "recipe": "arma-3",
     "access": [
       "udp",
       "udp+1",

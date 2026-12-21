@@ -47,9 +47,9 @@ export async function HostingCoverage({
           {audit.machines.filter((g) => g.windows).length}
         </summary>
         <p className="my-2 text-sm text-muted-foreground">
-          Arena shows priced packages. Forge and Orbit show what a new
-          installation includes. Connected machines report installed games
-          separately.
+          Arena shows priced packages. Ubuntu and Windows totals count standard
+          installations. Prepared hosts need a separately installed server.
+          Windows trials require local testing before a machine can offer them.
         </p>
         <div className="max-h-96 overflow-auto">
           <table className="w-full text-left text-sm">
@@ -86,7 +86,13 @@ export async function HostingCoverage({
                           : "p-2 text-muted-foreground"
                       }
                     >
-                      {available ? "Included" : "Unavailable"}
+                      {available
+                        ? "Included"
+                        : i === 0 && g.ubuntuPrepared
+                          ? "Prepared host"
+                          : i === 1 && g.windowsTrial
+                            ? "Windows trial"
+                            : "Unavailable"}
                     </td>
                   ))}
                 </tr>

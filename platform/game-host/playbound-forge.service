@@ -1,0 +1,20 @@
+[Unit]
+Description=PlayBound customer-owned game runtimes
+After=network-online.target
+Requires=playbound-forge.socket
+ConditionPathExists=/etc/playbound/forge-rooms.json
+
+[Service]
+Type=simple
+User=playbound
+Group=playbound
+WorkingDirectory=/opt/playbound-host/agent
+StateDirectory=playbound-forge
+StateDirectoryMode=0700
+Environment=HOME=/var/lib/playbound-host
+ExecCondition=/bin/sh -c "! /usr/bin/systemctl is-active --quiet playbound-game-host.service"
+ExecStart=/usr/bin/node /opt/playbound-host/agent/index.js --forge-local
+Restart=on-failure
+RestartSec=5
+KillMode=process
+LimitNOFILE=8192

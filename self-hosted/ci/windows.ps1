@@ -8,7 +8,8 @@ if ($LASTEXITCODE) { throw 'Publish failed' }
 Copy-Item -LiteralPath "$root\pilot" -Destination "$root\recovery" -Recurse
 node -e "require('./launcher/services/selfHosted/nativePackage').prepare('D:/PlayBound/SelfHosted/NativeTest',console.log)"
 if ($LASTEXITCODE) { throw 'Package verification failed' }
-& "$root\pilot\PlayBoundPilot.exe" --install $sid
+$installOperation = if ($env:PB_ALL_ROOMS -eq 'true') { '--install-forge' } else { '--install' }
+& "$root\pilot\PlayBoundPilot.exe" $installOperation $sid
 if ($LASTEXITCODE) { throw "Install failed $LASTEXITCODE" }
 function Invoke-PilotTestCommand([string]$Action,[string]$Expected) {
     node -e "require('./launcher/services/selfHosted/native').command({action:process.argv[1]}).then(s=>require('node:assert/strict').equal(s.rooms[0].state,process.argv[2]))" $Action $Expected
@@ -23,7 +24,13 @@ if ($LASTEXITCODE) { throw 'Native integration tests failed' }
 if ($LASTEXITCODE) { throw 'Repair failed' }
 Invoke-PilotTestCommand status online
 Invoke-PilotTestCommand stop stopped
+$roomExit = 0
+if ($env:PB_ALL_ROOMS -eq 'true') {
+    node self-hosted/ci/rooms.cjs
+    $roomExit = $LASTEXITCODE
+}
 & "$root\pilot\PlayBoundPilot.exe" --remove $sid
 if ($LASTEXITCODE) { throw 'Uninstall failed' }
 if (Get-Service PlayBoundNativePilot -ErrorAction SilentlyContinue) { throw 'Service still present' }
 if (!(Test-Path "$env:ProgramFiles\PlayBound Native Pilot\state")) { throw 'State not retained' }
+if ($roomExit) { throw 'One or more Windows room checks failed. See job summary.' }

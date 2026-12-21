@@ -156,7 +156,7 @@ export async function mountLightsail(panel, manage, transport = null) {
           rooms,
           access,
         } of Object.entries(hostGames).filter(
-          ([key, g]) => d.os === "ubuntu" ? !g.managed || (d.installedGames?.includes(key) && g.access.length)
+          ([key, g]) => d.os === "ubuntu" ? (!g.managed && !g.requiresData) || (d.installedGames?.includes(key) && (!g.managed || g.access.length))
             : g.windows || (g.windowsPrepared && d.installedGames?.includes(key)),
         ).map(([,g]) => g))
           for (let i = 0; i < (d.os === "ubuntu" ? (rooms ?? 10) : 1); i++)

@@ -5,7 +5,7 @@ const forge = require("../../platform/game-host/forgeGames.json");
 const policy = require("../../platform/game-host/network/room-ports.json");
 const optional = Object.fromEntries(Object.entries(forge).map(([key, spec]) => [
   key, {
-    title: spec.title, access: policy[spec.recipe].public, port: spec.port, span: spec.span, maps: [], rooms: 1,
+    title: spec.title, recipe: spec.recipe, access: policy[spec.recipe].public, port: spec.port, span: spec.span, maps: [], rooms: 1,
     lobby: true, mode: "Private dedicated server", managed: true,
     ...(spec.protocol === "udp" ? {} : { [spec.protocol]: true }),
   },

@@ -24,6 +24,10 @@ for i in {1..20}; do
 done
 operate '{"action":"status"}' oa_dm2
 operate '{"action":"stop"}' stopped
+room_exit=0
+if [[ ${PB_ALL_ROOMS:-} == true ]]; then
+  node self-hosted/ci/rooms.cjs || room_exit=$?
+fi
 sudo systemctl disable --now playbound-local.service
 sudo unlink /etc/systemd/system/playbound-local.service
 sudo unlink /usr/local/bin/playbound-agent
@@ -32,3 +36,4 @@ sudo unlink /usr/local/bin/playbound-connector
 sudo systemctl daemon-reload
 test ! -S /run/playbound-local/control
 test -d /var/lib/playbound
+exit "$room_exit"

@@ -26,6 +26,8 @@ with tempfile.TemporaryDirectory() as folder:
             return {'id': deployment}
         if payload['op'] == 'poll':
             assert key == seen[0][0]
+            assert 'idleCores' not in payload['capabilities']
+            assert payload['capabilities']['availableMB'] == 4
             if len(seen) > 4:
                 raise connector.Unauthorized()
             return {'job': {'key': job, 'lease': 'a'*64, 'payload': {'action': 'map', 'map': 'oa_dm4'}}}
@@ -34,11 +36,19 @@ with tempfile.TemporaryDirectory() as folder:
         return {'ok': True}
 
     def local(request):
-        assert request == {'action': 'map', 'map': 'oa_dm4', 'job': job}
+        assert request == {'action': 'map', 'map': 'oa_dm4', 'job': job, 'port': 27960}
         return {'rooms': [{'port': 27960, 'map': 'oa_dm4', 'state': 'online'}], 'free': 2048}
 
+    # Absent or partial proc files must not interrupt enrollment or commands.
+    (state/'memory').write_text("MemAvailable: 4096 kB\n")
+    (state/'stats').write_text("cpu 1 2\n")
+    def fixture_path(value):
+        return {"/etc/playbound-cloud-id": state/"machine", "/proc/stat": state/"stats",
+                "/proc/meminfo": state/"memory"}.get(value, state/"absent")
+
     original = connector.tick
-    with patch.object(connector, 'STATE', state), patch.object(connector, 'Path', lambda _: state/'machine'), \
+    with patch.object(connector, 'STATE', state), patch.object(connector, 'Path', fixture_path), \
+         patch.object(connector, 'forge', return_value={'games': []}), \
          patch.object(connector, 'send', transport), patch.object(connector, 'local', local), \
          patch.object(connector, 'tick', lambda data: original(data, transport)), \
          patch.object(sys, 'argv', ['connector', 'cloud']), patch.object(connector.time, 'sleep'):

@@ -1,4 +1,4 @@
-import { hostGames } from "./hostGames";
+import { hostGames, forgeGames } from "./hostGames";
 import type { PlannerData } from "./plannerData";
 
 type Report = {
@@ -93,7 +93,9 @@ export function auditHosting(
           : g.title + " · " + g.name
         : g.title,
       arena,
-      ubuntu: !!definition,
+      ubuntu: !!definition && !("requiresData" in definition),
+      ubuntuPrepared: Object.hasOwn(forgeGames, recipe) || (!!definition && "requiresData" in definition),
+      windowsTrial: !!definition && "windowsPrepared" in definition && definition.windowsPrepared,
       windows: !!definition && "windows" in definition && definition.windows,
     };
   });

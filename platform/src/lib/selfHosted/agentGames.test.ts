@@ -10,9 +10,9 @@ for (const [recipe, spec] of Object.entries(hostGames)) {
   it(
     recipe + " can be planned and controlled on exactly the supported hosts",
     () => {
-      expect(agentCapacity({ os: "ubuntu" }, game, 6)).toBe(
-        "rooms" in spec ? spec.rooms : 10,
-      );
+      const count = "rooms" in spec ? spec.rooms : 10;
+      expect(agentCapacity({ os: "ubuntu" }, game, 6)).toBe("requiresData" in spec ? 0 : count);
+      expect(agentCapacity({ os: "ubuntu", games:[recipe] }, game, 6)).toBe(count);
       expect(agentCapacity({ os: "windows" }, game, 6)).toBe(
         "windows" in spec ? 1 : 0,
       );
@@ -114,8 +114,8 @@ it("shows the standard and prepared host choices across the full catalog", () =>
     const data = { games: [{key, slug, edition}] };
     const rows = [{ key, players:6, count:1 }];
     expect(packageOptions(data, rows, true), key).toEqual({
-      standard: "managed" in spec ? [] : "windows" in spec ? ["ubuntu", "windows"] : ["ubuntu"],
-      prepared: "managed" in spec,
+      standard: "managed" in spec || "requiresData" in spec ? [] : "windows" in spec ? ["ubuntu", "windows"] : ["ubuntu"],
+      prepared: "managed" in spec || "requiresData" in spec,
     });
     expect(packageOptions(data, [{key, players:17, count:1}], true)).toEqual({standard:[], prepared:false});
   }

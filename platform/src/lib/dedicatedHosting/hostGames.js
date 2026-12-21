@@ -191,6 +191,7 @@ export const hostGames = {
     "world": true
   },
   "teeworlds:ddnet": {
+    "recipe": "ddnet",
     "title": "DDNet",
     "windows": true,
     "port": 28460,
@@ -204,6 +205,8 @@ export const hostGames = {
     ]
   },
   "battlefield-1943:reborn": {
+    "recipe": "battlefield-1943-reborn",
+    "requiresData": true,
     "title": "Battlefield 1943 Reborn",
     "port": 18300,
     "rooms": 10,
@@ -390,6 +393,7 @@ export const hostGames = {
     "mode": "Station rounds"
   },
   "rimworld:rimworld-together": {
+    "recipe": "rimworld-together",
     "title": "RimWorld Together",
     "windows": true,
     "port": 25590,
@@ -399,6 +403,7 @@ export const hostGames = {
     "mode": "Shared planet"
   },
   "rollercoaster-tycoon:openrct2": {
+    "recipe": "openrct2",
     "title": "OpenRCT2",
     "port": 11753,
     "maps": [],
@@ -411,6 +416,7 @@ export const hostGames = {
 export const forgeGames = {
   "arma-cold-war-assault-remastered": {
     "title": "Arma: Cold War Assault Remastered",
+    "recipe": "arma-cold-war-assault-remastered",
     "access": [
       "udp"
     ],
@@ -424,6 +430,7 @@ export const forgeGames = {
   },
   "deus-ex-goty-edition:hx-coop": {
     "title": "Deus Ex · HX Co-op",
+    "recipe": "deus-ex-goty-edition",
     "access": [
       "udp",
       "udp+1"
@@ -438,6 +445,7 @@ export const forgeGames = {
   },
   "medal-of-honor-allied-assault": {
     "title": "Medal of Honor: Allied Assault",
+    "recipe": "medal-of-honor-allied-assault",
     "access": [
       "udp"
     ],
@@ -451,6 +459,7 @@ export const forgeGames = {
   },
   "star-wars-jedi-knight-ii": {
     "title": "Star Wars Jedi Knight II: Jedi Outcast",
+    "recipe": "star-wars-jedi-knight-ii",
     "access": [
       "udp"
     ],
@@ -464,6 +473,7 @@ export const forgeGames = {
   },
   "triplea": {
     "title": "TripleA",
+    "recipe": "triplea",
     "access": [
       "tcp"
     ],
@@ -478,6 +488,7 @@ export const forgeGames = {
   },
   "bombsquad": {
     "title": "BombSquad",
+    "recipe": "bombsquad",
     "access": [
       "udp"
     ],
@@ -491,6 +502,7 @@ export const forgeGames = {
   },
   "wolfenstein-enemy-territory": {
     "title": "Wolfenstein: Enemy Territory",
+    "recipe": "wolfenstein-enemy-territory",
     "access": [
       "udp"
     ],
@@ -504,6 +516,7 @@ export const forgeGames = {
   },
   "team-fortress-2": {
     "title": "Team Fortress 2",
+    "recipe": "team-fortress-2",
     "access": [
       "udp"
     ],
@@ -517,6 +530,7 @@ export const forgeGames = {
   },
   "counter-strike-2": {
     "title": "Counter-Strike 2",
+    "recipe": "counter-strike-2",
     "access": [
       "udp"
     ],
@@ -530,6 +544,7 @@ export const forgeGames = {
   },
   "freedoom:zandronum": {
     "title": "Freedoom · Zandronum",
+    "recipe": "freedoom",
     "access": [
       "udp"
     ],
@@ -543,6 +558,7 @@ export const forgeGames = {
   },
   "re-volt-rvgl:rvgl-online": {
     "title": "Re-Volt · RVGL Online",
+    "recipe": "re-volt-rvgl",
     "access": [
       "udp"
     ],
@@ -556,6 +572,7 @@ export const forgeGames = {
   },
   "quake-ii-enhanced:original": {
     "title": "Quake II · Original",
+    "recipe": "quake-ii-original",
     "access": [
       "udp"
     ],
@@ -569,6 +586,7 @@ export const forgeGames = {
   },
   "soldier-of-fortune-platinum-edition": {
     "title": "Soldier of Fortune Platinum",
+    "recipe": "soldier-of-fortune-platinum-edition",
     "access": [
       "udp",
       "udp+1"
@@ -583,6 +601,7 @@ export const forgeGames = {
   },
   "team-fortress-2:open-fortress": {
     "title": "Open Fortress",
+    "recipe": "open-fortress",
     "access": [
       "udp"
     ],
@@ -596,6 +615,7 @@ export const forgeGames = {
   },
   "aneurism-iv": {
     "title": "ANEURISM IV",
+    "recipe": "aneurism-iv",
     "access": [],
     "port": 27700,
     "span": 1,
@@ -607,6 +627,7 @@ export const forgeGames = {
   },
   "battlefield-1942-anthology": {
     "title": "Battlefield 1942",
+    "recipe": "battlefield-1942-anthology",
     "access": [
       "udp"
     ],
@@ -620,6 +641,7 @@ export const forgeGames = {
   },
   "goldeneye-source": {
     "title": "GoldenEye: Source",
+    "recipe": "goldeneye-source",
     "access": [
       "udp"
     ],
@@ -633,6 +655,7 @@ export const forgeGames = {
   },
   "counter-strike-source": {
     "title": "Counter-Strike: Source",
+    "recipe": "counter-strike-source",
     "access": [
       "udp"
     ],
@@ -646,6 +669,7 @@ export const forgeGames = {
   },
   "unturned": {
     "title": "Unturned",
+    "recipe": "unturned",
     "access": [
       "udp",
       "udp+1",
@@ -661,6 +685,7 @@ export const forgeGames = {
   },
   "core-keeper": {
     "title": "Core Keeper",
+    "recipe": "core-keeper",
     "access": [
       "udp",
       "udp+1"
@@ -675,6 +700,7 @@ export const forgeGames = {
   },
   "vintage-story": {
     "title": "Vintage Story",
+    "recipe": "vintage-story",
     "access": [
       "tcp",
       "udp"
@@ -690,6 +716,7 @@ export const forgeGames = {
   },
   "necesse": {
     "title": "Necesse",
+    "recipe": "necesse",
     "access": [
       "udp"
     ],
@@ -703,6 +730,7 @@ export const forgeGames = {
   },
   "dont-starve-together": {
     "title": "Don’t Starve Together",
+    "recipe": "dont-starve-together",
     "access": [
       "udp",
       "udp+1",
@@ -718,6 +746,7 @@ export const forgeGames = {
   },
   "barotrauma": {
     "title": "Barotrauma",
+    "recipe": "barotrauma",
     "access": [
       "udp",
       "udp+1"
@@ -732,6 +761,7 @@ export const forgeGames = {
   },
   "trackmania": {
     "title": "Trackmania",
+    "recipe": "trackmania",
     "access": [
       "udp",
       "tcp"
@@ -747,6 +777,7 @@ export const forgeGames = {
   },
   "renegade-x": {
     "title": "Renegade X",
+    "recipe": "renegade-x",
     "access": [
       "udp"
     ],
@@ -760,6 +791,7 @@ export const forgeGames = {
   },
   "unfortunate-spacemen": {
     "title": "Unfortunate Spacemen",
+    "recipe": "unfortunate-spacemen",
     "access": [
       "udp+1"
     ],
@@ -773,6 +805,7 @@ export const forgeGames = {
   },
   "alien-swarm:alien-swarm-reactive-drop": {
     "title": "Alien Swarm: Reactive Drop",
+    "recipe": "alien-swarm-reactive-drop",
     "access": [
       "udp"
     ],
@@ -786,6 +819,7 @@ export const forgeGames = {
   },
   "team-fortress-2:tf2-classified": {
     "title": "Team Fortress 2 Classified",
+    "recipe": "tf2-classified",
     "access": [
       "udp"
     ],
@@ -799,6 +833,7 @@ export const forgeGames = {
   },
   "rust": {
     "title": "Rust",
+    "recipe": "rust",
     "access": [
       "udp",
       "udp+1"
@@ -813,6 +848,7 @@ export const forgeGames = {
   },
   "7-days-to-die": {
     "title": "7 Days to Die",
+    "recipe": "7-days-to-die",
     "access": [
       "tcp",
       "udp",
@@ -830,6 +866,7 @@ export const forgeGames = {
   },
   "project-zomboid": {
     "title": "Project Zomboid",
+    "recipe": "project-zomboid",
     "access": [
       "udp",
       "udp+1"
@@ -844,6 +881,7 @@ export const forgeGames = {
   },
   "satisfactory": {
     "title": "Satisfactory",
+    "recipe": "satisfactory",
     "access": [
       "tcp",
       "udp",
@@ -859,6 +897,7 @@ export const forgeGames = {
   },
   "palworld": {
     "title": "Palworld",
+    "recipe": "palworld",
     "access": [
       "udp",
       "udp+2"
@@ -873,6 +912,7 @@ export const forgeGames = {
   },
   "ark-survival-evolved": {
     "title": "ARK: Survival Evolved",
+    "recipe": "ark-survival-evolved",
     "access": [
       "udp",
       "udp+1",
@@ -888,6 +928,7 @@ export const forgeGames = {
   },
   "ark-survival-ascended": {
     "title": "ARK: Survival Ascended",
+    "recipe": "ark-survival-ascended",
     "access": [
       "udp",
       "udp+1",
@@ -903,6 +944,7 @@ export const forgeGames = {
   },
   "enshrouded": {
     "title": "Enshrouded",
+    "recipe": "enshrouded",
     "access": [
       "udp",
       "udp+1"
@@ -917,6 +959,7 @@ export const forgeGames = {
   },
   "valheim": {
     "title": "Valheim",
+    "recipe": "valheim",
     "access": [
       "udp",
       "udp+1"
@@ -931,6 +974,7 @@ export const forgeGames = {
   },
   "unreal-tournament": {
     "title": "Unreal Tournament",
+    "recipe": "unreal-tournament",
     "access": [
       "udp",
       "udp+1"
@@ -945,6 +989,7 @@ export const forgeGames = {
   },
   "fistful-of-frags": {
     "title": "Fistful of Frags",
+    "recipe": "fistful-of-frags",
     "access": [
       "udp"
     ],
@@ -958,6 +1003,7 @@ export const forgeGames = {
   },
   "no-more-room-in-hell": {
     "title": "No More Room in Hell",
+    "recipe": "no-more-room-in-hell",
     "access": [
       "udp"
     ],
@@ -971,6 +1017,7 @@ export const forgeGames = {
   },
   "arma-3": {
     "title": "Arma 3",
+    "recipe": "arma-3",
     "access": [
       "udp",
       "udp+1",

@@ -1,0 +1,449 @@
+{
+  "arma-cold-war-assault-remastered": {
+    "directory": "arma-cold-war-assault-remastered",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [
+      "PoseidonServer"
+    ],
+    "next": "Match the Cold War Assault Remastered server and edition files"
+  },
+  "deus-ex-goty-edition:hx-coop": {
+    "directory": "deus-ex",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the HX co-op package and licensed Deus Ex data"
+  },
+  "medal-of-honor-allied-assault": {
+    "directory": "openmohaa",
+    "app": null,
+    "publisherBuild": "0.82.1",
+    "archive": "openmohaa.archive",
+    "requiredFiles": [
+      "main/Pak0.pk3",
+      "game.so"
+    ],
+    "engines": [],
+    "next": "Match OpenMoHAA with the required retail game data"
+  },
+  "star-wars-jedi-knight-ii": {
+    "directory": "star-wars-jedi-knight-ii",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [
+      "base/assets0.pk3",
+      "base/assets1.pk3",
+      "base/assets2.pk3",
+      "base/assets5.pk3",
+      "base/assetsmv.pk3",
+      "base/assetsmv2.pk3"
+    ],
+    "engines": [
+      "linux-amd64/jk2mvded"
+    ],
+    "next": "Check Jedi Outcast assets and the matching multiplayer engine"
+  },
+  "triplea": {
+    "directory": "triplea",
+    "app": null,
+    "publisherBuild": "2026-10.16.15815",
+    "archive": "triplea.archive",
+    "requiredFiles": [
+      "bin/game-headless.jar"
+    ],
+    "engines": [],
+    "next": "Verify lobby hosting authorization and matching maps before the server can listen"
+  },
+  "bombsquad": {
+    "directory": "bombsquad",
+    "app": null,
+    "publisherBuild": "1.8.2",
+    "archive": "bombsquad.archive",
+    "requiredFiles": [
+      "run-server",
+      "runtime/dist/bombsquad_headless"
+    ],
+    "engines": [],
+    "next": "Verify a stable headless package. GitHub offers a debug build"
+  },
+  "wolfenstein-enemy-territory": {
+    "directory": "wolfenstein-enemy-territory",
+    "app": null,
+    "publisherBuild": "2.86.2",
+    "archive": "wolfenstein-enemy-territory.archive",
+    "requiredFiles": [
+      "etmain/pak0.pk3",
+      "etmain/pak1.pk3",
+      "etmain/pak2.pk3"
+    ],
+    "engines": [],
+    "next": "Verify ET Legacy with the original etmain packages"
+  },
+  "team-fortress-2": {
+    "directory": "team-fortress-2",
+    "app": 232250,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "counter-strike-2": {
+    "directory": "counter-strike-2",
+    "app": 730,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "freedoom:zandronum": {
+    "directory": "freedoom",
+    "app": null,
+    "publisherBuild": "3.2.1-1",
+    "archive": "freedoom.archive",
+    "requiredFiles": [
+      "freedoom2.wad",
+      "zandronum.pk3",
+      "skulltag_actors.pk3"
+    ],
+    "engines": [],
+    "next": "Verify the Zandronum release and matching IWAD files"
+  },
+  "re-volt-rvgl:rvgl-online": {
+    "directory": "re-volt-rvgl",
+    "app": null,
+    "publisherBuild": "23.1030a1",
+    "archive": "re-volt-rvgl.archive",
+    "requiredFiles": [
+      "rvgl.64",
+      "gamecontrollerdb.txt",
+      "lib/libunistring.so.2"
+    ],
+    "engines": [],
+    "next": "Verify the RVGL release with compatible tracks and vehicles"
+  },
+  "quake-ii-enhanced:original": {
+    "directory": "quake-ii-original",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [
+      "baseq2/pak0.pak",
+      "baseq2/pak1.pak",
+      "baseq2/pak2.pak",
+      "baseq2/game.so"
+    ],
+    "engines": [
+      "run-server",
+      "q2ded"
+    ],
+    "next": "Verify original Quake II data and client protocol"
+  },
+  "soldier-of-fortune-platinum-edition": {
+    "directory": "soldier-of-fortune-platinum-edition",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [
+      "win107f/base/gamex86.dll",
+      "win107f/base/player.dll",
+      "win107f/base/pak0.pak"
+    ],
+    "engines": [
+      "win107f/SoF.exe"
+    ],
+    "next": "Verify the Platinum server engine and licensed game data"
+  },
+  "team-fortress-2:open-fortress": {
+    "directory": "open-fortress",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Check the mod, SDK and mounted Team Fortress 2 data together"
+  },
+  "aneurism-iv": {
+    "directory": "aneurism-iv",
+    "app": 2832030,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "battlefield-1942-anthology": {
+    "directory": "battlefield-1942-anthology",
+    "app": null,
+    "publisherBuild": "1.61",
+    "archive": "battlefield-1942-anthology.archive",
+    "requiredFiles": [
+      "mods/bf1942/archives/bf1942/game.rfa",
+      "mods/bf1942/settings/serversettings.con",
+      "mods/bf1942/settings/maplist.con"
+    ],
+    "engines": [],
+    "next": "Verify the Linux server distribution, libraries and maps"
+  },
+  "goldeneye-source": {
+    "directory": "goldeneye-source",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Match the Source runtime and GoldenEye mod"
+  },
+  "counter-strike-source": {
+    "directory": "counter-strike-source",
+    "app": 232330,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "unturned": {
+    "directory": "unturned",
+    "app": 1110390,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "core-keeper": {
+    "directory": "core-keeper",
+    "app": 1963720,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "vintage-story": {
+    "directory": "vintage-story",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [
+      "run-server",
+      "VintagestoryServer",
+      "server.sh"
+    ],
+    "next": "Verify the standalone server and persistent world"
+  },
+  "necesse": {
+    "directory": "necesse",
+    "app": 1169370,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "dont-starve-together": {
+    "directory": "dont-starve-together",
+    "app": 343050,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "barotrauma": {
+    "directory": "barotrauma",
+    "app": 1026340,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "trackmania": {
+    "directory": "trackmania",
+    "app": null,
+    "publisherBuild": "etag-017668822791cdcd01639bb436b6edee-31",
+    "archive": "trackmania.archive",
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the dedicated package and server account requirements"
+  },
+  "renegade-x": {
+    "directory": "renegade-x",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [
+      "Binaries/Win64/UDK.exe"
+    ],
+    "next": "Verify the standalone server and matching game data"
+  },
+  "unfortunate-spacemen": {
+    "directory": "unfortunate-spacemen",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [
+      "UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe"
+    ],
+    "next": "Check the Steam server package and query port"
+  },
+  "alien-swarm:alien-swarm-reactive-drop": {
+    "directory": "alien-swarm-reactive-drop",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [
+      "srcds_console.exe"
+    ],
+    "next": "Verify the Reactive Drop dedicated package and mission files"
+  },
+  "team-fortress-2:tf2-classified": {
+    "directory": "tf2-classified",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [
+      "srcds_linux64"
+    ],
+    "next": "Match the Classified client and dedicated package"
+  },
+  "rust": {
+    "directory": "rust",
+    "app": 258550,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "7-days-to-die": {
+    "directory": "7-days-to-die",
+    "app": 294420,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "project-zomboid": {
+    "directory": "project-zomboid",
+    "app": 380870,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "satisfactory": {
+    "directory": "satisfactory",
+    "app": 1690800,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "palworld": {
+    "directory": "palworld",
+    "app": 2394010,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "ark-survival-evolved": {
+    "directory": "ark-survival-evolved",
+    "app": 376030,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "ark-survival-ascended": {
+    "directory": "ark-survival-ascended",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [
+      "ShooterGame/Binaries/Win64/ArkAscendedServer.exe"
+    ],
+    "next": "Validate the Windows server runtime and save recovery"
+  },
+  "enshrouded": {
+    "directory": "enshrouded",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [
+      "enshrouded_server.exe"
+    ],
+    "next": "Validate the Windows server package, runtime and query port"
+  },
+  "valheim": {
+    "directory": "valheim",
+    "app": 896660,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "unreal-tournament": {
+    "directory": "unreal-tournament",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [
+      "System/ucc-bin"
+    ],
+    "next": "Verify original server data and the compatible OldUnreal patch"
+  },
+  "fistful-of-frags": {
+    "directory": "fistful-of-frags",
+    "app": 295230,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "no-more-room-in-hell": {
+    "directory": "no-more-room-in-hell",
+    "app": 317670,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [],
+    "next": "Verify the Steam server package, account requirements and room lifecycle"
+  },
+  "arma-3": {
+    "directory": "arma-3",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [
+      "arma3server_x64"
+    ],
+    "next": "Verify the dedicated Steam package, game data and connectivity"
+  }
+}

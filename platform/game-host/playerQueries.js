@@ -34,8 +34,8 @@ function validMax(n) {
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
-/** Send one UDP datagram to 127.0.0.1:port and resolve with the first reply (or null). */
-function udpRequest(port, payload, { timeoutMs = TIMEOUT_MS, accept = () => true, localReplyOnly = false } = {}) {
+/** Send one UDP datagram (loopback by default) and resolve with the first reply (or null). */
+function udpRequest(port, payload, { timeoutMs = TIMEOUT_MS, accept = () => true, requirePeerMatch = false, host = "127.0.0.1" } = {}) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) return Promise.resolve(null);
   return new Promise((resolve) => {
     const socket = dgram.createSocket("udp4");
@@ -50,10 +50,10 @@ function udpRequest(port, payload, { timeoutMs = TIMEOUT_MS, accept = () => true
     const timer = setTimeout(() => finish(null), timeoutMs);
     socket.on("error", () => finish(null));
     socket.on("message", (packet, peer) => {
-      if (localReplyOnly && (peer.address !== "127.0.0.1" || peer.port !== port)) return;
+      if (requirePeerMatch && (peer.address !== host || peer.port !== port)) return;
       if (accept(packet)) finish(packet);
     });
-    socket.send(payload, port, "127.0.0.1", (error) => { if (error) finish(null); });
+    socket.send(payload, port, host, (error) => { if (error) finish(null); });
   });
 }
 
@@ -69,7 +69,7 @@ export function parseChocolateDoomStatus(packet) {
 }
 
 export async function queryChocolateDoom(port) {
-  const reply = await udpRequest(port, Buffer.from([0, 13]), { localReplyOnly: true, accept: packet => parseChocolateDoomStatus(packet) !== null });
+  const reply = await udpRequest(port, Buffer.from([0, 13]), { requirePeerMatch: true, accept: packet => parseChocolateDoomStatus(packet) !== null });
   return reply ? parseChocolateDoomStatus(reply) : null;
 }
 
@@ -95,7 +95,7 @@ export function parseHxInfo(packet, gamePort) {
 
 export async function queryHxOccupancy(gamePort) {
   if (!Number.isInteger(gamePort) || gamePort < 1 || gamePort >= 65535) return null;
-  const reply = await udpRequest(gamePort+1, Buffer.from('\\info\\'), {localReplyOnly:true,accept:packet=>parseHxInfo(packet,gamePort)!==null});
+  const reply = await udpRequest(gamePort+1, Buffer.from('\\info\\'), {requirePeerMatch:true,accept:packet=>parseHxInfo(packet,gamePort)!==null});
   return reply ? parseHxInfo(reply,gamePort) : null;
 }
 
@@ -142,7 +142,7 @@ export function parseRedEclipseStatus(packet) {
 export async function queryRedEclipse(gamePort) {
   if (!Number.isInteger(gamePort) || gamePort < 1 || gamePort >= 65535) return null;
   const reply = await udpRequest(gamePort + 1, Buffer.from([1]), {
-    localReplyOnly: true,
+    requirePeerMatch: true,
     accept: (packet) => parseRedEclipseStatus(packet) !== null,
   });
   return reply ? parseRedEclipseStatus(reply) : null;
@@ -166,7 +166,7 @@ export function parseOpenMercInfo(packet, gamePort) {
 export async function queryOpenMerc(gamePort) {
   if (!Number.isInteger(gamePort) || gamePort < 1 || gamePort >= 65535) return null;
   const reply = await udpRequest(gamePort + 1, Buffer.from("\\info\\"), {
-    localReplyOnly: true,
+    requirePeerMatch: true,
     accept: packet => parseOpenMercInfo(packet, gamePort) !== null,
   });
   return reply ? parseOpenMercInfo(reply, gamePort) : null;
@@ -427,6 +427,29 @@ export function parseTeeworldsInfo(data) {
   }
 }
 
+// DDNet uses decimal strings instead of Teeworlds 0.7 packed integers.
+// Request extended info because the vanilla 0.6 reply caps capacity at 16.
+const ddnetRequest = Buffer.from("786500000000ffffffff6769653301", "hex");
+const ddnetHeader = Buffer.concat([Buffer.alloc(10, 0xff), Buffer.from("iext1\0")]);
+
+export function parseDDNetInfo(packet) {
+  if (!Buffer.isBuffer(packet) || !packet.subarray(0, ddnetHeader.length).equals(ddnetHeader)) return null;
+  const fields = packet.toString("utf8", ddnetHeader.length).split("\0");
+  // version, name, map, CRC, size, game type, flags, players, capacity, clients, client limit
+  if (fields.length < 12 || !fields.slice(7, 11).every(value => /^\d{1,2}$/.test(value))) return null;
+  const [players, maxPlayers, clients, maxClients] = fields.slice(7, 11).map(Number);
+  if (!maxPlayers || players > maxPlayers || players > clients || clients > maxClients ||
+      maxPlayers > maxClients || maxClients > 64) return null;
+  return { players, maxPlayers };
+}
+
+export async function queryDDNet(port, { host = "127.0.0.1" } = {}) {
+  if (typeof host !== "string" || !net.isIPv4(host)) return null;
+  return parseDDNetInfo(await udpRequest(port, ddnetRequest, {
+    host, requirePeerMatch: true, accept: parseDDNetInfo,
+  }));
+}
+
 export async function queryTeeworlds(port, { host = "127.0.0.1" } = {}) {
   if (!Number.isInteger(port) || port < 1 || port > 65535 || typeof host !== "string" || !net.isIPv4(host)) return null;
   const myToken = Buffer.from([0x13, 0x37, 0x42, 0x24]);
@@ -524,7 +547,7 @@ export function stkDiscoveryPort(roomPort, identityProfile) {
 
 export async function querySuperTuxKart(roomPort, identityProfile) {
   const packet = await udpRequest(stkDiscoveryPort(roomPort, identityProfile), Buffer.concat([Buffer.from([10]), Buffer.from("stk-server")]), {
-    localReplyOnly: true, accept: reply => parseStkDiscovery(reply,roomPort) !== null,
+    requirePeerMatch: true, accept: reply => parseStkDiscovery(reply,roomPort) !== null,
   });
   return packet ? parseStkDiscovery(packet, roomPort) : null;
 }
@@ -784,7 +807,7 @@ async function queryMinecraftBedrock(port) {
   const stamp = Buffer.alloc(8);
   stamp.writeBigInt64BE(BigInt(Date.now()));
   const request = Buffer.concat([Buffer.from([1]), stamp, BEDROCK_MAGIC, randomBytes(8)]);
-  const response = await udpRequest(port, request, { localReplyOnly: true, accept: packet => bedrockPong(packet, stamp) !== null });
+  const response = await udpRequest(port, request, { requirePeerMatch: true, accept: packet => bedrockPong(packet, stamp) !== null });
   return response ? bedrockPong(response, stamp) : null;
 }
 
@@ -873,8 +896,10 @@ export async function queryRoomOccupancy(room) {
   if (slug === "morrowind") return queryTes3mp(room);
   if (slug === "openttd") return queryOpenTtd(room.port);
   if (slug === "bzflag") return queryBzflag(room.port);
-  if (slug === "teeworlds" || slug === "ddnet") return room.networkProfile === "public-game-v1"
-    ? queryTeeworlds(room.port, { host: room.host || "" }) : queryTeeworlds(room.port);
+  if (slug === "teeworlds" || slug === "ddnet") {
+    const query = slug === "ddnet" ? queryDDNet : queryTeeworlds;
+    return room.networkProfile === "public-game-v1" ? query(room.port, { host: room.host || "" }) : query(room.port);
+  }
   if (slug === "supertuxkart") return querySuperTuxKart(room.port, room.identityProfile);
   if (slug === "flightgear") return queryFlightGear(room.port);
   if (slug === "freedoom") {

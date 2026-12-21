@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
+import { MachineReadinessPanel } from "./MachineReadinessPanel";
 import {
   plans,
   includesPlan,
@@ -194,6 +195,7 @@ export function ArenaCatalog({
           Refresh
         </button>
       </div>
+      <MachineReadinessPanel data={view.machines} canManage={canManage} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[...plans, "Needs attention"].map((p, i) => {
           const items = rows.filter((r) =>

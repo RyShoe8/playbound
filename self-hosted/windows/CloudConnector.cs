@@ -34,7 +34,8 @@ sealed class CloudConnector(HttpClient client) {
         var action=input.GetProperty("action").GetString();
         if(action is not ("status" or "start" or "restart" or "stop" or "map" or "configure" or "backup" or "restore")) throw new InvalidDataException();
         var game=input.TryGetProperty("game",out var g)?g.GetString():"openarena";
-        var strategy=Strategy.All.Any(p=>p.slug==game && p.Installed(AppContext.BaseDirectory));
+        var profile=Strategy.All.FirstOrDefault(p=>p.slug==game && p.Installed(AppContext.BaseDirectory));
+        var strategy=profile!=null;
         if((!strategy && game is not ("openarena" or "teeworlds" or "teeworlds:ddnet")) || (input.TryGetProperty("room",out var roomId)&&roomId.GetInt32()!=1)) throw new InvalidDataException();
         int? limit=action=="configure"?input.GetProperty("limit").GetInt32():null;
         var map=input.TryGetProperty("map",out var m)?m.GetString():null;
@@ -73,9 +74,21 @@ sealed class CloudConnector(HttpClient client) {
             players=room.GetProperty("players").Deserialize<int?>(),bots=game!="openarena"?(int?)null:0,
             free=new DriveInfo(Path.GetPathRoot(home)!).AvailableFreeSpace
         };
-        if(strategy && state is ("starting" or "failed")){
+        if(strategy && (profile?.Configurable==true || state is "starting" or "failed")){
             var fields=JsonSerializer.SerializeToElement(output).Deserialize<Dictionary<string,object>>()!;
-            fields["phase"]=state;
+            if(state is "starting" or "failed")fields["phase"]=state;
+            if(profile?.Configurable==true){
+                foreach(var field in new[]{"limit","backup","worldReady"})fields[field]=result.RootElement.GetProperty(field).Clone();
+                if(profile.maps!=null){
+                    fields["savedMap"]=result.RootElement.GetProperty("savedMap").Clone();
+                    if(state=="online"){
+                        foreach(var field in new[]{"map","players","bots"}) fields[field]=room.GetProperty(field).Clone();
+                    }
+                }else if(state=="online"){
+                    fields["map"]=profile.SettingsOnly?"default":"world";
+                    if(profile.Station)fields["players"]=room.GetProperty("players").Clone();
+                }
+            }
             output=fields;
         }
         if(action!="status") {

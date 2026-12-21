@@ -522,7 +522,7 @@ export function mountPlanner(root, data, config) {
       );
       element(output, "p", "Standard setup on " + names.join(" and ") + ".");
     } else if (packages.prepared) {
-      element(output, "p", "Requires an Ubuntu host with approved game packages. A new machine needs extra setup.");
+      element(output, "p", "Choose a prepared Ubuntu host. This selection requires additional server packages or your own game files.");
     } else {
       element(output, "p", "This selection exceeds single-machine support. Check each game’s edition, players and room count.");
     }

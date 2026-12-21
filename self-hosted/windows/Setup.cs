@@ -154,7 +154,7 @@ static class Setup {
             }
             using var update=new Strategy.Install();
             try {
-                if(Strategy.Active(Path.Combine(Root,"state"))) throw new IOException("Stop strategy servers before repair.");
+                if(Strategy.Active(Path.Combine(Root,"state"))) throw new IOException("Stop all managed game servers before repair.");
                 update.Stage(Root);
                 foreach(var (dest,temp,backup) in staged) {
                     if(backup==null) File.Move(temp,dest);
