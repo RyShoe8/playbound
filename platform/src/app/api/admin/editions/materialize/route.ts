@@ -5,6 +5,7 @@ import EditionModel from "@/lib/models/Edition";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import { editions as seedEditions } from "@/lib/data/editions";
+import { planSeedMaterialization } from "@/lib/materializeEditions";
 
 /**
  * POST /api/admin/editions/materialize — write seed editions into MongoDB.
@@ -28,7 +29,8 @@ import { editions as seedEditions } from "@/lib/data/editions";
  *     only, and only to resolve the gameId reference. Keep it that way — game
  *     content is curated in admin and must not move because an edition landed.
  *
- * Body accepts { gameSlug?: string, dryRun?: boolean }.
+ * Body accepts { gameSlug?: string, dryRun?: boolean }. Without a gameSlug it
+ * covers every game.
  */
 export async function POST(req: Request) {
   const { error } = await requireAdminSession();
@@ -50,51 +52,40 @@ export async function POST(req: Request) {
     // One query for every pair in play rather than one per edition.
     const slugs = [...new Set(candidates.map((s) => s.gameSlug))];
     const stored = await EditionModel.find({ gameSlug: { $in: slugs } })
-      .select("gameSlug slug isDefault")
+      .select("gameSlug slug isDefault suppressesSeed")
       .lean();
-    const storedKeys = new Set(
-      stored.map((e) => `${String(e.gameSlug)}:${String(e.slug)}`)
-    );
-    // Games that already have a default. A seed marked isDefault must not
-    // create a second one, and clearing the existing row's flag would be the
-    // kind of overwrite this endpoint refuses to do — so the new row yields.
-    const gamesWithDefault = new Set(
-      stored.filter((e) => e.isDefault).map((e) => String(e.gameSlug))
-    );
 
     const games = await CatalogGame.find({ slug: { $in: slugs } })
       .select("_id slug")
       .lean();
     const gameIdBySlug = new Map(games.map((g) => [String(g.slug), g._id]));
 
-    const created: string[] = [];
-    const skipped: string[] = [];
-
-    for (const seed of candidates) {
-      const key = `${seed.gameSlug}:${seed.slug}`;
-      if (storedKeys.has(key)) {
-        skipped.push(`${key} (already stored)`);
-        continue;
-      }
-      if (!gameIdBySlug.has(seed.gameSlug)) {
-        // No parent game in the catalog — writing this would orphan the row.
-        skipped.push(`${key} (no such game)`);
-        continue;
-      }
-      const wouldDuplicateDefault = seed.isDefault && gamesWithDefault.has(seed.gameSlug);
-      if (!dryRun) {
-        await EditionModel.create({
-          ...seed,
-          ...(wouldDuplicateDefault ? { isDefault: false } : {}),
-          gameId: gameIdBySlug.get(seed.gameSlug) ?? null,
-        });
-      }
-      if (seed.isDefault && !wouldDuplicateDefault) gamesWithDefault.add(seed.gameSlug);
-      created.push(wouldDuplicateDefault ? `${key} (not default — game already has one)` : key);
+    const plan = planSeedMaterialization(
+      candidates,
+      stored.map((e) => ({
+        gameSlug: String(e.gameSlug),
+        slug: String(e.slug),
+        isDefault: Boolean(e.isDefault),
+        suppressesSeed: Boolean(e.suppressesSeed),
+      })),
+      new Set(gameIdBySlug.keys())
+    );
+    const created = plan.create.map((item) => item.label);
+    if (dryRun) {
+      return NextResponse.json({ created, skipped: plan.skipped, dryRun });
     }
 
+    // Validate every row before saving any, so a bad seed cannot leave the
+    // catalog half moved.
+    const docs = plan.create.map(
+      ({ seed, isDefault }) =>
+        new EditionModel({ ...seed, isDefault, gameId: gameIdBySlug.get(seed.gameSlug) })
+    );
+    await Promise.all(docs.map((doc) => doc.validate()));
+    for (const doc of docs) await doc.save();
+
     revalidateTag("editions", { expire: 0 });
-    return NextResponse.json({ created, skipped, dryRun });
+    return NextResponse.json({ created, skipped: plan.skipped, dryRun });
   } catch (err) {
     console.error("POST /api/admin/editions/materialize failed:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

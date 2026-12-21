@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 /**
- * Writes this game's seed-only editions into the database.
+ * Writes seed-only editions into the database: one game's, or every game's when
+ * no gameSlug is given.
  *
  * Editions resolve from stored rows plus the seed file for any slug the
  * database lacks, so a seed-only edition works on the site but is not a record
@@ -13,7 +14,7 @@ import { useRouter } from "next/navigation";
  * Always previews first — the confirm step lists exactly what will be created,
  * because "write to the production catalog" is not a thing to do on one click.
  */
-export function MaterializeEditionsButton({ gameSlug }: { gameSlug: string }) {
+export function MaterializeEditionsButton({ gameSlug }: { gameSlug?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<string[] | null>(null);
@@ -37,7 +38,9 @@ export function MaterializeEditionsButton({ gameSlug }: { gameSlug: string }) {
       if (dryRun) {
         setPreview(created);
         if (created.length === 0) {
-          setMessage("Every edition for this game is already in the database.");
+          setMessage(gameSlug
+              ? "Every edition for this game is already in the database."
+              : "Every edition is already in the database.");
         }
         return;
       }

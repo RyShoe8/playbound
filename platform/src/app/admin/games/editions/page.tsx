@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { listAllEditions } from "@/lib/editions";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
+import { MaterializeEditionsButton } from "@/components/admin/MaterializeEditionsButton";
 import { AdminEditionsTable } from "@/components/admin/AdminEditionsTable";
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default async function AdminAllEditionsPage() {
             Curated variations, server clients, and distinct distributions across PlayBound titles.
           </p>
         </div>
+        <MaterializeEditionsButton />
       </div>
 
       <AdminEditionsTable editions={editions} gameTitlesBySlug={gameTitlesBySlug} />
