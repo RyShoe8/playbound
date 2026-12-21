@@ -1,0 +1,267 @@
+import { it, expect, beforeAll, afterAll, vi } from "vitest";
+import { MongoMemoryServer } from "mongodb-memory-server";
+import mongoose, { Types } from "mongoose";
+import CatalogGame from "../models/CatalogGame";
+import Edition from "../models/Edition";
+import DedicatedHostingTier from "../models/DedicatedHostingTier";
+import CommunityServer from "../models/CommunityServer";
+import DedicatedSubscription from "../models/DedicatedSubscription";
+import CommunityServerProfile from "../models/CommunityServerProfile";
+import CommunityHostingConfig from "../models/CommunityHostingConfig";
+import PlatformEvent from "../models/PlatformEvent";
+import CapacityReservation from "../models/CapacityReservation";
+import { catalogSnapshot } from "../gameHost/catalogSnapshot";
+import { scheduleNights, DEFAULT_NIGHTLY } from "../events/nightlySchedule";
+import { eventProblem, syncEventBooking } from "../events/hosting";
+import { GET, PUT } from "@/app/api/admin/hosting/catalog/route";
+import { getTier, saveTier } from "./tier";
+import { activePolicy } from "./arenaStore";
+import { canStart } from "./arenaPolicy";
+vi.mock("next/cache", () => ({
+  revalidateTag: vi.fn(),
+  unstable_cache: (fn: unknown) => fn,
+}));
+const auth = vi.hoisted(() => ({ viewer: false }));
+vi.mock("@/lib/requireAdmin", () => ({
+  requireAdminSession: async () =>
+    auth.viewer
+      ? { error: new Response(null, { status: 403 }) }
+      : { session: { user: { id: "test" } } },
+  requireAdminViewSession: async () => ({}),
+}));
+vi.mock("@/lib/gameHost/client", () => ({
+  fetchGameHostHealth: async () => ({
+    configured: true,
+    health: {
+      lastSpawnTest: { openra: { ok: true, revision: "v1" } },
+      gameStatus: {
+        openra: { installed: true, ready: true, revision: "v1" },
+        "battlefield-1943-reborn": { installed: true, ready: true },
+      },
+    },
+  }),
+}));
+let db: MongoMemoryServer;
+const sub = new Types.ObjectId(),
+  server = new Types.ObjectId();
+beforeAll(async () => {
+  db = await MongoMemoryServer.create();
+  await mongoose.connect(db.getUri());
+  await CatalogGame.collection.insertMany(
+    ["openra", "battlefield-1943"].map((slug) => ({
+      slug,
+      title: slug,
+      status: slug === "openra" ? "published" : "testing",
+      published: slug === "openra",
+      multiplayer: true,
+      features: ["Multiplayer", "Dedicated Servers"],
+    })),
+  );
+  await Edition.collection.insertMany(
+    [
+      ["battlefield-1943", "reborn"],
+      ["openra", "ra2"],
+      ["openra", "combined-arms"],
+    ].map(([gameSlug, slug]) => ({
+      gameSlug,
+      slug,
+      name: slug,
+      status: "active",
+      visibility: slug === "ra2" ? "hidden" : "public",
+    })),
+  );
+  await DedicatedHostingTier.create({
+    key: "basic",
+    games: [{ profileKey: "openra:base", supportedRegions: ["us-central"] }],
+    regions: [{ key: "us-central", label: "Dallas", salesEnabled: true }],
+    packages: [{ slots: 4, priceCents: 899, enabled: true }],
+  });
+  await DedicatedSubscription.collection.insertOne({
+    _id: sub,
+    tier: "basic",
+    status: "active",
+    regionKey: "us-central",
+  });
+  await CommunityServer.collection.insertOne({
+    _id: server,
+    dedicatedSubscriptionId: sub,
+    profileKey: "openra:base",
+    ownerType: "user",
+    runtimeState: "stopped",
+  });
+  await CommunityHostingConfig.create({
+    key: "global",
+    enabled: true,
+    node: { enabled: true, regionKey: "us-central" },
+    budget: { cpuCores: 16, ramBytes: 16000000000 },
+  });
+  await CommunityServerProfile.create({
+    key: "openra:base",
+    gameSlug: "openra",
+    enabled: true,
+    recipeSlug: "openra",
+  });
+}, 60000);
+afterAll(async () => {
+  await mongoose.disconnect();
+  await db?.stop();
+});
+it("allows a viewer to read the preview while denying direct writes", async () => {
+  auth.viewer = true;
+  try {
+    expect((await GET()).status).toBe(200);
+    expect(
+      (await PUT(new Request("https://example.org", { method: "PUT" }))).status,
+    ).toBe(403);
+    expect(await activePolicy()).toBeNull();
+  } finally {
+    auth.viewer = false;
+  }
+});
+it("uses exact editions and excludes testing games from enrollment", async () => {
+  const s = await catalogSnapshot();
+  expect(s.ready.has("openra:base")).toBe(true);
+  expect(s.ready.has("openra:ra2")).toBe(false);
+  expect(s.describe("battlefield-1943:reborn")).toMatchObject({
+    ready: true,
+    eligible: false,
+  });
+  expect(s.describe("battlefield-1943:base").ready).toBe(false);
+});
+it("audits without writes, rejects a stale activation and preserves existing servers across tier changes", async () => {
+  const read = async () => await (await GET()).json();
+  const old = await DedicatedHostingTier.findOne({ key: "basic" }).lean();
+  const audit = await read();
+  expect(audit.conflicts).toEqual([]);
+  expect(await activePolicy()).toBeNull();
+  const save = (token: string, changes: unknown[]) =>
+    PUT(
+      new Request("https://example.org", {
+        method: "PUT",
+        body: JSON.stringify({ token, changes, confirm: true }),
+      }),
+    );
+  expect((await save(audit.token, [])).status).toBe(200);
+  expect((await save(audit.token, [])).status).toBe(409);
+  const next = await read();
+  expect(
+    (
+      await save(next.token, [
+        { key: "openra:base", minimum: "basic", availability: "disabled" },
+      ])
+    ).status,
+  ).toBe(409);
+  expect(
+    (
+      await save(next.token, [
+        { key: "openra:base", minimum: "pro", availability: "available" },
+      ])
+    ).status,
+  ).toBe(200);
+  expect(
+    (await getTier("basic")).games.find((g) => g.profileKey === "openra:base")
+      ?.newServerCreationEnabled,
+  ).toBe(false);
+  expect(
+    (await getTier("extreme")).games.find((g) => g.profileKey === "openra:base")
+      ?.newServerCreationEnabled,
+  ).toBe(true);
+  const policy = (await activePolicy())!;
+  expect(
+    canStart(policy, {
+      server: String(server),
+      key: "openra:base",
+      subscription: String(sub),
+      tier: "basic",
+    }),
+  ).toBe(true);
+  expect(await DedicatedHostingTier.findOne({ key: "basic" }).lean()).toEqual(
+    old,
+  );
+  await saveTier("basic", { games: [] });
+  expect(
+    (await read()).rows.find((r: { key: string }) => r.key === "openra:base")
+      .minimum,
+  ).toBe("pro");
+  const again = await read();
+  const rollback = await PUT(
+    new Request("https://example.org", {
+      method: "PUT",
+      body: JSON.stringify({
+        token: again.token,
+        changes: [],
+        confirm: true,
+        rollback: true,
+      }),
+    }),
+  );
+  expect(rollback.status).toBe(200);
+  expect(
+    (await read()).rows.find((r: { key: string }) => r.key === "openra:base")
+      .minimum,
+  ).toBe("basic");
+});
+it("previews seven nights without writing and validates hosted choices independently of Arena", async () => {
+  const config = {
+    ...DEFAULT_NIGHTLY,
+    enabled: true,
+    games: [
+      {
+        slug: "openra",
+        weight: 1,
+        enabled: true,
+        minimumDaysBetweenEvents: 0,
+        hostingMode: "hosted" as const,
+      },
+    ],
+  };
+  const now = new Date("2030-01-01T12:00Z");
+  const preview = await scheduleNights(config, now, true);
+  expect(preview.days).toHaveLength(7);
+  const long = await scheduleNights(
+    { ...config, durationHours: 24, warmupHours: 4, graceHours: 2 },
+    now,
+    true,
+  );
+  expect(long.days[1]).toContain("Another event has reserved");
+  expect(
+    await eventProblem({
+      gameSlug: "openra",
+      startsAt: now,
+      hostingMode: "hosted",
+      maxParticipants: 100,
+    }),
+  ).toContain("players");
+  expect(preview.days[0]).toContain("openra");
+  expect(await PlatformEvent.countDocuments()).toBe(0);
+  expect(await CapacityReservation.countDocuments()).toBe(0);
+  expect(
+    await eventProblem({
+      gameSlug: "battlefield-1943",
+      editionSlug: "reborn",
+      startsAt: now,
+      hostingMode: "hosted",
+    }),
+  ).toBeTruthy();
+  expect(
+    await eventProblem({
+      gameSlug: "openra",
+      startsAt: now,
+      hostingMode: "hosted",
+    }),
+  ).toBeNull();
+  await scheduleNights(config, now);
+  await scheduleNights(config, now);
+  expect(await PlatformEvent.countDocuments({ hostingMode: "hosted" })).toBe(7);
+  expect(await CapacityReservation.countDocuments({ state: "planned" })).toBe(
+    7,
+  );
+  const first = await PlatformEvent.findOne({ hostingMode: "hosted" }).lean();
+  await syncEventBooking({ ...first, status: "cancelled" });
+  expect(await CapacityReservation.countDocuments({ state: "planned" })).toBe(
+    6,
+  );
+  expect(await CapacityReservation.countDocuments({ state: "released" })).toBe(
+    1,
+  );
+});

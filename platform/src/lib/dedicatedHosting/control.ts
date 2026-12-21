@@ -50,6 +50,11 @@ async function adapterFor(server: {
     mod: server.mod || null,
     name: server.name,
     customerOwned: true,
+    allowStart:async()=>{
+      const {rentalBlock}=await import("./servers");
+      const blocked=await rentalBlock(server);
+      if(blocked)throw Error(blocked);
+    },
     // Restarts must use the same sealed credentials and private identity as initial starts.
     startRental: server.privateRuntime ? async settings => {
       const { launchRoom } = await import("./servers");

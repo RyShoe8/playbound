@@ -9,14 +9,14 @@ type EditionRow = EditionRef & { status?: string; visibility?: string; suppresse
 export type RotationEntry = { key: string; gameSlug: string; title: string; editionSlug: string | null; name: string; recipeSlug: string; ready: boolean };
 
 export function rotationCatalog(games: CatalogGameRef[], rows: EditionRow[], fallback: EditionRow[],
-  profiles: StoredProfileRef[], ready: ReadonlySet<string>) {
+  profiles: StoredProfileRef[], ready: ReadonlySet<string>, includeUnpublished = false) {
   const entries = new Map<string, RotationEntry>();
   // Hidden, archived and suppressed database rows must also override seed rows.
   const editions = new Map([...fallback, ...rows].map(e => [e.gameSlug + ":" + e.slug, e]));
   const stored = new Set(profiles.map(p => p.key));
   for (const game of games) {
     const slug = game.slug;
-    if (normalizeStatus(game) !== "published" || HOSTABLE_SLUG_ALIASES[slug] || isNonDedicatedCatalogGame(slug, game.title)) continue;
+    if ((!includeUnpublished && normalizeStatus(game) !== "published") || HOSTABLE_SLUG_ALIASES[slug] || isNonDedicatedCatalogGame(slug, game.title)) continue;
     const cfg = catalogIntegrations(slug);
     const status = cfg?.status?.dedicatedServer?.status;
     if (status === "failed" || status === "running" || status === "blocked") continue;

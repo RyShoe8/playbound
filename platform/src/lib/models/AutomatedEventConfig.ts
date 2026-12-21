@@ -10,6 +10,7 @@ export interface AutomatedEventGameConfig {
 }
 
 export interface NightlyGameConfig {
+  hostingMode?:"event"|"hosted";
   slug: string;
   editionSlug?: string | null;
   enabled: boolean;
@@ -79,6 +80,7 @@ const NightlyGameConfigSchema = new Schema(
     editionSlug: { type: String, default: null },
     enabled: { type: Boolean, default: false },
     weight: { type: Number, default: 1, min: 1, max: 100 },
+    hostingMode:{type:String,enum:["hosted","event"]},
     minimumDaysBetweenEvents: { type: Number, default: 5, min: 0, max: 365 },
   },
   { _id: false }

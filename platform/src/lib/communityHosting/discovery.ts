@@ -1,4 +1,5 @@
 import dbConnect from "@/lib/db";
+import PlatformEvent from "@/lib/models/PlatformEvent";
 import CommunityServer from "@/lib/models/CommunityServer";
 import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
 import { listGames } from "@/lib/catalog";
@@ -291,11 +292,14 @@ export async function joinableServerForEvent(eventId: string): Promise<{
     const config = await discoveryConfig();
     if (!config?.enabled) return null;
     await dbConnect();
+    const event=await PlatformEvent.findById(eventId).select("gameSlug editionSlug hostingMode status").lean();
+    if(!event||event.hostingMode==="event"||["draft","cancelled","completed"].includes(event.status))return null;
     const server = await CommunityServer.findOne({
-      linkedEventId: eventId,
+      linkedEventId: eventId, gameSlug:event.gameSlug,editionSlug:event.editionSlug||null,
       desiredState: "running",
-      runtimeState: { $in: ["running", "pending", "starting"] },
-      health: { $ne: "unhealthy" },
+      runtimeState:"running",
+      health:"healthy",
+      playerCountCheckedAt:{$gte:new Date(Date.now()-1800000)},
       host: { $nin: [null, ""] },
       port: { $gt: 0 },
     }).select({ host: 1, port: 1, name: 1, mod: 1 }).lean();

@@ -78,12 +78,12 @@ export async function sharedServers(userId: string) {
 
 /** Games this tier offers for new servers in a region, with their allowed sizes. */
 export async function offeredGames(tier: HostingTier, regionKey: string, purchasedSlots: number) {
-  const openraEditions = await Edition.find({ gameSlug: "openra", slug: { $in: [...OPENRA_HOSTED_EDITIONS] }, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } })
+  const openraEditions = tier.arenaRevision ? [] : await Edition.find({ gameSlug: "openra", slug: { $in: [...OPENRA_HOSTED_EDITIONS] }, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } })
     .select("gameSlug slug name").lean();
   const visibleEditions = new Set(openraEditions.map(e => "openra:" + e.slug));
   const games = [...tier.games, ...openraEditions.map((edition) => tierGame(tier, `openra:${edition.slug}`))
     .filter((game): game is NonNullable<typeof game> => Boolean(game))]
-    .filter(g => !g.profileKey.startsWith("openra:") || g.profileKey === "openra:base" || visibleEditions.has(g.profileKey))
+    .filter(g => tier.arenaRevision || !g.profileKey.startsWith("openra:") || g.profileKey === "openra:base" || visibleEditions.has(g.profileKey))
     .filter((game, index, all) => all.findIndex((other) => other.profileKey === game.profileKey) === index)
     .filter((g) => g.enabled && g.newServerCreationEnabled && rentalProfileAllowed(g.profileKey) && (!g.supportedRegions.length || g.supportedRegions.includes(regionKey)));
   const profiles = await CommunityServerProfile.find({ key: { $in: games.map((g) => g.profileKey) } })
@@ -129,7 +129,7 @@ export async function createServer(
   const slots = Number(input.slots);
   const gameSlug = game.profileKey.split(":")[0];
   const [, editionSlug] = game.profileKey.split(":");
-  if (gameSlug === "openra" && editionSlug !== "base" && !(await Edition.exists({ gameSlug, slug: editionSlug, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } }))) {
+  if (!tier.arenaRevision && gameSlug === "openra" && editionSlug !== "base" && !(await Edition.exists({ gameSlug, slug: editionSlug, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } }))) {
     return fail("That OpenRA edition isn't available for hosting.");
   }
   const catalogGame = await CatalogGame.findOne({ slug: gameSlug }).select("maxPlayers").lean();
@@ -258,6 +258,23 @@ export async function replaceRentalToken(userId: string, serverId: string, token
 }
 
 /** Claim the server's slots, then ask the agent for its room. Releases the slots if the start is refused. */
+export async function rentalBlock(server:{_id:unknown;profileKey:string;dedicatedSubscriptionId?:unknown}){
+  const policy=await (await import("./arenaStore")).activePolicy();
+  if(!policy)return null;
+  const sub=await DedicatedSubscription.findById(server.dedicatedSubscriptionId).lean();
+  if(!sub||!(RUNNABLE_STATUSES as readonly string[]).includes(String(sub.status)))return "Subscription unavailable";
+  const {canStart}=await import("./arenaPolicy");
+  if(!canStart(policy,{server:String(server._id),subscription:String(sub._id),key:server.profileKey,tier:sub.tier}))return "Server starts disabled for this option";
+  const {catalogSnapshot}=await import("../gameHost/catalogSnapshot");
+  const snapshot=await catalogSnapshot();
+  const row=snapshot.describe(server.profileKey);
+  const regionLimits = policy.rules.find(r=>r.key===server.profileKey)?.limits[sub.tier as keyof typeof policy.rules[number]["limits"]]?.supportedRegions;
+  if(snapshot.stale || snapshot.degraded)return "VPS health unavailable. Try again shortly.";
+  if(snapshot.region!==sub.regionKey || (regionLimits?.length && !regionLimits.includes(sub.regionKey)))return "Check server region";
+  if(!row.ready)return row.reason;
+  if((await getTier(sub.tier)).startsDisabled)return "Server starts temporarily paused";
+  return null;
+}
 export async function startServer(userId: string, serverId: string) {
   const auth = await authorizeServer(userId, serverId, "server:start");
   if ("error" in auth) return auth;
@@ -269,7 +286,10 @@ export async function startServer(userId: string, serverId: string) {
   if (tier.startsDisabled) return fail("Server starts are temporarily paused. Please try again later.", 503);
   const game = tierGame(tier, server.profileKey);
   if (isPendingDedicatedProfile(server.profileKey)) return fail("This game is planned for Dedicated Basic but is not ready to host yet.", 503);
-  if (!game || !game.enabled || !game.existingServerStartEnabled) return fail("This game is temporarily unavailable for hosting.", 503);
+  if(tier.arenaRevision){
+    const blocked=await rentalBlock(server);
+    if(blocked)return fail(blocked,503);
+  }else if (!game || !game.enabled || !game.existingServerStartEnabled) return fail("This game is temporarily unavailable for hosting.", 503);
 
   const held = await allocateSlots(String(sub._id), String(server._id), server.allocatedSlots);
   if(!held.ok && held.code==="ALREADY_HELD")return server.desiredState==="running"?{ok:true as const,status:200 as const}:fail("Server is starting. Refresh to see its status.",409);
@@ -313,6 +333,8 @@ export async function launchRoom(server: {
   if (isPendingDedicatedProfile(server.profileKey)) {
     return { status: "failed" as const, error: "This game is planned for Dedicated Basic but is not ready to host yet." };
   }
+  const block=await rentalBlock(server);
+  if(block)return {status:"failed" as const,error:block};
   const catalogGame = await CatalogGame.findOne({ slug: server.gameSlug }).select("maxPlayers").lean();
   const max = rentalPlayerLimit(server.profileKey, catalogGame?.maxPlayers);
   if (!Number.isInteger(server.allocatedSlots) || server.allocatedSlots < MIN_RENTAL_PLAYERS || server.allocatedSlots > max) {
@@ -423,6 +445,8 @@ export async function restartServer(userId: string, serverId: string) {
   const server = auth.server;
   if (isPendingDedicatedProfile(server.profileKey)) return fail("This game is planned for Dedicated Basic but is not ready to host yet.", 503);
   if (server.desiredState !== "running" || !server.slotsHeld) return startServer(userId, serverId);
+  const blocked=await rentalBlock(server);
+  if(blocked)return fail(blocked,503);
   await recordActivity(server._id, { id: userId }, "server_restarted");
   const stopped = await stopManagedHostRoom(String(server._id));
   if (!stopped.ok) return fail(`The host didn't confirm the stop (${stopped.error}).`, 503);

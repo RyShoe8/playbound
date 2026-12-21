@@ -122,6 +122,11 @@ export function CommunityHostingPanel() {
   const [draft, setConfig] = useState<HostingSettings | null>(null);
   const config = draft ?? data?.config;
   const [tab, setTab] = useState("Overview");
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const timer = setTimeout(() => { if(params.has("game")) setTab("Game tests"); }, 0);
+    return () => clearTimeout(timer);
+  }, []);
   const [pending, setPending] = useState("");
   const [loadError, setLoadError] = useState("");
   const request = useRef(0);

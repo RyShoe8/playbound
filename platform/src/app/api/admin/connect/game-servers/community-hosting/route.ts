@@ -13,7 +13,7 @@ import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 import { communityRuntimeReservation, getEffectiveEnvelope, managedRoomSettings } from "@/lib/communityHosting/reconcile";
 import { populationPeriods, populationReading } from "@/lib/communityHosting/population";
 import { managedQueryKind, queryManagedOccupancy, type ManagedOccupancy } from "@/lib/communityHosting/playerQuery";
-import { readyGameHostSlugs } from "@/lib/dedicatedHosting/hostableProfiles";
+import {readyRecipes} from "@/lib/gameHost/readiness";
 
 
 export async function GET() {
@@ -93,7 +93,7 @@ export async function GET() {
     ramBytes: runningReservations.reduce((sum, envelope) => sum + envelope.ramBytes, 0),
   };
   const defaults = new CommunityHostingConfig({ key: "global" }).toObject();
-  const readySlugs = readyGameHostSlugs(health.configured ? health.health.gameStatus : undefined, HOSTABLE_SLUG_ALIASES);
+  const readySlugs = readyRecipes(health.configured?health.health:undefined);
   const choices = await loadRotationCatalog(profiles, readySlugs);
   const titles: Record<string, string> = {};
   const editionNames: Record<string, string> = {};

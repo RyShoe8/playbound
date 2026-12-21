@@ -45,6 +45,8 @@ export function recordSpawnTest(slug, result) {
   const data = loadCache();
   data[slug] = {
     ok: result.ok,
+    revision: result.revision ?? null,
+    version: result.version ?? null,
     error: result.error || null,
     at: new Date().toISOString(),
     durationMs: result.durationMs ?? null,

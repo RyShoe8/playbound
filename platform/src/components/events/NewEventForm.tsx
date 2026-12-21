@@ -1,16 +1,19 @@
 "use client";
+import {EventHostingPicker} from "@/components/events/EventHostingPicker";
+import type {EventOption} from "@/lib/events/hosting";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, X, Image as ImageIcon } from "lucide-react";
 
 export function NewEventForm({
-  gameOptions,
+  choices,gameOptions,
   initialGameSlug = "",
   community = false,
 }: {
   initialGameSlug?: string;
   community?: boolean;
+  choices?:EventOption[];
   gameOptions: { slug: string; title: string; coverImage?: string | null }[];
 }) {
   const router = useRouter();
@@ -18,6 +21,7 @@ export function NewEventForm({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [eventType, setEventType] = useState("game_night");
+  const [edition,setEdition]=useState("");const [hosting,setHosting]=useState("");
   const [gameSlug, setGameSlug] = useState(initialGameSlug);
   const [coverImage, setCoverImage] = useState<string | null>(null);
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -80,9 +84,9 @@ export function NewEventForm({
           hostType: community ? "community" : "playbound",
           description: description.trim(),
           eventType,
-          gameSlug: gameSlug || null,
+          gameSlug: gameSlug || null, editionSlug:edition||null,...(hosting?{hostingMode:hosting}:{}),
           coverImage: coverImage || null,
-          editionSlug: null,
+
           startsAt: new Date(startsAt).toISOString(),
           endsAt: endsAt ? new Date(endsAt).toISOString() : null,
           timezone,
@@ -156,7 +160,7 @@ export function NewEventForm({
           className="w-full rounded-lg border border-border bg-secondary/50 px-3 py-2 text-foreground"
         />
       </label>
-      <label className="block space-y-1 text-sm">
+      {choices?<EventHostingPicker choices={choices} game={gameSlug} edition={edition} mode={hosting} change={(g,e,m)=>{setGameSlug(g);setEdition(e);setHosting(m)}}/>:      <label className="block space-y-1 text-sm">
         <span className="font-semibold">Game</span>
         <PremiumSelect
           value={gameSlug}
@@ -170,7 +174,7 @@ export function NewEventForm({
             </option>
           ))}
         </PremiumSelect>
-      </label>
+      </label>}
 
       {/* Cover Photo Upload & Preview */}
       <div className="space-y-2 text-sm">

@@ -238,6 +238,11 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
   const [error, setError] = useState<string | null>(null);
   const [lastTest, setLastTest] = useState("");
   const [search, setSearch] = useState("");
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const timer = setTimeout(() => { setSearch(params.get("game")||""); }, 0);
+    return () => clearTimeout(timer);
+  }, []);
   const [filter, setFilter] = useState("all");
   const isParties = view === "parties";
   const isServers = view === "game-servers";

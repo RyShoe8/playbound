@@ -16,6 +16,7 @@ const PlatformEventSchema = new Schema(
       },
     },
     gameSlug: { type: String, default: null, index: true },
+    hostingMode:{type:String,enum:["hosted","event"],default:null},
     generatedBy: { type: String, enum: ["game_night_planner"], default: null },
     scheduleKey: { type: String, default: null },
     coverImage: { type: String, default: null, maxlength: 1000 },
@@ -72,6 +73,7 @@ const PlatformEventSchema = new Schema(
 // Legacy creates used createdAt without timestamps option — keep startsAt index.
 PlatformEventSchema.index({ startsAt: 1 });
 PlatformEventSchema.index({ status: 1, startsAt: 1 });
+PlatformEventSchema.index({hostingMode:1,startsAt:1});
 PlatformEventSchema.index({ gameSlug: 1, startsAt: 1 });
 PlatformEventSchema.index({ featured: 1, startsAt: 1 });
 PlatformEventSchema.index({ eventType: 1, startsAt: 1 });

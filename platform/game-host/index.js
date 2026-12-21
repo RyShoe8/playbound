@@ -43,6 +43,7 @@ import { restoreMaster } from "./coldMasterCache.js";
 import { canEnsure, ensureGame, ensureMissingGames, listEnsureableSlugs } from "./ensureGame.js";
 import { ET_SLUG, verifyEtLegacyReady } from "./etLegacyInstall.js";
 import { collectMetrics } from "./metrics.js";
+import { installationRevision } from "./recipes.js";
 import { getLastSpawnTests, recordSpawnTest } from "./spawnTests.js";
 import { getCachedGameVersions } from "./gameVersions.js";
 import { createStartCoordinator } from "./startLock.js";
@@ -1492,7 +1493,7 @@ async function testGameLifecycle(gameSlug) {
     return failure;
   }
 
-  recordSpawnTest(gameSlug, { ok: true, durationMs, port, resources });
+  recordSpawnTest(gameSlug, { ok: true, durationMs, port, resources, revision: installationRevision(resolveRecipe(gameSlug).binary), version: getCachedGameVersions().versions?.[gameSlug] });
   return { ok: true, durationMs, port, resources };
 }
 

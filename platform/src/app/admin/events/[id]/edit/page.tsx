@@ -1,4 +1,5 @@
-import { canViewAdmin } from "@/lib/adminAccess";
+import { eventInventory } from "@/lib/events/hosting";
+import { canViewAdmin, canWriteAdmin } from "@/lib/adminAccess";
 import { redirect, notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getServerSession } from "next-auth/next";
@@ -42,26 +43,31 @@ export default async function EditEventPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-lg space-y-6 px-4 py-8">
       <h1 className="text-2xl font-extrabold">Edit Event</h1>
-      <EditEventForm
-        eventId={String(doc._id)}
-        initialValues={{
-          title: doc.title,
-          description: doc.description || "",
-          eventType: doc.eventType || "game_night",
-          gameSlug: doc.gameSlug || "",
-          coverImage: doc.coverImage || null,
-          startsAt: doc.startsAt ? new Date(doc.startsAt).toISOString() : "",
-          endsAt: doc.endsAt ? new Date(doc.endsAt).toISOString() : "",
-          maxParticipants: doc.maxParticipants ?? null,
-          discordInviteUrl: doc.discordInviteUrl || "",
-          featured: Boolean(doc.featured),
-          visibility: doc.visibility || "public",
-          status: doc.status || "registration_open",
-          tournamentFormat,
-          teamSize,
-        }}
-        gameOptions={eventGameOptions(games)}
-      />
+      <fieldset disabled={!canWriteAdmin(session?.user?.role)}>
+        <EditEventForm
+          eventId={String(doc._id)}
+          initialValues={{
+            title: doc.title,
+            description: doc.description || "",
+            eventType: doc.eventType || "game_night",
+            gameSlug: doc.gameSlug || "",
+            editionSlug: doc.editionSlug || "",
+            hostingMode: doc.hostingMode || (doc.generatedBy ? "" : "event"),
+            coverImage: doc.coverImage || null,
+            startsAt: doc.startsAt ? new Date(doc.startsAt).toISOString() : "",
+            endsAt: doc.endsAt ? new Date(doc.endsAt).toISOString() : "",
+            maxParticipants: doc.maxParticipants ?? null,
+            discordInviteUrl: doc.discordInviteUrl || "",
+            featured: Boolean(doc.featured),
+            visibility: doc.visibility || "public",
+            status: doc.status || "registration_open",
+            tournamentFormat,
+            teamSize,
+          }}
+          choices={(await eventInventory()).choices}
+          gameOptions={eventGameOptions(games)}
+        />
+      </fieldset>
     </div>
   );
 }

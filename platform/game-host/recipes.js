@@ -2188,6 +2188,11 @@ export function listInstalled() {
 }
 
 /** Binary presence plus verified-ready state (ET needs pak0 in etmain). */
+export function installationRevision(binary) {
+  if (!binary) return null;
+  try { const s=fs.statSync(binary); return [s.ino,s.size,Math.trunc(s.mtimeMs)].join("-"); }
+  catch { return null; }
+}
 export function listGameHostStatus() {
   const out = {};
   for (const slug of Object.keys(recipes)) {
@@ -2230,7 +2235,7 @@ export function listGameHostStatus() {
         .every((file) => fs.statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile());
     }
     const archived = Boolean(coldLayout(GAMES_ROOT,slug)) || !hasBinary && Boolean(coldMaster(GAMES_ROOT,slug) || (!fs.existsSync(path.join(GAMES_ROOT,slug)) && provisionableMaster(slug)));
-    out[slug] = { installed: hasBinary, ready: ready || archived, ...(archived ? { storage: "rogly" } : {}) };
+    out[slug] = { installed: hasBinary, revision: installationRevision(binary), ready: ready || archived, ...(archived ? { storage: "rogly" } : {}) };
   }
   return out;
 }

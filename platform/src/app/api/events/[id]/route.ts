@@ -6,6 +6,7 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { canViewAdmin } from "@/lib/adminAccess";
 import dbConnect from "@/lib/db";
+import {syncEventBooking} from "@/lib/events/hosting";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 import EventRsvp from "@/lib/models/EventRsvp";
 import User from "@/lib/models/User";
@@ -76,7 +77,7 @@ export async function GET(_req: Request, ctx: Ctx) {
         gameSlug: event.gameSlug,
       }),
       event.gameSlug ? getGame(event.gameSlug) : Promise.resolve(null),
-      event.generatedBy === "game_night_planner" ? joinableServerForEvent(String(event._id)) : Promise.resolve(null),
+      (event.hostingMode==="hosted"||(!event.hostingMode&&event.generatedBy === "game_night_planner")) ? joinableServerForEvent(String(event._id)) : Promise.resolve(null),
     ]);
 
     let myRsvp: string | null = null;
@@ -200,9 +201,12 @@ export async function PATCH(req: Request, ctx: Ctx) {
       return NextResponse.json({ error: "Admin or organizer access required" }, { status: 403 });
     }
 
+    if(!isAdmin&&(body.hostingMode==="hosted"||event.hostingMode==="hosted"))return NextResponse.json({error:"Admin only"},{status:403});
     if (body.cancel) {
+      if(event.status==="cancelled")return NextResponse.json({success:true});
       event.status = "cancelled";
       await event.save();
+      await syncEventBooking(event);
       // Fire-and-forget: notify all going + maybe RSVPs about cancellation.
       void notifyEventCancelled({ eventId: id, eventTitle: event.title });
       return NextResponse.json({ success: true, event: serializeEvent(event.toObject()) });
@@ -218,6 +222,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
      * renames the event's channel, and changing the game moves it into (or
      * back out of) that game's area.
      */
+    if(body.hostingMode!==undefined)event.hostingMode=body.hostingMode;
     const previousTitle = event.title;
     const previousGameSlug = event.gameSlug || null;
     const previousStartsAt = new Date(event.startsAt).toISOString();
@@ -257,7 +262,12 @@ export async function PATCH(req: Request, ctx: Ctx) {
       event.discordInviteUrl = body.discordInviteUrl || null;
     }
 
+    if(isAdmin && !["draft","cancelled","completed"].includes(event.status) && ["status","hostingMode","gameSlug","editionSlug","startsAt","endsAt","maxParticipants"].some(k=>event.isModified(k))){
+      const problem=await (await import("@/lib/events/hosting")).eventProblem(event,id);
+      if(problem)return NextResponse.json({error:problem},{status:409});
+    }
     await event.save();
+    await syncEventBooking(event);
 
     // Soft-fails inside, so a Discord outage never fails the event edit.
     if (event.discordVoiceChannelId && !event.discordVoiceCleanedAt) {
@@ -360,6 +370,7 @@ export async function DELETE(req: Request, ctx: Ctx) {
     }
 
     await PlatformEvent.findByIdAndDelete(id);
+    await syncEventBooking({...event.toObject(),status:"cancelled"});
     await EventRsvp.deleteMany({ eventId: event._id });
 
     return NextResponse.json({ success: true, message: "Event removed" });

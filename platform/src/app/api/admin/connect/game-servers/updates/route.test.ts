@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn(), host: vi.fn() }));
+vi.mock("next/cache",()=>({revalidateTag:vi.fn()}));
 vi.mock("@/lib/requireAdmin", () => ({ requireAdminSession: mock.write, requireAdminViewSession: mock.read }));
 vi.mock("@/lib/gameHost/client", () => ({ installationUpdatesOnHost: mock.host }));
 import { GET, POST } from "./route";

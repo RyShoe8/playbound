@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminViewSession } from "@/lib/requireAdmin";
 import { DEDICATED_ONLY_GAMES, HOSTABLE_GAMES, HOSTABLE_SLUG_ALIASES } from "@/lib/gameHost/catalog";
+import {inspectRecipe} from "@/lib/gameHost/readiness";
 import { dedicatedOverviewSlugs, overviewRecipeStatus } from "@/lib/gameHost/adminOverviewGames";
 import {
   fetchGameHostHealth,
@@ -115,6 +116,7 @@ export async function GET() {
     const agentAlias = Object.keys(HOSTABLE_SLUG_ALIASES).find((alias) => HOSTABLE_SLUG_ALIASES[alias] === slug && gameStatus[alias]);
     const status = gameStatus[slug] ?? (agentAlias ? gameStatus[agentAlias] : undefined);
     const availability = overviewRecipeStatus(Boolean(game), status, health?.games?.[slug]);
+    if(status)availability.ready=inspectRecipe(health??undefined,gameStatus[slug]?slug:agentAlias||slug).ready;
     const versions = versionBySlug[slug];
     const clientVersion = versions?.clientVersion ?? clientVersionForHostableGame(slug);
     const serverVersion = versions?.serverVersion ?? health?.gameVersions?.[slug] ?? expectedServerVersionForHostableGame(slug);

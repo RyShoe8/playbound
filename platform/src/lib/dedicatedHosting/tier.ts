@@ -48,6 +48,7 @@ export type TierGame = {
 };
 
 export type HostingTier = {
+  arenaRevision?: string;
   key: string;
   name: string;
   description: string;
@@ -143,6 +144,18 @@ async function getStoredTier(key: string): Promise<HostingTier> {
 /** Every lower plan's games are available on higher plans, even before those
  * higher plans have a saved database row. Reads never write tier documents. */
 export async function getTier(key = BASIC_TIER_KEY): Promise<HostingTier> {
+  await dbConnect();
+  const {activePolicy}=await import("./arenaStore");
+  const policy=await activePolicy();
+  if(!policy)return legacyTier(key);
+  const [{projectGames},{loadServerInventory},tier]=await Promise.all([import("./arenaPolicy"),import("../gameHost/catalogSnapshot"),getStoredTier(key)]);
+  const snapshot=await loadServerInventory();
+  const games=projectGames(policy,tier,snapshot.ready).map(g=>({...g,
+    newServerCreationEnabled:g.newServerCreationEnabled&&(!g.supportedRegions.length||g.supportedRegions.includes(snapshot.region)),
+    supportedRegions:[snapshot.region]}));
+  return {...tier,arenaRevision:policy.revision,games};
+}
+export async function legacyTier(key = BASIC_TIER_KEY): Promise<HostingTier> {
   let tier = await getStoredTier(key);
   if (!HOSTING_TIER_KEYS.includes(key as HostingTierKey)) return tier;
   for (const lowerKey of lowerHostingTiers(key as HostingTierKey)) {
@@ -156,6 +169,8 @@ export async function saveTier(key: string, values: Partial<HostingTier>): Promi
   await dbConnect();
   const current = (await getStoredTier(key)) as HostingTier & Record<string, unknown>;
   const merged: Record<string, unknown> = { ...current, ...values, key };
+  if ((!Object.hasOwn(values,"games") && await DedicatedHostingTier.exists({key})) || await (await import("./arenaStore")).activePolicy()) delete merged.games;
+  delete merged.arenaRevision;
   for (const field of ["_id", "__v", "createdAt", "updatedAt"]) delete merged[field];
   await DedicatedHostingTier.updateOne({ key }, { $set: merged }, { upsert: true, runValidators: true });
   return getTier(key);
@@ -213,6 +228,7 @@ export function allowedSlotSizes(tier: HostingTier, game: TierGame, purchasedSlo
 export function tierGame(tier: HostingTier, profileKey: string): TierGame | null {
   const explicit = tier.games.find((g) => g.profileKey === profileKey);
   if (explicit) return explicit;
+  if(tier.arenaRevision)return null;
   // OpenRA's supported server editions share the base recipe and package.
   // An explicit edition row in admin still overrides this inheritance.
   if (profileKey.startsWith("openra:") && OPENRA_HOSTED_EDITIONS.has(profileKey.slice("openra:".length))) {

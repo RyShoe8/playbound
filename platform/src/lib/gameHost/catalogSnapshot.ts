@@ -1,0 +1,196 @@
+import { cache } from "react";
+import dbConnect from "@/lib/db";
+import CatalogGame from "@/lib/models/CatalogGame";
+import Edition from "@/lib/models/Edition";
+import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
+import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
+import { editions as fallback } from "@/lib/data/editions";
+import { isNonDedicatedCatalogGame } from "./nonDedicatedCatalog";
+import { normalizeStatus } from "@/lib/catalogStatus";
+import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
+import { rotationCatalog } from "@/lib/communityHosting/rotationCatalog";
+import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
+import { rentalProfileAllowed } from "@/lib/dedicatedHosting/pendingGames";
+import { fetchGameHostHealth, type GameHostHealth } from "./client";
+import { inspectRecipe, readyRecipes } from "./readiness";
+import boundaries from "../../../game-host/network/room-ports.json";
+import { rentalTrial, trialFor } from "./stagingGames";
+
+let last: { at: number; health: GameHostHealth } | undefined;
+let pending:
+  | Promise<Awaited<ReturnType<typeof fetchGameHostHealth>>>
+  | undefined;
+async function snapshotHealth() {
+  pending ??= fetchGameHostHealth().finally(() => {
+    pending = undefined;
+  });
+  const result = await pending;
+  if (
+    result.configured &&
+    result.health.gameStatus &&
+    result.health.ok !== false
+  ) {
+    last = { health: result.health, at: Date.now() };
+    return { ...last, stale: false, degraded: false };
+  }
+  return {
+    health: last?.health,
+    degraded: true,
+    at: last?.at ?? null,
+    stale: !last || Date.now() - last.at > 900000,
+  };
+}
+export async function catalogSnapshot() {
+  await dbConnect();
+  const [games, editions, profiles, node, probe] = await Promise.all([
+    CatalogGame.find({})
+      .select(
+        "slug title status published features maxPlayers multiplayer tags launchMethods coverImage playboundSupported",
+      )
+      .lean(),
+    Edition.find({})
+      .select(
+        "gameSlug slug name status visibility features isDefault suppressesSeed multiplayer",
+      )
+      .lean(),
+    CommunityServerProfile.find({})
+      .select(
+        "key gameSlug editionSlug recipeSlug enabled envelope sampleCount verification blockedReason",
+      )
+      .lean(),
+    CommunityHostingConfig.findOne({ key: "global" })
+      .select("node.regionKey")
+      .lean(),
+    snapshotHealth(),
+    ensureCatalogIntegrations(),
+  ]);
+  const region = String(node?.node?.regionKey || "us-central");
+  const ready = readyRecipes(probe.stale ? undefined : probe.health);
+  const inventory = rotationCatalog(
+    games,
+    editions,
+    fallback,
+    profiles,
+    ready,
+    true,
+  );
+  const gamesBySlug = new Map(games.map((g) => [g.slug, g]));
+  const byKey = new Map(profiles.map((p) => [p.key, p]));
+  const editionMap = new Map(
+    [...fallback, ...editions].map((e) => [e.gameSlug + ":" + e.slug, e]),
+  );
+  const keys = new Set([
+    ...inventory.keys(),
+    ...games
+      .filter(
+        (g) =>
+          !isNonDedicatedCatalogGame(g.slug, g.title) &&
+          g.features?.includes("Dedicated Servers") &&
+          !inventory.has(g.slug + ":base") &&
+          !Array.from(inventory.values()).some((x) => x.gameSlug === g.slug),
+      )
+      .map((g) => g.slug + ":base"),
+    ...games.filter((g) => rentalTrial(g.slug)).map((g) => g.slug + ":base"),
+    ...Array.from(editionMap.keys()).filter((k) => rentalTrial(...split(k))),
+  ]);
+  function split(k: string): [string, string | null] {
+    const [g, e] = k.split(":");
+    return [g, e === "base" ? null : e];
+  }
+  function describe(key: string) {
+    const [slug, edition] = split(key),
+      game = gamesBySlug.get(slug),
+      ed = editionMap.get(key),
+      profile = byKey.get(key);
+    const entry = inventory.get(key),
+      trial = rentalTrial(slug, edition);
+    const runtimeRecipe = profileRecipeSlug({
+      gameSlug: slug,
+      editionSlug: edition,
+      recipeSlug: profile?.recipeSlug,
+    });
+    const recipe = trial?.slug || entry?.recipeSlug || runtimeRecipe;
+    const state = inspectRecipe(probe.health, recipe, probe.stale);
+    const publication = game ? normalizeStatus(game) : "missing";
+    const visible =
+      !edition ||
+      Boolean(
+        ed &&
+          ed.status === "active" &&
+          ed.visibility === "public" &&
+          !("suppressesSeed" in ed && ed.suppressesSeed),
+      );
+    const ports = Object.hasOwn(boundaries, recipe)
+      ? boundaries[recipe as keyof typeof boundaries]
+      : null;
+    const reason =
+      recipe !== runtimeRecipe ||
+      (profile &&
+        (profile.gameSlug !== slug ||
+          (profile.editionSlug || null) !== edition))
+        ? "Profile mapping mismatch"
+        : !entry && !trial
+          ? "No supported recipe"
+          : !ports ||
+              !ports.public.every((port) => Object.hasOwn(ports.limits, port))
+            ? "Port protection needed"
+            : state.reason;
+    const ready = reason === "Ready";
+    const verified = ready && state.verified;
+    const published =
+      publication === "published" &&
+      visible &&
+      game?.playboundSupported !== false;
+    const rental = Boolean(
+      (!trialFor(slug, edition) || trial) && rentalProfileAllowed(key),
+    );
+    const eventHosting = Boolean(
+      entry &&
+        verified &&
+        published &&
+        profile?.enabled &&
+        profile.verification !== "blocked" &&
+        !trial,
+    );
+    return {
+      ...state,
+      verified,
+      ready,
+      reason,
+      key,
+      slug,
+      edition,
+      title: String(game?.title || slug),
+      name: String(ed?.name || edition || "Base game"),
+      publication,
+      visible,
+      published,
+      rental,
+      eventHosting,
+      region,
+      eligible: published && verified && rental,
+      samples: Number(profile?.sampleCount || 0),
+      ram: Number(profile?.envelope?.ramBytes || 0),
+      cpu: Number(profile?.envelope?.cpuCores || 0),
+      maxPlayers: game?.maxPlayers ?? null,
+      archived: probe.health?.gameStatus?.[recipe]?.storage === "rogly",
+    };
+  }
+  const rows = Array.from(keys, describe);
+  return {
+    rows,
+    describe,
+    region,
+    at: probe.at,
+    stale: probe.stale,
+    degraded: probe.degraded,
+    games,
+    editionMap,
+    profiles,
+    ready: new Set(rows.filter((r) => r.eligible).map((r) => r.key)),
+  };
+}
+export const loadServerInventory = cache(catalogSnapshot);
+export type ServerOption = ReturnType<
+  Awaited<ReturnType<typeof catalogSnapshot>>["describe"]
+>;

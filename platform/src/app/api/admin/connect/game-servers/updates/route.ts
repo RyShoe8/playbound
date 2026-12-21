@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminSession, requireAdminViewSession } from "@/lib/requireAdmin";
@@ -29,6 +30,8 @@ export async function POST(request: Request) {
   if (!input.success) return NextResponse.json({ error: "Invalid installation action" }, { status: 400 });
   try {
     const data = await installationUpdatesOnHost({ ...input.data, actor: session!.user.id });
+  revalidateTag("hosting-inventory", {expire: 0});
+  revalidateTag("hosting-tier", {expire: 0});
     return NextResponse.json({ ...withInstallationCoverage(data), canWrite: true }, { status: 202, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not queue update" }, { status: 409 });

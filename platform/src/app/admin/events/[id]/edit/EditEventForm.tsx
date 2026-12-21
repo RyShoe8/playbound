@@ -1,4 +1,6 @@
 "use client";
+import {EventHostingPicker} from "@/components/events/EventHostingPicker";
+import type {EventOption} from "@/lib/events/hosting";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -16,7 +18,7 @@ export type EditEventInitialValues = {
   title: string;
   description: string;
   eventType: string;
-  gameSlug: string;
+  gameSlug: string;editionSlug:string;hostingMode:string;
   coverImage: string | null;
   startsAt: string;
   endsAt: string;
@@ -32,10 +34,11 @@ export type EditEventInitialValues = {
 export function EditEventForm({
   eventId,
   initialValues,
-  gameOptions,
+  choices,gameOptions,
 }: {
   eventId: string;
   initialValues: EditEventInitialValues;
+  choices?:EventOption[];
   gameOptions: { slug: string; title: string; coverImage?: string | null }[];
 }) {
   const router = useRouter();
@@ -43,6 +46,7 @@ export function EditEventForm({
   const [title, setTitle] = useState(initialValues.title);
   const [description, setDescription] = useState(initialValues.description);
   const [eventType, setEventType] = useState(initialValues.eventType);
+  const [edition,setEdition]=useState(initialValues.editionSlug);const [hosting,setHosting]=useState(initialValues.hostingMode);
   const [gameSlug, setGameSlug] = useState(initialValues.gameSlug);
   const [coverImage, setCoverImage] = useState<string | null>(initialValues.coverImage);
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -104,7 +108,7 @@ export function EditEventForm({
           title,
           description: description.trim(),
           eventType,
-          gameSlug: gameSlug || null,
+          gameSlug: gameSlug || null, editionSlug:edition||null,...(hosting?{hostingMode:hosting}:{}),
           coverImage: coverImage || null,
           startsAt: startsAt ? new Date(startsAt).toISOString() : undefined,
           endsAt: endsAt ? new Date(endsAt).toISOString() : null,
@@ -170,7 +174,7 @@ export function EditEventForm({
           className={inputCls}
         />
       </label>
-      <label className="block space-y-1 text-sm">
+      {choices?<EventHostingPicker choices={choices} game={gameSlug} edition={edition} mode={hosting} change={(g,e,m)=>{setGameSlug(g);setEdition(e);setHosting(m)}}/>:      <label className="block space-y-1 text-sm">
         <span className="font-semibold">Game</span>
         <PremiumSelect
           value={gameSlug}
@@ -184,7 +188,7 @@ export function EditEventForm({
             </option>
           ))}
         </PremiumSelect>
-      </label>
+      </label>}
 
       {/* Cover Photo Upload & Preview */}
       <div className="space-y-2 text-sm">

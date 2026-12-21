@@ -28,7 +28,7 @@ export async function runEventsCron(now = new Date()): Promise<{
 }> {
   await dbConnect();
   const planner = await AutomatedEventConfig.findOne({ key: "global" }).select({ "nightly.enabled": 1 }).lean();
-  if (planner?.nightly?.enabled) await fillNightlySchedule(now);
+  if (planner?.nightly?.enabled&&process.env.ARENA_EVENT_PLANNER_PAUSED!=="1") await fillNightlySchedule(now);
   if (planner?.nightly?.enabled) await sendWeeklyScheduleNotification(now);
   const events = await PlatformEvent.find({
     status: {

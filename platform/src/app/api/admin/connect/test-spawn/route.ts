@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import { triggerTestSpawn } from "@/lib/gameHost/client";
@@ -17,6 +18,8 @@ export async function POST(req: Request) {
     all: Boolean(body.all),
   });
 
+  revalidateTag("hosting-inventory",{expire:0});
+  revalidateTag("hosting-tier",{expire:0});
   let samplesRecorded = 0;
   let sampleWarning: string | undefined;
   if (result.ok) {

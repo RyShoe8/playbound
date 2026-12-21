@@ -1,3 +1,4 @@
+import {DedicatedReadiness} from "@/components/admin/DedicatedReadiness";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import type { GameEditorFocus } from "@/lib/admin/gameWorkspace";
@@ -114,6 +115,7 @@ export async function GameEditorPage({ slug, focus }: { slug: string; focus: Gam
           Published goes live for everyone; Testing is admin-only on the site and launcher.
         </p>
       </div>
+      {focus==="install"&&<DedicatedReadiness slug={slug}/>}
       {guide && focus === "install" && (
         <details className="rounded-lg border border-border p-3 text-sm">
           <summary className="cursor-pointer font-semibold">Player guide · {guide.guideMode}</summary>

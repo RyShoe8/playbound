@@ -66,6 +66,11 @@ export async function POST(req: Request) {
 
   try {
     const body = eventCreateSchema.parse(await req.json());
+    if(body.hostingMode==="hosted"&&!canWriteAdmin(role))return NextResponse.json({error:"Admin only"},{status:403});
+    if(canWriteAdmin(role)){
+      const problem=await (await import("@/lib/events/hosting")).eventProblem(body);
+      if(problem)return NextResponse.json({error:problem},{status:400});
+    }
     if (!canWriteAdmin(role)) {
       await dbConnect();
       const quota = await checkRateLimit(`event-create:${userId}`, { max: 8, windowMs: 60 * 60 * 1000 });
@@ -73,6 +78,7 @@ export async function POST(req: Request) {
     }
     const doc = await createPlatformEvent(eventCreationPolicy(body, role), userId);
 
+    if(doc.hostingMode==="hosted")await (await import("@/lib/events/hosting")).syncEventBooking(doc).catch(err=>console.error("Event booking deferred to reconcile",err));
     const counts = await getRsvpCounts(doc._id);
     return NextResponse.json(
       { success: true, event: serializeEvent(doc.toObject(), counts) },

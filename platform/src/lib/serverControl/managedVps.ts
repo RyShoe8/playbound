@@ -26,6 +26,7 @@ type ManagedRef = {
   mod: string | null;
   name: string;
   customerOwned?: boolean;
+  allowStart?:()=>Promise<void>;
   startRental?: (settings: ServerSettingValues) => Promise<{ status: string; error?: string | null }>;
   resourceLimits?: () => Promise<CustomerResourceLimits | undefined>;
   /**
@@ -92,6 +93,7 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
   }
 
   async function start(): Promise<ServerRuntimeState> {
+      await ref.allowStart?.();
     if (ref.customerOwned && ref.startRental) {
       const result = await ref.startRental(ref.settings);
       return result.status === "failed" ? down("failed", result.error || "Start failed") : state();
@@ -150,6 +152,7 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
        * together (see vpsAgent.ts for why a half-applied batch is worse).
        */
       if (needsRestart) {
+      await ref.allowStart?.();
         if (live && strongestApplyMode(settingsSlug, changed) !== "restart") {
           throw new ServerControlUnsupported("vps-agent", "apply that change without a restart");
         }
@@ -183,6 +186,7 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
     start,
     stop,
     async restart() {
+      await ref.allowStart?.();
       const stopped = await stop();
       return stopped.status === "failed" ? stopped : start();
     },

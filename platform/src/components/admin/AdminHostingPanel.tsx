@@ -4,11 +4,9 @@ import { NetworkPanel } from "./NetworkPanel";
 import {SelfHostedGrants} from "./SelfHostedGrants";
 import { useCallback, useEffect, useState } from "react";
 import type { PublicHostingGame } from "@/lib/dedicatedHosting/publicTier";
-import { serverChoiceCount } from "@/lib/dedicatedHosting/publicLineup";
+import {ArenaCatalog} from "./ArenaCatalog";
 import {PlannerSizing} from "./PlannerSizing";
 import { HostingSupport } from "@/components/hosting/HostingSupport";
-import { PENDING_DEDICATED_GAMES, isPendingDedicatedProfile, rentalProfileAllowed } from "@/lib/dedicatedHosting/pendingGames";
-
 type TierGame = {
   profileKey: string;
   enabled: boolean;
@@ -119,7 +117,6 @@ function ArenaAdmin({canManage}:{canManage:boolean}) {
   const [tab, setTab] = useState<Tab>("Plan");
   const [tier, setTier] = useState<Tier | null>(null);
   const [tierCatalogs, setTierCatalogs] = useState<Record<HostingTierKey, { tier: Tier; lineup: PublicHostingGame[]; profiles: ProfileInfo[] }> | null>(null);
-  const [selectedCatalogTier, setSelectedCatalogTier] = useState<HostingTierKey>("basic");
   const [selectedPlanTier, setSelectedPlanTier] = useState<HostingTierKey>("basic");
   const [subs, setSubs] = useState<Sub[]>([]);
   const [servers, setServers] = useState<CustomerServer[]>([]);
@@ -156,17 +153,6 @@ function ArenaAdmin({canManage}:{canManage:boolean}) {
       await api(`/api/admin/hosting/tiers/${key}`, { method: "PUT", body: JSON.stringify(next) });
       await load();
       setMessage(next.salesEnabled ? "Saved. Plan checkout is open for the configured Stripe mode." : "Saved. Sales are closed.");
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Save failed");
-    }
-  }
-
-  async function saveCatalogTier(next: Tier) {
-    setMessage(null);
-    try {
-      await api(`/api/admin/hosting/tiers/${selectedCatalogTier}`, { method: "PUT", body: JSON.stringify(next) });
-      await load();
-      setMessage("Subscription game selection saved. Lower-tier games appear on higher plans automatically.");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Save failed");
     }
@@ -212,20 +198,7 @@ function ArenaAdmin({canManage}:{canManage:boolean}) {
           tier={tierCatalogs[selectedPlanTier].tier} onSave={savePlanTier}
           onSync={() => act(() => api("/api/admin/hosting/stripe-prices", { method: "POST", body: JSON.stringify({ tier: selectedPlanTier }) }), `${selectedPlanTier[0].toUpperCase()}${selectedPlanTier.slice(1)} Stripe prices synchronized. Check the Billing tab for checkout status.`)} />
       </> : null}
-      {tab === "Games" && tierCatalogs ? <>
-        <div className="flex flex-wrap gap-2" aria-label="Hosting subscription tier">
-          {HOSTING_TIERS.map((key) => <button key={key} type="button" aria-pressed={selectedCatalogTier === key}
-            onClick={() => setSelectedCatalogTier(key)}
-            className={`rounded-lg px-3 py-1.5 text-sm capitalize ${selectedCatalogTier === key ? "bg-primary text-primary-foreground" : "border border-border hover:bg-secondary"}`}>{key}</button>)}
-        </div>
-        <GamesTab key={JSON.stringify([selectedCatalogTier, tierCatalogs[selectedCatalogTier].tier.games])} tier={tierCatalogs[selectedCatalogTier].tier}
-          tierKey={selectedCatalogTier} lineup={tierCatalogs[selectedCatalogTier].lineup} profiles={tierCatalogs[selectedCatalogTier].profiles} onSave={saveCatalogTier}
-          inheritedFrom={new Map([
-            ...(selectedCatalogTier === "basic" ? [] : tierCatalogs.basic.tier.games.filter((game) => game.enabled).map((game) => [game.profileKey, "Basic"] as const)),
-            ...(selectedCatalogTier === "extreme" ? tierCatalogs.pro.tier.games.filter((game) => game.enabled && !tierCatalogs.basic.tier.games.some((basic) => basic.profileKey === game.profileKey && basic.enabled))
-              .map((game) => [game.profileKey, "Pro"] as const) : []),
-          ])} />
-      </> : null}
+      {tab === "Games" && tierCatalogs && <ArenaCatalog canManage={canManage} refresh={load}><PlannerSizing profiles={tierCatalogs.basic.profiles}/></ArenaCatalog>}
       {tab === "Customer servers" && <NetworkPanel />}
       {tab === "Subscriptions" && tierCatalogs ? <SubscriptionsTab canManage={canManage} tiers={tierCatalogs} subs={subs} act={act} /> : null}
       {tab === "Customer servers" ? <ServersTab servers={servers} act={act} /> : null}
@@ -442,113 +415,6 @@ function CapacityStatus({ regionKey,tier }: { regionKey: string;tier:string }) {
     <span>{regionKey}: {capacity ? capacity.reason ? `Unavailable (${capacity.reason.replaceAll("_", " ").toLowerCase()})` : `${capacity.availableSlots} ${tier} slots available` : "Checking capacity…"}</span>
     <button type="button" className="text-primary" onClick={refresh}>Refresh</button>
   </div>;
-}
-
-const FIT_TONE = { safe: "text-emerald-500", warning: "text-amber-500", exceeds: "text-amber-500", unknown: "text-muted-foreground" } as const;
-
-function GamesTab({ tier, tierKey, lineup, profiles, inheritedFrom, onSave }: { tier: Tier; tierKey: HostingTierKey; lineup: PublicHostingGame[]; profiles: ProfileInfo[]; inheritedFrom: Map<string, string>; onSave: (t: Tier) => void }) {
-  const [games, setGames] = useState<TierGame[]>(tier.games);
-  const byKey = new Map(profiles.map((p) => [p.key, p]));
-  const update = (i: number, patch: Partial<TierGame>) => setGames((g) => g.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-  const available = profiles.filter((p) => p.eligible && rentalProfileAllowed(p.key) && !games.some((g) => g.profileKey === p.key));
-  const offered = new Map(lineup.flatMap(game => [
-    ...(game.hasBase ? ["base"] : []), ...game.editions,
-  ].map(slug => [game.gameSlug + ":" + slug, game] as const)));
-  const addProfile = (key: string) => {
-    setGames((current) => current.some((game) => game.profileKey === key) ? current : [...current, { profileKey: key, enabled: true, newServerCreationEnabled: false, existingServerStartEnabled: false, supportedRegions: tier.regions.map((r) => r.key), allowedMods: [] }]);
-  };
-  const rc = tier.resourceClass;
-  return (
-    <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-      <h2 className="font-semibold">Subscription Management</h2>
-      <PlannerSizing profiles={profiles}/>
-      <p className="text-sm font-semibold">{lineup.length} dedicated games � {serverChoiceCount(lineup)} server options in the public {tier.name} {tier.salesEnabled ? "catalog" : "preview"}</p>
-      <p className="text-sm text-muted-foreground">Counts reflect the saved plan across package sizes. Changes appear after saving. Party games are listed separately.</p>
-      <details className="text-sm">
-        <summary className="cursor-pointer text-primary">View public games and editions</summary>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-          {lineup.map(game => <li key={game.gameSlug}><strong>{game.title}</strong>
-            <div className="text-xs text-muted-foreground">{game.options?.map(o => o.name).join(", ")}</div>
-          </li>)}
-        </ul>
-      </details>
-      <p className="text-xs text-muted-foreground">
-        Basic selections also appear on Pro and Extreme; Pro selections also appear on Extreme. New server creation stays off until you enable it. Removing a game from new servers does not touch existing customer servers; &ldquo;Existing starts&rdquo; controls whether theirs can still start.
-        Resource fit compares settled usage including headroom with one tier unit ({rc.cpuPerUnit} CPU / {rc.memoryMbPerUnit} MB). The displayed RAM estimate is not a hard memory limit. Larger games may need several units; a short startup test is not an idle baseline.
-      </p>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[900px] text-sm">
-          <thead className="text-left text-xs text-muted-foreground">
-            <tr>
-              <th className="py-1">Game / edition</th><th>Included</th><th>New servers</th><th>Existing starts</th><th>Slot cap</th><th>Resource fit</th><th />
-            </tr>
-          </thead>
-          <tbody>
-            {games.map((g, i) => {
-              const p = byKey.get(g.profileKey);
-              const sourceTier = inheritedFrom.get(g.profileKey);
-              if (isPendingDedicatedProfile(g.profileKey)) {
-                const note = PENDING_DEDICATED_GAMES.find((item) => g.profileKey.startsWith(`${item.gameSlug}:`));
-                return <tr key={g.profileKey} className="border-t border-border text-sm text-muted-foreground">
-                  <td className="py-2 font-mono text-xs">{g.profileKey}</td>
-                  <td colSpan={6}>Planned · {note?.requirement}</td>
-                </tr>;
-              }
-              return (
-                <tr key={g.profileKey} className="border-t border-border align-top">
-                  <td className="py-2 text-xs"><span className="font-medium">{p ? `${p.title}${p.editionName ? ` · ${p.editionName}` : " · Base game"}` : g.profileKey}</span><span className="block font-mono text-[10px] text-muted-foreground">{g.profileKey}</span>{sourceTier ? <span className="block text-primary">Included with {sourceTier}</span> : null}{offered.has(g.profileKey) ? <span className="block text-primary">In public catalog</span> : <span className="block text-muted-foreground">Outside public catalog</span>}{!p?.eligible ? <span className="block text-amber-500">Outside the published, VPS-ready picker</span> : null}</td>
-                  <td><input type="checkbox" checked={g.enabled} disabled={Boolean(sourceTier)} onChange={(e) => update(i, { enabled: e.target.checked })} /></td>
-                  <td><input type="checkbox" checked={g.newServerCreationEnabled} onChange={(e) => update(i, { newServerCreationEnabled: e.target.checked })} /></td>
-                  <td><input type="checkbox" checked={g.existingServerStartEnabled} onChange={(e) => update(i, { existingServerStartEnabled: e.target.checked })} /></td>
-                  <td className="text-xs">
-                    {!p ? <span className="text-muted-foreground">Unverified</span> : p.capEnforced ? (
-                      <span className="text-emerald-500">Enforced</span>
-                    ) : (
-                      <span className="text-amber-500" title="The game host does not yet enforce a player cap for this recipe, so a server may accept more players than its slots.">
-                        Not enforced — players beyond the slot count can join
-                      </span>
-                    )}
-                  </td>
-                  <td className={`text-xs ${FIT_TONE[p?.fit || "unknown"]}`}>
-                    {p?.fit === "unknown" || !p ? `Calibrating · ${p?.samples || 0}/3 settled samples` : `${p.cpuCores.toFixed(2)} CPU / ${Math.round(p.ramBytes / 1024 / 1024)} MB · ${p.samples} samples`}
-                    {p?.idleTest ? <span className="block text-muted-foreground" title={`Last VPS startup snapshot ${new Date(p.idleTest.at).toLocaleString()}; player-load usage can be higher`}>
-                      Idle test · {p.idleTest.cpuCores.toFixed(2)} CPU / {Math.round(p.idleTest.ramBytes / 1024 / 1024)} MB RAM
-                    </span> : null}
-                    {p ? <span className="block text-muted-foreground" title={p.lastVerifiedAt ? `Last verified ${new Date(p.lastVerifiedAt).toLocaleString()}` : "No profile verification date"}>
-                      Community: {p.verification} · query {p.queryVerified ? "yes" : "no"} · join {p.joinVerified ? "yes" : "no"} · measured through {p.measuredThroughPlayers} players
-                    </span> : null}
-                    {p && p.fit !== "unknown" ? <span className="block">Needs {p.requiredUnits} unit{p.requiredUnits === 1 ? "" : "s"} ({p.requiredSlots} slots of resource allowance)</span> : null}
-                  </td>
-                  <td>{!sourceTier ? <button type="button" className="text-xs text-red-500" onClick={() => setGames((x) => x.filter((_, j) => j !== i))}>Remove</button> : null}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <div>
-        <h3 className="font-semibold">Ready games available for {tierKey[0].toUpperCase() + tierKey.slice(1)}</h3>
-        <p className="mt-1 text-xs text-muted-foreground">Only published games with ready VPS files appear here. Base games and supported editions are selected separately.</p>
-        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {[...new Set(available.map((p) => p.gameSlug))].sort((a, b) =>
-            (available.find((p) => p.gameSlug === a)?.title || a).localeCompare(available.find((p) => p.gameSlug === b)?.title || b)
-          ).map((slug) => {
-            const rows = available.filter((p) => p.gameSlug === slug).sort((a, b) => Number(Boolean(a.editionSlug)) - Number(Boolean(b.editionSlug)));
-            return <div key={slug} className="rounded-lg border border-border px-2 py-1.5 text-sm">
-              <p className="font-medium">{rows[0]?.title || slug}</p>
-              {rows.map((profile) => <button key={profile.key} type="button" onClick={() => addProfile(profile.key)}
-                className={`flex w-full items-center gap-2 py-0.5 text-left hover:text-primary ${profile.editionSlug ? "pl-4 text-xs text-muted-foreground" : "text-sm"}`}>
-                <span className="text-primary">＋</span>{profile.editionName || "Base game"}
-              </button>)}
-            </div>;
-          })}
-        </div>
-      </div>
-      <button type="button" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" onClick={() => onSave({ ...tier, games: games.map((g) => isPendingDedicatedProfile(g.profileKey) ? { ...g, enabled: false, newServerCreationEnabled: false, existingServerStartEnabled: false } : g) })}>
-        Save games
-      </button>
-    </section>
-  );
 }
 
 function SubscriptionsTab({ tiers, subs, act,canManage }: { canManage:boolean; tiers: Record<HostingTierKey,{tier:Tier}>; subs: Sub[]; act: (w: () => Promise<unknown>, done: string) => void }) {

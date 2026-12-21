@@ -1,3 +1,4 @@
+import {readyRecipes} from "@/lib/gameHost/readiness";
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import { requireAdminSession } from "@/lib/requireAdmin";
@@ -36,8 +37,7 @@ export async function PUT(req: Request, context: { params: Promise<{ key: string
   let recipeSlug = profileRecipeSlug({ gameSlug, editionSlug });
   if (parsed.data.enabled) {
     const health = await fetchGameHostHealth();
-    const ready = new Set(Object.entries(health.configured ? health.health.gameStatus ?? {} : {})
-      .filter(([, state]) => state.ready).map(([slug]) => slug));
+    const ready = readyRecipes(health.configured?health.health:undefined);
     const choices = await loadRotationCatalog(current ? [current] : [], ready);
     const choice = choices.get(normalizedKey);
     if (!choice?.ready) {

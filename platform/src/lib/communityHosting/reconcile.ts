@@ -9,6 +9,7 @@ import CapacityReservation from "@/lib/models/CapacityReservation";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 import AutomatedEventConfig from "@/lib/models/AutomatedEventConfig";
 import { fetchGameHostHealth, fetchGameHostMetrics, listManagedHostRooms, requestManagedHostRoom, stopManagedHostRoom } from "@/lib/gameHost/client";
+import {inspectRecipe,readyRecipes} from "@/lib/gameHost/readiness";
 import { loadRotationCatalog } from "./loadRotationCatalog";
 import { canRetireEmptyServer, canScaleDownEmptyServer, paidScaleDownRank, placementDecision, runningReservationEnvelope, type ResourceEnvelope } from "./capacity";
 import { managedQueryKind, QUERY_BY_GAME, queryManagedOccupancy, expectedRegistryMod } from "./playerQuery";
@@ -222,36 +223,12 @@ async function acquireLease(now: Date): Promise<string | null> {
   }
 }
 
-async function syncReservations(now: Date, regionKey: string, profiles: Array<{ key: string; gameSlug: string; editionSlug?: string | null; envelope?: { cpuCores?: number; ramBytes?: number } }>) {
-  const expired = await CapacityReservation.find({ state: { $in: ["planned", "active"] }, protectedUntil: { $lt: now } }).select({ _id: 1, eventId: 1, communityServerId: 1 }).lean();
-  for (const reservation of expired) {
-    await CapacityReservation.updateOne({ _id: reservation._id }, { $set: { state: "released", decisionReason: "PROTECTION_ENDED" } });
-    if (reservation.communityServerId) {
-      await CommunityServer.updateOne({ _id: reservation.communityServerId, linkedEventId: reservation.eventId }, { $set: { linkedEventId: null, protectedUntil: null } });
-    }
-  }
-  const nightly = await AutomatedEventConfig.findOne({ key: "global" }).select({ nightly: 1 }).lean();
-  const warmupHours = nightly?.nightly?.warmupHours ?? 4;
-  const graceHours = nightly?.nightly?.graceHours ?? 1;
-  const events = await PlatformEvent.find({
-    generatedBy: "game_night_planner", startsAt: { $gte: now, $lt: new Date(now.getTime() + 8 * 86_400_000) },
-    status: { $ne: "cancelled" },
-  }).select({ _id: 1, gameSlug: 1, editionSlug: 1, startsAt: 1, endsAt: 1 }).lean();
-  const wanted = new Set<string>();
-  for (const event of events) {
-    const profile = profiles.find((p) => p.gameSlug === event.gameSlug && (p.editionSlug || null) === (event.editionSlug || null));
-    if (!profile) continue;
+export async function reserveEvent(event:{_id:unknown;startsAt:Date;endsAt?:Date|null},profile:{key:string;gameSlug:string;envelope?:{cpuCores?:number;ramBytes?:number}},regionKey:string,warmupHours:number,graceHours:number){
     const envelope = getEffectiveEnvelope(profile.envelope, profile.gameSlug);
     const sourceKey = `event:${event._id}`;
-    wanted.add(sourceKey);
+
     const existingReservation = await CapacityReservation.findOne({ sourceKey }).select({ profileKey: 1, communityServerId: 1, state: 1 }).lean();
     const profileChanged = existingReservation && existingReservation.profileKey !== profile.key;
-    if (profileChanged && existingReservation.communityServerId) {
-      await CommunityServer.updateOne(
-        { _id: existingReservation.communityServerId, linkedEventId: event._id },
-        { $set: { linkedEventId: null, protectedUntil: null } }
-      );
-    }
     const startsAt = new Date(event.startsAt);
     const endsAt = event.endsAt ? new Date(event.endsAt) : new Date(startsAt.getTime() + 2 * 3_600_000);
     await CapacityReservation.updateOne({ sourceKey }, reservationUpsertUpdate(
@@ -266,14 +243,52 @@ async function syncReservations(now: Date, regionKey: string, profiles: Array<{ 
         protectedUntil: new Date(endsAt.getTime() + graceHours * 3_600_000),
       },
     ), { upsert: true });
+    if(existingReservation?.communityServerId&&!profileChanged){
+      await CommunityServer.updateOne({_id:existingReservation.communityServerId,linkedEventId:event._id},{$set:{protectedUntil:new Date(endsAt.getTime()+graceHours*3600000)}});
+    }
+    if (profileChanged && existingReservation.communityServerId) {
+      await CommunityServer.updateOne(
+        { _id: existingReservation.communityServerId, linkedEventId: event._id },
+        { $set: { linkedEventId: null, protectedUntil: null } }
+      );
+    }
+}
+
+async function syncReservations(now: Date, regionKey: string, profiles: Array<{ key: string; gameSlug: string; editionSlug?: string | null; envelope?: { cpuCores?: number; ramBytes?: number } }>) {
+  const expired = await CapacityReservation.find({ state: { $in: ["planned", "active"] }, protectedUntil: { $lt: now } }).select({ _id: 1, eventId: 1, communityServerId: 1 }).lean();
+  for (const reservation of expired) {
+    await CapacityReservation.updateOne({ _id: reservation._id }, { $set: { state: "released", decisionReason: "PROTECTION_ENDED" } });
+    if (reservation.communityServerId) {
+      await CommunityServer.updateOne({ _id: reservation.communityServerId, linkedEventId: reservation.eventId }, { $set: { linkedEventId: null, protectedUntil: null } });
+    }
+  }
+  const nightly = await AutomatedEventConfig.findOne({ key: "global" }).select({ nightly: 1 }).lean();
+  const warmupHours = nightly?.nightly?.warmupHours ?? 4;
+  const graceHours = nightly?.nightly?.graceHours ?? 1;
+  const events = await PlatformEvent.find({
+    $or:[{hostingMode:"hosted"},{generatedBy:"game_night_planner",hostingMode:null}],
+    startsAt: { $gte: new Date(now.getTime()-86400000), $lt: new Date(now.getTime() + 8 * 86_400_000) },
+    status: { $nin: ["cancelled","completed","draft"] },
+  }).select({ _id: 1, gameSlug: 1, editionSlug: 1, startsAt: 1, endsAt: 1 }).lean();
+  const wanted = new Set<string>();
+  for (const event of events) {
+    if((event.endsAt?.getTime()??event.startsAt.getTime()+7200000)+graceHours*3600000<=now.getTime())continue;
+    const profile = profiles.find((p) => p.gameSlug === event.gameSlug && (p.editionSlug || null) === (event.editionSlug || null));
+    if (!profile) continue;
+    wanted.add("event:"+event._id);
+    await reserveEvent(event,profile,regionKey,warmupHours,graceHours);
   }
   const pending = await CapacityReservation.find({ state: { $in: ["planned", "active"] }, protectedUntil: { $gte: now } })
     .select({ sourceKey: 1, eventId: 1, communityServerId: 1, profileKey: 1 }).lean();
   for (const reservation of pending) {
     if (!wanted.has(reservation.sourceKey)) {
-      const event = await PlatformEvent.findById(reservation.eventId).select({ status: 1, gameSlug: 1, editionSlug: 1 }).lean();
+      const event = await PlatformEvent.findById(reservation.eventId).select({ status: 1, hostingMode:1, gameSlug: 1, editionSlug: 1 }).lean();
       const stillMatches = profiles.some((p) => p.key === reservation.profileKey && p.gameSlug === event?.gameSlug && (p.editionSlug || null) === (event?.editionSlug || null));
-      if (!event || event.status === "cancelled" || !stillMatches) {
+      if(event&&event.hostingMode!=="event"&&!["cancelled","draft","completed"].includes(event.status)&&!stillMatches){
+        await CapacityReservation.updateOne({_id:reservation._id},{$set:{decisionReason:"PROFILE_NOT_VERIFIED"}});
+        continue;
+      }
+      if (!event || event.hostingMode==="event" || ["cancelled","draft","completed"].includes(event.status)) {
         await CapacityReservation.updateOne({ _id: reservation._id }, { $set: { state: "released", decisionReason: !event || event.status === "cancelled" ? "EVENT_CANCELLED" : "PROFILE_CHANGED_OR_UNVERIFIED" } });
         if (reservation.communityServerId) {
           await CommunityServer.updateOne({ _id: reservation.communityServerId, linkedEventId: reservation.eventId }, { $set: { linkedEventId: null, protectedUntil: null } });
@@ -352,8 +367,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       CommunityServerProfile.find({ enabled: true }).lean(),
       fetchGameHostHealth(),
     ]);
-    const readySlugs = new Set(health.configured ? Object.entries(health.health.gameStatus || {})
-      .filter(([, status]) => status.ready).map(([slug]) => slug) : []);
+    const readySlugs = readyRecipes(health.configured?health.health:undefined);
     const eligible = await loadRotationCatalog(rawProfiles, readySlugs);
     const profiles = rawProfiles.flatMap(profile => {
       const choice = eligible.get(profile.key);
@@ -571,12 +585,24 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         }
       }
     }
-    const verified = profiles.filter((p) => p.enabled);
-    const due = reservations.find((r) => r.warmupAt <= now && (!r.communityServerId || !alreadyRunning.has(String(r.communityServerId))));
+    const verified = profiles.filter((p) => p.enabled&&p.verification!=="blocked");
+    const due = reservations.find((r) => verified.some(p=>p.key===r.profileKey)&&r.warmupAt <= now && (!r.communityServerId || !alreadyRunning.has(String(r.communityServerId))));
     const rotationCandidates = verified.filter(isAutomaticHostingCandidate)
       .sort((a, b) => rotationPriority(now, b, previous) - rotationPriority(now, a, previous) || a.key.localeCompare(b.key));
     const bound = due?.communityServerId ? active.find((s) => String(s._id) === String(due.communityServerId)) : null;
     if (due) {
+      const booking=await PlatformEvent.findById(due.eventId).select("status hostingMode gameSlug editionSlug maxParticipants").lean();
+      if(!booking||booking.hostingMode==="event"||["cancelled","completed","draft"].includes(booking.status)||due.profileKey!==booking.gameSlug+":"+(booking.editionSlug||"base")||!verified.some(p=>p.key===due.profileKey))return {action:"waiting",reason:"EVENT_CHANGED_OR_UNAVAILABLE"};
+      if (booking.hostingMode==="hosted") {
+        const recipe = profileByKey.get(due.profileKey)!.recipeSlug;
+        const evidence = inspectRecipe(health.configured ? health.health : undefined, recipe);
+        const limit = Math.min(recipePlayerLimit(recipe), config.maxPlayersPerServer ?? 16);
+        const reason = !evidence.verified ? "STARTUP_TEST_REQUIRED" : booking.maxParticipants && booking.maxParticipants > limit ? "EVENT_PLAYER_LIMIT" : null;
+        if (reason) {
+          await CapacityReservation.updateOne({_id:due._id},{$set:{decisionReason:reason}});
+          return {action:"waiting",reason};
+        }
+      }
       if (bound && !alreadyRunning.has(String(bound._id)) && (bound.recoveryAttempts >= 3 || (bound.nextRecoveryAt && new Date(bound.nextRecoveryAt) > now))) {
         await CapacityReservation.updateOne({ _id: due._id }, { $set: { decisionReason: "RUNTIME_RECOVERY_BACKOFF" } });
         if (bound.recoveryAttempts >= 3) {
@@ -590,7 +616,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       }
       // Limit to 1 community server per game.
       const dueGameSlug = profileByKey.get(due.profileKey)?.gameSlug;
-      if (dueGameSlug && active.some((s) => s.gameSlug === dueGameSlug && alreadyRunning.has(String(s._id)))) {
+      if (dueGameSlug && active.some((s) => s.gameSlug === dueGameSlug && s.profileKey!==due.profileKey && alreadyRunning.has(String(s._id)))) {
         await CapacityReservation.updateOne({ _id: due._id }, { $set: { decisionReason: "GAME_ALREADY_RUNNING" } });
         return { action: "waiting", reason: "GAME_ALREADY_RUNNING" };
       }
@@ -645,6 +671,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       const id = String(server._id);
       due.communityServerId = server._id;
       due.state = "active";
+      due.decisionReason = null;
       await due.save();
       server.linkedEventId = due.eventId;
       server.protectedUntil = due.protectedUntil;

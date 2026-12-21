@@ -18,10 +18,11 @@ export async function packageLineup(tier: HostingTier, live: boolean): Promise<P
   const largest = Math.max(0, ...tier.packages.filter(p => p.enabled !== false).map(p => p.slots));
   // A closed plan previews its hardware grouping. Do not withdraw games
   // currently included with Basic while the upgrade plans have no checkout.
-  if (!tier.salesEnabled && tier.key !== "basic") {
+  if (!tier.arenaRevision && !tier.salesEnabled && tier.key !== "basic") {
     tier={...tier,games:tier.games.filter(g=>planIncludes(tier.key,g.profileKey))};
   }
   if (!live) return publicGames(tier);
+  if (tier.arenaRevision && tier.salesEnabled && (!region || !largest)) return [];
   if (!region || !largest || !tier.salesEnabled) {
     const fallback=publicGames(tier);
     return fallback.map(game=>({...game,options:[

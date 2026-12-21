@@ -1,3 +1,4 @@
+import {DedicatedReadiness} from "@/components/admin/DedicatedReadiness";
 import { GameCheckin } from "@/components/GameCheckin";
 import { hasInternalCheckins } from "@/lib/gameCheckins";
 import type { Metadata } from "next";
@@ -42,6 +43,7 @@ export default async function AdminGameStatusPage({ params }: { params: Promise<
       {hasInternalCheckins(slug, report.catalogStatus) && report.systems.install.status === "live" && (
         <GameCheckin key={slug} slug={slug} internal />
       )}
+      <DedicatedReadiness slug={slug}/>
       <GameIntegrationStatus report={report} />
       {runs.length > 0 && (
         <section className="space-y-3">

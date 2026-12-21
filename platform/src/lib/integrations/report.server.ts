@@ -5,6 +5,8 @@ import { toGame } from "@/lib/catalog";
 import { normalizeStatus } from "@/lib/catalogStatus";
 import { listAllEditions, listAllEditionsForGame } from "@/lib/editions";
 import { modCountsByGame } from "@/lib/mods";
+import { loadServerInventory } from "@/lib/gameHost/catalogSnapshot";
+import { isDoneStatus } from "./types";
 import type { Edition } from "@/lib/editionTypes";
 import { computeGameIntegrations } from "./status";
 import { codeRegistries } from "./registries";
@@ -13,21 +15,30 @@ import { parseCatalogIntegrations } from "./catalogConfig";
 import { refreshCatalogIntegrations } from "./overlayLoader";
 
 /** Heavy fields the report never reads. */
-const SKIP = "-reviews -evidence -sourceMaterial -installSteps -firstPlaySteps -multiplayerGamingSteps";
+const SKIP =
+  "-reviews -evidence -sourceMaterial -installSteps -firstPlaySteps -multiplayerGamingSteps";
 
 /**
  * Integration reports for every catalog game (or one), computed from the
  * stored records. Read-only: nothing here writes.
  */
-export async function loadIntegrationReports(opts: { slug?: string } = {}): Promise<GameIntegrationReport[]> {
+export async function loadIntegrationReports(
+  opts: { slug?: string } = {},
+): Promise<GameIntegrationReport[]> {
   await dbConnect();
   // The registry lookups read the catalog overlay; make sure it is current.
   await refreshCatalogIntegrations();
-  const [docs, editions, modCounts, coverage] = await Promise.all([
-    CatalogGame.find(opts.slug ? { slug: opts.slug } : {}).select(SKIP).sort({ title: 1 }).lean(),
+  const [docs, editions, modCounts, inventory, coverage] = await Promise.all([
+    CatalogGame.find(opts.slug ? { slug: opts.slug } : {})
+      .select(SKIP)
+      .sort({ title: 1 })
+      .lean(),
     opts.slug ? listAllEditionsForGame(opts.slug) : listAllEditions(true),
     modCountsByGame({ includeUnpublished: true }),
-    activatableControlProfileCoverage().catch(() => ({}) as Record<string, never>),
+    process.env.ARENA_STATUS_LEGACY === "1" ? null : loadServerInventory(),
+    activatableControlProfileCoverage().catch(
+      () => ({}) as Record<string, never>,
+    ),
   ]);
   const editionsByGame = new Map<string, Edition[]>();
   for (const edition of editions) {
@@ -39,17 +50,50 @@ export async function loadIntegrationReports(opts: { slug?: string } = {}): Prom
     const lean = doc as Record<string, unknown>;
     const game = {
       ...toGame(lean),
-      status: normalizeStatus(lean as { status?: unknown; published?: unknown }),
+      status: normalizeStatus(
+        lean as { status?: unknown; published?: unknown },
+      ),
       integrations: parseCatalogIntegrations(lean.integrations),
     };
-    return computeGameIntegrations(
-      { game, controlProfiles: coverage[game.slug], editions: editionsByGame.get(game.slug) ?? [], modCount: modCounts.get(game.slug) ?? 0 },
-      codeRegistries
+    const report = computeGameIntegrations(
+      {
+        game,
+        controlProfiles: coverage[game.slug],
+        editions: editionsByGame.get(game.slug) ?? [],
+        modCount: modCounts.get(game.slug) ?? 0,
+      },
+      codeRegistries,
     );
+    const options = inventory?.rows.filter((r) => r.slug === game.slug) ?? [];
+    if (
+      process.env.ARENA_STATUS_LEGACY !== "1" &&
+      (options.length || report.systems.dedicatedServer.status === "live")
+    ) {
+      const ok =
+        options.length > 0 && options.every((r) => r.ready && r.verified);
+      report.systems.dedicatedServer = {
+        status: ok
+          ? "live"
+          : options.some((r) => !r.ready)
+            ? "blocked"
+            : "todo",
+        detail:
+          options
+            .map((r) => r.name + " · " + r.reason + " · " + r.testLabel)
+            .join(" / ") || "No matching server inventory. Review the recipe.",
+        source: "VPS installation and startup checks",
+      };
+      report.done = Object.values(report.systems).filter((s) =>
+        isDoneStatus(s.status),
+      ).length;
+    }
+    return report;
   });
 }
 
-export async function loadIntegrationReport(slug: string): Promise<GameIntegrationReport | null> {
+export async function loadIntegrationReport(
+  slug: string,
+): Promise<GameIntegrationReport | null> {
   const [report] = await loadIntegrationReports({ slug });
   return report ?? null;
 }
