@@ -4,6 +4,7 @@ import dbConnect from "@/lib/db";
 import { billingLive, billingTest } from "./availability";
 import { plans } from "./registry";
 
+export class PriceSyncError extends Error {}
 type Period = "month" | "year";
 const rows = plans.flatMap((p) =>
   (["month", "year"] as const).map((period) => ({
@@ -122,7 +123,7 @@ export async function syncSoftwarePrices() {
       product.metadata.playbound_product !== "playbound_machine_license" ||
       product.metadata.machines !== String(machines)
     )
-      throw Error("Unexpected Stripe product");
+      throw new PriceSyncError("Unexpected Stripe product");
     const prices: string[] = [];
     for (const row of rows.filter((r) => r.machines === machines)) {
       const lookup = productId + "_" + row.period + "_" + row.cents;
@@ -130,7 +131,7 @@ export async function syncSoftwarePrices() {
         lookup_keys: [lookup],
         limit: 2,
       });
-      if (existing.data.length > 1) throw Error("Duplicate Stripe price");
+      if (existing.data.length > 1) throw new PriceSyncError("Duplicate Stripe price");
       let price = existing.data[0];
       if (!price) {
         price = await api.prices.create(
@@ -150,13 +151,13 @@ export async function syncSoftwarePrices() {
         price.lookup_key !== lookup ||
         !verifiedPrice(price, machines, row.period)
       )
-        throw Error("Unexpected Stripe price");
+        throw new PriceSyncError("Unexpected Stripe price");
       ids[row.key] = price.id;
       prices.push(price.id);
     }
     products.push({ product: productId, prices });
   }
-  if (!valid({ ids })) throw Error("Incomplete Stripe price list");
+  if (!valid({ ids })) throw new PriceSyncError("Incomplete Stripe price list");
   const settings: Stripe.BillingPortal.ConfigurationCreateParams = {
     metadata: { playbound_product: "playbound_machine_license" },
     business_profile: { headline: "Manage your PlayBound machine license" },
@@ -180,7 +181,7 @@ export async function syncSoftwarePrices() {
       saved.livemode !== billingLive() ||
       saved.metadata?.playbound_product !== "playbound_machine_license"
     )
-      throw Error("Portal ownership mismatch");
+      throw new PriceSyncError("Portal ownership mismatch");
   }
   const portal = current?.portal
     ? await api.billingPortal.configurations.update(current.portal, settings)
@@ -193,7 +194,7 @@ export async function syncSoftwarePrices() {
     portal.is_default ||
     portal.metadata?.playbound_product !== "playbound_machine_license"
   )
-    throw Error("Unexpected Stripe portal");
+    throw new PriceSyncError(portal.is_default ? "Stripe returned a default portal" : "Unexpected Stripe portal");
   await catalogs().updateOne(
     { _id },
     { $set: { ids, portal: portal.id } },

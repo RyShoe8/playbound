@@ -12,6 +12,7 @@ import {
 import { canWriteAdmin } from "@/lib/adminAccess";
 import dbConnect from "@/lib/db";
 import {
+  PriceSyncError,
   canSyncSoftwarePrices,
   syncSoftwarePrices,
 } from "@/lib/selfHosted/stripePrices";
@@ -149,13 +150,15 @@ export async function POST(req: Request) {
     try {
       return Response.json(await syncSoftwarePrices());
     } catch (error) {
-      console.error(
-        "[forge-prices] Sync failed",
-        error instanceof Error ? error.name : "unknown",
-      );
+      const reason = error instanceof PriceSyncError ? error.message : null;
+      const details = error as { type?: string; code?: string; param?: string; statusCode?: number; requestId?: string };
+      console.error("[forge-prices] Sync failed", reason ?? {
+        type: details?.type, code: details?.code, param: details?.param,
+        status: details?.statusCode, request: details?.requestId,
+      });
       return Response.json(
         {
-          error:
+          error: reason ??
             "Stripe could not verify the complete price list. Check the products and portal permissions, then retry.",
         },
         { status: 502 },
