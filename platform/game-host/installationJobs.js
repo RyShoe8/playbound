@@ -186,7 +186,7 @@ export function createInstallationCoordinator({ prepare = prepareMasters, stateD
         } catch (error) {
           if (store.read(job.id).status !== "waiting") continue;
           const reason = String(error?.message || "");
-          const detail = /^(Private server master signing failed: [0-9]{3}|Insufficient disk to restore this server installation|Private master unavailable|Private master download failed)$/.test(reason)
+          const detail = /^(Private server master signing failed: [0-9]{3}|Insufficient disk to restore this server installation|Private master unavailable|Private master download failed|Private master download was interrupted)$/.test(reason)
             ? reason : "Check archive availability and file integrity";
           store.write({ ...job, status: "failed", message: "Private installation restore failed. " + detail + ". The active build was preserved." });
           continue;
