@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { managedRecipes, managedConfig } from "./managedRooms.js";
+import { managedTestOptions, managedRecipes, managedConfig } from "./managedRooms.js";
 import { CUSTOMER_IDENTITY_PORTS } from "./customerIdentityProfiles.js";
 
 for (const [slug,recipe] of Object.entries(managedRecipes("/opt/playbound-host/games"))) {
@@ -29,3 +29,18 @@ for (const [slug,recipe] of Object.entries(managedRecipes("/opt/playbound-host/g
     assert.throws(()=>managedConfig(slug,first,ctx,recipe.binaries[0],["-exec"]));
   });
 }
+
+test("private tests use disposable room identities with the expected edition",()=>{
+  const id="a".repeat(24);
+  assert.deepEqual(managedTestOptions("openra",id),{});
+  assert.throws(()=>managedTestOptions("ddnet","pb-admin-test"));
+  const recipe=managedRecipes("/opt/playbound-host/games").ddnet;
+  const options=managedTestOptions("ddnet",id);
+  assert.equal(options.editionSlug,"ddnet");
+  assert.equal(options.partyId,null);
+  const ctx={...options,partyId:options.communityServerId,managed:true,testSpawn:true};
+  assert.deepEqual(recipe.args(recipe.portStart,ctx),[]);
+  assert.throws(()=>recipe.args(recipe.portStart,{...ctx,customerOwned:false}));
+  assert.throws(()=>recipe.args(recipe.portStart,{...ctx,identityProfile:null}));
+  assert.equal(managedTestOptions("openrct2",id,()=>Buffer.from("example")).startingPark,"sv6.ZXhhbXBsZQ==");
+});

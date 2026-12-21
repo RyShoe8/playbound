@@ -20,6 +20,7 @@ import net from "node:net";
 import dgram from "node:dgram";
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
+import {managedTestOptions} from "./managedRooms.js";
 import path from "node:path";
 import { worldRooms, worldMemoryError } from "./worldRooms.js";
 import fs from "node:fs";
@@ -1460,15 +1461,23 @@ async function testGameLifecycle(gameSlug) {
     return { ok: false, error, durationMs: Date.now() - started };
   }
 
+  const audit = managedTestOptions(gameSlug, crypto.randomBytes(12).toString("hex"),
+    () => fs.readFileSync(path.join(GAMES_ROOT, "openrct2", "park.sv6")));
+  if (audit.communityServerId && byManaged.has(audit.communityServerId)) throw Error("Test identity collision");
   const result = await startRoom({
     gameSlug,
     partyId,
+    ...audit,
     name: `PlayBound test ${gameSlug}`.slice(0, 40),
     testSpawn: true,
   });
   const durationMs = Date.now() - started;
 
   if (result.error) {
+    // A blocked attempt did not test the executable. Preserve the last actual test.
+    if (/maintenance|at capacity|insufficient available memory/i.test(result.error)) {
+      return {ok:false, skipped:true, error:result.error, durationMs};
+    }
     recordSpawnTest(gameSlug, { ok: false, error: result.error, durationMs });
     return { ok: false, error: result.error, durationMs };
   }

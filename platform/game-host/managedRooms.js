@@ -27,9 +27,21 @@ const profiles = {
 };
 export const managedGames = Object.freeze(Object.keys(profiles));
 
+// The agent supplies the audit identity. No caller-selected room or save can be reused.
+export function managedTestOptions(slug, id, park) {
+  const spec = profiles[slug];
+  if (!managedGames.includes(slug) || slug === "sonic-robo-blast-2-kart") return {};
+  if (!/^[a-f0-9]{24}$/.test(id)) throw Error("Invalid test identity");
+  return {
+    communityServerId: id, partyId: null, customerOwned: true,
+    identityProfile: slug+"-unix-v1", editionSlug: spec.edition || null,
+    ...(slug === "openrct2" ? {startingPark: "sv6."+park().toString("base64")} : {}),
+  };
+}
+
 function check(slug, port, ctx) {
   const spec = profiles[slug];
-  if (!ctx.customerOwned || !ctx.managed || ctx.identityProfile !== slug+"-unix-v1" || ctx.testSpawn ||
+  if (!ctx.customerOwned || !ctx.managed || ctx.identityProfile !== slug+"-unix-v1" || (ctx.testSpawn && !/^[a-f0-9]{24}$/.test(ctx.partyId || "")) ||
       ctx.mod || (spec.edition ? ctx.editionSlug!==spec.edition : ctx.editionSlug && !["base","official"].includes(ctx.editionSlug)) ||
       !Number.isInteger(port) || port<spec.port || port>spec.end || (port-spec.port)%spec.stride)
     throw Error("Isolated managed room required");
