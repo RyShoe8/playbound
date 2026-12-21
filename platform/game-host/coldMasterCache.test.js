@@ -53,3 +53,23 @@ test("a restore writes streamed chunks in order before publishing the file", asy
   await restoreMasterFile(file, record, "test", fetcher(chunks));
   assert.deepEqual(fs.readFileSync(file), bytes);
 });
+
+import { statRevision, verifiedRevision, saveRevision } from "./coldMasterCache.js";
+test("verified cold storage preserves the exact tested build through a restore", t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),"pb-revision-"));
+  t.after(() => fs.rmSync(dir, {recursive:true,force:true}));
+  const record = {slug:"sample", sha256:"a".repeat(64), build:"one"};
+  const stat = {ino:1,size:200,mtimeMs:400,ctimeMs:500};
+  const original = statRevision(stat);
+  assert.equal(verifiedRevision(record, null, dir), null);
+  saveRevision(record, original, null, dir);
+  assert.equal(verifiedRevision(record, null, dir), original);
+  assert.equal(verifiedRevision({...record,sha256:"b".repeat(64)}, null, dir), null);
+  assert.equal(verifiedRevision({...record,build:"two"}, null, dir), null);
+  const restored = {...stat,ino:3};
+  saveRevision(record, original, restored, dir);
+  assert.equal(verifiedRevision(record, restored, dir), original);
+  assert.equal(verifiedRevision(record, null, dir), null);
+  assert.equal(verifiedRevision(record, {...restored,ctimeMs:600}, dir), null);
+  assert.equal(verifiedRevision(record, {...restored,ino:4}, dir), null);
+});

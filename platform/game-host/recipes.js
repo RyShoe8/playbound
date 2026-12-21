@@ -10,7 +10,7 @@ import { provisionableMaster } from "./provisionPrivateMaster.js";
  *   stdin — optional string written after spawn (Mindustry)
  */
 
-import { coldMaster, coldLayout } from "./coldMasterCache.js";
+import { coldMaster, coldLayout, masterReceipt, statRevision, verifiedRevision } from "./coldMasterCache.js";
 import { createDedicatedRecipes } from "./dedicatedRecipes.js";
 import { managedRecipes } from "./managedRooms.js";
 import { tournamentRecipe } from "./ut99.js";
@@ -2188,7 +2188,13 @@ export function listInstalled() {
 }
 
 /** Binary presence plus verified-ready state (ET needs pak0 in etmain). */
-export function installationRevision(binary) {
+export function installationRevision(binary, slug) {
+  const record = slug && masterReceipt(slug);
+  if (record && !binary && coldMaster(GAMES_ROOT, slug)) return verifiedRevision(record, null);
+  if (record && binary === path.join(GAMES_ROOT, record.slug, record.relative)) {
+    const stat = fs.statSync(binary, {throwIfNoEntry:false});
+    return stat ? verifiedRevision(record, stat) ?? statRevision(stat) : null;
+  }
   if (!binary) return null;
   try { const s=fs.statSync(binary); return [s.ino,s.size,Math.trunc(s.mtimeMs)].join("-"); }
   catch { return null; }
@@ -2235,7 +2241,7 @@ export function listGameHostStatus() {
         .every((file) => fs.statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile());
     }
     const archived = Boolean(coldLayout(GAMES_ROOT,slug)) || !hasBinary && Boolean(coldMaster(GAMES_ROOT,slug) || (!fs.existsSync(path.join(GAMES_ROOT,slug)) && provisionableMaster(slug)));
-    out[slug] = { installed: hasBinary, revision: installationRevision(binary), ready: ready || archived, ...(archived ? { storage: "rogly" } : {}) };
+    out[slug] = { installed: hasBinary, revision: installationRevision(binary, slug), ready: ready || archived, ...(archived ? { storage: "rogly" } : {}) };
   }
   return out;
 }

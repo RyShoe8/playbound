@@ -1502,7 +1502,7 @@ async function testGameLifecycle(gameSlug) {
     return failure;
   }
 
-  recordSpawnTest(gameSlug, { ok: true, durationMs, port, resources, revision: installationRevision(resolveRecipe(gameSlug).binary), version: getCachedGameVersions().versions?.[gameSlug] });
+  recordSpawnTest(gameSlug, { ok: true, durationMs, port, resources, revision: installationRevision(resolveRecipe(gameSlug).binary, gameSlug), version: getCachedGameVersions().versions?.[gameSlug] });
   return { ok: true, durationMs, port, resources };
 }
 

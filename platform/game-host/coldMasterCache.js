@@ -31,12 +31,37 @@ export async function releaseLayout(root,slug,build) {
   return Number(result.stdout.trim()||0);
 }
 const coldState="/var/lib/playbound-master-receipts/cold-components";
-export function rememberEviction(record) {
+// Only a checksum-verified eviction or restore can carry a tested revision
+// across changes in inode. A replacement binary falls back to its own identity.
+export function statRevision(s) {
+  return [s.ino, s.size, Math.trunc(s.mtimeMs)].join("-");
+}
+export function verifiedRevision(record, stat, dir = coldState) {
+  try {
+    const saved = JSON.parse(fs.readFileSync(path.join(dir, record.slug + ".revision"), "utf8"));
+    if (saved.sha256 !== record.sha256 || saved.build !== record.build ||
+        !/^\d+-\d+-\d+$/.test(saved.original)) return null;
+    if (stat ? saved.current !== statRevision(stat) || saved.ctime !== stat.ctimeMs
+             : saved.current !== null) return null;
+    return saved.original;
+  } catch { return null; }
+}
+export function saveRevision(record, original, stat, dir = coldState) {
+  const marker = path.join(dir, record.slug + ".revision");
+  const tmp = marker + "." + randomUUID();
+  fs.writeFileSync(tmp, JSON.stringify({
+    sha256: record.sha256, build: record.build, original,
+    current: stat ? statRevision(stat) : null, ctime: stat?.ctimeMs,
+  }), {mode: 0o600, flag: "wx"});
+  fs.renameSync(tmp, marker);
+}
+export function rememberEviction(record, stat) {
   fs.mkdirSync(coldState,{recursive:true,mode:0o700});
   const marker=path.join(coldState,record.slug);
   const temp=marker+"."+randomUUID();
   fs.writeFileSync(temp,record.sha256,{mode:0o600,flag:"wx"});
   fs.renameSync(temp,marker);
+  if (stat) saveRevision(record, verifiedRevision(record, stat) ?? statRevision(stat), null);
 }
 export function masterReceipt(slug) {
   const game=installationKey(slug);
@@ -85,6 +110,8 @@ async function restoreInstallation(root, key) {
   if (!record) return restoredDepot || Boolean(layout);
   const file = path.join(root, record.slug, record.relative);
   const restored = await restoreMasterFile(file, record, process.env.GAME_HOST_SECRET);
+  const original = verifiedRevision(record, null);
+  if (original && restored) saveRevision(record, original, fs.statSync(file));
   await fs.promises.rm(path.join(coldState, record.slug), { force: true });
   return restored;
 }

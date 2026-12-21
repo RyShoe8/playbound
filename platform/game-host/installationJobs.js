@@ -111,7 +111,7 @@ export function createInstallationCoordinator({ prepare = prepareMasters, stateD
       const after=fs.lstatSync(file);
       if(after.ino!==before.ino || after.ctimeMs!==before.ctimeMs || hash.digest("hex")!==receipt.sha256)
         throw Error("Installed file differs from verified master");
-      rememberEviction(receipt);
+      rememberEviction(receipt, after);
       fs.unlinkSync(file);
     } finally { cooling.delete(key); }
   }
