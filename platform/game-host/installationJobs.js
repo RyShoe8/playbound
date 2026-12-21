@@ -54,7 +54,10 @@ export async function scanInstallation(key, gamesRoot = "/opt/playbound-host/gam
 // Only the trusted coordinator holds the archive credential. Restore both
 // sides before forking the isolated worker; never pass that secret to SteamCMD.
 async function prepareMasters(root, job) {
-  await restoreMaster(root, job.key);
+  // Two unpacked copies of these games do not fit on the disk, so make room for
+  // the recovery copy by returning the current build's large files to the archive.
+  if (job.rollbackId && INSTALLATION_TARGETS[job.key]?.archivedRollback) await releaseSteamAssets(root, job.key);
+  else await restoreMaster(root, job.key);
   if (job.rollbackId) {
     if (!UUID.test(job.rollbackId) || !Object.hasOwn(INSTALLATION_TARGETS, job.key))
       throw Error("Invalid rollback identity");
