@@ -131,7 +131,8 @@ export async function syncSoftwarePrices() {
         lookup_keys: [lookup],
         limit: 2,
       });
-      if (existing.data.length > 1) throw new PriceSyncError("Duplicate Stripe price");
+      if (existing.data.length > 1)
+        throw new PriceSyncError("Duplicate Stripe price");
       let price = existing.data[0];
       if (!price) {
         price = await api.prices.create(
@@ -183,18 +184,55 @@ export async function syncSoftwarePrices() {
     )
       throw new PriceSyncError("Portal ownership mismatch");
   }
-  const portal = current?.portal
+  let portal = current?.portal
     ? await api.billingPortal.configurations.update(current.portal, settings)
     : await api.billingPortal.configurations.create(settings, {
         idempotencyKey: "pb-portal-" + _id,
       });
+  // Stripe may designate the first configuration in an account as default.
+  // Only neutralize our own newly created configuration. An idempotent retry
+  // can replay the initial response even after the default was cleaned up.
+  if (
+    !current?.portal &&
+    portal.is_default &&
+    portal.active &&
+    portal.livemode === billingLive() &&
+    portal.metadata?.playbound_product === "playbound_machine_license"
+  ) {
+    const first = await api.billingPortal.configurations.retrieve(portal.id);
+    if (
+      first.is_default &&
+      first.livemode === billingLive() &&
+      first.metadata?.playbound_product === "playbound_machine_license" &&
+      first.business_profile.headline === settings.business_profile?.headline
+    ) {
+      const neutral = await api.billingPortal.configurations.update(first.id, {
+        metadata: { playbound_product: "" },
+        business_profile: { headline: "" },
+        features: {
+          subscription_update: { enabled: false, products: "" },
+          invoice_history: { enabled: true },
+          payment_method_update: { enabled: true },
+        },
+      });
+      if (neutral.features.subscription_update.enabled)
+        throw new PriceSyncError("Default portal still allows plan changes");
+    }
+    portal = await api.billingPortal.configurations.create(settings, {
+      idempotencyKey: "pb-separate-portal-" + _id,
+    });
+  }
   if (
     !portal.active ||
     portal.livemode !== billingLive() ||
     portal.is_default ||
     portal.metadata?.playbound_product !== "playbound_machine_license"
   )
-    throw new PriceSyncError(portal.is_default ? "Stripe returned a default portal" : "Unexpected Stripe portal");
+    throw new PriceSyncError(
+      portal.is_default
+        ? "Stripe returned a default portal"
+        : "Unexpected Stripe portal",
+    );
   await catalogs().updateOne(
     { _id },
     { $set: { ids, portal: portal.id } },

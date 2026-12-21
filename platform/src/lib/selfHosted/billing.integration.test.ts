@@ -316,11 +316,23 @@ it("syncs a separate Forge catalog, retries incomplete syncs and keeps sales clo
     metadata: { playbound_product: "playbound_machine_license" },
   };
   const config = api.billingPortal.configurations;
+  const first = {
+    ...portal,
+    id: "bpc_first",
+    is_default: true,
+    business_profile: { headline: "Manage your PlayBound machine license" },
+  };
   config.create
     .mockRejectedValueOnce(Error("network"))
+    .mockResolvedValueOnce(first)
     .mockResolvedValue(portal);
-  config.retrieve.mockResolvedValue(portal);
-  config.update.mockResolvedValue(portal);
+  config.retrieve.mockResolvedValueOnce(first).mockResolvedValue(portal);
+  config.update
+    .mockResolvedValueOnce({
+      ...first,
+      features: { subscription_update: { enabled: false } },
+    })
+    .mockResolvedValue(portal);
   try {
     await expect(syncSoftwarePrices()).rejects.toThrow("network");
     expect(await softwareCatalog()).toBeNull();
@@ -332,7 +344,19 @@ it("syncs a separate Forge catalog, retries incomplete syncs and keeps sales clo
     await expect(checkout()).rejects.toThrow();
     config.retrieve.mockResolvedValueOnce({ ...portal, is_default: true });
     await expect(syncSoftwarePrices()).rejects.toThrow("ownership");
-    expect(config.update).toHaveBeenCalledTimes(1);
+    expect(config.update).toHaveBeenCalledTimes(2);
+    expect(config.update).toHaveBeenNthCalledWith(
+      1,
+      first.id,
+      expect.objectContaining({
+        features: expect.objectContaining({
+          subscription_update: { enabled: false, products: "" },
+        }),
+      }),
+    );
+    expect(config.create.mock.calls[2][1].idempotencyKey).not.toBe(
+      config.create.mock.calls[1][1].idempotencyKey,
+    );
     expect(await softwareCatalog()).toMatchObject({ portal: "bpc_test" });
     vi.stubEnv("SELF_HOSTED_SALES", "1");
     api.prices.retrieve.mockResolvedValue(
