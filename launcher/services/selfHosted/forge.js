@@ -5,7 +5,7 @@ const { promisify } = require("node:util");
 const run = promisify(require("node:child_process").execFile);
 const { verify, ensurePackage, ensureSpace } = require("./nativePackage");
 
-// Deliberately empty until a signed release is approved. Pin values in the
+// Pin the approved Windows service in the
 // shipped launcher. IPC, API responses and user settings cannot set these.
 const release = require("./forgeRelease.json");
 function valid(r) {

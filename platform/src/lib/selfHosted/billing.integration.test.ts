@@ -13,9 +13,13 @@ import {
   poll,
   enqueue,
   readJob,
+  complete,
+  disconnect,
+  partyServer,
   LicensePaused,
 } from "./registry";
 import {
+  machineAccess,
   softwarePortal,
   refreshSoftware,
   softwareCheckout,
@@ -26,10 +30,16 @@ import {
   abandonCheckout,
 } from "./billing";
 
+import { syncSoftwarePrices, softwareCatalog } from "./stripePrices";
+
 const api = vi.hoisted(() => ({
-  billingPortal: { sessions: { create: vi.fn() } },
+  billingPortal: {
+    sessions: { create: vi.fn() },
+    configurations: { create: vi.fn(), retrieve: vi.fn(), update: vi.fn() },
+  },
+  products: { retrieve: vi.fn(), create: vi.fn() },
   invoicePayments: { list: vi.fn() },
-  prices: { retrieve: vi.fn() },
+  prices: { retrieve: vi.fn(), list: vi.fn(), create: vi.fn() },
   checkout: {
     sessions: { create: vi.fn(), retrieve: vi.fn(), expire: vi.fn() },
   },
@@ -40,6 +50,7 @@ vi.mock("stripe", () => ({
     billingPortal = api.billingPortal;
     invoicePayments = api.invoicePayments;
     prices = api.prices;
+    products = api.products;
     checkout = api.checkout;
     subscriptions = api.subscriptions;
   },
@@ -59,9 +70,11 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.resetAllMocks();
 });
-function setup() {
+function setup(machines = 1, period: "month" | "year" = "year", amount = 3500) {
   vi.stubEnv("VERCEL_ENV", "preview");
   vi.stubEnv("SELF_HOSTED_PRIVATE_TEST", "1");
+  vi.stubEnv("SELF_HOSTED_FORGE", "1");
+  vi.stubEnv("SELF_HOSTED_LIGHTSAIL", "0");
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_mock");
   vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_mock");
   vi.stubEnv("SELF_HOSTED_BILLING", "sandbox");
@@ -85,12 +98,16 @@ function setup() {
     url: "https://checkout.stripe.com/c/pay/foo",
   };
   const price = {
-    id: "price_1year",
-    unit_amount: 3500,
+    id: "price_" + machines + period,
+    unit_amount: amount,
     currency: "usd",
     livemode: false,
     active: true,
-    recurring: { interval: "year", interval_count: 1, usage_type: "licensed" },
+    recurring: {
+      interval: period as string,
+      interval_count: 1,
+      usage_type: "licensed",
+    },
   };
   const sub = {
     id: "sub_" + owner,
@@ -99,7 +116,7 @@ function setup() {
     status: "active",
     livemode: false,
     cancel_at_period_end: false,
-    latest_invoice: { id: "in_1", status: "paid", amount_paid: 3500 },
+    latest_invoice: { id: "in_1", status: "paid", amount_paid: amount },
     items: {
       data: [
         {
@@ -128,7 +145,7 @@ function setup() {
   api.subscriptions.update.mockImplementation(async (_, input) =>
     Object.assign(sub, input),
   );
-  const checkout = () => softwareCheckout(owner, 1, "year", origin);
+  const checkout = () => softwareCheckout(owner, machines, period, origin);
   const send = (type = "customer.subscription.updated", obj: unknown = sub) =>
     processSoftwareEvent({
       type,
@@ -137,17 +154,212 @@ function setup() {
     } as Stripe.Event);
   return { owner, sub, checkout, send, session, price };
 }
-it("keeps test checkout closed with live keys, a missing price, or production", () => {
+it.each([
+  [1, "month", 499],
+  [1, "year", 3500],
+  [3, "month", 999],
+  [3, "year", 7000],
+  [10, "month", 2499],
+  [10, "year", 17500],
+] as const)(
+  "Forge activates %i machines per %s for %i cents",
+  async (machines, period, amount) => {
+    const { owner, checkout, send, sub, session, price } = setup(
+      machines,
+      period,
+      amount,
+    );
+    await checkout();
+    expect(api.checkout.sessions.create.mock.calls[0][0].line_items).toEqual([
+      { price: price.id, quantity: 1 },
+    ]);
+    await expect(issue(owner)).rejects.toThrow();
+    await send("checkout.session.completed", {
+      ...session,
+      subscription: sub.id,
+    });
+    expect(await billingSummary(owner)).toMatchObject({
+      state: "active",
+      machines,
+    });
+    for (let i = 0; i < machines; i++) {
+      await enroll(
+        await issue(owner),
+        (i + 1).toString(16).repeat(64),
+        "Forge " + i,
+      );
+    }
+    await expect(issue(owner)).rejects.toThrow();
+  },
+);
+
+it("takes a Forge subscription through pairing, a party, stop and revocation", async () => {
+  const { owner, checkout, send, session, sub } = setup();
+  await checkout();
+  await send("checkout.session.completed", {
+    ...session,
+    subscription: sub.id,
+  });
+  const agent = "c".repeat(64);
+  const id = await enroll(await issue(owner), agent, "Test PC");
+  const check = () =>
+    poll(
+      id,
+      agent,
+      new Date(),
+      {
+        games: ["openarena"],
+        rooms: 1,
+        system: "windows",
+        basePort: 27969,
+        free: 1024,
+      },
+      "203.0.113.8",
+    );
+  await check();
+  const run = async (action: "start" | "stop") => {
+    const { key } = await enqueue(owner, id, {
+      game: "openarena",
+      room: 1,
+      action,
+    });
+    const job = await check();
+    expect(job?.key).toBe(key);
+    await complete(id, key, job!.lease!, true, new Date(), {
+      online: action === "start",
+      port: 27969,
+      map: action === "start" ? "oa_dm1" : null,
+      players: 0,
+      bots: 0,
+      free: 1024,
+      limit: 8,
+    });
+    expect((await readJob(owner, id, key)).state).toBe("done");
+    return key;
+  };
+  const started = await run("start");
+  expect(await partyServer(owner, "openarena", started)).toMatchObject({
+    server: { host: "203.0.113.8", port: 27969 },
+    limit: 8,
+  });
+  expect(await partyServer(randomUUID(), "openarena", started)).toBeNull();
+  await run("stop");
+  expect(await partyServer(owner, "openarena", started)).toBeNull();
+  await disconnect(owner, id);
+  await expect(check()).rejects.toThrow();
+  await expect(issue(owner)).resolves.toMatch(/^[0-9a-f]{64}$/);
+});
+
+it("keeps private access scoped to granted accounts and separate from checkout", async () => {
+  const { owner } = setup();
+  vi.stubEnv("SELF_HOSTED_SALES", "0");
+  expect(await machineAccess(owner)).toEqual({
+    machinePilot: false,
+    softwareBilling: false,
+  });
+  await grant(owner, 1, "test-admin");
+  expect(await machineAccess(owner)).toEqual({
+    machinePilot: true,
+    softwareBilling: false,
+  });
+  expect(await machineAccess(randomUUID())).toEqual({
+    machinePilot: false,
+    softwareBilling: false,
+  });
+});
+
+it("syncs a separate Forge catalog, retries incomplete syncs and keeps sales closed", async () => {
+  const { owner, checkout } = setup();
+  for (const p of plans)
+    for (const period of ["MONTH", "YEAR"])
+      vi.stubEnv(
+        "STRIPE_SOFTWARE_" + p.machines + "_" + period + "_PRICE_ID",
+        "",
+      );
+  await expect(syncSoftwarePrices()).rejects.toThrow();
+  expect(api.products.retrieve).not.toHaveBeenCalled();
+  vi.stubEnv("SELF_HOSTED_SALES", "0");
+  const products = new Map();
+  const prices = new Map();
+  api.products.retrieve.mockImplementation(async (id) => {
+    if (!products.has(id)) throw { code: "resource_missing", statusCode: 404 };
+    return products.get(id);
+  });
+  api.products.create.mockImplementation(async (data) => {
+    const product = { ...data, active: true, livemode: false };
+    products.set(data.id, product);
+    return product;
+  });
+  api.prices.list.mockImplementation(async ({ lookup_keys: [key] }) => ({
+    data: prices.has(key) ? [prices.get(key)] : [],
+  }));
+  api.prices.create.mockImplementation(async (data) => {
+    const price = {
+      ...data,
+      id: "price_auto" + prices.size,
+      active: true,
+      livemode: false,
+      recurring: {
+        ...data.recurring,
+        interval_count: 1,
+        usage_type: "licensed",
+      },
+    };
+    prices.set(data.lookup_key, price);
+    return price;
+  });
+  const portal = {
+    id: "bpc_test",
+    is_default: false,
+    active: true,
+    livemode: false,
+    metadata: { playbound_product: "playbound_machine_license" },
+  };
+  const config = api.billingPortal.configurations;
+  config.create
+    .mockRejectedValueOnce(Error("network"))
+    .mockResolvedValue(portal);
+  config.retrieve.mockResolvedValue(portal);
+  config.update.mockResolvedValue(portal);
+  try {
+    await expect(syncSoftwarePrices()).rejects.toThrow("network");
+    expect(await softwareCatalog()).toBeNull();
+    expect(await syncSoftwarePrices()).toEqual({ created: 0, synced: 6 });
+    expect(await syncSoftwarePrices()).toEqual({ created: 0, synced: 6 });
+    expect(api.products.create).toHaveBeenCalledTimes(3);
+    expect(api.prices.create).toHaveBeenCalledTimes(6);
+    expect(await softwareCheckoutEnabled()).toBe(false);
+    await expect(checkout()).rejects.toThrow();
+    config.retrieve.mockResolvedValueOnce({ ...portal, is_default: true });
+    await expect(syncSoftwarePrices()).rejects.toThrow("ownership");
+    expect(config.update).toHaveBeenCalledTimes(1);
+    expect(await softwareCatalog()).toMatchObject({ portal: "bpc_test" });
+    vi.stubEnv("SELF_HOSTED_SALES", "1");
+    api.prices.retrieve.mockResolvedValue(
+      prices.get("playbound_machine_license_1_year_3500"),
+    );
+    await checkout();
+    expect(api.checkout.sessions.create.mock.calls[0][0].line_items).toEqual([
+      { price: "price_auto1", quantity: 1 },
+    ]);
+    await expect(issue(owner)).rejects.toThrow();
+  } finally {
+    await mongoose.connection
+      .collection("softwareStripeCatalogs")
+      .deleteOne({ portal: "bpc_test" });
+  }
+});
+it("keeps test checkout closed with live keys, a missing price, or production", async () => {
   setup();
-  expect(softwareCheckoutEnabled()).toBe(true);
+  expect(await softwareCheckoutEnabled()).toBe(true);
   vi.stubEnv("VERCEL_ENV", "production");
-  expect(softwareCheckoutEnabled()).toBe(false);
+  expect(await softwareCheckoutEnabled()).toBe(false);
   vi.stubEnv("VERCEL_ENV", "preview");
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_disabled");
-  expect(softwareCheckoutEnabled()).toBe(false);
+  expect(await softwareCheckoutEnabled()).toBe(false);
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_mock");
   vi.stubEnv("STRIPE_SOFTWARE_3_MONTH_PRICE_ID", "");
-  expect(softwareCheckoutEnabled()).toBe(false);
+  expect(await softwareCheckoutEnabled()).toBe(false);
 });
 it("reuses one checkout and grants only after a paid server-side verification", async () => {
   const { owner, sub, checkout, send, session } = setup();
@@ -181,7 +393,15 @@ it("reuses one checkout and grants only after a paid server-side verification", 
   await send();
   expect(await poll(id, key)).toBeNull();
   expect((await readJob(owner, id, pending.key)).state).toBe("failed");
+  expect(await machineAccess(owner)).toEqual({
+    machinePilot: true,
+    softwareBilling: true,
+  });
   await Accounts.updateOne({ owner }, { $set: { paidUntil: new Date(0) } });
+  expect(await machineAccess(owner)).toEqual({
+    machinePilot: false,
+    softwareBilling: true,
+  });
   await expect(poll(id, key)).rejects.toThrow();
   sub.status = "canceled";
   await send("customer.subscription.deleted");
@@ -286,7 +506,7 @@ it("closing new sales preserves renewal controls for existing licenses", async (
   await checkout();
   await send();
   vi.stubEnv("SELF_HOSTED_SALES", "0");
-  expect(softwareCheckoutEnabled()).toBe(false);
+  expect(await softwareCheckoutEnabled()).toBe(false);
   await expect(checkout()).rejects.toThrow();
   expect((await changeRenewal(owner, true)).renewalOff).toBe(true);
 });

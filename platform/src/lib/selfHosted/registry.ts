@@ -20,6 +20,7 @@ const allowedMap = (slug: Game, map: string) =>
   (hostGames[slug].maps as string[]).includes(map);
 export const capabilities = z
   .object({
+    gameInstall: z.enum(["installing", "ready", "partial", "failed"]).optional(),
     system: z.enum(["windows", "ubuntu"]).optional(),
     cores: z.number().int().min(1).max(4096).optional(),
     idleCores: z.number().min(0).max(4096).optional(),

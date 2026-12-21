@@ -31,7 +31,7 @@ const result = JSON.parse(
     ),
     ["-NoProfile", "-NonInteractive", "-Command", check],
     {
-      env: { ...process.env, PB_FORGE_FILE: path.resolve(file) },
+      env: { ...process.env, PSModulePath: path.join(process.env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "Modules"), PB_FORGE_FILE: path.resolve(file) },
       windowsHide: true,
       encoding: "utf8",
     },

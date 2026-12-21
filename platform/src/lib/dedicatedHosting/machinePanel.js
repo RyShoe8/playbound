@@ -20,14 +20,14 @@ export function mountMachines(
   };
   host.replaceChildren();
   if (!account?.limit) return;
-  tag(host, "h2", "Forge and Orbit");
+  tag(host, "h2", account.machines.some((m) => m.cloud) || account.orbitEnrollment ? "Forge and Orbit" : "PlayBound Forge");
   tag(
     host,
     "p",
     account.machines.length +
       " / " +
       account.limit +
-      " machines connected or reserved · Private pilot",
+      " machines connected or reserved",
   );
   if (!connect) {
     const links = tag(host, "div", "");
@@ -158,7 +158,7 @@ export function mountMachines(
       add.disabled = true;
       try {
         notice.textContent =
-          "Choose a machine in the launcher. After approval, setup can take several minutes.";
+          "Choose your server and approve setup. OpenArena and Teeworlds install first. Other games download in the background.";
         const result = await connect();
         if (result.ok)
           mountMachines(
@@ -210,7 +210,29 @@ export function mountMachines(
           ? "Last contact " + new Date(machine.lastSeen).toLocaleString()
           : "Waiting for the first connection"),
     );
-    if (connect && !machine.cloud && machine.capabilities?.basePort !== 27969) {
+    const phase = machine.capabilities?.gameInstall;
+    if (phase) {
+      const count = machine.capabilities.games.length;
+      const status = tag(panel, "p", count + (count === 1 ? " game option available. " : " game options available. ") +
+        (phase === "installing" ? "More games are installing on your server. You can close PlayBound or start an available game now."
+        : phase === "ready" ? "Installation complete."
+        : "Some downloads failed. Available games still work. Retry from Ubuntu maintenance in the launcher."));
+      status.setAttribute("role", "status");
+      const refresh = tag(panel, "button", "Refresh games");
+      refresh.type = "button";
+      refresh.onclick = async () => {
+        refresh.disabled = true;
+        try {
+          const current = await request({op:"list"});
+          if (panel.isConnected) mountMachines(host, current, request, pin, disconnect, connect, join, party);
+        } catch {
+          status.textContent = "Couldn’t refresh the game list. Try again.";
+        } finally {
+          refresh.disabled = false;
+        }
+      };
+    }
+    if (connect && !machine.cloud && machine.capabilities?.basePort !== 27969 && phase !== "installing") {
       const update = tag(panel, "button", "Update Ubuntu agent");
       const maintenance = tag(panel, "details", "");
       tag(maintenance, "summary", "Ubuntu maintenance");

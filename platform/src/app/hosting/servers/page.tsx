@@ -1,7 +1,6 @@
-import {managementEnabled} from "@/lib/selfHosted/availability";
 import type { Metadata } from "next";
 import { SoftwareBilling } from "@/components/hosting/SoftwareBilling";
-import { softwareBillingEnabled } from "@/lib/selfHosted/billing";
+import { machineAccess } from "@/lib/selfHosted/billing";
 import {OrbitRecovery} from "@/components/hosting/OrbitRecovery";
 import { ConnectedMachines } from "@/components/hosting/ConnectedMachines";
 import { HostingDashboard } from "@/components/hosting/HostingDashboard";
@@ -19,11 +18,19 @@ export const metadata: Metadata = {
 
 export default async function HostingServersPage() {
   const session = await getServerSession(authOptions);
-  const subscription = session?.user?.id ? await currentSubscription(session.user.id) : null;
-  const pilot=session?.user?.id && managementEnabled();
-  const machines=pilot?<>{softwareBillingEnabled() && <SoftwareBilling/>}<ConnectedMachines/><OrbitRecovery owner={session!.user.id}/></>:null;
+  const owner = session?.user?.id;
+  const [subscription, access] = await Promise.all([
+    owner ? currentSubscription(owner) : null,
+    owner ? machineAccess(owner) : null,
+  ]);
+  const machines = owner && (access?.machinePilot || access?.softwareBilling) ? (
+    <>
+      {access.softwareBilling && <SoftwareBilling/>}
+      {access.machinePilot && <><ConnectedMachines/><OrbitRecovery owner={owner}/></>}
+    </>
+  ) : null;
   if (!subscription || !(RUNNABLE_STATUSES as readonly string[]).includes(subscription.status)) {
-    return pilot?<>{machines}<HostingPage/></>:<HostingPage />;
+    return <>{machines}<HostingPage/></>;
   }
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">

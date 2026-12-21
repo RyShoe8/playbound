@@ -14,7 +14,7 @@ const setup = [
   "echo '" + Object.values(require("../services/selfHosted/games.json")).map(game => game.title).join(", ").replaceAll("'", "'\\''") + "'",
   "read -rp 'Type yes to install: ' consent",
   'test "$consent" = yes',
-  checkedSetup(bootstrap(), true),
+  checkedSetup(bootstrap(true), true),
   "echo 'Return to My Servers in PlayBound to pair this machine.'",
   "",
 ].join("\n");

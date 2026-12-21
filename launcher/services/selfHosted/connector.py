@@ -171,6 +171,12 @@ def capabilities():
         pass
     info = dict(system="ubuntu", cores=os.cpu_count() or 1, rosterV1=True, settingsV1=True, games=games, rooms=10, free=shutil.disk_usage(STATE).free)
     try:
+        state = Path('/usr/local/lib/playbound/install-status').read_text().strip()
+        if state in ('installing', 'ready', 'partial', 'failed'):
+            info['gameInstall'] = state
+    except OSError:
+        pass
+    try:
         idle = cpu_sample()
         if idle is not None:
             info['idleCores'] = idle

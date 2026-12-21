@@ -21,6 +21,7 @@
     result=$?
     set -e
     if test "$result" != 0; then
+      if test -n "${PB_FORGE_INSTALL_STATUS:-}"; then echo partial >"$PB_FORGE_INSTALL_STATUS"; fi
       echo "Could not install $1 ${2:-}. Check package availability and run maintenance." >&2
     fi
   }

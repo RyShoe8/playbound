@@ -28,6 +28,9 @@ type Snapshot = {
     reference: string;
     imported: boolean;
   }[];
+  pricesReady: boolean;
+  canSync: boolean;
+  stripeMode: "live" | "test" | "off";
   sandbox: boolean;
   live?: boolean;
   forge?: boolean;
@@ -120,7 +123,16 @@ export function SelfHostedGrants({
       if (!res.ok) throw Error((await res.json()).error || "Update failed.");
       setGrant(false);
       setConfirm(undefined);
-      notify("Access updated.");
+      const result = await res.json();
+      notify(
+        result.synced
+          ? "Verified " +
+              result.synced +
+              " prices in Stripe. Created " +
+              result.created +
+              ". Sales remain closed."
+          : "Access updated.",
+      );
       setRefresh((n) => n + 1);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Refresh and retry.");
@@ -195,6 +207,56 @@ export function SelfHostedGrants({
           </button>
         )}
       </header>
+      {data?.enabled && (
+        <details className="rounded-xl border border-border bg-card p-4 text-sm">
+          <summary className="cursor-pointer font-semibold">
+            Stripe ·{" "}
+            {data.stripeMode === "off"
+              ? "Billing disabled"
+              : data.stripeMode === "live"
+                ? "Live account"
+                : "Test account"}{" "}
+            · {data.pricesReady ? "Prices configured" : "Prices pending"}
+          </summary>
+          <table className="my-3 w-full text-right tabular-nums">
+            <thead>
+              <tr>
+                <th className="text-left">Machines</th>
+                <th>Monthly</th>
+                <th>Annual</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.plans.map((plan) => (
+                <tr className="border-t border-border" key={plan.machines}>
+                  <td className="py-2 text-left">{plan.machines}</td>
+                  <td>${(plan.monthly / 100).toFixed(2)}</td>
+                  <td>${(plan.yearly / 100).toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {manage && data.canSync && (
+            <>
+              <p className="mb-3 text-muted-foreground">
+                Sync creates missing machine prices and a separate billing
+                portal in Stripe. Arena subscriptions stay unchanged. Sales stay
+                closed.
+              </p>
+              <button
+                type="button"
+                className={button}
+                disabled={busy}
+                onClick={() =>
+                  void save({ op: "syncPrices", mode: data.stripeMode })
+                }
+              >
+                Sync {data.stripeMode} prices
+              </button>
+            </>
+          )}
+        </details>
+      )}
       {!!data?.attention?.length && (
         <details className="rounded-lg border border-amber-500/40 p-3 text-sm">
           <summary className="cursor-pointer font-medium">

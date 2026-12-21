@@ -250,7 +250,7 @@ export async function plannerData(): Promise<PlannerData> {
       ),
       plans,
       online: true,
-      ...(billingLive() && softwareCheckoutEnabled()
+      ...(billingLive() && await softwareCheckoutEnabled()
         ? { software: { forge: forgeEnrollment(), orbit: orbitEnrollment() } }
         : {}),
     };

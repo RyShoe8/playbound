@@ -39,6 +39,7 @@ test("local machine through the native server panel and overlay IPC", async () =
       window.confirm = () => true;
     });
     await host.getByText("Disconnect", { exact: true }).click();
+    await host.getByRole("dialog").getByRole("button", { name: "Disconnect", exact: true }).click();
     await host.getByText("Reconnect", { exact: true }).click();
     await host.getByText("Manage OpenArena", { exact: true }).click();
     await expect(host.getByText("Join game", { exact: true })).toBeVisible();

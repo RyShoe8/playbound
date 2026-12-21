@@ -11,13 +11,21 @@ import {
 } from "@/lib/requireAdmin";
 import { canWriteAdmin } from "@/lib/adminAccess";
 import dbConnect from "@/lib/db";
-import { softwareCheckoutEnabled } from "@/lib/selfHosted/billing";
+import {
+  canSyncSoftwarePrices,
+  syncSoftwarePrices,
+} from "@/lib/selfHosted/stripePrices";
+import {
+  softwareBillingEnabled,
+  softwareCheckoutEnabled,
+} from "@/lib/selfHosted/billing";
 import { Accounts, grant, disconnect, plans } from "@/lib/selfHosted/registry";
 import Journal from "@/lib/models/OrbitJournal";
 import User from "@/lib/models/User";
 import { normalizeUsername } from "@/lib/username";
 import { z } from "zod";
 
+export const maxDuration = 60;
 const disabled = () =>
   Response.json({ error: "Private testing is disabled." }, { status: 404 });
 export async function GET() {
@@ -26,9 +34,13 @@ export async function GET() {
   const enabled = managementEnabled();
   const summary = {
     plans,
+    pricesReady: enabled && (await softwareBillingEnabled()),
+    canSync:
+      enabled && canWriteAdmin(session?.user?.role) && canSyncSoftwarePrices(),
+    stripeMode: billingLive() ? "live" : billingTest() ? "test" : "off",
     enabled,
-    sandbox: billingTest() && softwareCheckoutEnabled(),
-    live: billingLive() && softwareCheckoutEnabled(),
+    sandbox: billingTest() && (await softwareCheckoutEnabled()),
+    live: billingLive() && (await softwareCheckoutEnabled()),
     forge: forgeEnrollment(),
     orbit: orbitEnrollment(),
     canManage: enabled && canWriteAdmin(session?.user?.role),
@@ -92,6 +104,9 @@ export async function GET() {
   );
 }
 const input = z.discriminatedUnion("op", [
+  z
+    .object({ op: z.literal("syncPrices"), mode: z.enum(["live", "test"]) })
+    .strict(),
   z.object({
     op: z.literal("grant"),
     user: z.string().trim().min(1).max(200),
@@ -119,6 +134,34 @@ export async function POST(req: Request) {
   if (!parsed.success)
     return Response.json({ error: "Invalid request" }, { status: 400 });
   const data = parsed.data;
+  if (data.op === "syncPrices") {
+    if (
+      !canSyncSoftwarePrices() ||
+      data.mode !== (billingLive() ? "live" : "test")
+    )
+      return Response.json(
+        {
+          error:
+            "Refresh billing status and pause software sales before syncing.",
+        },
+        { status: 409 },
+      );
+    try {
+      return Response.json(await syncSoftwarePrices());
+    } catch (error) {
+      console.error(
+        "[forge-prices] Sync failed",
+        error instanceof Error ? error.name : "unknown",
+      );
+      return Response.json(
+        {
+          error:
+            "Stripe could not verify the complete price list. Check the products and portal permissions, then retry.",
+        },
+        { status: 502 },
+      );
+    }
+  }
   await dbConnect();
   try {
     if (data.op === "grant") {

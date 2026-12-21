@@ -1,7 +1,8 @@
-import Stripe from "stripe";
+import type Stripe from "stripe";
 import {
   billingLive,
   billingTest,
+  managementEnabled,
   forgeEnrollment,
   orbitEnrollment,
 } from "./availability";
@@ -9,54 +10,51 @@ import { randomUUID } from "node:crypto";
 import dbConnect from "@/lib/db";
 import { Accounts, plans, pauseMachineJobs } from "./registry";
 
+import { stripe, softwareCatalog, verifiedPrice } from "./stripePrices";
+
 type Period = "month" | "year";
 const product = "playbound_machine_license";
-const priceId = (machines: number, period: Period) =>
-  process.env[`STRIPE_SOFTWARE_${machines}_${period.toUpperCase()}_PRICE_ID`];
-export function softwareCheckoutEnabled() {
+export { verifiedPrice } from "./stripePrices";
+// Keep the private rollout invisible to Arena customers without a machine license.
+export async function machineAccess(owner: string) {
+  const hidden = { machinePilot: false, softwareBilling: false };
+  if (!managementEnabled()) return hidden;
+  try {
+    await dbConnect();
+    const existing = await Accounts.findOne({ owner })
+      .select("active billingKey billingLive paidUntil")
+      .lean();
+    const machinePilot =
+      !!existing?.active &&
+      (existing.billingKey === undefined ||
+        (!!existing.paidUntil &&
+          existing.paidUntil > new Date() &&
+          !!existing.billingLive ===
+            (process.env.VERCEL_ENV === "production")));
+    const softwareBilling =
+      existing?.billingKey && !!existing.billingLive === billingLive()
+        ? await softwareBillingEnabled()
+        : !existing && (await softwareCheckoutEnabled());
+    return { machinePilot, softwareBilling };
+  } catch (error) {
+    console.warn(
+      "[forge] Machine access unavailable",
+      error instanceof Error ? error.name : "unknown",
+    );
+    return hidden;
+  }
+}
+export async function softwareCheckoutEnabled() {
   return (
-    softwareBillingEnabled() &&
     (forgeEnrollment() || orbitEnrollment()) &&
     (billingTest()
       ? process.env.SELF_HOSTED_SALES !== "0"
-      : process.env.SELF_HOSTED_SALES === "1")
+      : process.env.SELF_HOSTED_SALES === "1") &&
+    (await softwareBillingEnabled())
   );
 }
-export function softwareBillingEnabled() {
-  const ids = plans.flatMap((p) => [
-    priceId(p.machines, "month"),
-    priceId(p.machines, "year"),
-  ]);
-  return (
-    (billingTest() || billingLive()) &&
-    !!process.env.STRIPE_WEBHOOK_SECRET &&
-    ids.every((id) => id && /^price_[a-zA-Z0-9]+$/.test(id)) &&
-    new Set(ids).size === 6
-  );
-}
-function stripe() {
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (!key || !(billingLive() || billingTest()))
-    throw Error("Software billing unavailable");
-  return new Stripe(key, { timeout: 8000, maxNetworkRetries: 1 });
-}
-export function verifiedPrice(
-  price: Stripe.Price,
-  machines: number,
-  period: Period,
-) {
-  const plan = plans.find((p) => p.machines === machines);
-  return (
-    !!plan &&
-    price.active &&
-    price.livemode === billingLive() &&
-    price.currency === "usd" &&
-    price.unit_amount === (period === "month" ? plan.monthly : plan.yearly) &&
-    price.recurring?.interval === period &&
-    price.recurring.interval_count === 1 &&
-    price.recurring.usage_type === "licensed" &&
-    !price.transform_quantity
-  );
+export async function softwareBillingEnabled() {
+  return !!(await softwareCatalog());
 }
 
 export async function softwareCheckout(
@@ -65,9 +63,11 @@ export async function softwareCheckout(
   period: Period,
   origin: string,
 ) {
-  if (!softwareCheckoutEnabled()) throw Error("Unavailable");
+  if (!(await softwareCheckoutEnabled())) throw Error("Unavailable");
   const api = stripe();
-  const price = priceId(machines, period);
+  const price = (await softwareCatalog())?.ids[
+    machines + "_" + period.toUpperCase()
+  ];
   if (
     !price ||
     !verifiedPrice(await api.prices.retrieve(price), machines, period)
@@ -214,6 +214,9 @@ export async function syncSoftware(owner: string, key: string, id: string) {
     )
       throw Error("Customer mismatch");
     const item = sub.items.data[0];
+    const prices = account.billingRequestedPrice
+      ? await softwareCatalog()
+      : null;
     const target =
       item && account.billingRequestedPrice === item.price.id
         ? plans
@@ -226,7 +229,8 @@ export async function syncSoftware(owner: string, key: string, id: string) {
             .find(
               (t) =>
                 t.machines === account.billingRequestedLimit &&
-                priceId(t.machines, t.period) === item.price.id &&
+                prices?.ids[t.machines + "_" + t.period.toUpperCase()] ===
+                  item.price.id &&
                 verifiedPrice(item.price, t.machines, t.period),
             )
         : undefined;
@@ -464,7 +468,8 @@ export async function softwarePortal(
   origin: string,
   next?: { machines: number; period: Period },
 ) {
-  if (!(next ? softwareCheckoutEnabled() : softwareBillingEnabled()))
+  const catalog = await softwareCatalog();
+  if (!catalog || (next && !(await softwareCheckoutEnabled())))
     throw Error("Unavailable");
   await dbConnect();
   const a = await Accounts.findOne({ owner }).lean();
@@ -497,7 +502,7 @@ export async function softwarePortal(
     after_completion: done,
   };
   if (next) {
-    const price = priceId(next.machines, next.period);
+    const price = catalog.ids[next.machines + "_" + next.period.toUpperCase()];
     if (
       !price ||
       (a.billingRequestedPrice && a.billingRequestedPrice !== price) ||
@@ -543,8 +548,7 @@ export async function softwarePortal(
   }
   const session = await api.billingPortal.sessions.create({
     customer: a.billingCustomer,
-    configuration:
-      process.env.STRIPE_SOFTWARE_PORTAL_CONFIGURATION || undefined,
+    configuration: catalog.portal || undefined,
     return_url: url,
     flow_data: flow,
   });

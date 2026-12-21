@@ -1,5 +1,5 @@
-import {managementEnabled,billingTest} from "@/lib/selfHosted/availability";
-import { softwareBillingEnabled } from "@/lib/selfHosted/billing";
+import {billingTest} from "@/lib/selfHosted/availability";
+import { machineAccess } from "@/lib/selfHosted/billing";
 import { NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { getTier } from "@/lib/dedicatedHosting/tier";
@@ -17,9 +17,8 @@ export async function GET(req: Request) {
   const userId = await getFriendsUserId(req);
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const [sub, shared] = await Promise.all([currentSubscription(userId), sharedServers(userId)]);
-  const softwareBilling=softwareBillingEnabled();
+  const { machinePilot, softwareBilling } = await machineAccess(userId);
   const softwareSandbox=softwareBilling && billingTest();
-  const machinePilot=managementEnabled();
   const sharedView = shared.map((s) => ({ ...customerServerView(s as Record<string, unknown>), role: s.role }));
   if (!sub) return NextResponse.json({ machinePilot, softwareBilling, softwareSandbox, subscription: null, servers: [], shared: sharedView }, { headers: { "cache-control": "no-store" } });
   const tier = await getTier(sub.tier);

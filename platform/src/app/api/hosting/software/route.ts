@@ -34,7 +34,7 @@ const input = z.discriminatedUnion("op", [
   z.object({ op: z.literal("abandon") }).strict(),
 ]);
 export async function POST(req: Request) {
-  if (!softwareBillingEnabled()) return new Response(null, { status: 404 });
+  if (!await softwareBillingEnabled()) return new Response(null, { status: 404 });
   const origin = new URL(req.url).origin;
   if (req.headers.get("origin") !== origin)
     return new Response(null, { status: 403 });
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
                       origin,
                     );
     return Response.json(
-      { ...data, live: billingLive(), sales: softwareCheckoutEnabled() },
+      { ...data, live: billingLive(), sales: await softwareCheckoutEnabled() },
       {
         headers: { "Cache-Control": "private, no-store" },
       },

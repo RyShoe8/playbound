@@ -7,9 +7,11 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { setTimeout: wait } = require("node:timers/promises");
 const forge = require("./forge");
-const signed = forge.valid(forge.release);
+// Only the development launcher can opt into the isolated local fixture.
+const pilot = process.defaultApp && process.argv.includes("--playbound-local-host") && process.argv.includes("--native-windows");
+const signed = !pilot && forge.valid(forge.release);
 const root = signed
-  ? path.join(process.env.LOCALAPPDATA, "PlayBound", "Forge")
+  ? path.join(process.env.LOCALAPPDATA || "", "PlayBound", "Forge")
   : "D:\\PlayBound\\SelfHosted\\NativeTest";
 const exe = path.join(root, "pilot", "PlayBoundPilot.exe");
 const state = path.join(process.env.LOCALAPPDATA || "", "PlayBoundNativePilot");
@@ -47,7 +49,7 @@ async function setup(operation) {
     await run(
       powershell,
       ["-NoProfile", "-NonInteractive", "-Command", script],
-      { ...hidden, env: { ...process.env, PB_NATIVE_AGENT: exe } },
+      { ...hidden, env: { ...process.env, PSModulePath: path.join(process.env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "Modules"), PB_NATIVE_AGENT: exe } },
     );
   } catch (e) {
     if (e.code === 1 || e.code === 1223)
@@ -68,7 +70,7 @@ async function setup(operation) {
       );
     if (e.code === 8) throw Error("Stop the game before removing the service.");
     throw Error(
-      "Windows pilot setup failed (code " +
+      "Windows service setup failed (code " +
         e.code +
         "). Check Windows Services before retrying.",
     );

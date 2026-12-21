@@ -43,9 +43,11 @@ UNIT
 binary=/usr/local/bin/playbound-agent
 python3 -c 'import ast, pathlib; ast.parse(pathlib.Path("/usr/local/bin/playbound-agent.new").read_text())'
 if test -f "$binary"; then cp "$binary" "$binary.previous"; fi
+chmod 0755 "$binary.new"
 mv "$binary.new" "$binary"
 systemctl daemon-reload
 systemctl enable playbound-local.service
+systemctl reset-failed playbound-local.service || true
 if systemctl restart playbound-local.service; then
   for n in {1..30}; do
     if test -S /run/playbound-local/control && echo '{"action":"status"}' | runuser -u pbhost -- "$binary" | grep -q '"rooms"'; then

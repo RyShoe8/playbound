@@ -109,6 +109,7 @@ export async function POST(req: Request) {
         return respond({
           ...(await list(owner)),
           forgeEnrollment: forgeEnrollment(),
+          orbitEnrollment: orbitEnrollment(),
         });
       case "cloudContext": {
         if (

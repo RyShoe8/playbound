@@ -39,3 +39,31 @@ test("no deployment on an untrusted alias", async () => {
   );
   await assert.rejects(host.connect(), /configured SSH host/);
 });
+
+test("Forge starts the agent before queueing optional games and protects maintenance", () => {
+  const { bootstrap, checkedSetup, upgradeScript } = require("./remote");
+  const setup = checkedSetup(bootstrap(true), true);
+  const start = setup.indexOf("systemctl restart playbound-local.service");
+  const background = setup.indexOf("systemctl start --no-block playbound-games.service");
+  assert.ok(start > 0 && background > start);
+  const executable = setup.indexOf('chmod 0755 "$binary.new"');
+  assert.ok(executable > 0 && executable < setup.indexOf('mv "$binary.new" "$binary"'));
+  assert.ok(setup.indexOf("apt-get download hedgewars") > start);
+  assert.match(setup, /ConditionPathExists=.*install-pending/);
+  assert.match(setup, /ExecStartPost=.*install-pending/);
+  assert.doesNotMatch(bootstrap(), /--no-block playbound-games/);
+  for (const remove of [false, true]) {
+    const script = upgradeScript(require("node:crypto").randomUUID(), remove);
+    assert.match(script, /runuser -u pbconnector -G pbhost --/);
+    assert.match(script, /active\|activating\|deactivating/);
+    assert.equal(script.includes("--no-block playbound-games"), !remove);
+  }
+});
+
+test("closed Forge enrollment never changes a remote machine", async () => {
+  let called = false;
+  const host = remotePilot(async () => ({limit:1, machines:[], forgeEnrollment:false}),
+    "example", async () => { called = true; });
+  await assert.rejects(host.connect(), /closed/);
+  assert.equal(called, false);
+});

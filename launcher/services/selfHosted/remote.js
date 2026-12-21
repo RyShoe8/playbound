@@ -46,7 +46,47 @@ const installAdditionalGames = [
   "test -f /usr/share/games/openttd/baseset/opengfx/opengfx.obg",
   source("extra-games.sh"),
 ];
-function bootstrap() {
+// Keep the initial SSH session short. The host owns the remaining downloads,
+// so closing PlayBound or rebooting cannot strand a half-paired machine.
+function backgroundPackages() {
+  return [
+    "install -d -m755 /usr/local/lib/playbound",
+    "cat >/usr/local/lib/playbound/install-games <<'PB_INSTALL_GAMES'",
+    "#!/bin/bash",
+    "set -euo pipefail",
+    "cd /",
+    "exec 8>/run/playbound-games.lock",
+    "flock -n 8",
+    "state=/usr/local/lib/playbound/install-status",
+    "export PB_FORGE_INSTALL_STATUS=$state",
+    "echo installing >$state",
+    "trap 'echo failed >$state' EXIT",
+    ...installAdditionalGames,
+    "trap - EXIT",
+    "if grep -qx installing $state; then echo ready >$state; fi",
+    "PB_INSTALL_GAMES",
+    "cat >/etc/systemd/system/playbound-games.service <<'PB_GAMES_UNIT'",
+    "[Unit]",
+    "Description=PlayBound Forge additional games",
+    "After=network-online.target",
+    "Wants=network-online.target",
+    "ConditionPathExists=/usr/local/lib/playbound/install-pending",
+    "[Service]",
+    "Type=oneshot",
+    "TimeoutStartSec=infinity",
+    "ExecStart=/bin/bash /usr/local/lib/playbound/install-games",
+    "ExecStartPost=/usr/bin/unlink /usr/local/lib/playbound/install-pending",
+    "[Install]",
+    "WantedBy=multi-user.target",
+    "PB_GAMES_UNIT",
+    "echo installing >/usr/local/lib/playbound/install-status",
+    "touch /usr/local/lib/playbound/install-pending",
+    "systemctl daemon-reload",
+    "systemctl enable playbound-games.service",
+    "systemctl start --no-block playbound-games.service",
+  ];
+}
+function bootstrap(forge = false) {
   return (
     [
       "set -euo pipefail",
@@ -74,7 +114,7 @@ function bootstrap() {
       "  systemctl mask teeworlds-server.service",
       "  apt-get -y --no-install-recommends install teeworlds-server",
       "fi",
-      ...installAdditionalGames,
+      ...(forge ? [] : installAdditionalGames),
       source("install.sh"),
       ")",
       "id pbconnector >/dev/null 2>&1 || useradd --system --home-dir /var/lib/playbound-connector --shell /usr/sbin/nologin pbconnector",
@@ -110,6 +150,7 @@ function bootstrap() {
       "PB_UNIT",
       "systemctl daemon-reload",
       "systemctl restart playbound-local.service",
+      ...(forge ? backgroundPackages() : []),
     ].join("\n") + "\n"
   );
 }
@@ -171,9 +212,10 @@ function remotePilot(api, alias, deploy = ssh) {
     if (deploying) throw Error("Already connecting.");
     deploying = true;
     try {
-      const { limit, machines } = await send({ op: "list" });
+      const { limit, machines, forgeEnrollment } = await send({ op: "list" });
+      if (forgeEnrollment === false) throw Error("New Forge connections are closed.");
       if (machines.length >= limit) throw Error("No available machine slots.");
-      await deploy(alias, "sudo -n bash -se", bootstrap());
+      await deploy(alias, "sudo -n bash -se", bootstrap(true));
       const { token } = await send({ op: "issue" });
       if (!/^[0-9a-f]{64}$/.test(token))
         throw Error("Invalid enrollment response.");
@@ -227,6 +269,9 @@ function checkedSetup(script, configured) {
     "set -euo pipefail",
     ...(configured
       ? [
+          "exec 9>/run/playbound-upgrade.lock",
+          "flock -n 9",
+          "if [[ $(systemctl show -p ActiveState --value playbound-games.service) =~ ^(active|activating|deactivating)$ ]]; then echo 'Forge is still installing games.' >&2; exit 1; fi",
           "if test -f /etc/playbound-pilot-owned && test -f /etc/playbound-forge-pending; then",
           "  test ! -e /etc/playbound-cloud-id",
           "  test ! -e /var/lib/playbound-connector/connection.json",
@@ -271,6 +316,7 @@ function upgradeScript(id, remove = false) {
       'python3 -c \'import json,sys;sys.exit(json.load(open("/var/lib/playbound-connector/connection.json"))["id"]!= "' +
         id +
         "\")'",
+      "if [[ $(systemctl show -p ActiveState --value playbound-games.service) =~ ^(active|activating|deactivating)$ ]]; then echo 'Forge is still installing games.' >&2; exit 1; fi",
       "cd /usr/local/bin",
       "test -x playbound-agent && test -x playbound-connector || exit 1",
       ...(remove
@@ -279,8 +325,9 @@ function upgradeScript(id, remove = false) {
             "systemctl stop playbound-connector",
             "trap 'systemctl restart playbound-connector' ERR",
             "python3 -c 'import json,pathlib,sys;p=pathlib.Path(\"/var/lib/playbound/rooms.json\");sys.exit(1 if p.exists() and json.loads(p.read_text()) else 0)'",
-            'echo \'{"action":"status"}\' | runuser -u pbconnector -- /usr/local/bin/playbound-agent | python3 -c \'import json,sys;sys.exit(1 if json.load(sys.stdin)["rooms"] else 0)\'',
+            'echo \'{"action":"status"}\' | runuser -u pbconnector -G pbhost -- /usr/local/bin/playbound-agent | python3 -c \'import json,sys;sys.exit(1 if json.load(sys.stdin)["rooms"] else 0)\'',
             "trap - ERR",
+            "if test -f /etc/systemd/system/playbound-games.service; then systemctl disable --now playbound-games.service; rm -f /etc/systemd/system/playbound-games.service /usr/local/lib/playbound/{install-games,install-status,install-pending}; fi",
             "systemctl disable --now playbound-local.service playbound-connector.service",
             "rm -f /etc/systemd/system/playbound-local.service /etc/systemd/system/playbound-local.service.d/connector.conf /etc/systemd/system/playbound-connector.service",
             "systemctl daemon-reload",
@@ -289,7 +336,6 @@ function upgradeScript(id, remove = false) {
             "exit 0",
           ]
         : []),
-      ...installAdditionalGames,
       "unit=/etc/systemd/system/playbound-local.service",
       "if ! grep -q '^KillMode=mixed$' \"$unit\"; then sed -i '/^\\[Service\\]$/a KillMode=mixed\\nTimeoutStopSec=180' \"$unit\"; fi",
       "sed -i 's/^LimitFSIZE=33554432$/LimitFSIZE=8589934592/' /etc/systemd/system/playbound-local.service",
@@ -313,11 +359,12 @@ function upgradeScript(id, remove = false) {
       'mv "$work/connector" playbound-connector',
       "systemctl restart playbound-local",
       "for n in {1..40}; do test ! -S /run/playbound-local/control || break; sleep .25; done",
-      'echo \'{"action":"status","job":"health"}\' | runuser -u pbconnector -- /usr/local/bin/playbound-agent | grep -q \'"rooms"\'',
+      'echo \'{"action":"status","job":"health"}\' | runuser -u pbconnector -G pbhost -- /usr/local/bin/playbound-agent | grep -q \'"rooms"\'',
       "systemctl restart playbound-connector",
       "sleep 2",
       "systemctl is-active --quiet playbound-connector",
       "trap - ERR HUP INT TERM",
+      ...(remove ? [] : backgroundPackages()),
     ].join("\n") + "\n"
   );
 }
