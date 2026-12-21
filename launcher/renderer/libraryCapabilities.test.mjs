@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { createPartyStore } from "./partyStore.js";
 import { createRequire } from "node:module";
 
 const requireCjs = createRequire(new URL("../main.js", import.meta.url));
@@ -57,10 +58,11 @@ test("Cloud Saves uses the selected edition and remains available while signed o
 
 test("Start Party submits the selected multiplayer edition", async () => {
   const { context: c } = harness();
-  let payload;
+  let payload, destination;
+  c.partyStore = createPartyStore();
   c.state.accountState = { connected: true };
-  c.window = { playbound: { createParty: async (value) => { payload = value; return { party: {} }; } } };
-  c.api = { navigateTo() {} };
+  c.window = { playbound: { createParty: async (value) => { payload = value; return { party: { id: "party-1" } }; } } };
+  c.api = { navigateTo(view, options) { destination = [view, options.partyId]; } };
   c.setStatus = () => {};
   const button = c.buildStartPartyButton({ slug: "example", title: "Example", isMultiplayer: false }, {}, {
     slug: "online-edition", name: "Online", installedRecord: { isMultiplayer: true },
@@ -68,6 +70,8 @@ test("Start Party submits the selected multiplayer edition", async () => {
   await button.click({ stopPropagation() {} });
   assert.equal(payload.gameSlug, "example");
   assert.equal(payload.editionSlug, "online-edition");
+  assert.equal(c.partyStore.current?.id, "party-1");
+  assert.deepEqual(destination, ["friends", "party-1"]);
   assert.equal(button.disabled, false);
 });
 
