@@ -8,6 +8,7 @@ const GAPS: Record<string, Gap> = {
   openspades: {category:"private-runtime", reason:"Enroll the reviewed Piqueserver tree with matching Python 3.12 libraries after an update."},
   "unreal-tournament": {category:"private-runtime", reason:"Keep the UT99 server patch and its map data together. Repin the reviewed Linux tree after upgrades."},
   "star-wars-jedi-knight-ii": { category:"private-runtime", reason:"Manual updates. Verify the JK2MV dedicated release with all four licensed Outcast packs and both client protocols before replacing the shared master." },
+  "battlefield-1943-reborn": { category: "private-runtime", reason: "Review the Reborn Linux package and matching client version before upgrading. Keep licensed Xbox files private on each host." },
   "quake-ii-original": { category: "private-runtime", reason: "Manual updates: the original Quake II client protocol and licensed GOG PAK assets must remain paired with the reviewed Yamagi server. Replace the server only after a matching client join test and a rollback copy." },
   "renegade-x": { category: "private-runtime", reason: "Verify the Totem Arts manifest, Wine Mono and DirectX dependencies before promoting a new read-only server package." },
   "arma-3": { category: "private-runtime", reason: "Update the Linux dedicated tool 233780 with an authorized Steam account. Verify mission archives, executable permissions and the Rogly profile before promotion." },

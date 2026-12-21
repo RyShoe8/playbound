@@ -365,6 +365,7 @@ export const DEDICATED_ONLY_GAMES: Record<string, HostableGame> = {
   "fistful-of-frags": { slug: "fistful-of-frags", title: "Fistful of Frags", defaultPort: 27650, portEnd: 27659, protocol: "udp" },
   "no-more-room-in-hell": { slug: "no-more-room-in-hell", title: "No More Room in Hell", defaultPort: 27660, portEnd: 27669, protocol: "udp" },
   "red-eclipse": { slug: "red-eclipse", title: "Red Eclipse", defaultPort: 28801, portEnd: 28839, protocol: "udp" },
+  "battlefield-1943-reborn": { slug: "battlefield-1943-reborn", title: "Battlefield 1943 Reborn", defaultPort: 18300, portEnd: 18319, protocol: "udp" },
   "quake-ii-original": { slug: "quake-ii-original", title: "Quake II (Original)", defaultPort: 27981, portEnd: 27999, protocol: "udp" },
   "open-fortress": { slug: "open-fortress", title: "Open Fortress", defaultPort: 27150, portEnd: 27169, protocol: "udp" },
   "battlefield-1942-anthology": { slug: "battlefield-1942-anthology", title: "Battlefield 1942 Anthology", defaultPort: 14567, portEnd: 14586, protocol: "udp" },
@@ -388,7 +389,7 @@ export const PARTY_DEDICATED_GAMES: Record<string, HostableGame> = Object.fromEn
   [
     "counter-strike-source", "terraria", "core-keeper", "vintage-story",
     "factorio", "necesse", "barotrauma", "unturned",
-    "rimworld-together", "dont-starve-together", "trackmania", "open-fortress", "soldier-of-fortune-platinum-edition", "quake-ii-original",
+    "rimworld-together", "dont-starve-together", "trackmania", "open-fortress", "soldier-of-fortune-platinum-edition", "quake-ii-original", "battlefield-1943-reborn",
   ].map((slug) => [slug, DEDICATED_ONLY_GAMES[slug]])
 );
 
@@ -431,6 +432,7 @@ export function getPartyHostableGame(gameSlug: string, editionSlug?: string | nu
     }
   }
   if (gameSlug === "star-wars-jedi-knight-ii" && editionSlug && !["base","official","jk2mv"].includes(editionSlug)) return null;
+  if (gameSlug === "battlefield-1943") return editionSlug === "reborn" ? getHostableGame("battlefield-1943-reborn") : null;
   if (gameSlug === "quake-ii-enhanced") return editionSlug === "original" ? getHostableGame("quake-ii-original") : null;
   if (gameSlug === "arma-cold-war-assault-remastered" && editionSlug && !["official", "base", "fdfmod", "csla-ii"].includes(editionSlug)) return null;
   // Old parties omitted the default edition. That remains Zandronum, not a

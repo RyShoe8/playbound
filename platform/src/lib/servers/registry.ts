@@ -14,6 +14,7 @@ import { fetchFreecivServers } from "./providers/freeciv";
 import { fetchHurryCurryServers } from "./providers/hurry-curry";
 import { fetchLuantiServers } from "./providers/luanti";
 import { fetchOpenArenaServers } from "./providers/openarena";
+import { fetchRebornServers } from "./providers/battlefield1943";
 import { fetchOpenRaPlayerCount, fetchOpenRaServers } from "./providers/openra";
 import { fetchHedgewarsServers, fetchRemoteMaster, fetchViaAdapterOrDirect } from "./providers/remote";
 import { fetchSuperTuxKartServers } from "./providers/supertuxkart";
@@ -197,6 +198,7 @@ const providers: Record<string, ServerProvider> = {
   // Testing catalog games — visible to testers/admins via includeTesting; public
   // homepage Active Players stays published-only until status flips.
   freeciv: { slug: "freeciv", fetchServers: fetchFreecivServers },
+  "battlefield-1943": { slug: "battlefield-1943", fetchServers: fetchRebornServers },
   openarena: { slug: "openarena", fetchServers: fetchOpenArenaServers },
   teeworlds: { slug: "teeworlds", fetchServers: fetchTeeworldsServers },
   flightgear: { slug: "flightgear", fetchServers: fetchFlightGearServers },

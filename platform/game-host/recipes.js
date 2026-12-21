@@ -294,6 +294,7 @@ RECIPE_SETTING_TYPES.unturned = { map: "string", pve: "boolean", perspective: "s
 RECIPE_SETTING_TYPES["aneurism-iv"] = {maxPlayers:"number",map:"string"};
 RECIPE_SETTING_TYPES["soldier-of-fortune-platinum-edition"] = { map: "string" };
 RECIPE_SETTING_TYPES["quake-ii-original"] = { map: "string", fraglimit: "number", timelimit: "number" };
+RECIPE_SETTING_TYPES["battlefield-1943-reborn"] = { map: "string", maxPlayers: "number" };
 RECIPE_SETTING_TYPES["red-eclipse"] = { map: "string" };
 for (const field of rimworldDifficulty) RECIPE_SETTING_TYPES["rimworld-together"][`difficulty.${field.key}`] = typeof field.default;
 // slot setting below. Party-room settings remain independent.

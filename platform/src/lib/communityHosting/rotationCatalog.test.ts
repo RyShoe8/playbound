@@ -33,3 +33,10 @@ it("honors database removals, blocked integrations and publication status", () =
     [{...original,suppressesSeed:true}],[original],[],new Set(["quake-ii-original","openra","terraria"]));
   expect(rows.size).toBe(0);
 });
+
+it("hosts Reborn without offering the closed console service", () => {
+  const rows = rotationCatalog([game("battlefield-1943")],
+    [edition("battlefield-1943", "reborn")], [], [], new Set(["battlefield-1943-reborn"]));
+  expect(rows.get("battlefield-1943:reborn")).toMatchObject({ ready: true, recipeSlug: "battlefield-1943-reborn" });
+  expect(rows.has("battlefield-1943:base")).toBe(false);
+});

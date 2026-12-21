@@ -20,6 +20,17 @@ For dedicated-server games/editions, additionally complete
 It covers hosting, queries, Join, controls, self-hosted party parity, updates,
 save safety, capacity, and release verification for every offered server game.
 
+## Completion gate for every game addition
+
+Adding a game includes completing every check on its admin Status tab, including
+manual additions. Open the report before work and again after saving. Review
+each listed platform, each edition and the launcher experience checks. Confirm
+the intended client asset and actual join path. A green score alone is insufficient.
+Resolve applicable items, document evidence for exclusions, and record concrete
+blockers for anything that requires missing files, access or a playtest. Never
+remove supported features or claim verification to raise the score. Report
+remaining checks explicitly and keep incomplete additions unpublished.
+
 ## The automated path: Admin → Catalog → Add Games
 
 Since Dec 2026 the usual way to add a game is to paste its link on

@@ -20,6 +20,6 @@ export function dedicatedOverviewSlugs(
     .map((slug) => aliases[slug] || slug))]
     // Only the Original edition has a compatible VPS recipe. The stock
     // Enhanced client uses its own multiplayer lobbies, not this server.
-    .filter((slug) => slug !== "quake-ii-enhanced")
+    .filter((slug) => slug !== "quake-ii-enhanced" && slug !== "battlefield-1943")
     .sort();
 }

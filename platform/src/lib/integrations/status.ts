@@ -294,7 +294,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       : e("na", "No local multiplayer");
 
   // Dedicated server
-  const dedicated = reg.dedicatedServer(slug);
+  const dedicated = slug === "battlefield-1943" && editions.some(ed => ed.gameSlug === slug && ed.slug === "reborn")
+    ? reg.dedicatedServer(slug, "reborn") : reg.dedicatedServer(slug);
   const pending = reg.pendingDedicated(slug);
   // Classic Quake II uses q2ded. Enhanced and RTX do not speak that protocol.
   const original = slug === "quake-ii-enhanced" && editions.some(ed => ed.slug === "original" && ed.gameSlug === slug)

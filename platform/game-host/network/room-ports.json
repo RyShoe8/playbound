@@ -1,4 +1,5 @@
 {
+  "battlefield-1943-reborn": {"first":18300,"last":18319,"stride":1,"public":["udp"],"limits":{"udp":"busy"}},
   "arma-cold-war-assault-remastered": {"first":1985,"last":2005,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},
   "deus-ex-goty-edition": {"first":7790,"last":7850,"stride":3,"public":["udp","udp+1"],"limits":{"udp":"initial","udp+1":"query"}},
   "morrowind": {"first":25565,"last":25585,"stride":1,"public":["udp"],"limits":{"udp":"initial"}},

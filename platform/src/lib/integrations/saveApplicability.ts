@@ -144,6 +144,9 @@ export function saveReviewNote(slug: string): string {
 }
 
 export function saveExclusion(slug: string): string | null {
+  // https://github.com/TekRantGaming/Battlefield-1943-Reborn/blob/main/docs/STATS.md
+  if (slug === "battlefield-1943") return "Reborn keeps match statistics on the server. Local achievements and preferences do not resume a match. Keep the Xbox game package out of cloud saves.";
+
   // https://docs.librecorsa.org/playing/downloads/ — credentials share the same browser profile.
   if (slug === "librecorsa") {
     return "Progress shares a browser profile with the driver identity key. Use LibreCorsa's own key and lap exports. PlayBound does not sync that profile.";

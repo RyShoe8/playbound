@@ -138,6 +138,9 @@ export async function createServer(
   const name = cleanServerName(input.name);
   if (!name) return fail(`Server name must be 2–${SERVER_NAME_MAX} characters.`);
   const visibility = VISIBILITIES.includes(input.visibility as Visibility) ? (input.visibility as Visibility) : "public";
+  if (gameSlug === "battlefield-1943" && (editionSlug !== "reborn" || visibility !== "public")) {
+    return fail("Select Battlefield 1943 Reborn and Public. Reborn has no server password.");
+  }
   if (gameSlug === "soldier-of-fortune-platinum-edition" && visibility !== "public") {
     return fail("Soldier of Fortune currently supports public PlayBound hosting only; private access is not configured yet.");
   }
@@ -212,6 +215,9 @@ export async function updateServer(
   if (input.description !== undefined) server.description = cleanDescription(input.description);
   if (input.visibility !== undefined) {
     if (!VISIBILITIES.includes(input.visibility as Visibility)) return fail("Unknown visibility");
+    if (server.gameSlug === "battlefield-1943" && input.visibility !== "public") {
+      return fail("Reborn supports public hosting only. It has no server password.");
+    }
     if (server.gameSlug === "soldier-of-fortune-platinum-edition" && input.visibility !== "public") {
       return fail("Soldier of Fortune currently supports public PlayBound hosting only; private access is not configured yet.");
     }
@@ -300,6 +306,7 @@ async function applyLiveStateNow(server: { _id: unknown; gameSlug: string; bans?
 
 /** Ask the agent for this server's room, with its slot count as the enforced player cap. */
 export async function launchRoom(server: {
+  visibility?: string;
   _id: unknown; gameSlug: string; editionSlug?: string | null; mod?: string | null; name: string;
   privateRuntime?: string | null; profileKey: string; allocatedSlots: number; dedicatedSubscriptionId?: unknown; settings?: Record<string, unknown> | null;
 }) {
@@ -313,6 +320,11 @@ export async function launchRoom(server: {
   }
   const profile = await CommunityServerProfile.findOne({ key: server.profileKey }).select({ recipeSlug: 1 }).lean();
   const recipeSlug = profileRecipeSlug({ gameSlug: server.gameSlug, editionSlug: server.editionSlug, recipeSlug: profile?.recipeSlug });
+  if ((server.gameSlug === "battlefield-1943" || recipeSlug === "battlefield-1943-reborn") &&
+      (recipeSlug !== "battlefield-1943-reborn" || server.profileKey !== "battlefield-1943:reborn" ||
+       server.editionSlug !== "reborn" || server.visibility !== "public")) {
+    return { status: "failed" as const, error: "Only public Reborn servers are supported for Battlefield 1943." };
+  }
   if ((server.gameSlug === "arma-3" || recipeSlug === "arma-3") &&
       (recipeSlug !== "arma-3" || server.gameSlug !== "arma-3" || server.profileKey !== "arma-3:base" ||
        server.mod || (server.editionSlug && !["base", "official"].includes(server.editionSlug)))) {

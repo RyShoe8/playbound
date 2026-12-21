@@ -1,3 +1,4 @@
+import { rebornRecipe } from "./battlefield1943.js";
 import { palBinary, preparePalworld, savePalworld, waitForPalworld } from "./palworldStaging.js";
 /**
  * Server recipes for games offered on the paid Dedicated plan.
@@ -144,6 +145,7 @@ export function createDedicatedRecipes(deps) {
   }
 
   return {
+    "battlefield-1943-reborn": rebornRecipe(GAMES_ROOT, HOST_HOME),
     "red-eclipse": {
       // Match the catalog's v2.0.0 portable client. The query socket is UDP
       // game port + 1, so room allocations must reserve both ports.

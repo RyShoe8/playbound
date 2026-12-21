@@ -37,7 +37,7 @@ export async function loadHostingInventory(): Promise<HostingInventoryGame[]> {
   cacheTag(HOSTING_INVENTORY_TAG);
   try {
     await dbConnect();
-    const supported = new Set([...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES), "quake-ii-enhanced"]);
+    const supported = new Set([...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES), "quake-ii-enhanced", "battlefield-1943"]);
     const [games, profiles] = await Promise.all([
       CatalogGame.find({ slug: { $in: [...supported] }, status: { $ne: "archived" } }).select("slug title").lean() as Promise<Array<{ slug: string; title: string }>>,
       CommunityServerProfile.find({ verification: { $ne: "blocked" } }).select("gameSlug editionSlug").lean() as Promise<Array<{ gameSlug: string; editionSlug?: string | null }>>,

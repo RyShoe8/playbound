@@ -7,7 +7,7 @@ const recipeCaps = new Map<string, number>([
   ["valheim", 10], ["supertuxkart", 8], ["0ad", 8], ["0-ad", 8], ["warzone-2100", 8], ["bombsquad", 8],
   ["red-eclipse", 16], ["sonic-robo-blast-2-kart", 16], ["aneurism-iv", 32], ["team-fortress-2", 32],
   ["core-keeper", 8], ["barotrauma", 16], ["open-fortress", 32],
-  ["soldier-of-fortune-platinum-edition", 32], ["quake-ii-original", 16],
+  ["soldier-of-fortune-platinum-edition", 32], ["battlefield-1943-reborn", 24], ["quake-ii-original", 16],
   ["openspades", 32], ["unreal-tournament", 16], ["fistful-of-frags", 20],
   ["no-more-room-in-hell", 8], ["star-wars-jedi-knight-ii", 32],
 ]);
@@ -19,6 +19,7 @@ export function recipePlayerLimit(recipe: string) {
 }
 
 const editionRecipes = new Map([
+  ["battlefield-1943:reborn", "battlefield-1943-reborn"],
   ["quake-ii-enhanced:original", "quake-ii-original"],
   ["team-fortress-2:open-fortress", "open-fortress"],
 ]);

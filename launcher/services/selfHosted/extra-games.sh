@@ -92,6 +92,12 @@
     if ! test -d "$target"; then
       curl -qfLsS --proto '=https' --max-filesize "$size" --max-time 480 --retry 1 --retry-max-time 120 -o "$game.archive" "$url"
       case "$game" in
+        battlefield-1943-reborn)
+          echo "$hash  $game.archive" | sha256sum -c -
+          source=BF1943-Reborn-Server-0.4.8.12-linux
+          tar --no-same-owner -xzf "$game.archive" "$source"
+          test -x "$source/bf1943-server" && test -x "$source/bin/bf1943" || return 1
+          ;;
         red-eclipse)
           echo "$hash  $game.archive" | sha256sum -c -
           python3 - "$game.archive" <<'PY'
@@ -204,6 +210,19 @@ PY
   optional strategy cnc 944632 openra 'https://github.com/OpenRA/TiberianDawnHD/releases/download/release-20250330-v4/TiberianDawnHD-release-20250330-x86_64.AppImage' 0703958c92dcd91ceb952a13d4e03f6eca77aa7cdb9ce1a86e69288bf73e1936
   optional strategy rv 193728 openra 'https://github.com/MustaphaTR/Romanovs-Vengeance/releases/download/playtest-20241215/Romanovs.Vengeance-playtest-20241215-x86_64.AppImage' f6f527fd3978ce15e89790ae2b3a165dc5d329e35a84fd90db29b8c4cedd4eed
   optional strategy cn 944632 openra 'https://github.com/DoGyAUT/crystallized-nexus/releases/download/playtest-20260820/CrystallizedNexus-playtest-20260820-x86_64.AppImage' c3db42ad7dd7c369763eb68db241d117a4bc46fe6a292e26db61d905175d2823
+  # Only provision the public runtime when this host supplies its own game data.
+  if test -f /var/lib/playbound/bf1943-data/game/default.xex || test -f /var/lib/playbound/bf1943-data/package; then
+    optional large_server battlefield-1943-reborn 24b91c7b542d68e721a02132d7e7961413723b4ca7a0ebcf980bbc1354bb41ed https://github.com/TekRantGaming/Battlefield-1943-Reborn/releases/download/v0.4.8.12/BF1943-Reborn-Server-0.4.8.12-linux.tar.gz 89513108
+    import_reborn(){
+      local data=/var/lib/playbound/bf1943-data engine="$prefix/battlefield-1943-reborn"
+      test -f "$data/package" && ! test -s "$data/game/default.xex" || return 0
+      test -d "$data" && ! test -L "$data" && ! test -L "$data/package" || return 1
+      cd "$engine"
+      runuser -u pbhost -- env HOME="$data" LD_LIBRARY_PATH="$engine/bin:$engine/lib/desktop" SDL_AUDIO_DRIVER=dummy SDL_VIDEO_DRIVER=offscreen "$engine/bin/bf1943" --server --install_game="$data/package" --game_data_root="$data/game" --user_data_root="$data/import"
+      test -s "$data/game/default.xex"
+    }
+    optional import_reborn
+  fi
   optional large_server red-eclipse b15c14214e4b86c232828b39d3531fa9217b41bc695892f10166aef746387190 https://github.com/redeclipse/base/releases/download/v2.0.0/redeclipse_2.0.0_nix.tar.bz2 948705751
   optional large_server xonotic cb39879e96f19abb2877588c2d50c5d3e64dd68153bec3dd1bebedf4d765e506afa419c28381d7005aed664cb1a042571c132b5b319e4308cab67745d996c2a6 https://download.evil-ant-colony.org/xonotic/xonotic-0.8.6.zip 1238439495
 )

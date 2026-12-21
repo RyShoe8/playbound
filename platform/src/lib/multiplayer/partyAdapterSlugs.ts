@@ -53,6 +53,7 @@ export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
   "teeworlds",
   "openarena",
   "star-wars-jedi-knight-ii",
+  "battlefield-1943",
   "red-eclipse",
   "xonotic",
   "unvanquished",

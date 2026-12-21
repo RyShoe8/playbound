@@ -262,6 +262,7 @@ export function hostModesFor(gameSlug: string, editionSlug?: string | null): Par
   if(gameSlug==="star-wars-jedi-knight-ii" && editionSlug && !["base","official","jk2mv"].includes(editionSlug))return [];
   // Original speaks Quake II's 1997 protocol. The parent adapter describes
   // Enhanced's own online rooms, which this client cannot join.
+  if (gameSlug === "battlefield-1943") return editionSlug === "reborn" ? ["dedicated"] : [];
   if (gameSlug === "quake-ii-enhanced" && editionSlug === "original") return ["dedicated"];
   if (gameSlug === "stalker-anomaly") return editionSlug === "xrrazom-slim" ? ["self"] : [];
   if (gameSlug === "rimworld" && editionSlug !== "rimworld-together") return [];
@@ -328,7 +329,7 @@ export function canJoinMachineServer(gameSlug: string, editionSlug?: string | nu
   if (isValidHostMode(gameSlug, "public", editionSlug)) return true;
   const key = editionSlug ? gameSlug + ":" + editionSlug : gameSlug;
   // Hurry Curry accepts a WebSocket address in its Connect dialog only.
-  if (["hurry-curry", "factorio", "terraria"].includes(key)) return getMultiplayerAdapter(gameSlug).client?.inGameJoinPrompt === true;
+  if (["hurry-curry", "factorio", "terraria", "battlefield-1943:reborn"].includes(key)) return getMultiplayerAdapter(gameSlug).client?.inGameJoinPrompt === true;
   if (!["red-eclipse", "xonotic", "flightgear", "hypersomnia", "bzflag", "assaultcube", "ysoccer", "openhv", "earth-2140-trilogy:opene2140"].includes(key)) return false;
   const args = getMultiplayerAdapter(gameSlug).client?.launchArguments?.join(" ") ?? "";
   return args.includes("{host}") && args.includes("{port}");

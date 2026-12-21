@@ -1674,6 +1674,16 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
   "minecraft-bedrock":minecraftProfile(true),
   valheim:{slug:"valheim",settings:roomSettings("valheim")},
   "project-zomboid":{slug:"project-zomboid",settings:roomSettings("project-zomboid")},
+  "battlefield-1943-reborn": {
+    slug: "battlefield-1943-reborn",
+    settings: [
+      { key: "map", label: "First map", feature: "map", type: "enum", default: "wake",
+        options: [{value:"wake",label:"Wake Island"},{value:"guadalcanal",label:"Guadalcanal"},{value:"iwo",label:"Iwo Jima"},{value:"coral",label:"Coral Sea"}],
+        apply: "restart", backend: "config-file", help: "Start here, then rotate through the other three Pacific maps." },
+      { key: "maxPlayers", label: "Players", feature: "slots", type: "number", default: 16, min: 2, max: 24, apply: "restart", backend: "config-file", help: "Classic match size. Each player uses one slot." },
+    ],
+    unavailable: { password: "Reborn does not provide a player password. An unlisted match can still be joined by address." },
+  },
   "red-eclipse": {
     slug: "red-eclipse",
     settings: [
@@ -1862,6 +1872,7 @@ export function serverSettingSlug(slug: string, editionSlug?: string | null): st
   const trial = trialFor(slug, editionSlug);
   if (trial) return trial.slug;
   if(slug==="minecraft" && (editionSlug==="java"||editionSlug==="bedrock"))return "minecraft-"+editionSlug;
+  if (slug === "battlefield-1943" && editionSlug === "reborn") return "battlefield-1943-reborn";
   if (slug === "quake-ii-enhanced" && editionSlug === "original") return "quake-ii-original";
   return slug === "team-fortress-2" && editionSlug === "open-fortress" ? "open-fortress" : slug;
 }

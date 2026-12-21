@@ -139,6 +139,7 @@ export async function plannerData(): Promise<PlannerData> {
           "rollercoaster-tycoon",
           "rimworld",
           "deus-ex-goty-edition",
+          "battlefield-1943",
           "quake-ii-enhanced",
           "re-volt-rvgl",
         ].includes(slug)

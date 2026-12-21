@@ -21,7 +21,7 @@ import { editions as seedEditions } from "@/lib/data/editions";
 
 /** Every game the admin can put on a tier: hostable everywhere, plus the paid-plan-only games. */
 function tierSlugs(): string[] {
-  return ["unfortunate-spacemen", "alien-swarm", "rollercoaster-tycoon", ...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES).filter(slug => slug !== "rimworld-together" && slug !== "open-fortress" && slug !== "quake-ii-original"), "rimworld", "quake-ii-enhanced"];
+  return ["unfortunate-spacemen", "alien-swarm", "rollercoaster-tycoon", ...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES).filter(slug => slug !== "rimworld-together" && slug !== "open-fortress" && slug !== "battlefield-1943-reborn" && slug !== "quake-ii-original"), "rimworld", "battlefield-1943", "quake-ii-enhanced"];
 }
 
 export type EditionRef = { gameSlug: string; slug: string; name?: string; features?: string[]; isDefault?: boolean };
@@ -50,7 +50,7 @@ export function readyPublishedHostableCatalog(
   const storedKeys = new Set(stored.map((profile) => profile.key));
   const eligibleEditions = editions.filter((edition) => edition.gameSlug !== "renegade-x" && allowed.has(edition.gameSlug) && (!trialFor(edition.gameSlug, edition.slug) || rentalTrial(edition.gameSlug, edition.slug)) &&
     readySlugs.has(rentalTrial(edition.gameSlug, edition.slug)?.slug || getPartyHostableGame(edition.gameSlug, edition.slug)?.slug || edition.gameSlug) &&
-    (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced", "star-wars-jedi-knight-ii"].includes(edition.gameSlug) || Boolean(getPartyHostableGame(edition.gameSlug, edition.slug))) &&
+    (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "battlefield-1943", "quake-ii-enhanced", "star-wars-jedi-knight-ii"].includes(edition.gameSlug) || Boolean(getPartyHostableGame(edition.gameSlug, edition.slug))) &&
     !edition.isDefault && edition.slug !== "official" && edition.slug !== "base" &&
     (rentalTrial(edition.gameSlug, edition.slug) || (edition.gameSlug === "star-wars-jedi-knight-ii" && edition.slug === "jk2mv") || edition.features?.includes("Dedicated Servers") || storedKeys.has(`${edition.gameSlug}:${edition.slug}`) || (edition.gameSlug === "openra" && OPENRA_HOSTED_EDITIONS.has(edition.slug)) || (edition.gameSlug === "rimworld" && edition.slug === "rimworld-together") || (edition.gameSlug === "deus-ex-goty-edition" && ["hx-coop", "playbound-hx-coop"].includes(edition.slug)) || (edition.gameSlug === "soldier-of-fortune-platinum-edition" && edition.slug === "openmerc")));
   return { games: eligibleGames, editions: eligibleEditions };
@@ -77,9 +77,9 @@ export function hostableProfileStubs(stored: StoredProfileRef[], editions: Editi
     stubs.push({ key, gameSlug, editionSlug, recipeSlug: rental?.slug || getPartyHostableGame(gameSlug, editionSlug)?.slug || gameSlug });
   };
   for (const slug of slugs) {
-    if (!["alien-swarm", "rollercoaster-tycoon", "rimworld", "deus-ex-goty-edition", "quake-ii-enhanced"].includes(slug)) add(slug, null);
+    if (!["alien-swarm", "rollercoaster-tycoon", "rimworld", "deus-ex-goty-edition", "battlefield-1943", "quake-ii-enhanced"].includes(slug)) add(slug, null);
     // "official"/"base" editions are the base game, already added above.
-    for (const edition of editions) if (edition.gameSlug === slug && edition.slug !== "official" && edition.slug !== "base" && (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced", "star-wars-jedi-knight-ii"].includes(slug) || getPartyHostableGame(slug, edition.slug))) add(slug, edition.slug);
+    for (const edition of editions) if (edition.gameSlug === slug && edition.slug !== "official" && edition.slug !== "base" && (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "battlefield-1943", "quake-ii-enhanced", "star-wars-jedi-knight-ii"].includes(slug) || getPartyHostableGame(slug, edition.slug))) add(slug, edition.slug);
   }
   return stubs;
 }

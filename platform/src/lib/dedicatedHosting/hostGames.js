@@ -191,6 +191,20 @@ export const hostGames = {
       "coverage"
     ]
   },
+  "battlefield-1943:reborn": {
+    "title": "Battlefield 1943 Reborn",
+    "port": 18300,
+    "rooms": 10,
+    "maps": [
+      "wake",
+      "guadalcanal",
+      "iwo",
+      "coral"
+    ],
+    "mode": "Classic",
+    "min": 2,
+    "max": 24
+  },
   "red-eclipse": {
     "title": "Red Eclipse",
     "port": 28801,

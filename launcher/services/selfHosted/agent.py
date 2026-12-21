@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Local machine agent. Only the service account can open the control socket."""
 import json
-GAMES = json.loads('''{"openarena":{"title":"OpenArena","port":27960,"maps":["oa_dm1","oa_dm2","oa_dm3","oa_dm4","oa_dm5","oa_dm6","oa_dm7"],"windows":true},"teeworlds":{"title":"Teeworlds","port":8303,"maps":["dm1","dm2","dm3","dm6","dm7","dm8","dm9"],"windows":true},"luanti":{"title":"Luanti","port":30000,"maps":[],"world":true,"mode":"Minetest Game"},"assaultcube":{"title":"AssaultCube","port":28763,"maps":[],"mode":"Server rotation","rooms":1,"min":2},"supertuxkart":{"title":"SuperTuxKart","port":2759,"maps":[],"mode":"Race lobby","min":2,"max":8},"mindustry":{"title":"Mindustry","port":6567,"maps":[],"mode":"Survival","world":true,"both":true},"ysoccer":{"title":"YSoccer","port":24500,"maps":[],"mode":"Match lobby","both":true,"lobby":true},"battle-for-wesnoth":{"title":"The Battle for Wesnoth","port":15000,"maps":[],"mode":"Multiplayer lobby","tcp":true,"lobby":true},"openra":{"title":"OpenRA · Red Alert","port":1234,"windows":true,"mod":"ra","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openhv":{"title":"OpenHV","port":1255,"windows":true,"mod":"hv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"earth-2140-trilogy:opene2140":{"title":"OpenE2140","port":1275,"windows":true,"mod":"e2140","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:combined-arms":{"title":"OpenRA · Combined Arms","port":1295,"windows":true,"mod":"ca","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:tiberian-dawn-hd":{"title":"OpenRA · Tiberian Dawn HD","port":1315,"windows":true,"mod":"cnc","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:ra2":{"title":"OpenRA · Romanov’s Vengeance","port":1335,"windows":true,"mod":"rv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:crystallized-nexus":{"title":"OpenRA · Crystallized Nexus","port":1355,"windows":true,"mod":"cn","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"hedgewars":{"title":"Hedgewars","port":46631,"maps":[],"mode":"Game lobby","tcp":true,"lobby":true},"freeciv":{"title":"Freeciv","port":5556,"maps":[],"mode":"Civilization","tcp":true,"world":true,"min":2},"bzflag":{"title":"BZFlag","port":5155,"maps":[],"mode":"Random free-for-all","both":true,"min":2},"openttd":{"title":"OpenTTD","port":3979,"maps":[],"mode":"Transport network","both":true,"world":true},"teeworlds:ddnet":{"title":"DDNet","windows":true,"port":28460,"maps":["Tutorial","LearnToPlay","Gold Mine","Sunny Side Up","Tsunami","coverage"]},"red-eclipse":{"title":"Red Eclipse","port":28801,"rooms":1,"maps":["rift","auster","cyanide","ennui","fortitude","institute","octavus","trespass"],"mode":"Arena","min":2},"xonotic":{"title":"Xonotic","port":26000,"maps":["stormkeep","afterslime","darkzone","finalrage","glowplant","fuse"],"mode":"Deathmatch","min":2},"flightgear":{"title":"FlightGear","port":5000,"maps":[],"mode":"Multiplayer relay","lobby":true},"factorio":{"title":"Factorio","port":34197,"maps":[],"mode":"Freeplay","world":true},"terraria":{"title":"Terraria","port":7777,"maps":[],"mode":"Classic world","tcp":true,"world":true,"slow":true},"hypersomnia":{"title":"Hypersomnia","port":8412,"maps":["de_cyberaqua","de_silo","fy_minilab"],"mode":"Casual","min":2},"hurry-curry":{"title":"Hurry Curry!","port":27032,"tcp":true,"maps":[],"mode":"Voting lobby","lobby":true}}''')
+GAMES = json.loads('''{"openarena":{"title":"OpenArena","port":27960,"maps":["oa_dm1","oa_dm2","oa_dm3","oa_dm4","oa_dm5","oa_dm6","oa_dm7"],"windows":true},"teeworlds":{"title":"Teeworlds","port":8303,"maps":["dm1","dm2","dm3","dm6","dm7","dm8","dm9"],"windows":true},"luanti":{"title":"Luanti","port":30000,"maps":[],"world":true,"mode":"Minetest Game"},"assaultcube":{"title":"AssaultCube","port":28763,"maps":[],"mode":"Server rotation","rooms":1,"min":2},"supertuxkart":{"title":"SuperTuxKart","port":2759,"maps":[],"mode":"Race lobby","min":2,"max":8},"mindustry":{"title":"Mindustry","port":6567,"maps":[],"mode":"Survival","world":true,"both":true},"ysoccer":{"title":"YSoccer","port":24500,"maps":[],"mode":"Match lobby","both":true,"lobby":true},"battle-for-wesnoth":{"title":"The Battle for Wesnoth","port":15000,"maps":[],"mode":"Multiplayer lobby","tcp":true,"lobby":true},"openra":{"title":"OpenRA · Red Alert","port":1234,"windows":true,"mod":"ra","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openhv":{"title":"OpenHV","port":1255,"windows":true,"mod":"hv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"earth-2140-trilogy:opene2140":{"title":"OpenE2140","port":1275,"windows":true,"mod":"e2140","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:combined-arms":{"title":"OpenRA · Combined Arms","port":1295,"windows":true,"mod":"ca","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:tiberian-dawn-hd":{"title":"OpenRA · Tiberian Dawn HD","port":1315,"windows":true,"mod":"cnc","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:ra2":{"title":"OpenRA · Romanov’s Vengeance","port":1335,"windows":true,"mod":"rv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:crystallized-nexus":{"title":"OpenRA · Crystallized Nexus","port":1355,"windows":true,"mod":"cn","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"hedgewars":{"title":"Hedgewars","port":46631,"maps":[],"mode":"Game lobby","tcp":true,"lobby":true},"freeciv":{"title":"Freeciv","port":5556,"maps":[],"mode":"Civilization","tcp":true,"world":true,"min":2},"bzflag":{"title":"BZFlag","port":5155,"maps":[],"mode":"Random free-for-all","both":true,"min":2},"openttd":{"title":"OpenTTD","port":3979,"maps":[],"mode":"Transport network","both":true,"world":true},"teeworlds:ddnet":{"title":"DDNet","windows":true,"port":28460,"maps":["Tutorial","LearnToPlay","Gold Mine","Sunny Side Up","Tsunami","coverage"]},"battlefield-1943:reborn":{"title":"Battlefield 1943 Reborn","port":18300,"rooms":10,"maps":["wake","guadalcanal","iwo","coral"],"mode":"Classic","min":2,"max":24},"red-eclipse":{"title":"Red Eclipse","port":28801,"rooms":1,"maps":["rift","auster","cyanide","ennui","fortitude","institute","octavus","trespass"],"mode":"Arena","min":2},"xonotic":{"title":"Xonotic","port":26000,"maps":["stormkeep","afterslime","darkzone","finalrage","glowplant","fuse"],"mode":"Deathmatch","min":2},"flightgear":{"title":"FlightGear","port":5000,"maps":[],"mode":"Multiplayer relay","lobby":true},"factorio":{"title":"Factorio","port":34197,"maps":[],"mode":"Freeplay","world":true},"terraria":{"title":"Terraria","port":7777,"maps":[],"mode":"Classic world","tcp":true,"world":true,"slow":true},"hypersomnia":{"title":"Hypersomnia","port":8412,"maps":["de_cyberaqua","de_silo","fy_minilab"],"mode":"Casual","min":2},"hurry-curry":{"title":"Hurry Curry!","port":27032,"tcp":true,"maps":[],"mode":"Voting lobby","lobby":true}}''')
 import os
 import pathlib
 import socket
@@ -42,7 +42,12 @@ def owns_socket(proc, port):
     base = pathlib.Path('/proc') / str(proc.pid)
     try:
         sockets = set()
-        for fd in (base / 'fd').iterdir():
+        dirs = [base]
+        if game_for(port) == 'battlefield-1943:reborn':
+            # Reborn's UDP socket belongs to the gmhost child of the manager.
+            children = (base / 'task' / str(proc.pid) / 'children').read_text().split()
+            dirs.extend(pathlib.Path('/proc') / pid for pid in children)
+        for fd in (fd for directory in dirs for fd in (directory / 'fd').iterdir()):
             try:
                 sockets.add(os.readlink(fd))
             except FileNotFoundError:
@@ -145,6 +150,16 @@ def probe(port):
     if game_for(port) != 'openarena':
         child = ROOMS.get(port)
         if child and child.poll() is None and owns_socket(child, port):
+            if game_for(port) == 'battlefield-1943:reborn':
+                try:
+                    status = ROOT / str(port) / 'logs/server1/status.json'
+                    info = json.loads(status.read_text())
+                    if (time.time() - status.stat().st_mtime > 20 or info.get('state') != 'registered'
+                            or not info.get('reachable_local')):
+                        return None
+                    return {'map': LEVELS[port], 'players': info['players'], 'bots': info['bots']}
+                except (OSError, ValueError, KeyError):
+                    return None
             if game_for(port) == 'teeworlds':
                 return tee_info(port)
             if game_for(port) in ('bzflag','openttd','teeworlds:ddnet'):
@@ -207,7 +222,7 @@ def roster(port):
 def stop(port):
     proc = ROOMS.get(port)
     if proc and proc.poll() is None:
-        if GAMES[game_for(port)].get('mod') or game_for(port) in ('bzflag','teeworlds:ddnet','hedgewars','ysoccer','red-eclipse','xonotic','flightgear','hypersomnia','hurry-curry','supertuxkart','assaultcube','battle-for-wesnoth'):
+        if GAMES[game_for(port)].get('mod') or game_for(port) in ('battlefield-1943:reborn','bzflag','teeworlds:ddnet','hedgewars','ysoccer','red-eclipse','xonotic','flightgear','hypersomnia','hurry-curry','supertuxkart','assaultcube','battle-for-wesnoth'):
             proc.terminate()
             try:
                 proc.wait(timeout=4)
@@ -393,7 +408,27 @@ def start(port, level):
         engine = pathlib.Path('/usr/local/lib/playbound') / game_for(port)
         cwd = None
         extra_env = {}
-        if game_for(port) == 'red-eclipse':
+        if game_for(port) == 'battlefield-1943:reborn':
+            engine = pathlib.Path('/usr/local/lib/playbound/battlefield-1943-reborn')
+            import base64
+            if not (ROOT / 'bf1943-data/game/default.xex').is_file():
+                raise ValueError('Import your own Battlefield 1943 Xbox 360 package on this host first.')
+            game_link = folder / 'game'
+            if not game_link.exists():
+                game_link.symlink_to(ROOT / 'bf1943-data/game', target_is_directory=True)
+            if game_link.resolve() != ROOT / 'bf1943-data/game':
+                raise ValueError('Unexpected Reborn data directory')
+            cfg = {'version': 3, 'upnp': False, 'auto_update': False, 'web_remote': False,
+                   'web_password': {'salt': base64.b64encode(os.urandom(16)).decode(),
+                                    'hash': base64.b64encode(os.urandom(32)).decode()},
+                   'web_port': port + 1000,
+                   'servers': [{'name': f'PlayBound Reborn {port}', 'maps': [level] + [m for m in maps_for(port) if m != level],
+                                'port': port, 'max_players': limit, 'listed': True}]}
+            (folder / 'server.json').write_text(json.dumps(cfg))
+            extra_env = {'BF_SERVER_DATA': str(folder), 'BF_SERVER_LOOPBACK_BASE': str(port - 18200),
+                         'BF_SERVER_NO_HANDOVER': '1'}
+            args = [str(engine / 'bf1943-server'), 'run', '--no-browser']
+        elif game_for(port) == 'red-eclipse':
             cwd = engine
             extra_env['LD_LIBRARY_PATH'] = str(engine/'bin/amd64')
             (folder/'servinit.cfg').write_text(f'serverport {port}\nservertype 1\nhttpserver 0\nsv_serverclients {limit}\nsv_serverspectators 1\nsv_defaultmap {level}\nsv_serverdesc "PlayBound {port}"\n')
@@ -647,7 +682,7 @@ def apply(request):
     members = [{'id': key, 'name': item[1]} for key, item in roster(port).items()] if request.get('job') and action in ('status','kick') else []
     backed_up = world_file(snapshot).is_file() if persistent else (ROOT / (str(port) + '.backup')).is_file()
     return {'worldReady': persistent and world_file(world).is_file(), 'roster': members, 'limit': config['limit'], 'savedMap': config['map'],
-            'backup': backed_up, 'held': held, 'rooms': rooms, 'maps': MAPS, 'free': shutil.disk_usage(ROOT).free,
+            'backup': backed_up, 'held': held, 'rooms': rooms, 'maps': levels if game_for(port) == 'battlefield-1943:reborn' else MAPS, 'free': shutil.disk_usage(ROOT).free,
             'ip': (subprocess.check_output(['hostname', '-I'], text=True).split() or ['127.0.0.1'])[0]}
 
 

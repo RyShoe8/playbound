@@ -2381,6 +2381,15 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       "One persistent world on HorizonXI — no lobby to host. PlayBound provides party launch and presence; players group in-game. Horizon is single-box (one account per IP), so a party of housemates needs an IP exception from its Discord.",
   },
 
+  "battlefield-1943": {
+    gameSlug: "battlefield-1943",
+    title: "Battlefield 1943 Reborn",
+    tier: "tier1_improved",
+    adapterType: "direct-ip",
+    protocol: "udp",
+    client: { inGameJoinPrompt: true, inGameSteps: ["Launch Reborn with your Xbox 360 files imported.", "Open Direct Connect and enter the server address and UDP port from PlayBound."] },
+    notes: "Requires the Reborn edition. Official console servers are closed.",
+  },
   "quake-ii-enhanced": {
     gameSlug: "quake-ii-enhanced",
     title: "Quake II Enhanced",
@@ -3367,6 +3376,7 @@ export function getVirtualLanConfig(gameSlug: string): VirtualLanConfig | null {
 
 /** In-game clicks still required after Connect joins a managed-server title. */
 export function getHostedInGameSteps(gameSlug: string): string[] {
+  if (gameSlug === "battlefield-1943-reborn") return ["Launch Battlefield 1943 Reborn and open the server browser.", "Choose Direct Connect and enter the host address and UDP port shown by PlayBound."];
   if (gameSlug === "quake-ii-original") {
     return ["Launch Quake II (Original), not Enhanced or RTX", "Join the PlayBound room from Multiplayer or enter connect <server address>:<port> in the console"];
   }

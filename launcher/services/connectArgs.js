@@ -209,6 +209,7 @@ const CLIENT_CONNECT_ARGS = {
   "counter-strike-source": ["+connect", "{host}:{port}"],
   // These dedicated clients join from their own multiplayer/address menus.
   // Explicit null makes Join Game surface and copy the party server address.
+  "battlefield-1943": null,
   terraria: null,
   "core-keeper": null,
   factorio: null,
@@ -330,6 +331,7 @@ const DEFAULT_GAME_PORTS = {
   "wolfenstein-enemy-territory": 27960,
   flightgear: 5000,
   factorio: 34197,
+  "battlefield-1943": 18300,
   terraria: 7777,
   ysoccer: 24500,
   "battle-for-wesnoth": 15000,
@@ -405,6 +407,7 @@ const DEFAULT_GAME_PROTOCOLS = {
   luanti: "udp",
   flightgear: "udp",
   factorio: "udp",
+  "battlefield-1943": "udp",
   "red-eclipse": "udp",
   xonotic: "udp",
   "wolfenstein-enemy-territory": "udp",

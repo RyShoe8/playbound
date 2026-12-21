@@ -760,7 +760,7 @@ const TCP_CLIENT_GAMES = new Set(["openrct2","freeciv", "battle-for-wesnoth", "t
 
 /** Games this module can answer for, so the platform knows to ask. */
 export const LOCAL_QUERY_GAMES = new Set([
-  "minecraft-java", "minecraft-bedrock", "minecraft", "7-days-to-die", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse",
+  "minecraft-java", "minecraft-bedrock", "minecraft", "7-days-to-die", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse", "battlefield-1943-reborn",
   "deus-ex-goty-edition",
   "soldier-of-fortune-platinum-edition",
   ...QUAKE3_GAMES, ...A2S_GAMES, "unreal-tournament", "openspades", "fistful-of-frags", "no-more-room-in-hell", "mindustry", "assaultcube", "space-station-14", "morrowind",
@@ -810,7 +810,10 @@ export async function sevenDaysOccupancy(room, home = process.env.HOME || "/var/
   finally { await handle?.close(); }
 }
 
+import { rebornOccupancy } from "./battlefield1943.js";
+
 export async function queryRoomOccupancy(room) {
+  if (room?.gameSlug === "battlefield-1943-reborn") return rebornOccupancy(room);
   if (!room || !Number.isInteger(room.port)) return null;
   const slug = room.gameSlug;
   if (slug === "7-days-to-die") return sevenDaysOccupancy(room);

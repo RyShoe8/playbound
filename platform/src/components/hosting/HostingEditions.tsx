@@ -9,6 +9,7 @@ import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 import { hasWorldBackups } from "@/lib/dedicatedHosting/worldBackups";
 
 const guides: Record<keyof typeof hostGames, string> = {
+  "battlefield-1943:reborn": "Play the four Pacific maps on a Reborn server. Use Direct Connect with the address shown in PlayBound. Forge and Orbit require your own Xbox 360 game package on the Ubuntu host.",
   openarena:
     "Start a match with bots while your friends get ready. Ubuntu hosts can change the map mid-session and remove players. On Windows, switching maps restarts the match. Save your preferred map and player limit before trying a new setup.",
   openra:
