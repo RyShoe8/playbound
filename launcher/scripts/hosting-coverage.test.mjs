@@ -107,6 +107,12 @@ test("private Steam staging accepts only reviewed keys and checks every game bef
   assert.deepEqual([...depots.keys()].sort(),expected.sort());
   await assert.rejects(stage(destination,["valheim","+quit"]), /exact private/);
   assert.equal(fs.existsSync(destination),false);
+  if(process.platform==="win32") {
+    // Staging runs on the Ubuntu host. Windows paths must be refused before any download.
+    await assert.rejects(stage(destination,expected,()=>assert.fail("Steam called")),/new local staging directory/);
+    assert.equal(fs.existsSync(destination),false);
+    return;
+  }
   const transfer=async (args,cwd)=>{
     const [,temp,,, ,id]=args;
     assert.equal(cwd,path.dirname(temp));

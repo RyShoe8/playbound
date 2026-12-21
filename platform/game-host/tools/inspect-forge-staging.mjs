@@ -21,7 +21,9 @@ function engines(id) {
     : path.join(process.env.GAME_HOST_GAMES_DIR || "/opt/playbound-host/games", slug);
   return [...new Set((pinned ? [pinned] : recipes[slug].binaries)
     .map(file => path.relative(base, file))
-    .filter(name => name && !path.isAbsolute(name) && !name.split(path.sep).includes("..")))];
+    .filter(name => name && !path.isAbsolute(name) && !name.split(path.sep).includes(".."))
+    // Package paths are published in the admin catalog, so keep them the same on Windows.
+    .map(name => name.split(path.sep).join("/")))];
 }
 
 function regular(folder, name) {
