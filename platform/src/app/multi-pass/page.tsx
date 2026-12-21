@@ -4,14 +4,20 @@ import { getPlatformLimits } from "@/lib/entitlements/pool";
 import { config } from "@/lib/multiPass/store";
 import { PassAccount } from "./PassAccount";
 import { Gamepad2, Users, EyeOff } from "lucide-react";
-export const dynamic = "force-dynamic";
+import { connection } from "next/server";
+import { Suspense } from "react";
 export const metadata = {
   title: "Multi Pass | PlayBound",
   description:
     "Bring up to 12 more friends, play every PlayBound Exclusive and browse ad-free. From $5 a month.",
 };
 
-export default async function MultiPass() {
+export default function MultiPass() {
+  return <Suspense fallback={<p>Loading Multi Pass…</p>}><MultiPassContent /></Suspense>;
+}
+
+async function MultiPassContent() {
+  await connection();
   const [limits, settings] = await Promise.all([getPlatformLimits(), config()]);
   return (
     <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-8">
