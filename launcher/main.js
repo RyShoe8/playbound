@@ -6235,7 +6235,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
   if(exclusive || entry?.multiPassExclusive){
     const request = new URLSearchParams({game:slug,edition:editionMeta?.virtual?"base":editionSlug||"base",platform:process.platform});
     const access=await launcherJson("/api/multi-pass/download?"+request);
-    if(!access?.url || !access.url.startsWith("https://"))throw Error(access?.error||"Multi Pass or ownership required.");
+    if(!access?.url || !access.url.startsWith("https://"))throw Error(access?.error||"Game access required.");
     registerDownloadHostFromUrl(access.url);
     entry={...entry,kind:"direct-zip",url:access.url,urlMac:null,urlLinux:null,urlMacX64:null,urlLinuxArm64:null,urlWinArm64:null,steamAppId:null};
   }
@@ -8766,7 +8766,7 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
     const meta = catalogEntry(slug);
     if(meta?.multiPassExclusive || local?.multiPassExclusive) {
       const access=await launcherJson("/api/multi-pass/access?game="+encodeURIComponent(slug));
-      if (!access?.allowed) throw Error(access?.error||"Connect to verify Multi Pass or ownership.");
+      if (!access?.allowed) throw Error(access?.error||"Connect to verify game access.");
     }
     experience.prepare?.(slug,editionSlug||local?.editionSlug,local,meta);
     if(experience.prefs().curtain){

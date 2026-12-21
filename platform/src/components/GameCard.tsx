@@ -1,5 +1,6 @@
 "use client";
 
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {MultiPassMark} from "./MultiPassBadge";
 import {PartyAccess} from "./PartyAccess";
 import { useLauncherOs } from "@/hooks/useLauncherOs";
@@ -351,7 +352,7 @@ export function GameCard({
             </p>
           )}
           {game.multiPassExclusive ? (
-            <p className="inline-flex items-center gap-1 text-xs font-bold"><MultiPassMark size={16}/>Multi Pass</p>
+            <p className="inline-flex items-center gap-1 text-xs font-bold">{multiPassPublic ? <><MultiPassMark size={16}/>Multi Pass</> : "Exclusive"}</p>
           ) : sale ? (
             <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide md:text-[11px]">
               <span className="text-play">{price}</span>

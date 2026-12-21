@@ -27,7 +27,8 @@
 .sidebar-nav { gap:3px; }
 .nav-btn { font-size:12px; border-radius:5px; padding:10px 12px; gap:11px; font-weight:500; color:var(--text-muted); }
 .nav-btn.active,.nav-btn:hover { background:#38bdf826; color:var(--accent-light); box-shadow:none; }
-.nav-icon { width:17px; height:17px; }
+.nav-icon { width:21px; height:21px; }
+.nav-btn.sub-nav-btn .nav-icon { width:18px; height:18px; }
 .sidebar-discord { border:1px solid #38bdf866; border-radius:5px; color:var(--accent-light); background:none; padding:9px; font-size:12px; }
 .sidebar-footer { border-top:1px solid var(--border); padding-top:12px; }
 .sidebar-footer { display:flex; align-items:center; gap:6px; position:relative; }

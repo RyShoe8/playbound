@@ -16,7 +16,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const requestedOs = new URL(req.url).searchParams.get("os");
   const os: LauncherOs = requestedOs === "macos" || requestedOs === "linux" ? requestedOs : "windows";
   if(game.multiPassExclusive && !await mayPlay(await getFriendsUserId(req),game.slug))
-    return NextResponse.json({error:"This game requires Multi Pass or ownership."},{status:403,headers:{"Cache-Control":"private, no-store"}});
+    return NextResponse.json({error:"This game isn’t available on your account."},{status:403,headers:{"Cache-Control":"private, no-store"}});
   if(game.multiPassExclusive){
     const url=await privatePackage(game.slug,"base",os==="macos"?"darwin":os==="linux"?"linux":"win32");
     return NextResponse.json(url?{direct:true,url,sourceType:null}:{error:"Package unavailable"},{status:url?200:503,headers:{"Cache-Control":"private, no-store"}});

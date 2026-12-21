@@ -1134,7 +1134,7 @@ async function renderGameDetailView(slug, opts = {}) {
         <div class="install-header-card">
           <p class="install-header-prose">
             ${
-              detail.multiPassExclusive ? "Sign in with your PlayBound account to install this exclusive. An active Multi Pass or a permanent purchase gives you access." : discOnly ? "You need an original PC disc. Install the game from your own copy and use Add to Library to locate it. PlayBound downloads only the separate edition." : paid
+              detail.multiPassExclusive ? "Sign in with the PlayBound account that has access to this exclusive to install it." : discOnly ? "You need an original PC disc. Install the game from your own copy and use Add to Library to locate it. PlayBound downloads only the separate edition." : paid
                 ? `PlayBound does not sell ${escapeHtml(detail.title)}. After you buy it, add your existing install to Library or install the PlayBound edition below.`
                 : `${escapeHtml(detail.title)} is a free ${escapeHtml(genreFirst)} game released under ${escapeHtml(detail.license || "an open license")}. It runs on ${escapeHtml((detail.platforms || ["Windows"]).join(", "))}, needs about ${escapeHtml(detail.approxSize || "disk space")}, and requires no account or payment.`
             }

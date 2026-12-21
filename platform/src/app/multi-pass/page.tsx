@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { MultiPassMark } from "@/components/MultiPassBadge";
 import { plans } from "@/lib/multiPass/plans";
 import { getPlatformLimits } from "@/lib/entitlements/pool";
@@ -6,13 +8,14 @@ import { PassAccount } from "./PassAccount";
 import { Gamepad2, Users, EyeOff } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
-export const metadata = {
+export const metadata = multiPassPublic ? {
   title: "Multi Pass | PlayBound",
   description:
     "Bring up to 12 more friends, play every PlayBound Exclusive and browse ad-free. From $5 a month.",
-};
+} : { robots: { index: false } };
 
 export default function MultiPass() {
+  if (!multiPassPublic) notFound();
   return <Suspense fallback={<p>Loading Multi Pass…</p>}><MultiPassContent /></Suspense>;
 }
 

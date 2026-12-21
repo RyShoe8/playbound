@@ -26,7 +26,7 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   if(game.multiPassExclusive && !await mayPlay(await getFriendsUserId(req),game.slug))
-    return NextResponse.json({error:"This game requires Multi Pass or ownership."},{status:403,headers:{"Cache-Control":"private, no-store"}});
+    return NextResponse.json({error:"This game isn’t available on your account."},{status:403,headers:{"Cache-Control":"private, no-store"}});
   if (!isPcInstallCandidate(game)) {
     return NextResponse.json({ error: "Not a launcher-installable title" }, { status: 404 });
   }

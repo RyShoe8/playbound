@@ -1,5 +1,6 @@
 "use client";
 
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { PartyGamePicker } from "@/components/friends/PartyGamePicker";
 import { ArmaPartyContent } from "@/components/friends/ArmaPartyContent";
@@ -1171,9 +1172,9 @@ function PartyCapacityNote({ party }: { party: PartyPayload }) {
     );
   }
 
-  if (cap.multiPassSeats) {
+  if (multiPassPublic && cap.multiPassSeats) {
     lines.push(<p key="pass" className="text-xs font-semibold text-primary">Multi Pass · +{cap.multiPassSeats} party slots</p>);
-  } else if (!cap.seatsRemaining && cap.source !== "subscription") {
+  } else if (multiPassPublic && !cap.seatsRemaining && cap.source !== "subscription") {
     lines.push(<a key="pass" href="/multi-pass" className="text-xs underline">Need more seats? Explore Multi Pass</a>);
   }
   if (boost?.state === "active" && boost.seats>(cap.multiPassSeats??0)) {

@@ -1,3 +1,4 @@
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {mayPlay} from "@/lib/multiPass/access";
 import {MultiPassMark} from "@/components/MultiPassBadge";
 import {PartyAccess} from "@/components/PartyAccess";
@@ -114,7 +115,7 @@ export async function GameHeroActions({
   if(game.multiPassExclusive){
     const included=await mayPlay((await gamePageSession())?.user?.id??null,game.slug);
     return <>
-      <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark size={24}/>PlayBound Exclusive · Included with Multi Pass</Link>
+      {multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark size={24}/>PlayBound Exclusive · Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>}
       {included&&<><PlayCta game={game} installed={initiallyInLibrary} size="lg"/><GameHeroPartyButton game={game}/></>}
     </>;
   }

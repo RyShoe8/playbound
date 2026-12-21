@@ -14,7 +14,7 @@ interface RouteContext {
 export async function POST(req: Request, context: RouteContext) {
   try {
     const { slug } = await context.params;
-    if(!await canEnterGame(slug,await getFriendsUserId(req)))return NextResponse.json({error:"Multi Pass or ownership required"},{status:403});
+    if(!await canEnterGame(slug,await getFriendsUserId(req)))return NextResponse.json({error:"Game access required"},{status:403});
     const body = await req.json().catch(() => ({}));
     const { gameVersion, modVersion, packageHash, maxPlayers, extraConfig } = body;
 

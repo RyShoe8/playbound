@@ -1,4 +1,5 @@
 "use client";
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { useEffect, useState } from "react";
 
 const listeners = new Map<string, Set<(value: boolean) => void>>();
@@ -51,7 +52,7 @@ export function MultiPassMark({ size = 20 }: { size?: number }) {
   );
 }
 export function MultiPassBadge({ name }: { name?: string | null }) {
-  const key = name?.trim().toLowerCase() || "";
+  const key = multiPassPublic ? name?.trim().toLowerCase() || "" : "";
   const [active, setActive] = useState("");
   useEffect(() => {
     if (!key) return;

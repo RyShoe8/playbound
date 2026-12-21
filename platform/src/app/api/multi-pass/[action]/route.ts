@@ -1,3 +1,4 @@
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { z } from "zod";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { config, membership, seatMap } from "@/lib/multiPass/store";
@@ -21,6 +22,8 @@ const json = (data: unknown, status = 200) =>
   });
 export async function GET(req: Request, { params }: Context) {
   const { action } = await params;
+  if (!multiPassPublic && action !== "access" && action !== "download")
+    return json({ error: "Not found" }, 404);
   if (action === "plans") {
     const [cfg, limits] = await Promise.all([config(), getPlatformLimits()]);
     return json({
@@ -55,7 +58,7 @@ export async function GET(req: Request, { params }: Context) {
     if (!game) return json({ error: "Exclusive unavailable" }, 404);
     if (!(await mayPlay(id, slug)))
       return json(
-        { error: "This game requires Multi Pass or ownership." },
+        { error: "This game isn’t available on your account." },
         403,
       );
     if (action === "access") return json({ allowed: true });
@@ -84,6 +87,7 @@ export async function GET(req: Request, { params }: Context) {
 }
 export async function POST(req: Request, { params }: Context) {
   const { action } = await params;
+  if (!multiPassPublic) return json({ error: "Not found" }, 404);
   const origin = new URL(req.url).origin;
   if (req.headers.get("origin") !== origin)
     return json({ error: "Invalid origin" }, 403);

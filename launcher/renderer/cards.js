@@ -189,7 +189,7 @@ export function createGameCard(game, playingNow) {
 
   const footer = document.createElement("div");
   footer.className = "card-meta";
-  const price = game.multiPassExclusive ? "Multi Pass" : game.editionSlug ? "" : accessPriceLabel(game.fromPriceCents, game.accessTier, game.priceSource);
+  const price = game.multiPassExclusive ? "Exclusive" : game.editionSlug ? "" : accessPriceLabel(game.fromPriceCents, game.accessTier, game.priceSource);
   // Owned already: "In Library" rather than a price or "Free".
   const priceSlug = game.parentGameSlug || game.gameSlug || game.slug;
   const priceEdition = game.editionSlug || "";

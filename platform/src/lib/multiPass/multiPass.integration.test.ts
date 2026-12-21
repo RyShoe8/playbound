@@ -1,5 +1,5 @@
 import { S3Client } from "@aws-sdk/client-s3";
-import { beforeAll, afterAll, afterEach, it, expect, vi } from "vitest";
+import { beforeAll, afterAll, afterEach, it, expect, vi, onTestFinished } from "vitest";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import type Stripe from "stripe";
@@ -370,6 +370,9 @@ it("prepares only missing prices in the existing Stripe account without opening 
   expect(api.checkout.sessions.create).not.toHaveBeenCalled();
 });
 it("routes signed events through the shared webhook and enforces membership on private downloads", async () => {
+  const visibility = await import("./visibility");
+  const launch = vi.spyOn(visibility, "multiPassPublic", "get").mockReturnValue(true);
+  onTestFinished(() => launch.mockRestore());
   const { POST: checkout, GET } = await import(
     "@/app/api/multi-pass/[action]/route"
   );
@@ -456,6 +459,11 @@ it("routes signed events through the shared webhook and enforces membership on p
     showAds: false,
     multiPass: { additionalPartySlots: 4 },
   });
+  launch.mockReturnValue(false);
+  const privateRights = await account(new Request(origin + "/api/me/entitlements"));
+  const payload = await privateRights.json();
+  expect(payload).not.toHaveProperty("multiPass");
+  expect(payload.showAds).toBe(false);
   const probe = vi
     .spyOn(
       S3Client.prototype as unknown as {
@@ -557,4 +565,18 @@ it("allows a subscriber to keep a paid plan after new enrollments close", async 
   expect(api.subscriptionSchedules.release).toHaveBeenCalledWith("sched");
   expect(api.subscriptions.update).not.toHaveBeenCalled();
   expect(benefits(await Passes.findById(uid)).nextSeats).toBeNull();
+});
+
+it("keeps public membership endpoints closed even when Stripe enrollment is ready", async () => {
+  vi.stubEnv("MULTI_PASS_ENROLLMENT", "1");
+  const { GET, POST } = await import("@/app/api/multi-pass/[action]/route");
+  for (const action of ["plans", "me", "badges", "checkout", "reactivate", "change", "portal"]) {
+    const handler = ["plans", "me"].includes(action) ? GET : POST;
+    const response = await handler(new Request(origin + "/api/multi-pass/" + action, {
+      method: handler === GET ? "GET" : "POST",
+      headers: { origin },
+    }), { params: Promise.resolve({ action }) });
+    expect(response.status).toBe(404);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+  }
 });

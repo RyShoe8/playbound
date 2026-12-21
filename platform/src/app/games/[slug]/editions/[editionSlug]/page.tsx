@@ -1,3 +1,4 @@
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {mayPlay} from "@/lib/multiPass/access";
 import {MultiPassMark} from "@/components/MultiPassBadge";
 import {PartyAccess} from "@/components/PartyAccess";
@@ -422,7 +423,7 @@ export default async function EditionPage({
           <RatingBadges ratings={ratings} href={`${pageBase}?tab=reviews`} />
           <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            {game.multiPassExclusive && <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link>}
+            {game.multiPassExclusive && (multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>)}
             {game.multiPassExclusive && !await mayPlay(session?.user?.id??null,game.slug) ? null : missingBase ? (<>{prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
               <PlayCta game={game} installed editionSlug={edition.slug} size="lg" />
             ) : (

@@ -1081,7 +1081,7 @@ export async function refreshMultiPass(){
   const result=await window.playbound.getMultiPass().catch(()=>null);
   if(version!==passRequest||!state.accountState?.connected||account.userId!==state.accountState.userId)return;
   state.accountState.entitlements=result||{error:true};
-  const active=result?.multiPass?.active;
+  const active=result?.multiPassPublic && result.multiPass?.active;
   const label=document.getElementById("site-account-name");
   label?.querySelector(".multi-pass-mark")?.remove();
   if(label&&active){

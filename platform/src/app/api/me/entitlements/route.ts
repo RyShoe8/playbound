@@ -1,3 +1,4 @@
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { membership } from "@/lib/multiPass/store";
 import { exclusiveLibrary, partyOwned } from "@/lib/multiPass/access";
@@ -9,7 +10,7 @@ export async function GET(req: Request) {
     exclusiveLibrary(id, pass.active),
   ]);
   return Response.json(
-    { multiPass: pass, showAds: !pass.adFree, games, owned },
+    { ...(multiPassPublic ? { multiPass: pass, multiPassPublic } : {}), showAds: !pass.adFree, games, owned },
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }

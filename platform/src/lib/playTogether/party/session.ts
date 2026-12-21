@@ -42,7 +42,7 @@ export async function joinPartyGame(
     return { error: "Ready up before joining the game", status: 400 };
   }
 
-  if(!await canEnterGame(doc.gameSlug,userId))return {error:"Multi Pass or ownership required",status:403};
+  if(!await canEnterGame(doc.gameSlug,userId))return {error:"Game access required",status:403};
   const firstLaunch = doc.status !== "playing" && doc.status !== "launching";
   if (firstLaunch) {
     const { allReady } = readySummary(doc.members);
@@ -207,7 +207,7 @@ export async function launchParty(
   }
 
   const rp = toRuleParty(doc.toObject());
-  if(!await canEnterGame(doc.gameSlug,leaderId))return {error:"Multi Pass or ownership required",status:403};
+  if(!await canEnterGame(doc.gameSlug,leaderId))return {error:"Game access required",status:403};
   const check = canLaunch(rp, leaderId);
   if (!check.ok) return { error: check.reason || "Cannot launch", status: 403 };
 

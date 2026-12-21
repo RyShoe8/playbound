@@ -1,5 +1,6 @@
 "use client";
 
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import Link from "next/link";
 import type { Game } from "@/lib/data/types";
 import { GameArt } from "@/components/GameArt";
@@ -20,7 +21,7 @@ function CollectionGameRow({ game, index }: { game: Game; index: number }) {
   const badge = useIncompatibilityLabel(game);
   const isBaseGameReq = isBaseGameRequirement(game.access);
   const tier = useGameTier(game.slug);
-  const price = useLibraryPriceLabel(game.multiPassExclusive ? "Multi Pass" : isBaseGameReq ? "FREE" : accessPriceLabel(tier.fromPriceCents, tier.tier, tier.priceSource), game.slug);
+  const price = useLibraryPriceLabel(game.multiPassExclusive ? (multiPassPublic ? "Multi Pass" : "Exclusive") : isBaseGameReq ? "FREE" : accessPriceLabel(tier.fromPriceCents, tier.tier, tier.priceSource), game.slug);
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
       <span className="w-6 text-center text-lg font-extrabold text-muted-foreground">

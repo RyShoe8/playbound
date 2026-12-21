@@ -90,6 +90,7 @@ export function bindExclusiveAccess(root, actions, slug, account, retry) {
     e.stopPropagation();
     if (state() === "signed-out") return window.playbound.signIn();
     if (state() === "unavailable") return retry();
+    if (!account()?.entitlements?.multiPassPublic) return;
     window.playbound.openExternal(
       (account()?.apiBase || "https://playbound.club") + "/multi-pass",
     );
@@ -97,15 +98,17 @@ export function bindExclusiveAccess(root, actions, slug, account, retry) {
   actions.append(button);
   watchPartyAccess(button, () => {
     const status = state();
-    button.disabled = status === "checking";
+    const showPass = !!account()?.entitlements?.multiPassPublic;
+    icon.style.display = showPass ? "" : "none";
+    button.disabled = status === "checking" || (!showPass && status === "locked");
     label.textContent =
       {
         "signed-out": "Sign in to verify access",
         checking: "Checking access…",
         unavailable: "Retry access check",
-        locked: "Get Multi Pass",
+        locked: showPass ? "Get Multi Pass" : "Game access required",
         included: "Included with Multi Pass",
       }[status] || "";
-    return status !== "owned";
+    return status !== "owned" && (showPass || status !== "included");
   });
 }

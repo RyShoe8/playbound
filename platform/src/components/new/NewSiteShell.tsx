@@ -1,4 +1,5 @@
 "use client";
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { MultiPassMark,MultiPassBadge } from "@/components/MultiPassBadge";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -23,7 +24,7 @@ export function NewSiteShell() {
  const name=session?.user?.username || session?.user?.name || "Your account";
  const initials=name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
  const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
- const nav=(href:string,label:string,icon:NavIconName,active = href==="/"?pathname==="/":pathname.startsWith(href))=><Link key={href} href={href} aria-current={active?"page":undefined}><NavIcon name={icon} size={18}/><span>{label}</span></Link>;
+ const nav=(href:string,label:string,icon:NavIconName,active = href==="/"?pathname==="/":pathname.startsWith(href))=><Link key={href} href={href} aria-current={active?"page":undefined}><NavIcon name={icon} size={21}/><span>{label}</span></Link>;
  const mainLinks = links.map(([href,label,icon]) => {
    if (href === "/discover") return <div key={href}>{nav(href,label,icon)}{gamesOpen && <div className="pl-6">{nav("/editions","Editions","editions")}</div>}</div>;
    if (href === "/library" && pathname === href) return <div key={href}>{nav(href,label,icon,false)}
@@ -35,9 +36,9 @@ export function NewSiteShell() {
  <aside className="new-sidebar">
  <NewWordmark />
  <nav aria-label="Main navigation">{mainLinks}</nav>
- <p className="new-nav-label">Your workspace</p><nav aria-label="Workspace"><Link href="/multi-pass" aria-current={pathname==="/multi-pass"?"page":undefined}><MultiPassMark/><span>Multi Pass</span></Link>{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
+ <p className="new-nav-label">Your workspace</p><nav aria-label="Workspace">{multiPassPublic && <Link href="/multi-pass" aria-current={pathname==="/multi-pass"?"page":undefined}><MultiPassMark/><span>Multi Pass</span></Link>}{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
  <details className="new-sidebar-preferences"><summary>Discovery & compatibility</summary><DiscoveryModeToggle variant="sidebar"/><GameCompatibilityToggle variant="sidebar"/></details>
- <button className="new-discord" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}><NavIcon name="discord" size={17}/>Join Discord ↗</button>
+ <button className="new-discord" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}><NavIcon name="discord" size={20}/>Join Discord ↗</button>
  <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{initials}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>Profile & PC</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile">Account settings</Link><SignOutButton/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
  </aside>
  <header className="new-topbar">
@@ -45,7 +46,7 @@ export function NewSiteShell() {
  <summary aria-label="Open navigation menu"><NavIcon name="menu" size={22}/></summary>
  <div className="new-mobile-menu-panel">
  <NewWordmark />
- <nav aria-label="Mobile navigation">{mainLinks}<Link href="/multi-pass" aria-current={pathname==="/multi-pass"?"page":undefined}><MultiPassMark/><span>Multi Pass</span></Link>{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
+ <nav aria-label="Mobile navigation">{mainLinks}{multiPassPublic && <Link href="/multi-pass" aria-current={pathname==="/multi-pass"?"page":undefined}><MultiPassMark/><span>Multi Pass</span></Link>}{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
  {session?.user?<><Link href="/profile">Account settings</Link><SignOutButton/></>:<><Link href="/login?callbackUrl=/">Sign in</Link><Link href="/signup">Create a free account</Link></>}
  </div>
  </details>
