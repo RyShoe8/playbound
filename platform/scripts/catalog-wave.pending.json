@@ -1,4 +1,385 @@
 {
-  "id": null,
-  "operations": []
+  "id": "self-host-covers-20261221",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "2045-drone-aces",
+      "expected": {
+        "coverImage": "https://img.itch.zone/aW1nLzMzMjc0NjY4LnBuZw==/original/otnrAN.png"
+      },
+      "set": {
+        "coverImage": "/games/2045-drone-aces/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "8bit-killer",
+      "expected": {
+        "coverImage": "https://locomalito.com/images/editions/8bit-killer-edition.jpg"
+      },
+      "set": {
+        "coverImage": "/games/8bit-killer/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "among-us",
+      "expected": {
+        "coverImage": "https://www.innersloth.com/wp-content/uploads/2021/08/img08@2x.png"
+      },
+      "set": {
+        "coverImage": "/games/among-us/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "apex-legends",
+      "expected": {
+        "coverImage": "https://drop-assets.ea.com/images/3Gbd2TdVke5pWeMuUTi1Wm/e02cac915179421c12178841a2cf4a85/Apex_S29_Primary_3840x2160.jpg?im=AspectCrop=(16,9),xPosition=0.3229166666666667,yPosition=0.46435185185185185"
+      },
+      "set": {
+        "coverImage": "/games/apex-legends/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bigboard",
+      "expected": {
+        "coverImage": "https://bigboard.games/assets/media/air-hockey-1280-e11a558273.jpg"
+      },
+      "set": {
+        "coverImage": "/games/bigboard/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "boll-deluxe",
+      "expected": {
+        "coverImage": "https://img.itch.zone/aW1nLzEwMTY0NDU4LnBuZw==/original/5B3fE4.png"
+      },
+      "set": {
+        "coverImage": "/games/boll-deluxe/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dragons-dogma-online",
+      "expected": {
+        "coverImage": "https://upload.wikimedia.org/wikipedia/en/9/95/DD_Online_screenshot.jpg"
+      },
+      "set": {
+        "coverImage": "/games/dragons-dogma-online/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "drift-legends-2",
+      "expected": {
+        "coverImage": "https://store-images.s-microsoft.com/image/apps.34714.14181845846856949.f533f380-ee0f-4b0b-a5ff-d3bf6321e378.94d5ae6e-2395-4892-a24e-005a7e6ffc8a"
+      },
+      "set": {
+        "coverImage": "/games/drift-legends-2/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "fountains",
+      "expected": {
+        "coverImage": "https://cdn1.epicgames.com/spt-assets/c8c5921ed7c34178809f34905758e1ce/fountains-3wvpd.png"
+      },
+      "set": {
+        "coverImage": "/games/fountains/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "firestorm",
+      "expected": {
+        "coverImage": "https://totemarts.games/games/firestorm/press/firestorm-phoenix-1.webp"
+      },
+      "set": {
+        "coverImage": "/games/firestorm/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "goose-goose-duck",
+      "expected": {
+        "coverImage": "https://gaggle.fun/assets/images/ggd/og-image.png"
+      },
+      "set": {
+        "coverImage": "/games/goose-goose-duck/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hearthstone",
+      "expected": {
+        "coverImage": "https://d39zum0jwvcigt.cloudfront.net/_next/static/images/default-475d770302527dbab7708dca2af05afd.jpg"
+      },
+      "set": {
+        "coverImage": "/games/hearthstone/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hurrican",
+      "expected": {
+        "coverImage": "https://www.winterworks.de/games/hurrican/screenshot_6.webp"
+      },
+      "set": {
+        "coverImage": "/games/hurrican/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hurry-curry",
+      "expected": {
+        "coverImage": "https://hurrycurry.org/assets/images/cover-centered.webp"
+      },
+      "set": {
+        "coverImage": "/games/hurry-curry/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hydorah",
+      "expected": {
+        "coverImage": "https://locomalito.com/images/covers/hydorah.jpg"
+      },
+      "set": {
+        "coverImage": "/games/hydorah/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hypersomnia",
+      "expected": {
+        "coverImage": "https://hypersomnia.io/assets/images/og-default.png"
+      },
+      "set": {
+        "coverImage": "/games/hypersomnia/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "initial-unity",
+      "expected": {
+        "coverImage": "https://initialunityreborn.com/img/banner_fd3s.webp"
+      },
+      "set": {
+        "coverImage": "/games/initial-unity/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "librecorsa",
+      "expected": {
+        "coverImage": "https://librecorsa.org/opengraph-image.jpg?opengraph-image.1tk5utmeut6s-.jpg"
+      },
+      "set": {
+        "coverImage": "/games/librecorsa/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "medal-of-honor-retro-remake",
+      "expected": {
+        "coverImage": "https://media.moddb.com/cache/images/downloads/1/311/310153/thumb_620x2000/Logo2.jpg"
+      },
+      "set": {
+        "coverImage": "/games/medal-of-honor-retro-remake/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "meteorite",
+      "expected": {
+        "coverImage": "https://img.itch.zone/aW1hZ2UvMjkzNDAzLzE0MzE3MzQucG5n/original/fQrvgh.png"
+      },
+      "set": {
+        "coverImage": "/games/meteorite/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mrboom",
+      "expected": {
+        "coverImage": "https://mrboom.mumblecore.org/mrb0.png"
+      },
+      "set": {
+        "coverImage": "/games/mrboom/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "next-gen-chess",
+      "expected": {
+        "coverImage": "https://ngchess.com/img/og-card.png?v=2026-06-28"
+      },
+      "set": {
+        "coverImage": "/games/next-gen-chess/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openhv",
+      "expected": {
+        "coverImage": "https://www.openhv.net/images/base1-min.png"
+      },
+      "set": {
+        "coverImage": "/games/openhv/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "panzer-marshal",
+      "expected": {
+        "coverImage": "https://img.itch.zone/aW1nLzE3ODI2MDUucG5n/original/UlH1a9.png"
+      },
+      "set": {
+        "coverImage": "/games/panzer-marshal/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pinball-fx",
+      "expected": {
+        "coverImage": "https://cdn2.unrealengine.com/egs-pinballfx-zenstudios-g1a-01-1920x1080-902aa1d3c527.jpg"
+      },
+      "set": {
+        "coverImage": "/games/pinball-fx/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pokemon-dawn-of-darkness",
+      "expected": {
+        "coverImage": "https://pdod.dev/og.png"
+      },
+      "set": {
+        "coverImage": "/games/pokemon-dawn-of-darkness/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pokemon-blaze-online",
+      "expected": {
+        "coverImage": "https://www.pokemonblazeonline.com/images/press/pbo-oasis-gathering.jpg"
+      },
+      "set": {
+        "coverImage": "/games/pokemon-blaze-online/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "poolsim",
+      "expected": {
+        "coverImage": "https://poolsim.com/og-image.png"
+      },
+      "set": {
+        "coverImage": "/games/poolsim/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "project-celeste",
+      "expected": {
+        "coverImage": "https://upload.wikimedia.org/wikipedia/en/6/66/Age_of_Empire_Online_cover.jpg"
+      },
+      "set": {
+        "coverImage": "/games/project-celeste/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "property-rush",
+      "expected": {
+        "coverImage": "https://playboardit.com/play/highroad/board.webp"
+      },
+      "set": {
+        "coverImage": "/games/property-rush/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "re-volt-rvgl",
+      "expected": {
+        "coverImage": "https://re-volt.io/user/pages/home/showcase4.png"
+      },
+      "set": {
+        "coverImage": "/games/re-volt-rvgl/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "reticulating-splines",
+      "expected": {
+        "coverImage": "https://rs.realm667.com/images/nicepage-images/hero.jpg"
+      },
+      "set": {
+        "coverImage": "/games/reticulating-splines/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-return-of-the-hylian",
+      "expected": {
+        "coverImage": "https://www.solarus-games.org/games/the-legend-of-zelda-return-of-the-hylian-se/thumbnail_hu_126f8f681506fdc8.jpg"
+      },
+      "set": {
+        "coverImage": "/games/the-legend-of-zelda-return-of-the-hylian/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "triplea",
+      "expected": {
+        "coverImage": "https://triplea-game.org/images/triplea_promo.png"
+      },
+      "set": {
+        "coverImage": "/games/triplea/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "vector-pinball",
+      "expected": {
+        "coverImage": "https://raw.githubusercontent.com/dozingcat/Vector-Pinball/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"
+      },
+      "set": {
+        "coverImage": "/games/vector-pinball/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "visual-pinball-x",
+      "expected": {
+        "coverImage": "https://upload.wikimedia.org/wikipedia/en/c/c0/Visual_Pinball_X_logo.png"
+      },
+      "set": {
+        "coverImage": "/games/visual-pinball-x/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wreckage",
+      "expected": {
+        "coverImage": "https://media.moddb.com/images/mods/1/17/16502/moddb-profil_1024_2.1.jpg"
+      },
+      "set": {
+        "coverImage": "/games/wreckage/cover.webp"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "x-men-arcade-remake",
+      "expected": {
+        "coverImage": "https://m.gjcdn.net/game-thumbnail/500/994483-fwafgdfp-v4.webp"
+      },
+      "set": {
+        "coverImage": "/games/x-men-arcade-remake/cover.webp"
+      }
+    }
+  ]
 }
