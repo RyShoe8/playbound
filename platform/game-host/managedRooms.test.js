@@ -44,3 +44,17 @@ test("private tests use disposable room identities with the expected edition",()
   assert.throws(()=>recipe.args(recipe.portStart,{...ctx,identityProfile:null}));
   assert.equal(managedTestOptions("openrct2",id,()=>Buffer.from("example")).startingPark,"sv6.ZXhhbXBsZQ==");
 });
+
+test("only disposable password worlds get an encrypted test password", () => {
+  const id = "c".repeat(24);
+  const first = managedTestOptions("valheim", id);
+  assert.equal(Buffer.from(first.sealedToken, "base64").length, 436);
+  assert.notEqual(first.sealedToken, managedTestOptions("valheim", id).sealedToken);
+  assert.ok(managedTestOptions("project-zomboid", id).sealedToken);
+  for (const game of ["rust","unfortunate-spacemen","unturned","dont-starve-together"]) {
+    assert.equal(managedTestOptions(game, id).sealedToken, undefined);
+  }
+  assert.deepEqual(managedTestOptions("aneurism-iv", id), {
+    communityServerId:id, partyId:null, customerOwned:false,
+  });
+});

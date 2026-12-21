@@ -17,6 +17,8 @@ import { GET, PUT } from "@/app/api/admin/hosting/catalog/route";
 import { getTier, saveTier } from "./tier";
 import { activePolicy } from "./arenaStore";
 import { canStart } from "./arenaPolicy";
+import { createServer, startServer, stopServer } from "./servers";
+vi.mock("@/lib/db", () => ({ default: async () => undefined }));
 vi.mock("next/cache", () => ({
   revalidateTag: vi.fn(),
   unstable_cache: (fn: unknown) => fn,
@@ -30,6 +32,9 @@ vi.mock("@/lib/requireAdmin", () => ({
   requireAdminViewSession: async () => ({}),
 }));
 vi.mock("@/lib/gameHost/client", () => ({
+  requestManagedHostRoom: vi.fn(async () => ({status:"running"})),
+  listManagedHostRooms: vi.fn(async () => ({ok:true, rooms:[], jobs:{}})),
+  stopManagedHostRoom: vi.fn(async () => ({ok:true})),
   fetchGameHostHealth: async () => ({
     configured: true,
     health: {
@@ -42,6 +47,7 @@ vi.mock("@/lib/gameHost/client", () => ({
   }),
 }));
 let db: MongoMemoryServer;
+const owner = new Types.ObjectId();
 const sub = new Types.ObjectId(),
   server = new Types.ObjectId();
 beforeAll(async () => {
@@ -78,6 +84,7 @@ beforeAll(async () => {
   });
   await DedicatedSubscription.collection.insertOne({
     _id: sub,
+    userId: owner, slotCapacity: 4, allocatedSlots: 0,
     tier: "basic",
     status: "active",
     regionKey: "us-central",
@@ -143,6 +150,20 @@ it("audits without writes, rejects a stale activation and preserves existing ser
     );
   expect((await save(audit.token, [])).status).toBe(200);
   expect((await save(audit.token, [])).status).toBe(409);
+  const create = () => createServer(String(owner), {
+    profileKey: "openra:base", slots: 4, name: "Catalog restart test",
+  });
+  const created = await create();
+  expect(created).toMatchObject({status:201});
+  if ("error" in created) throw Error(created.error);
+  const id = String(created.server._id);
+  const cycle = async () => {
+    expect(await startServer(String(owner), id)).toMatchObject({ok:true});
+    expect((await DedicatedSubscription.findById(sub).lean())?.allocatedSlots).toBe(4);
+    expect(await stopServer(String(owner), id)).toMatchObject({ok:true});
+    expect((await DedicatedSubscription.findById(sub).lean())?.allocatedSlots).toBe(0);
+  };
+  await cycle();
   const next = await read();
   expect(
     (
@@ -166,6 +187,9 @@ it("audits without writes, rejects a stale activation and preserves existing ser
     (await getTier("extreme")).games.find((g) => g.profileKey === "openra:base")
       ?.newServerCreationEnabled,
   ).toBe(true);
+  // A tier move protects the exact saved room, never a new purchase.
+  expect(await create()).toMatchObject({error: "That game isn't available for new servers."});
+  await cycle();
   const policy = (await activePolicy())!;
   expect(
     canStart(policy, {

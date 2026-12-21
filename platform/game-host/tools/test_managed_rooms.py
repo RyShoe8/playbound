@@ -106,6 +106,8 @@ class ManagedRooms(unittest.TestCase):
                     self.assertFalse((root/folder/'cfg/playbound-private.cfg').exists())
                     self.assertIn(str(last+1000),args)
                 elif game=='unreal-tournament':
+                    self.assertEqual(args[1],'Engine.ServerCommandlet')
+                    self.assertIn('ini='+str(cwd/'PlayBound.ini'),args)
                     self.assertIn('Botpack.CTFGame',args[2])
                     self.assertNotIn('unsafe',(cwd/'PlayBound.ini').read_text())
                 else:

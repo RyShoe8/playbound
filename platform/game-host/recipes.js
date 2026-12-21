@@ -1,4 +1,4 @@
-import { provisionableMaster } from "./provisionPrivateMaster.js";
+import { provisionableMaster, inventoryProbe, volumeRevision } from "./provisionPrivateMaster.js";
 /**
  * How to spawn a dedicated process for each hostable game.
  * Keep slugs in sync with platform/src/lib/gameHost/catalog.ts.
@@ -2180,7 +2180,12 @@ export function missingDedicatedBinaryMessage(slug, recipe, ctx) {
 
 export function listInstalled() {
   const out = {};
+  const onDemand = inventoryProbe();
   for (const slug of Object.keys(recipes)) {
+    if (onDemand(recipes[slug].binaries)) {
+      out[slug] = false;
+      continue;
+    }
     const { binary } = resolveRecipe(slug);
     out[slug] = Boolean(binary);
   }
@@ -2201,7 +2206,12 @@ export function installationRevision(binary, slug) {
 }
 export function listGameHostStatus() {
   const out = {};
+  const onDemand = inventoryProbe();
   for (const slug of Object.keys(recipes)) {
+    if (onDemand(recipes[slug].binaries)) {
+      out[slug] = { installed: false, revision: volumeRevision(slug, recipes[slug].binaries, onDemand), ready: !recipes[slug].privateTrial && Boolean(provisionableMaster(slug)), storage: "rogly" };
+      continue;
+    }
     const { binary } = resolveRecipe(slug);
     const hasBinary = Boolean(binary);
     let ready = hasBinary;

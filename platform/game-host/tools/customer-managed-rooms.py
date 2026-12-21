@@ -441,8 +441,8 @@ def launch(game,port,c,root,work,server=Path("/server")):
         (system/'PlayBound.ini').write_text('\n'.join(lines)+'\n','latin1')
         mode='CTFGame' if level.startswith('CTF-') else 'DeathMatchPlus'
         env['LD_LIBRARY_PATH']=str(system)
-        return system,[str(system/'ucc-bin'),'server',level+'.unr?game=Botpack.'+mode+'?MaxPlayers='+str(slots)+'?MinPlayers=0',
-                       'ini=PlayBound.ini','-nohomedir','-multihome=0.0.0.0','-port='+str(port)],env
+        return system,[str(system/'ucc-bin'),'Engine.ServerCommandlet',level+'.unr?game=Botpack.'+mode+'?MaxPlayers='+str(slots)+'?MinPlayers=0',
+                       'ini='+str(system/'PlayBound.ini'),'-nohomedir','-multihome=0.0.0.0','-port='+str(port)],env
     folder,engine,_=SOURCE[game]
     if not (root/folder/'maps'/(level+'.bsp')).is_file():
         raise ValueError('Missing Source map')

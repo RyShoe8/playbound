@@ -57,7 +57,7 @@ AUXILIARY_PROFILES = {
     'unreal-tournament': (27770,27788,2,((1,socket.IPPROTO_UDP),)),
     "rust": (32950,32965,3,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     "7-days-to-die": (32500,32516,4,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(3,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
-    "project-zomboid": (32801,32819,2,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
+    "project-zomboid": (32801,32819,2,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     "satisfactory": (32777,32795,2,((1,socket.IPPROTO_TCP),(None,socket.IPPROTO_UDP))),
     "palworld": (33010,33025,3,((2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     "ark-survival-evolved": (32970,32988,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),

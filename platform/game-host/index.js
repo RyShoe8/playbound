@@ -1,5 +1,5 @@
 import { firestormRooms } from "./firestormRooms.js";
-import { provisionPrivateMaster } from "./provisionPrivateMaster.js";
+import { provisionPrivateMaster, prepareVolume, inventoryProbe } from "./provisionPrivateMaster.js";
 import { runtimeLaunchMode } from "./runtimeLaunchMode.js";
 import { supportsCustomerIdentity } from "./customerIdentityProfiles.js";
 /**
@@ -981,7 +981,8 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     }
   } else {
     for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT, dependency);
-    await provisionPrivateMaster(GAMES_ROOT, gameSlug);
+    if (!Object.hasOwn(worldRooms, gameSlug) || !(await prepareVolume(gameSlug, recipes[gameSlug]?.binaries)))
+      await provisionPrivateMaster(GAMES_ROOT, gameSlug);
   }
   let resolved = pinnedBinary ? {recipe: recipes[gameSlug], binary: pinnedBinary} : resolveRecipe(gameSlug, roomCtx);
   if (!resolved) return { error: `Game ${gameSlug} is not hostable` };
@@ -1070,7 +1071,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
   // clear â€” e.g. a root-owned systemd unit this agent's unprivileged user
   // can't signal. Rather than surface that as a hard failure on the very
   // first port, retry across a few ports in the recipe's range.
-  const maxAttempts = Math.min(5, recipe.portEnd - recipe.portStart + 1);
+  const maxAttempts = testSpawn ? 1 : Math.min(5, recipe.portEnd - recipe.portStart + 1);
   let lastError = `No free ports for ${gameSlug}`;
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     if (gameSlug === "aneurism-iv" && communityServerId && managedJobs.get(communityServerId)?.status === "stopped") return {error:"ANEURISM startup was canceled"};
@@ -1259,6 +1260,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
         }
 
         const decision = shouldRestartRoom({
+          testSpawn,
           restarts: room.restarts || 0,
           uptimeMs: Date.now() - (room.processStartedAt || room.createdAt || Date.now()),
         });
@@ -1437,6 +1439,12 @@ async function stopTestRoom(room) {
 async function testGameLifecycle(gameSlug) {
   const started = Date.now();
   const partyId = testPartyId(gameSlug);
+  // Skip resource and credential conflicts before any automatic archive restore.
+  const unavailable = worldMemoryError(gameSlug, rooms.values(), pendingWorldMiB);
+  if (unavailable) return {ok:false, skipped:true, error:unavailable, durationMs:0};
+  if (gameSlug === "aneurism-iv" && [...rooms.values()].some(r => r.gameSlug === gameSlug && !r.customerOwned)) {
+    return {ok:false, skipped:true, error:"The community ANEURISM account is in use", durationMs:0};
+  }
   const existingId = byParty.get(partyId);
   if (existingId && rooms.has(existingId)) {
     if (!(await stopTestRoom(rooms.get(existingId)))) {
@@ -1448,7 +1456,8 @@ async function testGameLifecycle(gameSlug) {
   }
 
   for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT,dependency);
-  await provisionPrivateMaster(GAMES_ROOT,gameSlug);
+  const volume = Object.hasOwn(worldRooms, gameSlug) && await prepareVolume(gameSlug, recipes[gameSlug]?.binaries);
+  if (!volume) await provisionPrivateMaster(GAMES_ROOT,gameSlug);
   const resolved = resolveRecipe(gameSlug);
   if (!resolved) {
     const error = `Game ${gameSlug} is not hostable`;
@@ -1463,7 +1472,7 @@ async function testGameLifecycle(gameSlug) {
 
   const audit = managedTestOptions(gameSlug, crypto.randomBytes(12).toString("hex"),
     () => fs.readFileSync(path.join(GAMES_ROOT, "openrct2", "park.sv6")));
-  if (audit.communityServerId && byManaged.has(audit.communityServerId)) throw Error("Test identity collision");
+  if (audit.communityServerId && byManaged.has(audit.communityServerId)) throw Error("Startup test identity collision");
   const result = await startRoom({
     gameSlug,
     partyId,
@@ -1496,20 +1505,32 @@ async function testGameLifecycle(gameSlug) {
     scope: "process-group",
     processCount: second.processCount,
   } : first;
+  if (rooms.get(result.room.roomId) !== result.room || result.room.child?.exitCode != null ||
+      result.room.child?.signalCode != null) {
+    if (rooms.get(result.room.roomId) === result.room) await stopTestRoom(result.room);
+    const failure = {ok:false, error:"Test server exited while sampling startup resources", durationMs, port};
+    recordSpawnTest(gameSlug, failure);
+    return failure;
+  }
   if (!(await stopTestRoom(result.room))) {
     const failure = { ok: false, error: "Test server started but shutdown could not be confirmed", durationMs, port, resources };
     recordSpawnTest(gameSlug, failure);
     return failure;
   }
 
-  recordSpawnTest(gameSlug, { ok: true, durationMs, port, resources, revision: installationRevision(resolveRecipe(gameSlug).binary, gameSlug), version: getCachedGameVersions().versions?.[gameSlug] });
+  recordSpawnTest(gameSlug, { ok: true, durationMs, port, resources, revision: volume || installationRevision(resolveRecipe(gameSlug).binary, gameSlug), version: getCachedGameVersions().versions?.[gameSlug] });
   return { ok: true, durationMs, port, resources };
 }
 
 async function runTestSpawnAll() {
   const slugs = Object.keys(recipes);
   const results = {};
+  const onDemand = inventoryProbe();
   for (const slug of slugs) {
+    if (onDemand(recipes[slug].binaries)) {
+      results[slug] = {ok:false, skipped:true, error:"On-demand installation. Test individually."};
+      continue;
+    }
     const { binary } = resolveRecipe(slug);
     if (!binary) {
       results[slug] = {

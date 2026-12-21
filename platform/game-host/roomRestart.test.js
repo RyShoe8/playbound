@@ -68,3 +68,8 @@ test("always explains itself", () => {
     assert.ok(shouldRestartRoom(input).reason.length > 10, JSON.stringify(input));
   }
 });
+
+test("a long startup check never restarts as a finished match", () => {
+  const decision = shouldRestartRoom({ testSpawn: true, uptimeMs: 5 * MINUTES });
+  assert.equal(decision.restart, false);
+});

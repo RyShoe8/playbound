@@ -28,13 +28,44 @@ const profiles = {
 export const managedGames = Object.freeze(Object.keys(profiles));
 
 // The agent supplies the audit identity. No caller-selected room or save can be reused.
+// Disposable worlds still run through the rental supervisor. Bind an ephemeral
+// password to this exact test room, using the same public key as rentalToken.ts.
+import { createCipheriv, publicEncrypt, randomBytes } from "node:crypto";
+const auditPublicKey = `-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAypMTq/xr4CgY8sk5Btm0
+3NDzWvage6LRgy2B/Ey7qVxa1e3PQht+n9mWky5UU90Uh+ZGnausTQ/IL62dzmS6
+TXVDdiWb65ojRPNDINUWNG48XAWaZXH2zkn9r5TWcayuE9H4DxH/wVc/CvE3BlZ8
+JThKmCkrOUDXEa1FrwkvDu5R3YjOhSt76yvzkopOq7YxUGal0EjbD3YcEY8fpk4k
+XldRFLGREVkgDoSrtddp2Ddw+8fBOMQLjIzAXnsIl5dPYgbEYo4wPValrvpJN9cp
+f1uTfkcDtqnNcLskxCaAA//6xFkW7/zIVDsJRBNdV/rTOnORXxCRz4H2uTeEyUFi
+LSYjpLYpr5grpaF2MPoc2jCU+alvK+kkQ0qP37+VMsUyteI/DSnGiEzWBsouPZ3V
+spDKOhULqIh6MwcP63UyeFUgJyEPo1EFLIyhuzA0AtixXNO5B+kxk5a8NHCoDgvK
+Wz2WYTe6Ljbo74CEQQilvagvT7/atl8NYq/IfNGpJFAZAgMBAAE=
+-----END PUBLIC KEY-----`;
+function sealTestPassword(slug, id) {
+  const key = randomBytes(32);
+  const iv = randomBytes(12);
+  const label = Buffer.from(slug + ":" + id);
+  const sealed = publicEncrypt({key:auditPublicKey, oaepHash:"sha256", oaepLabel:label}, key);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  cipher.setAAD(label);
+  const body = cipher.update(randomBytes(12).toString("hex"));
+  return Buffer.concat([sealed, iv, body, cipher.final(), cipher.getAuthTag()]).toString("base64");
+}
 export function managedTestOptions(slug, id, park) {
+  // The supervisor uses the host's registered server account for community checks.
+  if (slug === "aneurism-iv") {
+    if (!/^[a-f0-9]{24}$/.test(id)) throw Error("Invalid test identity");
+    return {communityServerId:id, partyId:null, customerOwned:false};
+  }
   const spec = profiles[slug];
   if (!managedGames.includes(slug) || slug === "sonic-robo-blast-2-kart") return {};
   if (!/^[a-f0-9]{24}$/.test(id)) throw Error("Invalid test identity");
   return {
     communityServerId: id, partyId: null, customerOwned: true,
     identityProfile: slug+"-unix-v1", editionSlug: spec.edition || null,
+    ...(slug === "valheim" || (Object.hasOwn(worldRooms, slug) && slug !== "rust")
+      ? {sealedToken: sealTestPassword(slug, id)} : {}),
     ...(slug === "openrct2" ? {startingPark: "sv6."+park().toString("base64")} : {}),
   };
 }

@@ -43,6 +43,30 @@ export async function restorePrivateMedia(game,file) {
     return true;
   } finally { fs.rmSync(temp,{force:true,recursive:true}); }
 }
+// A published world uses the private volume directly. Do not download a second
+// Steam installation or stat a sleeping volume during a health request.
+export function volumeRevision(slug, binaries, mounted = inventoryProbe(), read = file => fs.readFileSync(file, "utf8")) {
+  if (!/^[a-z0-9-]+$/.test(slug) || binaries?.length !== 1) return null;
+  const directory = "playbound-isolated-" + slug + "-data-v1";
+  if (!binaries[0]?.startsWith("/usr/local/libexec/" + directory + "/") || !mounted(binaries)) return null;
+  try {
+    const receipt = JSON.parse(read("/var/lib/playbound-master-receipts/" + directory + ".json"));
+    return receipt.directory === directory && /^[0-9a-f]{64}$/.test(receipt.sha256) && receipt.verifiedAt
+      ? "volume-" + receipt.sha256 : null;
+  } catch { return null; }
+}
+
+// Opening a sleeping automount can take minutes. Use async I/O before
+// handing off to synchronous recipe resolution so the health API stays live.
+export async function prepareVolume(slug, binaries, probe = inventoryProbe(), stat = fs.promises.stat, read) {
+  if (!probe(binaries)) return null;
+  const revision = volumeRevision(slug, binaries, probe, read);
+  if (!revision) throw Error("Missing verified server volume receipt");
+  const info = await stat(binaries[0]);
+  if (!info.isFile()) throw Error("Missing server volume executable");
+  return revision;
+}
+
 export async function provisionPrivateMaster(gamesRoot,slug) {
   const record=provisionableMaster(slug);
   if(!record)return false;
@@ -62,4 +86,21 @@ export async function provisionPrivateMaster(gamesRoot,slug) {
   })();
   pending.set(dir,task);
   try{return await task;}finally{pending.delete(dir);}
+}
+
+// Reading file metadata inside an automount restores the entire server.
+export function inventoryProbe(readMounts = () => fs.readFileSync("/proc/self/mountinfo","utf8")) {
+  const roots = new Set();
+  try {
+    for (const line of readMounts().split("\n")) {
+      if (line.includes(" - autofs systemd-1 ")) roots.add(line.split(" ",6)[4]);
+    }
+  } catch {
+    if (process.platform === "linux") return binaries => binaries?.some(isPrivateBinary) ?? false;
+  }
+  return binaries => binaries?.some(file => isPrivateBinary(file) && roots.has(file.split("/",5).join("/"))) ?? false;
+}
+
+function isPrivateBinary(file) {
+  return typeof file === "string" && /^\/usr\/local\/libexec\/playbound-isolated-[a-z0-9-]+\//.test(file);
 }

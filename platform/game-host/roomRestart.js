@@ -27,11 +27,13 @@ const MIN_HEALTHY_MS = 15_000;
 
 function shouldRestartRoom({
   deliberate = false,
+  testSpawn = false,
   restarts = 0,
   uptimeMs = 0,
   maxRestarts = MAX_RESTARTS,
   minHealthyMs = MIN_HEALTHY_MS,
 } = {}) {
+  if (testSpawn) return { restart: false, reason: "startup tests run once" };
   if (deliberate) {
     return { restart: false, reason: "the room was stopped on purpose" };
   }
