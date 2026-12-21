@@ -10,6 +10,26 @@ import { hasWorldBackups } from "@/lib/dedicatedHosting/worldBackups";
 
 const guides: Record<keyof typeof hostGames, string> = {
   "battlefield-1943:reborn": "Play the four Pacific maps on a Reborn server. Use Direct Connect with the address shown in PlayBound. Forge and Orbit require your own Xbox 360 game package on the Ubuntu host.",
+  "space-station-14":
+    "Sign in with a Space Station 14 account, then connect directly to the private station. The first startup prepares the database. Stop the server to back up player preferences and server records. Each shift starts a new round.",
+  "rimworld:rimworld-together":
+    "Use the RimWorld Together mod matching server 26.8.31.1 and agree on a mod list before you connect. Back up the shared planet with the server stopped. Each player should also keep their own colony save.",
+  "rollercoaster-tycoon:openrct2":
+    "Start in Electric Fields by BIGAL, included with OpenRCT2 0.5.8. Players need compatible game files. Stop the server to save the park, then back it up before making big changes.",
+  "0ad":
+    "Choose Mainland or Alpine Lakes and set the number of players before starting. The match waits for that many players to connect. Everyone needs the same 0 A.D. release.",
+  "warzone-2100":
+    "Pick Clover, Miza Maze or Manhattan, then use Multiplay → Join Game → IP / Direct to join. Changing maps starts a fresh match.",
+  openspades:
+    "Play Capture the Flag on a generated map. Choose Classicgen or Random, then share the address and port directly. The server stays off the public list.",
+  "sonic-robo-blast-2-kart":
+    "Start a race with SRB2Kart 1.6. Choose the opening track in My Servers and join through Multiplayer → Join Game. Changing the track restarts the race.",
+  morrowind:
+    "Explore Vvardenfell together with TES3MP 0.8.1. Everyone needs Morrowind, Tribunal and Bloodmoon with matching game files. Stop the server before backing up the world and player saves.",
+  veloren:
+    "Allow a few minutes for the world to generate. Use a matching Veloren client and sign in with your Veloren account. Stop the server before backing up or restoring characters.",
+  unvanquished:
+    "Choose Plat 23, Parpax or Chasm for an aliens versus humans match on Unvanquished 0.56.2. Share the address directly with your group. Changing maps restarts the match.",
   openarena:
     "Start a match with bots while your friends get ready. Ubuntu hosts can change the map mid-session and remove players. On Windows, switching maps restarts the match. Save your preferred map and player limit before trying a new setup.",
   openra:
@@ -76,6 +96,13 @@ function MachineGuide({
   if (!Object.hasOwn(hostGames, key)) return null;
   const slug = key as keyof typeof hostGames;
   const game = hostGames[slug];
+  const rooms = "rooms" in game ? game.rooms : 10;
+  const protocol =
+    "tcp" in game && game.tcp
+      ? "TCP"
+      : "both" in game && game.both
+        ? "TCP + UDP"
+        : "UDP";
   return (
     <details className="rounded-lg border border-border p-3">
       <summary className="cursor-pointer font-semibold">
@@ -90,18 +117,14 @@ function MachineGuide({
       <div className="mt-3 space-y-3">
         <p>{guides[slug]}</p>
         <p>
-          Ubuntu 24.04 · {"rooms" in game ? "One server" : "Up to 10 servers"} ·{" "}
-          {"tcp" in game && game.tcp
-            ? "TCP"
-            : "both" in game && game.both
-              ? "TCP + UDP"
-              : "UDP"}{" "}
+          Ubuntu 24.04 · {rooms === 1 ? "One server" : `Up to ${rooms} servers`} ·{" "}
+          {protocol}{" "}
           {game.port}
-          {"rooms" in game ? "" : "–" + (game.port + 9)}
+          {rooms === 1 ? "" : "–" + (game.port + rooms - 1)}
         </p>
         {"windows" in game && game.windows && (
           <p>
-            Windows · One server · UDP {game.port} on Orbit,{" "}
+            Windows · One server · {protocol} {game.port} on Orbit,{" "}
             {slug === "openarena" ? 27969 : game.port} on Forge
           </p>
         )}
