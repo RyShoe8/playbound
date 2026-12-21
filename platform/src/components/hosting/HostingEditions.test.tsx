@@ -13,7 +13,7 @@ vi.mock("@/lib/serverControl/settings", () => ({
   CONTROL_FEATURE_LABELS: {},
 }));
 it("shows installed software only on supported base recipes", () => {
-  const games = ["openarena", "luanti", "teeworlds", "custom"].map((slug) => ({
+  const games = ["openarena", "luanti", "teeworlds", "flightgear", "custom"].map((slug) => ({
     slug: slug === "custom" ? "teeworlds" : slug,
     title: slug,
     name: slug,
@@ -27,10 +27,12 @@ it("shows installed software only on supported base recipes", () => {
       planner={{ games, online: true, plans: [] }}
     />,
   );
-  const [, arena, world, tee, other] = html.split("<article");
+  const [, arena, world, tee, trial, other] = html.split("<article");
   expect(arena).toContain("27969");
   expect(world).toContain("Minetest Game");
-  expect(world).not.toContain("Windows");
+  expect(world).toContain("Windows · One server · UDP 30000");
+  expect(trial).toContain("UDP 5000");
+  expect(trial).not.toContain("Windows");
   expect(tee).toContain("8303");
   expect(other).not.toContain("Private testing");
 });
