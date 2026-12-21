@@ -1,4 +1,4 @@
-import {hostGames} from "./hostGames.js";
+import {machineGames as hostGames} from "./hostGames.js";
 import { mountMachines } from "./machinePanel.js";
 import {mountLocalMachine} from './localMachine.js';
 import {createPanelDemo} from "./serverTools.js";
@@ -236,6 +236,7 @@ function wireHostingPromo(root, promo) {
 
 async function joinOrbitGame(slug,host,port){
   if(!Object.hasOwn(hostGames,slug)||!/^\d{1,3}(\.\d{1,3}){3}$/.test(host)||!Number.isInteger(port))throw Error("Unknown server.");
+  const profile=hostGames[slug];
   const [baseGame,editionSlug=null]=slug.split(":");
   slug=baseGame;
   const installed=await window.playbound.getInstalled();
@@ -254,6 +255,9 @@ async function joinOrbitGame(slug,host,port){
     const result=await window.playbound.play(slug,{host,port},target.editionSlug||null,opts);
     startGameSession(slug,slug,result?.editionSlug||editionSlug);
     const address=(slug==="hurry-curry"?"ws://":"")+host+":"+port;
+    if(profile.managed && result?.manualConnect){
+      setStatus("Open multiplayer in " + profile.title + " and connect to " + address + ".");
+    }
     if(slug==="factorio" || slug==="terraria"){
       const value=slug==="terraria"?host:address;
       const next=slug==="terraria"?"Choose Join via IP and enter port "+port:"Choose Multiplayer → Connect to address";

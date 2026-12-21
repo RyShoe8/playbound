@@ -94,6 +94,113 @@ class Rooms(unittest.TestCase):
             spawn.return_value.send_signal.assert_called_once_with(agent.signal.SIGINT)
             spawn.return_value.kill.assert_not_called()
 
+    def test_unvanquished_checks_room_before_counting(self):
+        port = agent.GAMES['unvanquished']['port']
+        response = agent.PREFIX + b'infoResponse\n\\challenge\\abcd\\mapname\\plat23\\clients\\5\\bots\\2\\gamename\\unv\\sv_maxclients\\6'
+        with patch.object(agent.socket, 'socket') as factory, \
+                patch.object(agent.os, 'urandom', return_value=bytes.fromhex('abcd')), \
+                patch.dict(agent.LEVELS, {port: 'plat23'}), patch.object(agent, 'settings', return_value={'limit': 6}):
+            client = factory.return_value.__enter__.return_value
+            client.recv.return_value = response
+            self.assertEqual(agent.unvanquished_info(port), dict(map='plat23',players=3,bots=2))
+            for field, wrong in [(b'abcd',b'aaaa'), (b'plat23',b'chasm'), (b'6',b'4'), (b'2',b'9')]:
+                client.recv.return_value = response.replace(field, wrong)
+                self.assertIsNone(agent.unvanquished_info(port))
+
+    def test_world_layout_for_single_and_multi_room_hosts(self):
+        for slug, name in [
+            ('veloren', 'server/saves/db.sqlite'), ('morrowind', 'data/world/world.json'),
+            ('rollercoaster-tycoon:openrct2', 'save/current.park'),
+            ('space-station-14', 'preferences.db'),
+            ('rimworld:rimworld-together', 'Assets/Market.json'),
+        ]:
+            spec = agent.GAMES[slug]
+            for offset in range(spec.get('rooms',10)):
+                world = agent.ROOT / str(spec['port'] + offset) / 'world'
+                self.assertEqual(agent.world_file(world), world / name)
+        self.assertRaises(ValueError, agent.game_for, agent.GAMES['veloren']['port'] + 1)
+
+    def test_station_requires_matching_status_and_authenticated_launcher_info(self):
+        import json
+        port = agent.GAMES['space-station-14']['port'] + 1
+        status = dict(name=f'PlayBound {port}', players=3, soft_max_players=6)
+        info = dict(auth=dict(mode='Required', public_key='key'), build=dict(engine_version='283', version='content'))
+        with patch('http.client.HTTPConnection') as connection, patch.object(agent, 'LOADED', set()), \
+                patch.dict(agent.LEVELS, {port: 'world'}), patch.object(agent, 'settings', return_value={'limit': 6}):
+            response = connection.return_value.getresponse.return_value
+            response.status = 200
+            def replies(*values):
+                response.read.side_effect = [json.dumps(value).encode() for value in values]
+            for invalid in (dict(status, players=True), dict(status, players=7), dict(status, name='Other'),
+                            dict(status, soft_max_players=4), []):
+                replies(invalid)
+                self.assertIsNone(agent.station_info(port))
+            for invalid in (dict(info, auth=dict(mode='Optional')), dict(info, build={}), {}):
+                replies(status, invalid)
+                self.assertIsNone(agent.station_info(port))
+            replies(status, info, dict(status, players=0))
+            self.assertEqual(agent.station_info(port)['players'], 3)
+            self.assertEqual(agent.station_info(port)['players'], 0)
+            connection.assert_called_with('127.0.0.1', port, timeout=.5)
+
+    def test_failed_park_save_keeps_previous_file(self):
+        import tempfile
+        from pathlib import Path
+        port = agent.GAMES['rollercoaster-tycoon:openrct2']['port']
+        with tempfile.TemporaryDirectory() as root, patch.object(agent, 'ROOT', Path(root)), patch('subprocess.Popen') as spawn:
+            folder = Path(root) / str(port)
+            current = agent.world_file(folder / 'world')
+            current.parent.mkdir(parents=True)
+            current.write_bytes(b'previous')
+            pending = current.with_name('pending.park')
+            pending.write_bytes(b'incomplete')
+            (folder / 'console.log').write_bytes(b'openrct2 $')
+            proc = spawn.return_value
+            proc.poll.return_value = 1
+            with self.assertRaisesRegex(ValueError, 'No confirmed park save'):
+                agent.save_park(proc, port)
+            self.assertEqual(current.read_bytes(), b'previous')
+            self.assertFalse(pending.exists())
+            proc.terminate.assert_not_called()
+
+    def test_rimworld_reapplies_room_settings_without_resetting_other_options(self):
+        import tempfile
+        import json
+        from pathlib import Path
+        port = agent.GAMES['rimworld:rimworld-together']['port'] + 1
+        with tempfile.TemporaryDirectory() as root, patch.object(agent, 'ROOT', Path(root)), patch.dict(agent.ROOMS), patch.dict(agent.LEVELS), patch('subprocess.Popen') as spawn:
+            world = Path(root) / str(port) / 'world'
+            config = world / 'Configs/ServerConfig.json'
+            config.parent.mkdir(parents=True)
+            config.write_text('{"UseUPnP":true,"OtherSetting":7,"MaxPlayers":14}')
+            agent.save(port, {'limit': 6, 'map': 'world'})
+            agent.start(port, 'world')
+            self.assertEqual(spawn.call_args.kwargs['cwd'], world)
+            settings = json.loads(config.read_text())
+            self.assertEqual((settings['OtherSetting'], settings['MaxPlayers'], settings['Port']), (7, 6, port))
+            for field in ('UseUPnP', 'EnableServerBrowser', 'EnableServerTelemetry'):
+                self.assertIs(settings[field], False)
+
+    def test_openspades_waits_for_map_load(self):
+        import tempfile
+        from pathlib import Path
+        port = agent.GAMES['openspades']['port']
+        with tempfile.TemporaryDirectory() as root, patch.object(agent, 'ROOT', Path(root)), \
+                patch.object(agent, 'LOADED', set()), patch.object(agent, 'owns_socket', return_value=True), \
+                patch.dict(agent.ROOMS), patch.dict(agent.LEVELS, {port: 'random'}), patch('subprocess.Popen') as spawn:
+            agent.ROOMS[port] = spawn.return_value
+            spawn.return_value.poll.return_value = None
+            log = Path(root) / str(port) / 'console.log'
+            log.parent.mkdir()
+            log.write_text('Started server...')
+            self.assertIsNone(agent.probe(port))
+            log.write_text('Map loaded successfully.')
+            self.assertEqual(agent.probe(port)['map'], 'random')
+            log.write_text('later output')
+            self.assertEqual(agent.probe(port)['map'], 'random')
+            agent.stop(port)
+            self.assertNotIn(port, agent.LOADED)
+
     def test_teeworlds_query(self):
         with patch.object(agent.socket,'socket') as factory, patch.object(agent.os,'urandom',return_value=b'abcd'):
             client = factory.return_value.__enter__.return_value

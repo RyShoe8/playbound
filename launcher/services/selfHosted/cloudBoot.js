@@ -78,18 +78,13 @@ function cloudBoot(os, id, ip, release = {}, inline = false) {
     )
   )
     throw Error("Windows deployment needs an approved signed host package.");
-  const get = ([file, url, hash]) => [
-    "curl.exe -q -fsSL --proto '=https' --max-time 900 --retry 2 -o '" +
-      file +
-      "' '" +
-      url +
-      "'",
-    "if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath '" +
-      file +
-      "').Hash -ne '" +
-      hash +
-      "') {throw 'Download verification failed'}",
-  ];
+  // Keep Lightsail user data below 16 KiB as the signed catalog grows.
+  const get = ([file, url, hash]) => {
+    if ([file,url,hash].some(value=>typeof value!=="string" || /['\r\n]/.test(value)) ||
+        !/^[a-f0-9]{64}$/i.test(hash) || !url.startsWith("https://"))
+      throw Error("Invalid server package.");
+    return ["Get-VerifiedPackage '" + file + "' '" + url + "' '" + hash + "'"];
+  };
   return [
     "<powershell>",
     "$ErrorActionPreference='Stop'",
@@ -97,6 +92,10 @@ function cloudBoot(os, id, ip, release = {}, inline = false) {
     "$dir=Join-Path $env:ProgramFiles 'PlayBound Host Setup'",
     "New-Item -ItemType Directory -Path $dir -Force | Out-Null",
     "Set-Location $dir",
+    "function Get-VerifiedPackage($file,$url,$digest) {",
+    "  curl.exe -q -fsSL --proto '=https' --max-time 900 --retry 2 -o $file $url",
+    "  if ($LASTEXITCODE -ne 0 -or (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash -ne $digest) {throw 'Download verification failed'}",
+    "}",
     ...get(["PlayBoundPilot.exe", release.url, release.digest]),
     "$sig=Get-AuthenticodeSignature -LiteralPath .\\PlayBoundPilot.exe",
     "if ($sig.Status -ne 'Valid' -or !$sig.TimeStamperCertificate -or $sig.SignerCertificate.Thumbprint -ne '" +
@@ -118,29 +117,27 @@ function cloudBoot(os, id, ip, release = {}, inline = false) {
           .join(" "),
       "if ($LASTEXITCODE -ne 0) {throw 'Extraction failed'}",
     ]),
+    ...require("./windowsServers").packages.flatMap(([file,url,hash]) =>
+      get(["game\\" + file,url,hash]),
+    ),
     ...require("./windowsStrategy.json").flatMap((p) =>
       get(["game\\" + p.mod + ".zip", p.url, p.sha256]),
     ),
     ".\\PlayBoundPilot.exe --install-cloud " + id,
     "if ($LASTEXITCODE -ne 0) {throw 'Service installation failed'}",
-    "New-NetFirewallRule -Name 'PlayBound-OpenArena-Pilot' -DisplayName 'PlayBound OpenArena pilot' -Program (Join-Path $env:ProgramFiles 'PlayBound Native Pilot\\game\\omega.exe') -Direction Inbound -Action Allow -Protocol UDP -LocalPort 27960 -RemoteAddress " +
-      ip,
-    "New-NetFirewallRule -Name 'PlayBound-Teeworlds' -DisplayName 'PlayBound Teeworlds' -Program (Join-Path $env:ProgramFiles 'PlayBound Native Pilot\\game\\teeworlds_srv.exe') -Direction Inbound -Action Allow -Protocol UDP -LocalPort 8303 -RemoteAddress " +
-      ip,
-    "New-NetFirewallRule -Name 'PlayBound-DDNet' -DisplayName 'PlayBound DDNet' -Program (Join-Path $env:ProgramFiles 'PlayBound Native Pilot\\game\\ddnet\\DDNet-Server.exe') -Direction Inbound -Action Allow -Protocol UDP -LocalPort 28460 -RemoteAddress " +
-      ip,
-    ...require("./windowsStrategy.json").map(
-      (p) =>
-        "New-NetFirewallRule -Name 'PlayBound-" +
-        p.mod +
-        "' -DisplayName 'PlayBound " +
-        p.mod +
-        "' -Program (Join-Path $env:ProgramFiles 'PlayBound Native Pilot\\game\\strategy-" +
-        p.mod +
-        "\\OpenRA.Server.exe') -Direction Inbound -Action Allow -Protocol TCP -LocalPort " +
-        p.port +
-        " -RemoteAddress " +
-        ip,
+    "function Add-GameRule($name,$exe,$protocol,$port) {",
+    "  $program=Join-Path $env:ProgramFiles ('PlayBound Native Pilot\\game\\'+$exe)",
+    "  New-NetFirewallRule -Name ('PlayBound-'+$name) -DisplayName ('PlayBound '+$name) -Program $program -Direction Inbound -Action Allow -Protocol $protocol -LocalPort $port -RemoteAddress " + ip,
+    "}",
+    "Add-GameRule 'OpenArena-Pilot' 'omega.exe' UDP 27960",
+    "Add-GameRule 'Teeworlds' 'teeworlds_srv.exe' UDP 8303",
+    "Add-GameRule 'DDNet' 'ddnet\\DDNet-Server.exe' UDP 28460",
+    ...require("./windowsStrategy.json").map(p =>
+      "Add-GameRule '" + p.mod + "' 'strategy-" + p.mod + "\\OpenRA.Server.exe' TCP " + p.port,
+    ),
+    ...require("./windowsServers").rules.map(({slug,port,protocol,program}) =>
+      "Add-GameRule '" + slug + "-" + protocol + "-" + port + "' '" + program + "' " +
+      protocol.toUpperCase() + " " + port,
     ),
     "</powershell>",
   ].join("\r\n");

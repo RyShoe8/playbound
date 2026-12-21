@@ -4,7 +4,7 @@ import {
   orbitEnrollment,
 } from "../selfHosted/availability";
 import { softwareCheckoutEnabled } from "../selfHosted/billing";
-import { hostGames } from "./hostGames";
+import { machineGames as hostGames } from "./hostGames";
 import { publicSizing } from "./sizingReview";
 import { normalizeStatus } from "@/lib/catalogStatus";
 import { cacheLife, cacheTag } from "next/cache";

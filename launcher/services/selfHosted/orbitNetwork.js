@@ -26,7 +26,7 @@ async function network({ d, input, api, instance, aws, approve }) {
   )
     throw Error("Select a connected Ubuntu deployment created by Orbit.");
   const owner = address(d.ip);
-  const games = require("./games.json");
+  const { catalog: games, endpoints, primary } = require("./gamePorts");
   const gameFor = (p) =>
     Object.keys(games).find(
       (slug) =>
@@ -34,12 +34,7 @@ async function network({ d, input, api, instance, aws, approve }) {
         p < games[slug].port + (games[slug].rooms ?? 10),
     );
   const valid = (p) => Number.isInteger(p) && !!gameFor(p);
-  const protocols = (port) =>
-    games[gameFor(port)]?.tcp
-      ? ["tcp"]
-      : games[gameFor(port)]?.both
-        ? ["udp", "tcp"]
-        : ["udp"];
+  const bindings = p => endpoints(gameFor(p), p);
   async function read() {
     const account = await api({ op: "list" });
     const m = account.machines.find((m) => m.id === d.id && m.pairedAt);
@@ -54,9 +49,8 @@ async function network({ d, input, api, instance, aws, approve }) {
       seen = new Set();
     for (const r of portStates.filter((r) => r.state === "open")) {
       if (
-        !valid(r.fromPort) ||
+        !primary.has(r.fromPort + ":" + r.protocol) ||
         r.fromPort !== r.toPort ||
-        !protocols(r.fromPort).includes(r.protocol) ||
         r.ipv6Cidrs?.length ||
         r.cidrListAliases?.length ||
         seen.has(r.fromPort + ":" + r.protocol) ||
@@ -67,19 +61,20 @@ async function network({ d, input, api, instance, aws, approve }) {
           "Custom AWS firewall rules detected. Manage these rules in Lightsail.",
         );
       seen.add(r.fromPort + ":" + r.protocol);
+      const base = primary.get(r.fromPort + ":" + r.protocol);
       const cidrs = [...r.cidrs].sort();
       if (
-        rules[r.fromPort] &&
-        JSON.stringify(rules[r.fromPort]) !== JSON.stringify(cidrs)
+        rules[base] &&
+        JSON.stringify(rules[base]) !== JSON.stringify(cidrs)
       )
         throw Error(
           "Custom AWS firewall rules detected. TCP and UDP access differ.",
         );
-      rules[r.fromPort] = cidrs;
+      rules[base] = cidrs;
     }
     for (const port of Object.keys(rules))
       if (
-        !protocols(Number(port)).every((proto) => seen.has(port + ":" + proto))
+        !bindings(Number(port)).every(e => seen.has(e.port + ":" + e.protocol))
       )
         throw Error(
           "Custom AWS firewall rules detected. Missing TCP or UDP access.",
@@ -90,7 +85,7 @@ async function network({ d, input, api, instance, aws, approve }) {
   }
   const { rules, caps } = await read();
   const p = input.port;
-  if (!valid(p)) throw Error("Select a game port.");
+  if (!valid(p) || !bindings(p).length) throw Error("Select a game port.");
   const guests =
     rules[p]?.filter((c) => c !== owner).map((c) => c.split("/")[0]) ?? [];
   if (input.op === "cloudGuests") {
@@ -132,11 +127,15 @@ async function network({ d, input, api, instance, aws, approve }) {
       p,
       next[p] ?? [],
       rules[p] ?? [],
-      protocols(p).join(" + ").toUpperCase(),
+      bindings(p).map(e => e.protocol.toUpperCase()).join(" + "),
+      bindings(p).map(e => e.protocol.toUpperCase() + " " + e.port).join(", "),
     ))
   )
     return { message: "Cancelled. No changes made." };
-  if (JSON.stringify((await read()).rules) !== signature)
+  const latest = await read();
+  if (input.enabled && !(latest.caps?.games ?? ["openarena"]).includes(gameFor(p)))
+    throw Error("Game availability changed. Refresh the deployment.");
+  if (JSON.stringify(latest.rules) !== signature)
     throw Error("Firewall changed. Reload access before editing.");
   if (input.requested?.length) {
     const current = await api({ op: "guestReview", id: d.id, port: p });
@@ -146,10 +145,10 @@ async function network({ d, input, api, instance, aws, approve }) {
   await aws(d.region, "put-instance-public-ports", {
     instanceName: d.name,
     portInfos: Object.entries(next).flatMap(([port, cidrs]) =>
-      protocols(Number(port)).map((protocol) => ({
+      bindings(Number(port)).map(({protocol, port: endpoint}) => ({
         protocol,
-        fromPort: Number(port),
-        toPort: Number(port),
+        fromPort: endpoint,
+        toPort: endpoint,
         cidrs,
         ipv6Cidrs: [],
       })),

@@ -1,0 +1,21 @@
+{
+  "runtime": {
+    "folder": "jdk-21.0.13.1+2-jre",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip",
+    "sha256": "e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1"
+  },
+  "games": [
+    {
+      "slug": "mindustry",
+      "port": 6567,
+      "url": "https://github.com/Anuken/Mindustry/releases/download/v160.8/server-release.jar",
+      "sha256": "faeaf247a8b622de940181a96cb21cb20692d3c3da4e8ac3f79cb4af5059aa6c"
+    },
+    {
+      "slug": "ysoccer",
+      "port": 24500,
+      "url": "https://github.com/RyShoe8/playbound/releases/download/ysoccer-online-latest/ysoccer-server.jar",
+      "sha256": "1d34d3a1c6ccd24bd587f8f8190505fcb889b0e466487ccc4b9d24e6f726ea61"
+    }
+  ]
+}

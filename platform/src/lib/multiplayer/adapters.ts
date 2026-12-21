@@ -146,7 +146,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "monster-hunter-frontier": ["Monster Hunter Frontier","Check that everyone uses the same community server and compatible client. Meet in the same world and land.","Agree on a quest at Mezeporta Plaza. Have one hunter post it and the others join before departing."],
   "no-more-room-in-hell": ["No More Room In Hell","Choose an open server with enough free slots.","Share the server name and map, then join from the in-game server browser."],
   "omega-strikers": ["Omega Strikers","Invite teammates from the in-game friends list.","Wait for everyone to join the group before queuing."],
-  "openspades": ["OpenSpades","Share the same server listing with your party.","Open the server browser and check the map before joining."],
+  "openspades": ["OpenSpades","Share the server address and port with your party.","Open the server browser, enter the address and port in the direct connection field, then connect."],
   "palworld": ["Palworld","Share the dedicated server address and game port with the party.","Open Join Multiplayer Game and enter the address and port. For a player-hosted co-op world, use the host's invitation code instead."],
   "pokemon-dawn-of-darkness": ["Pokemon Dawn of Darkness","Log into the same game world. Share trainer names in the party.","Pick a town everyone has reached and meet at its Pokemon Center. This party coordinates players in the shared world."],
   "populous-reincarnated": ["Populous Reincarnated","Sign into the Reincarnated Matchmaker. Share the hut number with your party.","Double-click an open position in that hut. Agree on teams and a map before the host starts."],

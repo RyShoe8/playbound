@@ -90,7 +90,16 @@ async function endpoint() {
   return pipe;
 }
 
+// Local Forge reserves OpenArena's tenth port. Every other Windows room
+// uses the exact service port from the catalog.
+function localPort(game = "openarena") {
+  const games = require("./games.json");
+  if (typeof game !== "string" || !Object.hasOwn(games,game) || !(games[game].windows || games[game].windowsPrepared))
+    throw Error("Unsupported Windows game.");
+  return game === "openarena" ? 27969 : games[game].port;
+}
 async function request(action) {
+  const port = localPort(action.game);
   const name = await endpoint();
   return new Promise((resolve, reject) => {
     let text = "";
@@ -113,12 +122,7 @@ async function request(action) {
         if (data.error) throw Error(data.error);
         if (
           data.native !== true ||
-          data.port !==
-            (action.game === "teeworlds:ddnet"
-              ? 28460
-              : action.game === "teeworlds"
-                ? 8303
-                : 27969) ||
+          data.port !== port ||
           data.ip !== "127.0.0.1"
         )
           throw Error("Invalid pilot endpoint.");
@@ -176,7 +180,7 @@ async function repair(progress) {
   if (session || data?.service === false)
     throw Error("Close the session pilot before repairing the service.");
   if (data?.strategyActive)
-    throw Error("Stop the strategy lobbies before repairing the service.");
+    throw Error("Stop the remaining game servers before repairing the service.");
   if (data?.ddnetActive)
     throw Error("Stop DDNet before repairing the service.");
   if (data?.teeActive) {
@@ -255,6 +259,7 @@ async function uninstall() {
 const key = crypto.randomBytes(32).toString("hex");
 module.exports = {
   native: true,
+  localPort,
   registered,
   status: active,
   pair: (ticket) => request({ action: "pair", ticket }),

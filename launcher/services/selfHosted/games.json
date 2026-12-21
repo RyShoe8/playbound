@@ -32,10 +32,16 @@
     "port": 30000,
     "maps": [],
     "world": true,
-    "mode": "Minetest Game"
+    "mode": "Minetest Game",
+    "windows": true
   },
   "assaultcube": {
     "title": "AssaultCube",
+    "windows": true,
+    "access": [
+      "udp",
+      "udp+1"
+    ],
     "port": 28763,
     "maps": [],
     "mode": "Server rotation",
@@ -44,6 +50,7 @@
   },
   "supertuxkart": {
     "title": "SuperTuxKart",
+    "windows": true,
     "port": 2759,
     "maps": [],
     "mode": "Race lobby",
@@ -56,7 +63,8 @@
     "maps": [],
     "mode": "Survival",
     "world": true,
-    "both": true
+    "both": true,
+    "windows": true
   },
   "ysoccer": {
     "title": "YSoccer",
@@ -64,7 +72,8 @@
     "maps": [],
     "mode": "Match lobby",
     "both": true,
-    "lobby": true
+    "lobby": true,
+    "windows": true
   },
   "battle-for-wesnoth": {
     "title": "The Battle for Wesnoth",
@@ -72,7 +81,8 @@
     "maps": [],
     "mode": "Multiplayer lobby",
     "tcp": true,
-    "lobby": true
+    "lobby": true,
+    "windowsPrepared": true
   },
   "openra": {
     "title": "OpenRA · Red Alert",
@@ -150,7 +160,8 @@
     "maps": [],
     "mode": "Game lobby",
     "tcp": true,
-    "lobby": true
+    "lobby": true,
+    "windowsPrepared": true
   },
   "freeciv": {
     "title": "Freeciv",
@@ -167,7 +178,8 @@
     "maps": [],
     "mode": "Random free-for-all",
     "both": true,
-    "min": 2
+    "min": 2,
+    "windowsPrepared": true
   },
   "openttd": {
     "title": "OpenTTD",
@@ -201,25 +213,48 @@
   },
   "red-eclipse": {
     "title": "Red Eclipse",
+    "windows": true,
+    "access": [
+      "udp",
+      "udp+1"
+    ],
     "port": 28801,
     "rooms": 1,
-    "maps": ["rift", "auster", "cyanide", "ennui", "fortitude", "institute", "octavus", "trespass"],
+    "maps": [
+      "rift",
+      "auster",
+      "cyanide",
+      "ennui",
+      "fortitude",
+      "institute",
+      "octavus",
+      "trespass"
+    ],
     "mode": "Arena",
     "min": 2
   },
   "xonotic": {
     "title": "Xonotic",
     "port": 26000,
-    "maps": ["stormkeep", "afterslime", "darkzone", "finalrage", "glowplant", "fuse"],
+    "maps": [
+      "stormkeep",
+      "afterslime",
+      "darkzone",
+      "finalrage",
+      "glowplant",
+      "fuse"
+    ],
     "mode": "Deathmatch",
-    "min": 2
+    "min": 2,
+    "windowsPrepared": true
   },
   "flightgear": {
     "title": "FlightGear",
     "port": 5000,
     "maps": [],
     "mode": "Multiplayer relay",
-    "lobby": true
+    "lobby": true,
+    "windowsPrepared": true
   },
   "factorio": {
     "title": "Factorio",
@@ -235,12 +270,17 @@
     "mode": "Classic world",
     "tcp": true,
     "world": true,
-    "slow": true
+    "slow": true,
+    "windowsPrepared": true
   },
   "hypersomnia": {
     "title": "Hypersomnia",
     "port": 8412,
-    "maps": ["de_cyberaqua", "de_silo", "fy_minilab"],
+    "maps": [
+      "de_cyberaqua",
+      "de_silo",
+      "fy_minilab"
+    ],
     "mode": "Casual",
     "min": 2
   },
@@ -251,5 +291,114 @@
     "maps": [],
     "mode": "Voting lobby",
     "lobby": true
+  },
+  "0ad": {
+    "title": "0 A.D.",
+    "port": 20595,
+    "maps": [
+      "mainland",
+      "alpine_lakes"
+    ],
+    "min": 2,
+    "max": 8,
+    "rooms": 1,
+    "slow": true,
+    "windowsPrepared": true
+  },
+  "warzone-2100": {
+    "title": "Warzone 2100",
+    "windows": true,
+    "port": 2100,
+    "maps": [
+      "Sk-Clover",
+      "Sk-MizaMaze",
+      "Sk-Manhattan"
+    ],
+    "tcp": true,
+    "min": 2,
+    "max": 8
+  },
+  "openspades": {
+    "title": "OpenSpades",
+    "windows": true,
+    "port": 32887,
+    "maps": [
+      "classicgen",
+      "random"
+    ],
+    "mode": "Capture the flag",
+    "min": 2
+  },
+  "morrowind": {
+    "title": "Morrowind · TES3MP",
+    "windows": true,
+    "port": 25565,
+    "maps": [],
+    "world": true,
+    "mode": "Cooperative world"
+  },
+  "veloren": {
+    "title": "Veloren",
+    "windows": true,
+    "port": 14004,
+    "tcp": true,
+    "rooms": 1,
+    "maps": [],
+    "world": true,
+    "mode": "Adventure",
+    "slow": true
+  },
+  "unvanquished": {
+    "title": "Unvanquished",
+    "windows": true,
+    "port": 27976,
+    "min": 2,
+    "maps": [
+      "plat23",
+      "parpax",
+      "chasm"
+    ],
+    "slow": true
+  },
+  "sonic-robo-blast-2-kart": {
+    "title": "Sonic Robo Blast 2 Kart",
+    "windows": true,
+    "port": 5029,
+    "slow": true,
+    "maps": [
+      "MAP01",
+      "MAP02",
+      "MAP03"
+    ],
+    "min": 2,
+    "mode": "Race"
+  },
+  "space-station-14": {
+    "title": "Space Station 14",
+    "windows": true,
+    "port": 1212,
+    "maps": [],
+    "both": true,
+    "world": true,
+    "slow": true,
+    "mode": "Station rounds"
+  },
+  "rimworld:rimworld-together": {
+    "title": "RimWorld Together",
+    "windows": true,
+    "port": 25590,
+    "maps": [],
+    "world": true,
+    "tcp": true,
+    "mode": "Shared planet"
+  },
+  "rollercoaster-tycoon:openrct2": {
+    "title": "OpenRCT2",
+    "port": 11753,
+    "maps": [],
+    "world": true,
+    "tcp": true,
+    "mode": "Shared park",
+    "windows": true
   }
 }

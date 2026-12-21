@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { hostGames } from "../dedicatedHosting/hostGames";
-import { agentCapacity, agentMix } from "../dedicatedHosting/planner";
+import { hostGames, forgeGames } from "../dedicatedHosting/hostGames";
+import { agentCapacity, agentMix, packageOptions } from "../dedicatedHosting/planner";
 import { canJoinMachineServer } from "../multiplayer/hostModes";
 import { operation } from "./registry";
 
@@ -17,6 +17,10 @@ for (const [recipe, spec] of Object.entries(hostGames)) {
         "windows" in spec ? 1 : 0,
       );
       expect(agentCapacity({ os: "ubuntu", games: [] }, game, 6)).toBe(0);
+      if ("windowsPrepared" in spec) {
+        expect(agentCapacity({ os: "windows", games: [recipe] }, game, 6)).toBe(1);
+        expect(agentCapacity({ os: "windows", games: ["openarena"] }, game, 6)).toBe(0);
+      }
       if ("max" in spec) {
         expect(agentCapacity({ os: "ubuntu" }, game, spec.max + 1)).toBe(0);
         expect(
@@ -75,4 +79,44 @@ it("keeps DDNet and Teeworlds in independent server ranges", () => {
   expect(
     agentMix({ games }, rows, { os: "ubuntu", games: ["teeworlds"] }, true),
   ).toBe(0);
+});
+
+it.each([
+  ["rimworld", "rimworld-together"],
+  ["rollercoaster-tycoon", "openrct2"],
+])("limits %s machine joins to the networked edition", (slug, edition) => {
+  expect(canJoinMachineServer(slug, edition)).toBe(true);
+  for (const other of [null, "base", "other"]) {
+    expect(canJoinMachineServer(slug, other)).toBe(false);
+  }
+});
+
+for (const [key, spec] of Object.entries(forgeGames)) {
+  it(key + " needs explicit Ubuntu runtime enrollment", () => {
+    const [slug, edition = ""] = key.split(":");
+    const game = { key, slug, edition };
+    expect(agentCapacity({ os: "ubuntu" }, game, 6)).toBe(0);
+    expect(agentCapacity({ os: "windows", games: [key] }, game, 6)).toBe(0);
+    expect(agentCapacity({ os: "ubuntu", games: [key] }, game, 6)).toBe(1);
+    for (const action of ["start", "status", "restart", "stop"]) {
+      expect(operation.safeParse({ game: key, room: 1, action }).success).toBe(true);
+      expect(operation.safeParse({ game: key, room: 2, action }).success).toBe(false);
+    }
+    expect(operation.safeParse({ game: key, action: "configure", limit: 6 }).success).toBe(false);
+    expect(operation.safeParse({ game: key, action: "restore" }).success).toBe(false);
+    expect(canJoinMachineServer(slug, edition || null)).toBe(spec.access.length > 0);
+  });
+}
+
+it("shows the standard and prepared host choices across the full catalog", () => {
+  for (const [key, spec] of Object.entries({...hostGames, ...forgeGames})) {
+    const [slug, edition = ""] = key.split(":");
+    const data = { games: [{key, slug, edition}] };
+    const rows = [{ key, players:6, count:1 }];
+    expect(packageOptions(data, rows, true), key).toEqual({
+      standard: "managed" in spec ? [] : "windows" in spec ? ["ubuntu", "windows"] : ["ubuntu"],
+      prepared: "managed" in spec,
+    });
+    expect(packageOptions(data, [{key, players:17, count:1}], true)).toEqual({standard:[], prepared:false});
+  }
 });

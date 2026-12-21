@@ -70,7 +70,7 @@ def exercise(games=None):
                 assert not run('configure', limit=6)['online']
                 status = run('start')
                 assert status['online'] and status['limit'] == 6
-                if game in ('bzflag','openttd','openarena','teeworlds','teeworlds:ddnet'):
+                if game in ('space-station-14','unvanquished','bzflag','openttd','openarena','teeworlds','teeworlds:ddnet'):
                     assert status['players'] == 0
                 for level in spec['maps']:
                     if level != status['map']:
@@ -78,12 +78,23 @@ def exercise(games=None):
                     assert status['online'] and status['map'] == level
                 assert run('restart')['online']
                 assert not run('stop')['online']
+                world = agent.ROOT / str(status['port']) / 'world'
+                if game == 'rollercoaster-tycoon:openrct2':
+                    assert agent.world_file(world).stat().st_size
+                    assert not (world / 'save/pending.park').exists()
+                if game == 'rimworld:rimworld-together':
+                    config = json.loads((world / 'Configs/ServerConfig.json').read_text())
+                    assert config['Port'] == status['port'] and config['MaxPlayers'] == 6
+                    for key in ('UseUPnP', 'EnableServerBrowser', 'EnableServerTelemetry'):
+                        assert config[key] is False
                 assert run('backup')['backup']
                 run('configure', limit=4)
                 restored = run('restore')
                 assert restored['limit'] == (4 if spec.get('world') else 6)
                 if spec.get('world'):
                     assert restored['worldReady']
+                    if game == 'rollercoaster-tycoon:openrct2':
+                        assert agent.world_file(world).is_file()
                 assert run('start')['online']
                 print(game, 'OK', flush=True)
             assert len(agent.ROOMS) == len(targets)
@@ -94,7 +105,7 @@ def exercise(games=None):
             for name in targets:
                 spec = agent.GAMES[name]
                 if spec.get('world'):
-                    assert agent.world_file(agent.ROOT / str(spec['port']+1) / 'world').stat().st_size
+                    assert agent.world_file(agent.ROOT / str(spec['port'] + min(2, spec.get('rooms', 10)) - 1) / 'world').stat().st_size
         finally:
             for port, child in list(agent.ROOMS.items()):
                 try:

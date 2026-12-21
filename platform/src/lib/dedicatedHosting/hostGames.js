@@ -33,10 +33,16 @@ export const hostGames = {
     "port": 30000,
     "maps": [],
     "world": true,
-    "mode": "Minetest Game"
+    "mode": "Minetest Game",
+    "windows": true
   },
   "assaultcube": {
     "title": "AssaultCube",
+    "windows": true,
+    "access": [
+      "udp",
+      "udp+1"
+    ],
     "port": 28763,
     "maps": [],
     "mode": "Server rotation",
@@ -45,6 +51,7 @@ export const hostGames = {
   },
   "supertuxkart": {
     "title": "SuperTuxKart",
+    "windows": true,
     "port": 2759,
     "maps": [],
     "mode": "Race lobby",
@@ -57,7 +64,8 @@ export const hostGames = {
     "maps": [],
     "mode": "Survival",
     "world": true,
-    "both": true
+    "both": true,
+    "windows": true
   },
   "ysoccer": {
     "title": "YSoccer",
@@ -65,7 +73,8 @@ export const hostGames = {
     "maps": [],
     "mode": "Match lobby",
     "both": true,
-    "lobby": true
+    "lobby": true,
+    "windows": true
   },
   "battle-for-wesnoth": {
     "title": "The Battle for Wesnoth",
@@ -73,7 +82,8 @@ export const hostGames = {
     "maps": [],
     "mode": "Multiplayer lobby",
     "tcp": true,
-    "lobby": true
+    "lobby": true,
+    "windowsPrepared": true
   },
   "openra": {
     "title": "OpenRA · Red Alert",
@@ -151,7 +161,8 @@ export const hostGames = {
     "maps": [],
     "mode": "Game lobby",
     "tcp": true,
-    "lobby": true
+    "lobby": true,
+    "windowsPrepared": true
   },
   "freeciv": {
     "title": "Freeciv",
@@ -168,7 +179,8 @@ export const hostGames = {
     "maps": [],
     "mode": "Random free-for-all",
     "both": true,
-    "min": 2
+    "min": 2,
+    "windowsPrepared": true
   },
   "openttd": {
     "title": "OpenTTD",
@@ -207,6 +219,11 @@ export const hostGames = {
   },
   "red-eclipse": {
     "title": "Red Eclipse",
+    "windows": true,
+    "access": [
+      "udp",
+      "udp+1"
+    ],
     "port": 28801,
     "rooms": 1,
     "maps": [
@@ -234,14 +251,16 @@ export const hostGames = {
       "fuse"
     ],
     "mode": "Deathmatch",
-    "min": 2
+    "min": 2,
+    "windowsPrepared": true
   },
   "flightgear": {
     "title": "FlightGear",
     "port": 5000,
     "maps": [],
     "mode": "Multiplayer relay",
-    "lobby": true
+    "lobby": true,
+    "windowsPrepared": true
   },
   "factorio": {
     "title": "Factorio",
@@ -257,7 +276,8 @@ export const hostGames = {
     "mode": "Classic world",
     "tcp": true,
     "world": true,
-    "slow": true
+    "slow": true,
+    "windowsPrepared": true
   },
   "hypersomnia": {
     "title": "Hypersomnia",
@@ -277,5 +297,694 @@ export const hostGames = {
     "maps": [],
     "mode": "Voting lobby",
     "lobby": true
+  },
+  "0ad": {
+    "title": "0 A.D.",
+    "port": 20595,
+    "maps": [
+      "mainland",
+      "alpine_lakes"
+    ],
+    "min": 2,
+    "max": 8,
+    "rooms": 1,
+    "slow": true,
+    "windowsPrepared": true
+  },
+  "warzone-2100": {
+    "title": "Warzone 2100",
+    "windows": true,
+    "port": 2100,
+    "maps": [
+      "Sk-Clover",
+      "Sk-MizaMaze",
+      "Sk-Manhattan"
+    ],
+    "tcp": true,
+    "min": 2,
+    "max": 8
+  },
+  "openspades": {
+    "title": "OpenSpades",
+    "windows": true,
+    "port": 32887,
+    "maps": [
+      "classicgen",
+      "random"
+    ],
+    "mode": "Capture the flag",
+    "min": 2
+  },
+  "morrowind": {
+    "title": "Morrowind · TES3MP",
+    "windows": true,
+    "port": 25565,
+    "maps": [],
+    "world": true,
+    "mode": "Cooperative world"
+  },
+  "veloren": {
+    "title": "Veloren",
+    "windows": true,
+    "port": 14004,
+    "tcp": true,
+    "rooms": 1,
+    "maps": [],
+    "world": true,
+    "mode": "Adventure",
+    "slow": true
+  },
+  "unvanquished": {
+    "title": "Unvanquished",
+    "windows": true,
+    "port": 27976,
+    "min": 2,
+    "maps": [
+      "plat23",
+      "parpax",
+      "chasm"
+    ],
+    "slow": true
+  },
+  "sonic-robo-blast-2-kart": {
+    "title": "Sonic Robo Blast 2 Kart",
+    "windows": true,
+    "port": 5029,
+    "slow": true,
+    "maps": [
+      "MAP01",
+      "MAP02",
+      "MAP03"
+    ],
+    "min": 2,
+    "mode": "Race"
+  },
+  "space-station-14": {
+    "title": "Space Station 14",
+    "windows": true,
+    "port": 1212,
+    "maps": [],
+    "both": true,
+    "world": true,
+    "slow": true,
+    "mode": "Station rounds"
+  },
+  "rimworld:rimworld-together": {
+    "title": "RimWorld Together",
+    "windows": true,
+    "port": 25590,
+    "maps": [],
+    "world": true,
+    "tcp": true,
+    "mode": "Shared planet"
+  },
+  "rollercoaster-tycoon:openrct2": {
+    "title": "OpenRCT2",
+    "port": 11753,
+    "maps": [],
+    "world": true,
+    "tcp": true,
+    "mode": "Shared park",
+    "windows": true
   }
 };
+export const forgeGames = {
+  "arma-cold-war-assault-remastered": {
+    "title": "Arma: Cold War Assault Remastered",
+    "access": [
+      "udp"
+    ],
+    "port": 1985,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "deus-ex-goty-edition:hx-coop": {
+    "title": "Deus Ex · HX Co-op",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "port": 7790,
+    "span": 3,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "medal-of-honor-allied-assault": {
+    "title": "Medal of Honor: Allied Assault",
+    "access": [
+      "udp"
+    ],
+    "port": 12203,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "star-wars-jedi-knight-ii": {
+    "title": "Star Wars Jedi Knight II: Jedi Outcast",
+    "access": [
+      "udp"
+    ],
+    "port": 28070,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "triplea": {
+    "title": "TripleA",
+    "access": [
+      "tcp"
+    ],
+    "port": 3303,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true,
+    "tcp": true
+  },
+  "bombsquad": {
+    "title": "BombSquad",
+    "access": [
+      "udp"
+    ],
+    "port": 43210,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "wolfenstein-enemy-territory": {
+    "title": "Wolfenstein: Enemy Territory",
+    "access": [
+      "udp"
+    ],
+    "port": 27950,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "team-fortress-2": {
+    "title": "Team Fortress 2",
+    "access": [
+      "udp"
+    ],
+    "port": 27015,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "counter-strike-2": {
+    "title": "Counter-Strike 2",
+    "access": [
+      "udp"
+    ],
+    "port": 27030,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "freedoom:zandronum": {
+    "title": "Freedoom · Zandronum",
+    "access": [
+      "udp"
+    ],
+    "port": 10666,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "re-volt-rvgl:rvgl-online": {
+    "title": "Re-Volt · RVGL Online",
+    "access": [
+      "udp"
+    ],
+    "port": 2310,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "quake-ii-enhanced:original": {
+    "title": "Quake II · Original",
+    "access": [
+      "udp"
+    ],
+    "port": 27986,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "soldier-of-fortune-platinum-edition": {
+    "title": "Soldier of Fortune Platinum",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "port": 28910,
+    "span": 2,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "team-fortress-2:open-fortress": {
+    "title": "Open Fortress",
+    "access": [
+      "udp"
+    ],
+    "port": 27150,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "aneurism-iv": {
+    "title": "ANEURISM IV",
+    "access": [],
+    "port": 27700,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "battlefield-1942-anthology": {
+    "title": "Battlefield 1942",
+    "access": [
+      "udp"
+    ],
+    "port": 14567,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "goldeneye-source": {
+    "title": "GoldenEye: Source",
+    "access": [
+      "udp"
+    ],
+    "port": 27120,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "counter-strike-source": {
+    "title": "Counter-Strike: Source",
+    "access": [
+      "udp"
+    ],
+    "port": 27060,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "unturned": {
+    "title": "Unturned",
+    "access": [
+      "udp",
+      "udp+1",
+      "udp+2"
+    ],
+    "port": 27075,
+    "span": 3,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "core-keeper": {
+    "title": "Core Keeper",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "port": 1306,
+    "span": 2,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "vintage-story": {
+    "title": "Vintage Story",
+    "access": [
+      "tcp",
+      "udp"
+    ],
+    "port": 42420,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true,
+    "both": true
+  },
+  "necesse": {
+    "title": "Necesse",
+    "access": [
+      "udp"
+    ],
+    "port": 14160,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "dont-starve-together": {
+    "title": "Don’t Starve Together",
+    "access": [
+      "udp",
+      "udp+1",
+      "udp+2"
+    ],
+    "port": 11020,
+    "span": 3,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "barotrauma": {
+    "title": "Barotrauma",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "port": 27220,
+    "span": 2,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "trackmania": {
+    "title": "Trackmania",
+    "access": [
+      "udp",
+      "tcp"
+    ],
+    "port": 23520,
+    "span": 2,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true,
+    "both": true
+  },
+  "renegade-x": {
+    "title": "Renegade X",
+    "access": [
+      "udp"
+    ],
+    "port": 28500,
+    "span": 3,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "unfortunate-spacemen": {
+    "title": "Unfortunate Spacemen",
+    "access": [
+      "udp+1"
+    ],
+    "port": 28490,
+    "span": 2,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "alien-swarm:alien-swarm-reactive-drop": {
+    "title": "Alien Swarm: Reactive Drop",
+    "access": [
+      "udp"
+    ],
+    "port": 28480,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "team-fortress-2:tf2-classified": {
+    "title": "Team Fortress 2 Classified",
+    "access": [
+      "udp"
+    ],
+    "port": 28470,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "rust": {
+    "title": "Rust",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "port": 32950,
+    "span": 3,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "7-days-to-die": {
+    "title": "7 Days to Die",
+    "access": [
+      "tcp",
+      "udp",
+      "udp+1",
+      "udp+2",
+      "udp+3"
+    ],
+    "port": 32500,
+    "span": 4,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "project-zomboid": {
+    "title": "Project Zomboid",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "port": 32801,
+    "span": 2,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "satisfactory": {
+    "title": "Satisfactory",
+    "access": [
+      "tcp",
+      "udp",
+      "tcp+1"
+    ],
+    "port": 32777,
+    "span": 2,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "palworld": {
+    "title": "Palworld",
+    "access": [
+      "udp",
+      "udp+2"
+    ],
+    "port": 33010,
+    "span": 3,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "ark-survival-evolved": {
+    "title": "ARK: Survival Evolved",
+    "access": [
+      "udp",
+      "udp+1",
+      "udp+2"
+    ],
+    "port": 32970,
+    "span": 3,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "ark-survival-ascended": {
+    "title": "ARK: Survival Ascended",
+    "access": [
+      "udp",
+      "udp+1",
+      "udp+2"
+    ],
+    "port": 33100,
+    "span": 3,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "enshrouded": {
+    "title": "Enshrouded",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "port": 33130,
+    "span": 2,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "valheim": {
+    "title": "Valheim",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "port": 32456,
+    "span": 3,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "unreal-tournament": {
+    "title": "Unreal Tournament",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "port": 27770,
+    "span": 2,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "fistful-of-frags": {
+    "title": "Fistful of Frags",
+    "access": [
+      "udp"
+    ],
+    "port": 27650,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "no-more-room-in-hell": {
+    "title": "No More Room in Hell",
+    "access": [
+      "udp"
+    ],
+    "port": 27660,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
+  "arma-3": {
+    "title": "Arma 3",
+    "access": [
+      "udp",
+      "udp+1",
+      "udp+2",
+      "udp+3",
+      "udp+4"
+    ],
+    "port": 2402,
+    "span": 6,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  }
+};
+export const machineGames = { ...hostGames, ...forgeGames };

@@ -130,10 +130,13 @@ test("installer checks staging space before writes", async () => {
     })),
     /Free at least/,
   );
-  await ensureSpace("D:/pilot", "C:/Program Files", async () => ({
-    bavail: 3e6,
-    bsize: 4096,
+  await ensureSpace("D:/pilot", "C:/Program Files", async (folder) => ({
+    bavail: folder.startsWith("C:") ? 16200 : 8300,
+    bsize: 1048576,
   }));
+  await assert.rejects(ensureSpace("C:/pilot", "c:/Program Files", async () => ({
+    bavail: 24499, bsize: 1048576,
+  })), /24500 MB/);
 });
 
 test("canceled Windows approval resets progress and allows a repair retry without starting a stopped room", async () => {
@@ -203,4 +206,62 @@ test("Windows strategy downloads match every advertised strategy lobby", () => {
   }
   for (const key of ["mod", "port"])
     assert.equal(new Set(profiles.map((p) => p[key])).size, profiles.length);
+});
+
+test("Windows Java servers pin the same games as Ubuntu and require both transports", () => {
+  const {games,runtime} = require("./windowsJava.json");
+  const catalog = require("./games.json");
+  const {packages,rules} = require("./windowsServers");
+  const ubuntu = require("node:fs").readFileSync(require.resolve("./extra-games.sh"),"utf8");
+  assert.match(runtime.url,/^https:\/\/github.com\/adoptium\/temurin21-binaries\/releases\/download\/.+windows.+zip$/);
+  assert.equal(packages.length,games.length+17);
+  for(const [name,,digest] of packages){
+    assert.match(digest,/^[a-f0-9]{64}$/);
+    assert.match(name,/^(jre\.zip|mindustry\.jar|ysoccer\.jar|rimworld-together\.zip|openrct2\.zip|luanti\.zip|minetest-game\.zip|supertuxkart\.zip|warzone-2100\.zip|unvanquished\.zip|red-eclipse\.zip|morrowind\.zip|openspades\.zip|space-station-14(-dotnet)?\.zip|veloren\.zip|(srb2kart|assaultcube)\.archive|reader-[0-9A-F]{12}\.msi)$/);
+  }
+  for(const {slug,port,url,sha256} of games){
+    assert.ok(catalog[slug].windows && catalog[slug].both);
+    assert.equal(catalog[slug].port,port);
+    assert.ok(ubuntu.includes(slug+".jar "+url+" "+sha256));
+    assert.deepEqual(rules.filter(r=>r.slug===slug).map(r=>[r.port,r.protocol]),[[port,"udp"],[port,"tcp"]]);
+  }
+});
+
+test("Windows match packages use the catalog maps, listener and firewall protocol", () => {
+  const matches = require("./windowsNative.json").filter(p => p.maps && !p.candidate);
+  assert.ok(matches.length);
+  const {rules} = require("./windowsServers");
+  for(const p of matches) {
+    const spec = require("./games.json")[p.slug];
+    assert.ok(spec.windows && !spec.world);
+    assert.deepEqual(p.maps,spec.maps);
+    assert.equal(p.port,spec.port);
+    assert.deepEqual(rules.filter(r => r.slug === p.mod).map(r => [r.port,r.protocol]),spec.access ? [[p.port,"udp"],[p.port+1,"udp"]] : [[p.port,spec.tcp ? "tcp" : "udp"]]);
+  }
+});
+
+test("Windows OpenSpades stages only pinned x64 or portable Python wheels", () => {
+  const {components} = require("./windowsServers");
+  const profile = require("./windowsNative.json").find(p => p.slug === "openspades");
+  assert.equal(components.length,24);
+  assert.equal(new Set(components.map(([file])=>file)).size,components.length);
+  for(const {name,url,sha256,size} of profile.wheels) {
+    assert.match(name,/^[a-z0-9_]+$/);
+    assert.match(url,/^https:\/\/files\.pythonhosted\.org\/packages\/.+-(?:cp312-cp312-win_amd64|[^/]+-none-any)\.whl$/);
+    assert.match(sha256,/^[0-9a-f]{64}$/);
+    assert.ok(size > 0 && size < 16*1024*1024);
+    assert.deepEqual(components.find(c=>c[0]==="pique-"+name+".whl").slice(1,3),[url,sha256]);
+  }
+});
+
+test("local Forge replies must match the selected Windows profile's assigned port",()=>{
+  const {localPort}=require("./native");
+  const catalog=require("./games.json");
+  assert.equal(localPort(),27969);
+  for(const [key,spec] of Object.entries(catalog)) {
+    if(spec.windows || spec.windowsPrepared)assert.equal(localPort(key),key==="openarena"?27969:spec.port);
+    else assert.throws(()=>localPort(key),/Unsupported Windows/);
+  }
+  for(const key of ["constructor","__proto__","unknown",null,{}])
+    assert.throws(()=>localPort(key),/Unsupported Windows/);
 });

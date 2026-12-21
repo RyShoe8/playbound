@@ -9346,12 +9346,12 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
    * wrong template here means "Join Game" on a party lands the player on the
    * main menu with no indication why.
    */
-  if (hasClientConnectArgs(slug, editionSlug)) {
-    connectArgs = clientConnectArgs(slug, editionSlug);
-  }
-
-  // Edition recipe may not be on the base catalog — refresh from launcher editions API.
-  if (!connectArgs && editionSlug) {
+  const joinEdition = info.editionSlug || edSlug;
+  if (hasClientConnectArgs(slug, joinEdition)) {
+    // An explicit null means manual join, even if an older install has flags.
+    connectArgs = clientConnectArgs(slug, joinEdition);
+  } else if (!connectArgs && editionSlug) {
+    // Refresh missing catalog recipes only when the launcher has no join method.
     try {
       const ed = await resolveEditionForInstall(slug, editionSlug);
       const fromEd = catalogEntryFromEdition(ed);

@@ -1,4 +1,4 @@
-import { hostGames } from "./hostGames.js";
+import { machineGames as hostGames } from "./hostGames.js";
 // Keep all credentials and the final paid confirmation outside the renderer.
 export async function mountLightsail(panel, manage, transport = null) {
   const call = async (op, fields = {}) => {
@@ -39,7 +39,7 @@ export async function mountLightsail(panel, manage, transport = null) {
     "p",
     preview
       ? "Simulation only. Prices are examples. No AWS requests or charges."
-      : "AWS bills your account separately until the instance is deleted. Stopping the game does not stop billing. Both systems install OpenArena, Teeworlds, DDNet, OpenRA and its supported editions, OpenHV and OpenE2140. Windows allows only your IPv4 on UDP 27960, 8303 and 28460 and TCP 1234, 1255, 1275, 1295, 1315, 1335 and 1355. Ubuntu adds Luanti (Minetest Game), Hedgewars, Freeciv, FlightGear (built with CMake and G++), Hurry Curry!, Terraria, Factorio, Hypersomnia, Red Eclipse, Xonotic, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, and OpenTTD and initially allows only your IPv4 on UDP 27960.",
+      : "AWS bills your account separately until the instance is deleted. Stopping the game does not stop billing. Both systems install OpenArena, Teeworlds, DDNet, OpenRA and its supported editions, OpenHV, OpenE2140, Luanti, SuperTuxKart, OpenRCT2, RimWorld Together, Mindustry and YSoccer. Windows allows only your IPv4 on UDP 2759, 27960, 8303, 28460 and 30000 and TCP 1234, 1255, 1275, 1295, 1315, 1335, 1355, 11753 and 25590, plus TCP and UDP 6567 and 24500. Ubuntu adds Hedgewars, Freeciv, FlightGear (built with CMake and G++), Hurry Curry!, Terraria, Factorio, Hypersomnia, Red Eclipse, Xonotic, AssaultCube, The Battle for Wesnoth, BZFlag, and OpenTTD and initially allows only your IPv4 on UDP 27960.",
   );
   const auth = element(panel, "div", "", "workspace-actions");
   const controls = element(panel, "div", "", "workspace-actions");
@@ -144,7 +144,7 @@ export async function mountLightsail(panel, manage, transport = null) {
           access,
           "p",
           d.os === "ubuntu"
-            ? "Allow each friend’s public IPv4 address on one game port. Anyone on that address can connect until you remove it. Ending the party does not close the port."
+            ? "Allow each friend’s public IPv4 address on the selected game’s public ports. Anyone on that address can connect until you remove it. Ending the party does not close the port."
             : "Windows limits game access to the original connection’s IPv4 address.",
         );
         const ports = [];
@@ -154,17 +154,21 @@ export async function mountLightsail(panel, manage, transport = null) {
           tcp,
           both,
           rooms,
-        } of Object.values(hostGames).filter(
-          (g) => d.os === "ubuntu" || g.windows,
-        ))
+          access,
+        } of Object.entries(hostGames).filter(
+          ([key, g]) => d.os === "ubuntu" ? !g.managed || (d.installedGames?.includes(key) && g.access.length)
+            : g.windows || (g.windowsPrepared && d.installedGames?.includes(key)),
+        ).map(([,g]) => g))
           for (let i = 0; i < (d.os === "ubuntu" ? (rooms ?? 10) : 1); i++)
             ports.push([
               String(base + i),
               game +
                 " " +
                 (i + 1) +
-                (tcp ? " · TCP " : both ? " · TCP + UDP " : " · UDP ") +
-                (base + i),
+                (access ? " · " + access.map(rule => {
+                  const [protocol, offset] = rule.split("+");
+                  return protocol.toUpperCase() + " " + (base + Number(offset || 0));
+                }).join(", ") : (tcp ? " · TCP " : both ? " · TCP + UDP " : " · UDP ") + (base + i)),
             ]);
         const port = select(access, "Server", ports);
         const form = element(access, "div", "");
@@ -239,7 +243,7 @@ export async function mountLightsail(panel, manage, transport = null) {
               () => apply(true),
             );
             if (target !== 27960 && data.enabled)
-              button(form, "Close this port", () => apply(false));
+              button(form, "Close game access", () => apply(false));
           });
       }
       button(

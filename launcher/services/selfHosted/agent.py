@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Local machine agent. Only the service account can open the control socket."""
 import json
-GAMES = json.loads('''{"openarena":{"title":"OpenArena","port":27960,"maps":["oa_dm1","oa_dm2","oa_dm3","oa_dm4","oa_dm5","oa_dm6","oa_dm7"],"windows":true},"teeworlds":{"title":"Teeworlds","port":8303,"maps":["dm1","dm2","dm3","dm6","dm7","dm8","dm9"],"windows":true},"luanti":{"title":"Luanti","port":30000,"maps":[],"world":true,"mode":"Minetest Game"},"assaultcube":{"title":"AssaultCube","port":28763,"maps":[],"mode":"Server rotation","rooms":1,"min":2},"supertuxkart":{"title":"SuperTuxKart","port":2759,"maps":[],"mode":"Race lobby","min":2,"max":8},"mindustry":{"title":"Mindustry","port":6567,"maps":[],"mode":"Survival","world":true,"both":true},"ysoccer":{"title":"YSoccer","port":24500,"maps":[],"mode":"Match lobby","both":true,"lobby":true},"battle-for-wesnoth":{"title":"The Battle for Wesnoth","port":15000,"maps":[],"mode":"Multiplayer lobby","tcp":true,"lobby":true},"openra":{"title":"OpenRA · Red Alert","port":1234,"windows":true,"mod":"ra","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openhv":{"title":"OpenHV","port":1255,"windows":true,"mod":"hv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"earth-2140-trilogy:opene2140":{"title":"OpenE2140","port":1275,"windows":true,"mod":"e2140","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:combined-arms":{"title":"OpenRA · Combined Arms","port":1295,"windows":true,"mod":"ca","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:tiberian-dawn-hd":{"title":"OpenRA · Tiberian Dawn HD","port":1315,"windows":true,"mod":"cnc","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:ra2":{"title":"OpenRA · Romanov’s Vengeance","port":1335,"windows":true,"mod":"rv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:crystallized-nexus":{"title":"OpenRA · Crystallized Nexus","port":1355,"windows":true,"mod":"cn","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"hedgewars":{"title":"Hedgewars","port":46631,"maps":[],"mode":"Game lobby","tcp":true,"lobby":true},"freeciv":{"title":"Freeciv","port":5556,"maps":[],"mode":"Civilization","tcp":true,"world":true,"min":2},"bzflag":{"title":"BZFlag","port":5155,"maps":[],"mode":"Random free-for-all","both":true,"min":2},"openttd":{"title":"OpenTTD","port":3979,"maps":[],"mode":"Transport network","both":true,"world":true},"teeworlds:ddnet":{"title":"DDNet","windows":true,"port":28460,"maps":["Tutorial","LearnToPlay","Gold Mine","Sunny Side Up","Tsunami","coverage"]},"battlefield-1943:reborn":{"title":"Battlefield 1943 Reborn","port":18300,"rooms":10,"maps":["wake","guadalcanal","iwo","coral"],"mode":"Classic","min":2,"max":24},"red-eclipse":{"title":"Red Eclipse","port":28801,"rooms":1,"maps":["rift","auster","cyanide","ennui","fortitude","institute","octavus","trespass"],"mode":"Arena","min":2},"xonotic":{"title":"Xonotic","port":26000,"maps":["stormkeep","afterslime","darkzone","finalrage","glowplant","fuse"],"mode":"Deathmatch","min":2},"flightgear":{"title":"FlightGear","port":5000,"maps":[],"mode":"Multiplayer relay","lobby":true},"factorio":{"title":"Factorio","port":34197,"maps":[],"mode":"Freeplay","world":true},"terraria":{"title":"Terraria","port":7777,"maps":[],"mode":"Classic world","tcp":true,"world":true,"slow":true},"hypersomnia":{"title":"Hypersomnia","port":8412,"maps":["de_cyberaqua","de_silo","fy_minilab"],"mode":"Casual","min":2},"hurry-curry":{"title":"Hurry Curry!","port":27032,"tcp":true,"maps":[],"mode":"Voting lobby","lobby":true}}''')
+GAMES = json.loads('''{"openarena":{"title":"OpenArena","port":27960,"maps":["oa_dm1","oa_dm2","oa_dm3","oa_dm4","oa_dm5","oa_dm6","oa_dm7"],"windows":true},"teeworlds":{"title":"Teeworlds","port":8303,"maps":["dm1","dm2","dm3","dm6","dm7","dm8","dm9"],"windows":true},"luanti":{"title":"Luanti","port":30000,"maps":[],"world":true,"mode":"Minetest Game","windows":true},"assaultcube":{"title":"AssaultCube","windows":true,"access":["udp","udp+1"],"port":28763,"maps":[],"mode":"Server rotation","rooms":1,"min":2},"supertuxkart":{"title":"SuperTuxKart","windows":true,"port":2759,"maps":[],"mode":"Race lobby","min":2,"max":8},"mindustry":{"title":"Mindustry","port":6567,"maps":[],"mode":"Survival","world":true,"both":true,"windows":true},"ysoccer":{"title":"YSoccer","port":24500,"maps":[],"mode":"Match lobby","both":true,"lobby":true,"windows":true},"battle-for-wesnoth":{"title":"The Battle for Wesnoth","port":15000,"maps":[],"mode":"Multiplayer lobby","tcp":true,"lobby":true,"windowsPrepared":true},"openra":{"title":"OpenRA · Red Alert","port":1234,"windows":true,"mod":"ra","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openhv":{"title":"OpenHV","port":1255,"windows":true,"mod":"hv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"earth-2140-trilogy:opene2140":{"title":"OpenE2140","port":1275,"windows":true,"mod":"e2140","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:combined-arms":{"title":"OpenRA · Combined Arms","port":1295,"windows":true,"mod":"ca","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:tiberian-dawn-hd":{"title":"OpenRA · Tiberian Dawn HD","port":1315,"windows":true,"mod":"cnc","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:ra2":{"title":"OpenRA · Romanov’s Vengeance","port":1335,"windows":true,"mod":"rv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:crystallized-nexus":{"title":"OpenRA · Crystallized Nexus","port":1355,"windows":true,"mod":"cn","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"hedgewars":{"title":"Hedgewars","port":46631,"maps":[],"mode":"Game lobby","tcp":true,"lobby":true,"windowsPrepared":true},"freeciv":{"title":"Freeciv","port":5556,"maps":[],"mode":"Civilization","tcp":true,"world":true,"min":2},"bzflag":{"title":"BZFlag","port":5155,"maps":[],"mode":"Random free-for-all","both":true,"min":2,"windowsPrepared":true},"openttd":{"title":"OpenTTD","port":3979,"maps":[],"mode":"Transport network","both":true,"world":true},"teeworlds:ddnet":{"title":"DDNet","windows":true,"port":28460,"maps":["Tutorial","LearnToPlay","Gold Mine","Sunny Side Up","Tsunami","coverage"]},"battlefield-1943:reborn":{"title":"Battlefield 1943 Reborn","port":18300,"rooms":10,"maps":["wake","guadalcanal","iwo","coral"],"mode":"Classic","min":2,"max":24},"red-eclipse":{"title":"Red Eclipse","windows":true,"access":["udp","udp+1"],"port":28801,"rooms":1,"maps":["rift","auster","cyanide","ennui","fortitude","institute","octavus","trespass"],"mode":"Arena","min":2},"xonotic":{"title":"Xonotic","port":26000,"maps":["stormkeep","afterslime","darkzone","finalrage","glowplant","fuse"],"mode":"Deathmatch","min":2,"windowsPrepared":true},"flightgear":{"title":"FlightGear","port":5000,"maps":[],"mode":"Multiplayer relay","lobby":true,"windowsPrepared":true},"factorio":{"title":"Factorio","port":34197,"maps":[],"mode":"Freeplay","world":true},"terraria":{"title":"Terraria","port":7777,"maps":[],"mode":"Classic world","tcp":true,"world":true,"slow":true,"windowsPrepared":true},"hypersomnia":{"title":"Hypersomnia","port":8412,"maps":["de_cyberaqua","de_silo","fy_minilab"],"mode":"Casual","min":2},"hurry-curry":{"title":"Hurry Curry!","port":27032,"tcp":true,"maps":[],"mode":"Voting lobby","lobby":true},"0ad":{"title":"0 A.D.","port":20595,"maps":["mainland","alpine_lakes"],"min":2,"max":8,"rooms":1,"slow":true,"windowsPrepared":true},"warzone-2100":{"title":"Warzone 2100","windows":true,"port":2100,"maps":["Sk-Clover","Sk-MizaMaze","Sk-Manhattan"],"tcp":true,"min":2,"max":8},"openspades":{"title":"OpenSpades","windows":true,"port":32887,"maps":["classicgen","random"],"mode":"Capture the flag","min":2},"morrowind":{"title":"Morrowind · TES3MP","windows":true,"port":25565,"maps":[],"world":true,"mode":"Cooperative world"},"veloren":{"title":"Veloren","windows":true,"port":14004,"tcp":true,"rooms":1,"maps":[],"world":true,"mode":"Adventure","slow":true},"unvanquished":{"title":"Unvanquished","windows":true,"port":27976,"min":2,"maps":["plat23","parpax","chasm"],"slow":true},"sonic-robo-blast-2-kart":{"title":"Sonic Robo Blast 2 Kart","windows":true,"port":5029,"slow":true,"maps":["MAP01","MAP02","MAP03"],"min":2,"mode":"Race"},"space-station-14":{"title":"Space Station 14","windows":true,"port":1212,"maps":[],"both":true,"world":true,"slow":true,"mode":"Station rounds"},"rimworld:rimworld-together":{"title":"RimWorld Together","windows":true,"port":25590,"maps":[],"world":true,"tcp":true,"mode":"Shared planet"},"rollercoaster-tycoon:openrct2":{"title":"OpenRCT2","port":11753,"maps":[],"world":true,"tcp":true,"mode":"Shared park","windows":true}}''')
 import os
 import pathlib
 import socket
@@ -23,6 +23,7 @@ MAPS = GAMES['openarena']['maps']
 PREFIX = b'\xff\xff\xff\xff'
 ROOMS = {}
 LEVELS = {}
+LOADED = set()
 
 
 def game_for(port):
@@ -37,7 +38,7 @@ def maps_for(port):
 
 
 def owns_socket(proc, port):
-    # Confirm this child actually owns the bound UDP socket. Never report a
+    # Confirm this child actually owns each required socket. Never report a
     # different process using the same port as a successful game start.
     base = pathlib.Path('/proc') / str(proc.pid)
     try:
@@ -146,6 +147,67 @@ def game_info(port):
     return None
 
 
+def unvanquished_info(port):
+    challenge = os.urandom(8).hex()
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+            udp.settimeout(.4)
+            udp.connect(('127.0.0.1', port))
+            udp.send(PREFIX + b'getinfo ' + challenge.encode() + b'\n')
+            header, body = udp.recv(4096).split(b'\n', 1)
+            if header != PREFIX + b'infoResponse':
+                return None
+            fields = body.decode('ascii').strip().split('\\')[1:]
+            info = dict(zip(fields[::2], fields[1::2]))
+            if (info['challenge'] != challenge or info['gamename'] != 'unv' or
+                    info['mapname'] != LEVELS[port] or int(info['sv_maxclients']) != settings(port)['limit']):
+                return None
+            clients, bots = int(info['clients']), int(info['bots'])
+            if 0 <= bots <= clients <= int(info['sv_maxclients']):
+                return dict(map=info['mapname'], players=clients-bots, bots=bots)
+    except (OSError, KeyError, ValueError):
+        pass
+    return None
+
+
+def station_info(port):
+    import http.client
+    def query(path):
+        client = http.client.HTTPConnection('127.0.0.1', port, timeout=.5)
+        try:
+            client.request('GET', path)
+            response = client.getresponse()
+            raw = response.read(16385)
+            if response.status != 200 or len(raw) > 16384:
+                raise ValueError('Invalid station response')
+            value = json.loads(raw)
+            if not isinstance(value, dict):
+                raise ValueError('Invalid station data')
+            return value
+        finally:
+            client.close()
+
+    try:
+        status = query('/status')
+        limit = settings(port)['limit']
+        players = status.get('players')
+        if (status.get('name') != f'PlayBound {port}' or status.get('soft_max_players') != limit
+                or type(players) is not int or not 0 <= players <= limit):
+            return None
+        # The launcher obtains the engine and content identifiers from /info.
+        if port not in LOADED:
+            info = query('/info')
+            auth, build = info.get('auth'), info.get('build')
+            if (not isinstance(auth, dict) or auth.get('mode') != 'Required'
+                    or not auth.get('public_key') or not isinstance(build, dict)
+                    or not build.get('engine_version') or not build.get('version')):
+                return None
+            LOADED.add(port)
+        return dict(map=LEVELS[port], players=players, bots=None)
+    except (OSError, ValueError, http.client.HTTPException):
+        return None
+
+
 def probe(port):
     if game_for(port) != 'openarena':
         child = ROOMS.get(port)
@@ -162,6 +224,24 @@ def probe(port):
                     return None
             if game_for(port) == 'teeworlds':
                 return tee_info(port)
+            if game_for(port) == 'space-station-14':
+                return station_info(port)
+            if game_for(port) == 'unvanquished':
+                return unvanquished_info(port)
+            # A bound socket can precede the map or the interactive save console.
+            marker = {
+                'openspades': b'Map loaded successfully',
+                'rollercoaster-tycoon:openrct2': b'openrct2 $',
+                'rimworld:rimworld-together': b'Listening for users at 0.0.0.0:' + str(port).encode(),
+            }.get(game_for(port))
+            if game_for(port) == 'sonic-robo-blast-2-kart':
+                marker = b'Map is now "' + LEVELS[port].encode() + b':'
+            if marker and port not in LOADED:
+                with (ROOT/str(port)/'console.log').open('rb') as log:
+                    log.seek(max(0, os.fstat(log.fileno()).st_size - 8192))
+                    if marker not in log.read():
+                        return None
+                    LOADED.add(port)
             if game_for(port) in ('bzflag','openttd','teeworlds:ddnet'):
                 return game_info(port)
             return {'map': LEVELS[port], 'players': None, 'bots': None}
@@ -219,10 +299,78 @@ def roster(port):
         return players_from_status(log.read(8192).decode('utf8', 'replace'), proc.pid)
 
 
+def park_process(args, folder, env, output):
+    # OpenRCT2 enables its console only when both descriptors are terminals.
+    # Keep the actual game as the supervised child so socket ownership still applies.
+    import pty
+    import threading
+    master, slave = pty.openpty()
+    try:
+        proc = subprocess.Popen(args, cwd=folder, env=env, stdin=slave, stdout=slave, stderr=slave)
+    except BaseException:
+        os.close(master)
+        raise
+    finally:
+        os.close(slave)
+
+    def capture(log):
+        with log:
+            while True:
+                try:
+                    chunk = os.read(master, 8192)
+                except OSError:
+                    return
+                if not chunk:
+                    return
+                log.write(chunk)
+
+    proc.terminal = os.fdopen(master, 'wb', buffering=0)
+    proc.capture = threading.Thread(target=capture, args=(os.fdopen(os.dup(output.fileno()), 'wb', buffering=0),), daemon=True)
+    proc.capture.start()
+    return proc
+
+
+def close_terminal(proc):
+    if hasattr(proc, 'terminal'):
+        proc.capture.join(timeout=2)
+        proc.terminal.close()
+
+
+def save_park(proc, port):
+    world = ROOT / str(port) / 'world'
+    if world.is_symlink() or (world / 'save').is_symlink():
+        raise ValueError('Invalid park save directory.')
+    pending = world / 'save/pending.park'
+    pending.unlink(missing_ok=True)
+    # Only fixed commands go to the console. A timeout leaves the prior save intact.
+    with (world.parent / 'console.log').open('rb') as log:
+        log.seek(0, 2)
+        proc.terminal.write(b'console.executeLegacy("save_park pending")\n')
+        deadline = time.monotonic() + 15
+        recent = b''
+        while b'openrct2 $' not in recent or not pending.is_file():
+            if time.monotonic() >= deadline or proc.poll() is not None:
+                raise ValueError('No confirmed park save. The previous park was retained.')
+            recent = (recent + log.read())[-4096:]
+            time.sleep(.1)
+    if pending.is_symlink() or not pending.stat().st_size:
+        raise ValueError('Empty park save. The previous park was retained.')
+    proc.terminate()
+    try:
+        result = proc.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        raise ValueError('Park save still pending. Check the server log before retrying.')
+    if result not in (0, -signal.SIGTERM) or pending.is_symlink() or not pending.is_file() or not pending.stat().st_size:
+        raise ValueError('OpenRCT2 did not confirm the park save. The previous park was retained.')
+    pending.replace(world_file(world))
+
+
 def stop(port):
     proc = ROOMS.get(port)
     if proc and proc.poll() is None:
-        if GAMES[game_for(port)].get('mod') or game_for(port) in ('battlefield-1943:reborn','bzflag','teeworlds:ddnet','hedgewars','ysoccer','red-eclipse','xonotic','flightgear','hypersomnia','hurry-curry','supertuxkart','assaultcube','battle-for-wesnoth'):
+        if game_for(port) == 'rollercoaster-tycoon:openrct2':
+            save_park(proc, port)
+        elif GAMES[game_for(port)].get('mod') or game_for(port) in ('battlefield-1943:reborn','sonic-robo-blast-2-kart','0ad','warzone-2100','openspades','bzflag','teeworlds:ddnet','hedgewars','ysoccer','red-eclipse','xonotic','flightgear','hypersomnia','hurry-curry','supertuxkart','assaultcube','battle-for-wesnoth'):
             proc.terminate()
             try:
                 proc.wait(timeout=4)
@@ -269,6 +417,19 @@ def stop(port):
                 proc.wait(timeout=18)
             except subprocess.TimeoutExpired:
                 raise ValueError('The world is still saving. Check status before retrying.')
+        elif game_for(port) == 'space-station-14':
+            try:
+                proc.communicate(b'shutdown\n', timeout=20)
+            except subprocess.TimeoutExpired:
+                raise ValueError('The station is still shutting down. Check the room log.')
+            if proc.returncode != 0:
+                raise ValueError('Station shutdown failed. Check the room log before backing up.')
+        elif game_for(port) in ('veloren', 'morrowind', 'rimworld:rimworld-together'):
+            proc.terminate()
+            try:
+                proc.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                raise ValueError('Wait for the world to finish saving before retrying.')
         elif game_for(port) in ('luanti','factorio'):
             proc.send_signal(signal.SIGINT)
             try:
@@ -281,6 +442,9 @@ def stop(port):
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
+    if proc is not None:
+        close_terminal(proc)
+    LOADED.discard(port)
     LEVELS.pop(port, None)
     ROOMS.pop(port, None)
 
@@ -330,6 +494,16 @@ def world_entries(root):
 
 def world_file(folder):
     slug = game_for(int(folder.parent.name))
+    if slug == 'rollercoaster-tycoon:openrct2':
+        return folder / 'save/current.park'
+    if slug == 'space-station-14':
+        return folder / 'preferences.db'
+    if slug == 'rimworld:rimworld-together':
+        return folder / 'Assets/Market.json'
+    if slug == 'morrowind':
+        return folder / 'data/world/world.json'
+    if slug == 'veloren':
+        return folder / 'server/saves/db.sqlite'
     if slug == 'terraria':
         return folder / 'current.wld'
     if slug == 'factorio':
@@ -428,6 +602,126 @@ def start(port, level):
             extra_env = {'BF_SERVER_DATA': str(folder), 'BF_SERVER_LOOPBACK_BASE': str(port - 18200),
                          'BF_SERVER_NO_HANDOVER': '1'}
             args = [str(engine / 'bf1943-server'), 'run', '--no-browser']
+        elif game_for(port) == 'rollercoaster-tycoon:openrct2':
+            world = folder / 'world'
+            recover_world(world)
+            world.mkdir(exist_ok=True)
+            (world / 'config.ini').write_text(
+                '[general]\nautosave = 0\nautosave_amount = 5\n[network]\nadvertise = false\n'
+                f'listen_address = "0.0.0.0"\nmaxplayers = {limit}\nserver_name = "PlayBound {port}"\n')
+            park = world_file(world)
+            if world.is_symlink() or park.parent.is_symlink() or park.is_symlink():
+                raise ValueError('Invalid park save path.')
+            if not park.exists():
+                park = engine / 'start.park'
+            args = [str(engine/'openrct2-cli'), 'host', str(park), '--headless',
+                    '--address', '0.0.0.0', '--port', str(port), '--user-data-path', str(world),
+                    '--openrct2-data-path', str(engine/'data')]
+        elif game_for(port) == 'space-station-14':
+            world = folder / 'world'
+            recover_world(world)
+            world.mkdir(exist_ok=True)
+            cwd = engine
+            extra_env['DOTNET_ROOT'] = str(engine/'dotnet')
+            config = folder / 'station.toml'
+            config.write_text('[hub]\nadvertise = false\n[console]\nloginlocal = false\n'
+                              '[auth]\nmode = 1\nallowlocal = false\n[log]\nenabled = false\n')
+            args = [str(engine/'Robust.Server'), '--data-dir', str(world), '--config-file', str(config)]
+            for value in (f'net.port={port}', f'status.bind=*:{port}', f'game.hostname=PlayBound {port}',
+                          f'net.max_connections={limit}', f'game.soft_max_players={limit}', f'log.path={folder}/logs'):
+                args.extend(['--cvar', value])
+        elif game_for(port) == 'rimworld:rimworld-together':
+            cwd = folder / 'world'
+            recover_world(cwd)
+            (cwd/'Configs').mkdir(parents=True,exist_ok=True)
+            config = cwd/'Configs/ServerConfig.json'
+            values = json.loads(config.read_text()) if config.exists() else {}
+            values.update(Name=f'PlayBound {port}', IP='0.0.0.0', Port=port, MaxPlayers=limit,
+                          UseUPnP=False, EnableServerBrowser=False, EnableServerTelemetry=False)
+            temp = config.with_suffix('.new')
+            temp.write_text(json.dumps(values))
+            temp.replace(config)
+            extra_env['DOTNET_BUNDLE_EXTRACT_BASE_DIR'] = str(folder/'runtime')
+            args = [str(engine/'RTServer')]
+        elif game_for(port) == 'sonic-robo-blast-2-kart':
+            extra_env.update(SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', SRB2WADDIR=str(engine))
+            args = [str(engine/'srb2kart'), '-dedicated', '-port', str(port), '-home', str(folder),
+                    '+servername', f'PlayBound Kart {port}', '+maxplayers', str(limit),
+                    '+advertise', '0', '+map', level]
+        elif game_for(port) == 'morrowind':
+            world = folder / 'world'
+            recover_world(world)
+            if not world.exists():
+                # Keep per-room TES3MP scripts and saves together across restarts.
+                stage = folder / '.world.new'
+                if stage.exists():
+                    shutil.rmtree(stage)
+                shutil.copytree(engine/'server', stage)
+                stage.rename(world)
+            config = folder/'.config/openmw'
+            config.mkdir(parents=True, exist_ok=True)
+            (config/'tes3mp-server.cfg').write_text(
+                f'[General]\nlocalAddress = 0.0.0.0\nport = {port}\nmaximumPlayers = {limit}\n'
+                f'hostname = PlayBound {port}\nlogLevel = 1\npassword =\n'
+                f'[Plugins]\nhome = {world}\nplugins = serverCore.lua\n'
+                '[MasterServer]\nenabled = false\naddress = master.tes3mp.com\nport = 25561\nrate = 10000\n')
+            extra_env.update(LD_LIBRARY_PATH=str(engine/'lib'), XDG_CONFIG_HOME=str(folder/'.config'))
+            cwd = engine
+            args = [str(engine/'tes3mp-server.x86_64')]
+        elif game_for(port) == 'veloren':
+            world = folder/'world'
+            recover_world(world)
+            cli = world/'server-cli'
+            cli.mkdir(parents=True,exist_ok=True)
+            (cli/'settings.ron').write_text(
+                f'(web_address:"127.0.0.1:{port+1}",shutdown_signals:[SIGTERM],update_shutdown_grace_period_secs:0,)')
+            config = world/'server/server_config'
+            config.mkdir(parents=True,exist_ok=True)
+            (config/'settings.ron').write_text(
+                f'(gameserver_protocols:[Tcp(address:"0.0.0.0:{port}")],query_address:None,'
+                f'auth_server_address:Some("https://auth.veloren.net"),max_players:{limit},server_name:"PlayBound {port}",)')
+            extra_env.update(VELOREN_USERDATA=str(world), VELOREN_ASSETS=str(engine/'assets'))
+            args = [str(engine/'veloren-server-cli')]
+        elif game_for(port) == 'unvanquished':
+            # The default crash reporter forks, leaving the agent watching the wrong PID.
+            cwd = engine
+            args = [str(engine/'daemonded'), '-nocrashhandler', '-homepath', str(folder), '-pakpath', str(engine/'pkg'),
+                    '-set','net_port',str(port),'-set','sv_hostname',f'PlayBound {port}',
+                    '-set','sv_maxclients',str(limit),'-set','sv_private','1',
+                    *[arg for i in range(1,6) for arg in ('-set', f'sv_master{i}', '')], '-set','g_bot_defaultFill','0','+map',level]
+        elif game_for(port) == '0ad':
+            args = ['/usr/games/pyrogenesis', '-autostart=random/' + level,
+                    '-autostart-host', f'-autostart-host-players={limit}',
+                    '-autostart-playername=PlayBound Server', '-autostart-seed=-1',
+                    '-autostart-nonvisual', '-quickstart', '-nosound']
+        elif game_for(port) == 'warzone-2100':
+            config = folder / 'autohost'
+            config.mkdir(exist_ok=True)
+            challenge = dict(map=level, maxPlayers=limit, scavengers=0, alliances=0,
+                             powerLevel=1, bases=2, name=f'PlayBound {port}', techLevel=1,
+                             spectatorHost=True, openSpectatorSlots=0, blindMode='none')
+            (config/'room.json').write_text(json.dumps(dict(challenge=challenge,
+                locked=dict(alliances=True, scavengers=True, bases=True))))
+            (folder/'config').write_text('[General]\nportMapping=0\nmasterserver_name=127.0.0.1\nlobbyserver=127.0.0.1\n')
+            args = ['/usr/games/warzone2100.real', f'--configdir={folder}', '--autohost=room.json',
+                    f'--gameport={port}', '--startplayers=1', '--headless', '--nosound']
+        elif game_for(port) == 'openspades':
+            # Run only the generators shipped with the read-only engine.
+            extra_env['PYTHONPATH'] = str(engine)
+            maps = folder/'maps'
+            source = engine/'piqueserver/config/maps'
+            if not maps.is_symlink():
+                maps.symlink_to(source)
+            if maps.resolve(strict=True) != source.resolve(strict=True):
+                raise ValueError('Unexpected OpenSpades map directory')
+            config = dict(name=f'PlayBound {port}', network_interface='0.0.0.0', port=port,
+                          master=False, ip_getter='', release_notifications=False,
+                          max_players=limit, game_mode='ctf', rotation=[level], scripts=[],
+                          status_server=dict(enabled=False), bans=dict(publish=False),
+                          ssh=dict(enabled=False), irc=dict(enabled=False))
+            (folder/'config.json').write_text(json.dumps(config))
+            args = ['/usr/bin/python3', '-B', '-S', '-P', '-m', 'piqueserver', '-d', str(folder),
+                    '-c', str(folder/'config.json')]
         elif game_for(port) == 'red-eclipse':
             cwd = engine
             extra_env['LD_LIBRARY_PATH'] = str(engine/'bin/amd64')
@@ -540,6 +834,7 @@ def start(port, level):
                 args.extend(['-g', str(saved)])
         elif game_for(port) == 'teeworlds:ddnet':
             (folder / 'autoexec_server.cfg').write_text('# Managed by PlayBound\n')
+            (folder/'storage.cfg').write_text('add_path $CURRENTDIR\nadd_path /usr/share/games/ddnet/data\n')
             args = ['/usr/games/DDNet-Server', 'sv_register 0', f'sv_port {port}', f'sv_map {level}',
                     f'sv_max_clients {limit}', f'sv_name PlayBound {port}', 'clear_votes', 'sv_sixup 0']
         elif game_for(port) == 'luanti':
@@ -554,7 +849,7 @@ def start(port, level):
             config = folder / 'server.cfg'
             config.write_text(f'sv_port {port}\nsv_name PlayBound {port}\nsv_register 0\nsv_map {level}\nsv_gametype dm\nsv_max_clients {limit}\n')
             args = ['/usr/games/teeworlds-server', '-f', config.name, f'sv_port {port}']
-        else:
+        elif game_for(port) == 'openarena':
             args = ['/usr/games/openarena-server',
             '+set', 'fs_homepath', str(folder), '+set', 'dedicated', '1',
             '+set', 'net_port', str(port), '+set', 'net_enabled', '1',
@@ -562,8 +857,18 @@ def start(port, level):
             '+set', 'sv_maxclients', str(limit), '+set', 'sv_master1', '',
             '+set', 'bot_enable', '1', '+set', 'bot_minplayers', str(min(2, limit - 1)),
             '+map', level]
-        proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=output, env={**os.environ, **extra_env, 'HOME': str(folder), 'XDG_CONFIG_HOME': str(folder), 'XDG_DATA_HOME': str(folder)},
-            stderr=subprocess.STDOUT, cwd=pathlib.Path(args[0]).parent if game.get('mod') else (cwd or folder))
+        else:
+            raise ValueError('Missing server launch configuration')
+        env = {**os.environ, 'HOME': str(folder), 'XDG_CONFIG_HOME': str(folder),
+               'XDG_DATA_HOME': str(folder), **extra_env}
+        if port in ROOMS:
+            close_terminal(ROOMS[port])
+        if game_for(port) == 'rollercoaster-tycoon:openrct2':
+            proc = park_process(args, folder, env, output)
+        else:
+            proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=output, env=env,
+                stderr=subprocess.STDOUT, cwd=pathlib.Path(args[0]).parent if game.get('mod') else (cwd or folder))
+    LOADED.discard(port)
     ROOMS[port] = proc
     LEVELS[port] = level
 

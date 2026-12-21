@@ -1,7 +1,7 @@
 "use strict";
 const { randomUUID } = require("node:crypto");
 const { remotePilot } = require("./remote");
-const games = require("./games.json");
+const { catalog: games } = require("./gamePorts");
 const titles = Object.fromEntries(
   Object.entries(games).map(([key, g]) => [key, g.title]),
 );
@@ -157,7 +157,8 @@ function createMachineOverlay(api) {
           : null,
         maps: !!result.online && !!levels.length,
         capabilities: { liveApply: !m.restartMaps },
-        permissions: [
+        permissions: result.phase === "blocked" ? ["server:stop"] :
+          ["starting", "stopping"].includes(result.phase) ? [] : [
           ...(m.settings
             ? [
                 ...(!games[m.game].world ||
@@ -214,7 +215,7 @@ function registerMachineOverlay({ ipcMain, launcherJson, getApiBase, allow }) {
             message:
               "Share your public IPv4 address with this party’s server owner?",
             detail:
-              "The owner can review it for 10 minutes. If approved, anyone on your address can reach this game port until the owner removes access.",
+              "The owner can review it for 10 minutes. If approved, anyone on your address can reach this game’s public ports until the owner removes access.",
           });
           if (response !== 1) return { cancelled: true };
         }

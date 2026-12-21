@@ -23,6 +23,7 @@ const {
   arbiterLaunchArgs,
   hasArbiterLaunch,
   clientConnectArgs,
+  hasClientConnectArgs,
   openRaModName,
 } = require("./connectArgs");
 
@@ -281,5 +282,23 @@ test("machine game joins use the allocated port and the correct protocol", () =>
       assert.ok(args.includes("redeclipse://192.0.2.3:28999") || slug !== "red-eclipse");
       assert.match(args.join(" "), /192\.0\.2\.3[:,]28999/);
     }
+  }
+});
+
+test("the launcher selects the room join method only for the matching edition", () => {
+  const park = "rollercoaster-tycoon";
+  assert.equal(hasClientConnectArgs(park, "openrct2"), true);
+  assert.deepEqual(
+    applyConnectTemplates(clientConnectArgs(park, "openrct2"), { host: "192.0.2.4", port: 11754 }),
+    ["join", "192.0.2.4", "--port", "11754"],
+  );
+  assert.equal(hasClientConnectArgs("rimworld", "rimworld-together"), true);
+  assert.equal(joinsFromInGameMenu("rimworld", "rimworld-together"), true);
+  for (const slug of [park, "rimworld"]) {
+    assert.equal(hasClientConnectArgs(slug, "base"), false);
+    assert.equal(joinsFromInGameMenu(slug), false);
+  }
+  for (const slug of ["openspades", "warzone-2100"]) {
+    assert.equal(joinsFromInGameMenu(slug), true);
   }
 });

@@ -105,6 +105,8 @@ const CLIENT_CONNECT_ARGS = {
    */
   bombsquad: null,
   "hurry-curry": null,
+  openspades: null,
+  "warzone-2100": null,
   hurrycurry: null,
   /*
    * AssaultCube's client accepts an assaultcube:// URL which main.cpp turns
@@ -432,6 +434,7 @@ function defaultGameProtocol(slug) {
 /** Templates for a slug, or null when the client cannot join from the CLI. */
 function clientConnectArgs(slug, editionSlug) {
   if (slug === "quake-ii-enhanced" && editionSlug === "original") return ["+connect", "{host}:{port}"];
+  if (slug === "rimworld" && editionSlug === "rimworld-together") return null;
   if (slug === "rollercoaster-tycoon" && editionSlug === "openrct2") return CLIENT_CONNECT_ARGS.openrct2;
   if (slug === "teeworlds" && editionSlug === "ddnet") return CLIENT_CONNECT_ARGS.ddnet;
   if (slug === "team-fortress-2" && editionSlug === "tf2-classified") return CLIENT_CONNECT_ARGS["tf2-classified"];
@@ -463,13 +466,13 @@ function isSymmetricPeerGame(slug) {
 
 /** True when this slug's connect syntax is owned here rather than by the catalog. */
 function hasClientConnectArgs(slug, editionSlug) {
-  if (slug === "quake-ii-enhanced" && editionSlug === "original") return true;
-  return Object.prototype.hasOwnProperty.call(CLIENT_CONNECT_ARGS, String(slug || ""));
+  // An explicit null means this edition joins from its own menu.
+  return clientConnectArgs(slug, editionSlug) !== undefined;
 }
 
 /** True when we know the client offers no command-line join. */
-function joinsFromInGameMenu(slug) {
-  return hasClientConnectArgs(slug) && clientConnectArgs(slug) === null;
+function joinsFromInGameMenu(slug, editionSlug) {
+  return clientConnectArgs(slug, editionSlug) === null;
 }
 
 function freedoomIwadName(editionSlug) {

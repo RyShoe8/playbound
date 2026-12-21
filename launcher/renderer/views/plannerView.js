@@ -1,7 +1,8 @@
-import { hostGames } from "./hostGames.js";
+import { machineGames as hostGames } from "./hostGames.js";
 import {
   placeWorkloads,
-  agentMix,
+  agentCompatibility,
+  packageOptions,
   currentFit,
   estimate,
   paths,
@@ -316,7 +317,7 @@ export function mountPlanner(root, data, config) {
       (data.software?.orbit
         ? "Orbit uses your Amazon Lightsail account. "
         : "Orbit is in private testing on Amazon Lightsail. ") +
-      "Windows and Ubuntu include OpenArena, Teeworlds, DDNet, OpenRA and its supported editions, OpenHV and OpenE2140. Ubuntu supports additional games. You own the cloud account. Closing PlayBound does not stop provider charges.";
+      "Choose your games to check Windows and Ubuntu support. On a connected machine, the planner uses the games that machine reports. You own the cloud account. Closing PlayBound does not stop provider charges.";
     jump(softwareHeading);
   });
   if (!games.length) {
@@ -513,6 +514,20 @@ export function mountPlanner(root, data, config) {
         "p",
         "Stop the current game in My Servers before starting the next. Saved games still use disk space.",
       );
+    element(output, "h4", "Forge and Orbit");
+    const packages = packageOptions(data, selection, timing.value === "together");
+    if (packages.standard.length) {
+      const names = packages.standard.map((system) =>
+        system === "ubuntu" ? "Ubuntu" : "Windows",
+      );
+      element(output, "p", "Standard setup on " + names.join(" and ") + ".");
+    } else if (packages.prepared) {
+      element(output, "p", "Requires an Ubuntu host with approved game packages. A new machine needs extra setup.");
+    } else {
+      element(output, "p", "This selection exceeds single-machine support. Check each game’s edition, players and room count.");
+    }
+    if (!data.software?.forge && !data.software?.orbit)
+      element(output, "small", "Private testing · Software enrollment is closed.");
     element(output, "h4", "Hardware estimate");
     const firstAgent = {
       agent: true,
@@ -520,18 +535,16 @@ export function mountPlanner(root, data, config) {
       games: selectedHost?.games,
       rooms: selectedHost?.rooms,
     };
-    const agentLimit = agentMix(
+    const { limit: agentLimit, issues } = agentCompatibility(
       data,
       selection,
       firstAgent,
       timing.value === "together",
     );
-    if (!extraHosts.length && os.value && !agentLimit)
-      element(
-        output,
-        "p",
-        "This mix isn’t available on the selected Forge or Orbit host. Windows supports one server per supported game or edition, including separate OpenRA lobbies. Ubuntu supports one AssaultCube server, one Red Eclipse server and up to ten rooms per other supported game. SuperTuxKart supports eight drivers. Lobby games handle match settings in-game. Hardware figures below are for planning only.",
-      );
+    if (!extraHosts.length && os.value && !agentLimit) {
+      for (const issue of issues) element(output, "p", issue);
+      element(output, "small", "Hardware estimates alone cannot confirm game support.");
+    }
     if (extraHosts.length) {
       const hosts = [
         {

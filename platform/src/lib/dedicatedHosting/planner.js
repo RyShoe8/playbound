@@ -1,4 +1,4 @@
-import { hostGames } from "./hostGames.js";
+import { machineGames as hostGames } from "./hostGames.js";
 // Fit the current allocation before suggesting a paid upgrade. Usage
 // includes party reservations. Scheduled downgrades reduce capacity now.
 export function currentFit(me, rows, simultaneous, region = "") {
@@ -177,7 +177,7 @@ export function estimate(
   };
 }
 
-// Only base packages installed by the signed Windows host and Ubuntu bootstrap.
+// Match the selected edition exactly. A base package cannot host a different edition.
 const recipeKey = (game) =>
   game.edition ? game.slug + ":" + game.edition : game.slug;
 export function agentCapacity(host, game, players) {
@@ -190,8 +190,9 @@ export function agentCapacity(host, game, players) {
     return 0;
   const defaults = Object.keys(hostGames).filter(
     (slug) =>
-      host.os === "ubuntu" ||
-      (host.os === "windows" && hostGames[slug].windows),
+      (host.os === "ubuntu" && (!hostGames[slug].managed || host.games?.includes(slug))) ||
+      (host.os === "windows" && (hostGames[slug].windows ||
+        (hostGames[slug].windowsPrepared && host.games?.includes(slug)))),
   );
   if (!defaults.includes(key) || !(host.games ?? defaults).includes(key))
     return 0;
@@ -200,20 +201,52 @@ export function agentCapacity(host, game, players) {
     host.os === "windows" ? 1 : (hostGames[key]?.rooms ?? 10),
   );
 }
-export function agentMix(data, selection, host, simultaneous) {
+export function agentCompatibility(data, selection, host, simultaneous) {
   const demand = new Map();
+  const issues = new Set();
   let limit = Infinity;
   for (const row of selection) {
     const game = data.games.find((g) => g.key === row.key);
+    const key = game && recipeKey(game);
+    const spec = hostGames[key];
     const capacity = agentCapacity(host, game, row.players);
-    if (!capacity) return 0;
-    const count = simultaneous
-      ? (demand.get(recipeKey(game)) ?? 0) + row.count
-      : row.count;
-    demand.set(recipeKey(game), count);
+    const count = (simultaneous ? demand.get(key) ?? 0 : 0) + row.count;
+    demand.set(key, count);
     limit = Math.min(limit, Math.floor(capacity / count));
+    if (capacity >= count) continue;
+    const title = spec?.title || game?.title || "This edition";
+    if (capacity) {
+      issues.add(title + " supports " + capacity + (capacity === 1 ? " room" : " rooms") +
+        " on this machine. Choose fewer rooms or add another machine.");
+    } else if (!spec || (host?.os === "windows" && !spec.windows && !spec.windowsPrepared)) {
+      issues.add(title + (spec && !spec.managed
+        ? " needs an Ubuntu host."
+        : " is unavailable on this host."));
+    } else if (host?.os === "windows" && spec.windowsPrepared && !host.games?.includes(key)) {
+      issues.add(title + " needs a locally qualified Windows package or an Ubuntu host.");
+    } else if (spec.managed && !host?.games?.includes(key)) {
+      issues.add(title + " requires an Ubuntu host with an approved server package.");
+    } else if (host?.games && !host.games.includes(key)) {
+      issues.add(title + " is missing from this machine’s installed games.");
+    } else {
+      issues.add(title + " supports " + (spec.min ?? 1) + "–" + (spec.max ?? 16) + " players per room.");
+    }
   }
-  return selection.length ? limit : 0;
+  return { limit: selection.length ? limit : 0, issues: [...issues] };
+}
+
+// Package support for one fresh machine is independent of measured hardware,
+// regional Arena pricing, and the packages reported by a connected machine.
+export function packageOptions(data, selection, simultaneous) {
+  const fits = (host) => agentCompatibility(data, selection, host, simultaneous).limit > 0;
+  const standard = ["ubuntu", "windows"].filter((os) => fits({ os }));
+  const prepared = !standard.includes("ubuntu") &&
+    fits({ os: "ubuntu", games: Object.keys(hostGames) });
+  return { standard, prepared };
+}
+
+export function agentMix(data, selection, host, simultaneous) {
+  return agentCompatibility(data, selection, host, simultaneous).limit;
 }
 // A conservative placement suggestion, never an admission decision. One
 // world always belongs to one machine. A failed search is inconclusive.

@@ -1,4 +1,4 @@
-import { hostGames } from "./hostGames.js";
+import { machineGames as hostGames } from "./hostGames.js";
 // Authenticated owner actions only. The gateway validates each action and map.
 /** @param {null|((id:string)=>Promise<boolean>)} [disconnect]
  * @param {null|((body:object)=>Promise<void>)} [party] */
@@ -309,7 +309,7 @@ export function mountMachines(
       Object.entries(hostGames).map(([key, g]) => [key, g.title]),
     );
     const games = (caps?.games ?? ["openarena"]).filter((key) =>
-      Object.hasOwn(hostGames, key),
+      Object.hasOwn(hostGames, key) && (!hostGames[key].managed || caps?.system === "ubuntu"),
     );
     if (!games.length) {
       tag(panel, "p", "Update PlayBound to manage this agent’s games.");
@@ -494,8 +494,10 @@ export function mountMachines(
     const prompt = tag(panel, "div", "");
     prompt.hidden = true;
     let online = false,
+      stopOnly = false,
       busy = false;
     function choose() {
+      stopOnly = false;
       setRooms();
       updateLimits();
       invite.hidden = tools.hidden = enter.hidden = true;
@@ -505,17 +507,15 @@ export function mountMachines(
       backup.textContent = world() ? "Back up world" : "Back up settings";
       restore.textContent = world() ? "Restore world" : "Restore settings";
       const port = base(game.value) + Number(room.value) - 1;
-      network.textContent =
-        titles[game.value] +
-        (hostGames[game.value].tcp
-          ? " · TCP "
-          : hostGames[game.value].both
-            ? " · TCP + UDP "
-            : " · UDP ") +
-        port +
-        (port === 27960
-          ? ""
-          : " · Check network access before inviting friends");
+      const access = hostGames[game.value].access;
+      const ports = access?.map(rule => {
+        const [protocol, offset] = rule.split("+");
+        return protocol.toUpperCase() + " " + (port + Number(offset || 0));
+      }).join(", ");
+      network.textContent = titles[game.value] + " · " +
+        (access ? ports || "Join through the game service" :
+          (hostGames[game.value].tcp ? "TCP " : hostGames[game.value].both ? "TCP + UDP " : "UDP ") + port) +
+        (port === 27960 || access?.length === 0 ? "" : " · Check network access before inviting friends");
       prompt.hidden =
         restart.hidden =
         run.hidden =
@@ -557,11 +557,20 @@ export function mountMachines(
           if (["queued", "leased"].includes(job.state)) continue;
           if (job.state !== "done" || !job.output) break;
           const result = job.output;
-          if (result.phase === "starting") {
+          stopOnly = result.phase === "blocked";
+          if (stopOnly) {
+            online = false;
+            run.hidden = false;
+            run.textContent = "Stop game";
+            restart.hidden = change.hidden = select.hidden = true;
+            state.textContent = "Host files or approval changed. Stop the game and recheck the installation before playing.";
+            return;
+          }
+          if (result.phase === "starting" || result.phase === "stopping") {
             state.textContent =
-              "Starting " +
+              "Updating " +
               titles[game.value] +
-              "… Waiting for the server port.";
+              "… Waiting for the server.";
             if (i < 52) {
               key = crypto.randomUUID();
               await request({
@@ -576,17 +585,16 @@ export function mountMachines(
               });
               continue;
             }
-            online = true;
-            run.hidden = false;
-            run.textContent = "Stop game";
-            restart.hidden = change.hidden = select.hidden = true;
-            state.textContent =
-              "Still starting. Check status again or stop this server.";
+            online = false;
+            run.hidden = restart.hidden = change.hidden = select.hidden = true;
+            state.textContent = result.phase === "stopping"
+              ? "Still stopping. Check status again shortly."
+              : "Still starting. Check status again shortly.";
             return;
           }
           online = result.online;
           const port = base(game.value) + Number(room.value) - 1;
-          if (online && machine.joinAddress && result.port === port) {
+          if (online && hostGames[game.value].access?.length !== 0 && machine.joinAddress && result.port === port) {
             connection.textContent =
               "Game address · " +
               (game.value === "hurry-curry" ? "ws://" : "") +
@@ -707,7 +715,7 @@ export function mountMachines(
       );
     status.onclick = () => send({ action: "status" });
     run.onclick = () =>
-      online
+      online || stopOnly
         ? review(
             { action: "stop" },
             "Stop " +

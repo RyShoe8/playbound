@@ -275,6 +275,7 @@ function upgradeScript(id, remove = false) {
       "test -x playbound-agent && test -x playbound-connector || exit 1",
       ...(remove
         ? [
+            "if systemctl is-active --quiet playbound-forge.socket playbound-forge.service playbound-forge-qualify.service; then echo 'Stop private games and disconnect the private runtime before removing Forge.' >&2; exit 1; fi",
             "systemctl stop playbound-connector",
             "trap 'systemctl restart playbound-connector' ERR",
             "python3 -c 'import json,pathlib,sys;p=pathlib.Path(\"/var/lib/playbound/rooms.json\");sys.exit(1 if p.exists() and json.loads(p.read_text()) else 0)'",

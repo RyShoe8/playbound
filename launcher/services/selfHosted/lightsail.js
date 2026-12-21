@@ -346,13 +346,15 @@ function provision({
           : [port];
       const protocolFor = (p) =>
         [port, 8303, 28460].includes(p) ? "udp" : "tcp";
+      const endpoints = initialPorts.map(p => ({ port:p, protocol:protocolFor(p) }));
+      if (d.os === "windows") endpoints.push(...require("./windowsServers").rules);
       // This pilot owns exactly one freshly created machine. Never target an existing VPS.
       if (!d.requested) {
         await aws(d.region, "put-instance-public-ports", {
           instanceName: d.name,
-          portInfos: initialPorts.map((p) => ({
+          portInfos: endpoints.map(({port:p, protocol}) => ({
             ...rule,
-            protocol: protocolFor(p),
+            protocol,
             fromPort: p,
             toPort: p,
           })),
@@ -365,11 +367,11 @@ function provision({
       });
       const open = portStates.filter((r) => r.state === "open");
       if (
-        open.length !== initialPorts.length ||
-        !initialPorts.every((p) =>
+        open.length !== endpoints.length ||
+        !endpoints.every(({port:p,protocol}) =>
           open.some(
             (r) =>
-              r.protocol === protocolFor(p) &&
+              r.protocol === protocol &&
               r.fromPort === p &&
               r.toPort === p &&
               r.cidrs?.length === 1 &&
@@ -409,7 +411,7 @@ function provision({
         ? "connected"
         : "Waiting for the PlayBound agent";
     await record.write(d);
-    return d;
+    return { ...d, installedGames: machine.capabilities?.games };
   }
   async function dispatch(input) {
     if (busy) throw Error("Cloud operation already in progress.");
@@ -417,8 +419,15 @@ function provision({
     try {
       const d = await record.read();
       switch (input.op) {
-        case "cloudInfo":
+        case "cloudInfo": {
+          if (d?.stage === "connected" && d.os === "ubuntu" && !d.imported) {
+            const machine = (await api({ op: "list" }).catch(() => null))?.machines?.find(
+              m => m.id === d.id && m.pairedAt,
+            );
+            if (machine) return { preview, regions, deployment: { ...d, installedGames: machine.capabilities?.games } };
+          }
           return { preview, regions, deployment: d };
+        }
         case "cloudDiscover":
           if (d) throw Error("Resolve the existing deployment first.");
           inventory = await discover(input.region);
@@ -520,7 +529,7 @@ function provision({
             (m) => m.id === d.id && m.pairedAt,
           );
           if (!machine) throw Error("Reconnect the machine before testing.");
-          const catalog = require("./games.json");
+          const { catalog, endpoints } = require("./gamePorts");
           const target = input.port ?? 27960;
           const game = Object.keys(catalog).find(
             (g) =>
@@ -565,19 +574,16 @@ function provision({
             "get-instance-port-states",
             { instanceName: d.name },
           );
-          const protocols = catalog[game].tcp
-            ? ["tcp"]
-            : catalog[game].both
-              ? ["udp", "tcp"]
-              : ["udp"];
-          for (const protocol of protocols)
+          const bindings = endpoints(game, target);
+          if (!bindings.length) return {message: title + " uses the game’s own connection service."};
+          for (const {protocol, port} of bindings)
             if (
               !portStates.some(
                 (p) =>
                   p.protocol === protocol &&
                   p.state === "open" &&
-                  p.fromPort <= target &&
-                  p.toPort >= target,
+                  p.fromPort <= port &&
+                  p.toPort >= port,
               )
             )
               return {
@@ -585,7 +591,7 @@ function provision({
                   "The game is running, but Lightsail blocks " +
                   protocol.toUpperCase() +
                   " " +
-                  target +
+                  port +
                   ". Review networking in AWS.",
               };
           if (!["openarena", "teeworlds", "teeworlds:ddnet"].includes(game))
@@ -593,9 +599,7 @@ function provision({
               message:
                 title +
                 " is listening and Lightsail has a rule for " +
-                protocols.join(" + ").toUpperCase() +
-                " " +
-                target +
+                bindings.map(e => e.protocol.toUpperCase() + " " + e.port).join(" + ") +
                 ". Join the game to verify this PC can reach it.",
             };
           return {

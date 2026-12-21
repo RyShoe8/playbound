@@ -21,6 +21,7 @@ test("Orbit guest rules require native consent and preserve the owner and unrela
             "freeciv",
             "hedgewars",
             "bzflag",
+            "space-station-14",
             "openttd",
             "teeworlds:ddnet",
           ],
@@ -78,10 +79,10 @@ test("Orbit guest rules require native consent and preserve the owner and unrela
   await dispatch({ ...update, port: 30009 });
   assert.deepEqual((await read(30009)).guests, update.guests);
   await assert.rejects(read(30010));
-  for (const port of [5155, 3979, 28460, 5556, 46631]) {
+  for (const port of [5155, 3979, 1213, 28460, 5556, 46631]) {
     await dispatch({ ...update, port });
     assert.deepEqual((await read(port)).guests, update.guests);
-    if (port === 5155 || port === 3979) {
+    if (port === 5155 || port === 3979 || port === 1213) {
       custom = "partial";
       await assert.rejects(read(port), /Custom/);
       custom = false;
@@ -91,4 +92,85 @@ test("Orbit guest rules require native consent and preserve the owner and unrela
   }
   custom = true;
   await assert.rejects(dispatch(update), /Custom/);
+});
+
+test("every catalog configuration uses only its game ports in the offline Orbit preview", async () => {
+  const games = require("./games.json");
+  const fake = previewProvider();
+  let installed = [];
+  let protocol;
+  const { dispatch } = provision({
+    ...fake,
+    api: async (input) => {
+      const response = await fake.api(input);
+      for (const machine of response.machines ?? [])
+        machine.capabilities = { games: installed, rooms: 10 };
+      return response;
+    },
+    approve: async (_deployment, _port, _next, _previous, protocols) => {
+      protocol = protocols;
+      return true;
+    },
+  });
+  const quote = await dispatch({ op: "cloudQuote", region: "us-east-1", os: "ubuntu" });
+  const { id } = await dispatch({ op: "cloudCreate", bundle: quote.plans[0].id });
+  await dispatch({ op: "cloudRefresh" });
+  const guests = ["203.0.113.42"];
+  for (const [slug, game] of Object.entries(games)) {
+    const port = game.port + (game.rooms ?? 10) - 1;
+    const update = { op: "cloudAccess", id, port, enabled: true, guests };
+    installed = [];
+    await assert.rejects(dispatch(update), /unavailable/, slug);
+    installed = [slug];
+    protocol = undefined;
+    await dispatch(update);
+    assert.equal(protocol, game.access ? "UDP + UDP" : game.both ? "UDP + TCP" : game.tcp ? "TCP" : "UDP", slug);
+    assert.deepEqual((await dispatch({ op: "cloudGuests", id, port })).guests, guests, slug);
+    await dispatch({ ...update, enabled: false, guests: [] });
+  }
+});
+
+test("optional Orbit rooms open exactly the public endpoints in the reviewed game policy", async () => {
+  const optional = require("./forgeGames.json");
+  const profiles = require("../../../platform/game-host/forgeGames.json");
+  const policy = require("../../../platform/game-host/network/room-ports.json");
+  const fake = previewProvider();
+  const guests = ["203.0.113.42"];
+  let installed = [], rules = [];
+  const {dispatch} = provision({
+    ...fake,
+    api: async input => {
+      const response = await fake.api(input);
+      for (const machine of response.machines ?? [])
+        machine.capabilities = {games:installed,rooms:10,system:"ubuntu"};
+      return response;
+    },
+    aws: async (region,op,body) => {
+      if (op === "put-instance-public-ports") rules = body.portInfos;
+      return fake.aws(region,op,body);
+    },
+    approve: async () => true,
+  });
+  const quote = await dispatch({op:"cloudQuote",region:"us-east-1",os:"ubuntu"});
+  const {id} = await dispatch({op:"cloudCreate",bundle:quote.plans[0].id});
+  await dispatch({op:"cloudRefresh"});
+  for (const [key, {port}] of Object.entries(optional)) {
+    const update = {op:"cloudAccess",id,port,enabled:true,guests};
+    const access = policy[profiles[key].recipe].public;
+    installed = [];
+    await assert.rejects(dispatch(update));
+    installed = [key];
+    if (!access.length) {
+      await assert.rejects(dispatch(update));
+      continue;
+    }
+    await dispatch(update);
+    const expected = access.map(rule => {
+      const [proto, offset] = rule.split("+");
+      return proto + ":" + (port + Number(offset ?? 0));
+    });
+    assert.deepEqual(rules.filter(r => r.cidrs.includes(guests[0]+"/32")).map(r => r.protocol+":"+r.fromPort).sort(),expected.sort(),key);
+    await dispatch({...update,enabled:false,guests:[]});
+    assert.ok(!rules.some(r => r.cidrs.includes(guests[0]+"/32")));
+  }
 });

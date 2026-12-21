@@ -507,7 +507,7 @@ function renderHostedControls() {
   const running = data.status?.status === "running";
   const starting = data.status?.status === "pending";
   const unavailable = data.status?.status === "unknown";
-  const lifecycle = running
+  const lifecycle = running || data.status?.status === "blocked"
     ? `${may("server:restart") ? `<button class="apply" data-hosted-action="restart" ${state.hostedBusy ? "disabled" : ""}>Restart</button>` : ""}
        ${may("server:stop") ? `<button class="apply" data-hosted-action="stop" ${state.hostedBusy ? "disabled" : ""}>Stop</button>` : ""}`
     : may("server:start") ? `<button class="apply" data-hosted-action="start" ${state.hostedBusy || starting || unavailable ? "disabled" : ""}>${starting ? "Starting…" : "Start"}</button>` : "";

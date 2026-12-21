@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { change, publicSizing, type Review } from "./sizingReview";
-import { placeWorkloads, estimate, agentMix } from "./planner";
+import { placeWorkloads, estimate, agentMix, agentCompatibility } from "./planner";
 const metrics = { cores: 1, ram: 2, disk: 20, upload: 4, ports: 2, players: 4 };
 const r: Review = {
   metrics,
@@ -76,6 +76,7 @@ it("separates installed games and room limits from hardware fit", () => {
       { key: "a", slug: "openarena" },
       { key: "t", slug: "teeworlds" },
       { key: "l", slug: "luanti" },
+      { key: "f", slug: "freeciv" },
       { key: "e", slug: "openarena", edition: "custom" },
     ],
   };
@@ -83,7 +84,9 @@ it("separates installed games and room limits from hardware fit", () => {
     win = { os: "windows" },
     ubuntu = { os: "ubuntu" };
   const world = { ...row, key: "l" };
-  expect(agentMix(data, [world], win, true)).toBe(0);
+  expect(agentMix(data, [world], win, true)).toBe(1);
+  expect(agentMix(data, [world], { ...win, games: ["openarena"] }, true)).toBe(0);
+  expect(agentMix(data, [{ ...row, key: "f" }], win, true)).toBe(0);
   expect(agentMix(data, [world], ubuntu, true)).toBe(10);
   expect(agentMix(data, [world], { ...ubuntu, games: ["openarena"] }, true)).toBe(0);
   expect(agentMix(data, [row, row], win, true)).toBe(0);
@@ -132,4 +135,24 @@ it("keeps worlds intact and reuses resources only when switching games", () => {
     )?.matched,
   ).toBe(false);
   expect(placeWorkloads(data, [row], [{ ...host, os: "ubuntu" }])).toBeNull();
+});
+
+
+it("names the game and the compatibility issue before suggesting more hardware", () => {
+  const data = { games: [
+    { key: "l", slug: "luanti" },
+    { key: "s", slug: "supertuxkart" },
+    { key: "f", slug: "freeciv" },
+    { key: "v", slug: "valheim" },
+  ] };
+  const row = { key: "l", players: 6, count: 1 };
+  const win = { os: "windows" };
+  const review = (key: string, players = 6) =>
+    agentCompatibility(data, [{...row, key, players}], win, true);
+  expect(review("l")).toEqual({limit: 1, issues: []});
+  expect(review("s", 9).issues[0]).toContain("2–8 players");
+  expect(review("f").issues[0]).toContain("Ubuntu");
+  expect(agentCompatibility(data, [row, row], win, true).issues[0]).toContain("Luanti supports 1 room");
+  expect(agentCompatibility(data, [row], {...win, games: ["openarena"]}, true).issues[0]).toContain("missing");
+  expect(agentCompatibility(data, [{...row,key:"v"}], {os:"ubuntu"}, true).issues[0]).toContain("approved server package");
 });

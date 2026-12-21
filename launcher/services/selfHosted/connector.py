@@ -2,7 +2,7 @@
 """Outbound-only OpenArena pilot transport. Never runs commands from a shell."""
 import http.client
 import json
-GAMES = json.loads('''{"openarena":{"title":"OpenArena","port":27960,"maps":["oa_dm1","oa_dm2","oa_dm3","oa_dm4","oa_dm5","oa_dm6","oa_dm7"],"windows":true},"teeworlds":{"title":"Teeworlds","port":8303,"maps":["dm1","dm2","dm3","dm6","dm7","dm8","dm9"],"windows":true},"luanti":{"title":"Luanti","port":30000,"maps":[],"world":true,"mode":"Minetest Game"},"assaultcube":{"title":"AssaultCube","port":28763,"maps":[],"mode":"Server rotation","rooms":1,"min":2},"supertuxkart":{"title":"SuperTuxKart","port":2759,"maps":[],"mode":"Race lobby","min":2,"max":8},"mindustry":{"title":"Mindustry","port":6567,"maps":[],"mode":"Survival","world":true,"both":true},"ysoccer":{"title":"YSoccer","port":24500,"maps":[],"mode":"Match lobby","both":true,"lobby":true},"battle-for-wesnoth":{"title":"The Battle for Wesnoth","port":15000,"maps":[],"mode":"Multiplayer lobby","tcp":true,"lobby":true},"openra":{"title":"OpenRA · Red Alert","port":1234,"windows":true,"mod":"ra","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openhv":{"title":"OpenHV","port":1255,"windows":true,"mod":"hv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"earth-2140-trilogy:opene2140":{"title":"OpenE2140","port":1275,"windows":true,"mod":"e2140","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:combined-arms":{"title":"OpenRA · Combined Arms","port":1295,"windows":true,"mod":"ca","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:tiberian-dawn-hd":{"title":"OpenRA · Tiberian Dawn HD","port":1315,"windows":true,"mod":"cnc","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:ra2":{"title":"OpenRA · Romanov’s Vengeance","port":1335,"windows":true,"mod":"rv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:crystallized-nexus":{"title":"OpenRA · Crystallized Nexus","port":1355,"windows":true,"mod":"cn","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"hedgewars":{"title":"Hedgewars","port":46631,"maps":[],"mode":"Game lobby","tcp":true,"lobby":true},"freeciv":{"title":"Freeciv","port":5556,"maps":[],"mode":"Civilization","tcp":true,"world":true,"min":2},"bzflag":{"title":"BZFlag","port":5155,"maps":[],"mode":"Random free-for-all","both":true,"min":2},"openttd":{"title":"OpenTTD","port":3979,"maps":[],"mode":"Transport network","both":true,"world":true},"teeworlds:ddnet":{"title":"DDNet","windows":true,"port":28460,"maps":["Tutorial","LearnToPlay","Gold Mine","Sunny Side Up","Tsunami","coverage"]},"battlefield-1943:reborn":{"title":"Battlefield 1943 Reborn","port":18300,"rooms":10,"maps":["wake","guadalcanal","iwo","coral"],"mode":"Classic","min":2,"max":24},"red-eclipse":{"title":"Red Eclipse","port":28801,"rooms":1,"maps":["rift","auster","cyanide","ennui","fortitude","institute","octavus","trespass"],"mode":"Arena","min":2},"xonotic":{"title":"Xonotic","port":26000,"maps":["stormkeep","afterslime","darkzone","finalrage","glowplant","fuse"],"mode":"Deathmatch","min":2},"flightgear":{"title":"FlightGear","port":5000,"maps":[],"mode":"Multiplayer relay","lobby":true},"factorio":{"title":"Factorio","port":34197,"maps":[],"mode":"Freeplay","world":true},"terraria":{"title":"Terraria","port":7777,"maps":[],"mode":"Classic world","tcp":true,"world":true,"slow":true},"hypersomnia":{"title":"Hypersomnia","port":8412,"maps":["de_cyberaqua","de_silo","fy_minilab"],"mode":"Casual","min":2},"hurry-curry":{"title":"Hurry Curry!","port":27032,"tcp":true,"maps":[],"mode":"Voting lobby","lobby":true}}''')
+GAMES = json.loads('''{"openarena":{"title":"OpenArena","port":27960,"maps":["oa_dm1","oa_dm2","oa_dm3","oa_dm4","oa_dm5","oa_dm6","oa_dm7"],"windows":true},"teeworlds":{"title":"Teeworlds","port":8303,"maps":["dm1","dm2","dm3","dm6","dm7","dm8","dm9"],"windows":true},"luanti":{"title":"Luanti","port":30000,"maps":[],"world":true,"mode":"Minetest Game","windows":true},"assaultcube":{"title":"AssaultCube","windows":true,"access":["udp","udp+1"],"port":28763,"maps":[],"mode":"Server rotation","rooms":1,"min":2},"supertuxkart":{"title":"SuperTuxKart","windows":true,"port":2759,"maps":[],"mode":"Race lobby","min":2,"max":8},"mindustry":{"title":"Mindustry","port":6567,"maps":[],"mode":"Survival","world":true,"both":true,"windows":true},"ysoccer":{"title":"YSoccer","port":24500,"maps":[],"mode":"Match lobby","both":true,"lobby":true,"windows":true},"battle-for-wesnoth":{"title":"The Battle for Wesnoth","port":15000,"maps":[],"mode":"Multiplayer lobby","tcp":true,"lobby":true,"windowsPrepared":true},"openra":{"title":"OpenRA · Red Alert","port":1234,"windows":true,"mod":"ra","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openhv":{"title":"OpenHV","port":1255,"windows":true,"mod":"hv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"earth-2140-trilogy:opene2140":{"title":"OpenE2140","port":1275,"windows":true,"mod":"e2140","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:combined-arms":{"title":"OpenRA · Combined Arms","port":1295,"windows":true,"mod":"ca","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:tiberian-dawn-hd":{"title":"OpenRA · Tiberian Dawn HD","port":1315,"windows":true,"mod":"cnc","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:ra2":{"title":"OpenRA · Romanov’s Vengeance","port":1335,"windows":true,"mod":"rv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:crystallized-nexus":{"title":"OpenRA · Crystallized Nexus","port":1355,"windows":true,"mod":"cn","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"hedgewars":{"title":"Hedgewars","port":46631,"maps":[],"mode":"Game lobby","tcp":true,"lobby":true,"windowsPrepared":true},"freeciv":{"title":"Freeciv","port":5556,"maps":[],"mode":"Civilization","tcp":true,"world":true,"min":2},"bzflag":{"title":"BZFlag","port":5155,"maps":[],"mode":"Random free-for-all","both":true,"min":2,"windowsPrepared":true},"openttd":{"title":"OpenTTD","port":3979,"maps":[],"mode":"Transport network","both":true,"world":true},"teeworlds:ddnet":{"title":"DDNet","windows":true,"port":28460,"maps":["Tutorial","LearnToPlay","Gold Mine","Sunny Side Up","Tsunami","coverage"]},"battlefield-1943:reborn":{"title":"Battlefield 1943 Reborn","port":18300,"rooms":10,"maps":["wake","guadalcanal","iwo","coral"],"mode":"Classic","min":2,"max":24},"red-eclipse":{"title":"Red Eclipse","windows":true,"access":["udp","udp+1"],"port":28801,"rooms":1,"maps":["rift","auster","cyanide","ennui","fortitude","institute","octavus","trespass"],"mode":"Arena","min":2},"xonotic":{"title":"Xonotic","port":26000,"maps":["stormkeep","afterslime","darkzone","finalrage","glowplant","fuse"],"mode":"Deathmatch","min":2,"windowsPrepared":true},"flightgear":{"title":"FlightGear","port":5000,"maps":[],"mode":"Multiplayer relay","lobby":true,"windowsPrepared":true},"factorio":{"title":"Factorio","port":34197,"maps":[],"mode":"Freeplay","world":true},"terraria":{"title":"Terraria","port":7777,"maps":[],"mode":"Classic world","tcp":true,"world":true,"slow":true,"windowsPrepared":true},"hypersomnia":{"title":"Hypersomnia","port":8412,"maps":["de_cyberaqua","de_silo","fy_minilab"],"mode":"Casual","min":2},"hurry-curry":{"title":"Hurry Curry!","port":27032,"tcp":true,"maps":[],"mode":"Voting lobby","lobby":true},"0ad":{"title":"0 A.D.","port":20595,"maps":["mainland","alpine_lakes"],"min":2,"max":8,"rooms":1,"slow":true,"windowsPrepared":true},"warzone-2100":{"title":"Warzone 2100","windows":true,"port":2100,"maps":["Sk-Clover","Sk-MizaMaze","Sk-Manhattan"],"tcp":true,"min":2,"max":8},"openspades":{"title":"OpenSpades","windows":true,"port":32887,"maps":["classicgen","random"],"mode":"Capture the flag","min":2},"morrowind":{"title":"Morrowind · TES3MP","windows":true,"port":25565,"maps":[],"world":true,"mode":"Cooperative world"},"veloren":{"title":"Veloren","windows":true,"port":14004,"tcp":true,"rooms":1,"maps":[],"world":true,"mode":"Adventure","slow":true},"unvanquished":{"title":"Unvanquished","windows":true,"port":27976,"min":2,"maps":["plat23","parpax","chasm"],"slow":true},"sonic-robo-blast-2-kart":{"title":"Sonic Robo Blast 2 Kart","windows":true,"port":5029,"slow":true,"maps":["MAP01","MAP02","MAP03"],"min":2,"mode":"Race"},"space-station-14":{"title":"Space Station 14","windows":true,"port":1212,"maps":[],"both":true,"world":true,"slow":true,"mode":"Station rounds"},"rimworld:rimworld-together":{"title":"RimWorld Together","windows":true,"port":25590,"maps":[],"world":true,"tcp":true,"mode":"Shared planet"},"rollercoaster-tycoon:openrct2":{"title":"OpenRCT2","port":11753,"maps":[],"world":true,"tcp":true,"mode":"Shared park","windows":true}}''')
 import os
 from pathlib import Path
 import re
@@ -13,6 +13,8 @@ import sys
 import time
 import uuid
 
+FORGE = json.loads('''{"arma-cold-war-assault-remastered":{"title":"Arma: Cold War Assault Remastered","access":["udp"],"port":1985,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"deus-ex-goty-edition:hx-coop":{"title":"Deus Ex · HX Co-op","access":["udp","udp+1"],"port":7790,"span":3,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"medal-of-honor-allied-assault":{"title":"Medal of Honor: Allied Assault","access":["udp"],"port":12203,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"star-wars-jedi-knight-ii":{"title":"Star Wars Jedi Knight II: Jedi Outcast","access":["udp"],"port":28070,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"triplea":{"title":"TripleA","access":["tcp"],"port":3303,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"tcp":true},"bombsquad":{"title":"BombSquad","access":["udp"],"port":43210,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"wolfenstein-enemy-territory":{"title":"Wolfenstein: Enemy Territory","access":["udp"],"port":27950,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"team-fortress-2":{"title":"Team Fortress 2","access":["udp"],"port":27015,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"counter-strike-2":{"title":"Counter-Strike 2","access":["udp"],"port":27030,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"freedoom:zandronum":{"title":"Freedoom · Zandronum","access":["udp"],"port":10666,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"re-volt-rvgl:rvgl-online":{"title":"Re-Volt · RVGL Online","access":["udp"],"port":2310,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"quake-ii-enhanced:original":{"title":"Quake II · Original","access":["udp"],"port":27986,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"soldier-of-fortune-platinum-edition":{"title":"Soldier of Fortune Platinum","access":["udp","udp+1"],"port":28910,"span":2,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"team-fortress-2:open-fortress":{"title":"Open Fortress","access":["udp"],"port":27150,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"aneurism-iv":{"title":"ANEURISM IV","access":[],"port":27700,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"battlefield-1942-anthology":{"title":"Battlefield 1942","access":["udp"],"port":14567,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"goldeneye-source":{"title":"GoldenEye: Source","access":["udp"],"port":27120,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"counter-strike-source":{"title":"Counter-Strike: Source","access":["udp"],"port":27060,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"unturned":{"title":"Unturned","access":["udp","udp+1","udp+2"],"port":27075,"span":3,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"core-keeper":{"title":"Core Keeper","access":["udp","udp+1"],"port":1306,"span":2,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"vintage-story":{"title":"Vintage Story","access":["tcp","udp"],"port":42420,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"both":true},"necesse":{"title":"Necesse","access":["udp"],"port":14160,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"dont-starve-together":{"title":"Don’t Starve Together","access":["udp","udp+1","udp+2"],"port":11020,"span":3,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"barotrauma":{"title":"Barotrauma","access":["udp","udp+1"],"port":27220,"span":2,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"trackmania":{"title":"Trackmania","access":["udp","tcp"],"port":23520,"span":2,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"both":true},"renegade-x":{"title":"Renegade X","access":["udp"],"port":28500,"span":3,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"unfortunate-spacemen":{"title":"Unfortunate Spacemen","access":["udp+1"],"port":28490,"span":2,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"alien-swarm:alien-swarm-reactive-drop":{"title":"Alien Swarm: Reactive Drop","access":["udp"],"port":28480,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"team-fortress-2:tf2-classified":{"title":"Team Fortress 2 Classified","access":["udp"],"port":28470,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"rust":{"title":"Rust","access":["udp","udp+1"],"port":32950,"span":3,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"7-days-to-die":{"title":"7 Days to Die","access":["tcp","udp","udp+1","udp+2","udp+3"],"port":32500,"span":4,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"project-zomboid":{"title":"Project Zomboid","access":["udp","udp+1"],"port":32801,"span":2,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"satisfactory":{"title":"Satisfactory","access":["tcp","udp","tcp+1"],"port":32777,"span":2,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"palworld":{"title":"Palworld","access":["udp","udp+2"],"port":33010,"span":3,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"ark-survival-evolved":{"title":"ARK: Survival Evolved","access":["udp","udp+1","udp+2"],"port":32970,"span":3,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"ark-survival-ascended":{"title":"ARK: Survival Ascended","access":["udp","udp+1","udp+2"],"port":33100,"span":3,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"enshrouded":{"title":"Enshrouded","access":["udp","udp+1"],"port":33130,"span":2,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"valheim":{"title":"Valheim","access":["udp","udp+1"],"port":32456,"span":3,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"unreal-tournament":{"title":"Unreal Tournament","access":["udp","udp+1"],"port":27770,"span":2,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"fistful-of-frags":{"title":"Fistful of Frags","access":["udp"],"port":27650,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"no-more-room-in-hell":{"title":"No More Room in Hell","access":["udp"],"port":27660,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true},"arma-3":{"title":"Arma 3","access":["udp","udp+1","udp+2","udp+3","udp+4"],"port":2402,"span":6,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true}}''')
+FORGE_SOCKET = '/run/playbound-forge/control'
 STATE = Path('/var/lib/playbound-connector')
 SOCKET = '/run/playbound-local/control'
 API = '/api/hosting/self-hosted/agent'
@@ -45,12 +47,42 @@ def local(request):
         return json.loads(client.makefile().read(65536))
 
 
+def forge(request):
+    with socket.socket(socket.AF_UNIX) as client:
+        client.settimeout(3)
+        client.connect(FORGE_SOCKET)
+        client.sendall(json.dumps(request).encode() + b'\n')
+        with client.makefile('rb') as stream:
+            reply = json.loads(stream.read(8192))
+    if not isinstance(reply, dict) or 'error' in reply:
+        raise ValueError('Private room request refused')
+    return reply
+
+
+def forge_operation(game, action):
+    if action not in ('start', 'stop', 'status', 'restart'):
+        raise ValueError('Unsupported private room operation')
+    reply = forge(dict(game=game, action=action))
+    if (reply.get('port') != FORGE[game]['port'] or type(reply.get('online')) is not bool
+            or reply.get('phase') not in (None, 'starting', 'stopping', 'blocked', 'failed') or (reply['online'] and reply.get('phase'))):
+        raise ValueError('Invalid private room result')
+    result = {k: reply[k] for k in ('port', 'online', 'phase', 'cpuCores', 'rssMB') if k in reply}
+    for field in ('players', 'bots'):
+        n = reply.get(field)
+        result[field] = n if reply['online'] and type(n) is int and 0 <= n <= 16 else None
+    return dict(**result, map='default' if reply['online'] else None, free=shutil.disk_usage(STATE).free)
+
+
 PREVIOUS = None
 
 
 def cpu_sample():
     global PREVIOUS
-    ticks = list(map(int, Path('/proc/stat').read_text().splitlines()[0].split()[1:9]))
+    fields = Path('/proc/stat').read_text().partition('\n')[0].split()
+    if len(fields) < 5 or fields[0] != 'cpu' or not all(t.isdecimal() for t in fields[1:9]):
+        PREVIOUS = None
+        return None
+    ticks = list(map(int, fields[1:9]))
     sample = (sum(ticks), ticks[3])
     last, PREVIOUS = PREVIOUS, sample
     if last and sample[0] > last[0]:
@@ -79,6 +111,30 @@ def capabilities():
     if os.access('/usr/lib/games/assaultcube/ac_server',os.X_OK) and Path('/var/lib/assaultcube/gamedata/packages/maps').is_dir():
         games.append('assaultcube')
     root = Path('/usr/local/lib/playbound')
+    if os.access('/usr/games/pyrogenesis', os.X_OK) and Path('/usr/share/games/0ad/mods/public/public.zip').is_file():
+        games.append('0ad')
+    if os.access('/usr/games/warzone2100.real', os.X_OK) and all(
+            (Path('/usr/share/games/warzone2100') / name).is_file() for name in ('base.wz','mp.wz')):
+        games.append('warzone-2100')
+    pique = root/'openspades/piqueserver'
+    if (pique/'__main__.py').is_file() and all(
+            (pique/'config/maps'/(name+'.txt')).is_file() for name in GAMES['openspades']['maps']):
+        games.append('openspades')
+    for key, executable, assets in [
+        ('space-station-14', 'Robust.Server', ['Robust.Server.dll', 'build.json',
+            'Resources/Assemblies/Content.Server.dll', 'dotnet/shared/Microsoft.NETCore.App/10.0.16/libcoreclr.so',
+            'dotnet/host/fxr/10.0.16/libhostfxr.so']),
+        ('rimworld:rimworld-together', 'RTServer', ['.verified']),
+        ('rollercoaster-tycoon:openrct2','openrct2-cli',['libopenrct2.so','start.park','data/sequence/openrct2.parkseq']),
+        ('sonic-robo-blast-2-kart','srb2kart',['srb2.srb','maps.kart','gfx.kart','chars.kart',
+                                             'bonuschars.kart','textures.kart','sounds.kart','music.kart']),
+        ('morrowind', 'tes3mp-server.x86_64', ['server/scripts/serverCore.lua','server/data/requiredDataFiles.json']),
+        ('veloren', 'veloren-server-cli', ['assets/common/abilities/ability_set_manifest.ron']),
+        ('unvanquished','daemonded',['nacl_loader','nacl_helper_bootstrap','pkg/map-plat23_1.14.dpk',
+                                   'pkg/map-parpax_2.8.dpk','pkg/map-chasm_1.3.dpk']),
+    ]:
+        if os.access(root/key/executable, os.X_OK) and all((root/key/file).is_file() for file in assets):
+            games.append(key)
     if os.access(root/'flightgear/fgms', os.X_OK):
         games.append('flightgear')
     for slug, executable, data in [
@@ -107,14 +163,23 @@ def capabilities():
         games.append('openttd')
     if os.access('/usr/games/DDNet-Server', os.X_OK) and all((Path('/usr/share/games/ddnet/data/maps') / (m + '.map')).is_file() for m in GAMES['teeworlds:ddnet']['maps']):
         games.append('teeworlds:ddnet')
+    try:
+        qualified = forge(dict(action='games'))['games']
+        if isinstance(qualified, list):
+            games.extend(key for key in FORGE if key in qualified)
+    except (KeyError, ValueError, OSError):
+        pass
     info = dict(system="ubuntu", cores=os.cpu_count() or 1, rosterV1=True, settingsV1=True, games=games, rooms=10, free=shutil.disk_usage(STATE).free)
     try:
         idle = cpu_sample()
         if idle is not None:
             info['idleCores'] = idle
+    except (ValueError, OSError):
+        pass
+    try:
         info['availableMB'] = int(next(line for line in Path('/proc/meminfo').read_text().splitlines()
                                        if line.startswith('MemAvailable:')).split()[1]) // 1024
-    except (StopIteration, ValueError, OSError):
+    except (StopIteration, IndexError, ValueError, OSError):
         pass
     return info
 
@@ -126,6 +191,11 @@ def execute(job):
         raise ValueError('Invalid operation')
     game = payload.get('game', 'openarena')
     slot = payload.get('room', 1)
+    if game in FORGE:
+        uuid.UUID(job['key'])
+        if type(slot) is not int or slot != 1 or set(payload) - {'action', 'room', 'game'}:
+            raise ValueError('Invalid private room')
+        return forge_operation(game, op)
     if game not in GAMES or type(slot) is not int or not 1 <= slot <= GAMES[game].get('rooms',10):
         raise ValueError('Invalid game or room')
     port = GAMES[game]['port'] + slot - 1

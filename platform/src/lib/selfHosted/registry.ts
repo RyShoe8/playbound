@@ -13,7 +13,7 @@ export const plans = [
   { machines: 3, monthly: 999, yearly: 7000 },
   { machines: 10, monthly: 2499, yearly: 17500 },
 ] as const;
-import { hostGames } from "../dedicatedHosting/hostGames";
+import { machineGames as hostGames } from "../dedicatedHosting/hostGames";
 type Game = keyof typeof hostGames;
 const game = z.enum(Object.keys(hostGames) as [Game, ...Game[]]);
 const allowedMap = (slug: Game, map: string) =>
@@ -439,6 +439,8 @@ export async function enqueue(
   const machine = (await list(owner)).machines.find((m) => m.id === machineId);
   if (!machine?.pairedAt) throw Error("Machine is unavailable.");
   const caps = machine.capabilities;
+  if ("managed" in hostGames[payload.game ?? "openarena"] && caps?.system !== "ubuntu")
+    throw Error("Private runtime is unavailable on this machine.");
   if (
     (payload.action === "kick" && !caps?.rosterV1) ||
     (["configure", "backup", "restore"].includes(payload.action) &&
@@ -534,6 +536,7 @@ export async function poll(
   if (!job) return null;
   const payload = operation.parse(job.payload);
   if (
+    ("managed" in hostGames[payload.game ?? "openarena"] && info?.system !== "ubuntu") ||
     (payload.action === "kick" && !info?.rosterV1) ||
     (["configure", "backup", "restore"].includes(payload.action) &&
       !info?.settingsV1) ||
@@ -559,7 +562,7 @@ export const report = z
       .max(16)
       .optional(),
     online: z.boolean(),
-    phase: z.enum(["starting", "failed"]).optional(),
+    phase: z.enum(["starting", "stopping", "blocked", "failed"]).optional(),
     map: level.nullable(),
     port: z
       .number()
@@ -626,6 +629,8 @@ export async function partyServer(
   if (!machine?.pairedAt || !("joinAddress" in machine) || !machine.joinAddress)
     return null;
   const definition = hostGames[recipe as Game];
+  if ("managed" in definition && (!machine.capabilities?.games.includes(recipe as Game) ||
+      !definition.access.length || machine.capabilities.system !== "ubuntu")) return null;
   const port =
     (gameSlug === "openarena"
       ? (machine.capabilities?.basePort ?? definition.port)

@@ -83,13 +83,13 @@ async function verify(file, expected) {
 }
 async function ensureSpace(root, programFiles, stat = fs.statfs) {
   const sameDrive =
-    path.parse(root).root.toLowerCase() ===
-    path.parse(programFiles).root.toLowerCase();
+    path.win32.parse(root).root.toLowerCase() ===
+    path.win32.parse(programFiles).root.toLowerCase();
   for (const [dir, mb] of sameDrive
-    ? [[root, 7800]]
+    ? [[root, 24500]]
     : [
-        [root, 2500],
-        [programFiles, 5300],
+        [root, 8300],
+        [programFiles, 16200],
       ]) {
     const { bavail, bsize } = await stat(dir);
     if (bavail * bsize < mb * 1024 * 1024)
@@ -97,7 +97,7 @@ async function ensureSpace(root, programFiles, stat = fs.statfs) {
         "Free at least " +
           mb +
           " MB on " +
-          path.parse(dir).root +
+          path.win32.parse(dir).root +
           " for staging and recovery, then retry.",
       );
   }
@@ -127,8 +127,10 @@ async function prepare(root, progress) {
   const sys = path.join(process.env.SystemRoot, "System32");
   await ensureSpace(root, process.env.ProgramFiles);
   await fs.mkdir(game, { recursive: true });
-  for (const [name, url, hash, files, subdir] of [
+  for (const [name, url, hash, files, subdir, label] of [
     ...packages,
+    ...require("./windowsServers").packages,
+    ...require("./windowsServers").components,
     ...strategy.map((p) => [p.mod + ".zip", p.url, p.sha256, null]),
   ]) {
     const file = path.join(files ? root : game, name);
@@ -136,7 +138,7 @@ async function prepare(root, progress) {
       progress(
         "Downloading " +
           (!files
-            ? require("./games.json")[
+            ? label || require("./games.json")[
                 strategy.find((p) => p.mod + ".zip" === name).slug
               ].title
             : name === "oa.zip"

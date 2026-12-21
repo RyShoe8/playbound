@@ -1,0 +1,300 @@
+{
+  "arma-cold-war-assault-remastered": {
+    "title": "Arma: Cold War Assault Remastered",
+    "recipe": "arma-cold-war-assault-remastered",
+    "port": 1985,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "deus-ex-goty-edition:hx-coop": {
+    "title": "Deus Ex · HX Co-op",
+    "recipe": "deus-ex-goty-edition",
+    "port": 7790,
+    "span": 3,
+    "protocol": "udp"
+  },
+  "medal-of-honor-allied-assault": {
+    "title": "Medal of Honor: Allied Assault",
+    "recipe": "medal-of-honor-allied-assault",
+    "port": 12203,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "star-wars-jedi-knight-ii": {
+    "title": "Star Wars Jedi Knight II: Jedi Outcast",
+    "recipe": "star-wars-jedi-knight-ii",
+    "requiredFiles": ["base/assets0.pk3", "base/assets1.pk3", "base/assets2.pk3", "base/assets5.pk3", "base/assetsmv.pk3", "base/assetsmv2.pk3"],
+    "port": 28070,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "triplea": {
+    "title": "TripleA",
+    "recipe": "triplea",
+    "port": 3303,
+    "span": 1,
+    "protocol": "tcp"
+  },
+  "bombsquad": {
+    "title": "BombSquad",
+    "recipe": "bombsquad",
+    "port": 43210,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "wolfenstein-enemy-territory": {
+    "title": "Wolfenstein: Enemy Territory",
+    "recipe": "wolfenstein-enemy-territory",
+    "port": 27950,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "team-fortress-2": {
+    "title": "Team Fortress 2",
+    "recipe": "team-fortress-2",
+    "port": 27015,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "counter-strike-2": {
+    "title": "Counter-Strike 2",
+    "recipe": "counter-strike-2",
+    "port": 27030,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "freedoom:zandronum": {
+    "title": "Freedoom · Zandronum",
+    "recipe": "freedoom",
+    "port": 10666,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "re-volt-rvgl:rvgl-online": {
+    "title": "Re-Volt · RVGL Online",
+    "recipe": "re-volt-rvgl",
+    "port": 2310,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "quake-ii-enhanced:original": {
+    "title": "Quake II · Original",
+    "recipe": "quake-ii-original",
+    "requiredFiles": ["baseq2/pak0.pak", "baseq2/pak1.pak", "baseq2/pak2.pak", "baseq2/game.so"],
+    "port": 27986,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "soldier-of-fortune-platinum-edition": {
+    "title": "Soldier of Fortune Platinum",
+    "recipe": "soldier-of-fortune-platinum-edition",
+    "sourceEngine": "win107f/SoF.exe",
+    "requiredFiles": ["win107f/base/gamex86.dll", "win107f/base/player.dll", "win107f/base/pak0.pak"],
+    "port": 28910,
+    "span": 2,
+    "protocol": "udp"
+  },
+  "team-fortress-2:open-fortress": {
+    "title": "Open Fortress",
+    "recipe": "open-fortress",
+    "port": 27150,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "aneurism-iv": {
+    "title": "ANEURISM IV",
+    "recipe": "aneurism-iv",
+    "port": 27700,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "battlefield-1942-anthology": {
+    "title": "Battlefield 1942",
+    "recipe": "battlefield-1942-anthology",
+    "port": 14567,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "goldeneye-source": {
+    "title": "GoldenEye: Source",
+    "recipe": "goldeneye-source",
+    "port": 27120,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "counter-strike-source": {
+    "title": "Counter-Strike: Source",
+    "recipe": "counter-strike-source",
+    "port": 27060,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "unturned": {
+    "title": "Unturned",
+    "recipe": "unturned",
+    "port": 27075,
+    "span": 3,
+    "protocol": "udp"
+  },
+  "core-keeper": {
+    "title": "Core Keeper",
+    "recipe": "core-keeper",
+    "port": 1306,
+    "span": 2,
+    "protocol": "udp"
+  },
+  "vintage-story": {
+    "title": "Vintage Story",
+    "recipe": "vintage-story",
+    "port": 42420,
+    "span": 1,
+    "protocol": "both"
+  },
+  "necesse": {
+    "title": "Necesse",
+    "recipe": "necesse",
+    "port": 14160,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "dont-starve-together": {
+    "title": "Don’t Starve Together",
+    "recipe": "dont-starve-together",
+    "port": 11020,
+    "span": 3,
+    "protocol": "udp"
+  },
+  "barotrauma": {
+    "title": "Barotrauma",
+    "recipe": "barotrauma",
+    "port": 27220,
+    "span": 2,
+    "protocol": "udp"
+  },
+  "trackmania": {
+    "title": "Trackmania",
+    "recipe": "trackmania",
+    "port": 23520,
+    "span": 2,
+    "protocol": "both"
+  },
+  "renegade-x": {
+    "title": "Renegade X",
+    "recipe": "renegade-x",
+    "port": 28500,
+    "span": 3,
+    "protocol": "udp"
+  },
+  "unfortunate-spacemen": {
+    "title": "Unfortunate Spacemen",
+    "recipe": "unfortunate-spacemen",
+    "port": 28490,
+    "span": 2,
+    "protocol": "udp"
+  },
+  "alien-swarm:alien-swarm-reactive-drop": {
+    "title": "Alien Swarm: Reactive Drop",
+    "recipe": "alien-swarm-reactive-drop",
+    "port": 28480,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "team-fortress-2:tf2-classified": {
+    "title": "Team Fortress 2 Classified",
+    "recipe": "tf2-classified",
+    "port": 28470,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "rust": {
+    "title": "Rust",
+    "recipe": "rust",
+    "port": 32950,
+    "span": 3,
+    "protocol": "udp"
+  },
+  "7-days-to-die": {
+    "title": "7 Days to Die",
+    "recipe": "7-days-to-die",
+    "port": 32500,
+    "span": 4,
+    "protocol": "udp"
+  },
+  "project-zomboid": {
+    "title": "Project Zomboid",
+    "recipe": "project-zomboid",
+    "port": 32801,
+    "span": 2,
+    "protocol": "udp"
+  },
+  "satisfactory": {
+    "title": "Satisfactory",
+    "recipe": "satisfactory",
+    "port": 32777,
+    "span": 2,
+    "protocol": "udp"
+  },
+  "palworld": {
+    "title": "Palworld",
+    "recipe": "palworld",
+    "port": 33010,
+    "span": 3,
+    "protocol": "udp"
+  },
+  "ark-survival-evolved": {
+    "title": "ARK: Survival Evolved",
+    "recipe": "ark-survival-evolved",
+    "port": 32970,
+    "span": 3,
+    "protocol": "udp"
+  },
+  "ark-survival-ascended": {
+    "title": "ARK: Survival Ascended",
+    "recipe": "ark-survival-ascended",
+    "port": 33100,
+    "span": 3,
+    "protocol": "udp"
+  },
+  "enshrouded": {
+    "title": "Enshrouded",
+    "recipe": "enshrouded",
+    "port": 33130,
+    "span": 2,
+    "protocol": "udp"
+  },
+  "valheim": {
+    "title": "Valheim",
+    "recipe": "valheim",
+    "port": 32456,
+    "span": 3,
+    "protocol": "udp"
+  },
+  "unreal-tournament": {
+    "title": "Unreal Tournament",
+    "recipe": "unreal-tournament",
+    "port": 27770,
+    "span": 2,
+    "protocol": "udp"
+  },
+  "fistful-of-frags": {
+    "title": "Fistful of Frags",
+    "recipe": "fistful-of-frags",
+    "port": 27650,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "no-more-room-in-hell": {
+    "title": "No More Room in Hell",
+    "recipe": "no-more-room-in-hell",
+    "port": 27660,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "arma-3": {
+    "title": "Arma 3",
+    "recipe": "arma-3",
+    "port": 2402,
+    "span": 6,
+    "protocol": "udp"
+  }
+}

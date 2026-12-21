@@ -118,3 +118,13 @@ it("does not sell a blocked profile", async () => {
     false,
   );
 });
+
+it("includes published private-host editions without creating an Arena offer", async () => {
+  f.editions.mockReturnValue(query([
+    {slug:"original", gameSlug:"quake-ii-enhanced", name:"Original", features:[]},
+  ]));
+  const result = await plannerData();
+  expect(result.games.map(g => g.key)).toContain("quake-ii-enhanced:original");
+  expect(result.games.map(g => g.key)).not.toContain("quake-ii-enhanced:base");
+  expect(result.plans[0].sizes).not.toHaveProperty("quake-ii-enhanced:original");
+});

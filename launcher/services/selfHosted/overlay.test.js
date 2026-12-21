@@ -7,12 +7,14 @@ test("agent catalogs and browser copies match", () => {
     js,
     outputs,
     agents,
-    embedded,
+    embedded, forgeEmbedded, optionalPath, optionalJSON,
   } = require("../../scripts/sync-host-games.cjs");
   const read = (f) =>
     require("node:fs").readFileSync(f, "utf8").replaceAll("\r", "");
   for (const file of outputs) assert.equal(read(file), js);
   for (const file of agents) assert.ok(read(file).includes(embedded));
+  assert.ok(read(agents[1]).includes(forgeEmbedded));
+  assert.equal(read(optionalPath), optionalJSON);
 });
 test("world snapshots are offered only while stopped", async () => {
   let online = true;
@@ -144,4 +146,20 @@ test("room controls bind limits, backups and player handles to the selected mach
   });
   await service.request(target, "kick", "a".repeat(32));
   assert.equal(actions.at(-1).player, "a".repeat(32));
+});
+
+test("private room with revoked approval only offers shutdown", async () => {
+  let phase = "blocked";
+  const service = createMachineOverlay({
+    list: async () => ({machines: [{
+      id:"a", name:"Pilot", pairedAt:true,
+      capabilities:{games:["valheim"], system:"ubuntu", rooms:1},
+    }]}),
+    run: async () => ({online:false,phase,port:32456}),
+  });
+  await service.select({id:"a",game:"valheim",room:1});
+  const {id} = service.context(["valheim"]);
+  assert.deepEqual((await service.request(id,"overlay")).permissions,["server:stop"]);
+  phase = "stopping";
+  assert.deepEqual((await service.request(id,"overlay")).permissions,[]);
 });

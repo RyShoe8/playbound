@@ -1,0 +1,405 @@
+[
+  {
+    "slug": "rimworld:rimworld-together",
+    "mod": "rimworld-together",
+    "port": 25590,
+    "url": "https://github.com/RimWorld-Together/Rimworld-Together/releases/download/26.8.31.1/Server-win-x64.zip",
+    "sha256": "F16C703F1E3E4E6DE0F4877D8AE502A817C85482681956AA01E8A4B619BAB68C",
+    "exe": "RTServer.exe"
+  },
+  {
+    "slug": "luanti",
+    "mod": "luanti",
+    "url": "https://github.com/luanti-org/luanti/releases/download/5.18.1/luanti-5.18.1-win64.zip",
+    "port": 30000,
+    "sha256": "F83E985F3CAD0EA69BC121086A15F2FDB726F282FF5E429FE998DF91FA33D2FC",
+    "exe": "luanti-5.18.1-win64/bin/luanti.exe",
+    "content": {
+      "url": "https://codeload.github.com/luanti-org/minetest_game/zip/9e895af6e9feb98332fa1a778001442f5669bc20",
+      "sha256": "AAEDDBCC896BD9AC13CD6E6D10AFB0C572A865EE1612318536E5272BEF22B274",
+      "folder": "minetest_game-9e895af6e9feb98332fa1a778001442f5669bc20"
+    }
+  },
+  {
+    "slug": "rollercoaster-tycoon:openrct2",
+    "mod": "openrct2",
+    "url": "https://github.com/OpenRCT2/OpenRCT2/releases/download/v0.5.8/OpenRCT2-v0.5.8-windows-portable-x64.zip",
+    "port": 11753,
+    "sha256": "D8D70C506384A91B33E30625829118BD0CA76E4712F412C1A016EDE0CE668CE9",
+    "exe": "openrct2.com"
+  },
+  {
+    "slug": "supertuxkart",
+    "mod": "supertuxkart",
+    "port": 2759,
+    "exe": "SuperTuxKart-1.5-win/stk-code/build-x86_64/bin/supertuxkart.exe",
+    "url": "https://github.com/supertuxkart/stk-code/releases/download/1.5/SuperTuxKart-1.5-win.zip",
+    "sha256": "9DF7E2D67E8562127A3BB633030F1BD4EE77FA9E7F0AE110897473025AF8ACDC"
+  },
+  {
+    "slug": "warzone-2100",
+    "mod": "warzone-2100",
+    "port": 2100,
+    "exe": "bin/warzone2100.exe",
+    "url": "https://github.com/Warzone2100/warzone2100/releases/download/4.7.0/warzone2100_win_x64_archive.zip",
+    "sha256": "2DEED0A8CFE30A188681F1FEA11D75FDCDEF30075254B1CD90799868CE1C6104",
+    "maps": [
+      "Sk-Clover",
+      "Sk-MizaMaze",
+      "Sk-Manhattan"
+    ]
+  },
+  {
+    "slug": "unvanquished",
+    "mod": "unvanquished",
+    "port": 27976,
+    "exe": "unvanquished_0.56.2/daemonded.exe",
+    "url": "https://github.com/Unvanquished/Unvanquished/releases/download/v0.56.2/unvanquished_0.56.2.zip",
+    "sha256": "81A82712E774A9C11BBE4AD9E34FC6ECA0EC92E69A72CB2A9F320FADF5DB66FF",
+    "maps": [
+      "plat23",
+      "parpax",
+      "chasm"
+    ]
+  },
+  {
+    "slug": "red-eclipse",
+    "mod": "red-eclipse",
+    "port": 28801,
+    "exe": "redeclipse-2.0.0-win/bin/amd64/redeclipse_server.exe",
+    "url": "https://github.com/redeclipse/base/releases/download/v2.0.0/redeclipse_2.0.0_win.zip",
+    "sha256": "BAF9477E68359E622C8FFF315D93EAB703169AEA7AD0B31708E84CAF899371DC",
+    "maps": [
+      "rift",
+      "auster",
+      "cyanide",
+      "ennui",
+      "fortitude",
+      "institute",
+      "octavus",
+      "trespass"
+    ]
+  },
+  {
+    "slug": "morrowind",
+    "mod": "morrowind",
+    "port": 25565,
+    "exe": "tes3mp-server.exe",
+    "url": "https://github.com/TES3MP/TES3MP/releases/download/tes3mp-0.8.1/tes3mp.Win64.release.0.8.1.zip",
+    "sha256": "72D35D574689E698196855C80E27BF79A86A591C2A7D42DDDD03DE0C597E2BAD"
+  },
+  {
+    "slug": "openspades",
+    "mod": "openspades",
+    "port": 32887,
+    "exe": "tools/python.exe",
+    "maps": [
+      "classicgen",
+      "random"
+    ],
+    "url": "https://api.nuget.org/v3-flatcontainer/python/3.12.10/python.3.12.10.nupkg",
+    "sha256": "0EB85C2DFCCCCF1B17352DE4C397F69194035B7D37149EACC16F1147D93DE3B8",
+    "wheels": [
+      {
+        "name": "cython",
+        "url": "https://files.pythonhosted.org/packages/7e/26/9d8de10005fedb1eceabe713348d43bae1dbab1786042ca0751a2e2b0f8c/Cython-0.29.37-py2.py3-none-any.whl",
+        "sha256": "95f1d6a83ef2729e67b3fa7318c829ce5b07ac64c084cd6af11c228e0364662c",
+        "size": 989503
+      },
+      {
+        "name": "aiohappyeyeballs",
+        "url": "https://files.pythonhosted.org/packages/71/43/1947f06babed6b3f1d7f38b0c767f52df66bfb2bc10b468c4a7de9eceff2/aiohappyeyeballs-2.7.1-py3-none-any.whl",
+        "sha256": "9243213661e29250eb41368e5daa826fc017156c3b8a11440826b2e3ed376472",
+        "size": 15038
+      },
+      {
+        "name": "aiohttp",
+        "url": "https://files.pythonhosted.org/packages/33/9a/e34e65506e06427b111e19218a99abf627638a9703f4b8bcc3e3021277ed/aiohttp-3.11.18-cp312-cp312-win_amd64.whl",
+        "sha256": "364329f319c499128fd5cd2d1c31c44f234c58f9b96cc57f743d16ec4f3238c8",
+        "size": 439444
+      },
+      {
+        "name": "aiosignal",
+        "url": "https://files.pythonhosted.org/packages/fb/76/641ae371508676492379f16e2fa48f4e2c11741bd63c48be4b12a6b09cba/aiosignal-1.4.0-py3-none-any.whl",
+        "sha256": "053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e",
+        "size": 7490
+      },
+      {
+        "name": "attrs",
+        "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+        "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+        "size": 67548
+      },
+      {
+        "name": "automat",
+        "url": "https://files.pythonhosted.org/packages/02/ff/1175b0b7371e46244032d43a56862d0af455823b5280a50c63d99cc50f18/automat-25.4.16-py3-none-any.whl",
+        "sha256": "04e9bce696a8d5671ee698005af6e5a9fa15354140a87f4870744604dcdd3ba1",
+        "size": 42842
+      },
+      {
+        "name": "constantly",
+        "url": "https://files.pythonhosted.org/packages/b8/40/c199d095151addf69efdb4b9ca3a4f20f70e20508d6222bffb9b76f58573/constantly-23.10.4-py3-none-any.whl",
+        "sha256": "3fd9b4d1c3dc1ec9757f3c52aef7e53ad9323dbe39f51dfd4c43853b68dfa3f9",
+        "size": 13547
+      },
+      {
+        "name": "frozenlist",
+        "url": "https://files.pythonhosted.org/packages/b8/af/38e51a553dd66eb064cdf193841f16f077585d4d28394c2fa6235cb41765/frozenlist-1.8.0-cp312-cp312-win_amd64.whl",
+        "sha256": "34187385b08f866104f0c0617404c8eb08165ab1272e884abc89c112e9c00746",
+        "size": 44591
+      },
+      {
+        "name": "hyperlink",
+        "url": "https://files.pythonhosted.org/packages/6e/aa/8caf6a0a3e62863cbb9dab27135660acba46903b703e224f14f447e57934/hyperlink-21.0.0-py2.py3-none-any.whl",
+        "sha256": "e6b14c37ecb73e89c77d78cdb4c2cc8f3fb59a885c5b3f819ff4ed80f25af1b4",
+        "size": 74638
+      },
+      {
+        "name": "idna",
+        "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl",
+        "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+        "size": 70668
+      },
+      {
+        "name": "incremental",
+        "url": "https://files.pythonhosted.org/packages/1d/55/0f4df2a44053867ea9cbea73fc588b03c55605cd695cee0a3d86f0029cb2/incremental-24.11.0-py3-none-any.whl",
+        "sha256": "a34450716b1c4341fe6676a0598e88a39e04189f4dce5dc96f656e040baa10b3",
+        "size": 21109
+      },
+      {
+        "name": "jinja2",
+        "url": "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl",
+        "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+        "size": 134899
+      },
+      {
+        "name": "markupsafe",
+        "url": "https://files.pythonhosted.org/packages/3f/bf/62495e180b7000aaf30000fff849e933f74264638057176cf46852500adc/markupsafe-3.0.4-cp312-cp312-win_amd64.whl",
+        "sha256": "11935df9bf455ed0c04eb87bcd720f02b1fe5e02128a9430f23aed6f93336fc7",
+        "size": 14303
+      },
+      {
+        "name": "multidict",
+        "url": "https://files.pythonhosted.org/packages/d7/2e/8c9c2591df01e5692ad1bf92febb082a17b1c6c3a19aa8b7ff49988fd989/multidict-6.9.1-cp312-cp312-win_amd64.whl",
+        "sha256": "a16a1dc8529f9e734a41c3b856f3eae7ebacdc061dde3f8a844e0c7889c97203",
+        "size": 59622
+      },
+      {
+        "name": "packaging",
+        "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+        "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+        "size": 140049
+      },
+      {
+        "name": "pillow",
+        "url": "https://files.pythonhosted.org/packages/74/0a/d4ce3c44bca8635bd29a2eab5aa181b654a734a29b263ca8efe013beea98/pillow-10.4.0-cp312-cp312-win_amd64.whl",
+        "sha256": "1d846aea995ad352d4bdcc847535bd56e0fd88d36829d2c90be880ef1ee4668a",
+        "size": 2554951
+      },
+      {
+        "name": "piqueserver",
+        "url": "https://files.pythonhosted.org/packages/a3/4b/63e6b6956bc689785f69cb2377d5a32fc8a1e05f61b5383c61f5db5a0063/piqueserver-1.4.2-cp312-cp312-win_amd64.whl",
+        "sha256": "7cf1e540147fea01563d3db97ba87961a6cb40dfae00e60b255cb173b41678ee",
+        "size": 1987389
+      },
+      {
+        "name": "propcache",
+        "url": "https://files.pythonhosted.org/packages/58/7b/6e8ef26f6d510a7916064fec68d55fcbfbdf7eb01e377480d66a122152d8/propcache-0.5.4-cp312-cp312-win_amd64.whl",
+        "sha256": "98914de2c4d7f0f9f4a8c6ea4bf05841f4175796941e3ef7d47eb718f22311fb",
+        "size": 46190
+      },
+      {
+        "name": "pyenet",
+        "url": "https://files.pythonhosted.org/packages/c6/56/7a69099fc31afb1f8c95c8515419b6d5a87f831b71a58bdd5a3f060d91ec/pyenet-1.3.17-cp312-cp312-win_amd64.whl",
+        "sha256": "72f426f0d67191fb599b7f334a51455f69940eb92655c2722523f6ff5e4aea4b",
+        "size": 69002
+      },
+      {
+        "name": "toml",
+        "url": "https://files.pythonhosted.org/packages/44/6f/7120676b6d73228c96e17f1f794d8ab046fc910d781c8d151120c3f1569e/toml-0.10.2-py2.py3-none-any.whl",
+        "sha256": "806143ae5bfb6a3c6e736a764057db0e6a0e05e338b5630894a5f779cabb4f9b",
+        "size": 16588
+      },
+      {
+        "name": "twisted",
+        "url": "https://files.pythonhosted.org/packages/10/93/fdfa79229fdc19a6542086d46b5c5d424ee62a6408d25657e8690e0a745f/twisted-26.10.0-py3-none-any.whl",
+        "sha256": "3732f42af218925a0fe78d6668db55853f7fb532245a89a2669babe7d3000fa8",
+        "size": 3251703
+      },
+      {
+        "name": "typing_extensions",
+        "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+        "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+        "size": 45571
+      },
+      {
+        "name": "yarl",
+        "url": "https://files.pythonhosted.org/packages/bb/cc/51a7b4abf4ac593b8e7eb3794b28e5a35ae26eed8bc04787628d215af82f/yarl-1.25.1-cp312-cp312-win_amd64.whl",
+        "sha256": "7d575b54cb3863ef9bc290ea4b009999d55dc237326131e4853cf33e888fee03",
+        "size": 102593
+      },
+      {
+        "name": "zope_interface",
+        "url": "https://files.pythonhosted.org/packages/c2/54/5311f7d2605c3693b1c729c2c3b171c60b11a6126a5f41dc44047e7493fb/zope_interface-8.7-cp312-cp312-win_amd64.whl",
+        "sha256": "68acf0f25707f9c6277552a3d10114405235385ea1f66bffc89612e0b84f6edd",
+        "size": 220958
+      }
+    ]
+  },
+  {
+    "slug": "assaultcube",
+    "mod": "assaultcube",
+    "port": 28763,
+    "exe": "bin_win32/ac_server.exe",
+    "url": "https://github.com/assaultcube/AC/releases/download/v1.3.0.2/AssaultCube_v1.3.0.2_LockdownEdition.exe",
+    "sha256": "77EFF4497232562EEB1862F97D484777202E8AC42C411093A821234045EE61A5",
+    "extractor": {
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+      "sha256": "6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F",
+      "console": "DC0493429FE28136FCB177A0E77C9875CBB3B0BFF5F2F8EEBA4DF302E98CEF76",
+      "library": "500DB9EB17F3C21B729BA41DD02ECFE1823DA05028C7E4BA129084CC74CC364E"
+    }
+  },
+  {
+    "slug": "veloren",
+    "mod": "veloren",
+    "port": 14004,
+    "exe": "veloren-server-cli.exe",
+    "url": "https://github.com/veloren/veloren/releases/download/weekly/weekly-windows-x86_64-2026-10-14T20_51.zip",
+    "sha256": "FFF1DF1281F6386B5D79EC5ECDFAD1D125C9740778EC7038DCD4DC0FA787591A"
+  },
+  {
+    "slug": "space-station-14",
+    "mod": "space-station-14",
+    "port": 1212,
+    "exe": "Robust.Server.exe",
+    "url": "https://github.com/space-wizards/space-station-14/releases/download/v2026.07.27.1/SS14.Server_win-x64.zip",
+    "sha256": "20A4F97242AB11FF6B4856AEBB93B66609595844CAFBE623ADFD081D0E4BE17F",
+    "dotnet": {
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-win-x64.zip",
+      "sha256": "D1259EDDBD6DCBCEEE3EC848373BBD22DFFC49961807FEA1912E2DA29CE61E74",
+      "folder": "10.0.16"
+    }
+  },
+  {
+    "slug": "sonic-robo-blast-2-kart",
+    "mod": "srb2kart",
+    "port": 5029,
+    "exe": "srb2kart.exe",
+    "url": "https://github.com/STJr/Kart-Public/releases/download/v1.6/srb2kart-v16-Installer.exe",
+    "sha256": "1B3D86AA599DE11E58D6A8595E115E896A89EF18DB90A783BBC0F7F2503FC53F",
+    "maps": [
+      "MAP01",
+      "MAP02",
+      "MAP03"
+    ],
+    "extractor": {
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+      "sha256": "6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F",
+      "console": "DC0493429FE28136FCB177A0E77C9875CBB3B0BFF5F2F8EEBA4DF302E98CEF76",
+      "library": "500DB9EB17F3C21B729BA41DD02ECFE1823DA05028C7E4BA129084CC74CC364E"
+    }
+  },
+  {
+    "slug": "bzflag",
+    "mod": "bzflag",
+    "port": 5155,
+    "exe": "bzfs.exe",
+    "url": "https://download.bzflag.org/bzflag/windows/2.4.32/bzflag-2.4.32.exe",
+    "sha256": "8BEEB3971B7C80C805C431F28AF95679AC6496FD73B60F77CB6C04B1AF69D54C",
+    "candidate": true,
+    "extractor": {
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+      "sha256": "6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F",
+      "console": "DC0493429FE28136FCB177A0E77C9875CBB3B0BFF5F2F8EEBA4DF302E98CEF76",
+      "library": "500DB9EB17F3C21B729BA41DD02ECFE1823DA05028C7E4BA129084CC74CC364E"
+    }
+  },
+  {
+    "slug": "hedgewars",
+    "mod": "hedgewars",
+    "port": 46631,
+    "exe": "hedgewars-server.exe",
+    "url": "https://www.hedgewars.org/download/releases/Hedgewars-1.0.0.exe",
+    "sha256": "CBBDBFCC560313234D08C8D445A8E81137E958DC7B4A67802671AA6407B5BA83",
+    "candidate": true,
+    "lobby": true,
+    "extractor": {
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+      "sha256": "6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F",
+      "console": "DC0493429FE28136FCB177A0E77C9875CBB3B0BFF5F2F8EEBA4DF302E98CEF76",
+      "library": "500DB9EB17F3C21B729BA41DD02ECFE1823DA05028C7E4BA129084CC74CC364E"
+    }
+  },
+  {
+    "slug": "battle-for-wesnoth",
+    "mod": "battle-for-wesnoth",
+    "port": 15000,
+    "exe": "wesnothd.exe",
+    "url": "https://sourceforge.net/projects/wesnoth/files/wesnoth-1.18/wesnoth-1.18.4/wesnoth-1.18.4-win64.exe/download",
+    "sha256": "D7211BA46831BCC456A33CDB66D6C05CF55866EB3314C0880B72B1C8DF324AC2",
+    "candidate": true,
+    "lobby": true,
+    "extractor": {
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+      "sha256": "6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F",
+      "console": "DC0493429FE28136FCB177A0E77C9875CBB3B0BFF5F2F8EEBA4DF302E98CEF76",
+      "library": "500DB9EB17F3C21B729BA41DD02ECFE1823DA05028C7E4BA129084CC74CC364E"
+    }
+  },
+  {
+    "slug": "0ad",
+    "mod": "0ad",
+    "port": 20595,
+    "exe": "binaries/system/pyrogenesis.exe",
+    "url": "https://releases.wildfiregames.com/0ad-0.28.0-win64.exe",
+    "sha256": "9B5E1A16D4E0DF9C84E052F56FB75DA69518D5634C88D2B38DB69BAEE63C16A1",
+    "candidate": true,
+    "maps": [
+      "mainland",
+      "alpine_lakes"
+    ],
+    "extractor": {
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+      "sha256": "6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F",
+      "console": "DC0493429FE28136FCB177A0E77C9875CBB3B0BFF5F2F8EEBA4DF302E98CEF76",
+      "library": "500DB9EB17F3C21B729BA41DD02ECFE1823DA05028C7E4BA129084CC74CC364E"
+    }
+  },
+  {
+    "slug": "xonotic",
+    "mod": "xonotic",
+    "port": 26000,
+    "exe": "Xonotic/xonotic.exe",
+    "url": "https://dl.xonotic.org/xonotic-0.8.6.zip",
+    "sha256": "50850F8D800E7499722F6EA61E478E96464A375494B5A24DA93AA0598CBE964D",
+    "candidate": true,
+    "maps": [
+      "stormkeep",
+      "afterslime",
+      "darkzone",
+      "finalrage",
+      "glowplant",
+      "fuse"
+    ]
+  },
+  {
+    "slug": "terraria",
+    "mod": "terraria",
+    "port": 7777,
+    "exe": "1462/Windows/TerrariaServer.exe",
+    "url": "https://terraria.org/api/download/pc-dedicated-server/terraria-server-1462.zip",
+    "sha256": "51A1F96C9F2C781CFAA28BD2467D4D11427FAD3DA90C3E6D21984BA6278DEB80",
+    "candidate": true
+  },
+  {
+    "slug": "flightgear",
+    "mod": "flightgear",
+    "port": 5000,
+    "exe": "fgms.exe",
+    "sha256": "BB490E421A10BF6FB2CC49A23948811ECAADE1E6CFA973C9F94B59AE2884B339",
+    "candidate": true,
+    "lobby": true,
+    "build": "self-hosted/ci/build-fgms-windows.sh"
+  }
+]

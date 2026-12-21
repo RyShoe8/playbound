@@ -24,6 +24,55 @@
       echo "Could not install $1 ${2:-}. Check package availability and run maintenance." >&2
     fi
   }
+  openspades(){
+    # Noble x64, CPython 3.12. No sdists, dependency resolution or system site packages.
+    apt-get -y --no-install-recommends install python3-pip
+    cat >pique.lock <<'PB_WHEELS'
+Cython==0.29.37 --hash=sha256:e8af5975ecfae254d8c0051204fca995dda8f93cf9f0bbf7571e3cda2b0cef4d
+aiohappyeyeballs==2.7.1 --hash=sha256:9243213661e29250eb41368e5daa826fc017156c3b8a11440826b2e3ed376472
+aiohttp==3.11.18 --hash=sha256:40fbf91f6a0ac317c0a07eb328a1384941872f6761f2e6f7208b63c4cc0a7ff6
+aiosignal==1.4.0 --hash=sha256:053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e
+attrs==26.1.0 --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309
+automat==25.4.16 --hash=sha256:04e9bce696a8d5671ee698005af6e5a9fa15354140a87f4870744604dcdd3ba1
+constantly==23.10.4 --hash=sha256:3fd9b4d1c3dc1ec9757f3c52aef7e53ad9323dbe39f51dfd4c43853b68dfa3f9
+frozenlist==1.8.0 --hash=sha256:494a5952b1c597ba44e0e78113a7266e656b9794eec897b19ead706bd7074383
+hyperlink==21.0.0 --hash=sha256:e6b14c37ecb73e89c77d78cdb4c2cc8f3fb59a885c5b3f819ff4ed80f25af1b4
+idna==3.22 --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
+incremental==24.11.0 --hash=sha256:a34450716b1c4341fe6676a0598e88a39e04189f4dce5dc96f656e040baa10b3
+jinja2==3.1.6 --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
+markupsafe==3.0.4 --hash=sha256:8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581
+multidict==6.9.1 --hash=sha256:976fd7689d69ec78d67d31d38d396d8adb562f7e8368279f76aed4aa451fa06d
+packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+pillow==10.4.0 --hash=sha256:86dcb5a1eb778d8b25659d5e4341269e8590ad6b4e8b44d9f4b07f8d136c414a
+piqueserver==1.4.2 --hash=sha256:fd95af19510c5bf33a997442ae9cef206a4ea2ffe6fec9261fbae07ac272909a
+propcache==0.5.4 --hash=sha256:2814ecd8e818f487bee4b0f921bc4d1c176cc5fc71ac0f072d0fa67eda4ac14b
+pyenet==1.3.17 --hash=sha256:8e170c56d9c223c7ea23f56a237298ad4691cc6bdf6f0149728eb4989dec0fff
+toml==0.10.2 --hash=sha256:806143ae5bfb6a3c6e736a764057db0e6a0e05e338b5630894a5f779cabb4f9b
+twisted==26.10.0 --hash=sha256:3732f42af218925a0fe78d6668db55853f7fb532245a89a2669babe7d3000fa8
+typing_extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
+yarl==1.25.1 --hash=sha256:c6f117789d22dce188e5754e8bc65b7e6ebf8cb73963b9fa761f672a5883769d
+zope_interface==8.7 --hash=sha256:90aef6e0a9924af18f60528895f2fc50cb634191939d65b10a96d9ced05030b5
+PB_WHEELS
+    local release="$prefix/releases/pique-$(sha256sum pique.lock | cut -d' ' -f1)"
+    if ! test -d "$release"; then
+      install -d -m755 "$prefix/releases"
+      local stage
+      stage=$(mktemp -d "$prefix/releases/.pique.XXXXXXXX")
+      trap 'rm -rf -- "$stage"' EXIT
+      /usr/bin/python3 -I -m pip --isolated install --no-cache-dir --only-binary=:all: --no-deps --require-hashes --target "$stage/lib" -r pique.lock
+      PYTHONPATH="$stage/lib" /usr/bin/python3 -B -S -P -m piqueserver --help >/dev/null
+      for name in classicgen random; do test -s "$stage/lib/piqueserver/config/maps/$name.txt"; done
+      chmod -R a+rX "$stage/lib"
+      mv -T "$stage/lib" "$release"
+      rmdir "$stage"
+      trap - EXIT
+    fi
+    ln -s "$release" current-pique
+    mv -Tf current-pique "$prefix/openspades"
+  }
+  optional openspades
+  optional apt-get -y --no-install-recommends install 0ad
+  optional apt-get -y --no-install-recommends install warzone2100
   hurry_curry(){
     hc="$prefix/releases/hc-3.1.2-1c743514"
     if ! test -x "$hc/server"; then
@@ -86,6 +135,39 @@
     echo "$revision" > "$dest/.revision"
   }
   optional flightgear
+  kart_server(){
+    local dest="$prefix/releases/srb2kart-1.6-pb1"
+    if ! test -x "$dest/srb2kart"; then
+      apt-get -y --no-install-recommends install build-essential libsdl2-dev libsdl2-mixer-dev libcurl4-openssl-dev zlib1g-dev pkg-config
+      fetch_package kart.tgz 'https://codeload.github.com/STJr/Kart-Public/tar.gz/refs/tags/v1.6' 924489e33ebb7e41bae3b84a65be2aae2ca01e2050938bff1e702b39848958d6
+      fetch_package kart.zip 'https://github.com/STJr/Kart-Public/releases/download/v1.6/AssetsLinuxOnly.zip' 7a384fb99d42f0cf41d12e3ed873754f9a5ba2b993d5e54bde7962bea3accdd1
+      chmod 711 "$work"
+      install -d -o nobody -m700 kartbuild
+      runuser -u nobody -- tar --no-same-owner -xz -C kartbuild <kart.tgz
+      # Use the engine's single-process signal handler so the supervised PID owns the UDP socket.
+      local src=kartbuild/Kart-Public-1.6
+      runuser -u nobody -- sed -i '/^#define NEWSIGNALHANDLER$/d' "$src/src/sdl/i_system.c"
+      runuser -u nobody -- make -C "$src/src" -j2 LINUX64=1 LINUX=1 NOUPX=1 NOHW=1 NOGME=1 NOPNG=1 NOASM=1
+      local exe="$src/bin/Linux64/Release/lsdl2srb2kart"
+      test -f "$exe" && test ! -L "$exe" || return 1
+      install -d -m755 "$prefix/releases"
+      local stage
+      stage=$(mktemp -d "$prefix/releases/.kart.XXXXXXXX")
+      python3 - "$stage" <<'PY'
+import sys,zipfile
+with zipfile.ZipFile('kart.zip') as archive:
+    for name in ('srb2.srb','maps.kart','gfx.kart','chars.kart','bonuschars.kart',
+                 'textures.kart','sounds.kart','music.kart','LICENSE.txt','LICENSE-3RD-PARTY.txt'):
+        archive.extract(name,sys.argv[1])
+PY
+      install -m755 "$exe" "$stage/srb2kart"
+      chmod 755 "$stage"
+      mv -T "$stage" "$dest"
+    fi
+    ln -s "$dest" current-kart
+    mv -Tf current-kart "$prefix/sonic-robo-blast-2-kart"
+  }
+  optional kart_server
   # Keep the two large transfers independent of the smaller packages.
   large_server(){
     local game=$1 hash=$2 url=$3 size=$4 target="$prefix/releases/$1-$2" source
@@ -97,6 +179,103 @@
           source=BF1943-Reborn-Server-0.4.8.12-linux
           tar --no-same-owner -xzf "$game.archive" "$source"
           test -x "$source/bf1943-server" && test -x "$source/bin/bf1943" || return 1
+          ;;
+        space-station-14)
+          echo "$hash  $game.archive" | sha256sum -c -
+          apt-get -y --no-install-recommends install libicu74 libssl3t64 libgssapi-krb5-2 zlib1g libsqlite3-0
+          source=station
+          python3 -m zipfile -e "$game.archive" "$source"
+          chmod 755 "$source/Robust.Server"
+          test -s "$source/Resources/Assemblies/Content.Server.dll"
+          test -s "$source/build.json"
+          # Use the release's required .NET major without changing system packages.
+          curl -qfLsS --proto '=https' --max-filesize 40000000 --max-time 240 --retry 1 -o station-runtime.tgz \
+            'https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-linux-x64.tar.gz'
+          echo 'b4cd850a1a2e35254220372ee825feca202df3f51d869c14e7b98ea348ee125c3bbc4f6fa41270f73041d3a167cac2010f148aa2e3070c7791eeb75ad706265d  station-runtime.tgz' | sha512sum -c -
+          mkdir "$source/dotnet"
+          tar -xzf station-runtime.tgz -C "$source/dotnet" --no-same-owner
+          test -s "$source/dotnet/host/fxr/10.0.16/libhostfxr.so"
+          chmod -R a+rX "$source"
+          ;;
+        rimworld:rimworld-together)
+          echo "$hash  $game.archive" | sha256sum -c -
+          apt-get -y --no-install-recommends install libicu74 libssl3t64
+          source=rtserver
+          python3 - "$game.archive" <<'PY'
+import sys,zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    archive.extract('RTServer', 'rtserver')
+PY
+          echo "f77acf3c56875bd569b930956f736f0d0d14f64dfe5215e781def62fb111f48e  $source/RTServer" | sha256sum -c -
+          chmod 755 "$source/RTServer"
+          echo "$hash" >"$source/.verified"
+          ;;
+        rollercoaster-tycoon:openrct2)
+          echo "$hash  $game.archive" | sha256sum -c -
+          apt-get -y --no-install-recommends install libzip4t64 libicu74 libcurl4t64 libfontconfig1 libpng16-16t64 libssl3t64
+          source=OpenRCT2
+          python3 - "$game.archive" <<'PY'
+import sys,tarfile,zipfile
+from pathlib import Path
+with tarfile.open(sys.argv[1], 'r|gz') as archive:
+    for member in archive:
+        if member.isfile() and member.name.startswith('OpenRCT2/'):
+            archive.extract(member,filter='data')
+# Keep the title sequence and its community credits intact.
+with zipfile.ZipFile('OpenRCT2/data/sequence/openrct2.parkseq') as sequence:
+    Path('OpenRCT2/start.park').write_bytes(sequence.read('Electric Fields by BIGAL.park'))
+PY
+          chmod 755 "$source/openrct2-cli"
+          test -s "$source/libopenrct2.so"
+          test -s "$source/start.park"
+          ;;
+        morrowind)
+          echo "$hash  $game.archive" | sha256sum -c -
+          apt-get -y --no-install-recommends install libluajit-5.1-2
+          python3 - "$game.archive" <<'PY'
+import sys,tarfile
+with tarfile.open(sys.argv[1]) as archive:
+    for item in archive:
+        if item.name.startswith('TES3MP-server/') and (item.isfile() or item.isdir()):
+            archive.extract(item,filter='data')
+PY
+          source=TES3MP-server
+          chmod -R a+rX "$source"
+          test -s "$source/server/scripts/serverCore.lua"
+          test -s "$source/server/data/requiredDataFiles.json"
+          chmod 755 "$source/tes3mp-server.x86_64"
+          LD_LIBRARY_PATH="$PWD/$source/lib" ldd "$source/tes3mp-server.x86_64" >tes3mp.libs
+          if grep -q 'not found' tes3mp.libs; then return 1; fi
+          ;;
+        veloren)
+          echo "$hash  $game.archive" | sha256sum -c -
+          python3 - "$game.archive" <<'PY'
+import sys,zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    for name in archive.namelist():
+        if name.startswith('assets/') or name in ('veloren-server-cli','LICENSE'):
+            archive.extract(name,'veloren')
+PY
+          source=veloren
+          chmod 755 "$source/veloren-server-cli"
+          test -s "$source/assets/common/abilities/ability_set_manifest.ron"
+          ;;
+        unvanquished)
+          echo "$hash  $game.archive" | sha256sum -c -
+          python3 - "$game.archive" <<'PY'
+import sys,zipfile,io
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    prefix='unvanquished_0.56.2/'
+    for name in archive.namelist():
+        if name.startswith(prefix+'pkg/') or name.startswith(prefix+'LICENSE'):
+            archive.extract(name)
+    with zipfile.ZipFile(io.BytesIO(archive.read(prefix+'linux-amd64.zip'))) as native:
+        for name in ('daemonded','nacl_loader','nacl_helper_bootstrap','irt_core-amd64.nexe'):
+            native.extract(name,prefix)
+PY
+          source=unvanquished_0.56.2
+          chmod 755 "$source"/{daemonded,nacl_loader,nacl_helper_bootstrap}
+          test -s "$source/pkg/map-plat23_1.14.dpk"
           ;;
         red-eclipse)
           echo "$hash  $game.archive" | sha256sum -c -
@@ -223,6 +402,12 @@ PY
     }
     optional import_reborn
   fi
+  optional large_server space-station-14 9d6469f22c624aacdb46bd5ef78931623732d323b23224f6f4d6684d77f2bd59 'https://github.com/space-wizards/space-station-14/releases/download/v2026.07.27.1/SS14.Server_linux-x64.zip' 44000000
+  optional large_server rimworld:rimworld-together c42e2d9e7bb87db595a9eb1024cfbff8125076ab7644f2829eda9261a52ed800 'https://github.com/RimWorld-Together/Rimworld-Together/releases/download/26.8.31.1/Server-linux-x64.zip' 29092938
+  optional large_server rollercoaster-tycoon:openrct2 70cf72fba07834b92ac0861ef1668ad2f0950839388c97d8a55bc8b750a566ae 'https://github.com/OpenRCT2/OpenRCT2/releases/download/v0.5.8/OpenRCT2-v0.5.8-Linux-noble-x86_64.tar.gz' 92560955
+  optional large_server morrowind 106a56e32a00ff7a92b574fae0e25671e90a199f509b16d483a8d7da6fc3bcf0 'https://github.com/TES3MP/TES3MP/releases/download/tes3mp-0.8.1/tes3mp-server-GNU%2BLinux-x86_64-release-0.8.1-68954091c5-6da3fdea59.tar.gz' 11119060
+  optional large_server veloren 5fdc9811885b8bba4b1cb4ed66afc71e2b52909a4f93f7823a0c94f33c3d00cb 'https://github.com/veloren/veloren/releases/download/weekly/weekly-linux-x86_64-2026-10-14T20_51.zip' 471239502
+  optional large_server unvanquished 81a82712e774a9c11bbe4ad9e34fc6eca0ec92e69a72cb2a9f320fadf5db66ff 'https://github.com/Unvanquished/Unvanquished/releases/download/v0.56.2/unvanquished_0.56.2.zip' 626828717
   optional large_server red-eclipse b15c14214e4b86c232828b39d3531fa9217b41bc695892f10166aef746387190 https://github.com/redeclipse/base/releases/download/v2.0.0/redeclipse_2.0.0_nix.tar.bz2 948705751
   optional large_server xonotic cb39879e96f19abb2877588c2d50c5d3e64dd68153bec3dd1bebedf4d765e506afa419c28381d7005aed664cb1a042571c132b5b319e4308cab67745d996c2a6 https://download.evil-ant-colony.org/xonotic/xonotic-0.8.6.zip 1238439495
 )

@@ -41,14 +41,14 @@ function cloudMachine({ app, launcherJson, getApiBase, orbit }) {
           url: process.env.PB_HOST_URL,
         },
         run: remotePilot(send, "unused").run,
-        async approve(d, port, next, previous, protocol) {
+        async approve(d, port, next, previous, protocol, endpoints) {
           const { response } = await require("electron").dialog.showMessageBox({
             type: "warning",
             buttons: ["Cancel", "Apply access"],
             defaultId: 0,
             cancelId: 0,
             message:
-              "Update Orbit game access for " + protocol + " " + port + "?",
+              "Update Orbit game access for " + (endpoints || protocol + " " + port) + "?",
             detail:
               d.name +
               " · " +
@@ -83,7 +83,7 @@ function cloudMachine({ app, launcherJson, getApiBase, orbit }) {
                 ? "This permanently deletes this machine and its local worlds. Export first. Snapshots and other AWS services may still be billed."
                 : "AWS will bill this account until the instance is deleted, even if stopped. Additional charges may apply. " +
                   (d.os === "windows"
-                    ? "OpenArena, Teeworlds and DDNet will allow UDP 27960, 8303 and 28460. OpenRA, its supported editions, OpenHV and OpenE2140 will allow TCP 1234, 1255, 1275, 1295, 1315, 1335 and 1355"
+                    ? "OpenArena, Teeworlds and DDNet will allow UDP 27960, 8303 and 28460. OpenRA, its supported editions, OpenHV and OpenE2140 will allow TCP 1234, 1255, 1275, 1295, 1315, 1335 and 1355. Luanti and SuperTuxKart will allow UDP 30000 and 2759. OpenRCT2 and RimWorld Together will allow TCP 11753 and 25590. Mindustry and YSoccer will allow TCP and UDP 6567 and 24500"
                     : "OpenArena, Teeworlds, Luanti, OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD and DDNet will be installed. Initially only UDP 27960 is allowed") +
                   " from " +
                   d.ip +

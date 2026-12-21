@@ -1,3 +1,4 @@
+import { forgeGames } from "../dedicatedHosting/hostGames";
 /**
  * Where a party's game server runs: a public dedicated server from the live
  * list, the PlayBound VPS, or the host's own PC.
@@ -326,11 +327,16 @@ export function resolvedHostMode(
 
 /** A verified machine can supply its address even without a public server browser. */
 export function canJoinMachineServer(gameSlug: string, editionSlug?: string | null) {
-  if (isValidHostMode(gameSlug, "public", editionSlug)) return true;
   const key = editionSlug ? gameSlug + ":" + editionSlug : gameSlug;
+  // Optional private runtimes are edition-specific and require a fresh
+  // machine job. Relay-only titles have no public address to share.
+  if (Object.hasOwn(forgeGames, key)) return forgeGames[key as keyof typeof forgeGames].access.length > 0;
+  if (isValidHostMode(gameSlug, "public", editionSlug)) return true;
+  // OpenRCT2's native join command is specific to this edition.
+  if (key === "rollercoaster-tycoon:openrct2") return true;
   // Hurry Curry accepts a WebSocket address in its Connect dialog only.
-  if (["hurry-curry", "factorio", "terraria", "battlefield-1943:reborn"].includes(key)) return getMultiplayerAdapter(gameSlug).client?.inGameJoinPrompt === true;
-  if (!["red-eclipse", "xonotic", "flightgear", "hypersomnia", "bzflag", "assaultcube", "ysoccer", "openhv", "earth-2140-trilogy:opene2140"].includes(key)) return false;
+  if (["hurry-curry", "factorio", "terraria", "battlefield-1943:reborn", "openspades", "rimworld:rimworld-together"].includes(key)) return getMultiplayerAdapter(gameSlug).client?.inGameJoinPrompt === true;
+  if (!["space-station-14", "sonic-robo-blast-2-kart", "morrowind", "veloren", "unvanquished", "red-eclipse", "xonotic", "flightgear", "hypersomnia", "bzflag", "assaultcube", "ysoccer", "openhv", "earth-2140-trilogy:opene2140"].includes(key)) return false;
   const args = getMultiplayerAdapter(gameSlug).client?.launchArguments?.join(" ") ?? "";
   return args.includes("{host}") && args.includes("{port}");
 }

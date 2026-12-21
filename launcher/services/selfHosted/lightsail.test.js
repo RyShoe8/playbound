@@ -71,7 +71,17 @@ test("cloud launch scripts contain no owner, gateway or provider secrets", () =>
   const windows = cloudBoot("windows", id, ip, previewProvider().release);
   assert.ok(windows.includes("--install-cloud " + id));
   assert.match(windows, /Get-AuthenticodeSignature/);
-  assert.ok(windows.includes("-RemoteAddress " + ip));
+  const names = Array.from(windows.matchAll(/^Add-GameRule '([^']+)'/gm), match => match[1]);
+  const rules = require("./windowsServers").rules;
+  assert.equal(names.length, 3 + require("./windowsStrategy.json").length + rules.length);
+  assert.equal(new Set(names).size, names.length);
+  const lines = windows.split("\r\n");
+  for (const {slug,program,protocol,port} of rules) {
+    assert.ok(lines.includes("Add-GameRule '" + slug + "-" + protocol + "-" + port +
+      "' '" + program + "' " + protocol.toUpperCase() + " " + port));
+  }
+  assert.ok(windows.includes("-Program $program -Direction Inbound -Action Allow -Protocol $protocol -LocalPort $port -RemoteAddress " + ip));
+  assert.ok(!windows.includes("TCP 14005"));
   for (const data of [linux, windows]) {
     assert.ok(Buffer.byteLength(data) < 16384);
     assert.doesNotMatch(
@@ -194,14 +204,19 @@ test("Windows rules and room probes only target the configured Windows server po
       8303,
       28460,
       ...require("./windowsStrategy.json").map((p) => p.port),
+      6567,6567,24500,24500,25590,30000,11753,2759,2100,27976,28801,28802,25565,32887,28763,28764,14004,1212,1212,5029,
     ],
   );
   for (const rule of portStates) {
     assert.deepEqual(rule.cidrs, ["192.0.2.1/32"]);
     assert.equal(rule.fromPort, rule.toPort);
+    if ([6567,24500,1212].includes(rule.fromPort)) {
+      assert.deepEqual(portStates.filter(p=>p.fromPort===rule.fromPort).map(p=>p.protocol).sort(),["tcp","udp"]);
+      continue;
+    }
     assert.equal(
       rule.protocol,
-      [27960, 8303, 28460].includes(rule.fromPort) ? "udp" : "tcp",
+      [27960, 8303, 28460, 30000, 2759, 27976, 28801, 28802, 25565, 32887, 28763, 28764, 5029].includes(rule.fromPort) ? "udp" : "tcp",
     );
   }
   for (const port of [8304, 30000, 22])
