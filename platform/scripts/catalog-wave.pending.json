@@ -1,4 +1,39 @@
 {
-  "id": null,
-  "operations": []
+  "id": "repair-drone-aces-art-20261221",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "2045-drone-aces",
+      "expected": {
+        "coverImage": "https://img.itch.zone/aW1nLzMxMzcxNDU4LmpwZw==/original/a2Kk9I.jpg",
+        "screenshots": [
+          "https://img.itch.zone/aW1nLzMxMzcxNDU4LmpwZw==/original/a2Kk9I.jpg",
+          "https://i.kickstarter.com/assets/055/651/671/98f9b0514f560135980e409fb3e56714_original.png?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792957632&amp;width=1920&amp;sig=vOtGO6sklPtYQlFePF%2FeoGpuWXmfDr%2FwZ0fnQItASw8%3D",
+          "https://i.kickstarter.com/assets/055/653/167/de419e1d99790d0843e52fdeacc07af8_original.png?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792968222&amp;width=1920&amp;sig=BNprZN%2BrlC4AKnaaYsgQHcjAkvZal3fSUedyJYNQQ9A%3D",
+          "https://i.kickstarter.com/assets/055/652/562/a6f704f7313ca8d983ac6e2d0090b9f4_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792962976&amp;width=2560&amp;sig=GHOUpG77Pw625VsDjBLJORqZaaGkgHsyGRrT3jSWQgE%3D",
+          "https://i.kickstarter.com/assets/055/652/560/da4996242280b00ae3077dca353ddd06_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792962974&amp;width=2560&amp;sig=N5%2BDjoFKilFFetZefnpXy%2FwIoN6K6rGvtkAVnN5%2BFWI%3D",
+          "https://i.kickstarter.com/assets/055/653/168/a421195bafb4a7e7d84cb6d60a7c4fb1_original.png?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792968225&amp;width=1920&amp;sig=FAC%2BjR6bebL4hekbKlY2sORkp14FCN732mwcmIFR07g%3D",
+          "https://i.kickstarter.com/assets/055/652/559/a20a989431132eeff700e1a2cd2f9c72_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792962971&amp;width=2560&amp;sig=pFvdX3OGz5MH4pasgT7EdUjfZIw9BCcpOyUPJjauxPE%3D",
+          "https://i.kickstarter.com/assets/055/652/557/c39391d9b7cd3b5511cbc3b9933b46c8_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792962967&amp;width=2560&amp;sig=RsNLLNxLIBwZ2hVmW6rhTTRGA3excgAJTWetA7BHrzM%3D",
+          "https://img.itch.zone/aW1hZ2UvNTIxNDIyOC8zMTM2NDg0NC5qcGc=/794x1000/dsWHXz.jpg",
+          "https://img.itch.zone/aW1hZ2UvNTIxNDIyOC8zMTM2NDg0Ni5qcGc=/794x1000/mhrStZ.jpg"
+        ]
+      },
+      "set": {
+        "coverImage": "https://img.itch.zone/aW1nLzMzMjc0NjY4LnBuZw==/original/otnrAN.png",
+        "screenshots": [
+          "https://img.itch.zone/aW1nLzMzMjc0NjY4LnBuZw==/original/otnrAN.png",
+          "https://i.kickstarter.com/assets/055/651/671/98f9b0514f560135980e409fb3e56714_original.png?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792957632&amp;width=1920&amp;sig=vOtGO6sklPtYQlFePF%2FeoGpuWXmfDr%2FwZ0fnQItASw8%3D",
+          "https://i.kickstarter.com/assets/055/653/167/de419e1d99790d0843e52fdeacc07af8_original.png?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792968222&amp;width=1920&amp;sig=BNprZN%2BrlC4AKnaaYsgQHcjAkvZal3fSUedyJYNQQ9A%3D",
+          "https://i.kickstarter.com/assets/055/652/562/a6f704f7313ca8d983ac6e2d0090b9f4_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792962976&amp;width=2560&amp;sig=GHOUpG77Pw625VsDjBLJORqZaaGkgHsyGRrT3jSWQgE%3D",
+          "https://i.kickstarter.com/assets/055/652/560/da4996242280b00ae3077dca353ddd06_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792962974&amp;width=2560&amp;sig=N5%2BDjoFKilFFetZefnpXy%2FwIoN6K6rGvtkAVnN5%2BFWI%3D",
+          "https://i.kickstarter.com/assets/055/653/168/a421195bafb4a7e7d84cb6d60a7c4fb1_original.png?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792968225&amp;width=1920&amp;sig=FAC%2BjR6bebL4hekbKlY2sORkp14FCN732mwcmIFR07g%3D",
+          "https://i.kickstarter.com/assets/055/652/559/a20a989431132eeff700e1a2cd2f9c72_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792962971&amp;width=2560&amp;sig=pFvdX3OGz5MH4pasgT7EdUjfZIw9BCcpOyUPJjauxPE%3D",
+          "https://i.kickstarter.com/assets/055/652/557/c39391d9b7cd3b5511cbc3b9933b46c8_original.jpg?fit=scale-down&amp;origin=ugc&amp;q=92&amp;v=1792962967&amp;width=2560&amp;sig=RsNLLNxLIBwZ2hVmW6rhTTRGA3excgAJTWetA7BHrzM%3D",
+          "https://img.itch.zone/aW1hZ2UvNTIxNDIyOC8zMzI3NDU0Ni5qcGc=/original/kwjdSg.jpg",
+          "https://img.itch.zone/aW1hZ2UvNTIxNDIyOC8zMzI3NDUyOC5qcGc=/original/khClfD.jpg"
+        ]
+      }
+    }
+  ]
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { CoverImage } from "@/components/CoverImage";
 import { useRouter } from "next/navigation";
 import {
   Save,
@@ -360,7 +360,7 @@ export function DeveloperGameEditorForm({ game }: { game: InitialGame }) {
             </div>
             {form.coverImage && (
               <div className="relative mt-2 h-28 w-48 overflow-hidden rounded-lg border border-border">
-                <Image src={form.coverImage} alt="Game cover image preview" fill className="object-cover" />
+                <CoverImage key={form.coverImage} src={form.coverImage} alt="Game cover image preview" sizes="192px" />
               </div>
             )}
           </div>
@@ -389,7 +389,7 @@ export function DeveloperGameEditorForm({ game }: { game: InitialGame }) {
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {form.screenshots.map((url, i) => (
                   <div key={i} className="group relative aspect-video overflow-hidden rounded-lg border border-border bg-secondary">
-                    <Image src={url} alt={`Screenshot ${i + 1}`} fill className="object-cover" />
+                    <CoverImage key={url} src={url} alt={`Screenshot ${i + 1}`} sizes="(max-width: 640px) 50vw, 25vw" />
                     <button
                       type="button"
                       onClick={() => removeScreenshot(i)}
