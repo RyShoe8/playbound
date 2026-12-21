@@ -33,7 +33,7 @@ export function CreatePartyPanel({
   editionSlug?: string;
   initialName?: string;
   importedSlug?: string;
-  onCreated?: () => void;
+  onCreated?: (id: string) => void;
 }) {
   const { createParty, inviteFriends, provisionDiscord, error: storeError } = usePartyStore();
   const { friends } = useFriendsStore();
@@ -91,19 +91,19 @@ export function CreatePartyPanel({
       });
 
       if (party?.id) {
+        if (wantVoice) setVoicePhase(true);
+        onCreated?.(party.id);
+        closed = true;
         if (selectedFriends.size > 0) {
           await inviteFriends(party.id, [...selectedFriends]);
         }
-        if (wantVoice) setVoicePhase(true);
-        onCreated?.();
-        closed = true;
         if (wantVoice) {
           await provisionDiscord(party.id);
         }
       } else {
         const recovered = usePartyStore.getState().activeParty;
         if (recovered?.id) {
-          onCreated?.();
+          onCreated?.(recovered.id);
           closed = true;
         } else {
           setError(

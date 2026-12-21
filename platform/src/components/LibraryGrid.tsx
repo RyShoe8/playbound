@@ -308,6 +308,7 @@ function LibraryStartPartyButton({
   editionSlug?: string;
   className?: string;
 }) {
+  const partyRouter = useRouter();
   const activeParty = usePartyStore((s) => s.activeParty);
   const [open, setOpen] = useState(false);
   const chip =
@@ -317,7 +318,7 @@ function LibraryStartPartyButton({
   if (activeParty) {
     return (
       <Link
-        href="/friends"
+        href={`/friends?party=${encodeURIComponent(activeParty.id)}`}
         className={cn(chip, "bg-secondary text-secondary-foreground hover:bg-secondary/70")}
         title="You're already in a party"
       >
@@ -342,7 +343,7 @@ function LibraryStartPartyButton({
       </button>
       {open ? (
         <div className="basis-full w-full">
-          <CreatePartyPanel importedSlug={importedSlug && /^custom-(steam|epic|gog|flatpak|xbox)-/.test(importedSlug) ? importedSlug : undefined} initialName={importedTitle} gameSlug={slug} editionSlug={editionSlug} onCreated={() => setOpen(false)} />
+          <CreatePartyPanel importedSlug={importedSlug && /^custom-(steam|epic|gog|flatpak|xbox)-/.test(importedSlug) ? importedSlug : undefined} initialName={importedTitle} gameSlug={slug} editionSlug={editionSlug} onCreated={(id) => { setOpen(false); partyRouter.push(`/friends?party=${encodeURIComponent(id)}`); }} />
         </div>
       ) : null}
     </>
@@ -992,7 +993,8 @@ export function LibraryGrid({
   const [selected,selectGame]=useState(()=>linkedGame&&(games.some(g=>g.slug===linkedGame)||orphans.some(o=>o.gameSlug===linkedGame))?linkedGame:"");
   const [feedback,setFeedback]=useState("");
   const [quickParty,setQuickParty]=useState(false);
-  const inParty=usePartyStore(s=>Boolean(s.activeParty));
+  const partyRouter = useRouter();
+  const inParty=usePartyStore(s=>s.activeParty?.id);
   const origin=useRef<HTMLButtonElement|null>(null);
   const top=useRef<HTMLButtonElement|null>(null);
   const sync=useRef<ReturnType<typeof createShelf>|null>(null);
@@ -1199,7 +1201,7 @@ export function LibraryGrid({
               </button>
               {!current&&<div className="pb-fast">
                 {play&&<LibraryLauncherAction href={launcherPlayUrl(slug,preferredInstall(bySlug.get(slug)))} label="Play" className=""/>}
-                {party&&inParty&&<Link href="/friends">View party</Link>}
+                {party&&inParty&&<Link href={`/friends?party=${encodeURIComponent(inParty)}`}>View party</Link>}
                 {party&&!inParty&&<button onClick={e=>{origin.current=e.currentTarget.closest(".pb-cell")!.querySelector("button");setQuickParty(true);selectGame(slug);requestAnimationFrame(()=>top.current?.focus());}}>Party</button>}
               </div>}
               {current&&<>
@@ -1209,7 +1211,7 @@ export function LibraryGrid({
                   <button aria-pressed={!!mark?.star} onClick={()=>saveMark(slug,{star:!mark?.star})}>{mark?.star?"★":"☆"} Favorite</button>
                   <span role="status">{feedback}</span>
                 </div>
-                {quickParty&&!inParty&&<CreatePartyPanel importedSlug={entry?.gameSlug&&/^custom-(steam|epic|gog|flatpak|xbox)-/.test(entry.gameSlug)?entry.gameSlug:undefined} initialName={entry?.title} gameSlug={game?.slug} editionSlug={bySlug.get(slug)?.editionSlug||undefined} onCreated={()=>setQuickParty(false)}/>}
+                {quickParty&&!inParty&&<CreatePartyPanel importedSlug={entry?.gameSlug&&/^custom-(steam|epic|gog|flatpak|xbox)-/.test(entry.gameSlug)?entry.gameSlug:undefined} initialName={entry?.title} gameSlug={game?.slug} editionSlug={bySlug.get(slug)?.editionSlug||undefined} onCreated={(id) => { setQuickParty(false); partyRouter.push(`/friends?party=${encodeURIComponent(id)}`); }}/>}
                 <div className="sm:hidden">{game?<MobileLibraryRow game={game} meta={bySlug.get(slug)} mods={modsByBase[slug]||[]} editions={editions}/>:entry?<MobileOrphanRow entry={entry} mods={modsByBase[slug]||[]}/>:null}</div>
                 <div className="hidden sm:block">{node}</div>
                 {game&&<nav aria-label="Game hub" className="pb-hub-links"><Link href={"/games/"+slug}>Game overview →</Link>

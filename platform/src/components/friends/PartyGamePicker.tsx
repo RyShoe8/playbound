@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { partyGameOptionLabel } from "@/lib/playTogether/partyPlatforms";
 
@@ -24,6 +24,14 @@ export function PartyGamePicker({
   const [genre, setGenre] = useState("");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
+  const [cursor, setCursor] = useState(-1);
+  function resetSearch(value: string) {
+    setQuery(value);
+    setCursor(-1);
+    if (list.current) list.current.scrollTop = 0;
+    setOpen(true);
+  }
 
   const genres = useMemo(
     () => [...new Set(games.flatMap((g) => (g.genres || []).map((x) => x.trim()).filter(Boolean)))].sort((a, b) => a.localeCompare(b)),
@@ -46,6 +54,9 @@ export function PartyGamePicker({
           ))}
         </PremiumSelect>
       </label>
+      <div onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}>
       <label className="block">
         <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Game</span>
         <input
@@ -56,14 +67,21 @@ export function PartyGamePicker({
           autoComplete="off"
           value={open ? query : selectedTitle}
           placeholder={selectedTitle || "Type to search games"}
-          onFocus={() => { setQuery(""); setOpen(true); }}
-          onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
-          onBlur={() => setOpen(false)}
+          aria-activedescendant={open && visible[cursor] ? "party-option-" + cursor : undefined}
+          onFocus={() => resetSearch("")}
+          onChange={(e) => resetSearch(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Escape") e.currentTarget.blur();
-            if (e.key === "Enter" && visible[0]) {
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
               e.preventDefault();
-              onSelect(visible[0].slug);
+              const next = Math.min(visible.length - 1, Math.max(0, cursor + (e.key === "ArrowDown" ? 1 : -1)));
+              setCursor(next);
+              list.current?.children[next]?.scrollIntoView({ block: "nearest" });
+            }
+            const choice = visible[cursor] ?? visible[0];
+            if (e.key === "Enter" && choice) {
+              e.preventDefault();
+              onSelect(choice.slug);
               e.currentTarget.blur();
             }
           }}
@@ -71,18 +89,22 @@ export function PartyGamePicker({
         />
       </label>
       {open ? (
-        <div id="party-game-list" role="listbox" className="max-h-64 overflow-y-auto rounded-lg border border-border bg-card">
+        <div ref={list} id="party-game-list" role="listbox" tabIndex={-1}
+          className="mt-2 max-h-[min(16rem,40dvh)] overflow-y-scroll overscroll-contain touch-pan-y rounded-lg border border-border bg-card [scrollbar-gutter:stable]">
           {visible.length === 0 ? <p className="px-3 py-2 text-sm text-muted-foreground">No games match.</p> : null}
-          {visible.map((g) => (
+          {visible.map((g, index) => (
             <button
               key={g.slug}
+              id={"party-option-" + index}
+              tabIndex={-1}
+              data-highlighted={index === cursor}
               type="button"
               role="option"
               aria-selected={g.slug === selectedSlug}
-              // Before the input's blur closes the list, including on a scrollbar drag.
+              // Keep focus on the combobox when choosing an option.
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => { onSelect(g.slug); setOpen(false); (document.activeElement as HTMLElement | null)?.blur(); }}
-              className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary aria-selected:font-bold"
+              className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary data-[highlighted=true]:bg-secondary aria-selected:font-bold"
             >
               {partyGameOptionLabel(g.title, {
                 testing: g.status === "testing" || g.status === "ready",
@@ -93,6 +115,7 @@ export function PartyGamePicker({
           ))}
         </div>
       ) : null}
+      </div>
     </div>
   );
 }

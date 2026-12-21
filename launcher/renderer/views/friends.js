@@ -647,6 +647,7 @@ async function renderFriendsView() {
   }
 
   await ensurePartyGames();
+  if (partyStore.current) paintPartyArea({ myParties: [partyStore.current] });
   // Opening the view is a deliberate look at it, so the events strip re-reads.
   upcomingEventsCache = { at: 0, data: upcomingEventsCache.data };
   await api.refreshFriendsData();
@@ -1883,6 +1884,7 @@ function paintPartyGameList(list, party, query) {
         testing: Boolean(g.testing || g.status === "testing"), genres: g.genres, hideGenre: partyGenreFilter,
       }))}</button>`).join("")
     : `<p class="party-game-platform-note" style="padding:8px 12px;margin:0">No games match.</p>`;
+  list.scrollTop = 0;
 }
 
 /*
@@ -2416,6 +2418,7 @@ function buildPartyViewHtml(party) {
                 <span class="party-meta-count">${ICON.users} ${(party.members || []).length} / ${
                   party.capacity?.cap ?? (party.maxSize || 8)
                 }</span>
+                ${Number.isInteger(party.capacity?.poolAvailable) ? `<span>·</span><span>Community slots available: ${party.capacity.poolAvailable}</span>` : ""}
               </p>
               <div class="party-invite-actions">
                 <button type="button" class="btn-primary btn-sm" data-action="show-party-invites" aria-expanded="false">Invite friends</button>
@@ -3225,6 +3228,8 @@ function partyAreaSignature(active, discoverable) {
       openRaMod: active.openRaMod || null,
       leaderId: active.leaderId,
       maxSize: active.maxSize,
+      cap: active.capacity?.cap,
+      poolAvailable: active.capacity?.poolAvailable,
       // Both, not just the pick: switching games changes which modes exist, and
       // the picker has to appear or disappear with them.
       hostMode: active.hostMode || null,
@@ -3508,26 +3513,48 @@ function wirePartyView(slot, party) {
       gameInput.setAttribute("aria-expanded", "false");
       gameInput.value = party.gameTitle || party.gameSlug || "";
     };
-    gameInput.addEventListener("focus", () => {
+    const openList = () => {
       gameInput.value = "";
       gameList.classList.remove("hidden");
       gameInput.setAttribute("aria-expanded", "true");
       paintPartyGameList(gameList, party, "");
-    });
+    };
+    gameInput.addEventListener("focus", openList);
     gameInput.addEventListener("input", () => paintPartyGameList(gameList, party, gameInput.value));
-    gameInput.addEventListener("blur", closeList);
+    gameList.tabIndex = -1;
+    gameInput.parentElement.addEventListener("focusout", (e) => {
+      if (!gameInput.parentElement.contains(e.relatedTarget)) closeList();
+    });
+    gameInput.addEventListener("click", () => {
+      if (gameList.classList.contains("hidden")) openList();
+    });
     gameInput.addEventListener("keydown", (event) => {
+      const highlighted = gameList.querySelector("[data-highlighted]");
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const next = highlighted
+          ? (event.key === "ArrowDown" ? highlighted.nextElementSibling : highlighted.previousElementSibling)
+          : gameList.querySelector("[data-slug]");
+        if (next) {
+          highlighted?.removeAttribute("data-highlighted");
+          next.setAttribute("data-highlighted", "");
+          next.scrollIntoView({ block: "nearest" });
+        }
+      }
       if (event.key === "Escape") gameInput.blur();
       if (event.key === "Enter") {
         event.preventDefault();
-        gameList.querySelector("[data-slug]")?.click();
+        (highlighted || gameList.querySelector("[data-slug]"))?.click();
       }
     });
-    // Before the input's blur closes the list, including on a scrollbar drag.
-    gameList.addEventListener("mousedown", (event) => event.preventDefault());
+    // Keep input focus for options without cancelling native scrollbar drags.
+    gameList.addEventListener("mousedown", (event) => {
+      if (event.target.closest("[data-slug]")) event.preventDefault();
+    });
     gameList.addEventListener("click", async (event) => {
       const slug = event.target.closest("[data-slug]")?.dataset.slug;
       if (!slug) return;
+      closeList();
       gameInput.blur();
       const pickedTitle =
         partyGamesCache?.find((g) => g.slug === slug)?.title || slug;
@@ -5076,6 +5103,9 @@ async function fillCreatePartyPanel() {
         wantVoice,
       });
       if (res?.error || !res?.party?.id) throw new Error(res?.error || "Failed to create party.");
+      partyStore.set(res.party);
+      paintPartyArea({ myParties: [res.party] }, { force: true });
+      document.getElementById("friends-party-area")?.scrollIntoView({ block: "start" });
       if (friendIds.length && res.party.id) {
         await window.playbound.inviteToParty(res.party.id, friendIds);
       }

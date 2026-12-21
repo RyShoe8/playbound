@@ -1,3 +1,4 @@
+import { partyStore } from "../partyStore.js";
 import {
   api,
   CACHE_TTL,
@@ -409,7 +410,7 @@ function bindHeaderListeners() {
   });
 
   document.getElementById("mp-btn-go-party")?.addEventListener("click", () => {
-    api.navigateTo?.("friends");
+    api.navigateTo?.("friends", { partyId: partyStore.current?.id });
   });
 
   // Create party submit
@@ -426,13 +427,11 @@ function bindHeaderListeners() {
         visibility,
         maxSize: 8,
       });
-      if (res?.error) {
-        setStatus(res.error, true);
-        return;
-      }
+      if (res?.error || !res?.party?.id) throw new Error(res?.error || "Failed to create party");
+      partyStore.set(res.party);
       setStatus("Party created!");
       state.multiplayerState.createPartyOpen = false;
-      api.navigateTo?.("friends");
+      api.navigateTo?.("friends", { partyId: res.party.id });
     } catch (err) {
       setStatus(err?.message || "Failed to create party", true);
     }

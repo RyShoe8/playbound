@@ -216,6 +216,12 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
    data.recentGames=["Mindustry"];
    return data;
  };
+ if(process.env.PLAYBOUND_SMOKE_LIBRARY_PARTY==="1"){
+   const fixtureParty=require("./party-versions-fixture")(root,"servers")["get-party-sync"]().myParties[0];
+   handlers["create-party"]=(_event,body)=>({party:{...fixtureParty,gameSlug:body.gameSlug,capacity:{cap:4,poolAvailable:0}}});
+   // The first poll can lag behind creation.
+   handlers["get-party-sync"]=()=>({friends:[],incoming:[],outgoing:[],myParties:[],discoverable:[]});
+ }
  const marks=new Map([["xonotic",{slug:"xonotic",folder:"Co-op"}]]);
  handlers["library-shelf"]=(_event,body)=>{
    if(!body)return {owner:account.userId,items:[...marks.values()]};

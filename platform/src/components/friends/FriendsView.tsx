@@ -440,12 +440,13 @@ export function FriendsView({
   } = usePartyStore();
 
   useEffect(() => {
-    if (!activeParty || joiningPartyRef.current !== activeParty.id || focusedPartyRef.current === activeParty.id) return;
-    focusedPartyRef.current = activeParty.id;
+    if (!activeParty || (partyParam || joiningPartyRef.current) !== activeParty.id || focusedPartyRef.current === activeParty.id) return;
     const panel = document.getElementById("active-party");
-    panel?.focus({ preventScroll: true });
-    panel?.scrollIntoView({ block: "start" });
-  }, [activeParty]);
+    if (!panel || status !== "authenticated") return;
+    focusedPartyRef.current = activeParty.id;
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: "start" });
+  }, [activeParty, partyParam, status]);
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -474,7 +475,8 @@ export function FriendsView({
         
       if (partyParam && joiningPartyRef.current !== partyParam) {
         joiningPartyRef.current = partyParam;
-        void joinParty(partyParam).finally(() => {
+        const alreadyJoined = usePartyStore.getState().activeParty?.id === partyParam;
+        void (alreadyJoined ? Promise.resolve() : joinParty(partyParam)).finally(() => {
           const next = new URLSearchParams(window.location.search);
           next.delete("party");
           const q = next.toString();

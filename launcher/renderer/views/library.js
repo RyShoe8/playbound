@@ -1,3 +1,4 @@
+import { partyStore } from "../partyStore.js";
 import { createSteamCoverLoader } from "../steamCoverLoader.mjs";
 import {covers} from "../artCache.mjs";
 import {itemSupportsController} from "../controllerTag.js";
@@ -2439,7 +2440,7 @@ function buildStartPartyButton(game, opts = {}, edition = null) {
   btn.addEventListener("click", async (e) => {
     e.stopPropagation();
     if (Boolean(state._activeParty && state._activeParty.status !== "ended")) {
-      api.navigateTo("friends");
+      api.navigateTo("friends", { partyId: state._activeParty.id });
       return;
     }
 
@@ -2453,6 +2454,7 @@ function buildStartPartyButton(game, opts = {}, edition = null) {
     btn.disabled = true;
     const original = btn.textContent;
     btn.textContent = "Starting…";
+    const action = partyStore.beginAction();
     try {
       const payload = {
         ...(imported ? { name: targetTitle.slice(0,60), importedSlug: /^custom-(steam|epic|gog|flatpak|xbox)-/.test(game.slug) ? game.slug : undefined } : { gameSlug: game.slug }),
@@ -2463,7 +2465,9 @@ function buildStartPartyButton(game, opts = {}, edition = null) {
         payload.editionSlug = edition.slug;
       }
       const res = await window.playbound.createParty?.(payload);
-      if (res?.error || !res?.party) throw new Error(res?.error || "Couldn't create party.");
+      if (res?.error || !res?.party?.id) throw new Error(res?.error || "Couldn't create party.");
+      if (!partyStore.finishAction(action, { party: res.party })) return;
+      void api.navigateTo("friends", { partyId: res.party.id });
       setStatus(`Party created for ${targetTitle}`);
       if (res.needsDiscordLink) {
         window.playbound.linkDiscord?.();
@@ -2472,8 +2476,8 @@ function buildStartPartyButton(game, opts = {}, edition = null) {
       } else if (res.inviteUrl || res.party?.discord?.inviteUrl) {
         window.playbound.openDiscordInvite(res.inviteUrl || res.party.discord.inviteUrl);
       }
-      api.navigateTo("friends");
     } catch (err) {
+      partyStore.finishAction(action, { failed: true });
       setStatus(err?.message || String(err), true);
     } finally {
       btn.disabled = false;

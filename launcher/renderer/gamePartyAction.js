@@ -13,7 +13,7 @@ export function bindGamePartyButton(button, { gameSlug, title, bridge, navigate,
     if (busy) return;
     const current = store.current;
     if (current?.id && current.status !== 'ended') {
-      navigate('friends');
+      navigate('friends', { partyId: current.id });
       return;
     }
     busy = true;
@@ -29,7 +29,7 @@ export function bindGamePartyButton(button, { gameSlug, title, bridge, navigate,
       if (!store.finishAction(action, { party: result.party })) {
         throw new Error('Your account or party changed. Open Friends to view your current party.');
       }
-      navigate('friends');
+      navigate('friends', { partyId: result.party.id });
       report?.(`Party created for ${title || gameSlug}.`);
       // Opening the party never waits on Discord or another network refresh.
       Promise.resolve().then(() => refresh?.()).catch(() => {});

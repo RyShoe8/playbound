@@ -14,6 +14,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { usePartyStore } from "@/stores/partyStore";
+import { useRouter } from "next/navigation";
 import { CreatePartyPanel } from "@/components/friends/CreatePartyPanel";
 import { MultiplayerFriendsSection } from "@/components/MultiplayerFriendsSection";
 import { PlayAvailabilityPanel } from "@/components/friends/PlayAvailabilityPanel";
@@ -59,6 +60,7 @@ export function MultiplayerHome({
   const wantsServers = queryTab === "servers" || Boolean(searchParams.get("game"));
 
   // Create party drawer
+  const partyRouter = useRouter();
   const [createPartyOpen, setCreatePartyOpen] = useState(
     signedIn && searchParams.get("startParty") === "1"
   );
@@ -350,9 +352,9 @@ export function MultiplayerHome({
           </div>
           <CreatePartyPanel
             gameSlug={selectedGameForParty}
-            onCreated={() => {
+            onCreated={(id) => {
               setCreatePartyOpen(false);
-              void loadActivity();
+              partyRouter.push(`/friends?party=${encodeURIComponent(id)}`);
             }}
           />
         </div>

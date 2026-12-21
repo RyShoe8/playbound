@@ -249,6 +249,14 @@ export async function navigateTo(viewName, params = {}) {
   if (freshPage && routeKeyFor(state.currentView, state.currentViewParams) === routeKeyFor(viewName, params)) {
     scrollContentToTop();
   }
+  if (viewName === "friends" && state.currentView === "friends" && params.partyId) {
+    const panel = document.getElementById("friends-party-area");
+    if (panel?.dataset.party === String(params.partyId)) {
+      panel.tabIndex = -1;
+      panel.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: "start" });
+    }
+  }
   return result;
 }
 

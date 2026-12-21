@@ -12,7 +12,7 @@ function harness(createParty) {
   const payloads = [];
   bindGamePartyButton(button, { gameSlug: 'srb2kart', title: 'SRB2Kart',
     bridge: createParty ? { createParty: async (payload) => { payloads.push(payload); return createParty(payload); } } : {},
-    store, navigate: (view) => navigations.push({ view, party: store.current }),
+    store, navigate: (view, params) => navigations.push({ view, params, party: store.current }),
     report: (...status) => statuses.push(status), refresh: () => new Promise(() => {}) });
   return { button, store, navigations, statuses, payloads, click: () => events.click({ stopPropagation() {} }) };
 }
@@ -23,6 +23,7 @@ test('create opens the returned party without waiting for a friends/Discord refr
   await h.click();
   assert.deepEqual(h.payloads, [{ gameSlug: 'srb2kart', visibility: 'friends', maxSize: 8 }]);
   assert.equal(h.navigations[0].view, 'friends');
+  assert.equal(h.navigations[0].params.partyId, 'new-party');
   assert.equal(h.navigations[0].party.id, 'new-party');
   h.store.acceptRead({ myParties: [] }, staleRead);
   assert.equal(h.store.current.id, 'new-party');

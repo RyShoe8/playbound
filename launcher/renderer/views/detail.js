@@ -2041,7 +2041,7 @@ async function renderGameDetailView(slug, opts = {}) {
 
   bindGamePartyButton(document.getElementById("act-create-party"), {
     gameSlug: slug, title: detail.title, bridge: window.playbound,
-    navigate: (view) => api.navigateTo(view), report: setStatus,
+    navigate: (view, params) => api.navigateTo(view, params), report: setStatus,
     refresh: () => api.refreshFriendsData?.(),
   });
 

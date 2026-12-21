@@ -499,7 +499,7 @@ export function PartyView({
               {party.capacity ? (
                 <>
                   <span>·</span>
-                  <span>{party.capacity.poolAvailable} free slots left</span>
+                  <span>Community slots available: {party.capacity.poolAvailable}</span>
                 </>
               ) : null}
             </p>
