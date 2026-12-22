@@ -33,6 +33,9 @@ export const capabilities = z
     basePort: z.union([z.literal(27960), z.literal(27969)]).optional(),
     free: z.number().int().nonnegative().safe(),
     availableMB: z.number().int().nonnegative().optional(),
+    // Sizes of the drive behind `free` and of installed memory. Older agents leave them out.
+    diskTotal: z.number().int().positive().safe().optional(),
+    totalMB: z.number().int().positive().optional(),
     // Owners lock game keys with this before sending them. Only the machine can open them.
     publicKey: z.string().regex(/^[A-Za-z0-9+/]{388,398}={0,2}$/).optional(),
   })

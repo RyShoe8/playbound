@@ -28,6 +28,8 @@ with tempfile.TemporaryDirectory() as folder:
             assert key == seen[0][0]
             assert 'idleCores' not in payload['capabilities']
             assert payload['capabilities']['availableMB'] == 4
+            assert payload['capabilities']['totalMB'] == 16
+            assert payload['capabilities']['diskTotal'] >= payload['capabilities']['free']
             assert payload['capabilities']['publicKey'] == 'A'*392
             assert 'counter-strike-2' not in payload['capabilities']['games']
             if len(seen) > 4:
@@ -44,7 +46,7 @@ with tempfile.TemporaryDirectory() as folder:
         return {'rooms': [{'port': 27960, 'map': 'oa_dm4', 'state': 'online'}], 'free': 2048}
 
     # Absent or partial proc files must not interrupt enrollment or commands.
-    (state/'memory').write_text("MemAvailable: 4096 kB\n")
+    (state/'memory').write_text("MemTotal: 16384 kB\nMemAvailable: 4096 kB\n")
     (state/'stats').write_text("cpu 1 2\n")
     def fixture_path(value):
         return {"/etc/playbound-cloud-id": state/"machine", "/proc/stat": state/"stats",

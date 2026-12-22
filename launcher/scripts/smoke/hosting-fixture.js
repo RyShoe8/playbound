@@ -27,7 +27,7 @@ function createHostingFixture(root) {
       if(route==='/api/hosting/software' && input.body.op==='status')return {state:'available'};
       if(route==='/api/hosting/me')return {softwareSandbox:true,machinePilot:true,subscription:{status:'active',slotCapacity:12,allocatedSlots:0,runningServers:0,regionLabel:'Dallas'},servers:[],games:[{profileKey:'a:base',gameSlug:'openarena',gameTitle:'OpenArena',sizes:[2,3,4,5]}]};
       if(route==='/api/hosting/self-hosted'){
-        if(input.body.op==='list')return {limit:3,machines:[{id:'test',name:'Workshop',pairedAt:'2026-01-01',cloud:'ubuntu',joinAddress:'192.0.2.1',lastSeen:new Date().toISOString(),capabilities:{system:'ubuntu',availableMB:4096,cores:4,idleCores:2.4,free:32212254720,games:['openarena','teeworlds','luanti'],rooms:2,settingsV1:true,rosterV1:true}}]};
+        if(input.body.op==='list')return {limit:3,machines:[{id:'test',name:'Workshop',pairedAt:'2026-01-01',cloud:'ubuntu',joinAddress:'192.0.2.1',lastSeen:new Date().toISOString(),capabilities:{system:'ubuntu',availableMB:4096,cores:4,totalMB:16384,idleCores:2.4,free:32212254720,diskTotal:85899345920,games:['openarena','teeworlds','luanti'],rooms:2,settingsV1:true,rosterV1:true}}]};
         if(input.body.op==='enqueue'){machineGame=input.body.action.game;return {state:'queued'};}
         if(input.body.op==='result' && machineGame==='luanti')return {state:'done',output:{online:false,worldReady:true,backup:true,port:30000,limit:8,map:null,players:null}};
         if(input.body.op==='result')return {state:'done',output:{online:true,players:3,map:'oa_dm3',port:27960,limit:8,rssMB:245,cpuCores:0.13,roster:[{id:'a'.repeat(32),name:'Fixture Player'}]}};

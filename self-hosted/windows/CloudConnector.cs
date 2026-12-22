@@ -13,9 +13,37 @@ sealed class CloudConnector(HttpClient client) {
         public uint length,load;
         public ulong total,available,totalPage,freePage,totalVirtual,freeVirtual,extended;
     }
-    static int Available() {
+    static (int available,int total) MemoryMB() {
         Memory memory=new(){length=(uint)System.Runtime.InteropServices.Marshal.SizeOf<Memory>()};
-        return OperatingSystem.IsWindows()&&GlobalMemoryStatusEx(ref memory)?(int)(memory.available/1048576):0;
+        return OperatingSystem.IsWindows()&&GlobalMemoryStatusEx(ref memory)
+            ?((int)(memory.available/1048576),(int)(memory.total/1048576)):(0,0);
+    }
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    static extern bool GetSystemTimes(out long idle,out long kernel,out long user);
+    (long idle,long total)? lastTimes;
+    // Idle cores averaged since the previous poll. Windows counts idle time inside kernel time.
+    double? IdleCores() {
+        if(!OperatingSystem.IsWindows()||!GetSystemTimes(out var idle,out var kernel,out var user)){lastTimes=null;return null;}
+        var last=lastTimes;
+        lastTimes=(idle,kernel+user);
+        return last is {} l?IdleCores(idle-l.idle,kernel+user-l.total,Environment.ProcessorCount):null;
+    }
+    public static double? IdleCores(long idle,long total,int cores)
+        => total>0?Math.Round(Math.Clamp((double)idle/total,0,1)*cores,2):null;
+
+    // The gateway refuses null values, so leave out anything this machine can't measure.
+    Dictionary<string,object> Capabilities(string home,bool forge) {
+        var memory=MemoryMB();
+        var drive=new DriveInfo(Path.GetPathRoot(home)!);
+        var info=new Dictionary<string,object> {
+            ["system"]="windows",["cores"]=Environment.ProcessorCount,["availableMB"]=memory.available,["settingsV1"]=true,
+            ["games"]=new[]{"openarena","teeworlds","teeworlds:ddnet"}.Where(g=>g=="openarena" || File.Exists(Path.Combine(AppContext.BaseDirectory,"game",g=="teeworlds"?"teeworlds_srv.exe":@"ddnet\DDNet-Server.exe"))).Concat(Strategy.All.Where(p=>p.Available(AppContext.BaseDirectory,home)).Select(p=>p.slug)).ToArray(),
+            ["rooms"]=1,["free"]=drive.AvailableFreeSpace,["diskTotal"]=drive.TotalSize,
+            ["basePort"]=forge?27969:27960
+        };
+        if(memory.total>0)info["totalMB"]=memory.total;
+        if(IdleCores() is {} idle)info["idleCores"]=idle;
+        return info;
     }
     const string Url = "https://playbound.club/api/hosting/self-hosted/agent";
     static readonly HttpClient outbound = new(new HttpClientHandler { AllowAutoRedirect=false }) {
@@ -147,10 +175,7 @@ sealed class CloudConnector(HttpClient client) {
                     File.WriteAllText(pairedPath,id.ToString());
                     paired=true;
                 }
-                var job=(await Send(credential,new {op="poll",id,capabilities=new {
-                    system="windows",cores=Environment.ProcessorCount,availableMB=Available(),settingsV1=true,games=new[]{"openarena","teeworlds","teeworlds:ddnet"}.Where(g=>g=="openarena" || File.Exists(Path.Combine(AppContext.BaseDirectory,"game",g=="teeworlds"?"teeworlds_srv.exe":@"ddnet\DDNet-Server.exe"))).Concat(Strategy.All.Where(p=>p.Available(AppContext.BaseDirectory,home)).Select(p=>p.slug)).ToArray(),rooms=1,free=new DriveInfo(Path.GetPathRoot(home)!).AvailableFreeSpace,
-                    basePort=local.HasValue?27969:27960
-                }},token)).GetProperty("job");
+                var job=(await Send(credential,new {op="poll",id,capabilities=Capabilities(home,local.HasValue)},token)).GetProperty("job");
                 delay=Math.Min(12,delay+1);
                 if(job.ValueKind==JsonValueKind.Object) {
                     var key=job.GetProperty("key").GetGuid();
