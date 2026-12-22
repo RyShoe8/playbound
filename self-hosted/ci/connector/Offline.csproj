@@ -8,7 +8,7 @@
   <ItemGroup>
     <Compile Include="../../windows/CloudConnector.cs" Link="CloudConnector.cs"/>
     <!-- Exercise the same capability detection and room types as the service. -->
-    <Compile Include="../../windows/Strategy.cs;../../windows/CandidateRooms.cs;../../windows/RebornRoom.cs;../../windows/JavaRooms.cs;../../windows/BuilderRooms.cs;../../windows/RimWorldRoom.cs;../../windows/MatchRooms.cs;../../windows/Spades.cs;../../windows/ServerArchives.cs;../../windows/ZeroAd.cs;../../windows/ServerTerminal.cs;../../windows/RoomJob.cs;../../windows/Station.cs" />
+    <Compile Include="../../windows/Strategy.cs;../../windows/CandidateRooms.cs;../../windows/RebornRoom.cs;../../windows/JavaRooms.cs;../../windows/BuilderRooms.cs;../../windows/RimWorldRoom.cs;../../windows/MatchRooms.cs;../../windows/Spades.cs;../../windows/ServerArchives.cs;../../windows/ZeroAd.cs;../../windows/ServerTerminal.cs;../../windows/RoomJob.cs;../../windows/Station.cs;../../windows/FactorySetup.cs;../../windows/OwnerPackages.cs;../../windows/AdditionalRooms.cs;../../windows/WorldServers.cs;../../windows/ClassicServers.cs" />
     <EmbeddedResource Include="../../../launcher/services/selfHosted/windowsStrategy.json" LogicalName="windowsStrategy.json" />
     <EmbeddedResource Include="../../../launcher/services/selfHosted/windowsJava.json" LogicalName="windowsJava.json" />
     <EmbeddedResource Include="../../../launcher/services/selfHosted/windowsNative.json" LogicalName="windowsNative.json" />

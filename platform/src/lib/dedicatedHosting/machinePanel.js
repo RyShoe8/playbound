@@ -7,6 +7,65 @@ export async function lockKey(publicKey, value) {
   const locked = await crypto.subtle.encrypt(algorithm, key, new TextEncoder().encode(value));
   return globalThis.btoa(String.fromCharCode(...new Uint8Array(locked)));
 }
+const size = (gb) => gb.toFixed(gb < 100 ? 1 : 0);
+/** What a machine last reported, as rows for the panel. `used` is 0 to 1, or null when it can't be worked out. */
+export function machineUsage(caps) {
+  const row = (label, free, total) => {
+    if (free == null) return null;
+    if (!total) return { label, used: null, text: size(free) + " GB free" };
+    const taken = Math.max(0, total - free);
+    return {
+      label,
+      used: Math.min(1, taken / total),
+      text: size(taken) + " of " + size(total) + " GB used",
+    };
+  };
+  const cores = caps.cores;
+  const count = cores + (cores === 1 ? " core" : " cores");
+  const busy = cores && caps.idleCores != null
+    ? Math.min(1, Math.max(0, 1 - caps.idleCores / cores)) : null;
+  return [
+    row("Disk", caps.free / 1073741824, caps.diskTotal / 1073741824),
+    row("Memory", caps.availableMB == null ? null : caps.availableMB / 1024, caps.totalMB / 1024),
+    cores
+      ? { label: "CPU", used: busy, text: busy == null ? count : Math.round(busy * 100) + "% of " + count + " in use" }
+      : null,
+  ].filter(Boolean);
+}
+function showUsage(box, machine) {
+  const caps = machine.capabilities;
+  const add = (parent, type, name, copy = "") => {
+    const node = document.createElement(type);
+    node.className = name;
+    node.textContent = copy;
+    parent.append(node);
+    return node;
+  };
+  box.replaceChildren();
+  if (!caps) return;
+  const list = add(box, "ul", "pbp-usage");
+  for (const { label, used, text } of machineUsage(caps)) {
+    const item = add(list, "li", used >= 0.9 ? "pbp-usage-high" : "");
+    add(item, "strong", "", label);
+    add(item, "span", "", text);
+    if (used == null) continue;
+    const bar = add(item, "span", "pbp-usage-bar");
+    bar.setAttribute("aria-hidden", "true");
+    add(bar, "span", "").style.width = Math.round(used * 100) + "%";
+  }
+  const notes = [];
+  // Agents check in every few seconds, so a long gap means these are old numbers.
+  if (machine.lastSeen && Date.now() - new Date(machine.lastSeen).getTime() > 90000)
+    notes.push("This machine isn’t reporting right now. These are its last figures.");
+  if (!machine.cloud && (!caps.diskTotal || !caps.totalMB))
+    notes.push("Update Forge on this machine to see how much of its total is in use.");
+  if (notes.length) add(box, "p", "", notes.join(" "));
+}
+const contact = (machine) =>
+  (machine.capabilities ? "" : "OpenArena · ") +
+  (machine.lastSeen
+    ? "Last contact " + new Date(machine.lastSeen).toLocaleString()
+    : "Waiting for the first connection");
 // Authenticated owner actions only. The gateway validates each action and map.
 /** @param {null|((id:string)=>Promise<boolean>)} [disconnect]
  * @param {null|((body:object)=>Promise<void>)} [party] */
@@ -192,6 +251,7 @@ export function mountMachines(
     };
   } else if (connect && !account.machines.length)
     tag(host, "p", "New machine connections are currently closed.");
+  const live = new Map();
   for (const machine of account.machines) {
     const panel = tag(host, "article", "");
     tag(
@@ -210,14 +270,14 @@ export function mountMachines(
       );
       continue;
     }
-    tag(
-      panel,
-      "p",
-      (machine.capabilities ? "" : "OpenArena · ") +
-        (machine.lastSeen
-          ? "Last contact " + new Date(machine.lastSeen).toLocaleString()
-          : "Waiting for the first connection"),
-    );
+    const seen = tag(panel, "p", contact(machine));
+    const resources = tag(panel, "section", "");
+    resources.setAttribute("aria-label", "Resources on " + machine.name);
+    showUsage(resources, machine);
+    live.set(machine.id, (current) => {
+      seen.textContent = contact(current);
+      showUsage(resources, current);
+    });
     const phase = machine.capabilities?.gameInstall;
     if (phase) {
       const count = machine.capabilities.games.length;
@@ -379,19 +439,6 @@ export function mountMachines(
       room._syncCustomSelect?.();
     }
     const network = tag(panel, "small", "");
-    if (caps)
-      tag(
-        panel,
-        "p",
-        (caps.free / 1073741824).toFixed(1) +
-          " GB disk free" +
-          (caps.availableMB == null
-            ? ""
-            : " · " +
-              (caps.availableMB / 1024).toFixed(1) +
-              " GB available memory") +
-          " at last contact",
-      );
     const larger = caps?.system === "ubuntu"
       ? Object.keys(hostGames).filter((key) => hostGames[key].steam && !games.includes(key))
       : [];
@@ -894,4 +941,20 @@ export function mountMachines(
           "?",
       );
   }
+  // Keep the usage figures current while this list is on screen. Drawing the list again replaces it.
+  const first = host.querySelector("article");
+  if (!live.size) return;
+  const refresh = async () => {
+    if (!first.isConnected) return;
+    if (!document.hidden) {
+      try {
+        const current = await request({ op: "list" });
+        for (const machine of current.machines) live.get(machine.id)?.(machine);
+      } catch {
+        // The figures stay as they are. The next try can succeed.
+      }
+    }
+    setTimeout(refresh, 15000);
+  };
+  setTimeout(refresh, 15000);
 }

@@ -203,6 +203,8 @@ try {
             throw new Exception("Invalid match operation accepted");
         } catch(InvalidDataException) {}
     }
+    if(CloudConnector.IdleCores(250,1000,8)!=2 || CloudConnector.IdleCores(1200,1000,8)!=8 || CloudConnector.IdleCores(0,0,8)!=null)
+        throw new Exception("Wrong idle core count");
     using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
     var fake=new Gateway(id);
     using var client=new HttpClient(fake);
@@ -240,6 +242,9 @@ sealed class Gateway(Guid id) : HttpMessageHandler {
             var games=capabilities.GetProperty("games").EnumerateArray().Select(g=>g.GetString());
             if(!games.SequenceEqual(new[]{"openarena"}) || capabilities.GetProperty("basePort").GetInt32()!=27960)
                 throw new Exception("Unexpected games or port on an empty cloud host");
+            if(capabilities.GetProperty("diskTotal").GetInt64()<capabilities.GetProperty("free").GetInt64()
+                || capabilities.EnumerateObject().Any(p=>p.Value.ValueKind==JsonValueKind.Null))
+                throw new Exception("Invalid machine resources");
             if(Acks==2)return new(HttpStatusCode.Forbidden);
             return Ok(new{job=new{key=job,lease=new string('a',64),payload=new{action="restart",map="oa_dm3"}}});
         }
