@@ -28,6 +28,11 @@ test("campaign shows the chosen template, persists the host story and preserves 
   try{
     const page=await app.firstWindow();
     await expect(page.locator("#site-account-name")).toHaveText("Smoke User");
+    // The CI desktop can open below the toolbar breakpoint. Check both layouts
+    // at known widths so the result is independent of the runner's display.
+    await page.setViewportSize({width:980,height:760});
+    await expect(page.locator(".site-preferences .sidebar-compat-options")).toHaveCount(2);
+    await page.setViewportSize({width:1360,height:840});
     await page.locator('#sidebar [data-view="events"]').first().click();
     await expect(page.locator("#view-games")).toHaveCSS("content-visibility","hidden");
     const card=page.locator(".site-event-row").filter({hasText:"Northline"});
