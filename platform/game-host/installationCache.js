@@ -180,7 +180,7 @@ export function releasableInstallations(games, {
     const dir = path.join(games, folder);
     if (!Object.hasOwn(INSTALLATION_TARGETS, key) || !fs.existsSync(dir) || fs.existsSync(path.join(dir, ".pb-rogly-depot.json"))) continue;
     const assets = read(receipts, name)?.files?.filter(row => dataFile.test(row.path));
-    const stat = assets?.length && fs.lstatSync(path.join(dir, assets[0].path), { throwIfNoEntry: false });
+    const stat = assets?.length ? fs.lstatSync(path.join(dir, assets[0].path), { throwIfNoEntry: false }) : null;
     if (stat?.isFile()) items.push({ key, changedAt: stat.ctimeMs, request: { action: "evict-depot-assets", key, rollbackId: backup?.[2] } });
   }
   for (const name of records(layouts)) {
