@@ -79,8 +79,10 @@ function parseLoginUsers(text) {
   } catch { return null; }
 }
 
+// BigInt because NTFS file IDs are 64-bit. As ordinary numbers they are rounded,
+// so a file and its replacement can appear to have the same identity.
 function stat(filename) {
-  try { return fs.lstatSync(filename); }
+  try { return fs.lstatSync(filename, { bigint: true }); }
   catch (error) { if (error.code === "ENOENT") return null; throw new Error("Steam save identity is unreadable"); }
 }
 
@@ -108,14 +110,14 @@ function readCurrentAccount(steamRoot) {
   let fd;
   const same = (a, b) => b?.isFile() && !b.isSymbolicLink() &&
     a.dev === b.dev && a.ino === b.ino && a.size === b.size &&
-    a.mtimeMs === b.mtimeMs && a.ctimeMs === b.ctimeMs;
+    a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
   try {
     fd = fs.openSync(filename, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
-    const opened = fs.fstatSync(fd);
+    const opened = fs.fstatSync(fd, { bigint: true });
     if (!same(info, opened) || !same(opened, stat(filename)) || !directoryChain(path.dirname(filename))) return null;
     const buffer = Buffer.alloc(MAX_VDF_BYTES + 1);
     const count = fs.readSync(fd, buffer, 0, buffer.length, 0);
-    if (count > MAX_VDF_BYTES || count !== opened.size || !same(opened, fs.fstatSync(fd)) ||
+    if (count > MAX_VDF_BYTES || BigInt(count) !== opened.size || !same(opened, fs.fstatSync(fd, { bigint: true })) ||
       !same(opened, stat(filename)) || !directoryChain(path.dirname(filename))) return null;
     return parseLoginUsers(buffer.subarray(0, count).toString("utf8"));
   } catch { throw new Error("Steam save identity is unreadable"); }
