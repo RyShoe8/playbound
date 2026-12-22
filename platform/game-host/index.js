@@ -1358,6 +1358,21 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     if (communityServerId && gameSlug === "aneurism-iv") persistManagedRooms();
 
     const readyTimeoutMs = startupReadyTimeout(recipe, identityProfile);
+    // Reborn's registry probes the public UDP port during registration.
+    // Use the ordinary supervised lease only after binding. stopRoom revokes
+    // it on failed registration, cancellation or exit. LAN tests stay isolated.
+    const earlyNetwork = !testSpawn && recipe.networkBeforeRegistration === true;
+    if (earlyNetwork) {
+      if (!await waitForServerPort(port, recipe.protocol, child, readyTimeoutMs)) {
+        stopRoom(room);
+        return {error: gameSlug + " failed to bind before registration"};
+      }
+      try { await roomNetwork.open(room); }
+      catch {
+        stopRoom(room);
+        return {error:"Network access could not be activated before registration."};
+      }
+    }
     const portReady = gameSlug === "aneurism-iv"
       ? await waitForAniv(room, child)
       : recipe.waitReady
@@ -1403,7 +1418,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       }
     }
 
-    if (!testSpawn) {
+    if (!testSpawn && !earlyNetwork) {
       try { await roomNetwork.open(room); }
       catch (error) {
         stopRoom(room);
