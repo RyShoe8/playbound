@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { validateAneurismUpdate } from "./aneurismUpdateCompatibility.js";
 import { INSTALLATION_TARGETS, verifyInstallation, prepareInstallationLinks, restoreInstallationLinks } from "./installationTargets.js";
-import { restoreSteamAssets } from "./steamMasterCache.js";
+import { restoreSteamAssets, archivedAssets, writeArchivedCopy, reclaimArchivedFiles } from "./steamMasterCache.js";
 import { restoreMaster, restoreMasterFile } from "./coldMasterCache.js";
 import { createInstallationStore, scanInstallation } from "./installationJobs.js";
 import { baselineBarotraumaHomes } from "./barotraumaRuntime.js";
@@ -124,7 +124,7 @@ export function runCommand(command, args, { root, timeout = 90 * 60_000, maxOutp
 }
 
 // Injection is only for isolated tests, never an HTTP input or downloaded script.
-export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run = runCommand, scan = scanInstallation, disk = diskAvailable, hostHome = process.env.HOME, stageRelease = stageMindustryRelease, stageArchive = stageOpenRARelease, stageOpenHV = stageOpenHVRelease, stageCombinedArms = stageCombinedArmsRelease, stageOpenE2140 = stageOpenE2140Release, stageHypersomnia = stageHypersomniaRelease, stageAssaultCube = stageAssaultCubeRelease, stageFactorio = stageFactorioRelease, stageTerraria = stageTerrariaRelease, stageXonotic = stageXonoticRelease } = {}) {
+export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run = runCommand, scan = scanInstallation, disk = diskAvailable, hostHome = process.env.HOME, stageRelease = stageMindustryRelease, stageArchive = stageOpenRARelease, stageOpenHV = stageOpenHVRelease, stageCombinedArms = stageCombinedArmsRelease, stageOpenE2140 = stageOpenE2140Release, stageHypersomnia = stageHypersomniaRelease, stageAssaultCube = stageAssaultCubeRelease, stageFactorio = stageFactorioRelease, stageTerraria = stageTerrariaRelease, stageXonotic = stageXonoticRelease, receiptDir } = {}) {
   const store = createInstallationStore(stateDir);
   let job = store.read(id);
   const target = INSTALLATION_TARGETS[job.key];
@@ -138,13 +138,15 @@ export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run =
   const stagedPath = target.component ? path.join(stage, target.component) : stage;
   const backupPath = target.component ? path.join(backup, target.component) : backup;
   let activated = false;
+  // Only for archivedRollback games: "copying", then "moved", then "recovered".
+  let recovery = null;
   const phase = (status, message, extra = {}) => {
     job = { ...job, ...extra, status, message };
     store.write(job);
   };
   try {
     if (["open-fortress","goldeneye-source"].includes(job.key)) phase("validating", "Verifying the current SDK/mod pair in the background; the installed files remain untouched");
-    await restoreMaster(gamesRoot,job.key);
+    if (!(previous && target.archivedRollback)) await restoreMaster(gamesRoot,job.key);
     if (previous) await restoreSteamAssets(previous,restoreMasterFile);
     const original = fullyVerify(current, job.key);
     if (job.key === "unvanquished") validateUnvanquishedOverrides(hostHome);
@@ -160,8 +162,10 @@ export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run =
       phase("staging", target.strategy === "coordinated-open-fortress" ? "Preparing isolated SDK/mod staging; current files remain untouched" : "Copying installation; current files remain untouched");
       const size = Number((await run("/usr/bin/du", ["-sb", "--", activePath], { root: gamesRoot, timeout: 60_000 })).split(/\s/)[0]);
       let available = disk(gamesRoot);
+      const archived = target.archivedRollback ? await archivedAssets(gamesRoot, job.key, receiptDir) : null;
       const required = reusable ? 512 * 1024 ** 2 : target.strategy === "coordinated-open-fortress"
-        ? size + (fs.existsSync(openFortressArchivePath(gamesRoot)) ? GIB : 4 * GIB) : size * 1.25;
+        ? size + (fs.existsSync(openFortressArchivePath(gamesRoot)) ? GIB : 4 * GIB)
+        : (size - (archived ? archived.files.reduce((sum, row) => sum + row.bytes, 0) : 0)) * 1.25;
       if (fs.existsSync(stage) || fs.existsSync(backup)) throw new Error("Update directory already exists; operator inspection required");
       // The verified active install remains intact until promotion. If space is
       // tight, an older rollback of this same game can be retired before staging;
@@ -185,10 +189,20 @@ export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run =
       if (!Number.isFinite(size) || size <= 0 || available.free < required + available.reserve) {
         throw new Error("Not enough free disk for a staged update and rollback copy");
       }
+      if (archived) {
+        phase("staging", "Saving a recovery copy that keeps its large files in the archive");
+        recovery = "copying";
+        await writeArchivedCopy(current, backup, archived);
+        prepareInstallationLinks(backup, current);
+        if (await scan(job.key, gamesRoot)) throw new Error("An affected process appeared; no files were changed");
+        // From here the installation itself is the staging directory.
+        fs.renameSync(current, stage);
+        recovery = "moved";
+      }
       if (target.component) fs.mkdirSync(stage, { mode: 0o700 });
       // Reviewed native files are root-owned. The unprivileged worker copies
       // their bytes, then the fixed promotion helper restores trusted ownership.
-      if (target.strategy !== "coordinated-open-fortress" && job.key !== "goldeneye-source") await run("/usr/bin/cp", ["-a", ...(["reviewed-distro-native", "reviewed-native-zip"].includes(target.strategy) ? ["--no-preserve=ownership"] : []), "--reflink=auto", "--sparse=always", "--", activePath, stagedPath], { root: gamesRoot });
+      if (!archived && target.strategy !== "coordinated-open-fortress" && job.key !== "goldeneye-source") await run("/usr/bin/cp", ["-a", ...(["reviewed-distro-native", "reviewed-native-zip"].includes(target.strategy) ? ["--no-preserve=ownership"] : []), "--reflink=auto", "--sparse=always", "--", activePath, stagedPath], { root: gamesRoot });
       const detachedLinks = prepareInstallationLinks(stage, current, true);
       if (target.strategy === "coordinated-open-fortress") {
         if (reusable) {
@@ -339,13 +353,13 @@ export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run =
     }
     if (job.key === "openra") validateOpenRABaseline(prepared);
     if (await scan(job.key, gamesRoot)) throw new Error("An affected process appeared; activation was refused");
-    if (fs.existsSync(backup)) throw new Error("Rollback destination already exists");
+    if (!recovery && fs.existsSync(backup)) throw new Error("Rollback destination already exists");
     phase("activating", "Activating verified installation", { afterBuild: verified.buildId });
     if (target.component) fs.mkdirSync(backup, { mode: 0o700 });
     const preparedPath = target.component ? path.join(prepared, target.component) : prepared;
-    fs.renameSync(activePath, backupPath);
+    if (!recovery) fs.renameSync(activePath, backupPath);
     try { fs.renameSync(preparedPath, activePath); }
-    catch (error) { fs.renameSync(backupPath, activePath); throw error; }
+    catch (error) { if (!recovery) fs.renameSync(backupPath, activePath); throw error; }
     activated = true;
     if (job.key === "open-fortress") {
       // Rename preserves the already-verified runtime identity. Keep inventory
@@ -372,14 +386,28 @@ export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run =
       : "Installation ready. Servers may be started normally; no game was stopped by this update.");
     if (job.action === "update") pruneOlderRollbacks(store, gamesRoot, job.key, job.id);
   } catch (error) {
+    if (recovery === "moved" && !activated) {
+      // Put the recovery copy back. Large files the download did not touch are
+      // moved rather than fetched; any others return on the next start.
+      try {
+        await reclaimArchivedFiles(stage, backup);
+        fs.renameSync(backup, current);
+        fullyVerify(current, job.key);
+        recovery = "recovered";
+        fs.rmSync(stage, { recursive: true, force: true });
+      } catch (failure) { console.error(`[installation-update] ${job.key} ${job.id} recovery failed:`, failure); }
+    } else if (recovery === "copying") {
+      // Nothing was moved, so an unfinished recovery copy is only wasted space.
+      fs.rmSync(backup, { recursive: true, force: true });
+    }
     // Once activation began, uncertainty must keep starts blocked for inspection.
-    const uncertain = activated || (job.status === "activating" && !fs.existsSync(activePath));
+    const uncertain = activated || recovery === "moved" || (job.status === "activating" && !fs.existsSync(activePath));
     // The job message reaches telemetry, so it never carries raw paths. Keep
     // the full error in the agent journal for diagnosis.
     console.error(`[installation-update] ${job.key} ${job.action} ${job.id} failed:`, error);
     phase(uncertain ? "interrupted" : "failed", uncertain
       ? "Activation needs operator inspection. New starts remain blocked; the rollback copy is retained."
-      : error instanceof Error && /^(ANEURISM|HX|Open Fortress|Paired runtime|Reviewed component|Not enough|An affected|SS14|Unvanquished|OpenMoHAA|ET Legacy|FlightGear|RimWorld|Xonotic|Native package|Legacy|SteamCMD|Mindustry|OpenRA|OpenHV|OpenE2140|Hypersomnia|AssaultCube|Factorio|Terraria|Update command|Update stopped|Cannot verify|Barotrauma|Unexpected Barotrauma|Invalid Barotrauma|Steam installation|Steam metadata|Required server executable|Installation must|Invalid installation|Rollback)/.test(error.message)
+      : error instanceof Error && /^(Archived recovery|ANEURISM|HX|Open Fortress|Paired runtime|Reviewed component|Not enough|An affected|SS14|Unvanquished|OpenMoHAA|ET Legacy|FlightGear|RimWorld|Xonotic|Native package|Legacy|SteamCMD|Mindustry|OpenRA|OpenHV|OpenE2140|Hypersomnia|AssaultCube|Factorio|Terraria|Update command|Update stopped|Cannot verify|Barotrauma|Unexpected Barotrauma|Invalid Barotrauma|Steam installation|Steam metadata|Required server executable|Installation must|Invalid installation|Rollback)/.test(error.message)
         ? error.message : `Update failed before activation${failureCode(error)}; the previous installation was preserved`);
     // Retain partial staging files for diagnosis. Never recurse into customer save links.
   }

@@ -75,6 +75,13 @@ npm run seed:missing-mods -- --games <slug> --dry-run
 Do not put it back in `build`. The `VERCEL_ENV` guard inside each script stays
 as a second line of defence if someone does.
 
+## New editions go in through the admin panel
+
+Create editions at `/admin/games/<slug>/editions/new` so they are database
+rows. Do not add rows to `src/lib/data/editions.ts`. Seed rows that have no
+database copy are moved with **Save seed editions to database** on
+`/admin/games/editions`, which only inserts missing rows.
+
 ## The Game integrator writes draft and testing games
 
 The signed `/api/integrations/nucleas/games` endpoint lets the Nucleas Game

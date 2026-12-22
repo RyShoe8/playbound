@@ -39,3 +39,9 @@ For Valheim, restore as the game-host account into a new directory using the app
 As root, run `pb-publish-steam-room valheim /absolute/restored-valheim /absolute/new-profile.json`. The publisher requires a matching reviewed pin, rehashes the copied tree and refuses existing destinations. Keep existing rooms on their current installation during upgrades. Deploy the matching runtime, agent, network policy and website together before enrolling the node. The private recipe requires a ten-slot allocation, a sealed world password and the pinned read-only installation. The staging override is for isolated staging nodes only.
 
 No other world package is approved for this publisher yet. Review executable dependencies and private writable directories per engine before adding a pin.
+
+## Games too large for a second copy
+
+A target with `archivedRollback` in `installationTargets.js` (Counter-Strike 2) is updated in place. The worker first saves a recovery copy that holds every file except the large ones already in the archive, plus the usual depot marker naming them. SteamCMD then updates the original directory under its staging name. If anything fails before activation, the recovery copy goes back into place, and unchanged large files are moved rather than downloaded.
+
+The update needs a receipt for the installed build, so it can only follow a completed daily archive refresh. To roll back, the agent releases the current build's large files and then fetches the earlier ones.

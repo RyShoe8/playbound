@@ -39,7 +39,7 @@ import {
   acceptedSettingsFor,
   recipes,
 } from "./recipes.js";
-import { installationDependencies } from "./installationTargets.js";
+import { INSTALLATION_TARGETS, installationDependencies } from "./installationTargets.js";
 import { restoreMaster } from "./coldMasterCache.js";
 import { canEnsure, ensureGame, ensureMissingGames, listEnsureableSlugs } from "./ensureGame.js";
 import { ET_SLUG, verifyEtLegacyReady } from "./etLegacyInstall.js";
@@ -1668,7 +1668,7 @@ const server = http.createServer(async (req, res) => {
         }
         else if (body.action === "evict-cached-master") await installationUpdates.evict(body.key);
         else {
-          if (["update","rollback"].includes(body.action)) await restoreMaster(GAMES_ROOT,body.key);
+          if (body.action === "update" || (body.action === "rollback" && !INSTALLATION_TARGETS[body.key]?.archivedRollback)) await restoreMaster(GAMES_ROOT,body.key);
           installationUpdates.queue(body.key, body.action, body.actor);
         }
         json(res, 202, { ...installationUpdates.snapshot(), daily: dailyInstallationUpdates.snapshot() });

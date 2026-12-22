@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { communityRuntimeReservation, DEFAULT_COMMUNITY_SERVER_ENVELOPE, getEffectiveEnvelope, isAutomaticHostingCandidate } from "./reconcile";
+import { communityRuntimeReservation, DEFAULT_COMMUNITY_SERVER_ENVELOPE, getEffectiveEnvelope, isAutomaticHostingCandidate, startRetryDelayMs } from "./reconcile";
 
 const MB = 1024 * 1024;
 
@@ -39,5 +39,11 @@ describe("getEffectiveEnvelope", () => {
     expect(getEffectiveEnvelope(null, "mindustry")).toEqual(DEFAULT_COMMUNITY_SERVER_ENVELOPE);
     expect(getEffectiveEnvelope({ cpuCores: 0, ramBytes: 0 }, "mindustry")).toEqual(DEFAULT_COMMUNITY_SERVER_ENVELOPE);
     expect(getEffectiveEnvelope({ cpuCores: 0.25, ramBytes: 512 * MB }, "mindustry")).toEqual(DEFAULT_COMMUNITY_SERVER_ENVELOPE);
+  });
+});
+
+describe("failed rotation starts", () => {
+  it("doubles the wait after each failure, from 30 minutes up to 8 hours", () => {
+    expect([1, 2, 3, 4, 5, 6, 40].map((n) => startRetryDelayMs(n) / 60_000)).toEqual([30, 60, 120, 240, 480, 480, 480]);
   });
 });

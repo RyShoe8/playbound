@@ -175,6 +175,20 @@ export function communityRuntimeReservation(
 
 const LEASE_MS = 2 * 60_000;
 
+/**
+ * Wait before rotation retries a game whose last start failed: 30 minutes,
+ * doubling to 8 hours. Without it, one broken game was started and stopped on
+ * every pass, taking capacity from games that work.
+ */
+export function startRetryDelayMs(failures: number) {
+  return Math.min(8 * 60, 30 * 2 ** (Math.max(1, failures) - 1)) * 60_000;
+}
+
+function noteFailedStart(server: { startFailures?: number | null; retryStartAt?: Date | null }, now: Date) {
+  server.startFailures = (server.startFailures || 0) + 1;
+  server.retryStartAt = new Date(now.getTime() + startRetryDelayMs(server.startFailures));
+}
+
 export function isAutomaticHostingCandidate(profile: { key: string; gameSlug: string; recipeSlug?: string; enabled: boolean; queryVerified?: boolean; queryKind?: string }) {
   if (!profile.enabled) return false;
   // One base-game identity shares the operator's Steam token. The normal real
@@ -406,6 +420,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
           server.health = "unknown";
           server.playerCount = null;
           server.decisionReason = job?.error || (job?.status === "failed" ? "Failed to start" : "Stopped");
+          if (job?.status === "failed" && !installationPaused(job.error)) noteFailedStart(server, now);
           await server.save();
           if (job?.status === "failed" || (prevRuntime === "running" && job?.status !== "stopped")) {
             await recordHostingAction("community_server_failed", server, job?.error || "Managed runtime missing from game-host agent; exit cause unknown");
@@ -464,6 +479,10 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       server.decisionReason = botIssue || (room.status === "pending" ? "STARTING_PENDING" : players === null ? "PLAYER_QUERY_UNKNOWN" : "RUNNING");
       server.recoveryAttempts = 0;
       server.nextRecoveryAt = null;
+      if (room.status !== "pending") {
+        server.startFailures = 0;
+        server.retryStartAt = null;
+      }
       await server.save();
       if (profile && (server.gameSlug !== "aneurism-iv" || players !== null) && room.resources?.available && room.resources.cpuCores != null && room.resources.rssBytes) {
         await recordResourceSample({
@@ -536,7 +555,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
     // rotation: in that case retain the existing empty/unprotected safeguard.
     let totalRunningCpu = runningManaged.reduce((sum, e) => sum + e.cpuCores, 0);
     let totalRunningRam = runningManaged.reduce((sum, e) => sum + e.ramBytes, 0);
-    const previous = await CommunityServer.find({ regionKey: config.node.regionKey, ownerType: { $ne: "user" } }).select({ profileKey: 1, cooldownUntil: 1, manualPause: 1, onlineSince: 1 }).lean();
+    const previous = await CommunityServer.find({ regionKey: config.node.regionKey, ownerType: { $ne: "user" } }).select({ profileKey: 1, cooldownUntil: 1, manualPause: 1, onlineSince: 1, retryStartAt: 1 }).lean();
 
     const canRetire = (server: typeof active[number]) => {
       const profile = profileByKey.get(server.profileKey);
@@ -723,10 +742,12 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
      * (cooldown 48h), because the only candidates not cooling were too big.
      */
     const coolingDown = (key: string) => previous.some((s) => s.profileKey === key && s.cooldownUntil && new Date(s.cooldownUntil) > now);
+    const startBackoff = (key: string) => previous.some((s) => s.profileKey === key && s.retryStartAt && new Date(s.retryStartAt) > now);
     const candidateServers = rotationCandidates
       .filter((p) =>
         !active.some((s) => s.profileKey === p.key && (s.desiredState === "running" || alreadyRunning.has(String(s._id)))) &&
         !runningGameSlugs.has(p.gameSlug) &&
+        !startBackoff(p.key) &&
         !previous.some((s) => s.profileKey === p.key && s.manualPause)
       )
       .sort((a, b) => Number(coolingDown(a.key)) - Number(coolingDown(b.key)));
@@ -780,6 +801,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         server.desiredState = "stopped";
         server.runtimeState = "stopped";
         server.decisionReason = started.error;
+        if (!installationPaused(started.error) && !started.error?.includes("capacity")) noteFailedStart(server, now);
         await server.save();
         await recordHostingAction("community_server_failed", server, started.error);
         if (started.error?.includes("capacity")) {
@@ -873,6 +895,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
     // server when another verified candidate is waiting for its capacity.
     const waiting = rotationCandidates.find((p) =>
       !active.some((s) => s.profileKey === p.key) &&
+      !startBackoff(p.key) &&
       !previous.some((s) => s.profileKey === p.key && s.manualPause) &&
       !previous.some((s) => s.profileKey === p.key && s.cooldownUntil && new Date(s.cooldownUntil) > now)
     );

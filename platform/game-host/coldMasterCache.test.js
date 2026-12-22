@@ -54,6 +54,32 @@ test("a restore writes streamed chunks in order before publishing the file", asy
   assert.deepEqual(fs.readFileSync(file), bytes);
 });
 
+test("a dropped archive connection is retried with a new link, then reported by name", async t => {
+  const { folder, file, bytes, record, fetcher } = fixture(t);
+  const good = fetcher();
+  let signed = 0, drops = 1;
+  const flaky = async (url, opts) => {
+    if (opts.method === "POST") { signed++; return good(url, opts); }
+    if (drops-- <= 0) return good(url, opts);
+    let sent = false;
+    return new Response(new ReadableStream({ pull(controller) {
+      if (sent) controller.error(new TypeError("terminated"));
+      else { sent = true; controller.enqueue(bytes.subarray(0, 3)); }
+    } }));
+  };
+  const waits = [];
+  const wait = async ms => { waits.push(ms); };
+  await restoreMasterFile(file, record, "test", flaky, wait);
+  assert.deepEqual(fs.readFileSync(file), bytes);
+  assert.equal(signed, 2);
+  fs.unlinkSync(file);
+  drops = Infinity; signed = 0;
+  await assert.rejects(restoreMasterFile(file, record, "test", flaky, wait), /download was interrupted/);
+  assert.equal(signed, 3);
+  assert.deepEqual(waits, [2000, 2000, 4000]);
+  assert.deepEqual(fs.readdirSync(folder), []);
+});
+
 import { statRevision, verifiedRevision, saveRevision } from "./coldMasterCache.js";
 test("verified cold storage preserves the exact tested build through a restore", t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),"pb-revision-"));

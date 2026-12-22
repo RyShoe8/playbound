@@ -1032,7 +1032,10 @@ async function occupiedSeedKeys(): Promise<Set<string>> {
   }
   await dbConnect();
   const docs = await EditionModel.find({}).select("gameSlug slug").lean();
-  return new Set(docs.map((d) => `${str((d as LeanEdition).gameSlug)}:${str((d as LeanEdition).slug)}`));
+  return new Set(docs.map((d) => {
+    const { gameSlug, slug } = d as LeanEdition;
+    return `${str(gameSlug)}:${currentEditionSlug(str(gameSlug), str(slug))}`;
+  }));
 }
 
 /**
@@ -1079,10 +1082,10 @@ export async function listAllPublicEditions(): Promise<Edition[]> {
 export async function listAllEditions(includeHidden = true): Promise<Edition[]> {
   try {
     const filter = includeHidden ? {} : { visibility: { $ne: "hidden" } };
-    const fromDb = await fetchEditions(filter);
-    const dbKeys = new Set(fromDb.map((e) => `${e.gameSlug}:${e.slug}`));
+    // Deleted seeds and rows saved under an old slug must not reappear as seeds.
+    const [fromDb, occupied] = await Promise.all([fetchEditions(filter), occupiedSeedKeys()]);
     const seeds = seedEditions
-      .filter((s) => !dbKeys.has(`${s.gameSlug}:${s.slug}`))
+      .filter((s) => !occupied.has(`${s.gameSlug}:${s.slug}`))
       .map(seedToEdition);
     return [...fromDb, ...seeds];
   } catch (err) {
