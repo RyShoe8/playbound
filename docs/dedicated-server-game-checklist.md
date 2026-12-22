@@ -2,6 +2,7 @@
 
 ## Required bot review for every game and edition
 
+- Review **Campaign verification** for each supported edition using the [new game checklist](../platform/docs/new-game-checklist.md). Check whether maps and teams support linked missions and whether the exact server build reports trusted final results.
 - Identify the actual server recipe and verify native player bots against the shipped build. Check map navigation, modes, whether a human is required, and whether bots yield slots. NPCs, AI factions and scripted enemies do not count as fill.
 - Record the recipe in platform/game-host/communityBots.json under fill, mode with the limitation, or none for a confirmed absence. Leave unverified entries open in Integration Status. Wire native fill in the agent before enabling it. Keep private room defaults unchanged.
 - Test zero, half and full targets with one place reserved. Verify the generated config, check a running room after warmup, distinguish human occupancy from bots, and confirm the admin rotation row. Never restart occupied rooms to change bot settings.

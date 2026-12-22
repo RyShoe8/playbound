@@ -41,6 +41,18 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it("reviews online, dedicated, edition and direct IP games without inferring results from player counts", () => {
+    const check = (features: string[], reg = none, editions: Edition[] = []) =>
+      computeGameIntegrations({ game: game({ features }), editions, modCount: 0 }, reg).systems.campaigns;
+    expect(check(["Online multiplayer"], { ...none, hasPlayerCounter: () => true })).toMatchObject({ status: "todo", detail: expect.stringContaining("Online") });
+    expect(check([], { ...none, adapter: () => ({ registered: true, adapterType: "direct-ip" }) }).detail).toContain("Direct IP");
+    expect(check(["Dedicated server"]).detail).toContain("Dedicated");
+    const edition = { slug: "net", gameSlug: "demo", tags: ["Online co-op"] } as Edition;
+    expect(check([], none, [edition]).status).toBe("todo");
+    expect(check([], none, [{ ...edition, status: "archived" }]).status).toBe("na");
+    expect(check(["Split-screen multiplayer"], { ...none, canUseCouch: () => true }).status).toBe("na");
+  });
+
   it("recognizes server-side RoR characters and soundtrack credits without implying a download", () => {
     const report = computeGameIntegrations({
       game: game({slug: "return-of-reckoning", features: ["Multiplayer"], soundtrack: {
@@ -171,11 +183,11 @@ describe("computeGameIntegrations", () => {
 
   it("marks multiplayer systems not applicable for a single-player game", () => {
     const r = computeGameIntegrations({ game: game(), editions: [], modCount: 0 }, none);
-    for (const s of ["multiplayer", "party", "lan", "couch", "dedicatedServer", "serverBots"] as const) {
+    for (const s of ["multiplayer", "party", "lan", "couch", "dedicatedServer", "serverBots", "campaigns"] as const) {
       expect(r.systems[s].status).toBe("na");
     }
     expect(r.systems.install.status).toBe("live");
-    expect(r.total).toBe(20);
+    expect(r.total).toBe(21);
   });
 
   it("requires bot review for new server recipes and recognizes Reborn independently", () => {

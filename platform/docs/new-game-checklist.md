@@ -15,6 +15,12 @@ Do this per game, not per batch. A session that adds three games and defers
 editorial/multiplayer/mods "for later" has added three unfinished rows, not
 three games.
 
+Review **Campaign verification** in Integration Status for every game and multiplayer edition, including existing online services and direct IP. A dedicated server is optional.
+
+- Confirm a party can repeat or sequence objectives on known maps with stable player identities and team assignments. Document structural or data limitations as a blocked check.
+- Identify a trusted final result from a server log, provider API or replay. Verify the match and attempt IDs, map, finish time, teams, human and bot attribution, and winner or draw. Presence and scores during a match are insufficient.
+- Register the result reader and authored chapters for the exact game, edition and build. Complete a match and check for an accepted result on that reader and template version. Verify dedicated builds against fresh server inventory. Campaign verification does not enable public campaign creation.
+
 For each dedicated server and edition, review **Dedicated server bots** in Integration Status. An unknown recipe stays open until reviewed. Record the result and follow the bot verification steps in the dedicated checklist. Additionally complete
 [`dedicated-server-game-checklist.md`](../../docs/dedicated-server-game-checklist.md).
 It covers hosting, queries, Join, controls, self-hosted party parity, updates,

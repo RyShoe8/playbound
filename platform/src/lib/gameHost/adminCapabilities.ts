@@ -5,7 +5,7 @@ import {serverCommandChoices} from "../serverControl/commandCatalog";
 import {companions} from "../../../public/library-owned/worldTools.mjs";
 import {hasWorldBackups,hasWorldFileBrowser} from "../dedicatedHosting/worldSupport";
 import {campaignTemplate} from "../events/campaignTemplates";
-import {manifest} from "../events/campaignMissions";
+import {hostedCampaign,evidenceKey} from "../events/campaignVerification";
 
 export function adminCapabilities(r:Pick<ServerOption,"slug"|"key"|"recipe"|"title"|"edition"|"name"|"occupancy"|"reason"|"version"|"verified"|"ready"|"testedAt"|"eligible"|"eventHosting"|"published"|"archived">){
   const profile=getServerSettingProfile(r.slug,r.edition);
@@ -31,10 +31,8 @@ export function adminCapabilities(r:Pick<ServerOption,"slug"|"key"|"recipe"|"tit
     ...(channel&&profile?.maps?["Change map now",...(profile.maps.nextCommand?["Queue next map"]:[]),...(profile.maps.rotation?["Map rotation"]:[])]:[]),
     ...(!profile?.maps&&restartMap?["Change map on restart"]:[]),
     ...(archive?["World backup and restore"]:[]),...(files?["World files"]:[])];
-  const base=!r.edition || r.edition==="official";
-  const et=r.slug==="wolfenstein-enemy-territory"&&(base||r.edition==="et-legacy");
-  const ra=r.slug==="openra"&&(base||r.edition==="ra"||r.edition==="red-alert");
-  const pilot=(et||ra)?manifest(r.slug):null;
+  const pilot=hostedCampaign(r.slug,r.edition);
+  const et=r.slug==="wolfenstein-enemy-territory";
   return {
     key:r.key,title:r.title,name:r.name,recipe:r.recipe,version:r.version,reason:r.reason,ready:r.ready,verified:r.verified,
     channel,reads,actions,world,queryUnknown:r.occupancy==null,
@@ -45,7 +43,7 @@ export function adminCapabilities(r:Pick<ServerOption,"slug"|"key"|"recipe"|"tit
     maps:channel&&profile?.maps?profile.maps.options.map(m=>m.label):restartMap?.type==="enum"?restartMap.options.map(m=>m.label):[],
     rotation:!!channel&&!!profile?.maps?.rotation,
     pilot:pilot&&{
-      evidenceKey:[pilot.gameSlug,pilot.editionSlug,pilot.build,pilot.source,pilot.template.key,pilot.template.version].join("|"),
+      evidenceKey:evidenceKey(pilot),
       build:pilot.build,source:et?"ET: Legacy objective scoreboard":"Authenticated server log and replay footer",
       maps:campaignTemplate(pilot.gameSlug,pilot.editionSlug,pilot.template).chapters.map(ch=>ch.name),label:et?"Dead Letter · ET: Legacy":"Northline · Red Alert",
       reads:["Teams","Map winner","Duration","Campaign wins","Human appearances",...(et?["Seat","Attack or defense","Bot substitutions","Kills","Deaths","Assists","XP"]:["Individual outcome","Time of decision"])],

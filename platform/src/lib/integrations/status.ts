@@ -55,6 +55,8 @@ export type IntegrationInput = {
   game: Game & { status?: string; integrations?: CatalogIntegrations | null };
   editions: Edition[];
   modCount: number;
+  campaign?: IntegrationEntry;
+  hasServerOption?: boolean;
   controlProfiles?: import("@/lib/launcherEnhancements").ControlProfileCoverage;
 };
 
@@ -348,6 +350,26 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     reviews.some(item => item.kind === "review") ? "todo" : reviews.some(item => item.kind === "fill") ? "live" : "na",
     reviews.map(item => item.recipe + " — " + item.detail).join(" "), "communityBots.json"
   ) : e("na", "No dedicated server");
+
+  // Transport makes a game worth reviewing. Only accepted chapter results verify it.
+  const routes = new Set<string>();
+  if (botRecipes.size || input.hasServerOption) routes.add("Dedicated");
+  if (adapter.registered && ["direct-ip", "virtual-lan"].includes(adapter.adapterType)) routes.add("Direct IP / LAN");
+  if (adapter.registered && ["official", "playbound-native"].includes(adapter.adapterType)) routes.add("Online");
+  function reviewTransport(text: string, mp: boolean, local: boolean) {
+    if (/direct[- ]?ip|\blan\b/i.test(text)) routes.add("Direct IP / LAN");
+    if (DEDICATED_TAGS.test(text)) routes.add("Dedicated");
+    if (/\bonline\b|matchmaking|\bmmo|server browser|cross[- ]?play/i.test(text) ||
+        (mp && !local && !COUCH_TAGS.test(text) && !routes.size)) routes.add("Online");
+  }
+  reviewTransport(tagText, multiplayer, couch);
+  for (const ed of editions) {
+    if (ed.gameSlug !== slug) continue;
+    reviewTransport([...(ed.features ?? []), ...(ed.tags ?? [])].join(" | "), supportsMultiplayer(ed), false);
+  }
+  systems.campaigns = input.campaign ?? (routes.size
+    ? e("todo", [...routes].join(", ") + " · Check for repeatable objectives and teams. Verify a trusted API, log or replay reports match ID, map, players, bots, finish time and winner or draw.", "Campaign setup")
+    : e("na", "No network multiplayer route for campaigns"));
 
   // Player counter
   // A browser link or store page cannot report a running process.

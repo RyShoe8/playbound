@@ -8,6 +8,8 @@ import { modCountsByGame } from "@/lib/mods";
 import { loadServerInventory } from "@/lib/gameHost/catalogSnapshot";
 import { isDoneStatus } from "./types";
 import type { Edition } from "@/lib/editionTypes";
+import { campaignReportDates } from "../events/campaignReports.server";
+import { campaignCheck } from "../events/campaignVerification";
 import { computeGameIntegrations } from "./status";
 import { codeRegistries } from "./registries";
 import type { GameIntegrationReport } from "./types";
@@ -28,7 +30,7 @@ export async function loadIntegrationReports(
   await dbConnect();
   // The registry lookups read the catalog overlay; make sure it is current.
   await refreshCatalogIntegrations();
-  const [docs, editions, modCounts, inventory, coverage] = await Promise.all([
+  const [docs, editions, modCounts, inventory, coverage, reports] = await Promise.all([
     CatalogGame.find(opts.slug ? { slug: opts.slug } : {})
       .select(SKIP)
       .sort({ title: 1 })
@@ -39,6 +41,7 @@ export async function loadIntegrationReports(
     activatableControlProfileCoverage().catch(
       () => ({}) as Record<string, never>,
     ),
+    campaignReportDates().catch(() => null),
   ]);
   const editionsByGame = new Map<string, Edition[]>();
   for (const edition of editions) {
@@ -55,16 +58,24 @@ export async function loadIntegrationReports(
       ),
       integrations: parseCatalogIntegrations(lean.integrations),
     };
+    const options = inventory?.rows.filter((r) => r.slug === game.slug) ?? [];
     const report = computeGameIntegrations(
       {
         game,
+        campaign: campaignCheck(game.slug, options, !inventory || inventory.stale || inventory.degraded, reports,
+          edition => {
+            const ed = editionsByGame.get(game.slug)?.find(e => e.slug === edition && e.status !== "archived");
+            if (ed) return ed.detectedVersion ?? null;
+            const install = lean.launcherInstall as { detectedVersion?: string } | undefined;
+            return edition === "official" ? install?.detectedVersion ?? null : null;
+          }),
+        hasServerOption: options.length > 0,
         controlProfiles: coverage[game.slug],
         editions: editionsByGame.get(game.slug) ?? [],
         modCount: modCounts.get(game.slug) ?? 0,
       },
       codeRegistries,
     );
-    const options = inventory?.rows.filter((r) => r.slug === game.slug) ?? [];
     if (
       process.env.ARENA_STATUS_LEGACY !== "1" &&
       (options.length || report.systems.dedicatedServer.status === "live")
