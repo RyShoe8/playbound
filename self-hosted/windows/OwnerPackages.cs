@@ -176,7 +176,7 @@ sealed partial record Strategy {
         new("palworld","pal",33010,"3F07239607C8C912B21D4D8B3E8BC15F3E4BBD53E38C760200D13ABCFC4ABD6F","Pal/Binaries/Win64/PalServer-Win64-Shipping-Cmd.exe",candidate:true,lobby:true),
         new("satisfactory","sat",32777,"B57CDBA1C4BE94696912C1E1DEA8AE43E1DDBCC59FA4C2EFEFC7BE72C25EC291","Engine/Binaries/Win64/FactoryServer-Win64-Shipping-Cmd.exe",candidate:true,lobby:true),
         new("no-more-room-in-hell","nmrih",27660,"E415FB22F8AE0C5CE4F35327A673328242A11EEE8FCD8F10CDE5B07B8A10B2A1","srcds.exe",candidate:true,lobby:true),
-        new("fistful-of-frags","fof",27650,"53FE900DE663E504691ABB4AEB221CCEE8B3D01F9B855C4C0632EB83C282D471","srcds_win64.exe",candidate:true,lobby:true),
+        new("fistful-of-frags","fof",27650,"3F3EFFB8954BA085E8267F288076CE130796B6B3B56D0C6793B509A878537A5B","srcds_win64.exe",candidate:true,lobby:true),
         new("counter-strike-source","css",27060,"C7BB4BDBA580184EC776651176DFC5605C3047DF28868C1E33A2DD2456EADA94","srcds_win64.exe",candidate:true,lobby:true),
         new("unturned","unturned",27075,"DF2DADCC631D2C58A94713DFF4ABB92A231695DDE23EA51771B873CFE69E1A71","Unturned.exe",candidate:true,lobby:true),
         new("vintage-story","vintage",42420,"EFF5F949A2026033A1690A247021236030CC857A429EE4E06FF69B2BF668B837","VintagestoryServer.exe",candidate:true,lobby:true),

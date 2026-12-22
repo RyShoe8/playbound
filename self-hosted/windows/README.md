@@ -260,7 +260,7 @@ In the launcher, stop the rooms on the paired PC and choose **Import game**. Sel
 | Re-Volt · RVGL Online | Full Windows x64 Online package | 2310 UDP | 16 |
 | Vintage Story | Extracted Windows x64 server 1.22.7 with .NET 10 | 42420 TCP | 16 |
 
-The reviewed Windows packages for this batch are Steam tool 232330 build 27426644, 295230 build 27526835, 317670 build 24996675 and 1110390 build 26977943. Use a clean Steam installation. Vintage Story uses the [official Windows x64 server archive](https://cdn.vintagestory.at/gamefiles/stable/vs_server_win-x64_1.22.7.zip), extracted into its own folder. Never distribute private game files in the launcher.
+The reviewed Windows packages for this batch are Steam tool 232330 build 27426644, 295230 build 27595886, 317670 build 24996675 and 1110390 build 26977943. Use a clean Steam installation. Vintage Story uses the [official Windows x64 server archive](https://cdn.vintagestory.at/gamefiles/stable/vs_server_win-x64_1.22.7.zip), extracted into its own folder. Never distribute private game files in the launcher.
 
 Use a clean staging directory for custom imports. For UT99, extract the Maps, Textures, Music, Sounds and System folders from the LinuxGSM 469b server data (20261102), then overlay OldUnreal-UTPatch469f-Windows-x86.zip from v469f-rc8. Select the directory above System. The service runs only the Windows executable. Forge checks the Deck16 map and player limit over the query port during import. For GoldenEye, install Steam app 310 into a separate directory and extract the 5.0.6 Windows server archive beside srcds.exe. GoldenEye and Team Fortress 2 run in LAN mode. Team Fortress 2 imports 2Fort, Dustbowl, Badwater, Upward, Gold Rush, Turbine and Harvest. The included map cycle stays within this set.
 
