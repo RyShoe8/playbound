@@ -9,6 +9,8 @@ import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { InstallProgressBar } from "@/components/hosting/InstallProgressBar";
+import type { InstallProgress } from "@/lib/gameHost/client";
 import { HostingSupport } from "@/components/hosting/HostingSupport";
 import { HostingAdmins } from "@/components/hosting/HostingAdmins";
 
@@ -29,6 +31,7 @@ type Server = {
   host: string | null;
   port: number | null;
   statusReason: string | null;
+  install?: InstallProgress | null;
 };
 
 type Game = { editionTitle?: string | null; profileKey: string; gameSlug: string; gameTitle: string; editionSlug: string | null; sizes: number[]; capEnforced: boolean };
@@ -86,6 +89,7 @@ export function HostingDashboard({planner}:{planner?:PlannerData}) {
   const [busy, setBusy] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
+  const starting = Boolean(me?.servers?.some((s) => s.online && s.runtimeState === "pending"));
   const load = useCallback(async () => {
     try {
       const res = await fetch("/api/hosting/me", { cache: "no-store" });
@@ -101,12 +105,12 @@ export function HostingDashboard({planner}:{planner?:PlannerData}) {
 
   useEffect(() => {
     const first = setTimeout(() => void load(), 0);
-    const t = setInterval(() => void load(), 10_000);
+    const t = setInterval(() => void load(), starting ? 4_000 : 10_000);
     return () => {
       clearTimeout(first);
       clearInterval(t);
     };
-  }, [load]);
+  }, [load, starting]);
 
   async function run(key: string, work: () => Promise<unknown>, done?: string) {
     setBusy(key);
@@ -328,6 +332,7 @@ function ServerRow({
           {status.label}
           {s.online && s.players !== null ? ` · ${s.players} / ${s.slots} players` : ""}
         </p>
+        {s.online && s.runtimeState === "pending" && s.install ? <InstallProgressBar install={s.install} className="mt-2 w-80 max-w-full" /> : null}
         {s.runtimeState === "failed" && s.statusReason ? <p className="mt-1 max-w-md text-xs text-destructive">{s.statusReason}</p> : null}
       </div>
       <div className="flex flex-wrap gap-2">

@@ -47,6 +47,8 @@ const PartyHostedSchema = new Schema(
     error: { type: String, default: null },
     roomCode: { type: String, default: null },
     provisionedAt: { type: Date, default: null },
+    /** When the server was last asked for. See gameHost/partyStart.ts. */
+    pendingAt: { type: Date, default: null },
     /*
      * Host-chosen server settings this room was started with. Mixed because
      * the shape is per-game and declared in src/lib/serverControl/settings.ts,

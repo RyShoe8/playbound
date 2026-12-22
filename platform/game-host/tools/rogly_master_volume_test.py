@@ -32,6 +32,37 @@ class ArchiveTransport(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(volume.archive_chunks({"bytes":5}))
 
+    def test_restore_reports_progress_and_clears_it(self):
+        import json, shutil, subprocess, tarfile
+        if not shutil.which("zstd"):
+            self.skipTest("zstd is not installed")
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            name = "playbound-isolated-example-data-v1"
+            source = base / "source"
+            source.mkdir()
+            (source / "server.bin").write_bytes(b"x" * 3_000_000)
+            files = {".": [0o755, None, None], "server.bin": [0o555, 3_000_000, hashlib.sha256(b"x" * 3_000_000).hexdigest()]}
+            with tarfile.open(base / "a.tar", "w") as archive:
+                archive.add(source, arcname=".")
+            subprocess.run(["zstd", "-q", str(base / "a.tar")], check=True)
+            packed = (base / "a.tar.zst").read_bytes()
+            (base / "registry").mkdir()
+            (base / "registry" / (name + ".json")).write_text(json.dumps(dict(key="k", bytes=len(packed),
+                sha256=hashlib.sha256(packed).hexdigest(), files=files)))
+            seen = []
+            real = volume.Progress.save
+            def save(progress):
+                real(progress)
+                seen.append(json.loads(progress.path.read_text()))
+            with patch.object(volume, "REGISTRY", base / "registry"), patch.object(volume, "CACHE", base / "cache"), \
+                 patch.object(volume, "archive_chunks", return_value=iter([packed])), patch.object(volume.Progress, "save", save), \
+                 patch.object(volume.time, "monotonic", side_effect=range(100)):
+                volume.restore(name)
+            self.assertEqual(seen[0], dict(bytes=0, total=3_000_000))
+            self.assertEqual(seen[-1], dict(bytes=3_000_000, total=3_000_000))
+            self.assertTrue((base / "cache" / name / "server.bin").is_file())
+            self.assertEqual(list((base / "cache" / ".progress").iterdir()), [])
 
 
 if __name__=="__main__": unittest.main()

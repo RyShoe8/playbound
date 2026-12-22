@@ -90,6 +90,7 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
         } } : {}),
       };
     }
+    if (job?.status === "pending" && job.install) return { ...down("pending", job.error || null), install: job.install };
     return down(job?.status === "pending" ? "pending" : job?.status === "failed" ? "failed" : "stopped", job?.error || null);
   }
 

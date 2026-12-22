@@ -7,7 +7,7 @@ import type { Document } from "mongoose";
 import User from "@/lib/models/User";
 import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
 import { getHostedInGameSteps } from "@/lib/multiplayer/adapters";
-import { createHostRoom, deleteHostRoom, isGameHostConfigured, listHostRooms } from "./client";
+import { createHostRoom, deleteHostRoom, isGameHostConfigured, listHostRooms, type InstallProgress } from "./client";
 import {
   emptyHostedPayload,
   getPartyHostableGame,
@@ -35,6 +35,9 @@ export type PartyHostFields = {
   error?: string | null;
   roomCode?: string | null;
   provisionedAt?: Date | null;
+  pendingAt?: Date | null;
+  /** Never stored. Added while a pending start is read; see partyStart.ts. */
+  install?: InstallProgress | null;
   /** What the host chose before the room was asked for. See serverControl. */
   settings?: Record<string, unknown> | null;
   /**
@@ -115,6 +118,7 @@ export async function provisionPartyHost(party: PartyLike): Promise<boolean> {
   }
 
   hosted.status = "pending";
+  hosted.pendingAt = new Date();
   hosted.error = null;
   await party.save();
 
@@ -173,6 +177,9 @@ export async function provisionPartyHost(party: PartyLike): Promise<boolean> {
   } catch (err) {
     console.warn("[provision] saved world lookup failed:", err);
   }
+  // Saved before the wait, because a long download can outlive this request.
+  hosted.leaderUsername = leaderUsername;
+  await party.save();
   const result = await createHostRoom({
     gameSlug: hostSlug,
     partyId: String(party._id),
@@ -184,6 +191,12 @@ export async function provisionPartyHost(party: PartyLike): Promise<boolean> {
     saveKey,
   });
 
+  if ("error" in result && result.interrupted) {
+    // Only the wait ended. The host is still fetching the game, and the party's
+    // polling shows its progress and picks up the finished server.
+    const listed = await listHostRooms();
+    if (listed.ok && listed.starts?.[String(party._id)]?.status === "pending") return false;
+  }
   if ("error" in result) {
     hosted.status = "failed";
     hosted.error = result.error;
@@ -209,7 +222,6 @@ export async function provisionPartyHost(party: PartyLike): Promise<boolean> {
   hosted.name = result.name || name;
   hosted.roomCode = result.roomCode || null;
   hosted.error = null;
-  hosted.leaderUsername = leaderUsername;
   hosted.provisionedAt = new Date();
   try {
     await party.save();
@@ -287,6 +299,7 @@ export function hostedPayloadFromDoc(
     name: ready ? hosted.name || null : null,
     error: hosted.error || null,
     roomCode: ready ? hosted.roomCode || null : null,
+    ...(hosted.status === "pending" && hosted.install ? { install: hosted.install } : {}),
     steps,
   };
 }

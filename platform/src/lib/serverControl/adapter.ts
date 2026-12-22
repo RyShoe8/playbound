@@ -12,6 +12,7 @@
  * multiplayer adapter rows, where absence is meaningful.
  */
 
+import type { InstallProgress } from "@/lib/gameHost/client";
 import type {
   ServerSettingDefinition,
   ServerSettingValues,
@@ -40,6 +41,8 @@ export interface ServerRuntimeState {
   name: string | null;
   startedAt: Date | null;
   error: string | null;
+  /** While pending: how far the download is and about when the server will be ready. */
+  install?: InstallProgress;
   /** This runtime's process tree, never the node's total usage. */
   resources?: { cpuCores: number | null; rssBytes: number | null; collectedAt: string | null };
 }

@@ -7,7 +7,7 @@ import { fork, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { INSTALLATION_TARGETS, installationDependencies, verifyInstallation } from "./installationTargets.js";
-import { coldMaster, coldLayout, releaseLayout, masterReceipt, rememberEviction, restoreMaster, restoreMasterFile } from "./coldMasterCache.js";
+import { coldMaster, coldLayout, releaseLayout, masterReceipt, rememberEviction, remainingBytes, restoreMaster, restoreMasterFile } from "./coldMasterCache.js";
 import { releaseSteamAssets, restoreSteamAssets } from "./steamMasterCache.js";
 import { archivedSteamBuild } from "./provisionPrivateMaster.js";
 import { hostingReadiness } from "./hostingReadiness.js";
@@ -16,6 +16,7 @@ import { isSameProcess, processIdentity } from "./managedRegistry.js";
 const exec = promisify(execFile);
 const TERMINAL = new Set(["completed", "failed", "cancelled"]);
 const UUID = /^[a-f0-9-]{36}$/;
+const RESTORING = "Restoring private installation files before update";
 
 export function createInstallationStore(stateDir) {
   const directory = path.join(stateDir, "installation-updates");
@@ -142,7 +143,9 @@ export function createInstallationCoordinator({ prepare = prepareMasters, stateD
     const existing = active(key);
     if (existing) return existing; // Duplicate requests never dispatch a second worker.
     if (store.all().length >= 500) throw new Error("Update history needs operator archival before adding more jobs");
-    const installed = verifyInstallation(path.join(gamesRoot, key), key, { metadataOnly: true });
+    // Files waiting in the archive are restored before the worker starts, so they are not missing.
+    const archived = coldMaster(gamesRoot, key) || coldLayout(gamesRoot, key);
+    const installed = archived ? { buildId: archived.build } : verifyInstallation(path.join(gamesRoot, key), key, { metadataOnly: true });
     let rollbackId;
     if (action === "rollback") {
       rollbackId = store.all().find((job) => job.key === key && job.status === "completed" && job.action === "update" && !job.rollbackConsumed && fs.existsSync(path.join(gamesRoot, `.pb-rollback-${key}-${job.id}`)))?.id;
@@ -184,7 +187,7 @@ export function createInstallationCoordinator({ prepare = prepareMasters, stateD
           store.write({ ...job, message: "Waiting for the other installation update or recovery to finish" });
           continue;
         }
-        store.write({ ...job, message: "Restoring private installation files before update" });
+        store.write({ ...job, message: RESTORING });
         try {
           await prepare(gamesRoot, job);
         } catch (error) {
@@ -238,7 +241,10 @@ export function createInstallationCoordinator({ prepare = prepareMasters, stateD
         return { archivedBuild, hostingReadiness:hostingReadiness(key), updateLimitation: Object.hasOwn(MANUAL_UPDATES,key) ? MANUAL_UPDATES[key] : undefined, key, name: target.name, installed: Boolean(installed || archived), cold: Boolean(archived), buildId: installed?.buildId ?? archived?.build, branch: installed?.branch, rollbackAvailable: Boolean(rollback), blockedReason: blocked };
       }),
       jobs: [...jobs.filter((job) => !TERMINAL.has(job.status)), ...jobs.filter((job) => TERMINAL.has(job.status)).slice(0, 30)]
-        .map(({ pid: _pid, identity: _identity, ...job }) => job),
+        .map(({ pid: _pid, identity: _identity, ...job }) => {
+          const left = job.status === "waiting" && job.message === RESTORING ? remainingBytes(gamesRoot, job.key) : 0;
+          return left ? { ...job, message: `${RESTORING} · ${(left / 1024 ** 3).toFixed(1)} GB left to download` } : job;
+        }),
     };
   }
   return { evictDepot, evict, restore: key => restoreMaster(gamesRoot,key), blockedReason, beginStart, queue, cancel, tick, snapshot, withMetadataCheck };

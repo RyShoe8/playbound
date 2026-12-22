@@ -4,6 +4,7 @@
  */
 
 import type { PartyReadiness } from "@/lib/playTogether/partyReadiness";
+import type { InstallProgress } from "@/lib/gameHost/client";
 import type { PartyActions } from "@/lib/playTogether/partyActions";
 import type { PartyHostMode } from "@/lib/multiplayer/adapters";
 import type { HostModeOption } from "@/lib/multiplayer/hostModes";
@@ -389,6 +390,8 @@ export type PartyPayload = {
     name: string | null;
     error: string | null;
     roomCode?: string | null;
+    /** While pending: how far the game files are and about when the server is ready. */
+    install?: InstallProgress;
     steps?: string[];
   };
   /**

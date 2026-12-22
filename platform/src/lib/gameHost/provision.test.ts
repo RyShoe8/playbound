@@ -119,3 +119,25 @@ describe("starting a room with what the host planned", () => {
     expect(latest?.name).toBe("Custom Game Session");
   });
 });
+
+describe("a start that outlives the website's request", () => {
+  async function interruptedWith(starts: object | undefined) {
+    vi.resetModules();
+    vi.doMock("./client", () => ({
+      isGameHostConfigured: () => true,
+      listHostRooms: async () => ({ ok: true as const, rooms: [], starts }),
+      deleteHostRoom: async () => true,
+      createHostRoom: async () => ({ error: "The operation was aborted due to timeout", interrupted: true }),
+    }));
+    const { provisionPartyHost } = await import("./provision");
+    const party = { _id: { toString: () => "party1" }, gameSlug: "openra", hosted: { status: "none", settings: {} } as Record<string, unknown>, save: async () => {} };
+    expect(await provisionPartyHost(party as unknown as Parameters<typeof provisionPartyHost>[0])).toBe(false);
+    return party.hosted;
+  }
+  it("stays pending while the host is still installing the game", async () => {
+    expect(await interruptedWith({ party1: { status: "pending", install: null } })).toMatchObject({ status: "pending", error: null });
+  });
+  it("fails when the host is not working on it", async () => {
+    for (const starts of [{}, undefined]) expect((await interruptedWith(starts)).status).toBe("failed");
+  });
+});

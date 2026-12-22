@@ -100,6 +100,17 @@ export function archivedBytes(root,slug) {
   }catch{bytes+=1;}
   return bytes;
 }
+/** Bytes received so far for files that are still downloading, by destination. */
+const receiving = new Map();
+/** Like archivedBytes, but also counts the parts of unfinished files that have arrived. */
+export function remainingBytes(root,slug) {
+  const key=installationKey(slug);
+  if(!key)return 0;
+  const inside=path.join(root,key)+path.sep;
+  let received=0;
+  for(const [file,bytes] of receiving)if(file.startsWith(inside))received+=bytes;
+  return Math.max(0,archivedBytes(root,slug)-received);
+}
 export async function restoreMaster(root,slug) {
   const key=installationKey(slug);
   if(!key || !/^[a-z0-9-]+$/.test(key))return false;
@@ -162,6 +173,7 @@ async function downloadMasterFile(file,r,secret,request) {
       bytes+=chunk.length;if(bytes>r.bytes)throw Error("Oversize server master");
       hash.update(chunk);
       await handle.writeFile(chunk);
+      receiving.set(file,bytes);
     }
     if(bytes!==r.bytes||hash.digest("hex")!==r.sha256)throw Error("Server master checksum mismatch");
     await handle.chmod(file.endsWith(".jar") ? 0o644 : 0o755);
@@ -169,6 +181,7 @@ async function downloadMasterFile(file,r,secret,request) {
     // No replacement of a file supplied by an update or another host start.
     await fs.promises.link(tmp, file);
   } finally {
+    receiving.delete(file);
     try {
       await handle.close();
     } finally {

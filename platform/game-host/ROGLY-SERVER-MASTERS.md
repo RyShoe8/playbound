@@ -68,3 +68,7 @@ No other world package is approved for this publisher yet. Review executable dep
 A target with `archivedRollback` in `installationTargets.js` (Counter-Strike 2) is updated in place. The worker first saves a recovery copy that holds every file except the large ones already in the archive, plus the usual depot marker naming them. SteamCMD then updates the original directory under its staging name. If anything fails before activation, the recovery copy goes back into place, and unchanged large files are moved rather than downloaded.
 
 The update needs a receipt for the installed build, so it can only follow a completed daily archive refresh. To roll back, the agent releases the current build's large files and then fetches the earlier ones.
+
+### Install progress
+
+While `pb-rogly-master-volume` restores an on-demand folder it writes the bytes unpacked so far to `/var/cache/playbound-master-volumes/.progress/<name>.json`, and removes the file when it ends. The agent combines that with its own downloads and reports `install` (phase, bytes and an approximate ready time) for pending servers in `GET /managed` and `GET /rooms`. These are display estimates only. The agent opens a customer server's on-demand folders before the start timer begins, so a long download does not count against the game's startup limit.

@@ -7,7 +7,7 @@ import { currentSubscription, listCustomerServers, offeredGames } from "@/lib/de
 import { customerServerView } from "@/lib/dedicatedHosting/view";
 import { sharedServers } from "@/lib/dedicatedHosting/servers";
 import DedicatedCapacityHold from "@/lib/models/DedicatedCapacityHold";
-import { listManagedHostRooms } from "@/lib/gameHost/client";
+import { listManagedHostRooms, type InstallProgress } from "@/lib/gameHost/client";
 import Party from "@/lib/models/Party";
 import User from "@/lib/models/User";
 import { getPlatformLimits, LIVE_STATUSES } from "@/lib/entitlements/pool";
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
   ]);
   const region = tier.regions.find((r) => r.key === sub.regionKey);
   const { parties, boost } = await planPartyUsage(String(sub._id));
-  const serverViews = servers.map(customerServerView);
+  const serverViews = servers.map((server) => ({ ...customerServerView(server), install: null as InstallProgress | null }));
   if (serverViews.some((server) => server.online && server.runtimeState === "pending")) {
     const agent = await listManagedHostRooms();
     if (agent.ok) {
@@ -42,6 +42,8 @@ export async function GET(req: Request) {
           server.host = room.host;
           server.port = room.port;
           server.statusReason = null;
+        } else if (job?.status === "pending") {
+          server.install = job.install ?? null;
         } else if (job?.status === "failed") {
           server.runtimeState = "failed";
           server.statusReason = job.error || "The game server could not start.";

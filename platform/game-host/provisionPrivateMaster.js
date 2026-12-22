@@ -74,6 +74,34 @@ export async function prepareVolume(slug, binaries, probe = inventoryProbe(), st
   return revision;
 }
 
+/** On-demand folders a customer's server of this game runs from. Names only, so none of them is opened. */
+export function rentalVolumes(slug, gameOf, readMounts = () => fs.readFileSync("/proc/self/mountinfo","utf8")) {
+  const names = new Set();
+  try {
+    for (const line of readMounts().split("\n")) {
+      if (!line.includes(" - autofs systemd-1 ")) continue;
+      const root = line.split(" ",6)[4];
+      if (/^\/usr\/local\/libexec\/playbound-isolated-[a-z0-9-]+$/.test(root) && gameOf(path.basename(root)) === slug) names.add(path.basename(root));
+    }
+  } catch { /* Without mount information the runtime opens its own folder, as before. */ }
+  return [...names];
+}
+
+export function rentalVolumeIsCold(name, cache = "/var/cache/playbound-master-volumes") {
+  return !fs.existsSync(path.join(cache, name));
+}
+
+// The runtime opens these folders itself, but by then the start timer is running
+// and a large download would use it up. A child process waits for the download,
+// so it does not hold one of this process's few file system threads.
+export async function openRentalVolume(name, open = run) {
+  try {
+    await open("/usr/bin/stat", ["--", "/usr/local/libexec/" + name + "/profile.json"], { timeout: 65 * 60_000 });
+  } catch {
+    throw Error("The game files could not be downloaded. Check storage connectivity and available disk space.");
+  }
+}
+
 /** Whether a published volume would have to be downloaded. Never looks inside the volume. */
 export function volumeIsCold(binaries, probe = inventoryProbe(), cache = "/var/cache/playbound-master-volumes") {
   return Boolean(probe(binaries)) && !fs.existsSync(path.join(cache, binaries[0].split("/")[4]));
