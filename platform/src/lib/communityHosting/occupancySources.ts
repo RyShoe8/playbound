@@ -17,6 +17,7 @@ export const QUERY_BY_GAME: Record<string, string> = {
   "counter-strike-2": "agent-local",
   "unreal-tournament": "agent-local",
   openspades: "agent-local",
+  "tf2-classified": "agent-local",
   "fistful-of-frags": "agent-local",
   "no-more-room-in-hell": "agent-local",
   "counter-strike-source": "agent-local",

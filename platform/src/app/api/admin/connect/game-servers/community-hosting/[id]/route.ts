@@ -1,3 +1,5 @@
+import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
+import { managedRoomSettings, communityIsolation } from "@/lib/communityHosting/reconcile";
 import { Types } from "mongoose";
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
@@ -24,8 +26,16 @@ export async function POST(req: Request, context: Context) {
   if (server.runtimeState === "running" && ["stop", "restart", "settings"].includes(body.action!) && (server.playerCount === null || server.playerCount > 0) && !body.force) {
     return NextResponse.json({ error: "Player count is unknown or players are connected; explicit force is required" }, { status: 409 });
   }
+  const recipeSlug = profileRecipeSlug(profile);
+  const community = server.ownerType !== "user";
+  if (community && (body.action === "start" || body.action === "restart")) {
+    const config = await CommunityHostingConfig.findOne({ key: "global" }).lean();
+    const desired = managedRoomSettings(recipeSlug, config ?? {});
+    if (desired?.botFill !== undefined) server.settings = { ...server.settings, ...desired };
+  }
   const adapter = createManagedVpsAdapter({
-    id, gameSlug: server.gameSlug, recipeSlug: profileRecipeSlug(profile),
+    id, gameSlug: server.gameSlug, recipeSlug,
+    communityIsolation: community ? communityIsolation(recipeSlug, profile.envelope) : undefined,
     editionSlug: server.editionSlug || null, mod: server.mod || null,
     name: server.name, settings: server.settings || {},
     onChanged: async (values) => { await CommunityServer.updateOne({ _id: id }, { $set: { settings: values } }); },

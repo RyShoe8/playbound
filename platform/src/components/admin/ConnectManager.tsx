@@ -600,7 +600,7 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
                         const settings = (room as Record<string, unknown>).settings as { maxPlayers?: number; botFill?: number } | undefined;
                         const players = occ?.players ?? null;
                         const maxPlayers = occ?.maxPlayers ?? (settings?.maxPlayers || null);
-                        const bots = occ?.bots ?? (settings?.botFill || null);
+                        const bots = occ?.bots ?? null;
                         if (players == null && maxPlayers == null) return <span className="text-muted-foreground">—</span>;
                         const botsLabel = bots ? ` (${bots} bot${bots === 1 ? "" : "s"})` : "";
                         return `${players ?? "unknown"} / ${maxPlayers ?? "?"}${botsLabel}`;

@@ -90,7 +90,8 @@ export function rebornRecipe(root, home) {
         servers: [{
           name: String(ctx.name || "PlayBound Reborn").replace(/[\r\n]/g, " ").slice(0, 48),
           maps: [map, ...maps.filter(m => m !== map)], max_players: size,
-          listed: !ctx.testSpawn && !!ctx.managed, port, bots: 0, autostart: true,
+          listed: !ctx.testSpawn && !!ctx.managed, port,
+          bots: Number.isInteger(ctx.settings?.botFill) ? Math.min(size - 1, Math.max(0, ctx.settings.botFill)) : 0, autostart: true,
         }],
       };
       fs.writeFileSync(tmp, JSON.stringify(config), { mode: 0o600, flag: "wx" });

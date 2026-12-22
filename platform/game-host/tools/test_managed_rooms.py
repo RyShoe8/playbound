@@ -97,6 +97,11 @@ class ManagedRooms(unittest.TestCase):
                     c.update(map='random',gameMode='tc')
                     (root/'lib/piqueserver/config/maps').mkdir(parents=True)
                     (root/'lib/piqueserver/config/maps/random.txt').touch()
+                if game in ('unreal-tournament','fistful-of-frags','tf2-classified'):
+                    for invalid in (True,-1,cap,'4'):
+                        self.assertRaises(ValueError,room['encode'],game,port,{**c,'botFill':invalid})
+                    c['botFill']=cap//2
+                    self.assertTrue(room['encode'](game,port,c))
                 for patch in ({'maxPlayers':True},{'maxPlayers':cap+1},{'map':'../../../bad'},{'script':'code'}):
                     self.assertRaises(ValueError,room['encode'],game,port,{**c,**patch})
                 self.assertRaises(ValueError,room['encode'],game,last+1,c)
@@ -112,6 +117,10 @@ class ManagedRooms(unittest.TestCase):
                         display.assert_called_once()
                 self.assertNotIn('x'*24,repr([args,env]))
                 if game in room['SOURCE']:
+                    if game=='tf2-classified':
+                        self.assertIn('tf_bot_quota_mode fill\ntf_bot_quota 16',(cwd/folder/'cfg/playbound-private.cfg').read_text())
+                    if game=='fistful-of-frags':
+                        self.assertIn('fof_sv_bot_dynamicjoin 1\nfof_sv_bot_slotpct 0.5',(cwd/folder/'cfg/playbound-private.cfg').read_text())
                     self.assertIn('sv_lan 0',(cwd/folder/'cfg/playbound-private.cfg').read_text())
                     self.assertFalse((root/folder/'cfg/playbound-private.cfg').exists())
                     self.assertIn(str(last+1000),args)
@@ -119,6 +128,7 @@ class ManagedRooms(unittest.TestCase):
                     self.assertEqual(args[1],'Engine.ServerCommandlet')
                     self.assertIn('ini='+str(cwd/'PlayBound.ini'),args)
                     self.assertIn('Botpack.CTFGame',args[2])
+                    self.assertIn('?MinPlayers=8',args[2])
                     self.assertNotIn('unsafe',(cwd/'PlayBound.ini').read_text())
                 else:
                     cfg=json.loads((work/'config.json').read_text())

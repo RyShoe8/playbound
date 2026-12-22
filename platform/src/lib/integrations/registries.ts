@@ -35,7 +35,7 @@ export const codeRegistries: RegistryLookups = {
     if(!hosted)return null;
     const profile=Object.hasOwn(boundaries,hosted.slug)?boundaries[hosted.slug as keyof typeof boundaries]:null;
     const protectedPorts=!!profile && profile.public.every(port=>Object.hasOwn(profile.limits,port));
-    return {title:hosted.title,port:hosted.defaultPort,protocol:hosted.protocol,protectedPorts};
+    return {recipeSlug:hosted.slug,title:hosted.title,port:hosted.defaultPort,protocol:hosted.protocol,protectedPorts};
   },
   pendingDedicated(slug) {
     return catalogIntegrations(slug)?.dedicatedServerPending ?? PENDING_DEDICATED_GAMES.find((g) => g.gameSlug === slug)?.requirement ?? null;

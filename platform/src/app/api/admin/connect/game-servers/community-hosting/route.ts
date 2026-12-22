@@ -66,7 +66,6 @@ export async function GET() {
     const roomSettings = profile ? managedRoomSettings(profile.recipeSlug || profile.gameSlug, config || {}) : undefined;
     const storedMax = (server as unknown as { maxPlayerCount?: number }).maxPlayerCount;
     const fallbackMax = storedMax ?? roomSettings?.maxPlayers ?? null;
-    const fallbackBots = roomSettings?.botFill ?? null;
     return {
       ...server,
       // Reconciliation runs every 15 minutes. An already-restarted process
@@ -77,7 +76,7 @@ export async function GET() {
       reservedEnvelope: room ? communityRuntimeReservation(profile, room, players ?? null, asOf) : null,
       playerCount: players ?? null,
       maxPlayers: occupancy?.maxPlayers ?? fallbackMax,
-      bots: occupancy?.bots ?? fallbackBots,
+      bots: occupancy?.bots ?? server.bots ?? null,
       playerCountCheckedAt: players == null ? null : asOf,
     };
   });

@@ -1,3 +1,5 @@
+import { trialFor } from "@/lib/gameHost/stagingGames";
+import { serverBots } from "@/lib/communityHosting/bots";
 import { editionReview, reviewExperience } from "./experience";
 import { gogPresenceProduct } from "../gogPresence";
 import { hasCheckins, hasInternalCheckins } from "../gameCheckins";
@@ -43,7 +45,7 @@ export type RegistryLookups = {
   inPartyList(slug: string): boolean;
   canUseCouch(slug: string): boolean;
   /** Port/protocol when PlayBound can run a dedicated server for this game. */
-  dedicatedServer(slug: string, editionSlug?: string): { title: string; port: number; protocol: string; protectedPorts?:boolean } | null;
+  dedicatedServer(slug: string, editionSlug?: string): { title: string; port: number; protocol: string; recipeSlug?: string; protectedPorts?:boolean } | null;
   pendingDedicated(slug: string): string | null;
   savedWorlds(slug: string): boolean;
   hasPlayerCounter(slug: string): boolean;
@@ -331,6 +333,21 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   } else {
     systems.dedicatedServer = e("na", multiplayer ? "No dedicated server binary known" : "Single-player");
   }
+
+  // Review each distinct server recipe, including edition-only hosting.
+  const botRecipes = new Set<string>();
+  const baseRecipe = trialFor(slug)?.slug ?? dedicated?.recipeSlug ?? original?.recipeSlug;
+  if (baseRecipe || systems.dedicatedServer.status !== "na") botRecipes.add(baseRecipe ?? slug);
+  for (const ed of editions) {
+    if (ed.gameSlug !== slug) continue;
+    const recipe = trialFor(slug, ed.slug)?.slug ?? reg.dedicatedServer(slug, ed.slug)?.recipeSlug;
+    if (recipe) botRecipes.add(recipe);
+  }
+  const reviews = [...botRecipes].map(recipe => ({ recipe, ...serverBots(recipe) }));
+  systems.serverBots = reviews.length ? e(
+    reviews.some(item => item.kind === "review") ? "todo" : reviews.some(item => item.kind === "fill") ? "live" : "na",
+    reviews.map(item => item.recipe + " — " + item.detail).join(" "), "communityBots.json"
+  ) : e("na", "No dedicated server");
 
   // Player counter
   // A browser link or store page cannot report a running process.

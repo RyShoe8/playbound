@@ -1,3 +1,4 @@
+import communityBots from "../../../game-host/communityBots.json";
 import { recipePlayerLimit } from "@/lib/gameHost/playerLimits";
 import { randomUUID } from "node:crypto";
 import dbConnect from "@/lib/db";
@@ -50,18 +51,13 @@ export const PLAYER_LIMIT_RECIPES = new Set([
   "counter-strike-2", "hypersomnia", "luanti", "morrowind", "teeworlds", "openttd",
   "assaultcube", "medal-of-honor-allied-assault", "warzone-2100", "bzflag", "mindustry", "hurry-curry", "deus-ex-goty-edition",
   "supertuxkart", "xonotic", "openarena", "openspades", "unreal-tournament", "fistful-of-frags", "no-more-room-in-hell", "star-wars-jedi-knight-ii", "0-ad", "0ad", "bombsquad",
-  "wolfenstein-enemy-territory", "team-fortress-2", "unvanquished",
+  "wolfenstein-enemy-territory", "team-fortress-2", "tf2-classified", "unvanquished",
   "hedgewars", "freedoom", "veloren", "freeciv",
   // Paid Dedicated plan games (game-host/dedicatedRecipes.js).
   "battlefield-1942-anthology", "soldier-of-fortune-platinum-edition", "counter-strike-source", "goldeneye-source", "open-fortress", "terraria", "unturned", "rimworld-together", "core-keeper", "vintage-story", "factorio", "necesse", "dont-starve-together", "barotrauma", "trackmania", "quake-ii-original", "red-eclipse", "battlefield-1943-reborn",
 ]);
 
-// Engines with a native bot fill mode (bots leave as people join, return as
-// they leave). Must match BOT_FILL_RECIPES in game-host/recipes.js.
-const BOT_FILL_RECIPES = new Set([
-  "xonotic", "openarena", "team-fortress-2", "open-fortress", "counter-strike-2", "unvanquished",
-  "medal-of-honor-allied-assault", "wolfenstein-enemy-territory",
-]);
+const BOT_FILL_RECIPES = new Set(Object.keys(communityBots.fill));
 
 /** Bots to fill a server to: a share of its slots, always leaving one free for a person. */
 export function botFillFor(maxPlayers: number, percent: number | undefined) {
@@ -81,12 +77,23 @@ export function managedRoomSettings(
     : { maxPlayers };
 }
 
+// These binaries only run under the agent's isolated room identity.
+// Use the same allocation that the scheduler reserves for this community room.
+export function communityIsolation(recipe: string, envelope?: { cpuCores?: number; ramBytes?: number } | null) {
+  if (recipe !== "unreal-tournament" && recipe !== "fistful-of-frags" && recipe !== "tf2-classified") return {};
+  const limits = getEffectiveEnvelope(envelope, recipe);
+  return {
+    customerOwned: true,
+    identityProfile: `${recipe}-unix-v1`,
+    resourceLimits: { cpuMillis: Math.ceil(limits.cpuCores * 1000), memoryMiB: Math.ceil(limits.ramBytes / 1048576) },
+  } as const;
+}
+
 export function hasSettingsDrift(
   desiredSettings: { maxPlayers: number; botFill?: number } | undefined,
   roomSettings: Record<string, unknown> | undefined,
   serverSettings: Record<string, unknown> | undefined,
-  serverMaxPlayerCount?: number | null,
-  serverBots?: number | null
+  serverMaxPlayerCount?: number | null
 ): boolean {
   if (!desiredSettings) return false;
   const currentMax = typeof roomSettings?.maxPlayers === "number"
@@ -98,10 +105,10 @@ export function hasSettingsDrift(
     ? roomSettings.botFill
     : (typeof serverSettings?.botFill === "number"
         ? serverSettings.botFill
-        : (typeof serverBots === "number" ? serverBots : null));
+        : 0);
 
   const maxPlayersDrift = currentMax !== null && currentMax !== desiredSettings.maxPlayers;
-  const botFillDrift = desiredSettings.botFill !== undefined && currentBotFill !== null && currentBotFill !== desiredSettings.botFill;
+  const botFillDrift = desiredSettings.botFill !== undefined && currentBotFill !== desiredSettings.botFill;
   return maxPlayersDrift || botFillDrift;
 }
 
@@ -502,8 +509,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         desiredSettings,
         room.settings as Record<string, unknown> | undefined,
         server.settings as Record<string, unknown> | undefined,
-        server.maxPlayerCount,
-        server.bots
+        server.maxPlayerCount
       );
       if (settingsDrift &&
           canScaleDownEmptyServer({ players, checkedAt: now, protectedUntil: server.protectedUntil }, now)) {
@@ -514,6 +520,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         }
         const restarted = await requestManagedHostRoom({
           communityServerId: String(server._id), gameSlug: recipeSlug,
+          ...communityIsolation(recipeSlug, profile?.envelope),
           editionSlug: profile?.editionSlug || server.editionSlug, mod: profile?.mod || server.mod,
           name: server.name, settings: desiredSettings,
         });
@@ -706,6 +713,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       const started = await requestManagedHostRoom({
         communityServerId: id,
         gameSlug: dueProfile.recipeSlug || dueProfile.gameSlug,
+        ...communityIsolation(dueProfile.recipeSlug || dueProfile.gameSlug, dueProfile.envelope),
         editionSlug: dueProfile.editionSlug,
         mod: dueProfile.mod,
         name: server.name,
@@ -794,6 +802,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       const started = await requestManagedHostRoom({
         communityServerId: id,
         gameSlug: candidate.recipeSlug || candidate.gameSlug,
+        ...communityIsolation(candidate.recipeSlug || candidate.gameSlug, candidate.envelope),
         editionSlug: candidate.editionSlug,
         mod: candidate.mod,
         name: server.name,
@@ -868,6 +877,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       const result = await requestManagedHostRoom({
         communityServerId: String(server._id),
         gameSlug: recoveryProfile.recipeSlug || recoveryProfile.gameSlug,
+        ...communityIsolation(recoveryProfile.recipeSlug || recoveryProfile.gameSlug, recoveryProfile.envelope),
         editionSlug: recoveryProfile.editionSlug,
         mod: recoveryProfile.mod,
         name: server.name,

@@ -68,6 +68,10 @@ const rimworldDifficulty = createRequire(import.meta.url)("./rimworldDifficulty.
 export function createDedicatedRecipes(deps) {
   const { fs, path, execFile, GAMES_ROOT, HOST_HOME, gameBin, firstExisting, managedPlayerLimit, customerHomeDir, isolatedHomeEnv, settingToken, settingNumber } = deps;
 
+  function fill(slug, ctx, cap = 64) {
+    return settingNumber(slug, ctx, "botFill", 0, 0, Math.min(cap, managedPlayerLimit(ctx)) - 1);
+  }
+
   /** One folder per server: the customer's home, or a rooms folder for anything else. */
   function serverDir(dirName, ctx) {
     if(ctx.identityProfile==="red-eclipse-unix-v1" && dirName==="red-eclipse-servers")return path.join(HOST_HOME,dirName,`pb-${ctx.partyId}`);
@@ -177,6 +181,7 @@ export function createDedicatedRecipes(deps) {
         const limit = Math.min(16, managedPlayerLimit(ctx));
         const config = [
           `serverport ${port}`,
+          ...(Number.isInteger(ctx.settings?.botFill) ? ["sv_botbalance " + fill("red-eclipse", ctx, 16), "sv_botlimit " + fill("red-eclipse", ctx, 16)] : []),
           "servertype 1", // PlayBound owns discovery; never register an unmanaged room.
           "httpserver 0", // Do not expose the engine's default TCP 28888 listener.
           `sv_serverclients ${limit}`,
@@ -410,6 +415,7 @@ export function createDedicatedRecipes(deps) {
         "-maxplayers", String(managedPlayerLimit(ctx)),
         "+mp_timelimit", String(settingNumber("goldeneye-source", ctx, "mp_timelimit", 0, 0, 600)),
         "+exec", "pb-managed.cfg",
+        ...(Number.isInteger(ctx.settings?.botFill) ? ["+ge_bot_openslots", "1", "+ge_bot_threshold", String(fill("goldeneye-source", ctx))] : []),
       ],
     },
     "counter-strike-source": {
@@ -449,6 +455,7 @@ export function createDedicatedRecipes(deps) {
         "+map", settingToken("counter-strike-source", ctx, "map", "de_dust2"),
         "-maxplayers", String(managedPlayerLimit(ctx)),
         "+mp_timelimit", String(settingNumber("counter-strike-source", ctx, "mp_timelimit", 0, 0, 600)),
+        ...(Number.isInteger(ctx.settings?.botFill) ? ["+bot_join_after_player", "0", "+bot_quota_mode", "fill", "+bot_quota", String(fill("counter-strike-source", ctx))] : []),
         // srcds re-splits its command line on spaces, so the name is quoted.
         "+hostname", `"${serverName(ctx, "PlayBound Dedicated")}"`,
         ...(ctx.rconPassword ? ["+rcon_password", ctx.rconPassword] : []),

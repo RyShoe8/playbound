@@ -128,6 +128,10 @@ def encode(game, port, config):
         raw=config.get('startingPark') if isinstance(config,dict) else None
         if not isinstance(raw,str) or len(raw)>4194309 or not re.fullmatch(r'(park|sv6|sc6|sv4|sc4)[.][A-Za-z0-9+/]{14,}={0,2}',raw):
             raise ValueError('Choose a valid starting park')
+    if isinstance(config,dict) and 'botFill' in config and game in ('unreal-tournament','fistful-of-frags','tf2-classified'):
+        keys.add('botFill')
+        if type(config['botFill']) is not int or type(config.get('maxPlayers')) is not int or not 0<=config['botFill']<config['maxPlayers']:
+            raise ValueError('Invalid bot target')
     if isinstance(config,dict) and 'rules' in config:
         keys.add('rules')
         validate_rules(game,config['rules'])
@@ -432,6 +436,7 @@ def launch(game,port,c,root,work,server=Path("/server")):
         return work, ['/usr/bin/python3','-B','-S','-P','-m','piqueserver','-d',str(work)], env
     runtime=work/'runtime'
     if game=='unreal-tournament':
+        minimum=str(c.get('botFill',0))
         if not (root/'Maps'/(level+'.unr')).is_file():
             raise ValueError('Missing UT map')
         mirror(root,runtime,('System',))
@@ -444,11 +449,11 @@ def launch(game,port,c,root,work,server=Path("/server")):
             if line.lower().startswith('servername='): line='ServerName='+name
             if line.lower().startswith('port='): line='Port='+str(port)
             lines.append(line)
-            if line.lower()=='[engine.gameinfo]': lines.extend(['MaxPlayers='+str(slots),'MinPlayers=0'])
+            if line.lower()=='[engine.gameinfo]': lines.extend(['MaxPlayers='+str(slots),'MinPlayers='+minimum])
         (system/'PlayBound.ini').write_text('\n'.join(lines)+'\n','latin1')
         mode='CTFGame' if level.startswith('CTF-') else 'DeathMatchPlus'
         env['LD_LIBRARY_PATH']=str(system)
-        return system,[str(system/'ucc-bin'),'Engine.ServerCommandlet',level+'.unr?game=Botpack.'+mode+'?MaxPlayers='+str(slots)+'?MinPlayers=0',
+        return system,[str(system/'ucc-bin'),'Engine.ServerCommandlet',level+'.unr?game=Botpack.'+mode+'?MaxPlayers='+str(slots)+'?MinPlayers='+minimum,
                        'ini='+str(system/'PlayBound.ini'),'-nohomedir','-multihome=0.0.0.0','-port='+str(port)],env
     folder,engine,_=SOURCE[game]
     if not (root/folder/'maps'/(level+'.bsp')).is_file():
@@ -461,6 +466,10 @@ def launch(game,port,c,root,work,server=Path("/server")):
     (runtime/folder/'logs').mkdir(mode=0o700)
     with (cfg/'playbound-private.cfg').open('x') as output:
         output.write('hostname "'+name+'"\nrcon_password "'+c['rconPassword']+'"\nsv_lan 0\nmp_timelimit '+str(c['mp_timelimit'])+'\n')
+        if game=='tf2-classified' and 'botFill' in c:
+            output.write('tf_bot_join_after_player 0\ntf_bot_quota_mode fill\ntf_bot_quota '+str(c['botFill'])+'\n')
+        if game=='fistful-of-frags' and 'botFill' in c:
+            output.write('fof_sv_bot_dynamicjoin '+str(int(c['botFill']>0))+'\nfof_sv_bot_slotpct '+str(c['botFill']/slots)+'\n')
         for key,value in rules.items():
             if key == 'loadout':
                 if value != 'standard':
