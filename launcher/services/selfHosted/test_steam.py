@@ -276,6 +276,16 @@ class Steam(unittest.TestCase):
         self.assertEqual(self.call(port, 'stop')[1]['state'], 'stopping')
         self.assertTrue(self.until(port, 'stopped')[0]['worldReady'])
 
+    def test_an_exit_during_a_status_check_is_a_finished_stop(self):
+        port = self.port('valheim')
+        self.until(port, 'online', 'start')
+        (agent.ROOT / str(port) / 'slow').write_text('1')
+        with mock.patch.object(agent.stop_steam, '__defaults__', (.2,)):
+            self.call(port, 'stop')
+        with mock.patch.object(agent, 'probe', lambda p: agent.ROOMS[p].wait() and None):
+            self.assertEqual(self.call(port, 'status')[1]['state'], 'stopping')
+        self.assertTrue(self.until(port, 'stopped')[0]['worldReady'])
+
     def test_a_crash_after_launch_is_not_a_download_problem(self):
         port = self.port('7-days-to-die')
         (agent.ROOT / str(port)).mkdir()
