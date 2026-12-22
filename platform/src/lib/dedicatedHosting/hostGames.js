@@ -537,6 +537,282 @@ export const hostGames = {
       "memoryGB": 6,
       "diskGB": 25
     }
+  },
+  "satisfactory": {
+    "title": "Satisfactory",
+    "port": 32777,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "tcp",
+      "udp",
+      "tcp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "both": true,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "SatisfactoryDedicatedServer",
+    "ownerSource": "steam",
+    "steam": {
+      "app": 1690800,
+      "exe": "Engine/Binaries/Linux/FactoryServer-Linux-Shipping",
+      "memoryGB": 8,
+      "diskGB": 15,
+      "adminPassword": true
+    }
+  },
+  "team-fortress-2": {
+    "title": "Team Fortress 2",
+    "port": 27015,
+    "rooms": 1,
+    "maps": [
+      "ctf_2fort",
+      "cp_dustbowl",
+      "cp_badlands",
+      "pl_badwater",
+      "pl_upward",
+      "koth_harvest_final"
+    ],
+    "mode": "Casual match",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Team Fortress 2 Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 232250,
+      "exe": "srcds_linux64",
+      "memoryGB": 2,
+      "diskGB": 20
+    }
+  },
+  "counter-strike-source": {
+    "title": "Counter-Strike: Source",
+    "port": 27060,
+    "rooms": 1,
+    "maps": [
+      "de_dust2",
+      "de_dust",
+      "de_inferno",
+      "de_nuke",
+      "de_train",
+      "cs_office",
+      "cs_italy"
+    ],
+    "mode": "Casual match",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Counter-Strike Source Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 232330,
+      "exe": "srcds_linux",
+      "memoryGB": 2,
+      "diskGB": 8,
+      "needs": "/usr/lib/i386-linux-gnu/libtinfo.so.5"
+    }
+  },
+  "core-keeper": {
+    "title": "Core Keeper",
+    "port": 1306,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "Core Keeper Dedicated Server",
+    "ownerSource": "steam",
+    "steam": {
+      "app": 1963720,
+      "exe": "CoreKeeperServer",
+      "memoryGB": 4,
+      "diskGB": 4,
+      "password": true,
+      "needs": "/usr/bin/Xvfb"
+    }
+  },
+  "necesse": {
+    "title": "Necesse",
+    "port": 14160,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Necesse Dedicated Server",
+    "ownerSource": "steam",
+    "windowsMax": 8,
+    "steam": {
+      "app": 1169370,
+      "exe": "jre/bin/java",
+      "memoryGB": 2,
+      "diskGB": 2
+    }
+  },
+  "ark-survival-evolved": {
+    "title": "ARK: Survival Evolved",
+    "port": 32970,
+    "rooms": 1,
+    "maps": [],
+    "mode": "The Island",
+    "access": [
+      "udp",
+      "udp+1",
+      "udp+2"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "ARK Survival Evolved Dedicated Server",
+    "ownerSource": "steam",
+    "steam": {
+      "app": 376030,
+      "exe": "ShooterGame/Binaries/Linux/ShooterGameServer",
+      "memoryGB": 8,
+      "diskGB": 30,
+      "password": true
+    }
+  },
+  "barotrauma": {
+    "title": "Barotrauma",
+    "port": 27220,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Submarine crew",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Barotrauma Dedicated Server",
+    "ownerSource": "steam",
+    "windowsMax": 16,
+    "steam": {
+      "app": 1026340,
+      "exe": "DedicatedServer",
+      "memoryGB": 2,
+      "diskGB": 4
+    }
+  },
+  "team-fortress-2:tf2-classified": {
+    "recipe": "tf2-classified",
+    "title": "Team Fortress 2 Classified",
+    "port": 28470,
+    "rooms": 1,
+    "maps": [
+      "ctf_2fort",
+      "cp_dustbowl",
+      "cp_badlands",
+      "pl_badwater",
+      "pl_upward",
+      "koth_harvest_final",
+      "arena_granary",
+      "dom_oilcanyon"
+    ],
+    "mode": "Casual match",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "TF2 Classified Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 3557020,
+      "exe": "srcds_linux64",
+      "memoryGB": 2,
+      "diskGB": 10,
+      "base": "team-fortress-2"
+    }
+  },
+  "fistful-of-frags": {
+    "title": "Fistful of Frags",
+    "port": 27650,
+    "rooms": 1,
+    "maps": [
+      "fof_depot",
+      "fof_fistful",
+      "fof_cripplecreek",
+      "fof_desperados",
+      "fof_robertlee",
+      "fof_sweetwater",
+      "fof_winterlong"
+    ],
+    "mode": "Shootout",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Fistful of Frags Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 295230,
+      "exe": "srcds_linux64",
+      "memoryGB": 2,
+      "diskGB": 8
+    }
+  },
+  "no-more-room-in-hell": {
+    "title": "No More Room in Hell",
+    "port": 27660,
+    "rooms": 1,
+    "maps": [
+      "nmo_broadway",
+      "nmo_cabin",
+      "nmo_asylum",
+      "nmo_chinatown",
+      "nmo_lakeside",
+      "nms_arpley",
+      "nms_drugstore",
+      "nms_northway"
+    ],
+    "mode": "Survival",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "No More Room in Hell Dedicated Server",
+    "ownerSource": "steam-lan",
+    "steam": {
+      "app": 317670,
+      "exe": "srcds_linux",
+      "memoryGB": 2,
+      "diskGB": 12,
+      "needs": "/usr/lib/i386-linux-gnu/libtinfo.so.5"
+    }
   }
 };
 export const forgeGames = {
@@ -675,24 +951,6 @@ export const forgeGames = {
     ],
     "min": 2,
     "max": 16
-  },
-  "team-fortress-2": {
-    "title": "Team Fortress 2",
-    "recipe": "team-fortress-2",
-    "access": [
-      "udp"
-    ],
-    "port": 27015,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Team Fortress 2 Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
   },
   "counter-strike-2": {
     "title": "Counter-Strike 2",
@@ -853,24 +1111,6 @@ export const forgeGames = {
     "max": 16,
     "ownerSource": "ges"
   },
-  "counter-strike-source": {
-    "title": "Counter-Strike: Source",
-    "recipe": "counter-strike-source",
-    "access": [
-      "udp"
-    ],
-    "port": 27060,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Counter-Strike Source Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
   "unturned": {
     "title": "Unturned",
     "recipe": "unturned",
@@ -890,25 +1130,6 @@ export const forgeGames = {
     "ownerFolder": "U3DS",
     "max": 16,
     "ownerSource": "steam-lan"
-  },
-  "core-keeper": {
-    "title": "Core Keeper",
-    "recipe": "core-keeper",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 1306,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Core Keeper Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
   },
   "vintage-story": {
     "title": "Vintage Story",
@@ -930,24 +1151,6 @@ export const forgeGames = {
     "ownerSource": "vintage",
     "both": true
   },
-  "necesse": {
-    "title": "Necesse",
-    "recipe": "necesse",
-    "access": [
-      "udp"
-    ],
-    "port": 14160,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Necesse Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
   "dont-starve-together": {
     "title": "Don’t Starve Together",
     "recipe": "dont-starve-together",
@@ -968,25 +1171,6 @@ export const forgeGames = {
     "ownerFolder": "Don't Starve Together Dedicated Server",
     "max": 6,
     "ownerSource": "steam-lan"
-  },
-  "barotrauma": {
-    "title": "Barotrauma",
-    "recipe": "barotrauma",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 27220,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Barotrauma Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam"
   },
   "trackmania": {
     "title": "Trackmania",
@@ -1076,64 +1260,6 @@ export const forgeGames = {
     "max": 8,
     "ownerSource": "steam-lan"
   },
-  "team-fortress-2:tf2-classified": {
-    "title": "Team Fortress 2 Classified",
-    "recipe": "tf2-classified",
-    "access": [
-      "udp"
-    ],
-    "port": 28470,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "TF2 Classified Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
-  "satisfactory": {
-    "title": "Satisfactory",
-    "recipe": "satisfactory",
-    "access": [
-      "tcp",
-      "udp",
-      "tcp+1"
-    ],
-    "port": 32777,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "SatisfactoryDedicatedServer",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "ark-survival-evolved": {
-    "title": "ARK: Survival Evolved",
-    "recipe": "ark-survival-evolved",
-    "access": [
-      "udp",
-      "udp+1",
-      "udp+2"
-    ],
-    "port": 32970,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "ARK Survival Evolved Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
   "ark-survival-ascended": {
     "title": "ARK: Survival Ascended",
     "recipe": "ark-survival-ascended",
@@ -1187,42 +1313,6 @@ export const forgeGames = {
     "ownerFolder": "Unreal Tournament",
     "max": 16,
     "ownerSource": "oldunreal"
-  },
-  "fistful-of-frags": {
-    "title": "Fistful of Frags",
-    "recipe": "fistful-of-frags",
-    "access": [
-      "udp"
-    ],
-    "port": 27650,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Fistful of Frags Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
-  "no-more-room-in-hell": {
-    "title": "No More Room in Hell",
-    "recipe": "no-more-room-in-hell",
-    "access": [
-      "udp"
-    ],
-    "port": 27660,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "No More Room in Hell Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam-lan"
   },
   "arma-3": {
     "title": "Arma 3",

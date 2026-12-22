@@ -15,6 +15,9 @@ import agent
 import connector
 
 GAMES = [game for game, spec in agent.GAMES.items() if 'steam' in spec]
+# What the stand-in engines report. The others have no player query.
+PLAYERS = {'palworld': 1, 'satisfactory': 2, 'team-fortress-2': 1, 'counter-strike-source': 1, 'core-keeper': 1,
+           'ark-survival-evolved': 1, 'team-fortress-2:tf2-classified': 1, 'fistful-of-frags': 1, 'no-more-room-in-hell': 1}
 
 # Stand-in for /usr/games/steamcmd. PB_STEAM picks the outcome of a run.
 STEAMCMD = r'''#!/usr/bin/python3 -I
@@ -33,7 +36,7 @@ exe.parent.mkdir(parents=True, exist_ok=True)
 if not exe.exists():
     exe.write_text(pathlib.Path(__file__).with_name('engine').read_text())
     exe.chmod(0o755)
-for name in ('linux64/steamclient.so', 'steamclient.so'):
+for name in ('linux64/steamclient.so', 'steamclient.so', 'bin/steamclient.so'):
     (install / name).parent.mkdir(exist_ok=True)
     (install / name).write_text('client')
 (install / 'serverconfig.xml').write_text('<ServerSettings><property name="ServerPort" value="1"/><property name="BloodMoonFrequency" value="7"/></ServerSettings>')
@@ -44,34 +47,44 @@ for name in ('linux64/steamclient.so', 'steamclient.so'):
 
 # Stand-in engine. It opens the real room port and saves only when asked properly.
 ENGINE = r'''#!/usr/bin/python3 -I
-import base64, http.server, json, os, pathlib, re, signal, socket, sys, threading, time
+import base64, http.server, json, os, pathlib, re, signal, socket, ssl, struct, subprocess, sys, threading, time
 args = sys.argv[1:]
-game = pathlib.Path(os.getcwd()).name
+parts = pathlib.Path(__file__).parts
+game = parts[parts.index('steam') + 1]
 value = lambda flag: args[args.index(flag) + 1]
 room = pathlib.Path(os.environ['HOME'])
 world, port = room / 'world', int(room.name)
-(room / 'launch.json').write_text(json.dumps(dict(args=args, pid=os.getpid(), cwd=os.getcwd(), ld=os.environ.get('LD_LIBRARY_PATH'))))
+(room / 'launch.json').write_text(json.dumps(dict(args=args, pid=os.getpid(), cwd=os.getcwd(), ld=os.environ.get('LD_LIBRARY_PATH'),
+                                                     display=os.environ.get('DISPLAY'), config=os.environ.get('XDG_CONFIG_HOME'))))
 assert (room / '.steam/sdk64/steamclient.so').read_text() == 'client'
-udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-udp.bind(('0.0.0.0', port))
+if game == 'barotrauma':
+    # It rewrites its settings beside its own program, following the link.
+    settings = pathlib.Path('serversettings.xml')
+    settings.write_text(settings.read_text().replace('/>', ' karma="on"/>') if 'karma' not in settings.read_text() else settings.read_text())
+if game != 'satisfactory':
+    udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    udp.bind(('0.0.0.0', port))
 if game == '7-days-to-die':
     tcp = socket.create_server(('0.0.0.0', port))
 saves = {'valheim': 'worlds_local/Dedicated.db', 'palworld': 'SaveGames/0/ABC/Level.sav',
          'rust': 'playbound/proceduralmap.2500.1.1.sav', 'project-zomboid': 'Saves/Multiplayer/PlayBound/players.db',
-         '7-days-to-die': 'Saves/Navezgane/PlayBound/main.ttw'}
-base = {'palworld': pathlib.Path('Pal/Saved'), 'rust': pathlib.Path('server')}.get(game, world)
+         '7-days-to-die': 'Saves/Navezgane/PlayBound/main.ttw', 'core-keeper': 'worlds/0.world.gzip',
+         'ark-survival-evolved': 'SavedArks/TheIsland.ark', 'barotrauma': 'saves/crew.save',
+         'necesse': 'saves/PlayBound.zip', 'satisfactory': 'FactoryGame/Saved/SaveGames/server/PlayBound.sav'}
+SOURCE = ('team-fortress-2', 'counter-strike-source', 'team-fortress-2-tf2-classified', 'fistful-of-frags', 'no-more-room-in-hell')
+base = {'ark-survival-evolved': pathlib.Path('../../Saved'), 'palworld': pathlib.Path('Pal/Saved'), 'rust': pathlib.Path('server'), 'satisfactory': room / '.config/Epic'}.get(game, world)
 def save():
     target = base / saves[game]
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('saved')
 def quit(*_):
     time.sleep(float((room / 'slow').read_text()) if (room / 'slow').exists() else 0)
-    if game != 'palworld':
+    if game in saves and game not in ('palworld', 'satisfactory'):
         save()
     os._exit(0)
 wrong = lambda *_: os._exit(9)
-signal.signal(signal.SIGINT, quit if game in ('valheim', 'palworld', 'rust') else wrong)
-signal.signal(signal.SIGTERM, quit if game == '7-days-to-die' else wrong)
+signal.signal(signal.SIGINT, quit if game in ('valheim', 'palworld', 'rust', 'satisfactory', 'ark-survival-evolved') else wrong)
+signal.signal(signal.SIGTERM, quit if game in ('7-days-to-die', 'core-keeper', 'barotrauma', *SOURCE) else wrong)
 if (room / 'crash').exists():
     sys.exit(3)
 time.sleep(.5)
@@ -87,6 +100,62 @@ if game == 'palworld':
         do_GET = do_POST = reply
         log_message = lambda *_: None
     http.server.HTTPServer(('127.0.0.1', port + 1), Api).serve_forever()
+if game == 'barotrauma':
+    while True: time.sleep(1)
+if game in (*SOURCE, 'core-keeper', 'ark-survival-evolved'):
+    query = udp
+    if game in ('core-keeper', 'ark-survival-evolved'):
+        query = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        query.bind(('0.0.0.0', port + (1 if game == 'core-keeper' else 2)))
+    level = value('+map') if '+map' in args else 'world'
+    while True:
+        data, sender = query.recvfrom(100)
+        if (room / 'deaf').exists() and sender[0] == '127.0.0.1': continue
+        assert data.startswith(b'\xff\xff\xff\xffTSource Engine Query\0')
+        # Real servers answer with a challenge first.
+        reply = b'I\x11PlayBound\0' + level.encode() + b'\0dir\0Game\0' + struct.pack('<H', 440) + bytes([3, 8, 2]) + b'dl\0\1' \
+            if data.endswith(b'abcd') else b'Aabcd'
+        query.sendto(b'\xff\xff\xff\xff' + reply, sender)
+if game == 'necesse':
+    for line in sys.stdin:
+        if line == 'stop\n': quit()
+if game == 'satisfactory':
+    # State survives restarts, like a real claimed server.
+    private = '-multihome=127.0.0.1' in args
+    with (room / 'runs').open('a') as runs: runs.write('private\n' if private else 'public\n')
+    if private and (room / 'broken').exists(): sys.exit(1)
+    state = world / 'claim.json'
+    class Factory(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            asked = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            name, data = asked['function'], asked['data']
+            token = (self.headers['Authorization'] or '')[7:]
+            password = json.loads(state.read_text())['adminPassword'] if state.exists() else None
+            status, body = 200, None
+            if name == 'HealthCheck': body = dict(health='healthy')
+            elif name == 'PasswordlessLogin':
+                level = data['minimumPrivilegeLevel']
+                if level == 'Client' and password or level == 'InitialAdmin' and not password:
+                    body = dict(authenticationToken=level)
+            elif name == 'ClaimServer' and token == 'InitialAdmin':
+                state.write_text(json.dumps(data)); body = dict(authenticationToken='Administrator')
+            elif name == 'PasswordLogin' and data == dict(minimumPrivilegeLevel='Administrator', password=password):
+                body = dict(authenticationToken='Administrator')
+            elif name == 'QueryServerState' and token in ('Client', 'Administrator'):
+                body = dict(serverGameState=dict(numConnectedPlayers=2, isGameRunning=not (room / 'empty').exists()))
+            elif name == 'SaveGame' and token == 'Administrator':
+                save(); status = 204
+            self.send_response(status)
+            text = b'' if status == 204 else json.dumps(dict(data=body) if body else dict(errorCode='refused')).encode()
+            self.send_header('Content-Length', str(len(text))); self.end_headers(); self.wfile.write(text)
+        log_message = lambda *_: None
+    subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=test', '-days', '1',
+                    '-keyout', str(room / 'key.pem'), '-out', str(room / 'cert.pem')], check=True, capture_output=True)
+    server = http.server.ThreadingHTTPServer(('127.0.0.1' if private else '0.0.0.0', port), Factory)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(room / 'cert.pem', room / 'key.pem')
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    server.serve_forever()
 ready = {'valheim': '01/01/2026 00:00:00: Game server connected', 'rust': 'Server startup complete',
          'project-zomboid': 'LOG : General , 1> *** SERVER STARTED ****.',
          '7-days-to-die': '2026 INF [Steamworks.NET] GameServer.LogOn successful\n2026 INF StartGame done'}[game]
@@ -110,12 +179,20 @@ class Steam(unittest.TestCase):
         (self.tools / 'steamcmd').write_text(STEAMCMD)
         (self.tools / 'steamcmd').chmod(0o755)
         (self.tools / 'engine').write_text(ENGINE)
+        # Stand-in for the virtual display. It reports its number and then waits.
+        (self.tools / 'Xvfb').write_text('''#!/usr/bin/python3 -I
+import os, pathlib, signal, sys
+pathlib.Path(__file__).with_name('display').write_text(str(os.getpid()))
+os.write(int(sys.argv[sys.argv.index('-displayfd') + 1]), b'7\\n')
+signal.pause()
+''')
+        (self.tools / 'Xvfb').chmod(0o755)
         self.mode('install')
         # The helper runs as a separate process, so give it a copy with test paths.
         copy = self.tools / 'agent.py'
         source = Path(agent.__file__).read_text()
         for old, new in (("'/var/lib/playbound'", repr(str(self.root / 'rooms'))), ('/usr/games/steamcmd', str(self.tools / 'steamcmd')),
-                         ('attempt * 5', '0')):
+                         ('/usr/bin/Xvfb\', \'-displayfd', str(self.tools / 'Xvfb') + "', '-displayfd"), ('attempt * 5', '0')):
             self.assertIn(old, source)
             source = source.replace(old, new)
         copy.write_text(source)
@@ -158,7 +235,7 @@ class Steam(unittest.TestCase):
         return json.loads((agent.ROOT / str(port) / 'launch.json').read_text())
 
     def test_every_game_installs_saves_and_restores(self):
-        self.assertEqual(len(GAMES), 5)
+        self.assertEqual(len(GAMES), 15)
         for game in GAMES:
             with self.subTest(game=game):
                 port = self.port(game)
@@ -168,19 +245,25 @@ class Steam(unittest.TestCase):
                 launch = self.launch(port)
                 # One process from the download to the last save.
                 self.assertEqual(launch['pid'], agent.ROOMS[port].pid)
-                self.assertEqual(Path(launch['cwd']), agent.ROOT / 'steam' / game)
+                self.assertTrue(Path(launch['cwd']).is_relative_to(agent.steam_folder(game)))
                 self.assertNotIn('password', room['log'])
-                self.assertEqual(room['players'], 1 if game == 'palworld' else None)
-                self.assertEqual('joinPassword' in room, game == 'valheim')
-                with self.assertRaises(ValueError):
-                    self.call(port, 'backup')
+                self.assertEqual(room['players'], PLAYERS.get(game))
+                self.assertEqual('joinPassword' in room, game in ('valheim', 'core-keeper', 'ark-survival-evolved'))
+                self.assertEqual('adminPassword' in room, game == 'satisfactory')
+                if agent.GAMES[game].get('world'):
+                    with self.assertRaises(ValueError):
+                        self.call(port, 'backup')
                 reply, room = self.until(port, 'stopped', 'stop')
-                self.assertTrue(reply['worldReady'])
+                self.assertEqual(reply['worldReady'], bool(agent.GAMES[game].get('world')))
                 self.assertTrue(self.call(port, 'backup')[0]['backup'])
+                if not agent.GAMES[game].get('world'):
+                    continue
                 saved = agent.world_file(agent.ROOT / str(port) / 'world')
                 saved.write_text('griefed')
                 self.call(port, 'restore')
-                self.assertEqual(saved.read_text(), 'saved')
+                self.assertNotEqual(saved.read_text(), 'griefed')
+                if game != 'barotrauma':
+                    self.assertEqual(saved.read_text(), 'saved')
                 self.until(port, 'online', 'start')
                 self.until(port, 'stopped', 'stop')
 
@@ -209,8 +292,42 @@ class Steam(unittest.TestCase):
             if game == 'palworld':
                 config = world / 'Config/LinuxServer/PalWorldSettings.ini'
                 config.write_text(config.read_text().replace('RCONEnabled=False', 'ExpRate=2.0,ServerDescription="a, (b",CrossplayPlatforms=(Steam,Xbox),RCONEnabled=True'))
+            if game == 'core-keeper':
+                self.assertEqual(self.launch(port)['display'], ':7')
+                self.assertEqual(args[args.index('-password') + 1], self.call(port, 'status')[1]['joinPassword'])
+                config = world / 'ServerConfig.json'
+                config.write_text(json.dumps({**json.loads(config.read_text()), 'gameId': 'kept', 'worldName': 'Mine', 'maxNumberPlayers': 99}))
+            if game == 'necesse':
+                self.assertRegex(joined, r'^-Xmx[1-4]g -jar .*/Server\.jar -nogui -world PlayBound')
+            if game == 'ark-survival-evolved':
+                config = world / 'Config/LinuxServer/GameUserSettings.ini'
+                password = self.call(port, 'status')[1]['joinPassword']
+                self.assertIn(f'ServerPassword={password}\n', config.read_text())
+                self.assertNotIn(password, joined)
+                config.write_text(config.read_text() + 'MessageOfTheDay=\u0416\n', 'utf-16')
+            if game == 'barotrauma':
+                config = world / 'serversettings.xml'
+                config.write_text(config.read_text().replace('ModeSelectionMode="Vote"', 'ModeSelectionMode="Manual"')
+                                  .replace('MaxPlayers="16"', 'maxplayers="99"'))
+            if game in agent.SOURCE_QUERY and 'maps' in agent.GAMES[game] and agent.GAMES[game]['maps']:
+                self.assertIn('+sv_lan 0', joined)
+                self.assertNotIn('rcon', joined)
+            if game == 'satisfactory':
+                self.assertEqual(self.launch(port)['config'], str(agent.ROOT / str(port) / '.config'))
+                self.assertIn(f'-ReliablePort={port + 1}', args)
             self.until(port, 'stopped', 'stop')
             self.until(port, 'online', 'start')
+            if game == 'ark-survival-evolved':
+                text = config.read_text('utf-16')
+                self.assertIn('MessageOfTheDay=\u0416', text)
+                self.assertEqual(text.count('ServerPassword='), 1)
+            if game == 'barotrauma':
+                text = config.read_text()
+                for part in ('ModeSelectionMode="Manual"', 'MaxPlayers="16"', 'karma="on"', 'IsPublic="False"'):
+                    self.assertIn(part, text)
+                self.assertNotIn('99', text)
+            if game == 'core-keeper':
+                self.assertEqual(json.loads(config.read_text()), dict(world=0, worldName='Mine', gameId='kept', maxNumberPlayers=8))
             if game == 'rust':
                 args = self.launch(port)['args']
                 self.assertEqual(args[args.index('+server.seed') + 1], seed)
@@ -222,6 +339,89 @@ class Steam(unittest.TestCase):
                 for option in ('ExpRate=2.0', 'ServerDescription="a, (b"', 'CrossplayPlatforms=(Steam,Xbox)', 'RCONEnabled=False'):
                     self.assertEqual(text.count(option), 1, text)
             self.until(port, 'stopped', 'stop')
+
+    def test_satisfactory_is_claimed_for_its_owner(self):
+        port = self.port('satisfactory')
+        room = self.until(port, 'online', 'start')[1]
+        self.assertRegex(room['adminPassword'], '^[a-z]{12}$')
+        # Only this machine can reach the server until it has an owner.
+        runs = agent.ROOT / str(port) / 'runs'
+        self.assertEqual(runs.read_text().split(), ['private', 'public'])
+        claim = agent.ROOT / str(port) / 'world/claim.json'
+        self.assertEqual(json.loads(claim.read_text())['adminPassword'], room['adminPassword'])
+        # Nothing to save until the owner has created a world.
+        empty = agent.ROOT / str(port) / 'empty'
+        empty.touch()
+        self.assertFalse(self.until(port, 'stopped', 'stop')[0]['worldReady'])
+        self.assertEqual(self.until(port, 'online', 'start')[1]['adminPassword'], room['adminPassword'])
+        self.assertEqual(runs.read_text().split(), ['private', 'public', 'public'])
+        # An owner who changes the password in the game keeps their server.
+        claim.write_text(json.dumps(dict(adminPassword='changed')))
+        self.assertEqual(self.call(port, 'status')[1]['state'], 'online')
+        empty.unlink()
+        self.assertFalse(self.until(port, 'stopped', 'stop')[0]['worldReady'])
+
+    def test_an_unclaimed_satisfactory_server_never_goes_public(self):
+        port = self.port('satisfactory')
+        (agent.ROOT / str(port)).mkdir()
+        (agent.ROOT / str(port) / 'broken').touch()
+        self.until(port, 'failed', 'start')
+        self.assertEqual((agent.ROOT / str(port) / 'runs').read_text().split(), ['private'])
+
+    def test_an_edition_uses_its_base_game_without_disturbing_it(self):
+        base, edition = self.port('team-fortress-2'), self.port('team-fortress-2:tf2-classified')
+        self.until(edition, 'online', 'start')
+        folder = agent.steam_folder('team-fortress-2')
+        args = self.launch(edition)['args']
+        self.assertEqual(args[args.index('-tf_path') + 1], str(folder))
+        self.assertTrue((folder / 'steamapps/appmanifest_232250.acf').is_file())
+        # Updating files under a running server would break it.
+        (folder / 'steamapps/appmanifest_232250.acf').write_text('"StateFlags" "6"')
+        self.until(base, 'online', 'start')
+        self.assertIn('"6"', (folder / 'steamapps/appmanifest_232250.acf').read_text())
+        self.until(edition, 'stopped', 'stop')
+        self.until(base, 'stopped', 'stop')
+        self.until(base, 'online', 'start')
+        self.assertIn('"4"', (folder / 'steamapps/appmanifest_232250.acf').read_text())
+        self.until(base, 'stopped', 'stop')
+
+    @unittest.skipIf(agent.own_address() == '127.0.0.1', 'needs a network address')
+    def test_a_server_that_ignores_loopback_questions_still_reports_online(self):
+        port = self.port('no-more-room-in-hell')
+        (agent.ROOT / str(port)).mkdir()
+        (agent.ROOT / str(port) / 'deaf').touch()
+        self.assertEqual(self.until(port, 'online', 'start')[1]['players'], 1)
+        self.until(port, 'stopped', 'stop')
+
+    def test_ini_edits_keep_everything_else(self):
+        text = agent.set_options('[Other]\nserverpassword=keep\n[ServerSettings]\nServerPassword=old\nXPMultiplier=2\n',
+                                 'ServerSettings', dict(ServerPassword='new'))
+        self.assertEqual(text, '[Other]\nserverpassword=keep\n[ServerSettings]\nServerPassword=new\nXPMultiplier=2\n')
+        self.assertEqual(agent.set_options('', 'A', dict(b=1)), '[A]\nb=1\n')
+
+    def test_source_games_change_maps_with_a_restart(self):
+        port = self.port('counter-strike-source')
+        self.assertEqual(self.until(port, 'online', 'start')[1]['map'], 'de_dust2')
+        self.call(port, 'map', map='cs_office')
+        room = self.until(port, 'online')[1]
+        self.assertEqual((room['map'], room['players'], room['bots']), ('cs_office', 1, 2))
+        self.assertEqual((agent.ROOT / str(port) / '.steam/sdk32/steamclient.so').read_text(), 'client')
+        self.until(port, 'stopped', 'stop')
+
+    def test_the_virtual_display_ends_with_its_game(self):
+        for ending in ('stop', 'crash'):
+            port = self.port('core-keeper')
+            self.until(port, 'online', 'start')
+            display = Path('/proc', (self.tools / 'display').read_text())
+            self.assertTrue(display.exists())
+            if ending == 'stop':
+                self.until(port, 'stopped', 'stop')
+            else:
+                agent.ROOMS[port].kill()
+            deadline = time.monotonic() + 5
+            while display.exists() and display.joinpath('stat').read_text().split()[2] != 'Z' and time.monotonic() < deadline:
+                time.sleep(.05)
+            self.assertTrue(not display.exists() or display.joinpath('stat').read_text().split()[2] == 'Z')
 
     def test_download_can_be_canceled_and_failures_explain_themselves(self):
         port = self.port('rust')
@@ -300,25 +500,30 @@ class Steam(unittest.TestCase):
         self.assertTrue(agent.world_file(agent.ROOT / str(port) / 'world').is_file())
 
     def test_connector_offers_games_that_fit_in_memory(self):
-        def games(gigabytes, steamcmd=True):
+        def games(gigabytes, steamcmd=True, libraries=True):
             sizes = {'SC_PAGE_SIZE': 4096, 'SC_PHYS_PAGES': int(gigabytes * 1024**3 / 4096)}
             access = lambda path, mode: steamcmd and str(path) == '/usr/games/steamcmd'
             with patch.object(connector.os, 'sysconf', side_effect=sizes.get), patch.object(connector.os, 'access', access), \
+                    patch.object(connector.Path, 'exists', lambda path: libraries or str(path) == '/'), \
                     patch.object(connector, 'forge', side_effect=OSError), patch.object(connector, 'STATE', Path('/')):
                 return {game for game in connector.capabilities()['games'] if game in GAMES}
-        self.assertEqual(games(1.9), set())
-        self.assertEqual(games(3.8), {'valheim', 'project-zomboid'})
+        self.assertEqual(games(1.7), set())
+        small = {'valheim', 'project-zomboid', 'team-fortress-2', 'necesse', 'barotrauma', 'team-fortress-2:tf2-classified', 'fistful-of-frags'}
+        self.assertEqual(games(3.8), small | {'core-keeper', 'counter-strike-source', 'no-more-room-in-hell'})
+        self.assertEqual(games(3.8, libraries=False), small)
         self.assertEqual(games(7.6), set(GAMES))
         self.assertEqual(games(64, steamcmd=False), set())
 
     def test_connector_passes_the_password_and_download_state(self):
         port = agent.GAMES['valheim']['port']
         for room in (dict(state='starting', detail='downloading'), dict(state='stopping'),
-                     dict(state='online', joinPassword='abcdefgh', map='world')):
+                     dict(state='online', joinPassword='abcdefgh', map='world'),
+                     dict(state='online', adminPassword='abcdefghijkl', map='world')):
             with patch.object(connector, 'local', return_value=dict(rooms=[dict(room, port=port)], free=1)):
                 result = connector.execute(dict(key=str(uuid.uuid4()), payload=dict(action='status', game='valheim')))
             self.assertEqual(result.get('detail'), room.get('detail'))
             self.assertEqual(result.get('joinPassword'), room.get('joinPassword'))
+            self.assertEqual(result.get('adminPassword'), room.get('adminPassword'))
             self.assertEqual(result.get('phase'), None if room['state'] == 'online' else room['state'])
 
 

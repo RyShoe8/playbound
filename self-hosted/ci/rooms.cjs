@@ -54,6 +54,8 @@ class UnsafeHost extends Error {}
 
 async function exercise(profile, send, wait = delay) {
   const { game, system, port, maps, lobby, world } = profile;
+  // Its owner creates the world from the game, so a clean run has nothing to back up.
+  const ownerWorld = Boolean(profile.steam?.adminPassword);
   const target = system === "win32" ? { game } : { port };
   let step;
   function check(ok, issue) {
@@ -124,7 +126,7 @@ async function exercise(profile, send, wait = delay) {
     const stopped = await halt();
     check(stopped.state === "stopped", "room still running");
     dirty = false;
-    if (!lobby) {
+    if (!lobby && !ownerWorld) {
       const snapshot = await call("backup");
       check(snapshot.backup === true, "no backup");
       const changed = await call("configure", {limit:4});
@@ -194,7 +196,7 @@ async function main() {
   };
   try {
     await runRooms(rows, send, report, results, installed, game =>
-      execFileSync("sudo", ["-n", "rm", "-rf", "--", "/var/lib/playbound/steam/" + game]));
+      execFileSync("sudo", ["-n", "rm", "-rf", "--", "/var/lib/playbound/steam/" + game.replace(":", "-")]));
   } finally {
     const builds = require("./machine-builds.cjs").builds();
     fs.writeFileSync(require("node:path").join(env.RUNNER_TEMP,"rooms.json"), JSON.stringify({

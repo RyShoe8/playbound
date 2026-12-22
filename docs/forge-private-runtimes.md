@@ -1,6 +1,6 @@
 # Qualifying preinstalled games on Forge and Orbit
 
-The Ubuntu installer covers 45 standard configurations plus Battlefield 1943 Reborn and Quake II Original with owner-supplied files. 34 additional profiles require a prepared host. Together with ET: Legacy, Freedoom with Zandronum, BombSquad and Quake II Original, these 38 profiles support the local runtime in `platform/game-host`. Private profiles are available only on a prepared Ubuntu x64 host with the matching game package, after local qualification and operator approval. Standard Orbit provisioning does not fetch licensed games, install Steam depots or run the qualification service. Windows uses its own native catalog.
+The Ubuntu installer covers 55 standard configurations plus Battlefield 1943 Reborn and Quake II Original with owner-supplied files. 24 additional profiles require a prepared host. Together with ET: Legacy, Freedoom with Zandronum, BombSquad and Quake II Original, these 28 profiles support the local runtime in `platform/game-host`. Private profiles are available only on a prepared Ubuntu x64 host with the matching game package, after local qualification and operator approval. Standard Orbit provisioning does not fetch licensed games, install Steam depots or run the qualification service. Windows uses its own native catalog.
 
 Use a dedicated test machine with a paired Ubuntu connector. Keep it separate from a live Arena installation and its data. These steps start real game processes. Qualification uses the same stable room identity as later starts. Use fresh data and a test network that blocks unsolicited access. Some games contact their own account services.
 
@@ -18,16 +18,16 @@ The first command needs a new destination. The directory contains the private co
 
 ### Inspect files on a prepared machine
 
-From the private bundle's agent directory, run the checker as the staging account. The first command reports all 38 optional recipes. The second checks only the selected game IDs.
+From the private bundle's agent directory, run the checker as the staging account. The first command reports all 28 optional recipes. The second checks only the selected game IDs.
 
 ```sh
 node tools/inspect-forge-staging.mjs /path/to/staging
-node tools/inspect-forge-staging.mjs /path/to/staging core-keeper quake-ii-enhanced:original
+node tools/inspect-forge-staging.mjs /path/to/staging aneurism-iv quake-ii-enhanced:original
 ```
 
 The JSON field `checked` describes the file check named in `status`. Exit code 0 means all selected checks passed, 1 means at least one needs attention and 2 indicates invalid input. No game processes start and no approval records change.
 
-* For 18 reviewed Steam targets, the report checks the app ID, completed public build, nonempty required files and executable permissions.
+* For 8 reviewed Steam targets, the report checks the app ID, completed public build, nonempty required files and executable permissions.
 * For 11 other managed packages, it checks the reviewed component, JAR checksum, native files or local verification record as indicated. Paired runtime records are tied to the local installation. A copied record can require fresh verification.
 * For 8 manual packages, the report checks the first available engine path in launch order. Windows images must be readable. Native binaries and scripts must be executable. An engine file alone gives no assurance about game data, libraries or server behavior.
 
@@ -39,7 +39,7 @@ Run `node tools/stage-forge-steam.mjs --desktop PlayBound-SteamCMD.mjs` in the p
 
 ```powershell
 node .\PlayBound-SteamCMD.mjs --list
-node .\PlayBound-SteamCMD.mjs --download C:\SteamCMD-Forge\steamcmd.exe D:\ForgeBatch1 core-keeper unturned
+node .\PlayBound-SteamCMD.mjs --download C:\SteamCMD-Forge\steamcmd.exe D:\ForgeBatch1 aneurism-iv unturned
 ```
 
 The helper requests Linux depots with anonymous login. Use a new directory per batch without spaces. Replace the game list with `--all` only when all listed titles are authorized and capacity allows. Successful folders contain server files. Failed transfers remain in hidden-by-convention `.partial-*` directories. Only share `report.json` for progress review. Never share the SteamCMD installation, login files or raw logs.
@@ -47,7 +47,7 @@ The helper requests Linux depots with anonymous login. Use a new directory per b
 Transfer successful game directories privately to an authorized Ubuntu staging machine under a common parent. Preserve spelling and case. Windows filesystems can lose case distinctions, executable permissions and links. Run the import as an unprivileged user against a new destination.
 
 ```sh
-node tools/prepare-forge-games.mjs --desktop "$HOME/ForgeBatch1" "$HOME/verified-1" core-keeper unturned
+node tools/prepare-forge-games.mjs --desktop "$HOME/ForgeBatch1" "$HOME/verified-1" aneurism-iv unturned
 ```
 
 The importer rejects links, restores owner execute permission for catalog binaries on fresh copies and checks the manifest and required files independently of the desktop report. A failed batch stays in `pending`. The report cannot prove asset integrity or runtime compatibility. For full content verification, run SteamCMD validation on Ubuntu before provisioning. If files conflict or ancillary tools fail, stage the affected title directly on Ubuntu. Complete the installation and qualification steps below before enabling rooms.
@@ -64,11 +64,11 @@ A supplied package takes priority over automatic downloads. Local publisher arch
 
 ## Stage Steam packages on Ubuntu
 
-The private bundle includes a downloader for 18 reviewed Steam server app IDs. Use a separate, unprivileged staging account with SteamCMD installed at `/usr/games/steamcmd`. Choose only games you are entitled to host. Check disk and transfer limits first. A depot can require tens of gigabytes. The commands below run from the extracted agent folder.
+The private bundle includes a downloader for 8 reviewed Steam server app IDs. Use a separate, unprivileged staging account with SteamCMD installed at `/usr/games/steamcmd`. Choose only games you are entitled to host. Check disk and transfer limits first. A depot can require tens of gigabytes. The commands below run from the extracted agent folder.
 
 ```sh
 node tools/stage-forge-steam.mjs --list
-node tools/stage-forge-steam.mjs --download "$HOME/forge-batch-1" core-keeper unturned
+node tools/stage-forge-steam.mjs --download "$HOME/forge-batch-1" aneurism-iv unturned
 ```
 
 The download command uses anonymous SteamCMD access and a new destination. It validates the public build, manifest, required files and executable permissions before moving each package out of its temporary directory. Failed games stay under `.partial-*` and the batch returns a nonzero exit code. Other games in the batch can finish independently. The downloader never replaces a previous batch. Review successful directories with the repository coverage command using `--staged`.
@@ -103,12 +103,12 @@ For incomplete batches, inspect `report.json` and `pending/`. Complete engine-on
 
 ## Plan and assemble a mixed selection
 
-From the agent directory, run the first command to inspect all 38 optional recipes without downloading or starting anything. A local package takes precedence, including when it is incomplete. The output marks each game for copying, SteamCMD, direct publisher download or manual staging.
+From the agent directory, run the first command to inspect all 28 optional recipes without downloading or starting anything. A local package takes precedence, including when it is incomplete. The output marks each game for copying, SteamCMD, direct publisher download or manual staging.
 
 ```sh
 node tools/prepare-forge-games.mjs --plan /srv/staging
 node tools/prepare-forge-games.mjs --download "$HOME/triplea-batch" triplea
-node tools/prepare-forge-games.mjs --assemble /srv/staging "$HOME/mixed-batch" triplea core-keeper quake-ii-enhanced:original
+node tools/prepare-forge-games.mjs --assemble /srv/staging "$HOME/mixed-batch" triplea aneurism-iv quake-ii-enhanced:original
 ```
 
 The second command uses the reviewed TripleA server release. It checks the source archive and extracted JAR separately. Provision the reviewed Java 25 runtime, compatible maps and hosting authorization before attempting a lobby connection. The third command combines local packages with downloads for missing selections. Use an unprivileged staging account. Only select games you can host. Steam downloads can be large.
@@ -158,14 +158,14 @@ For a separate rehearsal, run either command below as an unprivileged staging us
 
 ```sh
 node tools/prepare-forge-games.mjs --copy /srv/staging "$HOME/forge-check" quake-ii-enhanced:original
-node tools/prepare-forge-games.mjs --steam "$HOME/forge-steam" core-keeper unturned
+node tools/prepare-forge-games.mjs --steam "$HOME/forge-steam" aneurism-iv unturned
 ```
 
 Review `report.json`. A successful batch contains `games/` and a draft `forge-rooms.json`. Keep failed batches in isolation. When using a successful batch as staging input, use its `games/` directory and ensure the service account has access. Neither command starts games or grants approval.
 
 ## Select games manually
 
-Run `sudo -u playbound /usr/bin/node /opt/playbound-host/agent/forgeRuntime.js --inventory` to list the candidate paths and file access for all 38 optional games. Supply individual keys to narrow the report. A readable Windows image or executable native launcher still needs matching assets, dependencies and a successful lifecycle check.
+Run `sudo -u playbound /usr/bin/node /opt/playbound-host/agent/forgeRuntime.js --inventory` to list the candidate paths and file access for all 28 optional games. Supply individual keys to narrow the report. A readable Windows image or executable native launcher still needs matching assets, dependencies and a successful lifecycle check.
 
 Use the keys from the optional Ubuntu runtime column in the CSV. Run the following command to print a draft for the prepared packages. Add more keys separated by spaces. All profiles start unapproved. The command leaves existing settings untouched.
 
@@ -194,7 +194,7 @@ sudo -u playbound /usr/bin/node /opt/playbound-host/agent/forgeRuntime.js --chec
 
 A missing or inaccessible package needs installation or a permissions check. A missing or expired record requires a fresh qualification. A profile awaiting approval has passed the local lifecycle checks. A ready result describes local evidence only. Verify remote play separately.
 
-Use `sudo -u playbound /usr/bin/node /opt/playbound-host/agent/forgeRuntime.js --report` for a JSON inventory of all 38 profiles. It includes only game keys and local status.
+Use `sudo -u playbound /usr/bin/node /opt/playbound-host/agent/forgeRuntime.js --report` for a JSON inventory of all 28 profiles. It includes only game keys and local status.
 
 ## Approve or revoke a qualified selection
 
@@ -220,7 +220,7 @@ If the active profile loses approval or its engine changes, the next status chec
 
 ## Local verification scope
 
-The repository tests exercise all 38 optional mappings with simulated processes, including actual Python-to-Node socket messages and offline Orbit rule changes. The packaged service rejected all absent packages in an isolated namespace. A disposable UDP process also exercised activation, stable ports, launch arguments and shutdown. These results cover the controller. They do not certify any of the 38 game binaries or live AWS networking.
+The repository tests exercise all 28 optional mappings with simulated processes, including actual Python-to-Node socket messages and offline Orbit rule changes. The packaged service rejected all absent packages in an isolated namespace. A disposable UDP process also exercised activation, stable ports, launch arguments and shutdown. These results cover the controller. They do not certify any of the 28 game binaries or live AWS networking.
 
 ### Private GOG imports
 

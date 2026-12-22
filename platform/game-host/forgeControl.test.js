@@ -77,18 +77,18 @@ test("every qualification uses the correct recipe and edition twice and shuts do
 test("missing packages, unapproved games, injected control options and occupied IDs fail closed", async () => {
   const {hooks, config, rooms} = fixture();
   config.unturned.approved = false;
-  hooks.available = plan => plan.gameSlug !== "core-keeper";
+  hooks.available = plan => plan.gameSlug !== "aneurism-iv";
   const {request} = control(hooks);
   const list = (await request({action:"games"})).games;
-  for(const game of ["unturned","core-keeper","constructor","unknown"]) {
+  for(const game of ["unturned","aneurism-iv","constructor","unknown"]) {
     assert.ok(!list.includes(game));
     await assert.rejects(request({action:"start",game}));
   }
   for(const action of ["configure","kick","backup","restore","map"])
-    await assert.rejects(request({action,game:"barotrauma"}));
-  await assert.rejects(request({action:"start",game:"barotrauma",port:22}));
-  rooms.set(roomPlan("barotrauma",config).communityServerId,{customerOwned:false,gameSlug:"barotrauma",port:27220});
-  await assert.rejects(request({action:"stop",game:"barotrauma"}));
+    await assert.rejects(request({action,game:"aneurism-iv"}));
+  await assert.rejects(request({action:"start",game:"aneurism-iv",port:22}));
+  rooms.set(roomPlan("aneurism-iv",config).communityServerId,{customerOwned:false,gameSlug:"aneurism-iv",port:27700});
+  await assert.rejects(request({action:"stop",game:"aneurism-iv"}));
   assert.equal(rooms.size,1);
 });
 
@@ -140,23 +140,23 @@ test("a changed engine blocks restart but the running game can still stop", asyn
   let verified = true;
   hooks.available = () => verified;
   const { request } = control(hooks);
-  await hooks.start(roomPlan("core-keeper", config));
+  await hooks.start(roomPlan("aneurism-iv", config));
   verified = false;
-  assert.deepEqual(await request({game:"core-keeper",action:"status"}),{port:1306,online:false,phase:"blocked"});
-  await assert.rejects(request({game:"core-keeper",action:"restart"}), /qualification/);
+  assert.deepEqual(await request({game:"aneurism-iv",action:"status"}),{port:27700,online:false,phase:"blocked"});
+  await assert.rejects(request({game:"aneurism-iv",action:"restart"}), /qualification/);
   assert.equal(rooms.size, 1);
-  await request({game:"core-keeper",action:"stop"});
+  await request({game:"aneurism-iv",action:"stop"});
   assert.equal(rooms.size, 0);
 });
 
 test("private occupancy is bounded and remains unknown when local queries fail", async () => {
   const { hooks, config } = fixture();
-  await hooks.start(roomPlan("core-keeper",config));
-  const status = {action:"status",game:"core-keeper"};
+  await hooks.start(roomPlan("aneurism-iv",config));
+  const status = {action:"status",game:"aneurism-iv"};
   const {request} = control({...hooks,occupancy:async () => ({players:4,bots:0,secret:"private"})});
-  assert.deepEqual(await request(status),{port:1306,online:true,players:4,bots:0});
+  assert.deepEqual(await request(status),{port:27700,online:true,players:4,bots:0});
   for (const occupancy of [() => {throw Error("timeout");}, () => ({players:-1,bots:Infinity})])
-    assert.deepEqual(await control({...hooks,occupancy}).request(status),{port:1306,online:true});
+    assert.deepEqual(await control({...hooks,occupancy}).request(status),{port:27700,online:true});
 });
 
 test("offline checks distinguish incomplete, changed and ready profiles without disclosing settings", t => {
@@ -196,7 +196,7 @@ test("approval changes only revoke the affected game and unreadable config fails
   const updated = structuredClone(config);
   updated.unturned.approved = false;
   assert.equal(unchanged("unturned",config,()=>updated),false);
-  assert.equal(unchanged("core-keeper",config,()=>updated),true);
+  assert.equal(unchanged("aneurism-iv",config,()=>updated),true);
   delete updated.unturned;
   assert.equal(unchanged("unturned",config,()=>updated),false);
   assert.equal(unchanged("unturned",config,()=>{throw Error();}),false);

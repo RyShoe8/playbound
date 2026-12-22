@@ -578,6 +578,7 @@ export const report = z
     // Steam games download on first start and can need a password to join.
     detail: z.enum(["downloading", "disk", "download"]).optional(),
     joinPassword: z.string().regex(/^[a-z]{8}$/).optional(),
+    adminPassword: z.string().regex(/^[a-z]{12}$/).optional(),
     map: level.nullable(),
     port: z
       .number()

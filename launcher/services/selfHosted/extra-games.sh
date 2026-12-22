@@ -50,6 +50,29 @@ PB_STEAM_SOURCE
     test -x /usr/games/steamcmd
   }
   optional steam
+  steam_libraries(){
+    # Core Keeper needs a virtual display. Counter-Strike: Source and No More Room in Hell are 32-bit programs.
+    apt-get -y --no-install-recommends install xvfb
+    apt-get -y --no-install-recommends install libstdc++6:i386 libgcc-s1:i386 zlib1g:i386 libbz2-1.0:i386 libsdl2-2.0-0:i386
+    apt-get -y --no-install-recommends install libcurl3t64-gnutls libcurl3t64-gnutls:i386
+    if ! test -e /usr/lib/i386-linux-gnu/libtinfo.so.5; then
+      # Ubuntu 24.04 dropped these two. Take only them from Ubuntu 22.04.
+      printf '%s\n' 'Package: *' 'Pin: release a=jammy-security' 'Pin-Priority: 1' >/etc/apt/preferences.d/playbound-jammy
+      cat >/etc/apt/sources.list.d/playbound-jammy.sources <<'PB_JAMMY_SOURCE'
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu/
+Suites: jammy-security
+Components: universe
+Architectures: amd64 i386
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+PB_JAMMY_SOURCE
+      apt-get -o Acquire::Retries=2 update
+      apt-get -y --no-install-recommends install libtinfo5:amd64 libtinfo5:i386 libncurses5:amd64 libncurses5:i386
+    fi
+    test -x /usr/bin/Xvfb
+    test -e /usr/lib/i386-linux-gnu/libtinfo.so.5
+  }
+  optional steam_libraries
   openspades(){
     # Noble x64, CPython 3.12. No sdists, dependency resolution or system site packages.
     apt-get -y --no-install-recommends install python3-pip
