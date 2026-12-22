@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getGame } from "@/lib/catalog";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
-import { hasServerProvider, listServersForGame } from "@/lib/servers/registry";
+import { hasServerProvider, isSingleMasterGame, listServersForGame } from "@/lib/servers/registry";
+import { loadDedicatedServerSlugs } from "@/lib/servers/dedicatedGames";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 
 export async function GET(
@@ -18,7 +19,8 @@ export async function GET(
   await ensureCatalogIntegrations();
   const markedServer = game.launchMethods.includes("server");
   const hasProvider = hasServerProvider(slug);
-  if (!markedServer && !hasProvider) {
+  const dedicated = (await loadDedicatedServerSlugs([game])).has(slug);
+  if (!markedServer && !hasProvider && !dedicated) {
     return NextResponse.json({
       supported: false,
       servers: [],
@@ -27,7 +29,19 @@ export async function GET(
     });
   }
 
-  const result = await listServersForGame(slug);
+  const listed = await listServersForGame(slug);
+  const result = dedicated
+    ? {
+        ...listed,
+        // A dedicated game with nothing running is an empty list, not an unsupported one.
+        supported: true,
+        updatedAt: listed.supported ? listed.updatedAt : new Date().toISOString(),
+        // A single global lobby is not a server to pick; hosted rooms are.
+        servers: isSingleMasterGame(slug)
+          ? listed.servers.filter((s) => s.sourceType === "playbound_hosted")
+          : listed.servers,
+      }
+    : listed;
   return NextResponse.json(
     { ...result, multiplayer: true },
     {
