@@ -148,6 +148,25 @@ def start(root, work, port, config):
     return launch(root, work, port, config, uid - 39000)
 
 
+def keep_sockets(env):
+    """Run wineserver as a child of the room.
+
+    It holds every socket a Wine program opens. Left alone it detaches from the
+    room, and the port supervisor then refuses to open a port it cannot trace.
+    """
+    subprocess.run(["wineserver", "-w"], env=env, stdin=subprocess.DEVNULL, check=True, timeout=60)
+    server = subprocess.Popen(["wineserver", "-f"], env=env, stdin=subprocess.DEVNULL)
+    # It listens in a private folder that it makes its working directory.
+    socket = Path(f"/proc/{server.pid}/cwd/socket")
+    for _ in range(80):
+        if server.poll() is not None:
+            raise ValueError("Room Wine server stopped")
+        if socket.is_socket():
+            return
+        time.sleep(.1)
+    raise ValueError("Room Wine server unavailable")
+
+
 def party(root, work, port, config):
     """Party entry point. The game folder is rebuilt on every start.
 
@@ -162,7 +181,9 @@ def party(root, work, port, config):
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(mode=0o700)
     # Rentals use displays 1000 to 1255, so party displays sit above them.
-    return launch(root, work, port, config, 2000 + port - FIRST_PORT, keep_prefix=True)
+    game, args, env = launch(root, work, port, config, 2000 + port - FIRST_PORT, keep_prefix=True)
+    keep_sockets(env)
+    return game, args, env
 
 
 if __name__ == "__main__":

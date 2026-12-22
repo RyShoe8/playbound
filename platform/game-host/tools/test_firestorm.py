@@ -1,6 +1,8 @@
 """Room configuration for Firestorm, against a small copy of the shipped INI layout."""
 from pathlib import Path
+import os
 import runpy
+import sys
 import tempfile
 import unittest
 
@@ -61,6 +63,24 @@ class Firestorm(unittest.TestCase):
     def test_a_changed_release_fails_instead_of_starting(self):
         (self.root / "UDKGame/Config/DefaultGame.ini").write_text("MaxPlayers=64\n")
         self.assertRaises(ValueError, BOOT["prepare"], self.root, self.work, 28520, ROOM)
+
+    def test_wineserver_stays_a_child_of_the_room(self):
+        # leases.py opens a port only when the room's own process tree holds the socket.
+        tools = self.work / "bin"
+        tools.mkdir()
+        fake = tools / "wineserver"
+        fake.write_text(f"#!{sys.executable}\nimport os, socket, sys, time\n"
+                        "if sys.argv[1] == '-w': sys.exit()\n"
+                        "assert sys.argv[1] == '-f'\n"
+                        f"os.chdir({str(self.work)!r})\n"
+                        "open('pid', 'w').write(f'{os.getpid()} {os.getppid()}')\n"
+                        "s = socket.socket(socket.AF_UNIX); s.bind('socket'); s.listen(); time.sleep(30)\n")
+        fake.chmod(0o755)
+        BOOT["keep_sockets"]({"PATH": str(tools)})
+        pid, parent = map(int, (self.work / "pid").read_text().split())
+        os.kill(pid, 9)
+        os.waitpid(pid, 0)
+        self.assertEqual(parent, os.getpid())
 
     def test_package_members_cannot_leave_the_staging_folder(self):
         row = lambda path: [{"Path": path, "NewHash": "a"}]
