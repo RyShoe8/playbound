@@ -6,6 +6,7 @@ import {
   hasServerBrowser,
   listServerBrowserSlugs,
 } from "@/lib/servers/registry";
+import { loadDedicatedServerSlugs } from "@/lib/servers/dedicatedGames";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 
 export async function GET(req: Request) {
@@ -15,12 +16,17 @@ export async function GET(req: Request) {
     const games = await listGames({ includeTesting });
     const providers = listServerBrowserSlugs();
 
+    const dedicated = await loadDedicatedServerSlugs(games);
+
     const entries = games
-      .filter((g) => hasServerBrowser(g.slug))
+      .filter((g) => dedicated.has(g.slug))
       .map((g) => ({
         slug: g.slug,
         title: g.title,
         supported: true,
+        // False when only PlayBound-hosted rooms can be listed: the game has
+        // dedicated servers but no public server list we read.
+        publicList: hasServerBrowser(g.slug),
         coverImage: absoluteMediaUrl(g.coverImage, origin),
         art: [g.art.from, g.art.to] as [string, string],
         tagline: g.tagline,
