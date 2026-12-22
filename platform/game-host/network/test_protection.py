@@ -1,3 +1,6 @@
+import contextlib
+import io
+import json
 import unittest
 from unittest.mock import patch
 import tempfile
@@ -73,3 +76,77 @@ class ProtectionTest(unittest.TestCase):
             with self.assertRaises(ValueError):leases.configure([self.row],'observe','test','')
             leases.configure([self.row],'baseline','test','admin')
             self.assertEqual(leases.load('modes',{})['test']['mode'],'baseline')
+
+
+class Stop(Exception):
+    pass
+
+
+class GameListTest(unittest.TestCase):
+    """Drives the real loop with a fake firewall, since the crash was in the loop."""
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        self.ports=self.root/'room-ports.json'
+        self.full=dict(p.PROFILES)
+        def restore():
+            p.PROFILES.clear()
+            p.PROFILES.update(self.full)
+        self.addCleanup(restore)
+        self.applied=[]
+        self.log=io.StringIO()
+
+    def save(self,games):
+        self.ports.write_text(json.dumps(games))
+
+    def without_firestorm(self):
+        return {k:v for k,v in self.full.items() if k!='firestorm'}
+
+    def nft(self,*args,data=None):
+        if 'list' in args:
+            names=[line.split()[1] for line in self.applied[-1].splitlines() if line.startswith(' counter ') and '{ }' in line]
+            return json.dumps(dict(nftables=[dict(counter=dict(table='pb_watch',family='inet',name=n,packets=0,bytes=0)) for n in names]))
+        self.applied.append(data)
+        return ''
+
+    def run_loop(self,steps):
+        """Runs one pass, then one more after each step."""
+        rooms=[dict(key='a',game='cs2',port=27030,ports=['27030/udp'],state='open',kind='party',limits=['source']),
+               dict(key='b',game='firestorm',port=28520,ports=['28520/udp'],state='open',kind='party',
+                    limits=sorted(set(self.full['firestorm']['limits'].values())))]
+        steps=iter(steps)
+        def sleep(_):
+            step=next(steps,None)
+            if step is None:raise Stop
+            step()
+        node=([0]*4,0,0,0.0,None)
+        with patch.object(leases,'ROOT',self.root),patch.object(p,'ROOT',self.root),\
+             patch.object(p,'PORTS',self.ports),patch.object(p,'nft',self.nft),\
+             patch.object(p,'policy_lock',contextlib.nullcontext),patch.object(p,'node_stats',lambda:node),\
+             patch.object(p.time,'sleep',sleep),contextlib.redirect_stderr(self.log):
+            leases.write('roster',dict(rooms=rooms,boot=p.BOOT,at=int(p.time.time())))
+            with self.assertRaises(Stop):p.run()
+
+    def test_added_game_is_picked_up_without_a_restart(self):
+        self.save(self.without_firestorm())
+        self.run_loop([lambda:None,lambda:self.save(self.full)])
+        self.assertEqual(len(self.applied),2)
+        self.assertIn('27030',self.applied[0])
+        self.assertNotIn('28520',self.applied[0])
+        self.assertIn('27030',self.applied[1])
+        self.assertIn('28520',self.applied[1])
+        self.assertEqual(self.log.getvalue(),'Not monitoring unlisted games: firestorm\n')
+
+    def test_unusable_file_keeps_the_working_list(self):
+        broken=dict(self.full,firestorm=dict(self.full['firestorm'],limits={}))
+        self.save(self.full)
+        self.run_loop([lambda:self.ports.write_text('{"cs2":'),lambda:self.save(broken),lambda:self.save([]),
+                       self.ports.unlink])
+        self.assertEqual(len(self.applied),1)
+        self.assertEqual(p.PROFILES,self.full)
+        self.assertEqual(self.log.getvalue().count('not reloaded'),4)
+
+    def test_unusable_file_at_start_still_fails(self):
+        self.ports.write_text('{')
+        with patch.object(p,'PORTS',self.ports),self.assertRaises(ValueError):p.run()

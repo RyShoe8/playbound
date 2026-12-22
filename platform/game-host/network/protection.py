@@ -7,6 +7,7 @@ from leases import ROOT, PROFILES, RATES, MARK, TTL, load, write, limit_groups, 
 
 NFT = '/usr/sbin/nft'
 GATE = Path(__file__).with_name('allow-adaptive')
+PORTS = Path(__file__).with_name('room-ports.json')
 SAFE = {'source', 'quake', 'mohaa', 'connect'}
 PERIODS = {5:3600, 60:86400, 300:604800, 3600:2592000}
 VERSION = 1
@@ -15,6 +16,28 @@ VERSION = 1
 def nft(*args, data=None):
     return subprocess.run([NFT, *args], input=data, text=True, capture_output=True,
                           timeout=3, check=True).stdout
+
+
+def stamp():
+    info = PORTS.stat()
+    return info.st_mtime_ns, info.st_ino, info.st_size
+
+
+def reload_profiles():
+    """Pick up added games without a restart. An unusable file changes nothing."""
+    old = dict(PROFILES)
+    try:
+        new = json.loads(PORTS.read_text())
+        if not isinstance(new, dict) or not new:
+            raise ValueError('No games listed')
+        # leases.py validates this same dict, so it is updated in place.
+        PROFILES.clear()
+        PROFILES.update(new)
+        limit_groups()
+    except Exception:
+        PROFILES.clear()
+        PROFILES.update(old)
+        raise
 
 
 def layout(rows):
@@ -185,7 +208,10 @@ def permitted(mode,ready,level,enabled,supported):
         (mode=='auto' and level in ('defensive','emergency')))
 
 def run():
-    limit_groups()
+    # Stamped before validating, so an edit made in between is seen on the next pass.
+    loaded=stamp()
+    reload_profiles()
+    warned=None
     db=database(ROOT/'samples.db')
     events=[e for e in load('events',[]) if time.time()-e['at']<90*86400]
     seq=None
@@ -202,6 +228,24 @@ def run():
         roster=load('roster',{})
         valid=roster.get('boot')==BOOT and 0<=now-roster.get('at',0)<TTL-25
         rows=sorted([r for r in roster.get('rooms',[]) if valid and r['state']=='open'],key=lambda r:r['key'])
+        warning=None
+        try:
+            found=stamp()
+            if found!=loaded:
+                reload_profiles()
+                loaded=found
+                seq=None
+        except (OSError,ValueError,KeyError,TypeError,AttributeError) as e:
+            # The file may be half written. Keep the working list and try again next pass.
+            warning=f'room-ports.json not reloaded: {e!r}'
+        # One unlisted game must not end monitoring for every other room.
+        unknown=sorted({r['game'] for r in rows if r['game'] not in PROFILES})
+        if unknown:
+            rows=[r for r in rows if r['game'] in PROFILES]
+            warning='; '.join(filter(None,[warning,'Not monitoring unlisted games: '+', '.join(unknown)]))
+        if warning and warning!=warned:
+            print(warning,file=sys.stderr,flush=True)
+        warned=warning
         enabled=GATE.is_file() and valid
         modes=load('modes',{})
         topology=(enabled,[(r['key'],r['game'],r['ports'],r.get('instance')) for r in rows])
