@@ -22,6 +22,11 @@ MAPS = ("CQ-Rift", "CQ-Fissure", "CQ-Pharaoh", "CQ-Phoenix", "CQ-ScrinSite",
         "CQ-Snofall", "CQ-StormPoint", "CQ-Wasteland", "CQ-FiringRange")
 MONO = "wine-mono-8.1.0-x86.msi"
 CONFIG = "UDKGame/Config/"
+# Plugins that read the game's own memory as they load. Wine does that through
+# ptrace, which the rental syscall filter refuses, and the engine then crashes.
+# A room needs neither: one is Discord presence, the other carries the remote
+# console and outbound console that settings() already turns off.
+RENTAL_DISABLED = ("discord", "rx_tcplink")
 PRIVATE = ("Config", "Logs", "Stats", "Cloud")
 
 
@@ -149,7 +154,9 @@ def start(root, work, port, config):
     if not 40000 <= uid <= 40255:
         raise ValueError("Private customer identity required")
     (work / ".X11-unix").mkdir(mode=0o700, exist_ok=True)
-    return launch(root, work, port, config, uid - 39000)
+    game, args, env = launch(root, work, port, config, uid - 39000)
+    env["WINEDLLOVERRIDES"] += "".join(f";{name}=" for name in RENTAL_DISABLED)
+    return game, args, env
 
 
 def keep_sockets(env):

@@ -28,6 +28,8 @@ The resulting profile.json must match the firestorm pin in customer-xonotic-asse
 
 Each room uses three UDP ports from 28520 to 28549 and only the first is public. The room disables remote console, the studio's outbound console bot, the public listing and a profiling listener on fixed port 13000 that two rooms cannot share. An idle room on Linux used about 1 GB of memory, a fifth of a core and a 1.6 GB Wine prefix. Reserve 2 cores and 6 GiB. The first start took about 35 seconds and later party starts about 14 seconds.
 
+Rentals run with the discord and Rx_TCPLink plugins turned off. Both read the game's own memory through ptrace when they load, which the rental syscall filter refuses, and the engine then crashes. Rx_TCPLink carries the remote and outbound consoles, which rooms already disable. Party rooms keep both plugins.
+
 The client joins with UDK.exe address:port, as documented at https://wiki.totemarts.games/wiki/Command_Line. Client and server must be the same release, so stage a new server whenever Game Centre ships a client update. The daily release check reports a new server build.
 
 ## Monster Hunter Frontier
