@@ -91,6 +91,7 @@ export interface PresenceContext {
 }
 
 export interface PresenceUpdate {
+  receiverName?: string;
   status?: ClientReportableStatus;
   page?: string | null;
   gameId?: string | null;
@@ -176,7 +177,9 @@ export async function startPresence(ctx: PresenceContext, update: PresenceUpdate
     { upsert: true, returnDocument: "after" }
   );
 
-  let sessionId = update.sessionId || null;
+  // A receiver always gets a new server-generated session id.
+  const receiver = platform === "launcher" ? update.receiverName : undefined;
+  let sessionId = receiver ? null : update.sessionId || null;
   if (sessionId) {
     const existing = await PlatformSession.findOneAndUpdate(
       { sessionId, userId: ctx.userId, status: "active" },
@@ -191,6 +194,7 @@ export async function startPresence(ctx: PresenceContext, update: PresenceUpdate
   sessionId = sessionId || crypto.randomUUID();
   await PlatformSession.create({
     sessionId,
+    ...(receiver ? { receiverName: receiver } : {}),
     userId: ctx.userId,
     platform,
     device,
@@ -270,7 +274,20 @@ export async function heartbeat(ctx: PresenceContext, update: PresenceUpdate) {
     }
   }
 
-  if (update.sessionId) {
+  // Reuse the launcher's heartbeat write. Don't add a background poll or
+  // return any route, game or party details to the presence API.
+  let delivery: { transferId?: string; renewSession?: boolean } | undefined;
+  if (update.sessionId && update.receiverName && platform === "launcher") {
+    const row = await PlatformSession.findOneAndUpdate(
+      { sessionId: update.sessionId, userId: ctx.userId, status: "active", platform: "launcher", receiverName: { $exists: true } },
+      { $set: { lastHeartbeat: now, receiverName: update.receiverName } },
+      { returnDocument: "after", projection: { "transfer.id": 1, "transfer.phase": 1, "transfer.expiresAt": 1 } }
+    ).lean();
+    if (!row) delivery = { renewSession: true };
+    else if (row.transfer?.expiresAt > now && ["waiting", "received"].includes(row.transfer.phase)) {
+      delivery = { transferId: row.transfer.id };
+    }
+  } else if (update.sessionId) {
     await PlatformSession.updateOne(
       { sessionId: update.sessionId, userId: ctx.userId, status: "active" },
       { $set: { lastHeartbeat: now } }
@@ -314,6 +331,7 @@ export async function heartbeat(ctx: PresenceContext, update: PresenceUpdate) {
       );
     }
   }
+  return delivery;
 }
 
 /** Stamp or clear the party the user is in. Does not change online/playing. */
@@ -350,6 +368,7 @@ export async function clearPresenceForParty(partyId: string) {
 /** Close a session row consistently, whether ended by a client or the sweep. */
 function closeSessionUpdate(now: Date) {
   return [
+    { $unset: ["receiverName", "transfer"] },
     {
       $set: {
         status: "ended",
@@ -360,6 +379,21 @@ function closeSessionUpdate(now: Date) {
       },
     },
   ];
+}
+
+/**
+ * A reload, phone navigation, or a closed tab ends that tab's analytics
+ * session. The user may still be playing in the launcher or another tab.
+ * The heartbeat sweep handles actual disconnects after the reconnect window.
+ */
+export async function endBrowserTab(userId: string, sessionId: string) {
+  if (!sessionId) return;
+  await dbConnect();
+  await PlatformSession.updateOne(
+    { userId, sessionId, platform: "web", status: "active" },
+    closeSessionUpdate(new Date()),
+    { updatePipeline: true }
+  );
 }
 
 /**

@@ -13,6 +13,8 @@ test('My Servers lists every game, checks package size and keeps party games sep
     await page.locator('#site-my-servers').click();
     const planner=page.locator('.pb-planner');
     await expect(planner.getByText('PlayBound Forge')).toBeVisible();
+    const redesign = await page.locator('html[data-pb~="hosting"]').count() > 0;
+    if (redesign) await planner.getByRole('button',{name:'Choose games'}).click();
     await planner.locator('.pbp-row .premium-select-btn').first().click();
     await page.locator('.premium-select-item:visible').filter({hasText:'OpenArena'}).click();
     await expect(planner.locator('aside')).toContainText('Arena Basic · 4 slots');
@@ -31,13 +33,23 @@ test('My Servers lists every game, checks package size and keeps party games sep
     await planner.getByLabel('Available RAM').fill('8');
     await expect(planner.locator('aside')).toContainText('2 simultaneous servers');
     await planner.getByText('Review Basic plan').click();
+    if (redesign) {
+      const review = planner.locator('.pbp-review');
+      await expect(review).toContainText('12 slots');
+      await expect(review).toContainText('OpenArena');
+      await review.getByRole('button', {name:'Continue to package'}).click();
+    }
     await expect(page.locator('#hosting-slots')).toHaveValue('12');
     const games = page.locator('[data-catalog="dedicated"]');
     const party = page.locator('[data-catalog="party"]');
     const visible = games.locator('.hosting-tile:visible');
+    const switchTo=async key=>{ if (redesign) await page.locator('[data-host-tab="'+key+'"]').click(); };
+    await switchTo("dedicated");
     await expect(visible).toHaveCount(15);
+    await switchTo("party");
     await expect(party.locator('.hosting-tile:visible')).toHaveCount(16);
     await expect(page.getByRole('heading',{name:/Party Boost/})).toHaveText('Party Boost');
+    await switchTo("dedicated");
     await games.locator('[data-size="4"]').click();
     await expect(visible).toHaveCount(14);
     await expect(page.locator('#hosting-slots')).toHaveValue('4');
@@ -48,6 +60,7 @@ test('My Servers lists every game, checks package size and keeps party games sep
     await expect(visible).toHaveCount(1);
     await expect(visible).toContainText('Original');
     await expect(visible).not.toContainText('Base game');
+    await switchTo("party");
     await expect(party.locator('.hosting-tile:visible')).toHaveCount(16);
     await page.locator('[data-open-panel]').click();
     const demo=page.locator('[data-practice]');

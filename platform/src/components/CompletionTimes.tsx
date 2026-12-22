@@ -1,3 +1,4 @@
+import { inPreview } from "@/lib/preview";
 import { Clock3 } from "lucide-react";
 import { completionTimes } from "@/lib/completionTimes";
 
@@ -14,8 +15,12 @@ export function CompletionTimes({ gameSlug, editionSlug }: { gameSlug: string; e
         {times.rows.map(row => (
           <div key={row.label} className="flex items-baseline justify-between gap-2 py-2" title={row.sample ?? row.reports + " player reports"}>
             <dt>
-              {row.label}
-              {row.sample && <span className="block text-xs text-muted-foreground">{row.sample}</span>}
+              <span>{row.label}</span>
+              {(row.sample || inPreview("catalog")) && (
+                <span className="block text-xs text-muted-foreground">
+                  {row.sample ?? row.reports+" player reports"}
+                </span>
+              )}
             </dt>
             <dd className="font-bold whitespace-nowrap tabular-nums">{row.duration}</dd>
           </div>

@@ -510,7 +510,7 @@ function paintServersTable() {
             <span class="server-ip-text">${escapeHtml(id)}</span>
             <span class="server-ip-copy-badge">Copy</span>
           </button>
-          ${s.editionSlug ? `<span class="server-gametype-tag">· ${escapeHtml(s.editionSlug)}</span>` : (s.gameType ? `<span class="server-gametype-tag">· ${escapeHtml(s.gameType)}</span>` : "")}
+          ${[...new Set([s.gameType, s.editionSlug].filter(Boolean))].map(label => `<span class="server-gametype-tag">· ${escapeHtml(label)}</span>`).join("")}
         </div>
       </td>
       <td>${s.players == null ? "—" : `${s.players}/${s.maxPlayers ?? "—"}`}${botsLine}</td>

@@ -31,10 +31,15 @@
 .nav-btn.sub-nav-btn .nav-icon { width:18px; height:18px; }
 .sidebar-discord { border:1px solid #38bdf866; border-radius:5px; color:var(--accent-light); background:none; padding:9px; font-size:12px; }
 .sidebar-footer { border-top:1px solid var(--border); padding-top:12px; }
-.sidebar-footer { display:flex; align-items:center; gap:6px; position:relative; }
+.sidebar-footer { display:flex; flex-direction:row; align-items:center; gap:6px; position:relative; }
 .sidebar-footer .site-account { padding-top:0; min-width:0; }
-.site-account-menu summary { cursor:pointer; list-style:none; color:var(--text-muted); }
-.site-account-menu>div { position:absolute; bottom:55px; left:0; right:0; background:#25262e; border:1px solid #ffffff24; border-radius:6px; padding:12px; display:flex; flex-direction:column; gap:10px; z-index:50; }
+.site-account-menu summary { display:grid; place-items:center; cursor:pointer; list-style:none; width:32px; height:34px; color:var(--text-muted); border-radius:8px; }
+.site-account-menu summary:hover,.site-account-menu[open] summary { color:var(--accent-light); background:#38bdf81a; }
+.site-account-menu summary::-webkit-details-marker { display:none }
+.site-account-menu .nav-btn { padding:8px 6px; gap:8px; }
+.site-account-menu .nav-btn span { white-space:nowrap; }
+#site-account-name { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.site-account-menu>div { position:absolute; bottom:calc(100% + 5px); left:0; right:0; background:#25262e; border:1px solid #ffffff24; border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:7px; z-index:50; box-shadow:0 8px 24px #0005; }
 .site-account-menu .sidebar-status { overflow-wrap:anywhere; padding:0; }
 .sidebar-footer .site-account-menu { flex-shrink:0; }
 .sidebar-footer .site-account { flex:1; }
@@ -269,3 +274,17 @@ dialog:has(.workspace-manager-tabs), dialog:has([data-world-tools]) { background
   .site-event-attendance { grid-column:1; flex-direction:row; flex-wrap:wrap; }
 }
 .site-friend-view img { display:block; width:100%; height:auto; margin:10px 0; border-radius:10px; }
+
+.site-friend-view .site-eyebrow { display:flex; align-items:center; gap:8px; }
+#friend-size-toggle {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:7px 12px; min-height:38px; flex:none; white-space:nowrap;
+  background:#152535; border:1px solid #34546a; color:#e4f7ff; border-radius:10px;
+}
+#friend-size-toggle:hover { background:#1e3548; border-color:#5eb5da; }
+#friend-size-toggle:focus-visible { outline:2px solid #69cbff; outline-offset:3px; }
+#friend-size-toggle .nav-icon, .site-account-menu .nav-icon { width:22px; height:22px; flex:none; }
+@media (max-width:960px) {
+  #friend-size-toggle { width:40px; padding:6px; }
+  #friend-size-toggle span { display:none; }
+}

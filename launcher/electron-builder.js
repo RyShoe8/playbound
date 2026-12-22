@@ -79,7 +79,7 @@ module.exports = {
   beforePack: async () => {
     const destination = path.join(__dirname, "renderer", "library-owned");
     await fs.promises.mkdir(destination, { recursive: true });
-    for (const file of ["owned.mjs", "steamArt.mjs", "gameSearch.mjs", "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs", "retroProfile.mjs", "worldTools.mjs"]) {
+    for (const file of ["owned.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs", "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs", "retroProfile.mjs", "worldTools.mjs", "competition.mjs", "preview.css", "dead-letter.webp", "northline.webp"]) {
       await fs.promises.copyFile(path.join(__dirname, "../platform/public/library-owned", file), path.join(destination, file));
     }
   },
@@ -164,7 +164,8 @@ module.exports = {
   // an unsigned installer.
   // Only force signing for Windows production builds. Mac notarization is separate
   // (CSC_LINK / APPLE_ID) and must not fail Mac DMGs when only WINDOWS_CERT_* is set.
-  forceCodeSigning: signingActive && process.platform === "win32",
+  forceCodeSigning: (signingActive && process.platform === "win32") ||
+    (process.platform === "darwin" && !!process.env.CSC_LINK),
 
   publish: [
     {
@@ -217,10 +218,10 @@ module.exports = {
   },
 
   mac: {
-    target: {
-      target: "dmg",
-      arch: ["universal"],
-    },
+    target: [
+      { target: "dmg", arch: ["universal"] },
+      { target: "zip", arch: ["universal"] },
+    ],
     artifactName: "PlayBound-macOS-${version}.${ext}",
     category: "public.app-category.games",
   },
@@ -254,3 +255,22 @@ module.exports = {
     },
   },
 };
+if (process.env.PLAYBOUND_REDESIGN !== "0" && process.env.PLAYBOUND_PREVIEW !== "1") {
+  module.exports.extraMetadata = { ...module.exports.extraMetadata, playboundRedesign: true };
+}
+if (process.env.PLAYBOUND_PREVIEW === "1") {
+  if (signingActive) throw new Error("Private previews must use --dev");
+  const version = require("./package.json").version + "-preview.6";
+  const artifactName = "PlayBound-Preview-Setup-" + version + ".exe";
+  Object.assign(module.exports, {
+    appId: "gg.playbound.preview",
+    productName: "PlayBound Preview",
+    executableName: "PlayBound Preview",
+    extraMetadata: { playboundPreview: true, name: "playbound-preview", version },
+    protocols: { name: "PlayBound Preview", schemes: ["playbound-preview"] },
+    directories: { ...module.exports.directories, output: "dist/preview" },
+    publish: null
+  });
+  Object.assign(module.exports.win, { artifactName, target: ["nsis"] });
+  Object.assign(module.exports.nsis, { artifactName, shortcutName: "PlayBound Preview", allowToChangeInstallationDirectory: false });
+}

@@ -1,3 +1,6 @@
+import { inPreview } from "@/lib/preview";
+import { VisitorRoom } from "@/components/friends/VisitorRoom";
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { Types } from "mongoose";
@@ -9,7 +12,10 @@ import { privateMetadata } from "@/lib/seo";
 export const metadata = privateMetadata("Join Party");
 
 /** Shareable entry point. The existing Friends screen remains the party lobby. */
-export default async function PartyLinkPage({ params }: { params: Promise<{ id: string }> }) {
+export default function PartyLinkPage(props:{params:Promise<{id:string}>}) {
+  return <Suspense fallback={<p className="p-6" role="status">Opening party…</p>}><PartyLink {...props}/></Suspense>;
+}
+async function PartyLink({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!Types.ObjectId.isValid(id)) notFound();
   await dbConnect();
@@ -20,6 +26,7 @@ export default async function PartyLinkPage({ params }: { params: Promise<{ id: 
   const destination = `${prefix}/friends?party=${encodeURIComponent(id)}`;
   if (await getFriendsUserId()) redirect(destination);
 
+  if (inPreview("party") && party.visibility === "public") return <VisitorRoom id={id} />;
   const friendsOnly = party.visibility === "friends";
   const signupHref = `/signup?from=party&next=${encodeURIComponent(`${prefix}/party/${id}`)}`;
   const loginHref = `/login?callbackUrl=${encodeURIComponent(`${prefix}/party/${id}`)}`;

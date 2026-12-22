@@ -13,6 +13,12 @@ const check = (name, cond, extra = "") => results.push({ name, ok: Boolean(cond)
 const eq = (name, got, want) =>
   check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
 
+const preview = createDeepLinks("playbound-preview");
+check("preview join keeps the chosen edition",
+  preview.parseDeepLink("playbound-preview://join/sample?host=example.com&port=1234&edition=release-2")?.editionSlug === "release-2");
+check("malformed join edition cannot fall through to the wrong build",
+  parseDeepLink("playbound://join/sample?host=example.com&port=1234&edition=..%2Fother") === null);
+
 /* ── the shapes main.js dispatches on ────────────────────────────────── */
 
 eq("hosting", parseDeepLink("playbound://hosting"), { action: "hosting" });

@@ -1,21 +1,28 @@
-import { libraryShortcuts } from "./views/library.js";
+import { enabled } from "./preview.js";
+import { navIconSvg } from "./navIcons.js";
 import { mountPlayTogether } from "./playTogether.js";
 import { createFreeOfferCard, createGameCard, createModCard } from './cards.js';
-import { api, CACHE_TTL, cacheInvoke, cacheInvalidate, escapeHtml, resizedImageUrl, filterCatalogGames, hasEditionDetail, markViewReady, state, views } from './shared.js';
+import { api, CACHE_TTL, cacheInvoke, cacheInvalidate, escapeHtml, filterCatalogGames, hasEditionDetail, markViewReady, state, views } from './shared.js';
 import { diversifyOffers, homepageSelections } from './siteLayout.js';
 
 const section = (id, title, view) => `<section><div class="section-header"><h2>${title}</h2><button class="site-text-link" data-home-view="${view}">See all →</button></div><div class="game-grid" id="${id}-grid"></div></section>`;
 let playPanel;
 let featuredLocal=false;
-async function localHome(current){
+async function localHome(current, catalogReady){
   const installed=await cacheInvoke("installed",CACHE_TTL.installed,()=>window.playbound.getInstalled());
   if(current!==generation)return;
   const recent=installed.filter(g=>!g.pending&&Date.parse(g.lastPlayed)).sort((a,b)=>Date.parse(b.lastPlayed)-Date.parse(a.lastPlayed)).slice(0,9);
   const rail=document.getElementById("pb-recent");
   rail.replaceChildren();rail.hidden=!recent.length;
   if(!recent.length)return;
+  // The full library includes device setup, import and management code.
+  // Only a recent install needs its play actions on Home.
+  const { libraryShortcuts, recentArt } = await import("./views/library.js");
+  if (current !== generation || !rail.isConnected) return;
+  const [art,entries]=await Promise.all([recentArt(recent),catalogReady]);
+  if(current!==generation || !rail.isConnected)return;
   featuredLocal=true;
-  const catalog=new Map((Array.isArray(state.catalogCache)?state.catalogCache:[]).map(g=>[g.slug,g]));
+  const catalog=new Map((entries.length ? entries : Array.isArray(state.catalogCache) ? state.catalogCache : []).map(g=>[g.slug,g]));
   const feature=document.getElementById("home-feature");
   feature.setAttribute("aria-label","Jump back in");
   let selected,delay;
@@ -23,17 +30,19 @@ async function localHome(current){
     if(selected===b)return;
     selected?.setAttribute("aria-pressed","false");selected=b;b.setAttribute("aria-pressed","true");
     const entry=catalog.get(game.slug);
-    const src=entry?.screenshots?.[0]||game.coverImage||entry?.coverImage;
     feature.replaceChildren();
-    if(src){const img=document.createElement("img");img.src=src;img.alt="";img.className="site-feature-art";img.onerror=()=>img.remove();feature.append(img);}
+    art(feature,game,entry,true);
     const copy=document.createElement("div");copy.className="site-feature-copy";
     copy.innerHTML='<p class="site-eyebrow">Jump back in</p><h2>'+escapeHtml(game.title||game.slug)+'</h2><p>Last played '+escapeHtml(new Date(game.lastPlayed).toLocaleDateString())+'</p>';
+    if(enabled("catalog") && entry?.blurb){
+      const text=document.createElement("p");text.className="pb-last-blurb";text.textContent=entry.blurb;
+      copy.querySelector("h2").after(text);
+    }
     copy.append(libraryShortcuts(game,entry));feature.append(copy);
   }
   for(const game of recent){
     const b=document.createElement("button");b.type="button";b.title=game.title;
-    const src=game.coverImage||catalog.get(game.slug)?.coverImage;
-    if(src){const img=document.createElement("img");img.src=resizedImageUrl(src,256);img.loading="lazy";img.alt="";img.onerror=()=>img.remove();b.append(img);}
+    art(b,game,catalog.get(game.slug));
     const name=document.createElement("span");name.textContent=game.title;b.append(name);
     b.onclick=()=>show(game,b);
     for(const e of ["focus","pointerenter"])b.addEventListener(e,()=>{clearTimeout(delay);delay=setTimeout(()=>{if(b.isConnected)show(game,b);},180);});
@@ -45,21 +54,38 @@ async function localHome(current){
 let generation = 0;
 function ensureHomeShell() {
   if (views.home.querySelector('.site-home-layout')) return;
-  views.home.innerHTML = `<div class="site-page-heading"><p class="site-eyebrow">Your Clubhouse</p><h1 class="view-title">Find your next game night.</h1><p class="view-sub">Great games, Good Company. One place to play.</p></div>
+  views.home.innerHTML = `<div class="site-page-heading"><p class="site-eyebrow">Your Clubhouse</p><h1 class="view-title">Good to see you, Commander</h1><p class="view-sub">Great games, Good Company. One place to play.</p></div>
     <div class="site-home-layout"><div class="site-main-stack">
     <section id="home-feature" class="site-home-feature" aria-label="Latest released game">Loading your next game…</section>
     <div id="pb-recent" aria-label="Recently played" hidden></div>
     ${section('home-popular', 'Most Popular · Last 14 Days', 'games')}
-    <section><div class="section-header"><h2>Next game night</h2><button class="site-text-link" data-home-view="events">Full schedule →</button></div><div id="home-next-night" class="site-panel site-pad"></div></section>
+    <section><div class="section-header"><h2>Up next</h2><button class="site-text-link" data-home-view="events">Full schedule →</button></div><div id="home-next-night" class="site-panel site-pad"></div></section>
     ${section('home-free', 'Free games this week', 'deals')}
     ${section('home-newest', 'Newest Games', 'games')}
     ${section('home-editions', 'Newest Editions', 'games')}
     ${section('home-mods', 'Newest Mods', 'mods')}
     </div><aside class="site-home-rail">
     <div id="home-availability"></div>
-    <section class="site-panel site-pad site-friend-view"><p class="site-eyebrow">Friend View</p><h2>Your friends, on top of any game</h2><img src="friend-view.png" alt="The Friend View window, showing friends online, the next friend free to play, and an Invite button" loading="lazy"><p>Shrink PlayBound to a small window that floats over whatever you're playing. See who's free and send an invite without alt-tabbing.</p><button type="button" class="btn-primary" id="home-friend-size">Try Friend View</button><p><kbd>Ctrl / ⌘ + P</kbd> opens it in game.</p><button class="btn-secondary" data-home-view="couch">Controller setup</button></section>
+    <section class="site-panel site-pad site-friend-view"><p class="site-eyebrow">${navIconSvg("friendView")}Friend View</p><h2>Your friends, on top of any game</h2><img src="friend-view.png" alt="The Friend View window, showing friends online, the next friend free to play, and an Invite button" loading="lazy"><p>Shrink PlayBound to a small window that floats over whatever you're playing. See who's free and send an invite without alt-tabbing.</p><button type="button" class="btn-primary" id="home-friend-size">Try Friend View</button><p><kbd>Ctrl / ⌘ + P</kbd> opens it in game.</p><button class="btn-secondary" data-home-view="couch">Controller setup</button></section>
     <section class="site-panel site-pad"><h2>Discover more</h2><nav class="site-rail-links"><button data-home-view="deals">Free games & deals →</button><button data-home-view="multiplayer">Community servers →</button></nav></section>
     </aside></div>`;
+  if(enabled("catalog")){
+    const find = selector=>views.home.querySelector(selector);
+    const layout=find(".site-home-layout"), feed=find(".site-main-stack");
+    const lead=document.createElement("div");
+    lead.className="pb-home-lead";
+    lead.append(find("#home-feature"),find("#home-availability"));
+    const actions=document.createElement("div");
+    actions.className="pb-home-links pb-browse-links";
+    actions.innerHTML='<button data-home-view="deals">'+navIconSvg("deals")+'Game deals</button><button data-week>'+navIconSvg("events")+'This week</button><button data-home-view="library">Full library →</button>';
+    actions.querySelector("[data-week]").onclick=()=>find("#home-free-grid").closest("section").scrollIntoView({block:"start"});
+    layout.before(lead,actions,find("#pb-recent"));
+    find(".site-page-heading .site-eyebrow").remove();
+    find(".site-page-heading .view-sub").textContent="Pick up where you left off or find someone to play with.";
+    find("#home-popular-grid").closest("section").querySelector("h2").textContent="Most popular · 14 days";
+    find("#home-next-night").closest("section").querySelector("h2").textContent="Up next";
+    feed.append(find(".site-home-rail"));
+  }
   document.getElementById('home-friend-size').onclick = () => window.playbound.setFriendSize(true);
   views.home.querySelectorAll('[data-home-view]').forEach(button => button.addEventListener('click', () => api.navigateTo?.(button.dataset.homeView)));
 }
@@ -76,12 +102,12 @@ const eventIcon = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="current
 const calendarIcon = eventIcon('<path d="M8 2v4m8-4v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/>');
 const playersIcon = eventIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>');
 const gamepadIcon = eventIcon('<path d="M6 12h4m-2-2v4m7-1h.01m2-2h.01M6 8h12a4 4 0 0 1 3.9 3.1l1.1 5.8a3 3 0 0 1-5 2.8l-2-1.7H8l-2 1.7a3 3 0 0 1-5-2.8l1.1-5.8A4 4 0 0 1 6 8Z"/>');
-function paintNight(events, catalog) {
-  const night = events.find(event => event.eventType === 'game_night' && !['cancelled', 'completed'].includes(event.status));
+function paintUpcoming(events, catalog) {
+  const night = events.find(event => ["tournament","campaign"].includes(event.eventType) && !['cancelled', 'completed'].includes(event.status));
   const host = document.getElementById('home-next-night');
   host.className = night ? '' : 'site-panel site-pad';
   if (!night) {
-    host.innerHTML = '<h3>Make the next game night happen</h3><p>Gather your friends around a game you love.</p><button class="btn-primary">Create event</button>';
+    host.innerHTML = '<h3>Start a tournament</h3><p>Gather your friends around a game you love.</p><button class="btn-primary">Create event</button>';
     host.querySelector('button').addEventListener('click', async () => {
       await api.navigateTo('events');
       document.getElementById('btn-create-event')?.click();
@@ -96,7 +122,7 @@ function paintNight(events, catalog) {
     ? `${date} · ${start.toLocaleTimeString(undefined,timeOptions)} – ${end.toLocaleTimeString(undefined,{...timeOptions,timeZoneName:'short'})}`
     : `${date} · ${start.toLocaleTimeString(undefined,{...timeOptions,timeZoneName:'short'})}`;
   const gameTitle = catalog.find(game => game.slug === night.gameSlug)?.title || night.gameSlug;
-  const badges = `${night.status === 'live' ? '<span class="site-night-live">● Live now</span>' : ''}<span class="site-night-type">${gamepadIcon} Game Night</span>${night.featured ? '<span class="site-night-featured">Featured</span>' : ''}`;
+  const badges = `${night.status === 'live' ? '<span class="site-night-live">● Live now</span>' : ''}<span class="site-night-type">${gamepadIcon} ${night.eventType === "campaign" ? "Campaign" : "Tournament"}</span>${night.featured ? '<span class="site-night-featured">Featured</span>' : ''}`;
   host.innerHTML = `<a class="site-night-card" href="#event-${escapeHtml(night.id)}">
     ${night.coverImage ? `<div class="site-night-art"><img src="${escapeHtml(night.coverImage)}" alt="${escapeHtml(night.title)} event cover image" loading="lazy"><div class="site-night-gradient"></div><div class="site-night-badges">${badges}</div></div>` : `<div class="site-night-no-cover"><div class="site-night-badges">${badges}</div></div>`}
     <div class="site-night-body"><p class="site-night-title">${escapeHtml(night.title)}</p>
@@ -131,6 +157,19 @@ let feedRetried = false;
 function syncHomeAccount() {
   const connected = Boolean(state.accountState?.connected);
   const username = connected ? state.accountState.username : null;
+  const heading=views.home?.querySelector(".site-page-heading h1");
+  const label="Good to see you, "+(username || "Commander");
+  if(heading && heading.getAttribute("aria-label")!==label){
+    heading.classList.add("pb-welcome");
+    heading.setAttribute("aria-label",label);
+    heading.replaceChildren(...Array.from(label,(character,i)=>{
+      const letter=document.createElement("span");
+      letter.setAttribute("aria-hidden","true");
+      letter.style.animationDelay=Math.min(i*42,1600)+"ms";
+      letter.textContent=character;
+      return letter;
+    }));
+  }
   const availabilityHost = document.getElementById('home-availability');
   if (!availabilityHost) return;
   const owner = connected ? username || 'account' : '';
@@ -148,13 +187,11 @@ function syncHomeAccount() {
       availabilityHost.querySelector('[data-sign-in]').addEventListener('click', () => window.playbound.signIn());
     }
   }
-  const heading = views.home.querySelector('.site-page-heading h1');
-  if (heading) heading.textContent = username ? `Good to see you, ${username}.` : 'Find your next game night.';
 }
 api.syncHomeAccount = syncHomeAccount;
 async function loadHome(updatedCatalog) {
   const current = ++generation;
-  featuredLocal=false;void localHome(current).catch(()=>{});
+  featuredLocal=false;
   let initialSelection;
   syncHomeAccount();
   // Catalog updates already contain the fresh list. Reading the renderer cache
@@ -163,9 +200,12 @@ async function loadHome(updatedCatalog) {
     ? Promise.resolve(updatedCatalog)
     : window.playbound.getCatalog();
   // Paint native catalog immediately; slower editorial/network sections fill in later.
-  void catalogRequest.then(raw => {
+  const catalogReady = Promise.resolve(catalogRequest)
+    .then(raw => filterCatalogGames(Array.isArray(raw) ? raw : raw?.games || []))
+    .catch(() => []);
+  void localHome(current,catalogReady).catch(()=>{});
+  void catalogReady.then(catalog => {
     if (current !== generation || !views.home.querySelector('.site-home-layout')) return;
-    const catalog = filterCatalogGames(Array.isArray(raw) ? raw : raw?.games || []);
     const selected = homepageSelections(catalog, null);
     initialSelection = selected;
     paintFeature(selected.released[0]);
@@ -184,7 +224,6 @@ async function loadHome(updatedCatalog) {
   const eventsRequest = cacheInvoke('events', CACHE_TTL.events, () => window.playbound.getEvents?.());
   const offersRequest = cacheInvoke('freeOffers', CACHE_TTL.freeOffers, () => window.playbound.getFreeOffers?.());
   const settled = request => Promise.resolve(request).then(value => value ?? null, () => null);
-  const catalogReady = settled(catalogRequest).then(raw => filterCatalogGames(Array.isArray(raw) ? raw : raw?.games || []));
   const paint = (id, cards, feedFailed = false) => {
     const grid = document.getElementById(`${id}-grid`); grid.replaceChildren(...cards);
     if (!cards.length) {
@@ -198,7 +237,7 @@ async function loadHome(updatedCatalog) {
   };
   const sections = [
     settled(offersRequest).then(offers => { if (stillHere()) paint('home-free', diversifyOffers(offers?.offers || [], 8).map(createFreeOfferCard)); }),
-    Promise.all([catalogReady, settled(eventsRequest)]).then(([catalog, events]) => { if (stillHere()) paintNight(events?.events || [], catalog); }),
+    Promise.all([catalogReady, settled(eventsRequest)]).then(([catalog, events]) => { if (stillHere()) paintUpcoming(events?.events || [], catalog); }),
     Promise.all([catalogReady, settled(feedRequest)]).then(([catalog, feed]) => {
       if (!stillHere()) return;
       if (!feed) {
@@ -229,9 +268,18 @@ async function loadHome(updatedCatalog) {
       markViewReady(views.home);
     }),
   ];
-  await Promise.all(sections);
+  // Network panels settle independently. Boot, deep links and account refresh
+  // can continue as soon as the local catalog is visible.
+  void Promise.allSettled(sections).then(results => {
+    for (const section of results) if (section.status === "rejected")
+      console.warn("[home] Could not paint a section", section.reason?.message);
+  });
+  await catalogReady;
 }
 export function paintHomeGrids(catalog) { if (views.home?.querySelector('.site-home-layout')) void loadHome(catalog); }
-export async function renderHomeView() { ensureHomeShell(); await loadHome(); }
+export async function renderHomeView() {
+  ensureHomeShell();
+  await loadHome(state.catalogCache?.length ? state.catalogCache : undefined);
+}
 api.renderHomeView = renderHomeView;
 api.paintHomeGrids = paintHomeGrids;

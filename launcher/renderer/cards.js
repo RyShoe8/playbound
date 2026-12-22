@@ -134,9 +134,20 @@ function attachCardCover(art, coverUrl) {
  * view (see loadPlayingNowBySlug). When a slug is absent from that snapshot
  * the count is left out rather than shown as a misleading 0.
  */
+// Keep the primary action reachable without swallowing keyboard events from nested controls.
+function bindCardFocus(card, title) {
+  card.tabIndex = 0;
+  card.setAttribute("aria-label", title);
+  card.addEventListener("keydown", (event) => {
+    if (event.target !== card || event.repeat || event.key !== "Enter") return;
+    event.preventDefault();
+    card.click();
+  });
+}
 export function createGameCard(game, playingNow) {
   const card = document.createElement("div");
   card.className = "game-card catalog-game-card";
+  bindCardFocus(card, game.title);
 
   const bgGrad =
     Array.isArray(game.art) && game.art.length >= 2
@@ -268,6 +279,8 @@ export function createGameCard(game, playingNow) {
 export function createModCard(mod) {
   const card = document.createElement("div");
   card.className = "game-card mod-card";
+  card.dataset.modSlug = mod.slug;
+  bindCardFocus(card, mod.title || mod.name || mod.slug);
 
   const bgGrad =
     Array.isArray(mod.art) && mod.art.length >= 2

@@ -66,12 +66,12 @@ test("explicit covers win, then a cache miss resumes at the first Steam image", 
 });
 
 test("slow cloud responses cannot overwrite a later import or force an identical repaint", async () => {
-  const list = {}, paints = [];
+  const list = {closest: () => null}, paints = [];
   const ctx = {
     libraryRevision: 2, state: { currentView: "library" },
     document: { getElementById: () => list },
-    CACHE_TTL: {}, cacheInvoke: () => null,
-    loadOwnedStoreGames: async () => [{ slug: "custom-steam-1" }],
+    CACHE_TTL: {}, cacheInvoke: async () => null,
+    loadOwnedStoreGames: async () => ({ownedStore: [{ slug: "custom-steam-1" }], storeWarning: ""}),
     paintLibraryList: (_, data) => paints.push(data),
   };
   vm.runInNewContext(source.slice(source.indexOf("async function enrichLibraryList"), source.indexOf("async function loadOwnedStoreGames")), ctx);
@@ -80,7 +80,13 @@ test("slow cloud responses cannot overwrite a later import or force an identical
   assert.equal(paints.length, 0);
   await ctx.enrichLibraryList(list, local, 2);
   assert.equal(paints.length, 1);
-  ctx.loadOwnedStoreGames = async () => [];
+  ctx.loadOwnedStoreGames = async () => ({ownedStore: [], storeWarning: ""});
   await ctx.enrichLibraryList(list, local, 2);
   assert.equal(paints.length, 1);
+  list.closest = selector => selector === ".library-show-owned" ? {} : null;
+  ctx.cacheInvoke = async () => { throw new Error("Offline"); };
+  await ctx.enrichLibraryList(list, local, 2);
+  assert.equal(paints.length, 2);
+  assert.equal(paints[1].installed, local.installed);
+  assert.match(paints[1].storeWarning, /Refresh to try again/);
 });

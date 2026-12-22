@@ -22,6 +22,7 @@ import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import {managedTestOptions} from "./managedRooms.js";
 import path from "node:path";
+import {campaignEndpoint,prepareMission} from "./campaignRooms.js";
 import { worldRooms, worldMemoryError } from "./worldRooms.js";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -54,7 +55,7 @@ import { resolveModdbPackage } from "./moddbResolve.js";
 import { createManagedConsoleInput, hasManagedConsole, consoleIdentity, writeManagedConsole, createManagedRegistry, createManagedJobs, createPartyRegistry, isSameProcess, processIdentity, processGroupMembers, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
 import { processMetrics } from "./processMetrics.js";
 import { createPortReservations, isLinuxPortBound, startupReadyTimeout } from "./portReadiness.js";
-import { queryRoomOccupancy } from "./playerQueries.js";
+import { LOCAL_QUERY_GAMES, queryRoomOccupancy } from "./playerQueries.js";
 import { spawnRimworld, sendRimworldCommand, queryRimworldBrowser } from "./rimworldControl.js";
 import { validAnivEnvelope, spawnAniv, waitForAniv, anivStatus, queryAnivLogs, retainAnivLogs } from "./anivControl.js";
 import { isWorldBackupGame } from "./dedicatedDataBackups.js";
@@ -921,7 +922,7 @@ async function startRoom(opts) {
 }
 
 let pendingWorldMiB = 0;
-async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, startingPark, testSpawn = false }) {
+async function startRoomUnlocked({ mission, gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, startingPark, testSpawn = false }) {
   if (shuttingDown) return { error: "Agent is shutting down" };
   if (identityProfile && gameSlug==="freedoom" && editionSlug!=="zandronum") return {error:"This isolated profile supports only the Zandronum edition"};
   if (identityProfile !== undefined && (!supportsCustomerIdentity(gameSlug) || identityProfile !== `${gameSlug}-unix-v1` || !customerOwned || !communityServerId)) return { error: "Unsupported customer identity handoff" };
@@ -966,6 +967,7 @@ async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, e
   pendingWorldMiB += worldMiB;
   try {
     return await startRoomReserved({
+      mission,
       gameSlug,
       partyId,
       communityServerId,
@@ -988,7 +990,7 @@ async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, e
   }
 }
 
-async function startRoomReserved({ gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, startingPark, testSpawn = false }) {
+async function startRoomReserved({ mission, gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, startingPark, testSpawn = false }) {
 
   // Recipes use partyId as a filesystem namespace; managed IDs serve that
   // internal purpose without creating a Party or entering byParty.
@@ -1133,6 +1135,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       if (!pinnedBinary && recipe.resolveBinary) binary = resolveRecipe(gameSlug, ctx)?.binary || binary;
 
       args = recipe.args(port, ctx, binary);
+      if (mission) args = prepareMission(mission,args);
       spawnEnv = gameEnvironment(process.env, {
         HOME: hostHome,
         ...(typeof recipe.spawnEnv === "function" ? recipe.spawnEnv(port, ctx) : {}),
@@ -1623,6 +1626,8 @@ const server = http.createServer(async (req, res) => {
       rooms: rooms.size,
       games: listInstalled(),
       gameStatus: listGameHostStatus(),
+      occupancyQueries:[...LOCAL_QUERY_GAMES],
+      campaignRooms:process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1",
       lastSpawnTest: getLastSpawnTests(),
       gameVersions,
       gameVersionsCachedAt,
@@ -1918,6 +1923,15 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (req.method==="POST" && url.pathname==="/campaign-rooms") {
+      if(process.env.PLAYBOUND_CAMPAIGN_ROOMS!=="1")return json(res,404,{error:"Campaigns disabled"});
+      const handle=campaignEndpoint({
+        lookup:id=>rooms.get(byParty.get(id)),start:startRoom,stop:stopTestRoom,
+        lock:(id,fn)=>startCoordinator.withPartyLock(id,fn),address:publicRoom
+      });
+      const [status,body]=await handle(await readBody(req));
+      return json(res,status,body);
+    }
     if (req.method === "POST" && url.pathname === "/rooms") {
       const body = await readBody(req);
       const gameSlug = String(body.gameSlug || "").trim();

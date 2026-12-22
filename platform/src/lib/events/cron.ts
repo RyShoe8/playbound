@@ -1,8 +1,5 @@
 import dbConnect from "@/lib/db";
 import PlatformEvent from "@/lib/models/PlatformEvent";
-import AutomatedEventConfig from "@/lib/models/AutomatedEventConfig";
-import { fillNightlySchedule } from "@/lib/events/nightlySchedule";
-import { sendWeeklyScheduleNotification } from "@/lib/events/weeklyScheduleNotification";
 import EventRsvp from "@/lib/models/EventRsvp";
 import { deriveEventStatus } from "@/lib/events/types";
 import { defaultEndsAt } from "@/lib/events/time";
@@ -27,10 +24,9 @@ export async function runEventsCron(now = new Date()): Promise<{
   discordActions: number;
 }> {
   await dbConnect();
-  const planner = await AutomatedEventConfig.findOne({ key: "global" }).select({ "nightly.enabled": 1 }).lean();
-  if (planner?.nightly?.enabled&&process.env.ARENA_EVENT_PLANNER_PAUSED!=="1") await fillNightlySchedule(now);
-  if (planner?.nightly?.enabled) await sendWeeklyScheduleNotification(now);
+  await (await import("./campaignSession")).sweepMissions();
   const events = await PlatformEvent.find({
+    eventType:{$ne:"campaign"},
     status: {
       $in: [
         "published",

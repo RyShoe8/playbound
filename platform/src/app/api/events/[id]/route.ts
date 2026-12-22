@@ -1,3 +1,10 @@
+import { competitionView } from "@/lib/events/competition";
+import { currentCampaign } from "@/lib/events/campaignStore";
+import { campaignArtwork } from "@/lib/events/campaignTemplates";
+import { campaignSummary } from "@/lib/events/campaign";
+import Party from "@/lib/models/Party";
+import { canOpenScheduled } from "@/lib/events/scheduled";
+import { inPreview } from "@/lib/preview";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getServerSession } from "next-auth/next";
@@ -53,16 +60,18 @@ export async function GET(_req: Request, ctx: Ctx) {
     }
 
     const session = await getServerSession(authOptions);
+    const device = session?.user?.id ? null : await userFromLauncherBearer(_req);
+    const viewer = session?.user?.id || device?._id?.toString();
 
     if (event.visibility === "unlisted") {
-      const isAdmin = canViewAdmin(session?.user?.role);
+      const isAdmin = canViewAdmin(session?.user?.role || device?.role);
       const isOrg =
-        session?.user?.id &&
-        (String(event.organizerId || event.createdBy) === session.user.id);
+        viewer &&
+        (String(event.organizerId || event.createdBy) === viewer);
       if (!isAdmin && !isOrg) {
         // Allow if user has RSVP
-        const rsvp = session?.user?.id
-          ? await EventRsvp.findOne({ eventId: event._id, userId: session.user.id })
+        const rsvp = viewer
+          ? await EventRsvp.findOne({ eventId: event._id, userId: viewer })
           : null;
         if (!rsvp) {
           return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -81,10 +90,10 @@ export async function GET(_req: Request, ctx: Ctx) {
     ]);
 
     let myRsvp: string | null = null;
-    if (session?.user?.id) {
+    if (viewer) {
       const r = await EventRsvp.findOne({
         eventId: event._id,
-        userId: session.user.id,
+        userId: viewer,
       }).lean();
       myRsvp = r?.status || null;
     }
@@ -112,6 +121,7 @@ export async function GET(_req: Request, ctx: Ctx) {
             .lean(),
         ]);
         tournament = {
+          ...(inPreview("party") && {board:await competitionView(event,t,participants,matches,viewer,(session?.user?.role||device?.role)==="admin")}),
           id: String(t._id),
           format: t.format,
           teamSize: t.teamSize,
@@ -152,8 +162,16 @@ export async function GET(_req: Request, ctx: Ctx) {
       playedAt: { $ne: null },
     });
 
+    const story=inPreview("party") && event.eventType==="campaign" ? await currentCampaign(id) : null;
+    const summary=story ? campaignSummary(story,viewer) : null;
     return NextResponse.json({
       event: serializeEvent(event, counts, game?.coverImage || null),
+      ...(story && summary && {campaign:summary,
+        campaignArt:campaignArtwork(summary.template,game?.screenshots,game?.coverImage),
+        canEditStory:!!viewer && viewer===story.organizerId && String(orgId)===viewer && event.status!=="cancelled",sampleCampaign:story.source==="local-demo"}),
+      ...(viewer && canOpenScheduled(event, inPreview("party")) && (String(orgId)===viewer || myRsvp==="going")
+        ? {lobby:{roomId:(await Party.findOne({ eventId:event._id, tournamentMatchId:null, status:{$ne:"ended"}}).select("_id").lean())?._id?.toString() || null,
+          canOpen:String(orgId)===viewer}} : {}),
       game: game
         ? { slug: game.slug, title: game.title, coverImage: game.coverImage || null }
         : null,
@@ -170,7 +188,7 @@ export async function GET(_req: Request, ctx: Ctx) {
         attendanceRate: counts.going ? attended / counts.going : null,
         playRate: attended ? played / attended : null,
       },
-    });
+    }, {headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {
     // Let Next's own control-flow errors through — see unstable_rethrow.
     unstable_rethrow(err);

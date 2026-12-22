@@ -8,6 +8,8 @@ const filePatterns = {
 };
 
 export function installerIdentity(filename: string) {
+  const zip = /^PlayBound-macOS-(\d+\.\d+\.\d+)\.zip$/.exec(filename);
+  if (zip) return { os:"macos" as const, version:zip[1], artifactId:"playbound-launcher-macupdate-"+zip[1] };
   for (const os of Object.keys(filePatterns) as LauncherOs[]) {
     const match = filePatterns[os].exec(filename);
     if (match) return { os, version: match[1], artifactId: `playbound-launcher-${os}-${match[1]}` };

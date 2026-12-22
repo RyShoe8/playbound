@@ -115,6 +115,9 @@ const nextConfig: NextConfig = {
    * working as a separate layer.
    */
   cacheComponents: true,
+  // Keep a local review build separate from the normal output and limit worker memory.
+  ...(process.env.PLAYBOUND_LOCAL_PREVIEW === "1" && !isDev
+    ? { distDir: ".next-preview", experimental: { cpus: 2 } } : {}),
 
   outputFileTracingIncludes: sharpTracingIncludes,
   async headers() {

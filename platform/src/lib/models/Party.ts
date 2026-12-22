@@ -242,6 +242,13 @@ const PartySchema = new Schema(
       default: "friends",
     },
 
+    // Preview guests coordinate only. Never include tickets in member payloads.
+    launchAttempt: {type:String,default:undefined},
+    launchTicket: {type:String,select:false,default:undefined},
+    launchUntil: {type:Date,select:false,default:undefined},
+    roomVisitors: { type: [new Schema({
+      ticket: String, label: String, expires: Date, entered: Date, lastMessage: Date,
+    }, { _id: false })], default: undefined, select: false },
     passwordSalt: { type: String, default: null },
     passwordHash: { type: String, default: null },
     voiceEnabled: { type: Boolean, default: true },
@@ -286,6 +293,7 @@ const PartySchema = new Schema(
      */
     publicServer: { type: PartyPublicServerSchema, default: () => ({}) },
 
+    tournamentMatchId: {type:Schema.Types.ObjectId,ref:"TournamentMatch",default:null},
     // Optional association with a PlatformEvent (4K).
     eventId: {
       type: Schema.Types.ObjectId,
@@ -414,6 +422,10 @@ PartySchema.index(
   }
 );
 
+PartySchema.index({tournamentMatchId:1},{unique:true,partialFilterExpression:{
+  tournamentMatchId:{$type:"objectId"},status:{$in:["forming","ready","launching","playing"]}
+}});
+
 // Event-linked parties (4K).
 PartySchema.index(
   { eventId: 1, status: 1 },
@@ -477,6 +489,7 @@ export type PartyDoc = {
     mod?: string | null;
     protected?: boolean;
   } | null;
+  tournamentMatchId?: Types.ObjectId | null;
   eventId?: Types.ObjectId | null;
   discord: {
     voiceChannelId?: string | null;

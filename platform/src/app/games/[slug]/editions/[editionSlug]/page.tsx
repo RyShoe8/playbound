@@ -1,3 +1,4 @@
+import { SendToPC } from "@/components/launch/SendToPC";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {mayPlay} from "@/lib/multiPass/access";
 import {MultiPassMark} from "@/components/MultiPassBadge";
@@ -454,6 +455,7 @@ export default async function EditionPage({
               standalone={!!edition.isStandalone && !isBaseRelease(edition) && !needsBase && !["steam","gog","epic"].includes(edition.installMethod)}>
               <Link className="inline-flex items-center rounded-full bg-secondary px-5 py-3 font-bold" href={`/friends?game=${encodeURIComponent(game.slug)}&edition=${encodeURIComponent(edition.slug)}`}>Start Party</Link>
             </PartyAccess>}
+            {session?.user?.id && <SendToPC target={{gameSlug:game.slug,editionSlug:edition.slug}} title={game.title+" · "+edition.name}/>}
             <ShareButtons
               url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
               title={`${edition.name} · ${game.title}`}

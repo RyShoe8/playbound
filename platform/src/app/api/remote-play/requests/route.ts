@@ -30,11 +30,14 @@ export async function POST(req: Request) {
     const body = createRemotePlayRequestSchema.parse(await req.json());
     await dbConnect();
 
-    const host = await Device.findOne({ userId, deviceId: body.hostDeviceId }).select("_id").lean();
+    const host = await Device.findOne({ userId, deviceId: body.hostDeviceId }).select("_id capabilities.remotePlayHost lastSeenAt").lean();
     if (!host) {
       return NextResponse.json({ error: "Host device not registered to this account" }, { status: 404 });
     }
 
+    if (host.capabilities?.remotePlayHost === false || !host.lastSeenAt || Date.now()-host.lastSeenAt.getTime() > 150_000) {
+      return NextResponse.json({error:"This computer is unavailable. Open Devices on it and enable streaming."},{status:409});
+    }
     const doc = await RemotePlaySession.create({
       userId,
       hostDeviceId: body.hostDeviceId,

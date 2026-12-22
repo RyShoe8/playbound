@@ -457,11 +457,16 @@ export const usePartyStore = create<PartyState>((set, get) => ({
 
   setReady: async (partyId, ready) => {
     try {
+      const partyAtClick=get().activeParty;
       const res = await fetch(`/api/parties/${partyId}/ready`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ready }),
+        body: JSON.stringify({ ready,selection:partyAtClick?.id===partyId ? partyAtClick.selection : undefined }),
       });
+      if(res.status===409) {
+        set({error:"The game or session changed. Review the new selection."});
+        void refreshPartyAndFriends();
+      }
       if (res.ok) {
         const data = await res.json();
         set((s) => ({ activeParty: applyPartyUpdate(s.activeParty, data.party) }));
@@ -474,9 +479,16 @@ export const usePartyStore = create<PartyState>((set, get) => ({
 
   launchParty: async (partyId) => {
     try {
+      const partyAtClick=get().activeParty;
       const res = await fetch(`/api/parties/${partyId}/launch`, {
         method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({selection:partyAtClick?.id===partyId ? partyAtClick.selection : undefined}),
       });
+      if(res.status===409) {
+        set({error:"The game or session changed. Review the new selection."});
+        void refreshPartyAndFriends();
+      }
       if (res.ok) {
         const data = await res.json();
         set((s) => ({ activeParty: applyPartyUpdate(s.activeParty, data.party) }));
@@ -489,9 +501,16 @@ export const usePartyStore = create<PartyState>((set, get) => ({
 
   joinGame: async (partyId) => {
     try {
+      const partyAtClick=get().activeParty;
       const res = await fetch(`/api/parties/${partyId}/join-game`, {
         method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({selection:partyAtClick?.id===partyId ? partyAtClick.selection : undefined}),
       });
+      if(res.status===409) {
+        set({error:"The game or session changed. Review the new selection."});
+        void refreshPartyAndFriends();
+      }
       if (res.ok) {
         const data = await res.json();
         const party = (data.party as PartyPayload) || null;

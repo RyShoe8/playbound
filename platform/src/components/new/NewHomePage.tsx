@@ -1,3 +1,5 @@
+import { NavIcon } from "@/components/shell/NavIcon";
+import { launcherScheme } from "@/lib/preview";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -62,14 +64,14 @@ export default async function NewHomePage() {
    * Sending every released game twice made the home page's payload ~1.1MB.
    */
   const newestForClient = released.slice(0, 80).map(toHomeCardGame);
-  const nextNight = events.find(event => event.eventType === "game_night");
+  const upcoming = events.find(event => event.eventType === "tournament" || event.eventType === "campaign");
   const modCandidates = [...mods].sort((a, b) => (Date.parse(b.createdAt || "") || 0) - (Date.parse(a.createdAt || "") || 0)).slice(0, 24).map(mod => {
     const base = bySlug.get(mod.baseGameSlug);
     return { mod, baseGame: base ? { slug: base.slug, title: base.title, coverImage: base.coverImage, platforms: base.platforms, browserPlayable: base.browserPlayable, steamDeck: base.steamDeck } : null };
   });
   const counts = stats ? playingNowBySlug(stats) : {};
   return <div className="new-home new-page">
-    <NewHomeHeading />
+    <NewHomeHeading username={session?.user?.username || session?.user?.name} />
     <div className="new-home-layout">
       <div className="new-main-stack">
         <NewHomeFeature games={newestForClient} />
@@ -78,15 +80,15 @@ export default async function NewHomePage() {
           edition: edition ? { id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription, platforms: edition.platforms, branding: {heroImage: edition.branding.heroImage, logo: edition.branding.logo} }
             : { id: game.slug, slug: "", virtual: true, name: game.title, shortDescription: game.tagline || "", platforms: game.platforms, branding: {} },
         }))} />
-        <section className="new-home-event"><div className="new-section-heading"><h2>Next game night</h2><Link href="/events">Full schedule →</Link></div>{nextNight ? <EventCard event={nextNight} gameTitle={nextNight.gameSlug ? bySlug.get(nextNight.gameSlug)?.title : null} /> : <div className="new-panel new-pad"><h3>Make the next game night happen</h3><p>Gather your friends around a game you love.</p><Link className="new-button primary" href="/events/create">Create event</Link></div>}</section>
-        <Suspense fallback={<FreeGamesSectionFallback />}><FreeGamesSection diversifyStores /></Suspense>
+        <section className="new-home-event"><div className="new-section-heading"><h2>Up next</h2><Link href="/events">Full schedule →</Link></div>{upcoming ? <EventCard event={upcoming} gameTitle={upcoming.gameSlug ? bySlug.get(upcoming.gameSlug)?.title : null} /> : <div className="new-panel new-pad"><h3>Start a tournament</h3><p>Gather your friends around a game you love.</p><Link className="new-button primary" href="/events/create">Create event</Link></div>}</section>
+        <div id="this-week"><Suspense fallback={<FreeGamesSectionFallback />}><FreeGamesSection diversifyStores /></Suspense></div>
         <NewHomeGames games={newestForClient} title="Newest Games" counts={counts} />
         <NewHomeEditions candidates={newestEditions} />
         <FeaturedModsRow candidates={modCandidates} limit={8} title="Newest Mods" grid />
       </div>
       <aside className="new-home-rail">
         {session?.user ? <HomePlayTogether games={games.filter(supportsMultiplayer).map(g => ({ slug:g.slug, title:g.title, genres:g.genres || [], free:g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }))} /> : <PlayTogetherPanel><p>Find players who are free and invite them to play.</p><div className="home-play-actions"><Link className="new-button" href="/multiplayer?startParty=1">Start a Party</Link><Link className="new-button primary" href="/login?callbackUrl=/">Sign in to share availability</Link></div></PlayTogetherPanel>}
-        <section className="new-panel new-pad friend-view-cta"><p className="friend-view-eyebrow">Friend View</p><h2>Your friends, on top of any game</h2><Image src="/brand/friend-view.png" alt="The Friend View window, showing friends online, the next friend free to play, and an Invite button" width={FRIEND_VIEW_IMAGE.width} height={FRIEND_VIEW_IMAGE.height} sizes="320px" /><p>Shrink PlayBound to a small window that floats over whatever you&apos;re playing. See who&apos;s free and send an invite without alt-tabbing.</p>{launcherLinked ? <a className="new-button primary" href="playbound://friend-size">Try Friend View</a> : <Link className="new-button primary" href="/launcher">Get the free launcher</Link>}<small>{launcherLinked ? "Or press Ctrl+P in any game." : "Then try Friend View in your next game."}</small></section>
+        <section className="new-panel new-pad friend-view-cta"><p className="friend-view-eyebrow"><NavIcon name="friendView" size={23} className="inline-block mr-2 align-middle"/>Friend View</p><h2>Your friends, on top of any game</h2><Image src="/brand/friend-view.png" alt="The Friend View window, showing friends online, the next friend free to play, and an Invite button" width={FRIEND_VIEW_IMAGE.width} height={FRIEND_VIEW_IMAGE.height} sizes="320px" /><p>Shrink PlayBound to a small window that floats over whatever you&apos;re playing. See who&apos;s free and send an invite without alt-tabbing.</p>{launcherLinked ? <a className="new-button primary" href={`${launcherScheme}://friend-size`}>Try Friend View</a> : <Link className="new-button primary" href="/launcher">Get the free launcher</Link>}<small>{launcherLinked ? "Or press Ctrl+P in any game." : "Then try Friend View in your next game."}</small></section>
         {enhancements.length > 0 ? <section className="new-panel new-pad"><p className="friend-view-eyebrow">Only on PlayBound</p><h2>Games run better in the launcher</h2><ul className="mt-2 space-y-1.5 text-sm">{enhancements.map(e => <li key={e.key} className="flex justify-between gap-3"><span>{e.title}</span><span className="font-bold whitespace-nowrap">{e.count} games</span></li>)}</ul><p className="mt-2 text-xs text-muted-foreground">Each game page shows exactly what it gets.</p><Link className="new-button primary mt-3" href="/launcher#enhancements">See what it adds</Link></section> : null}
         <section className="new-panel new-pad"><h2>Discover more</h2><nav className="new-rail-links"><Link href="/collections">Curated collections →</Link><Link href="/deals">Free games & deals →</Link><Link href="/weekly">Weekly newsletter →</Link><Link href="/multiplayer">Community servers →</Link></nav></section>
       </aside>

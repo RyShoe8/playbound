@@ -1,4 +1,6 @@
 "use client";
+import { WorkspaceSections, useWorkspaceSection } from "@/components/shell/WorkspaceSections";
+import { inPreview } from "@/lib/preview";
 
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState, useRef, type ReactNode } from "react";
@@ -397,6 +399,8 @@ export function FriendsView({
   const [hideActivity, setHideActivity] = useState(false);
   const [allowPlayInvites, setAllowPlayInvites] = useState(true);
   const [notifyFriendActivity, setNotifyFriendActivity] = useState(true);
+  const redesign=inPreview("party");
+  const section=useWorkspaceSection("friends");
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [appearBusy, setAppearBusy] = useState(false);
   const [lfgBusy, setLfgBusy] = useState(false);
@@ -662,7 +666,7 @@ export function FriendsView({
   }
 
   return (
-    <div className="new-friends-layout space-y-5">
+    <div className="new-friends-layout space-y-5" data-friends-view={redesign ? section : undefined}>
       <FriendInviteClaim />
 
       <div className="space-y-3">
@@ -740,9 +744,10 @@ export function FriendsView({
         </p>
       ) : null}
 
-      <PlayAvailabilityPanel games={games} />
-      <div className="new-friends-privacy rounded-xl border border-border bg-card/40 px-3 py-2">
-        <button
+      {redesign && <WorkspaceSections area="friends" active={section}/>}
+      {(!redesign || section==="schedule") && <PlayAvailabilityPanel games={games} />}
+      <div hidden={redesign && section!=="privacy"} className="new-friends-privacy rounded-xl border border-border bg-card/40 px-3 py-2">
+        <button hidden={redesign}
           type="button"
           className="flex w-full items-center justify-between gap-2 text-left text-sm font-semibold"
           onClick={() => setPrivacyOpen((v) => !v)}
@@ -750,7 +755,7 @@ export function FriendsView({
           <span>Activity privacy</span>
           <span className="text-xs text-muted-foreground">{privacyOpen ? "Hide" : "Show"}</span>
         </button>
-        {privacyOpen ? (
+        {redesign || privacyOpen ? (
           <div className="mt-3 space-y-2 border-t border-border pt-3">
             <PrivacyToggle
               label="Appear offline"
@@ -808,9 +813,9 @@ export function FriendsView({
         </div>
       )}
       
-      {!activeParty && <div className="new-friends-party"><PartyDiscovery /></div>}
+      {!activeParty && (!redesign || section==="roster") && <div className="new-friends-party"><PartyDiscovery /></div>}
 
-      <div className="new-friends-list space-y-8">
+      <div hidden={redesign && section!=="roster"} className="new-friends-list space-y-8">
         {!hasFriends && !hasPending ? (
           <div className="rounded-lg border border-dashed border-border px-4 py-10 text-center">
             <p className="text-sm text-muted-foreground">

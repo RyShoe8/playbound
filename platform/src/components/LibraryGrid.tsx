@@ -935,7 +935,7 @@ function DesktopLibraryRow({
 }
 
 export function LibraryGrid({
-  owner,scope,linkedGame,
+  owner,scope,linkedGame,accountView=false,ownedInstalls,sourceNames=[],sourceKeys={},
   games,
   entries,
   orphans,
@@ -945,6 +945,10 @@ export function LibraryGrid({
   launcherKnown = false,
 }: {
   linkedGame?:string;
+  accountView?:boolean;
+  ownedInstalls?:string[];
+  sourceNames?:[string,string][];
+  sourceKeys?:Record<string,string[]>;
   scope?:"favorites"|"collections";
   owner:string;
   games: Game[];
@@ -1037,6 +1041,7 @@ export function LibraryGrid({
     if(scope==="favorites"&&!marks[slug]?.star||scope==="collections"&&!marks[slug]?.folder)return false;
     const game=catalog.get(slug);
     switch(group){
+      case "uninstalled":return !installed.has(slug);
       case "party":return partyFor(slug);
       case "friends":return playing.has(slug);
       case "server":return game&&hasServerBrowser(game);
@@ -1051,11 +1056,20 @@ export function LibraryGrid({
     ...games.flatMap(game => game.genres.map(value => value.trim())),
     ...orphans.map(entry => entry.genre?.trim() || ""),
   ].filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const matchingGames = games.filter(game => (!source || source === "catalog") &&
+  const installed = new Set(ownedInstalls);
+  const storeLabels = new Map(sourceNames);
+  for(const store of ["Steam","GOG","Epic","Xbox","Flatpak"]) {
+    const key = "custom-"+store.toLowerCase()+"-";
+    if (!accountView || storeLabels.has(key)) storeLabels.set(key,store);
+  }
+  const matchesSource = (slug:string, imported=false) => !source ||
+    (source==="catalog" ? !imported : slug.startsWith(source) ||
+      (Object.hasOwn(sourceKeys,slug) && sourceKeys[slug].some(key=>key.startsWith(source))));
+  const matchingGames = games.filter(game => matchesSource(game.slug) &&
     (!genre || game.genres.some(value => value.trim() === genre)) &&
-    (mode !== "compatible" || isGameCompatible(game, device.type))
+    (accountView || mode !== "compatible" || isGameCompatible(game, device.type))
   );
-  const matchingOrphans = orphans.filter(entry => (source === "catalog" ? !entry.imported : entry.gameSlug.startsWith(source)) && (!genre || entry.genre?.trim() === genre));
+  const matchingOrphans = orphans.filter(entry => matchesSource(entry.gameSlug,entry.imported) && (!genre || entry.genre?.trim() === genre));
   const candidates = [
     ...matchingGames.map(game => ({ slug: game.slug, title: game.title, aliases: game.aliases })),
     ...matchingOrphans.map(entry => ({ slug: entry.gameSlug, title: entry.title || entry.gameSlug.replaceAll("-", " ") })),
@@ -1066,7 +1080,7 @@ export function LibraryGrid({
   const rank = new Map(ordered.map((entry, index) => [entry.slug, index]));
   const visibleGames = matchingGames.filter(game => rank.has(game.slug)).sort((a,b) => rank.get(a.slug)! - rank.get(b.slug)!);
   const visibleOrphans = matchingOrphans.filter(entry => rank.has(entry.gameSlug)).sort((a,b) => rank.get(a.gameSlug)! - rank.get(b.gameSlug)!);
-  const emptyFiltered = mode === "compatible" && !source && !genre && !group && !nameFilter && ordered.length === 0;
+  const emptyFiltered = !accountView && mode === "compatible" && !source && !genre && !group && !nameFilter && ordered.length === 0;
 
   const desktopCards: { key: string; node: React.ReactNode }[] = [
     ...visibleGames.map((game) => ({
@@ -1135,7 +1149,7 @@ export function LibraryGrid({
     <div className="space-y-4 pb-shelf">
       <div id="library-results" hidden={selectedIndex>=0} tabIndex={-1} aria-label="Library results" className="pb-tools" style={selectedIndex>=0?{display:"none"}:undefined}>
         <select aria-label="Show games" value={group} onChange={e=>{setGroup(e.target.value);setFriendHint(e.target.value==="friends"?"Checking friends…":"");setPlaying(new Map());}}>
-          <option value="">All games</option><option value="party">Play together</option><option value="star">Favorites</option><option value="friends">Friends playing</option><option value="server">Server browser</option><option value="mods">With mods</option><option value="pad">Controller</option><option value="editions">With editions</option>
+          <option value="">All games</option>{ownedInstalls && <option value="uninstalled">Not installed</option>}<option value="party">Play together</option><option value="star">Favorites</option><option value="friends">Friends playing</option><option value="server">Server browser</option><option value="mods">With mods</option><option value="pad">Controller</option><option value="editions">With editions</option>
         </select>
         <input className="pb-name" type="search" placeholder="Filter by game name" aria-label="Filter by game name" value={query} onChange={e=>setQuery(e.target.value)} />
         <select aria-label="Library layout" value={density} onChange={e=>{setDensity(e.target.value);try{localStorage.setItem("pb-density",e.target.value);}catch{ /* Session only */ }}}>
@@ -1143,7 +1157,7 @@ export function LibraryGrid({
         </select>
         <select aria-label="Library source" className="rounded-lg border border-border bg-card p-2" value={source} onChange={event => { setSource(event.target.value);  }}>
           <option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>
-          {["Steam","GOG","Epic","Xbox","Flatpak"].map(store => <option key={store} value={`custom-${store.toLowerCase()}-`}>{store}</option>)}
+          {[...storeLabels].map(([key,name]) => <option key={key} value={key}>{name}</option>)}
         </select>
         <select aria-label="Filter by genre" className="rounded-lg border border-border bg-card p-2" value={genre} onChange={event => { setGenre(event.target.value);  }}>
           <option value="">All genres ({games.length+orphans.length})</option>
@@ -1152,6 +1166,7 @@ export function LibraryGrid({
         <button aria-label="Reverse alphabetical order" aria-pressed={reverse} onClick={()=>{setReverse(!reverse);try{localStorage.setItem("pb-sort",reverse?"forward":"reverse");}catch{/* Session only */}}}>{reverse?"Z–A":"A–Z"}</button>
       </div>
 
+      {accountView && selectedIndex<0 && <p aria-live="polite" className="text-sm text-muted-foreground">{ordered.length} {ordered.length===1?"result":"results"}{scope?null:" across all devices"}</p>}
       {!ordered.length&&!source&&!genre&&!nameFilter&&!group&&<p>{scope==="favorites"?"Open a game and choose ☆ Favorite to pin it here.":scope==="collections"?"No games in your saved collections.":"No games in this view."}</p>}
       {group==="friends"&&friendHint&&<p role="status">{friendHint}</p>}
       {!(group==="friends"&&friendHint)&&!ordered.length && (source || genre || group || nameFilter) && <p>No games match these filters. <button onClick={()=>{setSource("");setGenre("");setGroup("");setQuery("");}}>Clear filters</button></p>}
@@ -1197,7 +1212,7 @@ export function LibraryGrid({
               }}>
                 <span className="pb-art">{game?<GameArt game={game} showTitle={false} className="size-full"/>:entry?<ImportedCover entry={entry} title={title}/>:title[0]}</span>
                 <strong>{mark?.star?"★ ":""}{title}</strong>
-                <small>{count ? count + (count === 1 ? " edition" : " editions") : ""}</small>
+                <small>{[count ? count + (count === 1 ? " edition" : " editions") : "", ownedInstalls ? installed.has(slug) ? "Installed" : "Not installed" : ""].filter(Boolean).join(" · ")}</small>
               </button>
               {!current&&<div className="pb-fast">
                 {play&&<LibraryLauncherAction href={launcherPlayUrl(slug,preferredInstall(bySlug.get(slug)))} label="Play" className=""/>}

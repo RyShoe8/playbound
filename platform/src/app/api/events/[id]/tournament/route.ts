@@ -7,7 +7,10 @@ import { userFromLauncherBearer } from "@/lib/library";
 import dbConnect from "@/lib/db";
 import { Tournament, TournamentParticipant } from "@/lib/models/Tournament";
 import PlatformEvent from "@/lib/models/PlatformEvent";
-import { completeMatch, generateSingleElimBracket } from "@/lib/events/bracket";
+import { inPreview } from "@/lib/preview";
+import Party from "@/lib/models/Party";
+import { matchPlayers } from "@/lib/events/matchPlayers";
+import { updateMatch, generateSingleElimBracket } from "@/lib/events/bracket";
 import { createTeam, joinTeam, kickFromTournament, leaveTeam } from "@/lib/events/teams";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -51,8 +54,29 @@ export async function POST(req: Request, ctx: Ctx) {
     return NextResponse.json({ error: "Tournament not set up" }, { status: 404 });
   }
 
+  if (!auth?.userId) return NextResponse.json({error:"Sign in first."},{status:401});
+  const referee=auth.isAdmin || (inPreview("party") && String(event.organizerId||event.createdBy)===auth.userId);
+  if(event.status==="cancelled" || event.status==="draft")return NextResponse.json({error:"Tournament unavailable."},{status:409});
+  if(tournament.bracketGeneratedAt && ["create_team","join_team","leave_team","kick"].includes(action))
+    return NextResponse.json({error:"The bracket is locked."},{status:409});
+  if(action==="match_party" && inPreview("party")){
+    const matchId=String(body.matchId||"");
+    if(!Types.ObjectId.isValid(matchId))return NextResponse.json({error:"Invalid match."},{status:400});
+    const roster=await matchPlayers(eventId,matchId);
+    if(!roster.includes(auth.userId))return NextResponse.json({error:"Wait for your scheduled match."},{status:403});
+    const room=await Party.findOne({eventId,tournamentMatchId:matchId,status:{$ne:"ended"}}).lean();
+    const active=await Party.findOne({status:{$ne:"ended"},"members.userId":auth.userId}).lean();
+    if(active && String(active._id)!==String(room?._id))return NextResponse.json({error:"Leave your current party before entering the match."},{status:409});
+    if(active)return NextResponse.json({roomId:String(active._id)});
+    const {createParty,joinParty}=await import("@/lib/playTogether/party/membership");
+    const result=room ? await joinParty(String(room._id),auth.userId) :
+      await createParty({userId:auth.userId,tournamentMatchId:matchId,eventId,visibility:"event",
+        gameSlug:event.gameSlug,editionSlug:event.editionSlug,maxSize:roster.length,name:event.title,wantVoice:process.env.PLAYBOUND_LOCAL_PREVIEW!=="1"});
+    if("error" in result)return NextResponse.json({error:result.error},{status:result.status});
+    return NextResponse.json({roomId:result.party.id});
+  }
   if (action === "generate_bracket") {
-    if (!auth?.isAdmin) {
+    if (!referee) {
       return NextResponse.json({ error: "Admin only" }, { status: 403 });
     }
     try {
@@ -73,7 +97,7 @@ export async function POST(req: Request, ctx: Ctx) {
     }
     const targetUserId = auth.isAdmin && body.userId ? String(body.userId) : auth.userId;
     const p = await TournamentParticipant.findOneAndUpdate(
-      { tournamentId: tournament._id, userId: targetUserId },
+      { tournamentId: tournament._id, userId: targetUserId, state:{$in:["registered","checked_in"]} },
       {
         $set: { state: "checked_in", checkedInAt: new Date() },
       },
@@ -154,19 +178,16 @@ export async function POST(req: Request, ctx: Ctx) {
     }
   }
 
-  if (action === "complete_match") {
-    if (!auth?.isAdmin) {
-      return NextResponse.json({ error: "Admin only" }, { status: 403 });
-    }
-    const schema = z.object({
-      matchId: z.string(),
-      winnerParticipantId: z.string(),
-      scoreA: z.number().nullable().optional(),
-      scoreB: z.number().nullable().optional(),
-    });
+  if(action==="complete_match" || (inPreview("party") && ["dispute","resolve","substitute"].includes(action))){
+    const id=z.string().regex(/^[a-f0-9]{24}$/i);
+    const schema=z.object({matchId:id,action:z.enum(["complete_match","dispute","resolve","substitute"]),
+      winnerParticipantId:id.optional(),scoreA:z.number().nullable().optional(),scoreB:z.number().nullable().optional(),
+      reason:z.string().trim().max(500).optional(),previousId:id.optional(),replacementId:id.optional()});
     try {
-      const parsed = schema.parse(body);
-      await completeMatch(parsed);
+      const parsed=schema.parse(body);
+      if(parsed.action==="substitute" && await Party.exists({tournamentMatchId:parsed.matchId,status:{$ne:"ended"}}))
+        return NextResponse.json({error:"Close the match room before replacing a player."},{status:409});
+      await updateMatch({...parsed,tournamentId:String(tournament._id),actor:auth.userId,referee});
       return NextResponse.json({ success: true });
     } catch (err) {
       if (err instanceof z.ZodError) {

@@ -1,3 +1,4 @@
+import {enabled as previewEnabled} from "../preview.js";
 import { libraryShortcuts } from "./library.js";
 import {cacheInvoke,CACHE_TTL,filterRelatedByDiscovery} from "../shared.js";
 import { createGameCard } from "../cards.js";
@@ -194,9 +195,10 @@ function loadSiteResults(q, catalog) {
   siteResults = null;
   clearTimeout(siteTimer);
   if (!q) return;
+  const revision=searchRevision;
   siteTimer = setTimeout(async () => {
     const results = await window.playbound.searchSite?.(q);
-    if (siteResultsFor !== q) return;
+    if (siteResultsFor !== q || searchRevision!==revision) return;
     siteResults = results;
     if (state.currentView === "search") paintSearchResults(catalog);
   }, 250);
@@ -292,7 +294,52 @@ function renderChips(containerId, items, activeSet, onToggle) {
   });
 }
 
+let searchBatch, inputTimer;
+let searchRevision=0;
+
+// Let keystrokes paint immediately. Stop building the previous result set at
+// the first keystroke and coalesce fast input. Enter, clearing and filters
+// still render immediately. Never apply an old response after A → B → A.
+api.onSearchInput = (composing=false) => {
+  if(!previewEnabled("catalog"))return paintSearchResults(state.catalogCache);
+  clearTimeout(inputTimer);
+  clearTimeout(searchBatch);
+  clearTimeout(siteTimer);
+  clearTimeout(extraTimer);
+  lookup++;
+  searchRevision++;
+  siteResultsFor="";
+  siteResults=null;
+  const query=state.searchQuery;
+  if(composing)return;
+  if(!query)return paintSearchResults(state.catalogCache);
+  inputTimer=setTimeout(()=>{
+    if(state.currentView==="search" && state.searchQuery===query)paintSearchResults(state.catalogCache);
+  },65);
+};
+function paintGameMatches(grid, list) {
+  let index = 0;
+  grid.replaceChildren();
+  function append() {
+    if (!grid.isConnected || state.currentView !== "search") return;
+    const deadline = performance.now() + 6;
+    const cards = [];
+    while (index < list.length && cards.length < 24) {
+      const game = list[index++];
+      const card = createGameCard(game, searchPlayingNow.get(game.slug));
+      card.dataset.activitySlug = game.slug;
+      cards.push(card);
+      if (performance.now() >= deadline) break;
+    }
+    grid.append(...cards);
+    if (index < list.length) searchBatch = setTimeout(append, 10);
+  }
+  append();
+}
+
 export function paintSearchResults(catalog = state.catalogCache) {
+  clearTimeout(inputTimer);
+  clearTimeout(searchBatch);
   ensureSearchShell();
 
   const q = (state.searchQuery || state.searchFilters.q || "").trim().toLowerCase();
@@ -303,7 +350,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
   const sort = !q && state.searchFilters.sort === "relevance" ? "title" : state.searchFilters.sort || "relevance";
   const sortDir = state.searchFilters.sortDir || "asc";
   const price = parsePriceFilter(state.searchFilters.price);
-  const showPrice = state.discoveryMode === "ALL";
+  const showPrice = state.discoveryMode !== "FREE";
 
   const activeCount =
     genreSet.size +
@@ -377,7 +424,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
   if (priceGroup) priceGroup.hidden = !showPrice;
   const priceHost = document.getElementById("search-price-chips");
   if (showPrice && priceHost) {
-    priceHost.innerHTML = PRICE_OPTIONS.map(
+    priceHost.innerHTML = PRICE_OPTIONS.filter(o => state.discoveryMode !== "PAID" || o.value !== "free").map(
       (o) =>
         `<button type="button" class="filter-chip ${price === o.value ? "active" : ""}" data-price="${o.value}">${o.label}</button>`
     ).join("");
@@ -414,7 +461,8 @@ export function paintSearchResults(catalog = state.catalogCache) {
   }
 
   // Filter games from catalog
-  let list = filterCatalogGames(catalog).slice();
+  const eligible = filterCatalogGames(catalog);
+  let list = eligible.slice();
   if (showPrice) list = filterGamesByPrice(list, price);
 
   if (q) list = rankGames(list, q);
@@ -457,7 +505,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
   void installedHits(q).catch(()=>{});
   additionalHits(q);
   loadSiteResults(q, catalog);
-  const visibleSlugs = new Set(filterCatalogGames(catalog).map((g) => g.slug));
+  const visibleSlugs = new Set(eligible.map((g) => g.slug));
   const editions = (siteResults?.editions || []).filter((hit) => visibleSlugs.has(hit.gameSlug));
   const developers = siteResults?.developers || [];
   const collections = (siteResults?.collections || []).filter((c) => (c.gameSlugs || []).some((slug) => visibleSlugs.has(slug)));
@@ -488,7 +536,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
       emptyHint.innerHTML = `
         <div class="search-empty-box">
           <p class="search-empty-title">Nothing matched your search</p>
-          <p class="search-empty-sub">${state.discoveryMode === "FREE" ? "Only free games are shown. " : ""}${state.compatibilityFilter === "compatible" ? "Compatibility filtering is on. " : ""}Try fewer filters or a shorter title.</p>
+          <p class="search-empty-sub">${state.discoveryMode === "FREE" ? "Only free games are shown. " : state.discoveryMode === "PAID" ? "Only paid games are shown. " : ""}${state.compatibilityFilter === "compatible" ? "Compatibility filtering is on. " : ""}Try fewer filters or a shorter title.</p>
         </div>
       `;
       emptyHint.classList.remove("hidden");
@@ -496,7 +544,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
     grid.replaceChildren();
   } else {
     if (emptyHint) emptyHint.classList.add("hidden");
-    grid.replaceChildren(...list.map((game) => createGameCard(game, searchPlayingNow.get(game.slug))));
+    paintGameMatches(grid, list);
   }
 }
 
@@ -526,7 +574,7 @@ async function installedHits(q){
   section.hidden=true;
   if(!q)return;
   const games=await cacheInvoke("installed",CACHE_TTL.installed,()=>window.playbound.getInstalled());
-  if(id!==lookup)return;
+  if(id!==lookup || state.currentView!=="search")return;
   const catalog = Array.isArray(state.catalogCache) ? state.catalogCache : [];
   const bySlug = new Map(catalog.map(game => [game.slug, game]));
   const hits = rankGames(games.filter(game => !game.pending).map(game => ({
@@ -559,7 +607,7 @@ function additionalHits(q){
       cacheInvoke("events",CACHE_TTL.events,()=>window.playbound.getEvents()).catch(()=>null),
       user?cacheInvoke("search-friends-"+user,60000,()=>window.playbound.getFriends()).catch(()=>null):null
     ]);
-    if(id!==lookup||!host.isConnected||user!==state.accountState?.userId)return;
+    if(id!==lookup || state.currentView!=="search" || !host.isConnected||user!==state.accountState?.userId)return;
     function group(name,items,select){
       const hits=items.filter(item=>item.title?.toLowerCase().includes(q)).slice(0,6);
       if(!hits.length)return;

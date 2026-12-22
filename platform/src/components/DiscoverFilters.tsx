@@ -1,6 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
+import { inPreview } from "@/lib/preview";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useSearchParams, usePathname } from "next/navigation";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
@@ -68,11 +69,13 @@ export function DiscoverFilters({
   const allCatalogTags = useMemo(() => Array.from(new Set(games.flatMap((g) => g.tags))), [games]);
   const allCatalogFeatures = useMemo(() => Array.from(new Set(games.flatMap((g) => g.features))), [games]);
 
+  const redesign = inPreview("catalog");
+  const [refine,setRefine] = useState(false);
   const initialGenre = useMemo(() => {
     const raw = searchParams.get("genre") || searchParams.get("genres") || "";
     if (!raw) return "";
-    const match = allCatalogGenres.find((gen) => gen.toLowerCase() === raw.toLowerCase());
-    return match || raw;
+    return raw.split(",").map(value=>value.trim()).filter(Boolean).map(value=>
+      allCatalogGenres.find(gen=>gen.toLowerCase()===value.toLowerCase()) || value).join(",");
   }, [searchParams, allCatalogGenres]);
 
   const initialTags = useMemo(() => {
@@ -92,6 +95,7 @@ export function DiscoverFilters({
   }, [searchParams, allCatalogFeatures]);
 
   const [selectedGenre, setSelectedGenre] = useState<string>(() => initialGenre);
+  const activeGenres = useMemo(()=>selectedGenre.split(",").filter(Boolean),[selectedGenre]);
   const [tagsOpen, setTagsOpen] = useState(() => initialTags.length > 0);
   const [selectedTags, setSelectedTags] = useState<string[]>(() => initialTags);
   const [featuresOpen, setFeaturesOpen] = useState(() => initialFeatures.length > 0);
@@ -176,11 +180,7 @@ export function DiscoverFilters({
       list = list.filter((game) => !owned.has(game.slug));
     }
 
-    /*
-     * Every selected tag must match, not any. Tags describe what a game is
-     * ("Co-op", "Roguelite"), so narrowing is what picking a second one is
-     * for — an "any" match would widen the results and read as broken.
-     */
+    // Each group narrows the previous group. Within it the selected alternatives are peers.
     if (selectedFeatures.length > 0) {
       const wanted = selectedFeatures.map((f) => f.toLowerCase());
       list = list.filter((g) => {
@@ -193,7 +193,7 @@ export function DiscoverFilters({
       const wanted = selectedTags.map((t) => t.toLowerCase());
       list = list.filter((g) => {
         const has = new Set(g.tags.map((t) => t.toLowerCase()));
-        return wanted.every((t) => has.has(t));
+        return redesign ? wanted.some(t=>has.has(t)) : wanted.every(t=>has.has(t));
       });
     }
 
@@ -235,8 +235,8 @@ export function DiscoverFilters({
       });
     }
 
-    if (discoveryMode === "FREE") {
-      list = filterBySlugAccess(list, "FREE", tiers, g => g.parentGameSlug || g.slug);
+    if (discoveryMode !== "ALL") {
+      list = filterBySlugAccess(list, discoveryMode, tiers, g => g.parentGameSlug || g.slug);
     }
 
     list = filterGamesForPreference(list, mode, device.type);
@@ -256,6 +256,7 @@ export function DiscoverFilters({
     librarySlugs,
     libraryError,
     session,
+    redesign,
     selectedTags,
     selectedFeatures,
     multiplayerOnly,
@@ -278,11 +279,12 @@ export function DiscoverFilters({
         counts.set(gen, (counts.get(gen) ?? 0) + 1);
       }
     }
+    for (const value of activeGenres) if (!counts.has(value)) counts.set(value,0);
     // Sort genres alphabetically
     return [...counts.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([name, count]) => ({ name, count }));
-  }, [baseFiltered]);
+  }, [baseFiltered,activeGenres]);
 
   /*
    * Tags available to pick, counted within the current results.
@@ -377,7 +379,8 @@ export function DiscoverFilters({
   );
 
   function handleSelectGenre(name: string) {
-    const next = selectedGenre === name ? "" : name;
+    const next = !name ? "" : !redesign ? (selectedGenre===name ? "" : name)
+      : (activeGenres.includes(name) ? activeGenres.filter(v=>v!==name) : [...activeGenres,name]).join(",");
     setSelectedGenre(next);
     syncUrl({ genre: next });
   }
@@ -436,6 +439,10 @@ export function DiscoverFilters({
 
   /* Group games by genre */
   const genreSections = useMemo(() => {
+    if (activeGenres.length>1) {
+      const matching = baseFiltered.filter(g=>g.genres.some(name=>activeGenres.includes(name))).map(g=>gamesBySlug.get(g.slug)!).filter(Boolean);
+      return matching.length ? [{ genre: activeGenres.join(" / "), games: matching }] : [];
+    }
     const genresToRender = selectedGenre
       ? allGenresWithCounts.filter((g) => g.name === selectedGenre)
       : allGenresWithCounts;
@@ -453,15 +460,15 @@ export function DiscoverFilters({
         };
       })
       .filter((section) => section.games.length > 0);
-  }, [selectedGenre, allGenresWithCounts, baseFiltered, gamesBySlug]);
+  }, [activeGenres, selectedGenre, allGenresWithCounts, baseFiltered, gamesBySlug]);
 
   /* Count total unique games currently displayed */
   const totalDisplayCount = useMemo(() => {
     if (!selectedGenre) {
       return baseFiltered.length;
     }
-    return baseFiltered.filter((g) => g.genres.includes(selectedGenre as Genre)).length;
-  }, [baseFiltered, selectedGenre]);
+    return baseFiltered.filter((g) => g.genres.some(name=>activeGenres.includes(name))).length;
+  }, [baseFiltered, activeGenres, selectedGenre]);
 
   useEffect(() => {
     if (skipFirstFilter.current) {
@@ -502,8 +509,21 @@ export function DiscoverFilters({
     resetKey: animKey,
   });
 
+  const chosen = [...activeGenres,...selectedTags,...selectedFeatures];
   return (
     <div className="discover-filters space-y-5">
+      {redesign && <div className="pb-refine-bar">
+        <button type="button" aria-controls="pb-refine" aria-expanded={refine} onClick={()=>setRefine(v=>!v)}>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 7h4m4 0h12M2 17h12m4 0h4"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+          Filters{chosen.length ? " ("+chosen.length+")" : ""}
+        </button>
+        <span>{chosen.length ? chosen.join(" · ") : "Genres, tags and features"}</span>
+        {!!chosen.length && <button type="button" onClick={()=>{
+          setSelectedGenre("");setSelectedTags([]);setSelectedFeatures([]);
+          syncUrl({genre:"",tags:[],features:[]});
+        }}>Clear filters</button>}
+      </div>}
+      <div id="pb-refine" className="space-y-4" hidden={redesign && !refine}>
       {/* ── 1. Genre Quick-Select Buttons (Pills with count below) ──── */}
       <div className="new-mobile-genre">
         <span id="discover-genre-label">Genre</span>
@@ -515,7 +535,7 @@ export function DiscoverFilters({
       <div className="new-desktop-genres -mx-1 flex flex-wrap items-center gap-2 px-1 py-1">
         <button
           type="button"
-          onClick={() => handleSelectGenre("")}
+          aria-pressed={!selectedGenre} onClick={() => handleSelectGenre("")}
           className={cn(
             "shrink-0 flex flex-col items-center justify-center rounded-xl px-4 py-2 text-sm font-bold transition-all duration-150 border leading-tight min-w-[70px]",
             selectedGenre === ""
@@ -537,12 +557,12 @@ export function DiscoverFilters({
         </button>
 
         {allGenresWithCounts.map(({ name, count }) => {
-          const isSelected = selectedGenre === name;
+          const isSelected = activeGenres.includes(name);
           return (
             <button
               key={name}
               type="button"
-              onClick={() => handleSelectGenre(name)}
+              aria-pressed={isSelected} onClick={() => handleSelectGenre(name)}
               className={cn(
                 "shrink-0 flex flex-col items-center justify-center rounded-xl px-4 py-2 text-sm font-bold transition-all duration-150 border leading-tight min-w-[70px]",
                 isSelected
@@ -637,6 +657,8 @@ export function DiscoverFilters({
         </div>
       )}
 
+      {redesign && <button type="button" className="rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground" onClick={()=>{setRefine(false);document.querySelector<HTMLButtonElement>(".pb-refine-bar button")?.focus()}}>Show {totalDisplayCount} {totalDisplayCount===1?noun:noun+"s"}</button>}
+      </div>
       {/* ── 2. Unified Filter Rows (Stacked in 2 Rows) ── */}
       <div className="relative z-30 flex flex-col gap-2.5 rounded-xl border border-border/70 bg-card/60 p-3 backdrop-blur-sm">
         {/* Row 1: Sort + Performance + Game Count */}

@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
@@ -6,26 +5,16 @@ import { Plus } from "lucide-react";
 import { filterDiscoverableBySlug } from "@/lib/access/discover";
 import { getGame } from "@/lib/catalog";
 import { listPublicEvents } from "@/lib/events/service";
-import { listOpenPublicParties } from "@/lib/playTogether/party";
 import { NewEventsSchedule } from "@/components/new/NewEventsSchedule";
-import { PlayWithFriends } from "@/components/friends/PlayWithFriends";
-import { OpenPartiesSection } from "@/components/events/OpenPartiesSection";
 import { JsonLd, graph, breadcrumbSchema } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Events, Game Nights & Parties",
-  description:
-    "Find PlayBound Game Nights, tournaments, and open parties — see who's going, join Discord, and play together.",
+  title: "Tournaments and campaigns",
+  description: "Enter a tournament or take a team through a five-map PlayBound campaign.",
   path: "/events",
 });
-
-async function LiveOpenParties() {
-  const parties = await listOpenPublicParties(100);
-  const visible = await filterDiscoverableBySlug(parties, party => party.gameSlug);
-  return <OpenPartiesSection parties={visible} />;
-}
 
 export default async function EventsPage() {
   // Per-request by nature: live data, the signed-in viewer, or both.
@@ -33,7 +22,7 @@ export default async function EventsPage() {
   // Cache Components will not allow during a prerender.
   await connection();
   const eventsRaw = await listPublicEvents({ limit: 80 });
-  const events = await filterDiscoverableBySlug(eventsRaw, (e) => e.gameSlug);
+  const events = await filterDiscoverableBySlug(eventsRaw.filter(event=>event.eventType==="tournament"||event.eventType==="campaign"), (e) => e.gameSlug);
 
   const titles = new Map<string, string>();
   await Promise.all(
@@ -51,22 +40,14 @@ export default async function EventsPage() {
 
   return <div className="new-page new-events-page">
       <JsonLd data={graph(
-        { "@type": "CollectionPage", name: "PlayBound Events & Game Nights", url: absoluteUrl("/events"), description: "Upcoming PlayBound Game Nights, tournaments, and community events." },
-        // No Event entities here: Google asks for one event per page with its own
-        // markup, and rejects Events without a physical location. Each game night's
-        // own page carries its Event; this list is a CollectionPage.
+        { "@type": "CollectionPage", name: "PlayBound Events", url: absoluteUrl("/events"), description: "Tournaments and campaigns on PlayBound." },
         breadcrumbSchema([{ name: "Events", path: "/events" }])
       )} />
-      <header className="new-page-heading"><div><p className="new-eyebrow">Your next game night</p><h1>Events & game nights</h1><p>A week of reasons to get the group together.</p></div>
+      <header className="new-page-heading"><div><p className="new-eyebrow">Competition</p><h1>Events</h1><p>Enter a tournament or follow a campaign across five maps.</p></div>
         {<Link href="/events/create" className="new-button primary"><Plus className="size-4" /> Create event</Link>}
       </header>
-      <div className="new-events-layout">
+      <div className="pb-event-index">
         <NewEventsSchedule events={[...events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))} titles={Object.fromEntries(titles)} />
-        <aside className="new-events-rail">
-          <section className="new-panel new-pad"><p className="new-eyebrow">Your week</p><h2>Make room for a game night</h2><p>Times are shown in your local timezone. Open an event to see its edition, RSVP, and available Join options.</p><Link href="/multiplayer" className="new-button primary">Play now</Link></section>
-          <PlayWithFriends surface="new_events" compact className="new-panel new-pad" />
-          <Suspense fallback={<p role="status">Loading open parties…</p>}><LiveOpenParties /></Suspense>
-        </aside>
       </div>
     </div>;
 }

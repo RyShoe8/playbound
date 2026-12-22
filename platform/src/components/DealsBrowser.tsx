@@ -197,7 +197,7 @@ export function DealsBrowser({
   return (
     <div className="space-y-8">
       {/* ── Filters ─────────────────────────────────────────────── */}
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+      <div className="pb-offer-controls space-y-3 rounded-2xl border border-border bg-card p-4">
         <FilterRow label="Show">
           <Chip label="All deals" active={kind === "all"} onClick={() => selectKind("all")} />
           <Chip

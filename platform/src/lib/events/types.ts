@@ -3,13 +3,14 @@
  * Extend eventType with new string values later without restructuring.
  */
 
-export const EVENT_TYPES = ["game_night", "tournament", "party"] as const;
+export const EVENT_TYPES = ["party", "tournament"] as const;
 export type EventType = (typeof EVENT_TYPES)[number] | (string & {});
 
 export function eventTypeLabel(type: string): string {
   if (type === "tournament") return "Tournament";
+  if (type === "campaign") return "Campaign";
   if (type === "party") return "Party";
-  return "Game Night";
+  return type === "game_night" ? "Scheduled party" : "Event";
 }
 
 export function teamSizeLabel(size: number): string {

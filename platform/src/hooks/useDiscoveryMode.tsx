@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
+import { readProfileFilters, persistProfileFilter } from "./profileFilters";
 import { useSession } from "next-auth/react";
 import {
   DEFAULT_DISCOVERY_MODE,
@@ -32,7 +33,7 @@ export type DiscoveryModeContextValue = {
 const DiscoveryModeContext = createContext<DiscoveryModeContextValue | null>(null);
 
 function isMode(value: string | null | undefined): value is DiscoveryMode {
-  return value === "FREE" || value === "ALL";
+  return value === "FREE" || value === "PAID" || value === "ALL";
 }
 
 function readLocalMode(): DiscoveryMode {
@@ -68,33 +69,9 @@ function subscribeLocal(onChange: () => void): () => void {
   };
 }
 
-async function fetchServerMode(): Promise<DiscoveryMode | null> {
-  try {
-    const res = await fetch("/api/auth/preferences", { credentials: "include" });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { preferences?: { discoveryMode?: string } };
-    const v = data.preferences?.discoveryMode;
-    return isMode(v) ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-async function patchServerMode(mode: DiscoveryMode): Promise<void> {
-  try {
-    await fetch("/api/auth/preferences", {
-      method: "PATCH",
-      credentials: "include",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ discoveryMode: mode }),
-    });
-  } catch {
-    /* offline / guest */
-  }
-}
-
 export function DiscoveryModeProvider({ children }: { children: ReactNode }) {
-  const { status } = useSession();
+  const { status, data:session } = useSession();
+  const userId = session?.user?.id;
   const router = useRouter();
   const mode = useSyncExternalStore<DiscoveryMode>(
     subscribeLocal,
@@ -102,47 +79,36 @@ export function DiscoveryModeProvider({ children }: { children: ReactNode }) {
     () => DEFAULT_DISCOVERY_MODE
   );
   const [ready, setReady] = useState(false);
-  const syncedUser = useRef(false);
-
+  const syncedUser = useRef<string | null>(null);
+  const localChoice = useRef(0);
   useEffect(() => {
     if (status === "loading") return;
+    if (!userId || status !== "authenticated") syncedUser.current = null;
     let cancelled = false;
-
-    (async () => {
-      if (status !== "authenticated") {
-        if (!cancelled) setReady(true);
-        return;
+    const version = localChoice.current;
+    void (async () => {
+      if (userId && status === "authenticated" && syncedUser.current !== userId) {
+        const prefs = await readProfileFilters(userId);
+        if (cancelled) return;
+        if (prefs) {
+          syncedUser.current = userId;
+          if (localChoice.current === version) {
+            const saved = prefs.discoveryMode;
+            if (isMode(saved)) writeLocalMode(saved);
+            else if (saved === undefined) await persistProfileFilter({discoveryMode:readLocalMode()});
+          }
+        }
       }
-      if (syncedUser.current) {
-        if (!cancelled) setReady(true);
-        return;
-      }
-      syncedUser.current = true;
-
-      const serverMode = await fetchServerMode();
-      if (cancelled) return;
-
-      if (serverMode) {
-        writeLocalMode(serverMode);
-      } else {
-        await patchServerMode(readLocalMode());
-      }
-      setReady(true);
+      if (!cancelled) setReady(true);
     })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [status]);
-
-  useEffect(() => {
-    if (status === "unauthenticated") syncedUser.current = false;
-  }, [status]);
+    return () => { cancelled = true; };
+  }, [status, userId]);
 
   const setMode = useCallback(
     (next: DiscoveryMode) => {
+      localChoice.current++;
       writeLocalMode(next);
-      if (status === "authenticated") void patchServerMode(next);
+      if (status === "authenticated") void persistProfileFilter({discoveryMode:next});
       router.refresh();
     },
     [status, router]

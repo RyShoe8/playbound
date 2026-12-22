@@ -88,7 +88,7 @@ export function serializeEvent(
     id: String(e._id),
     title: e.title,
     description: e.description || "",
-    eventType: (e.eventType || "game_night") as EventType,
+    eventType: (e.eventType === "game_night" ? "party" : e.eventType || "party") as EventType,
     gameSlug: e.gameSlug || null,
     coverImage: eventCoverUrl(e.coverImage || fallbackCover),
     editionSlug: e.editionSlug || null,

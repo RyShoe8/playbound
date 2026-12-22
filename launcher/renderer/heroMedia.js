@@ -1,3 +1,4 @@
+import { navIconSvg } from "./navIcons.js";
 import { attachVideoSource, releaseTrailer } from './hlsVideo.js';
 
 export function autoplayEmbedUrl(item) {
@@ -35,6 +36,17 @@ function updateSoundButton(button, muted) {
 export function mountHeroMedia(container, detail, classifyVideo, playableVideo) {
   const hero = container.querySelector('.detail-hero');
   if (!hero || hero.querySelector('.site-hero-media')) return;
+  const icons = {overview:"games",editions:"editions",mods:"mods",controls:"controllers",install:"installed",achievements:"favorites",servers:"servers",discussion:"friends",reviews:"feedback",guides:"library",news:"events",media:"collections"};
+  for (const tab of container.querySelectorAll(".detail-tabs .detail-tab[data-tab]")) {
+    const icon=icons[tab.dataset.tab];
+    if (icon && !tab.querySelector("svg")) tab.insertAdjacentHTML("afterbegin",navIconSvg(icon,"pb-section-icon"));
+    tab.setAttribute("aria-pressed",String(tab.classList.contains("active")));
+    tab.addEventListener("click",()=>queueMicrotask(()=>{
+      for (const sibling of tab.parentElement?.querySelectorAll(".detail-tab") || []) {
+        sibling.setAttribute("aria-pressed",String(sibling.classList.contains("active")));
+      }
+    }));
+  }
   const media = [
     ...(detail.videos || []).filter(playableVideo).map(url => ({ type: 'video', ...classifyVideo(url) })),
     ...(detail.screenshots || []).filter(Boolean).map(src => ({ type: 'image', src })),
@@ -49,9 +61,16 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo) 
     if (previousVideo) releaseTrailer(previousVideo);
     stage.replaceChildren();
     const item = media[index];
-    if (!item) { stage.textContent = detail.title || detail.editionName || 'Game'; return; }
+    if (!item) { stage.innerHTML=navIconSvg("games","pb-no-media"); return; }
     if (item.type === 'image') {
       const image = document.createElement('img');
+      image.addEventListener("error",()=>{
+        if (image.parentNode !== stage) return;
+        if(detail.coverImage && item.src !== detail.coverImage) {
+          image.onerror=()=>{stage.innerHTML=navIconSvg("games","pb-no-media");};
+          image.src=detail.coverImage;
+        } else stage.innerHTML=navIconSvg("games","pb-no-media");
+      },{once:true});
       image.src = item.src;
       image.alt = `${detail.title || detail.editionName || 'Game'} artwork`;
       stage.append(image);

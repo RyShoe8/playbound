@@ -79,7 +79,7 @@ export function GameHeroMedia({
   return (
     <div
       ref={frameRef}
-      className="absolute inset-0"
+      className="pb-reel absolute inset-0"
       // Focusable so the arrow keys have somewhere to belong, and labelled so
       // it is not an anonymous tab stop.
       tabIndex={0}
@@ -88,20 +88,26 @@ export function GameHeroMedia({
       aria-label={`${title} media`}
     >
       {/* Media must not contribute its intrinsic dimensions to the preview grid row. */}
-      <div className="absolute inset-0 overflow-hidden">
-        <Slide item={item} title={title} poster={poster} position={index + 1} count={count} />
+      <div className="pb-reel-frame absolute inset-0 overflow-hidden">
+        <Slide item={item} title={title} poster={items.find(entry=>entry.type==="image")?.src || poster} position={index + 1} count={count} />
       </div>
 
       {count > 1 ? (
         <>
           <ReelButton side="left" label="Previous media" onClick={() => go(-1)} />
+          <label className="pb-reel-picker hidden">
+            <span aria-hidden="true">{index+1} / {count}</span>
+            <select aria-label="Choose media" value={index} onChange={event=>setIndex(Number(event.target.value))}>
+              {items.map((entry,i)=><option value={i} key={i}>{i+1}. {entry.type==="image"?"Screenshot":"Video"}</option>)}
+            </select>
+          </label>
           <ReelButton side="right" label="Next media" onClick={() => go(1)} />
 
           {/*
             * Low and centred, clear of the title block on the left and the
             * install buttons on the right.
             */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center">
+          <div className="pb-reel-dots pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center">
             <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-1.5 backdrop-blur-sm">
               {items.map((entry, i) => (
                 <button
@@ -139,7 +145,7 @@ function ReelButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`absolute top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/40 p-2 text-white/90 backdrop-blur-sm transition hover:bg-black/70 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+      className={`absolute top-1/2 z-10 rounded-full bg-black/40 p-2 text-white/90 backdrop-blur-sm transition hover:bg-black/70 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
         side === "left" ? "left-2 sm:left-4" : "right-2 sm:right-4"
       }`}
     >
@@ -172,7 +178,7 @@ function Slide({
     return <HeroVideo key={item.src} src={item.src} poster={poster} title={title} />;
   }
 
-  return <HeroEmbedVideo key={item.src} item={item} title={title} />;
+  return <HeroEmbedVideo key={item.src} item={item} title={title} poster={poster} />;
 }
 
 function HeroVideo({ src, poster, title }: { src: string; poster?: string | null; title: string }) {
@@ -207,7 +213,7 @@ function HeroVideo({ src, poster, title }: { src: string; poster?: string | null
         loop
         className="h-full w-full object-contain"
       />
-      <div className="absolute right-3 top-3 z-20 flex gap-2">
+      <div className="pb-reel-playback absolute right-3 top-3 z-20 flex gap-2">
       <button type="button" onClick={() => {
         const video = videoRef.current;
         if (!video) return;

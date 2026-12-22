@@ -50,3 +50,12 @@ export function formatEventWhen(
 export function defaultEndsAt(startsAt: Date, durationHours = 2): Date {
   return new Date(startsAt.getTime() + durationHours * 60 * 60 * 1000);
 }
+
+export function validTimezone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}

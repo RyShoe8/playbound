@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { NextResponse } from "next/server";
 import { userFromLauncherBearer } from "@/lib/library";
 
@@ -8,6 +9,7 @@ import { userFromLauncherBearer } from "@/lib/library";
  * and the game should sign in again.
  */
 export async function GET(req: Request) {
+  await connection();
   try {
     const user = await userFromLauncherBearer(req);
     if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });

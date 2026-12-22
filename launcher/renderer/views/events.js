@@ -1,3 +1,5 @@
+import { showCampaign, showMissionDesk } from "../campaign.js";
+import { enabled } from "../preview.js";
 import {
   api,
   CACHE_TTL,
@@ -34,8 +36,9 @@ function formatEventDate(isoStr) {
 
 function eventTypeDisplay(type) {
   const map = {
-    game_night: "Game Night",
+    game_night: "Scheduled party",
     tournament: "Tournament",
+    campaign: "Campaign",
     party: "Party",
     release: "Showcase / Release",
     meetup: "Community Meetup",
@@ -72,7 +75,7 @@ async function renderEventsView() {
   container.innerHTML = `
     <div class="events-header-row" style="margin-top: 0">
       <div>
-        <p class="site-eyebrow">Your next game night</p><h1 class="view-title" style="margin: 0">Events &amp; game nights</h1>
+        <p class="site-eyebrow">Competition</p><h1 class="view-title" style="margin: 0">Events</h1>
         <p class="view-sub" style="margin: 4px 0 0 0">A week of reasons to get the group together.</p>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
@@ -87,9 +90,9 @@ async function renderEventsView() {
       card, so a banner would be a third place saying it.
     -->
     <div class="site-events-layout"><section aria-label="Event schedule"><div class="site-events-filters" role="group" aria-label="Filter events">
-      <button type="button" data-event-filter="all" aria-pressed="true">All events</button><button type="button" data-event-filter="game_night" aria-pressed="false">Game nights</button><button type="button" data-event-filter="tournament" aria-pressed="false">Tournaments</button><button type="button" data-event-filter="party" aria-pressed="false">Parties</button>
+      <button type="button" data-event-filter="all" aria-pressed="true">All events</button><button type="button" data-event-filter="tournament" aria-pressed="false">Tournaments</button>
     </div><div id="events-sections" class="site-panel"></div></section>
-    <aside class="site-events-rail"><section class="site-panel site-pad"><p class="site-eyebrow">Your week</p><h2>Make room for a game night</h2><p>Times are shown in your local timezone. Open an event to see its edition, RSVP, and available Join options.</p><button class="btn-primary" id="events-play-now">Play now</button></section><section class="site-panel site-pad"><h2>Play with friends</h2><p>Pick up your party or invite your people.</p><button class="btn-secondary" id="events-friends">Friends →</button></section></aside></div>
+    <aside class="site-events-rail"><div id="campaign-desk" hidden></div><section class="site-panel site-pad"><p class="site-eyebrow">Your week</p><h2>Your calendar</h2><p>Times are shown in your local timezone. Open an event to see its edition, RSVP, and available Join options.</p><button class="btn-primary" id="events-play-now">Play now</button></section><section class="site-panel site-pad"><h2>Play with friends</h2><p>Pick up your party or invite your people.</p><button class="btn-secondary" id="events-friends">Friends →</button></section></aside></div>
 
     <!-- Create Event Modal -->
     <div class="modal-overlay" id="modal-create-event">
@@ -107,10 +110,8 @@ async function renderEventsView() {
             <div class="form-group">
               <label for="event-type">Event Type</label>
               <select class="input-text" id="event-type">
-                <option value="game_night">Game Night</option>
                 <option value="tournament">Tournament</option>
-                <option value="release">Showcase / Release</option>
-                <option value="meetup">Community Meetup</option>
+                <option value="party">Scheduled party</option>
               </select>
             </div>
             <div class="form-group">
@@ -190,6 +191,26 @@ async function renderEventsView() {
 
 
   // Modal controls
+  if(enabled("party"))void showMissionDesk(container.querySelector("#campaign-desk"),
+    eventId=>api.navigateTo("eventDetail",{eventId,force:true}),enhanceSelect,slug=>api.openGameDetail(slug,"events"));
+  if(enabled("party")){
+    const header=container.querySelector(".events-header-row");
+    header.querySelector(".site-eyebrow").remove();
+    header.querySelector(".view-title").textContent="Events";
+    header.querySelector(".view-sub").textContent="Enter a tournament or follow a campaign across five maps.";
+    const layout=container.querySelector(".site-events-layout");
+    const desk=container.querySelector("#campaign-desk");
+    layout.querySelector("#events-sections").before(desk);
+    const filters=layout.querySelector(".site-events-filters");
+    filters.classList.add("pb-tablist");
+    filters.querySelector('[data-event-filter="tournament"]').insertAdjacentHTML("afterend",'<button data-event-filter="campaign" type="button">Campaigns</button>');
+    const rail=layout.querySelector(".site-events-rail");
+    const now=rail.querySelector("#events-play-now");
+    const friends=rail.querySelector("#events-friends");
+    now.textContent="Play now";friends.textContent="Find a time";
+    rail.innerHTML="<div><strong>Playing with friends?</strong><p>Open a party now or find a time with friends.</p></div>";
+    rail.append(now,friends);
+  }
   const modal = document.getElementById("modal-create-event");
   const openBtn = document.getElementById("btn-create-event");
   const closeBtn = document.getElementById("btn-close-create-event");
@@ -405,15 +426,41 @@ async function renderEventsView() {
 
   const sorted = [...events].sort((a,b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   const paintSchedule = filter => {
-    const visible = sorted.filter(event => filter === 'all' || event.eventType === filter);
-    sectionsHost.replaceChildren(...visible.map(event => createEventRow(event, gameCatalogMap)));
+    const scheduled=filter==="party";
+    const desk=container.querySelector("#campaign-desk");
+    desk.hidden=!enabled("party") || scheduled || filter==="tournament";
+    const layout=container.querySelector(".site-events-layout");
+    if(enabled("party")){
+      layout.classList.add("pb-event-index");
+      layout.querySelector(".site-events-rail").hidden=true;
+      layout.querySelector(".site-events-filters").hidden=scheduled;
+      container.querySelector(".view-title").textContent=scheduled?"Scheduled parties":"Events";
+      container.querySelector(".events-header-row .view-sub").textContent=scheduled?"Your next chance to play together.":"Enter a tournament or follow a campaign across five maps.";
+    }
+    const visible = sorted.filter(event => scheduled
+      ? ["party","game_night"].includes(event.eventType)
+      : ["campaign","tournament"].includes(event.eventType) && (filter==="all" || event.eventType===filter));
+    const rows=visible.map(event=>createEventRow(event,gameCatalogMap));
+    if(enabled("party") && rows.length){
+      const i=Math.max(0,visible.findIndex(event=>event.status==="live" || event.eventType==="campaign"));
+      const [lead]=rows.splice(i,1);
+      lead.classList.add("pb-next-event");
+      const game=gameCatalogMap.get(visible[i].gameSlug);
+      const art=visible[i].coverImage||game?.screenshots?.[0]||game?.coverImage;
+      if(art){
+        const image=new Image(); image.alt="";image.className="pb-event-art";image.src=art;
+        image.onerror=()=>image.remove();lead.prepend(image);
+      }
+      rows.unshift(lead);
+    }
+    sectionsHost.replaceChildren(...rows);
     if (!visible.length) sectionsHost.innerHTML = '<div class="site-pad"><h2>No events scheduled here yet</h2><p>Try another category, or create an event above.</p></div>';
     container.querySelectorAll('[data-event-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.eventFilter === filter)));
   };
   container.querySelectorAll('[data-event-filter]').forEach(button => button.addEventListener('click', () => paintSchedule(button.dataset.eventFilter)));
   document.getElementById('events-play-now').addEventListener('click', () => api.navigateTo('multiplayer'));
-  document.getElementById('events-friends').addEventListener('click', () => api.navigateTo('friends'));
-  paintSchedule('all');
+  document.getElementById('events-friends').addEventListener('click', () => api.navigateTo('friends',{availability:enabled("party")}));
+  paintSchedule(enabled("party") && ["party","campaign","tournament"].includes(state.currentViewParams?.filter) ? state.currentViewParams.filter : "all");
 
   markViewReady(container);
 }
@@ -429,10 +476,13 @@ async function renderEventDetailView(eventId) {
 
   container.innerHTML = `<p class="view-sub">Loading event details…</p>`;
 
+  if (enabled("party")) cacheInvalidate("event:"+eventId);
   const data = await cacheInvoke(`event:${eventId}`, CACHE_TTL.eventDetail, () =>
     window.playbound.getEventDetail(eventId)
   );
 
+  if(state.currentEventDetailId!==eventId)return;
+  const campaign = enabled("party") && data?.campaign;
   if (!data || !data.event) {
     container.innerHTML = `
       <div style="padding: 24px;">
@@ -459,6 +509,7 @@ async function renderEventDetailView(eventId) {
   );
   const isAdmin = currentUser?.role === "admin";
   const canManage = isOrganizer || isAdmin;
+  const rosterLocked = enabled("party") && Boolean(tournament?.board?.rounds?.length || data.campaign);
 
   container.innerHTML = `
     <div class="event-detail-wrap">
@@ -467,7 +518,7 @@ async function renderEventDetailView(eventId) {
       </button>
 
       ${
-        coverUrl
+        campaign ? '<section class="pb-campaign" aria-label="Campaign progress"></section>' : coverUrl
           ? `
         <div class="event-detail-cover-wrap">
           <img src="${escapeHtml(coverUrl)}" class="event-detail-cover-img" alt="${escapeHtml(event.title)}" />
@@ -486,7 +537,7 @@ async function renderEventDetailView(eventId) {
           ${event.status === "cancelled" ? `<span class="pb-badge-live" style="color:#f87171">Cancelled</span>` : ""}
         </div>
 
-        <h1 class="event-detail-title">${escapeHtml(event.title)}</h1>
+        ${campaign ? "" : '<h1 class="event-detail-title">'+escapeHtml(event.title)+'</h1>'}
 
         ${
           game
@@ -542,12 +593,15 @@ async function renderEventDetailView(eventId) {
             : ""}
         </div>
 
+        ${enabled("party") && !rosterLocked && (data.lobby?.roomId || data.lobby?.canOpen) ?
+          '<button class="btn-primary" id="event-party-open" type="button">'+ (data.lobby.roomId ? "Enter party" : "Open party lobby")+'</button>' : ""}
         <!-- RSVP Buttons -->
+        ${rosterLocked ? '<span class="view-sub">Registration closed</span>' : `
         <div class="event-rsvp-container" id="event-rsvp-group">
           <button type="button" class="event-rsvp-btn ${myRsvp === "going" ? "active-going" : ""}" data-rsvp="going">✓ Going</button>
           <button type="button" class="event-rsvp-btn ${myRsvp === "maybe" ? "active-maybe" : ""}" data-rsvp="maybe">? Maybe</button>
           <button type="button" class="event-rsvp-btn ${myRsvp === "not_going" ? "active-not_going" : ""}" data-rsvp="not_going">✕ Can't Go</button>
-        </div>
+        </div>`}
 
         ${
           canManage
@@ -566,7 +620,7 @@ async function renderEventDetailView(eventId) {
 
       <!-- Description / About -->
       ${
-        event.description
+        !campaign && event.description
           ? `
         <section class="event-section-card">
           <h2 class="event-section-title">About Event</h2>
@@ -618,7 +672,37 @@ async function renderEventDetailView(eventId) {
     </div>
   `;
 
-  // Wire back button
+  if(enabled("party") && tournament?.board){
+    const target=container.querySelector("#tournament-bracket-slot")?.closest("section");
+    if(target){
+      const {mountCompetition}=await import("../library-owned/competition.mjs").catch(()=>import("../../../platform/public/library-owned/competition.mjs"));
+      if(!target.isConnected)return;
+      if(rosterLocked)container.querySelector(".event-detail-toolbar")?.before(target);
+      mountCompetition(target,tournament.board,async ({action,...payload})=>{
+        const result=await window.playbound.tournamentAction(eventId,action,payload);
+        if(!result?.ok)throw Error(result?.error||"Could not update the match.");
+        if(result.roomId)return api.navigateTo("friends",{partyId:result.roomId});
+        cacheInvalidate("event:"+eventId);
+        if(target.isConnected)await renderEventDetailView(eventId);
+      });
+    }
+  }
+  const campaignHost=container.querySelector(".pb-campaign");
+  if (campaignHost) showCampaign(campaignHost,data,()=>cacheInvalidate("event:"+eventId),
+    game?.slug ? ()=>api.openGameDetail(game.slug,"eventDetail") : undefined,()=>renderEventDetailView(eventId));
+  container.querySelector("#event-party-open")?.addEventListener("click",async e=>{
+    const button=e.currentTarget;
+    if(button.disabled)return;
+    button.disabled=true;
+    try {
+      const response=data.lobby.roomId ? await window.playbound.joinParty(data.lobby.roomId) :
+        await window.playbound.createParty({visibility:"event",eventId:event.id,gameSlug:event.gameSlug || null,editionSlug:event.editionSlug||null});
+      if(response?.error)throw Error(response.error);
+      if(!response?.party?.id || response.party.eventId!==event.id)throw Error("Leave your current party before joining this event.");
+      await api.navigateTo("friends",{partyId:response.party.id});
+    } catch(error){setStatus(error.message || "Could not enter this party.",true)}
+    finally{button.disabled=false}
+  });
   container.querySelector("#btn-event-detail-back")?.addEventListener("click", () => {
     api.navigateTo(state.detailReturnView || "events");
   });

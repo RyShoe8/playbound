@@ -13,10 +13,15 @@ test("Control Center, startup preferences and TV library",async()=>{
     await page.keyboard.press("F9");
     const panel=page.locator("dialog.xp");
     await expect(panel.getByRole("heading",{name:"Control Center"})).toBeVisible();
+    // Wait until the dialog has grouped and positioned the controls.
+    await expect(panel.getByRole("group",{name:"Visible sections"})).toBeVisible();
     await panel.getByRole("button",{name:"Pause",exact:true}).click();
     await panel.getByRole("button",{name:"Resume",exact:true}).click();
-    await panel.getByRole("button",{name:"Unlimited"}).click();
+    const speed = panel.getByRole("button",{name:"Unlimited"});
+    await speed.click();
+    await expect(speed).toHaveAttribute("aria-expanded","true");
     await panel.getByRole("option",{name:"5 MiB/s",exact:true}).click();
+    await expect(panel.getByLabel("Speed limit")).toHaveValue("5");
     await panel.getByRole("button",{name:"Settings",exact:true}).click();
     const prefs=page.locator("#view-settings");
     await expect(prefs).not.toContainText("Amiga Kickstart ROM");
@@ -26,8 +31,21 @@ test("Control Center, startup preferences and TV library",async()=>{
     await expect(field).toHaveValue(process.platform === "darwin" ? "Ctrl + ⇧ + K" : "Ctrl + Shift + K");
     await field.press("Escape");
     await expect(field).toHaveValue(/^(Ctrl|⌘) \+ P$/);
+    const hub=prefs.getByRole("navigation",{name:"Hub sections"});
+    const grouped=await hub.count()>0;
+    if(grouped) {
+      await hub.getByText("Account & alerts").click();
+      await expect(prefs.locator("#set-tray-party-notifs")).toBeVisible();
+      await hub.getByText("This PC").click();
+      await expect(prefs.locator('[data-preference=device]').first()).toBeVisible();
+      await hub.getByText("Help").click();
+      await expect(prefs.locator("#set-btn-bug")).toBeVisible();
+      await hub.getByText("Installs & updates").click();
+      await expect(prefs.locator("#set-btn-dir")).toBeVisible();
+    }
     await prefs.getByRole("button",{name:"Any time"}).click();
     await prefs.getByRole("option",{name:/Midnight/}).click();
+    if(grouped) await hub.getByText("Gameplay").click();
     const quiet=prefs.getByRole("button",{name:"Quiet launch"});
     await expect(quiet).toHaveText("On");
     await quiet.click();

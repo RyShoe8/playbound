@@ -1,0 +1,60 @@
+import callSigns from "../../../game-host/campaignSquads.json";
+import { z } from "zod";
+import {planFromTemplate,type Campaign,type ResultReader,type Evidence} from "./campaign";
+import {openRaBuild} from "./openraReplay";
+
+export const etBuild={gameSlug:"wolfenstein-enemy-territory",editionSlug:"et-legacy",build:"2.86.2",source:"etlegacy-objective-v1"} as const;
+// Map.ComputeUID from the two-slot maps shipped in OpenRA release-20250330.
+export const duelMaps=[
+  "00cf9abbdcb30fdffbda26eab849478b9278dc1f", "1aa854ab2ccca4701b383dc4913e5534d82cbc24",
+  "b0a8d5bb32ba1eb4fa36b16a198db8b831b37f93", "1bc3cabfd22bb3f827fbb8895f984a013e4e98d0",
+  "1db9fd75a9c35574974140f518b64c3d31e7dc6d"
+] as const;
+export const etMaps=["oasis","battery","goldrush","radar","fueldump"] as const;
+
+export function manifest(game:string) {
+  if(game===etBuild.gameSlug)return {...etBuild,maps:etMaps,template:{key:"dead-letter",version:1},teams:["Fox","Baker"],size:6};
+  if(game===openRaBuild.gameSlug)return {...openRaBuild,maps:duelMaps,template:{key:"northline-duel",version:1},teams:["North","South"],size:2};
+  throw Error("Unsupported campaign");
+}
+
+export function scheduleMissions(game:string,eventId:string,organizerId:string,people:{id:string;name:string}[],start:Date,days=1){
+  const plan=manifest(game);
+  if(people.length<2 || people.length>plan.size || people.some(p=>p.id.startsWith("bot-")) ||
+    !people.some(p=>p.id===organizerId) || ![1,7].includes(days))throw Error("Invalid campaign party or schedule");
+  const players=Array.from({length:plan.size},(_,i)=>({
+    ...(people[i]??{id:"bot-"+i,name:callSigns[i],bot:true}),team:plan.teams[i%2]
+  }));
+  const schedule=plan.maps.map((mapId,i)=>({mapId,startsAt:new Date(start.getTime()+i*days*86400000).toISOString()}));
+  return planFromTemplate({...plan,eventId,organizerId,players,schedule},missionReader(game));
+}
+export function missionReader(game:string):ResultReader{
+  return {...manifest(game),readFinal:async()=>{throw Error("A completed recording is required");}};
+}
+const count=z.number().int().min(0).max(1000000);
+const finalReport=z.object({
+  build:z.literal(etBuild.build),map:z.string(),attempt:z.string(),seconds:count.positive().max(7200),
+  winner:z.enum(["axis","allies"]),players:z.array(z.object({
+    seat:count.max(5),side:z.enum(["axis","allies"]),bot:z.boolean(),
+    kills:count,deaths:count,assists:count,xp:count
+  }).strict()).length(6)
+}).strict();
+
+export function etReader(c:Campaign,report:unknown,started:number,now:number):ResultReader{
+  return {...etBuild,async readFinal(attempt:string):Promise<Evidence>{
+    const final=finalReport.parse(report);
+    if(c.players.length!==6 || c.template.key!=="dead-letter" || final.map!==etMaps[c.next] || final.attempt!==attempt ||
+        now-started+2000<final.seconds*1000 || new Set(final.players.map(p=>p.seat)).size!==6)
+      throw Error("Unrelated or incomplete mission");
+    const players=final.players.map(p=>{
+      const person=c.players[p.seat];
+      const side=p.seat%2===c.next%2?"allies":"axis";
+      if(side!==p.side || (!p.bot && person.bot))throw Error("Seat mismatch");
+      return {id:person.id,team:person.team,bot:p.bot,kills:p.kills,losses:p.deaths,score:p.xp,assists:p.assists,
+        outcome:p.side===final.winner?"Won" as const:"Lost" as const};
+    });
+    if(new Set(players.filter(p=>!p.bot).map(p=>p.team)).size!==2)throw Error("Both squads need a human");
+    return {...etBuild,attempt,mapId:final.map,matchId:"et-"+attempt,finishedAt:new Date(now).toISOString(),
+      durationSeconds:final.seconds,players,winner:players.find(p=>p.outcome==="Won")!.team};
+  }};
+}

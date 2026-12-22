@@ -227,6 +227,8 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
       return;
     }
     if (s.when && s.when < s.now) s.when = 0;
+    const compact = host.closest(".pb-home-lead");
+    const expanded = host.querySelector(".pb-play-details")?.open;
     const list = matches();
     const online = (s.snapshot.friends || []).filter((friend) => friend.online);
     const window_ = s.snapshot.availability?.window;
@@ -248,6 +250,7 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
       </div>
       ${s.planningAt ? planHtml() : ""}
       ${window_ && Date.parse(window_.endsAt) > s.now ? `<p>Your window · ${clock(Date.parse(window_.startsAt))} – ${clock(Date.parse(window_.endsAt))} <button type="button" class="pt-link" data-action="clear-window" ${busy}>Clear</button></p>` : ""}
+      ${compact ? '<details class="pb-play-details" '+(expanded||s.editing?'open':'')+'><summary>'+online.length+(online.length===1?' friend online':' friends online')+' · '+list.length+(list.length===1?' match':' matches')+'</summary>' : ''}
       <section class="play-group">
       <h3>Next available</h3>
       ${list.length ? list.slice(0, 3).map((match) => {
@@ -267,6 +270,7 @@ export function mountPlayTogether(host, { onManageServer, onSnapshot, isShowing 
       ${s.editing ? preferencesHtml() : `<p>${escapeHtml(preferencesSummary())}</p>`}
       ${s.snapshot.recentGames?.length ? `<div class="play-recent"><small>Recently played</small><ul>${s.snapshot.recentGames.map(title => `<li>${escapeHtml(title)}</li>`).join("")}</ul></div>` : ""}
       </section>
+      ${compact ? "</details>" : ""}
       ${selectedHtml(list)}
       ${s.notice ? `<p role="status" class="pt-notice">${escapeHtml(s.notice)}</p>` : ""}
       <button type="button" class="pt-link" data-action="friends">Friends &amp; schedule →</button>

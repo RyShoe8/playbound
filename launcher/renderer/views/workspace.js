@@ -172,13 +172,75 @@ function hostingPromoHtml(promo) {
 }
 
 const savedHostingPlan = body => request("/api/hosting/plan",body?"POST":"GET",body);
+// Keep the mounted planner and filters alive when switching sections. These
+// tabs apply only to the sales page, never the subscriber's management panel.
+function organizeHosting(root,promo) {
+  const page=root.querySelector('.hosting-promo-page');
+  if(!page)return;
+  const planner=page.querySelector('.pb-planner');
+  const demo=page.querySelector('[data-open-panel]').closest('section');
+  const location=page.lastElementChild;
+  const boost=page.querySelector('.hosting-demo:not(:has([data-open-panel]))');
+  const chooser=page.querySelector('#hosting-plans');
+  const cards=planner.querySelector('.pbp-cards');
+  const links=document.createElement('div');
+  links.className='pb-host-actions';
+  const overview=document.createElement("section");
+  overview.className="hosting-card site-pad";
+  overview.innerHTML='<p class="site-eyebrow">Server planner</p><h2>How much do I need?</h2><p>Pick your games and group size. Compare a hosted plan with your own PC or cloud server.</p><button class="btn-primary" type="button">Plan a setup</button>';
+  demo.querySelector("h2").textContent="See the controls";
+  demo.querySelector(".site-eyebrow").textContent="Practice server";
+  demo.querySelector("p:not(.site-eyebrow)").textContent="Try changing maps, managing players and restoring backups with sample data.";
+  if(cards)links.append(overview);
+  links.append(demo);
+  const bar=document.createElement("nav");
+  bar.className="pb-tablist pb-host-tabs";bar.setAttribute("aria-label","Compare hosting");
+  if(cards)cards.after(links,bar);else page.querySelector(".hosting-hero").after(links,bar);
+  const panes = new Map();
+  function panel(key,label,children){
+    const nodes=children.filter(Boolean);
+    if(!nodes.length)return;
+    const button=document.createElement("button");
+    button.type="button";button.textContent=label;button.dataset.hostTab=key;
+    bar.append(button);panes.set(key,{button,nodes});
+    button.onclick=()=>show(key);
+  }
+  function show(key,scroll=true){
+    if(!panes.has(key))key=panes.keys().next().value;
+    for(const [name,{button,nodes}] of panes){
+      button.setAttribute("aria-pressed",String(name===key));
+      for(const item of nodes){item.classList.toggle("pb-host-inactive",name!==key);}
+    }
+    if(scroll)bar.scrollIntoView({block:"start"});
+  }
+  panel("planner","Plan a setup",[...planner.children].filter(el=>el.matches('.pbp-intro,.pbp-body,.pbp-license')));
+  panel("packages","Arena packages",[chooser]);
+  panel("dedicated","Dedicated games · "+promo.gameCount,[page.querySelector('[data-catalog="dedicated"]')]);
+  panel("party","Party games · "+(promo.partyGames?.length||0),[boost,page.querySelector('[data-catalog="party"]')]);
+  panel("region","Locations",[location]);
+  overview.querySelector("button").onclick=()=>show("planner");
+  page.querySelector("#hosting-explore").onclick=()=>show("packages");
+  for (const link of page.querySelectorAll("[data-browse]")){
+    if(link.dataset.browse==="panel")link.onclick=()=>page.querySelector('[data-open-panel]').click();
+    else link.onclick=()=>{
+      if(link.dataset.browse==="package")page.querySelector('#hosting-slots')?.dispatchEvent(new Event("change",{bubbles:true}));
+      show(link.dataset.browse==="party"?"party":"dedicated");
+    };
+  }
+  page.querySelector('[data-open-panel]').closest("section").classList.add("pb-sandbox");
+  show("packages",false);
+}
+
 function wireHostingPromo(root, promo) {
   wirePreview(root, promo);
   const planner=root.querySelector('.pb-planner');
-  if(planner && promo.planner) mountPlanner(planner,promo.planner,{hosts:()=>request("/api/hosting/self-hosted","POST",{op:"list"}),track:postTelemetry,plan:savedHostingPlan,
+  if(planner && promo.planner) mountPlanner(planner,promo.planner,{
+    showPlanner:()=>root.querySelector('[data-host-tab="planner"]')?.click(),
+    hosts:()=>request("/api/hosting/self-hosted","POST",{op:"list"}),track:postTelemetry,plan:savedHostingPlan,
     scan:()=>window.playbound.getHardwareProfile(),
     choose:({tier,slots,region})=>{
       if(tier!==promo.key)root.querySelector('[data-plan="'+tier+'"]')?.click();
+      root.querySelector('[data-host-tab="packages"]')?.click();
       const location=root.querySelector('#hosting-region');
       if(location){location.value=region;location.dispatchEvent(new Event('change',{bubbles:true}));}
       const picker=root.querySelector('#hosting-slots');
@@ -190,7 +252,8 @@ function wireHostingPromo(root, promo) {
     }
   });
   root.querySelectorAll('[data-game-slug]').forEach(button => button.addEventListener('click', () => api.openGameDetail(button.dataset.gameSlug, 'myServers')));
-  root.querySelector('#hosting-explore')?.addEventListener('click', () => root.querySelector(promo.planner?'.pb-planner':'#hosting-plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  if(document.documentElement.matches('[data-pb~="hosting"]'))organizeHosting(root,promo);
+  else root.querySelector('#hosting-explore')?.addEventListener('click', () => root.querySelector(promo.planner?'.pb-planner':'#hosting-plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   const select = root.querySelector('#hosting-slots');
   const checkout = root.querySelector('#hosting-checkout');
   const error = root.querySelector('#hosting-error');
@@ -216,7 +279,15 @@ function wireHostingPromo(root, promo) {
     if (checkout) { checkout.disabled=!!stock&&!stock.includes(slots); checkout.textContent = checkout.disabled?"Currently full in this region":`Choose ${slots} slots`; }
     error.hidden = true;
   };
-  if (checkout) checkout.onclick = () => action(checkout, async () => {
+  if (checkout && window.playbound.preview) {
+    checkout.onclick = () => {
+      const slots=Number(select.value);
+      const item=promo.packages.find(p=>p.slots===slots);
+      if(!item)return;
+      error.textContent="Preview only. "+slots+" slots at "+(item.priceCents/100).toLocaleString("en-US",{style:"currency",currency:"USD"})+" per month. No order was placed.";
+      error.hidden=false;
+    };
+  } else if (checkout) checkout.onclick = () => action(checkout, async () => {
     error.hidden = true;
     try {
       const slots = Number(select.value);
@@ -281,7 +352,9 @@ async function joinOrbitGame(slug,host,port){
 }
 async function renderMyServersView() {
   const host = heading(views.myServers, 'My servers', 'Your saved worlds, players, maps, and server controls.');
-  void mountLocalMachine(host,{escapeHtml,back:renderMyServersView});
+  void mountLocalMachine(host,{escapeHtml,back:renderMyServersView}).catch(error=>{
+    if (host.isConnected) setStatus("Local hosting unavailable. " + error.message,true);
+  });
   if (!state.accountState?.connected) {
     const promo = await window.playbound.getHostingPromo?.().catch(()=>null);
     if (!promo?.packages) return signIn(host);

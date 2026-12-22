@@ -26,6 +26,7 @@ test("Back restores the games list after opening a game twice",async()=>{
       await page.locator("#topbar-back-btn").click();
       await expect(card).toBeVisible();
       await expect.poll(position).toBe(before);
+      await expect.poll(()=>card.evaluate(el=>el.closest(".game-card")===document.activeElement)).toBe(true);
     }
   }finally{await app.close();fs.rmSync(root,{recursive:true,force:true,maxRetries:4})}
 });

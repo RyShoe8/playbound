@@ -7,7 +7,9 @@ const root = process.env.PLAYBOUND_SMOKE_ROOT;
 if (!root || !path.isAbsolute(root) || app.isPackaged) throw new Error('Isolated smoke profile required');
 app.setPath('userData', root);
 app.setPath('sessionData', path.join(root, 'session'));
-app.setAppPath(path.join(__dirname, '../..'));
+const releaseArchive = process.env.PLAYBOUND_TEST_ARCHIVE === "1";
+const appPath = path.resolve(__dirname, '../..', releaseArchive ? 'dist/win-unpacked/resources/app.asar' : '.');
+app.setAppPath(appPath);
 app.setAsDefaultProtocolClient = () => false;
 app.setLoginItemSettings = () => {};
 globalShortcut.register = () => false;
@@ -20,10 +22,38 @@ app.on('web-contents-created', (_event, contents) => {
 });
 shell.openExternal = async () => { throw new Error('External navigation disabled in smoke test'); };
 fs.writeFileSync(path.join(root, 'settings.json'), JSON.stringify({ gamesDir: path.join(root, 'games'), apiBase: 'http://localhost:1' }));
-// No credentials or live API requests: background refreshes receive empty data.
-global.fetch = async () => new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+// An opt-in local test may use only a temporary preview identity and three
+// exact loopback routes. The party snapshot below also stays on loopback. All normal smoke requests stay offline.
+const localTransfer = process.env.PB_LOCAL_TRANSFER_TEST === "1" && process.env.PLAYBOUND_PREVIEW === "1";
+const loopbackFetch = global.fetch;
+if(localTransfer) {
+  fs.writeFileSync(path.join(root, "settings.json"),JSON.stringify({ gamesDir:path.join(root,"games"),
+    apiBase:"http://localhost:1", launcherToken:"offline-test", remoteDeviceName:process.env.PB_TRANSFER_NAME || "Studio PC" }));
+}
+global.fetch = async (raw,init) => {
+  if(localTransfer && init?.method==="POST"){
+    const route=new URL(String(raw)).pathname;
+    if(["/api/presence/start","/api/presence/heartbeat","/api/launcher/transfer"].includes(route)){
+      const temp=JSON.parse(fs.readFileSync(path.join(__dirname,"../../dist/preview-checks/local-accounts.json"),"utf8"));
+      if(!temp.email[0].endsWith("@example.invalid")||!/^[a-f0-9]{64}$/.test(temp.deviceToken))throw Error("No preview receiver");
+      const result=await loopbackFetch("http://127.0.0.1:3216"+route,{...init,redirect:"error",
+        headers:{...init.headers,authorization:"Bearer "+temp.deviceToken}});
+      fs.appendFileSync(path.join(root,"receiver.log"),route+" "+result.status+"\n");
+      return result;
+    }
+  }
+  return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+};
 app.whenReady().then(() => {
-  session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (_details, done) => done({ cancel: true }));
+  // Normal runs stay offline. The opt-in loopback integration checks only
+  // its public OpenRA screenshot. No account, API or launcher requests.
+  const asset = process.env.PB_TEST_LOCAL_CAMPAIGN === "1" && process.env.PLAYBOUND_SMOKE_CAMPAIGN === "1"
+    ? process.env.PB_TEST_CAMPAIGN_ART : "";
+  session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (request, done) => {
+    const approved = asset && request.resourceType === "image" && request.method === "GET" &&
+      request.url === asset && /^https:\/\/mt8u2b96lweefbpb\.public\.blob\.vercel-storage\.com\/games\/openra\/shot-[a-z0-9-]+\.webp$/.test(asset);
+    done({cancel:!approved});
+  });
 });
 const fixture = {
   slug: 'smoke-fixture', title: 'Smoke Fixture Game', summary: 'Offline launcher smoke fixture',
@@ -31,6 +61,7 @@ const fixture = {
   art: ['#123456', '#654321'], standalone: true, multiplayer: true, features: ['Controller Support'],
   installType: 'zip', downloadUrl: 'http://localhost:1/fixture.zip',
 };
+if(localTransfer) {fixture.slug = "openra"; fixture.title = "OpenRA";}
 if(process.env.PLAYBOUND_SMOKE_DISC){
   fixture.slug=process.env.PLAYBOUND_SMOKE_DISC;
   fixture.accessTier="VALUE";
@@ -68,7 +99,7 @@ const handlers = {
   'get-lfg': () => ({ users: [] }),
   'get-live-stats': () => ({ ok: false }),
   'get-free-offers': () => ({ offers: [] }),
-  'get-events': () => ({events:[{id:'smoke-event',title:'Fixture Game Night',gameSlug:'smoke-fixture',eventType:'game_night',status:'scheduled',startsAt:'2030-01-01T20:00:00Z',endsAt:'2030-01-01T22:00:00Z',description:'Bring your friends for a relaxed evening of multiplayer.',maxParticipants:8,counts:{going:2},coverImage:process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' ? null : 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23123456"/%3E%3C/svg%3E'}]}),
+  'get-events': () => ({events:[{id:'smoke-event',title:'Fixture Cup',gameSlug:'smoke-fixture',eventType:'tournament',status:'scheduled',startsAt:'2030-01-01T20:00:00Z',endsAt:'2030-01-01T22:00:00Z',description:'Bring your friends for a relaxed evening of multiplayer.',maxParticipants:8,counts:{going:2},coverImage:process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' ? null : 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23123456"/%3E%3C/svg%3E'},{id:'smoke-planned',title:'Saturday Party',gameSlug:'smoke-fixture',eventType:'party',status:'scheduled',startsAt:'2030-01-02T20:00:00Z',endsAt:'2030-01-02T22:00:00Z',maxParticipants:8,counts:{going:2}}]}),
   'get-mods-catalog': () => ({mods:[]}),
   'get-hosting-promo': () => null,
   'get-multiplayer-activity': () => ({summary:{totalServerPlayers:0,totalOpenParties:0,totalUsersLooking:0,totalServersOnline:0},games:[]}),
@@ -94,6 +125,7 @@ const handlers = {
     {gameSlug:fixture.slug,editionSlug:'official',editionName:'Virtual Official',virtual:true,editionId:'virtual:fixture'}
   ] : [] }),
   'get-account': () => account,
+  'get-multi-pass': () => ({multiPassPublic:process.env.PLAYBOUND_SMOKE_PASS==="1",multiPass:{active:false}}),
   'get-friends': () => ({ friends: [] }),
   'get-friend-requests': () => ({ incoming: [], outgoing: [] }),
   'get-parties': () => ({ myParties: [], discoverable: [] }),
@@ -198,6 +230,43 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
  handlers["scan-library-candidates"]=()=>new Promise(resolve=>setTimeout(()=>resolve([]),500));
  handlers["owned-store-library"]=()=>({games:[]});
  handlers["local-store-libraries"]=()=>[];
+ if(process.env.PLAYBOUND_SMOKE_COUCH_CODE==="1"){
+   const session = require("./party-versions-fixture")(root,"showcase");
+   Object.assign(handlers,session,{"get-party-sync":()=>{
+     const data=session["get-party-sync"]();
+     const party=data.myParties[0];
+     party.name="Couch co-op";
+     party.gameTitle="SuperTuxKart";
+     party.gameSlug="supertuxkart";
+     party.hostMode="couch";
+     party.couch={enabled:true,status:"ready",joinCode:"DEMO42",joinUrl:"https://example.invalid/c/DEMO42"};
+     party.actions.couch=party.couch;
+     return data;
+   }});
+ }
+ if(process.env.PLAYBOUND_SMOKE_BACKUPS==="1"){
+   games.find(g=>g.slug==="openttd").cloudSavesSupported=true;
+   handlers["saves-list"]=()=>({supported:true,snapshots:[1,3].map(day=>({
+     id:"sample-"+day,createdAt:new Date(Date.now()-day*86400000).toISOString(),files:3,bytes:524288*day,reason:"manual"
+   }))});
+   handlers["saves-sync-status"]=()=>({supported:true,signedIn:true,decision:{
+     action:"conflict",reason:"Both copies have changed since the last sync. Choose which save to keep."
+   }});
+ }
+ if(process.env.PLAYBOUND_SMOKE_REVISION==="1") {
+   const coverImage=require("node:url").pathToFileURL(path.resolve(__dirname,"../../../platform/public/games/openra/cover.webp")).href;
+   handlers["get-game-detail"]=()=>({...detail(),title:"OpenRA",coverImage,blurb:"Command a base, scout enemy territory and take the fight online.",screenshots:[coverImage],approxSize:"350 MB"});
+   let inputLinks=[];
+   handlers["linked-accessories"]=(_e,change)=>{
+     if(change?.action==="link")inputLinks.push(change.device);
+     if(change?.action==="unlink")inputLinks=inputLinks.filter(link=>link.key!==change.key);
+     return inputLinks;
+   };
+   handlers["remote-play-list-devices"]=()=>({ok:true,devices:[{deviceId:"studio-12345",name:"Studio laptop",platform:"Windows",lastSeenAt:new Date().toISOString(),capabilities:{remotePlayHost:true}}]});
+   handlers["couch-state"]=()=>({active:false});
+   games[0].covers=[games[0].coverImage];
+   games[0].coverImage=null;
+ }
  const rct=games.find(g=>g.slug==="supertux");
  Object.assign(rct,{slug:"rollercoaster-tycoon",title:"RollerCoaster Tycoon",editionSlug:"openrct2",
    editions:[{slug:"openrct2",name:"OpenRCT2",isDefault:true,type:"enhanced"}],
@@ -207,7 +276,16 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
    editions:[{slug:"combined-arms",name:"Combined Arms"}],
    installedEditions:[{editionSlug:"combined-arms",editionName:"Combined Arms",exe:"mod.exe",dir:root},
      {editionSlug:"official",editionName:"OpenRA (Official)",exe:"RedAlert.exe",dir:root}]});
- handlers["get-installed"]=handlers["get-catalog"]=()=>games;
+ if(process.env.PLAYBOUND_SMOKE_LARGE==="1"){
+   handlers["get-live-stats"]=()=>({byGame:games.map(g=>({slug:g.slug,playingNow:1}))});
+   for(let i=games.length;i<(process.env.PLAYBOUND_SMOKE_SIZE==="1000" ? 1000 : 255);i++) games.push({
+     ...fixture, slug:"catalog-"+i, title:"Catalog game "+i, hasServerBrowser:true,
+     installed:i<100, exe:"fixture.exe", dir:root, features:["Online Multiplayer","Controller"],
+     genres:["Strategy","Genre "+(i%24)], tags:["Test "+i],
+   });
+ }
+ handlers["get-installed"]=()=>games.slice(0,100);
+ handlers["get-catalog"]=()=>games;
  const availability=handlers["get-play-availability"];
  handlers["get-play-availability"]=()=>{
    const data=availability();
@@ -241,6 +319,59 @@ if(process.env.PLAYBOUND_SMOKE_MACHINES==="1"){
   return {error:"Unexpected simulated action"};
  };
 }
+if (process.env.PLAYBOUND_SMOKE_CAMPAIGN) {
+  const event={id:"688000000000000000000002",title:"Northline",gameSlug:"smoke-fixture",eventType:"campaign",status:"live",
+    startsAt:"2030-01-01T20:00:00Z",endsAt:"2030-01-06T20:00:00Z",description:"Only one rail line crosses the mountains."};
+  const campaign={name:event.title,revision:2,next:1,
+    template:{theme:"operations",section:"Operations desk",log:"Field reports",stats:"Battle report",next:"Next operation"},
+    teams:[{team:"Northwatch",members:["Avery"],wins:1},{team:"Westguard",members:["Lee"],wins:0}],
+    chapters:[{name:"Beacon Hill",startsAt:event.startsAt,complete:true,winner:"Northwatch",recap:"Northwatch took Beacon Hill.",
+      stats:[{team:"Northwatch",name:"Avery",kills:8,losses:3}]},
+      {name:"The rail crossing",briefing:"Keep the trains moving.",startsAt:"2030-01-02T20:00:00Z",stats:[]}]};
+  const demoPath=path.join(root,"local-story.json");
+  const sample=fs.existsSync(demoPath)?JSON.parse(fs.readFileSync(demoPath,"utf8")):null;
+  if(sample){
+    if(!sample.sampleCampaign || sample.event.id!==event.id)throw Error("Wrong demo");
+    Object.assign(event,sample.event);
+    Object.assign(campaign,sample.campaign);
+  }
+  const cupPath=path.join(root,"local-cup.json");
+  const cup=fs.existsSync(cupPath)?JSON.parse(fs.readFileSync(cupPath,"utf8")):null;
+  handlers["get-events"]=()=>({events:cup?[event,cup.event]:[event]});
+  handlers["get-event-detail"]=(_,id)=>cup&&id===cup.event.id?cup:({event,campaign,game:sample?.game||{slug:event.gameSlug,title:"Strategy fixture"},campaignArt:sample?.campaignArt,canEditStory:true,sampleCampaign:true});
+  handlers["save-campaign-story"]=(_,id,edit)=>{
+    if(id!==event.id || edit.index!==0 || edit.field!=="recap" || edit.revision!==campaign.revision)throw Error("Wrong campaign");
+    campaign.chapters[0].recap=edit.text;
+    campaign.revision++;
+    return campaign;
+  };
+}
+if (localTransfer) {
+  const temp = JSON.parse(fs.readFileSync(path.join(__dirname,"../../dist/preview-checks/local-accounts.json"),"utf8"));
+  if (!temp.email[0].endsWith("@example.invalid") || !/^[a-f0-9]{64}$/.test(temp.deviceToken)) throw Error("Expected a local receiver");
+  account.userId = process.env.PB_TRANSFER_OWNER;
+  handlers['get-editions'] = () => ({editions:[{ gameSlug:fixture.slug,editionSlug:"combined-arms",editionName:"Combined Arms",
+    editionId:"combined-arms",platforms:["Windows"],features:[],tags:[],genres:["Strategy"],requiresBaseGame:true,installMethod:"official_download"}]});
+  handlers['get-party-sync'] = async () => {
+    const response = await loopbackFetch("http://127.0.0.1:3216/api/party-sync", {redirect:"error",headers:{authorization:"Bearer "+temp.deviceToken}});
+    if (!response.ok) throw Error("Local party sync failed "+response.status);
+    return response.json();
+  };
+}
+if (process.env.PLAYBOUND_SMOKE_ALL_STORES==="1") {
+  const friends=["Taylor","Lou","Jess"].map((username,i)=>({username,id:String(i+1),presence:{status:i===2?'offline':'online'},sharedGames:[{slug:'xonotic',title:'Xonotic'}]}));
+  handlers["get-friends"]=()=>({friends});
+  handlers["get-party-sync"]=()=>({friends,incoming:[],outgoing:[],myParties:[],discoverable:[]});
+  handlers["get-cloud-library"]=()=>({entries:[{gameSlug:'remote-example',title:'Remote Example'}]});
+  handlers["owned-store-library"]=()=>({libraries:[
+    {source:'steam',games:[{title:'Half-Life 2',id:'220',store:'Steam'}, {title:'OpenRA',id:'100',store:'Steam'}]},
+    {source:'galaxy',games:[{title:'Half-Life 2',id:'220',store:'Steam'}, {title:'Deus Ex',id:'400',store:'GOG'}]},
+  ]});
+  // Epic exists only on the device. The grid must still merge Deus Ex with GOG.
+  handlers["local-store-libraries"]=()=>[{name:"legendary_library.json",text:JSON.stringify({
+    library:[{title:"Celeste",app_name:"celeste"},{title:"Deus Ex",app_name:"deusex"}]
+  })}];
+}
 const handle = ipcMain.handle.bind(ipcMain);
 if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   handlers['get-hardware-defaults'] = () => ({ profiles: ['Balanced'] });
@@ -251,4 +382,4 @@ if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
 ipcMain.handle = (name, listener) => handle(name, name === 'get-bootstrap-state'
   ? async (...args) => ({ ...await listener(...args), ...(process.env.PLAYBOUND_PREVIEW_HOME==="1"?{localMachinePilot:true}:{}), catalog: process.env.PLAYBOUND_SMOKE_SHELF==="1"?handlers["get-catalog"]():[detail()], account, recent: [] })
   : handlers[name] || listener);
-require('../../bootstrap');
+require(path.join(appPath, "bootstrap.js"));

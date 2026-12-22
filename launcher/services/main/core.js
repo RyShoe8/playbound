@@ -38,8 +38,10 @@ function loadHardwareModule() {
   }
 }
 
-const PROTOCOL = "playbound";
-const DEFAULT_GAMES_DIR = Platform.getInstallDirectory("");
+const { preview, protocol: PROTOCOL } = require("../preview");
+const DEFAULT_GAMES_DIR = preview
+  ? path.join(app.getPath("userData"), "Games")
+  : Platform.getInstallDirectory("");
 const STATE_FILE = path.join(app.getPath("userData"), "installed.json");
 const SETTINGS_FILE = path.join(app.getPath("userData"), "settings.json");
 const CATALOG_CACHE_FILE = path.join(app.getPath("userData"), "catalog-cache.json");
@@ -664,7 +666,7 @@ async function pullCompatibilityPreference() {
       settings.compatibilityFilter = mode;
       changed = true;
     }
-    if (prefs.discoveryMode === "FREE" || prefs.discoveryMode === "ALL") {
+    if (prefs.discoveryMode === "PAID" || prefs.discoveryMode === "FREE" || prefs.discoveryMode === "ALL") {
       settings.discoveryMode = prefs.discoveryMode;
       changed = true;
     }
@@ -675,6 +677,7 @@ async function pullCompatibilityPreference() {
 }
 
 async function pushCompatibilityPreference(mode) {
+  if (preview) return;
   const settings = loadSettings();
   if (!settings.launcherToken) return;
   try {
@@ -689,6 +692,7 @@ async function pushCompatibilityPreference(mode) {
 }
 
 async function pushDiscoveryPreference(mode) {
+  if (preview) return;
   const settings = loadSettings();
   if (!settings.launcherToken) return;
   try {

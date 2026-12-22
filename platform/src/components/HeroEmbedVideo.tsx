@@ -46,7 +46,8 @@ function loadPlayer(kind: "youtube" | "vimeo"): Promise<void> {
   return task;
 }
 
-export function HeroEmbedVideo({ item, title }: {
+export function HeroEmbedVideo({ item, title, poster }: {
+  poster?: string | null;
   item: Extract<HeroMediaItem, { type: "embed" }>; title: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -55,13 +56,17 @@ export function HeroEmbedVideo({ item, title }: {
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const backdrop = poster || item.poster;
 
   useEffect(() => {
     let cancelled = false;
     let destroy: (() => void) | undefined;
     const root = host.current;
     if (!root) return;
+    if (failed) return;
     const fail = () => { if (!cancelled) setFailed(true); };
+    // A provider can load its SDK and never finish loading the iframe.
+    const timeout = window.setTimeout(fail, 25000);
     void loadPlayer(item.kind).then(() => {
       if (cancelled) return;
       const mount = document.createElement("div");
@@ -75,7 +80,7 @@ export function HeroEmbedVideo({ item, title }: {
           events: {
             onReady: () => {
               if (cancelled) return;
-              player.mute(); player.playVideo(); setReady(true);
+              player.mute(); player.playVideo(); window.clearTimeout(timeout); setReady(true);
               const frame = root.querySelector("iframe");
               if (frame) { frame.title = `${title} trailer`; frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen"); }
             },
@@ -104,7 +109,7 @@ export function HeroEmbedVideo({ item, title }: {
         player.on("error", fail);
         void player.ready().then(() => {
           if (cancelled) return;
-          setReady(true);
+          window.clearTimeout(timeout); setReady(true);
           const frame = root.querySelector("iframe");
           if (frame) frame.title = `${title} trailer`;
           void player.play().catch(() => {});
@@ -116,15 +121,21 @@ export function HeroEmbedVideo({ item, title }: {
         destroy = () => { void player.destroy().catch(() => {}); };
       }
     }).catch(fail);
-    return () => { cancelled = true; control.current = null; destroy?.(); root.replaceChildren(); };
-  }, [item.kind, item.src, item.embedUrl, title]);
+    return () => { window.clearTimeout(timeout); cancelled = true; control.current = null; destroy?.(); root.replaceChildren(); };
+  }, [item.kind, item.src, item.embedUrl, title, failed]);
 
   const buttonClass = "pointer-events-auto flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-black/75 px-3 text-sm font-semibold text-white shadow-sm backdrop-blur-sm hover:bg-black/90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
   return <>
-    <div ref={host} className="h-full w-full [&_iframe]:h-full [&_iframe]:w-full [&>div]:h-full [&>div]:w-full" />
-    {failed ? <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-5 text-white">
-      <a href={item.src} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-white/50 px-4 py-3 font-semibold">Watch trailer on {item.kind === "youtube" ? "YouTube" : "Vimeo"}</a>
-    </div> : <div className="absolute right-3 top-3 z-20 flex gap-2">
+    {(!ready || failed) && backdrop && (
+      <img src={backdrop} alt="" className="absolute inset-0 h-full w-full object-cover" />
+    )}
+    <div ref={host} aria-hidden={!ready || failed} className={`relative h-full w-full [&_iframe]:h-full [&_iframe]:w-full [&>div]:h-full [&>div]:w-full ${!ready || failed ? "invisible" : ""}`} />
+    {failed ? <div className="absolute inset-0 flex items-center justify-center bg-black/30 p-5 text-white">
+      <button type="button" className={buttonClass} onClick={()=>{
+        setPlaying(false); setMuted(true); setReady(false);
+        setFailed(false);
+      }}>Retry trailer</button>
+    </div> : <div className="pb-reel-playback absolute right-3 top-3 z-20 flex gap-2">
       <button type="button" disabled={!ready} className={buttonClass} aria-label={playing ? "Pause video" : "Play video"} onClick={() => {
         const player = control.current;
         if (player) void (playing ? player.pause() : player.play()).catch(() => {});

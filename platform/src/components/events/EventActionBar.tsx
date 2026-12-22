@@ -24,6 +24,7 @@ export function EventActionBar({
   startsAt,
   endsAt,
   discordRoomReady,
+  offlineDemo = false,
   isLive,
   game,
   hostedServer,
@@ -34,6 +35,7 @@ export function EventActionBar({
   startsAt: string;
   endsAt?: string | null;
   discordRoomReady: boolean;
+  offlineDemo?: boolean;
   isLive: boolean;
   game?: Game | null;
   hostedServer?: { host: string; port: number; name: string; mod: string | null } | null;
@@ -53,7 +55,7 @@ export function EventActionBar({
   });
 
   useEffect(() => {
-    if (roomReady) return;
+    if (offlineDemo || roomReady) return;
 
     async function refreshRoomState() {
       const current = Date.now();
@@ -89,7 +91,7 @@ export function EventActionBar({
       void refreshRoomState();
     }, 30_000);
     return () => window.clearInterval(timer);
-  }, [closesAt, eventId, opensAt, roomReady]);
+  }, [closesAt, eventId, opensAt, roomReady, offlineDemo]);
 
   const roomNote = roomReady
     ? "Discord room is open."
@@ -128,7 +130,7 @@ export function EventActionBar({
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button
+      {!offlineDemo && <><button
         type="button"
         disabled={voiceBusy || !roomReady}
         onClick={() => void launchVoice()}
@@ -137,7 +139,7 @@ export function EventActionBar({
         <MessagesSquare className="size-4" />
         {voiceBusy ? "Opening…" : "Join Discord"}
       </button>
-      <p suppressHydrationWarning className="text-xs text-muted-foreground">{roomNote}</p>
+      <p suppressHydrationWarning className="text-xs text-muted-foreground">{roomNote}</p></> }
       {hostedServer && gameSlug && <a
         href={launcherJoinUrl(gameSlug, hostedServer.host, hostedServer.port, hostedServer.name, hostedServer.mod)}
         className="inline-flex items-center rounded-full bg-play px-5 py-2.5 text-sm font-bold text-play-foreground hover:brightness-110"

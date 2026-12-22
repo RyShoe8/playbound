@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPresenceUserId } from "@/lib/presenceAuth";
+import { userFromLauncherBearer } from "@/lib/library";
+import { inPreview } from "@/lib/preview";
 import { startPresence } from "@/lib/presence/server";
 import { CLIENT_REPORTABLE_STATUSES, HEARTBEAT_INTERVAL_MS } from "@/lib/presence/types";
 
@@ -13,20 +15,23 @@ export const presenceBodySchema = z.object({
 });
 
 export async function POST(req: Request) {
-  const userId = await getPresenceUserId(req);
+  const receiver = inPreview("navigation") && req.headers.get("x-playbound-receiver") === "1";
+  const userId = receiver ? (await userFromLauncherBearer(req))?._id?.toString() : await getPresenceUserId(req);
   if (!userId) {
     return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   }
 
   try {
-    const body = presenceBodySchema.parse(await req.json().catch(() => ({})));
+    const raw = await req.json().catch(() => ({}));
+    const body = presenceBodySchema.parse(raw);
+    const receiverName = receiver ? z.string().trim().min(1).max(64).parse(raw.receiverName) : undefined;
     const result = await startPresence(
       {
         userId,
         userAgent: req.headers.get("user-agent"),
         referrer: req.headers.get("referer"),
       },
-      body
+      { ...body, receiverName }
     );
 
     return NextResponse.json({

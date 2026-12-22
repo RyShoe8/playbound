@@ -1,3 +1,4 @@
+import { SendToPC } from "@/components/launch/SendToPC";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {mayPlay} from "@/lib/multiPass/access";
 import {MultiPassMark} from "@/components/MultiPassBadge";
@@ -12,6 +13,7 @@ import { toHomeCardGame } from "@/lib/discoverListing";
 import { cache } from "react";
 import { gamePageSession } from "./session";
 import { GameActivityDisplay } from "./GameLive";
+import { inPreview } from "@/lib/preview";
 import { hasChoosableEditions } from "@/lib/editionTypes";
 import { relatedGames } from "@/lib/relatedGames";
 import { Play, Users } from "lucide-react";
@@ -132,7 +134,7 @@ export async function GameHeroActions({
     <>
       {initiallyInLibrary ? (
         <PlayCta game={game} installed size="lg" />
-      ) : choosable ? (
+      ) : choosable && !inPreview("catalog") ? (
         <Link
           href="#editions"
           className="inline-flex h-12 items-center gap-2 rounded-full bg-play px-7 text-base font-bold text-play-foreground shadow-[0_0_24px_-6px_var(--play)] transition-all hover:brightness-110 active:translate-y-px"
@@ -140,10 +142,10 @@ export async function GameHeroActions({
           <Play className="size-5" />
           View editions
         </Link>
-      ) : isCommercialPurchaseOnly ? null : (
+      ) : (isCommercialPurchaseOnly || (choosable && !hasBase)) ? null : (
         <PlayCta game={game} size="lg" emphasis={installEmphasis} />
       )}
-      {!initiallyInLibrary && choosable && hasBase && !isCommercialPurchaseOnly ? <PlayCta game={game} size="lg" emphasis="secondary" /> : null}
+      {!initiallyInLibrary && !inPreview("catalog") && choosable && hasBase && !isCommercialPurchaseOnly ? <PlayCta game={game} size="lg" emphasis="secondary" /> : null}
       {!initiallyInLibrary ? (
         discLink ? <TelemetryAnchor href={discLink.url} target="_blank"
           rel={discLink.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
@@ -154,6 +156,7 @@ export async function GameHeroActions({
       ) : null}
       {!initiallyInLibrary && <LocateGameButton slug={game.slug} size="lg" label="Add to Library" />}
       <GameHeroPartyButton game={game} />
+      {inPreview("navigation") && (await gamePageSession())?.user?.id && <SendToPC target={{gameSlug:game.slug}} title={game.title} />}
     </>
   );
 }
@@ -172,7 +175,7 @@ export function GameHeroActionsFallback({
   const isCommercialPurchaseOnly = directPurchaseRequired(game.access);
   return (
     <>
-      {choosable ? (
+      {choosable && !inPreview("catalog") ? (
         <Link
           href="#editions"
           className="inline-flex h-12 items-center gap-2 rounded-full bg-play px-7 text-base font-bold text-play-foreground shadow-[0_0_24px_-6px_var(--play)] transition-all hover:brightness-110 active:translate-y-px"
@@ -180,10 +183,10 @@ export function GameHeroActionsFallback({
           <Play className="size-5" />
           View editions
         </Link>
-      ) : isCommercialPurchaseOnly ? null : (
+      ) : (isCommercialPurchaseOnly || (choosable && !hasBase)) ? null : (
         <PlayCta game={game} size="lg" emphasis={buy && !isBaseGameReq ? "secondary" : "primary"} />
       )}
-      {choosable && hasBase && !isCommercialPurchaseOnly ? <PlayCta game={game} size="lg" emphasis="secondary" /> : null}
+      {!inPreview("catalog") && choosable && hasBase && !isCommercialPurchaseOnly ? <PlayCta game={game} size="lg" emphasis="secondary" /> : null}
       {/* Omit Get Game here — GameHeroActions hides it once library membership resolves. */}
       <LocateGameButton slug={game.slug} size="lg" label="Add to Library" />
 

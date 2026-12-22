@@ -54,7 +54,7 @@ it("upserts one record per person without changing user or friendship data", asy
   expect(await Friend.countDocuments()).toBe(5);
 });
 it("creates a normal unlisted event without publishing a public listing", async () => {
-  const event = await createPlatformEvent({ title: "Friends Game Night", description: "", gameSlug: "openra", eventType: "game_night", hostType: "community", visibility: "unlisted", startsAt: new Date(Date.now() + 3600_000).toISOString(), endsAt: new Date(Date.now() + 7200_000).toISOString(), timezone: "America/Chicago" }, owner);
+  const event = await createPlatformEvent({ title: "Friends Party", description: "", gameSlug: "openra", eventType: "party" as const, hostType: "community", visibility: "unlisted", startsAt: new Date(Date.now() + 3600_000).toISOString(), endsAt: new Date(Date.now() + 7200_000).toISOString(), timezone: "America/Chicago" }, owner);
   expect(event.visibility).toBe("unlisted");
   expect(String(event.organizerId)).toBe(owner);
   expect(event.generatedBy).toBe(null);
@@ -109,7 +109,7 @@ it("keeps Looking to Party active after a browser heartbeat expires", async () =
 it("reuses a scheduled friends party when the organizer retries the same start time", async () => {
   const start = Date.now() + 3600000;
   const input = { title: "Play together with friends", description: "", plannedParty: true,
-    eventType: "party", hostType: "community" as const, visibility: "unlisted" as const, startsAt: new Date(start).toISOString() };
+    eventType: "party" as const, hostType: "community" as const, visibility: "unlisted" as const, startsAt: new Date(start).toISOString() };
   const first = await createPlatformEvent(input, owner);
   const second = await createPlatformEvent(input, owner);
   expect(String(first._id)).toBe(String(second._id));

@@ -23,6 +23,7 @@ export function EventRoster({
   teamSize = 1,
   isAdmin = false,
   registered = false,
+  locked = false,
 }: {
   eventId: string;
   eventType: string;
@@ -31,6 +32,7 @@ export function EventRoster({
   teamSize?: number;
   isAdmin?: boolean;
   registered?: boolean;
+  locked?: boolean;
 }) {
   const { status: authStatus, data: session } = useSession();
   const router = useRouter();
@@ -111,7 +113,7 @@ export function EventRoster({
                           Join
                         </button>
                       ) : null}
-                      {myTeam?.id === t.id ? (
+                      {!locked && myTeam?.id === t.id ? (
                         <button
                           type="button"
                           disabled={busy}

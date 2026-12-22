@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 let importRequest = 0;
 contextBridge.exposeInMainWorld("playbound", {
+  preview: process.argv.includes("--pb-preview"),
+  redesign: process.argv.includes("--pb-redesign"),
   experience: (action, data) => ipcRenderer.invoke("play-experience", action, data),
   onExperience: cb => ipcRenderer.on("play-experience", (_e,data)=>cb(data)),
   platform: {
@@ -58,14 +60,6 @@ contextBridge.exposeInMainWorld("playbound", {
   setPackEnabled: (slug, enabled) => ipcRenderer.invoke("set-pack-enabled", slug, enabled),
   playMod: (slug, opts) => ipcRenderer.invoke("play-mod", slug, opts || null),
   /**
-   * Whether this game can be joined from the command line.
-   *
-   * Synchronous because the library renders a button on it, and the answer is
-   * a lookup in a static table in the main process — going async would mean
-   * every card flickering a button in after paint.
-   */
-  joinCapability: (slug) => ipcRenderer.sendSync("join-capability", slug),
-  /**
    * Per-game "always run as administrator".
    *
    * Settable before anything goes wrong, so a game known to need elevation
@@ -110,6 +104,7 @@ contextBridge.exposeInMainWorld("playbound", {
   openExternal: (url, opts) => ipcRenderer.invoke("open-external", url, opts || null),
   openCouchGameView: (url) => ipcRenderer.invoke("open-couch-game-view", url),
   remotePlayRequest: (opts) => ipcRenderer.invoke("remote-play-request", opts),
+  linkedAccessories: (change) => ipcRenderer.invoke("linked-accessories",change),
   remotePlayListDevices: () => ipcRenderer.invoke("remote-play-list-devices"),
   openDeepLink: (url) => ipcRenderer.invoke("open-deep-link", url),
   closeWindow: () => ipcRenderer.invoke("close-window"),
@@ -213,10 +208,10 @@ contextBridge.exposeInMainWorld("playbound", {
   setPartyName: (partyId, name) => ipcRenderer.invoke("update-party", partyId, { name }),
   setPartyVisibility: (partyId, visibility) =>
     ipcRenderer.invoke("update-party", partyId, { visibility }),
-  setPartyReady: (partyId, ready) => ipcRenderer.invoke("set-party-ready", partyId, ready),
+  setPartyReady: (partyId, ready, selection) => ipcRenderer.invoke("set-party-ready", partyId, ready, selection),
   getPartyVersion: (partyId) => ipcRenderer.invoke("get-party-version", partyId),
-  partyJoinGame: (partyId) => ipcRenderer.invoke("party-join-game", partyId),
-  markSelfHostReady: (partyId) => ipcRenderer.invoke("mark-self-host-ready", partyId),
+  partyJoinGame: (partyId, selection) => ipcRenderer.invoke("party-join-game", partyId, selection),
+  markSelfHostReady: (partyId,attempt) => ipcRenderer.invoke("mark-self-host-ready", partyId,attempt),
   probeLocalServer: (port) => ipcRenderer.invoke("probe-local-server", port),
   exitPartyGame: (partyId) => ipcRenderer.invoke("exit-party-game", partyId),
   endParty: (partyId) => ipcRenderer.invoke("end-party", partyId),
@@ -301,6 +296,8 @@ contextBridge.exposeInMainWorld("playbound", {
   getHostingPromo: () => ipcRenderer.invoke("get-hosting-promo"),
   getGearCatalog: () => ipcRenderer.invoke("get-gear-catalog"),
   getEvents: (opts) => ipcRenderer.invoke("get-events", opts || {}),
+  campaigns: (input) => ipcRenderer.invoke("campaign-mission",input),
+  saveCampaignStory: (id, edit) => ipcRenderer.invoke("save-campaign-story", id, edit),
   getEventDetail: (id) => ipcRenderer.invoke("get-event-detail", id),
   createEvent: (data) => ipcRenderer.invoke("create-event", data),
   uploadEventCover: (fileBuffer, fileName, mimeType) =>
@@ -336,6 +333,7 @@ contextBridge.exposeInMainWorld("playbound", {
   getAppVersion: () => ipcRenderer.invoke("get-app-version"),
   checkForUpdates: () => ipcRenderer.invoke("check-for-updates"),
   installUpdate: () => ipcRenderer.invoke("install-update"),
+  installOpeningUpdate: version => ipcRenderer.invoke("install-update",version),
   getCompatibilityRunners: () => ipcRenderer.invoke("get-compatibility-runners"),
   getOpenCiv3Display: () => ipcRenderer.invoke("get-openciv3-display"),
   setOpenCiv3Display: (payload) => ipcRenderer.invoke("set-openciv3-display", payload || {}),
@@ -408,6 +406,8 @@ contextBridge.exposeInMainWorld("playbound", {
    * there to read.
    */
   onSystemIdle: (cb) => ipcRenderer.on("system-idle", (_event, data) => cb(Boolean(data?.idle))),
+  onTransfer: cb => ipcRenderer.on("pc-transfer", (_event, id) => cb(id)),
+  respondTransfer: (id, action) => ipcRenderer.invoke("pc-transfer-response", id, action),
   onNavigate: (cb) => ipcRenderer.on("navigate", (_event, data) => cb(data || {})),
   onOpenNotification: (cb) => {
     const listener = (_event, data) => cb(data || {});

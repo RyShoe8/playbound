@@ -1,6 +1,6 @@
 {
   "name": "playbound-launcher",
-  "version": "0.3.286",
+  "version": "0.3.291",
   "description": "PlayBound",
   "main": "bootstrap.js",
   "scripts": {
@@ -17,6 +17,7 @@
     "test:portmapping": "node services/portMapping.test.js",
     "dist": "node scripts/build-windows.js --dev",
     "dist:dev": "node scripts/build-windows.js --dev",
+    "dist:preview": "node scripts/build-windows.js --dev --preview",
     "dist:prod": "node scripts/build-windows.js --prod",
     "dist:portable": "node scripts/build-windows.js --prod --portable",
     "dist:mac": "node scripts/build-prep.js && electron-builder --mac --universal",

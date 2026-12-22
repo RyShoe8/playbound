@@ -1,3 +1,4 @@
+import { macUpdateFromStaging } from "@/lib/macLauncherUpdate";
 import { createHash } from "node:crypto";
 import { ensureArtifact } from "./ensureArtifact";
 import Artifact from "@/lib/models/Artifact";
@@ -23,7 +24,20 @@ export async function publishDesktopLauncher(os: "macos" | "linux" | "windows") 
   if (!release || release.os !== os || release.version !== field(yaml, "version") ||
       !sha512 || !/^[A-Za-z0-9+/]{86}==$/.test(sha512) || !Number.isSafeInteger(sizeBytes) ||
       sizeBytes <= 0 || sizeBytes > 512 * 1024 ** 2) throw new Error("Invalid launcher staging manifest");
-  const { version, artifactId } = release;
+  if (filename.endsWith(".zip")) throw Error("Expected a first-install package");
+  const zip = os==="macos" ? macUpdateFromStaging(yaml,release.version) : null;
+  const dmgResult = await promote(release,filename,sha512,sizeBytes);
+  if(zip) {
+    const update = installerIdentity(zip.filename);
+    if(!update || update.os!=="macos") throw Error("Unknown Mac update");
+    const result = await promote(update,zip.filename,zip.sha512,zip.sizeBytes);
+    if(result!=="current")return result;
+  }
+  return dmgResult;
+}
+
+async function promote(release: NonNullable<ReturnType<typeof installerIdentity>>, filename:string, sha512:string, sizeBytes:number) {
+  const { version, artifactId, os } = release;
   const key = `artifacts/${artifactId}/${filename}`;
   const existing = await Artifact.findOne({ artifactId });
   if (existing && ((existing.sha512 && existing.sha512 !== sha512) || (existing.sizeBytes && existing.sizeBytes !== sizeBytes)))

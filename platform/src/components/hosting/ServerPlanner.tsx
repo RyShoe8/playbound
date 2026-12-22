@@ -11,10 +11,12 @@ export function ServerPlanner({
   slug,
   account,
   create,
+  demo = false,
 }: {
   data: PlannerData;
   slug?: string;
   account?: unknown;
+  demo?: boolean;
   create?: (key: string, size: number) => void;
 }) {
   const router = useRouter();
@@ -62,6 +64,15 @@ export function ServerPlanner({
         slots: number;
         region: string;
       }) => {
+        if (demo) {
+          const order=host.parentElement?.querySelector<HTMLElement>("[data-sample-order]");
+          if(order){
+            order.textContent="Sample order for Arena "+tier+" · "+slots+" slots · "+region+". Checkout is disabled in this demo.";
+            order.hidden=false;
+            order.focus();
+          }
+          return;
+        }
         router.push(
           "/hosting/" +
             tier +
@@ -74,7 +85,7 @@ export function ServerPlanner({
       },
     });
     return () => host.replaceChildren();
-  }, [data, slug, router]);
+  }, [data, slug, router, demo]);
   useEffect(() => {
     action.current = create;
   }, [create]);
@@ -82,11 +93,12 @@ export function ServerPlanner({
     refresh.current?.(account);
   }, [account, data, slug]);
   return (
-    <div id="server-planner" ref={ref} className="pb-planner">
+    <><div id="server-planner" ref={ref} className="pb-planner">
       <p>
         Compare Arena hosting, Forge for your own hardware and Orbit for your
         cloud account.
       </p>
     </div>
+    {demo && <p tabIndex={-1} role="status" hidden data-sample-order className="rounded-lg border border-primary p-4"/>}</>
   );
 }

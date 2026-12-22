@@ -42,11 +42,13 @@ export function launcherJoinUrl(
   port: number,
   name?: string,
   /** OpenRA engine variant (ra/cnc/d2k) when the server list knows it. See deepLinks.js. */
-  gameMod?: string | null
+  gameMod?: string | null,
+  editionSlug?: string | null
 ): string {
   const q = new URLSearchParams({ host, port: String(port) });
   if (name) q.set("name", name.slice(0, 80));
   if (gameMod) q.set("gameMod", gameMod);
+  if (editionSlug) q.set("edition", editionSlug);
   return `playbound://join/${slug}?${q.toString()}`;
 }
 

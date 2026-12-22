@@ -70,7 +70,7 @@ export default async function WeeklyIndexPage() {
         {[
           { icon: Sparkles, title: "New games", text: "Fresh arrivals, new editions, and multiplayer discoveries to put on your radar.", href: "/discover", action: "Discover games" },
           { icon: Gift, title: "Awesome free games", text: "Standout free-to-play games and limited-time giveaways worth checking out.", href: "/deals", action: "Find free games" },
-          { icon: Rocket, title: "PlayBound updates", text: "Launcher improvements, new features, community news, and upcoming Game Nights.", href: "/events", action: "See Game Nights" },
+          { icon: Rocket, title: "PlayBound updates", text: "Launcher improvements, new features, community news, and upcoming tournaments and campaigns.", href: "/events", action: "See events" },
         ].map(({ icon: Icon, title, text, href, action }) => (
           <section key={title} className="rounded-xl border border-border bg-card p-5">
             <Icon className="size-6 text-primary" aria-hidden="true" />

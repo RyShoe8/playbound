@@ -7,7 +7,7 @@ const PlatformEventSchema = new Schema(
     description: { type: String, default: "", maxlength: 4000 },
     eventType: {
       type: String,
-      default: "game_night",
+      default: "party",
       index: true,
       // Allow future types beyond the initial enum without migration pain.
       validate: {

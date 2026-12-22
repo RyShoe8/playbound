@@ -111,25 +111,29 @@
         padding: 8px 10px 0;
         border-bottom: 1px solid var(--border);
       }
-      .tab {
-        flex: 1;
-        border: 0;
-        background: transparent;
-        color: var(--muted);
-        font: inherit;
-        font-weight: 600;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        cursor: pointer;
-        padding: 8px 4px;
-        border-bottom: 2px solid transparent;
+      .tabs .tab {
+        font:inherit; cursor:pointer;
+        flex:1 1 0; min-width:0; display:flex; flex-direction:column;
+        align-items:center; justify-content:center; gap:4px;
+        padding:6px 1px 8px; font-size:12px; font-weight:650;
+        line-height:1.2; text-transform:none; letter-spacing:0;
+        background:transparent; color:#b6cada; border:0;
+        border-bottom:2px solid transparent; border-radius:8px 8px 0 0;
       }
-      .tab.active {
+      .tabs .tab .nav-icon { width:23px; height:23px; flex:none; }
+      .tabs .tab:hover, .tabs .tab:focus-visible { background:#183044; color:#fff; }
+      .tabs .tab:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+      @media(min-width:490px) {
+        .tabs .tab { flex-direction:row; gap:7px; min-height:44px; }
+      }
+      .tabs .tab.active {
+        background:linear-gradient(0deg,#39c7ff1e,transparent);
         color: var(--text);
         border-bottom-color: var(--accent);
       }
       .body {
+        scrollbar-color:#44627a transparent;
+        scrollbar-width:thin;
         padding: 12px 14px 14px;
         overflow-y: auto;
       }
@@ -294,7 +298,7 @@
         <button class="full-launcher" id="full-launcher" title="Go back to the full PlayBound launcher">⤢ Full launcher</button>
         <button class="close" id="close" title="Close">✕</button>
       </header>
-      <nav class="tabs" id="tabs"></nav>
+      <nav class="tabs" id="tabs" aria-label="Friend View"></nav>
       <main class="body" id="root">
         <p class="note">Loading…</p>
       </main>

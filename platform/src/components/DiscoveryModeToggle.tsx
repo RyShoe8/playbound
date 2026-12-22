@@ -1,4 +1,5 @@
 "use client";
+import { inPreview } from "@/lib/preview";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 import { Check, Coins } from "lucide-react";
@@ -11,9 +12,13 @@ type Variant = "sidebar" | "topbar";
 const OPTIONS: { value: DiscoveryMode; label: string; short: string }[] = [
   { value: "FREE", label: "Free", short: "Free" },
   { value: "ALL", label: "All", short: "All" },
+  ...(inPreview("catalog") ? [{ value: "PAID" as const, label: "Paid", short: "Paid" }] : []),
 ];
 
+if (inPreview("catalog")) OPTIONS.unshift(...OPTIONS.splice(1, 1));
+
 function announce(mode: DiscoveryMode) {
+  if (mode === "PAID") return "Showing games that require a purchase.";
   return mode === "FREE"
     ? "Showing games you can play without spending anything."
     : "Showing every PlayBound-approved game, free and paid.";

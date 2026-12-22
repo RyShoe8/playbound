@@ -52,7 +52,8 @@ async function renderOverlay(context, serverSettings, extraPlaybound = {}) {
     getServerSettings: async () => serverSettings,
     ...extraPlaybound,
   };
-  runInNewContext(source, { document, window: { playbound }, console, setInterval: () => 0, setTimeout });
+  const {navIconSvg}=await import("./navIcons.js");
+  runInNewContext(source.replace('import { navIconSvg } from "./navIcons.js";', ''), { navIconSvg, document, window: { playbound }, console, setInterval: () => 0, setTimeout });
   for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
   return { root, tabs, subject, clickTab: (tab) => buttons.get(tab)?.() };
 }
@@ -68,6 +69,7 @@ test("The Game tab opens directly for a solo game and keeps its tuning panel vis
     },
   });
   assert.doesNotMatch(overlay.tabs.innerHTML, /data-tab="controls"/);
+  assert.deepEqual([...overlay.tabs.innerHTML.matchAll(/data-nav-icon="(\w+)"/g)].map(m=>m[1]),["friends","games","library","settings"]);
   assert.match(overlay.tabs.innerHTML, /tab active[^>]*data-tab="game"/);
   assert.match(overlay.root.innerHTML, /Look sensitivity/);
   assert.match(overlay.root.innerHTML, /View controls/);

@@ -1,3 +1,4 @@
+import { ProfileSections, ConnectedDevices } from "@/components/shell/WorkspaceSections";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import {RetroProfile} from "@/components/RetroProfile";
 import Link from "next/link";
@@ -96,9 +97,9 @@ export default async function ProfilePage() {
       <section className="overflow-hidden rounded-2xl border border-border">
         <div className="h-28 bg-gradient-to-r from-primary/40 via-primary/15 to-transparent sm:h-36" />
         <div className="bg-card px-6 pb-6">
-          <div className="-mt-10 flex flex-wrap items-end gap-4">
+          <div className="pb-profile-identity -mt-10 flex flex-wrap items-end gap-4">
             <Avatar name={session.user.username} hue={265} size="xl" className="ring-4 ring-card" />
-            <div className="min-w-0 flex-1 pt-4">
+            <div className="min-w-0 flex-[1_1_12rem] pt-4 [overflow-wrap:anywhere]">
               <h1 className="text-2xl font-extrabold tracking-tight">{session.user.username}<MultiPassBadge name={session.user.username}/></h1>
               <p className="text-sm text-muted-foreground">{session.user.email}</p>
             </div>
@@ -115,19 +116,23 @@ export default async function ProfilePage() {
         </div>
       </section>
 
+      <ProfileSections
+        account={<>
       <ProfileSettings
         initialUsername={session.user.username}
         email={session.user.email ?? ""}
         canDownloadUnsigned={canAccessTesting(session.user)}
         unsignedLauncherUrl={getAdminLauncherDownloadUrl()}
       />
-
+        </>}
+        links={<>
       <RetroProfile/>
       <ConnectedAccounts
         googleConnected={googleConnected}
         discordConfigured={Boolean(process.env.DISCORD_CLIENT_ID)}
       />
-
+        </>}
+        activity={<>
       <ProfileUpcomingEvents userId={session.user.id} />
 
       <section>
@@ -186,6 +191,9 @@ export default async function ProfilePage() {
       ) : (
         <EmptyHint>You haven&apos;t posted anything yet. Visit a game page to write your first review.</EmptyHint>
       )}
+        </>}
+        devices={<ConnectedDevices/>}
+      />
     </div>
   );
 }

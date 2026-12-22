@@ -16,12 +16,17 @@ for (const signedOut of [false,true]) {
       application = await _electron.launch({args,env});
       const page = await application.firstWindow();
       await expect(page.locator('#site-account-name')).toHaveText(signedOut ? 'Sign in to PlayBound' : 'Smoke User');
+      const settingsInMenu = await page.locator('.site-account-menu [data-view="settings"]').count() > 0;
       for (const width of [1440,1200,1024,900]) {
         await page.setViewportSize({width,height:600});
         for (const view of ['home','games','multiplayer','friends','events','deals','library','couch','settings']) {
-          if (view === 'settings') await page.locator('.site-account-menu summary').click();
-          await page.locator(`#sidebar [data-view="${view}"]:not([data-library-section])`).click();
-          if (view === 'settings') await page.locator('.site-account-menu summary').click();
+          if (view==='settings' && !signedOut && settingsInMenu) await page.locator('#site-account').click();
+          else {
+            if (view==='settings' && settingsInMenu) await page.locator('.site-account-menu summary').click();
+            await page.locator(`#sidebar [data-view="${view}"]:not([data-library-section])`).click();
+            const summary=page.locator('.site-account-menu[open] summary');
+            if(view==='settings' && await summary.isVisible()) await summary.click();
+          }
           await expect(page.locator(`#view-${view}`)).toHaveClass(/active/);
           if (view === 'multiplayer') {
             await expect(page.locator('#view-multiplayer .server-table tbody tr')).toHaveCount(1);
@@ -108,11 +113,29 @@ test('Friend Size switches on drag, opens friends, and restores a full launcher'
     await companion.locator('[data-tab="friends"]').click();
 
     // The same panel as the website's homepage, working inside Friend View.
-    const mainWindow = fn => app.evaluate(({BrowserWindow}, source) => {
-      const main = BrowserWindow.getAllWindows().find(w => w.webContents.getURL().includes('renderer/index.html') || w.webContents.getURL().includes('renderer\\index.html'));
-      return new Function('main', `return (${source})(main)`)(main);
-    }, fn.toString());
-    const friendView = () => app.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows().find(w => w.webContents.getURL().includes('overlay.html')).isVisible());
+    const primary = await app.browserWindow(page);
+    const secondary = await app.browserWindow(companion);
+    // V8 can collect an inspector promise during a window resize. Retry only
+    // a read that failed at the inspector layer. Never replay input events.
+    const readWindow = async (handle, read) => {
+      try {
+        return await handle.evaluate(read);
+      } catch (err) {
+        if (!String(err.message).includes("Resulting promise was garbage collected")) throw err;
+        return handle.evaluate(read);
+      }
+    };
+    const mainWindow = read => readWindow(primary, read);
+    const friendView = () => readWindow(secondary, win => win.isVisible());
+    const narrow = drag => primary.evaluate((win, dragging) => new Promise((resolve, reject) => {
+      setImmediate(() => {
+        try {
+          if (dragging) win.emit('will-resize');
+          win.setSize(420, 700);
+          resolve();
+        } catch (err) { reject(err); }
+      });
+    }), drag);
     await expect(companion.getByRole('button', { name: 'Free to Play Now' })).toBeVisible();
     await expect(companion.locator('.pt-chip', { hasText: 'Smoke Friend' })).toBeVisible();
     await companion.getByRole('button', { name: 'Invite', exact: true }).click();
@@ -139,10 +162,10 @@ test('Friend Size switches on drag, opens friends, and restores a full launcher'
 
     // Dragging narrow waits for the mouse to be released, then swaps windows and restores the size.
     const fullBounds = await mainWindow(main => main.getBounds());
-    await mainWindow(main => { main.emit('will-resize'); main.setSize(420, 700); });
+    await narrow(true);
     await page.waitForTimeout(300);
     expect(await mainWindow(main => main.isVisible())).toBe(true);
-    await mainWindow(main => { main.emit('resized'); });
+    await primary.evaluate(main => { main.emit('resized'); });
     await expect.poll(() => mainWindow(main => main.isVisible())).toBe(false);
     await expect.poll(() => friendView()).toBe(true);
     await expect(companion.locator('[data-tab="friends"]')).toHaveClass(/active/);
@@ -151,7 +174,7 @@ test('Friend Size switches on drag, opens friends, and restores a full launcher'
     expect((await mainWindow(main => main.getBounds())).width).toBe(fullBounds.width);
 
     // A resize that is not a drag, such as a snap, still switches.
-    await mainWindow(main => { main.setSize(420, 700); });
+    await narrow(false);
     await expect.poll(() => mainWindow(main => main.isVisible())).toBe(false);
   } finally {
     if (app) await app.close();

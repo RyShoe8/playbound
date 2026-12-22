@@ -80,6 +80,7 @@ const browserGlobals = {
   FileReader: "readonly",
   HTMLElement: "readonly",
   HTMLSelectElement: "readonly",
+  Option: "readonly",
   HTMLInputElement: "readonly",
   Element: "readonly",
   Node: "readonly",

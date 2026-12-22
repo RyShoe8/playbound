@@ -23,11 +23,11 @@ export function mountSiteShell() {
   account.innerHTML = '<span id="site-account-avatar" class="site-avatar">PB</span><span class="site-account-copy"><span id="site-account-name">Sign in to PlayBound</span><small id="site-account-description">Your account</small></span>';
   const footer = sidebar.querySelector('.sidebar-footer');
   const menu = document.createElement('details'); menu.className = 'site-account-menu';
-  menu.innerHTML = '<summary aria-label="Account menu">•••</summary><div></div>';
+  menu.innerHTML = '<summary aria-label="Account menu"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><circle cx="3" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="17" cy="10" r="2"/></svg></summary><div></div>';
   const settings = footer.querySelector('[data-view="settings"]');
   menu.querySelector('div').append(settings, footer.querySelector('.sidebar-status'));
   const pass = document.createElement("button");
-  pass.className="nav-btn"; pass.textContent="Manage Multi Pass";
+  pass.className="nav-btn"; pass.title="Manage Multi Pass"; pass.innerHTML=navIconSvg("multiPass")+"<span>Multi Pass</span>";
   pass.onclick=()=>window.playbound.openExternal((state.accountState?.apiBase||"https://playbound.club")+"/multi-pass");
   const updatePass = () => { if (state.accountState?.entitlements?.multiPassPublic) menu.querySelector("div").prepend(pass); else pass.remove(); };
   updatePass();

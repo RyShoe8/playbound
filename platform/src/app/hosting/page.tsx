@@ -1,3 +1,5 @@
+import { HostingSections } from "@/components/hosting/HostingSections";
+import { BASIC_DEFAULTS } from "@/lib/dedicatedHosting/tier";
 import { ServerPlanner } from "@/components/hosting/ServerPlanner";
 import { plannerData } from "@/lib/dedicatedHosting/plannerData";
 import { PlanLinks } from "@/components/hosting/PlanLinks";
@@ -39,7 +41,7 @@ const BASIC_FEATURES = [
 
 
 export default async function HostingPage() {
-  const [basic, inventory, popular, marketing, planner] = await Promise.all([
+  const [basic, inventory, popular, marketing, available] = await Promise.all([
     loadPublicTier("basic"),
     loadHostingInventory(),
     mostPopularGameSlugs(1000).catch(() => [] as string[]),
@@ -51,6 +53,13 @@ export default async function HostingPage() {
   const salesRegion = basic.tier.regions.find((r) => r.salesEnabled);
   const region = salesRegion?.label || "US Central";
   const options = serverChoiceCount(games);
+  // Offline review only. Never write invented offers or price ids to a tier.
+  const sample = process.env.PLAYBOUND_LOCAL_PREVIEW==="1" && !available.plans.length;
+  const planner = sample ? {...available, plans:[{
+    tier:"basic",region:"us-central",label:"US Central · example",
+    packages:BASIC_DEFAULTS.packages.map(p=>({slots:p.slots,price:p.priceCents})),
+    sizes:Object.fromEntries(BASIC_DEFAULTS.games.map(({profileKey})=>[profileKey,[4,8]])),
+  }]} : available;
   const directory=[...new Map(planner.games.map(g=>[g.slug,g.title]))];
   const boost = marketing.boost;
   const cheapest = packages[0];
@@ -70,7 +79,7 @@ export default async function HostingPage() {
     ...(boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} slots to any party you join, even when every slot is busy. Your friends see who made room.` }] : []),
   ];
 
-  return <PackageScope><div className="w-full space-y-16 px-4 py-10 sm:px-6 lg:px-8">
+  return <PackageScope><div data-hosting-store className="w-full space-y-8 px-4 py-7 sm:px-6 lg:px-8">
 
 
     <JsonLd data={graph(faqSchema(faq))} />
@@ -99,8 +108,11 @@ export default async function HostingPage() {
       </div>
     </section>
 
-    <ServerPlanner data={planner} />
-    <section className="space-y-5"><h2 className="text-3xl font-bold">PlayBound Arena</h2><PlanLinks current="basic" /></section>
+    {sample && <p className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm"><strong>Local planner demo.</strong> Arena shows sample games, prices and slot sizes. No purchases or servers will be created.</p>}
+    <ServerPlanner data={planner} demo={sample} />
+    <HostingSections dedicated={games.length} party={marketing.partyGameCount}>
+      <div id="packages" className="space-y-7">
+        <section className="space-y-5"><h2 className="text-3xl font-bold">PlayBound Arena</h2><PlanLinks current="basic" /></section>
     <SlotPlanner freePartySize={marketing.freePartySize} packages={packages} boostSeats={boost.seats} boostEnabled={boost.enabled} />
 
     <section className="space-y-6">
@@ -113,36 +125,7 @@ export default async function HostingPage() {
         </article>)}
       </div>
     </section>
-
-    <PanelTour />
-    {directory.length>0 && <details className="rounded-xl border border-border bg-card p-5">
-      <summary className="cursor-pointer font-semibold">Server guides for {directory.length} games</summary>
-      <p className="my-3 text-muted-foreground">Check supported editions, hardware estimates and which games you can rent today.</p>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {directory.map(([slug,title])=><li key={slug}><Link className="block rounded-lg px-3 py-3 hover:bg-secondary hover:underline" prefetch={false} href={`/hosting/${slug}`}>{title}</Link></li>)}
-      </ul></details>}
-    <HostingCatalogs packages={packages} plan="Basic" games={games} art={artBySlug} partyGames={marketing.partyGames} boost={boost} />
-
-    <section className="space-y-6">
-      <div><h2 className="text-3xl font-bold">Free parties, and what hosting adds</h2><p className="text-muted-foreground">Friends never need a subscription to join you.</p></div>
-      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-        <table className="w-full min-w-[34rem] text-sm">
-          <thead><tr className="border-b border-border text-left"><th className="p-4 font-semibold">&nbsp;</th><th className="p-4 font-semibold">Free</th><th className="p-4 font-semibold text-primary">With PlayBound Hosting</th></tr></thead>
-          <tbody>
-            {([
-              ["Parties for every multiplayer game", "Yes", "Yes"],
-              ["Party size", `${marketing.freePartySize} players`, boost.enabled ? `Up to ${boost.seats} extra slots with Party Boost` : "Standard party limits"],
-              ["Where party servers run", "Shared community hosting", "Community capacity or spare private slots"],
-              ["Simultaneous servers", "No", "One per eight slots, rounded up"],
-              ["World backups and restore", "No", "Yes, on supported games"],
-              ["Admins", "No", "Up to 3"],
-            ] as const).map(([label, free, paid]) => <tr key={label} className="border-b border-border last:border-0"><th scope="row" className="p-4 text-left font-medium">{label}</th><td className="p-4 text-muted-foreground">{free}</td><td className="p-4 font-medium">{paid}</td></tr>)}
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="plans" className="space-y-6">
+        <section id="plans" className="space-y-6">
       <div><h2 className="text-3xl font-bold">Pick your Arena slots</h2><p className="text-muted-foreground">Start small, change size any time. {region}.</p></div>
       <article className="grid gap-8 rounded-2xl border border-primary/50 bg-card p-5 sm:p-8 lg:grid-cols-2">
         <div>
@@ -160,10 +143,38 @@ export default async function HostingPage() {
         </div>
       </article>
     </section>
-
-    <section className="rounded-2xl border border-border bg-card p-6 lg:p-8"><div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-2xl font-bold">Where we host</h2><p className="mt-2 text-sm text-muted-foreground">Available hosting regions appear on this map as they come online. Choose the region closest to your players when you subscribe.</p></div><Link href="/hosting/servers" className="text-sm font-semibold text-primary hover:underline">Manage your servers →</Link></div><HostingRegionMap regions={basic.tier.regions} /></section>
-
-    <section className="space-y-4">
+        <details className="rounded-xl border border-border bg-card p-5">
+          <summary className="cursor-pointer font-bold">What can I do with my slots?</summary>
+          <div className="mt-6 space-y-6"><section className="space-y-6">
+      <div><h2 className="text-3xl font-bold">Free parties, and what hosting adds</h2><p className="text-muted-foreground">Friends never need a subscription to join you.</p></div>
+      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+        <table className="w-full min-w-[34rem] text-sm">
+          <thead><tr className="border-b border-border text-left"><th className="p-4 font-semibold">&nbsp;</th><th className="p-4 font-semibold">Free</th><th className="p-4 font-semibold text-primary">With PlayBound Hosting</th></tr></thead>
+          <tbody>
+            {([
+              ["Parties for every multiplayer game", "Yes", "Yes"],
+              ["Party size", `${marketing.freePartySize} players`, boost.enabled ? `Up to ${boost.seats} extra slots with Party Boost` : "Standard party limits"],
+              ["Where party servers run", "Shared community hosting", "Community capacity or spare private slots"],
+              ["Simultaneous servers", "No", "One per eight slots, rounded up"],
+              ["World backups and restore", "No", "Yes, on supported games"],
+              ["Admins", "No", "Up to 3"],
+            ] as const).map(([label, free, paid]) => <tr key={label} className="border-b border-border last:border-0"><th scope="row" className="p-4 text-left font-medium">{label}</th><td className="p-4 text-muted-foreground">{free}</td><td className="p-4 font-medium">{paid}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </section></div>
+        </details>
+      </div>
+      <HostingCatalogs packages={packages} plan="Basic" games={games} art={artBySlug} partyGames={marketing.partyGames} boost={boost} />
+      <PanelTour />
+      <div id="locations"><section className="rounded-2xl border border-border bg-card p-6 lg:p-8"><div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-2xl font-bold">Where we host</h2><p className="mt-2 text-sm text-muted-foreground">Available hosting regions appear on this map as they come online. Choose the region closest to your players when you subscribe.</p></div><Link href="/hosting/servers" className="text-sm font-semibold text-primary hover:underline">Manage your servers →</Link></div><HostingRegionMap regions={basic.tier.regions} /></section></div>
+      <div id="help" className="space-y-6">{directory.length>0 && <details className="rounded-xl border border-border bg-card p-5">
+      <summary className="cursor-pointer font-semibold">Server guides for {directory.length} games</summary>
+      <p className="my-3 text-muted-foreground">Check supported editions, hardware estimates and which games you can rent today.</p>
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {directory.map(([slug,title])=><li key={slug}><Link className="block rounded-lg px-3 py-3 hover:bg-secondary hover:underline" prefetch={false} href={`/hosting/${slug}`}>{title}</Link></li>)}
+      </ul></details>}
+      <section className="space-y-4">
       <h2 className="text-3xl font-bold">Questions</h2>
       <div className="divide-y divide-border rounded-2xl border border-border bg-card">
         {faq.map((item) => <details key={item.q} className="group p-5">
@@ -173,7 +184,8 @@ export default async function HostingPage() {
       </div>
     </section>
 
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6"><div><h2 className="text-xl font-bold">Need a hand with your server?</h2><p className="mt-1 text-sm text-muted-foreground">Open a support request in PlayBound or join the dedicated-server support room on Discord.</p></div><div className="flex flex-wrap gap-3"><Link href="/hosting/servers" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-secondary">PlayBound support</Link><a href="/api/hosting/support/discord" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Discord support ↗</a></div></section>
+    <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6"><div><h2 className="text-xl font-bold">Need a hand with your server?</h2><p className="mt-1 text-sm text-muted-foreground">Open a support request in PlayBound or join the dedicated-server support room on Discord.</p></div><div className="flex flex-wrap gap-3"><Link href="/hosting/servers" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-secondary">PlayBound support</Link><a href="/api/hosting/support/discord" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Discord support ↗</a></div></section></div>
+    </HostingSections>
   </div></PackageScope>;
 }
 

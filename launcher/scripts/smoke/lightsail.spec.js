@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 
-test("preview Windows and Ubuntu without credentials or cloud actions", async () => {
+test("preview Windows and Ubuntu without credentials or cloud actions", async ({},info) => {
   test.skip(
     process.env.PLAYBOUND_CLOUD_PREVIEW_TEST !== "1" ||
       process.platform !== "win32",
@@ -47,6 +47,8 @@ test("preview Windows and Ubuntu without credentials or cloud actions", async ()
       await expect(panel.getByLabel("Server", { exact: true })).toContainText(
         os === "ubuntu" ? "$24" : "$44",
       );
+      await panel.getByText("Simulate deployment", { exact: true }).scrollIntoViewIfNeeded();
+      await page.screenshot({path:info.outputPath("orbit-"+os+".png")});
       await panel.getByText("Simulate deployment", { exact: true }).click();
       await expect(panel.getByText("Manage simulated server")).toBeVisible();
       if (os === "ubuntu") await panel.getByText("Reset simulation").click();

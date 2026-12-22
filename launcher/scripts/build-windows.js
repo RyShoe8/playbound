@@ -63,6 +63,10 @@ function main() {
   }
 
   const env = { ...process.env };
+  if (process.argv.includes("--preview")) {
+    if (mode !== "dev") throw new Error("Previews are unsigned");
+    env.PLAYBOUND_PREVIEW = "1";
+  }
   const isPortable = process.argv.includes("--portable");
   if (isPortable) {
     env.BUILD_PORTABLE = "true";
@@ -156,12 +160,12 @@ ConvertTo-Json -InputObject @($certs | Select-Object -Property Thumbprint, Subje
   //    main.js otherwise produces a valid-looking installer that replaces the
   //    working app and then fails before the first window can open.
   run("Checking launcher syntax", path.join(__dirname, "check-launcher-syntax.js"), [], env);
-  run("Testing the running launcher", path.join(__dirname, "run-smoke.js"), [], env);
+  run("Testing the running launcher", path.join(__dirname, "run-smoke.js"), [], { ...env, PLAYBOUND_PREVIEW: "" });
 
   // 6. Build. electron-builder.config.js reads the same env vars and decides
   //    whether to sign; forceCodeSigning makes a failed signing attempt fatal.
   const cliPath = require.resolve("electron-builder/cli.js", { paths: [launcherDir] });
-  run("Building Windows artifacts", cliPath, ["--win"], env);
+  run("Building Windows artifacts", cliPath, ["--win", "--publish", "never"], env);
 
   // 7. Prove it. A production build that somehow emitted unsigned binaries
   //    must not be publishable.

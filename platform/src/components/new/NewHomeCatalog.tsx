@@ -1,15 +1,15 @@
 "use client";
 
+import { inPreview } from "@/lib/preview";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
 import type { HomeCardGame } from "@/lib/discoverListing";
 import { useFilteredGames } from "@/components/compatibility/useFilteredGames";
 import { GameCard } from "@/components/GameCard";
 import { GameArt } from "@/components/GameArt";
 
-export function NewHomeHeading() {
-  const { data: session } = useSession();
-  return <header className="new-page-heading"><div><p className="new-eyebrow">Your Clubhouse</p><h1>{session?.user?.name ? `Good to see you, ${session.user.name}.` : "Find your next game night."}</h1><p>Great games, Good Company. One place to play.</p></div></header>;
+export function NewHomeHeading({username}:{username?:string|null}) {
+  const greeting="Good to see you, "+(username || "Commander");
+  return <header className="new-page-heading"><div><p className="new-eyebrow">Your Clubhouse</p><h1 className="pb-welcome" aria-label={greeting}>{Array.from(greeting,(letter,i)=><span aria-hidden="true" key={i} style={{animationDelay:Math.min(1600,42*i)+"ms"}}>{letter}</span>)}</h1>{!inPreview("navigation") && <p>Great games, Good Company. One place to play.</p>}</div>{inPreview("navigation") && <nav className="flex flex-wrap gap-2" aria-label="Highlights"><Link className="new-button primary" href="/deals">Game deals</Link><a className="new-button" href="#this-week">This week</a></nav>}</header>;
 }
 
 export function NewHomeFeature({ games }: { games: HomeCardGame[] }) {

@@ -37,7 +37,7 @@ export function DiscoverableCountTile({
 }) {
   const { mode } = useDiscoveryMode();
   const tiers = useAccessTiers();
-  const visible = mode === "FREE" ? filterBySlugAccess(slugs, "FREE", tiers, (s) => s) : slugs;
+  const visible = mode !== "ALL" ? filterBySlugAccess(slugs, mode, tiers, (s) => s) : slugs;
 
   return <StatTile label={label} value={String(visible.length)} hint={hint} href={href} />;
 }

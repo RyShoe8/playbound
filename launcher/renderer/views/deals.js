@@ -1,3 +1,4 @@
+import { enabled } from "../preview.js";
 import { dealGenres, matchesDealFilters } from "../dealFilters.js";
 import { createFreeOfferCard, storeDisplayName } from "../cards.js";
 import {
@@ -5,6 +6,7 @@ import {
   CACHE_TTL,
   cacheInvoke,
   cacheInvalidate,
+  enhanceSelect,
   escapeHtml,
   markViewReady,
   state,
@@ -255,6 +257,19 @@ function syncFilterChips() {
   const options = storeOptions(freeOffers, discounted);
   // One store is not a choice; hide the row rather than show a single chip.
   storeRow.classList.toggle("hidden", options.length <= 1);
+  if (enabled("catalog")) {
+    for (const [key,host,choices] of [["store",storeHost,options],["genre",document.getElementById("deals-genre-chips"),dealGenres([...freeOffers,...discounted])]]) {
+      if (host.querySelector("select")) continue;
+      const select=document.createElement("select");
+      select.className="input-text";
+      select.setAttribute("aria-label",key==="store"?"Deal store":"Deal genre");
+      select.add(new Option(key==="store"?"All stores":"All genres","all"));
+      for(const choice of choices) select.add(new Option(choice.label,choice.key));
+      select.onchange=()=>{current[key]=select.value;syncFilterChips();paintDeals();};
+      host.append(select);
+      enhanceSelect(select);
+    }
+  } else {
   storeHost.innerHTML = chipsHtml(
     [{ key: "all", label: "All stores" }, ...options],
     current.store,
@@ -275,6 +290,8 @@ function syncFilterChips() {
         paintDeals();
       });
     });
+  }
+
   }
 
   kindHost.querySelectorAll("[data-kind]").forEach((btn) => {
@@ -339,6 +356,13 @@ async function renderDealsView() {
   `;
 
 
+  if (enabled("catalog")) {
+    const [bar,extra]=container.querySelectorAll(".games-filter-card");
+    bar.append(...extra.children);
+    extra.remove();
+    bar.classList.add("pb-deal-filters");
+    container.querySelector(".view-sub").textContent="Free offers and discounts of 75% or more.";
+  }
   markViewReady(container);
 
   const res = (await cacheInvoke("deals", CACHE_TTL.deals, () =>

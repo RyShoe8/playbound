@@ -104,11 +104,11 @@ export function mountPlayAvailability(host, { compact = false } = {}) {
     const game = s.games.find((g) => g.slug === s.game);
     try {
       const res = await window.playbound.createEvent({
-        title: s.title.trim() || `${game?.title || 'Game'} with friends`, gameSlug: s.game, eventType: 'game_night', hostType: 'community',
+        title: s.title.trim() || `${game?.title || 'Game'} with friends`, gameSlug: s.game, eventType: 'party', hostType: 'community',
         visibility: 'unlisted', startsAt: new Date(time).toISOString(), endsAt: new Date(time + s.duration * 60000).toISOString(), timezone: s.availability.timezone,
       });
       if (!res?.ok) throw new Error(res?.error || 'Could not create event');
-      s.notice = 'Game Night created. Share its link with your friends so they can RSVP.';
+      s.notice = 'Scheduled party created. Share its link with your friends so they can RSVP.';
       s.eventTime = ''; s.title = '';
       if (res.event?.id) void api.openEventDetail(res.event.id, 'events');
     } catch (err) { s.error = err.message || 'Could not create event'; }
@@ -166,8 +166,8 @@ export function mountPlayAvailability(host, { compact = false } = {}) {
           <label class="create-party-label" style="max-width:320px">Start · your device time<input class="create-party-input" type="datetime-local" id="pa-event-time" value="${s.eventTime ? escapeHtml(localInput(new Date(s.eventTime))) : ''}"></label>
           <label class="create-party-label" style="max-width:320px">Game<select class="create-party-input" id="pa-game"><option value="">Choose a multiplayer game</option>${shared.length ? `<optgroup label="Installed for everyone">${shared.map(opt).join('')}</optgroup>` : ''}<optgroup label="Other multiplayer games">${others.map(opt).join('')}</optgroup></select></label>
           <label class="create-party-label" style="max-width:480px">Event name · optional<input class="create-party-input" id="pa-title" maxlength="150" value="${escapeHtml(s.title)}"></label>
-          <p class="view-sub" style="margin:0;font-size:12px">Creates an unlisted Game Night. Anyone with its link can view it. Share the link with your friends so they can RSVP; it won’t appear in public event listings.</p>
-          <div><button type="button" class="btn-primary" id="pa-create" ${s.busy || !s.eventTime || !s.game ? 'disabled' : ''}>${s.busy ? 'Saving…' : 'Create Game Night'}</button></div>` : ''}
+          <p class="view-sub" style="margin:0;font-size:12px">Creates an unlisted party. Anyone with its link can view it. Share the link with your friends so they can RSVP; it won’t appear in public event listings.</p>
+          <div><button type="button" class="btn-primary" id="pa-create" ${s.busy || !s.eventTime || !s.game ? 'disabled' : ''}>${s.busy ? 'Saving…' : 'Schedule party'}</button></div>` : ''}
       </div>`}
     </section>`;
     wire();

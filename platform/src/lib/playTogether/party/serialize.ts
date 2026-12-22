@@ -1,3 +1,4 @@
+import { launchSelection } from "./launchSelection";
 import {seatMap} from "@/lib/multiPass/store";
 /** Turning Party documents into the payloads clients read. */
 import { createHash } from "crypto";
@@ -121,6 +122,7 @@ function serializeParty(
   const hostingSource = doc.hostingSource === "subscription" ? "subscription" : "community";
   return {
     id: String(doc._id),
+    selection:launchSelection(doc),
     capacity: {
       ...capacity,
       source: hostingSource,
@@ -196,6 +198,7 @@ function serializeParty(
       doc.gameSlug && hostMode === "self" && doc.visibility === "public"
         ? publicLobbyPortFor(String(doc.gameSlug))
         : null,
+    ...(typeof doc.launchAttempt==="string" && (doc.status==="launching" || doc.status==="playing") ? {launchAttempt:doc.launchAttempt} : {}),
     selfHostReady:
       hostMode === "self" && doc.status === "playing" && Boolean(doc.selfHostReady),
     eventId: doc.eventId ? String(doc.eventId) : null,

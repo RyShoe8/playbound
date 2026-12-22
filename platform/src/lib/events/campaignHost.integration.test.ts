@@ -1,0 +1,175 @@
+import {scores as etScoreboards,replays as openRaFooters} from "../../../game-host/tests/mission-results.json";
+import {createServer} from "node:http";
+import {mkdtempSync,mkdirSync,realpathSync,rmSync,writeFileSync,existsSync} from "node:fs";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
+import {randomUUID} from "node:crypto";
+import mongoose,{mongo} from "mongoose";
+import PlatformEvent from "../models/PlatformEvent";
+import {sweepMissions} from "./campaignSession";
+import {MongoMemoryServer} from "mongodb-memory-server";
+import {beforeAll,afterAll,expect,it,vi} from "vitest";
+import {campaignHost} from "../gameHost/client";
+import {campaignSummary,editStory} from "./campaign";
+import {automation,newRunner} from "./campaignAutomation";
+import {campaignRepository,type CampaignDocument} from "./campaignRepository";
+import {etBuild,etMaps,scheduleMissions} from "./campaignMissions";
+
+// Guarantee all writes go to this suite's ephemeral deployment.
+vi.mock("@/lib/db",()=>({default:async()=>{if(!mongoose.connection.db)throw Error("Test database disconnected");}}));
+
+// Use the production HTTP client, agent handler, disk readers, worker and
+// Mongo compare-and-set. Replay actual ET: Legacy 2.86.2 bot match outputs
+// and the installed OpenRA release-20250330 serializer's sample footers.
+// The users, auth logs, room processes and session times here are fixtures.
+const home=realpathSync(mkdtempSync(join(tmpdir(),"pb-missions-")));
+const secret=randomUUID();
+let database:MongoMemoryServer,client:mongo.MongoClient;
+type Order=Parameters<typeof campaignHost>[0];
+const rooms=new Map<string,Order>();
+let handle:(o:Order)=>Promise<unknown[]>;
+let failStop=false;
+const http=createServer(async(req,res)=>{
+  if(req.headers.authorization!=="Bearer "+secret||req.url!=="/campaign-rooms"||req.method!=="POST"){
+    res.writeHead(403).end();return;
+  }
+  try {
+    let body="";
+    for await(const chunk of req)body+=chunk;
+    const [status,data]=await handle(JSON.parse(body));
+    res.writeHead(Number(status),{"Content-Type":"application/json"}).end(JSON.stringify(data));
+  } catch (error){console.error(error);res.writeHead(500).end();}
+});
+beforeAll(async()=>{
+  database=await MongoMemoryServer.create();
+  client=await mongo.MongoClient.connect(database.getUri());
+  await mongoose.connect(database.getUri("mission_cron"));
+  vi.stubEnv("PLAYBOUND_CAMPAIGN_ROOMS","1");
+  vi.stubEnv("HOME",home);
+  const agent=await import("../../../game-host/campaignRooms.js");
+  handle=agent.campaignEndpoint({
+    lookup:(key:string)=>rooms.get(key),
+    start:({partyId,mission}:{partyId:string;mission:Order})=>{
+      mkdirSync(join(home,"campaigns",mission.attempt),{recursive:true});
+      rooms.set(partyId,mission);
+      return {room:mission};
+    },
+    address:()=>({host:"127.0.0.1",port:27960}),
+    stop:(order:Order)=>!failStop&&rooms.delete("campaign-"+order.attempt),
+    lock:(_key:string,fn:()=>unknown)=>fn()
+  });
+  await new Promise<void>(resolve=>http.listen(0,"127.0.0.1",resolve));
+  const address=http.address();
+  if(!address||typeof address==="string")throw Error("Missing test endpoint");
+  vi.stubEnv("GAME_HOST_URL","http://127.0.0.1:"+address.port);
+  vi.stubEnv("GAME_HOST_SECRET",secret);
+},60000);
+afterAll(async()=>{
+  http.close();
+  await client?.close();
+  await mongoose.disconnect();
+  await database?.stop();
+  vi.unstubAllEnvs();
+  rmSync(home,{recursive:true,force:true});
+});
+
+function result(order:Order,index:number,when:number,captured:boolean){
+  const base=join(home,"campaigns",order.attempt);
+  if(order.gameSlug!=="openra"){
+    if(captured){
+      mkdirSync(join(base,"legacy"));
+      writeFileSync(join(base,"legacy","pb-final.txt"),order.attempt+" "+etScoreboards[index]);
+      return;
+    }
+    const scores=order.seats.map((ticket,i)=>[i,i%2===index%2?2:1,ticket?0:1,2,1,3,20].join(" "));
+    mkdirSync(join(base,"legacy"));
+    writeFileSync(join(base,"legacy","pb-final.txt"),[order.attempt+" "+etMaps[index]+" 1 120",...scores,""].join("\n"));
+    return;
+  }
+  mkdirSync(join(base,"Logs"));
+  const auth=order.seats.map((id,i)=>{
+    const endpoint=i?"[::1]:12345":"127.0.0.1:12344";
+    return [endpoint+" authenticated as Captain (UID "+id+")",
+      "Client "+i+": Accepted connection from "+endpoint+".",
+      "Client "+i+": Player fingerprint is abc"+i+"."].join("\n");
+  });
+  writeFileSync(join(base,"Logs","dedicated-server.log"),auth.join("\n"));
+  const folder=join(base,"Replays","ra",order.build);
+  mkdirSync(folder,{recursive:true});
+  if(captured) {
+    writeFileSync(join(folder,"match.orarep"),Buffer.concat([Buffer.alloc(130000),Buffer.from(openRaFooters[index],"base64")]));
+    return;
+  }
+  const stamp=(offset:number)=>new Date(when+offset).toISOString().slice(0,19).replace("T"," ").replaceAll(":","-");
+  const info=["Root:","\tMod: ra","\tVersion: "+order.build,"\tMapUid: "+order.map,
+    "\tStartTimeUtc: "+stamp(0),"\tEndTimeUtc: "+stamp(122000),
+    ...[0,1].flatMap(i=>["Player@"+i+":","\tClientIndex: "+i,"\tTeam: 0","\tIsHuman: True",
+      "\tIsBot: False","\tFingerprint: abc"+i,"\tOutcome: "+(i?"Lost":"Won"),"\tOutcomeTimestampUtc: "+stamp(120000)])];
+  const bytes=Buffer.from(info.join("\n")+"\n");
+  function int(n:number){const b=Buffer.alloc(4);b.writeInt32LE(n);return b;}
+  writeFileSync(join(folder,"match.orarep"),Buffer.concat([Buffer.alloc(130000),int(-1),int(1),int(bytes.length),bytes,int(bytes.length+4),int(-2)]));
+}
+
+it.each([["openra",true],[etBuild.gameSlug,true],["openra",false],[etBuild.gameSlug,false]] as const)(
+  "resumes five %s matches from disk after disconnect and retries cleanup once (engine fixtures %s)",async (game,captured)=>{
+  rooms.clear();
+  const collection=()=>client.db("playbound_missions").collection<CampaignDocument>("event_campaigns");
+  const tick=()=>automation(collection(),campaignHost).tick;
+  const read=()=>collection().findOne({_id:game});
+  await collection().deleteOne({_id:game});
+  const start=Date.parse("2026-05-02T12:00:00Z");
+  const people=[{id:"alpha",name:"Alice"},{id:"bravo",name:"Bob"}];
+  const campaign=scheduleMissions(game,game,"alpha",people,new Date(start));
+  await collection().insertOne({_id:game,campaign,runner:newRunner("party")});
+  for(let index=0;index<5;index++){
+    const now=start+index*86400000;
+    await Promise.all(people.map(({id},i)=>tick()(game,now,{id,ready:true,profile:i+42})));
+    const room=(await read())!.runner!.mission!;
+    const order={...room.order,action:"start" as const};
+    expect(rooms.size).toBe(1);
+    expect((await tick()(game,now+1,{id:"alpha",join:true})).connect?.port).toBe(27960);
+    result(order,index,now,captured);
+    const snapshot=await campaignHost({...order,action:"progress"});
+    expect(snapshot.report).toBeTruthy();
+    if(game==="openra")expect(snapshot.report.players).toHaveLength(2);
+    // Drop the database connection and all worker state before ingesting.
+    await client.close();
+    client=await mongo.MongoClient.connect(database.getUri());
+    failStop=index===0;
+    await tick()(game,now+130000);
+    const stored=(await read())!;
+    expect(stored.campaign.next,stored.runner?.message).toBe(index+1);
+    if(failStop){
+      expect(stored.runner?.mission?.stop).toBe(true);
+      const edited=editStory(stored.campaign,"alpha",0,"recap","We made it.");
+      await campaignRepository(collection()).save(stored.campaign,edited);
+      failStop=false;
+      await tick()(game,now+165000);
+    }
+    expect(rooms.size).toBe(0);
+    expect(existsSync(join(home,"campaigns",order.attempt))).toBe(false);
+    expect((await read())!.campaign.next).toBe(index+1);
+  }
+  const finished=(await read())!;
+  expect(finished.runner).toMatchObject({ended:true,completionPending:true});
+  const summary=campaignSummary(finished.campaign);
+  expect(summary.chapters[0].recap).toBe("We made it.");
+  expect(summary.teams.map(team=>team.wins)).toEqual(game==="openra"?(captured?[0,5]:[5,0]):(captured?[2,3]:[3,2]));
+  expect(summary.totals).toHaveLength(2);
+  // Simulate a process exit between saving map five and marking the public
+  // event complete. No client is online. Repeated cron runs must be harmless.
+  const eventId=new mongo.ObjectId();
+  const id=String(eventId);
+  const pending=mongoose.connection.db!.collection<CampaignDocument>("event_campaigns");
+  await pending.insertOne({...finished,_id:id,campaign:{...finished.campaign,eventId:id}});
+  await PlatformEvent.collection.insertOne({_id:eventId,eventType:"campaign",status:"live",title:"Fixture"});
+  await sweepMissions();
+  const event=await PlatformEvent.findById(id).lean();
+  expect(event?.status).toBe("completed");
+  expect(event?.endsAt).toBeInstanceOf(Date);
+  const saved=await pending.findOne({_id:id});
+  expect(saved?.runner?.completionPending).toBeUndefined();
+  expect(saved?.campaign.next).toBe(5);
+  await sweepMissions();
+  expect((await PlatformEvent.findById(id).lean())?.endsAt).toEqual(event?.endsAt);
+});

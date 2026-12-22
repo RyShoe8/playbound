@@ -16,7 +16,10 @@
  *   - latest*.yml / admin*.yml + .blockmap
  *   - stable site alias
  */
-import { readFileSync, existsSync, readdirSync } from "fs";
+import { readFileSync, existsSync, readdirSync, mkdtempSync, rmSync } from "fs";
+import { tmpdir } from "node:os";
+import { execFileSync, spawnSync } from "node:child_process";
+import { macStagingFeed } from "../src/lib/macLauncherUpdate";
 import { createHash } from "crypto";
 import { basename, dirname, resolve } from "path";
 import { loadEnvConfig } from "@next/env";
@@ -174,8 +177,34 @@ async function main() {
 
   console.log(`Uploading ${platform} updater package from ${dir}…`);
 
-  const manifest = readFileSync(ymlPath);
+  let manifest = readFileSync(ymlPath);
   const installer = readFileSync(setupPath);
+  if (platform === "macos") {
+    const zipName = setupName.replace(/\.dmg$/, ".zip");
+    const zipPath = resolve(dir,zipName);
+    let update: Buffer | undefined;
+    if (process.platform === "darwin" && existsSync(zipPath)) {
+      const temp = mkdtempSync(resolve(tmpdir(), "pb-sign-check-"));
+      try {
+        execFileSync("ditto",["-x","-k",zipPath,temp]);
+        const appPath = resolve(temp,"PlayBound.app");
+        // Ad-hoc signatures on unsigned ARM previews do not qualify.
+        const details = execFileSync("plutil",["-extract","CFBundleShortVersionString","raw",resolve(appPath,"Contents/Info.plist")],{encoding:"utf8"}).trim();
+        if (setupName !== "PlayBound-macOS-"+details+".dmg") throw Error("Mac package version mismatch");
+        const team=process.env.APPLE_TEAM_ID;
+        if (team && !/^[A-Z0-9]{10}$/.test(team)) throw Error("Invalid Apple team identifier");
+        const requirement = "anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists" +
+          (team ? ' and certificate leaf[subject.OU] = "' + team + '"' : "");
+        const signature = spawnSync("codesign",["--verify","--deep","--strict","-R="+requirement,appPath]);
+        if (signature.status === 0) update = readFileSync(zipPath);
+      } finally {
+        rmSync(temp,{recursive:true,force:true});
+      }
+    }
+    if (!update && process.env.APPLE_TEAM_ID) throw Error("Expected a Developer ID signed Mac update");
+    manifest = Buffer.from(macStagingFeed(setupName,installer,update));
+    if (update) await uploadBlob("launcher/"+zipName,update,"application/zip");
+  }
   const objectPath = `launcher/${setupName}`;
   let setupUrl: string;
   if (platform === "windows") {

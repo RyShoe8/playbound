@@ -1,4 +1,5 @@
 "use client";
+import { inPreview } from "@/lib/preview";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 import { Check, MonitorSmartphone } from "lucide-react";
@@ -9,7 +10,7 @@ import type { CompatibilityFilterMode } from "@/lib/compatibility/compatibility"
 type Variant = "sidebar" | "topbar";
 
 const OPTIONS: { value: CompatibilityFilterMode; label: string; short: string }[] = [
-  { value: "compatible", label: "This Device", short: "This Device" },
+  { value: "compatible", label: inPreview("catalog") ? "This machine" : "This Device", short: inPreview("catalog") ? "This machine" : "This Device" },
   { value: "all", label: "All Games", short: "All Games" },
 ];
 

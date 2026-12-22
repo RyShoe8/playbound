@@ -131,6 +131,9 @@ html[data-warm-preview] :is(.shell-sidebar,.shell-topbar){display:none}
   .new-topbar form svg, .new-topbar>div { flex-shrink:0; }
   .new-topbar input { min-width:0; font-size:16px; }
   .new-topbar>div { gap:8px; }
+  /* Anchor to the whole header so the profile icon never pushes Inbox off screen. */
+  .new-topbar .pb-inbox { position:static; }
+  .new-topbar .pb-inbox-popover { top:100%; width:min(22rem,100%); max-height:calc(100dvh - 10rem); overflow-y:auto; }
   .new-mobile-menu { display:block; flex-shrink:0; }
   .new-mobile-menu summary { display:flex; align-items:center; justify-content:center; width:44px; height:44px; cursor:pointer; list-style:none; }
   .new-mobile-menu summary::-webkit-details-marker { display:none; }
@@ -303,6 +306,7 @@ html[data-warm-preview] .new-friends-promo > ul > li > p:last-child { font-size:
 .play-friend-list { display:grid; gap:.4rem; }
 
 .party-settings-toggle, .party-mobile-shortcuts, .party-mobile-game-summary { display:none; }
+html[data-warm-preview] .party-lobby .party-files-ready { color:#83e5ae; }
 .new-friends-active-party, .party-action-bar, .party-chat { scroll-margin-top:90px; }
 .party-lobby-header > div:empty { display:none; }
 @media (max-width:767px) {
@@ -321,6 +325,10 @@ html[data-warm-preview] .new-friends-promo > ul > li > p:last-child { font-size:
   .party-primary-actions { width:100%; gap:8px; align-items:flex-start; }
   .party-primary-actions > :is(button,div) { flex:1 1 140px; min-width:0; }
   .party-primary-actions button { width:100%; justify-content:center; }
+  .party-primary-actions > .party-endpoint { grid-column:1/-1; flex:1 0 100%; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 8px; }
+  .party-endpoint > span:first-child { align-self:end; }
+  .party-endpoint > span:nth-child(2) { align-self:start; }
+  .party-primary-actions > .party-endpoint button { grid-area:1/2/3/3; width:auto; white-space:nowrap; }
   .party-secondary-actions { width:100%; justify-content:flex-end; border-top:1px solid var(--border); padding-top:8px; }
   .party-members li { gap:8px; }
   .party-members li > div:first-child { min-width:0; }
@@ -421,4 +429,201 @@ html[data-warm-preview] .new-game-overview {
   .game-faq { grid-template-columns: minmax(0, 1fr); }
   .new-game-intro > div > div.flex { width: 100%; }
   .new-game-page .new-game-intro > div > div.flex > :is(a,button) { padding-inline: .75rem; font-size: .875rem; }
+}
+/* Web uses accent-text for links, while Electron uses it for button labels. */
+html[data-warm-preview][data-pb~="navigation"] :is(body,#app,.new-site-shell) {
+  --accent-text:#8bdaff;
+}
+html[data-warm-preview][data-pb~="navigation"] .new-mobile-menu-panel a[aria-current] {color:#061928}
+html[data-warm-preview][data-pb~="navigation"] .new-home-feature::after {
+  background:linear-gradient(90deg,#080e19f2,#0b121fc9 36%,#0b121f22 96%),linear-gradient(0deg,#080e19ab,transparent 85%);
+}
+html[data-warm-preview][data-pb~="navigation"] .new-feature-copy h2 {
+  text-wrap:balance;max-width:21ch;font-size:clamp(1.9rem,4vw,2.65rem);letter-spacing:-.015em;
+}
+html[data-warm-preview][data-pb~="party"] .new-button {gap:.5rem}
+@media(max-width:640px){
+  html[data-warm-preview][data-pb~="navigation"] .new-home-feature::after {background:linear-gradient(0deg,#080c15 2%,#080c15ed 41%,#080f19c7 61%,#080c1512 100%)}
+  html[data-warm-preview][data-pb~="navigation"] .new-feature-copy {padding:94px 18px 20px}
+  html[data-warm-preview][data-pb~="navigation"] .new-topbar input {font-size:16px}
+}
+
+/* Give video providers the whole frame. The controls have a separate row
+   so that touch targets stay usable even at a 320px viewport. */
+html:not([data-warm-preview]) .pb-reel > button {transform:translateY(-50%)}
+html[data-warm-preview] .new-game-hero > .pb-reel {
+  aspect-ratio: auto;
+  container: reel / inline-size;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 5px;
+  background: #0e151e;
+}
+html[data-warm-preview] .new-game-hero .pb-reel-frame {
+  position: relative;
+  inset: auto;
+  flex: 0 0 100%;
+  aspect-ratio: 16/9;
+  margin-bottom: 5px;
+  overflow: visible;
+  background: #06090e;
+}
+html[data-warm-preview] .new-game-hero .pb-reel-playback {
+  inset: calc(100% + 5px) 6px auto auto;
+  height: 44px;
+  gap: 4px;
+}
+html[data-warm-preview] .new-game-hero .pb-reel > button,
+html[data-warm-preview] .new-game-hero .pb-reel-playback button {
+  padding-inline: 10px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 10px;
+  background: #182433;
+  color: #eaf6ff;
+}
+html[data-warm-preview] .new-game-hero .pb-reel > button {
+  position: relative;
+  inset: auto;
+  margin-inline: 6px;
+}
+html[data-warm-preview] .new-game-hero .pb-reel-picker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  min-width: 56px;
+  height: 44px;
+  cursor: pointer;
+}
+html[data-warm-preview] .new-game-hero .pb-reel-picker span::after {content:"";display:inline-block;margin:0 1px 3px 6px;width:6px;height:6px;border:solid #a2c2d9;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+html[data-warm-preview] .new-game-hero .pb-reel-picker:focus-within {outline:2px solid #6ad5ff;border-radius:6px}
+html[data-warm-preview] .new-game-hero .pb-reel-picker select {position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
+html[data-warm-preview] .new-game-hero .pb-reel-dots {display:none}
+html[data-warm-preview] .new-game-hero .pb-reel:has(.pb-reel-playback):not(:has(.pb-reel-picker))::after {content:"";height:44px}
+@container reel (max-width:360px) {
+  .pb-reel-playback button span {display:none}
+}
+
+html[data-warm-preview] .pb-campaign p.pb-standing {margin-bottom:12px}
+html[data-warm-preview] [data-guest-room] .new-button {
+  min-height:44px;min-width:44px;gap:8px;border-radius:10px;
+}
+html[data-warm-preview] [data-guest-room] form .new-button {padding:10px}
+html[data-warm-preview] [data-guest-room] [role="log"] {overscroll-behavior:contain}
+@media (max-width:420px) {
+  html[data-warm-preview] [data-guest-room] .new-button {padding-inline:10px}
+  html[data-warm-preview] [data-guest-room] a.new-button {flex-basis:108px}
+}
+
+/* Use the same section controls for the roster, multiplayer and account. */
+html[data-pb] .pb-section-nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap;border:1px solid var(--border);border-radius:14px;background:var(--card);padding:6px}
+html[data-pb] .pb-section-nav button{cursor:pointer;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;gap:9px;font-size:14px;font-weight:650;color:var(--muted-foreground);line-height:1.3}
+html[data-pb] .pb-section-nav button svg{flex:none;color:#68cfff}
+html[data-pb] .pb-section-nav button:nth-child(2) svg{color:#64e2ba}
+html[data-pb] .pb-section-nav button:nth-child(3) svg{color:#c0a7ff}
+html[data-pb] .pb-section-nav button:nth-child(4) svg{color:#ffc567}
+html[data-pb] .pb-section-nav button[aria-pressed=true], html[data-pb] .pb-section-nav button:hover {background:#163751;box-shadow:inset 0 0 0 1px #2e668c;color:#fff}
+html[data-pb] .pb-section-nav button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+html[data-pb] .pb-profile-group[hidden],html[data-pb] .new-friends-layout[data-friends-view] [hidden],html[data-pb] .new-multiplayer-layout[data-play-view]>[hidden]{display:none!important}
+html[data-pb] .pb-profile-group>div.space-y-8{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));gap:16px;align-items:start}
+html[data-pb] .pb-profile-group>div.space-y-8>section{margin:0;min-width:0}
+html[data-pb] .pb-profile-group,html[data-pb] .pb-profile-group form{overflow-wrap:anywhere;min-width:0}
+html[data-pb] .new-friends-layout[data-friends-view]{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+html[data-pb] .new-friends-layout[data-friends-view]>*{margin:0}
+html[data-pb] .new-friends-layout[data-friends-view] .new-friends-list{order:1}
+html[data-pb] .new-friends-layout[data-friends-view] .new-friends-party{order:2}
+html[data-pb] .new-friends-layout[data-friends-view] .new-friends-active-party{order:2}
+html[data-pb] .pb-profile-identity h1{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:560px){
+ html[data-pb] .pb-profile-identity{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+ html[data-pb] .pb-profile-identity>div:has(h1){padding-top:20px;overflow-wrap:anywhere;grid-column:2}
+ html[data-pb] .pb-profile-identity>button,html[data-pb] .pb-profile-identity>form{grid-column:2;justify-self:end}
+ html[data-pb] .pb-profile-identity h1{font-size:clamp(20px,6vw,25px)}
+ html[data-pb] .pb-profile-identity p{font-size:12px}
+}
+html[data-pb] .new-friends-layout[data-friends-view] .new-friends-privacy>div{border-top:none;margin:0;padding:0}
+html[data-pb] .new-friends-layout[data-friends-view]>.space-y-3>div>button{min-height:44px;border-radius:12px}
+html[data-pb~="party"] .new-multiplayer-heading{border:0;background:none;padding:0}
+html[data-pb~="party"] .new-multiplayer-heading .max-w-2xl>.inline-flex,html[data-pb~="party"] .new-multiplayer-heading .max-w-2xl>p,html[data-pb~="party"] .new-multiplayer-servers>div:first-child>.inline-flex{display:none}
+html[data-pb~="party"] .new-multiplayer-heading h1{font-family:var(--font-sans,system-ui);line-height:1.2;margin:0}
+html[data-pb~="party"] .new-multiplayer-stats{margin-top:18px;padding-top:0;border:none;gap:8px}
+html[data-pb~="party"] .new-multiplayer-stats>div{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--card)}
+html[data-pb~="party"] .new-multiplayer-stats>div>div:last-child{font-size:19px;line-height:1.2;margin-top:0}
+html[data-pb] .new-multiplayer-layout[data-play-view]{display:block}
+html[data-pb] .new-multiplayer-layout[data-play-view]>*, html[data-pb~="party"] .new-multiplayer>*{margin-top:0;margin-bottom:18px}
+html[data-pb~="catalog"] .pb-offer-controls{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;background:var(--card);padding:14px}
+html[data-pb~="catalog"] .pb-offer-controls>*{margin:0;min-width:0;max-width:100%}
+html[data-pb~="catalog"] .pb-offer-controls .new-desktop-genres{display:none!important}
+html[data-pb~="catalog"] .pb-offer-controls .new-mobile-genre{display:flex!important;align-items:center;gap:10px;flex:1 1 188px}
+html[data-pb~="catalog"] .pb-offer-controls select{min-height:42px;min-width:0;flex:1}
+@media(max-width:780px) {
+ html[data-pb] .pb-section-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-pb] .pb-section-nav button{font-size:13px;gap:7px;padding:8px 6px;justify-content:flex-start}
+ html[data-pb] .pb-section-nav button:last-child:nth-child(odd){grid-column:1/-1;justify-content:center}
+ html[data-pb] .new-friends-layout[data-friends-view]>.space-y-3>div>button{flex:1 1 116px}
+ html[data-pb~="party"] .new-multiplayer-stats>div{padding:8px;gap:6px;align-items:flex-start;flex-direction:column}
+ html[data-pb~="party"] .new-multiplayer-stats>div span{font-size:12px}
+ html[data-pb~="catalog"] .pb-offer-controls .new-mobile-genre>span{min-width:58px}
+}
+
+/* Allow enough space for a whole label even when More shows the active page. */
+@container (width < 26rem) {
+  html[data-pb~="catalog"] nav[data-surface] > div:first-child {
+    grid-template-columns: repeat(auto-fit,minmax(min(6.5rem,100%),1fr));
+  }
+  html[data-pb~="catalog"] nav[data-surface] > div > a[data-tab],
+  html[data-pb~="catalog"] nav[data-surface] > div > details:first-of-type > summary {
+    width:100%;
+    min-height:44px;
+    padding-inline: 3px;
+    line-height: 1.22;
+    text-align: center;
+  }
+  html[data-pb~="catalog"] nav[data-surface] > div > details > summary svg:first-child {display:none}
+}
+
+/* Reserve the complete line before revealing it. Screen readers get one heading. */
+.pb-welcome {overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference) {
+  .pb-welcome>span {animation:pb-radio-print 185ms linear backwards}
+  @keyframes pb-radio-print {
+    0% {opacity:0}
+    2%,42% {opacity:1;color:#79f2ca;background:#61eac526;text-shadow:0 0 12px #53e7bfaa}
+    to {opacity:1}
+  }
+}
+
+/* Match the desktop game's gallery, actions and section navigation. */
+html[data-warm-preview] .new-game-page > .new-game-hero {
+  margin:var(--inset) var(--inset) 1rem;
+  border:1px solid var(--border);border-radius:1.25rem;
+  background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--primary) 15%,transparent),transparent 68%),var(--card);
+}
+html[data-warm-preview] .new-game-page .new-game-hero>:first-child {min-width:0;align-self:center}
+html[data-warm-preview] .new-game-page .new-game-intro>div>div.pointer-events-auto.flex {
+  width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));align-items:stretch;gap:.55rem
+}
+html[data-warm-preview] .new-game-page .new-game-intro>div>div.pointer-events-auto.flex>:is(a,button) {
+  min-width:0;white-space:normal;line-height:1.25;padding:.6rem .75rem;border-radius:.75rem;text-align:center;min-height:2.75rem;height:auto
+}
+.new-game-page .new-game-intro .basis-full {grid-column:1/-1}
+.new-game-page .new-game-hero * {scrollbar-color:#446482 #0f1e2b;scrollbar-width:thin}
+@container (max-width:56rem) {
+  html[data-warm-preview] .new-game-page>.new-game-hero {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px) {
+  html[data-warm-preview] .new-game-page>.new-game-hero {margin:.5rem .625rem .75rem;border-radius:1rem}
+  html[data-warm-preview] .new-game-page .new-game-intro {padding:1rem}
+}
+
+@media (max-width:640px) {
+ .pb-add-devices .pb-kit-panel:last-child {order:-1}
+ .pb-add-devices .pb-kit-panel a {display:flex;width:100%;justify-content:center}
 }

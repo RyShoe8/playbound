@@ -8,7 +8,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ feed: s
     if (!/^(admin(?:-mac|-linux)?\.yml|PlayBound-(?:macOS-|Linux-|Setup-)[\w.-]+)$/.test(feed)) return new Response(null, { status: 404 });
     return NextResponse.redirect(`https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/${feed}`, 307);
   }
-  const row = await publicRelease(publicFeeds[feed as keyof typeof publicFeeds]);
+  const row = await publicRelease(publicFeeds[feed as keyof typeof publicFeeds], undefined, true);
   if (!row) return unavailable();
   const url = "https://playbound.club/api/launcher/download/" + row.filename;
   const yaml = `version: ${row.version}

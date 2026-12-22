@@ -91,6 +91,8 @@ function createDeepLinks(protocol) {
       // pathname and searchParams; custom schemes are treated as opaque.
       const u = new URL(raw.replace(schemePrefix, "https://"));
       const action = u.hostname.toLowerCase();
+      if (action==="campaign" && /^\/[a-f0-9]{24}$/.test(u.pathname) && !u.search && !u.hash)
+        return {action,eventId:u.pathname.slice(1)};
       if (action === "hosting" && /^https:\/\/hosting\/?$/.test(raw.replace(schemePrefix,"https://"))) return { action };
       if (action === "import-library" && u.pathname === "/" && !u.search) return { action };
       if (action === "friend-size") return { action };
@@ -135,6 +137,11 @@ function createDeepLinks(protocol) {
          */
         const gameMod = u.searchParams.get("gameMod");
         if (gameMod) parsed.gameMod = String(gameMod).trim().toLowerCase();
+      }
+      if (action === "join" && u.searchParams.has("edition")) {
+        const edition = u.searchParams.get("edition");
+        if (!edition || !isCleanSlug(edition)) return null;
+        parsed.editionSlug = edition;
       }
       if (EDITION_ACTIONS.has(action)) {
         const edition = u.searchParams.get("edition");

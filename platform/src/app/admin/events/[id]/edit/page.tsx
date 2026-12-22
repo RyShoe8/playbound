@@ -49,7 +49,7 @@ export default async function EditEventPage({ params }: Props) {
           initialValues={{
             title: doc.title,
             description: doc.description || "",
-            eventType: doc.eventType || "game_night",
+            eventType: doc.eventType === "game_night" ? "party" : doc.eventType || "party",
             gameSlug: doc.gameSlug || "",
             editionSlug: doc.editionSlug || "",
             hostingMode: doc.hostingMode || (doc.generatedBy ? "" : "event"),

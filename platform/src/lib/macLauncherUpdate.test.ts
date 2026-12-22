@@ -1,0 +1,20 @@
+import {expect,it} from "vitest";
+import {createHash} from "node:crypto";
+import {installerIdentity} from "./launcherPublicFiles";
+import {macStagingFeed,macUpdateFromStaging} from "./macLauncherUpdate";
+const dmg="PlayBound-macOS-1.2.3.dmg";
+const zip="PlayBound-macOS-1.2.3.zip";
+it("keeps DMG and ZIP checksums and mirror records distinct",()=>{
+  const bytes=Buffer.from("mock zip");
+  const manifest=macStagingFeed(dmg,Buffer.from("disk"),bytes);
+  expect(manifest).toContain("path: "+dmg);
+  expect(macUpdateFromStaging(manifest,"1.2.3")).toEqual({filename:zip,sizeBytes:8,sha512:createHash("sha512").update(bytes).digest("base64")});
+  expect(installerIdentity(zip)?.artifactId).toBe("playbound-launcher-macupdate-1.2.3");
+  expect(installerIdentity(dmg)?.artifactId).toBe("playbound-launcher-macos-1.2.3");
+  expect(installerIdentity("../"+zip)).toBeNull();
+  expect(installerIdentity(zip+".exe")).toBeNull();
+  expect(macUpdateFromStaging(macStagingFeed(dmg,bytes),"1.2.3")).toBeNull();
+  expect(()=>macUpdateFromStaging(manifest,"1.2.4")).toThrow();
+  expect(()=>macUpdateFromStaging(manifest.replace(zip,"../"+zip),"1.2.3")).toThrow();
+  expect(()=>macUpdateFromStaging(manifest.replace("size: 8","size: 0"),"1.2.3")).toThrow();
+});

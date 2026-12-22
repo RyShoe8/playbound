@@ -9,6 +9,7 @@ vi.mock("./connect", async importOriginal => {
 });
 vi.mock("@/lib/playTogether/partyTelemetry", () => ({ trackPartyEvent: vi.fn() }));
 
+import Party from "@/lib/models/Party";
 import { loadPartyAsLeader } from "./guards";
 import { attachConfigSync } from "./serialize";
 import { setPartyPublicServer } from "./settings";
@@ -28,10 +29,17 @@ beforeEach(() => vi.clearAllMocks());
 it("switches the party's requirements with the public server and refreshes readiness", async () => {
   const doc = party();
   vi.mocked(loadPartyAsLeader).mockResolvedValue({ doc });
+  const write=vi.spyOn(Party,"findOneAndUpdate").mockResolvedValue(doc);
+  const changed={...doc,editionSlug:"official",modSlugs:["arma-cwr-mfcti"],members:[{ready:false}]};
+  const read=vi.spyOn(Party,"findById").mockResolvedValue(changed);
   const result = await setPartyPublicServer("party-id", "leader", { host: "192.0.2.20", port: 1985, mod: "mfcti-1.16" });
+  expect(write).toHaveBeenCalledWith(expect.objectContaining({"publicServer.host":"192.0.2.10"}),
+    {$set:expect.objectContaining({"members.$[].ready":false,status:"forming",editionSlug:"official",modSlugs:["arma-cwr-mfcti"]})},
+    {returnDocument:"before"});
+  write.mockRestore();
+  read.mockRestore();
   expect(result).toMatchObject({ status: 200, party: { editionSlug: "official", modSlugs: ["arma-cwr-mfcti"] } });
-  expect(doc.members[0].ready).toBe(false);
-  expect(doc.save).toHaveBeenCalledOnce();
+  expect(doc.save).not.toHaveBeenCalled();
   expect(attachConfigSync).toHaveBeenCalledWith(expect.anything(), "leader", { doc: expect.anything(), fresh: true });
 });
 

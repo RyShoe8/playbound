@@ -15,7 +15,7 @@ export const metadata = multiPassPublic ? {
 } : { robots: { index: false } };
 
 export default function MultiPass() {
-  if (!multiPassPublic) notFound();
+  if (!multiPassPublic && process.env.PLAYBOUND_LOCAL_PREVIEW !== "1") notFound();
   return <Suspense fallback={<p>Loading Multi Pass…</p>}><MultiPassContent /></Suspense>;
 }
 
@@ -74,17 +74,29 @@ async function MultiPassContent() {
           </div>
         ))}
       </div>
-      <PassAccount
+      {!multiPassPublic ? (
+        <section className="space-y-4" aria-label="Sample memberships">
+          <h2 className="text-xl font-bold">Choose how many more friends to bring</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {plans.map(plan=><article key={plan.seats} className="space-y-2 rounded-2xl border border-border bg-card p-5">
+              <h3 className="text-xl font-bold text-primary">+{plan.seats} party slots</h3>
+              <p className="text-sm">Up to {limits.maxFreePartySize + plan.seats} players including the host</p>
+              <p className="font-semibold">${plan.cents / 100} per month</p>
+            </article>)}
+          </div>
+          <p className="text-sm text-muted-foreground">Local preview only. Subscriptions are unavailable here.</p>
+        </section>
+      ) : <PassAccount
         base={limits.maxFreePartySize}
         plans={plans.map((plan, i) => ({
           ...plan,
           available: settings.plans[i].available,
         }))}
-      />
+      />}
       <section className="space-y-2 border-t border-border py-6 text-sm text-muted-foreground">
         <h2 className="font-bold text-foreground">How your pass works</h2>
         <p>
-          Use your pass in one party at a time. The largest available seat bonus
+          Use your pass in one party at a time. The largest available slot bonus
           applies. Game limits and hosting capacity still apply. Dedicated
           hosting is sold separately.
         </p>

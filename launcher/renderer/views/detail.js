@@ -1,3 +1,4 @@
+import { enabled } from "../preview.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { downloadSize } from "../downloadSize.mjs";
 import { bindPackSwitch } from "../packSwitch.js";
@@ -424,7 +425,7 @@ export function buildCompletionTimesHtml(times) {
     <div class="detail-sidebar-title"><span>How long to beat</span></div>
     ${times.scope ? `<p class="detail-commerce-note">${escapeHtml(times.scope)}</p>` : ""}
     ${times.rows.map(row => `<div class="detail-sidebar-row" title="${escapeHtml(row.sample || String(row.reports) + " player reports")}">
-      <span class="detail-sidebar-label">${escapeHtml(row.label)}${row.sample ? `<br><small>${escapeHtml(row.sample)}</small>` : ""}</span>
+      <span class="detail-sidebar-label">${escapeHtml(row.label)}${row.sample || (enabled("catalog") && row.reports>0) ? `<br><small>${escapeHtml(row.sample || row.reports+" player reports")}</small>` : ""}</span>
       <strong class="detail-sidebar-val">${escapeHtml(row.duration)}</strong>
     </div>`).join("")}
     <p class="detail-commerce-note">Player estimates from HowLongToBeat</p>
@@ -1050,8 +1051,8 @@ async function renderGameDetailView(slug, opts = {}) {
 
     <nav class="detail-tabs" id="detail-tabs">
       <button type="button" class="detail-tab ${state.detailActiveTab === "overview" ? "active" : ""}" data-tab="overview">Overview</button>
-      ${editions.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "editions" ? "active" : ""}" data-tab="editions">Editions</button>` : ""}
-      ${detail.mods && detail.mods.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "mods" ? "active" : ""}" data-tab="mods">${modsLabel(detail.slug)}</button>` : ""}
+      ${editions.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "editions" ? "active" : ""}" data-tab="editions">Editions <span class="pb-tab-count">${editions.length}</span></button>` : ""}
+      ${detail.mods && detail.mods.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "mods" ? "active" : ""}" data-tab="mods">${modsLabel(detail.slug)} <span class="pb-tab-count">${detail.mods.length}</span></button>` : ""}
       <button type="button" class="detail-tab ${state.detailActiveTab === "media" ? "active" : ""}" data-tab="media">Media</button>
       ${hasControlBindings(detail) ? `<button type="button" class="detail-tab ${state.detailActiveTab === "controls" ? "active" : ""}" data-tab="controls">Controls</button>` : ""}
       <button type="button" class="detail-tab ${state.detailActiveTab === "install" ? "active" : ""}" data-tab="install">Install</button>
@@ -1972,7 +1973,7 @@ async function renderGameDetailView(slug, opts = {}) {
     const activeInstall = state.installQueue?.active?.slug === slug ? state.installQueue.active : null;
     const queuedInstall = state.installQueue?.queued?.find((q) => q.slug === slug);
     const inQueue = activeInstall || queuedInstall;
-    let installBtnLabel = choosable ? "Choose an edition" : "Install Game";
+    let installBtnLabel = choosable ? (enabled("catalog") ? "Install options" : "Choose an edition") : "Install Game";
     let installBtnClass = "btn-primary";
     if (activeInstall) {
       const verb =
@@ -2059,9 +2060,9 @@ async function renderGameDetailView(slug, opts = {}) {
     try {
       const res = await window.playbound.remotePlayListDevices();
       if (!res?.ok) throw new Error(res?.error || "Could not load your devices.");
-      const devices = res.devices || [];
+      const devices = (res.devices || []).filter(pc=>pc.capabilities?.remotePlayHost!==false && Date.now()-Date.parse(pc.lastSeenAt)<150000);
       if (devices.length === 0) {
-        setStatus("No other PlayBound devices found on your account. Open PlayBound on another PC signed into this account first.", true);
+        setStatus("No streaming computers online. Sign into PlayBound on your other computer and turn on streaming in Devices.", true);
         return;
       }
       const startOn = async (device) => {
@@ -2077,8 +2078,10 @@ async function renderGameDetailView(slug, opts = {}) {
         }
         setStatus(`Streaming ${detail.title || slug} from ${device.name}.`);
       };
-      if (devices.length === 1) {
-        await startOn(devices[0]);
+      const preferred=localStorage.getItem("pb.streamFrom."+(state.accountState.userId || state.accountState.username || "guest"));
+      const target=devices.find(pc=>pc.deviceId===preferred);
+      if (target || (devices.length === 1 && !preferred)) {
+        await startOn(target || devices[0]);
         return;
       }
       showRemoteDevicePickerModal(devices, startOn);

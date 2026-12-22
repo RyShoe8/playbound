@@ -1,4 +1,5 @@
 "use client";
+import { inPreview } from "@/lib/preview";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { NewSiteShell } from "@/components/new/NewSiteShell";
@@ -30,5 +31,5 @@ export function SiteChrome() {
     }
     if (!window.location.hash) window.scrollTo(0, 0);
   }, [pathname]);
-  return <><NewSiteShell /><details ref={mobilePanel} className="design-preview-mobile"><summary>Discover, compatibility & community</summary><div className="space-y-4 p-3"><DiscoveryModeToggle variant="sidebar" /><GameCompatibilityToggle variant="sidebar" /><button onClick={() => openDiscordInvite(SITE_DISCORD_INVITE)} className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground">Join Discord</button></div></details></>;
+  return <><NewSiteShell /><details ref={mobilePanel} className="design-preview-mobile"><summary>{inPreview("navigation") ? "Game filters & community" : "Discover, compatibility & community"}</summary><div className="space-y-4 p-3"><DiscoveryModeToggle variant="sidebar" /><GameCompatibilityToggle variant="sidebar" /><button onClick={() => openDiscordInvite(SITE_DISCORD_INVITE)} className="rounded-lg bg-primary px-4 py-2 font-bold text-primary-foreground">Join Discord</button></div></details></>;
 }

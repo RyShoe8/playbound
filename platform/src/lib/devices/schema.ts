@@ -9,6 +9,7 @@ function isPrivateLanIp(value: string) {
 
 /** POST /api/devices — a launcher registering/updating itself. */
 export const registerDeviceSchema = z.object({
+  platform: z.enum(["windows","macos","linux"]).optional(),
   deviceId: z.string().trim().min(10).max(80),
   name: z.string().trim().min(1).max(120),
   lanAddresses: z.array(z.string().refine(isPrivateLanIp, "A LAN address must be a private IPv4 address")).max(8).optional(),

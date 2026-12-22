@@ -3,28 +3,29 @@
 import { useLauncherOs } from "@/hooks/useLauncherOs";
 
 import { useEffect, useState } from "react";
+import { useDevice } from "@/hooks/useDevice";
+import { useSession } from "next-auth/react";
+import { clientDeviceType } from "@/lib/compatibility/clientDevice";
+import { shouldOfferLauncher } from "@/lib/mobilePlay";
+import { launcherInstallUrl, launcherJoinUrl, launcherPlayUrl } from "@/lib/launcher";
+import { SendToPC } from "./SendToPC";
+import { inPreview } from "@/lib/preview";
 import Link from "next/link";
 import {
   Download,
-  ExternalLink,
+  ArrowLeft,
+  Copy,
   Gamepad2,
-  Loader2,
   MonitorPlay,
   RotateCw,
   Server,
-  ShieldCheck,
   Sparkles,
-  Wifi,
 } from "lucide-react";
 import {
   launcherDownloadUrlForOs,
   launcherOsLabel,
 } from "@/lib/launcherDownload";
-import {
-  detectLauncherOs,
-  openPlayboundDeepLink,
-  firePlayboundDeepLink,
-} from "@/lib/openPlayboundDeepLink";
+import { firePlayboundDeepLink } from "@/lib/openPlayboundDeepLink";
 import { Badge } from "@/components/ui/bits";
 
 interface Props {
@@ -35,6 +36,7 @@ interface Props {
   port?: number | null;
   serverName?: string | null;
   editionSlug?: string | null;
+  editionName?: string | null;
   eventId?: string | null;
   action?: "join" | "install" | "play";
 }
@@ -47,27 +49,29 @@ export function LaunchGatewayClient({
   port,
   serverName,
   editionSlug,
+  editionName,
   eventId,
   action = "join",
 }: Props) {
-  const [status, setStatus] = useState<"launching" | "launched" | "downloading" | "idle">("launching");
+  const desktop = useDevice().isDesktop;
+  const [notice, setNotice] = useState("");
+  const address = host && port ? (host.includes(":") ? "["+host+"]" : host)+":"+port : null;
+  async function copyAddress() {
+    if (!address) return;
+    try {
+      await navigator.clipboard.writeText(address);
+      setNotice("Address copied");
+    } catch {
+      setNotice("Select the address to copy it.");
+    }
+  }
+  const { status } = useSession();
   const os = useLauncherOs();
-
-  // Construct target deep link
-  const deepLink = (() => {
-    if (host && port) {
-      const q = new URLSearchParams({ host, port: String(port) });
-      if (serverName) q.set("name", serverName.slice(0, 80));
-      if (editionSlug) q.set("edition", editionSlug);
-      return `playbound://join/${gameSlug}?${q.toString()}`;
-    }
-    if (action === "install") {
-      return editionSlug
-        ? `playbound://install/${gameSlug}?edition=${encodeURIComponent(editionSlug)}`
-        : `playbound://install/${gameSlug}`;
-    }
-    return `playbound://play/${gameSlug}`;
-  })();
+  const canSend = status === "authenticated" && inPreview("navigation");
+  const deepLink = host && port
+    ? launcherJoinUrl(gameSlug, host, port, serverName ?? undefined, null, editionSlug)
+    : action === "install" ? launcherInstallUrl(gameSlug, editionSlug)
+    : action === "play" ? launcherPlayUrl(gameSlug, editionSlug) : null;
 
   const webGameUrl = editionSlug
     ? `/games/${gameSlug}/editions/${editionSlug}`
@@ -75,34 +79,13 @@ export function LaunchGatewayClient({
   const webEventUrl = eventId ? `/events/${eventId}` : webGameUrl;
 
   useEffect(() => {
-    const downloadUrl = launcherDownloadUrlForOs(detectLauncherOs());
-
-    // Automatically trigger deep link handoff on mount
-    openPlayboundDeepLink(deepLink, {
-      downloadUrl,
-      autoDownload: false, // Don't aggressively auto-download on initial click, give user clear download UI if not installed
-      onResult: (result) => {
-        if (result === "download" || result === "miss") {
-          setStatus("downloading");
-        } else {
-          setStatus("launched");
-        }
-      },
-    });
-
-    // Fallback timer to show manual controls if no OS event blurred tab
-    const timer = setTimeout(() => {
-      setStatus((prev) => (prev === "launching" ? "launched" : prev));
-    }, 2500);
-
+    const local = shouldOfferLauncher(clientDeviceType(navigator.userAgent, navigator.maxTouchPoints));
+    if (!local || !deepLink) return;
+    // Only the surviving effect dispatches. No elapsed time or lost focus
+    // can confirm that an application actually started.
+    const timer = setTimeout(() => firePlayboundDeepLink(deepLink), 0);
     return () => clearTimeout(timer);
   }, [deepLink]);
-
-  const handleManualLaunch = () => {
-    setStatus("launching");
-    firePlayboundDeepLink(deepLink);
-    setTimeout(() => setStatus("launched"), 2000);
-  };
 
   const downloadUrl = launcherDownloadUrlForOs(os);
   const osLabel = launcherOsLabel(os);
@@ -133,94 +116,55 @@ export function LaunchGatewayClient({
 
           <div className="space-y-1">
             <Badge tone="brand">
-              <Sparkles className="size-3" /> 1-Click Game Launch
+              <Sparkles className="size-3" /> PlayBound Launcher
             </Badge>
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
               {gameTitle}
             </h1>
-            {host && port && (
-              <div className="flex items-center justify-center gap-2 text-xs font-mono font-semibold text-muted-foreground">
-                <Server className="size-3 text-emerald-400" />
-                <span>Dedicated Server: <span className="text-foreground">{host}:{port}</span></span>
+            {editionName && <p className="break-words font-semibold text-primary">{editionName}</p>}
+            {address && (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
+                <Server className="size-4 shrink-0 text-emerald-400" aria-label="Server"/>
+                <code className="min-w-0 select-all break-all">{address}</code>
+                <button type="button" onClick={copyAddress} className="new-button inline-flex min-h-11 items-center gap-2 border border-border px-3 font-bold">
+                  <Copy className="size-4" aria-hidden/>Copy address
+                </button>
+                {notice && <span role="status" className="w-full text-xs text-primary">{notice}</span>}
               </div>
             )}
           </div>
         </div>
 
-        {/* Dynamic Status Display */}
-        <div className="rounded-2xl border border-border/60 bg-background/50 p-6 text-center space-y-3">
-          {status === "launching" ? (
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="size-8 animate-spin text-primary" />
-              <p className="font-bold text-foreground">Handoff to PlayBound Launcher in progress…</p>
-              <p className="text-xs text-muted-foreground">
-                Confirm any browser prompt asking to open the PlayBound app.
-              </p>
-            </div>
-          ) : status === "downloading" ? (
-            <div className="flex flex-col items-center gap-3">
-              <Download className="size-8 text-primary animate-bounce" />
-              <p className="font-bold text-foreground">PlayBound Launcher Required</p>
-              <p className="text-xs text-muted-foreground max-w-md">
-                To connect in 1 click and automatically install missing files, install the free desktop launcher.
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center gap-3">
-              <ShieldCheck className="size-8 text-emerald-400" />
-              <p className="font-bold text-foreground">Launch Signal Dispatched!</p>
-              <p className="text-xs text-muted-foreground">
-                The PlayBound Launcher will automatically verify game files and connect you to the server.
-              </p>
-            </div>
-          )}
+        <div role="status" className="space-y-2 rounded-2xl border border-border/60 bg-background/50 p-5">
+          <>
+            <MonitorPlay className="mx-auto size-7 text-primary"/>
+            <p className="font-bold">{!deepLink ? "Server address unavailable" : desktop ? "Check your launcher" : "Continue on a computer"}</p>
+            <p className="text-sm text-muted-foreground">
+              {!deepLink ? "Choose an available server before joining." : desktop
+                ? "Allow your browser to open PlayBound. Check the app for progress or any store prompts."
+                : address ? canSend ? "Copy the address for multiplayer. Send to PC opens the game page so you can join from there." : "Copy this address to join from the game on a computer."
+                : canSend ? "Send this page to your PC to review it before installing or playing." : "Open this page on a computer to install or play."}
+            </p>
+          </>
         </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={handleManualLaunch}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 hover:brightness-110 sm:w-auto"
-          >
-            <RotateCw className="size-4" />
-            Launch Game & Join Again
-          </button>
-
-          <a
-            href={downloadUrl}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-secondary px-6 text-sm font-bold hover:bg-secondary/80 sm:w-auto"
-          >
-            <Download className="size-4 text-primary" />
-            Get {osLabel} Launcher
-          </a>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {desktop && deepLink && <button type="button" onClick={()=>firePlayboundDeepLink(deepLink)}
+            className="new-button primary inline-flex min-h-12 items-center justify-center gap-2">
+            <RotateCw className="size-4"/> Try opening again
+          </button>}
+          {canSend && <SendToPC key={webGameUrl} title={editionName ? gameTitle+" · "+editionName : gameTitle} target={{gameSlug,editionSlug:editionSlug || undefined}}/>}
+          {desktop && process.env.NEXT_PUBLIC_PLAYBOUND_PREVIEW !== "1" &&
+            <a href={downloadUrl} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-border px-5 text-sm font-bold">
+              <Download className="size-4"/> Get the {osLabel} launcher
+            </a>}
         </div>
-
-        {/* How It Works Checklist */}
-        <div className="border-t border-border/60 pt-6 text-left">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 text-center sm:text-left">
-            What happens next?
-          </h2>
-          <ul className="space-y-2 text-xs text-muted-foreground">
-            <li className="flex items-start gap-2">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-bold text-primary">1</span>
-              <span><strong>Auto-Install / Sync:</strong> If you don&apos;t have the game installed, the launcher extracts the official verified package.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-bold text-primary">2</span>
-              <span><strong>Instant Connection:</strong> Passes server IP and port directly into the game engine so you skip manual server typing.</span>
-            </li>
-          </ul>
-        </div>
-
-        {/* Back Link */}
         <div className="pt-2">
           <Link
             href={webEventUrl}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
           >
-            <ExternalLink className="size-3.5" />
-            Return to Event & Community Details
+            <ArrowLeft className="size-3.5" />
+            {eventId ? "Return to event" : editionSlug ? "View edition details" : "View game details"}
           </Link>
         </div>
       </div>

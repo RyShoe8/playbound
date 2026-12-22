@@ -11,7 +11,6 @@ import CommunityHostingConfig from "../models/CommunityHostingConfig";
 import PlatformEvent from "../models/PlatformEvent";
 import CapacityReservation from "../models/CapacityReservation";
 import { catalogSnapshot } from "../gameHost/catalogSnapshot";
-import { scheduleNights, DEFAULT_NIGHTLY } from "../events/nightlySchedule";
 import { eventProblem, syncEventBooking } from "../events/hosting";
 import { GET, PUT } from "@/app/api/admin/hosting/catalog/route";
 import { getTier, saveTier } from "./tier";
@@ -231,29 +230,8 @@ it("audits without writes, rejects a stale activation and preserves existing ser
       .minimum,
   ).toBe("basic");
 });
-it("previews seven nights without writing and validates hosted choices independently of Arena", async () => {
-  const config = {
-    ...DEFAULT_NIGHTLY,
-    enabled: true,
-    games: [
-      {
-        slug: "openra",
-        weight: 1,
-        enabled: true,
-        minimumDaysBetweenEvents: 0,
-        hostingMode: "hosted" as const,
-      },
-    ],
-  };
+it("validates hosted choices and reserves each scheduled party only once", async () => {
   const now = new Date("2030-01-01T12:00Z");
-  const preview = await scheduleNights(config, now, true);
-  expect(preview.days).toHaveLength(7);
-  const long = await scheduleNights(
-    { ...config, durationHours: 24, warmupHours: 4, graceHours: 2 },
-    now,
-    true,
-  );
-  expect(long.days[1]).toContain("Another event has reserved");
   expect(
     await eventProblem({
       gameSlug: "openra",
@@ -262,7 +240,6 @@ it("previews seven nights without writing and validates hosted choices independe
       maxParticipants: 100,
     }),
   ).toContain("players");
-  expect(preview.days[0]).toContain("openra");
   expect(await PlatformEvent.countDocuments()).toBe(0);
   expect(await CapacityReservation.countDocuments()).toBe(0);
   expect(
@@ -280,8 +257,16 @@ it("previews seven nights without writing and validates hosted choices independe
       hostingMode: "hosted",
     }),
   ).toBeNull();
-  await scheduleNights(config, now);
-  await scheduleNights(config, now);
+  for (let day=0;day<7;day++) {
+    const startsAt = new Date(now.getTime()+day*86400000);
+    const event = await PlatformEvent.create({
+      title:"Hosted party",eventType:"party",gameSlug:"openra",hostingMode:"hosted",
+      startsAt,endsAt:new Date(startsAt.getTime()+7200000),status:"published",
+    });
+    const booking={_id:event._id,startsAt,endsAt:event.endsAt,gameSlug:"openra",hostingMode:"hosted",status:"published"};
+    await syncEventBooking(booking);
+    await syncEventBooking(booking);
+  }
   expect(await PlatformEvent.countDocuments({ hostingMode: "hosted" })).toBe(7);
   expect(await CapacityReservation.countDocuments({ state: "planned" })).toBe(
     7,

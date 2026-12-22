@@ -71,7 +71,10 @@ export function CheckCompatibilityCta({
     openPlayboundDeepLink(launcherSyncUrl(), {
       onResult: (result) => {
         setBusy(false);
-        if (result === "launched") {
+        if (result === "unconfirmed") {
+          setHint("Check the launcher to continue syncing your hardware.");
+          onLauncherOpened?.();
+        } else if (result === "launched") {
           setHint("Opened PlayBound — syncing your hardware…");
           onLauncherOpened?.();
         } else {

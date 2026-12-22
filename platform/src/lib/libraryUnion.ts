@@ -95,7 +95,8 @@ export function gameCompatibleWithLibraryPlatform(
 export function buildLibraryUnionEntries(
   rows: LibraryRowInput[],
   gamesBySlug: Map<string, LibraryUnionGame>,
-  viewerPlatform: LibraryPlatform
+  viewerPlatform: LibraryPlatform,
+  scope: "playable" | "account" = "playable"
 ): { entries: LibraryUnionEntry[]; hiddenElsewhereCount: number } {
   const visible = new Set(visiblePlatformsFor(viewerPlatform));
   const bySlug = new Map<
@@ -166,7 +167,7 @@ export function buildLibraryUnionEntries(
       viewerPlatform === "web" ||
       (game ? gameCompatibleWithLibraryPlatform(game, viewerPlatform) : false);
 
-    if (compatible) {
+    if (scope === "account" || compatible) {
       entries.push({
         gameSlug: slug,
         installed: false,

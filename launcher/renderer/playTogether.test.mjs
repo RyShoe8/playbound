@@ -8,6 +8,8 @@ test("Play opens server management immediately after the party action", async t 
   const host = {
     addEventListener: (name, callback) => { events[name] = callback; },
     contains: () => true,
+    closest: () => null,
+    querySelector: () => null,
   };
   globalThis.document = { addEventListener() {} };
   globalThis.window = { playbound: {

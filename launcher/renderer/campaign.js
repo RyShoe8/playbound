@@ -1,0 +1,296 @@
+// The server selects the game template, calculates standings and writes the recap.
+// This view can edit narration only. A saved game result is never posted from here.
+export function showCampaign(host, data, changed, openGame, refresh) {
+  let story = data.campaign;
+  const item = (parent, tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    parent.append(node);
+    return node;
+  };
+  const when = chapter => new Date(chapter.startsAt).toLocaleString(undefined,{
+    dateStyle:"medium",timeStyle:"short"
+  });
+  host.setAttribute("aria-label","Campaign progress");
+  function render(focusChapter) {
+    host.replaceChildren();
+    host.dataset.campaign = story.template.theme;
+    const art = [data.campaignArt,data.event.coverImage,data.game?.coverImage]
+      .find(url => typeof url === "string" && /^https:\/\//i.test(url));
+    const banner = item(host,"header",null,"pb-briefing");
+    const mission=story.mission;
+    if (mission) {
+      banner.dataset.mural=mission.art;
+      banner.dataset.scene=String(mission.chapter);
+    } else if (art) {
+      const image = item(banner,"img",null,"pb-intel");
+      image.alt = "";
+      image.src = art;
+    }
+    const heading = item(banner,"div");
+    const link=item(heading,openGame ? "button":"span",data.game?.title || data.event.gameSlug,"pb-campaign-game");
+    if(openGame){ link.type="button"; link.onclick=openGame; }
+    item(heading,"span"," / "+story.template.section);
+    const title=item(heading,"h1",mission?.title||story.name);
+    if(mission){
+      const prefix=document.createElement("small");
+      prefix.textContent=story.name+" · "+String(mission.chapter).padStart(2,"0")+" / 05";
+      title.prepend(prefix);
+    }else item(heading,"p",data.event.description);
+    const panel = item(host,"div",null,"pb-dispatch");
+    const next = story.chapters[story.next];
+    const progress=item(panel,"div",null,"pb-map-status");
+    item(progress,"strong",next ? story.template.next : "Campaign complete");
+    item(progress,"span",story.next+" of "+story.chapters.length+" maps complete");
+    const track=item(panel,"div",null,"pb-map-track");
+    track.setAttribute("aria-hidden","true");
+    story.chapters.forEach((chapter,i)=>item(track,"span",null,chapter.complete?"won":i===story.next?"current":"pending"));
+    if (next) {
+      item(panel,"h2",next.name);
+      item(panel,"time",when(next)).dateTime=next.startsAt;
+      if(mission){
+        const orders=item(panel,"section",null,"pb-orders");
+        orders.setAttribute("aria-label","Mission briefing");
+        const wire=item(orders,"div",null,"pb-wire");
+        const address=item(wire,"p",mission.sender+" → ","pb-call");
+        item(address,"strong",mission.recipient);
+        if(mission.lead)item(wire,"p",mission.lead);
+        item(wire,"p",mission.story);
+        if(mission.note)item(wire,"p","Host’s note · "+mission.note,"pb-note");
+        const targets=item(orders,"div",null,"pb-objectives");
+        for(const order of mission.orders){
+          const card=item(targets,"div",null,"pb-objective");
+          item(card,"p",order.team+" · "+order.role,"pb-call");
+          item(card,"h3",order.goal);
+          const guide=item(card,"details");
+          item(guide,"summary","How to play this map");
+          const steps=item(guide,"ol");
+          for(const step of order.steps)item(steps,"li",step);
+          const tip=item(guide,"p",null,"pb-note");
+          item(tip,"strong",mission.voice?mission.voice+" on the radio":"Field tip");
+          tip.append(" "+order.tip);
+        }
+        item(targets,"p",mission.rule,"pb-rule");
+      }else{
+        if(next.assignment)item(panel,"strong",next.assignment);
+        if(next.briefing)item(panel,"p",next.briefing);
+      }
+      if(!data.sampleCampaign&&window.playbound.campaigns)
+        watchMission(item(panel,"div",null,"pb-mission-actions"),data.event.id,story.next,refresh);
+    }
+    if(story.ending){
+      const end=item(panel,"div",null,"pb-wire");
+      item(end,"p","Final dispatch","pb-call");
+      item(end,"p",story.ending);
+    }
+    if(story.standing)item(panel,"p",story.standing,"pb-standing");
+    const et=story.template.key==="dead-letter";
+    if(story.totals?.length){
+      const totals=item(panel,"details");
+      item(totals,"summary","Player totals · "+story.next+(story.next===1?" map":" maps"));
+      for(const p of story.totals)item(totals,"p",p.name+" · "+p.team+" · "+p.wins+"/"+p.played+" won"+(et?" · "+p.kills+" kills · "+p.deaths+" deaths · "+p.assists+" assists · "+p.xp+" XP":""));
+    }
+    const teams=item(panel,"div",null,"pb-teams");
+    for (const team of story.teams) {
+      const tile=item(teams,"div");
+      const score=item(tile,"div",null,"pb-team-score");
+      const title=item(score,"strong",team.team);
+      if(team.mine){
+        tile.dataset.mine="true";
+        item(title,"small","Your team","pb-my-team");
+      }
+      item(score,"span",team.wins+(team.wins===1?" win":" wins"));
+      item(tile,"p",team.members.join(", "));
+      if(team.record?.length){
+        const record=item(tile,"div",null,"pb-record");
+        team.record.forEach((result,i)=>{
+          const cell=item(record,"span",result[0]);
+          cell.dataset.result=result;
+          cell.title=story.chapters[i].name+" · "+result;
+          cell.setAttribute("aria-label",cell.title);
+          cell.setAttribute("role","img");
+        });
+      }
+    }
+    if(data.sampleCampaign)item(panel,"small","Local demo with simulated teams and results.");
+    item(panel,"h2",story.template.log);
+    let editing = false;
+    story.chapters.forEach((chapter,index)=>{
+      const row=item(panel,"details");
+      row.open=index===(focusChapter ?? Math.max(0,story.next-1));
+      const result=chapter.complete ? (chapter.winner?chapter.winner+" won":"Draw") : when(chapter);
+      const rowHead=item(row,"summary",(index+1)+". "+chapter.name+" · "+result);
+      if(focusChapter===index) rowHead.focus();
+      if(chapter.briefing)item(row,"p",chapter.briefing);
+      if(chapter.durationSeconds)item(row,"small",Math.floor(chapter.durationSeconds/60)+"m "+chapter.durationSeconds%60+"s played");
+      if(chapter.mapScore?.length)item(row,"p","Campaign after this map · "+chapter.mapScore.map(t=>t.team+" "+t.wins).join(" – "),"pb-standing");
+      if(chapter.assignment)item(row,"p",chapter.assignment);
+      if(chapter.complete)item(row,"p",chapter.recap);
+      if(chapter.edited && chapter.generated) {
+        const report=item(row,"details");
+        item(report,"summary","Original match report");
+        item(report,"p",chapter.generated);
+      }
+      if(chapter.stats.length) {
+        const stats=item(row,"details");
+        item(stats,"summary",story.template.stats);
+        for (const player of chapter.stats) {
+          const measured=[player.name,player.team];
+          if(player.decision) measured.push(player.decision);
+          if(player.kills!=null) measured.push(player.kills+" kills");
+          if(player.losses!=null) measured.push(player.losses+(et?" deaths":" lost"));
+          if(player.assists!=null)measured.push(player.assists+" assists");
+          if(player.score!=null) measured.push(player.score+(et?" XP":" pts"));
+          item(stats,"p",measured.join(" · "));
+        }
+      }
+      if(!data.canEditStory) return;
+      const field=chapter.complete?"recap":"briefing";
+      const edit=item(row,"button","Edit "+field);
+      edit.type="button";
+      edit.onclick=()=>{
+        if(editing)return;
+        editing=true;
+        host.querySelectorAll(".pb-dispatch button").forEach(b=>{b.disabled=true;});
+        const draft=item(row,"div");
+        const box=item(draft,"textarea");
+        box.setAttribute("aria-label","Edit "+field);
+        box.value=chapter[field]||"";
+        box.maxLength=2000;
+        if(chapter.complete)item(draft,"small","Clear the recap to use the original report. Results stay unchanged.");
+      box.focus();
+        const save=item(draft,"button","Save story");
+        const cancel=item(draft,"button","Cancel");
+        const status=item(draft,"p");
+        status.setAttribute("role","status");
+        cancel.onclick=()=>{editing=false;draft.remove();host.querySelectorAll(".pb-dispatch button").forEach(b=>{b.disabled=false;});edit.focus();};
+        save.onclick=async()=>{
+          save.disabled=cancel.disabled=box.disabled=true;
+          try {
+            const updated=await window.playbound.saveCampaignStory(data.event.id,{
+              index,field,text:box.value,revision:story.revision
+            });
+            if(!updated?.chapters || updated.revision<=story.revision)throw Error();
+            story=updated;
+            changed();
+            if(host.isConnected)render(index);
+          } catch {
+            status.textContent="Couldn’t save. Copy your draft before reopening this campaign to check for changes.";
+            save.disabled=cancel.disabled=box.disabled=false;
+          }
+        };
+      };
+    });
+  }
+  render();
+}
+
+export async function showMissionDesk(host,open,enhance,viewGame){
+  if(!host)return;
+  const missions=[
+  {
+    "slug": "wolfenstein-enemy-territory",
+    "key": "dead-letter",
+    "title": "Dead Letter",
+    "game": "Wolfenstein: Enemy Territory",
+    "label": "ET: Legacy · 2–6 players",
+    "story": "Breach the defences and get the intelligence out. Two squads of three fight over five objectives. Bots fill the empty spots."
+  },
+  {
+    "slug": "openra",
+    "key": "northline",
+    "title": "Northline",
+    "game": "OpenRA",
+    "label": "Red Alert · 1v1",
+    "story": "Scout the route, protect your harvesters and push north. The same two commanders face off across five maps."
+  }
+];
+  host.className="pb-campaign-desk pb-campaign-catalog";
+  host.innerHTML=`<div class="pb-mission-intro"><div><p class="site-eyebrow">Campaigns</p><h2>Five maps. One score.</h2>
+    <p>Keep your teams and return for the next chapter. Each result becomes part of your campaign story.</p></div>
+    <label hidden>First map today · next map<select><option value="1">Every day</option><option value="7">Every week</option></select></label></div>
+    <div class="pb-mission-saved"></div>
+    <div class="pb-mission-list">${missions.map(m=>`<article data-operation="${m.key}">
+      <small>${m.game}</small><h3>${m.title}</h3><strong>${m.label}</strong><p>${m.story}</p>
+      <div><button type="button" hidden data-slug="${m.slug}">Start ${m.title}</button>
+      <button type="button" data-game="${m.slug}">View game</button></div></article>`).join("")}</div>
+    <p role="status">Checking campaign availability…</p>`;
+  for(const button of host.querySelectorAll("[data-game]"))button.onclick=()=>viewGame(button.dataset.game);
+  const data=await window.playbound.campaigns?.().catch(()=>null);
+  if(!host.isConnected)return;
+  const notice=host.querySelector("[role=status]");
+  for(const row of data?.items||[]){
+    const btn=document.createElement("button");
+    btn.textContent=row.name+" · "+row.next+"/5 →";
+    btn.onclick=()=>open(row.id);
+    host.querySelector(".pb-mission-saved").append(btn);
+  }
+  if(!data?.enabled){
+    notice.textContent="Campaign rooms are currently unavailable. Explore the games while you wait.";
+    return;
+  }
+  const select=host.querySelector("select");
+  host.querySelector("label").hidden=false;
+  enhance?.(select);
+  notice.textContent="Lead a party in the matching game to start a campaign.";
+  const startButtons=host.querySelectorAll("[data-slug]");
+  for(const btn of startButtons){
+    btn.hidden=false;
+    btn.onclick=async()=>{
+      startButtons.forEach(b=>b.disabled=true);
+      try{
+        const row=await window.playbound.campaigns({action:"create",game:btn.dataset.slug,days:Number(select.value)});
+        if(row?.id)open(row.id);
+        else throw Error(row?.error||"Create a party for this game first.");
+      }catch(err){notice.textContent=err.message;}
+      finally{startButtons.forEach(b=>b.disabled=false);}
+    };
+  }
+}
+
+function watchMission(host,id,index,refresh){
+  host.innerHTML='<label hidden>OpenRA profile number<input type="text" inputmode="numeric" maxlength="10"></label><button hidden type="button" class="btn-primary">Ready up</button><small role="status"></small>';
+  const button=host.querySelector("button"),label=host.querySelector("label"),profile=host.querySelector("input"),notice=host.querySelector("small");
+  let live=false, timer, pending=false, autoJoin=false, finished=false;
+  async function poll(action="progress"){
+    if(!host.isConnected||pending)return;
+    if(!host.closest(".view.active")){
+      autoJoin=false;
+      timer=setTimeout(()=>void poll(),12000);
+      return;
+    }
+    pending=true;
+    clearTimeout(timer);
+    try{
+      if(document.hidden&&action==="progress")return;
+      if(action!=="progress")button.disabled=true;
+      const result=await window.playbound.campaigns({id,action,...(action==="ready"&&profile.value?{profile:Number(profile.value)}:{})});
+      if(!host.isConnected || !host.closest(".view.active"))return;
+      if(result.next!==index && !host.closest(".pb-campaign").querySelector("textarea")){
+        if(typeof result.next==="number"){finished=true;clearTimeout(timer);refresh?.();return;}
+      }
+      if(action==="join"){notice.textContent="Starting your game…";return;}
+      live=!!result.available;
+      label.hidden=!result.needsProfile||live||result.scheduled;
+      finished=!!result.complete;
+      button.hidden=result.scheduled||result.starting||finished||!!result.ready&&!live;
+      button.textContent=live?"Join mission":"Ready up & launch";
+      notice.textContent=result.message||(result.starting?"Starting the mission server…":result.scheduled?"":result.arrived?.length?result.arrived.join(", ")+" ready":"One player per team can open the room.");
+      if(action==="ready")autoJoin=true;
+      if(result.complete||result.scheduled||(!live&&!result.ready))autoJoin=false;
+      if(live&&autoJoin&&!document.hidden){
+        autoJoin=false;
+        await window.playbound.campaigns({id,action:"join"});
+        notice.textContent="Starting your game…";
+      }
+    }catch(e){notice.textContent=String(e.message||"Check your connection and try again.");}
+    finally{
+      button.disabled=false;
+      pending=false;
+      if(host.isConnected&&!finished)timer=setTimeout(()=>void poll(),12000);
+    }
+  }
+  button.onclick=()=>void poll(live?"join":"ready");
+  void poll();
+}

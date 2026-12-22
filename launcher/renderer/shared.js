@@ -521,6 +521,7 @@ export function syncDiscoveryControls() {
     caption.textContent =
       state.discoveryMode === "FREE"
         ? "Only show me games I can play without spending anything."
+        : state.discoveryMode === "PAID" ? "Only show me games that require a purchase."
         : "Show me every PlayBound-approved game, free and paid.";
   }
 }
@@ -582,6 +583,11 @@ export async function setCompatibilityFilter(mode) {
 
 export async function setDiscoveryMode(mode) {
   const next = parseDiscoveryMode(mode);
+  if (next === "PAID") {
+    for (const filters of [state.gamesFilters, state.searchFilters]) {
+      if (filters?.price === "free") filters.price = "any";
+    }
+  }
   state.discoveryMode = next;
   syncDiscoveryControls();
   repaintFilteredViews();
@@ -841,7 +847,7 @@ export function editionsContextSlug() {
 
 export function updateGamesFamilyNav() {
   const editionsBtn = document.getElementById("nav-editions");
-  const showEditions = GAMES_FAMILY_VIEWS.has(state.currentView);
+  const showEditions = document.documentElement.dataset.pb?.includes("navigation") || GAMES_FAMILY_VIEWS.has(state.currentView);
   if (editionsBtn) {
     editionsBtn.hidden = !showEditions;
     editionsBtn.setAttribute("aria-hidden", showEditions ? "false" : "true");
@@ -1091,7 +1097,7 @@ export async function refreshMultiPass(){
     label.append(icon);
   }
   const description=document.getElementById("site-account-description");
-  if(description)description.textContent=active?"Multi Pass · +"+result.multiPass.additionalPartySlots+" slots":"Profile & PC";
+  if(description)description.textContent=active?"Multi Pass · +"+result.multiPass.additionalPartySlots+" slots":"Account & settings";
   document.dispatchEvent(new Event("pass-access"));
 }
 if(typeof window!=="undefined" && window.addEventListener)window.addEventListener("focus",refreshMultiPass);
@@ -1107,7 +1113,9 @@ export function applyAccountToSidebar(acc) {
   const accountDescription = document.getElementById("site-account-description");
   if (accountName) accountName.textContent = acc?.connected ? acc.username || "Your account" : "Sign in to PlayBound";
   if (accountAvatar) accountAvatar.textContent = acc?.connected ? (acc.username || "PB").slice(0, 2).toUpperCase() : "PB";
-  if (accountDescription) accountDescription.textContent = acc?.connected ? "Profile & PC" : "Your account";
+  if (accountDescription) accountDescription.textContent = acc?.connected ? "Account & settings" : "Your account";
+  const guestSettings = document.querySelector(".site-account-menu [data-view=settings]");
+  if (guestSettings) guestSettings.hidden = !!acc?.connected;
   const signOut = document.getElementById("site-signout");
   if (signOut) signOut.hidden = !acc?.connected;
   partyStore.setAccount(acc?.connected ? acc.userId || acc.username : null);
@@ -1224,16 +1232,20 @@ export function enhanceSelect(selectEl) {
   wrapper.appendChild(selectEl);
 
   function renderOptions() {
-    dropdown.innerHTML = "";
     btn.disabled = !!selectEl.disabled;
 
     let selectedOpt = selectEl.selectedIndex >= 0 ? selectEl.options[selectEl.selectedIndex] : null;
     if (!selectedOpt && selectEl.options.length > 0) {
       selectedOpt = selectEl.options[0];
     }
-    span.textContent = selectedOpt
+    const label = selectedOpt
       ? selectedOpt.textContent || selectedOpt.label || selectedOpt.value
       : "Select…";
+    if (span.textContent !== label) span.textContent = label;
+    // A closed picker only needs its label. Large catalogs populate selects
+    // asynchronously, often hundreds of options in a single turn.
+    if (!wrapper.classList.contains("open")) return;
+    const entries = document.createDocumentFragment();
 
     Array.from(selectEl.options).forEach((opt) => {
       const isSelected = opt === selectedOpt || String(opt.value) === String(selectEl.value);
@@ -1261,19 +1273,16 @@ export function enhanceSelect(selectEl) {
         e.preventDefault();
         e.stopPropagation();
         if (opt.disabled) return;
-        selectEl.value = opt.value;
         wrapper.classList.remove("open");
         btn.setAttribute("aria-expanded", "false");
-        renderOptions();
+        selectEl.value = opt.value;
         selectEl.dispatchEvent(new Event("change", { bubbles: true }));
         selectEl.dispatchEvent(new Event("input", { bubbles: true }));
-        if (typeof selectEl.onchange === "function") {
-          selectEl.onchange(new Event("change"));
-        }
       });
 
-      dropdown.appendChild(item);
+      entries.appendChild(item);
     });
+    dropdown.replaceChildren(entries);
   }
 
   btn.addEventListener("click", (e) => {
@@ -1298,42 +1307,8 @@ export function enhanceSelect(selectEl) {
   selectEl.addEventListener("input", renderOptions);
   selectEl._syncCustomSelect = renderOptions;
 
-  const origAppendChild = selectEl.appendChild.bind(selectEl);
-  selectEl.appendChild = function (child) {
-    const res = origAppendChild(child);
-    renderOptions();
-    return res;
-  };
-  const origInsertBefore = selectEl.insertBefore.bind(selectEl);
-  selectEl.insertBefore = function (newNode, refNode) {
-    const res = origInsertBefore(newNode, refNode);
-    renderOptions();
-    return res;
-  };
-  const origRemoveChild = selectEl.removeChild.bind(selectEl);
-  selectEl.removeChild = function (child) {
-    const res = origRemoveChild(child);
-    renderOptions();
-    return res;
-  };
-  try {
-    const innerHTMLDescriptor = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
-    if (innerHTMLDescriptor && innerHTMLDescriptor.set) {
-      Object.defineProperty(selectEl, "innerHTML", {
-        get() {
-          return innerHTMLDescriptor.get.call(this);
-        },
-        set(val) {
-          innerHTMLDescriptor.set.call(this, val);
-          renderOptions();
-        },
-        configurable: true,
-      });
-    }
-  } catch {
-    /* ignore */
-  }
-
+  // The observer below coalesces structural changes. Property assignments
+  // do not produce mutations, so keep value synchronization synchronous.
   try {
     const protoVal = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
     if (protoVal && protoVal.set) {
@@ -1357,7 +1332,7 @@ export function enhanceSelect(selectEl) {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["disabled", "value"],
+    attributeFilter: ["disabled", "value", "label", "selected"],
   });
 
   renderOptions();
@@ -1387,7 +1362,7 @@ export function wireEnhanceSelect() {
       mutation.addedNodes.forEach((node) => {
         if (node.nodeType === 1) {
           if (node.tagName === "SELECT") enhanceSelect(node);
-          if (node.querySelectorAll) {
+          if (node.childElementCount && node.isConnected && node.tagName !== "SELECT") {
             node.querySelectorAll("select").forEach(enhanceSelect);
           }
         }

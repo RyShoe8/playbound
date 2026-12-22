@@ -20,7 +20,7 @@ export function NewEventForm({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [eventType, setEventType] = useState("game_night");
+  const [eventType, setEventType] = useState("tournament");
   const [edition,setEdition]=useState("");const [hosting,setHosting]=useState("");
   const [gameSlug, setGameSlug] = useState(initialGameSlug);
   const [coverImage, setCoverImage] = useState<string | null>(null);
@@ -130,9 +130,8 @@ export function NewEventForm({
           onChange={(e) => setEventType(e.target.value)}
           className="w-full"
         >
-          <option value="game_night">Game Night</option>
           <option value="tournament">Tournament</option>
-          <option value="party">Party</option>
+          <option value="party">Scheduled party</option>
         </PremiumSelect>
       </label>
       <label className="block space-y-1 text-sm">

@@ -51,11 +51,17 @@ test('signed-out launcher keeps discovery usable and exposes account entry', asy
     await expect(page.locator('#deals-status')).toContainText('Could not reach PlayBound');
     await page.getByRole('button',{name:'Refresh deals',exact:true}).click();
     await expect(page.locator('#deals-discount-grid')).toContainText('Fixture Deal');
-    await page.locator('#deals-genre-chips').getByRole('button', {name:'Strategy',exact:true}).click();
-    await expect(page.locator('#deals-genre-chips [data-genre="strategy"]')).toHaveClass(/active/);
+    if (await page.locator('html[data-pb~="catalog"]').count()) {
+      await page.locator('#deals-genre-chips .premium-select-btn').click();
+      await page.locator('.premium-select-item:visible').filter({hasText:'Strategy'}).click();
+      await expect(page.locator('#deals-genre-chips select')).toHaveValue('strategy');
+    } else {
+      await page.locator('#deals-genre-chips').getByRole('button', {name:'Strategy',exact:true}).click();
+      await expect(page.locator('#deals-genre-chips [data-genre="strategy"]')).toHaveClass(/active/);
+    }
     await expect(page.locator('#deals-discount-grid')).toContainText('Fixture Deal');
     await page.locator('#sidebar .site-wordmark').click();
-    await expect(page.getByRole('heading',{name:'Find your next game night.'})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Good to see you, Commander'})).toBeVisible();
     await page.screenshot({path:testInfo.outputPath('signed-out-home.png')});
     await page.setViewportSize({width:900,height:700});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -87,8 +93,8 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
     await application.context().tracing.start({ screenshots: true, snapshots: true });
     try {
       await expect(page.locator('[data-view="home"]')).toHaveClass(/active/);
-      await expect(page.getByRole('heading', { name: 'Good to see you, Smoke User.' })).toBeVisible();
-      await expect(page.locator('#home-next-night .site-night-title')).toHaveText('Fixture Game Night');
+      await expect(page.getByRole('heading', { name: 'Good to see you, Smoke User' })).toBeVisible();
+      await expect(page.locator('#home-next-night .site-night-title')).toHaveText('Fixture Cup');
       await expect(page.locator('#home-next-night .site-night-game')).toHaveText('Smoke Fixture Game');
       await expect(page.locator('#home-next-night .site-night-details')).toHaveText('View details →');
       await expect(page.locator('#home-next-night .site-night-footer')).toContainText('2 going / 8');
@@ -96,7 +102,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       // Startup can refresh the home feed between layout and screenshot capture.
       await expect(async () => {
         const card = page.locator('#home-next-night .site-night-card');
-        await expect(card).toContainText('Fixture Game Night', {timeout: 2000});
+        await expect(card).toContainText('Fixture Cup', {timeout: 2000});
         await card.screenshot({path:testInfo.outputPath('home-game-night.png'),timeout: 3000});
       }).toPass({timeout: 10000});
       await expect(page.locator('#home-mods-grid')).toContainText('For Smoke Fixture Game');
@@ -111,15 +117,14 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       await expect(page.getByText('Add Friend', { exact: true }).first()).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath('friends-layout.png') });
       await page.locator('[data-view="events"]').click();
-      await expect(page.getByRole('heading', {name:'Events & game nights', exact:true})).toBeVisible();
-      await expect(page.locator('.site-event-row')).toContainText('Fixture Game Night');
+      await expect(page.getByRole('heading', {name:'Events', exact:true})).toBeVisible();
+      await expect(page.locator('.site-event-row')).toContainText('Fixture Cup');
       await page.getByRole('button', {name:'Tournaments',exact:true}).click();
-      await expect(page.getByRole('heading',{name:'No events scheduled here yet'})).toBeVisible();
-      await page.getByRole('button', {name:'Game nights',exact:true}).click();
-      await expect(page.locator('.site-event-row')).toContainText('Fixture Game Night');
+      await expect(page.locator('[data-event-filter="party"],[data-event-filter="game_night"]')).toHaveCount(0);
+      await expect(page.locator('.site-event-row')).toContainText('Fixture Cup');
       await page.screenshot({ path: testInfo.outputPath('events-layout.png') });
       await page.locator('[data-view="multiplayer"]').click();
-      await expect(page.getByRole('heading',{name:'Multiplayer',exact:true})).toBeVisible();
+      await expect(page.getByRole('heading',{name:await page.locator('html[data-pb~="party"]').count()?"Play together":"Multiplayer",exact:true})).toBeVisible();
       await expect(page.locator('#mp-hub-stat-grid')).toBeVisible();
       expect(await page.locator('.mp-hub-container').evaluate(element => element.getBoundingClientRect().width > element.parentElement.clientWidth - 80)).toBe(true);
       await page.screenshot({ path: testInfo.outputPath('multiplayer-layout.png') });

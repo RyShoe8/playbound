@@ -323,10 +323,10 @@ function isDiscordInstalled() {
  * Cached — libraries do not change while the launcher is running.
  */
 let _steamLibraryDirs = null;
-function steamLibraryDirs() {
+function steamLibraryDirs(drives) {
   if (_steamLibraryDirs) return _steamLibraryDirs;
   const dirs = process.platform === "win32"
-    ? require("./services/installationRoots").standardInstallationRoots({ drives: listFixedDriveRoots() }).steamRoots.filter((dir) => fs.existsSync(path.join(dir, "steamapps")))
+    ? require("./services/installationRoots").standardInstallationRoots({ drives: drives ?? listFixedDriveRoots() }).steamRoots.filter((dir) => fs.existsSync(path.join(dir, "steamapps")))
     : [];
   const base = steamBaseDir();
   if (base) dirs.unshift(base);
@@ -749,6 +749,8 @@ let exeScanJob = null;
 let exeScanGeneration = 0;
 /** @type {import('electron-updater').UpdateInfo | null} */
 let pendingUpdate = null;
+const { openingUpdates, macManualUpdate } = require("./services/main/openingUpdates");
+let openingUpdater = null;
 /** Linked site account is role=admin — uses unsigned admin.yml updater channel. */
 let linkedCanUseAdminChannel = false;
 /** Original NSIS signature verifier — restored when leaving the admin channel. */
@@ -772,6 +774,7 @@ if (!gotLock) {
   app.quit();
 } else {
   app.on("second-instance", (_event, argv) => {
+    void openingUpdater?.reopen();
     const url = argv.find((a) => a.startsWith(`${PROTOCOL}://`));
     if (url) handleDeepLink(parseDeepLink(url));
     showMainWindow();
@@ -941,6 +944,7 @@ async function getActivePlayerName() {
 }
 
 function getAutoUpdater() {
+  if (require("./services/preview").preview) return null;
   try {
     return require("electron-updater").autoUpdater;
   } catch {
@@ -1292,7 +1296,10 @@ function openAuthWindow(targetUrl) {
       });
 
       const handleUrl = (url) => {
-        const handoff = extractLinkHandoff(url);
+        // Only consume a one-time sign-in handoff from the embedded auth
+        // flow. Never register the stable app's URL scheme in a preview.
+        const handoff = extractLinkHandoff(url) || (require("./services/preview").preview &&
+          createDeepLinks("playbound").extractLinkHandoff(url));
         if (!handoff) return false;
         clearAuthWindowSecrets();
         void connectWithHandoff(handoff).finally(() => {
@@ -1319,6 +1326,7 @@ function openAuthWindow(targetUrl) {
     }
   };
 
+  if (require("./services/preview").preview) return openEmbeddedFallback();
   void safeOpenExternal(authUrl)
     .then(() => {
       notifyAccount({
@@ -1352,6 +1360,11 @@ async function handleSyncDeepLink() {
 
 function handleDeepLink(parsed) {
   if (!parsed) return;
+  openingUpdater?.interrupt();
+  if(parsed.action==="campaign"){
+    showMainWindow({navigate:{view:"eventDetail",eventId:parsed.eventId,force:true}});
+    return;
+  }
   if (parsed.action === "hosting") { showMainWindow({navigate:{view:"myServers",force:true}}); return; }
   if (parsed.action === "import-library") { showMainWindow({navigate:{view:"library", importLibrary:true, force:true}}); return; }
   if (parsed.action === "play" && parsed.slug?.startsWith("custom-") && !loadState()[parsed.slug]?.custom) {
@@ -1845,6 +1858,7 @@ function mapCatalogList(entries = catalog) {
   return (Array.isArray(entries) ? entries : []).map((e) => ({
     ...e,
     addons: require("./services/installAddons").availableAddons(e),
+    canCommandLineJoin: Boolean(e.hasServerBrowser && hasClientConnectArgs(e.slug) && !joinsFromInGameMenu(e.slug)),
     approxSize: e.approxSize || "",
     coverImage: resolveMediaUrl(e.coverImage) || null,
     genres: Array.isArray(e.genres) ? e.genres : [],
@@ -1909,6 +1923,8 @@ function buildSettingsPayload() {
       ? settings.updateChannel
       : "admin";
   return {
+    remoteDeviceName: getRemoteDeviceName(),
+    remotePlayHost: settings.remotePlayHost !== false,
     canUndoLibraryImport: Boolean(settings.lastLibraryImport?.length),
     ignoredLibraryCount: settings.ignoredLibraryCandidates?.length || 0,
     matchableImports: settings.matchableImports || [],
@@ -1919,7 +1935,7 @@ function buildSettingsPayload() {
     packaged: app.isPackaged,
     compatibilityFilter:
       settings.compatibilityFilter === "all" ? "all" : "compatible",
-    discoveryMode: settings.discoveryMode === "FREE" ? "FREE" : "ALL",
+    discoveryMode: ["PAID", "FREE"].includes(settings.discoveryMode) ? settings.discoveryMode : "ALL",
     canUseAdminChannel: linkedCanUseAdminChannel,
     updateChannel,
     updateChannelPref: linkedCanUseAdminChannel ? updateChannelPref : "latest",
@@ -3673,9 +3689,7 @@ function findKnownPathOnly(entry) {
 }
 
 /** Cheap check of Settings → gamesDir/<slug> without walking the whole tree. */
-function findExeInSlugGamesDir(entry) {
-  const settings = loadSettings();
-  const gamesDir = settings.gamesDir || DEFAULT_GAMES_DIR;
+function findExeInSlugGamesDir(entry, gamesDir = loadSettings().gamesDir || DEFAULT_GAMES_DIR) {
   if (!gamesDir || !entry?.slug) return null;
   const slugDir = path.join(gamesDir, entry.slug);
   if (!fs.existsSync(slugDir)) return null;
@@ -4591,32 +4605,74 @@ async function addScannedLibraryGames(slugs, progress) {
  */
 let popularWindowsScan;
 function periodicWindowsInstallScan() {
-  if (process.platform !== "win32") return Promise.resolve([]);
+  if (process.platform !== "win32") return Promise.resolve({ rows: [], roots: [] });
   if (!popularWindowsScan || Date.now() - popularWindowsScan.started > 15 * 60000) {
-    const result = require("./services/discoverStoreGames").windowsStoreRoots().then(drives => {
+    const result = require("./services/discoverStoreGames").windowsStoreRoots().then(async drives => {
       const roots = require("./services/installationRoots").standardInstallationRoots({ drives });
-      const steam = [...roots.steamRoots, ...(_steamLibraryDirs || [])];
-      return require("./services/knownWindowsGames").discoverKnownWindowsGames([
+      const steam = [...roots.steamRoots, ...steamLibraryDirs(drives)];
+      const rows = await require("./services/knownWindowsGames").discoverKnownWindowsGames([
         ...drives, ...roots.gameRoots, ...steam.map(dir => path.join(dir, "steamapps", "common")),
-      ]);
-    }).catch(() => []);
+      ]).catch(() => []);
+      return { rows, roots: roots.gameRoots };
+    }).catch(() => ({ rows: [], roots: [] }));
     popularWindowsScan = { started: Date.now(), result };
   }
   return popularWindowsScan.result;
 }
-async function scanKnownInstalls() {
+// The cached catalog and its network refresh can both request a pass.
+// Serialize them and skip the second pass if the first saw the new catalog.
+let activeInstallScan;
+function scanKnownInstalls() {
+  if (!activeInstallScan) {
+    activeInstallScan = (async () => {
+      const scan = await periodicWindowsInstallScan();
+      const folders = new Map();
+      let dump;
+      const registry = () => (dump ??= listUninstallRegistryDump());
+      let snapshot;
+      do {
+        snapshot = catalog;
+        await scanCatalogInstalls(snapshot, scan, folders, registry);
+      } while (snapshot !== catalog);
+    })().catch(err => console.warn("[install-scan]", err.message))
+      .finally(() => { activeInstallScan = null; });
+  }
+  return activeInstallScan;
+}
+
+async function scanCatalogInstalls(entries, scan, folders, registry) {
   const state = loadState();
+  const gamesDir = loadSettings().gamesDir || DEFAULT_GAMES_DIR;
   let found = 0;
-  let checked = 0;
-  const byTitle = new Map((await periodicWindowsInstallScan()).map(row => [row.title.toLowerCase(), row]));
-  for (const entry of catalog) {
+  let deadline = performance.now() + 7;
+  const byTitle = new Map(scan.rows.map(row => [row.title.toLowerCase(), row]));
+  for (const entry of entries) {
+    if (performance.now() >= deadline) {
+      await new Promise(resolve => setImmediate(resolve));
+      deadline = performance.now() + 7;
+    }
+    if (catalog !== entries) break;
     const detected = byTitle.get(entry?.title?.toLowerCase());
     if (!entry?.slug || (!entry.knownExePaths?.length && !detected)) continue;
     const existing = state[entry.slug];
     if (exeOnDisk(existing)) continue;
-    const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) ||
-      (catalogFixes.storeFolderNames(fixesForEntry(entry)).length ? findKnownExecutable(entry) : null) || detected?.exe;
+    let known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry, gamesDir);
+    if (!known && entry.slug !== "firestorm" && catalogFixes.storeFolderNames(fixesForEntry(entry)).length) {
+      // Reserve full-library recursion for explicit installation/repair.
+      // Startup should only probe matching folders and registered products.
+      known = findSteamInstallExe(entry) || findExeInStoreTitleDirs(entry, scan.roots, folders)
+        || findMacApplication(entry);
+      if (!known && process.platform === "win32") {
+        const rows = await registry();
+        if (catalog !== entries) break;
+        const candidate = matchUninstallDump(entry, rows);
+        if (candidate && isAllowedExecutablePath(candidate)) known = candidate;
+      }
+    }
+    known ||= detected?.exe;
     if (known && acceptsKnownExecutable(entry,known)) {
+      // Never replace an install that completed while detection yielded.
+      if (exeOnDisk(loadState()[entry.slug])) continue;
       markInstalled(entry.slug, {
         version: existing?.version || "detected",
         exe: known,
@@ -4625,8 +4681,6 @@ async function scanKnownInstalls() {
       });
       found += 1;
     }
-    checked += 1;
-    if (checked % 6 === 0) await new Promise((r) => setImmediate(r));
   }
   if (found > 0 && win && !win.isDestroyed()) {
     win.webContents.send("install-detected", { slug: null, scanned: found });
@@ -9464,6 +9518,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     args.push(...applyConnectTemplates(arbiterArgs, join, edSlug));
   } else if (resolvedJoin?.host && Array.isArray(connectArgs) && connectArgs.length > 0) {
     args = args.filter((a) => !/^--connect(?:=|$)/i.test(String(a)));
+    if(/^([a-f0-9]{32})$/.test(opts?.missionSeat||""))args.push("+setu","pbseat",opts.missionSeat);
     args.push(...applyConnectTemplates(connectArgs, resolvedJoin, edSlug));
   } else {
     args.push(...staticLaunchArgs(connectArgs));
@@ -12557,19 +12612,6 @@ ipcMain.handle("set-run-as-admin", (_event, slug, on) => {
   return { ok: true, enabled: Boolean(on) };
 });
 
-ipcMain.on("join-capability", (event, slug) => {
-  let canCommandLineJoin = false;
-  try {
-    const entry = catalogEntry(slug);
-    const hasTrackedServers = Boolean(entry?.hasServerBrowser);
-    canCommandLineJoin =
-      hasTrackedServers && hasClientConnectArgs(slug) && !joinsFromInGameMenu(slug);
-  } catch {
-    canCommandLineJoin = false;
-  }
-  event.returnValue = { canCommandLineJoin };
-});
-
 /**
  * The server Join Multiplayer would drop the player into.
  *
@@ -12746,11 +12788,11 @@ ipcMain.handle("get-cloud-library", async () => {
   const token = settings.launcherToken;
   if (!token) return { entries: [], connected: false };
   try {
-    const res = await fetch(`${getApiBase()}/api/library`, {
+    const res = await fetch(`${getApiBase()}/api/library?scope=account`, {
       headers: launcherApiHeaders({"x-playbound-device":getRemoteDeviceId()}),
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) return { entries: [], connected: true };
+    if (!res.ok) return { entries: [], connected: true, unavailable: true };
     const data = await res.json();
     return {
       entries: Array.isArray(data.entries) ? data.entries : [],
@@ -12759,7 +12801,7 @@ ipcMain.handle("get-cloud-library", async () => {
       connected: true,
     };
   } catch {
-    return { entries: [], connected: true };
+    return { entries: [], connected: true, unavailable: true };
   }
 });
 /**
@@ -13316,7 +13358,8 @@ async function registerRemotePlayDevice() {
       body: JSON.stringify({
         deviceId: getRemoteDeviceId(),
         name: getRemoteDeviceName(),
-        capabilities: { remotePlayHost: true, remotePlayClient: true },
+        platform: process.platform === "darwin" ? "macos" : process.platform === "linux" ? "linux" : "windows",
+        capabilities: { remotePlayHost: settings.remotePlayHost !== false, remotePlayClient: true },
       }),
     });
     if (res.status === 401) {
@@ -13379,6 +13422,11 @@ async function handleRemotePlayHostRequest(reqRow) {
     }
   };
   try {
+    // A settings change can race an in-flight poll or registration.
+    if (settings.remotePlayHost === false) {
+      await patch({ status: "declined" });
+      return;
+    }
     // One remote-play stream at a time from this PC — decline rather than
     // interrupt whatever this device is already doing (its own couch party
     // included; never end someone else's session to make room).
@@ -13476,7 +13524,7 @@ async function pollRemotePlayRequests() {
 
 async function pollRemotePlayRequestsOnce() {
   const settings = loadSettings();
-  if (!settings.launcherToken || !remotePlayHealth.ready("host_poll")) return;
+  if (!settings.launcherToken || settings.remotePlayHost === false || !remotePlayHealth.ready("host_poll")) return;
   try {
     const res = await apiFetch(
       `${getApiBase()}/api/remote-play/requests?forDevice=${encodeURIComponent(getRemoteDeviceId())}`,
@@ -13618,6 +13666,16 @@ ipcMain.handle("remote-play-request", async (event, { hostDeviceId, gameSlug, ed
   }
 });
 
+ipcMain.handle("linked-accessories", async (_event, change) => {
+  if (!loadSettings().launcherToken) return null;
+  const response = await apiFetch(`${getApiBase()}/api/devices/accessories`,{
+    method:change?"POST":"GET",headers:launcherApiHeaders({"content-type":"application/json"}),
+    body:change ? JSON.stringify(change) : undefined,signal:AbortSignal.timeout(9000)
+  });
+  if (!response.ok) return null;
+  return (await response.json()).devices;
+});
+
 ipcMain.handle("remote-play-list-devices", async () => {
   const settings = loadSettings();
   if (!settings.launcherToken) return { ok: false, error: "Not signed in", devices: [] };
@@ -13634,7 +13692,7 @@ ipcMain.handle("remote-play-list-devices", async () => {
 
 ipcMain.handle("open-deep-link", (_event, url) => {
   const raw = String(url || "");
-  if (!/^playbound:\/\//i.test(raw)) {
+  if (!raw.toLowerCase().startsWith(PROTOCOL + "://")) {
     console.warn("open-deep-link rejected non-playbound URL");
     return false;
   }
@@ -14046,6 +14104,25 @@ ipcMain.handle("request-friend-party", async (_event, recipientId, gameSlug) => 
   } catch (err) {
     return { error: err?.message || "Could not request a party" };
   }
+});
+ipcMain.handle("campaign-mission",async (_event,input)=>{
+  if(!input)return launcherJson("/api/campaigns");
+  if(!["create","ready","join","progress"].includes(input.action) ||
+    (input.action!=="create"&&!/^[0-9a-f]{24}$/.test(input.id)))throw Error("Invalid mission");
+  const data=await launcherJson("/api/campaigns",{method:"POST",body:input});
+  if(data?.error)throw Error(data.error);
+  if(input.action!=="join")return data;
+  const installs=ensureGameInstallRecord(loadState()[data?.connect?.gameSlug]);
+  const plan=require("./services/campaignJoin").campaignJoin(data?.connect,installs.editions,playableExePath);
+  await playGame(plan.gameSlug,plan.join,plan.edition,plan.options);
+  return {ok:true};
+});
+ipcMain.handle("save-campaign-story", async (_event, id, edit) => {
+  if (!/^[a-f0-9]{24}$/.test(id) || !["briefing","recap"].includes(edit?.field)
+    || typeof edit.text!=="string" || edit.text.length>2000 || !Number.isSafeInteger(edit.index)
+    || !Number.isSafeInteger(edit.revision)) throw Error("Invalid campaign edit");
+  const {field,text,index,revision}=edit;
+  return launcherJson("/api/events/"+id+"/story", {method:"PATCH", body:{field,text,index,revision}});
 });
 ipcMain.handle("get-event-detail", async (_event, eventId) => {
   try {
@@ -14776,6 +14853,7 @@ ipcMain.handle("couch-signal-poll", async (_event, since) => {
 });
 
 ipcMain.handle("check-for-updates", async () => {
+  openingUpdater?.interrupt();
   if (!app.isPackaged) {
     return { ok: false, reason: "dev", message: "Updates only run in packaged builds." };
   }
@@ -14807,6 +14885,8 @@ ipcMain.handle("check-for-updates", async () => {
        * of offering an update that is known to fail verification on this
        * machine.
        */
+      const mac = macManualUpdate(process.platform,info);
+      if (mac) return {ok:true,updateAvailable:false,manualDownloadRequired:true,version:offered,channel,...mac};
       if (updateBreakerTripped(offered)) {
         return {
           ok: true,
@@ -14850,12 +14930,16 @@ ipcMain.handle("check-for-updates", async () => {
     return { ok: false, reason: "error", message: safeUpdateError(err) };
   }
 });
-ipcMain.handle("install-update", () => {
+ipcMain.handle("install-update", (event, startupVersion) => {
+  const automatic = typeof startupVersion === "string";
+  if (automatic && (!win || win.isDestroyed() || event.sender !== win.webContents))
+    return { ok:false, message:"Use the main window to update." };
   if (!app.isPackaged) return { ok: false, message: "Not packaged" };
   try {
     const autoUpdater = getAutoUpdater();
     if (!autoUpdater) return { ok: false, message: "electron-updater unavailable" };
-    autoUpdater.quitAndInstall(false, true);
+    if (!openingUpdater?.apply(automatic ? startupVersion : pendingUpdate?.version,getEffectiveUpdateChannel(),automatic))
+      return {ok:false,message:"Automatic restart deferred. You can update when you quit."};
     return { ok: true };
   } catch (err) {
     return { ok: false, message: err?.message || String(err) };
@@ -14910,6 +14994,13 @@ ipcMain.handle("save-settings", (_event, patch) => {
     settings.matchableImports = [...new Set(patch.matchableImports)].filter(slug =>
       typeof slug === "string" && /^custom-(steam|epic|gog|flatpak|xbox)-/.test(slug) && state[slug]?.custom);
   }
+  const deviceChange = typeof patch.remoteDeviceName === "string" || typeof patch.remotePlayHost === "boolean";
+  if (typeof patch.remoteDeviceName === "string") {
+    const name=patch.remoteDeviceName.trim();
+    if (!name || name.length>120 || /[\x00-\x1f\x7f]/.test(name)) throw Error("Enter a computer name up to 120 characters.");
+    settings.remoteDeviceName=name;
+  }
+  if (typeof patch.remotePlayHost === "boolean") settings.remotePlayHost=patch.remotePlayHost;
   if (typeof patch.autoUpdates === "boolean") settings.autoUpdates = patch.autoUpdates;
   if (patch.apiBase != null) {
     if (isAllowedApiBase(patch.apiBase)) {
@@ -14925,7 +15016,7 @@ ipcMain.handle("save-settings", (_event, patch) => {
     settings.compatibilityFilter = patch.compatibilityFilter;
     void pushCompatibilityPreference(patch.compatibilityFilter);
   }
-  if (patch.discoveryMode === "FREE" || patch.discoveryMode === "ALL") {
+  if (patch.discoveryMode === "PAID" || patch.discoveryMode === "FREE" || patch.discoveryMode === "ALL") {
     settings.discoveryMode = patch.discoveryMode;
     void pushDiscoveryPreference(patch.discoveryMode);
   }
@@ -14933,6 +15024,7 @@ ipcMain.handle("save-settings", (_event, patch) => {
     settings.updateChannel = patch.updateChannel;
   }
   saveSettings(settings);
+  if (deviceChange) void registerRemotePlayDevice();
   if (Array.isArray(patch.matchableImports)) scheduleQuietLibrarySyncRetry();
   applyUpdaterChannel();
   return {
@@ -15508,21 +15600,22 @@ ipcMain.handle("get-party-version", async (_event, partyId) => {
   }
 });
 
-ipcMain.handle("set-party-ready", async (_event, partyId, ready) => {
+ipcMain.handle("set-party-ready", async (_event, partyId, ready, selection) => {
   try {
     return await launcherJson(`/api/parties/${encodeURIComponent(partyId)}/ready`, {
       method: "POST",
-      body: { ready: Boolean(ready) },
+      body: { ready: Boolean(ready), selection },
     });
   } catch (err) {
     return { error: err.message };
   }
 });
 
-ipcMain.handle("party-join-game", async (_event, partyId) => {
+ipcMain.handle("party-join-game", async (_event, partyId, selection) => {
   try {
     return await launcherJson(`/api/parties/${encodeURIComponent(partyId)}/join-game`, {
       method: "POST",
+      ...(selection!==undefined ? {body:{selection}} : {}),
     });
   } catch (err) {
     return { error: err.message };
@@ -15592,10 +15685,11 @@ ipcMain.handle("start-hedgewars-local-server", async (_event, input = {}) => {
   }
 });
 
-ipcMain.handle("mark-self-host-ready", async (_event, partyId) => {
+ipcMain.handle("mark-self-host-ready", async (_event, partyId, attempt) => {
   try {
     return await launcherJson(`/api/parties/${encodeURIComponent(partyId)}/self-host-ready`, {
       method: "POST",
+      ...(typeof attempt==="string" ? {body:{attempt}} : {}),
     });
   } catch (err) {
     return { error: err.message };
@@ -16199,6 +16293,67 @@ let presenceSessionId = null;
 let presenceTimer = null;
 let presenceRetryTimer = null;
 
+// A handoff can only open an existing page after confirmation in this window.
+// Never allow a web request to supply a command, URL, file or executable.
+const receiverEnabled = require("./services/preview").redesign;
+function receiverHeaders() {
+  return receiverEnabled ? { "x-playbound-receiver": "1",
+    "user-agent": "playbound-launcher/" + app.getVersion() + " (" +
+      (process.platform === "win32" ? "windows" : process.platform === "darwin" ? "macos" : "linux") + ")" } : {};
+}
+function receiverBody(body) {
+  return receiverEnabled ? { ...body, receiverName: String(getRemoteDeviceName()).trim().slice(0,64) || "My PC" } : body;
+}
+function pushTransfer(id) {
+  afterUiReady(() => {
+    if (win && !win.isDestroyed()) win.webContents.send("pc-transfer",id);
+  });
+}
+function handlePresenceReply(data, sentSession) {
+  if (sentSession !== presenceSessionId) return;
+  if (data.sessionId) presenceSessionId = data.sessionId;
+  if (!receiverEnabled) return;
+  if (data.renewSession) {
+    presenceSessionId = null;
+    schedulePresenceRetry();
+  }
+  pushTransfer(data.transferId || null);
+}
+ipcMain.handle("pc-transfer-response", async (event, id, action) => {
+  if (!receiverEnabled || !win || win.isDestroyed() || event.sender !== win.webContents ||
+      !presenceSessionId || !/^[a-f0-9-]{36}$/.test(id) ||
+      !["receive","accept","opened","fail","dismiss"].includes(action)) return {error:"Request unavailable."};
+  const sessionId = presenceSessionId;
+  try {
+    const result = await launcherJson("/api/launcher/transfer", { method:"POST", body:{ id, action, sessionId } });
+    return sessionId === presenceSessionId ? result : {error:"Account changed."};
+  } catch { return { error: "Could not reach PlayBound." }; }
+});
+
+// The main timer and the renderer both run during startup. Serialize them
+// so the renderer refreshes the same launcher session, including on sign-in.
+let presenceChain = Promise.resolve();
+let presenceGeneration = 0;
+function postLauncherPresence(fields) {
+  const generation = presenceGeneration;
+  const send = async () => {
+    if (generation !== presenceGeneration) return;
+    const sessionId = presenceSessionId;
+    const path = sessionId ? "/api/presence/heartbeat" : "/api/presence/start";
+    const res = await apiFetch(getApiBase()+path, {
+      method: "POST",
+      headers: launcherApiHeaders({ "content-type": "application/json", ...receiverHeaders() }),
+      body: JSON.stringify(receiverBody({ ...fields, sessionId })),
+    });
+    if (!res.ok) throw new Error("Presence unavailable (" + res.status + ")");
+    const data = await res.json();
+    if (generation === presenceGeneration) handlePresenceReply(data, sessionId);
+  };
+  const next = presenceChain.then(send);
+  presenceChain = next.catch(() => {});
+  return next;
+}
+
 function schedulePresenceRetry() {
   if (presenceRetryTimer) return;
   presenceRetryTimer = setTimeout(() => {
@@ -16216,36 +16371,25 @@ async function beatLauncherPresence() {
     status: playingSlug ? "playing" : installingSlug ? "installing" : "online",
     page: "/launcher",
     gameId: playingSlug || installingSlug,
-    sessionId: presenceSessionId,
   };
   try {
-    const path = presenceSessionId ? "/api/presence/heartbeat" : "/api/presence/start";
-    const res = await apiFetch(`${getApiBase()}${path}`, {
-      method: "POST",
-      headers: launcherApiHeaders({ "content-type": "application/json" }),
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      console.warn("[presence] beat failed:", res.status);
-      schedulePresenceRetry();
-      return;
-    }
-    const data = await res.json().catch(() => ({}));
-    if (data.sessionId) presenceSessionId = data.sessionId;
+    await postLauncherPresence(body);
   } catch (err) {
     console.warn("[presence] beat error:", err instanceof Error ? err.message : err);
     schedulePresenceRetry();
   }
 }
 
-function startLauncherPresenceLoop() {
+function startLauncherPresenceLoop(immediate = true) {
   if (!presenceTimer) {
     presenceTimer = setInterval(() => void beatLauncherPresence(), 60_000);
   }
-  void beatLauncherPresence();
+  if (immediate) void beatLauncherPresence();
 }
 
 function stopLauncherPresenceLoop() {
+  presenceGeneration++;
+  presenceChain = Promise.resolve();
   if (presenceTimer) {
     clearInterval(presenceTimer);
     presenceTimer = null;
@@ -16263,6 +16407,7 @@ function stopLauncherPresenceLoop() {
     }).catch(() => {});
   }
   presenceSessionId = null;
+  if (receiverEnabled) pushTransfer(null);
 }
 
 ipcMain.handle("get-playing-game", () => playingGameSlug());
@@ -16275,18 +16420,9 @@ ipcMain.handle("presence-heartbeat", async (_event, payload = {}) => {
     const body = {
       ...presenceFields(reported, playingSlug),
       page: payload.page || "/launcher",
-      sessionId: presenceSessionId,
     };
-    const path = presenceSessionId ? "/api/presence/heartbeat" : "/api/presence/start";
-    const res = await apiFetch(`${getApiBase()}${path}`, {
-      method: "POST",
-      headers: launcherApiHeaders({ "content-type": "application/json" }),
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error("presence failed");
-    const data = await res.json();
-    if (data.sessionId) presenceSessionId = data.sessionId;
-    startLauncherPresenceLoop();
+    await postLauncherPresence(body);
+    startLauncherPresenceLoop(false);
     return { ok: true, sessionId: presenceSessionId };
   } catch (err) {
     return { error: err.message };
@@ -16544,10 +16680,27 @@ function setupAutoUpdater() {
   const emit = (payload) => {
     if (win && !win.isDestroyed()) win.webContents.send("update-status", payload);
   };
+  openingUpdater = openingUpdates({
+    async check() {
+      await refreshAdminUpdateChannel();
+      applyUpdaterChannel();
+      await checkWithHandledDownload(autoUpdater);
+    },
+    busy: () => Boolean(isAppQuitting || !win || win.isDestroyed() || !win.isVisible() ||
+      activeInstallTask || installQueue.length || modQueueJobs.size || activeLaunches.size ||
+      storePresence.current() || experience.playing() || friendsPopoutOpen() || authWin || autoUpdateRunning),
+    mayInstall: version => loadSettings().automaticRestartAttempt !== version,
+    install(version, automatic) {
+      if (automatic) saveSettings({...loadSettings(),automaticRestartAttempt:version});
+      autoUpdater.quitAndInstall(automatic,true);
+    },
+    onError: err => console.warn("update check failed:",safeUpdateError(err)),
+  });
   let reportedUpdateError = null;
 
   autoUpdater.on("checking-for-update", () => emit({ phase: "checking" }));
   autoUpdater.on("update-available", (info) => {
+    openingUpdater.reset();
     pendingUpdate = info;
     // A stale feed must never offer an older unsigned installer as an update.
     if (compareVersions(info.version, app.getVersion()) <= 0) {
@@ -16561,6 +16714,12 @@ function setupAutoUpdater() {
      * version that has already failed verification too many times must not be
      * fetched again, while a newer one still gets its normal automatic path.
      */
+    const mac = macManualUpdate(process.platform,info);
+    if (mac) {
+      autoUpdater.autoDownload = false;
+      emit({ phase:"manual", version:info.version, channel:getEffectiveUpdateChannel(), ...mac });
+      return;
+    }
     if (updateBreakerTripped(info.version)) {
       autoUpdater.autoDownload = false;
       emit({
@@ -16573,6 +16732,7 @@ function setupAutoUpdater() {
       return;
     }
     autoUpdater.autoDownload = true;
+    openingUpdater.offered(info.version,getEffectiveUpdateChannel());
     emit({
       phase: "available",
       version: info.version,
@@ -16596,11 +16756,13 @@ function setupAutoUpdater() {
     clearUpdateFailures();
     emit({
       phase: "ready",
+      automatic: openingUpdater.verified(info.version,getEffectiveUpdateChannel()),
       version: info.version,
       channel: getEffectiveUpdateChannel(),
     });
   });
   autoUpdater.on("error", (err) => {
+    openingUpdater.reset();
     const message = safeUpdateError(err);
     const errorKey = `${pendingUpdate?.version || "check"}:${message}`;
     // The player's network, proxy or VPN refusing the connection is not a
@@ -16641,16 +16803,7 @@ function setupAutoUpdater() {
     emit({ phase: "error", message });
   });
 
-  setTimeout(() => {
-    void (async () => {
-      try {
-        await refreshAdminUpdateChannel();
-        await checkWithHandledDownload(autoUpdater);
-      } catch (err) {
-        console.warn("update check failed:", safeUpdateError(err));
-      }
-    })();
-  }, 4000);
+  openingUpdater.start();
 }
 
 /* ── window ────────────────────────────────────────────────── */
@@ -16881,6 +17034,7 @@ function createOverlayWindow() {
     backgroundColor: "#00000000",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
+      additionalArguments: require("./services/preview").rendererArguments,
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -16931,6 +17085,7 @@ function showOverlay(tab) {
  * a key that was never bound and no way to find out why.
  */
 function registerOverlayShortcut() {
+  if (require("./services/preview").preview) return { ok:false, accelerator:overlayShortcut(), error:"Use the Friend View button in this preview. Your regular launcher keeps the shortcut." };
   globalShortcut.unregisterAll();
   const accelerator = overlayShortcut();
   try {
@@ -17451,6 +17606,7 @@ function openFriendsPopout() {
     },
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
+      additionalArguments: require("./services/preview").rendererArguments,
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -17550,6 +17706,7 @@ function createPartyNotifWindow() {
     backgroundColor: "#00000000",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
+      additionalArguments: require("./services/preview").rendererArguments,
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -17742,6 +17899,7 @@ function createWindow() {
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
+      additionalArguments: require("./services/preview").rendererArguments,
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -17775,6 +17933,9 @@ function createWindow() {
 
   win.loadFile(path.join(__dirname, "renderer", "index.html"));
   watchForFriendViewDrag(win);
+  let hiddenOnce = false;
+  win.on("hide", () => { hiddenOnce = true; });
+  win.on("show", () => { if (hiddenOnce) void openingUpdater?.reopen(); });
   win.on("minimize", (e) => {
     e.preventDefault();
     win.hide();
@@ -17901,7 +18062,7 @@ async function testUninstall(slug) {
  * any window opens.
  */
 if (process.platform === "win32") {
-  app.setAppUserModelId("gg.playbound.launcher");
+  app.setAppUserModelId(require("./services/preview").applicationId);
 }
 
 if (gotLock) {
@@ -18131,7 +18292,15 @@ if (gotLock) {
      * point in startup, so the result of the very first scan was dropped.
      */
     prefetchCatalogLiveStats();
-    void scanKnownInstalls();
+    // Scan once after a fast refresh. Offline and slow connections still
+    // detect local installs, then rescan only if the catalog actually changed.
+    let scannedCatalog;
+    const scanOnOpen = () => {
+      if (scannedCatalog === catalog || isAppQuitting) return;
+      scannedCatalog = catalog;
+      void scanKnownInstalls();
+    };
+    const localScan = setTimeout(scanOnOpen, 3500);
     // Flight-device profiles: this PC's calibrations and the site's shared list.
     require("./services/flightProfileStore").loadLocalProfiles(app.getPath("userData"));
     void require("./services/flightProfileStore").refreshRemoteProfiles({
@@ -18141,6 +18310,8 @@ if (gotLock) {
     });
     void (async () => {
       await refreshRemoteCatalog();
+      clearTimeout(localScan);
+      scanOnOpen();
       await runAutoUpdates();
       setInterval(async () => {
         await refreshRemoteCatalog().catch(() => {});
@@ -18154,7 +18325,6 @@ if (gotLock) {
           console.warn(`[catalog] installer ${entry.slug} is missing knownExePaths`);
         }
       }
-      void scanKnownInstalls();
     })();
 
     setupAutoUpdater();
@@ -18166,6 +18336,7 @@ if (gotLock) {
       setTimeout(() => void startupLibrarySync(), 2_000);
     }
     app.on("activate", () => {
+      if (!win || win.isDestroyed() || !win.isVisible()) void openingUpdater?.reopen();
       showMainWindow();
     });
   });

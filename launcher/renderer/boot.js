@@ -1,6 +1,8 @@
 import { mountGameActivity } from "./gameActivity.js";
 import { discardTrailers } from "./hlsVideo.js";
 import { renderHomeView } from "./home.js";
+import { setUpPreview, enabled as previewEnabled } from "./preview.js";
+import { wirePcTransfer } from "./transfer.js";
 import { mountSiteShell } from "./siteShell.js";
 import { setSystemIdle } from "./pollGate.js";
 import { promptDaggerfallBaseChoice } from "./daggerfallBaseChoice.js";
@@ -14,7 +16,6 @@ import {
   applyDiscoverySetting,
   bindViews,
   cacheInvalidate,
-  cachePut,
   DISCORD_INVITE,
   endGameSession,
   hasEditionDetail,
@@ -50,6 +51,16 @@ import {
   onNotificationsAccountChanged,
   closeNotificationsPanel,
 } from "./notifications.js";
+
+// An invite, a click or any real work takes priority over a cold-start restart.
+let interactedSinceOpen = false;
+let cancelOpeningRestart;
+for (const event of ["pointerdown","keydown","wheel","touchstart"]) {
+  window.addEventListener(event, () => {
+    interactedSinceOpen = true;
+    cancelOpeningRestart?.();
+  }, {capture:true,passive:true,once:true});
+}
 
 async function finishPartyInstallReturn(slug) {
   if (!shouldReturnToFriendsAfterPartyInstall(slug)) return false;
@@ -196,6 +207,62 @@ function updateBackButtonVisibility() {
   if (btn) btn.classList.toggle("hidden", state.navStack.length === 0);
 }
 
+let cancelBackRestore;
+function focusKey(node) {
+  if (!node) return;
+  if (node.id) return "#" + window.CSS.escape(node.id);
+  const card = node.closest("[data-activity-slug],[data-mod-slug],[data-game]");
+  if (!card) return;
+  const key = ["data-activity-slug","data-mod-slug","data-game"].find(k => card.hasAttribute(k));
+  const selector = "[" + key + "='" + window.CSS.escape(card.getAttribute(key)) + "']";
+  if (node === card) return selector;
+  const controls = card.querySelectorAll("button,a,input,select,[tabindex]");
+  const index = Array.from(controls).indexOf(node);
+  return {selector,index,label:node.getAttribute("aria-label") || node.textContent};
+}
+function restoreEntry(entry) {
+  const content = document.getElementById("content");
+  if (!content || routeKeyFor(state.currentView,state.currentViewParams) !== entry.key) return;
+  const ctrl = new AbortController();
+  const observer = new MutationObserver(queue);
+  let pending = 0;
+  const timeout = setTimeout(stop, 3000);
+  function stop() {
+    observer.disconnect();
+    cancelAnimationFrame(pending);
+    clearTimeout(timeout);
+    ctrl.abort();
+    if (cancelBackRestore === stop) cancelBackRestore = null;
+  }
+  function queue() {
+    if (!pending) pending = requestAnimationFrame(adjust);
+  }
+  function adjust() {
+    pending = 0;
+    const view = content.querySelector(".view.active");
+    if (!view || routeKeyFor(state.currentView,state.currentViewParams) !== entry.key) return stop();
+    let target = entry.focus?.deref();
+    if (!view.contains(target) && entry.focusKey) {
+      const k = entry.focusKey;
+      if (typeof k === "string") target = view.querySelector(k);
+      else {
+        const candidate = view.querySelector(k.selector)?.querySelectorAll("button,a,input,select,[tabindex]")[k.index];
+        target = candidate && (candidate.getAttribute("aria-label") || candidate.textContent) === k.label ? candidate : null;
+      }
+    }
+    const found = !!target && view.contains(target) && target.getClientRects().length;
+    if (found && target !== document.activeElement) target.focus({preventScroll:true});
+    content.scrollTop = entry.scrollTop || 0;
+    if ((!entry.focusKey || found) && Math.abs(content.scrollTop-entry.scrollTop)<2) stop();
+  }
+  // A progressive grid may take several frames to recreate the old row.
+  cancelBackRestore = stop;
+  for (const event of ["pointerdown","wheel","touchstart","keydown"])
+    window.addEventListener(event,stop,{passive:true,capture:true,signal:ctrl.signal});
+  observer.observe(content,{childList:true,subtree:true});
+  queue();
+}
+
 /** Record where we're leaving from — including scroll position — before switching views. */
 function pushNavHistory() {
   const content = document.getElementById("content");
@@ -204,6 +271,8 @@ function pushNavHistory() {
     view: state.currentView,
     params: state.currentViewParams,
     scrollTop: content ? content.scrollTop : 0,
+    focusKey: content?.contains(document.activeElement) ? focusKey(document.activeElement) : null,
+    focus: content?.contains(document.activeElement) ? new WeakRef(document.activeElement) : null,
   });
   // A back history is only useful a handful of steps deep; cap it so it can't grow forever.
   if (state.navStack.length > 50) state.navStack.shift();
@@ -216,12 +285,7 @@ export async function goBack() {
   updateBackButtonVisibility();
   if (!entry) return;
   await navigateTo(entry.view, { ...entry.params, __back: true });
-  requestAnimationFrame(() => {
-    const content = document.getElementById("content");
-    if (content && routeKeyFor(state.currentView,state.currentViewParams) === entry.key) {
-      content.scrollTop = entry.scrollTop || 0;
-    }
-  });
+  restoreEntry(entry);
 }
 
 /** Put the shared scroll container back at the top of the page. */
@@ -238,6 +302,7 @@ function scrollContentToTop() {
  * same page (an install finishing, a forced refresh) leaves it alone.
  */
 export async function navigateTo(viewName, params = {}) {
+  cancelBackRestore?.();
   const freshPage =
     viewName !== "servers" &&
     !params.__back &&
@@ -254,6 +319,8 @@ export async function navigateTo(viewName, params = {}) {
     if (panel?.dataset.party === String(params.partyId)) {
       panel.tabIndex = -1;
       panel.focus({ preventScroll: true });
+      const toolbar = document.querySelector(".launcher-topbar");
+      panel.style.scrollMarginTop = ((toolbar?.offsetHeight || 0) + 12) + "px";
       panel.scrollIntoView({ block: "start" });
     }
   }
@@ -295,6 +362,8 @@ async function navigateToView(viewName, params = {}) {
   }
 
   await ensureViewModule(viewName);
+  // A later click may have already switched routes while the module loaded.
+  if (state.currentView !== viewName || state.currentViewParams !== params) return;
 
   if (!force && KEEP_ALIVE.has(viewName) && isViewReady(views[viewName])) {
     if (viewName === "friends") void api.refreshFriendsData?.();
@@ -318,9 +387,9 @@ async function navigateToView(viewName, params = {}) {
     if (!force && isViewReady(views.eventDetail, params.eventId)) return;
     return api.renderEventDetailView?.(params.eventId);
   }
-  if (viewName === "library") return api.renderLibraryView?.(params);
+  if (viewName === "library") return api.renderLibraryView?.(params, !force && cameFromView !== "library" && isViewReady(views.library));
   if (viewName === "couch") return api.renderCouchView?.();
-  if (viewName === "friends") return api.renderFriendsView?.();
+  if (viewName === "friends") return api.renderFriendsView?.(params);
   if (viewName === "deals") return api.renderDealsView?.();
   if (viewName === "gear") return api.renderGearView?.();
   if (viewName === "gearDetail") {
@@ -397,6 +466,7 @@ api.prefetchGameDetail = prefetchGameDetail;
 function wireShell() {
   bindViews();
   mountSiteShell();
+  setUpPreview();
   wireEnhanceSelect();
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -503,17 +573,20 @@ function wireShell() {
       void navigateTo("search", { q: val, force: true });
     });
 
-    searchInput.addEventListener("input", () => {
+    const searchChanged = (event) => {
       syncSearchClear();
       const val = searchInput.value;
       state.searchQuery = val;
       state.searchFilters.q = val;
       if (state.currentView === "search") {
-        api.paintSearchResults?.(state.catalogCache);
+        api.onSearchInput?.(event.isComposing);
       }
-    });
+    };
+    searchInput.addEventListener("input",searchChanged);
+    searchInput.addEventListener("compositionend",searchChanged);
 
     searchInput.addEventListener("keydown", (e) => {
+      if(e.isComposing)return;
       if (e.key === "Enter") {
         e.preventDefault();
         const val = searchInput.value.trim();
@@ -582,6 +655,7 @@ function wireMainEvents() {
     }
   });
 
+  if (previewEnabled("navigation")) wirePcTransfer();
   window.playbound.onNavigate?.((data) => {
     if (!data?.view) return;
     if (data.view === "gameDetail" && data.slug) {
@@ -602,6 +676,7 @@ function wireMainEvents() {
   });
 
   window.playbound.onUpdateStatus?.((data) => {
+    cancelOpeningRestart?.();
     state.updateStatus = data || { phase: "idle" };
     const phase = data?.phase;
     const patchSettingsControls = (hintText, isReady) => {
@@ -617,12 +692,7 @@ function wireMainEvents() {
       setStatus("Checking for updates…");
       setProgress(null);
     } else if (phase === "available") {
-      const el = document.getElementById("statusbar-msg");
-      if (el) {
-        el.textContent = `Update ${data.version} available — click to download`;
-        el.style.color = "var(--accent-light)";
-      }
-      setStatusAction("check-updates");
+      setStatus(`Downloading update ${data.version}…`);
       setProgress(null);
       patchSettingsControls(`Update ${data.version} available.`, false);
     } else if (phase === "downloading") {
@@ -631,14 +701,47 @@ function wireMainEvents() {
       setProgress(pct);
       patchSettingsControls(`Downloading… ${pct}%`, false);
     } else if (phase === "ready") {
-      const el = document.getElementById("statusbar-msg");
-      if (el) {
-        el.textContent = `Update ${data.version} ready — click to install and restart`;
-        el.style.color = "var(--accent-light)";
-      }
-      setStatusAction("install-update");
       setProgress(null);
       patchSettingsControls(`Version ${data.version} downloaded.`, true);
+      const idle = () => data.automatic && !interactedSinceOpen && !state._activeParty &&
+        !document.hidden && !Array.from(document.querySelectorAll("dialog[open], [aria-modal=true]:not([hidden])")).some(el=>el.getClientRects().length);
+      const manual = () => {
+        if (state.updateStatus !== data) return;
+        setStatus(`Update ${data.version} ready — click to install and restart`);
+        setStatusAction("install-update");
+      };
+      if (!idle()) return manual();
+      const bar = document.getElementById("statusbar-msg");
+      if (!bar) return manual();
+      let remaining = 8;
+      const notice = () => `Restarting for update ${data.version} in ${remaining}s. Click anywhere or press a key to wait.`;
+      setStatus(notice());
+      const timer = setInterval(async () => {
+        if (!idle() || state.updateStatus !== data || bar.textContent !== notice()) {
+          cancelOpeningRestart?.();
+          return;
+        }
+        if (--remaining) return setStatus(notice());
+        clearInterval(timer);
+        cancelOpeningRestart = undefined;
+        setStatus("Restarting PlayBound…");
+        try {
+          if ((await window.playbound.installOpeningUpdate?.(data.version))?.ok) return;
+        } catch { /* Fall back to the existing manual action. */ }
+        manual();
+      }, 1000);
+      cancelOpeningRestart = () => {
+        clearInterval(timer);
+        cancelOpeningRestart = undefined;
+        // Avoid making the very click that deferred the update install it.
+        if (bar.textContent === notice()) {
+          setStatus("Update ready. Install it from Settings or when you quit.");
+        }
+      };
+    } else if (phase === "manual") {
+      setStatus(data.message);
+      setProgress(null);
+      patchSettingsControls(data.message,false);
     } else if (phase === "none") {
       setStatus(data.version ? `You're up to date (v${data.version}).` : "You're up to date.");
       setProgress(null);
@@ -800,7 +903,12 @@ function wireMainEvents() {
 
   window.playbound.onInstallDetected(async (data) => {
     setProgress(null);
-    if (data?.uninstalled) {
+    // The foreground party action owns its install receipt and error message.
+    // A second sync here can finish later and overwrite its retry instructions.
+    const foregroundMod = state.partyModUpdate && !data?.uninstalled;
+    if (foregroundMod) {
+      // Still refresh the cached library and the current view below.
+    } else if (data?.uninstalled) {
       setStatus("Removed from this PC.");
     } else if (data?.slug) {
       setStatus("Install detected — added to library.");
@@ -816,10 +924,10 @@ function wireMainEvents() {
     // Party readiness is computed from the server library, not from this local
     // install event. Force a receipt before repainting so the panel cannot keep
     // telling the player to install a game the launcher just found.
-    if (!data?.uninstalled && data?.slug && (returnToParty || state.currentView === "friends" || state._activeParty)) {
+    if (!foregroundMod && !data?.uninstalled && data?.slug && (returnToParty || state.currentView === "friends" || state._activeParty)) {
       const synced = await window.playbound.syncLibraryNow?.({ quiet: true, force: true }).catch(() => null);
-      if (!synced?.connected || synced?.error) {
-        setStatus("Game installed, but party install status has not synced. Sign in or retry library sync.", true);
+      if ((!synced?.connected || synced?.error) && !state.partyModUpdate) {
+        setStatus("Installed locally, but library sync is incomplete. Sign in or retry library sync before joining.", true);
       }
     }
 
@@ -1044,6 +1152,8 @@ async function handleContextInstall(ctx) {
 }
 
 async function boot() {
+  // Overlap the catalog IPC round trip with local shell and input binding.
+  const bootstrap = window.playbound.getBootstrapState?.().catch(() => null);
   document.querySelectorAll('link[href*="fonts.googleapis.com"]').forEach((el) => {
     el.media = "all";
   });
@@ -1058,12 +1168,7 @@ async function boot() {
   wireGamepadReporting();
   wireNotifications();
 
-  let bootState = null;
-  try {
-    bootState = await window.playbound.getBootstrapState?.();
-  } catch {
-    bootState = null;
-  }
+  const bootState = await bootstrap;
 
   if (bootState) {
     setCatalogCache(bootState.catalog);
@@ -1110,11 +1215,7 @@ async function boot() {
 
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
   idle(() => {
-    void import("./views/games.js");
-    void import("./views/library.js");
-    void import("./views/mods.js");
-    void import("./views/detail.js");
-    void import("./views/servers.js");
+    // View modules load on demand. Keep the background session listeners.
     /*
      * Couch's WebRTC answerer is meant to run "any launcher view" (see its
      * own docstring) — but it only ever gets wired by an incidental caller
@@ -1131,11 +1232,7 @@ async function boot() {
       .then(() => import("./views/friends.js"))
       .then((m) => m.prefetchFriendsBundle?.())
       .catch(() => {});
-    void window.playbound.getModsCatalog?.()
-      .then((res) => {
-        if (res) cachePut("mods", res);
-      })
-      .catch(() => {});
+
   });
 }
 

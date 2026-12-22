@@ -1,0 +1,23 @@
+"use strict";
+
+// A campaign must never silently fall through to a different mod. In particular
+// the ET: Legacy installer is also used for the base "official" library entry.
+function campaignJoin(connect,editions,playable) {
+  const {host,port,gameSlug,editionSlug,ticket,mod}=connect||{};
+  if(typeof host!=="string"||!/^[a-zA-Z0-9][-.a-zA-Z0-9]*$/.test(host)||!Number.isInteger(port)||port<1||port>65535)
+    throw Error("Your campaign room is not ready yet.");
+  const ra=gameSlug==="openra"&&mod==="ra"&&editionSlug==="official";
+  const et=gameSlug==="wolfenstein-enemy-territory"&&editionSlug==="et-legacy"&&typeof ticket==="string"&&/^[a-f0-9]{32}$/.test(ticket);
+  if(!ra&&!et)throw Error("This campaign requires a supported game and edition.");
+  const choices=ra?["official","ra","red-alert"]:["et-legacy","official"];
+  const found=choices.find(key=>{
+    const entry=editions?.[key];
+    if(!entry||entry.pending)return false;
+    const exe=playable(entry);
+    if(!exe)return false;
+    return !et||key==="et-legacy"||/(?:^|[\\/])(?:etl(?:\.x86_64)?|etlegacy)(?:\.exe|\.app)?$/i.test(exe);
+  });
+  if(!found)throw Error(ra?"Install OpenRA with Red Alert to join this campaign.":"Install ET: Legacy to join this campaign.");
+  return {gameSlug,join:ra?{host,port,mod:"ra"}:{host,port},edition:found,options:et?{missionSeat:ticket}:{}};
+}
+module.exports={campaignJoin};

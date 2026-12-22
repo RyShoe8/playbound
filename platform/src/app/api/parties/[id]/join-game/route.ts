@@ -1,3 +1,4 @@
+import {selectedRevision,changedSelection} from "@/lib/playTogether/party/launchSelection";
 import { NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { joinPartyGame } from "@/lib/playTogether/party";
@@ -13,7 +14,9 @@ export async function POST(req: Request, ctx: RouteContext) {
 
   try {
     const { id } = await ctx.params;
-    const result = await joinPartyGame(id, userId);
+    const selection = await selectedRevision(req);
+    if(selection===null)return NextResponse.json({error:changedSelection.error},{status:400});
+    const result = await joinPartyGame(id, userId, selection);
     if ("error" in result) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }

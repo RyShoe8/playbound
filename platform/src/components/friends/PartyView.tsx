@@ -1,5 +1,8 @@
 "use client";
 
+import { inPreview } from "@/lib/preview";
+import { useDevice } from "@/hooks/useDevice";
+import { SendToPC } from "@/components/launch/SendToPC";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { PartyGamePicker } from "@/components/friends/PartyGamePicker";
@@ -119,6 +122,8 @@ export function PartyView({
     setName,
     setEdition,
   } = usePartyStore();
+  const desktop = useDevice().isDesktop;
+  const [joining,setJoining] = useState(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -283,13 +288,17 @@ export function PartyView({
   );
   const hostedReady =
     party.hosted?.status === "ready" && party.hosted.host && party.hosted.port;
+  const serverAddress = hostedReady && party.hosted.enabled
+    ? `${party.gameSlug === "hurry-curry" ? "ws://" : ""}${party.hosted.host}:${party.hosted.port}`
+    : null;
   const joinUrl = hostedReady
     ? launcherJoinUrl(
         party.gameSlug,
         party.hosted.host!,
         party.hosted.port!,
         party.hosted.name || party.gameTitle || undefined,
-        party.gameSlug === "arma-cold-war-assault-remastered" ? armaCwrJoinContent(party.editionSlug, party.modSlugs) : undefined
+        party.gameSlug === "arma-cold-war-assault-remastered" ? armaCwrJoinContent(party.editionSlug, party.modSlugs) : party.publicServer?.mod,
+        party.editionSlug
       )
     : null;
   const browserHref =
@@ -309,7 +318,7 @@ export function PartyView({
     browserHref ||
     // Hosted titles must not fall back to playbound://play — that launches a
     // local client with no server, so both players sit in single-player.
-    (party.hosted?.enabled ? undefined : launcherPlayUrl(party.gameSlug));
+    (party.hosted?.enabled ? undefined : launcherPlayUrl(party.gameSlug,party.editionSlug));
   const joinOpensBrowser = Boolean(browserHref && !joinUrl);
   /*
    * When Connect will provision a room, do not navigate via href until we have
@@ -386,40 +395,30 @@ export function PartyView({
       window.open(url, "playbound-game-view", "noopener,noreferrer");
       return;
     }
-    if (waitForHostedRoom) {
-      e?.preventDefault();
-    }
-    /*
-     * For non-hosted / browser titles the <a href> is the handoff. For hosted
-     * titles we only open playbound://join after join-game returns a ready room.
-     */
+    // The original link could start a local game before a rejected join
+    // returned. Only dispatch a native link for the current, accepted room.
+    if (!joinOpensBrowser) e?.preventDefault();
+    if (joining) { e?.preventDefault(); return; }
+    setJoining(true);
     void (async () => {
-      const next = await joinGame(party.id);
-      if (
-        next &&
-        ((next.hosted?.enabled && next.hosted.status !== "ready") ||
-          (next.lan?.enabled && next.lan.status !== "ready"))
-      ) {
-        return;
-      }
-      const nextJoin =
-        next?.hosted?.status === "ready" && next.hosted.host && next.hosted.port
-          ? launcherJoinUrl(
-              next.gameSlug,
-              next.hosted.host,
-              next.hosted.port,
-              next.hosted.name || next.gameTitle || undefined,
-              next.gameSlug === "arma-cold-war-assault-remastered" ? armaCwrJoinContent(next.editionSlug, next.modSlugs) : undefined
-            )
-          : null;
-      if (nextJoin && (waitForHostedRoom || nextJoin !== joinUrl)) {
-        openPlayboundDeepLink(nextJoin, {
-          autoDownload: true,
-          downloadUrl: launcherDownloadUrlForOs(detectLauncherOs()),
+      try {
+        const next = await joinGame(party.id);
+        const current = usePartyStore.getState().activeParty;
+        if (!next || joinOpensBrowser || current?.id !== next.id ||
+            current.selection !== next.selection || next.status === "ended" ||
+            (next.hosted?.enabled && next.hosted.status !== "ready") ||
+            (next.lan?.enabled && next.lan.configured !== false && next.lan.status !== "ready")) return;
+        const ready = next.hosted?.status === "ready" && next.hosted.host && next.hosted.port;
+        const url = ready ? launcherJoinUrl(next.gameSlug,next.hosted.host!,next.hosted.port!,
+          next.hosted.name || next.gameTitle || undefined,
+          next.gameSlug === "arma-cold-war-assault-remastered"
+            ? armaCwrJoinContent(next.editionSlug, next.modSlugs) : next.publicServer?.mod,
+          next.editionSlug) : !next.hosted?.enabled && !next.lan?.enabled ?
+            launcherPlayUrl(next.gameSlug,next.editionSlug) : null;
+        if (url) openPlayboundDeepLink(url, {
+          autoDownload:false, downloadUrl:launcherDownloadUrlForOs(detectLauncherOs()),
         });
-      } else if (waitForHostedRoom && next?.hosted?.status === "failed") {
-        /* Store already surfaces hosted.error on the party payload. */
-      }
+      } finally { setJoining(false); }
     })();
   }
 
@@ -856,18 +855,20 @@ export function PartyView({
             </button>
           )}
 
-          {actions.join.visible && (
+          {me && party.selection && party.status!=="ended" &&
+            <SendToPC key={party.selection} target={{partyId:party.id,selection:party.selection}} title={party.name || party.gameTitle || "Your party"}/>}
+          {actions.join.visible && (desktop || !inPreview("navigation") || joinOpensBrowser || (couchMode && !isLeader)) && (
             <div className="flex flex-col gap-1">
-              {waitForHostedRoom || (!joinHref && !joinOpensBrowser) ? (
+              {!joinOpensBrowser || waitForHostedRoom ? (
                 <button
                   type="button"
-                  disabled={!actions.join.enabled}
+                  disabled={joining || !actions.join.enabled}
                   onClick={(e) => handleJoinGame(e)}
                   className={partyButtonClass(actions.join.tone)}
                   title={actions.join.title || undefined}
                 >
                   <PartyActionIconView icon={actions.join.icon} />
-                  {actions.join.label}
+                  {joining ? "Checking party…" : actions.join.label}
                 </button>
               ) : (
                 <a
@@ -896,7 +897,7 @@ export function PartyView({
                 <p className="text-xs text-primary font-mono font-bold">
                   Room Code: {party.hosted.roomCode}
                 </p>
-              ) : joinUrl ? (
+              ) : joinUrl && !serverAddress ? (
                 <p className="text-xs text-muted-foreground font-mono">
                   {party.hosted?.host}:{party.hosted?.port}
                 </p>
@@ -921,29 +922,27 @@ export function PartyView({
             the same set in the same order.
           */}
 
-          {party.hosted?.enabled && party.hosted.status === "ready" && party.hosted.host && (
-            <div className="flex items-center gap-2 self-center text-xs text-muted-foreground bg-secondary/50 px-2.5 py-1 rounded-md border border-border/50">
-              <span className="font-semibold text-foreground/80">Server:</span>
-              <span className="font-mono font-medium text-foreground select-text">
-                {party.gameSlug === "hurry-curry"
-                  ? `ws://${party.hosted.host}:${party.hosted.port}`
-                  : `${party.hosted.host}:${party.hosted.port}`}
-              </span>
+          {serverAddress && (
+            <div className="party-endpoint flex items-center gap-2 self-center text-xs text-muted-foreground bg-secondary/50 px-2.5 py-1 rounded-md border border-border/50">
+              <span className="font-semibold text-foreground/80">Server</span>
+              <span className="font-mono font-medium text-foreground select-all">{serverAddress}</span>
               <button
                 type="button"
-                onClick={(e) => {
+                onClick={async (e) => {
                   const target = e.currentTarget;
-                  const addr =
-                    party.gameSlug === "hurry-curry"
-                      ? `ws://${party.hosted?.host}:${party.hosted?.port}`
-                      : `${party.hosted?.host}:${party.hosted?.port}`;
-                  void navigator.clipboard?.writeText(addr);
-                  target.textContent = "Copied!";
+                  try {
+                    await navigator.clipboard.writeText(serverAddress);
+                    target.textContent = "Copied!";
+                  } catch {
+                    target.textContent = "Select IP";
+                    const node = target.previousElementSibling;
+                    if (node) window.getSelection()?.selectAllChildren(node);
+                  }
                   setTimeout(() => {
                     target.textContent = "Copy IP";
                   }, 2000);
                 }}
-                className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary/15 hover:bg-primary/25 text-primary cursor-pointer transition-colors"
+                className="px-2 py-1 rounded text-xs font-semibold bg-primary/15 hover:bg-primary/25 text-primary cursor-pointer transition-colors"
                 title="Copy server IP address"
               >
                 Copy IP

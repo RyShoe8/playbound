@@ -1,3 +1,4 @@
+import { navIconSvg } from "./navIcons.js";
 /**
  * The in-game overlay — the one in-game helper, opened with Ctrl+P.
  *
@@ -1162,10 +1163,10 @@ function renderFriendsTab() {
 
 function renderTabs() {
   tabsEl.innerHTML = `
-    <button class="tab ${["friends", "server"].includes(state.activeTab) ? "active" : ""}" data-tab="friends">Play</button>
-    <button class="tab ${state.activeTab === "game" ? "active" : ""}" data-tab="game">Games</button>
-    <button class="tab ${state.activeTab === "library" ? "active" : ""}" data-tab="library">Library</button>
-    <button class="tab" type="button" data-control-center title="Open Control Center" aria-haspopup="dialog">Hub</button>
+    <button class="tab ${["friends", "server"].includes(state.activeTab) ? "active" : ""}" data-tab="friends">${navIconSvg("friends")}Play</button>
+    <button class="tab ${state.activeTab === "game" ? "active" : ""}" data-tab="game">${navIconSvg("games")}Games</button>
+    <button class="tab ${state.activeTab === "library" ? "active" : ""}" data-tab="library">${navIconSvg("library")}Library</button>
+    <button class="tab" type="button" data-control-center title="Open Control Center" aria-haspopup="dialog">${navIconSvg("settings")}Hub</button>
   `;
   tabsEl.querySelectorAll("[data-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {

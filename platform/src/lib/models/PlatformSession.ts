@@ -48,6 +48,19 @@ const PlatformSessionSchema = new Schema(
     lastHeartbeat: { type: Date, default: Date.now, index: true },
 
     /** Captured once at start; never updated. */
+    // Only authenticated preview launchers opt in. One short-lived navigation
+    // request per live session, removed when that session ends.
+    receiverName: { type: String, maxlength: 64 },
+    transfer: { type: new Schema({
+      id: String,
+      phase: { type: String, enum: ["waiting", "received", "opening", "opened", "dismissed", "cancelled", "changed", "failed"] },
+      expiresAt: Date,
+      partyId: String,
+      selection: String,
+      gameSlug: String,
+      editionSlug: String,
+      title: String,
+    }, { _id: false }), default: undefined },
     referrer: { type: String, default: null },
     userAgent: { type: String, default: null },
   },

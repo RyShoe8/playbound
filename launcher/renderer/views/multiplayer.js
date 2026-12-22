@@ -1,3 +1,5 @@
+import { enabled } from "../preview.js";
+import { navIconSvg } from "../navIcons.js";
 import { partyStore } from "../partyStore.js";
 import {
   api,
@@ -175,7 +177,7 @@ function paintMultiplayerView(container) {
               </svg>
               <span>Multiplayer Hub</span>
             </div>
-            <h1 class="mp-hub-title">Multiplayer</h1>
+            <h1 class="mp-hub-title">${enabled("party")?"Play together":"Multiplayer"}</h1>
             <p class="mp-hub-desc">
               Join open parties, jump into live community game servers, or raise your hand with Looking to Party to get matched.
             </p>
@@ -347,6 +349,30 @@ function paintMultiplayerView(container) {
   bindHeaderListeners();
   bindSoonEvents();
   paintTabContent();
+  if(enabled("party")){
+    const bar = document.createElement("nav");
+    bar.className="pb-tablist";
+    bar.setAttribute("aria-label","Multiplayer options");
+    const action=(name,icon,run)=>{
+      const btn=document.createElement("button");btn.innerHTML=navIconSvg(icon)+name;
+      btn.onclick=run;bar.append(btn);
+    };
+    action("Friends","friends",()=>api.navigateTo("friends"));
+    action("Public servers","servers",()=>container.querySelector("#mp-overview-servers-sec")?.scrollIntoView({block:"start"}));
+    action("Scheduled","events",()=>api.navigateTo("events",{filter:"party"}));
+    action("Availability","multiplayer",()=>api.navigateTo("friends",{availability:true}));
+    if(state.accountState?.entitlements?.multiPassPublic){
+      action("Multi Pass","multiPass",()=>document.querySelector('.site-account-menu [title="Manage Multi Pass"]')?.click());
+    }
+    container.querySelector(".mp-hub-banner-top").after(bar);
+    container.querySelector("#mp-open-friends")?.parentElement.remove();
+    const parties=container.querySelector(".site-multiplayer-main .mp-section");
+    if(parties){
+      parties.querySelector(".view-sub")?.remove();
+      const empty=parties.querySelector(".mp-empty-card p");
+      if(empty && !state.multiplayerState.installedOnly)empty.textContent="No open parties yet. Start one or join a server below.";
+    }
+  }
 }
 
 function renderLtpGameChips(query) {
@@ -591,7 +617,7 @@ function paintOverviewTab(container) {
           <h2 class="view-title" style="font-size: 1.25rem; margin:0">Open Parties (${openParties.length})</h2>
           <p class="view-sub" style="margin: 2px 0 0">Join players coordinating together with automatic game and mod launching.</p>
         </div>
-        <button type="button" class="btn-secondary btn-sm" id="mp-start-party-sec-btn">+ Start Party</button>
+
       </div>
 
       ${
@@ -613,10 +639,7 @@ function paintOverviewTab(container) {
   bindPartyCardActions(container);
   document.getElementById("mp-open-friends")?.addEventListener("click", () => api.navigateTo("friends"));
 
-  document.getElementById("mp-start-party-sec-btn")?.addEventListener("click", () => {
-    state.multiplayerState.createPartyOpen = true;
-    paintMultiplayerView(views.multiplayer);
-  });
+
 
   // Wire embedded server browser
   void wireServersBrowser(null, state.serversState.selectedSlug);

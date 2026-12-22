@@ -33,7 +33,7 @@ export default async function MultiplayerPage() {
     listDiscoverableGames().catch(() => []),
     getMultiplayerActivitySnapshot().catch(() => null),
     listOpenPublicParties(20).catch(() => []),
-    listPublicEvents({ limit: 4 }).catch(() => []),
+    listPublicEvents({ limit: 40, eventType: "party" }).catch(() => []),
   ]);
   const allowedSlugs = discoverable.map((g) => g.slug);
 

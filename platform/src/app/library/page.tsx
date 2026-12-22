@@ -5,6 +5,7 @@ import { OwnedStoreImportButton } from "@/components/OwnedStoreLibraryPanel";
 import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
 import { ownedStoreActions, ownedStoreCover, ownedStoreSlug, uniqueOwnedStoreGames, type OwnedStoreGame } from "@/lib/ownedStoreGames";
 import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
+import { inPreview } from "@/lib/preview";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
@@ -37,7 +38,7 @@ import {
 } from "@/lib/launcherDownload";
 import { canAccessTesting } from "@/lib/requestIncludesTesting";
 
-import { installedGameOwner } from "../../../public/library-owned/gameIdentity.mjs";
+import { installedGameOwner, storeCopyIndex } from "../../../public/library-owned/gameIdentity.mjs";
 
 export const metadata: Metadata = {
   title: "Library",
@@ -52,7 +53,12 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   await connection();
   const {view,game:linkedGame}=await searchParams;
   const personal=view==="favorites"||view==="collections"?view:undefined;
-  const ownedView=view==="owned";
+  const savedView = view === "saved";
+  const ownedView = view === "owned";
+  const accountView = ownedView || savedView || !!personal;
+  const owned = new Set<string>();
+  const installedAnywhere = new Set<string>();
+  let loadFailed = false;
   const session = await getServerSession(authOptions);
 
   if (!session?.user) {
@@ -115,14 +121,14 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         .sort({ updatedAt: -1 })
         .lean(),
       ImportedDeviceLibrary.find({ userId: session.user.id }).select("games mods").lean<typeof importedDevices>(),
-      (ownedView||personal) ? OwnedStoreLibrary.find({ userId: session.user.id }).select("games -_id").lean<{ games: OwnedStoreGame[] }[]>() : [],
+      accountView ? OwnedStoreLibrary.find({ userId: session.user.id }).select("games -_id").lean<{ games: OwnedStoreGame[] }[]>() : [],
     ]);
     importedDevices = devices;
     ownedStoreGames = uniqueOwnedStoreGames(storeLibraries);
     const installedGames = new Set(devices.flatMap(device => device.games.map(game => game.slug)));
     const installedEditions = new Set<string>();
     for (const row of rows) {
-      if (!row.installed) continue;
+      if (!row.installed || row.source === "store_redirect") continue;
       installedGames.add(row.gameSlug);
       for (const edition of [...(row.installedEditions || []), row.editionSlug]) {
         if (edition && !isBaseEditionSlug(edition)) installedEditions.add(row.gameSlug + "/" + edition);
@@ -149,14 +155,19 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     const allInstalledOwners = installedGameOwner(catalogGames.filter(game => installedGames.has(game.slug)));
     if (installCounts) installCounts.games = new Set([...installedGames].map(slug => allInstalledOwners(slug, importedTitles.get(slug)))).size;
     const visiblePlatforms = visiblePlatformsFor(viewerPlatform);
-    const localCatalog = new Set(rows.filter(row => row.installed && visiblePlatforms.includes(isLibraryPlatform(row.platform) ? row.platform : "desktop")).map(row => row.gameSlug));
-    const owner = installedGameOwner(catalogGames.filter(game => localCatalog.has(game.slug)));
+    const localCatalog = new Set(rows.filter(row => row.installed && row.source !== "store_redirect" && visiblePlatforms.includes(isLibraryPlatform(row.platform) ? row.platform : "desktop")).map(row => row.gameSlug));
+    const owner = accountView ? allInstalledOwners : installedGameOwner(catalogGames.filter(game => localCatalog.has(game.slug)));
     resolveImport = (slug, title) => owner(slug, title || importedTitles.get(slug));
+    for (const slug of importedTitles.keys()) installedAnywhere.add(resolveImport(slug));
+    for (const row of rows) {
+      if (row.installed && row.source !== "store_redirect") installedAnywhere.add(resolveImport(row.gameSlug));
+    }
+    for (const slug of installedAnywhere) owned.add(slug);
     const union = buildLibraryUnionEntries(
       [...rows,...included].filter(r => resolveImport(String(r.gameSlug)) === r.gameSlug).map((r) => ({
         gameSlug: String(r.gameSlug),
         platform: r.platform as string | undefined,
-        installed: Boolean(r.installed),
+        installed: Boolean(r.installed) && (!("source" in r) || r.source !== "store_redirect"),
         saved: Boolean(r.saved),
         editionSlug: r.editionSlug ? String(r.editionSlug) : null,
         installedEditions: Array.isArray(r.installedEditions)
@@ -166,7 +177,8 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           : [],
       })),
       gamesBySlug,
-      viewerPlatform
+      viewerPlatform,
+      accountView ? "account" : "playable"
     );
     entries = union.entries;
     hiddenElsewhereCount = union.hiddenElsewhereCount;
@@ -176,6 +188,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       baseGameSlug: String(r.baseGameSlug),
     }));
   } catch (err) {
+    loadFailed = true;
     console.error("Library page load failed:", err);
   }
 
@@ -221,7 +234,6 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const importedOrphans = [...imported.values()].filter(game => !knownSlugs.has(game.slug) && resolveImport(game.slug, game.title) === game.slug).map(game => ({
     gameSlug: game.slug, title: game.title, installed: false, saved: true, ownedElsewhere: true, imported: true,
   }));
-  const hasAny = entries.length > 0 || importedOrphans.length > 0 || ownedStoreGames.length > 0;
 
   const allMods = await listMods({ includeAliases: true });
   const modBySlug = new Map(allMods.map((m) => [m.slug, m]));
@@ -252,17 +264,45 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
    * Store-owned games join the same grid on Owned. A title already in the
    * library (catalog game or launcher import) keeps its richer card instead.
    */
-  const shownTitles = new Set([...games.map(game => game.title), ...importsWithArt.map(entry => entry.title)].map(title => title.trim().toLowerCase()));
-  const storeOrphans = ownedStoreGames.filter(game => {
-    const key = game.title.trim().toLowerCase();
-    const slug = ownedStoreSlug(game);
-    if (resolveImport(slug, game.title) !== slug || shownTitles.has(key)) return false;
-    shownTitles.add(key);
-    return true;
-  }).map(game => ({
-    gameSlug: ownedStoreSlug(game), title: game.title, installed: false, saved: true, imported: true,
+  const sources = new Map<string, Set<string>>();
+  const sourceNames = new Map<string, string>();
+  const addSource = (slug: string, id: string, name?: string) => {
+    const source = id.match(/^custom-([^-]+)-/)?.[0];
+    if (!source) return;
+    const values = sources.get(slug) ?? new Set<string>();
+    values.add(source);
+    sources.set(slug, values);
+    if (name || !sourceNames.has(source)) sourceNames.set(source, name || source.slice(7,-1));
+  };
+  const aliases = new Map<string, string[]>();
+  for (const [id, game] of imported) {
+    const slug = resolveImport(id, game.title);
+    aliases.set(slug,[...(aliases.get(slug) || []),id]);
+    addSource(slug,id);
+  }
+  const lookup = storeCopyIndex([
+    ...games.map(game => ({slug:game.slug,title:game.title,steamAppId:game.steamAppId ?? undefined,sources:aliases.get(game.slug)})),
+    ...importsWithArt.map(entry => ({slug:entry.gameSlug,title:entry.title})),
+    ...orphanEntries.map(entry => ({slug:entry.gameSlug})),
+  ]);
+  const storeRows = new Map<string, {game:OwnedStoreGame; stores:Set<string>; actions:Map<string,string>}>();
+  const existingCards = new Set([...knownSlugs,...imported.keys(),...orphanEntries.map(entry=>entry.gameSlug)]);
+  for (const game of ownedStoreGames) {
+    const id = ownedStoreSlug(game);
+    const slug = lookup(id,game.title,resolveImport(id,game.title));
+    addSource(slug,id,game.store);
+    owned.add(slug);
+    if (existingCards.has(slug)) continue;
+    const row = storeRows.get(slug) ?? {game, stores:new Set<string>(),actions:new Map<string,string>()};
+    row.stores.add(game.store);
+    for (const [label,href] of ownedStoreActions(game)) row.actions.set(href,label);
+    storeRows.set(slug,row);
+  }
+  const storeOrphans = [...storeRows].map(([gameSlug,{game,stores,actions}]) => ({
+    gameSlug, title: game.title, installed: false, saved: false, imported: true,
     genre: catalogByTitle.get(game.title.trim().toLowerCase())?.genres[0],
-    coverImage: ownedStoreCover(game), store: game.store, storeActions: ownedStoreActions(game),
+    coverImage: ownedStoreCover(game), store:[...stores].join(" · "),
+    storeActions: [...actions].map(([href,label]):[string,string] => [label,href]),
   }));
   const installableGames = allGames
     .filter(isLauncherInstallable)
@@ -275,18 +315,28 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
    */
   const localSlugs = new Set(entries.filter(entry => entry.installed).map(entry => entry.gameSlug));
   const libraryGames = [...games].sort((a, b) => a.title.localeCompare(b.title));
-  const libraryOrphans = [...orphanEntries.filter(entry => !imported.has(entry.gameSlug)), ...importsWithArt, ...(ownedView||personal ? storeOrphans : [])].sort((a, b) =>
+  const libraryOrphans = [...orphanEntries.filter(entry => !imported.has(entry.gameSlug)), ...importsWithArt, ...storeOrphans].sort((a, b) =>
     String(a.gameSlug).localeCompare(String(b.gameSlug))
   );
 
+  const inView = (slug:string, local:boolean) => personal ? true :
+    ownedView ? owned.has(slug) : savedView ? !owned.has(slug) : local;
+  const visibleGames = libraryGames.filter(g=>inView(g.slug,localSlugs.has(g.slug)));
+  const visibleOrphans = libraryOrphans.filter(e=>inView(e.gameSlug, e.installed || imported.has(e.gameSlug)));
+  const visibleKeys = new Set([...visibleGames.map(g=>g.slug),...visibleOrphans.map(e=>e.gameSlug)]);
+  const confirmed = [...visibleKeys].filter(key=>installedAnywhere.has(key));
+  const hasAny = visibleKeys.size > 0;
+  const savedCount = ownedView ? libraryGames.length + libraryOrphans.length - visibleKeys.size : 0;
   return (
     <div className="space-y-8 px-4 py-6 sm:px-6 lg:px-8">
       <link rel="stylesheet" href="/library-owned/shelf.css" />
       <div className="flex flex-wrap gap-2 items-center [&>div:first-child]:mr-auto">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Library {installCounts && (
-            <span className="inline-block align-middle text-sm font-medium tracking-normal text-muted-foreground">
-              {installCounts.games} {installCounts.games === 1 ? "game" : "games"} · {installCounts.editions} {installCounts.editions === 1 ? "edition" : "editions"} · {installCounts.mods} {installCounts.mods === 1 ? "mod" : "mods"} installed
+          <h1 className="text-3xl font-extrabold tracking-tight">{ownedView ? "Owned" : savedView ? "Saved & included" : personal === "favorites" ? "Favorites" : "Library"} {installCounts && !personal && (
+            <span className="inline-block align-middle text-sm font-medium tracking-normal text-muted-foreground" style={inPreview("library") ? {display:"block",fontFamily:"var(--font-sans,system-ui)"} : undefined}>
+              {ownedView ? `${visibleKeys.size} ${visibleKeys.size===1?"game":"games"} · ${confirmed.length} installed across devices · ${visibleKeys.size-confirmed.length} not installed`
+                : savedView ? "Saved for later or included with a subscription" : <>{installCounts.games} {installCounts.games === 1 ? "game" : "games"} · {installCounts.editions} {installCounts.editions === 1 ? "edition" : "editions"} · {installCounts.mods} {installCounts.mods === 1 ? "mod" : "mods"} installed across devices</>
+              }
             </span>
           )}</h1>
         </div>
@@ -307,6 +357,17 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         )}</div></details>
       </div>
 
+      {inPreview("library") && <nav aria-label="Library views" className="grid grid-cols-3 rounded-xl border border-border bg-card p-1 lg:hidden">
+        {([["Installed",""],["Owned","owned"],["Favorites","favorites"]] as const).map(([name,tab])=>
+          <Link key={tab} href={tab?"/library?view="+tab:"/library"}
+            aria-current={(view||"")===tab?"page":undefined}
+            className="flex min-h-11 items-center justify-center rounded-lg text-sm font-bold text-muted-foreground hover:bg-muted aria-[current=page]:bg-primary/15 aria-[current=page]:text-primary">
+            {name}
+          </Link>)}
+      </nav>}
+
+      {savedCount>0 && <Link className="inline-flex min-h-11 items-center text-sm font-bold text-primary" href="/library?view=saved">Saved &amp; included ({savedCount}) →</Link>}
+      {savedView && <Link className="inline-flex min-h-11 items-center text-sm font-bold text-primary" href="/library?view=owned">← All owned games</Link>}
       {hiddenElsewhereCount > 0 && (
         <p className="rounded-xl border border-border bg-secondary/40 px-4 py-3 text-sm text-muted-foreground">
           {hiddenElsewhereCount} more game{hiddenElsewhereCount === 1 ? "" : "s"} only on other
@@ -314,7 +375,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         </p>
       )}
 
-      {!hasAny ? (
+      {loadFailed ? <p role="alert">Your library couldn’t be loaded. <Link className="font-bold underline" href={view ? "/library?view="+encodeURIComponent(view) : "/library"}>Try again</Link></p> : !hasAny ? (
         <div className="space-y-4">
           <EmptyHint icon={LibraryBig}>
             {hiddenElsewhereCount > 0
@@ -342,9 +403,13 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         </div>
       ) : (
         <LibraryGrid key={[session.user.id,view,linkedGame].join("/")} linkedGame={linkedGame} scope={personal} owner={session.user.id}
-          games={personal?libraryGames:ownedView ? libraryGames.filter(g=>!localSlugs.has(g.slug)) : libraryGames.filter(g => localSlugs.has(g.slug))}
+          games={visibleGames}
           entries={entries}
-          orphans={personal?libraryOrphans:ownedView ? libraryOrphans.filter(e=>!e.installed&&!imported.has(e.gameSlug)) : libraryOrphans.filter(e => e.installed || imported.has(e.gameSlug))}
+          orphans={visibleOrphans}
+          accountView={accountView}
+          ownedInstalls={ownedView ? confirmed : undefined}
+          sourceNames={[...sourceNames]}
+          sourceKeys={Object.fromEntries([...sources].map(([key,values])=>[key,[...values]]))}
           modsByBase={modsByBase}
           editionsByGame={editionsByGame}
           savedEditionsByGame={savedEditionsByGame}

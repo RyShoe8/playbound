@@ -1,3 +1,4 @@
+import {changedSelection,launchSelection,selectionFilter} from "./launchSelection";
 /** Leader choices before launch: game, host mode, world, server, edition, name, visibility, ready. */
 import { randomBytes } from "crypto";
 import { Types } from "mongoose";
@@ -16,13 +17,42 @@ import { setPresenceParty } from "@/lib/presence/server";
 import { renamePartyDiscordVoice } from "@/lib/playTogether/discordPartyProvision";
 import { releasePartyHost } from "@/lib/gameHost/provision";
 import { releasePartyLan } from "@/lib/virtualLan/provision";
-import { defaultHostMode, isValidHostMode, resolvedHostMode, type PartyHostMode } from "@/lib/multiplayer/hostModes";
+import { defaultHostMode, isValidHostMode, resolvedHostMode } from "@/lib/multiplayer/hostModes";
 import { preferredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
 import { checkConfigSync } from "./configSync";
 import { parsePublicServer, provisionPartyConnectInBackground, resetPartyConnectState } from "./connect";
 import { resolvePartyPeople } from "./people";
-import { loadPartyAsLeader, partyReply } from "./guards";
+import { loadPartyAsLeader, partyReply, type PartyLoadedDoc } from "./guards";
 import { attachConfigSync, hashPartyPassword, partyMemberIds, partyPayloadForDoc } from "./serialize";
+
+// A player must reconfirm when the target changes, even if they readied
+// while the host was choosing it. Keep chat, members and voice in the room.
+async function changeTarget(doc:PartyLoadedDoc,patch:Record<string,unknown>,reset:boolean){
+  const filter=selectionFilter(doc);
+  const active=doc.status==="playing" || doc.status==="launching";
+  if(reset) {
+    resetPartyConnectState(doc);
+    const empty=doc.toObject();
+    Object.assign(patch,{hosted:empty.hosted,lan:empty.lan,couch:empty.couch,publicServer:empty.publicServer});
+  }
+  const old=await Party.findOneAndUpdate({
+    ...filter,...(active ? {status:doc.status,launchAttempt:doc.launchAttempt??null} : {status:{$in:["ready","forming"]}})
+  },{...(patch.gameSlug ? {$addToSet:{gamesPlayed:patch.gameSlug}} : {}),$set:{...patch,lastActivity:new Date(),status:"forming","members.$[].ready":false,
+    selfHostReady:false,selfHostReadyAt:null,launchAttempt:null,launchUntil:null,launchTicket:null}},
+    {returnDocument:"before"});
+  if(!old)return null;
+  if(reset) {
+    const cleanup=await Promise.allSettled([
+      old.hosted?.roomId ? releasePartyHost(old) : Promise.resolve(),
+      old.lan?.groupId || old.lan?.setupKeyId ? releasePartyLan(old) : Promise.resolve()
+    ]);
+    if(cleanup.some(r=>r.status==="rejected") || old.hosted?.status==="release-pending")
+      console.warn("[party] Previous target needs cleanup",String(doc._id));
+  }
+  return Party.findById(doc._id);
+}
+
+const retrySelection={error:"The party changed. Review the settings and try again.",status:400 as const};
 
 /* ─── game (picked after create) ─────────────────────────────────────────── */
 
@@ -37,7 +67,8 @@ export async function setPartyGame(
 
   const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can change the game");
   if ("error" in loaded) return loaded;
-  const doc = loaded.doc;
+  let doc = loaded.doc;
+  if (doc.tournamentMatchId) return {error:"The tournament sets the game for this match.",status:400};
   if (slug === "stalker-anomaly" && doc.members.length > 5)
     return { error: "xrRazom supports five players including the host.", status: 400 };
 
@@ -50,78 +81,18 @@ export async function setPartyGame(
    */
   const previousSlug = String(doc.gameSlug || "");
   const switchingGame = previousSlug !== slug;
-  const wasInSession = doc.status === "playing" || doc.status === "launching";
-
-  if (switchingGame && (wasInSession || doc.hosted?.roomId)) {
-    await releasePartyHost(doc);
-    await releasePartyLan(doc);
+  const editions=await listEditionsForGame(game);
+  // A per-game edition slug (especially "official") is not transferable.
+  // Preserve an existing valid choice only when repairing the same game.
+  const editionSlug=preferredPartyEditionSlug(editions,switchingGame?null:doc.editionSlug,slug);
+  if(switchingGame || (editionSlug??null)!==(doc.editionSlug??null)){
+    doc=await changeTarget(doc,{
+      gameSlug:slug,importedSlug:null,editionSlug,modSlugs:[],versionSelectedByHost:false,
+      hostMode:defaultHostMode(slug,editionSlug),openRaMod:null,savedWorldId:null,keepWorld:false,
+      ...(slug==="stalker-anomaly"?{maxSize:Math.min(doc.maxSize||5,5)}:{})
+    },true);
+    if(!doc)return retrySelection;
   }
-  if (switchingGame) {
-    doc.status = "forming";
-    for (const member of doc.members) member.ready = false;
-  }
-
-  doc.gameSlug = slug;
-  if (!Array.isArray(doc.gamesPlayed)) {
-    doc.gamesPlayed = [];
-  }
-  if (slug && !doc.gamesPlayed.includes(slug)) {
-    doc.gamesPlayed.push(slug);
-  }
-  if (switchingGame) {
-    /*
-     * Leaving this null was fine for a single-edition game, but a game like
-     * Freedoom (GZDoom singleplayer vs. Zandronum multiplayer vs. DSDA
-     * speedrun) has no UI for the leader to pick one, so it stayed null
-     * forever — every install prompt then had nothing to scope to and fell
-     * back to the ambiguous base install, which is not necessarily one the
-     * party can actually connect with.
-     *
-     * A party is inherently a multiplayer context, so among several editions
-     * the only ones worth considering are the ones tagged "Multiplayer" —
-     * never a singleplayer-only edition, even if that happens to be the
-     * catalog's general-purpose default. Falls back to every edition only if
-     * none are tagged multiplayer (stale catalog data), and stays null for a
-     * single-edition game exactly as before, since there is nothing to
-     * disambiguate.
-     */
-    doc.modSlugs = [];
-    /*
-     * Preferred edition from the catalog is not the same as the host choosing
-     * one — guests must wait until Install / the edition picker runs.
-     */
-    doc.versionSelectedByHost = false;
-    /*
-     * Host mode belongs to the game, not the party: "my computer" is a valid
-     * choice for a peer-hostable game and meaningless for one that only runs
-     * on the VPS. Carrying the old pick across a game switch would leave a
-     * party self-hosting a game whose client cannot host, so it resets to
-     * whatever the new game's default is.
-     */
-    resetPartyConnectState(doc);
-  }
-  /*
-   * Also repair parties created before multiplayer-aware edition selection.
-   * Re-selecting the same game used to leave Freedoom locked to GZDoom, so
-   * every member was told to install an edition that cannot join the party.
-   */
-  const editions = await listEditionsForGame(game);
-  doc.editionSlug = preferredPartyEditionSlug(editions, doc.editionSlug, slug);
-  if (slug === "stalker-anomaly") doc.maxSize = Math.min(doc.maxSize || 5, 5);
-  if (switchingGame) doc.hostMode = defaultHostMode(slug, doc.editionSlug);
-  /*
-   * openRaMod only applies to stock OpenRA Official. Leaving it set when the
-   * party switches to another game (or a fixed-mod OpenRA edition) made VPS
-   * provision / joins keep Game.Mod=ra against the wrong portable.
-   */
-  if (slug !== "openra") {
-    doc.openRaMod = null;
-  } else if (!openRaEditionAllowsStockModPicker(doc.editionSlug)) {
-    doc.openRaMod = null;
-  }
-  doc.lastActivity = new Date();
-  await doc.save();
-
   const memberIds: string[] = doc.members.map((m: { userId: unknown }) => String(m.userId));
   const plain = doc.toObject() as Record<string, unknown>;
   const [, people] = await Promise.all([
@@ -174,7 +145,7 @@ export async function setPartyHostMode(
 ): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
   const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can change where the game is hosted");
   if ("error" in loaded) return loaded;
-  const doc = loaded.doc;
+  let doc = loaded.doc;
 
   const slug = String(doc.gameSlug || "");
   if (!slug) return { error: "Pick a game first", status: 400 };
@@ -185,36 +156,12 @@ export async function setPartyHostMode(
     return { error: "That hosting option is not available for this game", status: 400 };
   }
   if (doc.hostMode !== hostMode) {
-    doc.hostMode = hostMode as PartyHostMode;
-    resetPartyConnectState(doc);
-    const reset = doc.toObject();
-    // Invalidate the old mode and any pending NetBird attempt in one write.
-    // The returned pre-update document contains the latest allocated IDs even
-    // if provisioning completed after this request first read the party.
-    const previous = await Party.findOneAndUpdate(
-      { _id: doc._id, hostMode: { $ne: hostMode } },
-      { $set: {
-        hostMode, status: "forming", "members.$[].ready": false,
-        selfHostReady: false, selfHostReadyAt: null,
-        hosted: reset.hosted, lan: reset.lan, couch: reset.couch,
-        publicServer: reset.publicServer, lastActivity: new Date(),
-      } },
-      { returnDocument: "before" }
-    );
-    if (!previous) return { error: "The party changed. Try choosing the host again.", status: 400 };
-    const cleanup = await Promise.allSettled([
-      previous.hosted?.roomId ? releasePartyHost(previous) : Promise.resolve(),
-      previous.lan?.groupId || previous.lan?.setupKeyId ? releasePartyLan(previous) : Promise.resolve(),
-    ]);
-    for (const result of cleanup) {
-      if (result.status === "rejected") {
-        console.error(`[party] old host cleanup failed after mode switch for ${partyId}:`, result.reason);
-      }
-    }
+    doc=await changeTarget(doc,{hostMode},true);
+    if(!doc)return retrySelection;
     trackPartyEvent("party_host_mode_set", { partyId: String(doc._id), gameSlug: slug, userId: leaderId, hostMode });
   }
 
-  const current = await Party.findById(doc._id);
+  const current = doc;
   if (!current) return { error: "Party not found", status: 404 };
   return { party: await partyPayloadForDoc(provisionPartyConnectInBackground(current, current.toObject())), status: 200 };
 }
@@ -234,9 +181,9 @@ export async function setPartySavedWorld(
 ): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
   const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can choose the world");
   if ("error" in loaded) return loaded;
-  const doc = loaded.doc;
+  let doc = loaded.doc;
   const slug = String(doc.gameSlug || "");
-  if (!supportsSavedWorlds(slug) || resolvedHostMode(slug, doc.hostMode, doc.hosted) !== "dedicated") {
+  if (!supportsSavedWorlds(slug) || resolvedHostMode(slug, doc.hostMode, doc.hosted, doc.editionSlug) !== "dedicated") {
     return { error: "Saved worlds are only for PlayBound servers of this game", status: 400 };
   }
   if (doc.status === "playing" || doc.status === "launching") {
@@ -248,12 +195,10 @@ export async function setPartySavedWorld(
 
   const previous = doc.savedWorldId ? String(doc.savedWorldId) : null;
   if (previous !== worldId) {
-    if (doc.hosted?.roomId) await releasePartyHost(doc);
-    if (previous) await discardUnplayedPartyWorld(previous, doc);
-    doc.savedWorldId = worldId ? new Types.ObjectId(worldId) : null;
-    resetPartyConnectState(doc);
-    doc.lastActivity = new Date();
-    await doc.save();
+    const old=doc;
+    doc=await changeTarget(doc,{savedWorldId:worldId ? new Types.ObjectId(worldId) : null},true);
+    if(!doc)return retrySelection;
+    if (previous) await discardUnplayedPartyWorld(previous, old);
   }
   return { party: await partyPayloadForDoc(provisionPartyConnectInBackground(doc, doc.toObject())), status: 200 };
 }
@@ -272,7 +217,7 @@ export async function setPartyKeepWorld(
 ): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
   const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can choose whether to save the world");
   if ("error" in loaded) return loaded;
-  const doc = loaded.doc;
+  let doc = loaded.doc;
   if (!supportsSavedWorlds(String(doc.gameSlug || ""))) {
     return { error: "This game does not keep saved worlds", status: 400 };
   }
@@ -280,9 +225,8 @@ export async function setPartyKeepWorld(
     return { error: "Choose whether to save the world before you start the game", status: 400 };
   }
   if (Boolean(doc.keepWorld) !== keep) {
-    doc.keepWorld = keep;
-    doc.lastActivity = new Date();
-    await doc.save();
+    doc=await changeTarget(doc,{keepWorld:keep},false);
+    if(!doc)return retrySelection;
   }
   return { party: await partyPayloadForDoc(doc.toObject()), status: 200 };
 }
@@ -314,7 +258,7 @@ export async function setPartyCouchSession(
 
   const slug = String(doc.gameSlug || "");
   if (!slug) return { error: "Pick a game first", status: 400 };
-  if (resolvedHostMode(slug, doc.hostMode, doc.hosted) !== "couch") {
+  if (resolvedHostMode(slug, doc.hostMode, doc.hosted, doc.editionSlug) !== "couch") {
     return { error: "This party is not playing couch co-op", status: 400 };
   }
 
@@ -363,7 +307,7 @@ export async function setPartyPublicServer(
 ): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
   const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can pick the public server");
   if ("error" in loaded) return loaded;
-  const doc = loaded.doc;
+  let doc = loaded.doc;
   if (doc.status === "playing" || doc.status === "launching") {
     return { error: "Can't change servers while the party is in a game", status: 400 };
   }
@@ -371,11 +315,11 @@ export async function setPartyPublicServer(
   const slug = String(doc.gameSlug || "");
   if (!slug) return { error: "Pick a game first", status: 400 };
 
-  const hostMode = resolvedHostMode(slug, doc.hostMode, doc.hosted);
+  const hostMode = resolvedHostMode(slug, doc.hostMode, doc.hosted, doc.editionSlug);
   if (hostMode !== "public") {
     return { error: "This party is not set to a public server", status: 400 };
   }
-  if (!isValidHostMode(slug, "public")) {
+  if (!isValidHostMode(slug, "public", doc.editionSlug)) {
     return { error: "This game has no public server list", status: 400 };
   }
 
@@ -385,17 +329,16 @@ export async function setPartyPublicServer(
   }
 
   const server = parsed;
+  const patch: Record<string,unknown>={hostMode:"public"};
   if (slug === "arma-cold-war-assault-remastered") {
     let selection;
     try { selection = armaCwrServerSelection(server.mod); }
     catch (error) { return { error: error instanceof Error ? error.message : "Unsupported ARMA server content", status: 400 }; }
-    doc.editionSlug = selection.editionSlug;
-    doc.modSlugs = selection.modSlugs;
-    doc.versionSelectedByHost = true;
-    for (const member of doc.members) member.ready = false;
+    patch.editionSlug = selection.editionSlug;
+    patch.modSlugs = selection.modSlugs;
+    patch.versionSelectedByHost = true;
   }
-  doc.hostMode = "public";
-  doc.publicServer = {
+  patch.publicServer = {
     id: server.id || `${server.host}:${server.port}`,
     name: server.name || `${server.host}:${server.port}`,
     host: server.host,
@@ -408,10 +351,13 @@ export async function setPartyPublicServer(
     server.mod &&
     (OPENRA_MODS as readonly string[]).includes(server.mod)
   ) {
-    doc.openRaMod = server.mod as OpenRaModSlug;
+    patch.openRaMod = server.mod as OpenRaModSlug;
   }
-  doc.lastActivity = new Date();
-  await doc.save();
+  const original=doc.toObject();
+  if(launchSelection(original)!==launchSelection({...original,...patch})){
+    doc=await changeTarget(doc,patch,false);
+    if(!doc)return retrySelection;
+  }
   trackPartyEvent("party_public_server_set", {
     partyId: String(doc._id),
     gameSlug: slug,
@@ -434,7 +380,8 @@ export async function setPartyEdition(
 ): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
   const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can change the edition");
   if ("error" in loaded) return loaded;
-  const doc = loaded.doc;
+  let doc = loaded.doc;
+  if(doc.tournamentMatchId)return {error:"The tournament sets the edition for this match.",status:400};
   if (!doc.gameSlug) {
     return { error: "Pick a game first", status: 400 };
   }
@@ -455,31 +402,19 @@ export async function setPartyEdition(
   const previousEdition = doc.editionSlug || null;
   const newEdition = slug || null;
   if (previousEdition !== newEdition) {
-    for (const member of doc.members) member.ready = false;
-  }
-  doc.editionSlug = newEdition;
-  if (previousEdition !== newEdition && !isValidHostMode(String(doc.gameSlug), doc.hostMode, newEdition)) {
-    if (doc.hosted?.roomId) await releasePartyHost(doc);
-    doc.hostMode = defaultHostMode(String(doc.gameSlug), newEdition);
-    resetPartyConnectState(doc);
-  }
-  /*
-   * Host explicitly chose this version (picker or Install). Guests may install
-   * from here — preferredPartyEditionSlug alone must not unlock guest Install.
-   */
-  doc.versionSelectedByHost = true;
-  if (String(doc.gameSlug) === "openra") {
-    if (openRaEditionAllowsStockModPicker(newEdition)) {
-      // Switching onto Official from a fixed-mod edition: default Red Alert.
-      if (!openRaEditionAllowsStockModPicker(previousEdition)) {
-        doc.openRaMod = null;
-      }
-    } else {
-      doc.openRaMod = null;
+    const gameSlug=String(doc.gameSlug);
+    const hostMode=isValidHostMode(gameSlug,doc.hostMode,newEdition)?doc.hostMode:defaultHostMode(gameSlug,newEdition);
+    doc=await changeTarget(doc,{editionSlug:newEdition,versionSelectedByHost:true,
+      hostMode,openRaMod:null,savedWorldId:null,keepWorld:false},true);
+    if(!doc)return retrySelection;
+  } else {
+    // Explicit confirmation of the current edition unlocks the guest install action.
+    if(!doc.versionSelectedByHost){
+      doc=await Party.findOneAndUpdate(selectionFilter(doc),
+        {$set:{versionSelectedByHost:true,lastActivity:new Date()}},{returnDocument:"after"});
+      if(!doc)return retrySelection;
     }
   }
-  doc.lastActivity = new Date();
-  await doc.save();
 
   trackPartyEvent("party_edition_set", {
     partyId: String(doc._id),
@@ -512,7 +447,7 @@ export async function setPartyOpenRaMod(
 ): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
   const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can change this");
   if ("error" in loaded) return loaded;
-  const doc = loaded.doc;
+  let doc = loaded.doc;
   if (doc.gameSlug !== "openra") {
     return { error: "Not an OpenRA party", status: 400 };
   }
@@ -525,11 +460,10 @@ export async function setPartyOpenRaMod(
   const previousMod = doc.openRaMod || null;
   const newMod = (value || null) as OpenRaModSlug | null;
   if (previousMod !== newMod) {
-    for (const member of doc.members) member.ready = false;
+    if(!openRaEditionAllowsStockModPicker(doc.editionSlug))return {error:"This edition sets its own game rules",status:400};
+    doc=await changeTarget(doc,{openRaMod:newMod},true);
+    if(!doc)return retrySelection;
   }
-  doc.openRaMod = newMod;
-  doc.lastActivity = new Date();
-  await doc.save();
 
   trackPartyEvent("party_openra_mod_set", {
     partyId: String(doc._id),
@@ -588,6 +522,7 @@ export async function setVisibility(
     doc.passwordSalt = null;
     doc.passwordHash = null;
   }
+  if (doc.visibility !== visibility) doc.set("roomVisitors", []);
   doc.visibility = visibility;
   doc.lastActivity = new Date();
   await doc.save();
@@ -600,8 +535,9 @@ export async function setVisibility(
 export async function setReady(
   partyId: string,
   userId: string,
-  ready: boolean
-): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 404 }> {
+  ready: boolean,
+  selection?:string
+): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 404 | 409 }> {
   await dbConnect();
 
   const doc = await Party.findById(partyId);
@@ -620,21 +556,21 @@ export async function setReady(
     return { error: "Not in this party", status: 400 };
   }
 
-  member.ready = ready;
-  doc.lastActivity = new Date();
-  doc.status = doc.members.every((m: { ready?: boolean }) => Boolean(m.ready))
-    ? "ready"
-    : "forming";
+  if(selection!==undefined && selection!==launchSelection(doc.toObject()))return changedSelection;
 
-  try {
-    await doc.save();
-  } catch (err) {
-    console.error(`[party] ready save failed for ${partyId}:`, err);
-    throw err;
-  }
-
+  // Compute status from the updated roster inside the same atomic write.
+  // Never save an old array position after someone leaves or changes games.
+  const current=await Party.findOneAndUpdate({
+    ...selectionFilter(doc),status:{$in:["forming","ready"]},"members.userId":member.userId
+  },[
+    {$set:{lastActivity:"$$NOW",members:{$map:{input:"$members",as:"player",in:{
+      $cond:[{$eq:["$$player.userId",member.userId]},{$mergeObjects:["$$player",{ready}]},"$$player"]
+    }}}}},
+    {$set:{status:{$cond:[{$allElementsTrue:[{$map:{input:"$members",as:"player",in:{$eq:["$$player.ready",true]}}}]},"ready","forming"]}}}
+  ],{updatePipeline:true,returnDocument:"after"});
+  if(!current)return changedSelection;
   return {
-    party: await partyPayloadForDoc(provisionPartyConnectInBackground(doc, doc.toObject())),
+    party: await partyPayloadForDoc(provisionPartyConnectInBackground(current,current.toObject())),
     status: 200,
   };
 }

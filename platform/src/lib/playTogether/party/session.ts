@@ -1,3 +1,5 @@
+import { changedSelection,launchSelection,selectionFilter } from "./launchSelection";
+import { randomUUID } from "node:crypto";
 import {canEnterGame} from "@/lib/multiPass/access";
 /** Joining, leaving, launching and ending the game session. */
 import { releasePartySlots } from "@/lib/dedicatedHosting/entitlement";
@@ -19,16 +21,55 @@ import { releasePartyMemberships, toRuleParty } from "./people";
 import { partyPayloadForDoc } from "./serialize";
 import { PartyDoc } from "./types";
 
+async function loadSession(id:string){return Party.findById(id);}
+
+async function beginSession(doc:NonNullable<Awaited<ReturnType<typeof loadSession>>>):Promise<
+  {party:PartyPayload;status:200}|{error:string;status:400}
+> {
+  // Acquire before provisioning. An overlapping click cannot allocate another
+  // room and a request that outlives its lease cannot overwrite its successor.
+  const attempt = randomUUID();
+  const guard = {
+    ...selectionFilter(doc),status:doc.status,
+    "members.userId":{$all:doc.members.map((m:{userId:unknown})=>m.userId)},
+    members:{$size:doc.members.length,$not:{$elemMatch:{ready:{$ne:true}}}},
+  };
+  const acquired=await Party.updateOne({...guard,$or:[{launchUntil:null},{launchUntil:{$lte:new Date()}}]},
+    {$set:{launchTicket:attempt,launchUntil:new Date(Date.now()+90000)}},{timestamps:false});
+  if(!acquired.matchedCount)return {error:"Launch in progress or party settings changed. Refresh the party.",status:400};
+  let committed=false;
+  try {
+    const connect=await ensurePartyConnectReady(doc as unknown as PartyDoc);
+    if("error" in connect)return {error:connect.error,status:400};
+    const hostMode=resolvedHostMode(String(doc.gameSlug),doc.hostMode,doc.hosted,doc.editionSlug);
+    const current=await Party.findOneAndUpdate({...guard,launchTicket:attempt,launchUntil:{$gt:new Date()}},{
+      $set:{status:hostMode==="self" && !isVirtualLanGame(String(doc.gameSlug))?"launching":"playing",
+        launchAttempt:attempt,lastActivity:new Date(),
+        ...(hostMode==="self"?{selfHostReady:false,selfHostReadyAt:null}:{})},
+      $unset:{launchTicket:1,launchUntil:1}
+    },{returnDocument:"after"});
+    if(!current)return {error:"Party changed while preparing. Refresh and ready up again.",status:400};
+    committed=true;
+    await placePartyDiscordVoice(current);
+    return {party:await partyPayloadForDoc(current.toObject()),status:200};
+  } finally {
+    if(!committed)await Party.updateOne({_id:doc._id,launchTicket:attempt},
+      {$unset:{launchTicket:1,launchUntil:1}},{timestamps:false});
+  }
+}
+
 /* ─── join game (individual, including solo) ─────────────────────────────── */
 
 export async function joinPartyGame(
   partyId: string,
-  userId: string
-): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
+  userId: string,
+  selection?: string
+): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 | 409 }> {
   await dbConnect();
 
   const doc = await Party.findById(partyId);
   if (!doc) return { error: "Party not found", status: 404 };
+  if(selection!==undefined && launchSelection(doc.toObject())!==selection)return changedSelection;
   if (doc.status === "ended") return { error: "Party has ended", status: 400 };
   if (!doc.gameSlug) {
     return { error: "Pick a game before joining", status: 400 };
@@ -42,6 +83,7 @@ export async function joinPartyGame(
     return { error: "Ready up before joining the game", status: 400 };
   }
 
+  if(doc.tournamentMatchId && !(await rosterReady(doc)))return {error:"Wait for both match sides and resolve any previous dispute.",status:403};
   if(!await canEnterGame(doc.gameSlug,userId))return {error:"Game access required",status:403};
   const firstLaunch = doc.status !== "playing" && doc.status !== "launching";
   if (firstLaunch) {
@@ -81,27 +123,23 @@ export async function joinPartyGame(
       status: 400,
     };
   }
-  const connect = await ensurePartyConnectReady(doc);
-  if ("error" in connect) {
-    return { error: connect.error, status: 400 };
-  }
-  if (firstLaunch) {
-    doc.status =
-      hostMode === "self" && !isVirtualLanGame(String(doc.gameSlug || ""))
-        ? "launching"
-        : "playing";
-    if (hostMode === "self") {
-      doc.selfHostReady = false;
-      doc.selfHostReadyAt = null;
-    }
-    doc.lastActivity = new Date();
-    await doc.save();
-    await placePartyDiscordVoice(doc);
-  } else if (doc.discord?.voiceChannelId && !doc.discord.relocatedAt) {
-    await placePartyDiscordVoice(doc);
+  let joined:PartyPayload;
+  if(firstLaunch){
+    const result=await beginSession(doc);
+    if("error" in result)return result;
+    joined=result.party;
+  }else{
+    const connect=await ensurePartyConnectReady(doc);
+    if("error" in connect)return {error:connect.error,status:400};
+    if (doc.discord?.voiceChannelId && !doc.discord.relocatedAt) await placePartyDiscordVoice(doc);
+    const fresh=await Party.findOne({_id:doc._id,launchAttempt:doc.launchAttempt??null,
+      status:{$in:["launching","playing"]},gameSlug:doc.gameSlug,editionSlug:doc.editionSlug??null,
+      "members.userId":userId});
+    if(!fresh)return {error:"Session changed. Reopen the party.",status:400};
+    if(selection!==undefined && launchSelection(fresh.toObject())!==selection)return changedSelection;
+    joined=await partyPayloadForDoc(fresh.toObject());
   }
 
-  const joined = await partyPayloadForDoc(doc.toObject());
   trackPartyEvent("party_join_game", {
     partyId: joined.id,
     gameSlug: joined.gameSlug || null,
@@ -196,37 +234,27 @@ export async function exitPartyGame(
 
 export async function launchParty(
   partyId: string,
-  leaderId: string
-): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
+  leaderId: string,
+  selection?: string
+): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 | 409 }> {
   await dbConnect();
 
   const doc = await Party.findById(partyId);
   if (!doc) return { error: "Party not found", status: 404 };
+  if(selection!==undefined && launchSelection(doc.toObject())!==selection)return changedSelection;
   if (!doc.gameSlug) {
     return { error: "Pick a game before launching", status: 400 };
   }
 
   const rp = toRuleParty(doc.toObject());
+  if(doc.tournamentMatchId && !(await rosterReady(doc)))return {error:"Wait for both match sides and resolve any previous dispute.",status:403};
   if(!await canEnterGame(doc.gameSlug,leaderId))return {error:"Game access required",status:403};
   const check = canLaunch(rp, leaderId);
   if (!check.ok) return { error: check.reason || "Cannot launch", status: 403 };
 
-  const connect = await ensurePartyConnectReady(doc as unknown as PartyDoc);
-  if ("error" in connect) {
-    return { error: connect.error, status: 400 };
-  }
-
-  const now = new Date();
-  const hostMode = resolvedHostMode(String(doc.gameSlug), doc.hostMode, doc.hosted);
-  doc.status = hostMode === "self" ? "launching" : "playing";
-  if (hostMode === "self") {
-    doc.selfHostReady = false;
-    doc.selfHostReadyAt = null;
-  }
-  doc.lastActivity = now;
-  await doc.save();
-
-  const launched = await partyPayloadForDoc(doc.toObject());
+  const result=await beginSession(doc);
+  if ("error" in result) return result;
+  const launched=result.party;
   trackPartyEvent("party_join_game", {
     partyId: launched.id,
     gameSlug: launched.gameSlug || null,
@@ -246,24 +274,26 @@ export async function launchParty(
 /** Leader acknowledgement after its launcher observes the local server bind. */
 export async function markSelfHostReady(
   partyId: string,
-  leaderId: string
+  leaderId: string,
+  attempt?:string
 ): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
   await dbConnect();
   const doc = await Party.findById(partyId);
   if (!doc) return { error: "Party not found", status: 404 };
   if (String(doc.leaderId) !== leaderId) return { error: "Only the host can ready the server", status: 403 };
-  if (resolvedHostMode(String(doc.gameSlug || ""), doc.hostMode, doc.hosted) !== "self") {
+  if (resolvedHostMode(String(doc.gameSlug || ""), doc.hostMode, doc.hosted, doc.editionSlug) !== "self") {
     return { error: "Party is not self-hosted", status: 400 };
   }
   if (doc.status !== "launching") {
     return { error: "The party must be launching before the host can become ready", status: 400 };
   }
-  doc.selfHostReady = true;
-  doc.selfHostReadyAt = new Date();
-  doc.status = "playing";
-  doc.lastActivity = new Date();
-  await doc.save();
-  return { party: await partyPayloadForDoc(doc.toObject()), status: 200 };
+  if(attempt!==undefined && attempt!==doc.launchAttempt) return {error:"This launch was replaced.",status:400};
+  const ready=await Party.findOneAndUpdate({_id:doc._id,status:"launching",leaderId:doc.leaderId,
+    gameSlug:doc.gameSlug,hostMode:doc.hostMode??null,editionSlug:doc.editionSlug??null,launchAttempt:doc.launchAttempt??null},
+    {$set:{selfHostReady:true,selfHostReadyAt:new Date(),status:"playing",lastActivity:new Date()}},
+    {returnDocument:"after"});
+  if(!ready)return {error:"The host session changed. Reopen the party.",status:400};
+  return { party: await partyPayloadForDoc(ready.toObject()), status: 200 };
 }
 
 export async function endParty(
@@ -304,4 +334,11 @@ export async function endParty(
   });
 
   return { status: 200 };
+}
+
+async function rosterReady(doc:{eventId?:unknown;tournamentMatchId?:unknown;members:{userId:unknown}[]}){
+  const {matchPlayers}=await import("@/lib/events/matchPlayers");
+  const roster=await matchPlayers(String(doc.eventId),String(doc.tournamentMatchId));
+  return roster.length>=2 && doc.members.length===roster.length &&
+    roster.every(id=>doc.members.some(m=>String(m.userId)===id));
 }

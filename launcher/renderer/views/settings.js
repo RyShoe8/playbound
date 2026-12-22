@@ -1,3 +1,5 @@
+import { enabled } from "../preview.js";
+import { navIconSvg } from "../navIcons.js";
 import { createFreeOfferCard, createGameCard } from "../cards.js";
 import {
   api,
@@ -21,6 +23,47 @@ import {
 } from "../shared.js";
 
 let cachedHwHtml = null;
+let currentSection = "play";
+
+function mountHub(container) {
+  const heading = container.querySelector(".view-title");
+  const description = container.querySelector(".view-sub");
+  heading.textContent="Account & settings";
+  description.textContent="Manage your account and launcher.";
+  const menu = document.createElement("nav");
+  menu.className="pb-hub-tabs";
+  menu.setAttribute("aria-label","Hub sections");
+  const live=document.createElement("button");
+  live.type="button";
+  live.className="btn-secondary pb-live-controls";
+  live.dataset.controlCenter="";
+  live.innerHTML=navIconSvg("settings")+"Live controls <kbd>F9</kbd>";
+  live.title="Playing now, downloads and quick changes";
+  description.after(live,menu);
+  const body=document.createElement("div");
+  body.className="pb-hub-grid";
+  menu.after(body);
+  const groups=Array.from(container.querySelectorAll("[data-preference]"));
+  body.append(...groups);
+  function choose(section) {
+    currentSection=section;
+    for(const b of menu.children) b.setAttribute("aria-pressed",String(b.dataset.section===section));
+    for(const item of groups) item.hidden=item.dataset.preference!==section;
+  }
+  for(const [id,title,icon] of [
+    ["play","Gameplay","controllers"],["install","Installs & updates","installed"],
+    ["account","Account & alerts","friends"],["device","This PC","servers"],["help","Help","feedback"]
+  ]) {
+    const control=document.createElement("button");
+    control.type="button";
+    control.dataset.section=id;
+    control.innerHTML=navIconSvg(icon)+title;
+    control.onclick=()=>choose(id);
+    menu.append(control);
+  }
+  choose(currentSection);
+}
+
 
 async function renderSettingsView() {
   const container = views.settings;
@@ -73,9 +116,9 @@ async function renderSettingsView() {
   container.innerHTML = `
     <h1 class="view-title">Settings</h1>
     <p class="view-sub">Set your launch, controller and update preferences. Press F9 for live controls.</p>
-    <div class="settings-group" id="set-gameplay"><h2 class="settings-label">Gameplay &amp; launch</h2></div>
+    <div class="settings-group" data-preference="play" id="set-gameplay"><h2 class="settings-label">Gameplay &amp; launch</h2></div>
 
-    <div class="settings-group">
+    <div class="settings-group" data-preference="account">
       <label class="settings-label">Account</label>
       <p class="settings-hint">Sign in opens your browser so an existing playbound.club or Google session can connect without signing in again. Installs then sync automatically.</p>
       <div style="display: flex; gap: 10px; align-items: center;">
@@ -97,7 +140,7 @@ async function renderSettingsView() {
       </div>
     </div>
 
-    <div class="settings-group">
+    <div class="settings-group" data-preference="install">
       <label class="settings-label">Default Installation Directory</label>
       <p class="settings-hint">Where games will be installed when using one-click downloads.</p>
       <input type="text" class="input-text" id="set-games-dir" value="${escapeHtml(settings.gamesDir)}" readonly />
@@ -106,16 +149,8 @@ async function renderSettingsView() {
       </div>
     </div>
 
-    <div class="settings-group">
-      <label class="settings-label">Remote Play</label>
-      <p class="settings-hint">This PC's name, shown when picking a device to stream from on the "Play Remotely" button. Works between any of your own PlayBound devices, over LAN or the internet — no separate pairing needed.</p>
-      <input type="text" class="input-text" id="set-remote-device-name" value="${escapeHtml(settings.remoteDeviceName || "")}" placeholder="This PC" />
-      <div style="margin-top: 10px;">
-        <button class="btn-secondary btn-sm" id="set-btn-remote-device-name">Save name</button>
-      </div>
-    </div>
 
-    <div class="settings-group">
+    <div class="settings-group" data-preference="install">
       <label class="settings-label">Updates</label>
       <p class="settings-hint">Current version: <strong>${escapeHtml(version)}</strong>. <span id="set-update-hint">${escapeHtml(updateHint)}</span> First install still uses Setup from the site; later updates install in-app. Unsigned builds may show SmartScreen.</p>
       ${
@@ -136,7 +171,7 @@ async function renderSettingsView() {
       </div>
     </div>
 
-    <div class="settings-group">
+    <div class="settings-group" data-preference="play">
       <label for="set-overlay-shortcut" class="settings-label">Desktop Companion shortcut</label>
       <p class="settings-hint" id="shortcut-help">Select the field and press a new combination. Escape cancels.</p>
       <input readonly aria-describedby="shortcut-help" class="input-text" id="set-overlay-shortcut" value="${escapeHtml(formatAccelerator(overlayShortcut||"CommandOrControl+P"))}" />
@@ -146,7 +181,7 @@ async function renderSettingsView() {
       </div>
     </div>
 
-    <div class="settings-group">
+    <div class="settings-group" data-preference="install">
       <label class="settings-label">Automatic updates</label>
       <p class="settings-hint">Keep installed games, editions and mods current. Downloads wait while you play. Your saves and edited settings are kept.</p>
       <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer;">
@@ -156,7 +191,7 @@ async function renderSettingsView() {
       <div id="set-transfer-prefs"></div>
     </div>
 
-    <div class="settings-group">
+    <div class="settings-group" data-preference="account">
       <label class="settings-label">Notifications</label>
       <p class="settings-hint">Control alerts and status area notifications when PlayBound is minimized or in the background.</p>
       <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer;">
@@ -165,7 +200,7 @@ async function renderSettingsView() {
       </label>
     </div>
 
-    <div class="settings-group">
+    <div class="settings-group" data-preference="device">
       <label class="settings-label">Your Gaming PC</label>
       <p class="settings-hint">Used to check game compatibility on playbound.club. Synced when you sign in.</p>
       <div id="set-hw-summary" style="margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--text-muted);">Loading…</div>
@@ -174,7 +209,7 @@ async function renderSettingsView() {
       </div>
     </div>
 
-    <div class="settings-group">
+    <div class="settings-group" data-preference="device">
       <label class="settings-label">Java runtime</label>
       <p class="settings-hint">Needed for jar games like Mindustry. PlayBound can install a private Temurin JDK 17, or use Java already on your system.</p>
       <div id="set-java-status" style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">Checking…</div>
@@ -183,7 +218,7 @@ async function renderSettingsView() {
       </div>
     </div>
 
-    <div class="settings-group">
+    <div class="settings-group" data-preference="device">
       <label class="settings-label">DOSBox runtime</label>
       <p class="settings-hint">Used for DOS games like TES: Arena. PlayBound installs a private copy of DOSBox Staging on first Play.</p>
       <div id="set-dosbox-status" style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">${
@@ -191,7 +226,7 @@ async function renderSettingsView() {
       }</div>
     </div>
 
-    <div class="settings-group">
+    <div class="settings-group" data-preference="help">
       <label class="settings-label">Report a bug</label>
       <p class="settings-hint">Send a problem report to the PlayBound team. If you are signed in, it is linked to your account.</p>
       <input type="text" class="input-text" id="set-bug-title" placeholder="Short title" maxlength="160" />
@@ -202,7 +237,7 @@ async function renderSettingsView() {
       </div>
     </div>
 
-    <div class="settings-group">
+    <div class="settings-group" data-preference="help">
       <label class="settings-label">Open Source Components</label>
       <p class="settings-hint">PlayBound Setup includes the established ViGEmBus controller driver and NetBird network client for games and multiplayer. PlayBound checks them again when needed and explains any repair here. Java, .NET, DOSBox, and RetroArch are prepared on demand for games that need them; portable runtimes stay in PlayBound's data folder.</p>
       <ul style="margin: 8px 0 0 16px; padding: 0; font-size: 12px; color: var(--text-muted); line-height: 1.6;">
@@ -235,13 +270,7 @@ async function renderSettingsView() {
       api.renderSettingsView();
     }
   });
-  document.getElementById("set-btn-remote-device-name")?.addEventListener("click", async () => {
-    const input = document.getElementById("set-remote-device-name");
-    const name = input.value.trim();
-    if (!name) return;
-    await window.playbound.saveSettings({ remoteDeviceName: name });
-    setStatus("Device name saved.");
-  });
+  if (enabled("navigation")) mountHub(container);
   const gameplay=container.querySelector("#set-gameplay"), transfers=container.querySelector("#set-transfer-prefs");
   void import("../experience.js").then(async m=>{
     await m.mountPreferences(gameplay,transfers);

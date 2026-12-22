@@ -1,8 +1,10 @@
+import { connection } from "next/server";
 import { BrandLogoSvg } from "@/components/brand/BrandLogoSvg";
 import { ImageResponse } from "next/og";
 import { SITE_NAME, SITE_PUBLIC_HOST, SITE_TAGLINE, SITE_DESCRIPTION } from "@/lib/site";
 
 export async function GET(request: Request) {
+  await connection();
   try {
     const { searchParams } = new URL(request.url);
 

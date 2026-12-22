@@ -49,6 +49,14 @@ export async function setEventRsvp(opts: {
     return { ok: false, error: "RSVP is closed for this event", code: 400 };
   }
 
+  // Campaign membership is bound to the roster checked by the match reader.
+  if (event.eventType === "campaign") {
+    return {ok:false,error:"Teams are set for this campaign.",code:400};
+  }
+  if (event.eventType === "tournament" && await Tournament.exists({ eventId:event._id, bracketGeneratedAt:{$ne:null} })) {
+    return {ok:false,error:"The bracket is locked. Ask the organizer about a substitution.",code:400};
+  }
+
   const existing = await EventRsvp.findOne({
     eventId: event._id,
     userId: opts.userId,

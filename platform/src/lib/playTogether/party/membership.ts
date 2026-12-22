@@ -43,6 +43,8 @@ export async function createParty(opts: {
   visibility?: PartyVisibility;
   maxSize?: number;
   eventId?: string | null;
+  /** Only the tournament endpoint supplies a checked match and roster. */
+  tournamentMatchId?: string;
   password?: string | null;
   wantVoice?: boolean;
   /** Where the room runs. Falls back to the game's default when unset or invalid. */
@@ -79,14 +81,14 @@ export async function createParty(opts: {
   if (opts.machineServer && (opts.hostMode !== "public" || !canJoinMachineServer(gameSlug, partyEditionSlug))) {
     return { error: "This game cannot join by address.", status: 400 };
   }
-  if ((opts.availabilityMatch || opts.machineServer) && await Party.exists({ status: { $ne: "ended" }, "members.userId": opts.userId })) {
+  if ((opts.availabilityMatch || opts.machineServer || opts.tournamentMatchId) && await Party.exists({ status: { $ne: "ended" }, "members.userId": opts.userId })) {
     return { error: "You already have a party", status: 400 };
   }
 
   // One active party per leader — return it idempotently instead of 409/500 races.
   const existing = await findActiveLeaderParty(opts.userId);
   if (existing) {
-    if (opts.availabilityMatch || opts.machineServer) return { error: "You already have a party", status: 400 };
+    if (opts.availabilityMatch || opts.machineServer || opts.tournamentMatchId) return { error: "You already have a party", status: 400 };
     const existingId = String(existing._id);
     await leaveOtherActiveParties(opts.userId, existingId);
     await reserveActiveMembership(opts.userId, existingId);
@@ -109,7 +111,7 @@ export async function createParty(opts: {
   }
 
   // An automatic availability match must never evict a membership claimed concurrently.
-  if (!opts.availabilityMatch && !opts.machineServer) await leaveOtherActiveParties(opts.userId);
+  if (!opts.availabilityMatch && !opts.machineServer && !opts.tournamentMatchId) await leaveOtherActiveParties(opts.userId);
 
   const visibility = opts.visibility || "friends";
   if (visibility === "event") {
@@ -121,7 +123,7 @@ export async function createParty(opts: {
       .lean();
     if (!event) return { error: "Event not found", status: 404 };
     const organizerId = String(event.organizerId || event.createdBy || "");
-    if (organizerId !== opts.userId) {
+    if (organizerId !== opts.userId && !opts.tournamentMatchId) {
       return { error: "Only the event organizer can create its party", status: 400 };
     }
   } else if (opts.eventId) {
@@ -227,6 +229,7 @@ export async function createParty(opts: {
       hostMode,
       ...(opts.machineServer ? { publicServer: opts.machineServer } : {}),
       eventId: opts.eventId || null,
+      tournamentMatchId:opts.tournamentMatchId || null,
       lastActivity: now,
     });
   } catch (err) {
@@ -352,6 +355,12 @@ export async function joinParty(
       String(event?.organizerId || event?.createdBy || "") === userId;
   }
 
+  if(doc.tournamentMatchId){
+    const {matchPlayers}=await import("@/lib/events/matchPlayers");
+    const allowed=await matchPlayers(String(doc.eventId),String(doc.tournamentMatchId));
+    if(!allowed.includes(userId))return {error:"This match is restricted to its active players.",status:403};
+    eventEligible=true;
+  }
   let passwordOk = false;
   if (doc.visibility === "password") {
     const salt = String(doc.passwordSalt || "");
@@ -456,7 +465,9 @@ export async function joinParty(
         $nin:userIdObj?[userId,userIdObj]:[userId],
         $all:doc.members.map((m:{userId:unknown})=>m.userId),
       }}:{}),
-      $expr: { $lt: [{ $size: "$members" }, { $min:[
+      $expr: { $lt: [{ $add: [{ $size: "$members" }, { $size: { $filter: {
+        input: { $ifNull: ["$roomVisitors", []] }, as: "visitor", cond: { $gt: ["$visitor.expires", now] },
+      } } }] }, { $min:[
         seatCtx.multiPassSeats ? limit : "$maxSize", seatCtx.absoluteCap,
         baseSeats(seatCtx)+Math.max(seatCtx.multiPassSeats,boostClaimed||seatCtx.boostState==="active"?seatCtx.boostSeats:0),
       ] }] },

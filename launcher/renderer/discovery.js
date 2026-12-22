@@ -19,7 +19,7 @@ const PRICE_CAPS = {
 };
 
 export function parseDiscoveryMode(raw) {
-  return raw === "FREE" ? "FREE" : raw === "ALL" ? "ALL" : DEFAULT_DISCOVERY_MODE;
+  return raw === "FREE" || raw === "PAID" ? raw : DEFAULT_DISCOVERY_MODE;
 }
 
 export function parsePriceFilter(raw) {
@@ -32,7 +32,7 @@ export function accessTierOf(item) {
 }
 
 export function tierVisibleIn(tier, mode) {
-  return mode === "ALL" || tier === "FREE";
+  return mode === "ALL" || tier === (mode === "PAID" ? "VALUE" : "FREE");
 }
 
 /**
@@ -42,16 +42,15 @@ export function tierVisibleIn(tier, mode) {
  * wins. Unknown slugs stay visible — same as the site: no slug means not paid.
  */
 export function filterByDiscovery(list, mode, slugOf = (item) => item?.slug, tierBySlug) {
-  if (mode !== "FREE") return list;
+  if (mode === "ALL") return list;
   return list.filter((item) => {
     if (item && (item.accessTier === "FREE" || item.accessTier === "VALUE")) {
-      return item.accessTier === "FREE";
+      return tierVisibleIn(item.accessTier, mode);
     }
     const slug = slugOf(item);
     if (!slug) return true;
     const mapped = tierBySlug?.get?.(slug);
-    if (mapped === "VALUE") return false;
-    return true;
+    return tierVisibleIn(mapped || "FREE", mode);
   });
 }
 
@@ -129,7 +128,7 @@ export function fromPriceBySlugFromCatalog(catalog) {
  * the same way the rest of the home grids are.
  */
 export function scopeCatalogLiveStats(live, mode, tierBySlug) {
-  if (!live || mode !== "FREE") return live;
+  if (!live || mode === "ALL") return live;
   const byGame = filterByDiscovery(live.byGame || [], mode, (g) => g.slug, tierBySlug);
   const editionCountBySlug = live.editionCountBySlug || {};
   const modCountBySlug = live.modCountBySlug || {};

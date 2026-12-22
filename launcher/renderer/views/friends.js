@@ -1,3 +1,4 @@
+import { enabled as previewEnabled } from "../preview.js";
 import {joinIntent,joinKey} from "../joinIntent.mjs";
 const nextJoin=joinIntent();
 import { componentCardHtml, openOfficialSite } from "../installPrompt.js";
@@ -434,7 +435,61 @@ const ANON_FRIENDS_BENEFITS = [
   { title: "See who's playing", body: "Add friends, watch what they're in, and jump straight into it." },
 ];
 
-async function renderFriendsView() {
+function setupFriendDirectory(container) {
+  const roster=container.querySelector("#friends-content-area");
+  const schedule=container.querySelector("#friends-availability-area");
+  const privacy=container.querySelector("#friends-privacy");
+  const tools=document.createElement("div");
+  tools.className="pb-directory";
+  tools.innerHTML='<div class="pb-tablist"><button data-pane="people">Friends</button><button data-pane="time">Find a time</button><button data-pane="privacy">Activity privacy</button></div><div class="pb-selection" hidden><strong></strong><button data-invite>Invite to party</button><button data-common>Shared games</button><button data-clear>Clear</button></div><div class="pb-common" hidden></div>';
+  schedule.before(tools);
+  const picked=new Set();
+  const selection=tools.querySelector(".pb-selection");
+  const common=tools.querySelector(".pb-common");
+  function paint(){
+    const people=lastGoodFriends.filter(f=>picked.has(String(f.id)));
+    for(const id of picked)if(!people.some(f=>String(f.id)===id))picked.delete(id);
+    for(const box of roster.querySelectorAll("[data-pick-friend]"))box.checked=picked.has(box.dataset.pickFriend);
+    selection.hidden=!picked.size || roster.hidden;
+    selection.querySelector("strong").textContent=picked.size+" selected";
+    common.hidden=true;
+    common.replaceChildren();
+  }
+  roster.addEventListener("change",e=>{
+    const id=e.target.dataset.pickFriend;
+    if(id){if(e.target.checked)picked.add(id);else picked.delete(id);paint();}
+  });
+  roster.addEventListener("rosterchange",paint);
+  tools.querySelector("[data-clear]").onclick=()=>{picked.clear();paint();};
+  tools.querySelector("[data-invite]").onclick=async()=>{
+    await toggleCreatePartyPanel(true);
+    const panel=container.querySelector("#create-party-panel");
+    for(const box of panel.querySelectorAll(".create-party-friend"))box.checked=picked.has(box.value);
+    panel.scrollIntoView({block:"start"});
+  };
+  tools.querySelector("[data-common]").onclick=()=>{
+    if(!common.hidden){common.hidden=true;return;}
+    const people=lastGoodFriends.filter(f=>picked.has(String(f.id)));
+    const games=(people[0]?.sharedGames||[]).filter(g=>people.every(f=>f.sharedGames?.some(x=>x.slug===g.slug)));
+    common.replaceChildren();
+    if(!games.length)common.textContent="No shared games reported by everyone selected.";
+    for(const g of games){
+      const button=document.createElement("button");button.textContent=g.title||g.slug;
+      button.onclick=()=>api.openGameDetail(g.slug,"friends");
+      common.append(button);
+    }
+    common.hidden=false;
+  };
+  for(const btn of tools.querySelectorAll("[data-pane]"))btn.onclick=()=>{
+    for(const tab of tools.querySelectorAll("[data-pane]"))tab.setAttribute("aria-pressed",String(tab===btn));
+    roster.hidden=btn.dataset.pane!=="people";schedule.hidden=btn.dataset.pane!=="time";
+    privacy.hidden=btn.dataset.pane!=="privacy";privacy.open=!privacy.hidden;
+    paint();
+  };
+  tools.querySelector("[data-pane=people]").click();
+}
+
+async function renderFriendsView({partyId} = {}) {
   const container = views.friends;
   
   if (!state.accountState.connected) {
@@ -636,6 +691,7 @@ async function renderFriendsView() {
 
     document.getElementById("btn-toggle-add-friend").onclick = () => api.toggleAddFriendsPanel();
     document.getElementById("btn-toggle-create-party").onclick = () => toggleCreatePartyPanel();
+    if(previewEnabled("party")) setupFriendDirectory(container);
     wireActivityPrivacy();
     wireLfgButton();
     mountPlayAvailability(document.getElementById("friends-availability-area"));
@@ -646,11 +702,18 @@ async function renderFriendsView() {
     if (window.playbound.syncLibraryNow) void window.playbound.syncLibraryNow({ quiet: true });
   }
 
+  if(previewEnabled("party")){
+    const pane=state.currentViewParams?.availability?"time":"people";
+    const tab=container.querySelector('[data-pane="'+pane+'"]');
+    if(tab?.getAttribute("aria-pressed")!=="true") tab?.click();
+  }
   await ensurePartyGames();
-  if (partyStore.current) paintPartyArea({ myParties: [partyStore.current] });
+  // An explicit invitation or device handoff needs the current server selection.
+  // The regular Friends tab can still use its prefetched snapshot.
+  if (!partyId && partyStore.current) paintPartyArea({ myParties: [partyStore.current] });
   // Opening the view is a deliberate look at it, so the events strip re-reads.
   upcomingEventsCache = { at: 0, data: upcomingEventsCache.data };
-  await api.refreshFriendsData();
+  await api.refreshFriendsData({partyId});
   syncFriendsPoll();
   markViewReady(container);
 }
@@ -936,14 +999,15 @@ function ensureSavedWorlds(gameSlug) {
 let lastGoodFriends = [];
 const lastGoodRequests = { incoming: [], outgoing: [] };
 
-async function refreshFriendsData() {
+async function refreshFriendsData({partyId} = {}) {
   const content = document.getElementById("friends-content-area");
   if (!content) return;
 
   try {
     // Started together: the game list comes from the local catalog and has
     // no reason to hold up the network request behind it.
-    const prefetched = takePrefetchedBundle();
+    if (partyId) prefetchedBundle = null;
+    const prefetched = partyId ? loadFriendsBundle() : takePrefetchedBundle();
     const [, prefetchedResult, upcomingEventsData] = await Promise.all([
       ensurePartyGames(),
       prefetched || Promise.resolve(null),
@@ -965,7 +1029,7 @@ async function refreshFriendsData() {
     if (Array.isArray(requestsData?.outgoing)) lastGoodRequests.outgoing = requestsData.outgoing;
     const friends = lastGoodFriends;
     state._createPartyFriends = friends;
-    paintPartyArea(partiesData);
+    paintPartyArea(partiesData, { force: Boolean(partyId) && !partyStore.pending });
     syncFriendsPoll();
     const activeParty = Array.isArray(partiesData?.myParties) ? partiesData.myParties[0] : null;
     void syncVirtualLanConnection(activeParty).catch((error) => {
@@ -1139,6 +1203,7 @@ async function refreshFriendsData() {
     if (content.dataset.sig !== contentSig) {
       content.dataset.sig = contentSig;
       content.innerHTML = html;
+      content.dispatchEvent(new Event("rosterchange"));
 
       document.getElementById("btn-find-friends")?.addEventListener("click", () => {
         void api.toggleAddFriendsPanel(true);
@@ -1356,6 +1421,7 @@ function buildFriendCardHtml(f) {
   return `
     <div class="pb-friend-card ${offline ? "offline" : ""}">
       <div class="pb-friend-card-top">
+        ${previewEnabled("party") ? '<label class="pb-pick-person"><input type="checkbox" aria-label="Select '+escapeHtml(f.username)+'" data-pick-friend="'+escapeHtml(f.id)+'"></label>' : ""}
         <div class="pb-friend-user-group">
           <div class="pb-friend-avatar-wrap">
             <div class="pb-friend-avatar">${escapeHtml(f.username.charAt(0).toUpperCase())}</div>
@@ -2017,9 +2083,7 @@ function buildPartyViewHtml(party) {
              <select class="input-text party-openra-edition-select" id="party-openra-edition-select" aria-label="OpenRA edition" data-party-id="${escapeHtml(
                party.id
              )}" data-selected="${escapeHtml(party.editionSlug || "official")}">
-               <option value="official"${
-                 !party.editionSlug || party.editionSlug === "official" ? " selected" : ""
-               }>OpenRA (Official)</option>
+               <option value="${escapeHtml(party.editionSlug || "official")}" selected>${escapeHtml(openRaEditionLabel)}</option>
              </select>
            </div>`
         : `<p class="party-game-platform-note" style="margin-top: 4px;">Edition: ${escapeHtml(
@@ -2309,7 +2373,7 @@ function buildPartyViewHtml(party) {
       : "";
 
   const selfHostUnlockHtml =
-    isLeader && party.hostMode === "self" && !party.selfHostReady && inFlight
+    isLeader && party.hostMode === "self" && !party.selfHostReady && party.status === "launching"
       ? `<button type="button" id="btn-party-mark-ready" class="party-btn btn-secondary" data-party-id="${escapeHtml(
           party.id
         )}" title="Click once your server is started in-game to let friends join">${ICON.check} Mark Server Ready</button>`
@@ -2884,14 +2948,20 @@ async function fillPartyOpenRaEditionSelect(slot, party) {
       // Misparented OpenE2140 must never appear under OpenRA parties.
       return slug && slug !== "opene2140" && !/e2140|earth.?2140/i.test(slug);
     });
-    if (!list.length) return;
+    // The edition feed can omit the base game. Do not let the browser silently
+    // select the first add-on when the party is playing the original.
+    if (!select.isConnected) return;
     const selected = String(select.dataset.selected || party.editionSlug || "official");
-    select.innerHTML = list
+    const options = new Map([["official", { editionSlug: "official", editionName: "OpenRA (Official)" }]]);
+    for (const choice of list) options.set(choice.editionSlug || choice.slug, choice);
+    if (!options.has(selected)) {
+      options.set(selected, {editionSlug:selected, editionName:party.configSync?.editionName || selected});
+    }
+    select.innerHTML = [...options.values()]
       .map((ed) => {
         const slug = ed.editionSlug || ed.slug;
         const name = ed.editionName || ed.name || slug;
-        const isSel =
-          selected === slug || ((!selected || selected === "official") && slug === "official");
+        const isSel = selected === slug;
         return `<option value="${escapeHtml(slug)}"${isSel ? " selected" : ""}>${escapeHtml(
           name
         )}</option>`;
@@ -3218,6 +3288,7 @@ function partyAreaSignature(active, discoverable) {
   return JSON.stringify([
     active && {
       id: active.id,
+      selection: active.selection,
       name: active.name,
       status: active.status,
       visibility: active.visibility,
@@ -3339,6 +3410,8 @@ function paintPartyArea(partiesData, { force = false } = {}) {
   if (!active && discoverable.length === 0) {
     slot.innerHTML = "";
     slot.dataset.sig = "";
+    delete slot.dataset.party;
+    delete slot.dataset.selection;
     return;
   }
 
@@ -3356,8 +3429,9 @@ function paintPartyArea(partiesData, { force = false } = {}) {
   const expanded=active&&slot.dataset.party===String(active.id)&&slot.querySelector(".pb-lobby-options")?.open;
   const previousList=active&&slot.dataset.party===String(active.id)&&slot.querySelector(".party-public-server-list");
   const previousSlug=slot.querySelector("#party-public-server")?.dataset.slug;
-  slot.dataset.party=active?String(active.id):"";
   slot.innerHTML = active ? buildPartyViewHtml(active) : buildPartyDiscoveryHtml(discoverable);
+  slot.dataset.party=active?String(active.id):"";
+  slot.dataset.selection=active?.selection || "";
   const picker=slot.querySelector("#party-public-server");
   if(previousList && picker?.dataset.slug===previousSlug && picker)picker.dataset.resumeScroll=String(previousList.scrollTop);
   if(expanded)slot.querySelector(".pb-lobby-options")?.setAttribute("open","");
@@ -3677,7 +3751,7 @@ function wirePartyView(slot, party) {
           m.ready = next;
           return p;
         },
-        () => window.playbound.setPartyReady(partyId, next),
+        () => window.playbound.setPartyReady(partyId, next, party.selection),
         "Couldn't update your ready state."
       );
       if (!ok) readyBtn.disabled = false;
@@ -3713,7 +3787,9 @@ function wirePartyView(slot, party) {
     btn.addEventListener("click", async () => {
       const mods = String(btn.dataset.mods || "").split(",").filter(Boolean);
       if (!mods.length || !window.playbound.installMod) return;
+      if (state.partyModUpdate) return;
       btn.disabled = true;
+      state.partyModUpdate = true;
       try {
         await updatePartyMods(mods, window.playbound, () => {
           // Release this completed action's focus without interrupting a
@@ -3725,6 +3801,7 @@ function wirePartyView(slot, party) {
       } catch (err) {
         setStatus(err?.message || String(err), true);
       } finally {
+        state.partyModUpdate = false;
         // A latest-version update can still differ from an older host. If the
         // panel was not replaced, leave its action usable for another attempt.
         btn.disabled = false;
@@ -3827,7 +3904,7 @@ function wirePartyView(slot, party) {
       joinInFlight = true;
       joinGameBtn.disabled = true;
       try {
-        const res = await window.playbound.partyJoinGame(partyId);
+        const res = await window.playbound.partyJoinGame(partyId,party.selection);
         if (res?.error) {
           pendingJoin = null;
           setStatus(res.error, true);
@@ -3937,7 +4014,7 @@ function wirePartyView(slot, party) {
     markReadyBtn.addEventListener("click", async () => {
       markReadyBtn.disabled = true;
       markReadyBtn.textContent = "Marking ready…";
-      const res = await window.playbound.markSelfHostReady?.(partyId);
+      const res = await window.playbound.markSelfHostReady?.(partyId,party.launchAttempt);
       if (res?.error) {
         markReadyBtn.disabled = false;
         markReadyBtn.textContent = "Mark Server Ready";
@@ -4863,19 +4940,16 @@ async function launchPartyGame(party) {
               party.port || lan.hostPort || catalogGame?.port || connectMeta.defaultPort || 0
             );
             if (connectMeta.protocol === "udp" || connectMeta.protocol === "both") {
-              /*
-               * UDP sockets cannot accept TCP handshakes, so TCP-based probeLocalServer
-               * always fails for UDP games (e.g. Re-Volt, SuperTuxKart). Once the leader's
-               * game process has launched, mark self-host ready after a brief delay so
-               * party members can join.
-               */
-              setTimeout(async () => {
-                const res = await window.playbound.markSelfHostReady?.(party.id);
-                if (!res?.error) {
-                  setStatus("Server ready — party members can join now.");
-                  void api.refreshFriendsData();
-                }
-              }, 1500);
+              // Starting the game does not prove that a UDP server is accepting players.
+              if (previewEnabled("party")) {
+                setStatus("Game opened. Start hosting in the game, then select Mark Server Ready.");
+              } else {
+                setTimeout(async () => {
+                  if (partyStore.current?.id!==party.id || partyStore.current?.launchAttempt!==party.launchAttempt) return;
+                  const res = await window.playbound.markSelfHostReady?.(party.id,party.launchAttempt);
+                  if (res && !res.error) void api.refreshFriendsData();
+                },1500);
+              }
             } else if (listenPort > 0) {
               void reportSelfHostWhenListening(party, listenPort);
               setStatus("Game launched — start the server in-game. Party members will unlock automatically.");
@@ -4975,11 +5049,12 @@ async function reportSelfHostWhenListening(party, port) {
   const deadline = Date.now() + 30 * 60 * 1000;
   while (Date.now() < deadline) {
     const active = partyStore.current;
-    if (!active || String(active.id) !== String(party.id) || active.status === "ended") return;
+    if (!active || String(active.id) !== String(party.id) || active.status === "ended" ||
+        (active.launchAttempt && active.launchAttempt!==party.launchAttempt)) return;
     try {
       const probe = await window.playbound.probeLocalServer(port);
       if (probe?.listening) {
-        const result = await window.playbound.markSelfHostReady(party.id);
+        const result = await window.playbound.markSelfHostReady(party.id,party.launchAttempt);
         if (!result?.error) {
           setStatus("Server ready — party members can join now.");
           void api.refreshFriendsData();

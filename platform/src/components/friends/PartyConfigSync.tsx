@@ -111,7 +111,7 @@ export function PartyConfigSync({
      * wrong, above the controls that actually need the room.
      */
     return (
-      <div className="flex items-start gap-2.5 rounded-lg border border-green-500/30 bg-green-500/10 px-3 py-2.5 text-green-700 dark:text-green-400">
+      <div className="party-files-ready flex items-start gap-2.5 rounded-lg border border-green-500/30 bg-green-500/10 px-3 py-2.5 text-green-700 dark:text-green-400">
         <CheckCircle2 className="mt-px size-4 shrink-0" />
         <div className="min-w-0">
           <p className="text-xs font-bold">{headline}</p>

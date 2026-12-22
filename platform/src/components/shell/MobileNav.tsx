@@ -1,5 +1,7 @@
 "use client";
 
+import { inPreview } from "@/lib/preview";
+import { primaryLinks, activeDestination } from "./previewLinks";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -19,16 +21,17 @@ const items: { href: string; label: string; icon: NavIconName }[] = [
 export function MobileNav() {
   const pathname = usePathname().replace(/^\/new(?=\/|$)/, "") || "/";
   const { data: session } = useSession();
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const preview = inPreview("navigation");
+  const isActive = (href: string) => preview ? activeDestination(pathname) === href : (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
   const owned = useSearchParams().get("view") === "owned";
-  const isAdmin = canViewAdmin(session?.user?.role);
+  const isAdmin = !preview && canViewAdmin(session?.user?.role);
 
   /*
    * Admin is part of the list rather than a sibling appended after it, so the
    * column count and the items it has to fit can never disagree.
    */
-  const navItems = isAdmin
+  const navItems = preview ? primaryLinks.map(([href, label, icon]) => ({ href, label, icon })) : isAdmin
     ? [...items, { href: "/admin", label: "Admin", icon: "admin" as const }]
     : items;
 
@@ -52,7 +55,7 @@ export function MobileNav() {
      * it structural: whatever happens to the text, this bar cannot widen the
      * page.
      */
-    <nav
+    <nav aria-label="Primary" data-mobile-rail={preview || undefined}
       className={cn(
         "fixed inset-x-0 bottom-0 z-40 grid w-full max-w-[100vw] overflow-hidden border-t border-border bg-sidebar/95 backdrop-blur-md lg:hidden",
         isAdmin ? "grid-cols-6" : "grid-cols-5"
@@ -63,6 +66,7 @@ export function MobileNav() {
         <Link
           key={href}
           href={href}
+          aria-current={isActive(href) ? "page" : undefined}
           className={cn(
             "flex min-w-0 flex-col items-center gap-0.5 px-0.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs font-semibold",
             isActive(href) ? "text-primary" : "text-muted-foreground"
@@ -70,10 +74,10 @@ export function MobileNav() {
         >
           <NavIcon name={icon} size={20} className="size-5 shrink-0" />
           {/* Ellipsis rather than overflow if a label still outgrows its column. */}
-          <span className="max-w-full truncate">{label}</span>
+          <span className="max-w-full truncate">{preview && href === "/multiplayer" ? "Play" : label}</span>
         </Link>
-        {href === "/discover" && gamesOpen && <Link href="/editions" aria-current={pathname === "/editions" ? "page" : undefined} className="block pb-2 text-center text-xs font-semibold text-primary">Editions</Link>}
-        {href === "/library" && pathname === href && [["/library", "Installed"], ["/library?view=owned", "Owned"]].map(([url, name]) =>
+        {!preview && href === "/discover" && gamesOpen && <Link href="/editions" aria-current={pathname === "/editions" ? "page" : undefined} className="block pb-2 text-center text-xs font-semibold text-primary">Editions</Link>}
+        {!preview && href === "/library" && pathname === href && [["/library", "Installed"], ["/library?view=owned", "Owned"]].map(([url, name]) =>
           <Link key={url} href={url} aria-current={owned === (name === "Owned") ? "page" : undefined} className="block pb-2 text-center text-xs font-semibold text-muted-foreground aria-[current=page]:text-primary">{name}</Link>)}
         </div>
       ))}

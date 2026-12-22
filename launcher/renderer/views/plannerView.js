@@ -52,6 +52,31 @@ function jump(node) {
 export function mountPlanner(root, data, config) {
   root.replaceChildren();
   const { games, plans } = data;
+  const preview = document.documentElement.dataset.pb?.split(" ").includes("hosting");
+  const usage=preview?element(root,"section","","pbp-allocation"):null;
+  function showCapacity(account){
+    if(!usage)return;
+    const s=account?.subscription;
+    usage.replaceChildren();
+    usage.hidden=!s;
+    if(!s)return;
+    const current=s.slotCapacity;
+    const cap=Math.min(current,s.scheduledChange?.targetSlots??current);
+    element(usage,"h3","Arena · "+(s.regionLabel||s.regionKey||"Your subscription"));
+    if(![cap,s.allocatedSlots,s.runningServers].every(Number.isInteger)||cap<1){
+      element(usage,"p","Refresh your account to check available slots.");
+      return;
+    }
+    const free=Math.max(0,cap-s.allocatedSlots), limit=Math.ceil(cap/8);
+    const meter=element(usage,"progress");meter.max=cap;meter.value=Math.min(cap,s.allocatedSlots);
+    meter.setAttribute("aria-label","Allocated server slots");
+    element(usage,"strong",free+" of "+cap+" slots free");
+    element(usage,"p",s.runningServers+" of "+limit+" servers running · Includes slots reserved by private parties.");
+    if(current>cap)element(usage,"p","Your pending plan change reduces available capacity to "+cap+" slots.");
+    if(account.limits?.startsDisabled)element(usage,"p","New starts are paused.");
+    else if(!free||s.runningServers>=limit)element(usage,"p","Stop a running server to make room before starting another.");
+  }
+  showCapacity(config.account);
   const cards = element(root, "div", "", "pbp-cards");
   const intro = element(root, "div", "", "pbp-intro");
   const heading = element(intro, "h2", "Plan your server");
@@ -80,7 +105,7 @@ export function mountPlanner(root, data, config) {
       card,
       "strong",
       idx
-        ? "From $35/year"
+        ? "From "+dollars(100*Math.min(...licenses.map(l=>l.annual)))+"/year"
         : cost.length
           ? "From " + dollars(Math.min(...cost)) + "/month"
           : "Check availability",
@@ -102,6 +127,70 @@ export function mountPlanner(root, data, config) {
           ? "Available in My Servers"
           : "Private pilot",
       );
+    if (preview && Array.isArray(games)) {
+      const catalog = element(card,"details","","pbp-editions");
+      const toggle = element(catalog,"summary","Games and editions");
+      catalog.ontoggle = () => {
+        if (!catalog.open || catalog.childElementCount > 1) return;
+        const box=element(catalog,"div");
+        const query=field(box,"Filter list");
+        query.type="search";
+        query.placeholder="Game or edition";
+        const menu=idx===0?plans.flatMap(plan=>plan.packages.map(pkg=>({plan,pkg}))):[];
+        const scope=field(box,idx===0?"Arena package":"Operating system",idx===0?
+          [["","All packages"],...menu.map(({plan,pkg},i)=>[String(i),[plan.label,plan.tier,pkg.slots+" slots",dollars(pkg.price)+"/mo"].join(" · ")])]:
+          [["","All supported systems"],["Ubuntu","Ubuntu"],...(idx===1?[["Windows","Windows"]]:[])]);
+        const count=element(box,"small");
+        count.setAttribute("role","status");
+        const options=element(box,"div","","pbp-builds");
+        const rows=games.flatMap(game=>{
+          const title=displayName(game);
+          if(!idx) {
+            const choices=plans.flatMap(plan=>{
+              const sizes=plan.sizes[game.key];
+              if(!sizes?.length)return [];
+              const slots=plan.packages.filter(p=>sizes.some(s=>s<=p.slots)).map(p=>p.slots);
+              return slots.length ? [plan.label+" · "+slots.join(", ")+" slots"] : [];
+            });
+            return choices.length ? [{title,note:[...new Set(choices)].join(" / "),game}] : [];
+          }
+          const key=game.edition ? game.slug+":"+game.edition : game.slug;
+          const spec=hostGames[key];
+          if(!spec)return [];
+          const opts=packageOptions(data,[{key:game.key,players:spec.min||1,count:1}],true);
+          const os=opts.standard.filter(os=>idx===1 || os==="ubuntu").map(os=>os==="ubuntu"?"Ubuntu":"Windows");
+          if(opts.prepared && idx===1)os.push("Ubuntu with server files");
+          return os.length ? [{title,note:os.join(" or "),game}] : [];
+        });
+        const paint=()=>{
+          const term=query.value.trim().toLowerCase();
+          const selected=idx===0&&scope.value!==""?menu[Number(scope.value)]:null;
+          const results=rows.filter(r=>r.title.toLowerCase().includes(term)).flatMap(row=>{
+            if(!selected)return idx && scope.value && !row.note.includes(scope.value)?[]:[row];
+            const sizes=(selected.plan.sizes[row.game.key]||[]).filter(n=>n<=selected.pkg.slots);
+            return sizes.length?[{...row,note:"Server sizes · "+sizes.join(", ")+" slots"}]:[];
+          });
+          count.textContent=results.length+" of "+rows.length+" server options";
+          options.replaceChildren();
+          for(const row of results) {
+            const item=button(options,row.title,()=>{
+              if(selected) region.value=selected.plan.region;
+              if(addSelection(row.game)){
+                config.showPlanner?.();
+                catalog.open=false;
+                heading.scrollIntoView({block:"start"});
+              }else{
+                count.textContent="Remove a server from the plan before adding another.";
+              }
+            });
+            element(item,"small",row.note);
+          }
+        };
+        scope.onchange=paint;
+        query.oninput=paint;
+        paint();
+      };
+    }
     return card;
   });
   const body = element(root, "div", "", "pbp-body");
@@ -306,12 +395,14 @@ export function mountPlanner(root, data, config) {
         ? "Open My Servers to review your license and billing."
         : "Software purchases are not open yet."),
   );
-  button(products[0], "Choose games", () => jump(heading), true);
+  button(products[0], "Choose games", () => {config.showPlanner?.(); jump(heading);}, true);
   button(products[1], "Check hardware", () => {
+    config.showPlanner?.();
     machine.open = true;
     jump(summary);
   });
   button(products[2], "Explore cloud setup", () => {
+    config.showPlanner?.();
     software.open = true;
     detail.textContent =
       (data.software?.orbit
@@ -471,7 +562,23 @@ export function mountPlanner(root, data, config) {
         button(
           output,
           "Review " + name + " plan",
-          () => config.choose(arena),
+          () => {
+            if(!preview)return config.choose(arena);
+            if(output.querySelector(".pbp-review"))return;
+            const review=element(output,"section","","pbp-review");
+            review.tabIndex=-1;
+            element(review,"h3","Check your plan");
+            element(review,"p","Arena "+name+" · "+arena.label+" · "+arena.slots+" slots");
+            for(const row of selection){
+              const game=games.find(g=>g.key===row.key);
+              if(game)element(review,"p",row.count+" × "+displayName(game)+" · "+quantity(row.players,"player")+" each");
+            }
+            element(review,"strong",dollars(arena.price)+" per month");
+            element(review,"p","Confirm availability and billing in the next step. Changing a game recalculates this plan.");
+            button(review,"Continue to package",()=>config.choose(arena),true);
+            button(review,"Edit plan",()=>{review.remove();jump(heading)});
+            jump(review);
+          },
           true,
         );
     } else {
@@ -750,20 +857,22 @@ export function mountPlanner(root, data, config) {
     );
     if (!matches.length) element(results, "p", "No matching server options.");
     for (const g of matches.slice(0, 8))
-      button(results, displayName(g), () => {
-        const free = rows.find((r) => !r.game.value);
-        if (!free && rows.length >= 10) {
-          results.textContent = "Remove a row to add another game.";
-          return;
-        }
-        const picker = free?.game || add();
-        picker.value = g.key;
-        picker.dispatchEvent(new Event("change", { bubbles: true }));
-        search.value = "";
-        results.replaceChildren();
-        rows.find((r) => r.game === picker).players.focus();
-      });
+      button(results, displayName(g), () => addSelection(g));
   };
+  function addSelection(g){
+    const free = rows.find((r) => !r.game.value);
+    if (!free && rows.length >= 10) {
+      results.textContent = "Remove a row to add another game.";
+      return false;
+    }
+    const picker = free?.game || add();
+    picker.value = g.key;
+    picker.dispatchEvent(new Event("change", { bubbles: true }));
+    search.value = "";
+    results.replaceChildren();
+    rows.find((r) => r.game === picker).players.focus();
+    return true;
+  }
   const more = button(tools, "+ Add game", () => add().focus());
   setup.oninput = (event) => {
     if (event.target !== search) update();
@@ -879,6 +988,7 @@ export function mountPlanner(root, data, config) {
   restoring = false;
   return (account) => {
     config.account = account;
+    showCapacity(account);
     update();
   };
 }

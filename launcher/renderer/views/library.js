@@ -11,6 +11,7 @@ import {
   api,
   buildActivityPanelHtml,
   cacheInvoke,
+  cachePeek,
   cacheInvalidate,
   CACHE_TTL,
   editionsContextSlug,
@@ -65,6 +66,14 @@ function showLibrarySection(container, showOwned) {
   const wasOwned = container.classList.contains("library-show-owned");
   if (wasOwned !== showOwned) {activeSlug="";for(const id of ["pb-group","pb-name"]){const el=container.querySelector("#"+id);el.value="";el._syncCustomSelect?.();}}
   container.classList.toggle("library-show-owned", showOwned);
+  container.querySelector("#library-section-name").textContent=showOwned?"Owned":"Library";
+  container.querySelector("#pb-ownership").hidden=!showOwned;
+  const group=container.querySelector("#pb-group");
+  group.querySelector("[value=uninstalled]")?.remove();
+  group.querySelector("[value=saved]")?.remove();
+  if(showOwned) group.add(new Option("Saved & included","saved"),1);
+  if(showOwned) group.add(new Option("Not installed here","uninstalled"),1);
+  group._syncCustomSelect?.();
   container.querySelector(".pb-add-menu").open = false;
   if (!showOwned) toggleOwnedImportPanel(false);
 }
@@ -79,6 +88,7 @@ async function toggleOwnedImportPanel(forceOpen) {
   panel.textContent = "Loading…";
   try {
     const { view, base } = await loadOwnedModule();
+    if (panel.hidden || !panel.isConnected) return;
     const css = document.createElement("link");
     css.rel = "stylesheet"; css.href = new URL("owned.css", base).href;
     const close = document.createElement("button");
@@ -89,7 +99,7 @@ async function toggleOwnedImportPanel(forceOpen) {
     await view.mountOwned(host, body => window.playbound.ownedStoreLibrary(body), url => window.playbound.openExternal(url),
       () => window.playbound.localStoreLibraries(), {
         importOnly: true,
-        onChange: () => { cacheInvalidate("ownedStore"); void renderLibraryList(); },
+        onChange: () => { cacheInvalidate("ownedStore"); cacheInvalidate("deviceStores"); void renderLibraryList(); },
       });
   } catch { panel.textContent = "Could not load store imports. Close and try again."; }
 }
@@ -102,7 +112,7 @@ function ensureLibraryShell() {
   container.innerHTML = `
     <div class="section-header" style="margin-top: 0">
       <div>
-        <h1 class="view-title" style="margin: 0">Library <small id="library-count" class="library-count"></small></h1>
+        <h1 class="view-title" style="margin: 0"><span id="library-section-name">Library</span> <small id="library-count" class="library-count"></small></h1>
         </div>
       <details class="pb-add-menu">
         <summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add games<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -113,6 +123,11 @@ function ensureLibraryShell() {
           <button type="button" data-add="manual"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4a2.83 2.83 0 0 1 4 4L9 19zM14 6l4 4"/></svg>Add manually</button>
         </div>
       </details>
+    </div>
+    <div id="pb-ownership" hidden>
+      <span role="status"></span>
+      <button type="button" data-refresh>Refresh</button>
+      <button type="button" data-import>Import libraries</button>
     </div>
     <section hidden id="library-owned" class="pb-owned library-add-panel"></section>
     <div id="library-add-panel" class="library-add-panel hidden"></div>
@@ -127,6 +142,11 @@ function ensureLibraryShell() {
     <div id="library-list" class="library-grid" style="margin-top: 20px"></div>
   `;
 
+  container.querySelector("#pb-ownership [data-import]").onclick=()=>toggleOwnedImportPanel();
+  container.querySelector("#pb-ownership [data-refresh]").onclick=()=>{
+    for(const key of ["ownedStore","deviceStores","cloudLibrary","installed"]) cacheInvalidate(key);
+    void renderLibraryList();
+  };
   localStorage.removeItem("pb-library-order");
   const genre = container.querySelector("#library-genre");
   enhanceSelect(genre);
@@ -210,7 +230,7 @@ export function librarySearchKey(text) {
 export function filterLibraryRows(rows, { query = "", source = "", genre = "" } = {}) {
   const key = librarySearchKey(query);
   return rows.filter(row => (!key || librarySearchKey(row.title).includes(key)) &&
-    (source === "catalog" ? !row.slug.startsWith("custom-") : row.slug.startsWith(source)) &&
+    (source === "catalog" ? !row.slug.startsWith("custom-") : row.slug.startsWith(source) || row.sources?.some(s=>s.startsWith(source))) &&
     (!genre || (row.genres || []).includes(genre)))
     .sort((a, b) => a.title.localeCompare(b.title));
 }
@@ -237,7 +257,9 @@ function catalogListFrom(raw) {
 }
 
 async function loadLibraryLocalData() {
-  const catalog = (await window.playbound.getCatalog?.()) || state.catalogCache || [];
+  // onCatalogUpdated replaces this array on sync. Avoid copying the entire
+  // catalog over Electron IPC each time someone returns from another view.
+  const catalog = state.catalogCache?.length ? state.catalogCache : (await window.playbound.getCatalog?.()) || [];
   if (Array.isArray(catalog) && catalog.length > 0) {
     state.catalogCache = catalog;
   }
@@ -325,13 +347,21 @@ function paintLibraryList(list, snapshot) {
     }
     if (game.exe && namedEdition(game.editionSlug)) localEditions.add(game.slug + "/" + game.editionSlug);
   }
-  document.getElementById("library-count").textContent =
+  const showingOwned = list.closest(".library-show-owned") !== null;
+  const count = document.getElementById("library-count");
+  if (!showingOwned) count.textContent =
     `${localGames.size} ${localGames.size === 1 ? "game" : "games"} · ${localEditions.size} ${localEditions.size === 1 ? "edition" : "editions"} · ${installedMods.length} ${installedMods.length === 1 ? "mod" : "mods"} installed here`;
 
-  const showingOwned = list.closest(".library-show-owned") !== null;
+  if (showingOwned) {
+    count.textContent = "";
+    const summary=document.querySelector("#pb-ownership span");
+    summary.textContent=snapshot.storeWarning || (ownedStore.length ?
+      "Includes installed games and your store libraries." :
+      "Import Steam, GOG, Epic and other libraries to see games you haven’t installed.");
+  }
   const hasAnyGames = hasLocalGames || hasMods || otherDeviceSlugs.length > 0 || ownedStore.length > 0;
 
-  if (!hasAnyGames) {
+  if (!hasAnyGames && !showingOwned) {
     document.querySelector("#xp-shelf")?.remove();
     list.innerHTML = `
       <div style="text-align: center; padding: 40px 0;">
@@ -406,26 +436,59 @@ function paintLibraryList(list, snapshot) {
       dir: null,
       exe: null,
     };
-    addRow(title, true, () => buildLibraryGameBlock(fakeGame, mods, modTitles, { orphan: true }), baseSlug);
+    if (!showingOwned) addRow(title, true, () => buildLibraryGameBlock(fakeGame, mods, modTitles, { orphan: true }), baseSlug);
   }
 
-  // Store-owned games join the Owned grid unless that title already has a card.
-  const shownTitles = new Set(rows.map(row => row.title.trim().toLowerCase()));
-  for (const game of ownedStore) {
-    const key = game.title.trim().toLowerCase();
-    if (installedSlugs.has(snapshot.owner(game.slug, game.title)) || shownTitles.has(key)) continue;
-    shownTitles.add(key);
-    const match = catalogByTitle.get(key);
-    const storeGame = { slug: game.slug, title: game.title, coverImage: game.coverUrl || match?.coverImage || game.covers?.[0] || null, covers: game.covers, genres: match?.genres || [], art: ["#1e1b4b", "#6366f1"] };
-    addRow(game.title, false, () => buildLibraryGameBlock(storeGame, [], modTitles, { store: game }), game.slug, "", storeGame.genres);
+  const bySlug=new Map(rows.map(r=>[r.slug,r]));
+  const aliasesBySlug=new Map(installed.map(game=>[game.slug,game.libraryAliases||[]]));
+  const stores=new Map();
+  const savedOnly = new Set();
+  for (const game of cloudEntries) {
+    const owner = snapshot.owner(game.gameSlug,game.title);
+    if(game.owned===false || game.multiPassExclusive || (game.owned===undefined && game.saved && !game.installed && !game.ownedElsewhere))
+      savedOnly.add(owner);
   }
-
-  const source = document.querySelector("#library-source").value;
+  for(const row of rows) row.sources=aliasesBySlug.get(row.slug)?.slice() || [];
+  const copy = ownedModule.view.storeCopyIndex(rows.map(row=>({
+    slug:row.slug,title:row.title,sources:row.sources,steamAppId:catalogBySlug.get(row.slug)?.steamAppId,
+  })));
+  for(const game of ownedStore){
+    const source=game.slug.slice(0,game.slug.indexOf("-",7)+1);
+    if(source)stores.set(source,game.store);
+    const slug = copy(game.slug,game.title,snapshot.owner(game.slug,game.title));
+    savedOnly.delete(slug);
+    let row=bySlug.get(slug);
+    if(!row){
+      const match=catalogByTitle.get(game.title.trim().toLowerCase());
+      const storeGame={slug:game.slug,title:game.title,coverImage:game.coverUrl||match?.coverImage||game.covers?.[0]||null,covers:game.covers,genres:match?.genres||[],art:["#1e1b4b","#6366f1"]};
+      addRow(game.title,false,()=>buildLibraryGameBlock(storeGame,[],modTitles,{store:{...game,store:row.stores.join(" · "),actions:row.actions}}),game.slug,"",storeGame.genres);
+      row=rows.at(-1);row.sources=[];row.actions=[];
+      bySlug.set(slug,row);
+    }
+    bySlug.set(game.slug,row);
+    row.sources.push(game.slug);
+    row.stores ||= [];
+    if(!row.stores.includes(game.store))row.stores.push(game.store);
+    for(const action of game.actions) if(!row.actions?.some(a=>a[1]===action[1]))row.actions?.push(action);
+  }
+  const sourcePicker=document.getElementById("library-source");
+  const wanted=new Map([["","All sources"],["catalog","PlayBound catalog"],["custom-","All imports"]]);
+  for(const name of ["Steam","GOG","Epic","Xbox","Flatpak"])wanted.set("custom-"+name.toLowerCase()+"-",name);
+  if(showingOwned)for(const [value,name] of stores)if(!wanted.has(value))wanted.set(value,name);
+  if (sourcePicker.length!==wanted.size || [...sourcePicker.options].some(o=>wanted.get(o.value)!==o.text)) {
+    const current=sourcePicker.value;
+    sourcePicker.replaceChildren(...Array.from(wanted,([value,name])=>new Option(name,value)));
+    sourcePicker.value=wanted.has(current)?current:"";
+    sourcePicker._syncCustomSelect?.();
+  }
+  const source = sourcePicker.value;
   const scope=state.currentViewParams?.section;
-  const sectionRows=rows.filter(row=>scope==="favorites"?!!marks[row.slug]?.star:scope==="collections"?!!marks[row.slug]?.folder:showingOwned?!row.local:row.local);
+  const group=document.querySelector("#pb-group").value;
+  const savedView=showingOwned && group==="saved";
+  document.getElementById("library-section-name").textContent=savedView?"Saved & included":showingOwned?"Owned":scope==="favorites"?"Favorites":"Library";
+  const sectionRows=rows.filter(row=>scope==="favorites"?!!marks[row.slug]?.star:scope==="collections"?!!marks[row.slug]?.folder:showingOwned ? (savedOnly.has(row.slug) && !row.local) === savedView : row.local);
   const genreSelect = document.querySelector("#library-genre");
   const genre = syncGenreOptions(genreSelect, sectionRows);
-  const group=document.querySelector("#pb-group").value;
   const nameFilter=document.querySelector("#pb-name").value.trim().toLowerCase();
   const localBySlug=new Map(installed.map(g=>[g.slug,g]));
   const modGames=new Set(installedMods.map(modOwner));
@@ -436,6 +499,7 @@ function paintLibraryList(list, snapshot) {
   const matches=ranked.filter(row=>{
     const cat=catalogBySlug.get(row.slug), game=localBySlug.get(row.slug)||cat;
     if(group==="friends")return playingFriends.has(row.slug);
+    if(group==="uninstalled")return !localGames.has(row.slug);
     if(group==="ready")return row.local&&game&&!game.pending&&(game.exe||game.installedEditions?.some(e=>e.exe));
     if(group==="server")return game?.hasServerBrowser||cat?.hasServerBrowser;
     if(group==="editions")return namedEdition(game?.editionSlug) ||
@@ -453,6 +517,11 @@ function paintLibraryList(list, snapshot) {
   if(group==="recent"||document.body.classList.contains("xp-tv")&&!showingOwned)matches.sort((a,b)=>b.lastPlayed-a.lastPlayed);
   else if(localStorage.getItem("pb-sort")==="reverse")matches.reverse();
   document.getElementById("pb-sort").hidden=group==="recent"||document.body.classList.contains("xp-tv")&&!showingOwned;
+  if (showingOwned) {
+    const n=sectionRows.length;
+    const here=sectionRows.filter(row=>row.local && localGames.has(row.slug)).length;
+    count.textContent=(matches.length===n ? "" : matches.length+" of ")+n+(n===1?" game":" games")+(savedView?" saved for later or included with a subscription":" · "+here+" installed here · "+(n-here)+" not installed");
+  }
   paintShelf(list,matches);
   if (!matches.length) {
     const message=document.createElement("div");message.className="pb-empty";message.textContent="No matching games. ";
@@ -513,8 +582,8 @@ function shelfSettings(){
 api.changeShelfOwner=()=>{
   ++libraryRevision;
   steamCovers?.reset();
-  shelf?.stop();shelf=null;marks={};activeSlug="";librarySnapshot=null;
-  cacheInvalidate("cloudLibrary");cacheInvalidate("ownedStore");
+  warmShelf=null;shelf?.stop();shelf=null;marks={};activeSlug="";librarySnapshot=null;
+  cacheInvalidate("cloudLibrary");cacheInvalidate("ownedStore");cacheInvalidate("deviceStores");
   if(state.currentView==="library")void renderLibraryView();
 };
 function refreshShelf(){
@@ -583,6 +652,13 @@ function paintShelf(list,rows){
     const editionCount=Number(block.dataset.editionCount || 0);
     status.textContent=block.classList.contains("is-pending") ? "Check installation"
       : editionCount ? editionCount + (editionCount===1 ? " edition" : " editions") : "";
+    if (list.closest(".library-show-owned")) {
+      const storeKey=/^custom-([^-]+)-/.exec(row.slug)?.[1];
+      const storeName=({steam:"Steam",gog:"GOG",epic:"Epic",xbox:"Xbox",flatpak:"Flatpak",ea:"EA",ubisoft:"Ubisoft",amazon:"Amazon"})[storeKey];
+      const sources = row.stores?.join(" · ") || storeName || (storeKey ? "Imported" : "PlayBound");
+      status.textContent=[sources,row.local ? "Installed" : "",status.textContent].filter(Boolean).join(" · ");
+      status.title=status.textContent;
+    }
     face.append(thumb,title,status);
     const fast=document.createElement("div");fast.className="pb-fast";
     const bar=document.createElement("div");bar.className="pb-hubbar";
@@ -649,20 +725,23 @@ function paintShelf(list,rows){
 }
 async function enrichLibraryList(list, local, revision) {
   const needsMods = local.installedMods.length > 0;
-  const [modsCat, cloudLib, ownedStore] = await Promise.all([
+  // Keep offline installs and other stores accessible if the account service is down.
+  let cloudUnavailable = false;
+  const [modsCat, cloudLib, stores] = await Promise.all([
     needsMods
-      ? cacheInvoke("mods", CACHE_TTL.mods, () => window.playbound.getModsCatalog())
+      ? cacheInvoke("mods", CACHE_TTL.mods, () => window.playbound.getModsCatalog()).catch(() => ({ mods: [] }))
       : Promise.resolve({ mods: [] }),
     cacheInvoke("cloudLibrary", CACHE_TTL.cloudLibrary, () =>
       window.playbound.getCloudLibrary?.() || Promise.resolve(null)
-    ),
-    loadOwnedStoreGames(),
+    ).catch(() => { cloudUnavailable = true; return null; }),
+    loadOwnedStoreGames(!!list.closest(".library-show-owned")),
   ]);
+  const {ownedStore,storeWarning}=stores;
 
   if (revision !== libraryRevision || state.currentView !== "library" ||
       list !== document.getElementById("library-list")) return;
   // Keep the first paint and scroll position when nothing was added.
-  if (local.installed.length && !needsMods && !cloudLib?.entries?.length && !ownedStore.length) return;
+  if (!list.closest(".library-show-owned") && local.installed.length && !needsMods && !cloudLib?.entries?.length && !ownedStore.length) return;
 
   const modTitles = new Map((modsCat?.mods || []).map((m) => [m.slug, m.title]));
   paintLibraryList(list, {
@@ -670,19 +749,34 @@ async function enrichLibraryList(list, local, revision) {
     modTitles,
     cloudLib,
     ownedStore,
+    storeWarning: cloudUnavailable || cloudLib?.unavailable ? "Your account library couldn’t load. Refresh to try again." : storeWarning,
   });
 }
 
 /** Imported store games (Steam, GOG, Epic…) for the Owned grid; none when signed out. */
-async function loadOwnedStoreGames() {
-  try {
-    const result = await cacheInvoke("ownedStore", CACHE_TTL.cloudLibrary, () => window.playbound.ownedStoreLibrary?.() || null);
-    if (!result?.libraries?.length) return [];
-    const { view } = await loadOwnedModule();
-    return view.uniqueStoreGames(result.libraries).map(game => ({ ...game, slug: view.storeSlug(game), covers: view.coverSources(game), actions: view.storeActions(game) }));
-  } catch {
-    return [];
+async function loadOwnedStoreGames(includeDevice) {
+  const {view}=await loadOwnedModule();
+  const [cloud,device]=await Promise.allSettled([
+    cacheInvoke("ownedStore", CACHE_TTL.cloudLibrary, () => window.playbound.ownedStoreLibrary?.() || null),
+    includeDevice && state.accountState?.connected
+      ? cacheInvoke("deviceStores", CACHE_TTL.cloudLibrary, () => window.playbound.localStoreLibraries?.() || [])
+      : [],
+  ]);
+  const libraries=[...(cloud.value?.libraries||[])];
+  let incomplete=cloud.status==="rejected" || device.status==="rejected";
+  // Local availability never uploads a user's device inventory. Only the
+  // explicit import command in the store manager writes to their account.
+  for(const file of device.value||[]){
+    try {
+      const library=view.parseLibraryFile(file.text,file.name);
+      library.games=library.games.filter(g=>typeof g.title==="string"&&typeof g.store==="string"&&typeof g.id==="string")
+        .map(({title,store,id,playniteId})=>({title,store,id,playniteId}));
+      libraries.push(library);
+    }catch{ incomplete=true; }
   }
+  const ownedStore=view.uniqueStoreGames(libraries).map(game=>({...game,slug:view.storeSlug(game),covers:view.coverSources(game),actions:view.storeActions(game)}));
+  const storeWarning=!state.accountState?.connected?"Sign in to see your imported libraries.":incomplete?"Some store libraries couldn’t load. Refresh to try again.":"";
+  return {ownedStore,storeWarning};
 }
 
 async function renderLibraryList() {
@@ -694,7 +788,11 @@ async function renderLibraryList() {
   if (revision !== libraryRevision) return;
   const hasLocal = local.installed.length > 0 || local.installedMods.length > 0;
 
-  if (hasLocal) {
+  if (list.closest(".library-show-owned")) {
+    document.querySelector("#pb-ownership span").textContent="Checking your store libraries…";
+    document.getElementById("library-count").textContent="";
+    paintLibraryLoading(list);
+  } else if (hasLocal) {
     paintLibraryList(list, {
       ...local,
       modTitles: new Map(),
@@ -707,7 +805,23 @@ async function renderLibraryList() {
   await enrichLibraryList(list, local, revision);
 }
 
-async function renderLibraryView(options = {}) {
+// Only reuse a shelf after its cloud enrichment settled. Compare the actual
+// cache entries so installs, sign-outs and invalidations immediately win.
+let warmShelf;
+function currentShelfInputs(section) {
+  const sources = ["installed", "installedMods", "cloudLibrary", "ownedStore"];
+  if (section==="owned" && state.accountState?.connected) sources.push("deviceStores");
+  if (librarySnapshot?.installedMods?.length) sources.push("mods");
+  const data = [];
+  for (const key of sources) {
+    const hit = cachePeek(key, key === "ownedStore" || key === "deviceStores" ? CACHE_TTL.cloudLibrary : CACHE_TTL[key]);
+    if (!hit?.fresh) return null;
+    data.push(hit.data);
+  }
+  return [section, shelf, marks, librarySnapshot, state.catalogCache, state.compatibilityFilter,
+    state.discoveryMode, document.body.classList.contains("xp-tv"), ...data];
+}
+async function renderLibraryView(options = {}, returning = false) {
   const revision = ++libraryRevision;
   const container = views.library;
   ensureLibraryShell();
@@ -716,9 +830,17 @@ async function renderLibraryView(options = {}) {
   const before=shelf;
   shelfSettings();
   if(before===shelf)void shelf.refresh(false);
-  void showLibrarySection(container, state.currentViewParams?.section === "owned");
   const section=state.currentViewParams?.section||"installed";
+  if (returning && warmShelf && !options.focusGame && !options.importLibrary && !activeSlug &&
+      container.dataset.section === section && !container.querySelector("#library-add-panel:not(.hidden)") &&
+      container.querySelector("#library-list .pb-cell")) {
+    const inputs = currentShelfInputs(section);
+    if (inputs && inputs.length === warmShelf.length && inputs.every((item, i) => item === warmShelf[i])) return;
+  }
+  warmShelf = null;
+  // Background inventory updates must preserve an open import panel or keyboard menu.
   if(container.dataset.section!==section){
+    showLibrarySection(container, section === "owned");
     container.dataset.section=section;
     activeSlug="";
     for(const id of ["pb-group","pb-name","library-genre","library-source"]){
@@ -736,7 +858,11 @@ async function renderLibraryView(options = {}) {
   await loadRunAsAdminState(local.installed.map((g) => g.slug).filter(Boolean), revision);
   if (revision !== libraryRevision) return;
 
-  if (hasLocal) {
+  if (list.closest(".library-show-owned")) {
+    document.querySelector("#pb-ownership span").textContent="Checking your store libraries…";
+    document.getElementById("library-count").textContent="";
+    paintLibraryLoading(list);
+  } else if (hasLocal) {
     paintLibraryList(list, {
       ...local,
       modTitles: new Map(),
@@ -748,7 +874,11 @@ async function renderLibraryView(options = {}) {
 
   markViewReady(container);
   if (options.importLibrary) void toggleLibraryAddPanel(true);
-  void enrichLibraryList(list, local, revision);
+  void enrichLibraryList(list, local, revision).then(() => {
+    if (revision === libraryRevision && state.currentView === "library" && list.isConnected) {
+      warmShelf = currentShelfInputs(section);
+    }
+  });
 }
 
 async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
@@ -1146,6 +1276,32 @@ function bindCoverFallback(img, thumb) {
     } else remote();
   }
   next();
+}
+
+// Use the same disk cache and exact-title artwork lookup as the library. An
+// imported install can have only a store ID, with no cover in its local record.
+export async function recentArt(games) {
+  const {view}=await loadOwnedModule();
+  const bySlug = new Map(games.map(game=>{
+    const title=game.title||"";
+    const fallback=game.slug.startsWith("custom-")
+      ? "https://playbound.club/api/library/artwork/"+encodeURIComponent(game.slug)+"?title="+encodeURIComponent(title)
+      : "";
+    return [game.slug, [...new Set([...(game.covers||[]), ...view.steamArt(game.slug,null,"https://playbound.club"),fallback].filter(Boolean))]];
+  }));
+  return (parent,game,entry,hero=false)=>{
+    const src=game.coverImage||entry?.coverImage;
+    const choices=[hero && entry?.screenshots?.[0],src && !hero && resizedImageUrl(src,256),
+      src,entry?.coverImage,game.coverUrl,...(bySlug.get(game.slug)||[]),entry?.screenshots?.[0]];
+    const sources=[...new Set(choices.filter(s=>typeof s==="string" && s))];
+    if(!sources.length)return;
+    const img=new Image();
+    img.alt="";
+    if(hero)img.className="site-feature-art";
+    else img.loading="lazy";
+    parent.append(img);
+    bindCoverFallback(img,{dataset:{sources:JSON.stringify(sources),steamAppId:/^custom-steam-([1-9]\d{0,9})$/.exec(game.slug)?.[1]}});
+  };
 }
 
 function buildLibraryThumb(game) {
@@ -2521,8 +2677,8 @@ function buildPlayOnlineButton(game, ed, opts = {}) {
     game.hasServerBrowser ?? opts?.catalogEntry?.hasServerBrowser ?? false
   );
   if (!hasBrowser) return null;
-  const caps = window.playbound?.joinCapability?.(slug);
-  if (!caps?.canCommandLineJoin) return null;
+  // The main process computes this once when sending the catalog.
+  if (!opts.catalogEntry?.canCommandLineJoin) return null;
 
   const btn = document.createElement("button");
   btn.type = "button";

@@ -28,6 +28,14 @@ for (const stream of [process.stdout, process.stderr]) {
 const fs = require("fs");
 const path = require("path");
 const { app, dialog } = require("electron");
+if (require("./services/preview").preview && (app.isPackaged || !process.env.PLAYBOUND_SMOKE_ROOT)) {
+  // Resolve before the instance lock and core paths.
+  app.setName("PlayBound Preview");
+  const root = path.join(app.getPath("appData"), "PlayBound Preview");
+  fs.mkdirSync(root, { recursive: true });
+  app.setPath("userData", root);
+  app.setPath("sessionData", root);
+}
 
 const DEFAULT_API_BASE = "https://playbound.club";
 let crashReported = false;

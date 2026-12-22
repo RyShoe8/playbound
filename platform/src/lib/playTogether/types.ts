@@ -348,6 +348,8 @@ export type PartyPayload = {
    */
   selfHostPort: { port: number; protocol: "udp" | "tcp" | "both" } | null;
   /** True only after the leader launcher observes the self-hosted server port listening. */
+  selection?: string;
+  launchAttempt?: string;
   selfHostReady: boolean;
   eventId: string | null;
   /** True when a password is required; the hash is never returned. */

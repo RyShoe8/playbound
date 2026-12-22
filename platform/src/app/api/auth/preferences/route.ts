@@ -13,7 +13,7 @@ import {
 const patchSchema = z
   .object({
     compatibilityFilter: z.enum(["compatible", "all"]).optional(),
-    discoveryMode: z.enum(["FREE", "ALL"]).optional(),
+    discoveryMode: z.enum(["FREE", "PAID", "ALL"]).optional(),
   })
   .refine((d) => d.compatibilityFilter !== undefined || d.discoveryMode !== undefined, {
     message: "Nothing to update",
@@ -38,12 +38,12 @@ function serializePrefs(prefs: PrefsLean["preferences"] | undefined) {
   return {
     // Unset stays unset so the client can apply its per-device default.
     compatibilityFilter: prefs?.compatibilityFilter,
-    discoveryMode: raw === "FREE" || raw === "ALL" ? raw : undefined,
+    discoveryMode: raw === "FREE" || raw === "PAID" || raw === "ALL" ? raw : undefined,
   };
 }
 
 function withDiscoveryCookie(res: NextResponse, mode: string | undefined) {
-  if (mode !== "FREE" && mode !== "ALL") return res;
+  if (mode !== "FREE" && mode !== "PAID" && mode !== "ALL") return res;
   res.cookies.set(DISCOVERY_MODE_COOKIE, mode, {
     path: "/",
     maxAge: DISCOVERY_MODE_COOKIE_MAX_AGE,

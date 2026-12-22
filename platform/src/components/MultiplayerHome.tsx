@@ -1,4 +1,6 @@
 "use client";
+import { WorkspaceSections, useWorkspaceSection } from "@/components/shell/WorkspaceSections";
+import { inPreview } from "@/lib/preview";
 import { pageHref } from "@/lib/designPreview";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -57,7 +59,10 @@ export function MultiplayerHome({
   );
 
   // Old ?tab=servers / ?game= links now just land on the server browser.
-  const wantsServers = queryTab === "servers" || Boolean(searchParams.get("game"));
+  const redesign=inPreview("party");
+  const directServer=queryTab==="servers" || Boolean(searchParams.get("game"));
+  const section=useWorkspaceSection("play",directServer?"servers":queryTab==="events"?"schedule":undefined);
+  const wantsServers = directServer && (!redesign || section==="servers");
 
   // Create party drawer
   const partyRouter = useRouter();
@@ -213,7 +218,7 @@ export function MultiplayerHome({
               <span>Multiplayer Hub</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground">
-              Multiplayer
+              {redesign?"Play together":"Multiplayer"}
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Join open parties, jump into live community game servers, or raise your hand with Looking to Party to get matched.
@@ -503,12 +508,13 @@ export function MultiplayerHome({
       )}
 
       {/* Live & starting-soon events replace the old All Activity / Games / Server Browser / Events tabs. */}
-      <MultiplayerEvents initialEvents={initialEvents} />
+      {redesign && <WorkspaceSections area="play" active={section}/>}
+      {(!redesign || section==="schedule") && <MultiplayerEvents initialEvents={initialEvents} />}
 
-      <div className="new-multiplayer-layout space-y-8">
+      <div data-play-view={redesign?section:undefined} className="new-multiplayer-layout space-y-8">
 
 
-        <aside className="new-multiplayer-friends space-y-4"><MultiplayerFriendsSection
+        <aside hidden={redesign && section!=="friends"} className="new-multiplayer-friends space-y-4"><MultiplayerFriendsSection
           signedIn={signedIn}
           onJoinLtpWithFriend={(friendSlugs) => {
             setLtpSelectedSlugs(friendSlugs);
@@ -518,19 +524,19 @@ export function MultiplayerHome({
 
         {signedIn && <PlayAvailabilityPanel compact />}
         </aside>
-        <div className="new-multiplayer-parties"><MultiplayerOpenParties
+        <div hidden={redesign && section!=="parties"} className="new-multiplayer-parties"><MultiplayerOpenParties
           signedIn={signedIn}
           initialParties={initialParties}
           installedGameSlugs={installedGameSlugs}
           installedOnly={installedOnly}
-          onStartParty={() => {
+          onStartParty={redesign ? undefined : () => {
             setCreatePartyOpen(true);
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
         />
 
         </div>
-        <div ref={serverBrowserRef} className="new-multiplayer-servers space-y-4 pt-4 border-t border-border/50">
+        <div hidden={redesign && section!=="servers"} ref={serverBrowserRef} className="new-multiplayer-servers space-y-4 pt-4 border-t border-border/50">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-md bg-cyan-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 border border-cyan-500/30">
               <Server className="size-3" />

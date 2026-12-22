@@ -85,7 +85,7 @@ export function PlayAvailabilityPanel({ games = [], compact = false }: { games?:
     if (!chosen.length || !game || !Number.isFinite(time) || time <= now || !overlap.some(slot => time >= Date.parse(slot.startsAt) && time + duration * 60_000 <= Date.parse(slot.endsAt))) { setError("Choose a game and a future time that fits everyone’s availability."); return; }
     setBusy(true); setError("");
     try {
-      const response = await fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: title.trim() || `${multiplayer.find(item => item.slug === game)?.title} with friends`, gameSlug: game, eventType: "game_night", hostType: "community", visibility: "unlisted", startsAt: new Date(time).toISOString(), endsAt: new Date(time + duration * 60_000).toISOString(), timezone: availability.timezone }) });
+      const response = await fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: title.trim() || `${multiplayer.find(item => item.slug === game)?.title} with friends`, gameSlug: game, eventType: "party", hostType: "community", visibility: "unlisted", startsAt: new Date(time).toISOString(), endsAt: new Date(time + duration * 60_000).toISOString(), timezone: availability.timezone }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not create event");
       router.push(pageHref(`/events/${data.event.id}`));
@@ -131,8 +131,8 @@ export function PlayAvailabilityPanel({ games = [], compact = false }: { games?:
         <label className="grid max-w-sm gap-1 text-sm">Start · your device time<input className={field} type="datetime-local" value={eventTime ? localInput(new Date(eventTime)) : ""} onChange={event => setEventTime(event.target.value ? new Date(event.target.value).toISOString() : "")} /></label>
         <label className="grid max-w-sm gap-1 text-sm">Game<select className={field} value={game} onChange={event => setGame(event.target.value)}><option value="">Choose a multiplayer game</option>{shared.length > 0 && <optgroup label="Installed for everyone">{shared.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}</optgroup>}<optgroup label="Other multiplayer games">{multiplayer.filter(item => !shared.some(common => common.slug === item.slug)).map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}</optgroup></select></label>
         <label className="grid max-w-xl gap-1 text-sm">Event name · optional<input className={field} maxLength={150} value={title} onChange={event => setTitle(event.target.value)} /></label>
-        <p className="text-xs text-muted-foreground">Creates an unlisted Game Night. Anyone with its link can view it. Share the link with your friends so they can RSVP; it won’t appear in public event listings.</p>
-        <button className="rounded-lg bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50" disabled={busy || !eventTime || !game} onClick={() => void createEvent()}>{busy ? "Saving…" : "Create Game Night"}</button>
+        <p className="text-xs text-muted-foreground">Creates an unlisted party. Anyone with its link can view it. Share the link with your friends so they can RSVP; it won’t appear in public event listings.</p>
+        <button className="rounded-lg bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50" disabled={busy || !eventTime || !game} onClick={() => void createEvent()}>{busy ? "Saving…" : "Schedule party"}</button>
       </>}
     </div>}
   </section>;

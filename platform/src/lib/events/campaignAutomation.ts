@@ -1,0 +1,168 @@
+import {randomBytes} from "node:crypto";
+import type { mongo } from "mongoose";
+import {applyFinal,beginChapter,type Campaign} from "./campaign";
+import type {CampaignDocument} from "./campaignRepository";
+import {etReader,manifest,missionReader} from "./campaignMissions";
+import {duelReader} from "./openraReplay";
+import type {campaignHost} from "../gameHost/client";
+
+type Host=typeof campaignHost;
+type Order=Omit<Parameters<Host>[0],"action">;
+export type Runner={
+  party:string;seq:number;profiles:Record<string,number>;ready:Record<string,number>;
+  mission?:{order:Order;began:number;host?:string;port?:number;stop?:boolean};
+  pollAt:number;message?:string;ended?:boolean;completionPending?:boolean;
+};
+export function newRunner(party:string):Runner{return {party,seq:0,profiles:{},ready:{},pollAt:0};}
+
+function missions(c:Campaign,runner:Runner,now:number):Order|null {
+  const plan=manifest(c.gameSlug);
+  const ch=c.chapters[c.next];
+  if(!ch || Date.parse(ch.startsAt)>now)return null;
+  if(ch.mapId!==plan.maps[c.next] || c.template.key!==plan.template.key || c.players.length!==plan.size ||
+     c.players.some((p,i)=>p.team!==plan.teams[i%2]))throw Error("Campaign plan has changed");
+  if(new Set(c.players.filter(p=>!p.bot && runner.ready[p.id]>now).map(p=>p.team)).size!==2)return null;
+  const seats=c.players.map(p=>plan.size===2?runner.profiles[p.id]:p.bot?null:randomBytes(16).toString("hex"));
+  if(plan.size===2 && (!seats.every(Number.isSafeInteger)||seats[0]===seats[1]))throw Error("Use two different OpenRA profiles");
+  return {gameSlug:c.gameSlug,attempt:randomBytes(16).toString("hex"),map:ch.mapId,build:c.build,seats};
+}
+export function runnerView(c:Campaign,r:Runner,id:string,now:number){
+  const me=c.players.findIndex(p=>p.id===id&&!p.bot);
+  if(me===-1)throw Error("Campaign members only");
+  const m=r.mission;
+  return {next:c.next,revision:c.revision,complete:r.ended||c.next===5,needsProfile:c.gameSlug==="openra"&&!r.profiles[id],
+    ready:r.ready[id]>now,starting:!!m&&!m.port&&!m.stop,available:!!m?.port&&!m.stop,
+    scheduled:!!c.chapters[c.next]&&Date.parse(c.chapters[c.next].startsAt)>now,
+    message:r.message,arrived:c.players.filter(p=>!p.bot&&r.ready[p.id]>now).map(p=>p.name)};
+}
+
+// An attempt is committed before contacting the game host. Every retry uses
+// the same key. A terminal result and the obligation to stop that room are
+// committed together, even if a web process exits during cleanup.
+export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
+  async function tick(eventId:string,now:number,actor?:{id:string;ready?:boolean;profile?:number;join?:boolean},cancel=false){
+    async function load(){
+      const d=await table.findOne({_id:eventId});
+      if(!d?.runner)throw Error("Not a scheduled campaign");
+      return {c:d.campaign,r:d.runner};
+    }
+    const {c:initial,r}=await load();
+    let c=initial;
+    async function save(next=c,readyWrite=false) {
+      const seq=r.seq++;
+      // A disconnected writer cannot tell whether Mongo already committed.
+      // Re-read on the next tick instead of overwriting a possibly newer score.
+      const change=await table.updateOne({_id:eventId,"campaign.revision":c.revision,"runner.seq":seq},
+        {$set:{runner:r,campaign:next}}).catch(()=>null);
+      if(!change?.matchedCount)throw Object.assign(Error("Campaign changed"),{readyWrite});
+      c=next;
+    }
+    const member=actor && c.players.find(p=>p.id===actor.id&&!p.bot);
+    if(actor&&!member)throw Error("Campaign members only");
+    if(cancel&&!r.ended){
+      r.ended=true;
+      if(r.mission)r.mission.stop=true;
+      r.pollAt=0;
+      await save();
+    }
+    if(actor?.ready && !r.mission && !r.ended && c.chapters[c.next] && Date.parse(c.chapters[c.next].startsAt)<=now){
+      if(c.gameSlug==="openra"){
+        const profile=actor.profile??r.profiles[actor.id];
+        if(!Number.isSafeInteger(profile)||profile<=0||profile>2147483647||
+          Object.entries(r.profiles).some(([id,p])=>p===profile&&id!==actor.id))throw Error("Use two different OpenRA profiles");
+        r.profiles[actor.id]=profile;
+      }
+      r.ready[actor.id]=now+15*60000;
+      r.message=undefined;
+    }
+    if(!r.mission&&!r.ended){
+      const order=missions(c,r,now);
+      if(order){
+        r.mission={order,began:now};
+        r.pollAt=0;
+        await save(beginChapter(c,order.attempt,missionReader(c.gameSlug)),true);
+      } else if(actor?.ready && r.ready[actor.id] > now) await save(c,true);
+    }
+    if(r.mission && r.pollAt<=now) {
+      const mission=r.mission;
+      const {order,began}=mission;
+      // Cold provisioning can include a server download. Let the host's
+      // request deadline expire before a second worker retries that start.
+      r.pollAt=now+(!mission.port&&!mission.stop?310000:60000);
+      await save();
+      try {
+        const expired=now-began>3*3600000;
+        if(!mission.stop && !mission.port && expired){
+          mission.stop=true;
+          r.message="The room timed out. Ready up again to replay this map.";
+        }
+        if(!mission.stop && !mission.port){
+          const room=await host({...order,action:"start"});
+          if(!room.host || !Number.isInteger(room.port)||room.port<1||room.port>65535)throw Error("Room unavailable");
+          mission.host=room.host;
+          mission.port=room.port;
+          r.pollAt=now+10000;
+          r.message=undefined;
+          await save();
+        } else if(!mission.stop){
+          const snapshot=await host({...order,action:"progress"});
+          if(snapshot.report){
+            let next:Campaign|undefined;
+            try{
+              const reader=c.gameSlug==="openra"?
+                duelReader(snapshot.report,order.attempt,order.map,c.players.map(p=>({...p,profile:r.profiles[p.id]})),began,now):
+                etReader(c,snapshot.report,began,now);
+              next=await applyFinal(c,reader,order.attempt);
+            }catch{
+              r.message="Couldn’t verify this result. The score is unchanged. Replay this map.";
+            }
+            mission.stop=true;
+            if(next){
+              r.ended=next.next===next.chapters.length;
+              r.completionPending=r.ended;
+              r.message=undefined;
+              await save(next);
+            }
+          } else if(!snapshot.running || expired){
+            mission.stop=true;
+            r.message=expired?"The room timed out. Ready up again to replay this map.":
+              "The room closed before the match finished. Replay this map.";
+          } else {
+            r.message=undefined;
+            r.pollAt=now+10000;
+            await save();
+          }
+        }
+        if(mission.stop){
+          await save();
+          await host({...order,action:"stop"});
+          delete r.mission;
+          if(r.completionPending)r.pollAt=0;
+          r.ready={};
+          await save();
+        }
+      }catch(error){
+        if((error as Error).message==="Campaign changed")throw error;
+        r.message="Reconnecting to the campaign server. Progress is saved.";
+        r.pollAt=now+30000;
+        await save();
+      }
+    }
+    const m=r.mission;
+    const seat=c.players.findIndex(p=>p.id===actor?.id);
+    const connect=actor?.join&&seat>=0&&m?.port&&!m.stop&&!r.ended?{
+      host:m.host,port:m.port,gameSlug:c.gameSlug,editionSlug:c.editionSlug,
+      ...(c.gameSlug==="openra"?{mod:"ra"}:{ticket:m.order.seats[seat]})
+    }:undefined;
+    return {done:!!r.ended&&!r.mission,connect,view:actor?runnerView(c,r,actor.id,now):undefined};
+  }
+  return {async tick(...args:Parameters<typeof tick>){
+    // Both sides can ready up on the same frame. Merge only their ready
+    // intents into the latest document. Never replay a result or join command.
+    try {return await tick(...args);}
+    catch(error){
+      if(!args[2]?.ready || !(error as {readyWrite?:boolean}).readyWrite) throw error;
+      return tick(...args);
+    }
+  }};
+}

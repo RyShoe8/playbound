@@ -70,12 +70,21 @@ export function PresenceProvider() {
      * already reports a permissions-policy violation for `unload` handlers.
      */
     const onPageHide = () => stopPresence({ beacon: true });
+    const onPageShow = (event: PageTransitionEvent) => {
+      // A restored tab reuses the mounted provider. Its timers stopped on hide.
+      if (!event.persisted) return;
+      const page = window.location.pathname;
+      lastPathRef.current = page;
+      void startPresence({ page, ...describeRoute(page) });
+    };
 
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
     };
   }, [signedIn]);
 

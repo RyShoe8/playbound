@@ -93,6 +93,16 @@ describe("buildLibraryUnionEntries", () => {
     expect(hiddenElsewhereCount).toBe(1);
   });
 
+  it("includes a desktop-only game in account ownership without offering a mobile install", () => {
+    const { entries, hiddenElsewhereCount } = buildLibraryUnionEntries(
+      [{ gameSlug: "openra", platform: "desktop", installed: true }], map, "android", "account"
+    );
+    expect(entries).toEqual([
+      { gameSlug: "openra", installed: false, saved: false, ownedElsewhere: true },
+    ]);
+    expect(hiddenElsewhereCount).toBe(0);
+  });
+
   it("prefers local install over elsewhere for the same slug", () => {
     const { entries } = buildLibraryUnionEntries(
       [

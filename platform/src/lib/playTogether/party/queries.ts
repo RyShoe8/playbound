@@ -3,11 +3,9 @@ import { Types } from "mongoose";
 import dbConnect from "@/lib/db";
 import Party from "@/lib/models/Party";
 import { PARTY_MAX_SIZE, PARTY_IDLE_TIMEOUT_MS, type PartyPayload } from "@/lib/playTogether/types";
-import { setPresenceParty, clearPresenceForParty } from "@/lib/presence/server";
-import { cleanupPartyDiscordVoice } from "@/lib/playTogether/discordPartyProvision";
-import { releasePartyHost } from "@/lib/gameHost/provision";
-import { releasePartyLan } from "@/lib/virtualLan/provision";
-import { PartyDocLean, acceptedFriendIds, activePartyFilterForUser, ensureLeaderMembership, pickCanonicalPartyDoc, releasePartyMemberships, resolvePartyPeople } from "./people";
+import { setPresenceParty } from "@/lib/presence/server";
+import { renewLiveRooms } from "./idle";
+import { PartyDocLean, acceptedFriendIds, activePartyFilterForUser, ensureLeaderMembership, pickCanonicalPartyDoc, resolvePartyPeople } from "./people";
 import { OPEN_PARTY_STATUSES, PublicPartyPayload, applyConfigSync, attachConfigSync, partyMemberIds, partyPayloadForDoc, safeConfigSync, serializePartyDocs, toPublicPartyPayload } from "./serialize";
 
 /* ─── get party (4A) ─────────────────────────────────────────────────────── */
@@ -52,27 +50,14 @@ export async function listPartiesForUser(
   const matchUser = userObjId ? { $in: [userId, userObjId] } : userId;
   const cutoff = new Date(Date.now() - PARTY_IDLE_TIMEOUT_MS);
 
-  // Opportunistic cleanup: any expired party where this user is leader or member
-  try {
-    const expired = await Party.find({
-      status: { $nin: ["ended"] },
-      lastActivity: { $lt: cutoff },
-      $or: [{ leaderId: matchUser }, { "members.userId": matchUser }],
-    });
-    for (const exp of expired) {
-      exp.status = "ended";
-      exp.endedAt = new Date();
-      await releasePartyHost(exp);
-      await releasePartyLan(exp);
-      await exp.save();
-      await releasePartyMemberships(String(exp._id));
-      await clearPresenceForParty(String(exp._id));
-      await cleanupPartyDiscordVoice(exp);
-    }
-  } catch (err) {
-    console.warn("[party] in-band stale cleanup error:", err);
-  }
-
+  // Listing a party must never release a server, LAN or voice room. Revive
+  // idle-but-active matches on the same basis as the scheduled sweep. Only
+  // the sweep closes inactive sessions and cleans up their resources.
+  const candidates=await Party.find({
+    status:{$ne:"ended"},lastActivity:{$lt:cutoff},
+    $or:[{leaderId:matchUser},{"members.userId":matchUser}]
+  }).select("_id leaderId lastActivity status members.userId").lean();
+  await renewLiveRooms(candidates,new Date());
   const docs = await Party.find(activePartyFilterForUser(userId))
     .sort({ lastActivity: -1 })
     .limit(10)

@@ -1,0 +1,140 @@
+"use client";
+
+import {mountInputs} from "../../../public/library-owned/inputDevices.mjs";
+import {useSession} from "next-auth/react";
+import {useEffect, useState, useRef} from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { CalendarDays, Gamepad2, Globe2, LockKeyhole, Monitor, ShieldCheck, Trophy, Users, UserRound } from "lucide-react";
+import type { ReactNode } from "react";
+import { inPreview } from "@/lib/preview";
+
+const choices = {
+  friends:[["roster","Friends",Users],["schedule","Find a time",CalendarDays],["privacy","Activity privacy",ShieldCheck]],
+  play:[["parties","Open parties",Gamepad2],["servers","Public servers",Globe2],["friends","Friends",Users],["schedule","Scheduled",CalendarDays]],
+  hub:[["profile","Account",UserRound],["links","Connections",LockKeyhole],["activity","Activity",Trophy],["devices","Devices",Monitor]],
+} as const;
+type Area=keyof typeof choices;
+
+/** A view change keeps call, chat, form inputs and the current search intact.
+ * Update the URL so the browser's Back action also restores the selected view. */
+export function useWorkspaceSection(area: Area, initial?:string) {
+  const params=useSearchParams();
+  const active=params.get("section") || initial;
+  return choices[area].find(([id])=>id===active)?.[0] || choices[area][0][0];
+}
+export function WorkspaceSections({area,active}:{area: Area;active:string}) {
+  return <nav className="pb-section-nav" aria-label={{play:"Play together",friends:"Friends",hub:"Hub"}[area]}>
+    {choices[area].map(([id,title,Icon])=>
+      <button type="button" key={id} aria-pressed={active===id} onClick={()=>{
+        if(active===id)return;
+        const url=new URL(location.href);
+        url.searchParams.set("section",id);
+        window.history.pushState(null,"",url.pathname+url.search+url.hash);
+      }}>
+        <Icon aria-hidden size={18}/>{title}
+      </button>)}
+    </nav>;
+}
+
+export function ProfileSections({account,links,activity,devices}: Record<"account"|"links"|"activity"|"devices", ReactNode>) {
+  const active=useWorkspaceSection("hub");
+  const on=inPreview("navigation");
+  if (!on) return <>{account}{links}{activity}</>;
+  return <>
+    <WorkspaceSections area="hub" active={active}/>
+    {([["profile",account],["links",links],["activity",activity],["devices",devices]] as const).map(([key,body])=>
+      <div key={key} hidden={on && active!==key} className="pb-profile-group space-y-6">{key!=="devices" || key===active ? body : null}</div>)}
+  </>;
+}
+
+type Receiver={device:string;name:string;os:string};
+type StreamPc={deviceId:string;name:string;platform?:string;lastSeenAt?:string;capabilities?:{remotePlayHost?:boolean}};
+export function ConnectedDevices({standalone=false}:{standalone?:boolean}) {
+  const [hosts,setHosts]=useState<StreamPc[]>();
+  const [hostError,setHostError]=useState(false);
+  const inputs=useRef<HTMLDivElement>(null);
+  const {data,status}=useSession();
+  const owner=data?.user?.id;
+  useEffect(()=>{
+    if(!inputs.current || status==="loading")return;
+    return mountInputs(inputs.current,owner || "guest",owner ? async change=>{
+      const res=await fetch("/api/devices/accessories",{
+        method:change?"POST":"GET",cache:"no-store",headers:{"Content-Type":"application/json"},
+        body:change?JSON.stringify(change):undefined,signal:AbortSignal.timeout(9000)
+      });
+      if(!res.ok)throw Error();
+      return (await res.json()).devices;
+    }:undefined,document.getElementById("pb-link-phone"));
+  },[owner,status]);
+  const [list,setList]=useState<Receiver[]>();
+  const [attempt,refresh]=useState(0);
+  const [failed,setFailed]=useState(false);
+  useEffect(()=>{
+    if(!owner) return;
+    const request=new AbortController();
+    const timer=setTimeout(()=>request.abort(),8500);
+    let alive=true;
+    setFailed(false);
+    setList(undefined);
+    setHosts(undefined);
+    setHostError(false);
+    const devicesTimer=setTimeout(()=>request.abort(),9000);
+    void fetch("/api/devices",{cache:"no-store",signal:request.signal}).then(async response=>{
+      if(!response.ok) throw Error();
+      const {devices}=await response.json();
+      if(!Array.isArray(devices)) throw Error();
+      if(alive) setHosts(devices);
+    }).catch(()=>{if(alive)setHostError(true);}).finally(()=>clearTimeout(devicesTimer));
+    fetch("/api/launcher/transfer",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action:"devices"}),signal:request.signal})
+      .then(async r=>{
+        if (!r.ok) throw Error("Devices unavailable");
+        const {devices}=await r.json();
+        if(!Array.isArray(devices))throw Error("Missing device list");
+        if(alive)setList(devices);
+      }).catch(()=>{if(alive)setFailed(true);}).finally(()=>clearTimeout(timer));
+    return ()=>{alive=false;clearTimeout(timer);clearTimeout(devicesTimer);request.abort();};
+  },[attempt,owner]);
+  const Heading=standalone?"h1":"h2";
+  return <section className="pb-kit">
+    <div className="pb-kit-line">
+      <Heading className="text-3xl font-bold tracking-tight">Devices</Heading>
+      {owner && <button className="min-h-11 rounded-xl border border-border bg-secondary px-4 text-sm font-bold" type="button" onClick={()=>refresh(n=>n+1)}>Refresh</button>}
+    </div>
+    <div className="pb-kit-pair pb-add-devices">
+      <div className="pb-kit-panel">
+        <h2>Link a computer</h2>
+        <p>Sign in to PlayBound on your other computer or laptop. It links to your account automatically.</p>
+        <Link href="/launcher">Get the launcher</Link>
+      </div>
+      <div className="pb-kit-panel">
+        <h2>Pair a phone</h2>
+        <p>In the launcher, open Devices and select Start pairing. Scan the QR code or enter the code here.</p>
+        <div className="pb-kit-line"><Link href="/c" className="primary">Enter code</Link><div id="pb-link-phone"/></div>
+      </div>
+    </div>
+    {owner ? <>
+    <div className="pb-kit-panel">
+      <h2>Streaming computers</h2>
+      <p>On the computer with your games, open Devices in the launcher and turn on streaming. On another computer, open a game and choose Play Remotely.</p>
+      <p role="status">{hostError ? "Couldn’t load your streaming computers. Try refreshing." : !hosts ? "Checking streaming…" : hosts.length ? null : "No linked computers yet."}</p>
+      {hosts?.map(pc=><div key={pc.deviceId} className="pb-input-row">
+        <strong>{pc.name}</strong>
+        <span>{pc.capabilities?.remotePlayHost===false?"Streaming off":pc.lastSeenAt && Date.now()-Date.parse(pc.lastSeenAt)<150000?"Online · Streaming on":"Offline"}</span>
+      </div>)}
+    </div>
+    <div className="pb-kit-panel"><h2>Send to PC</h2>
+    <p role="status" className="text-sm text-muted-foreground">{failed ? "Couldn’t check for computers. Refresh to try again." : !list ? "Checking for computers…" : list.length ?
+      "Choose Send to PC on a game, edition or party to open it in your launcher." : "Keep PlayBound open on your computer to receive games and party links."}</p>
+    {list?.map(pc=><div key={pc.device} className="flex flex-wrap items-center gap-3 rounded-xl bg-secondary p-4">
+      <Monitor aria-hidden size={21} className="text-primary"/><strong className="break-all">{pc.name}</strong>
+      <span className="text-sm text-muted-foreground">{pc.os}</span><span className="ml-auto text-sm font-semibold text-emerald-400">Available</span>
+    </div>)}
+
+    </div>
+    </> : status==="loading" ? <p role="status">Looking for your devices…</p> :
+      <div className="pb-kit-panel"><h2>Stream games between computers</h2><p>Sign in to see your streaming computers and send games to a linked PC.</p><Link href="/login?callbackUrl=%2Fdevices">Sign in</Link></div>}
+    <div ref={inputs} className="pb-kit-panel" />
+  </section>;
+}

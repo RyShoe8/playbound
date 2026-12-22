@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { listAllJoinableCommunityServers } from "@/lib/communityHosting/discovery";
 
 export async function GET(req: Request) {
+  // Let Next defer this request-bound route before doing any database work.
+  const gameFilter = new URL(req.url).searchParams.get("game");
   try {
     const servers = await listAllJoinableCommunityServers();
-    const url = new URL(req.url);
-    const gameFilter = url.searchParams.get("game");
     const filtered = gameFilter ? servers.filter((s) => s.gameSlug === gameFilter) : servers;
 
     return NextResponse.json(

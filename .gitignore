@@ -49,3 +49,5 @@ __pycache__/
 
 /launcher/resources/scripts/PlayBound.GalaxyLibrary.exe
 /launcher/renderer/library-owned/
+/preview-*.log
+/platform/.next-preview/

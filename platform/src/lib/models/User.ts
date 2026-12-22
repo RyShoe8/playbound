@@ -1,6 +1,15 @@
 import { Schema, model, models } from "mongoose";
 
 const UserSchema = new Schema({
+  // Descriptive links only. No input telemetry, session codes or remote launch rights.
+  linkedAccessories: {
+    type: [new Schema({
+      key: { type: String, required:true },
+      name: { type:String, required:true },
+      kind: { type:String, enum:["Controller","Flight stick","Phone"], required:true },
+    },{_id:false})],
+    select:false,default:undefined,
+  },
   username: { type: String, unique: true, required: true },
   /** Lowercased username for a unique case-insensitive index. */
   usernameNormalized: { type: String, unique: true, sparse: true, index: true },
@@ -83,7 +92,7 @@ const UserSchema = new Schema({
      */
     discoveryMode: {
       type: String,
-      enum: ["FREE", "ALL"],
+      enum: ["FREE", "PAID", "ALL"],
     },
   },
   createdAt: { type: Date, default: Date.now },

@@ -6,6 +6,7 @@ import { GeistMono as geistMono } from "geist/font/mono";
 import "./globals.css";
 import "./warm-preview.css";
 import "./achievements.css";
+import { previewAreas } from "@/lib/preview";
 import { SiteChrome } from "@/components/SiteChrome";
 import { MobileNav } from "@/components/shell/MobileNav";
 import { Footer } from "@/components/shell/Footer";
@@ -109,10 +110,12 @@ export default async function RootLayout({
     <html
       lang="en"
       data-warm-preview=""
+      data-pb={previewAreas.length ? previewAreas.join(" ") : undefined}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
+        {previewAreas.length > 0 && <link rel="stylesheet" href="/library-owned/preview.css" />}
         {/* Impact.com partner verification. Uses value= per their spec, not the
             usual content= — do not "fix" this to match other meta tags.
             React treats `value` as a controlled DOM property (the same
@@ -138,7 +141,7 @@ export default async function RootLayout({
         />
         {/* CMP before telemetry scripts so consent can gate tags.
             beforeInteractive is only allowed in the root layout. */}
-        {IS_PRODUCTION ? (
+        {IS_PRODUCTION && process.env.PLAYBOUND_LOCAL_PREVIEW!=="1" ? (
           <Script src={COOKIE_SCRIPT_SRC} strategy="beforeInteractive" charSet="UTF-8" />
         ) : null}
         {/* React streams completed Suspense sections outside the shell. Without
@@ -159,7 +162,7 @@ export default async function RootLayout({
         <SessionProvider>
           {/* Inside SessionProvider so identify() sees the auth session.
               gaEnabled is server-decided so preview never hits production GA4. */}
-          <TelemetryProvider gaEnabled={IS_PRODUCTION}>
+          <TelemetryProvider gaEnabled={IS_PRODUCTION && process.env.PLAYBOUND_LOCAL_PREVIEW!=="1"}>
             {/* Renders nothing; drives the presence heartbeat. Inside
                 SessionProvider because presence only exists for signed-in
                 users, and mounted once so only one session is ever opened. */}

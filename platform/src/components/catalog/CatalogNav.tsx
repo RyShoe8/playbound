@@ -1,5 +1,6 @@
 "use client";
 
+import { inPreview } from "@/lib/preview";
 import Link from "next/link";
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import {
@@ -93,8 +94,11 @@ export function CatalogNav({ surface, active, items, grouped = true }: {
     );
   }
 
-  const main = surface === "Edition" ? [...primary, "install"] : primary;
-  const direct = grouped ? main.flatMap(key => items.filter(item => item.key === key)) : items;
+  const tabs = inPreview("catalog")
+    ? ["overview", "editions", "mods", "media", "controls"]
+    : primary;
+  const main = surface === "Edition" ? [...tabs, "install"] : tabs;
+  const direct = (grouped || inPreview("catalog")) ? main.flatMap(key => items.filter(item => item.key === key)) : items;
   const extra = items.filter(item => !direct.includes(item));
   const current = extra.find(item => item.key === active);
 

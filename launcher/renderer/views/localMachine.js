@@ -10,14 +10,13 @@ export async function mountLocalMachine(host, { escapeHtml, back }) {
   };
   const panel = document.createElement("section");
   panel.className = "site-panel site-pad pb-host-setup";
-  host.before(panel);
+  host.after(panel);
   panel.innerHTML =
     '<p class="site-eyebrow">PlayBound Forge · Local pilot</p><h2>OpenArena on this PC</h2><p role="status">Checking your machine…</p><div class="workspace-actions"><button class="btn-primary" disabled>Connect this PC</button></div>';
   const status = panel.querySelector("p[role=status]");
   const button = panel.querySelector("button");
   const { alias, native, cloud, forge, setup } = await call("destination");
-  if (forge)
-    panel.querySelector(".site-eyebrow").textContent = "PlayBound Forge";
+  if (forge) panel.querySelector(".site-eyebrow").textContent = "PlayBound Forge";
   const space = setup ? "Allow " + setup.space + " for setup." : "";
   const canStage = !forge || setup?.currentRelease === true;
   const repairWarning =
@@ -443,6 +442,16 @@ export async function mountLocalMachine(host, { escapeHtml, back }) {
     } finally {
       button.disabled = false;
     }
+  }
+  if (forge && native && !cloud && !alias) {
+    // Never start setup checks from the sales page. Keep the pilot idle
+    // requirement in check() and only expose it inside the upgrade flow.
+    panel.classList.add("pb-forge-entry");
+    status.textContent = "Use this computer for local hosting or manage an existing service.";
+    button.disabled = false;
+    button.textContent = "Manage Forge on this PC";
+    button.onclick = check;
+    return;
   }
   await check();
 }

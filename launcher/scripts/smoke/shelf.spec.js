@@ -24,8 +24,9 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
     expect(Math.max(...controls)-Math.min(...controls)).toBeLessThan(5);
     await page.screenshot({path:testInfo.outputPath("shelf.png")});
     const caption = grid.locator(".pb-face small").first();
-    expect(await caption.evaluate(el=>parseFloat(getComputedStyle(el).paddingLeft))).toBeGreaterThan(0);
-    expect(await grid.locator(".pb-face").first().evaluate(el=>el.clientWidth)).toBeGreaterThanOrEqual(174);
+    // Cover loading can replace the first card between resolving and evaluating.
+    await expect.poll(() => caption.evaluate(el=>parseFloat(getComputedStyle(el).paddingLeft))).toBeGreaterThan(0);
+    await expect.poll(() => grid.locator(".pb-face").first().evaluate(el=>el.clientWidth)).toBeGreaterThanOrEqual(174);
     await page.locator("#pb-sort").click();
     await expect(grid.locator(".pb-face").first()).toContainText("Zero K");
     await page.locator("#pb-sort").click();
@@ -35,6 +36,9 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
     const choices = page.locator(".pb-add-menu button");
     await expect(choices).toHaveText(["Find installed games","Import store libraries","Scan a folder","Add manually"]);
     await expect(choices.last()).toBeVisible();
+    // A same-section refresh should not close Add games before ArrowDown.
+    await page.evaluate(async()=>{const {api}=await import("./shared.js"); await api.renderLibraryView()});
+    await expect(choices.first()).toBeVisible();
     await page.screenshot({path:testInfo.outputPath("add-games.png")});
     await page.keyboard.press("ArrowDown");
     await expect(choices.first()).toBeFocused();

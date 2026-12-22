@@ -1,5 +1,8 @@
 "use client";
 
+import { inPreview } from "@/lib/preview";
+import { scheduledKind } from "@/lib/events/scheduled";
+import { eventTypeLabel } from "@/lib/events/types";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Radio, Users, Trophy, Sparkles, ArrowRight } from "lucide-react";
@@ -104,7 +107,7 @@ export function MultiplayerEvents({ initialEvents }: Props = {}) {
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 rounded-md bg-cyan-500/20 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-cyan-300 border border-cyan-500/30">
-                      <Sparkles className="size-3" /> Game Night
+                      <Sparkles className="size-3" /> {eventTypeLabel(scheduledKind(event.eventType,inPreview("party")))}
                     </span>
                   )}
                   {event.gameTitle && (

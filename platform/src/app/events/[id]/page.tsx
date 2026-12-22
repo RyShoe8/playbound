@@ -1,3 +1,11 @@
+import { Suspense } from "react";
+import { competitionView } from "@/lib/events/competition";
+import { currentCampaign } from "@/lib/events/campaignStore";
+import { campaignArtwork } from "@/lib/events/campaignTemplates";
+import { campaignSummary } from "@/lib/events/campaign";
+import { CampaignProgress } from "@/components/events/CampaignProgress";
+import { canOpenScheduled,scheduledKind } from "@/lib/events/scheduled";
+import { inPreview } from "@/lib/preview";
 import Party from "@/lib/models/Party";
 import { ScheduledPartyAction } from "@/components/events/ScheduledPartyAction";
 import Link from "next/link";
@@ -28,6 +36,7 @@ import { EventActionBar } from "@/components/events/EventActionBar";
 import { joinableServerForEvent } from "@/lib/communityHosting/discovery";
 import { EventManageActions } from "@/components/events/EventManageActions";
 import { EventViewTracker } from "@/components/events/EventViewTracker";
+import { MatchBoard } from "@/components/events/MatchBoard";
 import { TournamentBracket } from "@/components/events/TournamentBracket";
 import { TournamentCheckInButton } from "@/components/events/TournamentCheckInButton";
 import { EventRoster } from "@/components/events/EventRoster";
@@ -74,7 +83,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-export default async function EventDetailPage({ params }: Props) {
+export default function EventDetailPage(props:Props) {
+  return <Suspense fallback={
+    <div role="status" data-page-loading="" className="mx-auto max-w-5xl space-y-4 px-4 py-6">
+      <span className="sr-only">Opening event…</span>
+      <div className="h-40 rounded-xl bg-muted motion-safe:animate-pulse"/>
+      <div className="h-8 max-w-sm rounded bg-muted motion-safe:animate-pulse"/>
+      <div className="h-24 rounded-xl bg-muted/60"/>
+    </div>
+  }><EventDetails {...props}/></Suspense>;
+}
+
+async function EventDetails({ params }: Props) {
   // Per-request by nature: live data, the signed-in viewer, or both.
   // Reads the database before it reads anything request-scoped, which
   // Cache Components will not allow during a prerender.
@@ -98,10 +118,9 @@ export default async function EventDetailPage({ params }: Props) {
   ]);
 
   const event = serializeEvent(eventDoc, counts, game?.coverImage || null);
-  const canOpenParty = session?.user && event.eventType === "party" && event.status !== "cancelled" &&
-    Date.parse(event.startsAt) <= Date.now() && (!event.endsAt || Date.now() < Date.parse(event.endsAt));
+  const canOpenParty = session?.user && (inPreview("party") || event.eventType==="party") && canOpenScheduled(event,inPreview("party"));
   const eventParty = canOpenParty
-    ? await Party.findOne({ eventId: event.id, status: { $ne: "ended" } }).select("_id").lean()
+    ? await Party.findOne({ eventId:event.id, tournamentMatchId:null, status: { $ne: "ended" } }).select("_id").lean()
     : null;
   let myRsvp: string | null = null;
   if (session?.user?.id) {
@@ -137,6 +156,7 @@ export default async function EventDetailPage({ params }: Props) {
     username: nameById.get(String(r.userId)) || "Player",
   }));
 
+  let board:Awaited<ReturnType<typeof competitionView>>|null=null;
   let tournamentPayload: {
     format: string;
     teamSize: number;
@@ -177,6 +197,7 @@ export default async function EventDetailPage({ params }: Props) {
           .lean(),
         TournamentTeam.find({ tournamentId: t._id }).lean(),
       ]);
+      if(inPreview("party"))board=await competitionView(eventDoc,t,participants,matches,session?.user?.id,session?.user?.role==="admin");
       const teamMap = new Map(teams.map((tm) => [String(tm._id), tm]));
       tournamentPayload = {
         format: t.format,
@@ -217,8 +238,13 @@ export default async function EventDetailPage({ params }: Props) {
 
   const isAdmin = session?.user?.role === "admin";
 
+  const campaign = inPreview("party") && event.eventType === "campaign" &&
+    (event.visibility === "public" || myRsvp || isAdmin || String(orgId)===session?.user?.id)
+    ? await currentCampaign(event.id) : null;
+  const progress=campaign ? campaignSummary(campaign,session?.user?.id) : null;
   const isLive = event.status === "live";
-  const rsvpOpen = canRsvp(event.status);
+  const rosterLocked=Boolean(board?.rounds.length || campaign);
+  const rsvpOpen = !rosterLocked && canRsvp(event.status);
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-6 sm:px-6 lg:px-8">
@@ -270,6 +296,11 @@ export default async function EventDetailPage({ params }: Props) {
         gameSlug={event.gameSlug}
       />
 
+      {campaign && progress ? <CampaignProgress initial={progress} eventId={event.id}
+        art={campaignArtwork(progress.template,game?.screenshots,game?.coverImage)}
+        description={event.description} gameName={game?.title||campaign.gameSlug} gameSlug={campaign.gameSlug}
+        sample={campaign.source==="local-demo"} organizer={event.status!=="cancelled" && campaign.organizerId===session?.user?.id && String(orgId)===session?.user?.id}/>
+        : <>
       {event.coverImage ? (
         <div className="relative h-48 sm:h-64 w-full overflow-hidden rounded-2xl border border-border/80 bg-card/60 shadow-lg shadow-black/20">
           <img
@@ -289,9 +320,9 @@ export default async function EventDetailPage({ params }: Props) {
           <span>
             {event.eventType === "tournament"
               ? "Tournament"
-              : event.eventType === "party"
+              : scheduledKind(event.eventType,inPreview("party")) === "party"
                 ? "Party"
-                : "Game Night"}
+                : "Scheduled party"}
           </span>
           {event.hostType === "playbound" ? (
             <span className="rounded-md bg-primary/15 px-2 py-0.5 text-primary">
@@ -323,6 +354,7 @@ export default async function EventDetailPage({ params }: Props) {
         ) : null}
       </div>
 
+      </>}
       <div className="flex flex-wrap gap-4 text-sm font-semibold">
         <span className="inline-flex items-center gap-1.5">
           <Users className="size-4" /> {counts.going} going
@@ -336,8 +368,9 @@ export default async function EventDetailPage({ params }: Props) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {canOpenParty && <ScheduledPartyAction eventId={event.id} gameSlug={event.gameSlug} organizer={String(orgId) === session?.user?.id} roomId={eventParty ? String(eventParty._id) : null} />}
+        {canOpenParty && !rosterLocked && <ScheduledPartyAction editionSlug={eventDoc.editionSlug} eventId={event.id} gameSlug={event.gameSlug} organizer={String(orgId) === session?.user?.id} roomId={eventParty ? String(eventParty._id) : null} />}
         <EventActionBar
+          offlineDemo={process.env.PLAYBOUND_LOCAL_PREVIEW==="1"}
           hostedServer={hostedServer}
           eventId={event.id}
           gameSlug={event.gameSlug}
@@ -358,7 +391,11 @@ export default async function EventDetailPage({ params }: Props) {
         ) : null}
       </div>
 
+      {board && <MatchBoard eventId={event.id} data={board}/>}
       <section className="space-y-3">
+        {rosterLocked ? <p className="text-sm text-muted-foreground">
+          {campaign ? "Teams are set for this campaign." : "Registration closed when the bracket was set."}
+        </p> : <>
         <h2 className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
           {event.eventType === "tournament" ? "Register" : "Join the fun"}
         </h2>
@@ -369,6 +406,7 @@ export default async function EventDetailPage({ params }: Props) {
           disabled={!rsvpOpen}
           mode={event.eventType === "tournament" ? "register" : "rsvp"}
         />
+        </>}
         {/* Events fill through friends: the share sits right where people commit. */}
         <ShareButtons
           variant="row"
@@ -387,11 +425,12 @@ export default async function EventDetailPage({ params }: Props) {
         people={registeredPeople}
         teams={tournamentPayload?.teams || []}
         teamSize={tournamentPayload?.teamSize || 1}
-        isAdmin={isAdmin}
-        registered={myRsvp === "going"}
+        isAdmin={isAdmin && !rosterLocked}
+        locked={rosterLocked}
+        registered={!rosterLocked && myRsvp === "going"}
       />
 
-      {event.description.trim() ? (
+      {!campaign && event.description.trim() ? (
         <section className="rounded-xl border border-border bg-card p-5">
           <h2 className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
             About
@@ -404,7 +443,7 @@ export default async function EventDetailPage({ params }: Props) {
 
       <EventFriendsAttending eventId={event.id} />
 
-      {tournamentPayload ? (
+      {!board && tournamentPayload ? (
         <>
           <TournamentCheckInButton eventId={event.id} />
           <TournamentBracket

@@ -13,32 +13,12 @@ import { worldBackupOnHost, type WorldBackupInfo } from "@/lib/gameHost/client";
 import { authorizeServer, recordActivity, type Fail } from "./access";
 import { retentionFor } from "./backups";
 
-export const WORLD_BACKUP_GAMES = [
-  "aneurism-iv",
-  "ark-survival-ascended", "enshrouded",
-  "ark-survival-evolved", "minecraft-bedrock", "minecraft-java", "7-days-to-die", "palworld", "project-zomboid", "satisfactory", "rust", "valheim",
-  "teeworlds", "bzflag", "hedgewars", "openarena", "battle-for-wesnoth",
-  "mindustry", "openttd", "luanti", "freeciv", "morrowind",
-  "terraria", "factorio", "core-keeper", "vintage-story", "rimworld-together",
-  "barotrauma", "dont-starve-together", "necesse",
-  "0-ad", "assaultcube", "flightgear", "freedoom", "hurry-curry", "hypersomnia",
-  "medal-of-honor-allied-assault", "supertuxkart", "wolfenstein-enemy-territory", "xonotic", "ysoccer",
-  "earth-2140-trilogy", "openhv", "openra", "space-station-14", "trackmania",
-  "triplea", "unturned", "unvanquished", "veloren",
-] as const;
-
-export function hasWorldBackups(recipeSlug: string): boolean {
-  return (WORLD_BACKUP_GAMES as readonly string[]).includes(recipeSlug);
-}
+import {hasWorldBackups} from "./worldSupport";
+export {WORLD_BACKUP_GAMES,hasWorldBackups,hasWorldFileBrowser} from "./worldSupport";
 
 async function recipeFor(server: { profileKey: string; gameSlug: string; editionSlug?: string | null }): Promise<string> {
   const profile = await CommunityServerProfile.findOne({ key: server.profileKey }).select({ recipeSlug: 1 }).lean();
   return profileRecipeSlug({ gameSlug: server.gameSlug, editionSlug: server.editionSlug, recipeSlug: profile?.recipeSlug });
-}
-
-// Rust keeps private player tokens and admin configuration alongside its world.
-export function hasWorldFileBrowser(recipeSlug: string): boolean {
-  return recipeSlug !== "rust" && hasWorldBackups(recipeSlug);
 }
 
 /** A server that is running, starting, or wanted running must not have its world swapped underneath it. */

@@ -47,8 +47,8 @@ export function useFilteredGames<T extends GameLike>(
   const ratio = options?.ratio ?? 0.9;
 
   let accessibleGames = games;
-  if (discoveryMode === "FREE") {
-    accessibleGames = filterBySlugAccess(games, "FREE", tiers, (g) => (g as { slug?: string }).slug);
+  if (discoveryMode !== "ALL") {
+    accessibleGames = filterBySlugAccess(games, discoveryMode, tiers, (g) => (g as { slug?: string }).slug);
   }
 
   if (options?.soft || (options?.prioritize && mode === "all")) {

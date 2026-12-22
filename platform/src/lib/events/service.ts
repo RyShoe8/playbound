@@ -20,7 +20,8 @@ export const eventCreateSchema = z.object({
   plannedParty: z.boolean().optional(),
   title: z.string().min(3).max(150),
   description: z.string().max(4000).optional().default(""),
-  eventType: z.string().min(1).max(40).default("game_night"),
+  // Preserve old launcher requests without creating another legacy record.
+  eventType: z.enum(["party","tournament","game_night"]).default("party").transform(value => value === "game_night" ? "party" : value),
   gameSlug: z.string().nullable().optional(),
   coverImage: z.string().url().nullable().optional().or(z.literal("")),
   hostingMode:z.enum(["hosted","event"]).optional(),
@@ -77,7 +78,8 @@ export async function listPublicEvents(opts?: {
     },
   };
   if (opts?.gameSlug) filter.gameSlug = opts.gameSlug;
-  if (opts?.eventType) filter.eventType = opts.eventType;
+  if (opts?.eventType) filter.eventType = ["party","game_night"].includes(opts.eventType)
+    ? { $in: ["party","game_night"] } : opts.eventType;
   if (!opts?.includePast) {
     // Still-active or upcoming (allow live window slightly after endsAt is missing)
     filter.$or = [

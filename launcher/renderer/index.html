@@ -4,6 +4,9 @@
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://*.steamstatic.com https://*.akamai.steamstatic.com; connect-src 'self' https: http: ws: wss:;" />
     <title>PlayBound</title>
+    <link rel="modulepreload" href="boot.js" />
+    <link rel="modulepreload" href="shared.js" />
+    <link rel="modulepreload" href="home.js" />
     <link rel="stylesheet" href="premium-select.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="achievements.css" />
@@ -85,8 +88,8 @@
               </div>
             </div>
             <button class="nav-btn" data-view="couch">
-              <svg class="nav-icon" data-nav-icon="controllers" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g transform="scale(8)" stroke-linecap="round" stroke-linejoin="round"><path fill="#b39aff" d="M2 22l4-5h20l4 5v7H2Z" stroke="#101b32" stroke-width="1.8"/><path fill="#7352df" d="M3 23h26v5H3Z"/><path fill="none" d="M13 12v8" stroke="#101b32" stroke-width="5"/><circle cx="13" cy="8" r="6" fill="#ff7389" stroke="#101b32" stroke-width="2"/><path fill="none" d="M10 7q0-2 3-2" stroke="#fff8df" stroke-width="1.65"/><path fill="none" d="M21 19h3" stroke="#ffbd48" stroke-width="3"/></g></svg>
-              Controllers
+              <svg class="nav-icon" data-nav-icon="devices" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g transform="scale(8)" stroke="#0b1830" stroke-linejoin="round" stroke-width="1.6"><rect x="2" y="4" width="25" height="17" rx="3" fill="#59cefe"/><path d="M5 17 12 8h9L14 17Z" fill="#a0efff" stroke="none"/><path d="M12 21h5v4h4v2H8v-2h4Z" fill="#b6cbe5"/><rect x="19" y="10" width="11" height="19" rx="2.6" fill="#83efc3"/><path d="M23 26h3" stroke-linecap="round"/></g></svg>
+              Devices
             </button>
           </div>
           <a
@@ -144,7 +147,7 @@
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
           </button>
-          <button type="button" class="btn-secondary" id="friend-size-toggle">Friend View</button>
+          <button type="button" class="btn-secondary" id="friend-size-toggle" title="Open Friend View" aria-label="Friend View"><svg class="nav-icon" data-nav-icon="friendView" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><g transform="scale(8)" stroke="#101b32" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="1.5" width="23" height="29" rx="5" fill="#16a5c8"/><rect x="3" y="1.5" width="23" height="26" rx="5" fill="#64e9ff"/><rect x="6" y="5" width="17" height="19" rx="3" fill="#283966"/><path d="M7 23v-1q0-6 7.5-6t7.5 6v1q-7.5 2-15 0Z" fill="#ff8243"/><circle cx="14.5" cy="12" r="4.9" fill="#ffcf55"/><path d="M12 11q.4-1.3 2-1.5" fill="none" stroke="#fff8df" stroke-width="1.3"/><circle cx="25" cy="24" r="5.6" fill="#46f4b9"/><path d="M22.6 24h4.8M25 21.6v4.8" stroke-width="1.8"/></g></svg><span>Friend View</span></button>
           <nav id="friend-size-nav" aria-label="Compact navigation" hidden><button data-compact-view="friends">Friends</button><button data-compact-view="multiplayer">Multiplayer</button><button data-compact-view="library">Library</button></nav>
           <form id="global-search-form" class="global-search-form">
             <div class="global-search-box">

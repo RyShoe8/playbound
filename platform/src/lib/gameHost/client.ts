@@ -275,6 +275,8 @@ export type GameHostHealth = {
   publicIp?: string | null;
   rooms?: number;
   games?: Record<string, boolean>;
+  occupancyQueries?: string[];
+  campaignRooms?: boolean;
   gameStatus?: Record<string, { installed: boolean; ready: boolean; revision?: string|null; storage?: "rogly" }>;
   gameVersions?: Record<string, string | null>;
   gameVersionsCachedAt?: number | null;
@@ -985,4 +987,14 @@ export async function deleteArchivedArtifactOnHost(relativePath: string): Promis
   } catch (err) {
     return { success: false, message: err instanceof Error ? err.message : "Game host unreachable" };
   }
+}
+
+/** Server-to-agent only. Never proxy a caller-supplied payload to this route. */
+export async function campaignHost(command: {
+  action:"start"|"progress"|"stop";attempt:string;gameSlug:string;map:string;build:string;seats:(number|string|null)[];
+}){
+  const res=await hostFetch("/campaign-rooms",{method:"POST",body:JSON.stringify(command)},command.action==="start"?CREATE_ROOM_TIMEOUT_MS:TIMEOUT_MS);
+  if(!res?.ok)throw Error("Campaign host unavailable");
+  const data=await res.json();
+  return {host:data.host || hostConfig()?.publicIp,port:data.port,running:data.running,report:data.report};
 }

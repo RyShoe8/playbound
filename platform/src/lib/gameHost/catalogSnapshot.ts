@@ -173,6 +173,7 @@ export async function catalogSnapshot() {
       ram: Number(profile?.envelope?.ramBytes || 0),
       cpu: Number(profile?.envelope?.cpuCores || 0),
       maxPlayers: game?.maxPlayers ?? null,
+      occupancy:probe.health?.occupancyQueries?.includes(recipe)??null,
       archived: probe.health?.gameStatus?.[recipe]?.storage === "rogly",
     };
   }
@@ -184,6 +185,7 @@ export async function catalogSnapshot() {
     at: probe.at,
     stale: probe.stale,
     degraded: probe.degraded,
+    campaignRooms:probe.health?.campaignRooms??null,
     games,
     editionMap,
     profiles,

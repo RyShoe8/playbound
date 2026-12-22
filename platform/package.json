@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "preview:local": "node scripts/preview-local.cjs",
+    "preview:review": "node scripts/preview-local.cjs --build --serve",
     "dev": "next dev",
     "prebuild": "tsx scripts/refresh-video-dates.ts",
     "build": "next build && npm run check:auth-urls",

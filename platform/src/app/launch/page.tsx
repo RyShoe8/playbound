@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
+import { isIP } from "node:net";
+import { getEditionBySlug } from "@/lib/editions";
 import { getGame } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/seo";
 import { LaunchGatewayClient } from "@/components/launch/LaunchGatewayClient";
@@ -17,6 +19,14 @@ type Props = {
     action?: "join" | "install" | "play";
   }>;
 };
+
+function serverHost(value?: string) {
+  if (!value || value.length > 253) return null;
+  const raw = value.startsWith("[") && value.endsWith("]") ? value.slice(1,-1) : value;
+  if (isIP(raw)) return raw;
+  return !/^[\d.]+$/.test(value) && value.split(".").every(part =>
+    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(part)) ? value : null;
+}
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const sp = await searchParams;
@@ -43,23 +53,32 @@ export default async function LaunchPage({ searchParams }: Props) {
     notFound();
   }
 
+  if (typeof gameSlug !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(gameSlug) ||
+      (sp.eventId && (typeof sp.eventId !== "string" || !/^[a-z0-9_-]{1,120}$/i.test(sp.eventId))) ||
+      (sp.edition && (typeof sp.edition !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(sp.edition))) ||
+      (sp.host && typeof sp.host !== "string") || (sp.name && typeof sp.name !== "string")) notFound();
   const game = await getGame(gameSlug);
-  const gameTitle = game?.title || gameSlug;
+  if (!game) notFound();
+  const selected = sp.edition && sp.edition !== "official" ? await getEditionBySlug(game, sp.edition) : null;
+  if (sp.edition && sp.edition !== "official" && !selected) notFound();
+  const gameTitle = game.title || gameSlug;
   const coverImage = game?.coverImage || null;
-  const portNum = sp.port ? parseInt(sp.port, 10) : null;
+  const portNum = sp.port && typeof sp.port === "string" && /^\d{1,5}$/.test(sp.port) ? Number(sp.port) : null;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <LaunchGatewayClient
+        key={[gameSlug,selected?.slug,sp.host,portNum,sp.action].join(":")}
         gameSlug={gameSlug}
         gameTitle={gameTitle}
         coverImage={coverImage}
-        host={sp.host || null}
-        port={portNum && !isNaN(portNum) ? portNum : null}
+        host={serverHost(sp.host)}
+        port={portNum && portNum <= 65535 ? portNum : null}
         serverName={sp.name || null}
-        editionSlug={sp.edition || null}
+        editionSlug={selected?.slug || null}
+        editionName={selected?.name || null}
         eventId={sp.eventId || null}
-        action={sp.action || (sp.host ? "join" : "play")}
+        action={sp.host || sp.port ? "join" : sp.action || "play"}
       />
     </div>
   );

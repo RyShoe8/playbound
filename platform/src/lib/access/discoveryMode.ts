@@ -1,5 +1,5 @@
 /**
- * The viewer's discovery mode: FREE, or ALL.
+ * The viewer's discovery mode: FREE, PAID or ALL.
  *
  * One switch governing the whole platform. The contract is deliberately
  * absolute — in FREE mode nothing that costs money appears anywhere, not in
@@ -19,7 +19,7 @@ import {
   type DeviceType,
 } from "@/lib/compatibility/compatibility";
 
-export type DiscoveryMode = "FREE" | "ALL";
+export type DiscoveryMode = "FREE" | "PAID" | "ALL";
 
 export const DISCOVERY_MODE_COOKIE = "pb_discovery";
 
@@ -35,7 +35,7 @@ export const DEFAULT_DISCOVERY_MODE: DiscoveryMode = "ALL";
 
 /** A cookie is untrusted input; anything unrecognised falls back to default. */
 export function parseDiscoveryMode(raw: string | null | undefined): DiscoveryMode {
-  return raw === "FREE" ? "FREE" : raw === "ALL" ? "ALL" : DEFAULT_DISCOVERY_MODE;
+  return raw === "FREE" || raw === "PAID" ? raw : DEFAULT_DISCOVERY_MODE;
 }
 
 /** A year — this is a preference, not a session. */
@@ -48,7 +48,7 @@ export const DISCOVERY_MODE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
  * place where "visible in FREE mode" is defined.
  */
 export function tierVisibleIn(tier: AccessTier, mode: DiscoveryMode): boolean {
-  return mode === "ALL" || tier === "FREE";
+  return mode === "ALL" || tier === (mode === "PAID" ? "VALUE" : "FREE");
 }
 
 /**

@@ -1,7 +1,7 @@
 import { canWriteAdmin, canViewAdmin } from "@/lib/adminAccess";
 import Link from "next/link";
 import { eventInventory } from "@/lib/events/hosting";
-import { validTimezone } from "@/lib/events/nightlySchedule";
+import { validTimezone } from "@/lib/events/time";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
@@ -13,7 +13,6 @@ import CommunityServer from "@/lib/models/CommunityServer";
 import { getRsvpCountsForEvents } from "@/lib/events/rsvpCounts";
 import { serializeEvent } from "@/lib/events/serialize";
 import { AdminEventsTable } from "@/components/events/AdminEventsTable";
-import { NightlyPlannerPanel } from "@/components/events/NightlyPlannerPanel";
 
 export default async function AdminEventsPage({
   searchParams,
@@ -238,7 +237,7 @@ export default async function AdminEventsPage({
           </span>
         </div>
       )}
-      <NightlyPlannerPanel canManage={canManage} />
+
       <form className="flex flex-wrap gap-2 text-sm [&_input]:rounded-lg [&_input]:border [&_input]:bg-background [&_input]:p-2 [&_select]:rounded-lg [&_select]:border [&_select]:bg-background [&_select]:p-2">
         <input
           className="grow"

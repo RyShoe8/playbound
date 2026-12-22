@@ -6,6 +6,7 @@
  */
 
 import { escapeHtml, setProgress, setStatus, views, api } from "../shared.js";
+import { mountDeviceHub } from "./devices.js";
 import { CADENCE } from "../cadence.js";
 import { ensureHostDisplayStream, stopHostDisplayStream, setCropRect, markStreamStale, getRawDisplayTrack } from "../hostDisplayStream.js";
 import { disableGamepadBridge } from "../gamepadBridge.js";
@@ -77,6 +78,7 @@ export function renderCouchView() {
   ensureWired();
   const root = views.couch;
   if (!root) return;
+  mountDeviceHub(root);
   void refresh();
 }
 
@@ -848,21 +850,16 @@ function startStatsLogging(pc, controllerId) {
 }
 
 function paint(state) {
-  const root = views.couch;
+  const root = views.couch?.querySelector("#pb-pair-phone");
   if (!root) return;
 
   if (!state?.active || !state.session) {
     root.innerHTML = `
-      <div class="couch-hero">
-        <p class="couch-eyebrow">PlayBound Couch Mode</p>
-        <h1>Phone Controllers</h1>
-        <p class="couch-lead">
-          Turn phones into pads on this PC for couch co-op — or when someone does not have a
-          controller. Scan the QR, or open playbound.club/c and enter the short code. No account
-          needed on the phone.
-        </p>
+      <div class="pb-kit-panel">
+        <h2>Pair a phone</h2>
+        <p>Use a phone as an extra controller. Start a session here, then scan the QR code or enter the code at playbound.club/c. Guests can play too.</p>
         <div class="couch-actions">
-          <button type="button" class="btn-primary" id="couch-start-btn">Start phone controllers</button>
+          <button type="button" class="primary" id="couch-start-btn">Start pairing</button>
         </div>
         <p class="couch-hint">Optional. Controllers are set up automatically the first time. Windows may ask once for permission.</p>
       </div>

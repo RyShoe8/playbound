@@ -52,10 +52,16 @@ jobs:
 
       - name: Build macOS Launcher
         if: steps.check.outputs.should_build == 'true'
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: npm run dist:mac
         working-directory: launcher
 
-      - name: Upload unsigned build to admin Blob channel
+      - name: Stage Mac installer and any signed update for hot cache
         if: steps.check.outputs.should_build == 'true'
         run: npm run upload:launcher -- --mac
         working-directory: platform

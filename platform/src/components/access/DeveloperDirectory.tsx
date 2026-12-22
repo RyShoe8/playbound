@@ -41,8 +41,8 @@ export function DeveloperDirectory({ developers }: { developers: DirectoryDevelo
     .map((dev) => ({
       dev,
       count:
-        mode === "FREE"
-          ? filterBySlugAccess(dev.gameSlugs, "FREE", tiers, (s) => s).length
+        mode !== "ALL"
+          ? filterBySlugAccess(dev.gameSlugs, mode, tiers, (s) => s).length
           : dev.gameSlugs.length,
     }))
     // Same gate the server used: a developer with nothing to show is an empty

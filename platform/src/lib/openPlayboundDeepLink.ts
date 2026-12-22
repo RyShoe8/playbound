@@ -14,7 +14,7 @@ import { rememberLauncherKnown } from "@/lib/launcherKnown";
 
 const PLAYBOUND_HANDOFF_MS = 2000;
 
-export type PlayboundHandoffResult = "launched" | "download" | "miss";
+export type PlayboundHandoffResult = "unconfirmed" | "launched" | "download" | "miss";
 
 export type { LauncherOs };
 
@@ -26,7 +26,8 @@ export function detectLauncherOs(): LauncherOs {
 /** Fire a custom-protocol navigation without leaving the current page. */
 export function firePlayboundDeepLink(deepLink: string): void {
   const a = document.createElement("a");
-  a.href = deepLink;
+  a.href = process.env.NEXT_PUBLIC_PLAYBOUND_PREVIEW === "1"
+    ? deepLink.replace(/^playbound:\/\//i,"playbound-preview://") : deepLink;
   a.style.display = "none";
   document.body.appendChild(a);
   a.click();
@@ -156,7 +157,7 @@ export function openPlayboundDeepLink(
     if (settled) return;
     settled = true;
     cleanup();
-    if (result === "miss" && opts?.downloadUrl && opts?.autoDownload) {
+    if (process.env.NEXT_PUBLIC_PLAYBOUND_PREVIEW !== "1" && result === "miss" && opts?.downloadUrl && opts?.autoDownload) {
       startLauncherDownload(opts.downloadUrl);
       opts.onResult?.("download");
       return;
@@ -184,7 +185,8 @@ export function openPlayboundDeepLink(
   firePlayboundDeepLink(deepLink);
 
   const timer = window.setTimeout(() => {
-    finish(sawHandoff ? "launched" : "miss");
+    // Focus can also move to a permission prompt, browser tab or another app.
+    finish(process.env.NEXT_PUBLIC_PLAYBOUND_PREVIEW === "1" ? "unconfirmed" : sawHandoff ? "launched" : "miss");
   }, timeoutMs);
 
   return () => {

@@ -1,3 +1,4 @@
+import { inPreview } from "@/lib/preview";
 import Link from "next/link";
 import { withOutboundUtm } from "@/lib/utm";
 import { NewWordmark } from "@/components/new/NewWordmark";
@@ -22,7 +23,7 @@ const footerSections: FooterSection[] = [
     links: [
       { href: "/discover", label: "Games" },
       { href: "/mods", label: "Mods" },
-      { href: "/gear", label: "Gear" },
+      ...(!inPreview("navigation") ? [{ href: "/gear", label: "Gear" }] : []),
       { href: "/deals", label: "Game Deals" },
     ],
   },

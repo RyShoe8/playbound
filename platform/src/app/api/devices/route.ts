@@ -53,6 +53,7 @@ export async function POST(req: Request) {
       {
         $set: {
           name: body.name,
+          ...(body.platform ? { platform: body.platform } : {}),
           lastSeenAt: new Date(),
           ...(body.capabilities ? { capabilities: body.capabilities } : {}),
           ...(body.lanAddresses ? { lanAddresses: body.lanAddresses } : {}),

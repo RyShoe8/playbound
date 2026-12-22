@@ -126,6 +126,13 @@ const TournamentMatchSchema = new Schema(
       ref: "TournamentMatch",
       default: null,
     },
+    disputed: { type: Boolean, default: false },
+    history: { type: [new Schema({
+      kind:{type:String,required:true}, actor:{type:Schema.Types.ObjectId,required:true},
+      reason:{type:String,maxlength:500}, at:{type:Date,default:Date.now},
+      winner:{type:Schema.Types.ObjectId}, scoreA:Number,scoreB:Number,
+      previousId:Schema.Types.ObjectId, replacementId:Schema.Types.ObjectId,
+    },{_id:false})],default:[] },
     nextMatchSlot: { type: String, enum: ["A", "B"], default: null },
   },
   { timestamps: true }

@@ -13,16 +13,14 @@ export async function POST(req: Request, ctx: RouteContext) {
 
   try {
     const { id } = await ctx.params;
-    let ready = true;
-    try {
-      const body = (await req.json()) as { ready?: unknown };
-      ready = body.ready === true;
-    } catch {
-      // Empty / non-JSON body — treat as ready-up (launcher always sends JSON).
-      ready = true;
+    const raw=await req.text();
+    let body;
+    try{body=raw.trim()?JSON.parse(raw):{ready:true}}
+    catch{return NextResponse.json({error:"Invalid ready selection"},{status:400})}
+    if(typeof body?.ready!=="boolean" || ("selection" in body && (typeof body.selection!=="string" || !/^[a-f0-9]{64}$/.test(body.selection)))) {
+      return NextResponse.json({error:"Invalid ready selection"},{status:400});
     }
-
-    const result = await setReady(id, userId, ready);
+    const result = await setReady(id, userId, body.ready, body.selection);
     if ("error" in result) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }

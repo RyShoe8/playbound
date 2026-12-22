@@ -32,6 +32,8 @@ interface ControllerState {
   last: { status?: string; page?: string | null; gameId?: string | null; editionId?: string | null };
 }
 
+// Ignore responses from before pagehide, even on a fast history restore.
+let generation = 0;
 const state: ControllerState = {
   running: false,
   starting: false,
@@ -123,9 +125,11 @@ async function sendHeartbeat(force = false) {
   if (!state.running || !state.sessionId) return;
   const store = usePresenceStore.getState();
   const next = currentPayload();
+  const started = generation;
 
   try {
     const res = await post("heartbeat", buildPayload(next, force));
+    if (started !== generation) return;
 
     if (res.status === 401) {
       // Signed out or session expired — stop rather than retry forever.
@@ -137,6 +141,7 @@ async function sendHeartbeat(force = false) {
     remember(next);
     usePresenceStore.getState().recordHeartbeat(new Date().toISOString());
   } catch (err) {
+    if (started !== generation) return;
     // A failed beat is usually transient. The session is left intact and a
     // retry is scheduled; the server-side sweep is what eventually closes a
     // client that never comes back, so nothing leaks if this keeps failing.
@@ -166,12 +171,14 @@ function scheduleRetry() {
 export async function startPresence(initial: HeartbeatPayload) {
   if (state.running || state.starting) return;
   state.starting = true;
+  const started = generation;
 
   const store = usePresenceStore.getState();
   store.setLoading(true);
 
   try {
     const res = await post("start", { ...initial, sessionId: state.sessionId });
+    if (started !== generation) return;
     if (res.status === 401) {
       store.setLoading(false);
       state.starting = false;
@@ -187,6 +194,7 @@ export async function startPresence(initial: HeartbeatPayload) {
       heartbeatIntervalMs?: number;
     };
 
+    if (started !== generation) return;
     state.sessionId = data.sessionId;
     state.running = true;
     remember(initial);
@@ -202,6 +210,7 @@ export async function startPresence(initial: HeartbeatPayload) {
     const interval = data.heartbeatIntervalMs || HEARTBEAT_INTERVAL_MS;
     state.timer = setInterval(() => void sendHeartbeat(), interval);
   } catch (err) {
+    if (started !== generation) return;
     store.recordFailure(err instanceof Error ? err.message : "start failed");
     store.setLoading(false);
     // Retry the start itself — a user who loads the page offline should still
@@ -213,7 +222,7 @@ export async function startPresence(initial: HeartbeatPayload) {
     }, retryDelay(usePresenceStore.getState().failures));
     return;
   } finally {
-    state.starting = false;
+    if (started === generation) state.starting = false;
   }
 }
 
@@ -269,6 +278,7 @@ export function reportVisibility(hidden: boolean) {
  * real guarantee.
  */
 export function stopPresence(opts: { notifyServer?: boolean; beacon?: boolean } = {}) {
+  generation += 1;
   const { notifyServer = true, beacon = false } = opts;
   const sessionId = state.sessionId;
 
@@ -281,10 +291,10 @@ export function stopPresence(opts: { notifyServer?: boolean; beacon?: boolean } 
 
   if (!notifyServer || !sessionId) return;
 
-  const body = JSON.stringify({ sessionId });
+  const payload = beacon ? { sessionId, scope: "tab" } : { sessionId };
   if (beacon && typeof navigator !== "undefined" && navigator.sendBeacon) {
-    navigator.sendBeacon("/api/presence/end", new Blob([body], { type: "application/json" }));
-    return;
+    const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+    if (navigator.sendBeacon("/api/presence/end", blob)) return;
   }
-  void post("end", { sessionId }).catch(() => undefined);
+  void post("end", payload).catch(() => undefined);
 }

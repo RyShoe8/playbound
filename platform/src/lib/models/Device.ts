@@ -30,7 +30,7 @@ const DeviceSchema = new Schema(
     deviceId: { type: String, required: true },
     /** User-editable — "Ryan's Gaming PC". Defaults to the OS hostname at first sync; see launcher's getRemoteDeviceName(). */
     name: { type: String, required: true },
-    platform: { type: String, enum: ["windows"], default: "windows" },
+    platform: { type: String, enum: ["windows","macos","linux"], default: "windows" },
     lastSeenAt: { type: Date, required: true, default: Date.now },
     capabilities: { type: DeviceCapabilitiesSchema, default: () => ({}) },
     /** Current private LAN addresses, visible only to other devices on this account. */

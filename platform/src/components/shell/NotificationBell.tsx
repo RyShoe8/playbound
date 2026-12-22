@@ -1,5 +1,6 @@
 "use client";
 
+import { inPreview } from "@/lib/preview";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -177,7 +178,7 @@ export function NotificationBell() {
   }
 
   return (
-    <div className="relative" ref={rootRef}>
+    <div className="pb-inbox relative" ref={rootRef}>
       <button
         type="button"
         onClick={() => {
@@ -186,8 +187,8 @@ export function NotificationBell() {
           if (!open) void refresh(true);
         }}
         className="relative rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-        aria-label="Notifications"
-        title="Notifications"
+        aria-label={inPreview("navigation") ? "Inbox" : "Notifications"}
+        title={inPreview("navigation") ? "Inbox" : "Notifications"}
       >
         <Bell className="size-5" />
         {unreadCount > 0 ? (
@@ -198,10 +199,10 @@ export function NotificationBell() {
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-border bg-card shadow-lg">
+        <div className="pb-inbox-popover absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-border bg-card shadow-lg">
           <NotificationsShownTracker open={open} items={items} shownRef={shownRef} />
           <div className="flex items-center justify-between border-b border-border px-3 py-2">
-            <p className="text-sm font-bold">Notifications</p>
+            <p className="text-sm font-bold">{inPreview("navigation") ? "Inbox" : "Notifications"}</p>
             {unreadCount > 0 ? (
               <button
                 type="button"

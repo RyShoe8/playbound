@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { readProfileFilters, persistProfileFilter } from "./profileFilters";
 import { useSession } from "next-auth/react";
 import type {
   CompatibilityFilterMode,
@@ -82,31 +83,6 @@ function subscribeLocal(onChange: () => void): () => void {
   };
 }
 
-async function fetchServerMode(): Promise<CompatibilityFilterMode | null> {
-  try {
-    const res = await fetch("/api/auth/preferences", { credentials: "include" });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { preferences?: { compatibilityFilter?: string } };
-    const v = data.preferences?.compatibilityFilter;
-    return isMode(v) ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-async function patchServerMode(mode: CompatibilityFilterMode): Promise<void> {
-  try {
-    await fetch("/api/auth/preferences", {
-      method: "PATCH",
-      credentials: "include",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ compatibilityFilter: mode }),
-    });
-  } catch {
-    /* offline / guest */
-  }
-}
-
 export function CompatibilityProvider({
   children,
   ssrDevice = "desktop",
@@ -114,7 +90,8 @@ export function CompatibilityProvider({
   children: ReactNode;
   ssrDevice?: DeviceType;
 }) {
-  const { status } = useSession();
+  const { status, data:session } = useSession();
+  const userId = session?.user?.id;
   const device = useDevice(ssrDevice);
   const mode = useSyncExternalStore<CompatibilityFilterMode>(
     subscribeLocal,
@@ -122,44 +99,30 @@ export function CompatibilityProvider({
     () => "compatible"
   );
   const [ready, setReady] = useState(false);
-  const syncedUser = useRef(false);
-
-  // After auth resolves: prefer profile; else push local → profile once.
+  const syncedUser = useRef<string | null>(null);
+  const localChoice = useRef(0);
   useEffect(() => {
     if (status === "loading") return;
+    if (!userId || status !== "authenticated") syncedUser.current = null;
     let cancelled = false;
-
-    (async () => {
-      if (status !== "authenticated" || device.isMobile) {
-        if (!cancelled) setReady(true);
-        return;
+    const version = localChoice.current;
+    void (async () => {
+      if (userId && status === "authenticated" && !device.isMobile && syncedUser.current !== userId) {
+        const prefs = await readProfileFilters(userId);
+        if (cancelled) return;
+        if (prefs) {
+          syncedUser.current = userId;
+          if (localChoice.current === version) {
+            const saved = prefs.compatibilityFilter;
+            if (isMode(saved)) writeLocalMode(saved);
+            else if (saved === undefined) await persistProfileFilter({compatibilityFilter:readLocalMode()});
+          }
+        }
       }
-      if (syncedUser.current) {
-        if (!cancelled) setReady(true);
-        return;
-      }
-      syncedUser.current = true;
-
-      const serverMode = await fetchServerMode();
-      if (cancelled) return;
-
-      if (serverMode) {
-        writeLocalMode(serverMode);
-      } else {
-        const local = readLocalMode();
-        await patchServerMode(local);
-      }
-      setReady(true);
+      if (!cancelled) setReady(true);
     })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [status, device.isMobile]);
-
-  useEffect(() => {
-    if (status === "unauthenticated") syncedUser.current = false;
-  }, [status]);
+    return () => { cancelled = true; };
+  }, [status, userId, device.isMobile]);
 
   /*
    * Mirror the mode onto <html> for the pre-hydration CSS.
@@ -175,8 +138,9 @@ export function CompatibilityProvider({
 
   const setMode = useCallback(
     (next: CompatibilityFilterMode) => {
+      localChoice.current++;
       writeLocalMode(next);
-      if (status === "authenticated" && !device.isMobile) void patchServerMode(next);
+      if (status === "authenticated" && !device.isMobile) void persistProfileFilter({compatibilityFilter:next});
     },
     [status, device.isMobile]
   );

@@ -128,7 +128,7 @@ export default async function SearchPage({
 
       {hasAny && total === 0 && (
         <EmptyHint icon={SlidersHorizontal}>
-          No catalog matches. {ctx.mode === "FREE" ? "Only free games are shown. " : ""}
+          No catalog matches. {ctx.mode === "FREE" ? "Only free games are shown. " : ctx.mode === "PAID" ? "Only paid games are shown. " : ""}
           {hasFilters ? "Try removing a filter or " : "Try a shorter title or "}browse{" "}
           <Link href="/discover" className="font-semibold text-primary hover:underline">
             Discover

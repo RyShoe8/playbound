@@ -36,6 +36,9 @@ async function mount(page, initial, setupError = "") {
     const view = await import("/views/localMachine.js");
     await view.mountLocalMachine(document.querySelector("main"), {});
   }, {initial, setup, setupError});
+  await expect(page.getByText(/Stop all servers in the Windows test service/)).toHaveCount(0);
+  expect(await page.evaluate(() => window.requests)).not.toContain("overview");
+  await page.getByRole("button",{name:"Manage Forge on this PC"}).click();
   return setup;
 }
 

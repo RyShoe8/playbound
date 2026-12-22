@@ -93,6 +93,10 @@ export async function GET(req: Request) {
       savedEditionsByGame[key] = [...new Set([...(savedEditionsByGame[key] || []), ...saved])];
     }
 
+    // Account ownership travels with the user. A saved link or store redirect
+    // alone is never evidence that an installation was completed.
+    const confirmed = new Set(all.filter(row => row.installed && row.source !== "store_redirect").map(row => String(row.gameSlug)));
+    const accountScope = new URL(req.url).searchParams.get("scope") === "account";
     const candidateSlugs = [...new Set(all.map((r) => String(r.gameSlug)))];
     const catalogGames = await gamesFor(candidateSlugs, { includeUnpublished: true });
     const gamesBySlug = new Map(catalogGames.map((g) => [g.slug, g]));
@@ -101,11 +105,12 @@ export async function GET(req: Request) {
       all.filter((r) => r.installed || r.saved).map((r) => ({
         gameSlug: String(r.gameSlug),
         platform: r.platform as string | undefined,
-        installed: Boolean(r.installed),
+        installed: Boolean(r.installed) && (!accountScope || r.source !== "store_redirect"),
         saved: Boolean(r.saved),
       })),
       gamesBySlug,
-      platform
+      platform,
+      accountScope ? "account" : "playable"
     );
 
     const addedBySlug = new Map(
@@ -119,12 +124,13 @@ export async function GET(req: Request) {
     return NextResponse.json({
       entries: [...included.filter(g=>!imports.has(g.slug)&&!entries.some(e=>e.gameSlug===g.slug)).map(g=>({
         ...toDto({gameSlug:g.slug,saved:true,installed:false}),title:g.title,multiPassExclusive:true
-      })),...entries.filter(e => !imports.has(e.gameSlug)).map((e) =>
-        toDto({
+      })),...entries.filter(e => !imports.has(e.gameSlug)).map((e) => ({
+        ...toDto({
           ...e,
           addedAt: addedBySlug.get(e.gameSlug),
-        })
-      ), ...[...imports.values()].map(game => ({...toDto({gameSlug:game.slug,installed:false,saved:true,ownedElsewhere:true}),title:game.title}))],
+        }),
+        ...(accountScope ? { owned: confirmed.has(e.gameSlug), title: gamesBySlug.get(e.gameSlug)?.title } : {}),
+      })), ...[...imports.values()].map(game => ({...toDto({gameSlug:game.slug,installed:false,saved:true,ownedElsewhere:true}),title:game.title,...(accountScope ? {owned:true} : {})}))],
       savedEditionsByGame,
       platform,
       hiddenElsewhereCount,

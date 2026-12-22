@@ -147,7 +147,6 @@ export function EditEventForm({
           onChange={(e) => setEventType(e.target.value)}
           className="w-full"
         >
-          <option value="game_night">Game Night</option>
           <option value="tournament">Tournament</option>
           <option value="party">Party</option>
         </PremiumSelect>
