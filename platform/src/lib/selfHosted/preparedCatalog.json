@@ -298,18 +298,6 @@
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
   },
-  "barotrauma": {
-    "directory": "barotrauma",
-    "app": 1026340,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
   "trackmania": {
     "directory": "trackmania",
     "app": null,
@@ -371,30 +359,6 @@
     "engines": [],
     "next": "Verify the Reactive Drop dedicated package and mission files"
   },
-  "team-fortress-2:tf2-classified": {
-    "directory": "tf2-classified",
-    "app": 3557020,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Match the Classified client and dedicated package"
-  },
-  "ark-survival-evolved": {
-    "directory": "ark-survival-evolved",
-    "app": 376030,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
   "ark-survival-ascended": {
     "directory": "ark-survival-ascended",
     "app": 2430930,
@@ -431,30 +395,6 @@
       "System/ucc-bin"
     ],
     "next": "Verify original server data and the compatible OldUnreal patch"
-  },
-  "fistful-of-frags": {
-    "directory": "fistful-of-frags",
-    "app": 295230,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
-  "no-more-room-in-hell": {
-    "directory": "no-more-room-in-hell",
-    "app": 317670,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
   },
   "arma-3": {
     "directory": "arma-3",

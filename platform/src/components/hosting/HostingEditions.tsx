@@ -64,6 +64,16 @@ const guides: Record<keyof typeof hostGames, string> = {
     "The first start downloads the server from Steam. Survive on the Navezgane map with up to 8 players. Choose Join a Game, then connect to the address. Needs 6 GB of memory.",
   satisfactory:
     "The first start downloads the server from Steam. In the game, open Server Manager and add the address and port. Sign in with the admin password shown in My Servers, then create a world. Keep that password private. Needs 8 GB of memory.",
+  "ark-survival-evolved":
+    "The first start downloads about 18 GB from Steam and creates a world on The Island. Join with the password shown in My Servers. Up to 8 players can join. Needs 8 GB of memory.",
+  barotrauma:
+    "The first start downloads the server from Steam. Connect by address. Players vote on the submarine and game mode, and the round starts when they are ready.",
+  "team-fortress-2:tf2-classified":
+    "The first start downloads Team Fortress 2 and Classified from Steam, about 25 GB together. Players need Team Fortress 2 Classified. Pick a map, then connect by address. Changing maps restarts the server.",
+  "fistful-of-frags":
+    "The first start downloads the server from Steam. Pick a map, then connect by address from the game console. Up to 16 players can join. Changing maps restarts the server.",
+  "no-more-room-in-hell":
+    "The first start downloads the server from Steam. Pick an objective or survival map, then connect by address from the game console. Up to 8 players can join. Changing maps restarts the server.",
   "team-fortress-2":
     "The first start downloads about 14 GB from Steam. Pick a map, then connect by address from the game console. Up to 16 players can join. Changing maps restarts the server.",
   "counter-strike-source":

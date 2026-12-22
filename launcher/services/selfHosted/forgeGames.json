@@ -355,25 +355,6 @@
     "max": 6,
     "ownerSource": "steam-lan"
   },
-  "barotrauma": {
-    "title": "Barotrauma",
-    "recipe": "barotrauma",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 27220,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Barotrauma Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam"
-  },
   "trackmania": {
     "title": "Trackmania",
     "recipe": "trackmania",
@@ -462,44 +443,6 @@
     "max": 8,
     "ownerSource": "steam-lan"
   },
-  "team-fortress-2:tf2-classified": {
-    "title": "Team Fortress 2 Classified",
-    "recipe": "tf2-classified",
-    "access": [
-      "udp"
-    ],
-    "port": 28470,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "TF2 Classified Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
-  "ark-survival-evolved": {
-    "title": "ARK: Survival Evolved",
-    "recipe": "ark-survival-evolved",
-    "access": [
-      "udp",
-      "udp+1",
-      "udp+2"
-    ],
-    "port": 32970,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "ARK Survival Evolved Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
   "ark-survival-ascended": {
     "title": "ARK: Survival Ascended",
     "recipe": "ark-survival-ascended",
@@ -553,42 +496,6 @@
     "ownerFolder": "Unreal Tournament",
     "max": 16,
     "ownerSource": "oldunreal"
-  },
-  "fistful-of-frags": {
-    "title": "Fistful of Frags",
-    "recipe": "fistful-of-frags",
-    "access": [
-      "udp"
-    ],
-    "port": 27650,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Fistful of Frags Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
-  "no-more-room-in-hell": {
-    "title": "No More Room in Hell",
-    "recipe": "no-more-room-in-hell",
-    "access": [
-      "udp"
-    ],
-    "port": 27660,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "No More Room in Hell Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam-lan"
   },
   "arma-3": {
     "title": "Arma 3",

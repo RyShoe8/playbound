@@ -196,7 +196,7 @@ async function main() {
   };
   try {
     await runRooms(rows, send, report, results, installed, game =>
-      execFileSync("sudo", ["-n", "rm", "-rf", "--", "/var/lib/playbound/steam/" + game]));
+      execFileSync("sudo", ["-n", "rm", "-rf", "--", "/var/lib/playbound/steam/" + game.replace(":", "-")]));
   } finally {
     const builds = require("./machine-builds.cjs").builds();
     fs.writeFileSync(require("node:path").join(env.RUNNER_TEMP,"rooms.json"), JSON.stringify({

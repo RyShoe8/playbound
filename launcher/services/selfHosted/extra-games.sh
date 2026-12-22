@@ -51,9 +51,10 @@ PB_STEAM_SOURCE
   }
   optional steam
   steam_libraries(){
-    # Core Keeper needs a virtual display. Counter-Strike: Source is a 32-bit program.
+    # Core Keeper needs a virtual display. Counter-Strike: Source and No More Room in Hell are 32-bit programs.
     apt-get -y --no-install-recommends install xvfb
     apt-get -y --no-install-recommends install libstdc++6:i386 libgcc-s1:i386 zlib1g:i386 libbz2-1.0:i386 libsdl2-2.0-0:i386
+    apt-get -y --no-install-recommends install libcurl3t64-gnutls libcurl3t64-gnutls:i386
     if ! test -e /usr/lib/i386-linux-gnu/libtinfo.so.5; then
       # Ubuntu 24.04 dropped these two. Take only them from Ubuntu 22.04.
       printf '%s\n' 'Package: *' 'Pin: release a=jammy-security' 'Pin-Priority: 1' >/etc/apt/preferences.d/playbound-jammy

@@ -144,13 +144,6 @@
     "span": 3,
     "protocol": "udp"
   },
-  "barotrauma": {
-    "title": "Barotrauma",
-    "recipe": "barotrauma",
-    "port": 27220,
-    "span": 2,
-    "protocol": "udp"
-  },
   "trackmania": {
     "title": "Trackmania",
     "recipe": "trackmania",
@@ -188,21 +181,6 @@
     "span": 1,
     "protocol": "udp"
   },
-  "team-fortress-2:tf2-classified": {
-    "title": "Team Fortress 2 Classified",
-    "recipe": "tf2-classified",
-    "depot": {"appId": 3557020, "platform": "linux", "engine": "srcds_linux64"},
-    "port": 28470,
-    "span": 1,
-    "protocol": "udp"
-  },
-  "ark-survival-evolved": {
-    "title": "ARK: Survival Evolved",
-    "recipe": "ark-survival-evolved",
-    "port": 32970,
-    "span": 3,
-    "protocol": "udp"
-  },
   "ark-survival-ascended": {
     "title": "ARK: Survival Ascended",
     "recipe": "ark-survival-ascended",
@@ -224,20 +202,6 @@
     "recipe": "unreal-tournament",
     "port": 27770,
     "span": 2,
-    "protocol": "udp"
-  },
-  "fistful-of-frags": {
-    "title": "Fistful of Frags",
-    "recipe": "fistful-of-frags",
-    "port": 27650,
-    "span": 1,
-    "protocol": "udp"
-  },
-  "no-more-room-in-hell": {
-    "title": "No More Room in Hell",
-    "recipe": "no-more-room-in-hell",
-    "port": 27660,
-    "span": 1,
     "protocol": "udp"
   },
   "arma-3": {
