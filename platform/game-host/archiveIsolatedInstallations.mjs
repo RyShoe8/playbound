@@ -7,6 +7,12 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const portable = process.argv[2] === "--portable";
 const root = portable ? "/var/lib/playbound-portable-master-stage" : "/usr/local/libexec";
+// Allow recovery of individual failed publications without repacking every room.
+const only = new Set(process.argv.slice(2).filter(arg => arg.startsWith("--only=")).map(arg => arg.slice(7)));
+for (const name of only) {
+  if (!(portable ? /^portable-[a-z0-9-]+$/ : /^playbound-isolated-[a-z0-9-]+$/).test(name))
+    throw Error("Invalid master selection");
+}
 const receiptDir = process.env.STATE_DIRECTORY;
 if (!receiptDir || !process.env.GAME_HOST_SECRET) throw Error("Requires a private receipt directory and host signing authentication");
 const sha = () => createHash("sha256");
@@ -22,9 +28,9 @@ function origin(url) {
   if (new URL(url).origin !== "https://s3.rogly.net") throw Error("Unexpected object origin");
   return url;
 }
-async function retry(read) {
+async function retry(read, attempts = 3) {
   for (let i = 0; ; i++) {
-    try { return await read(); } catch (e) { if (i >= 2) throw e; await sleep(1000 * (i+1)); }
+    try { return await read(); } catch (e) { if (i + 1 >= attempts) throw e; await sleep(1000 * 2 ** i); }
   }
 }
 // Only package the isolated publisher's fixed, root-owned, read-only assets.
@@ -80,7 +86,9 @@ async function verifiedRemoteHash(objectUrl, size) {
 
 async function snapshot(dir, name, key, profile) {
   await validate(dir, profile);
-  let info = await retry(()=>control(key,"get"));
+  // Read-only gateway probes sometimes fail together for several seconds.
+  // Never turn a failed probe into an upload or retry a multipart start.
+  let info = await retry(()=>control(key,"get"), 6);
   const archiveHash = sha();
   let uploadId, size = 0, complete = false;
   const parts = [];
@@ -140,6 +148,7 @@ async function snapshot(dir, name, key, profile) {
 const targets=[];
 const mounted = new Set(fs.readFileSync("/proc/self/mountinfo","utf8").split("\n").map(line=>line.split(" ")[4]));
 for(const name of fs.readdirSync(root).filter(n=>(portable ? /^portable-[a-z0-9-]+$/ : /^playbound-isolated-[a-z0-9-]+$/).test(n))) {
+  if (only.size && !only.has(name)) continue;
   const dir=path.join(root,name), marker=path.join(dir,"profile.json");
   if (!portable && mounted.has(dir)) continue;
   if(!fs.existsSync(marker))continue;
@@ -160,6 +169,9 @@ for(const name of fs.readdirSync(root).filter(n=>(portable ? /^portable-[a-z0-9-
   const size=profile.files.reduce((n,f)=>n+f.bytes,0);
   const key="artifacts/server-masters/v1/"+(portable ? "portable/" : "isolated/")+name+"/"+sha().update(raw).digest("hex")+"/linux.tar.zst";
   targets.push({dir,name,key,profile,size});
+}
+for (const name of only) {
+  if (!targets.some(t => t.name === name)) throw Error("Requested publication is missing, mounted or ineligible: " + name);
 }
 for(const {dir,name,key,profile} of targets.sort((a,b)=>a.size-b.size)){
   try{await snapshot(dir,name,key,profile);}catch(e){
