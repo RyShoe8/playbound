@@ -220,39 +220,11 @@
     "span": 1,
     "protocol": "udp"
   },
-  "rust": {
-    "title": "Rust",
-    "recipe": "rust",
-    "port": 32950,
-    "span": 3,
-    "protocol": "udp"
-  },
-  "7-days-to-die": {
-    "title": "7 Days to Die",
-    "recipe": "7-days-to-die",
-    "port": 32500,
-    "span": 4,
-    "protocol": "udp"
-  },
-  "project-zomboid": {
-    "title": "Project Zomboid",
-    "recipe": "project-zomboid",
-    "port": 32801,
-    "span": 2,
-    "protocol": "udp"
-  },
   "satisfactory": {
     "title": "Satisfactory",
     "recipe": "satisfactory",
     "port": 32777,
     "span": 2,
-    "protocol": "udp"
-  },
-  "palworld": {
-    "title": "Palworld",
-    "recipe": "palworld",
-    "port": 33010,
-    "span": 3,
     "protocol": "udp"
   },
   "ark-survival-evolved": {
@@ -274,13 +246,6 @@
     "recipe": "enshrouded",
     "port": 33130,
     "span": 2,
-    "protocol": "udp"
-  },
-  "valheim": {
-    "title": "Valheim",
-    "recipe": "valheim",
-    "port": 32456,
-    "span": 3,
     "protocol": "udp"
   },
   "unreal-tournament": {

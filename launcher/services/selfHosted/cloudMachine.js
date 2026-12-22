@@ -76,7 +76,7 @@ function cloudMachine({ app, launcherJson, getApiBase, orbit }) {
           const detail = d.imported
             ? remove
               ? "Only PlayBound access is removed. The instance, files, running games and AWS charges remain."
-              : "Install OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD, DDNet and background services via your trusted Ubuntu SSH connection. Choose a dedicated machine with no existing workloads. The firewall stays unchanged. Check UDP 27960 before inviting players."
+              : "Install OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD, DDNet and background services via your trusted Ubuntu SSH connection. Valheim, Palworld, Rust, Project Zomboid and 7 Days to Die download from Steam when you first start them. Installing SteamCMD accepts the Steam Subscriber Agreement at store.steampowered.com/subscriber_agreement. Choose a dedicated machine with no existing workloads. The firewall stays unchanged. Check UDP 27960 before inviting players."
             : missing
               ? "AWS returned no instance. Verify the console first. Releasing this reservation does not cancel AWS charges."
               : remove
@@ -84,7 +84,7 @@ function cloudMachine({ app, launcherJson, getApiBase, orbit }) {
                 : "AWS will bill this account until the instance is deleted, even if stopped. Additional charges may apply. " +
                   (d.os === "windows"
                     ? "OpenArena, Teeworlds and DDNet will allow UDP 27960, 8303 and 28460. OpenRA, its supported editions, OpenHV and OpenE2140 will allow TCP 1234, 1255, 1275, 1295, 1315, 1335 and 1355. Luanti and SuperTuxKart will allow UDP 30000 and 2759. OpenRCT2 and RimWorld Together will allow TCP 11753 and 25590. Mindustry and YSoccer will allow TCP and UDP 6567 and 24500"
-                    : "OpenArena, Teeworlds, Luanti, OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD and DDNet will be installed. Initially only UDP 27960 is allowed") +
+                    : "OpenArena, Teeworlds, Luanti, OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD and DDNet will be installed. Valheim, Palworld, Rust, Project Zomboid and 7 Days to Die download from Steam when you first start them. Installing SteamCMD accepts the Steam Subscriber Agreement at store.steampowered.com/subscriber_agreement. Initially only UDP 27960 is allowed") +
                   " from " +
                   d.ip +
                   ".";

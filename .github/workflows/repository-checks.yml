@@ -76,6 +76,7 @@ jobs:
         run: |
           node --test ../../self-hosted/ci/rooms.test.cjs ../../launcher/scripts/hosting-coverage.test.mjs
           python3 -B ../../self-hosted/ci/connector_test.py
+          (cd ../../launcher/services/selfHosted && python3 -B -m unittest test_rooms test_steam)
           python3 -B tools/test_forge_package.py
       - run: cd network && python3 -B -m unittest test_leases test_protection test_dispatch
       - run: python3 tools/customer_resources_test.py

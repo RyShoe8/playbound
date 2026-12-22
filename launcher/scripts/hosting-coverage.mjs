@@ -83,7 +83,8 @@ export function coverage(root) {
     const packageInfo = optional.length ? inspectOptional(root, optional[0]) : undefined;
     const staged = packageInfo?.status ?? "";
     const ubuntuStatus = ubuntu.some(id=>catalog[id].requiresData) ?
-      "Requires owner-supplied game data before installation" : !optional.length ? "Ubuntu installer" : packageInfo.checked ?
+      "Requires owner-supplied game data before installation" : ubuntu.some(id=>catalog[id].steam) ?
+      "Ubuntu installer. Downloads from Steam on first start" : !optional.length ? "Ubuntu installer" : packageInfo.checked ?
       "Local files checked. Host qualification pending" : "Requires local package and host qualification";
     const publisher = optional.length ? requirements(optional[0]).publisherBuild : null;
     return { slug, aliases, ubuntu, windows, optional, next, app, staged, windowsCheck, candidates, publisher, ubuntuStatus,

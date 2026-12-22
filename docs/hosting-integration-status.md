@@ -12,21 +12,21 @@ Open **Admin → Hosting → Arena → Games → Forge & Orbit** for the exact e
 
 ## Local server regression
 
-The standard installer catalog contains **37 Ubuntu configurations across 32 games** and **25 Windows configurations across 20 games**. These cover 33 and 21 of the 76 distinct Arena recipes respectively. An additional Ubuntu configuration, Battlefield 1943 Reborn, requires the owner’s Xbox 360 files and an explicit host inventory match. DDNet has its own Arena recipe under Teeworlds. Five OpenRA configurations share one Arena recipe. The machine must report the installed package before offering a room.
+The standard installer catalog contains **42 Ubuntu configurations across 37 games** and **25 Windows configurations across 20 games**. These cover 38 and 21 of the 77 distinct Arena recipes respectively. An additional Ubuntu configuration, Battlefield 1943 Reborn, requires the owner’s Xbox 360 files and an explicit host inventory match. DDNet has its own Arena recipe under Teeworlds. Five OpenRA configurations share one Arena recipe. The machine must report the installed package before offering a room.
 
 The Windows pilot adds YSoccer, Mindustry, Luanti with Minetest Game, OpenRCT2, RimWorld Together and SuperTuxKart. All six Windows game packages ran together on an isolated Linux host using Wine. The .NET test harness used Linux socket inspection and a Wine launch adapter. The test exercised restart, stop, four world snapshots, SuperTuxKart settings restore and a rejected corrupt package update. The Windows service compiled separately. Test native socket ownership, service installation, reboot, shutdown, launcher pairing, LAN discovery and external play on real Windows before release.
 
 Separate Wine runs checked the three Warzone 2100 maps, three Unvanquished maps and eight Red Eclipse maps. Warzone accepted IPv4 loopback connections. The other two servers answered engine queries. TES3MP created a world, restarted, backed up, restored and started again with the configured limit. The Windows PID and dual-stack listener parser has separate offline tests. OpenSpades generated both maps and passed restart and settings recovery. Veloren generated a world, stopped gracefully, restored its database and reopened with the changed player limit.
 
-The 32-bit AssaultCube and SRB2Kart distributions passed archive extraction under Wine. Neither server could run on this Linux host. The Space Station 14 Windows distribution and private .NET runtime passed staging. Its Windows executable failed to load the runtime under Wine. The corresponding Linux server exercised the same room adapter in isolation, including authenticated status checks, restart, backup, restore and clean shutdown. A live client join and native Windows qualification are outstanding. There are 54 recipes without a native Windows package.
+The 32-bit AssaultCube and SRB2Kart distributions passed archive extraction under Wine. Neither server could run on this Linux host. The Space Station 14 Windows distribution and private .NET runtime passed staging. Its Windows executable failed to load the runtime under Wine. The corresponding Linux server exercised the same room adapter in isolation, including authenticated status checks, restart, backup, restore and clean shutdown. A live client join and native Windows qualification are outstanding. There are 56 recipes without a native Windows package.
 
 The additional FlightGear Windows trial uses a pinned source build. Two independent builds produced the same ZIP digest. The Windows x64 server forwarded two simulated pilots' positions in both directions on UDP 5000 under Wine before and after restart. Telnet and admin stayed disabled. Native Windows service installation and a real client join remain unverified.
 
 Six other [opt-in Windows trials](../self-hosted/windows/README.md#isolated-windows-trials) cover BZFlag, Hedgewars, The Battle for Wesnoth, 0 A.D., Xonotic and Terraria. The packaging and command tests run offline. All six game archive requests returned HTTP 403 in this environment, so extraction and live Windows behavior remain unverified. They contribute zero to the standard Windows total. The planner requires explicit host inventory for each trial. The admin coverage table separates these trials and prepared Ubuntu hosts from standard installs.
 
-The other **43 Arena recipes** now have [optional local runtime integrations](forge-private-runtimes.md). They require a prepared customer host, installation-specific qualification and explicit enrollment. That brings the code mappings to 77 of 77 recipes. These 43 remain outside the stock installer and have no real-engine acceptance from this run.
+The other **38 Arena recipes** now have [optional local runtime integrations](forge-private-runtimes.md). They require a prepared customer host, installation-specific qualification and explicit enrollment. That brings the code mappings to 77 of 77 recipes. These 38 remain outside the stock installer and have no real-engine acceptance from this run.
 
-The private bundle includes a first-install tool, per-game readiness checks and a SteamCMD staging command covering 18 reviewed depot IDs. The staging tests use synthetic Steam depots. TripleA passed a real publisher download, archive extraction and server JAR checksum check. Public lobby hosting still requires permission and matching maps. A real SteamCMD transfer still needs a host with Steam access. An isolated control test revoked approval during a running UDP fixture, rejected restart and confirmed shutdown. This test covers the controller only.
+The private bundle includes a first-install tool, per-game readiness checks and a SteamCMD staging command covering 13 reviewed depot IDs. The staging tests use synthetic Steam depots. TripleA passed a real publisher download, archive extraction and server JAR checksum check. Public lobby hosting still requires permission and matching maps. A real SteamCMD transfer still needs a host with Steam access. An isolated control test revoked approval during a running UDP fixture, rejected restart and confirmed shutdown. This test covers the controller only.
 
 Run `node launcher/scripts/hosting-coverage.mjs` to generate a CSV of every Arena recipe, alias and matching machine configuration. The optional `--staged DIRECTORY` checks locally staged Steam packages under `DIRECTORY/<installation key>/` using the reviewed app IDs, manifests and required files. This is a read-only inventory. It does not download or run the files, grant an entitlement or enable a room. Run `node --test launcher/scripts/hosting-coverage.test.mjs` to check the mappings.
 
@@ -80,6 +80,19 @@ Run `python3 -B launcher/scripts/check-ubuntu-rooms.py` as an unprivileged accou
 
 The Ubuntu service may use 85% of the machine's memory for all standard rooms together. The rest stays free for the system. The limit follows the machine, so a larger PC or cloud plan allows larger games. The planner keeps 20% of capacity in reserve, which fits under this limit. If a room exceeds the limit, Linux ends a process in the service. The other rooms keep running unless it ends the PlayBound agent. Ubuntu maintenance updates Forge machines that still have the old 3 GB limit and keeps any other value. Orbit instances have no in-place maintenance. Orbit offers every compatible Lightsail plan with at least 4 GB.
 
+## Steam games on Forge and Orbit
+
+Valheim, Palworld, Rust, Project Zomboid and 7 Days to Die are standard Ubuntu games. The installer adds only Ubuntu's `steamcmd` package. Its consent text names the Steam Subscriber Agreement.
+
+* The first start downloads the server into `/var/lib/playbound/steam`. Later starts check for an update first, because Steam clients refuse servers on another build. If Steam is unreachable, a complete installed copy still starts. An interrupted update never starts.
+* My Servers shows the download and can cancel it. A canceled or failed download resumes on the next start.
+* A machine offers a game only with enough memory: 4 GB for Valheim and Project Zomboid, 6 GB for Rust and 7 Days to Die, 8 GB for Palworld. The disk allowances in `games.json` are planning estimates, not measured sizes.
+* Each game has one server per machine and one world. Backup and restore cover the world and the settings files in it. PlayBound rewrites only the name, ports, player limit and remote access settings, so other edits stay.
+* Valheim requires a password. PlayBound creates one and shows it to the owner while the server is online. Valheim always allows 10 players.
+* Stopping waits for the game to save. A save that outlasts one request shows as stopping. A game that hangs for three minutes after the request is closed.
+
+`test_steam.py` covers this lifecycle with a stand-in SteamCMD and stand-in engines. The real downloads and engines need the clean machine check below before release.
+
 ## Orbit recovery
 
 * My Servers → Orbit shows saved deployment records by owner, independently of machine seats. A second launcher can reopen a record and reauthorize with the original AWS account. Allow an IAM Identity Center role to read regions, instances, bundles, blueprints and instance port states. Creation, tags, setting the initial public ports and deletion require separate permissions. Review the role with the provider before a real test. Never enter an AWS secret key into PlayBound.
@@ -127,11 +140,11 @@ dotnet run --project self-hosted/ci/connector/Offline.csproj
 
 The first command exercises Ubuntu command handling and real snapshot files with simulated game processes. It checks the Windows command sequence with simulated service replies. The connector checks use simulated gateways and the .NET check uses a local named pipe. These checks can catch protocol regressions before downloading any game packages.
 
-For a clean installation check, the [manual workflow](../.github/workflows/self-hosted-qualification.yml) runs only on main with explicit approval to consume hosted minutes. Leave `all_rooms` off for the default OpenArena check. Enabling it tests the standard profiles from `games.json` on Ubuntu 24.04 (37 standard configurations plus Reborn if owner files are present) and Windows Server 2022 and 2025 (25 configurations each). The extended checks allow up to 90 minutes for Ubuntu and 60 minutes per Windows image. Windows uses an unpaired Forge service.
+For a clean installation check, the [manual workflow](../.github/workflows/self-hosted-qualification.yml) runs only on main with explicit approval to consume hosted minutes. Leave `all_rooms` off for the default OpenArena check. Enabling it tests the standard profiles from `games.json` on Ubuntu 24.04 (42 standard configurations plus Reborn if owner files are present) and Windows Server 2022 and 2025 (25 configurations each). The extended checks allow up to 240 minutes for Ubuntu and 60 minutes per Windows image. Windows uses an unpaired Forge service.
 
 Each room must start, reach online status, restart and stop. The runner changes maps where choices exist and checks backup and restore for configurable rooms. It stops the run if it cannot verify the initial state or clean up a room. Review the job summary for each game, port, elapsed time, failure stage and count of untested rooms. A missing package fails its check. Investigate any interrupted job before counting it as coverage.
 
-The 43 optional recipes require separate qualification on prepared hosts. Clean installations also leave signed distribution, external player connections, game ownership and paid cloud provisioning to the release checks below.
+The 38 optional recipes require separate qualification on prepared hosts. Clean installations also leave signed distribution, external player connections, game ownership and paid cloud provisioning to the release checks below.
 
 ## Before public release
 

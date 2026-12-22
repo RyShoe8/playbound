@@ -55,7 +55,7 @@ export function mountMachines(
     tag(
       manual,
       "p",
-      "Use a clean Ubuntu 24.04 x64 server you control with at least 20 GiB free. This installs OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD and DDNet and Java 21 using Ubuntu, Debian and checked publisher and GitHub downloads plus two PlayBound services and service accounts. No firewall rules change.",
+      "Use a clean Ubuntu 24.04 x64 server you control with at least 20 GiB free. This installs OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD and DDNet and Java 21 using Ubuntu, Debian and checked publisher and GitHub downloads plus two PlayBound services and service accounts. Valheim, Palworld, Rust, Project Zomboid and 7 Days to Die download from Steam when you first start them. Installing SteamCMD accepts the Steam Subscriber Agreement at store.steampowered.com/subscriber_agreement. No firewall rules change.",
     );
     const generate = tag(manual, "button", "Create 15-minute download link");
     generate.type = "button";
@@ -376,6 +376,17 @@ export function mountMachines(
               " GB available memory") +
           " at last contact",
       );
+    const larger = caps?.system === "ubuntu"
+      ? Object.keys(hostGames).filter((key) => hostGames[key].steam && !games.includes(key))
+      : [];
+    if (larger.length)
+      tag(
+        panel,
+        "p",
+        "Not available on this machine: " +
+          larger.map((key) => titles[key] + " (" + hostGames[key].steam.memoryGB + " GB of memory)").join(", ") +
+          ". If it has enough memory, update Forge on it.",
+      );
     const state = tag(panel, "p", "Check status to view game controls.");
     state.setAttribute("role", "status");
     const actions = tag(panel, "div", "");
@@ -537,7 +548,8 @@ export function mountMachines(
       network.textContent = titles[game.value] + " · " +
         (access ? ports || "Join through the game service" :
           (hostGames[game.value].tcp ? "TCP " : hostGames[game.value].both ? "TCP + UDP " : "UDP ") + port) +
-        (port === 27960 || access?.length === 0 ? "" : " · Check network access before inviting friends");
+        (port === 27960 || access?.length === 0 ? "" : " · Check network access before inviting friends") +
+        (hostGames[game.value].steam ? " · Downloads from Steam on first start. Allow " + hostGames[game.value].steam.diskGB + " GB of disk space" : "");
       prompt.hidden =
         restart.hidden =
         run.hidden =
@@ -588,11 +600,24 @@ export function mountMachines(
             state.textContent = "Host files or approval changed. Stop the game and recheck the installation before playing.";
             return;
           }
-          if (result.phase === "starting" || result.phase === "stopping") {
+          if (result.detail === "downloading" && i >= 8) {
+            // A first download can take an hour. Free the panel and allow a cancel.
+            stopOnly = true;
+            online = false;
+            run.hidden = false;
+            run.textContent = "Cancel download";
+            restart.hidden = change.hidden = select.hidden = true;
             state.textContent =
-              "Updating " +
-              titles[game.value] +
-              "… Waiting for the server.";
+              "Downloading " + titles[game.value] +
+              " from Steam. The game starts by itself when this finishes. You can close PlayBound and check status later.";
+            return;
+          }
+          if (result.phase === "starting" || result.phase === "stopping") {
+            state.textContent = result.detail === "downloading"
+              ? "Checking Steam for " + titles[game.value] + "…"
+              : "Updating " +
+                titles[game.value] +
+                "… Waiting for the server.";
             if (i < 52) {
               key = crypto.randomUUID();
               await request({
@@ -625,7 +650,8 @@ export function mountMachines(
               port +
               (machine.cloud
                 ? " · Allow guests in Orbit before inviting them."
-                : " · Observed internet address. Check port forwarding and your firewall before inviting friends.");
+                : " · Observed internet address. Check port forwarding and your firewall before inviting friends.") +
+              (result.joinPassword ? " · Password: " + result.joinPassword : "");
             enter.hidden = !join;
             machineJob = key;
             invite.hidden = !party || result.limit === 1;
@@ -656,6 +682,7 @@ export function mountMachines(
             limit.value = String(result.limit);
             limit._syncCustomSelect?.();
             limit.disabled = configure.disabled = online;
+            limit.hidden = configure.hidden = Boolean(hostGames[game.value].fixed);
             backup.disabled = world() && (online || !result.worldReady);
             restore.disabled = online || !result.backup;
             hint.textContent = world()
@@ -694,7 +721,11 @@ export function mountMachines(
               (result.players ?? "Unknown") +
               " players"
             : result.phase === "failed"
-              ? "The server exited. Check the host before starting again."
+              ? result.detail === "disk"
+                ? "This machine needs more free disk space. Allow " + hostGames[game.value].steam.diskGB + " GB for " + titles[game.value] + ", then start it again."
+                : result.detail === "download"
+                  ? "The Steam download didn’t finish. Start the game again to resume it."
+                  : "The server exited. Check the host before starting again."
               : "Game stopped" +
                 (machine.cloud
                   ? ". Your provider may still charge for this instance."

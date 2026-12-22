@@ -25,6 +25,31 @@
       echo "Could not install $1 ${2:-}. Check package availability and run maintenance." >&2
     fi
   }
+  steam(){
+    # Only the Steam downloader is installed here. A game downloads when its owner first starts it.
+    if ! test -x /usr/games/steamcmd; then
+      dpkg --add-architecture i386
+      apt-get -o Acquire::Retries=2 update
+      if ! apt-cache show steamcmd:i386 >/dev/null 2>&1; then
+        cat >/etc/apt/sources.list.d/playbound-steam.sources <<'PB_STEAM_SOURCE'
+Types: deb
+URIs: http://archive.ubuntu.com/ubuntu/
+Suites: noble
+Components: multiverse
+Architectures: i386
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+PB_STEAM_SOURCE
+        apt-get -o Acquire::Retries=2 update
+      fi
+      # The installer's consent text names the Steam Subscriber Agreement.
+      echo 'steam steam/question select I AGREE' | debconf-set-selections
+      echo "steam steam/license note ''" | debconf-set-selections
+      apt-get -y --no-install-recommends install steamcmd:i386
+    fi
+    apt-get -y --no-install-recommends install libatomic1 libpulse0 libgdiplus libsqlite3-0
+    test -x /usr/games/steamcmd
+  }
+  optional steam
   openspades(){
     # Noble x64, CPython 3.12. No sdists, dependency resolution or system site packages.
     apt-get -y --no-install-recommends install python3-pip

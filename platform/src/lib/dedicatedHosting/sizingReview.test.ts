@@ -143,7 +143,8 @@ it("names the game and the compatibility issue before suggesting more hardware",
     { key: "l", slug: "luanti" },
     { key: "s", slug: "supertuxkart" },
     { key: "f", slug: "freeciv" },
-    { key: "v", slug: "valheim" },
+    { key: "v", slug: "core-keeper" },
+    { key: "p", slug: "palworld" },
   ] };
   const row = { key: "l", players: 6, count: 1 };
   const win = { os: "windows" };
@@ -155,4 +156,6 @@ it("names the game and the compatibility issue before suggesting more hardware",
   expect(agentCompatibility(data, [row, row], win, true).issues[0]).toContain("Luanti supports 1 room");
   expect(agentCompatibility(data, [row], {...win, games: ["openarena"]}, true).issues[0]).toContain("missing");
   expect(agentCompatibility(data, [{...row,key:"v"}], {os:"ubuntu"}, true).issues[0]).toContain("approved server package");
+  expect(agentCompatibility(data, [{...row,key:"p"}], {os:"ubuntu"}, true)).toEqual({limit: 1, issues: []});
+  expect(agentCompatibility(data, [{...row,key:"p"}], {os:"ubuntu", games:["openarena"]}, true).issues[0]).toContain("at least 8 GB");
 });

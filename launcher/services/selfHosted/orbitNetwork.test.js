@@ -124,7 +124,7 @@ test("every catalog configuration uses only its game ports in the offline Orbit 
     installed = [slug];
     protocol = undefined;
     await dispatch(update);
-    assert.equal(protocol, game.access ? "UDP + UDP" : game.both ? "UDP + TCP" : game.tcp ? "TCP" : "UDP", slug);
+    assert.equal(protocol, game.access ? game.access.map(rule => rule.split("+")[0].toUpperCase()).join(" + ") : game.both ? "UDP + TCP" : game.tcp ? "TCP" : "UDP", slug);
     assert.deepEqual((await dispatch({ op: "cloudGuests", id, port })).guests, guests, slug);
     await dispatch({ ...update, enabled: false, guests: [] });
   }

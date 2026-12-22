@@ -341,7 +341,7 @@ function upgradeScript(id, remove = false) {
       // Only replace the old fixed default. Keep a limit the owner chose.
       "sed -i 's/^MemoryMax=3G$/MemoryMax=85%/' \"$unit\"",
       "if ! grep -q '^OOMPolicy=' \"$unit\"; then sed -i '/^\\[Service\\]$/a OOMPolicy=continue' \"$unit\"; fi",
-      "sed -i 's/^LimitFSIZE=33554432$/LimitFSIZE=8589934592/' /etc/systemd/system/playbound-local.service",
+      "sed -i -E 's/^LimitFSIZE=(33554432|8589934592)$/LimitFSIZE=34359738368/' /etc/systemd/system/playbound-local.service",
       "systemctl daemon-reload",
       "work=$(mktemp -d /usr/local/bin/.playbound.XXXXXX)",
       'trap \'rm -f "$work"/{agent,connector,old-agent,old-connector}; rmdir "$work"\' EXIT',

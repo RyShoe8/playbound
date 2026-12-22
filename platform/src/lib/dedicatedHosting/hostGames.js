@@ -411,6 +411,109 @@ export const hostGames = {
     "tcp": true,
     "mode": "Shared park",
     "windows": true
+  },
+  "valheim": {
+    "title": "Valheim",
+    "port": 32456,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 10,
+    "fixed": true,
+    "steam": {
+      "app": 896660,
+      "exe": "valheim_server.x86_64",
+      "memoryGB": 4,
+      "diskGB": 5,
+      "password": true
+    }
+  },
+  "palworld": {
+    "title": "Palworld",
+    "port": 33010,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp",
+      "udp+2"
+    ],
+    "world": true,
+    "slow": true,
+    "steam": {
+      "app": 2394010,
+      "exe": "Pal/Binaries/Linux/PalServer-Linux-Shipping",
+      "memoryGB": 8,
+      "diskGB": 25
+    }
+  },
+  "rust": {
+    "title": "Rust",
+    "port": 32950,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Survival map",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "steam": {
+      "app": 258550,
+      "exe": "RustDedicated",
+      "memoryGB": 6,
+      "diskGB": 20
+    }
+  },
+  "project-zomboid": {
+    "title": "Project Zomboid",
+    "port": 32801,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "steam": {
+      "app": 380870,
+      "exe": "jre64/bin/java",
+      "memoryGB": 4,
+      "diskGB": 10
+    }
+  },
+  "7-days-to-die": {
+    "title": "7 Days to Die",
+    "port": 32500,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Navezgane",
+    "access": [
+      "tcp",
+      "udp",
+      "udp+1",
+      "udp+2",
+      "udp+3"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 8,
+    "both": true,
+    "steam": {
+      "app": 294420,
+      "exe": "7DaysToDieServer.x86_64",
+      "memoryGB": 6,
+      "diskGB": 25
+    }
   }
 };
 export const forgeGames = {
@@ -845,54 +948,6 @@ export const forgeGames = {
     "mode": "Private dedicated server",
     "managed": true
   },
-  "rust": {
-    "title": "Rust",
-    "recipe": "rust",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32950,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
-  "7-days-to-die": {
-    "title": "7 Days to Die",
-    "recipe": "7-days-to-die",
-    "access": [
-      "tcp",
-      "udp",
-      "udp+1",
-      "udp+2",
-      "udp+3"
-    ],
-    "port": 32500,
-    "span": 4,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
-  "project-zomboid": {
-    "title": "Project Zomboid",
-    "recipe": "project-zomboid",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32801,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
   "satisfactory": {
     "title": "Satisfactory",
     "recipe": "satisfactory",
@@ -903,21 +958,6 @@ export const forgeGames = {
     ],
     "port": 32777,
     "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
-  "palworld": {
-    "title": "Palworld",
-    "recipe": "palworld",
-    "access": [
-      "udp",
-      "udp+2"
-    ],
-    "port": 33010,
-    "span": 3,
     "maps": [],
     "rooms": 1,
     "lobby": true,
@@ -965,21 +1005,6 @@ export const forgeGames = {
     ],
     "port": 33130,
     "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
-  "valheim": {
-    "title": "Valheim",
-    "recipe": "valheim",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32456,
-    "span": 3,
     "maps": [],
     "rooms": 1,
     "lobby": true,

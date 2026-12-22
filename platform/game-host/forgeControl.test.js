@@ -76,19 +76,19 @@ test("every qualification uses the correct recipe and edition twice and shuts do
 
 test("missing packages, unapproved games, injected control options and occupied IDs fail closed", async () => {
   const {hooks, config, rooms} = fixture();
-  config.rust.approved = false;
-  hooks.available = plan => plan.gameSlug !== "valheim";
+  config.unturned.approved = false;
+  hooks.available = plan => plan.gameSlug !== "core-keeper";
   const {request} = control(hooks);
   const list = (await request({action:"games"})).games;
-  for(const game of ["rust","valheim","constructor","unknown"]) {
+  for(const game of ["unturned","core-keeper","constructor","unknown"]) {
     assert.ok(!list.includes(game));
     await assert.rejects(request({action:"start",game}));
   }
   for(const action of ["configure","kick","backup","restore","map"])
-    await assert.rejects(request({action,game:"palworld"}));
-  await assert.rejects(request({action:"start",game:"palworld",port:22}));
-  rooms.set(roomPlan("palworld",config).communityServerId,{customerOwned:false,gameSlug:"palworld",port:33010});
-  await assert.rejects(request({action:"stop",game:"palworld"}));
+    await assert.rejects(request({action,game:"barotrauma"}));
+  await assert.rejects(request({action:"start",game:"barotrauma",port:22}));
+  rooms.set(roomPlan("barotrauma",config).communityServerId,{customerOwned:false,gameSlug:"barotrauma",port:27220});
+  await assert.rejects(request({action:"stop",game:"barotrauma"}));
   assert.equal(rooms.size,1);
 });
 
@@ -98,12 +98,12 @@ test("changing the local engine or allocation invalidates qualification", t => {
   const file = path.join(root,"server");
   const {config} = fixture();
   fs.writeFileSync(file,"test",{mode:0o755});
-  const plan = roomPlan("rust",config);
-  const before = stamp("rust",plan,file);
-  config.rust.players = 4;
-  assert.notEqual(stamp("rust",roomPlan("rust",config),file),before);
+  const plan = roomPlan("unturned",config);
+  const before = stamp("unturned",plan,file);
+  config.unturned.players = 4;
+  assert.notEqual(stamp("unturned",roomPlan("unturned",config),file),before);
   fs.appendFileSync(file,"updated");
-  assert.notEqual(stamp("rust",plan,file),before);
+  assert.notEqual(stamp("unturned",plan,file),before);
 });
 
 test("Python connector and local socket agree on every private game", {skip:process.platform!=="linux"}, async t => {
@@ -140,23 +140,23 @@ test("a changed engine blocks restart but the running game can still stop", asyn
   let verified = true;
   hooks.available = () => verified;
   const { request } = control(hooks);
-  await hooks.start(roomPlan("valheim", config));
+  await hooks.start(roomPlan("core-keeper", config));
   verified = false;
-  assert.deepEqual(await request({game:"valheim",action:"status"}),{port:32456,online:false,phase:"blocked"});
-  await assert.rejects(request({game:"valheim",action:"restart"}), /qualification/);
+  assert.deepEqual(await request({game:"core-keeper",action:"status"}),{port:1306,online:false,phase:"blocked"});
+  await assert.rejects(request({game:"core-keeper",action:"restart"}), /qualification/);
   assert.equal(rooms.size, 1);
-  await request({game:"valheim",action:"stop"});
+  await request({game:"core-keeper",action:"stop"});
   assert.equal(rooms.size, 0);
 });
 
 test("private occupancy is bounded and remains unknown when local queries fail", async () => {
   const { hooks, config } = fixture();
-  await hooks.start(roomPlan("valheim",config));
-  const status = {action:"status",game:"valheim"};
+  await hooks.start(roomPlan("core-keeper",config));
+  const status = {action:"status",game:"core-keeper"};
   const {request} = control({...hooks,occupancy:async () => ({players:4,bots:0,secret:"private"})});
-  assert.deepEqual(await request(status),{port:32456,online:true,players:4,bots:0});
+  assert.deepEqual(await request(status),{port:1306,online:true,players:4,bots:0});
   for (const occupancy of [() => {throw Error("timeout");}, () => ({players:-1,bots:Infinity})])
-    assert.deepEqual(await control({...hooks,occupancy}).request(status),{port:32456,online:true});
+    assert.deepEqual(await control({...hooks,occupancy}).request(status),{port:1306,online:true});
 });
 
 test("offline checks distinguish incomplete, changed and ready profiles without disclosing settings", t => {
@@ -166,23 +166,23 @@ test("offline checks distinguish incomplete, changed and ready profiles without 
   const file = path.join(root,"server");
   const evidence = () => path.join(root,"checked");
   const inspect = (key,plan) => stamp(key,plan,file,root);
-  const state = () => readiness("rust",config,inspect,evidence);
+  const state = () => readiness("unturned",config,inspect,evidence);
   assert.equal(state(),"package missing or inaccessible");
   fs.writeFileSync(file,"server",{mode:0o755});
   assert.equal(state(),"qualification required");
-  fs.writeFileSync(evidence(),inspect("rust",roomPlan("rust",config)));
-  config.rust.approved = false;
+  fs.writeFileSync(evidence(),inspect("unturned",roomPlan("unturned",config)));
+  config.unturned.approved = false;
   assert.equal(state(),"awaiting approval");
-  config.rust.approved = true;
+  config.unturned.approved = true;
   assert.equal(state(),"awaiting approval");
-  config.rust.approvedBuild = fs.readFileSync(evidence(),"utf8");
+  config.unturned.approvedBuild = fs.readFileSync(evidence(),"utf8");
   assert.equal(state(),"ready");
-  fs.mkdirSync(path.join(root,"rust","steamapps"),{recursive:true});
-  fs.writeFileSync(path.join(root,"rust","steamapps","appmanifest_258550.acf"),"new build");
+  fs.mkdirSync(path.join(root,"unturned","steamapps"),{recursive:true});
+  fs.writeFileSync(path.join(root,"unturned","steamapps","appmanifest_1110390.acf"),"new build");
   assert.equal(state(),"qualification expired");
-  fs.writeFileSync(evidence(),inspect("rust",roomPlan("rust",config)));
+  fs.writeFileSync(evidence(),inspect("unturned",roomPlan("unturned",config)));
   assert.equal(state(),"awaiting approval");
-  const rows = report({rust:config.rust},inspect,evidence);
+  const rows = report({unturned:config.unturned},inspect,evidence);
   assert.equal(rows.filter(row=>row.state==="awaiting approval").length,1);
   assert.ok(rows.every(row=>Object.keys(row).join()==="key,state"));
   fs.chmodSync(file,0o644);
@@ -192,12 +192,12 @@ test("offline checks distinguish incomplete, changed and ready profiles without 
 test("approval changes only revoke the affected game and unreadable config fails closed", () => {
   const {config} = fixture();
   const updated = structuredClone(config);
-  updated.rust.approved = false;
-  assert.equal(unchanged("rust",config,()=>updated),false);
-  assert.equal(unchanged("valheim",config,()=>updated),true);
-  delete updated.rust;
-  assert.equal(unchanged("rust",config,()=>updated),false);
-  assert.equal(unchanged("rust",config,()=>{throw Error();}),false);
+  updated.unturned.approved = false;
+  assert.equal(unchanged("unturned",config,()=>updated),false);
+  assert.equal(unchanged("core-keeper",config,()=>updated),true);
+  delete updated.unturned;
+  assert.equal(unchanged("unturned",config,()=>updated),false);
+  assert.equal(unchanged("unturned",config,()=>{throw Error();}),false);
 });
 
 test("inventory covers every private package including isolated and compatibility runtimes", t => {
@@ -205,7 +205,7 @@ test("inventory covers every private package including isolated and compatibilit
     const item = inventory(key);
     assert.ok(item.candidates.length && item.candidates.every(path.isAbsolute),key);
   }
-  assert.match(inventory("valheim").candidates[0],/isolated-valheim/);
+  assert.match(inventory("enshrouded").candidates[0],/isolated-enshrouded/);
   const root = fs.mkdtempSync(path.join(os.tmpdir(),"forge-image-"));
   t.after(() => fs.rmSync(root,{recursive:true,force:true}));
   const file = path.join(root,"enshrouded_server.exe");

@@ -67,19 +67,30 @@ async function exercise(profile, send, wait = delay) {
     }
     const room = response.rooms.find(row => row.port === port);
     check(response.rooms.length === (room ? 1 : 0), "unexpected room active");
-    return { state: room ? room.state : "stopped", map: room?.map,
+    return { state: room ? room.state : "stopped", map: room?.map, detail: room?.detail,
       limit: response.limit, backup: response.backup, worldReady: response.worldReady,
     };
   }
   async function online(action, options) {
     let result = await call(action, options);
-    for (let i = 0; result.state === "starting" && i < 125; i++) {
+    // A Steam game downloads several gigabytes before its first start.
+    const until = Date.now() + (profile.steam ? 25 * 60000 : 125000);
+    while (result.state === "starting" && Date.now() < until) {
       await wait(1000);
       result = await call("status");
     }
-    check(result.state === "online", "room did not become ready");
+    check(result.state === "online", "room did not become ready" + (result.detail ? " (" + result.detail + ")" : ""));
     if (!lobby) check(result.limit === 6, "player limit changed");
     if (options?.map) check(result.map === options.map, "map did not change");
+    return result;
+  }
+  // A large world can keep saving after the stop request returns.
+  async function halt() {
+    let result = await call("stop");
+    for (let i = 0; result.state === "stopping" && i < 200; i++) {
+      await wait(1000);
+      result = await call("status");
+    }
     return result;
   }
   try {
@@ -102,8 +113,11 @@ async function exercise(profile, send, wait = delay) {
         if (map !== first.map) await online("map", {map});
       }
     }
-    await online("restart");
-    const stopped = await call("stop");
+    if (profile.steam) {
+      check((await halt()).state === "stopped", "room still running");
+      await online("start");
+    } else await online("restart");
+    const stopped = await halt();
     check(stopped.state === "stopped", "room still running");
     dirty = false;
     if (!lobby) {
@@ -118,7 +132,7 @@ async function exercise(profile, send, wait = delay) {
   } finally {
     if (dirty) {
       try {
-        const stopped = await call("stop");
+        const stopped = await halt();
         check(stopped.state === "stopped", "cleanup failed");
       } catch {
         throw new UnsafeHost("cleanup failed");
@@ -127,7 +141,7 @@ async function exercise(profile, send, wait = delay) {
   }
 }
 
-async function runRooms(rows, send, report, results = {}, installed = null) {
+async function runRooms(rows, send, report, results = {}, installed = null, cleanup = () => {}) {
   let failures = 0, attempted = 0;
   // Check Forge ownership on the primary pipe before addressing secondary rooms.
   const ordered = [...rows].sort((a,b) => Number(b.game === "openarena") - Number(a.game === "openarena"));
@@ -148,6 +162,8 @@ async function runRooms(rows, send, report, results = {}, installed = null) {
       abort = error instanceof UnsafeHost;
     }
     results[row.game] = result === "passed" ? "passed" : "failed";
+    // Make room for the next Steam download on the disposable runner.
+    if (row.steam && !abort) cleanup(row.game);
     report([row.game, row.port, result, Math.round((Date.now()-start)/1000) + "s"].join(" · "));
     if (abort) break;
   }
@@ -173,7 +189,8 @@ async function main() {
     if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, "- " + line + "\n");
   };
   try {
-    await runRooms(rows, send, report, results, installed);
+    await runRooms(rows, send, report, results, installed, game =>
+      execFileSync("sudo", ["-n", "rm", "-rf", "--", "/var/lib/playbound/steam/" + game]));
   } finally {
     const builds = require("./machine-builds.cjs").builds();
     fs.writeFileSync(require("node:path").join(env.RUNNER_TEMP,"rooms.json"), JSON.stringify({

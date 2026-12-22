@@ -228,6 +228,8 @@ export function agentCompatibility(data, selection, host, simultaneous) {
       issues.add(title + " needs your own game files on the Ubuntu host before it can run.");
     } else if (spec.managed && !host?.games?.includes(key)) {
       issues.add(title + " requires an Ubuntu host with an approved server package.");
+    } else if (spec.steam && host?.games && !host.games.includes(key)) {
+      issues.add(title + " needs an updated Ubuntu machine with at least " + spec.steam.memoryGB + " GB of memory.");
     } else if (host?.games && !host.games.includes(key)) {
       issues.add(title + " is missing from this machine’s installed games.");
     } else {

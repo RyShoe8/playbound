@@ -332,45 +332,9 @@
     ],
     "next": "Match the Classified client and dedicated package"
   },
-  "rust": {
-    "directory": "rust",
-    "app": 258550,
-    "publisherBuild": null,
-    "archive": null,
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
-  "7-days-to-die": {
-    "directory": "7-days-to-die",
-    "app": 294420,
-    "publisherBuild": null,
-    "archive": null,
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
-  "project-zomboid": {
-    "directory": "project-zomboid",
-    "app": 380870,
-    "publisherBuild": null,
-    "archive": null,
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
   "satisfactory": {
     "directory": "satisfactory",
     "app": 1690800,
-    "publisherBuild": null,
-    "archive": null,
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
-  "palworld": {
-    "directory": "palworld",
-    "app": 2394010,
     "publisherBuild": null,
     "archive": null,
     "requiredFiles": [],
@@ -407,15 +371,6 @@
       "enshrouded_server.exe"
     ],
     "next": "Validate the Windows server package, runtime and query port"
-  },
-  "valheim": {
-    "directory": "valheim",
-    "app": 896660,
-    "publisherBuild": null,
-    "archive": null,
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
   },
   "unreal-tournament": {
     "directory": "unreal-tournament",

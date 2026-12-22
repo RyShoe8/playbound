@@ -430,54 +430,6 @@
     "mode": "Private dedicated server",
     "managed": true
   },
-  "rust": {
-    "title": "Rust",
-    "recipe": "rust",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32950,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
-  "7-days-to-die": {
-    "title": "7 Days to Die",
-    "recipe": "7-days-to-die",
-    "access": [
-      "tcp",
-      "udp",
-      "udp+1",
-      "udp+2",
-      "udp+3"
-    ],
-    "port": 32500,
-    "span": 4,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
-  "project-zomboid": {
-    "title": "Project Zomboid",
-    "recipe": "project-zomboid",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32801,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
   "satisfactory": {
     "title": "Satisfactory",
     "recipe": "satisfactory",
@@ -488,21 +440,6 @@
     ],
     "port": 32777,
     "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
-  "palworld": {
-    "title": "Palworld",
-    "recipe": "palworld",
-    "access": [
-      "udp",
-      "udp+2"
-    ],
-    "port": 33010,
-    "span": 3,
     "maps": [],
     "rooms": 1,
     "lobby": true,
@@ -550,21 +487,6 @@
     ],
     "port": 33130,
     "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
-  "valheim": {
-    "title": "Valheim",
-    "recipe": "valheim",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32456,
-    "span": 3,
     "maps": [],
     "rooms": 1,
     "lobby": true,
