@@ -118,6 +118,36 @@ export function processGroupMembers(leaderPid, { includeDescendants = false } = 
   return members;
 }
 
+/**
+ * Processes started in one Wine folder. Wine's helpers leave the room's process
+ * group and outlive both the game and wineserver, so a group stop misses them.
+ */
+export function winePrefixMembers(prefix) {
+  const members = [];
+  if (!prefix || !path.isAbsolute(prefix)) return members;
+  let names = [];
+  try { names = fs.readdirSync("/proc"); } catch { /* non-Linux test environment */ }
+  for (const name of names) {
+    if (!/^\d+$/.test(name) || Number(name) === process.pid) continue;
+    const identity = processIdentity(Number(name));
+    if (!identity) continue;
+    try {
+      // Only this user's processes are readable. Rentals run as other users.
+      if (fs.readFileSync(`/proc/${name}/environ`, "utf8").split("\0").includes("WINEPREFIX=" + prefix)) {
+        members.push({ pid: Number(name), identity });
+      }
+    } catch { /* process exited, or another user's */ }
+  }
+  return members;
+}
+
+export function endProcesses(members) {
+  for (const { pid, identity } of members) {
+    if (!isSameProcess(pid, identity)) continue;
+    try { process.kill(pid, "SIGKILL"); } catch { /* already dead */ }
+  }
+}
+
 export function rehydrateManagedRoom(saved) {
   return {
     ...saved, processIdentity: saved.identity, partyId: null, child: null,

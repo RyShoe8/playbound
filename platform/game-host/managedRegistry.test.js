@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import os from "node:os";
 import path from "node:path";
-import { createManagedConsoleInput, consoleIdentity, writeManagedConsole, createManagedRegistry, createManagedJobs, isSameProcess, processIdentity, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
+import { createManagedConsoleInput, consoleIdentity, writeManagedConsole, createManagedRegistry, createManagedJobs, isSameProcess, processIdentity, winePrefixMembers, endProcesses, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
 
 test("stop and failure evidence survives restart without saving room credentials", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "playbound-jobs-"));
@@ -96,4 +96,18 @@ test("reattached Minecraft consoles only write to the original process and pipe"
   const reply = once(child.stdout, "data");
   assert.equal(writeManagedConsole(room, "list\n"), true);
   assert.equal((await reply)[0].toString(), "list\n");
+});
+
+test("helpers that left the process group end with their own Wine folder only", { skip: process.platform !== "linux" }, async () => {
+  const start = (prefix) => spawn("sleep", ["30"], { detached: true, stdio: "ignore", env: { ...process.env, WINEPREFIX: prefix } });
+  const mine = start("/rooms/one/wine"), other = start("/rooms/one/wine2");
+  try {
+    await Promise.all([once(mine, "spawn"), once(other, "spawn")]);
+    const found = winePrefixMembers("/rooms/one/wine");
+    assert.deepEqual(found.map((member) => member.pid), [mine.pid]);
+    assert.deepEqual(winePrefixMembers(null), []);
+    endProcesses([{ pid: other.pid, identity: "reused" }, ...found]);
+    assert.equal((await once(mine, "exit"))[1], "SIGKILL");
+    assert.ok(isSameProcess(other.pid, processIdentity(other.pid)));
+  } finally { mine.kill("SIGKILL"); other.kill("SIGKILL"); }
 });

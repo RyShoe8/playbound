@@ -32,6 +32,8 @@ export function withFirestormParties(rental, { root, home, maps, cap, bootstrap 
     prepareSpawn: async (port, ctx) => {
       if (isParty(ctx)) fs.mkdirSync(folder(port), { recursive: true, mode: 0o700 });
     },
+    // Must match WINEPREFIX in tools/customer-firestorm.py.
+    winePrefix: (port, ctx) => isParty(ctx) ? path.join(folder(port), "home/wine") : null,
     cwd: (port, ctx) => isParty(ctx) ? folder(port) : rental.cwd(port, ctx),
     args: (port, ctx) => isParty(ctx)
       ? ["-I", bootstrap, engine, path.join(folder(port), "runtime"), String(port), JSON.stringify(firestormPartyConfig(ctx, maps, cap))]

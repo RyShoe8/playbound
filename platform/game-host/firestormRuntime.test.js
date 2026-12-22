@@ -22,6 +22,8 @@ test("Firestorm party rooms use the shared files and one private folder per port
   assert.equal(recipe.resolveBinary(recipe.binaries, { ...party, customerOwned: true, identityProfile: "firestorm-unix-v1" }), engine);
   await recipe.prepareSpawn(28523, party);
   assert.equal(fs.statSync(recipe.cwd(28523, party)).mode & 0o777, 0o700);
+  assert.equal(recipe.winePrefix(28523, party), path.join(recipe.cwd(28523, party), "home/wine"));
+  assert.equal(recipe.winePrefix(28523, { ...party, customerOwned: true }), null);
   const args = recipe.args(28523, party);
   assert.deepEqual(args.slice(0, 2), ["-I", bootstrap]);
   assert.equal(args[4], "28523");

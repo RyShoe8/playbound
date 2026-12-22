@@ -52,7 +52,7 @@ import { createStartCoordinator } from "./startLock.js";
 import { httpsGetStream } from "./downloadStream.js";
 import { createS3ArchiveJobs } from "./s3ArchiveJobs.js";
 import { resolveModdbPackage } from "./moddbResolve.js";
-import { createManagedConsoleInput, hasManagedConsole, consoleIdentity, writeManagedConsole, createManagedRegistry, createManagedJobs, createPartyRegistry, isSameProcess, processIdentity, processGroupMembers, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
+import { createManagedConsoleInput, hasManagedConsole, consoleIdentity, writeManagedConsole, createManagedRegistry, createManagedJobs, createPartyRegistry, isSameProcess, processIdentity, processGroupMembers, winePrefixMembers, endProcesses, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
 import { processMetrics } from "./processMetrics.js";
 import { createPortReservations, isLinuxPortBound, startupReadyTimeout } from "./portReadiness.js";
 import { queryRoomOccupancy } from "./playerQueries.js";
@@ -770,6 +770,8 @@ function stopRoom(room) {
   const unixIdentity = Boolean(room.identityProfile);
   if (unixIdentity) room.stopPromise = stopIdentityRuntime({ ...room, pid });
   const shutdownRecipe = recipes[room.gameSlug];
+  // Listed before the port is released, so a new room there keeps its own helpers.
+  const wineMembers = unixIdentity ? [] : winePrefixMembers(room.winePrefix);
   let graceful = Boolean(room.child?.stdin?.writable && shutdownRecipe?.shutdownCommand);
   let shutdownWaitMs = 0;
   // A recovered room has no ChildProcess handle. Never signal a reused PID.
@@ -808,6 +810,8 @@ function stopRoom(room) {
       }
     }, shutdownWaitMs).unref();
   }
+  // The game may already have exited, but its Wine helpers have not.
+  if (wineMembers.length) setTimeout(() => endProcesses(wineMembers), shutdownWaitMs).unref();
   if (room.gameSlug === "star-wars-jedi-knight-ii") recipes[room.gameSlug]?.cleanup(room.port,room.cwd);
   portReservations.release(room.gameSlug, room.port);
   roomNetwork.close(room);
@@ -1265,6 +1269,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       consoleIdentity: inputIdentity,
       child,
       cwd,
+      winePrefix: isolated ? null : recipe.winePrefix?.(port, ctx) || spawnEnv.WINEPREFIX || null,
       createdAt: Date.now(),
       lastActivityAt: Date.now(),
       // When the current process started, which is what the restart decision
@@ -1352,6 +1357,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
           `[${gameSlug}:${port}] restarting (${room.restarts}/${MAX_RESTARTS}) â€” ${decision.reason}`
         );
         try {
+          endProcesses(winePrefixMembers(room.winePrefix));
           const next = spawnGame();
           room.child = next;
           room.pid = next.pid || null;
