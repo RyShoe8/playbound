@@ -15,7 +15,7 @@ const has = (g: ReturnType<typeof game>, editions: ReturnType<typeof edition>[] 
 describe("dedicatedServerSlugs", () => {
   it("lists every game PlayBound can host, not just ones with a public master", () => {
     // These recipes belong to an edition of another catalog game.
-    const editionOnly = new Set(["re-volt-rvgl", "rimworld-together", "open-fortress", "battlefield-1943-reborn", "quake-ii-original"]);
+    const editionOnly = new Set(["re-volt-rvgl", "deus-ex-goty-edition", "rimworld-together", "open-fortress", "battlefield-1943-reborn", "quake-ii-original"]);
     const slugs = [...Object.keys(HOSTABLE_GAMES), ...Object.keys(DEDICATED_ONLY_GAMES)]
       .filter((s) => !HOSTABLE_SLUG_ALIASES[s] && !editionOnly.has(s) && !isNonDedicatedCatalogGame(s) && !s.startsWith("minecraft"));
     const found = dedicatedServerSlugs(slugs.map((s) => game(s)), [], []);
@@ -44,6 +44,7 @@ describe("dedicatedServerSlugs", () => {
     expect(has(game("quake-ii-enhanced"), [edition("quake-ii-enhanced", "original")])).toBe(true);
     expect(has(game("quake-ii-enhanced"), [edition("quake-ii-enhanced", "original", { visibility: "hidden" })])).toBe(false);
     expect(has(game("rollercoaster-tycoon"), [edition("rollercoaster-tycoon", "openrct2")])).toBe(true);
+    expect(has(game("deus-ex-goty-edition"), [edition("deus-ex-goty-edition", "hx-coop")])).toBe(true);
   });
 
   it("leaves out official-service games despite their tag", () => {
