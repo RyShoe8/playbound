@@ -119,6 +119,11 @@ test("every catalog configuration uses only its game ports in the offline Orbit 
   for (const [slug, game] of Object.entries(games)) {
     const port = game.port + (game.rooms ?? 10) - 1;
     const update = { op: "cloudAccess", id, port, enabled: true, guests };
+    if (game.access?.length === 0) {
+      // Players reach these through Steam, so no port opens.
+      await assert.rejects(dispatch(update), /Select a game port/, slug);
+      continue;
+    }
     installed = [];
     await assert.rejects(dispatch(update), /unavailable/, slug);
     installed = [slug];

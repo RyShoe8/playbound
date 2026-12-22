@@ -88,6 +88,16 @@ const guides: Record<keyof typeof hostGames, string> = {
     "The first start downloads about 14 GB from Steam. Pick a map, then connect by address from the game console. Up to 16 players can join. Changing maps restarts the server.",
   "counter-strike-source":
     "The first start downloads the server from Steam. Pick a map, then connect by address from the game console. Up to 16 players can join. Changing maps restarts the server.",
+  "counter-strike-2":
+    "Needs a free Steam game server token. My Servers shows where to get it, step by step. The first start downloads more than 70 GB from Steam. Pick a map, then connect by address from the game console. Up to 16 players can join. Changing maps restarts the server. Needs 4 GB of memory.",
+  unturned:
+    "Needs a free Steam game server token. My Servers shows where to get it, step by step. The first start downloads the server from Steam. Pick a map, then join by address and port. Up to 16 players can join. Each map keeps its own world.",
+  "dont-starve-together":
+    "Needs a free Klei server token. My Servers shows where to get it, step by step. The first start downloads the server from Steam and creates a world. Look for the server’s name under Browse Games. Up to 8 players can join.",
+  "unfortunate-spacemen":
+    "Needs a free Steam game server token. My Servers shows where to get it, step by step. The first start downloads the server from Steam. Look for the server’s name in the server list. Up to 16 players can join. Needs 4 GB of memory.",
+  "aneurism-iv":
+    "Needs a free Steam game server token and your Steam ID. My Servers shows where to get it, step by step. The first start downloads the server from Steam. Friends find it by name in the server list, so you don’t open any ports. It can’t run at the same time as Team Fortress 2 on one machine. Needs 8 GB of memory.",
   "core-keeper":
     "The first start downloads the server from Steam and creates a world. Choose Join Game Via IP, then enter the address, port and the password shown in My Servers. Up to 8 players can join. Needs 4 GB of memory.",
   necesse:

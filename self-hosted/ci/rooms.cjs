@@ -14,7 +14,8 @@ const games = {
 function profiles(system) {
   if (!["win32", "linux"].includes(system)) throw Error("Unknown host system");
   return Object.entries(games)
-    .filter(([, spec]) => system === "linux" ? !spec.managed || spec.ubuntuBundle : spec.windows)
+    // A hosted runner has no owner to supply a game's server key.
+    .filter(([, spec]) => system === "linux" ? (!spec.managed || spec.ubuntuBundle) && !spec.steam?.key : spec.windows)
     .map(([game, spec]) => ({
       ...spec, game, system, maps: system==="win32" ? spec.windowsMaps ?? spec.maps : spec.maps, lobby: system==="win32" && spec.managed ? false : spec.lobby,
       // Local Windows Forge reserves the tenth OpenArena port.

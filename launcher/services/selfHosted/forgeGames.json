@@ -135,20 +135,6 @@
     "min": 2,
     "max": 16
   },
-  "counter-strike-2": {
-    "title": "Counter-Strike 2",
-    "recipe": "counter-strike-2",
-    "access": [
-      "udp"
-    ],
-    "port": 27030,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
   "freedoom:zandronum": {
     "title": "Freedoom · Zandronum",
     "recipe": "freedoom",
@@ -246,18 +232,6 @@
     "mode": "Private dedicated server",
     "managed": true
   },
-  "aneurism-iv": {
-    "title": "ANEURISM IV",
-    "recipe": "aneurism-iv",
-    "access": [],
-    "port": 27700,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
   "battlefield-1942-anthology": {
     "title": "Battlefield 1942",
     "recipe": "battlefield-1942-anthology",
@@ -294,26 +268,6 @@
     "max": 16,
     "ownerSource": "ges"
   },
-  "unturned": {
-    "title": "Unturned",
-    "recipe": "unturned",
-    "access": [
-      "udp",
-      "udp+1",
-      "udp+2"
-    ],
-    "port": 27075,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "U3DS",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
   "vintage-story": {
     "title": "Vintage Story",
     "recipe": "vintage-story",
@@ -334,27 +288,6 @@
     "ownerSource": "vintage",
     "both": true
   },
-  "dont-starve-together": {
-    "title": "Don’t Starve Together",
-    "recipe": "dont-starve-together",
-    "access": [
-      "udp",
-      "udp+1",
-      "udp+2"
-    ],
-    "port": 11020,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPort": 10999,
-    "windowsPrepared": true,
-    "ownerFolder": "Don't Starve Together Dedicated Server",
-    "max": 6,
-    "ownerSource": "steam-lan"
-  },
   "trackmania": {
     "title": "Trackmania",
     "recipe": "trackmania",
@@ -374,24 +307,6 @@
     "max": 16,
     "ownerSource": "trackmania",
     "both": true
-  },
-  "unfortunate-spacemen": {
-    "title": "Unfortunate Spacemen",
-    "recipe": "unfortunate-spacemen",
-    "access": [
-      "udp+1"
-    ],
-    "port": 28490,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Unfortunate Spacemen Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
   },
   "unreal-tournament": {
     "title": "Unreal Tournament",

@@ -18,7 +18,7 @@ it("keeps exact editions and does not transfer Arena startup evidence to machine
     mapped:false, arena:"Check mapping", recipe:"battlefield-1943-reborn", ubuntu:"Owner files", windows:"Owner files",
   });
   expect(rows.some(r=>r.key==="battlefield-1943:base")).toBe(false);
-  expect(rows.find(r=>r.key==="aneurism-iv:base")?.ubuntu).toBe("No public port");
+  expect(rows.find(r=>r.key==="aneurism-iv:base")?.ubuntu).toBe("Installer");
   for(const slug of ["flightgear","battle-for-wesnoth","hedgewars","bzflag","0ad","xonotic","terraria"]){
     expect(rows.find(r=>r.key===slug+":base")).toMatchObject({
       windows:"Installer", tests:["untested","untested","untested"],

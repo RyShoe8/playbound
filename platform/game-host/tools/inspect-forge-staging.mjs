@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { recipes } from "../recipes.js";
 import { privateSourceBinary } from "../customerIsolation.js";
 import { forgeGames, roomPlan } from "../forgeControl.js";
-import { INSTALLATION_TARGETS, installationKey, verifyInstallation, verifySteamFiles } from "../installationTargets.js";
+import { INSTALLATION_TARGETS, installationKey, verifyInstallation } from "../installationTargets.js";
 import { REVIEWED_JAVA } from "../reviewedJavaUpdates.js";
 import { verifyEtlegacyInstallation } from "../etlegacyUpdates.js";
 import { verifyOpenMohaaInstallation } from "../openmohaaUpdates.js";
@@ -65,34 +65,10 @@ function skipLibraries(command) {
   return "";
 }
 
-export const forgeTargets = {...INSTALLATION_TARGETS};
-for (const {recipe, depot} of Object.values(forgeGames)) {
-  if (!depot) continue;
-  if (Object.hasOwn(forgeTargets, recipe)) throw Error("Duplicate download target " + recipe);
-  const native = depot.platform === "linux";
-  forgeTargets[recipe] = {appId:depot.appId, platform:depot.platform,
-    binaries:native ? [depot.engine] : [], files:native ? [] : [depot.engine]};
-}
-
-export function steamBuild(folder, key) {
-  const target = forgeTargets[key];
-  if (!fs.lstatSync(folder).isDirectory()) throw Error("Invalid package directory");
-  const metadata = path.join(folder, "steamapps");
-  if (!fs.lstatSync(metadata).isDirectory()) throw Error("Invalid metadata directory");
-  const manifest = fs.lstatSync(path.join(metadata, "appmanifest_" + target.appId + ".acf"));
-  if (!manifest.isFile() || manifest.size > 1048576) throw Error("Invalid manifest");
-  const {buildId, branch} = verifySteamFiles(folder,target);
-  if (!/^[1-9][0-9]{0,19}$/.test(buildId) || (branch && branch !== "public")) throw Error("Unexpected branch");
-  for (const name of [...target.binaries, ...(target.files ?? [])]) {
-    if (!fs.statSync(path.join(folder,name)).size) throw Error("Empty required file");
-  }
-  return buildId;
-}
-
 export function inspectOptional(root, id) {
   const slug = forgeGames[id].recipe;
   const key = installationKey(slug) ?? slug;
-  const target = forgeTargets[key];
+  const target = INSTALLATION_TARGETS[key];
   const paths = target ? [] : engines(id);
   if (!target && !paths.length) throw Error("No staging paths for " + id);
   const required = forgeGames[id].requiredFiles ?? [];
@@ -105,9 +81,7 @@ export function inspectOptional(root, id) {
       try { regular(folder, name); }
       catch { return { ...result, status: "Missing or invalid game data: " + name }; }
     }
-    if (target?.appId) {
-      result.status = "Files checked for build " + steamBuild(folder, key);
-    } else switch (target?.strategy) {
+    switch (target?.strategy) {
       case undefined:
         result.status = engineStatus(folder, paths);
         if (required.length) result.status = "Engine and required files present: " + result.status.split(": ")[1];

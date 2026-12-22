@@ -8,7 +8,7 @@ import { ETLEGACY_RELEASES } from "../etlegacyUpdates.js";
 import { REVIEWED_JAVA } from "../reviewedJavaUpdates.js";
 import { downloadAsset } from "../githubReleaseAssets.js";
 import { pathToFileURL, fileURLToPath } from "node:url";
-import { inspectOptional, forgeTargets } from "./inspect-forge-staging.mjs";
+import { inspectOptional } from "./inspect-forge-staging.mjs";
 import { forgeGames, roomPlan } from "../forgeControl.js";
 import { privateSourceBinary } from "../customerIsolation.js";
 import { customerResourceLimits } from "../customerResourceLimits.js";
@@ -17,7 +17,6 @@ import { REVIEWED_COMPONENTS } from "../reviewedComponentUpdates.js";
 import { PAIRED_RUNTIMES, verifyPairedInstallation, recordPairedVerification } from "../pairedRuntimeUpdates.js";
 import { recordOpenFortressVerification } from "../openFortressUpdates.js";
 import { ownerInstall, ownerSource, importOwnerGame } from "./forge-owner-games.mjs";
-import { depots, stage } from "./stage-forge-steam.mjs";
 
 const extras = {
   "wolfenstein-enemy-territory": [
@@ -52,7 +51,6 @@ export function requirements(id) {
     } : null,
     companions: (extras[id] ?? []).map(([name])=>name+".assets"),
     ownerFolders: ownerFolders[inspectOptional(null,id).directory] ?? [],
-    app: depots.get(id)?.app ?? null,
     isolated: Boolean(plan.identityProfile),
     privateEngine: pinned ?? null,
     limits: plan.identityProfile ? customerResourceLimits(plan.gameSlug) : null,
@@ -167,14 +165,14 @@ export async function stagePublisher(root,id,request=fetch,{input=null,offline=f
   fs.renameSync(folder,path.join(root,key));
 }
 
-function copyPackage(source, dest, desktop = false) {
+function copyPackage(source, dest, strict = false) {
   fs.cpSync(source, dest, {
     recursive:true, force:false, errorOnExist:true, verbatimSymlinks:true,
     mode:fs.constants.COPYFILE_FICLONE,
     filter(file) {
       const info=fs.lstatSync(file);
       if (info.isSymbolicLink()) {
-        if (desktop) throw Error("Unexpected desktop link");
+        if (strict) throw Error("Unexpected link");
         // Some packages include local launch aliases. Absolute or escaping
         // links would still depend on the source after the copy.
         const link=fs.readlinkSync(file);
@@ -190,7 +188,7 @@ function copyPackage(source, dest, desktop = false) {
 }
 
 // Local files always win, including incomplete directories and broken
-// symlinks. A bad local copy must never silently trigger a depot download.
+// symlinks. A bad local copy must never silently trigger a download.
 export function sources(source,ids) {
   const input=fs.realpathSync(source);
   if(!fs.statSync(input).isDirectory())throw Error("Supply a staging directory.");
@@ -198,49 +196,38 @@ export function sources(source,ids) {
     const row=requirements(id);
     const local=fs.lstatSync(path.join(input,row.directory),{throwIfNoEntry:false});
     const archive=row.archive && fs.lstatSync(path.join(input,row.archive.name),{throwIfNoEntry:false});
-    const method=local?"copy":ownerSource(input,row.directory)?"owner":archive?"archive":row.app?"steam":row.publisherBuild?"publisher":"missing";
+    const method=local?"copy":ownerSource(input,row.directory)?"owner":archive?"archive":row.publisherBuild?"publisher":"missing";
     return {...row,method};
   });
 }
 
 // Each operation requires a new directory. Only publish the checked batch.
-export async function prepare(source, destination, ids, download=stage, {includePublisher=false, desktop=false, offline=false}={}) {
+export async function prepare(source, destination, ids, {includePublisher=false, offline=false}={}) {
   const keys=selected(ids);
   if (offline) includePublisher=true;
-  if (desktop && (!source || includePublisher || keys.some(id=>!depots.has(id))))
-    throw Error("Desktop import requires a local source and reviewed Steam IDs.");
   const input=source===null?null:fs.realpathSync(source);
   const plan=input && includePublisher ? sources(input,keys) : keys.map(id=>{
     const row=requirements(id);
     if(input)return {...row,method:"copy"};
     if(includePublisher && row.publisherBuild)return {...row,method:"publisher"};
-    if(!row.app)throw Error("No reviewed Steam download for this selection.");
-    return {...row,method:"steam"};
+    throw Error("No reviewed download for this selection.");
   });
   if (offline) {
     for (const row of plan) {
-      if (row.method==="publisher" || row.method==="steam") row.method="missing";
+      if (row.method==="publisher") row.method="missing";
     }
   }
-  const steamKeys=plan.filter(r=>r.method==="steam").map(r=>r.id);
   const parent=fs.realpathSync(path.dirname(path.resolve(destination)));
   const output=path.join(parent,path.basename(path.resolve(destination)));
   if (input && keys.some(id=>output.startsWith(path.join(input,requirements(id).directory)+path.sep)))
     throw Error("Choose a destination outside the source games.");
   fs.mkdirSync(output,{mode:0o700});
   const work=path.join(output,"pending");
-  let transferred=[];
-  const noSteam=steamKeys.length && download===stage && !fs.existsSync("/usr/games/steamcmd");
-  if (steamKeys.length && !noSteam) transferred=await download(work,steamKeys);
-  else fs.mkdirSync(work,{mode:0o700});
+  fs.mkdirSync(work,{mode:0o700});
   const rows=[];
   for (const row of plan) {
     const {id,method}=row;
     try {
-      if(method==="steam" && noSteam){
-        rows.push({...row,checked:false,status:"SteamCMD is missing at /usr/games/steamcmd"});
-        continue;
-      }
       if(method==="missing"){
         rows.push({...row,checked:false,status:row.ownerInstall?"Supply the original GOG folder "+row.ownerInstall.folder:"Supply the server package in "+row.directory+(row.archive?" or provide "+row.archive.name:"")});
         continue;
@@ -252,29 +239,17 @@ export async function prepare(source, destination, ids, download=stage, {include
         await stagePublisher(work,id,localFile(file,row.archive.bytes),{input,offline:true});
       } else if (method==="publisher") {
         await stagePublisher(work,id,fetch,{input,offline});
-      } else if (method==="steam") {
-        const result=transferred.find(r=>r.game===id);
-        if (!result?.buildId) throw Error("Steam download failed");
       } else {
         const strategy=INSTALLATION_TARGETS[row.directory]?.strategy;
         const paired=["paired-runtime","coordinated-open-fortress"].includes(strategy);
-        const initial=paired || desktop ? {checked:true} : inspectOptional(input,id);
+        const initial=paired ? {checked:true} : inspectOptional(input,id);
         if (!initial.checked) {
           rows.push({...row,checked:false,status:initial.status});
           continue;
         }
         const from=path.join(input,row.directory), to=path.join(work,row.directory);
         if (!fs.lstatSync(from).isDirectory()) throw Error("Invalid source");
-        copyPackage(from,to,desktop);
-        // Windows transfers lose POSIX modes. Only touch the private copy,
-        // then run the same manifest and file checks as native downloads.
-        if (desktop) {
-          for (const name of forgeTargets[row.directory].binaries) {
-            const file=path.join(to,name);
-            if (!fs.lstatSync(file).isFile()) throw Error("Missing binary");
-            fs.chmodSync(file,0o700);
-          }
-        }
+        copyPackage(from,to);
         // The file identities in an old record cannot survive copying.
         // Verify the complete destination tree before writing a new record.
         if (paired) {
@@ -286,7 +261,7 @@ export async function prepare(source, destination, ids, download=stage, {include
       const {checked,status}=inspectOptional(work,id);
       rows.push({...row,checked,status});
     } catch {
-      const status={owner:"Check original GOG files and server prerequisites",steam:"Steam staging failed",archive:"Local archive failed verification or extraction",publisher:"Publisher package failed",copy:"Package copy failed"}[method];
+      const status={owner:"Check original GOG files and server prerequisites",archive:"Local archive failed verification or extraction",publisher:"Publisher package failed",copy:"Package copy failed"}[method];
       rows.push({...row,checked:false,status});
     }
   }
@@ -309,8 +284,8 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
       console.log(JSON.stringify((args.length?selected(args):Object.keys(forgeGames)).map(requirements),null,2));
     } else {
       const batch=mode==="--without-steam" || mode==="--offline";
-      const local=batch || ["--desktop","--copy","--assemble"].includes(mode);
-      if (process.getuid?.()===0 || (!local && !["--steam","--download"].includes(mode)))
+      const local=batch || ["--copy","--assemble"].includes(mode);
+      if (process.getuid?.()===0 || (!local && mode!=="--download"))
         throw Error("Use an unprivileged staging account. See --list for available packages.");
       const source=local?args.shift():null;
       const destination=args.shift();
@@ -318,10 +293,10 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
         throw Error("Supply a staging source for local modes, a new destination and the selected keys.");
       if (mode==="--download" && !selected(args).every(id=>publisher(id)))
         throw Error("Select only reviewed publisher releases for --download.");
-      const keys=batch && !args.length ? Object.keys(forgeGames).filter(id=>!depots.has(id)) : args;
-      const rows=await prepare(source,destination,keys,stage,{
+      const keys=batch && !args.length ? Object.keys(forgeGames) : args;
+      const rows=await prepare(source,destination,keys,{
         includePublisher:batch || mode==="--download" || mode==="--assemble",
-        desktop:mode==="--desktop", offline:mode==="--offline",
+        offline:mode==="--offline",
       });
       for (const row of rows) console.log(row.id,row.checked?"checked":"blocked",row.status);
       if (rows.some(r=>!r.checked)) process.exitCode=1;

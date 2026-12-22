@@ -1,4 +1,5 @@
 """Steam rooms with a stand-in SteamCMD and stand-in engines. Nothing is downloaded."""
+import base64
 import functools
 import hashlib
 import http.server
@@ -22,7 +23,12 @@ import connector
 GAMES = [game for game, spec in agent.GAMES.items() if 'steam' in spec]
 # What the stand-in engines report. The others have no player query.
 PLAYERS = {'palworld': 1, 'satisfactory': 2, 'team-fortress-2': 1, 'counter-strike-source': 1, 'core-keeper': 1,
-           'ark-survival-evolved': 1, 'enshrouded': 1, 'alien-swarm:alien-swarm-reactive-drop': 1, 'team-fortress-2:tf2-classified': 1, 'fistful-of-frags': 1, 'no-more-room-in-hell': 1}
+           'ark-survival-evolved': 1, 'enshrouded': 1, 'alien-swarm:alien-swarm-reactive-drop': 1, 'team-fortress-2:tf2-classified': 1, 'fistful-of-frags': 1, 'no-more-room-in-hell': 1,
+           'counter-strike-2': 1, 'unfortunate-spacemen': 1}
+# Keys in the form that each publisher issues. None of them is real.
+OWNER, TOKEN = '76561190000000001', '0123456789ABCDEF' * 2
+KEYS = {'counter-strike-2': TOKEN, 'unturned': TOKEN, 'unfortunate-spacemen': TOKEN, 'aneurism-iv': OWNER + ':' + TOKEN,
+        'dont-starve-together': 'pds-g^KU_example1^' + 'k' * 43 + '='}
 
 # Stand-in for /usr/games/steamcmd. PB_STEAM picks the outcome of a run.
 STEAMCMD = r'''#!/usr/bin/python3 -I
@@ -31,7 +37,7 @@ at = sys.argv.index('+login')
 assert sys.argv[1] == '+force_install_dir' and sys.argv[at:at + 2] == ['+login', 'anonymous'] and sys.argv[-1] == '+quit', sys.argv
 assert not any(k.startswith('XDG_') for k in os.environ)
 install, app = pathlib.Path(sys.argv[2]), sys.argv[at + 3]
-assert (sys.argv[3:at] == ['+@sSteamCmdForcePlatformType', 'windows']) == (app in ('2278520', '2430930', '582400')), sys.argv
+assert (sys.argv[3:at] == ['+@sSteamCmdForcePlatformType', 'windows']) == (app in ('2278520', '2430930', '582400', '824240')), sys.argv
 mode = pathlib.Path(__file__).with_name('mode').read_text()
 if mode == 'slow':
     print('downloading, progress: 12.00', flush=True)
@@ -48,6 +54,7 @@ for name in ('linux64/steamclient.so', 'steamclient.so', 'bin/steamclient.so'):
     (install / name).write_text('client')
 (install / 'serverconfig.xml').write_text('<ServerSettings><property name="ServerPort" value="1"/><property name="BloodMoonFrequency" value="7"/></ServerSettings>')
 (install / 'ProjectZomboid64.json').write_text('{"mainClass":"zombie/network/GameServer","classpath":["java/."],"vmArgs":["-Xmx8g","-Dzomboid.steam=1"]}')
+if app == '824240': (exe.parent / 'steam_appid.txt').write_text(app)
 (install / 'steamapps').mkdir(exist_ok=True)
 (install / f'steamapps/appmanifest_{app}.acf').write_text('"StateFlags"\t\t"4"')
 '''
@@ -79,9 +86,11 @@ saves = {'valheim': 'worlds_local/Dedicated.db', 'palworld': 'SaveGames/0/ABC/Le
          '7-days-to-die': 'Saves/Navezgane/PlayBound/main.ttw', 'core-keeper': 'worlds/0.world.gzip',
          'ark-survival-evolved': 'SavedArks/TheIsland.ark', 'enshrouded': 'savegame/3ad85aea',
          'ark-survival-ascended': 'SavedArks/TheIsland_WP/TheIsland_WP.ark', 'barotrauma': 'saves/crew.save',
-         'necesse': 'saves/PlayBound.zip', 'satisfactory': 'FactoryGame/Saved/SaveGames/server/PlayBound.sav'}
+         'necesse': 'saves/PlayBound.zip', 'satisfactory': 'FactoryGame/Saved/SaveGames/server/PlayBound.sav',
+         'unturned': 'Level/PEI/Structures.dat', 'dont-starve-together': 'PlayBound/Cluster_1/Master/save/session/ABC/0000000002',
+         'aneurism-iv': 'worlds/state.json'}
 SOURCE = ('team-fortress-2', 'counter-strike-source', 'team-fortress-2-tf2-classified', 'fistful-of-frags', 'no-more-room-in-hell',
-          'alien-swarm-alien-swarm-reactive-drop')
+          'alien-swarm-alien-swarm-reactive-drop', 'counter-strike-2', 'unfortunate-spacemen')
 base = {'enshrouded': pathlib.Path('.'), 'ark-survival-ascended': pathlib.Path('../../Saved'), 'ark-survival-evolved': pathlib.Path('../../Saved'), 'palworld': pathlib.Path('Pal/Saved'), 'rust': pathlib.Path('server'), 'satisfactory': room / '.config/Epic'}.get(game, world)
 def save():
     target = base / saves[game]
@@ -94,11 +103,29 @@ def quit(*_):
     os._exit(0)
 wrong = lambda *_: os._exit(9)
 signal.signal(signal.SIGINT, quit if game in ('valheim', 'palworld', 'rust', 'satisfactory', 'ark-survival-evolved',
-                                          'ark-survival-ascended', 'enshrouded') else wrong)
+                                          'ark-survival-ascended', 'enshrouded', 'aneurism-iv') else wrong)
 signal.signal(signal.SIGTERM, quit if game in ('7-days-to-die', 'core-keeper', 'barotrauma', 'renegade-x', 'firestorm', *SOURCE) else wrong)
 if (room / 'crash').exists():
     sys.exit(3)
 time.sleep(.5)
+if game == 'unturned':
+    assert pathlib.Path('Servers/PlayBound').resolve() == world.resolve()
+    pathlib.Path(value('-logfile')).write_text('Loading level: 100%\n')
+    for line in sys.stdin:
+        if line == 'Shutdown\n': quit()
+if game == 'dont-starve-together':
+    if (room / 'refuse').exists():
+        # A refused server keeps running without a world.
+        print('[00:00:09]: [200] Account Failed (6): "E_INVALID_TOKEN"\n[00:00:09]: !!!! Your Server Will Not Start !!!!', flush=True)
+        time.sleep(60)
+    print('[00:00:20]: Sim paused', flush=True)
+    for line in sys.stdin:
+        if line == 'c_shutdown(true)\n': quit()
+if game == 'aneurism-iv':
+    print('Launched with', *args, '\nSteam GameServer authenticated. Steam ID: 90000000000000000\nMap aneurismiv has been loaded successfully.\nServer started.', flush=True)
+    assert os.environ['ANIV_DATA_ROOT'] == str(world)
+    (room / 'aniv.json').write_text(json.dumps({k: v for k, v in os.environ.items() if k.startswith('ANIV_')}))
+    while True: time.sleep(1)
 if game == 'palworld':
     class Api(http.server.BaseHTTPRequestHandler):
         def reply(self):
@@ -131,9 +158,9 @@ if game == 'ark-survival-ascended':
             client.sendall(struct.pack('<iii', 10, number if known else -1, 2 if kind == 3 else 0) + b'\0\0')
 if game in (*SOURCE, 'core-keeper', 'ark-survival-evolved', 'enshrouded'):
     query = udp
-    if game in ('core-keeper', 'ark-survival-evolved'):
+    if game in ('core-keeper', 'ark-survival-evolved', 'unfortunate-spacemen'):
         query = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        query.bind(('0.0.0.0', port + (1 if game == 'core-keeper' else 2)))
+        query.bind(('0.0.0.0', port + (2 if game == 'ark-survival-evolved' else 1)))
     level = value('+map') if '+map' in args else 'world'
     while True:
         data, sender = query.recvfrom(100)
@@ -233,7 +260,8 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
         copy = self.tools / 'agent.py'
         source = Path(agent.__file__).read_text()
         for old, new in (("'/var/lib/playbound'", repr(str(self.root / 'rooms'))), ('/usr/games/steamcmd', str(self.tools / 'steamcmd')),
-                         ('/usr/bin/Xvfb\', \'-displayfd', str(self.tools / 'Xvfb') + "', '-displayfd"), ('attempt * 5', '0'), ("'/usr/bin/wine", "'" + str(self.tools / 'wine')),
+                         ('/usr/bin/Xvfb\', \'-displayfd', str(self.tools / 'Xvfb') + "', '-displayfd"), ('attempt * 5', '0'), ("spec['diskGB'] * 1024", "min(30, spec['diskGB']) * 1024"),
+                         ("'/usr/bin/wine", "'" + str(self.tools / 'wine')),
                          ('/usr/lib/wine/wine64', str(self.tools / 'wine64')), ('/usr/bin/xdelta3', str(self.tools / 'xdelta3')),
                          (agent.TOTEM_VERSIONS, self.site), (agent.TOTEM_FILES, self.site), (agent.MONO_URL.removesuffix(agent.MONO), self.site + '/'),
                          (agent.MONO_SHA256, self.digest(b'mono')), (agent.DIRECTX_URL.removesuffix(agent.DIRECTX), self.site + '/'),
@@ -301,7 +329,18 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
 
     def port(self, game):
         (self.tools / 'exe').write_text(agent.GAMES[game]['steam']['exe'])
-        return agent.GAMES[game]['port']
+        port = agent.GAMES[game]['port']
+        if game in KEYS and not agent.saved_key(port):
+            self.assertEqual(self.call(port, 'status')[0]['key'], 'missing')
+            self.assertEqual(self.call(port, 'key', secret=self.lock(KEYS[game]))[0]['key'], 'saved')
+        return port
+
+    def lock(self, value):
+        """What an owner's browser does with a key."""
+        (self.root / 'public.der').write_bytes(base64.b64decode(agent.public_key()))
+        return base64.b64encode(subprocess.run(
+            ['openssl', 'pkeyutl', '-encrypt', '-pubin', '-keyform', 'DER', '-inkey', str(self.root / 'public.der'), '-pkeyopt',
+             'rsa_padding_mode:oaep', '-pkeyopt', 'rsa_oaep_md:sha256'], input=value.encode(), stdout=subprocess.PIPE, check=True).stdout).decode()
 
     def call(self, port, action, **extra):
         reply = agent.apply(dict(action=action, port=port, job=str(uuid.uuid4()), **extra))
@@ -321,7 +360,7 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
         return json.loads((agent.ROOT / str(port) / 'launch.json').read_text())
 
     def test_every_game_installs_saves_and_restores(self):
-        self.assertEqual(len(GAMES), 20)
+        self.assertEqual(len(GAMES), 25)
         for game in GAMES:
             with self.subTest(game=game):
                 port = self.port(game)
@@ -332,8 +371,10 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
                 # One process from the download to the last save.
                 self.assertEqual(launch['pid'], agent.ROOMS[port].pid)
                 self.assertTrue(Path(launch['cwd']).is_relative_to(
-                    agent.ROOT / str(port) / 'game' if 'totem' in agent.GAMES[game]['steam'] else agent.steam_folder(game)))
+                    agent.ROOT / str(port) / 'game' if 'totem' in agent.GAMES[game]['steam'] or game == 'unfortunate-spacemen' else agent.steam_folder(game)))
                 self.assertNotIn('password', room['log'])
+                for part in KEYS.get(game, '').split(':') if game in KEYS else []:
+                    self.assertNotIn(part, json.dumps(reply))
                 self.assertEqual(room['players'], PLAYERS.get(game))
                 self.assertEqual('joinPassword' in room, game in (
                     'valheim', 'core-keeper', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded'))
@@ -427,6 +468,24 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
             if game in agent.SOURCE_QUERY and 'maps' in agent.GAMES[game] and agent.GAMES[game]['maps']:
                 self.assertIn('+sv_lan 0', joined)
                 self.assertNotIn('rcon', joined)
+            if game == 'counter-strike-2':
+                self.assertIn(f'+sv_setsteamaccount {TOKEN} +map de_dust2', joined)
+            if game == 'unturned':
+                config = world / 'Server/Commands.dat'
+                config.write_text(config.read_text() + 'Cheats\nport 1\n')
+            if game == 'dont-starve-together':
+                config = world / 'PlayBound/Cluster_1/cluster.ini'
+                self.assertEqual((config.parent / 'cluster_token.txt').read_text(), KEYS[game])
+                self.assertNotIn(KEYS[game], joined)
+                config.write_text(config.read_text().replace('[GAMEPLAY]', '[GAMEPLAY]\ngame_mode=endless'))
+            if game == 'unfortunate-spacemen':
+                room = agent.ROOT / str(port) / 'game/UnfortunateSpacemen'
+                self.assertIn(f'-SetSteamAccount={TOKEN}', args)
+                self.assertFalse((room / 'Binaries/Win64/steam_appid.txt').exists())
+                self.assertIn('TotalPlayers=16', (room / 'Saved/Config/WindowsServer/Game.ini').read_text())
+            if game == 'aneurism-iv':
+                self.assertEqual(args[args.index('-gslt') + 1], TOKEN)
+                self.assertEqual(json.loads((agent.ROOT / str(port) / 'aniv.json').read_text())['ANIV_COMMUNITY_OWNER_STEAM_ID'], OWNER)
             if game == 'satisfactory':
                 self.assertEqual(self.launch(port)['config'], str(agent.ROOT / str(port) / '.config'))
                 self.assertIn(f'-ReliablePort={port + 1}', args)
@@ -438,6 +497,15 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
                 self.assertEqual(text.count('ServerPassword='), 1)
             if game == 'ark-survival-ascended':
                 self.assertIn('XPMultiplier=2', config.read_text())
+            if game == 'unturned':
+                lines = config.read_text().splitlines()
+                self.assertEqual([line for line in lines if line.lower().startswith('port')], [f'Port {port}'])
+                self.assertIn('Cheats', lines)
+                self.assertEqual(lines.count('PvP'), 1)
+            if game == 'dont-starve-together':
+                text = config.read_text()
+                self.assertIn('game_mode=endless', text)
+                self.assertEqual(text.count('max_players=8'), 1)
             if game == 'enshrouded':
                 saved = json.loads(config.read_text())
                 self.assertEqual((saved['queryPort'], saved['gameSettingsPreset'], [g['name'] for g in saved['userGroups']]),
@@ -565,7 +633,7 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
         reply, room = self.until(port, 'failed', 'start')
         self.assertEqual(room['detail'], 'download')
         copy = self.tools / 'agent.py'
-        copy.write_text(copy.read_text().replace('"diskGB":20', '"diskGB":1000000'))
+        copy.write_text(copy.read_text().replace('"diskGB":20', '"diskGB":1000000').replace('min(30, ', '('))
         reply, room = self.until(port, 'failed', 'start')
         self.assertEqual(room['detail'], 'disk')
 
@@ -663,21 +731,66 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
         self.assertEqual(agent.ROOMS, {})
         self.assertTrue(agent.world_file(agent.ROOT / str(port) / 'world').is_file())
 
+    def test_a_key_is_required_checked_and_kept_private(self):
+        port = agent.GAMES['dont-starve-together']['port']
+        with self.assertRaises(ValueError):
+            self.call(port, 'start')
+        for wrong in (self.lock('short'), self.lock('two words ' * 4), 'A' * 342 + '==', 'not base64', None):
+            with self.assertRaises(ValueError):
+                self.call(port, 'key', secret=wrong)
+        self.assertEqual(self.call(port, 'status')[0]['key'], 'missing')
+        self.assertNotIn('key', self.call(agent.GAMES['valheim']['port'], 'status')[0])
+        with self.assertRaises(ValueError):
+            self.call(agent.GAMES['valheim']['port'], 'key', secret=self.lock(KEYS['dont-starve-together']))
+        self.port('dont-starve-together')
+        for path in (agent.ROOT / 'machine-key.pem', agent.ROOT / str(port) / 'game-key'):
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.until(port, 'online', 'start')
+        with self.assertRaises(ValueError):
+            self.call(port, 'key', secret=self.lock(KEYS['dont-starve-together']))
+
+    def test_a_refused_key_stops_the_game_and_can_be_replaced(self):
+        port = self.port('dont-starve-together')
+        (agent.ROOT / str(port) / 'refuse').touch()
+        reply, room = self.until(port, 'failed', 'start')
+        self.assertEqual((room['detail'], reply['key']), ('key', 'saved'))
+        self.assertIsNotNone(agent.ROOMS[port].poll())
+        self.assertEqual(self.call(port, 'status')[1]['detail'], 'key')
+        (agent.ROOT / str(port) / 'refuse').unlink()
+        self.assertEqual(self.call(port, 'key', secret=self.lock(KEYS['dont-starve-together']))[1]['state'], 'stopped')
+        self.until(port, 'online', 'start')
+
+    def test_connector_sends_only_locked_keys(self):
+        port, sent = agent.GAMES['unturned']['port'], []
+        reply = lambda request: sent.append(request) or dict(rooms=[], free=1, key='saved')
+        job = lambda game, secret: dict(key=str(uuid.uuid4()), payload=dict(action='key', game=game, secret=secret))
+        with patch.object(connector, 'local', side_effect=reply):
+            self.assertEqual(connector.execute(job('unturned', self.lock(TOKEN)))['key'], 'saved')
+            for game, secret in (('unturned', TOKEN), ('valheim', self.lock(TOKEN))):
+                with self.assertRaises(ValueError):
+                    connector.execute(job(game, secret))
+        self.assertEqual([request['port'] for request in sent], [port])
+        # The whole request has to fit in one line that the agent reads.
+        self.assertLess(len(json.dumps(sent[0])), 1024)
+
     def test_connector_offers_games_that_fit_in_memory(self):
-        def games(gigabytes, steamcmd=True, libraries=True):
+        def games(gigabytes, steamcmd=True, libraries=True, key='k'):
             sizes = {'SC_PAGE_SIZE': 4096, 'SC_PHYS_PAGES': int(gigabytes * 1024**3 / 4096)}
             access = lambda path, mode: steamcmd and str(path) == '/usr/games/steamcmd'
             with patch.object(connector.os, 'sysconf', side_effect=sizes.get), patch.object(connector.os, 'access', access), \
                     patch.object(connector.Path, 'exists', lambda path: libraries or str(path) == '/'), \
-                    patch.object(connector, 'forge', side_effect=OSError), patch.object(connector, 'STATE', Path('/')):
+                    patch.object(connector, 'forge', side_effect=OSError), patch.object(connector, 'STATE', Path('/')), \
+                    patch.object(connector, 'public_key', return_value=key):
                 return {game for game in connector.capabilities()['games'] if game in GAMES}
         self.assertEqual(games(1.7), set())
-        small = {'valheim', 'project-zomboid', 'team-fortress-2', 'necesse', 'barotrauma', 'team-fortress-2:tf2-classified', 'fistful-of-frags'}
+        small = {'valheim', 'project-zomboid', 'team-fortress-2', 'necesse', 'barotrauma', 'team-fortress-2:tf2-classified', 'fistful-of-frags',
+                 'counter-strike-2', 'unturned', 'dont-starve-together'}
         self.assertEqual(games(3.8), small | {
-            'core-keeper', 'counter-strike-source', 'no-more-room-in-hell', 'alien-swarm:alien-swarm-reactive-drop', 'firestorm'})
+            'core-keeper', 'counter-strike-source', 'no-more-room-in-hell', 'alien-swarm:alien-swarm-reactive-drop', 'firestorm', 'unfortunate-spacemen'})
         self.assertEqual(games(3.8, libraries=False), small)
         self.assertEqual(games(7.6), set(GAMES) - {'ark-survival-ascended'})
         self.assertEqual(games(15.5), set(GAMES))
+        self.assertEqual(games(15.5, key=None), set(GAMES) - set(KEYS))
         self.assertEqual(games(64, steamcmd=False), {'renegade-x', 'firestorm'})
 
     def test_connector_passes_the_password_and_download_state(self):

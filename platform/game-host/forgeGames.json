@@ -53,13 +53,6 @@
     "span": 1,
     "protocol": "udp"
   },
-  "counter-strike-2": {
-    "title": "Counter-Strike 2",
-    "recipe": "counter-strike-2",
-    "port": 27030,
-    "span": 1,
-    "protocol": "udp"
-  },
   "freedoom:zandronum": {
     "title": "Freedoom · Zandronum",
     "recipe": "freedoom",
@@ -100,13 +93,6 @@
     "span": 1,
     "protocol": "udp"
   },
-  "aneurism-iv": {
-    "title": "ANEURISM IV",
-    "recipe": "aneurism-iv",
-    "port": 27700,
-    "span": 1,
-    "protocol": "udp"
-  },
   "battlefield-1942-anthology": {
     "title": "Battlefield 1942",
     "recipe": "battlefield-1942-anthology",
@@ -122,13 +108,6 @@
     "span": 1,
     "protocol": "udp"
   },
-  "unturned": {
-    "title": "Unturned",
-    "recipe": "unturned",
-    "port": 27075,
-    "span": 3,
-    "protocol": "udp"
-  },
   "vintage-story": {
     "title": "Vintage Story",
     "recipe": "vintage-story",
@@ -137,27 +116,12 @@
     "span": 1,
     "protocol": "both"
   },
-  "dont-starve-together": {
-    "title": "Don’t Starve Together",
-    "recipe": "dont-starve-together",
-    "port": 11020,
-    "span": 3,
-    "protocol": "udp"
-  },
   "trackmania": {
     "title": "Trackmania",
     "recipe": "trackmania",
     "port": 23520,
     "span": 2,
     "protocol": "both"
-  },
-  "unfortunate-spacemen": {
-    "title": "Unfortunate Spacemen",
-    "recipe": "unfortunate-spacemen",
-    "depot": { "appId": 824240, "platform": "windows", "engine": "UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe" },
-    "port": 28490,
-    "span": 2,
-    "protocol": "udp"
   },
   "unreal-tournament": {
     "title": "Unreal Tournament",

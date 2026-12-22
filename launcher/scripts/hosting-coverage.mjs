@@ -42,8 +42,6 @@ const prerequisites = {
   "vintage-story": "Install the .NET 10 runtime and verify the persistent world",
   trackmania: "Verify the dedicated package and server account requirements",
   "unreal-tournament": "Verify original server data and the compatible OldUnreal patch",
-  "unfortunate-spacemen": "Check the Steam server package and query port",
-  "tf2-classified": "Match the Classified client and dedicated package",
   "arma-3": "Verify the dedicated Steam package, game data and connectivity",
 };
 
@@ -70,7 +68,7 @@ export function coverage(root) {
   return [...groups.values()].map(({ names: [slug, ...aliases], ubuntu, windows, optional }) => {
     if (!ubuntu.length && !optional.length) throw new Error("No machine integration for " + slug);
     const key = installationKey(slug);
-    const app = INSTALLATION_TARGETS[key]?.appId ?? forgeGames[optional[0]]?.depot?.appId;
+    const app = INSTALLATION_TARGETS[key]?.appId;
     const bundled = optional.some(id=>managed[id]?.ubuntuBundle);
     const next = optional.some(id=>managed[id]?.requiresData)
       ? "Import the original Quake II baseq2 PAKs on Ubuntu and run maintenance"
@@ -123,8 +121,8 @@ export function coverage(root) {
 // Public installation facts only. Never export local paths, profiles or credentials.
 export function preparedCatalog() {
   return Object.fromEntries(coverage().flatMap(row=>row.optional.map(id=>{
-    const {directory,app,publisherBuild,requiredFiles,archive,companions,ownerFolders,ownerInstall}=requirements(id);
-    return [id,{directory,app,...(app ? {depotPlatform:forgeGames[id].depot?.platform ?? "linux"} : {}),publisherBuild,archive:archive?.name ?? null,
+    const {directory,publisherBuild,requiredFiles,archive,companions,ownerFolders,ownerInstall}=requirements(id);
+    return [id,{directory,publisherBuild,archive:archive?.name ?? null,
       ...(ownerInstall ? {ownerInstall} : {}),companions,ownerFolders,requiredFiles,engines:row.engines.map(file=>file.replaceAll("\\","/")),next:row.next}];
   })));
 }

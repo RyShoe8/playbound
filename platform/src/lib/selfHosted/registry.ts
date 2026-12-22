@@ -33,6 +33,8 @@ export const capabilities = z
     basePort: z.union([z.literal(27960), z.literal(27969)]).optional(),
     free: z.number().int().nonnegative().safe(),
     availableMB: z.number().int().nonnegative().optional(),
+    // Owners lock game keys with this before sending them. Only the machine can open them.
+    publicKey: z.string().regex(/^[A-Za-z0-9+/]{388,398}={0,2}$/).optional(),
   })
   .strict();
 const level = z
@@ -43,6 +45,11 @@ const level = z
       map === "world" ||
       Object.values(hostGames).some((g) => gameMaps(g).includes(map)),
   );
+/** Some games need a server key that the owner gets from Steam or Klei. */
+function needsKey(id: Game) {
+  const spec = hostGames[id];
+  return "steam" in spec && "key" in spec.steam;
+}
 export function managedHostAllowed(id: Game, system?: string, action?: string, map?: string) {
   const spec = hostGames[id];
   // Owner-imported Windows servers only start, stop and restart, even when Ubuntu manages more.
@@ -64,7 +71,9 @@ export const operation = z
       "backup",
       "restore",
       "kick",
+      "key",
     ]),
+    secret: z.string().regex(/^[A-Za-z0-9+/]{342}==$/).optional(),
     player: z
       .string()
       .regex(/^[a-f0-9]{32}$/)
@@ -82,6 +91,8 @@ export const operation = z
     )
       return false;
     if ((x.action === "configure") !== (x.limit !== undefined)) return false;
+    if ((x.action === "key") !== (x.secret !== undefined)) return false;
+    if (x.action === "key" && !needsKey(x.game ?? "openarena")) return false;
     const spec = hostGames[x.game ?? "openarena"];
     if (
       "lobby" in spec &&
@@ -455,6 +466,7 @@ export async function enqueue(
     throw Error("Private runtime is unavailable on this machine.");
   if (
     (payload.action === "kick" && !caps?.rosterV1) ||
+    (payload.action === "key" && !caps?.publicKey) ||
     (["configure", "backup", "restore"].includes(payload.action) &&
       !caps?.settingsV1) ||
     (payload.room ?? 1) > (caps?.rooms ?? 1) ||
@@ -550,6 +562,7 @@ export async function poll(
   if (
     (!managedHostAllowed(payload.game ?? "openarena", info?.system, payload.action, payload.map)) ||
     (payload.action === "kick" && !info?.rosterV1) ||
+    (payload.action === "key" && !info?.publicKey) ||
     (["configure", "backup", "restore"].includes(payload.action) &&
       !info?.settingsV1) ||
     (payload.room ?? 1) > (info?.rooms ?? 1) ||
@@ -576,7 +589,8 @@ export const report = z
     online: z.boolean(),
     phase: z.enum(["starting", "stopping", "blocked", "failed"]).optional(),
     // Steam games download on first start and can need a password to join.
-    detail: z.enum(["downloading", "disk", "download"]).optional(),
+    detail: z.enum(["downloading", "disk", "download", "key"]).optional(),
+    key: z.enum(["missing", "saved"]).optional(),
     joinPassword: z.string().regex(/^[a-z]{8}$/).optional(),
     adminPassword: z.string().regex(/^[a-z]{12}$/).optional(),
     map: level.nullable(),

@@ -1,7 +1,6 @@
 {
   "arma-cold-war-assault-remastered": {
     "directory": "arma-cold-war-assault-remastered",
-    "app": null,
     "publisherBuild": null,
     "archive": null,
     "companions": [],
@@ -14,7 +13,6 @@
   },
   "deus-ex-goty-edition:hx-coop": {
     "directory": "deus-ex",
-    "app": null,
     "publisherBuild": null,
     "archive": null,
     "companions": [],
@@ -25,7 +23,6 @@
   },
   "medal-of-honor-allied-assault": {
     "directory": "openmohaa",
-    "app": null,
     "publisherBuild": "0.82.1",
     "archive": "openmohaa.archive",
     "companions": [],
@@ -41,7 +38,6 @@
   },
   "star-wars-jedi-knight-ii": {
     "directory": "star-wars-jedi-knight-ii",
-    "app": null,
     "publisherBuild": null,
     "archive": null,
     "companions": [],
@@ -61,7 +57,6 @@
   },
   "triplea": {
     "directory": "triplea",
-    "app": null,
     "publisherBuild": "2026-10.16.15815",
     "archive": "triplea.archive",
     "companions": [],
@@ -74,7 +69,6 @@
   },
   "bombsquad": {
     "directory": "bombsquad",
-    "app": null,
     "publisherBuild": "1.8.11",
     "archive": "bombsquad.archive",
     "companions": [],
@@ -88,7 +82,6 @@
   },
   "wolfenstein-enemy-territory": {
     "directory": "wolfenstein-enemy-territory",
-    "app": null,
     "publisherBuild": "2.86.2",
     "archive": "wolfenstein-enemy-territory.archive",
     "companions": [
@@ -103,21 +96,8 @@
     "engines": [],
     "next": "Verify clean installations and network access"
   },
-  "counter-strike-2": {
-    "directory": "counter-strike-2",
-    "app": 730,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
   "freedoom:zandronum": {
     "directory": "freedoom",
-    "app": null,
     "publisherBuild": "3.2.1-1",
     "archive": "freedoom.archive",
     "companions": [
@@ -135,7 +115,6 @@
   },
   "re-volt-rvgl:rvgl-online": {
     "directory": "re-volt-rvgl",
-    "app": null,
     "publisherBuild": "23.1030a1",
     "archive": "re-volt-rvgl.archive",
     "companions": [],
@@ -161,7 +140,6 @@
   },
   "quake-ii-enhanced:original": {
     "directory": "quake-ii-original",
-    "app": null,
     "publisherBuild": null,
     "archive": null,
     "ownerInstall": {
@@ -184,7 +162,6 @@
   },
   "soldier-of-fortune-platinum-edition": {
     "directory": "soldier-of-fortune-platinum-edition",
-    "app": null,
     "publisherBuild": null,
     "archive": null,
     "ownerInstall": {
@@ -205,7 +182,6 @@
   },
   "team-fortress-2:open-fortress": {
     "directory": "open-fortress",
-    "app": null,
     "publisherBuild": null,
     "archive": null,
     "companions": [],
@@ -214,21 +190,8 @@
     "engines": [],
     "next": "Check the mod, SDK and mounted Team Fortress 2 data together"
   },
-  "aneurism-iv": {
-    "directory": "aneurism-iv",
-    "app": 2832030,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
   "battlefield-1942-anthology": {
     "directory": "battlefield-1942-anthology",
-    "app": null,
     "publisherBuild": "1.61",
     "archive": "battlefield-1942-anthology.archive",
     "companions": [],
@@ -245,7 +208,6 @@
   },
   "goldeneye-source": {
     "directory": "goldeneye-source",
-    "app": null,
     "publisherBuild": null,
     "archive": null,
     "companions": [],
@@ -254,21 +216,8 @@
     "engines": [],
     "next": "Match the Source runtime and GoldenEye mod"
   },
-  "unturned": {
-    "directory": "unturned",
-    "app": 1110390,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
   "vintage-story": {
     "directory": "vintage-story",
-    "app": null,
     "publisherBuild": "1.22.7",
     "archive": "vintage-story.archive",
     "companions": [],
@@ -286,21 +235,8 @@
     ],
     "next": "Install the .NET 10 runtime and verify the persistent world"
   },
-  "dont-starve-together": {
-    "directory": "dont-starve-together",
-    "app": 343050,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
   "trackmania": {
     "directory": "trackmania",
-    "app": null,
     "publisherBuild": "etag-866ee9f93f497d25e4c4406096599e1f-37",
     "archive": "trackmania.archive",
     "companions": [],
@@ -309,21 +245,8 @@
     "engines": [],
     "next": "Verify the dedicated package and server account requirements"
   },
-  "unfortunate-spacemen": {
-    "directory": "unfortunate-spacemen",
-    "app": 824240,
-    "depotPlatform": "windows",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Check the Steam server package and query port"
-  },
   "unreal-tournament": {
     "directory": "unreal-tournament",
-    "app": null,
     "publisherBuild": null,
     "archive": null,
     "companions": [],
@@ -336,7 +259,6 @@
   },
   "arma-3": {
     "directory": "arma-3",
-    "app": null,
     "publisherBuild": null,
     "archive": null,
     "companions": [],

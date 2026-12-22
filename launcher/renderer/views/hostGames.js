@@ -957,6 +957,232 @@ export const hostGames = {
       "wine": true,
       "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"
     }
+  },
+  "counter-strike-2": {
+    "title": "Counter-Strike 2",
+    "port": 27030,
+    "rooms": 1,
+    "maps": [
+      "de_dust2",
+      "de_mirage",
+      "de_inferno",
+      "de_nuke",
+      "de_ancient",
+      "de_anubis",
+      "de_overpass",
+      "de_vertigo",
+      "de_train",
+      "cs_office",
+      "cs_italy"
+    ],
+    "mode": "Casual match",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "steam": {
+      "app": 730,
+      "exe": "game/bin/linuxsteamrt64/cs2",
+      "memoryGB": 4,
+      "diskGB": 75,
+      "key": {
+        "name": "Steam game server token",
+        "url": "https://steamcommunity.com/dev/managegameservers",
+        "link": "Open Steam’s game server page",
+        "steps": [
+          "Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Counter-Strike 2.",
+          "Under “Create a new game server account”, enter 730 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.",
+          "Select Create, then copy the Login Token that appears in the list.",
+          "Paste the token below. Use it for this server only."
+        ],
+        "fields": [
+          {
+            "label": "Login Token",
+            "pattern": "[0-9a-fA-F]{32}",
+            "max": 32
+          }
+        ]
+      }
+    }
+  },
+  "unturned": {
+    "title": "Unturned",
+    "port": 27075,
+    "rooms": 1,
+    "maps": [
+      "PEI",
+      "Washington",
+      "Yukon",
+      "Russia",
+      "Germany"
+    ],
+    "mode": "Survival",
+    "access": [
+      "udp",
+      "udp+1",
+      "udp+2"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "U3DS",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 1110390,
+      "exe": "Unturned_Headless.x86_64",
+      "memoryGB": 2,
+      "diskGB": 4,
+      "key": {
+        "name": "Steam game server token",
+        "url": "https://steamcommunity.com/dev/managegameservers",
+        "link": "Open Steam’s game server page",
+        "steps": [
+          "Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Unturned.",
+          "Under “Create a new game server account”, enter 304930 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.",
+          "Select Create, then copy the Login Token that appears in the list.",
+          "Paste the token below. Use it for this server only."
+        ],
+        "fields": [
+          {
+            "label": "Login Token",
+            "pattern": "[0-9a-fA-F]{32}",
+            "max": 32
+          }
+        ]
+      }
+    }
+  },
+  "dont-starve-together": {
+    "title": "Don’t Starve Together",
+    "port": 11020,
+    "windowsPort": 10999,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Survival world",
+    "access": [
+      "udp",
+      "udp+1",
+      "udp+2"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "Don't Starve Together Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 6,
+    "steam": {
+      "app": 343050,
+      "exe": "bin64/dontstarve_dedicated_server_nullrenderer_x64",
+      "memoryGB": 2,
+      "diskGB": 6,
+      "key": {
+        "name": "Klei server token",
+        "url": "https://accounts.klei.com/account/game/servers?game=DontStarveTogether",
+        "link": "Open Klei’s game server page",
+        "steps": [
+          "Open Klei’s game server page and sign in with the Klei account you use for Don’t Starve Together.",
+          "Under “Add New Server”, enter any Cluster Name, such as PlayBound, and select Add New Server.",
+          "Copy the Server Token that appears in the list. It is long, so copy all of it.",
+          "Paste the token below. Use it for this server only."
+        ],
+        "fields": [
+          {
+            "label": "Server Token",
+            "pattern": "[!-~]{20,170}",
+            "max": 170
+          }
+        ]
+      }
+    }
+  },
+  "unfortunate-spacemen": {
+    "title": "Unfortunate Spacemen",
+    "port": 28490,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Game lobby",
+    "access": [
+      "udp+1"
+    ],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Unfortunate Spacemen Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 824240,
+      "exe": "UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe",
+      "memoryGB": 4,
+      "diskGB": 12,
+      "wine": true,
+      "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so",
+      "key": {
+        "name": "Steam game server token",
+        "url": "https://steamcommunity.com/dev/managegameservers",
+        "link": "Open Steam’s game server page",
+        "steps": [
+          "Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Unfortunate Spacemen.",
+          "Under “Create a new game server account”, enter 408900 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.",
+          "Select Create, then copy the Login Token that appears in the list.",
+          "Paste the token below. Use it for this server only."
+        ],
+        "fields": [
+          {
+            "label": "Login Token",
+            "pattern": "[0-9a-fA-F]{32}",
+            "max": 32
+          }
+        ]
+      }
+    }
+  },
+  "aneurism-iv": {
+    "title": "ANEURISM IV",
+    "port": 27016,
+    "rooms": 1,
+    "maps": [
+      "aneurismiv",
+      "misery"
+    ],
+    "mode": "Persistent world",
+    "access": [],
+    "world": true,
+    "slow": true,
+    "steam": {
+      "app": 2832030,
+      "exe": "aniv_server.x86_64",
+      "memoryGB": 8,
+      "diskGB": 4,
+      "key": {
+        "name": "SteamID and game server token",
+        "url": "https://steamcommunity.com/dev/managegameservers",
+        "link": "Open Steam’s game server page",
+        "steps": [
+          "In Steam, select your name in the top right, then Account details. Copy the 17-digit Steam ID under your account name. This makes you the server’s owner.",
+          "Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own ANEURISM IV.",
+          "Under “Create a new game server account”, enter 2773280 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.",
+          "Select Create, then copy the Login Token that appears in the list.",
+          "Paste the Steam ID and token below. Use the token for this server only."
+        ],
+        "fields": [
+          {
+            "label": "Steam ID (17 digits)",
+            "pattern": "76561[0-9]{12}",
+            "max": 17,
+            "show": true
+          },
+          {
+            "label": "Login Token",
+            "pattern": "[0-9a-fA-F]{32}",
+            "max": 32
+          }
+        ]
+      }
+    }
   }
 };
 export const forgeGames = {
@@ -1096,20 +1322,6 @@ export const forgeGames = {
     "min": 2,
     "max": 16
   },
-  "counter-strike-2": {
-    "title": "Counter-Strike 2",
-    "recipe": "counter-strike-2",
-    "access": [
-      "udp"
-    ],
-    "port": 27030,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
   "freedoom:zandronum": {
     "title": "Freedoom · Zandronum",
     "recipe": "freedoom",
@@ -1207,18 +1419,6 @@ export const forgeGames = {
     "mode": "Private dedicated server",
     "managed": true
   },
-  "aneurism-iv": {
-    "title": "ANEURISM IV",
-    "recipe": "aneurism-iv",
-    "access": [],
-    "port": 27700,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
   "battlefield-1942-anthology": {
     "title": "Battlefield 1942",
     "recipe": "battlefield-1942-anthology",
@@ -1255,26 +1455,6 @@ export const forgeGames = {
     "max": 16,
     "ownerSource": "ges"
   },
-  "unturned": {
-    "title": "Unturned",
-    "recipe": "unturned",
-    "access": [
-      "udp",
-      "udp+1",
-      "udp+2"
-    ],
-    "port": 27075,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "U3DS",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
   "vintage-story": {
     "title": "Vintage Story",
     "recipe": "vintage-story",
@@ -1295,27 +1475,6 @@ export const forgeGames = {
     "ownerSource": "vintage",
     "both": true
   },
-  "dont-starve-together": {
-    "title": "Don’t Starve Together",
-    "recipe": "dont-starve-together",
-    "access": [
-      "udp",
-      "udp+1",
-      "udp+2"
-    ],
-    "port": 11020,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPort": 10999,
-    "windowsPrepared": true,
-    "ownerFolder": "Don't Starve Together Dedicated Server",
-    "max": 6,
-    "ownerSource": "steam-lan"
-  },
   "trackmania": {
     "title": "Trackmania",
     "recipe": "trackmania",
@@ -1335,24 +1494,6 @@ export const forgeGames = {
     "max": 16,
     "ownerSource": "trackmania",
     "both": true
-  },
-  "unfortunate-spacemen": {
-    "title": "Unfortunate Spacemen",
-    "recipe": "unfortunate-spacemen",
-    "access": [
-      "udp+1"
-    ],
-    "port": 28490,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Unfortunate Spacemen Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
   },
   "unreal-tournament": {
     "title": "Unreal Tournament",
