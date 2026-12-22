@@ -2,10 +2,10 @@ import { machineGames as hostGames } from "./hostGames.js";
 /** Lock a game key so that only the machine with the matching private key can read it. */
 export async function lockKey(publicKey, value) {
   const algorithm = { name: "RSA-OAEP", hash: "SHA-256" };
-  const bytes = Uint8Array.from(atob(publicKey), (c) => c.charCodeAt(0));
+  const bytes = Uint8Array.from(globalThis.atob(publicKey), (c) => c.charCodeAt(0));
   const key = await crypto.subtle.importKey("spki", bytes, algorithm, false, ["encrypt"]);
   const locked = await crypto.subtle.encrypt(algorithm, key, new TextEncoder().encode(value));
-  return btoa(String.fromCharCode(...new Uint8Array(locked)));
+  return globalThis.btoa(String.fromCharCode(...new Uint8Array(locked)));
 }
 // Authenticated owner actions only. The gateway validates each action and map.
 /** @param {null|((id:string)=>Promise<boolean>)} [disconnect]
