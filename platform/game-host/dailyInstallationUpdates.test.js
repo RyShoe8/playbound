@@ -299,3 +299,22 @@ test("cancelling during restore never launches the worker", async t => {
   assert.equal(f.launches.length, 0);
   assert.equal(f.store.read(job.id).status, "cancelled");
 });
+
+test("Archived servers are compared with Steam without restoring or queueing them", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-archived-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const key = "counter-strike-2";
+  const coordinator = {
+    withMetadataCheck: work => work(),
+    snapshot: () => ({ targets: [{ key, installed: false, archivedBuild: "10" }], jobs: [] }),
+    enqueue: () => assert.fail("An archived server must not be queued"),
+  };
+  for (const [available, status] of [["10", "up_to_date"], ["11", "review_required"]]) {
+    const stateDir = path.join(dir, available);
+    fs.mkdirSync(stateDir);
+    const daily = createDailyInstallationUpdates({ stateDir, coordinator, latest: async () => available });
+    await daily.tick();
+    assert.equal(daily.snapshot().targets[key].status, status);
+    assert.equal(daily.snapshot().targets[key].availableBuild, available);
+  }
+});

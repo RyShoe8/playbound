@@ -338,6 +338,15 @@ export function createDailyInstallationUpdates({ stateDir, coordinator, checkPen
             } else if (!automaticInstallationUpdate(target.key)) {
               row.status = "review_required";
               row.message = Object.hasOwn(MANUAL_UPDATES, target.key) ? MANUAL_UPDATES[target.key] : "Manual: no reviewed upstream discovery source exists for this installation. Existing files stay unchanged.";
+            } else if (!target.installed && !target.blockedReason && target.archivedBuild) {
+              // Room master pins require review before replacing an archive.
+              // Discover updates without restoring GB of files to the VPS.
+              row.archivedBuild = target.archivedBuild;
+              row.availableBuild = await latest(target.key);
+              const current = row.archivedBuild === row.availableBuild;
+              row.status = current ? "up_to_date" : "review_required";
+              row.message = current ? "Verified Rogly master matches the public build. Restored on demand."
+                : "Rogly master build " + row.archivedBuild + " differs from Steam build " + row.availableBuild + ". Review and republish the isolated package.";
             } else if (!target.installed || target.blockedReason) {
               row.status = "unavailable";
               row.message = target.blockedReason || "Installation missing or incomplete; automatic installation is paused.";

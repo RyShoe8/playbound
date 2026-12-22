@@ -55,7 +55,7 @@ class Disk(unittest.TestCase):
             return self.report
         return {"bytesReleased": self.free(payload["key"])}
 
-    def release(self, name):
+    def release(self, name, close_idle=False):
         return bool(self.free(name))
 
     def free(self, name):
@@ -120,7 +120,7 @@ class Disk(unittest.TestCase):
     def test_one_damaged_copy_does_not_stop_the_rest(self):
         damaged = self.volume("aaa")
         self.item("next", 1, 1)
-        def release(name):
+        def release(name, close_idle=False):
             self.assertEqual(name, damaged)
             raise RuntimeError("Local cache differs")
         with patch.object(cache, "release", release):
@@ -150,6 +150,64 @@ class Disk(unittest.TestCase):
                 patch.object(cache, "agent", side_effect=OSError):
             cache.restore(name)
         download.assert_called_once_with(name)
+
+
+class Release(unittest.TestCase):
+    """One volume whose mount is still open."""
+
+    def attempt(self, close_idle=True, open_for=7200, in_use=False, archived=True):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            local, registry = root / "cache", root / "registry"
+            (local / "vol").mkdir(parents=True)
+            registry.mkdir()
+            (registry / "vol.json").write_text(json.dumps({"files": {}}))
+            state, stops = ["active"], []
+            def run(*args):
+                if args[1] == "list-jobs":
+                    return ""
+                return state[0] if "ActiveState" in args else str(int((time.monotonic() - open_for) * 1e6))
+            def command(args, **kwargs):
+                if "stop" in args:
+                    stops.append(args)
+                    state[0] = "inactive"
+                return MagicMock(returncode=0)
+            with patch.object(volume, "CACHE", local), patch.object(volume, "REGISTRY", registry), patch.object(volume, "inventory", return_value={}), \
+                    patch.object(volume, "signed_download", side_effect=None if archived else OSError), \
+                    patch.object(cache, "names", return_value=("m", "a", "s")), patch.object(cache, "run", run), \
+                    patch.object(cache.time, "monotonic", return_value=time.monotonic() + 10**6), \
+                    patch.object(cache.subprocess, "run", command), patch.object(cache, "runtime_uses_cache", return_value=in_use):
+                return cache.release("vol", close_idle=close_idle), len(stops), (local / "vol").exists()
+
+    def test_closes_an_idle_volume_before_releasing_it(self):
+        self.assertEqual(self.attempt(), (True, 1, False))
+
+    def test_leaves_recent_used_or_unarchived_volumes_open(self):
+        for options in ({"open_for": 60}, {"in_use": True}, {"archived": False}, {"close_idle": False}):
+            self.assertEqual(self.attempt(**options), (False, 0, True), options)
+
+
+class Mounts(unittest.TestCase):
+    def uses(self, destination, allow):
+        source = str(volume.CACHE / "vol")
+        mountinfo = MagicMock()
+        mountinfo.read_text.return_value = f"36 35 8:1 {source} {destination} ro - ext4 /dev/sda1 ro"
+        process = MagicMock()
+        def child(part):
+            if part == "mountinfo":
+                return mountinfo
+            if part == "fd":
+                return MagicMock(glob=lambda pattern: [])
+            return MagicMock(read_text=lambda: "")
+        process.__truediv__.side_effect = child
+        with patch.object(cache.Path, "glob", return_value=[process]), patch.object(cache.os, "readlink", return_value="/elsewhere"):
+            return cache.runtime_uses_cache("vol", allow_public_mount=allow)
+
+    def test_ignores_the_public_mount_but_not_a_customer_bind(self):
+        public = str(volume.PUBLISHED / "vol")
+        self.assertFalse(self.uses(public, True))
+        self.assertTrue(self.uses(public, False))
+        self.assertTrue(self.uses("/game-data", True))
 
 
 class Caller(unittest.TestCase):
