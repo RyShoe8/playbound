@@ -127,7 +127,7 @@ export function HeroEmbedVideo({ item, title, poster }: {
   const buttonClass = "pointer-events-auto flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-black/75 px-3 text-sm font-semibold text-white shadow-sm backdrop-blur-sm hover:bg-black/90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
   return <>
     {(!ready || failed) && backdrop && (
-      <img src={backdrop} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <img src={backdrop} alt={`${title} trailer preview`} className="absolute inset-0 h-full w-full object-cover" />
     )}
     <div ref={host} aria-hidden={!ready || failed} className={`relative h-full w-full [&_iframe]:h-full [&_iframe]:w-full [&>div]:h-full [&>div]:w-full ${!ready || failed ? "invisible" : ""}`} />
     {failed ? <div className="absolute inset-0 flex items-center justify-center bg-black/30 p-5 text-white">

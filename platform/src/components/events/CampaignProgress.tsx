@@ -73,7 +73,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
   return (
     <section aria-label="Campaign progress" data-campaign={story.template.theme} className="pb-campaign min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
       <header className="pb-briefing" data-mural={mission?.art} data-scene={mission?.chapter}>
-        {art && !mission && <img alt="" src={art} decoding="async" className="pb-intel" />}
+        {art && !mission && <img alt={`${story.name} campaign artwork for ${gameName}`} src={art} decoding="async" className="pb-intel" />}
         <div>
           <Link href={"/games/"+encodeURIComponent(gameSlug)}>{gameName}</Link>
           <span> / {story.template.section}</span>

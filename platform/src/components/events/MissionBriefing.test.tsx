@@ -19,14 +19,15 @@ it("personalizes opposite orders and carries stable bot callsigns from the roste
   expect(two.mission?.orders[0].role).toBe("Axis · Defend");
   expect(two.mission?.lead).toContain("Duke and Flint");
   expect(campaignSummary(c).mission?.orders).toHaveLength(2);
-  const revised=editStory(c,"a",0,"briefing","Meet by the flag <img src=x>");
+  const markup = '<img src="x" alt="Mission flag" />';
+  const revised=editStory(c,"a",0,"briefing","Meet by the flag " + markup);
   const html=renderToStaticMarkup(<CampaignProgress initial={campaignSummary(revised,"a")} eventId="demo" gameSlug={c.gameSlug}
     organizer={false} sample gameName="ET" description="Mission"/>);
   expect(html).toContain('data-mural="dead-letter"');
   expect(html).toContain('data-scene="1"');
   expect(html).toContain("Sparrow on the radio");
   expect(html).toContain("Meet by the flag &lt;img");
-  expect(html).not.toContain("<img src=x>");
+  expect(html).not.toContain(markup);
   expect(html).toContain("Destroy both anti-tank guns");
 });
 it.each([etBuild.gameSlug,"openra"])("has a unique scene, an objective and three steps on each %s map",slug=>{

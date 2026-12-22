@@ -105,7 +105,7 @@ export function VisitorRoom({id}:{id:string}) {
           <span className="inline-flex items-center gap-1.5 text-muted-foreground"><UsersRound size={15}/>{current.playing+current.guests} of {current.capacity} in party</span>
         </div>
         <div className="flex items-center gap-3 p-3 sm:p-4">
-          {current.cover && <img src={current.cover} alt="" referrerPolicy="no-referrer" className="h-16 w-[84px] flex-none rounded-lg bg-background object-contain sm:h-20 sm:w-32" onError={e=>{e.currentTarget.hidden=true}} key={current.cover}/>}
+          {current.cover && <img src={current.cover} alt={`${current.title || "Party game"} cover art`} referrerPolicy="no-referrer" className="h-16 w-[84px] flex-none rounded-lg bg-background object-contain sm:h-20 sm:w-32" onError={e=>{e.currentTarget.hidden=true}} key={current.cover}/>}
           <div className="min-w-0">
             {mode && <p className="text-xs font-semibold text-muted-foreground">{mode}</p>}
             <h2 className="text-lg font-bold tracking-tight">{current.title || "Waiting for a game"}</h2>

@@ -56,6 +56,11 @@ jobs:
         run: npm install
         working-directory: launcher
 
+      - name: Install Chromium for the Forge setup tests
+        if: steps.check.outputs.should_build == 'true'
+        run: npx playwright install chromium --only-shell
+        working-directory: launcher
+
       - name: Build macOS Launcher
         if: steps.check.outputs.should_build == 'true'
         env:
