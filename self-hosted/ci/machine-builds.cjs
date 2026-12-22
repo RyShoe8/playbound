@@ -20,11 +20,11 @@ function digest(files) {
 
 function builds() {
   return {
-    windowsSigned: valid(release),
+    windowsSigned: valid(release) && require("../../launcher/services/selfHosted/forgeCatalog").matchesCatalog(release),
     ubuntu: digest(["self-hosted/ci/ubuntu.sh", ...["agent.py","connector.py","remote.js","extra-games.sh","forgeGames.json"].map(f=>host+f)]),
-    windows: digest(["self-hosted/ci/windows.ps1",
+    windows: digest(["self-hosted/ci/windows.ps1","self-hosted/ci/stage-signed-forge.ps1",host+"forge.js",
       ...fs.readdirSync(path.join(root,agent)).filter(f=>/\.(cs|csproj)$/.test(f)).map(f=>agent+f),
-      ...["nativePackage.js","windowsServers.js","windowsJava.json","windowsNative.json","windowsStrategy.json","forgeRelease.json"].map(f=>host+f)]),
+      ...["forgeGames.json","gamePorts.js","nativePackage.js","forgeCatalog.js","windowsServers.js","windowsJava.json","windowsNative.json","windowsStrategy.json","forgeRelease.json"].map(f=>host+f)]),
   };
 }
 const target = path.join(root,"platform/src/lib/selfHosted/machineBuilds.json");

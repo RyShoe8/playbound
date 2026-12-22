@@ -88,6 +88,11 @@ function createLocalHost(load = () => import("./windows.mjs")) {
       ![
         "connect",
         "reconnect",
+        "upgradeForge",
+        "importGame",
+        "copyValheimPassword",
+        "copyJoinPassword",
+        "copyAdminPassword",
         "repair",
         "uninstall",
         "party",
@@ -123,9 +128,36 @@ function createLocalHost(load = () => import("./windows.mjs")) {
       if (op === "reconnect") disconnected = false;
       if (disconnected && !["connect", "uninstall"].includes(op))
         return { connected: false, disconnected: true };
+      if (machine.forge && op === "overview" && machine.pilot) {
+        const state = await machine.status();
+        const pilot = machine.pilot(state);
+        if (pilot) return { connected: false, pilot };
+        if (state?.forge && !state.paired) return { connected: false, relink: true };
+      }
+      if (op === "upgradeForge") {
+        if (!machine.forge || !machine.pilot) throw Error("Windows Forge required.");
+        await machine.install(text => { progress = text; }, true);
+        return { connected: true };
+      }
       const ready = ["uninstall", "repair"].includes(op)
         ? false
         : await machine.installed();
+      if (op === "copyValheimPassword" || op === "copyJoinPassword" || op === "copyAdminPassword") {
+        if (!ready || !machine.forge || !machine.copyValheimPassword || machine.remote)
+          throw Error("Connect this Windows PC to Forge first.");
+        const game = op === "copyValheimPassword" ? "valheim" : input.game;
+        if (!["deus-ex-goty-edition:hx-coop","valheim","ark-survival-evolved","project-zomboid","enshrouded","palworld","satisfactory","unreal-tournament","7-days-to-die"].includes(game))
+          throw Error("Select a game with a join password.");
+        const admin = op === "copyAdminPassword";
+        if (admin && !["project-zomboid","satisfactory"].includes(game))
+          throw Error("Select a server with administrator access.");
+        return machine.copyValheimPassword(game,admin);
+      }
+      if (op === "importGame") {
+        if (!ready || !machine.forge || !machine.importGame)
+          throw Error("Connect this Windows PC to Forge first.");
+        return machine.importGame(input.game, text => { progress = text; });
+      }
       if (op === "uninstall") {
         if (machine.forge) {
           const state = await machine.status();
@@ -295,9 +327,13 @@ function registerLocalHost({ app, ipcMain, launcherJson, getApiBase }) {
         ? { cloud: true }
         : alias
           ? { alias }
-          : { native, forge: production };
+          : { native, forge: production, setup: native ? require("./native").setupDetails() : null };
     if (!enabled) return { error: "Local hosting test is disabled." };
     try {
+      if (production && input?.op === "checkSetup") {
+        await require("./native").checkSetup();
+        return { ready: true };
+      }
       if (cloud && input?.op?.startsWith("cloud"))
         return await cloud.dispatch(input);
       return await host.call(input);

@@ -15,12 +15,16 @@ it("keeps exact editions and does not transfer Arena startup evidence to machine
     tests:["untested","untested","untested"],
   });
   expect(rows.find(r=>r.key==="battlefield-1943:reborn")).toMatchObject({
-    mapped:false, arena:"Check mapping", recipe:"battlefield-1943-reborn", ubuntu:"Owner files",
+    mapped:false, arena:"Check mapping", recipe:"battlefield-1943-reborn", ubuntu:"Owner files", windows:"Owner files",
   });
   expect(rows.some(r=>r.key==="battlefield-1943:base")).toBe(false);
   expect(rows.find(r=>r.key==="aneurism-iv:base")?.ubuntu).toBe("No public port");
-  expect(rows.find(r=>r.key==="flightgear:base")?.tests).toEqual(["untested",null,null]);
-  expect(rows.filter(r=>r.ubuntu==="Prepared host").every(r=>r.tests.every(t=>t===null))).toBe(true);
+  for(const slug of ["flightgear","battle-for-wesnoth","hedgewars","bzflag","0ad","xonotic","terraria"]){
+    expect(rows.find(r=>r.key===slug+":base")).toMatchObject({
+      windows:"Installer", tests:["untested","untested","untested"],
+    });
+  }
+  expect(rows.filter(r=>r.ubuntu==="Prepared host").every(r=>r.tests[0]===null)).toBe(true);
 });
 
 it("qualifies each image independently and invalidates evidence when the agent changes", () => {

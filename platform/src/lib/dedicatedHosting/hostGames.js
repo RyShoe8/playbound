@@ -83,7 +83,7 @@ export const hostGames = {
     "mode": "Multiplayer lobby",
     "tcp": true,
     "lobby": true,
-    "windowsPrepared": true
+    "windows": true
   },
   "openra": {
     "title": "OpenRA · Red Alert",
@@ -162,7 +162,7 @@ export const hostGames = {
     "mode": "Game lobby",
     "tcp": true,
     "lobby": true,
-    "windowsPrepared": true
+    "windows": true
   },
   "freeciv": {
     "title": "Freeciv",
@@ -171,7 +171,8 @@ export const hostGames = {
     "mode": "Civilization",
     "tcp": true,
     "world": true,
-    "min": 2
+    "min": 2,
+    "windows": true
   },
   "bzflag": {
     "title": "BZFlag",
@@ -180,7 +181,7 @@ export const hostGames = {
     "mode": "Random free-for-all",
     "both": true,
     "min": 2,
-    "windowsPrepared": true
+    "windows": true
   },
   "openttd": {
     "title": "OpenTTD",
@@ -188,7 +189,8 @@ export const hostGames = {
     "maps": [],
     "mode": "Transport network",
     "both": true,
-    "world": true
+    "world": true,
+    "windows": true
   },
   "teeworlds:ddnet": {
     "recipe": "ddnet",
@@ -207,6 +209,7 @@ export const hostGames = {
   "battlefield-1943:reborn": {
     "recipe": "battlefield-1943-reborn",
     "requiresData": true,
+    "windowsPrepared": true,
     "title": "Battlefield 1943 Reborn",
     "port": 18300,
     "rooms": 10,
@@ -255,7 +258,7 @@ export const hostGames = {
     ],
     "mode": "Deathmatch",
     "min": 2,
-    "windowsPrepared": true
+    "windows": true
   },
   "flightgear": {
     "title": "FlightGear",
@@ -263,7 +266,7 @@ export const hostGames = {
     "maps": [],
     "mode": "Multiplayer relay",
     "lobby": true,
-    "windowsPrepared": true
+    "windows": true
   },
   "factorio": {
     "title": "Factorio",
@@ -280,7 +283,7 @@ export const hostGames = {
     "tcp": true,
     "world": true,
     "slow": true,
-    "windowsPrepared": true
+    "windows": true
   },
   "hypersomnia": {
     "title": "Hypersomnia",
@@ -291,7 +294,8 @@ export const hostGames = {
       "fy_minilab"
     ],
     "mode": "Casual",
-    "min": 2
+    "min": 2,
+    "windows": true
   },
   "hurry-curry": {
     "title": "Hurry Curry!",
@@ -299,7 +303,8 @@ export const hostGames = {
     "tcp": true,
     "maps": [],
     "mode": "Voting lobby",
-    "lobby": true
+    "lobby": true,
+    "windows": true
   },
   "0ad": {
     "title": "0 A.D.",
@@ -312,7 +317,7 @@ export const hostGames = {
     "max": 8,
     "rooms": 1,
     "slow": true,
-    "windowsPrepared": true
+    "windows": true
   },
   "warzone-2100": {
     "title": "Warzone 2100",
@@ -426,7 +431,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Remastered",
+    "max": 16,
+    "ownerSource": "gog"
   },
   "deus-ex-goty-edition:hx-coop": {
     "title": "Deus Ex · HX Co-op",
@@ -441,7 +450,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Deus Ex",
+    "max": 8,
+    "ownerSource": "hx"
   },
   "medal-of-honor-allied-assault": {
     "title": "Medal of Honor: Allied Assault",
@@ -455,7 +468,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "OpenMoHAA",
+    "max": 16,
+    "ownerSource": "mohaa"
   },
   "star-wars-jedi-knight-ii": {
     "title": "Star Wars Jedi Knight II: Jedi Outcast",
@@ -469,7 +486,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "GameData",
+    "max": 16,
+    "ownerSource": "gog"
   },
   "triplea": {
     "title": "TripleA",
@@ -484,6 +505,10 @@ export const forgeGames = {
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "TripleA game-headless",
+    "max": 16,
+    "ownerSource": "triplea",
     "tcp": true
   },
   "bombsquad": {
@@ -498,7 +523,12 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "ubuntuBundle": true,
+    "windows": true,
+    "windowsMaps": [],
+    "min": 2,
+    "max": 8
   },
   "wolfenstein-enemy-territory": {
     "title": "Wolfenstein: Enemy Territory",
@@ -512,7 +542,18 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "ubuntuBundle": true,
+    "windows": true,
+    "windowsMaps": [
+      "oasis",
+      "battery",
+      "goldrush",
+      "radar",
+      "railgun"
+    ],
+    "min": 2,
+    "max": 16
   },
   "team-fortress-2": {
     "title": "Team Fortress 2",
@@ -526,7 +567,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Team Fortress 2 Dedicated Server",
+    "max": 16,
+    "ownerSource": "steam-lan"
   },
   "counter-strike-2": {
     "title": "Counter-Strike 2",
@@ -554,7 +599,19 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "ubuntuBundle": true,
+    "windows": true,
+    "windowsMaps": [
+      "map01",
+      "map02",
+      "map03",
+      "map04",
+      "map05",
+      "map06"
+    ],
+    "min": 2,
+    "max": 16
   },
   "re-volt-rvgl:rvgl-online": {
     "title": "Re-Volt · RVGL Online",
@@ -568,7 +625,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "RVGL",
+    "max": 16,
+    "ownerSource": "rvgl"
   },
   "quake-ii-enhanced:original": {
     "title": "Quake II · Original",
@@ -582,7 +643,13 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 16,
+    "windowsPrepared": true,
+    "ownerFolder": "Quake II",
+    "ownerSource": "gog"
   },
   "soldier-of-fortune-platinum-edition": {
     "title": "Soldier of Fortune Platinum",
@@ -597,7 +664,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Soldier of Fortune",
+    "max": 16,
+    "ownerSource": "gog"
   },
   "team-fortress-2:open-fortress": {
     "title": "Open Fortress",
@@ -637,7 +708,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Battlefield 1942 Server",
+    "max": 16,
+    "ownerSource": "bf42"
   },
   "goldeneye-source": {
     "title": "GoldenEye: Source",
@@ -651,7 +726,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Source 2007 Dedicated Server",
+    "max": 16,
+    "ownerSource": "ges"
   },
   "counter-strike-source": {
     "title": "Counter-Strike: Source",
@@ -665,7 +744,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Counter-Strike Source Dedicated Server",
+    "max": 16,
+    "ownerSource": "steam-lan"
   },
   "unturned": {
     "title": "Unturned",
@@ -681,7 +764,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "U3DS",
+    "max": 16,
+    "ownerSource": "steam-lan"
   },
   "core-keeper": {
     "title": "Core Keeper",
@@ -696,7 +783,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Core Keeper Dedicated Server",
+    "max": 8,
+    "ownerSource": "steam"
   },
   "vintage-story": {
     "title": "Vintage Story",
@@ -712,6 +803,10 @@ export const forgeGames = {
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Vintage Story Windows server",
+    "max": 16,
+    "ownerSource": "vintage",
     "both": true
   },
   "necesse": {
@@ -726,7 +821,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Necesse Dedicated Server",
+    "max": 8,
+    "ownerSource": "steam"
   },
   "dont-starve-together": {
     "title": "Don’t Starve Together",
@@ -742,7 +841,12 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPort": 10999,
+    "windowsPrepared": true,
+    "ownerFolder": "Don't Starve Together Dedicated Server",
+    "max": 6,
+    "ownerSource": "steam-lan"
   },
   "barotrauma": {
     "title": "Barotrauma",
@@ -757,7 +861,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Barotrauma Dedicated Server",
+    "max": 16,
+    "ownerSource": "steam"
   },
   "trackmania": {
     "title": "Trackmania",
@@ -773,6 +881,10 @@ export const forgeGames = {
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "TrackmaniaServer",
+    "max": 16,
+    "ownerSource": "trackmania",
     "both": true
   },
   "renegade-x": {
@@ -787,7 +899,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Renegade X",
+    "max": 8,
+    "ownerSource": "renx"
   },
   "firestorm": {
     "title": "Firestorm",
@@ -815,7 +931,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Unfortunate Spacemen Dedicated Server",
+    "max": 16,
+    "ownerSource": "steam-lan"
   },
   "alien-swarm:alien-swarm-reactive-drop": {
     "title": "Alien Swarm: Reactive Drop",
@@ -829,7 +949,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Alien Swarm Reactive Drop",
+    "max": 8,
+    "ownerSource": "steam-lan"
   },
   "team-fortress-2:tf2-classified": {
     "title": "Team Fortress 2 Classified",
@@ -843,7 +967,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "TF2 Classified Dedicated Server",
+    "max": 16,
+    "ownerSource": "steam-lan"
   },
   "rust": {
     "title": "Rust",
@@ -858,7 +986,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "RustDedicated",
+    "max": 12,
+    "ownerSource": "steam"
   },
   "7-days-to-die": {
     "title": "7 Days to Die",
@@ -876,7 +1008,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "7 Days to Die Dedicated Server",
+    "max": 8,
+    "ownerSource": "steam"
   },
   "project-zomboid": {
     "title": "Project Zomboid",
@@ -891,7 +1027,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Project Zomboid Dedicated Server",
+    "max": 8,
+    "ownerSource": "steam"
   },
   "satisfactory": {
     "title": "Satisfactory",
@@ -907,7 +1047,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "SatisfactoryDedicatedServer",
+    "max": 8,
+    "ownerSource": "steam"
   },
   "palworld": {
     "title": "Palworld",
@@ -922,7 +1066,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "PalServer",
+    "max": 8,
+    "ownerSource": "steam"
   },
   "ark-survival-evolved": {
     "title": "ARK: Survival Evolved",
@@ -938,7 +1086,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "ARK Survival Evolved Dedicated Server",
+    "max": 8,
+    "ownerSource": "steam"
   },
   "ark-survival-ascended": {
     "title": "ARK: Survival Ascended",
@@ -969,7 +1121,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "EnshroudedServer",
+    "max": 8,
+    "ownerSource": "steam"
   },
   "valheim": {
     "title": "Valheim",
@@ -984,7 +1140,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Valheim dedicated server",
+    "max": 10,
+    "ownerSource": "steam"
   },
   "unreal-tournament": {
     "title": "Unreal Tournament",
@@ -999,7 +1159,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Unreal Tournament",
+    "max": 16,
+    "ownerSource": "oldunreal"
   },
   "fistful-of-frags": {
     "title": "Fistful of Frags",
@@ -1013,7 +1177,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Fistful of Frags Dedicated Server",
+    "max": 16,
+    "ownerSource": "steam-lan"
   },
   "no-more-room-in-hell": {
     "title": "No More Room in Hell",
@@ -1027,7 +1195,11 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "No More Room in Hell Dedicated Server",
+    "max": 8,
+    "ownerSource": "steam-lan"
   },
   "arma-3": {
     "title": "Arma 3",

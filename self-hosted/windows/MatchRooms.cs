@@ -63,8 +63,7 @@ sealed partial class StrategyRoom {
     void LaunchDaemon(string dir) {
         var exe=Path.Combine(dir,profile.exe!);
         var engine=Path.GetDirectoryName(exe)!;
-        // The Windows build uses PDCurses. It needs an actual console and
-        // fails initialization with CREATE_NO_WINDOW or redirected streams.
+        // PDCurses needs a private console even under the Windows service account.
         var info=new ProcessStartInfo(exe){
             WorkingDirectory=engine,UseShellExecute=false,CreateNoWindow=false,
             WindowStyle=ProcessWindowStyle.Hidden
@@ -77,10 +76,12 @@ sealed partial class StrategyRoom {
             foreach(var arg in new[]{"-set","sv_master"+i,""})info.ArgumentList.Add(arg);
         info.ArgumentList.Add("+map");
         info.ArgumentList.Add(MatchMap!);
-        server=Process.Start(info)??throw new IOException("Unvanquished launch failed.");
+        terminal=new ServerTerminal();
+        try { server=terminal.Start(info,daemon:true); }
+        catch { terminal.Dispose(); terminal=null; throw; }
         started=DateTime.UtcNow;
     }
-    internal static (int players,int bots)? ParseDaemon(byte[] bytes,string nonce,string map,int limit) {
+    internal static (int players,int bots)? ParseDaemon(byte[] bytes,string nonce,string map,int limit,bool et=false) {
         if(bytes.Length>4096)return null;
         var reply=System.Text.Encoding.Latin1.GetString(bytes);
         const string prefix="\u00ff\u00ff\u00ff\u00ffinfoResponse\n\\";
@@ -89,12 +90,12 @@ sealed partial class StrategyRoom {
         if(parts.Length%2!=0)return null;
         var fields=new Dictionary<string,string>();
         for(int i=0;i<parts.Length;i+=2)if(!fields.TryAdd(parts[i],parts[i+1]))return null;
-        if(fields.GetValueOrDefault("challenge")!=nonce || fields.GetValueOrDefault("gamename")!="unv" ||
+        if(fields.GetValueOrDefault("challenge")!=nonce || fields.GetValueOrDefault("gamename")!=(et?"et":"unv") ||
             fields.GetValueOrDefault("mapname")!=map || fields.GetValueOrDefault("sv_maxclients")!=limit.ToString() ||
             !int.TryParse(fields.GetValueOrDefault("clients"),out int clients) ||
-            !int.TryParse(fields.GetValueOrDefault("bots"),out int bots) ||
-            bots<0 || clients<bots || clients>limit)return null;
-        return (clients-bots,bots);
+            !int.TryParse(fields.GetValueOrDefault(et?"humans":"bots"),out int subset) ||
+            subset<0 || clients<subset || clients>limit)return null;
+        return et?(subset,clients-subset):(clients-subset,subset);
     }
     async Task<(int players,int bots)?> MatchInfo() {
         using var socket=new System.Net.Sockets.UdpClient();
@@ -112,7 +113,7 @@ sealed partial class StrategyRoom {
             socket.Connect(System.Net.IPAddress.Loopback,Port);
             await socket.SendAsync(System.Text.Encoding.Latin1.GetBytes("\u00ff\u00ff\u00ff\u00ffgetinfo "+nonce+"\n"),deadline.Token);
             var packet=await socket.ReceiveAsync(deadline.Token);
-            return ParseDaemon(packet.Buffer,nonce,MatchMap!,Limit);
+            return ParseDaemon(packet.Buffer,nonce,MatchMap!,Limit,profile.mod=="etlegacy");
         } catch(Exception error) when(error is OperationCanceledException or System.Net.Sockets.SocketException) {
             return null;
         }

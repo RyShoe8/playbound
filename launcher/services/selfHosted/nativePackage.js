@@ -81,24 +81,37 @@ async function verify(file, expected) {
       { code: "PACKAGE_DIGEST" },
     );
 }
-async function ensureSpace(root, programFiles, stat = fs.statfs) {
+function spaceRequirements(root, programFiles) {
   const sameDrive =
     path.win32.parse(root).root.toLowerCase() ===
     path.win32.parse(programFiles).root.toLowerCase();
-  for (const [dir, mb] of sameDrive
-    ? [[root, 24500]]
-    : [
-        [root, 8300],
-        [programFiles, 16200],
-      ]) {
-    const { bavail, bsize } = await stat(dir);
+  return sameDrive ? [[root, 43000]] : [[root, 13500], [programFiles, 29500]];
+}
+
+function setupDetails(root, programFiles) {
+  const catalog = require("./gamePorts").catalog;
+  const options = Object.entries(catalog).filter(([, game]) => game.windows);
+  const space = spaceRequirements(root, programFiles).map(([dir, mib]) =>
+    Math.ceil(mib / 1024) + " GiB on " + path.win32.parse(dir).root.slice(0, 2)
+  ).join(" and ");
+  return {
+    space,
+    gameCount: new Set(options.map(([key]) => key.split(":")[0])).size,
+    titles: options.map(([, game]) => game.title).sort((a,b) => a.localeCompare(b)),
+  };
+}
+
+async function ensureSpace(root, programFiles, stat = fs.statfs) {
+  for (const [dir, mb] of spaceRequirements(root, programFiles)) {
+    const drive = path.win32.parse(dir).root;
+    // The staging folder does not exist on a first install.
+    const { bavail, bsize } = await stat(drive);
     if (bavail * bsize < mb * 1024 * 1024)
       throw Error(
-        "Free at least " +
-          mb +
-          " MB on " +
-          path.win32.parse(dir).root +
-          " for staging and recovery, then retry.",
+        "Free at least " + Math.ceil((mb - bavail * bsize / 1048576) / 1024) +
+          " more GiB on " + drive.slice(0, 2) + " for setup and recovery. " +
+          Math.floor(bavail * bsize / 1073741824) + " GiB available, " +
+          Math.ceil(mb / 1024) + " GiB required.",
       );
   }
 }
@@ -127,16 +140,19 @@ async function prepare(root, progress) {
   const sys = path.join(process.env.SystemRoot, "System32");
   await ensureSpace(root, process.env.ProgramFiles);
   await fs.mkdir(game, { recursive: true });
-  for (const [name, url, hash, files, subdir, label] of [
+  const queue = [
     ...packages,
     ...require("./windowsServers").packages,
     ...require("./windowsServers").components,
     ...strategy.map((p) => [p.mod + ".zip", p.url, p.sha256, null]),
-  ]) {
+  ];
+  for (const [index, [name, url, hash, files, subdir, label]] of queue.entries()) {
+    const prefix = "Package " + (index + 1) + " of " + queue.length + " · ";
+    progress(prefix + "Checking " + (label || name));
     const file = path.join(files ? root : game, name);
     await ensurePackage(file, hash, async (tmp) => {
       progress(
-        "Downloading " +
+        prefix + "Downloading " +
           (!files
             ? label || require("./games.json")[
                 strategy.find((p) => p.mod + ".zip" === name).slug
@@ -156,6 +172,9 @@ async function prepare(root, progress) {
           "-fsSL",
           "--proto",
           "=https",
+          "--retry", "2",
+          "--retry-delay", "3",
+          "--connect-timeout", "30",
           "--max-time",
           "900",
           "-o",
@@ -167,7 +186,7 @@ async function prepare(root, progress) {
     });
     // The signed service checks each ZIP again before expanding it under Program Files.
     if (!files) continue;
-    progress("Extracting " + name);
+    progress(prefix + "Extracting " + name);
     const dest = subdir ? path.join(game, subdir) : game;
     await fs.mkdir(dest, { recursive: true });
     await run(path.join(sys, "tar.exe"), ["-xf", file, "-C", dest, ...files], {
@@ -175,4 +194,4 @@ async function prepare(root, progress) {
     });
   }
 }
-module.exports = { packages, prepare, verify, ensurePackage, ensureSpace };
+module.exports = { packages, prepare, verify, ensurePackage, ensureSpace, setupDetails };

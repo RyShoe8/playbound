@@ -1,6 +1,6 @@
 # Qualifying preinstalled games on Forge and Orbit
 
-The Ubuntu installer covers 37 standard configurations and a separate Battlefield 1943 Reborn configuration that requires owner-supplied files. Another 43 server recipes use the local runtime in `platform/game-host`. They are available only on a prepared Ubuntu x64 host with the matching game package, after local qualification and operator approval. Standard Orbit provisioning does not fetch licensed games, install Steam depots or run the qualification service. Windows uses its own native catalog.
+The Ubuntu installer covers 40 standard configurations plus Battlefield 1943 Reborn and Quake II Original with owner-supplied files. 39 additional profiles require a prepared host. Together with ET: Legacy, Freedoom with Zandronum, BombSquad and Quake II Original, these 43 profiles support the local runtime in `platform/game-host`. Private profiles are available only on a prepared Ubuntu x64 host with the matching game package, after local qualification and operator approval. Standard Orbit provisioning does not fetch licensed games, install Steam depots or run the qualification service. Windows uses its own native catalog.
 
 Use a dedicated test machine with a paired Ubuntu connector. Keep it separate from a live Arena installation and its data. These steps start real game processes. Qualification uses the same stable room identity as later starts. Use fresh data and a test network that blocks unsolicited access. Some games contact their own account services.
 
@@ -27,9 +27,9 @@ node tools/inspect-forge-staging.mjs /path/to/staging valheim quake-ii-enhanced:
 
 The JSON field `checked` describes the file check named in `status`. Exit code 0 means all selected checks passed, 1 means at least one needs attention and 2 indicates invalid input. No game processes start and no approval records change.
 
-* For 18 reviewed Steam targets, the report checks the app ID, completed public build, nonempty required files and executable permissions.
+* For 23 reviewed Steam targets, the report checks the app ID, completed public build, nonempty required files and executable permissions.
 * For 11 other managed packages, it checks the reviewed component, JAR checksum, native files or local verification record as indicated. Paired runtime records are tied to the local installation. A copied record can require fresh verification.
-* For 13 manual packages, the report checks the first available engine path in launch order. Windows images must be readable. Native binaries and scripts must be executable. An engine file alone gives no assurance about game data, libraries or server behavior.
+* For 8 manual packages, the report checks the first available engine path in launch order. Windows images must be readable. Native binaries and scripts must be executable. An engine file alone gives no assurance about game data, libraries or server behavior.
 
 Always complete local qualification and external join checks separately.
 
@@ -52,9 +52,19 @@ node tools/prepare-forge-games.mjs --desktop "$HOME/ForgeBatch1" "$HOME/verified
 
 The importer rejects links, restores owner execute permission for catalog binaries on fresh copies and checks the manifest and required files independently of the desktop report. A failed batch stays in `pending`. The report cannot prove asset integrity or runtime compatibility. For full content verification, run SteamCMD validation on Ubuntu before provisioning. If files conflict or ancillary tools fail, stage the affected title directly on Ubuntu. Complete the installation and qualification steps below before enabling rooms.
 
+## Provision selected profiles
+
+After installing the private runtime, stop its units and create a staging directory readable by the service account. Run this on the Ubuntu host. The command works for a new installation or for adding games. It leaves existing profiles alone and requires every selected package to pass before publishing the batch.
+
+```sh
+sudo python3 -I -B /opt/playbound-host/agent/tools/install-forge-runtime.py --provision /srv/staging wolfenstein-enemy-territory freedoom:zandronum
+```
+
+A supplied package takes priority over automatic downloads. Local publisher archives need the matching companion files listed under Package details. For engine-only downloads, put owner assets under `openmohaa.data/main`, `battlefield-1942-anthology.data/mods` or the listed `re-volt-rvgl.data` subfolders. Windows depots on Ubuntu require Wine. Keep account credentials out of staging. Run qualification and approve each game separately before serving players.
+
 ## Stage Steam packages on Ubuntu
 
-The private bundle includes a downloader for 18 reviewed Steam server app IDs. Use a separate, unprivileged staging account with SteamCMD installed at `/usr/games/steamcmd`. Choose only games you are entitled to host. Check disk and transfer limits first. A depot can require tens of gigabytes. The commands below run from the extracted agent folder.
+The private bundle includes a downloader for 23 reviewed Steam server app IDs. Use a separate, unprivileged staging account with SteamCMD installed at `/usr/games/steamcmd`. Choose only games you are entitled to host. Check disk and transfer limits first. A depot can require tens of gigabytes. The commands below run from the extracted agent folder.
 
 ```sh
 node tools/stage-forge-steam.mjs --list
@@ -65,9 +75,9 @@ The download command uses anonymous SteamCMD access and a new destination. It va
 
 These files still require per-game preparation, isolated runtime installation and local qualification. The downloader does not install to a live game directory, provision licenses or tokens, run a server or grant approval. Test Steam access separately. File verification cannot establish player connectivity.
 
-## Prepare the 25 non-SteamCMD profiles
+## Prepare the 20 non-SteamCMD profiles
 
-Run these alternatives from the extracted agent folder. The first tries the eight reviewed publisher downloads where local files are missing. The second works entirely offline. Neither command invokes SteamCMD. The third checks a smaller offline selection for installation.
+Run these alternatives from the extracted agent folder. The first tries the nine reviewed publisher downloads where local files are missing. The second works entirely offline. Neither command invokes SteamCMD. The third checks a smaller offline selection for installation.
 
 ```sh
 node tools/prepare-forge-games.mjs --without-steam /srv/staging "$HOME/nonsteam"
@@ -79,12 +89,13 @@ Use `--list` or the bundled `requirements.json` for exact URLs, sizes, SHA-256 c
 
 | Reviewed package | Additional preparation |
 | --- | --- |
+| Vintage Story | .NET 10 runtime on Ubuntu x64 |
 | TripleA | Java 25, compatible maps and authorized lobby access |
 | OpenMoHAA | Owner-supplied Medal of Honor data including main/Pak0.pk3 |
-| ET Legacy | Matching Wolfenstein etmain packages |
+| ET Legacy | Matching etmain packages downloaded automatically |
 | BombSquad | Reviewed local controller wrapper and runtime isolation |
-| Trackmania | Server account and approved configuration |
-| Zandronum | Freedoom IWAD and matching PK3 files |
+| Trackmania | Windows LAN uses the full [Ubisoft dedicated server archive](https://nadeo-download.cdn.ubi.com/trackmania/TrackmaniaServer_Latest.zip). Extract it and select the folder containing TrackmaniaServer.exe. Keep all four files under Packs and the 25 training maps together. Only allow trusted players on the LAN. Public hosting requires separate account configuration. |
+| Zandronum | Freedoom IWAD and matching PK3 files downloaded automatically |
 | RVGL | Compatible game assets, libraries and display setup |
 | Battlefield 1942 | Compatible data, maps and server configuration |
 
@@ -171,7 +182,7 @@ Review the output and place the selected profiles in `/etc/playbound/forge-rooms
 }
 ```
 
-Use a player allocation from 2 through 16 within the engine's limits. Engine-specific allocation rules still apply. The service accepts an optional `resourceLimits` object and existing host-compatible `sealedToken` where required. Never put a plaintext token in the catalog or a launch argument. The service creates one stable room per profile. It uses the recipe’s existing private customer isolation rules. RVGL keeps player limits in its own lobby.
+Use a player allocation from 2 through 16 within the engine's limits. Engine-specific allocation rules still apply. The service accepts an optional `resourceLimits` object and existing host-compatible `sealedToken` where required. Never put a plaintext token in the catalog or a launch argument. The service creates one stable room per profile. It uses the recipeâ€™s existing private customer isolation rules. RVGL keeps player limits in its own lobby.
 
 ## Inspect readiness
 
@@ -199,9 +210,9 @@ Supply additional keys separated by spaces. Approval checks the whole selection 
 ## Release checks
 
 1. With all rooms stopped and the private socket and service inactive, run `systemctl start playbound-forge-qualify.service`. Read the results with `journalctl -u playbound-forge-qualify.service`. It checks every configured profile, including profiles awaiting approval. Each engine must start on its assigned port, restart and stop. A failure produces a nonzero service result. Successful profiles have separate local records in `/var/lib/playbound-forge`.
-2. Confirm account registration, edition, applicable native queries, port leases, resource limits, save safety and recovery under the hosting checklist before using `--approve` for that profile. Do not approve fixtures. Configuration alone cannot activate a game. Requalify after engine, data, helper, policy or allocation changes. The local record covers the selected executable’s path and metadata, known Steam manifest metadata when present, key controller and recipe files at process startup, profile, allocation and credentials. It does not hash every asset.
+2. Confirm account registration, edition, applicable native queries, port leases, resource limits, save safety and recovery under the hosting checklist before using `--approve` for that profile. Do not approve fixtures. Configuration alone cannot activate a game. Requalify after engine, data, helper, policy or allocation changes. The local record covers the selected executableâ€™s path and metadata, known Steam manifest metadata when present, key controller and recipe files at process startup, profile, allocation and credentials. It does not hash every asset.
 3. Run `systemctl enable --now playbound-forge.socket`. The next connector poll activates the service. Only approved, qualified games appear on that machine. The base Ubuntu and Windows planner estimates do not assume these packages are present.
-4. Use My Servers to start, inspect, restart and stop a room. Occupancy comes from the engine's local query when available. Missing readings stay unknown. Player allocation is configured locally. The private adapter does not expose map changes, console input, kick, file editing or backup/restore through the connector. Use the engine’s isolated data procedure for backups. Never modify live world files.
+4. Use My Servers to start, inspect, restart and stop a room. Occupancy comes from the engine's local query when available. Missing readings stay unknown. Player allocation is configured locally. The private adapter does not expose map changes, console input, kick, file editing or backup/restore through the connector. Use the engineâ€™s isolated data procedure for backups. Never modify live world files.
 5. On Orbit, review each requested protocol, port and guest address in the native dialog. All public ports for the room change together. Reserved internal ports are excluded. Games using a relay without public endpoints have no direct guest rule. Cloud access persists until removed.
 6. Before changing profiles, requalifying or removing the connector, stop every room through My Servers and confirm shutdown. Disable the socket and stop the service. Disconnecting the connector alone does not stop a running game or remove cloud resources.
 
@@ -210,3 +221,9 @@ If the active profile loses approval or its engine changes, the next status chec
 ## Local verification scope
 
 The repository tests exercise all 43 optional mappings with simulated processes, including actual Python-to-Node socket messages and offline Orbit rule changes. The packaged service rejected all absent packages in an isolated namespace. A disposable UDP process also exercised activation, stable ports, launch arguments and shutdown. These results cover the controller. They do not certify any of the 43 game binaries or live AWS networking.
+
+### Private GOG imports
+
+For Quake II Original or Soldier of Fortune, point the preparation tool at the parent of the original GOG folders `Quake II` and `Soldier of Fortune` with publisher staging enabled. Select only the game IDs you intend to stage. The importer checks each required file against its pinned SHA-256 and excludes local settings, saves and unrelated files. A manually prepared server folder takes precedence.
+
+For offline Quake II preparation, also supply the pinned Ubuntu amd64 package as `yamagi-quake2-core.deb` in the source directory. Keep licensed game files on the authorized host.

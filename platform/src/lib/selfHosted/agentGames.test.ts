@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { hostGames, forgeGames } from "../dedicatedHosting/hostGames";
 import { agentCapacity, agentMix, packageOptions } from "../dedicatedHosting/planner";
 import { canJoinMachineServer } from "../multiplayer/hostModes";
-import { operation } from "./registry";
+import { managedHostAllowed, operation, report } from "./registry";
 
 for (const [recipe, spec] of Object.entries(hostGames)) {
   const [slug, edition = ""] = recipe.split(":");
@@ -91,19 +91,44 @@ it.each([
   }
 });
 
+it("allows 24 slots for Reborn without raising other rooms", () => {
+  const input = {game:"battlefield-1943:reborn", action:"configure", limit:24};
+  expect(operation.safeParse(input).success).toBe(true);
+  expect(operation.safeParse({...input,game:"openarena"}).success).toBe(false);
+  const status = {online:true,port:18300,map:"wake",limit:24,players:19,bots:5,free:2048};
+  expect(report.safeParse(status).success).toBe(true);
+  expect(report.safeParse({...status,port:27960}).success).toBe(false);
+});
+
+it("limits managed map changes to the installed Windows engine", () => {
+  for (const [id,map] of [["wolfenstein-enemy-territory","oasis"],["freedoom:zandronum","map01"]] as const) {
+    expect(operation.safeParse({game:id,action:"map",map}).success).toBe(true);
+    expect(managedHostAllowed(id,"ubuntu","start",map)).toBe(false);
+    expect(managedHostAllowed(id,"windows","map",map)).toBe(true);
+    expect(operation.safeParse({game:id,action:"map",map:"fueldump"}).success).toBe(false);
+  }
+});
+
+it("keeps BombSquad settings on its Windows agent", () => {
+  expect(managedHostAllowed("bombsquad","windows","configure")).toBe(true);
+  expect(managedHostAllowed("bombsquad","ubuntu","configure")).toBe(false);
+  expect(managedHostAllowed("bombsquad",undefined,"start")).toBe(false);
+  expect(operation.safeParse({game:"bombsquad",action:"configure",limit:9}).success).toBe(false);
+});
+
 for (const [key, spec] of Object.entries(forgeGames)) {
-  it(key + " needs explicit Ubuntu runtime enrollment", () => {
+  it(key + " checks Ubuntu runtime availability", () => {
     const [slug, edition = ""] = key.split(":");
     const game = { key, slug, edition };
-    expect(agentCapacity({ os: "ubuntu" }, game, 6)).toBe(0);
-    expect(agentCapacity({ os: "windows", games: [key] }, game, 6)).toBe(0);
+    expect(agentCapacity({ os: "ubuntu" }, game, 6)).toBe("ubuntuBundle" in spec && !("requiresData" in spec) ? 1 : 0);
+    expect(agentCapacity({ os: "windows", games: [key] }, game, 6)).toBe("windows" in spec || "windowsPrepared" in spec ? 1 : 0);
     expect(agentCapacity({ os: "ubuntu", games: [key] }, game, 6)).toBe(1);
     for (const action of ["start", "status", "restart", "stop"]) {
       expect(operation.safeParse({ game: key, room: 1, action }).success).toBe(true);
       expect(operation.safeParse({ game: key, room: 2, action }).success).toBe(false);
     }
-    expect(operation.safeParse({ game: key, action: "configure", limit: 6 }).success).toBe(false);
-    expect(operation.safeParse({ game: key, action: "restore" }).success).toBe(false);
+    expect(operation.safeParse({ game: key, action: "configure", limit: 6 }).success).toBe("windows" in spec);
+    expect(operation.safeParse({ game: key, action: "restore" }).success).toBe("windows" in spec);
     expect(canJoinMachineServer(slug, edition || null)).toBe(spec.access.length > 0);
   });
 }
@@ -114,8 +139,11 @@ it("shows the standard and prepared host choices across the full catalog", () =>
     const data = { games: [{key, slug, edition}] };
     const rows = [{ key, players:6, count:1 }];
     expect(packageOptions(data, rows, true), key).toEqual({
-      standard: "managed" in spec || "requiresData" in spec ? [] : "windows" in spec ? ["ubuntu", "windows"] : ["ubuntu"],
-      prepared: "managed" in spec || "requiresData" in spec,
+      standard: [
+        ...(("managed" in spec && !("ubuntuBundle" in spec)) || "requiresData" in spec ? [] : ["ubuntu"]),
+        ...("windows" in spec ? ["windows"] : []),
+      ],
+      prepared: ("managed" in spec && !("ubuntuBundle" in spec)) || "requiresData" in spec,
     });
     expect(packageOptions(data, [{key, players:17, count:1}], true)).toEqual({standard:[], prepared:false});
   }

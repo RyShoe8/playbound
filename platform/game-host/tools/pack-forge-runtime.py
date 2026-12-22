@@ -16,6 +16,9 @@ def package(target):
     first = script.index('cp -f "$AGENT_SRC/index.js"')
     end = script.index('chown -R playbound:playbound "$AGENT_DIR"', first)
     files = set(re.findall(r'"\$AGENT_SRC/([a-zA-Z0-9_./-]+)"', script[first:end]))
+    files.add('tools/forge-bombsquad.sh')
+    files.add('tools/forge-assets.py')
+    files.add('tools/forge-owner-games.mjs')
     files.add('tools/install-forge-runtime.py')
     files.add('tools/stage-forge-steam.mjs')
     files.add('tools/desktop-steam.mjs')
@@ -33,7 +36,10 @@ def package(target):
                 raise RuntimeError('Invalid runtime file: ' + name)
             dest = target / name
             dest.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
-            shutil.copyfile(source, dest)
+            if source.suffix == '.sh':
+                dest.write_bytes(source.read_bytes().replace(b'\r\n', b'\n'))
+            else:
+                shutil.copyfile(source, dest)
             dest.chmod(0o644)
         manifest = target / 'runtime-files.json'
         manifest.write_text(json.dumps({name: hashlib.sha256((target / name).read_bytes()).hexdigest()

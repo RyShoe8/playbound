@@ -25,7 +25,7 @@ export function MachineReadinessPanel({ data, canManage }: {
       (filter === "In report" && report?.entries.has(r.id)) ||
       (filter === "Needs attention" && report?.entries.get(r.id)?.blocked) ||
       (filter === "Ubuntu installer" && r.ubuntu === "Installer") ||
-      (filter === "Requires preparation" && r.ubuntu !== "Installer") ||
+      (filter === "Requires preparation" && (r.ubuntu !== "Installer" || r.windows === "Owner files")) ||
       (filter === "Windows trial" && r.windows === "Trial") ||
       (filter === "Check mapping" && !r.mapped) ||
       (filter === "Tests outstanding" && r.tests.some(t => t && t !== "passed")) ||

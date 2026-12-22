@@ -1,16 +1,23 @@
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:PB_RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Disposable GitHub-hosted runner required.' }
-$root = 'D:\PlayBound\SelfHosted\NativeTest'
+$root = Join-Path $env:RUNNER_TEMP 'ForgeQualification'
+$env:PB_RECOVERY_ROOT = $root
 if ((Test-Path $root) -or (Get-Service PlayBoundNativePilot -ErrorAction SilentlyContinue)) { throw 'Clean VM required.' }
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-dotnet publish self-hosted/windows/PlayBoundPilot.csproj -c Release -o "$root\pilot"
-if ($LASTEXITCODE) { throw 'Publish failed' }
+& "$PSScriptRoot\stage-signed-forge.ps1" -Root $root
 Copy-Item -LiteralPath "$root\pilot" -Destination "$root\recovery" -Recurse
-node -e "require('./launcher/services/selfHosted/nativePackage').prepare('D:/PlayBound/SelfHosted/NativeTest',console.log)"
+node -e "require('./launcher/services/selfHosted/nativePackage').prepare(process.env.PB_RECOVERY_ROOT,console.log)"
 if ($LASTEXITCODE) { throw 'Package verification failed' }
-$installOperation = if ($env:PB_ALL_ROOMS -eq 'true') { '--install-forge' } else { '--install' }
+$testUpgrade = $env:PB_IMAGE -eq 'windows-2022'
+$installOperation = if (!$testUpgrade) { '--install-forge' } else { '--install' }
 & "$root\pilot\PlayBoundPilot.exe" $installOperation $sid
 if ($LASTEXITCODE) { throw "Install failed $LASTEXITCODE" }
+if ($testUpgrade) {
+    & "$root\pilot\PlayBoundPilot.exe" --upgrade-forge $sid
+    if ($LASTEXITCODE) { throw "Forge upgrade failed $LASTEXITCODE" }
+}
+node -e "require('./launcher/services/selfHosted/native').status().then(s=>require('node:assert/strict').equal(s.forge,true))"
+if ($LASTEXITCODE) { throw 'Expected Forge mode before room tests' }
 function Invoke-PilotTestCommand([string]$Action,[string]$Expected) {
     node -e "require('./launcher/services/selfHosted/native').command({action:process.argv[1]}).then(s=>require('node:assert/strict').equal(s.rooms[0].state,process.argv[2]))" $Action $Expected
     if ($LASTEXITCODE) { throw "Failed $Action" }

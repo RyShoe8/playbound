@@ -8,13 +8,14 @@ const { exercise, profiles } = require("./rooms.cjs");
 const catalog = require("../../launcher/services/selfHosted/games.json");
 
 test("Ubuntu control and snapshot protocol covers every standard profile", async () => {
-  const child = spawn("python3", ["-B", path.join(__dirname, "room_fixture.py")], {
+  const child = spawn(process.platform === "win32" ? "python" : "python3", ["-B", path.join(__dirname, "room_fixture.py")], {
     stdio: ["pipe", "pipe", "inherit"],
   });
   const end = once(child, "close");
   const replies = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
   const rows = profiles("linux");
-  assert.equal(rows.length, Object.keys(catalog).length);
+  assert.deepEqual(rows.map(row=>row.game).sort(), [...Object.keys(catalog),
+    "bombsquad","freedoom:zandronum","wolfenstein-enemy-territory","quake-ii-enhanced:original"].sort());
   try {
     for (const row of rows) {
       await exercise(row, async request => {
@@ -30,7 +31,7 @@ test("Ubuntu control and snapshot protocol covers every standard profile", async
 
 test("Windows checks exact game IDs, delayed readiness, settings, worlds and lobby limits", async () => {
   const rows = profiles("win32");
-  assert.deepEqual(rows.map(r => r.game), Object.keys(catalog).filter(k => catalog[k].windows));
+  assert.deepEqual(rows.map(r => r.game), Object.keys(catalog).filter(k => catalog[k].windows).concat("bombsquad","wolfenstein-enemy-territory","freedoom:zandronum"));
   for (const row of rows) {
     let limit, map = row.maps[0], state = "stopped", backup = false;
     const actions = [];
@@ -45,7 +46,7 @@ test("Windows checks exact game IDs, delayed readiness, settings, worlds and lob
       if (action === "stop") state = "stopped";
       if (action === "backup") backup = true;
       if (action === "restore" && !row.world) limit = 6;
-      const port = row.game === "openarena" ? 27969 : catalog[row.game].port;
+      const port = row.game === "openarena" ? 27969 : catalog[row.game]?.port ?? {bombsquad:43210, "wolfenstein-enemy-territory":27950, "freedoom:zandronum":10666}[row.game];
       return { port, native:true, forge:true, service:true, rooms:[{port, state, map}],
         limit, backup, worldReady: !!row.world };
     }, async () => {});
@@ -109,7 +110,7 @@ test("qualification records exact results and excludes unavailable games from ex
   const summary = [];
   await assert.rejects(runRooms(rows, () => assert.fail("missing package launched"),
     line=>summary.push(line), results, new Set()), /1 failed/);
-  assert.deepEqual(results, {luanti:"missing","battlefield-1943:reborn":"missing"});
+  assert.deepEqual(results, {luanti:"missing","battlefield-1943:reborn":"missing","quake-ii-enhanced:original":"missing"});
   assert.match(summary.join(" "), /owner files required/);
 });
 

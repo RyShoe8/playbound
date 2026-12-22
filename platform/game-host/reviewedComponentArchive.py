@@ -45,10 +45,11 @@ def extract(archive, destination, profile):
                 raise ValueError('missing, duplicate or special engine')
     elif profile['format'] == '7z':
         # Archive bytes have already been pinned. No paths are ever written by 7z.
-        listing = subprocess.run(['/usr/bin/7z', 'l', '-slt', str(archive)], check=True, timeout=30, stdout=subprocess.PIPE).stdout
+        exe = '/usr/bin/7z' if os.path.isfile('/usr/bin/7z') else '/usr/bin/7zz'
+        listing = subprocess.run([exe, 'l', '-slt', str(archive)], check=True, timeout=30, stdout=subprocess.PIPE).stdout
         if len(listing) > 1024*1024 or listing.decode().splitlines().count('Path = '+member) != 1:
             raise ValueError('duplicate or missing engine')
-        child = subprocess.Popen(['/usr/bin/7z', 'x', '-so', str(archive), member], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        child = subprocess.Popen([exe, 'x', '-so', str(archive), member], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         try:
             data = child.stdout.read(profile['bytes'] + 1)
             if len(data) > profile['bytes']: raise ValueError('oversized engine')

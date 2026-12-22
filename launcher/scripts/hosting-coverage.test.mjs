@@ -7,26 +7,33 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { coverage, preparedCatalog } from "./hosting-coverage.mjs";
 import { recipes } from "../../platform/game-host/recipes.js";
-import { INSTALLATION_TARGETS } from "../../platform/game-host/installationTargets.js";
+import { forgeTargets as INSTALLATION_TARGETS } from "../../platform/game-host/tools/inspect-forge-staging.mjs";
 
 const catalog = createRequire(import.meta.url)("../services/selfHosted/games.json");
 
 test("every recipe and configuration appears once, including edition-only aliases", () => {
   const rows = coverage();
+  assert.deepEqual(rows.filter(r => r.windowsCheck === "Windows lifecycle check pending").map(r => r.slug), []);
   const reborn = rows.find(r=>r.slug==="battlefield-1943-reborn");
   assert.deepEqual(reborn.ubuntu, ["battlefield-1943:reborn"]);
   assert.match(reborn.ubuntuStatus,/owner-supplied/);
-  assert.equal(rows.filter(r=>r.windowsCheck.includes("under Wine")).length,12);
-  assert.equal(rows.filter(r=>r.windows.length).length,21);
+  assert.deepEqual(rows.filter(r=>r.bundled && r.ubuntuStatus==="Ubuntu installer").flatMap(r=>r.optional).sort(),
+    ["bombsquad","freedoom:zandronum","wolfenstein-enemy-territory"]);
+  const prepared=Object.values(preparedCatalog());
+  assert.equal(prepared.filter(r=>r.app).length,23);
+  assert.deepEqual(prepared.filter(r=>r.depotPlatform==="windows").map(r=>r.directory).sort(),
+    ["alien-swarm-reactive-drop","ark-survival-ascended","enshrouded","unfortunate-spacemen"]);
+  assert.equal(rows.filter(r=>r.windowsCheck.includes("under Wine")).length,0);
+  assert.equal(rows.filter(r=>r.windows.length).length,35);
   assert.equal(rows.find(r=>r.slug==="triplea").publisher,"2026-10.16.15815");
-  assert.match(rows.find(r=>r.slug==="space-station-14").windowsCheck,/Linux engine only/);
+  assert.match(rows.find(r=>r.slug==="space-station-14").windowsCheck,/authentication mode/);
   assert.match(rows.find(r=>r.slug==="assaultcube").windowsCheck,/32-bit/);
   assert.ok(rows.every(r => !!r.ubuntu.length !== !!r.optional.length));
   assert.deepEqual(rows.flatMap(r => r.optional).sort(), Object.keys(createRequire(import.meta.url)("../services/selfHosted/forgeGames.json")).sort());
   assert.equal(rows.length, new Set(Object.values(recipes)).size);
   assert.deepEqual(rows.flatMap(r => [r.slug, ...r.aliases]).sort(), Object.keys(recipes).sort());
   assert.deepEqual(rows.flatMap(r => r.ubuntu).sort(), Object.keys(catalog).sort());
-  assert.deepEqual(rows.flatMap(r => r.windows).sort(), Object.keys(catalog).filter(k => catalog[k].windows).sort());
+  assert.deepEqual(rows.flatMap(r => r.windows).sort(), Object.keys(catalog).filter(k => catalog[k].windows).concat("bombsquad","wolfenstein-enemy-territory","freedoom:zandronum").sort());
   assert.deepEqual(rows.find(r => r.slug === "ddnet").ubuntu, ["teeworlds:ddnet"]);
   assert.deepEqual(rows.find(r => r.slug === "openrct2").ubuntu, ["rollercoaster-tycoon:openrct2"]);
   assert.deepEqual(rows.find(r => r.slug === "rimworld-together").ubuntu, ["rimworld:rimworld-together"]);
@@ -107,18 +114,14 @@ test("private Steam staging accepts only reviewed keys and checks every game bef
   assert.deepEqual([...depots.keys()].sort(),expected.sort());
   await assert.rejects(stage(destination,["valheim","+quit"]), /exact private/);
   assert.equal(fs.existsSync(destination),false);
-  if(process.platform==="win32") {
-    // Staging runs on the Ubuntu host. Windows paths must be refused before any download.
-    await assert.rejects(stage(destination,expected,()=>assert.fail("Steam called")),/new local staging directory/);
-    assert.equal(fs.existsSync(destination),false);
-    return;
-  }
+  await assert.rejects(stage(path.join(root,"invalid path"),expected,()=>assert.fail("Steam called")),/new local staging directory/);
   const transfer=async (args,cwd)=>{
-    const [,temp,,, ,id]=args;
+    const [,temp,,platform,,,,id]=args;
     assert.equal(cwd,path.dirname(temp));
-    assert.deepEqual(args,["+force_install_dir",temp,"+login","anonymous","+app_update",id,"validate","+quit"]);
+    assert.deepEqual(args,["+force_install_dir",temp,"+@sSteamCmdForcePlatformType",platform,"+login","anonymous","+app_update",id,"validate","+quit"]);
     const {key,app}=[...depots.values()].find(d=>String(d.app)===id);
     const target=INSTALLATION_TARGETS[key];
+    assert.equal(platform,target.platform ?? "linux");
     fs.mkdirSync(path.join(temp,"steamapps"));
     fs.writeFileSync(path.join(temp,"steamapps","appmanifest_"+app+".acf"),
       '"appid" "'+app+'" "StateFlags" "4" "buildid" "999"');
@@ -157,7 +160,7 @@ test("all optional packages report staging needs independently of approval", t =
   t.after(() => fs.rmSync(root, {recursive:true, force:true}));
   const rows = coverage(root).filter(r => r.optional.length);
   assert.equal(rows.length, 43);
-  assert.equal(rows.filter(r => r.engines.length).length, 14);
+  assert.equal(rows.filter(r => r.engines.length).length, 9);
   for (const row of rows) {
     assert.match(row.directory, /^[a-z0-9-]+$/);
     assert.equal(row.staged, "Missing package files", row.slug);
@@ -181,7 +184,7 @@ test("all optional packages report staging needs independently of approval", t =
   for (const row of coverage(root).filter(r => r.engines.length)) {
     assert.equal(row.staged, (row.required.length ? "Engine and required files present: " : "Engine file only: ") + row.engines[0], row.slug);
     assert.deepEqual(row.ubuntu, []);
-    assert.deepEqual(row.windows, []);
+    assert.deepEqual(row.windows, row.optional.filter(id=>["bombsquad","wolfenstein-enemy-territory","freedoom:zandronum"].includes(id)));
   }
   assert.equal(fs.existsSync(path.join(root,"executed")), false);
 });
@@ -228,10 +231,10 @@ test("offline host assembly preserves source files, refuses collisions and never
   const keys=coverage().flatMap(r=>r.optional);
   const all=keys.map(requirements);
   assert.equal(all.length,43);
-  assert.equal(all.filter(r=>r.app).length,18);
+  assert.equal(all.filter(r=>r.app).length,23);
   assert.deepEqual(all.filter(r=>r.publisherBuild).map(r=>r.id).sort(),[
     "medal-of-honor-allied-assault","triplea","wolfenstein-enemy-territory","bombsquad",
-    "freedoom:zandronum","re-volt-rvgl:rvgl-online","battlefield-1942-anthology","trackmania",
+    "freedoom:zandronum","re-volt-rvgl:rvgl-online","battlefield-1942-anthology","trackmania","vintage-story",
   ].sort());
   assert.equal(all.filter(r=>r.isolated).length,39);
   assert.equal(all.filter(r=>r.privateEngine).length,13);
@@ -297,7 +300,7 @@ test("mixed host batch plans all sources, preserves incomplete local games and f
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"forge-mixed-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const all=sources(root,coverage().flatMap(r=>r.optional));
-  assert.deepEqual(["steam","publisher","missing"].map(method=>all.filter(r=>r.method===method).length),[18,8,17]);
+  assert.deepEqual(["steam","publisher","missing"].map(method=>all.filter(r=>r.method===method).length),[23,9,11]);
   const local="arma-cold-war-assault-remastered";
   fs.mkdirSync(path.join(root,local));
   fs.writeFileSync(path.join(root,local,"PoseidonServer"),"fixture",{mode:0o755});
@@ -316,21 +319,51 @@ test("mixed host batch plans all sources, preserves incomplete local games and f
   assert.ok(!fs.existsSync(path.join(destination,"forge-rooms.json")));
 });
 
-test("Windows trials require opt-in and verified archives", async t => {
+test("private GOG import rejects unrecognized Quake data without modifying the source", async t => {
+  const {prepare,sources}=await import("../../platform/game-host/tools/prepare-forge-games.mjs");
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"forge-private-"));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const pak=path.join(root,"Quake II","baseq2","pak0.pak");
+  fs.mkdirSync(path.dirname(pak),{recursive:true});
+  fs.writeFileSync(pak,"invalid");
+  const ids=["quake-ii-enhanced:original"];
+  assert.equal(sources(root,ids)[0].method,"owner");
+  const [report]=await prepare(root,path.join(root,"output"),ids,undefined,{offline:true});
+  assert.equal(report.checked,false);
+  assert.equal(fs.readFileSync(pak,"utf8"),"invalid");
+});
+
+test("Windows packages require verified archives and unbundled trials require opt-in", async t => {
   const {candidates, packages, stage} = createRequire(import.meta.url)("../../self-hosted/ci/windows-candidates.cjs");
   const ids = candidates.map(p=>p.slug);
-  assert.equal(ids.length,7);
+  assert.equal(ids.length,15);
   assert.match(coverage().find(r=>r.slug==="flightgear").windowsCheck,/two-way relay/);
-  assert.deepEqual(coverage().flatMap(r=>r.candidates).sort(),[...ids].sort());
-  assert.equal(packages(ids).size,8);
+  const managed = createRequire(import.meta.url)("../services/selfHosted/forgeGames.json");
+  const owners = Object.keys(managed).filter(id => managed[id].ownerFolder);
+  for (const slug of ["alien-swarm-reactive-drop", "unfortunate-spacemen", "counter-strike-source", "fistful-of-frags", "no-more-room-in-hell", "unturned", "dont-starve-together", "team-fortress-2", "goldeneye-source"]) {
+    assert.match(coverage().find(row => row.slug === slug).windowsCheck, /LAN only/);
+  }
+  const service = fs.readFileSync(new URL("../../self-hosted/windows/OwnerPackages.cs",import.meta.url),"utf8");
+  for (const id of owners) {
+    const entry = service.split("\n").find(line => line.includes('new("' + id + '",'));
+    assert.ok(entry?.includes(',' + (managed[id].windowsPort ?? managed[id].port) + ',"'), id);
+    assert.match(entry, /"(?!0{64}")[0-9A-F]{64}"/);
+    assert.equal(managed[id].windowsPrepared, true);
+  }
+  assert.deepEqual(coverage().flatMap(r=>r.candidates).sort(),
+    candidates.filter(p=>!p.bundled || p.requiresData).map(p=>p.slug).concat(owners).sort());
+  assert.equal(packages(ids).size,21);
+  assert.ok(candidates.every(p=>p.bundled));
+  assert.equal(packages(ids).get("terraria-xna.msi").url.split("/")[2],"download.microsoft.com");
   assert.throws(()=>packages(["../unknown"]),/Unknown candidate/);
-  const defaults = createRequire(import.meta.url)("../services/selfHosted/nativePackage.js").packages;
+  const defaults = createRequire(import.meta.url)("../services/selfHosted/windowsServers.js").packages;
   for(const p of candidates) {
-    const game = catalog[p.slug];
-    assert.ok(game.windowsPrepared && !game.windows);
+    const game = catalog[p.slug] ?? createRequire(import.meta.url)("../services/selfHosted/forgeGames.json")[p.slug];
+    assert.equal(!!game.windowsPrepared,!p.bundled || !!p.requiresData);
+    assert.equal(!!game.windows,!!p.bundled && !p.requiresData);
     assert.equal(game.port,p.port);
-    assert.deepEqual(game.maps,p.maps ?? []);
-    assert.equal(game.lobby,p.lobby);
+    assert.deepEqual(game.windowsMaps ?? game.maps,p.maps ?? []);
+    assert.equal(game.managed ? undefined : game.lobby,p.lobby);
     assert.match(p.sha256,/^[A-F0-9]{64}$/);
     if(p.build) {
       assert.equal(p.slug,"flightgear");
@@ -339,11 +372,13 @@ test("Windows trials require opt-in and verified archives", async t => {
       continue;
     }
     assert.match(p.url,/^https:\/\//);
-    assert.ok(!defaults.some(pkg=>pkg[1]===p.url));
+    assert.equal(defaults.some(pkg=>pkg[1]===p.url),!!p.bundled);
   }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),"pb-trial-"));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
-  await assert.rejects(stage(dir,["flightgear"],async ()=>assert.fail("No remote URL")),/build-fgms/);
+  const relay=packages(["flightgear"]).get("flightgear.zip");
+  const binary=new URL("../../platform/public"+new URL(relay.url).pathname,import.meta.url);
+  assert.equal((await import("node:crypto")).createHash("sha256").update(fs.readFileSync(binary)).digest("hex"),relay.sha256.toLowerCase());
   await assert.rejects(stage(dir,["terraria"],async (_,tmp)=>fs.writeFileSync(tmp,"wrong")),/failed verification/);
   assert.deepEqual(fs.readdirSync(dir),[]);
 });
@@ -364,10 +399,11 @@ test("standalone desktop export stages Linux depots and imports only checked cop
   await assert.rejects(download(helper,source,["valheim","../unknown"]),/Choose games/);
   assert.ok(!fs.existsSync(source));
   const mock=async (_,args)=>{
-    assert.deepEqual(args.slice(4,6),["+@sSteamCmdForcePlatformType","linux"]);
+
     assert.deepEqual(args.slice(8,10),["+login","anonymous"]);
     const dir=args[7], app=args[11];
     const target=Object.values(INSTALLATION_TARGETS).find(t=>String(t.appId)===app);
+    assert.deepEqual(args.slice(4,6),["+@sSteamCmdForcePlatformType",target.platform ?? "linux"]);
     fs.mkdirSync(path.join(dir,"steamapps"));
     fs.writeFileSync(path.join(dir,"steamapps","appmanifest_"+app+".acf"),
       '"appid" "'+app+'"\n"StateFlags" "4"\n"buildid" "123"');
@@ -416,7 +452,7 @@ test("offline assembly uses only local packages and pinned archives and never fa
   fs.mkdirSync(path.join(root,"freedoom"));
   const rows=await prepare(root,path.join(root,"batch"),keys,()=>assert.fail("Steam called"),{offline:true});
   assert.equal(rows.length,43);
-  assert.equal(rows.filter(r=>r.method==="archive").length,6);
+  assert.equal(rows.filter(r=>r.method==="archive").length,7);
   assert.ok(rows.every(r=>!r.checked && ["archive","missing","copy"].includes(r.method)));
   assert.equal(rows.find(r=>r.id==="freedoom:zandronum").method,"copy");
   assert.ok(!fs.existsSync(path.join(root,"batch","games")));

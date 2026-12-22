@@ -12,7 +12,7 @@ test("native pilot recovers rooms, bounds retries, and preserves explicit stops"
   skip: process.platform !== "win32" || process.env.PLAYBOUND_RECOVERY_TEST !== "1",
   timeout: 120000
 }, async () => {
-  const root = "D:\\PlayBound\\SelfHosted\\NativeTest";
+  const root = process.env.PB_RECOVERY_ROOT || "D:\\PlayBound\\SelfHosted\\NativeTest";
   const dir = path.join(root,"recovery");
   const sid = execFileSync("whoami.exe",["/user","/fo","csv","/nh"],{encoding:"utf8"}).match(/S-1-5-[0-9-]+/)[0];
   const pipe = "\\\\.\\pipe\\PlayBound.RecoveryTest." + sid;
@@ -33,7 +33,12 @@ test("native pilot recovers rooms, bounds retries, and preserves explicit stops"
   });
   const before = await call("status").catch(e=>{if(e.code!=="ENOENT")throw e;return null});
   assert.equal(before,null,"Another test is already running");
-  fs.cpSync(path.join(root,"pilot","game"),path.join(dir,"game"),{recursive:true});
+  // This fixture only exercises OpenArena. Do not duplicate the full Windows archive cache.
+  const fixture = path.join(dir, "game");
+  fs.mkdirSync(fixture, { recursive: true });
+  for (const file of ["baseoa", "omega.exe", "SDL3.dll", "COPYING"]) {
+    fs.cpSync(path.join(root, "pilot", "game", file), path.join(fixture, file), {recursive:true});
+  }
   let child;
   async function launch(){
     child=spawn(path.join(dir,"PlayBoundPilot.exe"),["--recovery-test"],{windowsHide:true,stdio:"inherit"});

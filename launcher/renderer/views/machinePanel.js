@@ -55,7 +55,7 @@ export function mountMachines(
     tag(
       manual,
       "p",
-      "Use a clean Ubuntu 24.04 x64 server you control with at least 20 GiB free. This installs OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD and DDNet and Java 21 using Ubuntu, Debian and checked publisher and GitHub downloads plus two PlayBound services and service accounts. No firewall rules change.",
+      "Use a clean Ubuntu 24.04 x64 server you control with at least 20 GiB free. This installs OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD, DDNet, ET: Legacy, Freedoom with Zandronum and Java 21 using Ubuntu, Debian and checked publisher and GitHub downloads plus two PlayBound services and service accounts. No firewall rules change.",
     );
     const generate = tag(manual, "button", "Create 15-minute download link");
     generate.type = "button";
@@ -331,18 +331,23 @@ export function mountMachines(
       Object.entries(hostGames).map(([key, g]) => [key, g.title]),
     );
     const games = (caps?.games ?? ["openarena"]).filter((key) =>
-      Object.hasOwn(hostGames, key) && (!hostGames[key].managed || caps?.system === "ubuntu"),
+      Object.hasOwn(hostGames, key) && (!hostGames[key].managed || caps?.system === "ubuntu" || (caps?.system === "windows" && (hostGames[key].windows || hostGames[key].windowsPrepared))),
     );
     if (!games.length) {
       tag(panel, "p", "Update PlayBound to manage this agent’s games.");
       continue;
     }
-    const noMaps = () => !hostGames[game.value].maps.length;
+    const roomMaps = () => {
+      const spec = hostGames[game.value];
+      return caps?.system === "windows" && spec.windowsMaps ? spec.windowsMaps : spec.maps;
+    };
+    const noMaps = () => !roomMaps().length;
     const world = () => !!hostGames[game.value].world;
     const base = (slug) =>
       slug === "openarena"
         ? (caps?.basePort ?? hostGames[slug].port)
-        : hostGames[slug].port;
+        : caps?.system === "windows" && hostGames[slug].windowsPort
+          ? hostGames[slug].windowsPort : hostGames[slug].port;
     const game = tag(panel, "select", "");
     game.setAttribute("aria-label", "Game on " + machine.name);
     for (const slug of games) game.add(new window.Option(titles[slug], slug));
@@ -538,6 +543,16 @@ export function mountMachines(
         (access ? ports || "Join through the game service" :
           (hostGames[game.value].tcp ? "TCP " : hostGames[game.value].both ? "TCP + UDP " : "UDP ") + port) +
         (port === 27960 || access?.length === 0 ? "" : " · Check network access before inviting friends");
+      if (caps?.system === "windows") {
+        const spec = hostGames[game.value];
+        if (game.value === "rust" || ["renx","rvgl","mohaa","trackmania","bf42"].includes(spec.ownerSource)) network.textContent += " · No join password. Restrict access to trusted players on your network.";
+        else if (spec.ownerSource === "triplea")
+          network.textContent += " · Public TripleA lobby. No password. Allow inbound TCP 3303.";
+        else if (spec.ownerSource === "steam-lan" || spec.ownerSource === "ges")
+          network.textContent += " · LAN only. Join from the same network.";
+        else if (["deus-ex-goty-edition:hx-coop", "unreal-tournament", "ark-survival-evolved", "7-days-to-die"].includes(game.value))
+          network.textContent += " · Copy the join password in Forge on the host PC.";
+      }
       prompt.hidden =
         restart.hidden =
         run.hidden =
@@ -546,7 +561,7 @@ export function mountMachines(
           true;
       select.replaceChildren();
       select.setAttribute("aria-label", titles[game.value] + " map");
-      for (const map of hostGames[game.value].maps) {
+      for (const map of roomMaps()) {
         select.add(new window.Option(map, map));
       }
       select._syncCustomSelect?.();

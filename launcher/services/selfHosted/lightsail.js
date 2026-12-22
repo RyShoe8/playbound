@@ -334,19 +334,9 @@ function provision({
         cidrs: [d.ip + "/32"],
         ipv6Cidrs: [],
       };
-      const initialPorts =
-        d.os === "windows"
-          ? [
-              port,
-              8303,
-              28460,
-              ...require("./windowsStrategy.json").map((p) => p.port),
-            ]
-          : [port];
-      const protocolFor = (p) =>
-        [port, 8303, 28460].includes(p) ? "udp" : "tcp";
-      const endpoints = initialPorts.map(p => ({ port:p, protocol:protocolFor(p) }));
-      if (d.os === "windows") endpoints.push(...require("./windowsServers").rules);
+      const endpoints = d.os==="windows"
+        ? require("./windowsServers").endpoints
+        : [{port,protocol:"udp"}];
       // This pilot owns exactly one freshly created machine. Never target an existing VPS.
       if (!d.requested) {
         await aws(d.region, "put-instance-public-ports", {

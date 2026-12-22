@@ -11,7 +11,7 @@ const setup = [
   "#!/bin/bash",
   "set -euo pipefail",
   "echo 'PlayBound Forge installs two services and these game packages on Ubuntu 24.04 x64. Optional downloads can take several GB.'",
-  "echo '" + Object.values(require("../services/selfHosted/games.json")).map(game => game.title).join(", ").replaceAll("'", "'\\''") + "'",
+  "echo '" + Object.values(require("../services/selfHosted/games.json")).concat(Object.values(require("../services/selfHosted/forgeGames.json")).filter(game=>game.ubuntuBundle)).map(game => game.title).join(", ").replaceAll("'", "'\\''") + "'",
   "read -rp 'Type yes to install: ' consent",
   'test "$consent" = yes',
   checkedSetup(bootstrap(true), true),

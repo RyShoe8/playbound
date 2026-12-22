@@ -46,16 +46,16 @@ export async function download(exe, destination, games, run = promisify(execFile
     const {app,key} = profile;
     const temp = path.join(root,".partial-" + key);
     let failure = "download failed";
-    console.log("Downloading Linux server", game, app);
+    console.log("Downloading", profile.platform, "server", game, app);
     try {
       fs.mkdirSync(temp,{mode:0o700});
       const {stdout} = await run(executable, ["+@ShutdownOnFailedCommand","1",
-        "+@NoPromptForPassword","1","+@sSteamCmdForcePlatformType","linux",
+        "+@NoPromptForPassword","1","+@sSteamCmdForcePlatformType",profile.platform,
         "+force_install_dir",temp,"+login","anonymous","+app_update",String(app),"validate","+quit"],
         {cwd:path.dirname(executable),timeout:14400000,maxBuffer:32*1024*1024});
       if (!["fully installed","already up to date"].some(s=>stdout.includes("Success! App '" + app + "' " + s + ".")))
         throw Error();
-      failure = "Linux package check failed";
+      failure = "Server package check failed";
       const buildId = inspect(temp,profile);
       fs.renameSync(temp,path.join(root,key));
       results.push({game,app,buildId});

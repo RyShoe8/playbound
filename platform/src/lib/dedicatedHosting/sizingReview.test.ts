@@ -86,7 +86,7 @@ it("separates installed games and room limits from hardware fit", () => {
   const world = { ...row, key: "l" };
   expect(agentMix(data, [world], win, true)).toBe(1);
   expect(agentMix(data, [world], { ...win, games: ["openarena"] }, true)).toBe(0);
-  expect(agentMix(data, [{ ...row, key: "f" }], win, true)).toBe(0);
+  expect(agentMix(data, [{ ...row, key: "f" }], win, true)).toBe(1);
   expect(agentMix(data, [world], ubuntu, true)).toBe(10);
   expect(agentMix(data, [world], { ...ubuntu, games: ["openarena"] }, true)).toBe(0);
   expect(agentMix(data, [row, row], win, true)).toBe(0);
@@ -143,6 +143,7 @@ it("names the game and the compatibility issue before suggesting more hardware",
     { key: "l", slug: "luanti" },
     { key: "s", slug: "supertuxkart" },
     { key: "f", slug: "freeciv" },
+    { key: "factorio", slug: "factorio" },
     { key: "v", slug: "valheim" },
   ] };
   const row = { key: "l", players: 6, count: 1 };
@@ -151,7 +152,8 @@ it("names the game and the compatibility issue before suggesting more hardware",
     agentCompatibility(data, [{...row, key, players}], win, true);
   expect(review("l")).toEqual({limit: 1, issues: []});
   expect(review("s", 9).issues[0]).toContain("2–8 players");
-  expect(review("f").issues[0]).toContain("Ubuntu");
+  expect(review("f")).toEqual({limit: 1, issues: []});
+  expect(review("factorio").issues[0]).toContain("Ubuntu");
   expect(agentCompatibility(data, [row, row], win, true).issues[0]).toContain("Luanti supports 1 room");
   expect(agentCompatibility(data, [row], {...win, games: ["openarena"]}, true).issues[0]).toContain("missing");
   expect(agentCompatibility(data, [{...row,key:"v"}], {os:"ubuntu"}, true).issues[0]).toContain("approved server package");

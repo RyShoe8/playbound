@@ -56,15 +56,48 @@ try {
         if(trial.Qualified(tmp.FullName))throw new Exception("Unselected trial accepted");
         var room=new StrategyRoom(trial,tmp.FullName,false);
         if(trial.Configurable)await room.Apply("configure",5);
+        if(trial.Reborn){
+            try{room.CandidateStart(tmp.FullName);throw new Exception("Reborn accepted missing owner data");}
+            catch(InvalidDataException){}
+            var data=Directory.CreateDirectory(Path.Combine(tmp.FullName,"strategy",trial.mod,"game"));
+            File.WriteAllText(Path.Combine(data.FullName,"default.xex"),"fixture");
+            if(Strategy.HasRebornData(data.Parent!.FullName))throw new Exception("Partial install accepted");
+            var levels=Directory.CreateDirectory(Path.Combine(data.FullName,"dist","xenon","levels"));
+            File.WriteAllText(Path.Combine(levels.FullName,"levels-common-00.fbrb"),"fixture");
+            var rebornCommand=room.CandidateStart(tmp.FullName);
+            var config=JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(Path.Combine(data.Parent.FullName,"server.json")));
+            var spec=config.GetProperty("servers")[0];
+            if(!config.GetProperty("lan_only").GetBoolean() || config.GetProperty("web_remote").GetBoolean()
+                || spec.GetProperty("listed").GetBoolean() || spec.GetProperty("max_players").GetInt32()!=5
+                || spec.GetProperty("port").GetInt32()!=18300 || !rebornCommand.ArgumentList.Contains("--no-browser"))
+                throw new Exception("Unexpected Reborn configuration");
+            continue;
+        }
         var info=room.CandidateStart(tmp.FullName);
         var argsList=info.ArgumentList;
         if(info.UseShellExecute || info.FileName!=Path.Combine(tmp.FullName,trial.exe!) ||
             !argsList.Any(a=>a.Contains(trial.mod switch {
                 "0ad"=>"-autostart-host-players=5",
                 "terraria"=>"-noupnp",
+                "bombsquad"=>"--noninteractive",
                 _=>trial.port.ToString()
             })))throw new Exception("Invalid command for "+trial.slug);
-        if(trial.maps!=null && !argsList.Any(a=>a.EndsWith(trial.maps[0])))
+        var stateDir=Path.Combine(tmp.FullName,"strategy",trial.mod);
+        if(trial.mod=="bombsquad"){
+            var config=Path.Combine(stateDir,"config.toml");
+            var lines=File.ReadAllLines(config);
+            if(!argsList.Contains(config) || !lines.Contains("party_is_public = false") ||
+                !lines.Contains("authenticate_clients = true") || !lines.Contains("port = 43210") ||
+                !lines.Contains("session_max_players_override = 5") || !lines.Contains("max_party_size = 5"))
+                throw new Exception("Incorrect BombSquad privacy, port or limit.");
+        }
+        if(trial.mod=="hypersomnia"){
+            using var config=JsonDocument.Parse(File.ReadAllText(Path.Combine(stateDir,"user","conf.d","50-playbound.json")));
+            var settings=config.RootElement;
+            if(settings.GetProperty("server").GetProperty("arena").GetString()!=trial.maps![0] ||
+                settings.GetProperty("server_start").GetProperty("slots").GetInt32()!=5)
+                throw new Exception("Missing Hypersomnia map or slots");
+        } else if(trial.maps!=null && !argsList.Any(a=>a.EndsWith(trial.maps[0])))
             throw new Exception("Missing default map");
         if(trial.lobby){
             try { await room.Apply("configure",5); throw new Exception("Lobby accepted configuration"); }
@@ -72,14 +105,25 @@ try {
             continue;
         }
         if(trial.Persistent){
-            var config=File.ReadAllLines(argsList[1]);
-            var world=config.Single(s=>s.StartsWith("world="))[6..];
-            if(!config.Contains("maxplayers=5") || !config.Contains("port=7777"))throw new Exception("Bad world settings");
+            string world;
+            if(trial.mod is "freeciv" or "openttd"){
+                bool civ=trial.mod=="freeciv";
+                var settings=File.ReadAllLines(Path.Combine(stateDir,civ?"setup.serv":"server.cfg"));
+                if(!settings.Contains(civ?"set maxplayers 5":"max_clients = 5"))
+                    throw new Exception("Bad player limit for "+trial.slug);
+                world=civ?Path.Combine(stateDir,"current.sav.zst"):Path.Combine(stateDir,"save","current.sav");
+            } else {
+                var config=File.ReadAllLines(argsList[1]);
+                world=config.Single(s=>s.StartsWith("world="))[6..];
+                if(!config.Contains("maxplayers=5") || !config.Contains("port=7777"))throw new Exception("Bad world settings");
+            }
             File.WriteAllText(world,"saved world");
             await room.Apply("backup");
             File.WriteAllText(world,"later world");
             await room.Apply("restore");
             if(File.ReadAllText(world)!="saved world")throw new Exception("Bad world restore");
+            if((trial.mod is "freeciv" or "openttd") && !room.CandidateStart(tmp.FullName).ArgumentList.Contains(world))
+                throw new Exception("Restored world missing on restart");
         } else {
             await room.Apply("backup");
             await room.Apply("configure",3);

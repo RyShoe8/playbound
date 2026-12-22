@@ -71,6 +71,95 @@ PB_WHEELS
     ln -s "$release" current-pique
     mv -Tf current-pique "$prefix/openspades"
   }
+  arena_shooter(){
+    local game=$1 version=$2 target="$prefix/releases/$1-$2" stage
+    if ! test -f "$target/.forge-ready"; then
+      mkdir "$game"
+      case "$game" in
+        quake-ii-original)
+          fetch_package q2.deb 'https://archive.ubuntu.com/ubuntu/pool/multiverse/y/yquake2/yamagi-quake2-core_8.30+dfsg-1_amd64.deb' b8bcd4c1113ea5da4fac33510f5d3be4962fd55403a5f8df27b7379756fc4f0d
+          dpkg-deb -x q2.deb q2
+          install -m755 q2/usr/lib/yamagi-quake2/q2ded "$game/"
+          mkdir "$game/baseq2"
+          install -m644 q2/usr/lib/yamagi-quake2/baseq2/game.so "$game/baseq2/"
+          # Only copy the reviewed Original assets. Never import local binaries or configs.
+          for pak in pak0.pak pak1.pak pak2.pak; do
+            install -m644 "/opt/playbound-import/quake2/baseq2/$pak" "$game/baseq2/"
+          done
+          (cd "$game/baseq2"; sha256sum -c - <<'Q2_ASSETS'
+1ce99eb11e7e251ccdf690858effba79836dbe5e32a4083ad00a13ecda491679  pak0.pak
+678210ecd1b27dde1c645660333a1a7b139d849425793859657f804d379b62ad  pak1.pak
+cb88d584ef939d08e24433a6cf86274737303fac2bbd94415927a75e6b269dd8  pak2.pak
+Q2_ASSETS
+          )
+          ;;
+        bombsquad)
+          fetch_package ball.tgz "https://files.ballistica.net/bombsquad/builds/BombSquad_Server_Linux_x86_64_${version}.tar.gz" 4bc3579c29a02e1b17ed71f663eb97146e2f2de83e41c56aba2fdf25667882b0
+          fetch_package ball-python.tgz "https://github.com/astral-sh/python-build-standalone/releases/download/20260924/cpython-3.14.7%2B20260924-x86_64-unknown-linux-gnu-install_only.tar.gz" 5539eaf1de20bd9b5f43ea11c3c1f84cbac74fe927ac050318a9210c022618cb
+          tar -xzf ball.tgz --strip-components=1 -C "$game"
+          tar -xzf ball-python.tgz -C "$game" python/bin/python3.14 python/lib/libpython3.14.so.1.0 python/lib/python3.14
+          test -x "$game/dist/bombsquad_headless"
+          test -f "$game/bombsquad_server"
+          test -x "$game/python/bin/python3.14"
+          ;;
+        wolfenstein-enemy-territory)
+          fetch_package et.tar.gz https://www.etlegacy.com/download/file/785 7f0d5aa3f630cbe6574592d1f41b2feb5542c5e7decada30f84251b3f8908018
+          fetch_package et.zip https://mirror.playbound.club/games/wolfenstein-enemy-territory/2.60b/ET-260b-Base-Data.zip 1235e51d8b31f39c45179d6d245ae9d3fe0ee5c9bd61f22bd082959691f8bfa6
+          python3 - "$game" <<'PB_ET'
+from pathlib import Path
+import sys, tarfile, zipfile
+root=Path(sys.argv[1])
+with tarfile.open('et.tar.gz') as t:
+    for item in t:
+        name=item.name.removeprefix('etlegacy-v2.86.2-x86_64/')
+        if item.isfile() and (name=='etlded.x86_64' or name.startswith(('legacy/','licenses/'))):
+            item.name=name
+            t.extract(item,root,filter='data')
+with zipfile.ZipFile('et.zip') as z:
+    for name in ('pak0.pk3','pak1.pk3','pak2.pk3'):
+        z.extract(name,root/'etmain')
+PB_ET
+          chmod 755 "$game/etlded.x86_64"
+          test -s "$game/legacy/qagame.mp.x86_64.so"
+          ;;
+        freedoom)
+          apt-get -y --no-install-recommends install libsdl1.2debian
+          fetch_package zan.deb https://debian.drdteam.org/pool/multiverse/z/zandronum-server/zandronum-server_3.2.1-1_amd64.deb 9877f51263f5fd5f9b8e41fae1c0d3cd2c43136ad04975857a7e5921a040445c
+          fetch_package doom.zip https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip 3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59
+          fetch_package zan.tar.bz2 https://zandronum.com/downloads/zandronum3.2.1-linux-x86_64.tar.bz2 9f4b93ed99ab15d2406e697e2a06d956eb808c9ac2e53e62ae9f1affb53c86c0
+          dpkg-deb -x zan.deb zan
+          install -m755 zan/usr/games/zandronum/zandronum-server "$game/"
+          python3 - "$game" <<'PB_WAD'
+from pathlib import Path
+import sys, tarfile, zipfile
+root=Path(sys.argv[1])
+with tarfile.open('zan.tar.bz2') as t:
+    for name in ('zandronum.pk3','skulltag_actors.pk3'):
+        t.extract(name,root,filter='data')
+with zipfile.ZipFile('doom.zip') as z:
+    (root/'freedoom2.wad').write_bytes(z.read('freedoom-0.13.0/freedoom2.wad'))
+PB_WAD
+          ;;
+        *) return 1;;
+      esac
+      test -z "$(find "$game" ! -type f ! -type d -print -quit)"
+      chmod -R a+rX,go-w "$game"
+      touch "$game/.forge-ready"
+      install -d -m755 "$prefix/releases"
+      stage=$(mktemp -d "$prefix/releases/.staging.XXXXXXXX")
+      mv "$game" "$stage/server"
+      mv -T "$stage/server" "$target"
+      rmdir "$stage"
+    fi
+    ln -s "$target" "$work/current-$game"
+    mv -Tf "$work/current-$game" "$prefix/$game"
+  }
+  if test -d /opt/playbound-import/quake2/baseq2 || test -f "$prefix/releases/quake-ii-original-8.30/.forge-ready"; then
+    optional arena_shooter quake-ii-original 8.30
+  fi
+  optional arena_shooter bombsquad 1.8.11
+  optional arena_shooter freedoom 3.2.1-1
+  optional arena_shooter wolfenstein-enemy-territory 2.86.2
   optional openspades
   optional apt-get -y --no-install-recommends install 0ad
   optional apt-get -y --no-install-recommends install warzone2100

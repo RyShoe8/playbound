@@ -185,7 +185,9 @@ test("offline checks distinguish incomplete, changed and ready profiles without 
   const rows = report({rust:config.rust},inspect,evidence);
   assert.equal(rows.filter(row=>row.state==="awaiting approval").length,1);
   assert.ok(rows.every(row=>Object.keys(row).join()==="key,state"));
-  fs.chmodSync(file,0o644);
+  // Windows ignores POSIX execute bits. Simulate a missing engine there.
+  if (process.platform==="win32") fs.unlinkSync(file);
+  else fs.chmodSync(file,0o644);
   assert.equal(state(),"package missing or inaccessible");
 });
 

@@ -76,10 +76,11 @@ def extract(archive,destination,key,profile):
 
 if __name__=='__main__':
     try:
-        if len(sys.argv)!=4:raise ValueError('fixed key archive output required')
+        forge=len(sys.argv)==5 and sys.argv[4]=='--forge'
+        if len(sys.argv)!=4 and not forge:raise ValueError('fixed key archive output required')
         resource.setrlimit(resource.RLIMIT_AS,(512*1024**2,512*1024**2));resource.setrlimit(resource.RLIMIT_CPU,(300,300));resource.setrlimit(resource.RLIMIT_FSIZE,(1024**3,1024**3))
         data=json.loads(Path(__file__).with_name('pairedRuntimeProfiles.json').read_text())[sys.argv[1]]
-        profile=next(row for row in data['versions'] if row['buildId']==data['latest'])
+        profile=next(row for row in data['versions'] if row['buildId']==(data.get('forgeLatest',data['latest']) if forge else data['latest']))
         extract(sys.argv[2],sys.argv[3],sys.argv[1],profile)
     except Exception:
         print('Paired runtime archive failed bounded validation',file=sys.stderr);sys.exit(1)

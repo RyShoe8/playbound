@@ -24,6 +24,7 @@ const maxBytes = 512 * 1024;
 function staging(row:Record<string,unknown>, spec:Requirement): Entry {
   if (row.directory!==spec.directory || row.app!==spec.app || row.publisherBuild!==spec.publisherBuild ||
       typeof row.checked!=="boolean" || typeof row.status!=="string" ||
+      !(row.method==="owner" && "ownerInstall" in spec) &&
       !["copy","missing","publisher","archive","steam"].includes(String(row.method))) throw invalid();
   if (row.checked) {
     return {label:row.status.startsWith("Engine file only:") ? "Engine only" : "Files checked",
@@ -63,7 +64,7 @@ export function parseReports(texts:string[]):LocalReport {
         if (!spec.app || row.app!==spec.app || ("failure" in row)===("buildId" in row)) throw invalid();
         if (typeof row.buildId==="string" && /^[1-9][0-9]{0,19}$/.test(row.buildId))
           entries.set(id,{label:"Build "+row.buildId,next:"Import and verify on Ubuntu.",blocked:false});
-        else if (["download failed","Linux package check failed"].includes(row.failure))
+        else if (["download failed","Linux package check failed","Server package check failed"].includes(row.failure))
           entries.set(id,{label:row.failure,next:"Retry this depot in a new directory.",blocked:true});
         else throw invalid();
       } else entries.set(id,staging(row,spec));

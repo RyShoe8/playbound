@@ -8,7 +8,7 @@ import { ETLEGACY_RELEASES } from "../etlegacyUpdates.js";
 import { REVIEWED_JAVA } from "../reviewedJavaUpdates.js";
 import { downloadAsset } from "../githubReleaseAssets.js";
 import { pathToFileURL, fileURLToPath } from "node:url";
-import { inspectOptional } from "./inspect-forge-staging.mjs";
+import { inspectOptional, forgeTargets } from "./inspect-forge-staging.mjs";
 import { forgeGames, roomPlan } from "../forgeControl.js";
 import { privateSourceBinary } from "../customerIsolation.js";
 import { customerResourceLimits } from "../customerResourceLimits.js";
@@ -16,7 +16,20 @@ import { INSTALLATION_TARGETS } from "../installationTargets.js";
 import { REVIEWED_COMPONENTS } from "../reviewedComponentUpdates.js";
 import { PAIRED_RUNTIMES, verifyPairedInstallation, recordPairedVerification } from "../pairedRuntimeUpdates.js";
 import { recordOpenFortressVerification } from "../openFortressUpdates.js";
+import { ownerInstall, ownerSource, importOwnerGame } from "./forge-owner-games.mjs";
 import { depots, stage } from "./stage-forge-steam.mjs";
+
+const extras = {
+  "wolfenstein-enemy-territory": [
+    ["et","https://mirror.playbound.club/games/wolfenstein-enemy-territory/2.60b/ET-260b-Base-Data.zip",227153603,"1235e51d8b31f39c45179d6d245ae9d3fe0ee5c9bd61f22bd082959691f8bfa6"],
+  ],
+  "freedoom:zandronum": [
+    ["freedoom","https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip",24143781,"3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59"],
+    ["zandronum","https://zandronum.com/downloads/zandronum3.2.1-linux-x86_64.tar.bz2",8355843,"9f4b93ed99ab15d2406e697e2a06d956eb808c9ac2e53e62ae9f1affb53c86c0"],
+  ],
+};
+const ownerFolders = {"openmohaa":["main"], "battlefield-1942-anthology":["mods"],
+  "re-volt-rvgl":["cars","levels","gfx","models","strings","sfx","misc","wavs","carskins","market"]};
 
 function selected(ids) {
   if (!ids.length || ids.some(id => !Object.hasOwn(forgeGames,id)))
@@ -30,12 +43,15 @@ export function requirements(id) {
   const pinned = privateSourceBinary(plan.gameSlug, {...plan, managed:true});
   return {
     id, directory: inspectOptional(null,id).directory,
+    ownerInstall: ownerInstall(inspectOptional(null,id).directory),
     requiredFiles: forgeGames[id].requiredFiles ?? [],
     publisherBuild: release?.buildId ?? null,
     archive: release ? {
       name:inspectOptional(null,id).directory+".archive", url:release.url,
       bytes:release.archiveBytes, sha256:release.archiveSha256,
     } : null,
+    companions: (extras[id] ?? []).map(([name])=>name+".assets"),
+    ownerFolders: ownerFolders[inspectOptional(null,id).directory] ?? [],
     app: depots.get(id)?.app ?? null,
     isolated: Boolean(plan.identityProfile),
     privateEngine: pinned ?? null,
@@ -47,6 +63,11 @@ export function requirements(id) {
 function publisher(id) {
   const key = inspectOptional(null,id).directory;
   const strategy = INSTALLATION_TARGETS[key]?.strategy;
+  if (key==="vintage-story") return {
+    buildId:"1.22.7", url:"https://cdn.vintagestory.at/gamefiles/stable/vs_server_linux-x64_1.22.7.tar.gz",
+    archiveBytes:53871049, archiveSha256:"a7d4a520604590a96de812ee6c6baf4404d43d86cf1ec4fbac1b3a580b52c847",
+    extractor:"tools/forge-assets.py", hosts:new Set(["cdn.vintagestory.at"]),
+  };
   if (strategy === "reviewed-component") {
     const release=REVIEWED_COMPONENTS[key];
     if (release?.url) return {...release,buildId:release.version,extractor:"reviewedComponentArchive.py",
@@ -54,7 +75,7 @@ function publisher(id) {
   }
   if (strategy === "paired-runtime") {
     const profile=PAIRED_RUNTIMES[key];
-    const release=profile?.versions.find(row=>row.buildId===profile.latest && row.url && row.archiveSha256);
+    const release=profile?.versions.find(row=>row.buildId===(profile.forgeLatest ?? profile.latest) && row.url && row.archiveSha256);
     if (release) return {...release,paired:true,extractor:"pairedRuntimeArchive.py",
       hosts:new Set([new URL(release.url).hostname])};
   }
@@ -70,7 +91,18 @@ function publisher(id) {
 
 // Download only the catalog release. Its extractor checks the pinned engine
 // or tree. Retail data, host libraries and credentials stay separate.
-export async function stagePublisher(root,id,request=fetch) {
+function extractAssets(name,archive,engine) {
+  execFileSync("/usr/bin/python3",["-I","-B",fileURLToPath(new URL("./forge-assets.py",import.meta.url)),
+    name,archive,engine],{timeout:120000,stdio:"ignore"});
+}
+
+function localFile(file,bytes) {
+  const info=fs.lstatSync(file);
+  if (!info.isFile() || info.size!==bytes) throw Error("Wrong archive");
+  return async()=>({ok:true,status:200,body:fs.createReadStream(file,{flags:fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW})});
+}
+
+export async function stagePublisher(root,id,request=fetch,{input=null,offline=false}={}) {
   const release=publisher(id);
   if (!release) throw Error("No reviewed publisher download.");
   const key=inspectOptional(null,id).directory;
@@ -86,10 +118,40 @@ export async function stagePublisher(root,id,request=fetch) {
     if (split) fs.mkdirSync(engine,{mode:0o700});
     const output=split ? path.join(engine,release.component || "runtime") : engine;
     execFileSync("/usr/bin/python3",["-I","-B",fileURLToPath(new URL("../"+release.extractor,import.meta.url)),
-      ...(split?[key]:[]),archive,output],{timeout:360000,stdio:"ignore"});
+      ...(split || key==="vintage-story" ? [key] : []),archive,output,...(release.paired?["--forge"]:[])],{timeout:360000,stdio:"ignore"});
+    if (key==="re-volt-rvgl") extractAssets("rvgl",archive,engine);
     fs.unlinkSync(archive);
+    for (const [name,url,bytes,sha] of extras[id] ?? []) {
+      const file=input && path.join(input,name+".assets");
+      const local=file && fs.lstatSync(file,{throwIfNoEntry:false});
+      if (!local && offline) throw Error("Missing companion archive");
+      await downloadAsset({browser_download_url:url,size:bytes,digest:"sha256:"+sha},archive,{
+        request:local ? localFile(file,bytes) : request,
+        hosts:new URL(url).hostname==="github.com" ? undefined : new Set([new URL(url).hostname]),
+        signal:AbortSignal.timeout(600000),label:"Game data",
+      });
+      extractAssets(name,archive,engine);
+      fs.unlinkSync(archive);
+    }
+    // A separate owner data folder can supply assets, never replace the engine.
+    const data=input && path.join(input,key+".data");
+    if (data && ownerFolders[key] && fs.lstatSync(data,{throwIfNoEntry:false})) {
+      if (!fs.lstatSync(data).isDirectory()) throw Error("Invalid game data");
+      for (const dir of ownerFolders[key]) {
+        const src=path.join(data,dir), dest=path.join(engine,dir);
+        const info=fs.lstatSync(src,{throwIfNoEntry:false});
+        if (!info) continue;
+        if (!info.isDirectory() || fs.lstatSync(dest,{throwIfNoEntry:false})) throw Error("Game data conflict");
+        copyPackage(src,dest,true);
+      }
+    }
     if (release.component === "bf1942_lnxded.static") fs.symlinkSync(release.component,path.join(engine,"bf1942_lnxded"));
-    if (release.paired && !PAIRED_RUNTIMES[key].launcherSha256) {
+    if (key==="bombsquad") {
+      const script=path.join(engine,"run-server");
+      fs.copyFileSync(new URL("./forge-bombsquad.sh",import.meta.url),script,fs.constants.COPYFILE_EXCL);
+      fs.chmodSync(script,0o755);
+    }
+    if (release.paired) {
       const verified=verifyPairedInstallation(engine,key);
       recordPairedVerification(engine,key,verified);
     }
@@ -136,7 +198,7 @@ export function sources(source,ids) {
     const row=requirements(id);
     const local=fs.lstatSync(path.join(input,row.directory),{throwIfNoEntry:false});
     const archive=row.archive && fs.lstatSync(path.join(input,row.archive.name),{throwIfNoEntry:false});
-    const method=local?"copy":archive?"archive":row.app?"steam":row.publisherBuild?"publisher":"missing";
+    const method=local?"copy":ownerSource(input,row.directory)?"owner":archive?"archive":row.app?"steam":row.publisherBuild?"publisher":"missing";
     return {...row,method};
   });
 }
@@ -180,19 +242,16 @@ export async function prepare(source, destination, ids, download=stage, {include
         continue;
       }
       if(method==="missing"){
-        rows.push({...row,checked:false,status:"Supply the server package in "+row.directory+(row.archive?" or provide "+row.archive.name:"")});
+        rows.push({...row,checked:false,status:row.ownerInstall?"Supply the original GOG folder "+row.ownerInstall.folder:"Supply the server package in "+row.directory+(row.archive?" or provide "+row.archive.name:"")});
         continue;
       }
-      if (method==="archive") {
+      if (method==="owner") {
+        await importOwnerGame(input,work,row.directory,offline);
+      } else if (method==="archive") {
         const file=path.join(input,row.archive.name);
-        const info=fs.lstatSync(file);
-        if (!info.isFile() || info.size!==row.archive.bytes) throw Error("Wrong archive");
-        // Stream through the exact same size and digest gate as HTTPS.
-        await stagePublisher(work,id,async()=>({
-          ok:true,status:200,body:fs.createReadStream(file,{flags:fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW}),
-        }));
+        await stagePublisher(work,id,localFile(file,row.archive.bytes),{input,offline:true});
       } else if (method==="publisher") {
-        await stagePublisher(work,id);
+        await stagePublisher(work,id,fetch,{input,offline});
       } else if (method==="steam") {
         const result=transferred.find(r=>r.game===id);
         if (!result?.buildId) throw Error("Steam download failed");
@@ -210,7 +269,7 @@ export async function prepare(source, destination, ids, download=stage, {include
         // Windows transfers lose POSIX modes. Only touch the private copy,
         // then run the same manifest and file checks as native downloads.
         if (desktop) {
-          for (const name of INSTALLATION_TARGETS[row.directory].binaries) {
+          for (const name of forgeTargets[row.directory].binaries) {
             const file=path.join(to,name);
             if (!fs.lstatSync(file).isFile()) throw Error("Missing binary");
             fs.chmodSync(file,0o700);
@@ -227,7 +286,7 @@ export async function prepare(source, destination, ids, download=stage, {include
       const {checked,status}=inspectOptional(work,id);
       rows.push({...row,checked,status});
     } catch {
-      const status={steam:"Steam staging failed",archive:"Local archive failed verification or extraction",publisher:"Publisher package failed",copy:"Package copy failed"}[method];
+      const status={owner:"Check original GOG files and server prerequisites",steam:"Steam staging failed",archive:"Local archive failed verification or extraction",publisher:"Publisher package failed",copy:"Package copy failed"}[method];
       rows.push({...row,checked:false,status});
     }
   }

@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const {builds} = require("./machine-builds.cjs");
-const games = require("../../launcher/services/selfHosted/games.json");
+const { profiles } = require("./rooms.cjs");
 const images = ["ubuntu-24.04","windows-2022","windows-2025"];
 const repository = "RyShoe8/playbound";
 const workflow = ".github/workflows/self-hosted-qualification.yml";
@@ -14,7 +14,7 @@ function validate(report,image,run,expected) {
   if (!images.includes(image) || report.image!==image || report.run!==String(run.id) ||
       report.attempt!==String(run.run_attempt) || report.commit!==run.head_sha ||
       report.digest!==expected[system]) throw Error("Stale or mismatched build for "+image);
-  const keys = Object.keys(games).filter(key=>system==="ubuntu" || games[key].windows);
+  const keys = profiles(system==="ubuntu" ? "linux" : "win32").map(row=>row.game);
   const results = {};
   for (const key of keys) {
     const state = report.results[key];

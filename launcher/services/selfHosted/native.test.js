@@ -131,12 +131,12 @@ test("installer checks staging space before writes", async () => {
     /Free at least/,
   );
   await ensureSpace("D:/pilot", "C:/Program Files", async (folder) => ({
-    bavail: folder.startsWith("C:") ? 16200 : 8300,
+    bavail: folder.startsWith("C:") ? 29500 : 13500,
     bsize: 1048576,
   }));
   await assert.rejects(ensureSpace("C:/pilot", "c:/Program Files", async () => ({
-    bavail: 24499, bsize: 1048576,
-  })), /24500 MB/);
+    bavail: 42999, bsize: 1048576,
+  })), /Free at least 1 more GiB on C:.*42 GiB required/);
 });
 
 test("canceled Windows approval resets progress and allows a repair retry without starting a stopped room", async () => {
@@ -214,10 +214,18 @@ test("Windows Java servers pin the same games as Ubuntu and require both transpo
   const {packages,rules} = require("./windowsServers");
   const ubuntu = require("node:fs").readFileSync(require.resolve("./extra-games.sh"),"utf8");
   assert.match(runtime.url,/^https:\/\/github.com\/adoptium\/temurin21-binaries\/releases\/download\/.+windows.+zip$/);
-  assert.equal(packages.length,games.length+17);
+  assert.equal(packages.length,games.length+37);
+  for (const [name,,,,,label] of packages.filter(([name])=>name.endsWith("-data.zip"))) {
+    assert.ok(label && (name.startsWith("hurry-curry") || !label.includes("Hurry Curry")),name);
+  }
+  const bomb = rules.filter(rule=>rule.slug==="bombsquad");
+  assert.equal(bomb.length,1);
+  assert.equal(bomb[0].protocol,"udp");
+  assert.equal(bomb[0].port,43210);
+  assert.ok(bomb[0].program.endsWith("BombSquadHeadless.exe"));
   for(const [name,,digest] of packages){
     assert.match(digest,/^[a-f0-9]{64}$/);
-    assert.match(name,/^(jre\.zip|mindustry\.jar|ysoccer\.jar|rimworld-together\.zip|openrct2\.zip|luanti\.zip|minetest-game\.zip|supertuxkart\.zip|warzone-2100\.zip|unvanquished\.zip|red-eclipse\.zip|morrowind\.zip|openspades\.zip|space-station-14(-dotnet)?\.zip|veloren\.zip|(srb2kart|assaultcube)\.archive|reader-[0-9A-F]{12}\.msi)$/);
+    assert.match(name,/^(jre\.zip|mindustry\.jar|ysoccer\.jar|rimworld-together\.zip|openrct2\.zip|luanti\.zip|minetest-game\.zip|supertuxkart\.zip|warzone-2100\.zip|unvanquished\.zip|red-eclipse\.zip|morrowind\.zip|openspades\.zip|space-station-14(-dotnet)?\.zip|veloren\.zip|hurry-curry\.exe|(etlegacy(-data)?|freedoom(-data)?|bombsquad|battlefield-1943-reborn|xonotic|flightgear|hypersomnia|openttd|openttd-data|hurry-curry-data)\.zip|terraria-xna\.msi|(freeciv|terraria|0ad|bzflag|hedgewars|battle-for-wesnoth|srb2kart|assaultcube)\.archive|reader-[0-9A-F]{12}\.msi)$/);
   }
   for(const {slug,port,url,sha256} of games){
     assert.ok(catalog[slug].windows && catalog[slug].both);
@@ -228,15 +236,15 @@ test("Windows Java servers pin the same games as Ubuntu and require both transpo
 });
 
 test("Windows match packages use the catalog maps, listener and firewall protocol", () => {
-  const matches = require("./windowsNative.json").filter(p => p.maps && !p.candidate);
+  const matches = require("./windowsNative.json").filter(p => p.maps && (!p.candidate || p.bundled));
   assert.ok(matches.length);
   const {rules} = require("./windowsServers");
   for(const p of matches) {
-    const spec = require("./games.json")[p.slug];
-    assert.ok(spec.windows && !spec.world);
-    assert.deepEqual(p.maps,spec.maps);
+    const spec = require("./gamePorts").catalog[p.slug];
+    assert.ok((spec.windows || (spec.windowsPrepared && spec.requiresData && p.requiresData)) && !spec.world);
+    assert.deepEqual(p.maps,spec.windowsMaps ?? spec.maps);
     assert.equal(p.port,spec.port);
-    assert.deepEqual(rules.filter(r => r.slug === p.mod).map(r => [r.port,r.protocol]),spec.access ? [[p.port,"udp"],[p.port+1,"udp"]] : [[p.port,spec.tcp ? "tcp" : "udp"]]);
+    assert.deepEqual(rules.filter(r => r.slug === p.mod).map(r => [r.port,r.protocol]),spec.access?.length===2 ? [[p.port,"udp"],[p.port+1,"udp"]] : [[p.port,spec.tcp ? "tcp" : "udp"]]);
   }
 });
 
@@ -259,7 +267,7 @@ test("local Forge replies must match the selected Windows profile's assigned por
   const catalog=require("./games.json");
   assert.equal(localPort(),27969);
   for(const [key,spec] of Object.entries(catalog)) {
-    if(spec.windows || spec.windowsPrepared)assert.equal(localPort(key),key==="openarena"?27969:spec.port);
+    if(spec.windows || spec.windowsPrepared)assert.equal(localPort(key),key==="openarena"?27969:(spec.windowsPort ?? spec.port));
     else assert.throws(()=>localPort(key),/Unsupported Windows/);
   }
   for(const key of ["constructor","__proto__","unknown",null,{}])

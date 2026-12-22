@@ -53,10 +53,13 @@ sealed partial class StrategyRoom {
         server.BeginErrorReadLine();
     }
     async Task StopPlanet(){
-        await server!.StandardInput.WriteLineAsync(profile.mod=="terraria"?"exit":profile.Station?"shutdown":profile.Veloren?"shutdown graceful 0":"quit");
-        await server.StandardInput.FlushAsync();
+        if(terminal!=null) terminal.SaveAndExit();
+        else {
+            await server!.StandardInput.WriteLineAsync(profile.Station?"shutdown":profile.Veloren?"shutdown graceful 0":"quit");
+            await server.StandardInput.FlushAsync();
+        }
         using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(20));
-        try { await server.WaitForExitAsync(deadline.Token); }
+        try { await server!.WaitForExitAsync(deadline.Token); }
         catch(OperationCanceledException) { throw new IOException("Wait for the world to finish saving."); }
         if(profile.Station && server.ExitCode!=0)throw new IOException("Station shutdown failed.");
     }

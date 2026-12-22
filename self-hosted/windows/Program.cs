@@ -10,10 +10,32 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
+if (args is ["--describe-forge"]) {
+    Console.WriteLine(JsonSerializer.Serialize(new {
+        upgradeForge=true,
+        ownerProfiles=Strategy.Owned.Select(p=>p.slug).ToArray(),
+        manifests=new[]{"windowsStrategy.json","windowsJava.json","windowsNative.json"}.ToDictionary(name=>name,name=>{
+            using var reader=new StreamReader(typeof(Strategy).Assembly.GetManifestResourceStream(name)!);
+            var content=reader.ReadToEnd().Replace("\r\n","\n");
+            return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(content)));
+        }),
+        profiles=new[]{"openarena","teeworlds","teeworlds:ddnet"}.Concat(Strategy.All.Where(p=>!p.Reborn && (!p.candidate || p.bundled)).Select(p=>p.slug))
+    }));
+    return 0;
+}
+if (args is ["--prepare-game",var ownerId,var sourcePath,..] && args.Length<=4) {
+    if (!Environment.UserInteractive || new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)) return 5;
+    try { OwnerPackages.Prepare(ownerId,sourcePath,args.ElementAtOrDefault(3)); return 0; }
+    catch(Exception e) { Console.Error.WriteLine(e.Message);return 1; }
+}
 if (args is ["--qualify-game", var gameId]) {
     if (!Environment.UserInteractive || new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)) return 5;
     RoomJob.Bind();
-    await StrategyRoom.Qualify(gameId);
+    try { await StrategyRoom.Qualify(gameId); }
+    catch(StrategyRoom.LowCommitException ex){
+        Console.Error.WriteLine(ex.Message);
+        return 12;
+    }
     return 0;
 }
 #if DEBUG
@@ -32,7 +54,7 @@ if (args is ["--install-cloud", var deployment] && Guid.TryParseExact(deployment
     catch (Exception e) { Console.Error.WriteLine(e.Message); return 12; }
     return Setup.Execute("--install","S-1-5-18",cloudId);
 }
-if (args is ["--install" or "--install-forge" or "--remove" or "--repair", var sid]) {
+if (args is ["--install" or "--install-forge" or "--remove" or "--repair" or "--upgrade-forge", var sid]) {
     try { return Setup.Execute(args[0],sid); }
     catch (Exception e) { Console.Error.WriteLine(e.Message); return 12; }
 }
@@ -110,8 +132,10 @@ sealed class Pilot(SecurityIdentifier owner, bool service, bool test = false, bo
             ? new Pilot(owner,service,test,cloud,true) : null;
         var race = (NetworkGame || test) && File.Exists(Path.Combine(Game,"ddnet","DDNet-Server.exe"))
             ? new Pilot(owner,service,test,cloud,true,true) : null;
-        var strategies = Strategy.All.Where(p => (NetworkGame || test) && p.Installed(AppContext.BaseDirectory))
+        var strategies = Strategy.All.Where(p => (NetworkGame || test) && p.Available(AppContext.BaseDirectory,home))
             .ToDictionary(p=>p.slug,p=>new StrategyRoom(p,home,test));
+        var reborn=NetworkGame ? Strategy.Native.SingleOrDefault(p=>p.Reborn) : null;
+        var importing=reborn==null ? null : Task.Run(()=>reborn.ImportReborn(AppContext.BaseDirectory,home,token),token);
         using var pipe = Listen();
         if (cloud) _ = CloudConnector.Run(home, owner.Value, token);
         var link=Path.Combine(home,"paired.id");
@@ -124,7 +148,17 @@ sealed class Pilot(SecurityIdentifier owner, bool service, bool test = false, bo
                     catch (Exception ex) { Note(ex.Message); }
                 }
             }
+            void FinishImport(){
+                if(importing is not {IsCompleted:true} || reborn==null)return;
+                try {
+                    importing.GetAwaiter().GetResult();
+                    if(!strategies.ContainsKey(reborn.slug) && reborn.Available(AppContext.BaseDirectory,home))
+                        strategies.Add(reborn.slug,new StrategyRoom(reborn,home,test));
+                }catch(Exception error){Note("Reborn import failed: "+error.Message);}
+                importing=null;
+            }
             while (!exit && !token.IsCancellationRequested) {
+                FinishImport();
                 var connection = pipe.WaitForConnectionAsync(token);
                 while (!connection.IsCompleted) {
                     if (await Task.WhenAny(connection, Task.Delay(750, token)) == connection) break;
@@ -135,6 +169,7 @@ sealed class Pilot(SecurityIdentifier owner, bool service, bool test = false, bo
                     foreach(var s in strategies.Values)s.Recover();
                 }
                 await connection;
+                FinishImport();
                 try {
                     using var timeout = new CancellationTokenSource(3000);
                     var bytes = new byte[1024];
@@ -152,6 +187,16 @@ sealed class Pilot(SecurityIdentifier owner, bool service, bool test = false, bo
                         if(root.TryGetProperty("game",out var key) && strategies.TryGetValue(key.GetString()??"",out var strategy)){
                             result=await strategy.Apply(operation,root.TryGetProperty("limit",out var n) && n.ValueKind==JsonValueKind.Number ? n.GetInt32() : null,
                                 root.TryGetProperty("map",out var level)?level.GetString():null);
+                        }else if(forge && (operation is "valheimPassword" or "joinPassword" or "adminPassword") && linked!=null){
+                            var game=operation=="valheimPassword"?"valheim":root.GetProperty("profileId").GetString();
+                            var target=Strategy.Owned.Single(p=>p.slug==game);
+                            if(!target.Installed(AppContext.BaseDirectory))throw new InvalidDataException("Import this game first.");
+                            var admin=operation=="adminPassword";
+                            if(admin && target.mod is not ("pz" or "sat"))throw new InvalidDataException("No administrator password.");
+                            var password=admin && target.mod=="pz"
+                                ?File.ReadAllText(Path.Combine(home,"strategy","pz","admin-password"))
+                                :StrategyRoom.JoinPassword(home,target.mod,admin);
+                            result=new { native=true,port=Port,ip="127.0.0.1",password };
                         }else if(forge && operation=="pair"){
                             var id=await CloudConnector.Pair(home,root.GetProperty("ticket").GetString()??"",token);
                             Link(id,token);

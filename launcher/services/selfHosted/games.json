@@ -82,7 +82,7 @@
     "mode": "Multiplayer lobby",
     "tcp": true,
     "lobby": true,
-    "windowsPrepared": true
+    "windows": true
   },
   "openra": {
     "title": "OpenRA · Red Alert",
@@ -161,7 +161,7 @@
     "mode": "Game lobby",
     "tcp": true,
     "lobby": true,
-    "windowsPrepared": true
+    "windows": true
   },
   "freeciv": {
     "title": "Freeciv",
@@ -170,7 +170,8 @@
     "mode": "Civilization",
     "tcp": true,
     "world": true,
-    "min": 2
+    "min": 2,
+    "windows": true
   },
   "bzflag": {
     "title": "BZFlag",
@@ -179,7 +180,7 @@
     "mode": "Random free-for-all",
     "both": true,
     "min": 2,
-    "windowsPrepared": true
+    "windows": true
   },
   "openttd": {
     "title": "OpenTTD",
@@ -187,7 +188,8 @@
     "maps": [],
     "mode": "Transport network",
     "both": true,
-    "world": true
+    "world": true,
+    "windows": true
   },
   "teeworlds:ddnet": {
     "recipe": "ddnet",
@@ -206,10 +208,16 @@
   "battlefield-1943:reborn": {
     "recipe": "battlefield-1943-reborn",
     "requiresData": true,
+    "windowsPrepared": true,
     "title": "Battlefield 1943 Reborn",
     "port": 18300,
     "rooms": 10,
-    "maps": ["wake", "guadalcanal", "iwo", "coral"],
+    "maps": [
+      "wake",
+      "guadalcanal",
+      "iwo",
+      "coral"
+    ],
     "mode": "Classic",
     "min": 2,
     "max": 24
@@ -249,7 +257,7 @@
     ],
     "mode": "Deathmatch",
     "min": 2,
-    "windowsPrepared": true
+    "windows": true
   },
   "flightgear": {
     "title": "FlightGear",
@@ -257,7 +265,7 @@
     "maps": [],
     "mode": "Multiplayer relay",
     "lobby": true,
-    "windowsPrepared": true
+    "windows": true
   },
   "factorio": {
     "title": "Factorio",
@@ -274,7 +282,7 @@
     "tcp": true,
     "world": true,
     "slow": true,
-    "windowsPrepared": true
+    "windows": true
   },
   "hypersomnia": {
     "title": "Hypersomnia",
@@ -285,7 +293,8 @@
       "fy_minilab"
     ],
     "mode": "Casual",
-    "min": 2
+    "min": 2,
+    "windows": true
   },
   "hurry-curry": {
     "title": "Hurry Curry!",
@@ -293,7 +302,8 @@
     "tcp": true,
     "maps": [],
     "mode": "Voting lobby",
-    "lobby": true
+    "lobby": true,
+    "windows": true
   },
   "0ad": {
     "title": "0 A.D.",
@@ -306,7 +316,7 @@
     "max": 8,
     "rooms": 1,
     "slow": true,
-    "windowsPrepared": true
+    "windows": true
   },
   "warzone-2100": {
     "title": "Warzone 2100",
