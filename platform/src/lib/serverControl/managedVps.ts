@@ -26,6 +26,7 @@ type ManagedRef = {
   mod: string | null;
   name: string;
   customerOwned?: boolean;
+  communityIsolation?: Pick<Parameters<typeof requestManagedHostRoom>[0], "identityProfile" | "customerOwned" | "resourceLimits">;
   allowStart?:()=>Promise<void>;
   startRental?: (settings: ServerSettingValues) => Promise<{ status: string; error?: string | null }>;
   resourceLimits?: () => Promise<CustomerResourceLimits | undefined>;
@@ -104,7 +105,7 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
     if (ref.customerOwned && ref.recipeSlug === "arma-3") return down("failed", "Arma 3 requires a subscription start with a private room identity.");
     const identityProfile = ref.customerOwned && ref.recipeSlug === "arma-cold-war-assault-remastered"
       ? "arma-cold-war-assault-remastered-unix-v1" as const : undefined;
-    const result = await requestManagedHostRoom({ communityServerId: ref.id, gameSlug: ref.recipeSlug, editionSlug: ref.editionSlug, mod: ref.mod, name: ref.name, settings: ref.settings, customerOwned: ref.customerOwned === true, ...(identityProfile ? { identityProfile } : {}), ...(resourceLimits ? { resourceLimits } : {}) });
+    const result = await requestManagedHostRoom({ communityServerId: ref.id, gameSlug: ref.recipeSlug, editionSlug: ref.editionSlug, mod: ref.mod, name: ref.name, settings: ref.settings, customerOwned: ref.customerOwned === true, ...(identityProfile ? { identityProfile } : {}), ...(resourceLimits ? { resourceLimits } : {}), ...(!ref.customerOwned ? ref.communityIsolation : {}) });
     if (result.status === "failed") return down("failed", result.error || "Start failed");
     return state();
   }

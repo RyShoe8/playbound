@@ -34,11 +34,17 @@ test("Reborn isolates rooms, preserves exact slot limits and rejects unsupported
   const cfg = JSON.parse(fs.readFileSync(path.join(room.cwd,"server.json")));
   assert.equal(cfg.backend,"192.0.2.9");
   assert.equal(cfg.servers[0].listed,false);
-  const listed = {...ctx,managed:true,partyId:"community",settings:{backend:"127.0.0.1"}};
+  const listed = {...ctx,managed:true,partyId:"community",settings:{backend:"127.0.0.1",maxPlayers:12,botFill:6}};
   await recipe.prepareSpawn(18301,listed);
   const live = JSON.parse(fs.readFileSync(path.join(recipe.cwd(18301,listed),"server.json")));
   assert.equal(live.backend,"192.0.2.9");
   assert.equal(live.servers[0].listed,true);
+  assert.equal(live.servers[0].bots,6);
+  assert.equal(cfg.servers[0].bots,0);
+  for (const [botFill,expected] of [[99,11],[-1,0],[0,0],["6",0]]) {
+    await recipe.prepareSpawn(18301,{...listed,settings:{maxPlayers:12,botFill}});
+    assert.equal(JSON.parse(fs.readFileSync(path.join(recipe.cwd(18301,listed),"server.json"))).servers[0].bots,expected);
+  }
   fs.unlinkSync(defaults);
   const testRoom = {...listed,partyId:"isolated",testSpawn:true};
   await recipe.prepareSpawn(18302,testRoom);

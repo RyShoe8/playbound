@@ -1,5 +1,11 @@
 # Adding a dedicated-server game or edition
 
+## Required bot review for every game and edition
+
+- Identify the actual server recipe and verify native player bots against the shipped build. Check map navigation, modes, whether a human is required, and whether bots yield slots. NPCs, AI factions and scripted enemies do not count as fill.
+- Record the recipe in platform/game-host/communityBots.json under fill, mode with the limitation, or none for a confirmed absence. Leave unverified entries open in Integration Status. Wire native fill in the agent before enabling it. Keep private room defaults unchanged.
+- Test zero, half and full targets with one place reserved. Verify the generated config, check a running room after warmup, distinguish human occupancy from bots, and confirm the admin rotation row. Never restart occupied rooms to change bot settings.
+
 ## Public access and room leases
 
 - Define the allocation in `platform/game-host/network/room-ports.json` alongside the recipe. Give every alias its own matching entry. A hosted edition inherits its resolved recipe. Document which protocols and offsets handle gameplay, discovery and queries. Keep RCON, web administration, credentials, local status ports and client-only source sockets private.

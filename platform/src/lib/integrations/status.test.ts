@@ -171,11 +171,20 @@ describe("computeGameIntegrations", () => {
 
   it("marks multiplayer systems not applicable for a single-player game", () => {
     const r = computeGameIntegrations({ game: game(), editions: [], modCount: 0 }, none);
-    for (const s of ["multiplayer", "party", "lan", "couch", "dedicatedServer"] as const) {
+    for (const s of ["multiplayer", "party", "lan", "couch", "dedicatedServer", "serverBots"] as const) {
       expect(r.systems[s].status).toBe("na");
     }
     expect(r.systems.install.status).toBe("live");
-    expect(r.total).toBe(19);
+    expect(r.total).toBe(20);
+  });
+
+  it("requires bot review for new server recipes and recognizes Reborn independently", () => {
+    const input = { game: game(), editions: [], modCount: 0 };
+    const report = (recipeSlug: string) => computeGameIntegrations(input, { ...none, dedicatedServer: () => ({ recipeSlug, title: "Game", port: 1234, protocol: "udp" }) }).systems.serverBots;
+    expect(report("unreviewed").status).toBe("todo");
+    expect(report("battlefield-1943-reborn").status).toBe("live");
+    expect(report("battlefield-1942-anthology").detail).toContain("Co-op");
+    expect(report("factorio").status).toBe("na");
   });
 
   it("flags a multiplayer game with no adapter as to do", () => {

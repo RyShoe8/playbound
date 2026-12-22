@@ -145,7 +145,7 @@ export async function listJoinableCommunityServers(slug: string): Promise<GameSe
           port: room.port,
           players: null,
           maxPlayers: typeof room.settings?.maxPlayers === "number" ? room.settings.maxPlayers : null,
-          bots: typeof room.settings?.botFill === "number" ? room.settings.botFill : null,
+          bots: null, // The configured target is not a live count.
           map: null,
           gameType: null,
           mod: null,
@@ -267,7 +267,7 @@ export async function listAllJoinableCommunityServers(
           port: room.port,
           players: null,
           maxPlayers: typeof room.settings?.maxPlayers === "number" ? room.settings.maxPlayers : null,
-          bots: typeof room.settings?.botFill === "number" ? room.settings.botFill : null,
+          bots: null, // The configured target is not a live count.
           map: null,
           gameType: null,
           mod: null,

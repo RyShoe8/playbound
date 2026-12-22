@@ -57,11 +57,15 @@ export function outcastRecipe(root) {
       const set=(k,v)=>["+set",k,String(v)];
       const mode=modes[map.split("_")[0]];
       const home=homes.get(port);
+      const slots=num(s.maxPlayers??s.sv_maxclients,12,2,32);
+      const target=num(s.botFill,0,0,slots-1);
+      const perTeam=mode===7 || (mode===0 && s.g_gametype===5);
       return [
         ...set("dedicated",1),...set("net_port",port),...set("fs_basepath",base),
         ...(home?set("fs_homepath",home):[]),
         ...set("sv_hostname",String(ctx.name||"PlayBound").replace(/[^a-zA-Z0-9 ._-]/g,"").slice(0,48)||"PlayBound"),
-        ...set("sv_allowDownload",0),...set("sv_maxclients",num(s.maxPlayers??s.sv_maxclients,12,2,32)),
+        ...set("sv_allowDownload",0),...set("sv_maxclients",slots),
+        ...(Number.isInteger(s.botFill) && mode!==3 ? [...set("bot_enable",1),...set("bot_minplayers",perTeam?Math.floor(target/2):target)] : []),
         ...set("g_gametype",mode===0 && s.g_gametype===5?5:mode),
         ...Object.entries(roomRules(slug,s)).flatMap(([k,v])=>set(k,v)),
         ...set("fraglimit",num(s.fraglimit,20,0,200)),...set("timelimit",num(s.timelimit,0,0,180)),

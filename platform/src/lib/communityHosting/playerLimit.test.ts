@@ -29,6 +29,27 @@ describe("community hosting bot fill", () => {
     expect(hostingSettingsSchema.parse(config).botFillPercent).toBe(50);
   });
 
+  it("schedules every reviewed fill recipe and detects rooms predating bot settings", async () => {
+    const { managedRoomSettings, hasSettingsDrift } = await import("./reconcile");
+    const { default: review } = await import("../../../game-host/communityBots.json");
+    for (const recipe of Object.keys(review.fill)) {
+      const target = (botFillPercent: number) => managedRoomSettings(recipe, { maxPlayersPerServer: 12, botFillPercent });
+      expect(target(50), recipe).toEqual({ maxPlayers: 12, botFill: 6 });
+      expect(target(0)?.botFill).toBe(0);
+      expect(target(100)?.botFill).toBe(11);
+      expect(hasSettingsDrift(target(50), {maxPlayers:12}, {})).toBe(true);
+      expect(hasSettingsDrift(target(50), target(50), {})).toBe(false);
+    }
+  });
+
+  it("uses the required isolated runtime only for private-engine bot recipes", async () => {
+    const { communityIsolation } = await import("./reconcile");
+    for (const recipe of ["unreal-tournament", "fistful-of-frags", "tf2-classified"]) {
+      expect(communityIsolation(recipe)).toMatchObject({ customerOwned: true, identityProfile: recipe + "-unix-v1", resourceLimits: {cpuMillis:1000, memoryMiB:1536} });
+    }
+    expect(communityIsolation("battlefield-1943-reborn")).toEqual({});
+  });
+
   it("reports an OpenMOHAA room that did not apply or activate its requested bots", async () => {
     const { botFillIssue } = await import("./reconcile");
     const now = new Date("2026-09-29T12:00:00Z");

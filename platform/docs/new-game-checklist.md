@@ -15,7 +15,7 @@ Do this per game, not per batch. A session that adds three games and defers
 editorial/multiplayer/mods "for later" has added three unfinished rows, not
 three games.
 
-For dedicated-server games/editions, additionally complete
+For each dedicated server and edition, review **Dedicated server bots** in Integration Status. An unknown recipe stays open until reviewed. Record the result and follow the bot verification steps in the dedicated checklist. Additionally complete
 [`dedicated-server-game-checklist.md`](../../docs/dedicated-server-game-checklist.md).
 It covers hosting, queries, Join, controls, self-hosted party parity, updates,
 save safety, capacity, and release verification for every offered server game.

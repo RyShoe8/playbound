@@ -3,6 +3,7 @@
 import { CommunityPlayersCard, type Population } from "./CommunityPlayersCard";
 import { ConnectManager } from "./ConnectManager";
 import { useRef, useCallback, useEffect, useState } from "react";
+import { serverBots } from "@/lib/communityHosting/bots";
 import type { HostingSettings } from "@/lib/communityHosting/settings";
 import type { ProfileSettings } from "@/lib/communityHosting/profileSettings";
 import InstallationUpdates from "./InstallationUpdates";
@@ -11,7 +12,7 @@ type Profile = ProfileSettings & { removalOnly?: boolean; waitingFor?: string | 
 type Server = { _id: string; name: string; gameSlug: string; editionSlug?: string | null; desiredState: string; runtimeState: string; playerCount?: number | null; maxPlayers?: number | null; bots?: number | null; playerCountCheckedAt?: string | null; decisionReason?: string | null; resources?: { available: boolean; cpuCores?: number | null; rssBytes?: number }; reservedEnvelope?: { cpuCores: number; ramBytes: number } | null };
 type Reservation = { sourceKey: string; profileKey: string; state: string; warmupAt: string };
 
-const BOT_FILL_GAMES = new Set(["xonotic", "openarena", "team-fortress-2", "counter-strike-2", "unvanquished"]);
+
 type Data = {
   population?: Population;
   asOf: string;
@@ -61,6 +62,7 @@ function ProfileRow({ profile, label, game, onSaved }: { profile: Profile; label
     catch (error) { setStatus(error instanceof Error ? error.message : "Could not save"); }
     finally { setBusy(false); }
   }
+  const bots = serverBots(profile.recipeSlug || profile.gameSlug);
   const isEdition = Boolean(profile.editionSlug);
   const waiting = !profile.enabled && profile.waitingFor === "Waiting for VPS readiness";
   const action = profile.enabled ? "Remove from rotation" : "Add to rotation";
@@ -68,6 +70,8 @@ function ProfileRow({ profile, label, game, onSaved }: { profile: Profile; label
     <div className={`flex flex-wrap items-center justify-between gap-2 border-t border-border/60 py-3 ${isEdition ? "pl-3" : ""}`}>
       <div className="min-w-0 flex-1 basis-36">
         <p className="font-medium">{label}</p>
+        {bots.kind === "fill" && <p className="text-xs text-blue-500" title={bots.detail}>Bot fill supported</p>}
+        {bots.kind === "mode" && <p className="text-xs text-muted-foreground">{bots.detail}</p>}
         <p className="text-xs text-muted-foreground">{profile.removalOnly ? "No longer eligible for automatic hosting" : profile.waitingFor || usageLabel(profile)}</p>
       </div>
       <button type="button" disabled={busy || waiting} onClick={() => void toggle(!profile.enabled)}
@@ -88,19 +92,10 @@ function ProfileChecklist({ profiles, titles, editionNames, onSaved }: { profile
   if (!games.length) return <p className="text-sm text-muted-foreground">No games in this selection. Try another list or clear your search.</p>;
   return <div className="mt-2 grid grid-cols-1 gap-2 lg:grid-cols-2">
     {games.map(([slug, rows]) => {
-      const gameHasBots = BOT_FILL_GAMES.has(slug) || rows.some((p) => BOT_FILL_GAMES.has(p.recipeSlug || p.gameSlug));
       return (
         <div key={slug} className="rounded-lg border border-border p-3 text-sm">
           <div className="flex items-center justify-between gap-1">
             <p className="font-medium">{titles[slug] || slug}</p>
-            {gameHasBots && (
-              <span
-                className="inline-flex items-center gap-1 rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400"
-                title="This game supports automated bot fill"
-              >
-                🤖 Bots
-              </span>
-            )}
           </div>
           {[...rows].sort((a, b) => {
             const aEd = a.editionSlug ? 1 : 0;
@@ -288,7 +283,7 @@ export function CommunityHostingPanel() {
               <button type="button" onClick={() => section("botFillPercent", 50)} className="underline hover:text-amber-400 font-medium">Set to 50%</button>
             </div>
           ) : null}
-          <p className="text-xs text-muted-foreground">Share of each server&apos;s slots kept filled with bots on games that support them (Counter-Strike 2, Team Fortress 2, Xonotic, OpenArena, Unvanquished). A bot leaves when a person joins and comes back when they leave; one slot always stays free. 0 turns bots off.</p>
+          <p className="text-xs text-muted-foreground">Target share of slots for games marked “Bot fill supported” in Game rotation. Set 0 to disable. One place stays open for a player. Some maps and modes require a human to join first.</p>
           <p className="text-xs text-muted-foreground">Applied to managed games with a configurable slot limit. Empty rooms restart automatically to adopt a change; occupied rooms wait until they are empty. Games with a smaller built-in limit keep it, and games without a slot setting keep their own limit.</p>
           {numberField("Maximum CPU", "safety", "maxCpuPercent", { unit: "%", help: "Don't start an automatic server if the VPS would go above this. Also the red line on the monitoring display (yellow is 10 below)." })}
           {numberField("Maximum RAM", "safety", "maxRamPercent", { unit: "%", help: "Same rule for memory." })}

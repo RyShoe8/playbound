@@ -313,13 +313,7 @@ for (const slug of [
   RECIPE_SETTING_TYPES[slug] = { ...RECIPE_SETTING_TYPES[slug], maxPlayers: "number" };
 }
 
-/*
- * Bot fill: the number of players an engine keeps the server topped up to with
- * bots. Every engine listed uses its own native fill mode, so a bot leaves when
- * a person joins and comes back when they leave, with no agent involvement.
- * Community hosting sets it from the fleet-wide bot percentage; a party host
- * sets it from the overlay.
- */
+
 /*
  * Settings the recipes below turn into command-line arguments. Every startup
  * setting a game's profile declares (platform/src/lib/serverControl/settings.ts)
@@ -361,10 +355,7 @@ function settingNumber(slug, ctx, key, fallback, min, max) {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(min, Math.min(max, Math.round(value))) : fallback;
 }
 
-export const BOT_FILL_RECIPES = [
-  "xonotic", "openarena", "team-fortress-2", "open-fortress", "counter-strike-2", "unvanquished",
-  "medal-of-honor-allied-assault", "wolfenstein-enemy-territory",
-];
+export const BOT_FILL_RECIPES = Object.keys(require("./communityBots.json").fill);
 for (const slug of BOT_FILL_RECIPES) {
   RECIPE_SETTING_TYPES[slug] = { ...RECIPE_SETTING_TYPES[slug], botFill: "number" };
 }
@@ -373,7 +364,7 @@ for (const slug of BOT_FILL_RECIPES) {
 export function botFillCount(slug, ctx) {
   const value = acceptedSettingsFor(slug, ctx?.settings).botFill;
   if (typeof value !== "number" || !Number.isFinite(value)) return null;
-  return Math.max(0, Math.min(63, Math.round(value)));
+  return Math.max(0, Math.min(63, managedPlayerLimit(ctx) - 1, Math.round(value)));
 }
 
 function srb2kartHome(ctx) {
@@ -863,6 +854,10 @@ export const recipes = {
             server_start: { port, slots: managedPlayerLimit(ctx) },
             server: {
               server_name: hypersomniaServerName(ctx.name),
+              // A one-element array is the combined casual team target. Odd values round up per team.
+              ...(botFillCount("hypersomnia", ctx) === null ? {} : {
+                bot_quota: [2 * Math.floor(botFillCount("hypersomnia", ctx) / 2)],
+              }),
               // A private party room has no business on the public list.
               daily_autoupdate: false,
               // Downloading every community map can exceed the agent's bind timeout.
@@ -1787,7 +1782,7 @@ export const recipes = {
       String(ctx.managed ? managedPlayerLimit(ctx) : settingNumber("unvanquished", ctx, "sv_maxclients", 20, 2, 64)),
       // Per team, and the engine's own fill: bots step aside as people join.
       ...(botFillCount("unvanquished", ctx) !== null
-        ? ["-set", "g_bot_defaultFill", String(Math.ceil(botFillCount("unvanquished", ctx) / 2))]
+        ? ["-set", "g_bot_defaultFill", String(Math.floor(botFillCount("unvanquished", ctx) / 2))]
         : []),
       "+map",
       settingToken("unvanquished", ctx, "map", "plat23"),

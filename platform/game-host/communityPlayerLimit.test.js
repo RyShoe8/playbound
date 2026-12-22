@@ -64,18 +64,22 @@ test("managed server recipes translate the cap into native command-line controls
 });
 
 test("the scheduler and agent agree on the bot-fill recipes, and each honours it", () => {
-  const source = readFileSync(new URL("../src/lib/communityHosting/reconcile.ts", import.meta.url), "utf8");
-  const declared = source.match(/const BOT_FILL_RECIPES = new Set\(\[([\s\S]*?)\]\)/)?.[1];
-  assert.ok(declared, "scheduler bot list must be inspectable");
-  const slugs = [...declared.matchAll(/"([\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual([...slugs].sort(), [...BOT_FILL_RECIPES].sort());
-  for (const slug of slugs) {
+  const review = JSON.parse(readFileSync(new URL("./communityBots.json", import.meta.url), "utf8"));
+  const reviewed = [...Object.keys(review.fill), ...Object.keys(review.mode), ...review.none];
+  assert.equal(new Set(reviewed).size, reviewed.length);
+  for (const slug of Object.keys(recipes)) {
+    if (["cs2","counterstrike2","csgo","openmohaa"].includes(slug)) continue;
+    assert.ok(reviewed.includes(slug), "Review dedicated bot support for " + slug);
+  }
+  for (const slug of BOT_FILL_RECIPES) {
     const ctx = { managed: true, partyId: "community-12345678", name: "Community", settings: { maxPlayers: 12, botFill: 6 } };
     assert.equal(botFillCount(slug, ctx), 6, `${slug} accepts botFill`);
+    assert.equal(botFillCount(slug, {settings:{maxPlayers:4,botFill:99}}),3);
+    if (["tf2-classified","hypersomnia","unreal-tournament","fistful-of-frags","battlefield-1943-reborn","red-eclipse"].includes(slug)) continue; // Generated files tested separately.
     // The fill reaches the server either on the command line or as a post-start command.
     const after = (recipes[slug].afterStartCommands?.(ctx) || []).join(" | ");
     const args = `${recipes[slug].args(27030, ctx).join(" ")} | ${after}`;
-    assert.match(args, /bot_quota 6|tf_bot_quota 6|minplayers 6|bot_minplayers 6|g_bot_defaultFill 3|sv_minPlayers 6|bot maxbots 6/, `${slug} passes the fill`);
+    assert.match(args, /ge_bot_threshold 6|bot_quota 6|tf_bot_quota 6|minplayers 6|bot_minplayers 6|g_bot_defaultFill 3|sv_minPlayers 6|bot maxbots 6/, `${slug} passes the fill`);
     const off = { ...ctx, settings: { maxPlayers: 12 } };
     const offText = `${recipes[slug].args(27030, off).join(" ")} | ${(recipes[slug].afterStartCommands?.(off) || []).join(" ")}`;
     assert.doesNotMatch(offText, /bot_quota|minplayers|defaultFill|sv_minPlayers|bot maxbots|omnibot_enable 1/i);

@@ -93,6 +93,9 @@ function check(slug, port, ctx) {
     config.gameMode = s.gameMode ?? "ctf";
     if (!["ctf","tc"].includes(config.gameMode)) throw Error("Invalid OpenSpades mode");
   }
+  if (["unreal-tournament","fistful-of-frags","tf2-classified"].includes(slug) && Number.isInteger(s.botFill)) {
+    config.botFill = Math.max(0, Math.min(maxPlayers-1, s.botFill));
+  }
   const rules=roomRules(slug,s);
   if(Object.keys(rules).length) config.rules=rules;
   return config;
