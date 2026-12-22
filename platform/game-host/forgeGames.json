@@ -53,13 +53,6 @@
     "span": 1,
     "protocol": "udp"
   },
-  "team-fortress-2": {
-    "title": "Team Fortress 2",
-    "recipe": "team-fortress-2",
-    "port": 27015,
-    "span": 1,
-    "protocol": "udp"
-  },
   "counter-strike-2": {
     "title": "Counter-Strike 2",
     "recipe": "counter-strike-2",
@@ -129,25 +122,11 @@
     "span": 1,
     "protocol": "udp"
   },
-  "counter-strike-source": {
-    "title": "Counter-Strike: Source",
-    "recipe": "counter-strike-source",
-    "port": 27060,
-    "span": 1,
-    "protocol": "udp"
-  },
   "unturned": {
     "title": "Unturned",
     "recipe": "unturned",
     "port": 27075,
     "span": 3,
-    "protocol": "udp"
-  },
-  "core-keeper": {
-    "title": "Core Keeper",
-    "recipe": "core-keeper",
-    "port": 1306,
-    "span": 2,
     "protocol": "udp"
   },
   "vintage-story": {
@@ -157,13 +136,6 @@
     "port": 42420,
     "span": 1,
     "protocol": "both"
-  },
-  "necesse": {
-    "title": "Necesse",
-    "recipe": "necesse",
-    "port": 14160,
-    "span": 1,
-    "protocol": "udp"
   },
   "dont-starve-together": {
     "title": "Don’t Starve Together",
@@ -222,13 +194,6 @@
     "depot": {"appId": 3557020, "platform": "linux", "engine": "srcds_linux64"},
     "port": 28470,
     "span": 1,
-    "protocol": "udp"
-  },
-  "satisfactory": {
-    "title": "Satisfactory",
-    "recipe": "satisfactory",
-    "port": 32777,
-    "span": 2,
     "protocol": "udp"
   },
   "ark-survival-evolved": {

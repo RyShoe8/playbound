@@ -135,24 +135,6 @@
     "min": 2,
     "max": 16
   },
-  "team-fortress-2": {
-    "title": "Team Fortress 2",
-    "recipe": "team-fortress-2",
-    "access": [
-      "udp"
-    ],
-    "port": 27015,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Team Fortress 2 Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
   "counter-strike-2": {
     "title": "Counter-Strike 2",
     "recipe": "counter-strike-2",
@@ -312,24 +294,6 @@
     "max": 16,
     "ownerSource": "ges"
   },
-  "counter-strike-source": {
-    "title": "Counter-Strike: Source",
-    "recipe": "counter-strike-source",
-    "access": [
-      "udp"
-    ],
-    "port": 27060,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Counter-Strike Source Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
   "unturned": {
     "title": "Unturned",
     "recipe": "unturned",
@@ -350,25 +314,6 @@
     "max": 16,
     "ownerSource": "steam-lan"
   },
-  "core-keeper": {
-    "title": "Core Keeper",
-    "recipe": "core-keeper",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 1306,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Core Keeper Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
   "vintage-story": {
     "title": "Vintage Story",
     "recipe": "vintage-story",
@@ -388,24 +333,6 @@
     "max": 16,
     "ownerSource": "vintage",
     "both": true
-  },
-  "necesse": {
-    "title": "Necesse",
-    "recipe": "necesse",
-    "access": [
-      "udp"
-    ],
-    "port": 14160,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Necesse Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
   },
   "dont-starve-together": {
     "title": "Don’t Starve Together",
@@ -552,26 +479,6 @@
     "ownerFolder": "TF2 Classified Dedicated Server",
     "max": 16,
     "ownerSource": "steam-lan"
-  },
-  "satisfactory": {
-    "title": "Satisfactory",
-    "recipe": "satisfactory",
-    "access": [
-      "tcp",
-      "udp",
-      "tcp+1"
-    ],
-    "port": 32777,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "SatisfactoryDedicatedServer",
-    "max": 8,
-    "ownerSource": "steam"
   },
   "ark-survival-evolved": {
     "title": "ARK: Survival Evolved",

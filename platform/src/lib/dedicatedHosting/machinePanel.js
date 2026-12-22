@@ -55,7 +55,7 @@ export function mountMachines(
     tag(
       manual,
       "p",
-      "Use a clean Ubuntu 24.04 x64 server you control with at least 20 GiB free. This installs OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD, DDNet, ET: Legacy, Freedoom with Zandronum and Java 21 using Ubuntu, Debian and checked publisher and GitHub downloads plus two PlayBound services and service accounts. Valheim, Palworld, Rust, Project Zomboid and 7 Days to Die download from Steam when you first start them. Installing SteamCMD accepts the Steam Subscriber Agreement at store.steampowered.com/subscriber_agreement. No firewall rules change.",
+      "Use a clean Ubuntu 24.04 x64 server you control with at least 20 GiB free. This installs OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD, DDNet, ET: Legacy, Freedoom with Zandronum and Java 21 using Ubuntu, Debian and checked publisher and GitHub downloads plus two PlayBound services and service accounts. Valheim, Palworld, Rust, Project Zomboid, 7 Days to Die, Satisfactory, Team Fortress 2, Counter-Strike: Source, Core Keeper and Necesse download from Steam when you first start them. Installing SteamCMD accepts the Steam Subscriber Agreement at store.steampowered.com/subscriber_agreement. No firewall rules change.",
     );
     const generate = tag(manual, "button", "Create 15-minute download link");
     generate.type = "button";
@@ -666,7 +666,8 @@ export function mountMachines(
               (machine.cloud
                 ? " · Allow guests in Orbit before inviting them."
                 : " · Observed internet address. Check port forwarding and your firewall before inviting friends.") +
-              (result.joinPassword ? " · Password: " + result.joinPassword : "");
+              (result.joinPassword ? " · Password: " + result.joinPassword : "") +
+              (result.adminPassword ? " · Admin password (keep private): " + result.adminPassword : "");
             enter.hidden = !join;
             machineJob = key;
             invite.hidden = !party || result.limit === 1;

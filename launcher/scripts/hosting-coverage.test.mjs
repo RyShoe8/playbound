@@ -20,7 +20,7 @@ test("every recipe and configuration appears once, including edition-only aliase
   assert.deepEqual(rows.filter(r=>r.bundled && r.ubuntuStatus==="Ubuntu installer").flatMap(r=>r.optional).sort(),
     ["bombsquad","freedoom:zandronum","wolfenstein-enemy-territory"]);
   const prepared=Object.values(preparedCatalog());
-  assert.equal(prepared.filter(r=>r.app).length,18);
+  assert.equal(prepared.filter(r=>r.app).length,13);
   assert.deepEqual(prepared.filter(r=>r.depotPlatform==="windows").map(r=>r.directory).sort(),
     ["alien-swarm-reactive-drop","ark-survival-ascended","enshrouded","unfortunate-spacemen"]);
   assert.equal(rows.filter(r=>r.windowsCheck.includes("under Wine")).length,0);
@@ -62,9 +62,9 @@ test("staging checks every reviewed Steam target without promoting any room", t 
   const checked = steam();
   for (const row of checked) assert.equal(row.staged, "Files checked for build 123", row.slug);
   assert.deepEqual(checked.map(r => r.ubuntu), missing.map(r => r.ubuntu));
-  fs.writeFileSync(path.join(root, "core-keeper", "steamapps", "appmanifest_1963720.acf"),
+  fs.writeFileSync(path.join(root, "barotrauma", "steamapps", "appmanifest_1026340.acf"),
     '"appid" "1"\n"StateFlags" "4"\n"buildid" "123"');
-  assert.equal(steam().find(r => r.slug === "core-keeper").staged, "Package check failed");
+  assert.equal(steam().find(r => r.slug === "barotrauma").staged, "Package check failed");
 });
 
 test("the private package starts with its staged files alone", {skip:process.platform !== "linux"}, async t => {
@@ -89,7 +89,7 @@ test("the private package starts with its staged files alone", {skip:process.pla
   const missing = inspect();
   assert.equal(missing.status, 1, missing.stderr);
   const reports = JSON.parse(missing.stdout);
-  assert.equal(reports.length, 38);
+  assert.equal(reports.length, 33);
   assert.ok(reports.every(row => !row.checked && row.status === "Missing package files"));
   assert.equal(inspect("../unknown").status, 2);
   fs.mkdirSync(path.join(root,"quake-ii-original"));
@@ -112,7 +112,7 @@ test("private Steam staging accepts only reviewed keys and checks every game bef
   const destination=path.join(root,"games");
   const expected=coverage().filter(row=>row.app && row.optional.length).flatMap(row=>row.optional);
   assert.deepEqual([...depots.keys()].sort(),expected.sort());
-  await assert.rejects(stage(destination,["core-keeper","+quit"]), /exact private/);
+  await assert.rejects(stage(destination,["barotrauma","+quit"]), /exact private/);
   assert.equal(fs.existsSync(destination),false);
   await assert.rejects(stage(path.join(root,"invalid path"),expected,()=>assert.fail("Steam called")),/new local staging directory/);
   const transfer=async (args,cwd)=>{
@@ -137,29 +137,29 @@ test("private Steam staging accepts only reviewed keys and checks every game bef
   assert.ok(rows.every(r=>r.buildId==="999"),JSON.stringify(rows));
   await assert.rejects(stage(destination,expected,transfer),{code:"EEXIST"});
   const mixed=path.join(root,"mixed");
-  const results=await stage(mixed,["unturned","core-keeper"],(args,cwd)=>
+  const results=await stage(mixed,["unturned","barotrauma"],(args,cwd)=>
     args.includes("1110390")?"Success! App '1110390' fully installed.":transfer(args,cwd));
   assert.equal(results[0].failure,"package check failed");
   assert.equal(results[1].buildId,"999");
   assert.ok(!fs.existsSync(path.join(mixed,"unturned")));
   const invalid = path.join(root,"invalid");
-  const rejected = await stage(invalid,["unturned","core-keeper"],async (args,cwd) => {
+  const rejected = await stage(invalid,["unturned","barotrauma"],async (args,cwd) => {
     const reply = await transfer(args,cwd);
     const temp = args[1];
     if (args.includes("1110390"))
       fs.appendFileSync(path.join(temp,"steamapps","appmanifest_1110390.acf"),' "BetaKey" "preview"');
-    else fs.truncateSync(path.join(temp,INSTALLATION_TARGETS["core-keeper"].binaries[0]));
+    else fs.truncateSync(path.join(temp,INSTALLATION_TARGETS["barotrauma"].binaries[0]));
     return reply;
   });
   assert.ok(rejected.every(row=>row.failure === "package check failed"));
-  assert.ok(!fs.existsSync(path.join(invalid,"unturned")) && !fs.existsSync(path.join(invalid,"core-keeper")));
+  assert.ok(!fs.existsSync(path.join(invalid,"unturned")) && !fs.existsSync(path.join(invalid,"barotrauma")));
 });
 
 test("all optional packages report staging needs independently of approval", t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "hosting-inventory-"));
   t.after(() => fs.rmSync(root, {recursive:true, force:true}));
   const rows = coverage(root).filter(r => r.optional.length);
-  assert.equal(rows.length, 38);
+  assert.equal(rows.length, 33);
   assert.equal(rows.filter(r => r.engines.length).length, 9);
   for (const row of rows) {
     assert.match(row.directory, /^[a-z0-9-]+$/);
@@ -230,14 +230,14 @@ test("offline host assembly preserves source files, refuses collisions and never
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const keys=coverage().flatMap(r=>r.optional);
   const all=keys.map(requirements);
-  assert.equal(all.length,38);
-  assert.equal(all.filter(r=>r.app).length,18);
+  assert.equal(all.length,33);
+  assert.equal(all.filter(r=>r.app).length,13);
   assert.deepEqual(all.filter(r=>r.publisherBuild).map(r=>r.id).sort(),[
     "medal-of-honor-allied-assault","triplea","wolfenstein-enemy-territory","bombsquad",
     "freedoom:zandronum","re-volt-rvgl:rvgl-online","battlefield-1942-anthology","trackmania","vintage-story",
   ].sort());
-  assert.equal(all.filter(r=>r.isolated).length,34);
-  assert.equal(all.filter(r=>r.privateEngine).length,8);
+  assert.equal(all.filter(r=>r.isolated).length,29);
+  assert.equal(all.filter(r=>r.privateEngine).length,6);
   const first="arma-cold-war-assault-remastered";
   const output=path.join(root,"prepared");
   const dir=path.join(root,first);
@@ -257,14 +257,14 @@ test("offline host assembly preserves source files, refuses collisions and never
   assert.equal(fs.readFileSync(file,"utf8"),"fixture");
   if(process.platform==="linux")fs.symlinkSync("../../private",path.join(dir,"external"));
   const incomplete=path.join(root,"partial");
-  const blocked=await prepare(root,incomplete,[first,"core-keeper"]);
+  const blocked=await prepare(root,incomplete,[first,"barotrauma"]);
   assert.equal(blocked[1].checked,false);
   if(process.platform==="linux") assert.equal(blocked[0].checked,false);
   for (const name of ["forge-rooms.json","games"]) assert.equal(fs.existsSync(path.join(incomplete,name)),false);
   const downloaded=path.join(root,"download");
-  const invalid=await prepare(null,downloaded,["core-keeper"],async work=>{
+  const invalid=await prepare(null,downloaded,["barotrauma"],async work=>{
     fs.mkdirSync(work);
-    return [{game:"core-keeper",buildId:"123"}];
+    return [{game:"barotrauma",buildId:"123"}];
   });
   assert.equal(invalid[0].checked,false);
   assert.equal(fs.existsSync(path.join(downloaded,"forge-rooms.json")),false);
@@ -275,7 +275,7 @@ test("publisher staging rejects unreviewed games and never publishes incomplete 
   const {stagePublisher}=await import("../../platform/game-host/tools/prepare-forge-games.mjs");
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"forge-reviewed-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
-  await assert.rejects(stagePublisher(root,"core-keeper"),/No reviewed/);
+  await assert.rejects(stagePublisher(root,"barotrauma"),/No reviewed/);
   for(const [game,host] of [
     ["medal-of-honor-allied-assault","github.com"], ["wolfenstein-enemy-territory","www.etlegacy.com"],
     ["bombsquad","files.ballistica.net"], ["freedoom:zandronum","debian.drdteam.org"],
@@ -300,14 +300,14 @@ test("mixed host batch plans all sources, preserves incomplete local games and f
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"forge-mixed-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const all=sources(root,coverage().flatMap(r=>r.optional));
-  assert.deepEqual(["steam","publisher","missing"].map(method=>all.filter(r=>r.method===method).length),[18,9,11]);
+  assert.deepEqual(["steam","publisher","missing"].map(method=>all.filter(r=>r.method===method).length),[13,9,11]);
   const local="arma-cold-war-assault-remastered";
   fs.mkdirSync(path.join(root,local));
   fs.writeFileSync(path.join(root,local,"PoseidonServer"),"fixture",{mode:0o755});
-  fs.mkdirSync(path.join(root,"core-keeper"));
+  fs.mkdirSync(path.join(root,"barotrauma"));
   fs.mkdirSync(path.join(root,"triplea"));
   const destination=path.join(root,"checked");
-  const rows=await prepare(root,destination,[local,"core-keeper","triplea","unturned","arma-3"],async (work,ids)=>{
+  const rows=await prepare(root,destination,[local,"barotrauma","triplea","unturned","arma-3"],async (work,ids)=>{
     assert.deepEqual(ids,["unturned"]);
     fs.mkdirSync(work);
     return [{game:"unturned",failure:"download failed"}];
@@ -396,7 +396,7 @@ test("standalone desktop export stages Linux depots and imports only checked cop
   assert.equal(list(helper),list(script));
   const {download}=await import(pathToFileURL(helper));
   const source=path.join(base,"downloads");
-  await assert.rejects(download(helper,source,["core-keeper","../unknown"]),/Choose games/);
+  await assert.rejects(download(helper,source,["barotrauma","../unknown"]),/Choose games/);
   assert.ok(!fs.existsSync(source));
   const mock=async (_,args)=>{
 
@@ -422,13 +422,13 @@ test("standalone desktop export stages Linux depots and imports only checked cop
   const batch=async (name,games)=>prepare(source,path.join(base,name),games,undefined,{desktop:true});
   const ready=await batch("ready",ids);
   assert.ok(ready.every(r=>r.checked));
-  const binary="core-keeper/CoreKeeperServer";
+  const binary="barotrauma/DedicatedServer";
   assert.equal(fs.statSync(path.join(source,binary)).mode&0o111,0);
   assert.equal(fs.statSync(path.join(base,"ready/games",binary)).mode&0o111,0o100);
   await assert.rejects(batch("invalid",["triplea"]),/reviewed Steam/);
-  fs.appendFileSync(path.join(source,"core-keeper/steamapps/appmanifest_1963720.acf"),'\n"BetaKey" "private"');
+  fs.appendFileSync(path.join(source,"barotrauma/steamapps/appmanifest_1026340.acf"),'\n"BetaKey" "private"');
   fs.symlinkSync(helper,path.join(source,"unturned","link"));
-  const rejected=await batch("bad",["core-keeper","unturned","necesse"]);
+  const rejected=await batch("bad",["barotrauma","unturned","fistful-of-frags"]);
   assert.deepEqual(rejected.map(r=>r.checked),[false,false,true]);
   assert.ok(!fs.existsSync(path.join(base,"bad/games")));
   const failed=await download(helper,path.join(base,"failed"),["unturned"],async()=>({stdout:"private log"}));
@@ -451,7 +451,7 @@ test("offline assembly uses only local packages and pinned archives and never fa
   fs.symlinkSync("openmohaa.archive",path.join(root,"bombsquad.archive"));
   fs.mkdirSync(path.join(root,"freedoom"));
   const rows=await prepare(root,path.join(root,"batch"),keys,()=>assert.fail("Steam called"),{offline:true});
-  assert.equal(rows.length,38);
+  assert.equal(rows.length,33);
   assert.equal(rows.filter(r=>r.method==="archive").length,7);
   assert.ok(rows.every(r=>!r.checked && ["archive","missing","copy"].includes(r.method)));
   assert.equal(rows.find(r=>r.id==="freedoom:zandronum").method,"copy");

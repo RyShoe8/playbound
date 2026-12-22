@@ -62,6 +62,16 @@ const guides: Record<keyof typeof hostGames, string> = {
     "The first start downloads the server from Steam. Choose Join, then add the address and port with a new username and password. Everyone needs the same game build. Needs 4 GB of memory.",
   "7-days-to-die":
     "The first start downloads the server from Steam. Survive on the Navezgane map with up to 8 players. Choose Join a Game, then connect to the address. Needs 6 GB of memory.",
+  satisfactory:
+    "The first start downloads the server from Steam. In the game, open Server Manager and add the address and port. Sign in with the admin password shown in My Servers, then create a world. Keep that password private. Needs 8 GB of memory.",
+  "team-fortress-2":
+    "The first start downloads about 14 GB from Steam. Pick a map, then connect by address from the game console. Up to 16 players can join. Changing maps restarts the server.",
+  "counter-strike-source":
+    "The first start downloads the server from Steam. Pick a map, then connect by address from the game console. Up to 16 players can join. Changing maps restarts the server.",
+  "core-keeper":
+    "The first start downloads the server from Steam and creates a world. Choose Join Game Via IP, then enter the address, port and the password shown in My Servers. Up to 8 players can join. Needs 4 GB of memory.",
+  necesse:
+    "The first start downloads the server from Steam and creates a world. In Multiplayer, add the address and port. Stop the server to save the world before backing it up.",
   factorio:
     "Use the matching base game version without expansion mods. In Multiplayer, choose Connect to address. The server verifies player accounts.",
   terraria:

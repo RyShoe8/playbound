@@ -144,7 +144,7 @@ it("names the game and the compatibility issue before suggesting more hardware",
     { key: "s", slug: "supertuxkart" },
     { key: "f", slug: "freeciv" },
     { key: "factorio", slug: "factorio" },
-    { key: "v", slug: "core-keeper" },
+    { key: "v", slug: "barotrauma" },
     { key: "p", slug: "palworld" },
   ] };
   const row = { key: "l", players: 6, count: 1 };

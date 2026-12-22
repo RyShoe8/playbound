@@ -103,18 +103,6 @@
     "engines": [],
     "next": "Verify clean installations and network access"
   },
-  "team-fortress-2": {
-    "directory": "team-fortress-2",
-    "app": 232250,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
   "counter-strike-2": {
     "directory": "counter-strike-2",
     "app": 730,
@@ -266,33 +254,9 @@
     "engines": [],
     "next": "Match the Source runtime and GoldenEye mod"
   },
-  "counter-strike-source": {
-    "directory": "counter-strike-source",
-    "app": 232330,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
   "unturned": {
     "directory": "unturned",
     "app": 1110390,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
-  "core-keeper": {
-    "directory": "core-keeper",
-    "app": 1963720,
     "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
@@ -321,18 +285,6 @@
       "server.sh"
     ],
     "next": "Install the .NET 10 runtime and verify the persistent world"
-  },
-  "necesse": {
-    "directory": "necesse",
-    "app": 1169370,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
   },
   "dont-starve-together": {
     "directory": "dont-starve-together",
@@ -430,18 +382,6 @@
     "requiredFiles": [],
     "engines": [],
     "next": "Match the Classified client and dedicated package"
-  },
-  "satisfactory": {
-    "directory": "satisfactory",
-    "app": 1690800,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
   },
   "ark-survival-evolved": {
     "directory": "ark-survival-evolved",

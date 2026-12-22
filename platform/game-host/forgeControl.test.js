@@ -77,10 +77,10 @@ test("every qualification uses the correct recipe and edition twice and shuts do
 test("missing packages, unapproved games, injected control options and occupied IDs fail closed", async () => {
   const {hooks, config, rooms} = fixture();
   config.unturned.approved = false;
-  hooks.available = plan => plan.gameSlug !== "core-keeper";
+  hooks.available = plan => plan.gameSlug !== "barotrauma";
   const {request} = control(hooks);
   const list = (await request({action:"games"})).games;
-  for(const game of ["unturned","core-keeper","constructor","unknown"]) {
+  for(const game of ["unturned","barotrauma","constructor","unknown"]) {
     assert.ok(!list.includes(game));
     await assert.rejects(request({action:"start",game}));
   }
@@ -140,23 +140,23 @@ test("a changed engine blocks restart but the running game can still stop", asyn
   let verified = true;
   hooks.available = () => verified;
   const { request } = control(hooks);
-  await hooks.start(roomPlan("core-keeper", config));
+  await hooks.start(roomPlan("barotrauma", config));
   verified = false;
-  assert.deepEqual(await request({game:"core-keeper",action:"status"}),{port:1306,online:false,phase:"blocked"});
-  await assert.rejects(request({game:"core-keeper",action:"restart"}), /qualification/);
+  assert.deepEqual(await request({game:"barotrauma",action:"status"}),{port:27220,online:false,phase:"blocked"});
+  await assert.rejects(request({game:"barotrauma",action:"restart"}), /qualification/);
   assert.equal(rooms.size, 1);
-  await request({game:"core-keeper",action:"stop"});
+  await request({game:"barotrauma",action:"stop"});
   assert.equal(rooms.size, 0);
 });
 
 test("private occupancy is bounded and remains unknown when local queries fail", async () => {
   const { hooks, config } = fixture();
-  await hooks.start(roomPlan("core-keeper",config));
-  const status = {action:"status",game:"core-keeper"};
+  await hooks.start(roomPlan("barotrauma",config));
+  const status = {action:"status",game:"barotrauma"};
   const {request} = control({...hooks,occupancy:async () => ({players:4,bots:0,secret:"private"})});
-  assert.deepEqual(await request(status),{port:1306,online:true,players:4,bots:0});
+  assert.deepEqual(await request(status),{port:27220,online:true,players:4,bots:0});
   for (const occupancy of [() => {throw Error("timeout");}, () => ({players:-1,bots:Infinity})])
-    assert.deepEqual(await control({...hooks,occupancy}).request(status),{port:1306,online:true});
+    assert.deepEqual(await control({...hooks,occupancy}).request(status),{port:27220,online:true});
 });
 
 test("offline checks distinguish incomplete, changed and ready profiles without disclosing settings", t => {
@@ -196,7 +196,7 @@ test("approval changes only revoke the affected game and unreadable config fails
   const updated = structuredClone(config);
   updated.unturned.approved = false;
   assert.equal(unchanged("unturned",config,()=>updated),false);
-  assert.equal(unchanged("core-keeper",config,()=>updated),true);
+  assert.equal(unchanged("barotrauma",config,()=>updated),true);
   delete updated.unturned;
   assert.equal(unchanged("unturned",config,()=>updated),false);
   assert.equal(unchanged("unturned",config,()=>{throw Error();}),false);
