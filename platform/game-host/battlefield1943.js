@@ -1,42 +1,29 @@
 import fs from "node:fs";
+import { isIPv4 } from "node:net";
 import path from "node:path";
-import dgram from "node:dgram";
 import { randomBytes } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
+import { isLinuxPortBound } from "./portReadiness.js";
 
 const first = 18300, last = 18319;
 const maps = ["wake", "guadalcanal", "iwo", "coral"];
 const status = "logs/server1/status.json";
 
-// Ask the game port itself. It echoes our nonce, so only a live Reborn room passes.
-export function rebornAnswers(port, timeout = 1000) {
-  return new Promise(resolve => {
-    const nonce = randomBytes(8);
-    const expected = Buffer.concat([Buffer.from("BF43PONG"), nonce]);
-    const socket = dgram.createSocket("udp4");
-    const finish = ok => { clearTimeout(timer); socket.close(); resolve(ok); };
-    const timer = setTimeout(() => finish(false), timeout);
-    socket.once("error", () => finish(false));
-    socket.once("message", reply => finish(reply.equals(expected)));
-    socket.connect(port, "127.0.0.1", () => socket.send(Buffer.concat([Buffer.from("BF43PING"), nonce]), () => {}));
-  });
-}
-
-// Reborn falls back to a backend on this machine when server.json names none,
-// so an online room must carry the address shipped with the installed package.
-function publicBackend(master) {
+// manager.py defaults missing backend values to localhost. Only a LAN test
+// owns a registry. Online rooms must use the server release's trusted default.
+export function rebornBackend(master) {
   const file = path.join(master, "server.default.json");
-  let backend;
-  try { backend = JSON.parse(fs.readFileSync(file, "utf8")).backend; } catch { /* Reported below. */ }
-  if (typeof backend !== "string" || !/^[a-zA-Z0-9.-]{1,64}$/.test(backend) || /^(127\.|localhost$)/i.test(backend)) {
-    throw Error("The Reborn package does not name its online backend");
-  }
-  return backend;
+  try {
+    const st = fs.lstatSync(file);
+    if (st.isFile() && st.size <= 65536) {
+      const { backend } = JSON.parse(fs.readFileSync(file, "utf8"));
+      if (typeof backend === "string" && isIPv4(backend) &&
+          !backend.startsWith("127.") && backend !== "0.0.0.0") return backend;
+    }
+  } catch { /* the installation needs repair */ }
+  throw new Error("Missing or invalid Reborn registry in server.default.json");
 }
 
-// reachable_local is only true on the backend's own machine, and the backend
-// probes reachable once, before our firewall opens the port. Neither says
-// whether this room is healthy.
 export function rebornOccupancy(room) {
   try {
     const file = path.join(room.cwd, status);
@@ -46,7 +33,8 @@ export function rebornOccupancy(room) {
     const info = JSON.parse(fs.readFileSync(file, "utf8"));
     const server = JSON.parse(fs.readFileSync(path.join(room.cwd, "server.json"), "utf8")).servers[0];
     if (server.port !== room.port || info.state !== "registered" ||
-        !Number.isInteger(info.players) || info.players < 0 ||
+        // "local" means the registry is on this machine, not a successful ping.
+        (info.reachable_local === true ? info.reachable !== null : info.reachable !== true) || !Number.isInteger(info.players) || info.players < 0 ||
         info.players > server.max_players || !Number.isInteger(info.bots) || info.bots < 0) return null;
     return { players: info.players, maxPlayers: server.max_players, bots: info.bots };
   } catch { return null; }
@@ -97,7 +85,8 @@ export function rebornRecipe(root, home) {
         version: 3, upnp: false, auto_update: false, web_remote: false,
         // A local user must never gain manager access through its no-password mode.
         web_password: { salt: randomBytes(16).toString("base64"), hash: randomBytes(32).toString("base64") },
-        lan_only: !!ctx.testSpawn, ...(ctx.testSpawn ? {} : { backend: publicBackend(master) }), web_port: 19300 + port - first,
+        ...(!ctx.testSpawn ? {backend: rebornBackend(master)} : {}),
+        lan_only: !!ctx.testSpawn, web_port: 19300 + port - first,
         servers: [{
           name: String(ctx.name || "PlayBound Reborn").replace(/[\r\n]/g, " ").slice(0, 48),
           maps: [map, ...maps.filter(m => m !== map)], max_players: size,
@@ -114,11 +103,13 @@ export function rebornRecipe(root, home) {
     },
     args: () => ["run", "--no-browser"],
     startupReadyTimeoutMs: 90000,
-    readinessRequirement: "register with Reborn and answer the local game query",
+    // Reborn checks UDP reachability once, immediately after registration.
+    networkBeforeRegistration: true,
+    readinessRequirement: "register with Reborn and answer its UDP probe",
     async waitReady(room, child, timeout) {
       const until = Date.now() + timeout;
       while (Date.now() < until && child.exitCode == null && !child.signalCode) {
-        if (rebornOccupancy(room) && await rebornAnswers(room.port)) return true;
+        if (rebornOccupancy(room) && isLinuxPortBound(room.port, "udp")) return true;
         await delay(500);
       }
       return false;
