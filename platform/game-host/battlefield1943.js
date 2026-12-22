@@ -25,7 +25,7 @@ export function rebornAnswers(port, timeout = 1000) {
 // Reborn falls back to a backend on this machine when server.json names none,
 // so an online room must carry the address shipped with the installed package.
 function publicBackend(master) {
-  const file = path.join(master, "server/server.default.json");
+  const file = path.join(master, "server.default.json");
   let backend;
   try { backend = JSON.parse(fs.readFileSync(file, "utf8")).backend; } catch { /* Reported below. */ }
   if (typeof backend !== "string" || !/^[a-zA-Z0-9.-]{1,64}$/.test(backend) || /^(127\.|localhost$)/i.test(backend)) {
