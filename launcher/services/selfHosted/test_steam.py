@@ -1,4 +1,7 @@
 """Steam rooms with a stand-in SteamCMD and stand-in engines. Nothing is downloaded."""
+import functools
+import hashlib
+import http.server
 import json
 import os
 from pathlib import Path
@@ -7,9 +10,11 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 import uuid
+import zipfile
 from unittest.mock import patch
 import agent
 import connector
@@ -17,14 +22,16 @@ import connector
 GAMES = [game for game, spec in agent.GAMES.items() if 'steam' in spec]
 # What the stand-in engines report. The others have no player query.
 PLAYERS = {'palworld': 1, 'satisfactory': 2, 'team-fortress-2': 1, 'counter-strike-source': 1, 'core-keeper': 1,
-           'ark-survival-evolved': 1, 'team-fortress-2:tf2-classified': 1, 'fistful-of-frags': 1, 'no-more-room-in-hell': 1}
+           'ark-survival-evolved': 1, 'enshrouded': 1, 'alien-swarm:alien-swarm-reactive-drop': 1, 'team-fortress-2:tf2-classified': 1, 'fistful-of-frags': 1, 'no-more-room-in-hell': 1}
 
 # Stand-in for /usr/games/steamcmd. PB_STEAM picks the outcome of a run.
 STEAMCMD = r'''#!/usr/bin/python3 -I
 import os, pathlib, sys, time
-assert sys.argv[1] == '+force_install_dir' and sys.argv[3:5] == ['+login', 'anonymous'] and sys.argv[-1] == '+quit', sys.argv
+at = sys.argv.index('+login')
+assert sys.argv[1] == '+force_install_dir' and sys.argv[at:at + 2] == ['+login', 'anonymous'] and sys.argv[-1] == '+quit', sys.argv
 assert not any(k.startswith('XDG_') for k in os.environ)
-install, app = pathlib.Path(sys.argv[2]), sys.argv[6]
+install, app = pathlib.Path(sys.argv[2]), sys.argv[at + 3]
+assert (sys.argv[3:at] == ['+@sSteamCmdForcePlatformType', 'windows']) == (app in ('2278520', '2430930', '582400')), sys.argv
 mode = pathlib.Path(__file__).with_name('mode').read_text()
 if mode == 'slow':
     print('downloading, progress: 12.00', flush=True)
@@ -49,14 +56,15 @@ for name in ('linux64/steamclient.so', 'steamclient.so', 'bin/steamclient.so'):
 ENGINE = r'''#!/usr/bin/python3 -I
 import base64, http.server, json, os, pathlib, re, signal, socket, ssl, struct, subprocess, sys, threading, time
 args = sys.argv[1:]
-parts = pathlib.Path(__file__).parts
+parts = pathlib.Path(__file__).resolve().parts
 game = parts[parts.index('steam') + 1]
 value = lambda flag: args[args.index(flag) + 1]
 room = pathlib.Path(os.environ['HOME'])
 world, port = room / 'world', int(room.name)
+UDK = game in ('renegade-x', 'firestorm')
 (room / 'launch.json').write_text(json.dumps(dict(args=args, pid=os.getpid(), cwd=os.getcwd(), ld=os.environ.get('LD_LIBRARY_PATH'),
-                                                     display=os.environ.get('DISPLAY'), config=os.environ.get('XDG_CONFIG_HOME'))))
-assert (room / '.steam/sdk64/steamclient.so').read_text() == 'client'
+                                                     display=os.environ.get('DISPLAY'), wine=os.environ.get('WINEPREFIX'), dlls=os.environ.get('WINEDLLOVERRIDES'), config=os.environ.get('XDG_CONFIG_HOME'))))
+assert UDK or (room / '.steam/sdk64/steamclient.so').read_text() == 'client'
 if game == 'barotrauma':
     # It rewrites its settings beside its own program, following the link.
     settings = pathlib.Path('serversettings.xml')
@@ -69,22 +77,25 @@ if game == '7-days-to-die':
 saves = {'valheim': 'worlds_local/Dedicated.db', 'palworld': 'SaveGames/0/ABC/Level.sav',
          'rust': 'playbound/proceduralmap.2500.1.1.sav', 'project-zomboid': 'Saves/Multiplayer/PlayBound/players.db',
          '7-days-to-die': 'Saves/Navezgane/PlayBound/main.ttw', 'core-keeper': 'worlds/0.world.gzip',
-         'ark-survival-evolved': 'SavedArks/TheIsland.ark', 'barotrauma': 'saves/crew.save',
+         'ark-survival-evolved': 'SavedArks/TheIsland.ark', 'enshrouded': 'savegame/3ad85aea',
+         'ark-survival-ascended': 'SavedArks/TheIsland_WP/TheIsland_WP.ark', 'barotrauma': 'saves/crew.save',
          'necesse': 'saves/PlayBound.zip', 'satisfactory': 'FactoryGame/Saved/SaveGames/server/PlayBound.sav'}
-SOURCE = ('team-fortress-2', 'counter-strike-source', 'team-fortress-2-tf2-classified', 'fistful-of-frags', 'no-more-room-in-hell')
-base = {'ark-survival-evolved': pathlib.Path('../../Saved'), 'palworld': pathlib.Path('Pal/Saved'), 'rust': pathlib.Path('server'), 'satisfactory': room / '.config/Epic'}.get(game, world)
+SOURCE = ('team-fortress-2', 'counter-strike-source', 'team-fortress-2-tf2-classified', 'fistful-of-frags', 'no-more-room-in-hell',
+          'alien-swarm-alien-swarm-reactive-drop')
+base = {'enshrouded': pathlib.Path('.'), 'ark-survival-ascended': pathlib.Path('../../Saved'), 'ark-survival-evolved': pathlib.Path('../../Saved'), 'palworld': pathlib.Path('Pal/Saved'), 'rust': pathlib.Path('server'), 'satisfactory': room / '.config/Epic'}.get(game, world)
 def save():
     target = base / saves[game]
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('saved')
 def quit(*_):
     time.sleep(float((room / 'slow').read_text()) if (room / 'slow').exists() else 0)
-    if game in saves and game not in ('palworld', 'satisfactory'):
+    if game in saves and game not in ('palworld', 'satisfactory', 'ark-survival-ascended'):
         save()
     os._exit(0)
 wrong = lambda *_: os._exit(9)
-signal.signal(signal.SIGINT, quit if game in ('valheim', 'palworld', 'rust', 'satisfactory', 'ark-survival-evolved') else wrong)
-signal.signal(signal.SIGTERM, quit if game in ('7-days-to-die', 'core-keeper', 'barotrauma', *SOURCE) else wrong)
+signal.signal(signal.SIGINT, quit if game in ('valheim', 'palworld', 'rust', 'satisfactory', 'ark-survival-evolved',
+                                          'ark-survival-ascended', 'enshrouded') else wrong)
+signal.signal(signal.SIGTERM, quit if game in ('7-days-to-die', 'core-keeper', 'barotrauma', 'renegade-x', 'firestorm', *SOURCE) else wrong)
 if (room / 'crash').exists():
     sys.exit(3)
 time.sleep(.5)
@@ -102,7 +113,23 @@ if game == 'palworld':
     http.server.HTTPServer(('127.0.0.1', port + 1), Api).serve_forever()
 if game == 'barotrauma':
     while True: time.sleep(1)
-if game in (*SOURCE, 'core-keeper', 'ark-survival-evolved'):
+if UDK:
+    pathlib.Path('UDKGame/Logs/Launch.log').write_text('Log: Bringing up level for play took: 0.7\n')
+    while True: time.sleep(1)
+if game == 'ark-survival-ascended':
+    # The only console command that PlayBound sends is a save.
+    pathlib.Path('../../Saved/Logs/ShooterGame.log').write_text('Server has completed startup and is now advertising for join. (9.1)\n')
+    password = re.search('ServerAdminPassword=(.*)', (base / 'Config/WindowsServer/GameUserSettings.ini').read_text())[1]
+    console = socket.create_server(('127.0.0.1', port + 2))
+    while True:
+        client, known = console.accept()[0], False
+        while size := client.recv(4, socket.MSG_WAITALL):
+            data = client.recv(struct.unpack('<i', size)[0], socket.MSG_WAITALL)
+            number, kind = struct.unpack('<ii', data[:8])
+            if kind == 3: known = data[8:-2].decode() == password
+            if kind == 2 and known and data[8:-2] == b'SaveWorld': save()
+            client.sendall(struct.pack('<iii', 10, number if known else -1, 2 if kind == 3 else 0) + b'\0\0')
+if game in (*SOURCE, 'core-keeper', 'ark-survival-evolved', 'enshrouded'):
     query = udp
     if game in ('core-keeper', 'ark-survival-evolved'):
         query = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -187,12 +214,30 @@ os.write(int(sys.argv[sys.argv.index('-displayfd') + 1]), b'7\\n')
 signal.pause()
 ''')
         (self.tools / 'Xvfb').chmod(0o755)
+        # Stand-ins for Wine. Its server holds the sockets, and a helper leaves the room's process group.
+        for name, body in dict(
+                wineboot='''prefix = pathlib.Path(os.environ['WINEPREFIX']); (prefix / 'drive_c/windows/system32').mkdir(parents=True)''',
+                wine='''assert sys.argv[1:3] == ['msiexec', '/i'] and pathlib.Path(sys.argv[3][2:]).is_file(); (pathlib.Path(os.environ['WINEPREFIX']) / 'mono').touch()''',
+                wineserver='''if sys.argv[1] == '-f':
+    os.chdir(tempfile.mkdtemp()); s = socket.socket(socket.AF_UNIX); s.bind('socket'); signal.pause()''',
+                wine64='''helper = subprocess.Popen(['/usr/bin/sleep', '60'], start_new_session=True, stdin=-3, stdout=-3, stderr=-3)
+(pathlib.Path(os.environ['WINEPREFIX']) / 'helper').write_text(str(helper.pid))
+os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
+                xdelta3='''pathlib.Path(sys.argv[-1]).write_bytes(pathlib.Path(sys.argv[-2]).read_bytes()[4:])''').items():
+            (self.tools / name).write_text('#!/usr/bin/python3 -I\nimport os, pathlib, signal, socket, subprocess, sys, tempfile\n' + body + '\n')
+            (self.tools / name).chmod(0o755)
+        (self.tools / 'wineconsole').symlink_to('wine64')
+        self.publish()
         self.mode('install')
         # The helper runs as a separate process, so give it a copy with test paths.
         copy = self.tools / 'agent.py'
         source = Path(agent.__file__).read_text()
         for old, new in (("'/var/lib/playbound'", repr(str(self.root / 'rooms'))), ('/usr/games/steamcmd', str(self.tools / 'steamcmd')),
-                         ('/usr/bin/Xvfb\', \'-displayfd', str(self.tools / 'Xvfb') + "', '-displayfd"), ('attempt * 5', '0')):
+                         ('/usr/bin/Xvfb\', \'-displayfd', str(self.tools / 'Xvfb') + "', '-displayfd"), ('attempt * 5', '0'), ("'/usr/bin/wine", "'" + str(self.tools / 'wine')),
+                         ('/usr/lib/wine/wine64', str(self.tools / 'wine64')), ('/usr/bin/xdelta3', str(self.tools / 'xdelta3')),
+                         (agent.TOTEM_VERSIONS, self.site), (agent.TOTEM_FILES, self.site), (agent.MONO_URL.removesuffix(agent.MONO), self.site + '/'),
+                         (agent.MONO_SHA256, self.digest(b'mono')), (agent.DIRECTX_URL.removesuffix(agent.DIRECTX), self.site + '/'),
+                         (agent.DIRECTX_SHA256, self.digest((self.site_files / agent.DIRECTX).read_bytes()))):
             self.assertIn(old, source)
             source = source.replace(old, new)
         copy.write_text(source)
@@ -204,8 +249,49 @@ signal.pause()
             self.addCleanup(change.stop)
         self.addCleanup(self.kill)
 
+    @staticmethod
+    def digest(data):
+        return hashlib.sha256(data).hexdigest()
+
+    def publish(self, version=1, broken=False, drop=()):
+        """A small Totem Arts release on a local web server."""
+        if not hasattr(self, 'site'):
+            self.site_files = self.root / 'site'
+            self.site_files.mkdir()
+            handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(self.site_files))
+            handler.func.log_message = lambda *_: None
+            server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            self.addCleanup(server.server_close)
+            self.addCleanup(server.shutdown)
+            self.site = f'http://127.0.0.1:{server.server_port}'
+            (self.site_files / agent.MONO).write_bytes(b'mono')
+            with zipfile.ZipFile(self.site_files / agent.DIRECTX, 'w') as archive:
+                for name in ('D3DCompiler_43', 'D3DX9_43', 'd3dx11_43'):
+                    archive.writestr(f'build/native/release/bin/x64/{name}.dll', name)
+        folder = self.site_files / f'Patch{version}'
+        (folder / 'full').mkdir(parents=True)
+        files = {'Binaries/Win64/UDK.exe': ENGINE, 'Engine/Shaders/a.usf': 'shader', 'Engine/Config/Base.ini': 'x', 'UDKGame/Content/map.upk': f'map {version}',
+                 'UDKGame/Content/old.upk': 'old', 'UDKGame/Movies/intro.bik': 'movie', 'Binaries/Win32/UDK.exe': 'old',
+                 'UDKGame/Config/DefaultGame.ini': 'MaxPlayers=64\r\nMaxSpectators=2\r\nServerName=Theirs\r\nKept=1\r\n',
+                 'UDKGame/Config/DefaultRenegadeX.ini': 'bEnableRcon=True\r\nbLogRcon=True\r\nbListed=true\r\n[RenX_Game.Rx_Rcon_Out]\r\nAddress=studio\r\nPort=21337\r\n',
+                 'UDKGame/Config/DefaultEngine.ini': '[URL]\r\nMap=x\r\nQueryPort=27015\r\n'}
+        rows = []
+        for name, text in files.items():
+            if name in drop:
+                continue
+            data = text.encode()
+            packed = b'pack' + data
+            (folder / 'full' / self.digest(data).upper()).write_bytes(b'bad' if broken and 'map' in name else packed)
+            rows.append(dict(Path=name.replace('/', '\\'), NewHash=self.digest(data).upper(), CompressedHash=self.digest(packed).upper(), FullReplaceSize=len(packed)))
+        manifest = json.dumps(rows).encode()
+        (folder / 'instructions.json').write_bytes(manifest)
+        for name in ('release', 'tsserver'):
+            (self.site_files / f'{name}.json').write_text(json.dumps(dict(game=dict(patch_path=folder.name, instructions_hash=self.digest(manifest).upper()))))
+
     def kill(self):
-        for child in agent.ROOMS.values():
+        for port, child in agent.ROOMS.items():
+            agent.end_wine(port)
             agent.end_group(child, signal.SIGKILL)
             child.wait()
             child.stdin.close()
@@ -235,7 +321,7 @@ signal.pause()
         return json.loads((agent.ROOT / str(port) / 'launch.json').read_text())
 
     def test_every_game_installs_saves_and_restores(self):
-        self.assertEqual(len(GAMES), 15)
+        self.assertEqual(len(GAMES), 20)
         for game in GAMES:
             with self.subTest(game=game):
                 port = self.port(game)
@@ -245,10 +331,12 @@ signal.pause()
                 launch = self.launch(port)
                 # One process from the download to the last save.
                 self.assertEqual(launch['pid'], agent.ROOMS[port].pid)
-                self.assertTrue(Path(launch['cwd']).is_relative_to(agent.steam_folder(game)))
+                self.assertTrue(Path(launch['cwd']).is_relative_to(
+                    agent.ROOT / str(port) / 'game' if 'totem' in agent.GAMES[game]['steam'] else agent.steam_folder(game)))
                 self.assertNotIn('password', room['log'])
                 self.assertEqual(room['players'], PLAYERS.get(game))
-                self.assertEqual('joinPassword' in room, game in ('valheim', 'core-keeper', 'ark-survival-evolved'))
+                self.assertEqual('joinPassword' in room, game in (
+                    'valheim', 'core-keeper', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded'))
                 self.assertEqual('adminPassword' in room, game == 'satisfactory')
                 if agent.GAMES[game].get('world'):
                     with self.assertRaises(ValueError):
@@ -305,6 +393,33 @@ signal.pause()
                 self.assertIn(f'ServerPassword={password}\n', config.read_text())
                 self.assertNotIn(password, joined)
                 config.write_text(config.read_text() + 'MessageOfTheDay=\u0416\n', 'utf-16')
+            if game == 'ark-survival-ascended':
+                config = world / 'Config/WindowsServer/GameUserSettings.ini'
+                self.assertIn(f'-port={port}', args)
+                for secret in ('ServerPassword', 'ServerAdminPassword'):
+                    self.assertNotIn(secret, joined)
+                config.write_text(config.read_text() + 'XPMultiplier=2\n')
+            if game == 'enshrouded':
+                config = world / 'enshrouded_server.json'
+                saved = json.loads(config.read_text())
+                self.assertEqual(saved['userGroups'][0]['password'], self.call(port, 'status')[1]['joinPassword'])
+                saved.update(queryPort=1, gameSettingsPreset='Relaxed')
+                saved['userGroups'].insert(0, dict(name='Admin', password='mine'))
+                # The game replaces its settings file instead of writing through our link.
+                real = agent.steam_folder(game) / 'enshrouded_server.json'
+                real.unlink()
+                real.write_text(json.dumps(saved))
+            if agent.GAMES[game]['steam'].get('wine'):
+                self.assertEqual(self.launch(port)['wine'], str(agent.ROOT / str(port) / 'wine'))
+                self.assertEqual(bool(self.launch(port)['display']), game not in ('enshrouded', 'ark-survival-ascended'))
+            if 'totem' in agent.GAMES[game]['steam']:
+                config = agent.ROOT / str(port) / 'game/UDKGame/Config'
+                text = ''.join(path.read_text() for path in sorted(config.iterdir()))
+                for part in ('MaxPlayers=16', f'ServerName=PlayBound {port}', 'Kept=1', 'bEnableRcon=False', 'bListed=false', 'Address=\n',
+                             f'Port={port}', f'QueryPort={port + 2}'):
+                    self.assertIn(part, text)
+                self.assertNotIn('studio', text)
+                self.assertEqual('d3dcompiler_43' in self.launch(port)['dlls'], game == 'renegade-x')
             if game == 'barotrauma':
                 config = world / 'serversettings.xml'
                 config.write_text(config.read_text().replace('ModeSelectionMode="Vote"', 'ModeSelectionMode="Manual"')
@@ -321,6 +436,12 @@ signal.pause()
                 text = config.read_text('utf-16')
                 self.assertIn('MessageOfTheDay=\u0416', text)
                 self.assertEqual(text.count('ServerPassword='), 1)
+            if game == 'ark-survival-ascended':
+                self.assertIn('XPMultiplier=2', config.read_text())
+            if game == 'enshrouded':
+                saved = json.loads(config.read_text())
+                self.assertEqual((saved['queryPort'], saved['gameSettingsPreset'], [g['name'] for g in saved['userGroups']]),
+                                 (port, 'Relaxed', ['Admin', 'Friend']))
             if game == 'barotrauma':
                 text = config.read_text()
                 for part in ('ModeSelectionMode="Manual"', 'MaxPlayers="16"', 'karma="on"', 'IsPublic="False"'):
@@ -448,6 +569,49 @@ signal.pause()
         reply, room = self.until(port, 'failed', 'start')
         self.assertEqual(room['detail'], 'disk')
 
+    def test_wine_helpers_end_with_their_game(self):
+        for ending in ('stop', 'crash'):
+            port = self.port('enshrouded')
+            self.until(port, 'online', 'start')
+            helper = Path('/proc', (agent.ROOT / str(port) / 'wine/helper').read_text())
+            self.assertTrue(helper.exists())
+            if ending == 'crash':
+                agent.ROOMS[port].kill()
+                agent.ROOMS[port].wait()
+                self.until(port, 'online', 'start')
+            else:
+                self.until(port, 'stopped', 'stop')
+            self.assertTrue(not helper.exists() or helper.joinpath('stat').read_text().split()[2] == 'Z')
+        self.until(port, 'stopped', 'stop')
+
+    def test_totem_games_follow_the_current_release(self):
+        port = self.port('firestorm')
+        install = agent.steam_folder('firestorm')
+        self.until(port, 'online', 'start')
+        self.assertFalse((install / 'UDKGame/Movies').exists() or (install / 'Binaries/Win32').exists())
+        self.until(port, 'stopped', 'stop')
+        # A bad download never replaces a checked file, and a half-updated copy never starts.
+        self.publish(2, broken=True)
+        self.assertEqual(self.until(port, 'failed', 'start')[1]['detail'], 'download')
+        self.assertEqual((install / 'UDKGame/Content/map.upk').read_text(), 'map 1')
+        self.publish(3, drop=['UDKGame/Content/old.upk'])
+        self.until(port, 'online', 'start')
+        self.assertEqual((install / 'UDKGame/Content/map.upk').read_text(), 'map 3')
+        self.assertFalse((install / 'UDKGame/Content/old.upk').exists())
+        self.until(port, 'stopped', 'stop')
+        # The installed release still starts when the publisher is unreachable.
+        (self.site_files / 'tsserver.json').unlink()
+        self.until(port, 'online', 'start')
+        self.until(port, 'stopped', 'stop')
+
+    def test_a_release_cannot_write_outside_its_folder(self):
+        row = dict(NewHash='a', CompressedHash='b', FullReplaceSize=1)
+        for name in ('UDKGame\\..\\..\\x', 'C:\\x', '\\x'):
+            with self.assertRaises(ValueError):
+                agent.totem_members([dict(row, Path=name)])
+        with self.assertRaises(ValueError):
+            agent.totem_members([dict(row, Path='Engine\\a'), dict(row, Path='Engine\\A')])
+
     def test_an_installed_game_starts_when_steam_is_unreachable(self):
         port = self.port('valheim')
         self.until(port, 'online', 'start')
@@ -509,10 +673,12 @@ signal.pause()
                 return {game for game in connector.capabilities()['games'] if game in GAMES}
         self.assertEqual(games(1.7), set())
         small = {'valheim', 'project-zomboid', 'team-fortress-2', 'necesse', 'barotrauma', 'team-fortress-2:tf2-classified', 'fistful-of-frags'}
-        self.assertEqual(games(3.8), small | {'core-keeper', 'counter-strike-source', 'no-more-room-in-hell'})
+        self.assertEqual(games(3.8), small | {
+            'core-keeper', 'counter-strike-source', 'no-more-room-in-hell', 'alien-swarm:alien-swarm-reactive-drop', 'firestorm'})
         self.assertEqual(games(3.8, libraries=False), small)
-        self.assertEqual(games(7.6), set(GAMES))
-        self.assertEqual(games(64, steamcmd=False), set())
+        self.assertEqual(games(7.6), set(GAMES) - {'ark-survival-ascended'})
+        self.assertEqual(games(15.5), set(GAMES))
+        self.assertEqual(games(64, steamcmd=False), {'renegade-x', 'firestorm'})
 
     def test_connector_passes_the_password_and_download_state(self):
         port = agent.GAMES['valheim']['port']

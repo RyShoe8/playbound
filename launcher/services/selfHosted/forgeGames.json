@@ -375,38 +375,6 @@
     "ownerSource": "trackmania",
     "both": true
   },
-  "renegade-x": {
-    "title": "Renegade X",
-    "recipe": "renegade-x",
-    "access": [
-      "udp"
-    ],
-    "port": 28500,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Renegade X",
-    "max": 8,
-    "ownerSource": "renx"
-  },
-  "firestorm": {
-    "title": "Firestorm",
-    "recipe": "firestorm",
-    "access": [
-      "udp"
-    ],
-    "port": 28520,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
   "unfortunate-spacemen": {
     "title": "Unfortunate Spacemen",
     "recipe": "unfortunate-spacemen",
@@ -424,59 +392,6 @@
     "ownerFolder": "Unfortunate Spacemen Dedicated Server",
     "max": 16,
     "ownerSource": "steam-lan"
-  },
-  "alien-swarm:alien-swarm-reactive-drop": {
-    "title": "Alien Swarm: Reactive Drop",
-    "recipe": "alien-swarm-reactive-drop",
-    "access": [
-      "udp"
-    ],
-    "port": 28480,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Alien Swarm Reactive Drop",
-    "max": 8,
-    "ownerSource": "steam-lan"
-  },
-  "ark-survival-ascended": {
-    "title": "ARK: Survival Ascended",
-    "recipe": "ark-survival-ascended",
-    "access": [
-      "udp",
-      "udp+1",
-      "udp+2"
-    ],
-    "port": 33100,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
-  "enshrouded": {
-    "title": "Enshrouded",
-    "recipe": "enshrouded",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 33130,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "EnshroudedServer",
-    "max": 8,
-    "ownerSource": "steam"
   },
   "unreal-tournament": {
     "title": "Unreal Tournament",

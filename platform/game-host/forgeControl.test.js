@@ -207,12 +207,12 @@ test("inventory covers every private package including isolated and compatibilit
     const item = inventory(key);
     assert.ok(item.candidates.length && item.candidates.every(path.isAbsolute),key);
   }
-  assert.match(inventory("enshrouded").candidates[0],/isolated-enshrouded/);
+  assert.match(inventory("unfortunate-spacemen").candidates[0],/unfortunate-spacemen/);
   const root = fs.mkdtempSync(path.join(os.tmpdir(),"forge-image-"));
   t.after(() => fs.rmSync(root,{recursive:true,force:true}));
   const file = path.join(root,"enshrouded_server.exe");
   fs.writeFileSync(file,"image",{mode:0o644});
-  assert.ok(stamp("enshrouded",roomPlan("enshrouded",fixture().config),file,root));
+  assert.ok(stamp("unfortunate-spacemen",roomPlan("unfortunate-spacemen",fixture().config),file,root));
 });
 
 test("Platinum uses its licensed image and a changed companion file revokes qualification", t => {

@@ -151,49 +151,11 @@
     "span": 2,
     "protocol": "both"
   },
-  "renegade-x": {
-    "title": "Renegade X",
-    "recipe": "renegade-x",
-    "port": 28500,
-    "span": 3,
-    "protocol": "udp"
-  },
-  "firestorm": {
-    "title": "Firestorm",
-    "recipe": "firestorm",
-    "port": 28520,
-    "span": 3,
-    "protocol": "udp"
-  },
   "unfortunate-spacemen": {
     "title": "Unfortunate Spacemen",
     "recipe": "unfortunate-spacemen",
-    "depot": {"appId": 824240, "platform": "windows", "engine": "UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe"},
+    "depot": { "appId": 824240, "platform": "windows", "engine": "UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe" },
     "port": 28490,
-    "span": 2,
-    "protocol": "udp"
-  },
-  "alien-swarm:alien-swarm-reactive-drop": {
-    "title": "Alien Swarm: Reactive Drop",
-    "recipe": "alien-swarm-reactive-drop",
-    "depot": {"appId": 582400, "platform": "windows", "engine": "srcds_console.exe"},
-    "port": 28480,
-    "span": 1,
-    "protocol": "udp"
-  },
-  "ark-survival-ascended": {
-    "title": "ARK: Survival Ascended",
-    "recipe": "ark-survival-ascended",
-    "depot": {"appId": 2430930, "platform": "windows", "engine": "ShooterGame/Binaries/Win64/ArkAscendedServer.exe"},
-    "port": 33100,
-    "span": 3,
-    "protocol": "udp"
-  },
-  "enshrouded": {
-    "title": "Enshrouded",
-    "recipe": "enshrouded",
-    "depot": {"appId": 2278520, "platform": "windows", "engine": "enshrouded_server.exe"},
-    "port": 33130,
     "span": 2,
     "protocol": "udp"
   },

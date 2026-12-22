@@ -55,7 +55,7 @@ export function mountMachines(
     tag(
       manual,
       "p",
-      "Use a clean Ubuntu 24.04 x64 server you control with at least 20 GiB free. This installs OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD, DDNet, ET: Legacy, Freedoom with Zandronum and Java 21 using Ubuntu, Debian and checked publisher and GitHub downloads plus two PlayBound services and service accounts. Steam games such as Valheim, Rust and Satisfactory download from Steam when you first start them. Installing SteamCMD accepts the Steam Subscriber Agreement at store.steampowered.com/subscriber_agreement. No firewall rules change.",
+      "Use a clean Ubuntu 24.04 x64 server you control with at least 20 GiB free. This installs OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD, DDNet, ET: Legacy, Freedoom with Zandronum and Java 21 using Ubuntu, Debian and checked publisher and GitHub downloads plus two PlayBound services and service accounts. Steam games such as Valheim, Rust and Satisfactory download from Steam when you first start them. Renegade X and Firestorm download from Totem Arts and GitHub, and Renegade X also uses DirectX files from Microsoft. Games made for Windows run through Wine. Installing SteamCMD accepts the Steam Subscriber Agreement at store.steampowered.com/subscriber_agreement. No firewall rules change.",
     );
     const generate = tag(manual, "button", "Create 15-minute download link");
     generate.type = "button";
@@ -343,6 +343,7 @@ export function mountMachines(
     };
     const noMaps = () => !roomMaps().length;
     const world = () => !!hostGames[game.value].world;
+    const source = () => (hostGames[game.value].steam?.totem ? "Totem Arts" : "Steam");
     const base = (slug) =>
       slug === "openarena"
         ? (caps?.basePort ?? hostGames[slug].port)
@@ -554,7 +555,7 @@ export function mountMachines(
         (access ? ports || "Join through the game service" :
           (hostGames[game.value].tcp ? "TCP " : hostGames[game.value].both ? "TCP + UDP " : "UDP ") + port) +
         (port === 27960 || access?.length === 0 ? "" : " · Check network access before inviting friends") +
-        (hostGames[game.value].steam && caps?.system !== "windows" ? " · Downloads from Steam on first start. Allow " + hostGames[game.value].steam.diskGB + " GB of disk space" : "");
+        (hostGames[game.value].steam && caps?.system !== "windows" ? " · Downloads from " + source() + " on first start. Allow " + hostGames[game.value].steam.diskGB + " GB of disk space" : "");
       if (caps?.system === "windows") {
         const spec = hostGames[game.value];
         if (game.value === "rust" || ["renx","rvgl","mohaa","trackmania","bf42"].includes(spec.ownerSource)) network.textContent += " · No join password. Restrict access to trusted players on your network.";
@@ -624,12 +625,12 @@ export function mountMachines(
             restart.hidden = change.hidden = select.hidden = true;
             state.textContent =
               "Downloading " + titles[game.value] +
-              " from Steam. The game starts by itself when this finishes. You can close PlayBound and check status later.";
+              " from " + source() + ". The game starts by itself when this finishes. You can close PlayBound and check status later.";
             return;
           }
           if (result.phase === "starting" || result.phase === "stopping") {
             state.textContent = result.detail === "downloading"
-              ? "Checking Steam for " + titles[game.value] + "…"
+              ? "Checking " + source() + " for " + titles[game.value] + "…"
               : "Updating " +
                 titles[game.value] +
                 "… Waiting for the server.";
@@ -740,7 +741,7 @@ export function mountMachines(
               ? result.detail === "disk"
                 ? "This machine needs more free disk space. Allow " + hostGames[game.value].steam.diskGB + " GB for " + titles[game.value] + ", then start it again."
                 : result.detail === "download"
-                  ? "The Steam download didn’t finish. Start the game again to resume it."
+                  ? "The download from " + source() + " didn’t finish. Start the game again to resume it."
                   : "The server exited. Check the host before starting again."
               : "Game stopped" +
                 (machine.cloud

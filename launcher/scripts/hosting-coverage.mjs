@@ -41,14 +41,9 @@ const prerequisites = {
   "goldeneye-source": "Match the Source runtime and GoldenEye mod",
   "vintage-story": "Install the .NET 10 runtime and verify the persistent world",
   trackmania: "Verify the dedicated package and server account requirements",
-  "renegade-x": "Verify the standalone server and matching game data",
-  firestorm: "Stage the pinned Totem Arts server release with Wine Mono",
   "unreal-tournament": "Verify original server data and the compatible OldUnreal patch",
   "unfortunate-spacemen": "Check the Steam server package and query port",
-  "alien-swarm-reactive-drop": "Verify the Reactive Drop dedicated package and mission files",
   "tf2-classified": "Match the Classified client and dedicated package",
-  "ark-survival-ascended": "Validate the Windows server runtime and save recovery",
-  enshrouded: "Validate the Windows server package, runtime and query port",
   "arma-3": "Verify the dedicated Steam package, game data and connectivity",
 };
 
@@ -117,7 +112,7 @@ export function coverage(root) {
     const staged = packageInfo?.status ?? "";
     const ubuntuStatus = ubuntu.some(id=>catalog[id].requiresData) || optional.some(id=>managed[id]?.requiresData) ?
       "Requires owner-supplied game data before installation" : ubuntu.some(id=>catalog[id].steam) ?
-      "Ubuntu installer. Downloads from Steam on first start" : bundled || !optional.length ? "Ubuntu installer" : packageInfo.checked ?
+      "Ubuntu installer. Downloads from " + (ubuntu.some(id=>catalog[id].steam?.totem) ? "Totem Arts" : "Steam") + " on first start" : bundled || !optional.length ? "Ubuntu installer" : packageInfo.checked ?
       "Local files checked. Host qualification pending" : "Requires local package and host qualification";
     const publisher = optional.length ? requirements(optional[0]).publisherBuild : null;
     return { slug, aliases, ubuntu, windows, optional, bundled, next, app, staged, windowsCheck, candidates, publisher, ubuntuStatus,
