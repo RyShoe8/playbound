@@ -202,8 +202,9 @@ export function createInstallationCoordinator({ prepare = prepareMasters, stateD
         try {
           if (launch) await launch(job, store);
           else {
+            // The worker reports full failure details on stderr, which reaches the agent journal.
             const child = fork(fileURLToPath(new URL("./installationUpdateWorker.js", import.meta.url)), [], {
-              detached: true, execArgv: [], stdio: ["ignore", "ignore", "ignore", "ipc"],
+              detached: true, execArgv: [], stdio: ["ignore", "ignore", "inherit", "ipc"],
               env: { PATH: "/usr/local/bin:/usr/bin:/bin:/usr/games", HOME: process.env.HOME || "/var/lib/playbound-host", LANG: "C.UTF-8" },
             });
             const identity = processIdentity(child.pid);
