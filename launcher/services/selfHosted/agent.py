@@ -1374,7 +1374,8 @@ def apply(request):
         state = 'online' if info else 'failed' if child.poll() is not None else 'starting'
         extra = {}
         if steam:
-            if getattr(child, 'stopping', None) and state != 'failed':
+            # An exit after a stop request is the stop finishing. The next request clears the room.
+            if getattr(child, 'stopping', None):
                 state, info = 'stopping', None
             detail = 'downloading' if downloading(child) else STEAM_FAILURES.get(child.poll())
             if detail:

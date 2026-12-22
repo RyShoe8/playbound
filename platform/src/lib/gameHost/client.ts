@@ -34,6 +34,19 @@ export async function installationUpdatesOnHost(input?: {
   return data;
 }
 
+/** Send the files the host should keep or fetch ahead of time. False when the host cannot take them. */
+export async function updateHostCacheSchedule(schedule: { holds: Array<{ slug: string; until: number }>; subscribers: string[] }): Promise<boolean> {
+  const response = await hostFetch("/cache/schedule", { method: "PUT", body: JSON.stringify(schedule) }, 12_000);
+  return Boolean(response?.ok);
+}
+
+/** Start fetching a game's server files before the party asks for a room. */
+export async function preloadGameOnHost(gameSlug: string, partyId: string): Promise<void> {
+  // The room start restores the files anyway, so a failure here only costs the head start.
+  try { await hostFetch("/cache/preload", { method: "POST", body: JSON.stringify({ gameSlug, partyId }) }, 5_000); }
+  catch (error) { console.warn(`[game-host] preload ${gameSlug} failed:`, error instanceof Error ? error.message : error); }
+}
+
 /** Official Hedgewars lobby rooms, queried from the VPS (the lobby refuses Render). */
 export async function fetchHedgewarsBrowser(): Promise<unknown[]> {
   const response = await hostFetch("/server-browser/hedgewars", { method: "GET" }, 15_000);
