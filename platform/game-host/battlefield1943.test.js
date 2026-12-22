@@ -21,8 +21,7 @@ test("Reborn isolates rooms, preserves exact slot limits and rejects unsupported
   if (process.platform === "win32") return; // the agent symlinks a Linux master
   fs.mkdirSync(path.join(root,"battlefield-1943-reborn/game"), {recursive:true});
   await assert.rejects(recipe.prepareSpawn(18300,ctx), /online backend/);
-  const defaults = path.join(root,"battlefield-1943-reborn/server/server.default.json");
-  fs.mkdirSync(path.dirname(defaults));
+  const defaults = path.join(root,"battlefield-1943-reborn/server.default.json");
   fs.writeFileSync(defaults, JSON.stringify({backend:"203.0.113.7"}));
   await recipe.prepareSpawn(18301,{...ctx,partyId:"smoke",testSpawn:true});
   const lan = JSON.parse(fs.readFileSync(path.join(recipe.cwd(18301,{partyId:"smoke"}),"server.json")));

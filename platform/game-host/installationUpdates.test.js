@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createHash } from "node:crypto";
+import { restoreSteamAssets } from "./steamMasterCache.js";
 import { createInstallationCoordinator, createInstallationStore } from "./installationJobs.js";
 import { INSTALLATION_TARGETS, verifyInstallation, prepareInstallationLinks, restoreInstallationLinks, installationKey, installationDependencies } from "./installationTargets.js";
 import { runInstallationUpdate, runCommand, steamCommandFailure, pruneOlderRollbacks } from "./installationUpdateWorker.js";
@@ -356,11 +358,12 @@ for (const [game, target] of Object.entries(INSTALLATION_TARGETS)) {
     }
     const current = path.join(gamesRoot, game);
     installed(current, "100");
+    fs.writeFileSync(path.join(root, game + ".json"), JSON.stringify({ directory: game, builds: [[`appmanifest_${target.appId}.acf`, "100"]], files: [] }));
     const store = createInstallationStore(stateDir);
     const coordinator = createInstallationCoordinator({ gamesRoot, stateDir, rooms: () => [], scan: async () => 0 });
     const update = coordinator.queue(game, "update", "fixture-admin");
     store.write({ ...update, status: "launching" });
-    await runInstallationUpdate({ id: update.id, gamesRoot, stateDir }, { hostHome: root, disk, scan: async () => 0, run: async (command, args) => {
+    await runInstallationUpdate({ id: update.id, gamesRoot, stateDir }, { hostHome: root, receiptDir: root, disk, scan: async () => 0, run: async (command, args) => {
       if (command.endsWith("du")) return "1024 fixture";
       if (command.endsWith("cp")) { fs.cpSync(args.at(-2), args.at(-1), { recursive: true }); return ""; }
       assert.equal(command, "/usr/games/steamcmd");
@@ -384,4 +387,107 @@ test("pre-activation failures name a system error code but never its path", asyn
   assert.equal(failureCode(Object.assign(new Error("ENOENT: no such file, open '/srv/games/x'"), { code: "ENOENT" })), " (ENOENT)");
   assert.equal(failureCode(new Error("plain")), "");
   assert.equal(failureCode({ code: "/srv/private path" }), "");
+});
+
+// Counter-Strike 2 does not fit on the disk twice, so its recovery copy leaves
+// the large files in the archive.
+function archivedFixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-archived-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const gamesRoot = path.join(root, "games"), stateDir = path.join(root, "state"), game = "counter-strike-2";
+  const current = path.join(gamesRoot, game);
+  const put = (rel, text, mode = 0o644) => {
+    fs.mkdirSync(path.dirname(path.join(current, rel)), { recursive: true });
+    fs.writeFileSync(path.join(current, rel), text, { mode });
+  };
+  const manifest = (dir, build) => fs.writeFileSync(path.join(dir, "steamapps/appmanifest_730.acf"), `"appid" "730"\n"StateFlags" "4"\n"buildid" "${build}"`);
+  put("game/bin/linuxsteamrt64/cs2", "engine 100", 0o755);
+  put("game/csgo/cfg/server.cfg", "ours");
+  put("game/csgo/a.vpk", "pack a, build 100");
+  put("game/csgo/b.vpk", "pack b, build 100");
+  fs.mkdirSync(path.join(current, "steamapps"));
+  manifest(current, "100");
+  const contents = {};
+  const files = ["game/csgo/a.vpk", "game/csgo/b.vpk"].map(rel => {
+    const bytes = fs.readFileSync(path.join(current, rel)), sha256 = createHash("sha256").update(bytes).digest("hex");
+    contents[rel] = bytes;
+    return { path: rel, sha256, bytes: bytes.length, key: `artifacts/server-masters/v1/steam/${sha256.slice(0, 2)}/${sha256}` };
+  });
+  const receipt = (build) => fs.writeFileSync(path.join(root, game + ".json"), JSON.stringify({ directory: game, builds: [["appmanifest_730.acf", build]], files }));
+  receipt("100");
+  const store = createInstallationStore(stateDir);
+  const coordinator = createInstallationCoordinator({ gamesRoot, stateDir, rooms: () => [], scan: async () => 0 });
+  const update = async (steam, extra = {}) => {
+    const job = coordinator.queue(game, "update", "admin");
+    store.write({ ...job, status: "launching" });
+    await runInstallationUpdate({ id: job.id, gamesRoot, stateDir }, { hostHome: root, receiptDir: root, disk, scan: async () => 0,
+      run: async (command, args) => {
+        if (command.endsWith("du")) return "1024 fixture";
+        assert.equal(command, "/usr/games/steamcmd"); // No second full copy.
+        return steam(args[1]);
+      }, ...extra });
+    return store.read(job.id);
+  };
+  const read = (dir, rel) => fs.readFileSync(path.join(dir, rel), "utf8");
+  return { gamesRoot, stateDir, root, game, current, contents, store, coordinator, update, read, manifest, receipt,
+    leftovers: () => fs.readdirSync(gamesRoot).filter(name => name.startsWith(".pb-")) };
+}
+const steamUpdate = f => stage => {
+  assert.equal(fs.existsSync(f.current), false);
+  fs.writeFileSync(path.join(stage, "game/csgo/a.vpk"), "pack a, build 200");
+  f.manifest(stage, "200");
+  return "Success! App '730' fully installed.";
+};
+
+test("an archived-rollback game updates without a second full copy and rolls back from the archive", async t => {
+  const f = archivedFixture(t);
+  const done = await f.update(steamUpdate(f));
+  assert.equal(done.status, "completed", done.message);
+  assert.equal(verifyInstallation(f.current, f.game).buildId, "200");
+  assert.equal(f.read(f.current, "game/csgo/a.vpk"), "pack a, build 200");
+  const backup = path.join(f.gamesRoot, `.pb-rollback-${f.game}-${done.id}`);
+  assert.equal(f.read(backup, "game/csgo/cfg/server.cfg"), "ours");
+  assert.equal(fs.existsSync(path.join(backup, "game/csgo/a.vpk")), false);
+  const fetched = [];
+  await restoreSteamAssets(backup, async (file, row) => { fetched.push(row.path); fs.writeFileSync(file, f.contents[row.path]); });
+  assert.deepEqual(fetched, Object.keys(f.contents));
+  const rollback = f.coordinator.queue(f.game, "rollback", "admin");
+  f.store.write({ ...rollback, status: "launching" });
+  await runInstallationUpdate({ id: rollback.id, gamesRoot: f.gamesRoot, stateDir: f.stateDir }, { hostHome: f.root, scan: async () => 0 });
+  assert.equal(f.store.read(rollback.id).status, "completed", f.store.read(rollback.id).message);
+  assert.equal(verifyInstallation(f.current, f.game).buildId, "100");
+  assert.equal(f.read(f.current, "game/csgo/a.vpk"), "pack a, build 100");
+});
+
+test("a failed in-place download restores the previous build and refetches only changed files", async t => {
+  const f = archivedFixture(t);
+  const failed = await f.update(stage => {
+    steamUpdate(f)(stage);
+    fs.writeFileSync(path.join(stage, "game/bin/linuxsteamrt64/cs2"), "half");
+    throw new Error("Update stopped to preserve free disk space");
+  });
+  assert.equal(failed.status, "failed");
+  assert.match(failed.message, /preserve free disk/);
+  assert.equal(verifyInstallation(f.current, f.game).buildId, "100");
+  assert.equal(f.read(f.current, "game/bin/linuxsteamrt64/cs2"), "engine 100");
+  assert.equal(f.read(f.current, "game/csgo/b.vpk"), "pack b, build 100");
+  assert.deepEqual(f.leftovers(), []);
+  assert.equal(f.coordinator.blockedReason(f.game), null);
+  const fetched = [];
+  await restoreSteamAssets(f.current, async (file, row) => { fetched.push(row.path); fs.writeFileSync(file, f.contents[row.path]); });
+  assert.deepEqual(fetched, ["game/csgo/a.vpk"]);
+});
+
+test("an archived-rollback game is not touched without a current archive record, space or an idle host", async t => {
+  const f = archivedFixture(t);
+  const never = () => assert.fail("SteamCMD must not run");
+  let scans = 0;
+  assert.match((await f.update(never, { scan: async () => ++scans > 1 ? 1 : 0 })).message, /no files were changed/);
+  assert.match((await f.update(never, { disk: () => ({ free: 0, reserve: 1 }) })).message, /Not enough free disk/);
+  f.receipt("99");
+  assert.match((await f.update(never)).message, /for another build/);
+  fs.rmSync(path.join(f.root, f.game + ".json"));
+  assert.match((await f.update(never)).message, /not recorded/);
+  assert.equal(f.read(f.current, "game/csgo/a.vpk"), "pack a, build 100");
+  assert.deepEqual(f.leftovers(), []);
 });

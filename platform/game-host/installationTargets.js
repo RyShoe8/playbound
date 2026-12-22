@@ -35,7 +35,10 @@ export const INSTALLATION_TARGETS = Object.freeze({
   "goldeneye-source": { name: "GoldenEye: Source (SDK + mod)", strategy: "paired-runtime", component: "runtime" },
   "deus-ex": { name: "Deus Ex GOTY (HX)", strategy: "reviewed-hx-package", component: "System" },
   "open-fortress": { name: "Open Fortress (SDK + mod)", strategy: "coordinated-open-fortress", component: "runtime" },
-  "counter-strike-2": { name: "Counter-Strike 2", appId: 730, binaries: ["game/bin/linuxsteamrt64/cs2"] },
+  "counter-strike-2": { name: "Counter-Strike 2", appId: 730, binaries: ["game/bin/linuxsteamrt64/cs2"],
+    // Too large for a second full copy on one disk. The recovery copy names its
+    // large files in the private archive instead of duplicating them.
+    archivedRollback: true },
   palworld: { name: "Palworld", appId: 2394010, binaries: ["PalServer.sh"] },
   valheim: { name: "Valheim", appId: 896660, binaries: ["valheim_server.x86_64"] },
   rust: { name: "Rust", appId: 258550, binaries: ["RustDedicated"] },

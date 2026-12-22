@@ -88,3 +88,46 @@ export async function restoreSteamAssets(dir, restoreFile) {
     return true;
   }
 }
+
+/** Files of this installation that the archive already holds, checked against the bytes on disk. */
+export async function archivedAssets(root, folder, receiptDir = receipts) {
+  if(!safeDir.test(folder))throw Error("Invalid installation directory");
+  const receipt=path.join(receiptDir,folder+".json");
+  if(!fs.existsSync(receipt))throw Error("Archived recovery files are not recorded for this installation");
+  const dir=path.join(root,folder);
+  const inventory=JSON.parse(fs.readFileSync(receipt,"utf8"));
+  if(inventory.directory!==folder)throw Error("Invalid installation identity");
+  try{storedBuilds(dir,inventory.builds);}
+  catch{throw Error("Archived recovery files are for another build; retry after the daily archive refresh");}
+  const files=[];
+  for(const row of inventory.files.filter(r=>staticAsset.test(r.path))){
+    const file=destination(dir,row);
+    const info=fs.lstatSync(file,{throwIfNoEntry:false});
+    if(!info?.isFile() || info.size!==row.bytes || await fileHash(file)!==row.sha256)continue;
+    files.push({...row,mode:info.mode & 0o777});
+  }
+  return {builds:inventory.builds,files};
+}
+/**
+ * Write a recovery copy holding everything except the archived files, plus the
+ * marker restoreSteamAssets uses to fetch them. This is the same form an idle
+ * installation has after releaseSteamAssets.
+ */
+export async function writeArchivedCopy(source, destinationDir, record) {
+  const archived=new Set(record.files.map(row=>path.join(source,row.path)));
+  await fs.promises.cp(source,destinationDir,{recursive:true,errorOnExist:true,force:false,preserveTimestamps:true,
+    verbatimSymlinks:true,filter:file=>!archived.has(file)});
+  fs.writeFileSync(path.join(destinationDir,markerName),JSON.stringify(record),{flag:"wx",mode:0o600});
+}
+/** Move still-matching archived files back, so a failed update need not download them again. */
+export async function reclaimArchivedFiles(from, dir) {
+  const record=JSON.parse(fs.readFileSync(path.join(dir,markerName),"utf8"));
+  for(const row of record.files){
+    const source=path.join(from,row.path), target=destination(dir,row);
+    if(fs.lstatSync(target,{throwIfNoEntry:false}))continue;
+    const info=fs.lstatSync(source,{throwIfNoEntry:false});
+    if(!info?.isFile() || info.size!==row.bytes || await fileHash(source)!==row.sha256)continue;
+    fs.renameSync(source,target);
+    fs.chmodSync(target,row.mode & 0o777);
+  }
+}
