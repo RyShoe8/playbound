@@ -14,7 +14,7 @@ test("Ubuntu control and snapshot protocol covers every standard profile", async
   const end = once(child, "close");
   const replies = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
   const rows = profiles("linux");
-  assert.deepEqual(rows.map(row=>row.game).sort(), [...Object.keys(catalog),
+  assert.deepEqual(rows.map(row=>row.game).sort(), [...Object.keys(catalog).filter(k => !catalog[k].steam?.key),
     "bombsquad","freedoom:zandronum","wolfenstein-enemy-territory","quake-ii-enhanced:original"].sort());
   try {
     for (const row of rows) {

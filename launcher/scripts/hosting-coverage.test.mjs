@@ -1,4 +1,3 @@
-import { depots, stage } from "../../platform/game-host/tools/stage-forge-steam.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -7,7 +6,6 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { coverage, preparedCatalog } from "./hosting-coverage.mjs";
 import { recipes } from "../../platform/game-host/recipes.js";
-import { forgeTargets as INSTALLATION_TARGETS } from "../../platform/game-host/tools/inspect-forge-staging.mjs";
 
 const catalog = createRequire(import.meta.url)("../services/selfHosted/games.json");
 
@@ -19,10 +17,6 @@ test("every recipe and configuration appears once, including edition-only aliase
   assert.match(reborn.ubuntuStatus,/owner-supplied/);
   assert.deepEqual(rows.filter(r=>r.bundled && r.ubuntuStatus==="Ubuntu installer").flatMap(r=>r.optional).sort(),
     ["bombsquad","freedoom:zandronum","wolfenstein-enemy-territory"]);
-  const prepared=Object.values(preparedCatalog());
-  assert.equal(prepared.filter(r=>r.app).length,5);
-  assert.deepEqual(prepared.filter(r=>r.depotPlatform==="windows").map(r=>r.directory).sort(),
-    ["unfortunate-spacemen"]);
   assert.equal(rows.filter(r=>r.windowsCheck.includes("under Wine")).length,0);
   assert.equal(rows.filter(r=>r.windows.length).length,35);
   assert.equal(rows.find(r=>r.slug==="triplea").publisher,"2026-10.16.15815");
@@ -38,33 +32,6 @@ test("every recipe and configuration appears once, including edition-only aliase
   assert.deepEqual(rows.find(r => r.slug === "openrct2").ubuntu, ["rollercoaster-tycoon:openrct2"]);
   assert.deepEqual(rows.find(r => r.slug === "rimworld-together").ubuntu, ["rimworld:rimworld-together"]);
   assert.ok(rows.every(r => r.next && !r.staged));
-});
-
-test("staging checks every reviewed Steam target without promoting any room", t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "hosting-staging-"));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const steam = () => coverage(root).filter(r => r.app && r.optional.length);
-  const missing = steam();
-  assert.ok(missing.length > 0);
-  for (const { slug, app, staged } of missing) {
-    assert.equal(staged, "Missing package files");
-    const target = INSTALLATION_TARGETS[slug];
-    const dir = path.join(root, slug);
-    fs.mkdirSync(path.join(dir, "steamapps"), { recursive: true });
-    fs.writeFileSync(path.join(dir, "steamapps", 'appmanifest_' + app + '.acf'),
-      '"appid" "' + app + '"\n"StateFlags" "4"\n"buildid" "123"');
-    for (const file of [...target.binaries, ...(target.files ?? [])]) {
-      const dest = path.join(dir, file);
-      fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.writeFileSync(dest, "fixture", { mode: 0o755 });
-    }
-  }
-  const checked = steam();
-  for (const row of checked) assert.equal(row.staged, "Files checked for build 123", row.slug);
-  assert.deepEqual(checked.map(r => r.ubuntu), missing.map(r => r.ubuntu));
-  fs.writeFileSync(path.join(root, "aneurism-iv", "steamapps", "appmanifest_2832030.acf"),
-    '"appid" "1"\n"StateFlags" "4"\n"buildid" "123"');
-  assert.equal(steam().find(r => r.slug === "aneurism-iv").staged, "Package check failed");
 });
 
 test("the private package starts with its staged files alone", {skip:process.platform !== "linux"}, async t => {
@@ -89,7 +56,7 @@ test("the private package starts with its staged files alone", {skip:process.pla
   const missing = inspect();
   assert.equal(missing.status, 1, missing.stderr);
   const reports = JSON.parse(missing.stdout);
-  assert.equal(reports.length, 23);
+  assert.equal(reports.length, 18);
   assert.ok(reports.every(row => !row.checked && row.status === "Missing package files"));
   assert.equal(inspect("../unknown").status, 2);
   fs.mkdirSync(path.join(root,"quake-ii-original"));
@@ -106,60 +73,11 @@ test("the private package starts with its staged files alone", {skip:process.pla
 });
 
 
-test("private Steam staging accepts only reviewed keys and checks every game before promotion", async t => {
-  const root = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),"forge-depot-"));
-  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
-  const destination=path.join(root,"games");
-  const expected=coverage().filter(row=>row.app && row.optional.length).flatMap(row=>row.optional);
-  assert.deepEqual([...depots.keys()].sort(),expected.sort());
-  await assert.rejects(stage(destination,["aneurism-iv","+quit"]), /exact private/);
-  assert.equal(fs.existsSync(destination),false);
-  await assert.rejects(stage(path.join(root,"invalid path"),expected,()=>assert.fail("Steam called")),/new local staging directory/);
-  const transfer=async (args,cwd)=>{
-    const [,temp,,platform,,,,id]=args;
-    assert.equal(cwd,path.dirname(temp));
-    assert.deepEqual(args,["+force_install_dir",temp,"+@sSteamCmdForcePlatformType",platform,"+login","anonymous","+app_update",id,"validate","+quit"]);
-    const {key,app}=[...depots.values()].find(d=>String(d.app)===id);
-    const target=INSTALLATION_TARGETS[key];
-    assert.equal(platform,target.platform ?? "linux");
-    fs.mkdirSync(path.join(temp,"steamapps"));
-    fs.writeFileSync(path.join(temp,"steamapps","appmanifest_"+app+".acf"),
-      '"appid" "'+app+'" "StateFlags" "4" "buildid" "999"');
-    for(const name of [...target.binaries,...(target.files??[])]){
-      const file=path.join(temp,name);
-      fs.mkdirSync(path.dirname(file),{recursive:true});
-      fs.writeFileSync(file,"fixture",{mode:0o755});
-    }
-    return "Success! App '"+app+"' fully installed.";
-  };
-  const rows=await stage(destination,[...expected,expected[0]],transfer);
-  assert.equal(rows.length,expected.length);
-  assert.ok(rows.every(r=>r.buildId==="999"),JSON.stringify(rows));
-  await assert.rejects(stage(destination,expected,transfer),{code:"EEXIST"});
-  const mixed=path.join(root,"mixed");
-  const results=await stage(mixed,["unturned","aneurism-iv"],(args,cwd)=>
-    args.includes("1110390")?"Success! App '1110390' fully installed.":transfer(args,cwd));
-  assert.equal(results[0].failure,"package check failed");
-  assert.equal(results[1].buildId,"999");
-  assert.ok(!fs.existsSync(path.join(mixed,"unturned")));
-  const invalid = path.join(root,"invalid");
-  const rejected = await stage(invalid,["unturned","aneurism-iv"],async (args,cwd) => {
-    const reply = await transfer(args,cwd);
-    const temp = args[1];
-    if (args.includes("1110390"))
-      fs.appendFileSync(path.join(temp,"steamapps","appmanifest_1110390.acf"),' "BetaKey" "preview"');
-    else fs.truncateSync(path.join(temp,INSTALLATION_TARGETS["aneurism-iv"].binaries[0]));
-    return reply;
-  });
-  assert.ok(rejected.every(row=>row.failure === "package check failed"));
-  assert.ok(!fs.existsSync(path.join(invalid,"unturned")) && !fs.existsSync(path.join(invalid,"aneurism-iv")));
-});
-
 test("all optional packages report staging needs independently of approval", t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "hosting-inventory-"));
   t.after(() => fs.rmSync(root, {recursive:true, force:true}));
   const rows = coverage(root).filter(r => r.optional.length);
-  assert.equal(rows.length, 23);
+  assert.equal(rows.length, 18);
   assert.equal(rows.filter(r => r.engines.length).length, 7);
   for (const row of rows) {
     assert.match(row.directory, /^[a-z0-9-]+$/);
@@ -230,21 +148,20 @@ test("offline host assembly preserves source files, refuses collisions and never
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const keys=coverage().flatMap(r=>r.optional);
   const all=keys.map(requirements);
-  assert.equal(all.length,23);
-  assert.equal(all.filter(r=>r.app).length,5);
+  assert.equal(all.length,18);
   assert.deepEqual(all.filter(r=>r.publisherBuild).map(r=>r.id).sort(),[
     "medal-of-honor-allied-assault","triplea","wolfenstein-enemy-territory","bombsquad",
     "freedoom:zandronum","re-volt-rvgl:rvgl-online","battlefield-1942-anthology","trackmania","vintage-story",
   ].sort());
-  assert.equal(all.filter(r=>r.isolated).length,19);
-  assert.equal(all.filter(r=>r.privateEngine).length,3);
+  assert.equal(all.filter(r=>r.isolated).length,15);
+  assert.equal(all.filter(r=>r.privateEngine).length,2);
   const first="arma-cold-war-assault-remastered";
   const output=path.join(root,"prepared");
   const dir=path.join(root,first);
   fs.mkdirSync(dir);
   const file=path.join(dir,"PoseidonServer");
   fs.writeFileSync(file,"fixture",{mode:0o755});
-  await assert.rejects(prepare(null,output,[first]),/Steam/);
+  await assert.rejects(prepare(null,output,[first]),/No reviewed/);
   await assert.rejects(prepare(root,output,["../escape"]),/exact private/);
   await assert.rejects(prepare(root,path.join(dir,"copy"),[first]),/outside/);
   const result=await prepare(root,output,[first,first]);
@@ -257,17 +174,10 @@ test("offline host assembly preserves source files, refuses collisions and never
   assert.equal(fs.readFileSync(file,"utf8"),"fixture");
   if(process.platform==="linux")fs.symlinkSync("../../private",path.join(dir,"external"));
   const incomplete=path.join(root,"partial");
-  const blocked=await prepare(root,incomplete,[first,"aneurism-iv"]);
+  const blocked=await prepare(root,incomplete,[first,"goldeneye-source"]);
   assert.equal(blocked[1].checked,false);
   if(process.platform==="linux") assert.equal(blocked[0].checked,false);
   for (const name of ["forge-rooms.json","games"]) assert.equal(fs.existsSync(path.join(incomplete,name)),false);
-  const downloaded=path.join(root,"download");
-  const invalid=await prepare(null,downloaded,["aneurism-iv"],async work=>{
-    fs.mkdirSync(work);
-    return [{game:"aneurism-iv",buildId:"123"}];
-  });
-  assert.equal(invalid[0].checked,false);
-  assert.equal(fs.existsSync(path.join(downloaded,"forge-rooms.json")),false);
 });
 
 
@@ -275,7 +185,7 @@ test("publisher staging rejects unreviewed games and never publishes incomplete 
   const {stagePublisher}=await import("../../platform/game-host/tools/prepare-forge-games.mjs");
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"forge-reviewed-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
-  await assert.rejects(stagePublisher(root,"aneurism-iv"),/No reviewed/);
+  await assert.rejects(stagePublisher(root,"goldeneye-source"),/No reviewed/);
   for(const [game,host] of [
     ["medal-of-honor-allied-assault","github.com"], ["wolfenstein-enemy-territory","www.etlegacy.com"],
     ["bombsquad","files.ballistica.net"], ["freedoom:zandronum","debian.drdteam.org"],
@@ -300,20 +210,16 @@ test("mixed host batch plans all sources, preserves incomplete local games and f
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"forge-mixed-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const all=sources(root,coverage().flatMap(r=>r.optional));
-  assert.deepEqual(["steam","publisher","missing"].map(method=>all.filter(r=>r.method===method).length),[5,9,9]);
+  assert.deepEqual(["publisher","missing"].map(method=>all.filter(r=>r.method===method).length),[9,9]);
   const local="arma-cold-war-assault-remastered";
   fs.mkdirSync(path.join(root,local));
   fs.writeFileSync(path.join(root,local,"PoseidonServer"),"fixture",{mode:0o755});
-  fs.mkdirSync(path.join(root,"aneurism-iv"));
+  fs.mkdirSync(path.join(root,"goldeneye-source"));
   fs.mkdirSync(path.join(root,"triplea"));
   const destination=path.join(root,"checked");
-  const rows=await prepare(root,destination,[local,"aneurism-iv","triplea","unturned","arma-3"],async (work,ids)=>{
-    assert.deepEqual(ids,["unturned"]);
-    fs.mkdirSync(work);
-    return [{game:"unturned",failure:"download failed"}];
-  },{includePublisher:true});
-  assert.deepEqual(rows.map(r=>r.method),["copy","copy","copy","steam","missing"]);
-  assert.deepEqual(rows.map(r=>r.checked),[true,false,false,false,false]);
+  const rows=await prepare(root,destination,[local,"goldeneye-source","triplea","arma-3"],{includePublisher:true});
+  assert.deepEqual(rows.map(r=>r.method),["copy","copy","copy","missing"]);
+  assert.deepEqual(rows.map(r=>r.checked),[true,false,false,false]);
   assert.ok(fs.existsSync(path.join(destination,"pending",local,"PoseidonServer")));
   assert.ok(!fs.existsSync(path.join(destination,"games")));
   assert.ok(!fs.existsSync(path.join(destination,"forge-rooms.json")));
@@ -328,7 +234,7 @@ test("private GOG import rejects unrecognized Quake data without modifying the s
   fs.writeFileSync(pak,"invalid");
   const ids=["quake-ii-enhanced:original"];
   assert.equal(sources(root,ids)[0].method,"owner");
-  const [report]=await prepare(root,path.join(root,"output"),ids,undefined,{offline:true});
+  const [report]=await prepare(root,path.join(root,"output"),ids,{offline:true});
   assert.equal(report.checked,false);
   assert.equal(fs.readFileSync(pak,"utf8"),"invalid");
 });
@@ -383,58 +289,6 @@ test("Windows packages require verified archives and unbundled trials require op
   assert.deepEqual(fs.readdirSync(dir),[]);
 });
 
-test("standalone desktop export stages Linux depots and imports only checked copies", {skip:process.platform!=="linux"}, async t=>{
-  const {execFileSync}=await import("node:child_process");
-  const {fileURLToPath,pathToFileURL}=await import("node:url");
-  const {prepare}=await import("../../platform/game-host/tools/prepare-forge-games.mjs");
-  const base=fs.mkdtempSync(path.join(os.tmpdir(),"forge-desktop-"));
-  t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
-  const helper=path.join(base,"desktop.mjs");
-  const script=fileURLToPath(new URL("../../platform/game-host/tools/stage-forge-steam.mjs",import.meta.url));
-  execFileSync(process.execPath,[script,"--desktop",helper]);
-  const list=file=>execFileSync(process.execPath,[file,"--list"],{encoding:"utf8"});
-  assert.equal(list(helper),list(script));
-  const {download}=await import(pathToFileURL(helper));
-  const source=path.join(base,"downloads");
-  await assert.rejects(download(helper,source,["aneurism-iv","../unknown"]),/Choose games/);
-  assert.ok(!fs.existsSync(source));
-  const mock=async (_,args)=>{
-
-    assert.deepEqual(args.slice(8,10),["+login","anonymous"]);
-    const dir=args[7], app=args[11];
-    const target=Object.values(INSTALLATION_TARGETS).find(t=>String(t.appId)===app);
-    assert.deepEqual(args.slice(4,6),["+@sSteamCmdForcePlatformType",target.platform ?? "linux"]);
-    fs.mkdirSync(path.join(dir,"steamapps"));
-    fs.writeFileSync(path.join(dir,"steamapps","appmanifest_"+app+".acf"),
-      '"appid" "'+app+'"\n"StateFlags" "4"\n"buildid" "123"');
-    for(const name of [...target.binaries,...(target.files??[])]) {
-      const file=path.join(dir,name);
-      fs.mkdirSync(path.dirname(file),{recursive:true});
-      fs.writeFileSync(file,"fixture",{mode:0o600});
-    }
-    return {stdout:"private log Success! App '"+app+"' fully installed."};
-  };
-  const ids=[...depots.keys()];
-  const rows=await download(helper,source,ids,mock);
-  assert.ok(rows.every(r=>r.buildId==="123"));
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(source,"report.json"))),rows);
-  await assert.rejects(download(helper,source,ids,mock),/EEXIST/);
-  const batch=async (name,games)=>prepare(source,path.join(base,name),games,undefined,{desktop:true});
-  const ready=await batch("ready",ids);
-  assert.ok(ready.every(r=>r.checked));
-  const binary="aneurism-iv/aniv_server.x86_64";
-  assert.equal(fs.statSync(path.join(source,binary)).mode&0o111,0);
-  assert.equal(fs.statSync(path.join(base,"ready/games",binary)).mode&0o111,0o100);
-  await assert.rejects(batch("invalid",["triplea"]),/reviewed Steam/);
-  fs.appendFileSync(path.join(source,"aneurism-iv/steamapps/appmanifest_2832030.acf"),'\n"BetaKey" "private"');
-  fs.symlinkSync(helper,path.join(source,"unturned","link"));
-  const rejected=await batch("bad",["aneurism-iv","unturned","dont-starve-together"]);
-  assert.deepEqual(rejected.map(r=>r.checked),[false,false,true]);
-  assert.ok(!fs.existsSync(path.join(base,"bad/games")));
-  const failed=await download(helper,path.join(base,"failed"),["unturned"],async()=>({stdout:"private log"}));
-  assert.deepEqual(failed,[{game:"unturned",app:1110390,failure:"download failed"}]);
-});
-
 test("offline assembly uses only local packages and pinned archives and never falls back to network",async t=>{
   const {prepare,sources}=await import("../../platform/game-host/tools/prepare-forge-games.mjs");
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"forge-offline-"));
@@ -450,8 +304,8 @@ test("offline assembly uses only local packages and pinned archives and never fa
   fs.unlinkSync(path.join(root,"bombsquad.archive"));
   fs.symlinkSync("openmohaa.archive",path.join(root,"bombsquad.archive"));
   fs.mkdirSync(path.join(root,"freedoom"));
-  const rows=await prepare(root,path.join(root,"batch"),keys,()=>assert.fail("Steam called"),{offline:true});
-  assert.equal(rows.length,23);
+  const rows=await prepare(root,path.join(root,"batch"),keys,{offline:true});
+  assert.equal(rows.length,18);
   assert.equal(rows.filter(r=>r.method==="archive").length,7);
   assert.ok(rows.every(r=>!r.checked && ["archive","missing","copy"].includes(r.method)));
   assert.equal(rows.find(r=>r.id==="freedoom:zandronum").method,"copy");

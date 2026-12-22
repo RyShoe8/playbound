@@ -14,14 +14,11 @@ const ownerGames = {
   triplea: ["TripleA game-headless",16,"triplea"],
   "goldeneye-source": ["Source 2007 Dedicated Server",16,"ges"],
   "unreal-tournament": ["Unreal Tournament",16,"oldunreal"],
-  "dont-starve-together": ["Don't Starve Together Dedicated Server",6,"steam-lan"],
   "vintage-story": ["Vintage Story Windows server",16,"vintage"],
-  "unturned": ["U3DS",16,"steam-lan"],
   "quake-ii-enhanced:original": ["Quake II",16],
   "star-wars-jedi-knight-ii": ["GameData",16],
   "soldier-of-fortune-platinum-edition": ["Soldier of Fortune",16],
   "arma-cold-war-assault-remastered": ["Remastered",16],
-  "unfortunate-spacemen": ["Unfortunate Spacemen Dedicated Server",16,"steam-lan"],
 };
 const optional = Object.fromEntries(Object.entries(forge).map(([key, spec]) => [
   key, {
@@ -29,8 +26,6 @@ const optional = Object.fromEntries(Object.entries(forge).map(([key, spec]) => [
     lobby: true, mode: "Private dedicated server", managed: true,
     ...(["bombsquad","wolfenstein-enemy-territory","freedoom:zandronum"].includes(key) ? {ubuntuBundle:true} : {}),
     ...(key==="quake-ii-enhanced:original" ? {ubuntuBundle:true, requiresData:true, max:16} : {}),
-    // Klei restricts LAN-only worlds to 10998–11018. Online clusters keep their assigned port.
-    ...(key==="dont-starve-together" ? {windowsPort:10999} : {}),
     ...(ownerGames[key] ? {windowsPrepared:true, ownerFolder:ownerGames[key][0], max:ownerGames[key][1], ownerSource:ownerGames[key][2] ?? "gog"} : {}),
     ...(windows.has(key) ? {windows:true, windowsMaps:windows.get(key).maps ?? [], min:2, max:key==="bombsquad"?8:16} : {}),
     ...(spec.protocol === "udp" ? {} : { [spec.protocol]: true }),

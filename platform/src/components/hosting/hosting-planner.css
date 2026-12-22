@@ -229,6 +229,29 @@ dialog.pb-host-setup::backdrop {
   border-radius: 16px;
   background: var(--pbp-surface);
 }
+.pb-machines ol {
+  margin: 10px 0;
+  padding-left: 1.5em;
+  list-style: decimal;
+}
+.pb-machines ol li + li {
+  margin-top: 8px;
+}
+.pb-machines details a {
+  color: inherit;
+  text-decoration: underline;
+}
+.pb-machines details form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.pb-machines details form label {
+  width: 100%;
+}
+.pb-machines details form p:empty {
+  display: none;
+}
 .pb-machines h2 {
   margin-top: 0;
 }

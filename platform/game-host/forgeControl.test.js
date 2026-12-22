@@ -76,19 +76,19 @@ test("every qualification uses the correct recipe and edition twice and shuts do
 
 test("missing packages, unapproved games, injected control options and occupied IDs fail closed", async () => {
   const {hooks, config, rooms} = fixture();
-  config.unturned.approved = false;
-  hooks.available = plan => plan.gameSlug !== "aneurism-iv";
+  config.trackmania.approved = false;
+  hooks.available = plan => plan.gameSlug !== "triplea";
   const {request} = control(hooks);
   const list = (await request({action:"games"})).games;
-  for(const game of ["unturned","aneurism-iv","constructor","unknown"]) {
+  for(const game of ["trackmania","triplea","constructor","unknown"]) {
     assert.ok(!list.includes(game));
     await assert.rejects(request({action:"start",game}));
   }
   for(const action of ["configure","kick","backup","restore","map"])
-    await assert.rejects(request({action,game:"aneurism-iv"}));
-  await assert.rejects(request({action:"start",game:"aneurism-iv",port:22}));
-  rooms.set(roomPlan("aneurism-iv",config).communityServerId,{customerOwned:false,gameSlug:"aneurism-iv",port:27700});
-  await assert.rejects(request({action:"stop",game:"aneurism-iv"}));
+    await assert.rejects(request({action,game:"triplea"}));
+  await assert.rejects(request({action:"start",game:"triplea",port:22}));
+  rooms.set(roomPlan("triplea",config).communityServerId,{customerOwned:false,gameSlug:"triplea",port:3303});
+  await assert.rejects(request({action:"stop",game:"triplea"}));
   assert.equal(rooms.size,1);
 });
 
@@ -98,12 +98,12 @@ test("changing the local engine or allocation invalidates qualification", t => {
   const file = path.join(root,"server");
   const {config} = fixture();
   fs.writeFileSync(file,"test",{mode:0o755});
-  const plan = roomPlan("unturned",config);
-  const before = stamp("unturned",plan,file);
-  config.unturned.players = 4;
-  assert.notEqual(stamp("unturned",roomPlan("unturned",config),file),before);
+  const plan = roomPlan("trackmania",config);
+  const before = stamp("trackmania",plan,file);
+  config.trackmania.players = 4;
+  assert.notEqual(stamp("trackmania",roomPlan("trackmania",config),file),before);
   fs.appendFileSync(file,"updated");
-  assert.notEqual(stamp("unturned",plan,file),before);
+  assert.notEqual(stamp("trackmania",plan,file),before);
 });
 
 test("Python connector and local socket agree on every private game", {skip:process.platform!=="linux"}, async t => {
@@ -140,23 +140,23 @@ test("a changed engine blocks restart but the running game can still stop", asyn
   let verified = true;
   hooks.available = () => verified;
   const { request } = control(hooks);
-  await hooks.start(roomPlan("aneurism-iv", config));
+  await hooks.start(roomPlan("triplea", config));
   verified = false;
-  assert.deepEqual(await request({game:"aneurism-iv",action:"status"}),{port:27700,online:false,phase:"blocked"});
-  await assert.rejects(request({game:"aneurism-iv",action:"restart"}), /qualification/);
+  assert.deepEqual(await request({game:"triplea",action:"status"}),{port:3303,online:false,phase:"blocked"});
+  await assert.rejects(request({game:"triplea",action:"restart"}), /qualification/);
   assert.equal(rooms.size, 1);
-  await request({game:"aneurism-iv",action:"stop"});
+  await request({game:"triplea",action:"stop"});
   assert.equal(rooms.size, 0);
 });
 
 test("private occupancy is bounded and remains unknown when local queries fail", async () => {
   const { hooks, config } = fixture();
-  await hooks.start(roomPlan("aneurism-iv",config));
-  const status = {action:"status",game:"aneurism-iv"};
+  await hooks.start(roomPlan("triplea",config));
+  const status = {action:"status",game:"triplea"};
   const {request} = control({...hooks,occupancy:async () => ({players:4,bots:0,secret:"private"})});
-  assert.deepEqual(await request(status),{port:27700,online:true,players:4,bots:0});
+  assert.deepEqual(await request(status),{port:3303,online:true,players:4,bots:0});
   for (const occupancy of [() => {throw Error("timeout");}, () => ({players:-1,bots:Infinity})])
-    assert.deepEqual(await control({...hooks,occupancy}).request(status),{port:27700,online:true});
+    assert.deepEqual(await control({...hooks,occupancy}).request(status),{port:3303,online:true});
 });
 
 test("offline checks distinguish incomplete, changed and ready profiles without disclosing settings", t => {
@@ -166,23 +166,22 @@ test("offline checks distinguish incomplete, changed and ready profiles without 
   const file = path.join(root,"server");
   const evidence = () => path.join(root,"checked");
   const inspect = (key,plan) => stamp(key,plan,file,root);
-  const state = () => readiness("unturned",config,inspect,evidence);
+  const state = () => readiness("trackmania",config,inspect,evidence);
   assert.equal(state(),"package missing or inaccessible");
   fs.writeFileSync(file,"server",{mode:0o755});
   assert.equal(state(),"qualification required");
-  fs.writeFileSync(evidence(),inspect("unturned",roomPlan("unturned",config)));
-  config.unturned.approved = false;
+  fs.writeFileSync(evidence(),inspect("trackmania",roomPlan("trackmania",config)));
+  config.trackmania.approved = false;
   assert.equal(state(),"awaiting approval");
-  config.unturned.approved = true;
+  config.trackmania.approved = true;
   assert.equal(state(),"awaiting approval");
-  config.unturned.approvedBuild = fs.readFileSync(evidence(),"utf8");
+  config.trackmania.approvedBuild = fs.readFileSync(evidence(),"utf8");
   assert.equal(state(),"ready");
-  fs.mkdirSync(path.join(root,"unturned","steamapps"),{recursive:true});
-  fs.writeFileSync(path.join(root,"unturned","steamapps","appmanifest_1110390.acf"),"new build");
+  fs.appendFileSync(file,"new build");
   assert.equal(state(),"qualification expired");
-  fs.writeFileSync(evidence(),inspect("unturned",roomPlan("unturned",config)));
+  fs.writeFileSync(evidence(),inspect("trackmania",roomPlan("trackmania",config)));
   assert.equal(state(),"awaiting approval");
-  const rows = report({unturned:config.unturned},inspect,evidence);
+  const rows = report({trackmania:config.trackmania},inspect,evidence);
   assert.equal(rows.filter(row=>row.state==="awaiting approval").length,1);
   assert.ok(rows.every(row=>Object.keys(row).join()==="key,state"));
   // Windows ignores POSIX execute bits. Simulate a missing engine there.
@@ -194,12 +193,12 @@ test("offline checks distinguish incomplete, changed and ready profiles without 
 test("approval changes only revoke the affected game and unreadable config fails closed", () => {
   const {config} = fixture();
   const updated = structuredClone(config);
-  updated.unturned.approved = false;
-  assert.equal(unchanged("unturned",config,()=>updated),false);
-  assert.equal(unchanged("aneurism-iv",config,()=>updated),true);
-  delete updated.unturned;
-  assert.equal(unchanged("unturned",config,()=>updated),false);
-  assert.equal(unchanged("unturned",config,()=>{throw Error();}),false);
+  updated.trackmania.approved = false;
+  assert.equal(unchanged("trackmania",config,()=>updated),false);
+  assert.equal(unchanged("triplea",config,()=>updated),true);
+  delete updated.trackmania;
+  assert.equal(unchanged("trackmania",config,()=>updated),false);
+  assert.equal(unchanged("trackmania",config,()=>{throw Error();}),false);
 });
 
 test("inventory covers every private package including isolated and compatibility runtimes", t => {
@@ -207,12 +206,12 @@ test("inventory covers every private package including isolated and compatibilit
     const item = inventory(key);
     assert.ok(item.candidates.length && item.candidates.every(path.isAbsolute),key);
   }
-  assert.match(inventory("unfortunate-spacemen").candidates[0],/unfortunate-spacemen/);
+  assert.match(inventory("trackmania").candidates[0],/trackmania/);
   const root = fs.mkdtempSync(path.join(os.tmpdir(),"forge-image-"));
   t.after(() => fs.rmSync(root,{recursive:true,force:true}));
   const file = path.join(root,"enshrouded_server.exe");
   fs.writeFileSync(file,"image",{mode:0o644});
-  assert.ok(stamp("unfortunate-spacemen",roomPlan("unfortunate-spacemen",fixture().config),file,root));
+  assert.ok(stamp("trackmania",roomPlan("trackmania",fixture().config),file,root));
 });
 
 test("Platinum uses its licensed image and a changed companion file revokes qualification", t => {

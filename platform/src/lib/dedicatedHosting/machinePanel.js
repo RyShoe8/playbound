@@ -1,4 +1,12 @@
 import { machineGames as hostGames } from "./hostGames.js";
+/** Lock a game key so that only the machine with the matching private key can read it. */
+export async function lockKey(publicKey, value) {
+  const algorithm = { name: "RSA-OAEP", hash: "SHA-256" };
+  const bytes = Uint8Array.from(globalThis.atob(publicKey), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("spki", bytes, algorithm, false, ["encrypt"]);
+  const locked = await crypto.subtle.encrypt(algorithm, key, new TextEncoder().encode(value));
+  return globalThis.btoa(String.fromCharCode(...new Uint8Array(locked)));
+}
 // Authenticated owner actions only. The gateway validates each action and map.
 /** @param {null|((id:string)=>Promise<boolean>)} [disconnect]
  * @param {null|((body:object)=>Promise<void>)} [party] */
@@ -339,7 +347,9 @@ export function mountMachines(
     }
     const roomMaps = () => {
       const spec = hostGames[game.value];
-      return caps?.system === "windows" && spec.windowsMaps ? spec.windowsMaps : spec.maps;
+      // Imported Windows servers choose their own map.
+      if (caps?.system === "windows" && (spec.windowsMaps || spec.ownerFolder)) return spec.windowsMaps ?? [];
+      return spec.maps;
     };
     const noMaps = () => !roomMaps().length;
     const world = () => !!hostGames[game.value].world;
@@ -446,6 +456,72 @@ export function mountMachines(
     const invite = tag(actions, "button", "Start a party");
     invite.type = "button";
     invite.hidden = true;
+    const keyBox = tag(panel, "details", "");
+    keyBox.hidden = true;
+    const keyFor = () => (caps?.publicKey && caps.system === "ubuntu" ? hostGames[game.value].steam?.key : null);
+    function showKey(status, refused) {
+      const spec = keyFor();
+      keyBox.hidden = !spec || !status;
+      if (keyBox.hidden) return;
+      const saved = status === "saved";
+      keyBox.replaceChildren();
+      keyBox.open = !saved || refused;
+      tag(keyBox, "summary", saved ? "Replace the " + spec.name : "Add your " + spec.name);
+      tag(keyBox, "p", titles[game.value] + " needs a " + spec.name + " before friends can join. It’s free and takes about two minutes.");
+      const steps = tag(keyBox, "ol", "");
+      for (const step of spec.steps) tag(steps, "li", step);
+      const page = tag(keyBox, "a", spec.link + " ↗");
+      page.href = spec.url;
+      page.target = "_blank";
+      page.rel = "noopener noreferrer";
+      page.onclick = (event) => {
+        if (!window.playbound?.openExternal) return;
+        event.preventDefault();
+        void window.playbound.openExternal(spec.url, { skipUtm: true });
+      };
+      const form = tag(keyBox, "form", "");
+      form.noValidate = true;
+      const inputs = spec.fields.map((field) => {
+        const label = tag(form, "label", field.label + " ");
+        label.style.display = "block";
+        const input = tag(label, "input", "");
+        input.type = field.show ? "text" : "password";
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        return input;
+      });
+      const save = tag(form, "button", "Save key");
+      save.type = "submit";
+      const note = tag(form, "p", "");
+      note.setAttribute("role", "alert");
+      tag(
+        keyBox,
+        "p",
+        "Your key is encrypted on this device and only " + machine.name + " can open it. PlayBound can’t read it. Never enter your account password here." +
+          (saved ? " If friends can’t find or join the server, create a new token and replace this one." : ""),
+      );
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        if (busy || save.disabled) return;
+        const values = inputs.map((input) => input.value.trim());
+        const wrong = spec.fields.findIndex((field, i) => !new RegExp("^(?:" + field.pattern + ")$").test(values[i]));
+        if (wrong >= 0) {
+          note.textContent = "Check the " + spec.fields[wrong].label + ". Copy all of it, without spaces.";
+          inputs[wrong].focus();
+          return;
+        }
+        save.disabled = true;
+        try {
+          const secret = await lockKey(caps.publicKey, values.join(":"));
+          for (const input of inputs) input.value = "";
+          await send({ action: "key", secret });
+        } catch {
+          note.textContent = "Couldn’t save the key. Try again.";
+        } finally {
+          save.disabled = false;
+        }
+      };
+    }
     const tools = tag(panel, "div", "");
     tools.hidden = true;
     const players = tag(panel, "div", "");
@@ -537,6 +613,7 @@ export function mountMachines(
       busy = false;
     function choose() {
       stopOnly = false;
+      keyBox.hidden = true;
       setRooms();
       updateLimits();
       invite.hidden = tools.hidden = enter.hidden = true;
@@ -586,7 +663,7 @@ export function mountMachines(
     async function send(action) {
       if (busy) return;
       busy = true;
-      prompt.hidden = true;
+      prompt.hidden = keyBox.hidden = true;
       invite.hidden = tools.hidden = enter.hidden = true;
       usage.textContent = "";
       players.replaceChildren();
@@ -720,10 +797,12 @@ export function mountMachines(
               select._syncCustomSelect?.();
             }
           }
-          run.hidden = false;
+          const needsKey = result.key === "missing";
+          if (!online) showKey(result.key, result.detail === "key");
+          run.hidden = needsKey;
           restart.hidden = !online;
           change.hidden = noMaps() || !online;
-          select.hidden = noMaps() || (!caps && !online);
+          select.hidden = needsKey || noMaps() || (!caps && !online);
           run.textContent = online ? "Stop game" : "Start game";
           if (result.map) {
             select.value = result.map;
@@ -737,8 +816,12 @@ export function mountMachines(
               " · " +
               (result.players ?? "Unknown") +
               " players"
+            : needsKey
+              ? "Add your " + keyFor()?.name + " to start " + titles[game.value] + "."
             : result.phase === "failed"
-              ? result.detail === "disk"
+              ? result.detail === "key"
+                ? titles[game.value] + " didn’t accept the saved key. Create a new one, replace it below and start the game again."
+                : result.detail === "disk"
                 ? "This machine needs more free disk space. Allow " + hostGames[game.value].steam.diskGB + " GB for " + titles[game.value] + ", then start it again."
                 : result.detail === "download"
                   ? "The download from " + source() + " didn’t finish. Start the game again to resume it."

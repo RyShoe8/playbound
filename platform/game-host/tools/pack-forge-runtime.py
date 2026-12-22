@@ -20,8 +20,6 @@ def package(target):
     files.add('tools/forge-assets.py')
     files.add('tools/forge-owner-games.mjs')
     files.add('tools/install-forge-runtime.py')
-    files.add('tools/stage-forge-steam.mjs')
-    files.add('tools/desktop-steam.mjs')
     files.add('tools/inspect-forge-staging.mjs')
     files.add('tools/prepare-forge-games.mjs')
     for unit in ('playbound-forge.socket', 'playbound-forge.service', 'playbound-forge-qualify.service'):
