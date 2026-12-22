@@ -141,7 +141,7 @@ static class OwnerPackages {
             using(var check=File.OpenRead(temp)){
                 var hash=Convert.ToHexString(SHA256.HashData(check));
                 Console.WriteLine(profile.mod+" "+hash);
-                if(hash!=profile.sha256)throw new InvalidDataException("This build does not match the reviewed server files.");
+                if(!profile.Reviewed(hash))throw new InvalidDataException("This build does not match the reviewed server files.");
             }
             File.Delete(profile.Evidence(AppContext.BaseDirectory));
             File.Move(temp,Path.Combine(dest,profile.Package),true);
@@ -171,12 +171,12 @@ sealed partial record Strategy {
         new("rust","rust",32950,"0EBBC56D1BACFFBB3AD01EE710BB388B4D617F298E543F25DB6D5491163E3A1D","RustDedicated.exe",candidate:true,lobby:true),
         new("7-days-to-die","seven",32500,"6E5CFA1292340F0D8D94C5F2EDE57BC4D06B12371C969C3F927302F49CD54AFA","7DaysToDieServer.exe",candidate:true,lobby:true),
         new("project-zomboid","pz",32801,"0717C41FFA7F956E5B07C2206577007437B3BD282CFE684C181B6E820718B617","jre64/bin/java.exe",candidate:true,lobby:true),
-        new("dont-starve-together","dst",10999,"6E62B2A93AA44EDD2F36A49245D80E2CBC35B604C051E12113B60E37DDA52367","bin64/dontstarve_dedicated_server_nullrenderer_x64.exe",candidate:true,lobby:true),
+        new("dont-starve-together","dst",10999,"C70DC54925A93D14EA04F17B5998A0D9605D24EB00ABFCB9F7097077C85D035B","bin64/dontstarve_dedicated_server_nullrenderer_x64.exe",candidate:true,lobby:true),
         new("enshrouded","enshrouded",33130,"41C0D719043858B81947FE347FAC3FCD87784515018DEC269776F131969CCD7D","enshrouded_server.exe",candidate:true,lobby:true),
         new("palworld","pal",33010,"3F07239607C8C912B21D4D8B3E8BC15F3E4BBD53E38C760200D13ABCFC4ABD6F","Pal/Binaries/Win64/PalServer-Win64-Shipping-Cmd.exe",candidate:true,lobby:true),
         new("satisfactory","sat",32777,"B57CDBA1C4BE94696912C1E1DEA8AE43E1DDBCC59FA4C2EFEFC7BE72C25EC291","Engine/Binaries/Win64/FactoryServer-Win64-Shipping-Cmd.exe",candidate:true,lobby:true),
         new("no-more-room-in-hell","nmrih",27660,"E415FB22F8AE0C5CE4F35327A673328242A11EEE8FCD8F10CDE5B07B8A10B2A1","srcds.exe",candidate:true,lobby:true),
-        new("fistful-of-frags","fof",27650,"53FE900DE663E504691ABB4AEB221CCEE8B3D01F9B855C4C0632EB83C282D471","srcds_win64.exe",candidate:true,lobby:true),
+        new("fistful-of-frags","fof",27650,"3F3EFFB8954BA085E8267F288076CE130796B6B3B56D0C6793B509A878537A5B","srcds_win64.exe",candidate:true,lobby:true),
         new("counter-strike-source","css",27060,"C7BB4BDBA580184EC776651176DFC5605C3047DF28868C1E33A2DD2456EADA94","srcds_win64.exe",candidate:true,lobby:true),
         new("unturned","unturned",27075,"DF2DADCC631D2C58A94713DFF4ABB92A231695DDE23EA51771B873CFE69E1A71","Unturned.exe",candidate:true,lobby:true),
         new("vintage-story","vintage",42420,"EFF5F949A2026033A1690A247021236030CC857A429EE4E06FF69B2BF668B837","VintagestoryServer.exe",candidate:true,lobby:true),
@@ -188,7 +188,10 @@ sealed partial record Strategy {
         new("star-wars-jedi-knight-ii","jk2",28070,"E48FE7A2BF0165854A980DD2DB9B51CF6159681DD841CE63574979BDA6CD105C","jk2mp.exe",candidate:true,lobby:true),
         new("soldier-of-fortune-platinum-edition","sof",28910,"0DB25A27467ED6111FBFCFCB5A01564C9FCE917713F62B70F79C0A8F83EBE571","SoF.exe",candidate:true,lobby:true),
         new("arma-cold-war-assault-remastered","poseidon",1985,"310794264002021F0894C09FF2BA89A69E50A1578CBA208104F2E423154E4AEB","PoseidonServer.exe",candidate:true,lobby:true),
-        new("alien-swarm:alien-swarm-reactive-drop","swarm",28480,"7A19B6E7485E6D0763C1DAEDE7CB716BCE5443F1F0EFD79D034E5F9B187BA469","srcds_console.exe",candidate:true,lobby:true),
+        new("alien-swarm:alien-swarm-reactive-drop","swarm",28480,"7A19B6E7485E6D0763C1DAEDE7CB716BCE5443F1F0EFD79D034E5F9B187BA469","srcds_console.exe",candidate:true,lobby:true) {
+            // The free dedicated server (582400, build 25157705) packs differently from the game folder.
+            otherSource="6CFA0A712753BCDFED0FA1984445414ED50881D2462302CB044B2D369F18CD1A"
+        },
         new("unfortunate-spacemen","spacemen",28490,"4402611D6E8AE6D8DCE969FF850782CF894E02A62FC0DB090D7676E6F5A5002E","UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe",candidate:true,lobby:true),
         ];
     }
@@ -198,6 +201,9 @@ sealed partial record Strategy {
         "tf" or "tf2classified"=>"ctf_2fort","ges"=>"ge_facility","css"=>"de_dust2","fof"=>"fof_depot","nmrih"=>"nmo_broadway",
         _=>throw new InvalidDataException("Unknown Source game.")
     };
+    // A game that can be imported from more than one Steam app has a reviewed build for each.
+    internal string? otherSource { get; init; }
+    internal bool Reviewed(string hash) => hash==sha256 || otherSource!=null && hash==otherSource;
     internal bool OwnerGame => Owned.Contains(this);
 }
 sealed partial class StrategyRoom {

@@ -90,7 +90,7 @@ sealed partial record Strategy(string slug, string mod, int port, string sha256,
                 if (!Directory.Exists(dest) && Directory.Exists(previous)) Directory.Move(previous,dest);
                 Clear(temp);
                 using var zip = File.OpenRead(Path.Combine(AppContext.BaseDirectory,"game",p.Package));
-                if (Convert.ToHexString(SHA256.HashData(zip)) != p.sha256)
+                if (!p.Reviewed(Convert.ToHexString(SHA256.HashData(zip))))
                     throw new InvalidDataException("Wrong strategy package: "+p.mod);
                 zip.Position=0;
                 try {
