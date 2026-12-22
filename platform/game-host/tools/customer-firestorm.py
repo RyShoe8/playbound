@@ -131,10 +131,14 @@ def launch(root, work, port, config, screen, keep_prefix=False):
     if ready.exists():
         return game, args, env
     shutil.rmtree(home / "wine", ignore_errors=True)
+    # Installing locks the package file, which the read-only server files do not allow.
+    package = home / MONO
+    shutil.copyfile(root / "redist" / MONO, package)
     for argv, overrides in ((["wineboot", "-i"], "mscoree,mshtml="),
-                            (["wine", "msiexec", "/i", "Z:" + str(root / "redist" / MONO), "/qn"], "mshtml=")):
+                            (["wine", "msiexec", "/i", "Z:" + str(package), "/qn"], "mshtml=")):
         subprocess.run(argv, env={**env, "WINEDLLOVERRIDES": overrides}, cwd=home, stdin=subprocess.DEVNULL,
                        check=True, timeout=120)
+    package.unlink()
     ready.touch()
     return game, args, env
 
