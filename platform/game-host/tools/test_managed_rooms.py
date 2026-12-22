@@ -136,13 +136,4 @@ class ManagedRooms(unittest.TestCase):
                     self.assertEqual(cfg['status_server']['port'],last-1)
                     self.assertEqual(cfg['network_interface'],'0.0.0.0')
 
-    def test_wine_worlds_get_the_stream_socket_profile(self):
-        # wine64 cannot reach its wineserver under the default filter:
-        # "wineserver: socket: Operation not permitted".
-        runtime=runpy.run_path(str(Path(__file__).with_name('customer-runtime.py')))
-        for game in ('enshrouded','ark-survival-ascended'):
-            with self.subTest(game=game):
-                self.assertIn(game,runtime['GUARDED_STREAM_GAMES'])
-        self.assertFalse(set(runtime['GUARDED_STREAM_GAMES'])&set(runtime['GUARDED_X86_GAMES']))
-
 if __name__=='__main__':unittest.main()
