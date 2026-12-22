@@ -70,9 +70,11 @@ export function auditHosting(
   }
   const machines = data.games.map((g) => {
     const recipe = g.edition ? g.slug + ":" + g.edition : g.slug;
+    const prepared = Object.hasOwn(forgeGames, recipe) ? forgeGames[recipe as keyof typeof forgeGames] : undefined;
     const definition = Object.hasOwn(hostGames, recipe)
       ? hostGames[recipe as keyof typeof hostGames]
       : undefined;
+    const bundled = !!prepared && "ubuntuBundle" in prepared && !("requiresData" in prepared);
     const arena = [
       ...new Set(
         data.plans
@@ -93,10 +95,10 @@ export function auditHosting(
           : g.title + " · " + g.name
         : g.title,
       arena,
-      ubuntu: !!definition && !("requiresData" in definition),
-      ubuntuPrepared: Object.hasOwn(forgeGames, recipe) || (!!definition && "requiresData" in definition),
-      windowsTrial: !!definition && "windowsPrepared" in definition && definition.windowsPrepared,
-      windows: !!definition && "windows" in definition && definition.windows,
+      ubuntu: bundled || (!!definition && !("requiresData" in definition)),
+      ubuntuPrepared: (!!prepared && !bundled) || (!!definition && "requiresData" in definition),
+      windowsTrial: (!!definition && "windowsPrepared" in definition && definition.windowsPrepared) || (!!prepared && "ownerFolder" in prepared),
+      windows: definition ? "windows" in definition && definition.windows : !!prepared && "windows" in prepared && prepared.windows,
     };
   });
   return {

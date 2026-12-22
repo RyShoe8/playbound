@@ -34,7 +34,7 @@ sealed class CloudConnector(HttpClient client) {
         var action=input.GetProperty("action").GetString();
         if(action is not ("status" or "start" or "restart" or "stop" or "map" or "configure" or "backup" or "restore")) throw new InvalidDataException();
         var game=input.TryGetProperty("game",out var g)?g.GetString():"openarena";
-        var profile=Strategy.All.FirstOrDefault(p=>p.slug==game && p.Installed(AppContext.BaseDirectory));
+        var profile=Strategy.All.FirstOrDefault(p=>p.slug==game && p.Available(AppContext.BaseDirectory,home));
         var strategy=profile!=null;
         if((!strategy && game is not ("openarena" or "teeworlds" or "teeworlds:ddnet")) || (input.TryGetProperty("room",out var roomId)&&roomId.GetInt32()!=1)) throw new InvalidDataException();
         int? limit=action=="configure"?input.GetProperty("limit").GetInt32():null;
@@ -148,7 +148,7 @@ sealed class CloudConnector(HttpClient client) {
                     paired=true;
                 }
                 var job=(await Send(credential,new {op="poll",id,capabilities=new {
-                    system="windows",cores=Environment.ProcessorCount,availableMB=Available(),settingsV1=true,games=new[]{"openarena","teeworlds","teeworlds:ddnet"}.Where(g=>g=="openarena" || File.Exists(Path.Combine(AppContext.BaseDirectory,"game",g=="teeworlds"?"teeworlds_srv.exe":@"ddnet\DDNet-Server.exe"))).Concat(Strategy.All.Where(p=>p.Installed(AppContext.BaseDirectory)).Select(p=>p.slug)).ToArray(),rooms=1,free=new DriveInfo(Path.GetPathRoot(home)!).AvailableFreeSpace,
+                    system="windows",cores=Environment.ProcessorCount,availableMB=Available(),settingsV1=true,games=new[]{"openarena","teeworlds","teeworlds:ddnet"}.Where(g=>g=="openarena" || File.Exists(Path.Combine(AppContext.BaseDirectory,"game",g=="teeworlds"?"teeworlds_srv.exe":@"ddnet\DDNet-Server.exe"))).Concat(Strategy.All.Where(p=>p.Available(AppContext.BaseDirectory,home)).Select(p=>p.slug)).ToArray(),rooms=1,free=new DriveInfo(Path.GetPathRoot(home)!).AvailableFreeSpace,
                     basePort=local.HasValue?27969:27960
                 }},token)).GetProperty("job");
                 delay=Math.Min(12,delay+1);

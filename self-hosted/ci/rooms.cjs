@@ -5,14 +5,18 @@ const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const net = require("node:net");
 const { setTimeout: delay } = require("node:timers/promises");
-const games = require("../../launcher/services/selfHosted/games.json");
+const games = {
+  ...require("../../launcher/services/selfHosted/games.json"),
+  ...Object.fromEntries(Object.entries(require("../../launcher/services/selfHosted/forgeGames.json"))
+    .filter(([,spec]) => spec.ubuntuBundle || spec.windows)),
+};
 
 function profiles(system) {
   if (!["win32", "linux"].includes(system)) throw Error("Unknown host system");
   return Object.entries(games)
-    .filter(([, spec]) => system === "linux" || spec.windows)
+    .filter(([, spec]) => system === "linux" ? !spec.managed || spec.ubuntuBundle : spec.windows)
     .map(([game, spec]) => ({
-      ...spec, game, system,
+      ...spec, game, system, maps: system==="win32" ? spec.windowsMaps ?? spec.maps : spec.maps, lobby: system==="win32" && spec.managed ? false : spec.lobby,
       // Local Windows Forge reserves the tenth OpenArena port.
       port: system === "win32" && game === "openarena" ? 27969 : spec.port,
     }));

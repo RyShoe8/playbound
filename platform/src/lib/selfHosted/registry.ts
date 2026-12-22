@@ -16,8 +16,10 @@ export const plans = [
 import { machineGames as hostGames } from "../dedicatedHosting/hostGames";
 type Game = keyof typeof hostGames;
 const game = z.enum(Object.keys(hostGames) as [Game, ...Game[]]);
-const allowedMap = (slug: Game, map: string) =>
-  (hostGames[slug].maps as string[]).includes(map);
+function gameMaps(spec: (typeof hostGames)[Game]): string[] {
+  return "windowsMaps" in spec ? spec.windowsMaps : spec.maps;
+}
+const allowedMap = (slug: Game, map: string) => gameMaps(hostGames[slug]).includes(map);
 export const capabilities = z
   .object({
     gameInstall: z.enum(["installing", "ready", "partial", "failed"]).optional(),
@@ -39,8 +41,17 @@ const level = z
     (map) =>
       map === "default" ||
       map === "world" ||
-      Object.values(hostGames).some((g) => (g.maps as string[]).includes(map)),
+      Object.values(hostGames).some((g) => gameMaps(g).includes(map)),
   );
+export function managedHostAllowed(id: Game, system?: string, action?: string, map?: string) {
+  const spec = hostGames[id];
+  // Owner-imported Windows servers only start, stop and restart, even when Ubuntu manages more.
+  if (!("managed" in spec) && !(system === "windows" && "ownerFolder" in spec)) return true;
+  if (system === "windows") return ("windows" in spec && spec.windows) ||
+    ("windowsPrepared" in spec && !map && ["start","stop","restart","status",undefined].includes(action));
+  return system === "ubuntu" && !map && !["map", "configure", "backup", "restore"].includes(action ?? "");
+}
+
 export const operation = z
   .object({
     action: z.enum([
@@ -58,7 +69,7 @@ export const operation = z
       .string()
       .regex(/^[a-f0-9]{32}$/)
       .optional(),
-    limit: z.number().int().min(1).max(16).optional(),
+    limit: z.number().int().min(1).max(24).optional(),
     game: game.optional(),
     room: z.number().int().min(1).max(10).optional(),
     map: level.optional(),
@@ -74,12 +85,12 @@ export const operation = z
     const spec = hostGames[x.game ?? "openarena"];
     if (
       "lobby" in spec &&
-      spec.lobby &&
+      spec.lobby && !("managed" in spec && "windows" in spec && spec.windows) &&
       ["configure", "backup", "restore"].includes(x.action)
     )
       return false;
     if ("rooms" in spec && (x.room ?? 1) > spec.rooms) return false;
-    if (x.limit && "max" in spec && x.limit > spec.max) return false;
+    if (x.limit && x.limit > ("max" in spec ? spec.max : 16)) return false;
     if (x.limit && "min" in spec && x.limit < spec.min) return false;
     if (x.map && !["start", "restart", "map"].includes(x.action)) return false;
     if (x.action === "map" && !x.map) return false;
@@ -440,7 +451,7 @@ export async function enqueue(
   const machine = (await list(owner)).machines.find((m) => m.id === machineId);
   if (!machine?.pairedAt) throw Error("Machine is unavailable.");
   const caps = machine.capabilities;
-  if ("managed" in hostGames[payload.game ?? "openarena"] && caps?.system !== "ubuntu")
+  if (!managedHostAllowed(payload.game ?? "openarena", caps?.system, payload.action, payload.map))
     throw Error("Private runtime is unavailable on this machine.");
   if (
     (payload.action === "kick" && !caps?.rosterV1) ||
@@ -537,7 +548,7 @@ export async function poll(
   if (!job) return null;
   const payload = operation.parse(job.payload);
   if (
-    ("managed" in hostGames[payload.game ?? "openarena"] && info?.system !== "ubuntu") ||
+    (!managedHostAllowed(payload.game ?? "openarena", info?.system, payload.action, payload.map)) ||
     (payload.action === "kick" && !info?.rosterV1) ||
     (["configure", "backup", "restore"].includes(payload.action) &&
       !info?.settingsV1) ||
@@ -573,13 +584,14 @@ export const report = z
       .int()
       .refine((p) =>
         Object.values(hostGames).some(
-          (g) => p >= g.port && p < g.port + ("rooms" in g ? g.rooms : 10),
+          (g) => ("windowsPort" in g && p === g.windowsPort) ||
+            (p >= g.port && p < g.port + ("rooms" in g ? g.rooms : 10)),
         ),
       )
       .optional(),
-    players: z.number().int().min(0).max(16).nullable(),
-    bots: z.number().int().min(0).max(16).nullable(),
-    limit: z.number().int().min(1).max(16).optional(),
+    players: z.number().int().min(0).max(24).nullable(),
+    bots: z.number().int().min(0).max(24).nullable(),
+    limit: z.number().int().min(1).max(24).optional(),
     savedMap: level.optional(),
     worldReady: z.boolean().optional(),
     backup: z.boolean().optional(),
@@ -587,7 +599,13 @@ export const report = z
     rssMB: z.number().int().nonnegative().optional(),
     free: z.number().int().nonnegative(),
   })
-  .strict();
+  .strict()
+  .refine(result => {
+    const reborn = hostGames["battlefield-1943:reborn"];
+    const max = result.port && result.port >= reborn.port && result.port < reborn.port + reborn.rooms
+      ? reborn.max : 16;
+    return [result.limit, result.players, result.bots].every(n => n == null || n <= max);
+  });
 export async function partyServer(
   owner: string,
   gameSlug: string,
@@ -634,11 +652,12 @@ export async function partyServer(
     return null;
   const definition = hostGames[recipe as Game];
   if ("managed" in definition && (!machine.capabilities?.games.includes(recipe as Game) ||
-      !definition.access.length || machine.capabilities.system !== "ubuntu")) return null;
+      !definition.access.length || !managedHostAllowed(recipe as Game, machine.capabilities.system))) return null;
   const port =
     (gameSlug === "openarena"
       ? (machine.capabilities?.basePort ?? definition.port)
-      : definition.port) +
+      : machine.capabilities?.system === "windows" && "windowsPort" in definition
+        ? definition.windowsPort : definition.port) +
     (job.payload.room ?? 1) -
     1;
   if (job.output.port !== port || job.output.limit === 1) return null;

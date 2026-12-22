@@ -40,6 +40,21 @@ const result = JSON.parse(
 const pin = { url, signer: result.signer, digest: result.digest.toLowerCase() };
 if (!valid(pin) || expectedSigner.toUpperCase() !== pin.signer.toUpperCase())
   throw Error("Unexpected service publisher or release URL.");
+// Query only the already verified, expected publisher's service. A stale
+// binary must never be pinned alongside a newer launcher catalog.
+const metadata = JSON.parse(execFileSync(path.resolve(file), ["--describe-forge"], {
+  windowsHide: true, encoding: "utf8", timeout: 30000,
+}));
+const { matchesCatalog, catalog } = require("../services/selfHosted/forgeCatalog");
+if (!matchesCatalog(metadata))
+  throw Error("This signed service does not match the Windows hosting catalog.");
+Object.assign(pin, catalog(), { upgradeForge: true });
+if (metadata.ownerProfiles?.length) {
+  const games = require("../services/selfHosted/gamePorts").catalog;
+  if (!Array.isArray(metadata.ownerProfiles) || metadata.ownerProfiles.some(id => !games[id]?.ownerFolder))
+    throw Error("Unknown owner game in the signed service.");
+  pin.ownerProfiles = metadata.ownerProfiles;
+}
 fs.writeFileSync(
   path.join(__dirname, "../services/selfHosted/forgeRelease.json"),
   JSON.stringify(pin, null, 2) + "\n",

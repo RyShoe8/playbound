@@ -4,6 +4,8 @@
     "app": null,
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [
       "PoseidonServer"
@@ -15,6 +17,8 @@
     "app": null,
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the HX co-op package and licensed Deus Ex data"
@@ -24,6 +28,10 @@
     "app": null,
     "publisherBuild": "0.82.1",
     "archive": "openmohaa.archive",
+    "companions": [],
+    "ownerFolders": [
+      "main"
+    ],
     "requiredFiles": [
       "main/Pak0.pk3",
       "game.so"
@@ -36,6 +44,8 @@
     "app": null,
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [
       "base/assets0.pk3",
       "base/assets1.pk3",
@@ -54,6 +64,8 @@
     "app": null,
     "publisherBuild": "2026-10.16.15815",
     "archive": "triplea.archive",
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [
       "bin/game-headless.jar"
     ],
@@ -63,33 +75,42 @@
   "bombsquad": {
     "directory": "bombsquad",
     "app": null,
-    "publisherBuild": "1.8.2",
+    "publisherBuild": "1.8.11",
     "archive": "bombsquad.archive",
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [
       "run-server",
       "runtime/dist/bombsquad_headless"
     ],
     "engines": [],
-    "next": "Verify a stable headless package. GitHub offers a debug build"
+    "next": "Verify clean installations and network access"
   },
   "wolfenstein-enemy-territory": {
     "directory": "wolfenstein-enemy-territory",
     "app": null,
     "publisherBuild": "2.86.2",
     "archive": "wolfenstein-enemy-territory.archive",
+    "companions": [
+      "et.assets"
+    ],
+    "ownerFolders": [],
     "requiredFiles": [
       "etmain/pak0.pk3",
       "etmain/pak1.pk3",
       "etmain/pak2.pk3"
     ],
     "engines": [],
-    "next": "Verify ET Legacy with the original etmain packages"
+    "next": "Verify clean installations and network access"
   },
   "team-fortress-2": {
     "directory": "team-fortress-2",
     "app": 232250,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -97,8 +118,11 @@
   "counter-strike-2": {
     "directory": "counter-strike-2",
     "app": 730,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -108,19 +132,37 @@
     "app": null,
     "publisherBuild": "3.2.1-1",
     "archive": "freedoom.archive",
+    "companions": [
+      "freedoom.assets",
+      "zandronum.assets"
+    ],
+    "ownerFolders": [],
     "requiredFiles": [
       "freedoom2.wad",
       "zandronum.pk3",
       "skulltag_actors.pk3"
     ],
     "engines": [],
-    "next": "Verify the Zandronum release and matching IWAD files"
+    "next": "Verify clean installations and network access"
   },
   "re-volt-rvgl:rvgl-online": {
     "directory": "re-volt-rvgl",
     "app": null,
     "publisherBuild": "23.1030a1",
     "archive": "re-volt-rvgl.archive",
+    "companions": [],
+    "ownerFolders": [
+      "cars",
+      "levels",
+      "gfx",
+      "models",
+      "strings",
+      "sfx",
+      "misc",
+      "wavs",
+      "carskins",
+      "market"
+    ],
     "requiredFiles": [
       "rvgl.64",
       "gamecontrollerdb.txt",
@@ -134,6 +176,12 @@
     "app": null,
     "publisherBuild": null,
     "archive": null,
+    "ownerInstall": {
+      "folder": "Quake II",
+      "engineArchive": "yamagi-quake2-core.deb"
+    },
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [
       "baseq2/pak0.pak",
       "baseq2/pak1.pak",
@@ -144,13 +192,19 @@
       "run-server",
       "q2ded"
     ],
-    "next": "Verify original Quake II data and client protocol"
+    "next": "Import the original Quake II baseq2 PAKs on Ubuntu and run maintenance"
   },
   "soldier-of-fortune-platinum-edition": {
     "directory": "soldier-of-fortune-platinum-edition",
     "app": null,
     "publisherBuild": null,
     "archive": null,
+    "ownerInstall": {
+      "folder": "Soldier of Fortune",
+      "engineArchive": null
+    },
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [
       "win107f/base/gamex86.dll",
       "win107f/base/player.dll",
@@ -166,6 +220,8 @@
     "app": null,
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Check the mod, SDK and mounted Team Fortress 2 data together"
@@ -173,8 +229,11 @@
   "aneurism-iv": {
     "directory": "aneurism-iv",
     "app": 2832030,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -184,6 +243,10 @@
     "app": null,
     "publisherBuild": "1.61",
     "archive": "battlefield-1942-anthology.archive",
+    "companions": [],
+    "ownerFolders": [
+      "mods"
+    ],
     "requiredFiles": [
       "mods/bf1942/archives/bf1942/game.rfa",
       "mods/bf1942/settings/serversettings.con",
@@ -197,6 +260,8 @@
     "app": null,
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Match the Source runtime and GoldenEye mod"
@@ -204,8 +269,11 @@
   "counter-strike-source": {
     "directory": "counter-strike-source",
     "app": 232330,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -213,8 +281,11 @@
   "unturned": {
     "directory": "unturned",
     "app": 1110390,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -222,8 +293,11 @@
   "core-keeper": {
     "directory": "core-keeper",
     "app": 1963720,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -231,21 +305,31 @@
   "vintage-story": {
     "directory": "vintage-story",
     "app": null,
-    "publisherBuild": null,
-    "archive": null,
-    "requiredFiles": [],
+    "publisherBuild": "1.22.7",
+    "archive": "vintage-story.archive",
+    "companions": [],
+    "ownerFolders": [],
+    "requiredFiles": [
+      "VintagestoryServer.dll",
+      "VintagestoryServer.runtimeconfig.json",
+      "VintagestoryAPI.dll",
+      "VintagestoryLib.dll"
+    ],
     "engines": [
       "run-server",
       "VintagestoryServer",
       "server.sh"
     ],
-    "next": "Verify the standalone server and persistent world"
+    "next": "Install the .NET 10 runtime and verify the persistent world"
   },
   "necesse": {
     "directory": "necesse",
     "app": 1169370,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -253,8 +337,11 @@
   "dont-starve-together": {
     "directory": "dont-starve-together",
     "app": 343050,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -262,8 +349,11 @@
   "barotrauma": {
     "directory": "barotrauma",
     "app": 1026340,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -271,8 +361,10 @@
   "trackmania": {
     "directory": "trackmania",
     "app": null,
-    "publisherBuild": "etag-017668822791cdcd01639bb436b6edee-31",
+    "publisherBuild": "etag-866ee9f93f497d25e4c4406096599e1f-37",
     "archive": "trackmania.archive",
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the dedicated package and server account requirements"
@@ -282,6 +374,8 @@
     "app": null,
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [
       "Binaries/Win64/UDK.exe"
@@ -293,6 +387,8 @@
     "app": null,
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [
       "Binaries/Win64/UDK.exe"
@@ -301,42 +397,48 @@
   },
   "unfortunate-spacemen": {
     "directory": "unfortunate-spacemen",
-    "app": null,
+    "app": 824240,
+    "depotPlatform": "windows",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
-    "engines": [
-      "UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe"
-    ],
+    "engines": [],
     "next": "Check the Steam server package and query port"
   },
   "alien-swarm:alien-swarm-reactive-drop": {
     "directory": "alien-swarm-reactive-drop",
-    "app": null,
+    "app": 582400,
+    "depotPlatform": "windows",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
-    "engines": [
-      "srcds_console.exe"
-    ],
+    "engines": [],
     "next": "Verify the Reactive Drop dedicated package and mission files"
   },
   "team-fortress-2:tf2-classified": {
     "directory": "tf2-classified",
-    "app": null,
+    "app": 3557020,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
-    "engines": [
-      "srcds_linux64"
-    ],
+    "engines": [],
     "next": "Match the Classified client and dedicated package"
   },
   "satisfactory": {
     "directory": "satisfactory",
     "app": 1690800,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -344,32 +446,37 @@
   "ark-survival-evolved": {
     "directory": "ark-survival-evolved",
     "app": 376030,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
   },
   "ark-survival-ascended": {
     "directory": "ark-survival-ascended",
-    "app": null,
+    "app": 2430930,
+    "depotPlatform": "windows",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
-    "engines": [
-      "ShooterGame/Binaries/Win64/ArkAscendedServer.exe"
-    ],
+    "engines": [],
     "next": "Validate the Windows server runtime and save recovery"
   },
   "enshrouded": {
     "directory": "enshrouded",
-    "app": null,
+    "app": 2278520,
+    "depotPlatform": "windows",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
-    "engines": [
-      "enshrouded_server.exe"
-    ],
+    "engines": [],
     "next": "Validate the Windows server package, runtime and query port"
   },
   "unreal-tournament": {
@@ -377,6 +484,8 @@
     "app": null,
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [
       "System/ucc-bin"
@@ -386,8 +495,11 @@
   "fistful-of-frags": {
     "directory": "fistful-of-frags",
     "app": 295230,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -395,8 +507,11 @@
   "no-more-room-in-hell": {
     "directory": "no-more-room-in-hell",
     "app": 317670,
+    "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
     "next": "Verify the Steam server package, account requirements and room lifecycle"
@@ -406,6 +521,8 @@
     "app": null,
     "publisherBuild": null,
     "archive": null,
+    "companions": [],
+    "ownerFolders": [],
     "requiredFiles": [],
     "engines": [
       "arma3server_x64"

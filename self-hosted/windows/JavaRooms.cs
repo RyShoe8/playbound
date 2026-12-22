@@ -68,14 +68,16 @@ sealed partial class StrategyRoom {
         return false;
     }
     string World => Path.Combine(home,"strategy",profile.mod);
-    string Current => profile.mod=="terraria" ? Path.Combine(Planet,"current.wld") : profile.Station ? Path.Combine(Planet,"preferences.db") : profile.Veloren ? Path.Combine(Planet,"server","saves","db.sqlite") : profile.Morrowind ? Path.Combine(Planet,"data","world","world.json") : profile.Blocks ? Path.Combine(Planet,"map.sqlite") :
+    string Current => profile.mod=="freeciv" ? Path.Combine(World,"current.sav.zst") :
+        profile.mod=="openttd" ? Path.Combine(World,"save","current.sav") :
+        profile.mod=="terraria" ? Path.Combine(Planet,"current.wld") : profile.Station ? Path.Combine(Planet,"preferences.db") : profile.Veloren ? Path.Combine(Planet,"server","saves","db.sqlite") : profile.Morrowind ? Path.Combine(Planet,"data","world","world.json") : profile.Blocks ? Path.Combine(Planet,"map.sqlite") :
         profile.Park ? Path.Combine(World,"save","current.park") :
         profile.Rim ? Path.Combine(Planet,"Assets","Market.json") : Path.Combine(World,"config","saves","current.msav");
-    string Snapshot => profile.maps!=null ? Path.Combine(World,"match.backup") : profile.SettingsOnly ? Path.Combine(World,"players.backup") : profile.mod=="terraria" || profile.Rim || profile.Blocks || profile.Morrowind || profile.Veloren || profile.Station ? Path.Combine(World,"planet.zip") :
+    string Snapshot => profile.mod is "freeciv" or "openttd" ? Path.Combine(World,"backup.sav") : profile.maps!=null ? Path.Combine(World,"match.backup") : profile.SettingsOnly ? Path.Combine(World,"players.backup") : profile.mod=="terraria" || profile.Rim || profile.Blocks || profile.Morrowind || profile.Veloren || profile.Station ? Path.Combine(World,"planet.zip") :
         Path.Combine(World,profile.Park ? "backup.park" : "backup.msav");
     string Settings => Path.Combine(World,"players");
-    bool ValidLimit(int? n) => profile.mod=="0ad" || profile.Kart || profile.Warzone ? n is >=2 and <=8 : profile.mod is "bzflag" or "xonotic" || profile.Unvanquished || profile.Eclipse || profile.Spades || profile.Cube || profile.Racing ? n is >=2 and <=16 : n is >=1 and <=16;
-    int Limit => profile.maps!=null ? Match().players : profile.Configurable && File.Exists(Settings) && int.TryParse(File.ReadAllText(Settings),out int n) && ValidLimit(n) ? n : 6;
+    bool ValidLimit(int? n) => profile.Reborn ? n is >=2 and <=24 : profile.mod is "0ad" or "bombsquad" || profile.Kart || profile.Warzone ? n is >=2 and <=8 : profile.mod is "freeciv" or "hypersomnia" or "bzflag" or "xonotic" || profile.Unvanquished || profile.Eclipse || profile.Spades || profile.Cube || profile.Racing ? n is >=2 and <=16 : n is >=1 and <=16;
+    int Limit => profile.OwnerGame ? profile.mod switch { "rx" or "ase" or "asa" or "hx" or "seven" or "swarm" or "core" or "necesse" or "nmrih" or "pz" or "enshrouded" or "sat" or "pal" => 8, "rust"=>12, "dst"=>6, "valheim" => 10, _=>16 } : profile.maps!=null ? Match().players : profile.Configurable && File.Exists(Settings) && int.TryParse(File.ReadAllText(Settings),out int n) && ValidLimit(n) ? n : 6;
     void ManageWorld(string action,int? limit){
         if(!profile.Configurable || (!(profile.Kart && action=="backup") && (File.Exists(Desired) || server is { HasExited:false })))
             throw new InvalidDataException("Stop the server before editing the world.");

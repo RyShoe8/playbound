@@ -6,14 +6,14 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { forgeGames } from "../forgeControl.js";
-import { steamBuild } from "./inspect-forge-staging.mjs";
-import { INSTALLATION_TARGETS, installationKey } from "../installationTargets.js";
+import { steamBuild, forgeTargets } from "./inspect-forge-staging.mjs";
+import { installationKey } from "../installationTargets.js";
 
 export const depots = new Map();
 for (const [game, {recipe}] of Object.entries(forgeGames)) {
-  const key = installationKey(recipe);
-  const app = INSTALLATION_TARGETS[key]?.appId;
-  if (Number.isSafeInteger(app) && app > 0) depots.set(game, {key, app});
+  const key = installationKey(recipe) ?? recipe;
+  const app = forgeTargets[key]?.appId;
+  if (Number.isSafeInteger(app) && app > 0) depots.set(game, {key, app, platform:forgeTargets[key].platform ?? "linux"});
 }
 
 async function steam(args, cwd) {
@@ -28,19 +28,20 @@ export async function stage(destination, games, run = steam) {
   const selected = [...new Set(games)];
   if (!selected.length || selected.some(game => !depots.has(game)))
     throw Error("Select exact private game keys from --list.");
-  if (!/^\/[a-zA-Z0-9._/-]+$/.test(root) ||
+  const local = process.platform==="win32" ? /^[A-Za-z]:\\[A-Za-z0-9._\\-]+$/ : /^\/[a-zA-Z0-9._/-]+$/;
+  if (!local.test(root) ||
       fs.realpathSync(path.dirname(root)) !== path.dirname(root))
     throw Error("Choose a new local staging directory without spaces or links.");
   // Require a fresh batch so a partial transfer cannot displace an earlier one.
   fs.mkdirSync(root, {mode: 0o700});
   const results = [];
   for (const game of selected) {
-    const {key, app} = depots.get(game);
+    const {key, app, platform} = depots.get(game);
     const temp = path.join(root, ".partial-" + key);
     let failure = "download failed";
     try {
       fs.mkdirSync(temp, {mode: 0o700});
-      const output = await run(["+force_install_dir",temp,"+login","anonymous",
+      const output = await run(["+force_install_dir",temp,"+@sSteamCmdForcePlatformType",platform,"+login","anonymous",
         "+app_update",String(app),"validate","+quit"], root);
       if (!output.includes(`Success! App '${app}' fully installed.`) &&
           !output.includes(`Success! App '${app}' already up to date.`)) throw Error();
@@ -63,8 +64,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     } else if (operation === "--desktop" && destination && !games.length) {
       const template = fs.readFileSync(new URL("./desktop-steam.mjs",import.meta.url),"utf8");
       const entries = Object.fromEntries([...depots].map(([game,{key,app}]) => {
-        const target = INSTALLATION_TARGETS[key];
-        return [game,{key,app,required:[...target.binaries,...(target.files ?? [])]}];
+        const target = forgeTargets[key];
+        return [game,{key,app,platform:target.platform ?? "linux",required:[...target.binaries,...(target.files ?? [])]}];
       }));
       fs.writeFileSync(destination,template.replace("/* REVIEWED_DEPOTS */ null",JSON.stringify(entries,null,2)),
         {flag:"wx",mode:0o600});

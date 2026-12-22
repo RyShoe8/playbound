@@ -308,6 +308,7 @@
     "url": "https://download.bzflag.org/bzflag/windows/2.4.32/bzflag-2.4.32.exe",
     "sha256": "8BEEB3971B7C80C805C431F28AF95679AC6496FD73B60F77CB6C04B1AF69D54C",
     "candidate": true,
+    "bundled": true,
     "extractor": {
       "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
       "sha256": "6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F",
@@ -323,6 +324,7 @@
     "url": "https://www.hedgewars.org/download/releases/Hedgewars-1.0.0.exe",
     "sha256": "CBBDBFCC560313234D08C8D445A8E81137E958DC7B4A67802671AA6407B5BA83",
     "candidate": true,
+    "bundled": true,
     "lobby": true,
     "extractor": {
       "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
@@ -339,6 +341,7 @@
     "url": "https://sourceforge.net/projects/wesnoth/files/wesnoth-1.18/wesnoth-1.18.4/wesnoth-1.18.4-win64.exe/download",
     "sha256": "D7211BA46831BCC456A33CDB66D6C05CF55866EB3314C0880B72B1C8DF324AC2",
     "candidate": true,
+    "bundled": true,
     "lobby": true,
     "extractor": {
       "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
@@ -355,6 +358,7 @@
     "url": "https://releases.wildfiregames.com/0ad-0.28.0-win64.exe",
     "sha256": "9B5E1A16D4E0DF9C84E052F56FB75DA69518D5634C88D2B38DB69BAEE63C16A1",
     "candidate": true,
+    "bundled": true,
     "maps": [
       "mainland",
       "alpine_lakes"
@@ -370,10 +374,11 @@
     "slug": "xonotic",
     "mod": "xonotic",
     "port": 26000,
-    "exe": "Xonotic/xonotic.exe",
+    "exe": "Xonotic/xonotic-dedicated.exe",
     "url": "https://dl.xonotic.org/xonotic-0.8.6.zip",
     "sha256": "50850F8D800E7499722F6EA61E478E96464A375494B5A24DA93AA0598CBE964D",
     "candidate": true,
+    "bundled": true,
     "maps": [
       "stormkeep",
       "afterslime",
@@ -390,7 +395,18 @@
     "exe": "1462/Windows/TerrariaServer.exe",
     "url": "https://terraria.org/api/download/pc-dedicated-server/terraria-server-1462.zip",
     "sha256": "51A1F96C9F2C781CFAA28BD2467D4D11427FAD3DA90C3E6D21984BA6278DEB80",
-    "candidate": true
+    "candidate": true,
+    "bundled": true,
+    "extractor": {
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+      "sha256": "6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F",
+      "console": "DC0493429FE28136FCB177A0E77C9875CBB3B0BFF5F2F8EEBA4DF302E98CEF76",
+      "library": "500DB9EB17F3C21B729BA41DD02ECFE1823DA05028C7E4BA129084CC74CC364E"
+    },
+    "xna": {
+      "url": "https://download.microsoft.com/download/5/3/a/53a804c8-ec78-43cd-a0f0-2fb4d45603d3/xnafx40_redist.msi",
+      "sha256": "2B03C130C4BB5F106B9619BEA8150201F7E982709CFE9A0CC8BDE75FF0A83B27"
+    }
   },
   {
     "slug": "flightgear",
@@ -399,7 +415,143 @@
     "exe": "fgms.exe",
     "sha256": "BB490E421A10BF6FB2CC49A23948811ECAADE1E6CFA973C9F94B59AE2884B339",
     "candidate": true,
+    "bundled": true,
     "lobby": true,
+    "url": "https://playbound.club/hosting/agents/fgms-bb490e421a10bf6fb2cc49a23948811ecaade1e6cfa973c9f94b59ae2884b339.zip",
     "build": "self-hosted/ci/build-fgms-windows.sh"
+  },
+  {
+    "slug": "hurry-curry",
+    "port": 27032,
+    "exe": "server.exe",
+    "lobby": true,
+    "url": "https://hurrycurry-download.metamuffin.org/server-x86_64-pc-windows-gnu.exe",
+    "content": {
+      "url": "https://hurrycurry-download.metamuffin.org/data.zip",
+      "folder": "data",
+      "sha256": "2B6A01EFEB84888793AB29C3EDBB2DBD7CAF5DBC78691D26409E805F07C20A95"
+    },
+    "mod": "hurry-curry",
+    "candidate": true,
+    "sha256": "B3905E9A84F0F465C0DDA2149845F5B37CB80E510B783F0080F1F3E988AFE61A",
+    "bundled": true
+  },
+  {
+    "slug": "hypersomnia",
+    "port": 8412,
+    "exe": "hypersomnia/Hypersomnia.exe",
+    "maps": [
+      "de_cyberaqua",
+      "de_silo",
+      "fy_minilab"
+    ],
+    "url": "https://hypersomnia.io/builds/latest/Hypersomnia-for-Windows.zip",
+    "mod": "hypersomnia",
+    "candidate": true,
+    "sha256": "A0983A0EAF0E192B5CF1C8DFA3C3EA60275CF1B4C1A850F0C4B10D79321BBAE3",
+    "bundled": true
+  },
+  {
+    "slug": "freeciv",
+    "port": 5556,
+    "exe": "freeciv-server.exe",
+    "url": "https://files.freeciv.org/packages/windows/portable/Freeciv-3.2.7-client-win64-qt5.7z",
+    "mod": "freeciv",
+    "candidate": true,
+    "extractor": {
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+      "sha256": "6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F",
+      "console": "DC0493429FE28136FCB177A0E77C9875CBB3B0BFF5F2F8EEBA4DF302E98CEF76",
+      "library": "500DB9EB17F3C21B729BA41DD02ECFE1823DA05028C7E4BA129084CC74CC364E"
+    },
+    "sha256": "877B17C503D38B2F978F67BCBA2F811863298570887AEF96C3366C332E954294",
+    "bundled": true
+  },
+  {
+    "slug": "openttd",
+    "port": 3979,
+    "exe": "openttd-16.0-windows-win64/openttd.exe",
+    "url": "https://cdn.openttd.org/openttd-releases/16.0/openttd-16.0-windows-win64.zip",
+    "content": {
+      "url": "https://cdn.openttd.org/opengfx-releases/8.0/opengfx-8.0-all.zip",
+      "folder": "baseset",
+      "sha256": "43A0C1DABF39CB865394F3A6CC36D4DA5C10ECFAAF55652043104806810903BE"
+    },
+    "mod": "openttd",
+    "candidate": true,
+    "sha256": "DB4A41BB5F5C4FA331A4FA0FD3A35222D3C61465351955C67001D701B435038A",
+    "bundled": true
+  },
+  {
+    "slug": "battlefield-1943:reborn",
+    "mod": "battlefield-1943-reborn",
+    "port": 18300,
+    "exe": "BF1943-Reborn-Server-0.4.8.12-windows/python/python.exe",
+    "maps": [
+      "wake",
+      "guadalcanal",
+      "iwo",
+      "coral"
+    ],
+    "url": "https://github.com/TekRantGaming/Battlefield-1943-Reborn/releases/download/v0.4.8.12/BF1943-Reborn-Server-0.4.8.12-windows.zip",
+    "sha256": "EB3C644CDF1DC03C9077CFF351D9411F4DD78690F307930053C95278BC422E08",
+    "candidate": true,
+    "bundled": true,
+    "requiresData": true
+  },
+  {
+    "slug": "bombsquad",
+    "mod": "bombsquad",
+    "port": 43210,
+    "exe": "BombSquad_Server_Windows_1.8.11/dist/python.exe",
+    "url": "https://files.ballistica.net/bombsquad/builds/BombSquad_Server_Windows_1.8.11.zip",
+    "sha256": "183E24C9CB863C5623BD1C5BBAC717AFF931E590665AC3A017C70F82360B89D0",
+    "candidate": true,
+    "bundled": true
+  },
+  {
+    "slug": "wolfenstein-enemy-territory",
+    "mod": "etlegacy",
+    "port": 27950,
+    "exe": "etlegacy-v2.86.2-x64/etlded.exe",
+    "maps": [
+      "oasis",
+      "battery",
+      "goldrush",
+      "radar",
+      "railgun"
+    ],
+    "sha256": "B516A01AF3DA376A7EC355B7C9A72675AD7CF1E06F08D3B5B2453E0250D7CF79",
+    "content": {
+      "folder": "etmain",
+      "sha256": "1235E51D8B31F39C45179D6D245AE9D3FE0EE5C9BD61F22BD082959691F8BFA6",
+      "url": "https://mirror.playbound.club/games/wolfenstein-enemy-territory/2.60b/ET-260b-Base-Data.zip"
+    },
+    "candidate": true,
+    "bundled": true,
+    "url": "https://www.etlegacy.com/download/file/793"
+  },
+  {
+    "slug": "freedoom:zandronum",
+    "mod": "freedoom",
+    "port": 10666,
+    "exe": "zandronum.exe",
+    "maps": [
+      "map01",
+      "map02",
+      "map03",
+      "map04",
+      "map05",
+      "map06"
+    ],
+    "sha256": "4F367E7C0E0AF02D0A7D88FD4BF1D401787D093444FCFB766BF01C20ECE5ED78",
+    "content": {
+      "folder": "freedoom-0.13.0",
+      "sha256": "3F9B264F3E3CE503B4FB7F6BDCB1F419D93C7B546F4DF3E874DD878DB9688F59",
+      "url": "https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip"
+    },
+    "candidate": true,
+    "bundled": true,
+    "url": "https://zandronum.com/downloads/zandronum3.2.1-win64-base.zip"
   }
 ]

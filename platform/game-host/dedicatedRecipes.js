@@ -213,7 +213,7 @@ export function createDedicatedRecipes(deps) {
         "+set", "maxclients", String(Math.min(16, managedPlayerLimit(ctx))),
         "+set", "fraglimit", String(settingNumber("quake-ii-original", ctx, "fraglimit", 30, 0, 1000)),
         "+set", "timelimit", String(settingNumber("quake-ii-original", ctx, "timelimit", 20, 0, 120)),
-        "+set", "hostname", serverName(ctx, "PlayBound Quake II (Original)"),
+        "+set", "hostname",  '"' + serverName(ctx, "PlayBound Quake II (Original)").replace(/[^A-Za-z0-9 ._()-]/g, "-").slice(0,60) + '"',
         ...(ctx.rconPassword ? ["+set", "rcon_password", ctx.rconPassword] : []),
         "+map", settingToken("quake-ii-original", ctx, "map", "q2dm1"),
       ],

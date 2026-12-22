@@ -24,6 +24,20 @@ internal static class RoomJob {
     [DllImport("kernel32.dll", SetLastError = true)]
     static extern bool AssignProcessToJobObject(SafeFileHandle job, SafeProcessHandle process);
 
+    // Daemon creates a job for its game VM. Allow that transition only from
+    // this nested job. Our outer kill-on-close job still owns both processes.
+    internal static SafeFileHandle DaemonGroup() {
+        if(lifetime==null || lifetime.IsInvalid)throw new InvalidOperationException("Missing agent job.");
+        var job=CreateJobObjectW(0,0);
+        var limits=new ExtendedLimits { Flags=0x2000 | 0x800 }; // KILL_ON_JOB_CLOSE | BREAKAWAY_OK
+        if(job.IsInvalid || !SetInformationJobObject(job,9,ref limits,Marshal.SizeOf<ExtendedLimits>())){
+            var error=new Win32Exception();
+            job.Dispose();
+            throw error;
+        }
+        return job;
+    }
+
     // Assign the agent before launching any children. Windows closes the last
     // handle on agent exit. Disposing it during normal operation would kill us.
     static SafeFileHandle? lifetime;

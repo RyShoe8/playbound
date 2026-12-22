@@ -30,11 +30,11 @@ export function machineReadiness(describe: Inventory, evidence: Evidence = check
     const row = describe(key);
     const recipe = "recipe" in spec ? spec.recipe : id.split(":")[0];
     const mapped = row.recipe === recipe && row.reason !== "Profile mapping mismatch";
-    const ubuntu = "managed" in spec
+    const ubuntu = "requiresData" in spec ? "Owner files" : "ubuntuBundle" in spec ? "Installer" : "managed" in spec
       ? (spec.access.length ? "Prepared host" : "No public port")
-      : "requiresData" in spec ? "Owner files" : "Installer";
+      : "Installer";
     const windows = "windows" in spec && spec.windows ? "Installer"
-      : "windowsPrepared" in spec && spec.windowsPrepared ? "Trial" : "Unavailable";
+      : "windowsPrepared" in spec && spec.windowsPrepared ? ("requiresData" in spec || "ownerFolder" in spec ? "Owner files" : "Trial") : "Unavailable";
     const tests = runs.map(({image,stale}) => {
       const applicable = image.startsWith("windows") ? windows === "Installer" :
         ubuntu === "Installer" || ubuntu === "Owner files";

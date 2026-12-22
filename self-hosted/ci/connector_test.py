@@ -46,6 +46,20 @@ with tempfile.TemporaryDirectory() as folder:
         return {"/etc/playbound-cloud-id": state/"machine", "/proc/stat": state/"stats",
                 "/proc/meminfo": state/"memory"}.get(value, state/"absent")
 
+    # The installer marker alone cannot qualify a host whose owner files were removed.
+    engine = state / 'quake-ii-original'
+    (engine/'baseq2').mkdir(parents=True)
+    for name in ['.forge-ready','q2ded','baseq2/game.so','baseq2/pak0.pak','baseq2/pak1.pak']:
+        (engine/name).write_bytes(b'test')
+    (engine/'q2ded').chmod(0o755)
+    with patch.object(connector, 'Path', return_value=state), patch.object(connector.os.path, 'lexists', return_value=False):
+        assert not connector.bundled_game('quake-ii-enhanced:original')
+        (engine/'baseq2/pak2.pak').write_bytes(b'test')
+        assert connector.bundled_game('quake-ii-enhanced:original')
+        assert not connector.bundled_game('quake-ii-enhanced')
+        (engine/'.forge-ready').unlink()
+        assert not connector.bundled_game('quake-ii-enhanced:original')
+
     original = connector.tick
     with patch.object(connector, 'STATE', state), patch.object(connector, 'Path', fixture_path), \
          patch.object(connector, 'forge', return_value={'games': []}), \

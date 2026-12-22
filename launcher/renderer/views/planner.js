@@ -180,17 +180,19 @@ export function estimate(
 // Match the selected edition exactly. A base package cannot host a different edition.
 const recipeKey = (game) =>
   game.edition ? game.slug + ":" + game.edition : game.slug;
+const roomMax = (host, spec) =>
+  (host?.os === "windows" && spec?.windowsMax) || (spec?.max ?? 16);
 export function agentCapacity(host, game, players) {
   if (!host?.os || !game || players > 16) return 0;
   const key = recipeKey(game);
   if (
-    players > (hostGames[key]?.max ?? 16) ||
+    players > roomMax(host, hostGames[key]) ||
     players < (hostGames[key]?.min ?? 1)
   )
     return 0;
   const defaults = Object.keys(hostGames).filter(
     (slug) =>
-      (host.os === "ubuntu" && ((!hostGames[slug].managed && !hostGames[slug].requiresData) || host.games?.includes(slug))) ||
+      (host.os === "ubuntu" && (((!hostGames[slug].managed || hostGames[slug].ubuntuBundle) && !hostGames[slug].requiresData) || host.games?.includes(slug))) ||
       (host.os === "windows" && (hostGames[slug].windows ||
         (hostGames[slug].windowsPrepared && host.games?.includes(slug)))),
   );
@@ -223,17 +225,19 @@ export function agentCompatibility(data, selection, host, simultaneous) {
         ? " needs an Ubuntu host."
         : " is unavailable on this host."));
     } else if (host?.os === "windows" && spec.windowsPrepared && !host.games?.includes(key)) {
-      issues.add(title + " needs a locally qualified Windows package or an Ubuntu host.");
+      issues.add(title + (spec.ownerFolder ? " needs the matching local server files imported through Forge." : spec.requiresData
+        ? " needs your own Xbox 360 game data on this Windows host."
+        : " needs a locally qualified Windows package or an Ubuntu host."));
     } else if (spec.requiresData && !host?.games?.includes(key)) {
       issues.add(title + " needs your own game files on the Ubuntu host before it can run.");
-    } else if (spec.managed && !host?.games?.includes(key)) {
+    } else if (spec.managed && !(host?.os === "windows" && spec.windows) && !spec.ubuntuBundle && !host?.games?.includes(key)) {
       issues.add(title + " requires an Ubuntu host with an approved server package.");
     } else if (spec.steam && host?.games && !host.games.includes(key)) {
       issues.add(title + " needs an updated Ubuntu machine with at least " + spec.steam.memoryGB + " GB of memory.");
     } else if (host?.games && !host.games.includes(key)) {
       issues.add(title + " is missing from this machine’s installed games.");
     } else {
-      issues.add(title + " supports " + (spec.min ?? 1) + "–" + (spec.max ?? 16) + " players per room.");
+      issues.add(title + " supports " + (spec.min ?? 1) + "–" + roomMax(host, spec) + " players per room.");
     }
   }
   return { limit: selection.length ? limit : 0, issues: [...issues] };

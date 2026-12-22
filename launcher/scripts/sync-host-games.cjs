@@ -3,10 +3,49 @@ const fs = require("node:fs"),
 const catalog = require("../services/selfHosted/games.json");
 const forge = require("../../platform/game-host/forgeGames.json");
 const policy = require("../../platform/game-host/network/room-ports.json");
+const windows = new Map(require("../services/selfHosted/windowsNative.json")
+  .filter(p => p.bundled && !p.requiresData).map(p => [p.slug,p]));
+const ownerGames = {
+  "deus-ex-goty-edition:hx-coop": ["Deus Ex",8,"hx"],
+  "medal-of-honor-allied-assault": ["OpenMoHAA",16,"mohaa"],
+  trackmania: ["TrackmaniaServer",16,"trackmania"],
+  "battlefield-1942-anthology": ["Battlefield 1942 Server",16,"bf42"],
+  "re-volt-rvgl:rvgl-online": ["RVGL",16,"rvgl"],
+  "team-fortress-2:tf2-classified": ["TF2 Classified Dedicated Server",16,"steam-lan"],
+  "ark-survival-evolved": ["ARK Survival Evolved Dedicated Server",8,"steam"],
+  "renegade-x": ["Renegade X",8,"renx"],
+  triplea: ["TripleA game-headless",16,"triplea"],
+  "team-fortress-2": ["Team Fortress 2 Dedicated Server",16,"steam-lan"],
+  "goldeneye-source": ["Source 2007 Dedicated Server",16,"ges"],
+  "unreal-tournament": ["Unreal Tournament",16,"oldunreal"],
+  "dont-starve-together": ["Don't Starve Together Dedicated Server",6,"steam-lan"],
+  "enshrouded": ["EnshroudedServer",8,"steam"],
+  "satisfactory": ["SatisfactoryDedicatedServer",8,"steam"],
+  "counter-strike-source": ["Counter-Strike Source Dedicated Server",16,"steam-lan"],
+  "fistful-of-frags": ["Fistful of Frags Dedicated Server",16,"steam-lan"],
+  "no-more-room-in-hell": ["No More Room in Hell Dedicated Server",8,"steam-lan"],
+  "vintage-story": ["Vintage Story Windows server",16,"vintage"],
+  "unturned": ["U3DS",16,"steam-lan"],
+  "quake-ii-enhanced:original": ["Quake II",16],
+  "necesse": ["Necesse Dedicated Server",8,"steam"],
+  "core-keeper": ["Core Keeper Dedicated Server",8,"steam"],
+  "barotrauma": ["Barotrauma Dedicated Server",16,"steam"],
+  "star-wars-jedi-knight-ii": ["GameData",16],
+  "soldier-of-fortune-platinum-edition": ["Soldier of Fortune",16],
+  "arma-cold-war-assault-remastered": ["Remastered",16],
+  "alien-swarm:alien-swarm-reactive-drop": ["Alien Swarm Reactive Drop",8,"steam-lan"],
+  "unfortunate-spacemen": ["Unfortunate Spacemen Dedicated Server",16,"steam-lan"],
+};
 const optional = Object.fromEntries(Object.entries(forge).map(([key, spec]) => [
   key, {
     title: spec.title, recipe: spec.recipe, access: policy[spec.recipe].public, port: spec.port, span: spec.span, maps: [], rooms: 1,
     lobby: true, mode: "Private dedicated server", managed: true,
+    ...(["bombsquad","wolfenstein-enemy-territory","freedoom:zandronum"].includes(key) ? {ubuntuBundle:true} : {}),
+    ...(key==="quake-ii-enhanced:original" ? {ubuntuBundle:true, requiresData:true, max:16} : {}),
+    // Klei restricts LAN-only worlds to 10998–11018. Online clusters keep their assigned port.
+    ...(key==="dont-starve-together" ? {windowsPort:10999} : {}),
+    ...(ownerGames[key] ? {windowsPrepared:true, ownerFolder:ownerGames[key][0], max:ownerGames[key][1], ownerSource:ownerGames[key][2] ?? "gog"} : {}),
+    ...(windows.has(key) ? {windows:true, windowsMaps:windows.get(key).maps ?? [], min:2, max:key==="bombsquad"?8:16} : {}),
     ...(spec.protocol === "udp" ? {} : { [spec.protocol]: true }),
   },
 ]));
@@ -24,7 +63,7 @@ const outputs = [
 ].map((f) => path.join(__dirname, f));
 if (require.main === module)
   for (const file of outputs) fs.writeFileSync(file, js);
-const embedded = "GAMES = json.loads('''" + JSON.stringify(catalog) + "''')";
+const embedded = "GAMES = json.loads('''" + JSON.stringify({...catalog,...Object.fromEntries(Object.entries(optional).filter(([,v])=>v.ubuntuBundle))}) + "''')";
 const agents = ["agent.py", "connector.py"].map((f) =>
   path.join(__dirname, "../services/selfHosted", f),
 );

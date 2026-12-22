@@ -89,7 +89,7 @@ static class Setup {
         } finally { actions.Free(); }
     }
 
-    static void WaitReady(ServiceController service, string sid, string? expectedMap,bool tee=false,bool ddnet=false) {
+    static void WaitReady(ServiceController service, string sid, string? expectedMap,bool tee=false,bool ddnet=false,bool requireForge=false) {
         service.WaitForStatus(ServiceControllerStatus.Running,TimeSpan.FromSeconds(20));
         // Running only means SCM started the process. Verify the control channel
         // and, when a room was running, require a fresh query for that map.
@@ -105,13 +105,22 @@ static class Setup {
         var root = response.RootElement;
         if (!root.GetProperty("service").GetBoolean() || root.GetProperty("port").GetInt32()!=(ddnet?28460:tee?8303:sid=="S-1-5-18"?27960:27969))
             throw new IOException("Windows agent failed verification.");
+        if(requireForge && (!root.TryGetProperty("forge",out var mode) || !mode.GetBoolean()))
+            throw new IOException("Forge mode did not start.");
         var room = root.GetProperty("rooms")[0];
         if (expectedMap != null && (room.GetProperty("state").GetString()!="online" ||
             room.GetProperty("map").GetString()!=expectedMap))
             throw new IOException("Room was not restored.");
     }
 
-    static int Repair(string sid) {
+    static int Repair(string sid,bool upgrade) {
+        // Conversion is explicit. Existing Forge and cloud services keep their mode.
+        using var config=upgrade ? Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\"+Name,true) : null;
+        var original=config?.GetValue("Environment");
+        if(upgrade && (config==null || original is not (null or string[]) ||
+            (original as string[] ?? []).Any(s=>s.StartsWith("PLAYBOUND_CLOUD_ID=",StringComparison.OrdinalIgnoreCase)
+                || s.StartsWith("PLAYBOUND_FORGE=",StringComparison.OrdinalIgnoreCase)))) return 7;
+        bool changedMode=false;
         // Validate the whole payload before interrupting the installed copy.
         var raceFile = Path.Combine(Root,"state","ddnet.running.map");
         var raceMap = File.Exists(raceFile) ? File.ReadAllText(raceFile) : null;
@@ -120,6 +129,7 @@ static class Setup {
         var mapFile = Path.Combine(Root,"state","running.map");
         var map = File.Exists(mapFile) ? File.ReadAllText(mapFile) : null;
         Directory.CreateDirectory(Path.Combine(Root,"game","data","maps"));
+        if(upgrade && (map!=null || teeMap!=null || raceMap!=null))return 8;
         var files = new List<(string source,string dest)> { (Environment.ProcessPath!,Binary) };
         foreach (var (relative,hash) in Files) {
             var source = Path.Combine(AppContext.BaseDirectory,"game",relative);
@@ -161,8 +171,14 @@ static class Setup {
                     else File.Replace(temp,dest,backup);
                     applied++;
                 }
+                if(upgrade){
+                    if(Strategy.Active(Path.Combine(Root,"state")) || File.Exists(mapFile) || File.Exists(teeFile) || File.Exists(raceFile))
+                        throw new IOException("Stop all rooms before upgrading.");
+                    config!.SetValue("Environment",(original as string[] ?? []).Append("PLAYBOUND_FORGE=1").ToArray(),RegistryValueKind.MultiString);
+                    changedMode=true;
+                }
                 service.Start();
-                WaitReady(service,sid,map);
+                WaitReady(service,sid,map,requireForge:upgrade);
                 if(teeMap!=null)WaitReady(service,sid,teeMap,true);
                 if(raceMap!=null)WaitReady(service,sid,raceMap,false,true);
                 ConfigureRecovery();
@@ -172,6 +188,10 @@ static class Setup {
                 if (service.Status!=ServiceControllerStatus.Stopped) {
                     service.Stop();
                     service.WaitForStatus(ServiceControllerStatus.Stopped,TimeSpan.FromSeconds(30));
+                }
+                if(changedMode){
+                    if(original==null)config!.DeleteValue("Environment",false);
+                    else config!.SetValue("Environment",original,RegistryValueKind.MultiString);
                 }
                 update.Dispose();
                 foreach(var (dest,_,backup) in staged.Take(applied).Reverse()) {
@@ -203,10 +223,10 @@ static class Setup {
         if(existing!=null && !string.Equals(existing.GetValue("ObjectName") as string,@"NT SERVICE\"+Name,StringComparison.OrdinalIgnoreCase)) return 7;
         foreach(var directory in new[]{Root,Path.Combine(Root,"game"),Path.Combine(Root,"game","baseoa"),Path.Combine(Root,"state")})
             if(Directory.Exists(directory) && (File.GetAttributes(directory)&FileAttributes.ReparsePoint)!=0) return 11;
-        if(op=="--repair") {
+        if(op is "--repair" or "--upgrade-forge") {
             if(existing==null || File.ReadAllText(Path.Combine(Root,"pilot.owner"))!=owner.Value) return 7;
             if(Strategy.Active(Path.Combine(Root,"state")))return 8;
-            return Repair(owner.Value);
+            return Repair(owner.Value,op=="--upgrade-forge");
         }
         if(op=="--remove") {
             if(!File.Exists(Path.Combine(Root,"pilot.owner")) || File.ReadAllText(Path.Combine(Root,"pilot.owner"))!=owner.Value) return 7;

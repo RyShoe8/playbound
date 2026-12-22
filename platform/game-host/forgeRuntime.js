@@ -41,8 +41,8 @@ export function stamp(key, plan, file, root = process.env.GAME_HOST_GAMES_DIR ||
   // Wine opens the Windows image as data. Native servers and wrapper scripts
   // must be executable by the service account.
   fs.accessSync(file, /\.exe$/i.test(file) ? fs.constants.R_OK : fs.constants.X_OK);
-  const target = installationKey(plan.gameSlug);
-  const app = INSTALLATION_TARGETS[target]?.appId;
+  const target = installationKey(plan.gameSlug) ?? plan.gameSlug;
+  const app = INSTALLATION_TARGETS[target]?.appId ?? forgeGames[key].depot?.appId;
   const manifest = app && path.join(root, target, "steamapps", "appmanifest_" + app + ".acf");
   let depot = null;
   if (manifest) {

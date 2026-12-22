@@ -93,7 +93,7 @@ def install(source):
 
 
 @contextmanager
-def staged(base, source, ids, uid, gid, run):
+def staged(base, source, ids, uid, gid, run, assemble=False):
     """Only the unprivileged service user reads and assembles game packages."""
     catalog = json.loads((base / 'agent/forgeGames.json').read_text())
     if not ids or not all(key in catalog for key in ids):
@@ -107,7 +107,7 @@ def staged(base, source, ids, uid, gid, run):
         os.chown(work, uid, gid)
         output = work / 'batch'
         run(['/usr/bin/node', str(base / 'agent/tools/prepare-forge-games.mjs'),
-             '--copy', str(source), str(output), *ids], check=True, cwd=base / 'agent',
+             '--assemble' if assemble else '--copy', str(source), str(output), *ids], check=True, cwd=base / 'agent',
             env={'HOME': '/var/lib/playbound-host', 'PATH': '/usr/bin:/bin'},
             user=uid, group=gid, extra_groups=[], umask=0o027)
         os.chown(work, os.geteuid(), os.getegid())
@@ -123,11 +123,11 @@ def staged(base, source, ids, uid, gid, run):
         yield checked
 
 
-def prepare_new(base, config, source, ids, uid, gid, run=subprocess.run):
+def prepare_new(base, config, source, ids, uid, gid, run=subprocess.run, assemble=False):
     games = base / 'games'
     if os.path.lexists(games) or os.path.lexists(config):
         raise FileExistsError('An installation or room profile already exists')
-    with staged(base, source, ids, uid, gid, run) as checked:
+    with staged(base, source, ids, uid, gid, run, assemble) as checked:
         # Publish the complete profile in one operation, without replacing
         # another operator's configuration or activating the socket.
         with tempfile.NamedTemporaryFile(mode='w', dir=config.parent) as profile:
@@ -161,7 +161,7 @@ def unique(pairs):
     return obj
 
 
-def update_profiles(base, config, action, ids, uid, gid, source=None, run=subprocess.run, check=inactive):
+def update_profiles(base, config, action, ids, uid, gid, source=None, run=subprocess.run, check=inactive, assemble=False):
     agent = base / 'agent'
     catalog = json.loads((agent / 'forgeGames.json').read_text())
     if not ids or len(set(ids)) != len(ids) or not all(key in catalog for key in ids):
@@ -232,7 +232,7 @@ def update_profiles(base, config, action, ids, uid, gid, source=None, run=subpro
         raise ValueError('Invalid installation targets')
     if any(os.path.lexists(games / name) for name in names):
         raise FileExistsError('Existing game package')
-    with staged(base, source, ids, uid, gid, run) as checked:
+    with staged(base, source, ids, uid, gid, run, assemble) as checked:
         if set(checked.iterdir()) != {checked / name for name in names}:
             raise ValueError('Unexpected package selection')
         moved = []
@@ -272,10 +272,13 @@ def maintain(action, source, ids):
     try:
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         inactive()
+        assemble = action == 'provision'
+        if assemble:
+            action = 'add' if config.exists() else 'prepare'
         if action == 'prepare':
-            prepare_new(base, config, source, ids, account.pw_uid, account.pw_gid)
+            prepare_new(base, config, source, ids, account.pw_uid, account.pw_gid, assemble=assemble)
         else:
-            update_profiles(base, config, action, ids, account.pw_uid, account.pw_gid, source)
+            update_profiles(base, config, action, ids, account.pw_uid, account.pw_gid, source, assemble=assemble)
     finally:
         os.close(fd)
     print('Completed', action, 'for', len(ids), 'games. No service was started.')
@@ -284,6 +287,7 @@ def maintain(action, source, ids):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
+    group.add_argument('--provision', nargs='+', metavar='ARG', help='Stage reviewed downloads and supplied files as disabled profiles: STAGING_DIRECTORY GAME_ID ...')
     group.add_argument('--prepare-games', nargs='+', metavar='ARG', help='New host only: STAGING_DIRECTORY GAME_ID [GAME_ID ...]')
     group.add_argument('--install', action='store_true', help='Install new inactive units and runtime')
     group.add_argument('--add-games', nargs='+', metavar='ARG', help='Add disabled profiles: STAGING_DIRECTORY GAME_ID ...')
@@ -295,8 +299,8 @@ if __name__ == '__main__':
     print('Runtime file list and checksums verified.')
     if args.install:
         install(source)
-    elif args.prepare_games or args.add_games:
-        selection = args.prepare_games or args.add_games
-        maintain('prepare' if args.prepare_games else 'add', Path(selection[0]), selection[1:])
+    elif args.provision or args.prepare_games or args.add_games:
+        selection = args.provision or args.prepare_games or args.add_games
+        maintain('provision' if args.provision else 'prepare' if args.prepare_games else 'add', Path(selection[0]), selection[1:])
     elif args.approve or args.revoke:
         maintain('approve' if args.approve else 'revoke', None, args.approve or args.revoke)

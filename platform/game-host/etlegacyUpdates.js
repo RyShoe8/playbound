@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { httpsGetStream } from "./downloadStream.js";
 
 export const ETLEGACY_RELEASES = JSON.parse(fs.readFileSync(new URL("./etlegacyReleases.json", import.meta.url), "utf8"));
-const MANAGED_FILES = fs.readFileSync(new URL("./etlegacyManagedFiles.txt", import.meta.url), "utf8").trim().split("\n");
+const MANAGED_FILES = fs.readFileSync(new URL("./etlegacyManagedFiles.txt", import.meta.url), "utf8").trim().split(/\r?\n/);
 const cache = new Map();
 const fingerprint = (s) => [s.dev, s.ino, s.size, s.mtimeMs, s.ctimeMs, s.mode].join(":");
 export function etlegacyInventory(root, managed) {

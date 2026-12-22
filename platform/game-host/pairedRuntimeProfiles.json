@@ -1,5 +1,6 @@
 {
   "bombsquad": {
+    "forgeLatest": "1.8.11",
     "latest": "1.8.2",
     "component": "runtime",
     "binaries": [
@@ -23,6 +24,17 @@
         "url": "https://files.ballistica.net/bombsquad/builds/BombSquad_Server_Linux_x86_64_1.8.2.tar.gz",
         "archiveBytes": 6961641,
         "archiveSha256": "86a51408d50dd92c37318c9f933325d16d3240f7f38e310ba6c59c17e9b846fd"
+      },
+      {
+        "treeSha256": "7741e1515e379a1f58720cd0cb07c01872ddbdc1d0522c99f0e616eab2c79c65",
+        "fileCount": 684,
+        "totalBytes": 25650351,
+        "buildId": "1.8.11",
+        "format": "tar",
+        "prefix": "BombSquad_Server_Linux_x86_64_1.8.11/",
+        "url": "https://files.ballistica.net/bombsquad/builds/BombSquad_Server_Linux_x86_64_1.8.11.tar.gz",
+        "archiveBytes": 7840080,
+        "archiveSha256": "4bc3579c29a02e1b17ed71f663eb97146e2f2de83e41c56aba2fdf25667882b0"
       }
     ],
     "launcherSha256": "36abd379cc0a163c8f4937cd1fe081cb5bfa5367c07523db2bea75c868bc6580"
@@ -76,6 +88,7 @@
     ]
   },
   "trackmania": {
+    "forgeLatest": "etag-866ee9f93f497d25e4c4406096599e1f-37",
     "latest": "etag-017668822791cdcd01639bb436b6edee-31",
     "component": "runtime",
     "binaries": [
@@ -91,6 +104,16 @@
         "url": "https://nadeo-download.cdn.ubi.com/trackmania/TrackmaniaServer_Latest.zip",
         "archiveBytes": 253509378,
         "archiveSha256": "5379519e729b882f67892b593c65bfe6ff11989e55f3ddd1ca6ab3029ca1df1a"
+      },
+      {
+        "buildId": "etag-866ee9f93f497d25e4c4406096599e1f-37",
+        "treeSha256": "b1ade89c07877a74b5de4f77e7f0d1298c41b99cbd44a472ef86f06b0fe7721b",
+        "fileCount": 5,
+        "totalBytes": 433709768,
+        "format": "zip",
+        "url": "https://nadeo-download.cdn.ubi.com/trackmania/TrackmaniaServer_Latest.zip",
+        "archiveBytes": 307596802,
+        "archiveSha256": "8a74026de5f06207ac531ed55865a13982a0c4c8d6dea574a46b9cf1538915f0"
       }
     ]
   },

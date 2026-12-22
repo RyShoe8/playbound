@@ -3,7 +3,7 @@ const path = require("node:path");
 const fs = require("node:fs/promises");
 const { promisify } = require("node:util");
 const run = promisify(require("node:child_process").execFile);
-const { verify, ensurePackage, ensureSpace } = require("./nativePackage");
+const { verify, ensurePackage } = require("./nativePackage");
 
 // Pin the approved Windows service in the
 // shipped launcher. IPC, API responses and user settings cannot set these.
@@ -23,7 +23,7 @@ async function prepareHost(r, root, progress) {
   const dir = path.join(root, "pilot"),
     file = path.join(dir, "PlayBoundPilot.exe");
   await fs.mkdir(dir, { recursive: true });
-  await ensureSpace(root, process.env.ProgramFiles);
+  // Removal also needs this helper. Only game staging requires full install space.
   progress("Checking the signed PlayBound service");
   await ensurePackage(file, r.digest, async (partial) => {
     progress("Downloading the PlayBound service from mirror.playbound.club");
@@ -50,12 +50,17 @@ async function prepareHost(r, root, progress) {
 function linkedHost(native, send) {
   const list = () => send({ op: "list" });
   let current;
+  function pilot(state) {
+    if (!state?.service || state.forge || state.paired) return null;
+    return { upgradeAvailable: native.upgradeAvailable === true, idle: !state.strategyActive && !state.ddnetActive && !state.teeActive &&
+      !!state.rooms?.length && state.rooms.every(r => r.state === "stopped") };
+  }
   async function installed() {
     const status = await native.status();
     if (!status) return false;
     if (!status.forge)
       throw Error(
-        "A test service is present. Remove that service before installing Forge.",
+        "Open My Servers and upgrade the Windows test service to Forge.",
       );
     if (!status.paired) return false;
     const access = await list();
@@ -90,16 +95,27 @@ function linkedHost(native, send) {
     forge: true,
     installed,
     disconnect,
-    async install(progress) {
-      if (await installed()) return;
+    pilot,
+    async install(progress, upgrade = false) {
+      const state = await native.status();
+      if (upgrade) {
+        const candidate = pilot(state);
+        if (!candidate?.upgradeAvailable) throw Error("Forge upgrade unavailable. Check for a launcher update.");
+        if (!candidate.idle) throw Error("Stop all test servers before upgrading to Forge.");
+      } else if (await installed()) return;
       const account = await list();
       if (account.forgeEnrollment === false)
         throw Error("New Forge connections are closed.");
+      if (upgrade && (account.forgeEnrollment !== true || !Number.isInteger(account.limit) || !Array.isArray(account.machines)))
+        throw Error("Could not verify your Forge subscription.");
       if (account.machines.length >= account.limit)
         throw Error(
           "Disconnect a machine or increase your allowance before installing.",
         );
-      await native.install(progress);
+      if (upgrade) {
+        await native.repair(progress, true);
+        if (!(await native.status())?.forge) throw Error("Forge upgrade could not be verified.");
+      } else if (!state?.forge) await native.install(progress);
       progress("Connecting this Windows service to your PlayBound account");
       const { token } = await send({ op: "issue" });
       if (!/^[a-f0-9]{64}$/.test(token))

@@ -10,7 +10,9 @@ function packages(ids) {
   for (const id of ids) {
     const p = candidates.find(p => p.slug === id);
     if (!p) throw Error("Unknown candidate " + id);
-    files.set(p.mod + (p.extractor ? ".archive" : ".zip"), p);
+    files.set(p.mod + (p.mod==="hurry-curry" ? ".exe" : p.extractor ? ".archive" : ".zip"), p);
+    if(p.content)files.set(p.mod+"-data.zip",p.content);
+    if (p.xna) files.set("terraria-xna.msi",p.xna);
     if (p.extractor) files.set("reader-" + p.extractor.sha256.slice(0,12) + ".msi", p.extractor);
   }
   return files;
@@ -25,7 +27,7 @@ async function stage(dir, ids, download = (url, tmp) =>
   for (const [name,p] of files) {
     try {
       await ensurePackage(path.join(dir,name),p.sha256.toLowerCase(),tmp => {
-        if (p.build) throw Error("Place the verified build here. Build using " + p.build);
+        if (p.build && !p.url) throw Error("Place the verified build here. Build using " + p.build);
         return download(p.url,tmp);
       });
       console.log("Verified",name);

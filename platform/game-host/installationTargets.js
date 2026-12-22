@@ -150,6 +150,12 @@ export function verifyInstallation(directory, key, { metadataOnly = false } = {}
   if (target.strategy === "reviewed-dotnet-source") return verifyRimworldInstallation(directory);
   if (target.strategy === "reviewed-cmake-source") return verifyFgmsInstallation(directory);
   if (target.strategy === "github-appimage") return verifyOpenRAInstallation(directory);
+  return verifySteamFiles(directory, target);
+}
+
+// Forge also stages publisher Windows depots for its Ubuntu Wine runtime.
+// Keep these separate from Arena's automatic update targets.
+export function verifySteamFiles(directory, target) {
   const manifestPath = path.join(directory, "steamapps", `appmanifest_${target.appId}.acf`);
   if (fs.realpathSync(path.dirname(manifestPath)) !== path.join(fs.realpathSync(directory), "steamapps")) throw new Error("Steam metadata must stay inside the installation");
   if (!fs.lstatSync(manifestPath).isFile() || fs.lstatSync(manifestPath).isSymbolicLink()) throw new Error("Invalid installation manifest");

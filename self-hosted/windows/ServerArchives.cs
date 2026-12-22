@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 
+sealed record PrivateRuntime(string sha256);
 sealed record Extractor(string sha256,string console,string library);
 
 sealed partial record Strategy {
@@ -27,6 +28,22 @@ sealed partial record Strategy {
     static bool HasRace(string dir)=>new[]{"srb2.srb","maps.kart","gfx.kart","chars.kart","bonuschars.kart",
         "textures.kart","sounds.kart","music.kart","SDL2.dll","SDL2_mixer.dll"}.All(file=>File.Exists(Path.Combine(dir,file)));
 
+    // Read only the managed assemblies, VC runtime and license from the
+    // pinned Microsoft package. No global XNA setup or registry changes.
+    internal static Dictionary<string,string> XnaFiles(){
+        const string suffix=".DF495DFD_79F6_34DF_BB1E_E58DB5BDCF2C";
+        var files=new Dictionary<string,string>{
+            ["EULA_File"]="XNA-EULA.txt",
+            ["F_CENTRAL_msvcp100_x86"+suffix]="msvcp100.dll",
+            ["F_CENTRAL_msvcr100_x86"+suffix]="msvcr100.dll"
+        };
+        foreach(string name in new[]{"","Avatar","Game","GamerServices","Graphics","Input.Touch","Net","Storage","Video","Xact"}){
+            string stem="Microsoft.Xna.Framework"+(name==""?"":"."+name);
+            files.Add(stem.Replace('.','_')+"_dll_GAC",stem+".dll");
+        }
+        return files;
+    }
+
     void StageDistribution(Stream distribution,string temp){
         // Administrative extraction unpacks the pinned tool privately without
         // installing 7-Zip. Never run the game's interactive installer.
@@ -40,14 +57,36 @@ sealed partial record Strategy {
         var console=Directory.EnumerateFiles(output,"7z.exe",SearchOption.AllDirectories).Single();
         CheckReader(console,extractor.console);
         CheckReader(Path.Combine(Path.GetDirectoryName(console)!,"7z.dll"),extractor.library);
+        if(mod=="terraria" && xna!=null){
+            System.IO.Compression.ZipFile.ExtractToDirectory(distribution,temp);
+            var runtime=Path.Combine(work,"xna.msi");
+            File.Copy(Path.Combine(AppContext.BaseDirectory,"game","terraria-xna.msi"),runtime);
+            CheckReader(runtime,xna.sha256);
+            var files=XnaFiles();
+            var lib=Path.Combine(work,"xna");
+            ExtractCommand(work,console,["e","-y","-o"+lib,runtime,..files.Keys]);
+            var target=Path.GetDirectoryName(Path.Combine(temp,exe!))!;
+            foreach(var file in files){
+                var source=Path.Combine(lib,file.Key);
+                File.SetAttributes(source,FileAttributes.Normal);
+                File.Move(source,Path.Combine(target,file.Value));
+            }
+            Directory.Delete(work,true);
+            return;
+        }
+        if(mod=="0ad"){
+            ExtractZeroAd(distribution,temp,work,console);
+            Directory.Delete(work,true);
+            return;
+        }
         var input=Path.Combine(work,"distribution.exe");
         using(var copy=File.Create(input))distribution.CopyTo(copy);
-        if(Racing)ExtractCommand(work,console,"x","-y","-o"+temp,input,
+        if(mod=="freeciv")ExtractCommand(work,console,"x","-y","-o"+temp,input,"freeciv-server.exe","*.dll","data/*","share/*","COPYING*");
+        else if(Racing)ExtractCommand(work,console,"x","-y","-o"+temp,input,
             "srb2kart.exe","*.dll","*.kart","srb2.srb","LICENSE*.txt");
         else if(Cube)ExtractCommand(work,console,"x","-y","-o"+temp,input,
             "bin_win32/ac_server.exe","bin_win32/SDL2.dll","bin_win32/zlib1.dll",
             "packages/maps/official/*","config/*");
-        else if(candidate && mod=="0ad")ExtractCommand(work,console,"x","-y","-o"+temp,input,"binaries/*");
         else if(candidate && (lobby || mod=="bzflag"))
             ExtractCommand(work,console,"e","-y","-o"+temp,input,exe!,"*.dll","bin/"+exe,"bin/*.dll");
         else throw new InvalidDataException("Unknown distribution.");

@@ -53,8 +53,11 @@ class ForgePackage(unittest.TestCase):
                 command[0] = shutil.which('node')
                 subprocess.run(command, capture_output=True, **params)
 
-            def setup(keys):
-                prepare(root, config, staging, keys, os.getuid(), os.getgid(), run)
+            def setup(keys, assemble=False):
+                def checked(command, **params):
+                    self.assertEqual(command[2], '--assemble' if assemble else '--copy')
+                    run(command, **params)
+                prepare(root, config, staging, keys, os.getuid(), os.getgid(), checked, assemble=assemble)
 
             with self.assertRaises(ValueError):
                 setup(['../escape'])
@@ -64,7 +67,7 @@ class ForgePackage(unittest.TestCase):
             self.assertFalse((root / 'games').exists())
             for file in ('gamex86.dll', 'player.dll', 'pak0.pak'):
                 (source / 'base' / file).write_bytes(b'file')
-            setup([game])
+            setup([game], assemble=True)
             self.assertTrue((root / 'games' / game / 'win107f/SoF.exe').is_file())
             self.assertEqual(json.loads(config.read_text()), {game: {'players': 6, 'approved': False}})
             self.assertEqual(config.stat().st_mode & 0o777, 0o640)

@@ -885,7 +885,7 @@ export function mountPlanner(root, data, config) {
 
 // Both clients use the same machine-license UI. Billing availability comes
 // from the authenticated server, never a saved preference in the launcher.
-export function mountSoftwareBilling(root, request, open) {
+export function mountSoftwareBilling(root, request, open, defaults = {}) {
   const status = element(root, "p", "Checking your license…");
   status.setAttribute("role", "status");
   const card = element(root, "div");
@@ -929,7 +929,7 @@ export function mountSoftwareBilling(root, request, open) {
   }
   function show(data) {
     card.replaceChildren();
-    element(card, "h2", "Forge and Orbit");
+    if (!defaults.product) element(card, "h2", "Forge and Orbit");
     element(
       card,
       "p",
@@ -961,6 +961,8 @@ export function mountSoftwareBilling(root, request, open) {
         ["year", "Annual"],
         ["month", "Monthly"],
       ]);
+      if (licenses.some(p=>p.machines===defaults.machines)) count.value=String(defaults.machines);
+      if (defaults.period==="month") period.value="month";
       const total = element(card, "p");
       const pay = button(
         card,

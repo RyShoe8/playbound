@@ -79,12 +79,21 @@ function cloudBoot(os, id, ip, release = {}, inline = false) {
   )
     throw Error("Windows deployment needs an approved signed host package.");
   // Keep Lightsail user data below 16 KiB as the signed catalog grows.
-  const get = ([file, url, hash]) => {
+  const checked = ([file, url, hash]) => {
     if ([file,url,hash].some(value=>typeof value!=="string" || /['\r\n]/.test(value)) ||
         !/^[a-f0-9]{64}$/i.test(hash) || !url.startsWith("https://"))
       throw Error("Invalid server package.");
+    return {file,url,hash};
+  };
+  const get = (pkg) => {
+    const {file,url,hash}=checked(pkg);
     return ["Get-VerifiedPackage '" + file + "' '" + url + "' '" + hash + "'"];
   };
+  const manifest = [
+    ...require("./windowsServers").packages.map(([file,url,hash]) => checked(["game\\" + file,url,hash])),
+    ...require("./windowsStrategy.json").map(p => checked(["game\\" + p.mod + ".zip", p.url, p.sha256])),
+  ];
+  const encoded = gzipSync(JSON.stringify(manifest),{level:9}).toString("base64");
   return [
     "<powershell>",
     "$ErrorActionPreference='Stop'",
@@ -117,12 +126,12 @@ function cloudBoot(os, id, ip, release = {}, inline = false) {
           .join(" "),
       "if ($LASTEXITCODE -ne 0) {throw 'Extraction failed'}",
     ]),
-    ...require("./windowsServers").packages.flatMap(([file,url,hash]) =>
-      get(["game\\" + file,url,hash]),
-    ),
-    ...require("./windowsStrategy.json").flatMap((p) =>
-      get(["game\\" + p.mod + ".zip", p.url, p.sha256]),
-    ),
+    // Decode package records only. The installer and each archive are still verified independently.
+    "$bytes=[Convert]::FromBase64String('" + encoded + "')",
+    "$stream=[IO.MemoryStream]::new($bytes)",
+    "$reader=[IO.StreamReader]::new([IO.Compression.GZipStream]::new($stream,[IO.Compression.CompressionMode]::Decompress))",
+    "try { $records=ConvertFrom-Json -InputObject ($reader.ReadToEnd()) } finally { $reader.Dispose() }",
+    "foreach ($record in $records) { Get-VerifiedPackage $record.file $record.url $record.hash }",
     ".\\PlayBoundPilot.exe --install-cloud " + id,
     "if ($LASTEXITCODE -ne 0) {throw 'Service installation failed'}",
     "function Add-GameRule($name,$exe,$protocol,$port) {",

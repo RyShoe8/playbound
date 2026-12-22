@@ -11,7 +11,7 @@ const setup = [
   "#!/bin/bash",
   "set -euo pipefail",
   "echo 'PlayBound Forge installs two services and these game packages on Ubuntu 24.04 x64. Optional downloads can take several GB.'",
-  "echo '" + Object.values(require("../services/selfHosted/games.json")).map(game => game.title).join(", ").replaceAll("'", "'\\''") + "'",
+  "echo '" + Object.values(require("../services/selfHosted/games.json")).concat(Object.values(require("../services/selfHosted/forgeGames.json")).filter(game=>game.ubuntuBundle)).map(game => game.title).join(", ").replaceAll("'", "'\\''") + "'",
   "echo 'Valheim, Palworld, Rust, Project Zomboid and 7 Days to Die download from Steam when you first start them. Typing yes also accepts the Steam Subscriber Agreement for SteamCMD: https://store.steampowered.com/subscriber_agreement'",
   "read -rp 'Type yes to install: ' consent",
   'test "$consent" = yes',

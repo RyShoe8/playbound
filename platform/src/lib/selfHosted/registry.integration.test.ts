@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { randomBytes } from "node:crypto";
 import {
   initialize,
+  report,
   partyServer,
   plans,
   grant,
@@ -16,6 +17,29 @@ import {
   disconnect,
   Accounts,
 } from "./registry";
+it("only offers Windows world imports reported by the connected host", async () => {
+  const owner = key(), agent = key();
+  await grant(owner,1,"admin");
+  const id = await enroll(await issue(owner),agent,"Windows host");
+  const ports = {
+      "battlefield-1942-anthology":14567, trackmania:23520,
+      "deus-ex-goty-edition:hx-coop":7790, "medal-of-honor-allied-assault":12203, "re-volt-rvgl:rvgl-online":2310,
+      "team-fortress-2:tf2-classified":28470, triplea:3303, "ark-survival-evolved":32970, "renegade-x":28500, "team-fortress-2":27015, "goldeneye-source":27120, "unreal-tournament":27770, rust:32950, "7-days-to-die":32500,
+      "dont-starve-together":10999, "project-zomboid":32801, palworld:33010, satisfactory:32777, enshrouded:33130 };
+  for (const game of Object.keys(ports) as (keyof typeof ports)[]) {
+    const caps = {system:"windows" as const,games:[game],rooms:1,free:700000000};
+    const action = {action:"start",game};
+    await poll(id,agent,new Date(),{...caps,games:["openarena"]});
+    await expect(enqueue(owner,id,action)).rejects.toThrow();
+    await poll(id,agent,new Date(),caps);
+    await enqueue(owner,id,action);
+    const job = await poll(id,agent,new Date(),caps);
+    expect(job?.payload).toMatchObject(action);
+    const output = report.parse({online:true,port:ports[game],map:null,players:null,bots:null,free:1234});
+    if (!job?.lease) throw new Error("Expected a leased start request");
+    await complete(id,job.key,job.lease,true,new Date(),output);
+  }
+});
 let db: MongoMemoryServer;
 const key = () => randomBytes(32).toString("hex");
 beforeAll(async () => {
