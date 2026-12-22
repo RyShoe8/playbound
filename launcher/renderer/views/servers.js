@@ -250,7 +250,11 @@ export async function refreshServersPickersAndList() {
   fillModDropdown(state.serversState.selectedSlug);
 
   const totalSupported = state._supportedServerGames.length;
-  const totalNonMmoPlayers = getDedicatedServerPlayerCount(state._liveStats, state._supportedServerGames);
+  const totalNonMmoPlayers = getDedicatedServerPlayerCount(
+    state._liveStats,
+    // Games without a public server list report Steam totals, not server players.
+    state._supportedServerGames.filter((g) => g.publicList !== false)
+  );
   const playerText = totalNonMmoPlayers > 0 ? ` · ${totalNonMmoPlayers.toLocaleString()} players on dedicated or hosted servers` : "";
 
   note.textContent = state.serversState.installedOnly
@@ -305,6 +309,8 @@ async function fetchAndShowServers(baseSlug, mod) {
     ? await (window.playbound.getCommunityServers?.() || window.playbound.getServers?.("community"))
     : await window.playbound.getServers(baseSlug);
   let servers = uniqueServers(Array.isArray(data?.servers) ? data.servers : []);
+  const indexGame = (state._supportedServerGames || []).find((g) => g.slug === baseSlug);
+  if (indexGame?.publicList === false) servers = servers.filter((s) => s.gameType !== "steam-concurrent");
   let noteExtra = isCommunity ? "Showing PlayBound community servers." : "";
 
   if (mod && !isCommunity) {

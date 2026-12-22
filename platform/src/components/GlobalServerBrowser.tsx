@@ -52,6 +52,8 @@ type IndexGame = {
   slug: string;
   title: string;
   supported: boolean;
+  /** False when the game has dedicated servers but no public list to read. */
+  publicList?: boolean;
   platforms?: string[];
   browserPlayable?: boolean;
   steamDeck?: boolean;
@@ -525,9 +527,18 @@ export function GlobalServerBrowser({
     [viewer]
   );
 
+  const selectedGame = games.find((g) => g.slug === effectiveGameSlug);
+  const hostedOnly = selectedGame?.publicList === false;
+
+  const listedServers = useMemo(() => {
+    const list = data?.servers || [];
+    // Without a public list, a Steam player total is the only non-server row.
+    return hostedOnly ? list.filter((s) => s.gameType !== "steam-concurrent") : list;
+  }, [data, hostedOnly]);
+
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    let list = data?.servers || [];
+    let list = listedServers;
     /*
      * Most master lists are mostly empty servers — an idle box still answers a
      * query — so an unfiltered browser buries the handful worth joining. Null
@@ -549,14 +560,14 @@ export function GlobalServerBrowser({
       ? compareRecommendedServers(a, b, estFor)
       : compareServerRows(a, b, sortKey, sortDir, estFor));
     return sorted;
-  }, [data, search, withPlayersOnly, sortKey, sortDir, recommendedOrder, estFor, editionNameBySlug]);
+  }, [listedServers, search, withPlayersOnly, sortKey, sortDir, recommendedOrder, estFor, editionNameBySlug]);
 
   const totalPlayers = useMemo(
     () => rows.reduce((sum, s) => sum + (Number(s.players) || 0), 0),
     [rows]
   );
 
-  const selectedTitle = games.find((g) => g.slug === effectiveGameSlug)?.title || effectiveGameSlug;
+  const selectedTitle = selectedGame?.title || effectiveGameSlug;
 
   function sortLabel(key: SortKey, label: string, title?: string) {
     const active = !recommendedOrder && sortKey === key;
@@ -757,6 +768,8 @@ export function GlobalServerBrowser({
         <EmptyHint icon={Server}>
           {data?.error
             ? "No servers returned (see error above)."
+            : effectiveGameSlug && listedServers.length === 0 && !effectiveEditionSlug && !effectiveModSlug
+              ? `No public ${selectedTitle} servers are running right now.`
             : withPlayersOnly
               ? "No servers report active players right now. Turn off Servers With Players to see all servers."
               : effectiveEditionSlug
