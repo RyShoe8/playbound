@@ -2,7 +2,8 @@ const { test, expect, _electron } = require('@playwright/test');
 const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
 test('Games reveals Editions and the shared browse page keeps edition identity', async () => {
  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-editions-'));
- const env = {...process.env, PLAYBOUND_SMOKE_ROOT:root, PLAYBOUND_SMOKE_EDITIONS:'1'}; delete env.ELECTRON_RUN_AS_NODE;
+ // Source-mode Electron doesn't have the packaged redesign metadata.
+ const env = {...process.env, PLAYBOUND_SMOKE_ROOT:root, PLAYBOUND_SMOKE_EDITIONS:'1', PLAYBOUND_REDESIGN:'1', PLAYBOUND_PREVIEW:''}; delete env.ELECTRON_RUN_AS_NODE;
  let app;
  try {
   const args=[path.join(__dirname,'entry.js')]; if(process.platform==='linux' && process.env.CI) args.push('--no-sandbox');
