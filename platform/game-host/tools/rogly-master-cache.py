@@ -114,7 +114,7 @@ WantedBy=multi-user.target
         raise
 
 
-def runtime_uses_cache(name):
+def runtime_uses_cache(name, *, allow_public_mount=False):
     roots = [str(v.CACHE/name), str(v.PUBLISHED/name)]
     namespaces = set()
     for proc in Path("/proc").glob("[0-9]*"):
@@ -124,6 +124,10 @@ def runtime_uses_cache(name):
                 namespaces.add(namespace)
                 for line in (proc/"mountinfo").read_text().splitlines():
                     fields = line.split()
+                    # A normal publication is inherited by unrelated services.
+                    # A customer bind at any other destination must block eviction.
+                    if allow_public_mount and fields[3] == roots[0] and fields[4] == roots[1]:
+                        continue
                     if any(fields[3] == root or fields[3].startswith(root + "/") for root in roots):
                         return True
             for ref in (proc/"cwd", proc/"exe", *(proc/"fd").glob("*")):
@@ -142,6 +146,30 @@ def runtime_uses_cache(name):
     return False
 
 
+def close_idle_mount(name, mount):
+    """Unmount a volume that has been open for an hour with nothing using it."""
+    # Systemd automounts can stay mounted indefinitely even when nobody has
+    # files open. Never force or lazily detach a busy filesystem.
+    since = run("systemctl", "show", "-p", "ActiveEnterTimestampMonotonic", "--value", mount)
+    if not since.isdecimal() or int(since) <= 0 or time.monotonic() - int(since)/1e6 < 3600:
+        return False
+    if runtime_uses_cache(name, allow_public_mount=True):
+        return False
+    # The automount stays enabled. A concurrent start can re-trigger it.
+    try:
+        return subprocess.run(["systemctl", "--job-mode=fail", "stop", mount], timeout=120).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
+def archived_copy_available(record):
+    try:
+        v.signed_download(record)
+        return True
+    except Exception:
+        return False
+
+
 def busy(mount):
     # A bind mount can be starting while its hydrate unit is still finishing.
     # Leave all occupied or transitioning mount units in place.
@@ -149,15 +177,23 @@ def busy(mount):
         any(mount in line.split() for line in run("systemctl","list-jobs","--no-legend","--plain").splitlines()))
 
 
-def release(name):
+def release(name, *, close_idle=False):
     """Remove a verified local copy that nothing is using. Returns whether it was removed."""
     cache = v.CACHE / name
     if not cache.exists():
         return False
     mount, auto, _ = names(name)
-    if subprocess.run(["systemctl","is-active","--quiet",auto]).returncode or busy(mount):
+    if subprocess.run(["systemctl","is-active","--quiet",auto]).returncode:
         return False
     record = json.loads((v.REGISTRY / (name + ".json")).read_bytes())
+    # The archive must be able to give the files back before they go.
+    if not archived_copy_available(record):
+        print("Retaining cache, Rogly object unavailable:", name, flush=True)
+        return False
+    if close_idle and run("systemctl","show","-p","ActiveState","--value",mount) == "active" and not close_idle_mount(name, mount):
+        return False
+    if busy(mount):
+        return False
     if v.inventory(cache) != record["files"]:
         raise RuntimeError("Local cache differs from verified publication: " + name)
     if busy(mount) or runtime_uses_cache(name):
@@ -220,7 +256,7 @@ def try_release(name):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return False
-        return release(name)
+        return release(name, close_idle=True)
 
 
 def make_room(volume_bytes=0, exclude=None):
@@ -302,8 +338,10 @@ def restore(name):
             raise SystemExit(f"Not restoring {name} because {command} looked inside it from a login session. "
                 f"Use 'pb-rogly-master-cache status' to inspect, or 'warm {name}' to download it.")
     record = json.loads((v.REGISTRY / (name + ".json")).read_bytes())
+    # Match the spare space the volume restore insists on.
+    reserve = (16 if record.get("steamFiles") else 1) * 2**30
     try:
-        make_room(sum(row[1] or 0 for row in record["files"].values()) + 2**30, exclude=name)
+        make_room(sum(row[1] or 0 for row in record["files"].values()) + reserve, exclude=name)
     except (OSError, KeyError, ValueError) as error:
         print("Cache cleanup unavailable:", error, flush=True)
     v.restore(name)

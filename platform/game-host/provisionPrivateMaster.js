@@ -27,6 +27,12 @@ export function provisionableMaster(slug) {
   return {sha256:catalog.sha256,provider:catalog.games[slug],bytes:Number.isSafeInteger(bytes)&&bytes>0?bytes:0};
 }
 
+export function archivedSteamBuild(slug, appId, catalog = approvedCatalog()) {
+  if (!Number.isSafeInteger(appId) || appId <= 0 || catalog?.games?.[slug] !== "steam") return;
+  const build = catalog.steamBuilds?.[slug]?.["appmanifest_" + appId + ".acf"];
+  if (typeof build === "string" && /^\d{1,20}$/.test(build)) return build;
+}
+
 export async function restorePrivateMedia(game,file) {
   const catalog=approvedCatalog();
   if (!catalog || !catalog.media?.includes(game) || fs.existsSync(file)) return false;

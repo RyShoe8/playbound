@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {inventoryProbe, prepareVolume, volumeRevision} from "./provisionPrivateMaster.js";
+import {archivedSteamBuild, inventoryProbe, prepareVolume, volumeRevision} from "./provisionPrivateMaster.js";
 
 const directory = "playbound-isolated-project-zomboid-data-v1";
 const root = "/usr/local/libexec/" + directory;
@@ -26,4 +26,13 @@ test("only an explicit launch awaits a verified private binary", async () => {
   const revision = await prepareVolume("project-zomboid",binaries,mounted,stat,()=>JSON.stringify(receipt));
   assert.equal(touched,true);
   assert.equal(revision,"volume-"+receipt.sha256);
+});
+
+test("archived build numbers come only from the server's own Steam app", () => {
+  const catalog = {games:{rust:"steam",openra:"portable"},steamBuilds:{rust:{"appmanifest_258550.acf":"123"},openra:{"appmanifest_1.acf":"5"}}};
+  assert.equal(archivedSteamBuild("rust",258550,catalog),"123");
+  assert.equal(archivedSteamBuild("rust",1007,catalog),undefined);
+  assert.equal(archivedSteamBuild("openra",1,catalog),undefined);
+  assert.equal(archivedSteamBuild("rust",258550,{games:{rust:"steam"}}),undefined);
+  assert.equal(archivedSteamBuild("rust",258550,null),undefined);
 });

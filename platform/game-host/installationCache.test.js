@@ -117,6 +117,9 @@ test("lists only installations that still hold archived files", t => {
   }
   fs.writeFileSync(path.join(dirs.games, "unturned", "data.pak"), "x");
   fs.writeFileSync(path.join(dirs.games, "necesse", ".pb-rogly-depot.json"), JSON.stringify({ files: [{ path: "data.pak", bytes: 40 }] }));
+  // A receipt with nothing but small files has nothing to release.
+  fs.mkdirSync(path.join(dirs.games, "rust"));
+  fs.writeFileSync(path.join(dirs.receipts, "rust.json"), JSON.stringify({ files: [{ path: "readme.txt", bytes: 5 }] }));
   const found = releasableInstallations(dirs.games, dirs);
   assert.deepEqual(found.map(row => row.request), [{ action: "evict-depot-assets", key: "unturned", rollbackId: undefined }]);
   assert.equal(missingSteamAssetBytes(path.join(dirs.games, "necesse")), 40);

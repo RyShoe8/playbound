@@ -9,6 +9,7 @@ import { promisify } from "node:util";
 import { INSTALLATION_TARGETS, installationDependencies, verifyInstallation } from "./installationTargets.js";
 import { coldMaster, coldLayout, releaseLayout, masterReceipt, rememberEviction, restoreMaster, restoreMasterFile } from "./coldMasterCache.js";
 import { releaseSteamAssets, restoreSteamAssets } from "./steamMasterCache.js";
+import { archivedSteamBuild } from "./provisionPrivateMaster.js";
 import { hostingReadiness } from "./hostingReadiness.js";
 import { isSameProcess, processIdentity } from "./managedRegistry.js";
 
@@ -230,7 +231,10 @@ export function createInstallationCoordinator({ prepare = prepareMasters, stateD
           if (["paired-runtime", "coordinated-open-fortress"].includes(target.strategy)) blocked = "This installation needs its reviewed package and a current full-verification record before maintenance. Existing servers remain online.";
         }
         const rollback = jobs.find((job) => job.key === key && job.status === "completed" && job.action === "update" && !job.rollbackConsumed && fs.existsSync(path.join(gamesRoot, `.pb-rollback-${key}-${job.id}`)));
-        return { hostingReadiness:hostingReadiness(key), updateLimitation: Object.hasOwn(MANUAL_UPDATES,key) ? MANUAL_UPDATES[key] : undefined, key, name: target.name, installed: Boolean(installed || archived), cold: Boolean(archived), buildId: installed?.buildId ?? archived?.build, branch: installed?.branch, rollbackAvailable: Boolean(rollback), blockedReason: blocked };
+        // Never hide a partial installation behind a good archived copy.
+        const archivedBuild = !installed && !blocked && target.appId && !fs.existsSync(path.join(gamesRoot, key))
+          ? archivedSteamBuild(key, target.appId) : undefined;
+        return { archivedBuild, hostingReadiness:hostingReadiness(key), updateLimitation: Object.hasOwn(MANUAL_UPDATES,key) ? MANUAL_UPDATES[key] : undefined, key, name: target.name, installed: Boolean(installed || archived), cold: Boolean(archived), buildId: installed?.buildId ?? archived?.build, branch: installed?.branch, rollbackAvailable: Boolean(rollback), blockedReason: blocked };
       }),
       jobs: [...jobs.filter((job) => !TERMINAL.has(job.status)), ...jobs.filter((job) => TERMINAL.has(job.status)).slice(0, 30)]
         .map(({ pid: _pid, identity: _identity, ...job }) => job),

@@ -30,7 +30,7 @@ Files stay local until the disk is more than 75% full. `playbound-master-cache-s
 2. Popular games: three or more server starts in the last 14 days.
 3. Games that subscribers run or recently ran.
 
-It never releases a game that is running, starting, or held for a party, a scheduled party, a tournament or a campaign. The agent records demand in `cache-demand.json` in its state directory and reports the ranking at `GET /cache`. A restore that does not fit asks the sweep for space first, then starts.
+A volume that has been open for an hour with nothing using it is closed first, then released. Files are kept when the archive cannot confirm its copy. The sweep never releases a game that is running, starting, or held for a party, a scheduled party, a tournament or a campaign. The agent records demand in `cache-demand.json` in its state directory and reports the ranking at `GET /cache`. A restore that does not fit asks the sweep for space first, then starts.
 
 The website sends the schedule to `PUT /cache/schedule` every ten minutes: held games with an end time, and subscriber games. The agent restores held games in the background, one at a time. The list replaces the previous one, so cancelling an event removes its hold. `POST /cache/preload` restores one game when a party picks it. An edition uses the installation of its game. For OpenRA that includes every hosted variant.
 
