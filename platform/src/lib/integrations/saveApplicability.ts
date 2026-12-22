@@ -101,6 +101,7 @@ const sessionOnly = new Set([
   "red-eclipse",
   "regular-human-basketball",
   "renegade-x",
+  "firestorm",
   "sport-animals"
 ]);
 

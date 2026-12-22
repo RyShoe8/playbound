@@ -15,8 +15,10 @@ UT_MAPS = ('DM-Deck16][','DM-Agony','DM-Codex','DM-Conveyor','DM-Barricade','CTF
 WORLDS = ("rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
 PASSWORDS = ('valheim',"7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded")
 DDNET_MAPS = ["Tutorial","LearnToPlay","dm1","Tsunami","coverage","ctf1","ctf2","ctf3","ctf4","ctf5","ctf6","ctf7","dm2","dm6","dm7","dm8","dm9"]
+FIRESTORM_MAPS = ["CQ-Rift", "CQ-Fissure", "CQ-Pharaoh", "CQ-Phoenix", "CQ-ScrinSite", "CQ-Snofall", "CQ-StormPoint", "CQ-Wasteland", "CQ-FiringRange"]
 LIMITS = {
     'renegade-x': (28500,28506,3,8),
+    'firestorm': (28520,28547,3,16),
     'unfortunate-spacemen': (28490,28498,2,16),
     'alien-swarm-reactive-drop': (28480,28489,1,8),
     'tf2-classified': (28470,28479,1,32),
@@ -149,6 +151,8 @@ def encode(game, port, config):
             raise ValueError('Invalid time limit')
     elif game=='renegade-x':
         maps=('CNC-Canyon',)
+    elif game=='firestorm':
+        maps=FIRESTORM_MAPS
     elif game=='ddnet':
         maps=DDNET_MAPS
     elif game in ('openrct2','unfortunate-spacemen'):
@@ -346,6 +350,9 @@ def launch(game,port,c,root,work,server=Path("/server")):
     if game=='renegade-x':
         import runpy
         return runpy.run_path('/rx-start.py')['start'](root, work, port, c)
+    if game=='firestorm':
+        import runpy
+        return runpy.run_path('/firestorm-start.py')['start'](root, work, port, c)
     if game=='unfortunate-spacemen':
         import subprocess,time
         uid=os.getuid()

@@ -4,8 +4,8 @@ import { supportsCustomerIdentity } from "./customerIdentityProfiles.js";
 /** Wire units are integers; no caller selects cgroup properties or task/swap policy. */
 export function customerResourceLimits(game, input) {
   if (!supportsCustomerIdentity(game)) throw new Error("Unsupported resource profile");
-  if (game === "renegade-x" || Object.hasOwn(worldRooms, game)) {
-    const memoryMiB = game === "renegade-x" ? 8192 : worldRooms[game].memoryMiB;
+  if (game === "renegade-x" || game === "firestorm" || Object.hasOwn(worldRooms, game)) {
+    const memoryMiB = game === "renegade-x" ? 8192 : game === "firestorm" ? 6144 : worldRooms[game].memoryMiB;
     if (input !== undefined && (input?.cpuMillis !== 2000 || input?.memoryMiB !== memoryMiB || Object.keys(input).length !== 2))
       throw Error("Invalid dedicated world allocation");
     return { cpuMillis: 2000, memoryMiB };

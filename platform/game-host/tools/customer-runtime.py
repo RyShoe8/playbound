@@ -23,9 +23,10 @@ PROFILE = 'teeworlds-unix-v1'
 GAME = 'teeworlds'
 WORLD_ROOMS = ('rust', '7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
 WORLD_PASSWORDS = ('valheim','7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded')
-MANAGED_ROOMS = WORLD_ROOMS + ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','tf2-classified','alien-swarm-reactive-drop','unfortunate-spacemen','renegade-x','ddnet','openrct2','fistful-of-frags','no-more-room-in-hell')
+MANAGED_ROOMS = WORLD_ROOMS + ('valheim','sonic-robo-blast-2-kart','openspades','unreal-tournament','tf2-classified','alien-swarm-reactive-drop','unfortunate-spacemen','renegade-x','firestorm','ddnet','openrct2','fistful-of-frags','no-more-room-in-hell')
 NATIVE_GAMES = {
     'renegade-x': ('renegade-x-servers',28500,28506),
+    'firestorm': ('firestorm-servers',28520,28547),
     'unfortunate-spacemen': ('unfortunate-spacemen-servers',28490,28498),
     'alien-swarm-reactive-drop': ('alien-swarm-reactive-drop-servers',28480,28489),
     'tf2-classified': ('tf2-classified-servers',28470,28479),
@@ -574,13 +575,14 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
     if GAME == 'luanti': game_args = ['--port',str(port),'--world','/server/world','--gameid','minetest','--config','/server/server.cfg','--logfile','/server/minetest.log']
     # ARMA's mapped content and network-thread stacks exceed 2 GiB of virtual
     # space with FDF. This does not raise the independently enforced RAM cap.
-    return ['/usr/bin/prlimit', '--as=' + str(max(256 * 1024 ** 3 if GAME in WORLD_ROOMS or GAME == 'renegade-x' else 16 * 1024 ** 3 if GAME in ('arma-3','core-keeper') else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=8192' if GAME in WORLD_ROOMS or GAME == 'renegade-x' else '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
+    return ['/usr/bin/prlimit', '--as=' + str(max(256 * 1024 ** 3 if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm') else 16 * 1024 ** 3 if GAME in ('arma-3','core-keeper') else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=8192' if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm') else '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
             *(['--seccomp', str(seccomp_fd)] if seccomp_fd is not None else []),
             '--unshare-user', '--unshare-pid', '--unshare-ipc', '--unshare-uts', '--unshare-cgroup', '--disable-userns', '--cap-drop', 'ALL', '--die-with-parent',
             *([arg for item in ('/usr/bin','/usr/lib','/usr/lib64','/usr/share') for arg in ('--ro-bind',item,item)]
               if GAME in ('arma-3','star-wars-jedi-knight-ii') or GAME in MANAGED_ROOMS else ['--ro-bind','/usr','/usr']),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-renegade-x','/rx-start.py',
                '--ro-bind','/usr/local/libexec/playbound-customer-rx-assets','/rx-assets.py'] if GAME=='renegade-x' else []),
+            *(['--ro-bind','/usr/local/libexec/playbound-customer-firestorm','/firestorm-start.py'] if GAME=='firestorm' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-managed-rooms','/room-bootstrap.py'] if GAME in MANAGED_ROOMS else []),
             '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64', '--symlink', 'usr/bin', '/bin',
             *(['--perms', '0555', '--ro-bind-data', str(engine_fd), '/engine.jar' if GAME in ('ysoccer','mindustry') else '/python/bin/python3.14' if GAME=='bombsquad' else target] if engine_fd is not None else []),
@@ -603,7 +605,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--ro-bind','/usr/local/libexec/playbound-customer-corekeeper','/corekeeper-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='core-keeper' else []),
             *[part for descriptor, name in identity_files for part in ('--bind','/proc/self/fd/'+str(descriptor),'/game-data/'+name)],
             *(['--ro-bind','/usr/local/libexec/playbound-customer-rvgl','/rvgl-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='re-volt-rvgl' else []),
-            '--proc', '/proc', '--dev', '/dev', '--size', '2684354560' if GAME in ('unfortunate-spacemen','renegade-x') else '1610612736' if GAME=='alien-swarm-reactive-drop' else '1073741824' if GAME in ('ark-survival-ascended','enshrouded') or GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
+            '--proc', '/proc', '--dev', '/dev', '--size', '2684354560' if GAME in ('unfortunate-spacemen','renegade-x','firestorm') else '1610612736' if GAME=='alien-swarm-reactive-drop' else '1073741824' if GAME in ('ark-survival-ascended','enshrouded') or GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/'+WORLD_OVERLAYS[GAME],
                '/tmp/runtime/'+WORLD_OVERLAYS[GAME]] if GAME in WORLD_OVERLAYS else []),
             *([*barotrauma_binds(asset_directory,data),'--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='barotrauma' else []),
@@ -613,7 +615,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/runtime','--bind',str(data),'/runtime/Servers/PlayBound','--bind',str(data),'/game-data/Servers/PlayBound','--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='unturned' else []),
             *(trusted_module('pb_rvgl','playbound-customer-rvgl').mounts(asset_directory) if GAME=='re-volt-rvgl' else []),
             *(trusted_module('pb_openfortress','playbound-customer-openfortress').mounts(asset_directory) if GAME=='open-fortress' else []),
-            *(['--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/fonts','/etc/fonts','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache'] if GAME in ('unfortunate-spacemen','renegade-x','alien-swarm-reactive-drop') else []),
+            *(['--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/fonts','/etc/fonts','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache'] if GAME in ('unfortunate-spacemen','renegade-x','firestorm','alien-swarm-reactive-drop') else []),
             *(['--ro-bind','/sys/devices/system/cpu/online','/sys/devices/system/cpu/online','--ro-bind','/sys/devices/system/cpu/present','/sys/devices/system/cpu/present'] + [item for sub in sorted(Path('/sys/devices/system/cpu').glob('cpu[0-9]*/topology')) for item in ('--ro-bind',str(sub),str(sub))] if GAME=='unfortunate-spacemen' else []),
             # Wine resolves through /etc/alternatives; Xvfb needs the font config.
             *(['--ro-bind','/usr/local/libexec/playbound-customer-goldeneye','/goldeneye-bootstrap.py','--ro-bind','/etc/alternatives','/etc/alternatives','--ro-bind','/etc/fonts','/etc/fonts','--ro-bind','/etc/ld.so.cache','/etc/ld.so.cache',*trusted_module('pb_goldeneye','playbound-customer-goldeneye').mounts(asset_directory)] if GAME=='goldeneye-source' else []),
@@ -655,7 +657,7 @@ def verify_supervisor_scope(scope):
 
 # 32-bit engines that open sockets through the socketcall multiplexer. They run inside
 # the enforced per-UID AppArmor profile, which keeps Unix sockets to same-label peers.
-GUARDED_X86_GAMES = ('renegade-x','unfortunate-spacemen','alien-swarm-reactive-drop','unreal-tournament','no-more-room-in-hell','counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
+GUARDED_X86_GAMES = ('renegade-x','firestorm','unfortunate-spacemen','alien-swarm-reactive-drop','unreal-tournament','no-more-room-in-hell','counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
 # Native engines that need AF_UNIX stream sockets (Daemon's singleton socket), admitted
 # only inside the same enforced per-UID AppArmor profile.
 GUARDED_STREAM_GAMES = ('unvanquished',)

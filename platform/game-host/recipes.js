@@ -12,7 +12,8 @@ import { provisionableMaster, inventoryProbe, volumeRevision } from "./provision
 
 import { coldMaster, coldLayout, masterReceipt, statRevision, verifiedRevision } from "./coldMasterCache.js";
 import { createDedicatedRecipes } from "./dedicatedRecipes.js";
-import { managedRecipes } from "./managedRooms.js";
+import { firestormRoom, managedRecipes } from "./managedRooms.js";
+import { withFirestormParties } from "./firestormRuntime.js";
 import { tournamentRecipe } from "./ut99.js";
 import { openSpadesRecipe } from "./openSpades.js";
 import { outcastRecipe } from "./jediOutcast.js";
@@ -214,6 +215,7 @@ const RECIPE_DEFAULT_SETTINGS = {
   "tf2-classified": { map: "ctf_2fort", maxPlayers: 8, mp_timelimit: 0 },
   "alien-swarm-reactive-drop": { map: "lobby", maxPlayers: 8, mp_timelimit: 0 },
   "renegade-x": {maxPlayers:8, map:"CNC-Canyon"},
+  firestorm: {maxPlayers:16, map:"CQ-Rift"},
   "unfortunate-spacemen": { maxPlayers: 8 },
   ddnet: {map:"Tutorial", maxPlayers:8}, openrct2:{maxPlayers:8},
   openspades: { map: "classicgen", gameMode: "ctf", maxPlayers: 16 },
@@ -253,6 +255,7 @@ const RECIPE_SETTING_TYPES = {
   "tf2-classified": { map: "string", maxPlayers: "number", mp_timelimit: "number" },
   "alien-swarm-reactive-drop": { map: "string", maxPlayers: "number", mp_timelimit: "number" },
   "renegade-x": {maxPlayers:"number",map:"string"},
+  firestorm: {maxPlayers:"number",map:"string"},
   "unfortunate-spacemen": { maxPlayers: "number" },
   ddnet: {map:"string", maxPlayers:"number"}, openrct2:{maxPlayers:"number"},
   openspades: { map: "string", gameMode: "string", maxPlayers: "number" },
@@ -2117,6 +2120,7 @@ recipes["csgo"] = recipes["counter-strike-2"];
 const privateRecipes = managedRecipes(GAMES_ROOT);
 for (const slug of ["valheim", "rust", "7-days-to-die", "project-zomboid", "satisfactory", "palworld", "ark-survival-evolved", "ark-survival-ascended", "enshrouded"]) if (recipes[slug]) delete privateRecipes[slug];
 Object.assign(recipes, privateRecipes);
+recipes.firestorm = withFirestormParties(recipes.firestorm, { root: GAMES_ROOT, home: HOST_HOME, ...firestormRoom });
 if (process.env.PLAYBOUND_UT99_STAGING === "1") recipes["unreal-tournament"] = tournamentRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_OPENSPADES_STAGING === "1") recipes.openspades = openSpadesRecipe(GAMES_ROOT);
 if (process.env.PLAYBOUND_SOURCE_STAGING === "1") Object.assign(recipes, sourceRecipes(GAMES_ROOT));

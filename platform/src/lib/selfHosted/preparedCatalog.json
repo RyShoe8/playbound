@@ -288,6 +288,17 @@
     ],
     "next": "Verify the standalone server and matching game data"
   },
+  "firestorm": {
+    "directory": "firestorm",
+    "app": null,
+    "publisherBuild": null,
+    "archive": null,
+    "requiredFiles": [],
+    "engines": [
+      "Binaries/Win64/UDK.exe"
+    ],
+    "next": "Stage the pinned Totem Arts server release with Wine Mono"
+  },
   "unfortunate-spacemen": {
     "directory": "unfortunate-spacemen",
     "app": null,

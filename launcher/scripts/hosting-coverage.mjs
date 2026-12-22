@@ -34,6 +34,7 @@ const prerequisites = {
   "vintage-story": "Verify the standalone server and persistent world",
   trackmania: "Verify the dedicated package and server account requirements",
   "renegade-x": "Verify the standalone server and matching game data",
+  firestorm: "Stage the pinned Totem Arts server release with Wine Mono",
   "unreal-tournament": "Verify original server data and the compatible OldUnreal patch",
   "unfortunate-spacemen": "Check the Steam server package and query port",
   "alien-swarm-reactive-drop": "Verify the Reactive Drop dedicated package and mission files",

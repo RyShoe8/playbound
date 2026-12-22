@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { controlsPatch, hardwarePatch, catalogFieldUpdate, expectedFilter, isEmptyValue, parseWave } from "../../scripts/insert-catalog-wave";
+import { controlsPatch, hardwarePatch, catalogFieldUpdate, expectedFilter, isEmptyValue, parseWave, validateWaveValues } from "../../scripts/insert-catalog-wave";
 
 it("keeps exact array equality when Mongoose casts nested Mixed fields", async () => {
   const Game=(await import("./models/CatalogGame")).default;
@@ -114,4 +114,21 @@ it("guards embedded documents with their stored BSON field order", () => {
   expect(JSON.stringify(filter.fixes)).toBe(JSON.stringify(current.fixes));
   expect(JSON.stringify(filter.fixes)).not.toBe(JSON.stringify(expected.fixes));
   expect(filter.fixes).toBe(current.fixes);
+});
+
+describe("one FAQ answer", () => {
+  const wave = (expected: unknown, set: unknown, field = "faq.4.a") => ({
+    id: "faq-answer-test", operations: [{ kind: "game", key: "firestorm", expected: { [field]: expected }, set: { [field]: set } }],
+  });
+  it("guards on the exact old answer", async () => {
+    const parsed = parseWave(wave("Old.", "New."));
+    await expect(validateWaveValues(parsed)).resolves.toBeUndefined();
+    expect(expectedFilter({ "faq.0.a": "Old." }, { faq: [{ q: "Q", a: "Old." }] })).toEqual({ "faq.0.a": "Old." });
+  });
+  it("rejects missing answers and other array paths", () => {
+    expect(() => parseWave(wave("", "New."))).toThrow();
+    expect(() => parseWave(wave("Same.", "Same."))).toThrow();
+    expect(() => parseWave(wave("Old.", "New.", "faq.4.q"))).toThrow();
+    expect(() => parseWave(wave("Old.", "New.", "editions.4.a"))).toThrow();
+  });
 });

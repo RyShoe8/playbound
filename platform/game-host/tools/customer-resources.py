@@ -15,6 +15,7 @@ import time
 
 PROFILES = {
     'renegade-x': (2, 8 * 1024 ** 3, 256),
+    'firestorm': (2, 6 * 1024 ** 3, 256),
     'unfortunate-spacemen': (1, 3 * 1024 ** 3, 192),
     'alien-swarm-reactive-drop': (1, 1024 ** 3, 128),
     'tf2-classified': (1, 1024 ** 3, 128),
@@ -113,7 +114,7 @@ def allocation(game, limits=None):
     if not 250 <= cpu_millis <= 6000 or not 256 <= memory_mib <= (12288 if game == 'ark-survival-ascended' else 8192):
         raise ValueError('Resource allocation exceeds rollout bounds')
     # Keep the reviewed thread budget for JVM, Unity, Unreal and Wine.
-    return cpu_millis / 1000, memory_mib * 1024 ** 2, PROFILES[game][2] if game in ('renegade-x', 'rust', '7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded', 'goldeneye-source', 'deus-ex-goty-edition') else 128
+    return cpu_millis / 1000, memory_mib * 1024 ** 2, PROFILES[game][2] if game in ('renegade-x', 'firestorm', 'rust', '7-days-to-die', 'project-zomboid', 'satisfactory', 'palworld', 'ark-survival-evolved', 'ark-survival-ascended', 'enshrouded', 'goldeneye-source', 'deus-ex-goty-edition') else 128
 
 
 def verify_process(pid, identity, uid):

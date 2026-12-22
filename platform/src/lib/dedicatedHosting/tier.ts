@@ -101,9 +101,12 @@ export function withEnrolledRooms(tier: HostingTier): HostingTier {
   const eligibleArma = tier.key === "extreme" && tier.resourceClass?.key === "rooms_extreme" &&
     tier.resourceClass.cpuPerUnit >= 2 && tier.resourceClass.memoryMbPerUnit >= 4096;
   const eligibleRX = eligibleArma && tier.resourceClass.memoryMbPerUnit >= 8192;
+  const eligibleFirestorm = eligibleArma && tier.resourceClass.memoryMbPerUnit >= 6144;
   if (eligibleRX) additions.push("renegade-x:base");
+  if (eligibleFirestorm) additions.push("firestorm:base");
   const games=tier.games
     .filter(g => !g.profileKey.startsWith("renegade-x:") || (eligibleRX && g.profileKey === "renegade-x:base"))
+    .filter(g => !g.profileKey.startsWith("firestorm:") || (eligibleFirestorm && g.profileKey === "firestorm:base"))
     .filter(g => canRunSpacemen || g.profileKey !== "unfortunate-spacemen:base").filter(g => !g.profileKey.startsWith("arma-3:") || (eligibleArma && g.profileKey === "arma-3:base"));
   if (eligibleArma && !games.some(g=>g.profileKey==="arma-3:base")) {
     games.push({profileKey:"arma-3:base",enabled:true,newServerCreationEnabled:true,existingServerStartEnabled:true,supportedRegions:["us-central"],allowedMods:[]});

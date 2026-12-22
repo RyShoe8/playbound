@@ -1,4 +1,15 @@
 {
-  "id": null,
-  "operations": []
+  "id": "firestorm-server-faq-20261222",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "firestorm",
+      "expected": {
+        "faq.4.a": "Totem Arts welcomes community servers. The developer FAQ says hosting instructions are forthcoming. For now, use Multiplayer to join an existing server."
+      },
+      "set": {
+        "faq.4.a": "Yes. Rent a server from PlayBound, or run one on your own machine or cloud account with PlayBound Forge or Orbit. Each server holds up to 16 players and uses the official Totem Arts server files. You can also start a PlayBound party and let PlayBound run a server for your group while you play."
+      }
+    }
+  ]
 }

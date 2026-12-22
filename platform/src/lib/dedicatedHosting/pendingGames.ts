@@ -54,6 +54,7 @@ export function isPendingDedicatedGame(gameSlug: string): boolean {
 
 export function isPendingDedicatedProfile(profileKey: string): boolean {
   if (profileKey.startsWith("renegade-x:")) return profileKey !== "renegade-x:base";
+  if (profileKey.startsWith("firestorm:")) return profileKey !== "firestorm:base";
   if (profileKey.startsWith("arma-3:")) return profileKey !== "arma-3:base";
   if (trialByProfile.has(profileKey)) return !enrolledRentalKeys.includes(profileKey);
   return isPendingDedicatedGame(profileKey.split(":", 1)[0]);

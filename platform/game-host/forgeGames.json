@@ -192,6 +192,13 @@
     "span": 3,
     "protocol": "udp"
   },
+  "firestorm": {
+    "title": "Firestorm",
+    "recipe": "firestorm",
+    "port": 28520,
+    "span": 3,
+    "protocol": "udp"
+  },
   "unfortunate-spacemen": {
     "title": "Unfortunate Spacemen",
     "recipe": "unfortunate-spacemen",

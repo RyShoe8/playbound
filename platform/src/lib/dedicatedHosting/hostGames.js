@@ -789,6 +789,20 @@ export const forgeGames = {
     "mode": "Private dedicated server",
     "managed": true
   },
+  "firestorm": {
+    "title": "Firestorm",
+    "recipe": "firestorm",
+    "access": [
+      "udp"
+    ],
+    "port": 28520,
+    "span": 3,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true
+  },
   "unfortunate-spacemen": {
     "title": "Unfortunate Spacemen",
     "recipe": "unfortunate-spacemen",

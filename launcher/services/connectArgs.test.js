@@ -126,6 +126,7 @@ test("new party dedicated games either join directly or show the server address"
   }
   assert.deepEqual(CLIENT_CONNECT_ARGS["counter-strike-source"], ["+connect", "{host}:{port}"]);
   assert.deepEqual(CLIENT_CONNECT_ARGS["f-e-a-r-platinum"], ["+join", "{host}:{port}"]);
+  assert.deepEqual(CLIENT_CONNECT_ARGS.firestorm, ["{host}:{port}"]);
   assert.equal(defaultGamePort("f-e-a-r-platinum"), 27888);
   assert.equal(defaultGameProtocol("f-e-a-r-platinum"), "udp");
   assert.deepEqual(

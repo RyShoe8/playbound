@@ -97,6 +97,7 @@ describe("game host catalog", () => {
     expect(isHostableGame("zero-k")).toBe(false);
     expect(isHostableGame("chris-sawyers-locomotion")).toBe(false);
     expect(isHostableGame("renegade-x")).toBe(false);
+    expect(getPartyHostableGame("firestorm")).toMatchObject({ defaultPort: 28520, portEnd: 28549 });
     expect(isHostableGame("gemrb")).toBe(false);
     expect(isHostableGame("mrboom")).toBe(false);
 

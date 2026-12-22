@@ -5,6 +5,7 @@ import type {HostingTierKey} from "./tier";
 const minimum:Record<string,HostingTierKey>={
   "unfortunate-spacemen:base":"pro",
   "renegade-x:base":"extreme",
+  "firestorm:base":"extreme",
   "arma-3:base":"extreme",
   "aneurism-iv:base":"extreme",
   "openra:base":"pro","openra:combined-arms":"pro","openra:tiberian-dawn-hd":"pro",

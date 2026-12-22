@@ -360,6 +360,12 @@ export async function launchRoom(server: {
        (server.editionSlug && !["base", "official"].includes(server.editionSlug)))) {
     return { status: "failed" as const, error: "Select the base Renegade X server with up to eight players." };
   }
+  if ((server.gameSlug === "firestorm" || recipeSlug === "firestorm" || expectedRuntime === "firestorm") &&
+      (recipeSlug !== "firestorm" || server.gameSlug !== recipeSlug || privateGame !== recipeSlug ||
+       server.profileKey !== "firestorm:base" || server.mod || server.allocatedSlots > 16 ||
+       (server.editionSlug && !["base", "official"].includes(server.editionSlug)))) {
+    return { status: "failed" as const, error: "Select the base Firestorm server with up to 16 players." };
+  }
   if (recipeSlug === "unfortunate-spacemen" && (privateGame !== recipeSlug || server.gameSlug !== recipeSlug || server.mod ||
       (server.editionSlug && !["base","official"].includes(server.editionSlug)))) {
     return {status:"failed" as const,error:"Select the base Unfortunate Spacemen server and save its own Steam token."};

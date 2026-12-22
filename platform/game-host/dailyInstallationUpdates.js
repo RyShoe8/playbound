@@ -103,6 +103,12 @@ export async function pendingReleaseChecks(stateDir, { request = fetch, run = ru
       return { build: game.patch_path, status: game.instructions_hash.toLowerCase() ===
         "876df509541f9c90fc5e86083350545f35967d140ed378b0ecfb23efbc0cb778" ? "unchanged" : "review_required" };
     },
+    firestorm: async () => {
+      const { game } = JSON.parse(await boundedText("https://version.totemarts.services/tsserver.json", request));
+      if (!/^TSServer\d+$/.test(game?.patch_path || "") || !/^[a-f0-9]{64}$/i.test(game.instructions_hash || "")) throw Error("Invalid patch");
+      return { build: game.patch_path, status: game.instructions_hash.toLowerCase() ===
+        "8cf4eb01ddc7632ead0097d0aceb400855bbedc4bed814dbce933e6a70e0fcfb" ? "unchanged" : "review_required" };
+    },
     "monster-hunter-frontier": () => github("Mezeporta/Erupe", "latest", {
       "erupe-Linux-amd64.zip": "bff43625e6685e6d0ad6565b57bedefe224268eb6145a2db16f6b82131614df5",
       "SCHEMA.sql": "8d10a0c58f6b402150c0da6eed70f5948e3ae36f63a1d44404ebc4c0ece06de2",

@@ -429,3 +429,10 @@ describe("couch mode", () => {
     expect(online.joinCode).toBeNull();
   });
 });
+
+it("runs a Firestorm party on a PlayBound server and joins by address", () => {
+  expect(hostModesFor("firestorm")).toEqual(["dedicated"]);
+  expect(getConnectArgsTemplate("firestorm")).toEqual(["{host}:{port}"]);
+  expect(getHostedInGameSteps("firestorm")[0]).toContain("Join Game");
+  expect(getOfficialPartySteps("firestorm", null).join(" ")).toContain("server name");
+});

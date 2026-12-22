@@ -264,6 +264,12 @@ const guidedParties = Object.fromEntries(
 
 export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
   ...guidedParties,
+  firestorm: {
+    ...guidedParties.firestorm,
+    // UDK.exe <address>:<port>, https://wiki.totemarts.games/wiki/Command_Line
+    client: { launchArguments: ["{host}:{port}"], inGameSteps: nativeLobbies.firestorm.slice(1) },
+    notes: "PlayBound can run the Totem Arts dedicated server for a party. Without one, the party meets on a public server by name.",
+  },
   "blastlane-racers": {
     gameSlug: "blastlane-racers",
     title: "Blastlane Racers",
@@ -3377,6 +3383,9 @@ export function getVirtualLanConfig(gameSlug: string): VirtualLanConfig | null {
 /** In-game clicks still required after Connect joins a managed-server title. */
 export function getHostedInGameSteps(gameSlug: string): string[] {
   if (gameSlug === "battlefield-1943-reborn") return ["Launch Battlefield 1943 Reborn and open the server browser.", "Choose Direct Connect and enter the host address and UDP port shown by PlayBound."];
+  if (gameSlug === "firestorm") {
+    return ["Update Firestorm in Totem Arts Game Centre, then press Join Game here. It opens straight into the party's server.", "On the same team, hold Tab and click the middle mouse button to select the same squad. Choose a spawn and press Space."];
+  }
   if (gameSlug === "quake-ii-original") {
     return ["Launch Quake II (Original), not Enhanced or RTX", "Join the PlayBound room from Multiplayer or enter connect <server address>:<port> in the console"];
   }
