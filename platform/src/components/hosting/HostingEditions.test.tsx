@@ -32,7 +32,7 @@ it("shows installed software only on supported base recipes", () => {
   expect(world).toContain("Minetest Game");
   expect(world).toContain("Windows · One server · UDP 30000");
   expect(trial).toContain("UDP 5000");
-  expect(trial).not.toContain("Windows");
+  expect(trial).toContain("Windows · One server · UDP 5000");
   expect(tee).toContain("8303");
   expect(other).not.toContain("Private testing");
 });

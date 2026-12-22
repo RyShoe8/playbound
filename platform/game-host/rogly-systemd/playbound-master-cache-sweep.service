@@ -1,8 +1,16 @@
 [Unit]
-Description=Release idle verified PlayBound server masters
+Description=Keep the PlayBound game file cache within its disk target
+After=playbound-game-host.service
 [Service]
 Type=oneshot
+EnvironmentFile=/etc/playbound-game-host.env
 ExecStart=/usr/local/sbin/pb-rogly-master-cache sweep
+RuntimeDirectory=playbound-master-cache
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
 Nice=15
 IOSchedulingClass=idle
 NoNewPrivileges=yes
+# It runs every minute. Only report what it released.
+SyslogLevel=notice
+LogLevelMax=notice

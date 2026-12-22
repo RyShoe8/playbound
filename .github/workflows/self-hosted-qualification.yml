@@ -22,7 +22,7 @@ jobs:
   ubuntu:
     if: inputs.approve_minutes && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ inputs.all_rooms && 90 || 20 }}
+    timeout-minutes: ${{ inputs.all_rooms && 240 || 20 }}
     steps:
       - uses: actions/checkout@v4
         with:

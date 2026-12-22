@@ -14,6 +14,8 @@ const SavedWorldSchema = new Schema(
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
     memberIds: { type: [Schema.Types.ObjectId], ref: "User", default: [], index: true },
     lastPlayedAt: { type: Date, default: null },
+    /** The event this world was last played for. Campaign worlds outlast the usual cleanup. */
+    eventId: { type: Schema.Types.ObjectId, ref: "PlatformEvent", default: null },
     /*
      * Worlds kept from a party on a hosting plan (opt-in) are deleted once
      * nobody has played them for the retention window. Older worlds predate

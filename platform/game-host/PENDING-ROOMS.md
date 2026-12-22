@@ -26,6 +26,15 @@ Totem Arts publishes the server as its own product, tsserver, separate from the 
 
 The resulting profile.json must match the firestorm pin in customer-xonotic-assets.py. The download is about 2.1 GB. Party and community rooms read the same files from /opt/playbound-host/games/firestorm. Rentals read the root-owned copy at /usr/local/libexec/playbound-isolated-firestorm-data-v1. Install Wine, Xvfb and the customer runtime first.
 
+The daily archive job rejects the rentals copy, and reports the whole run as failed, unless everything in it is owned by root and read-only, including the top folder. As root on the game server:
+
+    I=/usr/local/libexec/playbound-isolated-firestorm-data-v1
+    test ! -e "$I" && cp -r --no-preserve=all "$FIRESTORM_STAGE" "$I.partial"
+    chown -R root:root "$I.partial"
+    find "$I.partial" -type f -exec chmod 444 {} +
+    find "$I.partial" -type d -exec chmod 555 {} +
+    mv -T "$I.partial" "$I"
+
 Each room uses three UDP ports from 28520 to 28549 and only the first is public. The room disables remote console, the studio's outbound console bot, the public listing and a profiling listener on fixed port 13000 that two rooms cannot share. An idle room on Linux used about 1 GB of memory, a fifth of a core and a 1.6 GB Wine prefix. Reserve 2 cores and 6 GiB. The first start took about 35 seconds and later party starts about 14 seconds.
 
 Rentals run with the discord and Rx_TCPLink plugins turned off. Both read the game's own memory through ptrace when they load, which the rental syscall filter refuses, and the engine then crashes. Rx_TCPLink carries the remote and outbound consoles, which rooms already disable. Party rooms keep both plugins.

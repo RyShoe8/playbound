@@ -63,6 +63,13 @@ export async function releaseSteamAssets(root, folder) {
   }
   return bytes;
 }
+/** Size of the archived files this installation is waiting for. */
+export function missingSteamAssetBytes(dir) {
+  try{
+    return JSON.parse(fs.readFileSync(path.join(dir,markerName),"utf8")).files
+      .reduce((sum,row)=>sum+(fs.lstatSync(path.join(dir,row.path),{throwIfNoEntry:false})?0:row.bytes),0);
+  }catch(error){return error.code==="ENOENT"?0:1;}
+}
 export async function restoreSteamAssets(dir, restoreFile) {
   if(!safeDir.test(path.basename(dir)))return false;
   const marker=path.join(dir,markerName);

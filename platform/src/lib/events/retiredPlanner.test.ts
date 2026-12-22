@@ -6,7 +6,7 @@ import { validTimezone } from "./time";
 
 describe("Retired event planner",()=>{
   it("keeps existing invitations usable as scheduled parties for every client",()=>{
-    expect(EVENT_TYPES).toEqual(["party","tournament"]);
+    expect(EVENT_TYPES).toEqual(["party","tournament","campaign"]);
     for (const preview of [false,true]) {
       expect(scheduledKind("game_night",preview)).toBe("party");
       expect(canOpenScheduled({eventType:"game_night",status:"published",startsAt:new Date(0)},preview,100)).toBe(true);

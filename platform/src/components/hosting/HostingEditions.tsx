@@ -52,6 +52,56 @@ const guides: Record<keyof typeof hostGames, string> = {
     "Start a deathmatch with the Xonotic 0.8.6 client. Changing arenas restarts the match.",
   flightgear:
     "Choose your aircraft and departure airport in FlightGear. Use the assigned multiplayer address and UDP port to fly together.",
+  valheim:
+    "The first start downloads the server from Steam and creates a world. Join by address and enter the password shown in My Servers. Up to 10 Vikings can play. Needs 4 GB of memory.",
+  palworld:
+    "The first start downloads the server from Steam, which takes a while. Join by address with the Steam version. Stop the server to back up the world and its settings. Needs 8 GB of memory.",
+  rust:
+    "The first start downloads the server from Steam and generates a map. Connect by address from the game console. Rust’s monthly updates can start a new map. Needs 6 GB of memory.",
+  "project-zomboid":
+    "The first start downloads the server from Steam. Choose Join, then add the address and port with a new username and password. Everyone needs the same game build. Needs 4 GB of memory.",
+  "7-days-to-die":
+    "The first start downloads the server from Steam. Survive on the Navezgane map with up to 8 players. Choose Join a Game, then connect to the address. Needs 6 GB of memory.",
+  satisfactory:
+    "The first start downloads the server from Steam. In the game, open Server Manager and add the address and port. Sign in with the admin password shown in My Servers, then create a world. Keep that password private. Needs 8 GB of memory.",
+  "ark-survival-evolved":
+    "The first start downloads about 18 GB from Steam and creates a world on The Island. Join with the password shown in My Servers. Up to 8 players can join. Needs 8 GB of memory.",
+  enshrouded:
+    "The first start downloads the server from Steam and creates a world. Join by address and enter the password shown in My Servers. Up to 16 players can join. Needs 8 GB of memory.",
+  "ark-survival-ascended":
+    "The first start downloads the server from Steam and creates a world on The Island, which takes a while. Join with the password shown in My Servers. Up to 16 players can join. Needs 16 GB of memory.",
+  "alien-swarm:alien-swarm-reactive-drop":
+    "The first start downloads the server from Steam. Pick a mission, then connect by address from the game console. Up to 8 marines can join. Changing missions restarts the server.",
+  "renegade-x":
+    "The first start downloads about 8 GB from Totem Arts. Pick a map, then connect by address. Up to 16 players can join. Changing maps restarts the server. Needs 8 GB of memory.",
+  firestorm:
+    "The first start downloads the server from Totem Arts. Pick a map, then connect by address. Up to 16 players can join. Changing maps restarts the server. Needs 4 GB of memory.",
+  barotrauma:
+    "The first start downloads the server from Steam. Connect by address. Players vote on the submarine and game mode, and the round starts when they are ready.",
+  "team-fortress-2:tf2-classified":
+    "The first start downloads Team Fortress 2 and Classified from Steam, about 25 GB together. Players need Team Fortress 2 Classified. Pick a map, then connect by address. Changing maps restarts the server.",
+  "fistful-of-frags":
+    "The first start downloads the server from Steam. Pick a map, then connect by address from the game console. Up to 16 players can join. Changing maps restarts the server.",
+  "no-more-room-in-hell":
+    "The first start downloads the server from Steam. Pick an objective or survival map, then connect by address from the game console. Up to 8 players can join. Changing maps restarts the server.",
+  "team-fortress-2":
+    "The first start downloads about 14 GB from Steam. Pick a map, then connect by address from the game console. Up to 16 players can join. Changing maps restarts the server.",
+  "counter-strike-source":
+    "The first start downloads the server from Steam. Pick a map, then connect by address from the game console. Up to 16 players can join. Changing maps restarts the server.",
+  "counter-strike-2":
+    "Needs a free Steam game server token. My Servers shows where to get it, step by step. The first start downloads more than 70 GB from Steam. Pick a map, then connect by address from the game console. Up to 16 players can join. Changing maps restarts the server. Needs 4 GB of memory.",
+  unturned:
+    "Needs a free Steam game server token. My Servers shows where to get it, step by step. The first start downloads the server from Steam. Pick a map, then join by address and port. Up to 16 players can join. Each map keeps its own world.",
+  "dont-starve-together":
+    "Needs a free Klei server token. My Servers shows where to get it, step by step. The first start downloads the server from Steam and creates a world. Look for the server’s name under Browse Games. Up to 8 players can join.",
+  "unfortunate-spacemen":
+    "Needs a free Steam game server token. My Servers shows where to get it, step by step. The first start downloads the server from Steam. Look for the server’s name in the server list. Up to 16 players can join. Needs 4 GB of memory.",
+  "aneurism-iv":
+    "Needs a free Steam game server token and your Steam ID. My Servers shows where to get it, step by step. The first start downloads the server from Steam. Friends find it by name in the server list, so you don’t open any ports. It can’t run at the same time as Team Fortress 2 on one machine. Needs 8 GB of memory.",
+  "core-keeper":
+    "The first start downloads the server from Steam and creates a world. Choose Join Game Via IP, then enter the address, port and the password shown in My Servers. Up to 8 players can join. Needs 4 GB of memory.",
+  necesse:
+    "The first start downloads the server from Steam and creates a world. In Multiplayer, add the address and port. Stop the server to save the world before backing it up.",
   factorio:
     "Use the matching base game version without expansion mods. In Multiplayer, choose Connect to address. The server verifies player accounts.",
   terraria:

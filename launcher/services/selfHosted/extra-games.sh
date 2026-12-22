@@ -25,6 +25,64 @@
       echo "Could not install $1 ${2:-}. Check package availability and run maintenance." >&2
     fi
   }
+  steam(){
+    # Only the Steam downloader is installed here. A game downloads when its owner first starts it.
+    if ! test -x /usr/games/steamcmd; then
+      dpkg --add-architecture i386
+      apt-get -o Acquire::Retries=2 update
+      if ! apt-cache show steamcmd:i386 >/dev/null 2>&1; then
+        cat >/etc/apt/sources.list.d/playbound-steam.sources <<'PB_STEAM_SOURCE'
+Types: deb
+URIs: http://archive.ubuntu.com/ubuntu/
+Suites: noble
+Components: multiverse
+Architectures: i386
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+PB_STEAM_SOURCE
+        apt-get -o Acquire::Retries=2 update
+      fi
+      # The installer's consent text names the Steam Subscriber Agreement.
+      echo 'steam steam/question select I AGREE' | debconf-set-selections
+      echo "steam steam/license note ''" | debconf-set-selections
+      apt-get -y --no-install-recommends install steamcmd:i386
+    fi
+    apt-get -y --no-install-recommends install libatomic1 libpulse0 libgdiplus libsqlite3-0
+    test -x /usr/games/steamcmd
+  }
+  optional steam
+  steam_libraries(){
+    # Core Keeper needs a virtual display. Counter-Strike: Source and No More Room in Hell are 32-bit programs.
+    apt-get -y --no-install-recommends install xvfb
+    apt-get -y --no-install-recommends install libstdc++6:i386 libgcc-s1:i386 zlib1g:i386 libbz2-1.0:i386 libsdl2-2.0-0:i386
+    apt-get -y --no-install-recommends install libcurl3t64-gnutls libcurl3t64-gnutls:i386
+    if ! test -e /usr/lib/i386-linux-gnu/libtinfo.so.5; then
+      # Ubuntu 24.04 dropped these two. Take only them from Ubuntu 22.04.
+      printf '%s\n' 'Package: *' 'Pin: release a=jammy-security' 'Pin-Priority: 1' >/etc/apt/preferences.d/playbound-jammy
+      cat >/etc/apt/sources.list.d/playbound-jammy.sources <<'PB_JAMMY_SOURCE'
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu/
+Suites: jammy-security
+Components: universe
+Architectures: amd64 i386
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+PB_JAMMY_SOURCE
+      apt-get -o Acquire::Retries=2 update
+      apt-get -y --no-install-recommends install libtinfo5:amd64 libtinfo5:i386 libncurses5:amd64 libncurses5:i386
+    fi
+    test -x /usr/bin/Xvfb
+    test -e /usr/lib/i386-linux-gnu/libtinfo.so.5
+  }
+  optional steam_libraries
+  windows_games(){
+    # Wine runs the servers that only exist for Windows. Totem Arts publishes its files compressed with xdelta3.
+    dpkg --add-architecture i386
+    apt-get -o Acquire::Retries=2 update
+    apt-get -y --no-install-recommends install wine wine64 wine32:i386 xvfb xdelta3
+    test -x /usr/lib/wine/wine64
+    test -x /usr/bin/xdelta3
+    test -e /usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so
+  }
+  optional windows_games
   openspades(){
     # Noble x64, CPython 3.12. No sdists, dependency resolution or system site packages.
     apt-get -y --no-install-recommends install python3-pip

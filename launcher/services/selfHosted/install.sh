@@ -8,6 +8,11 @@ if ! dpkg -s openarena-server 2>/dev/null | grep -q 'Status: install ok installe
   apt-get -o Acquire::Retries=2 update
   apt-get -y --no-install-recommends install openarena-server python3
 fi
+# Opens the game keys that owners send to this machine.
+if ! command -v openssl >/dev/null; then
+  apt-get -o Acquire::Retries=2 update
+  apt-get -y --no-install-recommends install openssl
+fi
 id pbhost >/dev/null 2>&1 || useradd --system --create-home --home-dir /var/lib/playbound --shell /usr/sbin/nologin pbhost
 test -x /usr/games/openarena-server
 
@@ -36,7 +41,7 @@ ProtectHome=yes
 # A share of this machine, so larger PCs and cloud plans can run larger games.
 MemoryMax=85%
 OOMPolicy=continue
-LimitFSIZE=8589934592
+LimitFSIZE=34359738368
 UMask=0077
 
 [Install]

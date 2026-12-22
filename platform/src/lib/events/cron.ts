@@ -26,7 +26,7 @@ export async function runEventsCron(now = new Date()): Promise<{
   await dbConnect();
   await (await import("./campaignSession")).sweepMissions();
   const events = await PlatformEvent.find({
-    eventType:{$ne:"campaign"},
+    managedCampaign: { $ne: true },
     status: {
       $in: [
         "published",

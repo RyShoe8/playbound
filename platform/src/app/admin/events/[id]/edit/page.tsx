@@ -53,6 +53,7 @@ export default async function EditEventPage({ params }: Props) {
             gameSlug: doc.gameSlug || "",
             editionSlug: doc.editionSlug || "",
             hostingMode: doc.hostingMode || (doc.generatedBy ? "" : "event"),
+            additionalGames: (doc.additionalGames || []).map((game: { gameSlug: string; editionSlug?: string | null }) => ({ gameSlug: game.gameSlug, editionSlug: game.editionSlug || null })),
             coverImage: doc.coverImage || null,
             startsAt: doc.startsAt ? new Date(doc.startsAt).toISOString() : "",
             endsAt: doc.endsAt ? new Date(doc.endsAt).toISOString() : "",

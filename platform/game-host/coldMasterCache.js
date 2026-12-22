@@ -3,7 +3,7 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createHash, randomUUID } from "node:crypto";
-import { restoreSteamAssets } from "./steamMasterCache.js";
+import { missingSteamAssetBytes, restoreSteamAssets } from "./steamMasterCache.js";
 import { installationKey } from "./installationTargets.js";
 
 // These targets run as the agent and can restore their executable/JAR without
@@ -87,6 +87,18 @@ export function coldMaster(root,slug) {
     if(fs.lstatSync(path.join(dir,r.relative),{throwIfNoEntry:false}))return null;
     return r;
   }catch{return null;}
+}
+/** Bytes a restore of this installation would download. Zero means it is all local. */
+export function archivedBytes(root,slug) {
+  const key=installationKey(slug);
+  if(!key)return 0;
+  let bytes=(coldMaster(root,key)?.bytes ?? 0)+missingSteamAssetBytes(path.join(root,key));
+  const layout=coldLayout(root,key);
+  if(layout)try{
+    const rows=JSON.parse(fs.readFileSync("/etc/playbound-master-layouts/"+key+".json","utf8")).files;
+    bytes+=layout.indexes.reduce((sum,index)=>sum+rows[index].bytes,0);
+  }catch{bytes+=1;}
+  return bytes;
 }
 export async function restoreMaster(root,slug) {
   const key=installationKey(slug);

@@ -1,10 +1,12 @@
 import { Schema, model, models, type InferSchemaType, type Types } from "mongoose";
-import { EVENT_STATUSES, EVENT_VISIBILITIES, HOST_TYPES } from "@/lib/events/types";
+import { EVENT_STATUSES, EVENT_VISIBILITIES, HOST_TYPES, MAX_ADDITIONAL_GAMES } from "@/lib/events/types";
 
 const PlatformEventSchema = new Schema(
   {
     title: { type: String, required: true, maxlength: 150 },
     description: { type: String, default: "", maxlength: 4000 },
+    // The mission runner owns these events. Manually scheduled campaigns use the normal event lifecycle.
+    managedCampaign: { type: Boolean },
     eventType: {
       type: String,
       default: "party",
@@ -21,6 +23,15 @@ const PlatformEventSchema = new Schema(
     scheduleKey: { type: String, default: null },
     coverImage: { type: String, default: null, maxlength: 1000 },
     editionSlug: { type: String, default: null },
+    /** Other games and editions a tournament or campaign needs. */
+    additionalGames: {
+      type: [new Schema({
+        gameSlug: { type: String, required: true },
+        editionSlug: { type: String, default: null },
+      }, { _id: false })],
+      default: [],
+      validate: (games: unknown[]) => games.length <= MAX_ADDITIONAL_GAMES,
+    },
     modSlugs: { type: [String], default: [] },
     recommendedModSlugs: { type: [String], default: [] },
     organizerId: { type: Schema.Types.ObjectId, ref: "User", default: null },

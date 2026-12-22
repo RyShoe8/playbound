@@ -76,7 +76,7 @@ function cloudMachine({ app, launcherJson, getApiBase, orbit }) {
           const detail = d.imported
             ? remove
               ? "Only PlayBound access is removed. The instance, files, running games and AWS charges remain."
-              : "Install OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD, DDNet and background services via your trusted Ubuntu SSH connection. Choose a dedicated machine with no existing workloads. The firewall stays unchanged. Check UDP 27960 before inviting players."
+              : "Install OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD, DDNet and background services via your trusted Ubuntu SSH connection. Steam games such as Valheim, Rust and Satisfactory download from Steam when you first start them. Renegade X and Firestorm download from Totem Arts and GitHub, and Renegade X also uses DirectX files from Microsoft. Games made for Windows run through Wine. Installing SteamCMD accepts the Steam Subscriber Agreement at store.steampowered.com/subscriber_agreement. Choose a dedicated machine with no existing workloads. The firewall stays unchanged. Check UDP 27960 before inviting players."
             : missing
               ? "AWS returned no instance. Verify the console first. Releasing this reservation does not cancel AWS charges."
               : remove
@@ -84,7 +84,7 @@ function cloudMachine({ app, launcherJson, getApiBase, orbit }) {
                 : "AWS will bill this account until the instance is deleted, even if stopped. Additional charges may apply. " +
                   (d.os === "windows"
                     ? "Game ports on Windows. " + ["tcp","udp"].map(protocol=>protocol.toUpperCase()+" "+require("./windowsServers").endpoints.filter(rule=>rule.protocol===protocol).map(rule=>rule.port).join(", ")).join(". ")
-                    : "OpenArena, Teeworlds, Luanti, OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD and DDNet will be installed. Initially only UDP 27960 is allowed") +
+                    : "OpenArena, Teeworlds, Luanti, OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD and DDNet will be installed. Steam games such as Valheim, Rust and Satisfactory download from Steam when you first start them. Renegade X and Firestorm download from Totem Arts and GitHub, and Renegade X also uses DirectX files from Microsoft. Games made for Windows run through Wine. Installing SteamCMD accepts the Steam Subscriber Agreement at store.steampowered.com/subscriber_agreement. Initially only UDP 27960 is allowed") +
                   " from " +
                   d.ip +
                   ".";

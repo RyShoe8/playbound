@@ -1,4 +1,4 @@
-import { forgeGames } from "../dedicatedHosting/hostGames";
+import { forgeGames, hostGames } from "../dedicatedHosting/hostGames";
 /**
  * Where a party's game server runs: a public dedicated server from the live
  * list, the PlayBound VPS, or the host's own PC.
@@ -332,6 +332,8 @@ export function canJoinMachineServer(gameSlug: string, editionSlug?: string | nu
   // machine job. Relay-only titles have no public address to share.
   if (Object.hasOwn(forgeGames, key)) return forgeGames[key as keyof typeof forgeGames].access.length > 0;
   if (isValidHostMode(gameSlug, "public", editionSlug)) return true;
+  // Owner-downloaded Steam servers are joined by address inside the game.
+  if (Object.hasOwn(hostGames, key) && "steam" in hostGames[key as keyof typeof hostGames]) return true;
   // OpenRCT2's native join command is specific to this edition.
   if (key === "rollercoaster-tycoon:openrct2") return true;
   // Hurry Curry accepts a WebSocket address in its Connect dialog only.

@@ -14,6 +14,8 @@ parser.add_argument("--isolated",action="store_true",help="Register on-demand mo
 args=parser.parse_args()
 catalog=p.fetch_catalog(args.sha256)
 games={}
+sizes={}
+steamBuilds={}
 for key,inv in catalog["steamDepotFiles"].items():
     if not re.fullmatch("[a-z0-9][a-z0-9-]+",key):
         continue
@@ -37,6 +39,11 @@ for key,inv in catalog["steamDepotFiles"].items():
             print(f"Skipping invalid dedicated master {key}: {exc}")
             continue
     games[key]="steam"
+    sizes[key]=sum(row[1] for row in inv["files"])
+    # Preserve the signed catalog's build identity for metadata-only daily
+    # checks. A tool or dependency depot must never stand in for the server.
+    steamBuilds[key]={manifest:build for manifest,build in inv["builds"]
+        if re.fullmatch(r"appmanifest_[0-9]+\.acf",manifest) and re.fullmatch(r"[0-9]{1,20}",build)}
 for key in ("arma-3","star-wars-jedi-knight-ii","unreal-tournament","openspades","fistful-of-frags","no-more-room-in-hell","barotrauma","vintage-story","sonic-robo-blast-2-kart","soldier-of-fortune-platinum-edition","quake-ii-original",
             "openra","factorio","combined-arms","crystallized-nexus","earth-2140-trilogy","openhv","romanovs-vengeance","tiberian-dawn-hd"):
     if "portable-"+key in catalog["portableInventory"]:
@@ -48,7 +55,7 @@ if args.isolated:
 directory=Path("/etc/playbound-master-catalog")
 directory.mkdir(mode=0o755,exist_ok=True)
 tmp=directory/"approved.tmp"
-tmp.write_text(json.dumps(dict(sha256=args.sha256,games=games,media=[g for g in ("goldeneye-source","open-fortress") if "portable-"+g+"-media" in catalog["portableInventory"]])))
+tmp.write_text(json.dumps(dict(sha256=args.sha256,games=games,bytes=sizes,steamBuilds=steamBuilds,media=[g for g in ("goldeneye-source","open-fortress") if "portable-"+g+"-media" in catalog["portableInventory"]])))
 tmp.chmod(0o644)
 tmp.replace(directory/"approved.json")
 print("Approved verified on-demand installations:",", ".join(sorted(games)))

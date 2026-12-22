@@ -10,8 +10,10 @@ import {
   EVENT_TYPES,
   EVENT_VISIBILITIES,
   HOST_TYPES,
+  MAX_ADDITIONAL_GAMES,
   PUBLIC_LISTABLE_STATUSES,
   isEventStatus,
+  supportsAdditionalGames,
 } from "@/lib/events/types";
 import { getRsvpCountsForEvents } from "@/lib/events/rsvpCounts";
 import { serializeEvent } from "@/lib/events/serialize";
@@ -21,11 +23,15 @@ export const eventCreateSchema = z.object({
   title: z.string().min(3).max(150),
   description: z.string().max(4000).optional().default(""),
   // Preserve old launcher requests without creating another legacy record.
-  eventType: z.enum(["party","tournament","game_night"]).default("party").transform(value => value === "game_night" ? "party" : value),
+  eventType: z.enum([...EVENT_TYPES,"game_night"]).default("party").transform(value => value === "game_night" ? "party" : value),
   gameSlug: z.string().nullable().optional(),
   coverImage: z.string().url().nullable().optional().or(z.literal("")),
   hostingMode:z.enum(["hosted","event"]).optional(),
   editionSlug: z.string().nullable().optional(),
+  additionalGames: z
+    .array(z.object({ gameSlug: z.string().min(1).max(200), editionSlug: z.string().max(200).nullable().default(null) }))
+    .max(MAX_ADDITIONAL_GAMES)
+    .optional(),
   modSlugs: z.array(z.string()).optional(),
   recommendedModSlugs: z.array(z.string()).optional(),
   startsAt: z.string().min(1),
@@ -54,6 +60,21 @@ export async function validateGameSlug(slug: string | null | undefined) {
   if (!slug) return true;
   const game = await getGame(slug);
   return Boolean(game && supportsMultiplayer(game));
+}
+
+/** The first problem with an event's games and dates, or null. */
+export async function eventDetailsProblem(event: {
+  eventType?: string | null;
+  gameSlug?: string | null;
+  endsAt?: string | Date | null;
+  additionalGames?: Array<{ gameSlug: string }> | null;
+}): Promise<string | null> {
+  if (event.gameSlug && !(await validateGameSlug(event.gameSlug))) return "Unknown game";
+  for (const game of event.additionalGames || []) {
+    if (!(await validateGameSlug(game.gameSlug))) return "Unknown game";
+  }
+  if (event.eventType === "campaign" && !event.endsAt) return "Choose when the campaign ends";
+  return null;
 }
 
 export async function listPublicEvents(opts?: {
@@ -131,9 +152,8 @@ export async function createPlatformEvent(
   body: z.infer<typeof eventCreateSchema>,
   organizerId: string
 ) {
-  if (body.gameSlug && !(await validateGameSlug(body.gameSlug))) {
-    throw Object.assign(new Error("Unknown game"), { status: 400 });
-  }
+  const problem = await eventDetailsProblem(body);
+  if (problem) throw Object.assign(new Error(problem), { status: 400 });
   const startsAt = new Date(body.startsAt);
   if (Number.isNaN(startsAt.getTime())) {
     throw Object.assign(new Error("Invalid startsAt"), { status: 400 });
@@ -151,6 +171,7 @@ export async function createPlatformEvent(
     coverImage: body.coverImage || null,
     hostingMode:body.hostingMode||"event",
     editionSlug: body.editionSlug || null,
+    additionalGames: supportsAdditionalGames(body.eventType) ? body.additionalGames || [] : [],
     modSlugs: body.modSlugs || [],
     recommendedModSlugs: body.recommendedModSlugs || [],
     organizerId,

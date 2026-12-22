@@ -153,12 +153,12 @@ test("private room with revoked approval only offers shutdown", async () => {
   const service = createMachineOverlay({
     list: async () => ({machines: [{
       id:"a", name:"Pilot", pairedAt:true,
-      capabilities:{games:["valheim"], system:"ubuntu", rooms:1},
+      capabilities:{games:["aneurism-iv"], system:"ubuntu", rooms:1},
     }]}),
-    run: async () => ({online:false,phase,port:32456}),
+    run: async () => ({online:false,phase,port:27700}),
   });
-  await service.select({id:"a",game:"valheim",room:1});
-  const {id} = service.context(["valheim"]);
+  await service.select({id:"a",game:"aneurism-iv",room:1});
+  const {id} = service.context(["aneurism-iv"]);
   assert.deepEqual((await service.request(id,"overlay")).permissions,["server:stop"]);
   phase = "stopping";
   assert.deepEqual((await service.request(id,"overlay")).permissions,[]);

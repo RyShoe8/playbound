@@ -1,4 +1,12 @@
 import { machineGames as hostGames } from "./hostGames.js";
+/** Lock a game key so that only the machine with the matching private key can read it. */
+export async function lockKey(publicKey, value) {
+  const algorithm = { name: "RSA-OAEP", hash: "SHA-256" };
+  const bytes = Uint8Array.from(globalThis.atob(publicKey), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("spki", bytes, algorithm, false, ["encrypt"]);
+  const locked = await crypto.subtle.encrypt(algorithm, key, new TextEncoder().encode(value));
+  return globalThis.btoa(String.fromCharCode(...new Uint8Array(locked)));
+}
 // Authenticated owner actions only. The gateway validates each action and map.
 /** @param {null|((id:string)=>Promise<boolean>)} [disconnect]
  * @param {null|((body:object)=>Promise<void>)} [party] */
@@ -55,7 +63,7 @@ export function mountMachines(
     tag(
       manual,
       "p",
-      "Use a clean Ubuntu 24.04 x64 server you control with at least 20 GiB free. This installs OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD, DDNet, ET: Legacy, Freedoom with Zandronum and Java 21 using Ubuntu, Debian and checked publisher and GitHub downloads plus two PlayBound services and service accounts. No firewall rules change.",
+      "Use a clean Ubuntu 24.04 x64 server you control with at least 20 GiB free. This installs OpenArena, Teeworlds, Luanti (Minetest Game), OpenRA and its supported editions, OpenHV, OpenE2140, Hedgewars, Freeciv, Hurry Curry!, FlightGear (built with CMake and G++), Terraria, Factorio, Red Eclipse, Xonotic, Hypersomnia, AssaultCube, SuperTuxKart, The Battle for Wesnoth, YSoccer, Mindustry, BZFlag, OpenTTD, DDNet, ET: Legacy, Freedoom with Zandronum and Java 21 using Ubuntu, Debian and checked publisher and GitHub downloads plus two PlayBound services and service accounts. Steam games such as Valheim, Rust and Satisfactory download from Steam when you first start them. Renegade X and Firestorm download from Totem Arts and GitHub, and Renegade X also uses DirectX files from Microsoft. Games made for Windows run through Wine. Installing SteamCMD accepts the Steam Subscriber Agreement at store.steampowered.com/subscriber_agreement. No firewall rules change.",
     );
     const generate = tag(manual, "button", "Create 15-minute download link");
     generate.type = "button";
@@ -339,10 +347,13 @@ export function mountMachines(
     }
     const roomMaps = () => {
       const spec = hostGames[game.value];
-      return caps?.system === "windows" && spec.windowsMaps ? spec.windowsMaps : spec.maps;
+      // Imported Windows servers choose their own map.
+      if (caps?.system === "windows" && (spec.windowsMaps || spec.ownerFolder)) return spec.windowsMaps ?? [];
+      return spec.maps;
     };
     const noMaps = () => !roomMaps().length;
     const world = () => !!hostGames[game.value].world;
+    const source = () => (hostGames[game.value].steam?.totem ? "Totem Arts" : "Steam");
     const base = (slug) =>
       slug === "openarena"
         ? (caps?.basePort ?? hostGames[slug].port)
@@ -380,6 +391,17 @@ export function mountMachines(
               (caps.availableMB / 1024).toFixed(1) +
               " GB available memory") +
           " at last contact",
+      );
+    const larger = caps?.system === "ubuntu"
+      ? Object.keys(hostGames).filter((key) => hostGames[key].steam && !games.includes(key))
+      : [];
+    if (larger.length)
+      tag(
+        panel,
+        "p",
+        "Not available on this machine: " +
+          larger.map((key) => titles[key] + " (" + hostGames[key].steam.memoryGB + " GB of memory)").join(", ") +
+          ". If it has enough memory, update Forge on it.",
       );
     const state = tag(panel, "p", "Check status to view game controls.");
     state.setAttribute("role", "status");
@@ -434,6 +456,72 @@ export function mountMachines(
     const invite = tag(actions, "button", "Start a party");
     invite.type = "button";
     invite.hidden = true;
+    const keyBox = tag(panel, "details", "");
+    keyBox.hidden = true;
+    const keyFor = () => (caps?.publicKey && caps.system === "ubuntu" ? hostGames[game.value].steam?.key : null);
+    function showKey(status, refused) {
+      const spec = keyFor();
+      keyBox.hidden = !spec || !status;
+      if (keyBox.hidden) return;
+      const saved = status === "saved";
+      keyBox.replaceChildren();
+      keyBox.open = !saved || refused;
+      tag(keyBox, "summary", saved ? "Replace the " + spec.name : "Add your " + spec.name);
+      tag(keyBox, "p", titles[game.value] + " needs a " + spec.name + " before friends can join. It’s free and takes about two minutes.");
+      const steps = tag(keyBox, "ol", "");
+      for (const step of spec.steps) tag(steps, "li", step);
+      const page = tag(keyBox, "a", spec.link + " ↗");
+      page.href = spec.url;
+      page.target = "_blank";
+      page.rel = "noopener noreferrer";
+      page.onclick = (event) => {
+        if (!window.playbound?.openExternal) return;
+        event.preventDefault();
+        void window.playbound.openExternal(spec.url, { skipUtm: true });
+      };
+      const form = tag(keyBox, "form", "");
+      form.noValidate = true;
+      const inputs = spec.fields.map((field) => {
+        const label = tag(form, "label", field.label + " ");
+        label.style.display = "block";
+        const input = tag(label, "input", "");
+        input.type = field.show ? "text" : "password";
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        return input;
+      });
+      const save = tag(form, "button", "Save key");
+      save.type = "submit";
+      const note = tag(form, "p", "");
+      note.setAttribute("role", "alert");
+      tag(
+        keyBox,
+        "p",
+        "Your key is encrypted on this device and only " + machine.name + " can open it. PlayBound can’t read it. Never enter your account password here." +
+          (saved ? " If friends can’t find or join the server, create a new token and replace this one." : ""),
+      );
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        if (busy || save.disabled) return;
+        const values = inputs.map((input) => input.value.trim());
+        const wrong = spec.fields.findIndex((field, i) => !new RegExp("^(?:" + field.pattern + ")$").test(values[i]));
+        if (wrong >= 0) {
+          note.textContent = "Check the " + spec.fields[wrong].label + ". Copy all of it, without spaces.";
+          inputs[wrong].focus();
+          return;
+        }
+        save.disabled = true;
+        try {
+          const secret = await lockKey(caps.publicKey, values.join(":"));
+          for (const input of inputs) input.value = "";
+          await send({ action: "key", secret });
+        } catch {
+          note.textContent = "Couldn’t save the key. Try again.";
+        } finally {
+          save.disabled = false;
+        }
+      };
+    }
     const tools = tag(panel, "div", "");
     tools.hidden = true;
     const players = tag(panel, "div", "");
@@ -525,6 +613,7 @@ export function mountMachines(
       busy = false;
     function choose() {
       stopOnly = false;
+      keyBox.hidden = true;
       setRooms();
       updateLimits();
       invite.hidden = tools.hidden = enter.hidden = true;
@@ -542,7 +631,8 @@ export function mountMachines(
       network.textContent = titles[game.value] + " · " +
         (access ? ports || "Join through the game service" :
           (hostGames[game.value].tcp ? "TCP " : hostGames[game.value].both ? "TCP + UDP " : "UDP ") + port) +
-        (port === 27960 || access?.length === 0 ? "" : " · Check network access before inviting friends");
+        (port === 27960 || access?.length === 0 ? "" : " · Check network access before inviting friends") +
+        (hostGames[game.value].steam && caps?.system !== "windows" ? " · Downloads from " + source() + " on first start. Allow " + hostGames[game.value].steam.diskGB + " GB of disk space" : "");
       if (caps?.system === "windows") {
         const spec = hostGames[game.value];
         if (game.value === "rust" || ["renx","rvgl","mohaa","trackmania","bf42"].includes(spec.ownerSource)) network.textContent += " · No join password. Restrict access to trusted players on your network.";
@@ -573,7 +663,7 @@ export function mountMachines(
     async function send(action) {
       if (busy) return;
       busy = true;
-      prompt.hidden = true;
+      prompt.hidden = keyBox.hidden = true;
       invite.hidden = tools.hidden = enter.hidden = true;
       usage.textContent = "";
       players.replaceChildren();
@@ -603,11 +693,24 @@ export function mountMachines(
             state.textContent = "Host files or approval changed. Stop the game and recheck the installation before playing.";
             return;
           }
-          if (result.phase === "starting" || result.phase === "stopping") {
+          if (result.detail === "downloading" && i >= 8) {
+            // A first download can take an hour. Free the panel and allow a cancel.
+            stopOnly = true;
+            online = false;
+            run.hidden = false;
+            run.textContent = "Cancel download";
+            restart.hidden = change.hidden = select.hidden = true;
             state.textContent =
-              "Updating " +
-              titles[game.value] +
-              "… Waiting for the server.";
+              "Downloading " + titles[game.value] +
+              " from " + source() + ". The game starts by itself when this finishes. You can close PlayBound and check status later.";
+            return;
+          }
+          if (result.phase === "starting" || result.phase === "stopping") {
+            state.textContent = result.detail === "downloading"
+              ? "Checking " + source() + " for " + titles[game.value] + "…"
+              : "Updating " +
+                titles[game.value] +
+                "… Waiting for the server.";
             if (i < 52) {
               key = crypto.randomUUID();
               await request({
@@ -640,7 +743,9 @@ export function mountMachines(
               port +
               (machine.cloud
                 ? " · Allow guests in Orbit before inviting them."
-                : " · Observed internet address. Check port forwarding and your firewall before inviting friends.");
+                : " · Observed internet address. Check port forwarding and your firewall before inviting friends.") +
+              (result.joinPassword ? " · Password: " + result.joinPassword : "") +
+              (result.adminPassword ? " · Admin password (keep private): " + result.adminPassword : "");
             enter.hidden = !join;
             machineJob = key;
             invite.hidden = !party || result.limit === 1;
@@ -666,11 +771,12 @@ export function mountMachines(
               " MB RAM · " +
               result.cpuCores +
               " CPU cores on average since start";
-          if (caps?.settingsV1 && result.limit) {
+          if (caps?.settingsV1 && result.limit && !(caps.system === "windows" && hostGames[game.value].ownerFolder)) {
             tools.hidden = false;
             limit.value = String(result.limit);
             limit._syncCustomSelect?.();
             limit.disabled = configure.disabled = online;
+            limit.hidden = configure.hidden = Boolean(hostGames[game.value].fixed);
             backup.disabled = world() && (online || !result.worldReady);
             restore.disabled = online || !result.backup;
             hint.textContent = world()
@@ -691,10 +797,12 @@ export function mountMachines(
               select._syncCustomSelect?.();
             }
           }
-          run.hidden = false;
+          const needsKey = result.key === "missing";
+          if (!online) showKey(result.key, result.detail === "key");
+          run.hidden = needsKey;
           restart.hidden = !online;
           change.hidden = noMaps() || !online;
-          select.hidden = noMaps() || (!caps && !online);
+          select.hidden = needsKey || noMaps() || (!caps && !online);
           run.textContent = online ? "Stop game" : "Start game";
           if (result.map) {
             select.value = result.map;
@@ -708,8 +816,16 @@ export function mountMachines(
               " · " +
               (result.players ?? "Unknown") +
               " players"
+            : needsKey
+              ? "Add your " + keyFor()?.name + " to start " + titles[game.value] + "."
             : result.phase === "failed"
-              ? "The server exited. Check the host before starting again."
+              ? result.detail === "key"
+                ? titles[game.value] + " didn’t accept the saved key. Create a new one, replace it below and start the game again."
+                : result.detail === "disk"
+                ? "This machine needs more free disk space. Allow " + hostGames[game.value].steam.diskGB + " GB for " + titles[game.value] + ", then start it again."
+                : result.detail === "download"
+                  ? "The download from " + source() + " didn’t finish. Start the game again to resume it."
+                  : "The server exited. Check the host before starting again."
               : "Game stopped" +
                 (machine.cloud
                   ? ". Your provider may still charge for this instance."

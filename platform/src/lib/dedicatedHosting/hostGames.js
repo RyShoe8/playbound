@@ -416,6 +416,773 @@ export const hostGames = {
     "tcp": true,
     "mode": "Shared park",
     "windows": true
+  },
+  "valheim": {
+    "title": "Valheim",
+    "port": 32456,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 10,
+    "fixed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Valheim dedicated server",
+    "ownerSource": "steam",
+    "steam": {
+      "app": 896660,
+      "exe": "valheim_server.x86_64",
+      "memoryGB": 4,
+      "diskGB": 5,
+      "password": true
+    }
+  },
+  "palworld": {
+    "title": "Palworld",
+    "port": 33010,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp",
+      "udp+2"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "PalServer",
+    "ownerSource": "steam",
+    "windowsMax": 8,
+    "steam": {
+      "app": 2394010,
+      "exe": "Pal/Binaries/Linux/PalServer-Linux-Shipping",
+      "memoryGB": 8,
+      "diskGB": 25
+    }
+  },
+  "rust": {
+    "title": "Rust",
+    "port": 32950,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Survival map",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "RustDedicated",
+    "ownerSource": "steam",
+    "windowsMax": 12,
+    "steam": {
+      "app": 258550,
+      "exe": "RustDedicated",
+      "memoryGB": 6,
+      "diskGB": 20
+    }
+  },
+  "project-zomboid": {
+    "title": "Project Zomboid",
+    "port": 32801,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Project Zomboid Dedicated Server",
+    "ownerSource": "steam",
+    "windowsMax": 8,
+    "steam": {
+      "app": 380870,
+      "exe": "jre64/bin/java",
+      "memoryGB": 4,
+      "diskGB": 10
+    }
+  },
+  "7-days-to-die": {
+    "title": "7 Days to Die",
+    "port": 32500,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Navezgane",
+    "access": [
+      "tcp",
+      "udp",
+      "udp+1",
+      "udp+2",
+      "udp+3"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 8,
+    "both": true,
+    "windowsPrepared": true,
+    "ownerFolder": "7 Days to Die Dedicated Server",
+    "ownerSource": "steam",
+    "steam": {
+      "app": 294420,
+      "exe": "7DaysToDieServer.x86_64",
+      "memoryGB": 6,
+      "diskGB": 25
+    }
+  },
+  "satisfactory": {
+    "title": "Satisfactory",
+    "port": 32777,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "tcp",
+      "udp",
+      "tcp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "both": true,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "SatisfactoryDedicatedServer",
+    "ownerSource": "steam",
+    "steam": {
+      "app": 1690800,
+      "exe": "Engine/Binaries/Linux/FactoryServer-Linux-Shipping",
+      "memoryGB": 8,
+      "diskGB": 15,
+      "adminPassword": true
+    }
+  },
+  "team-fortress-2": {
+    "title": "Team Fortress 2",
+    "port": 27015,
+    "rooms": 1,
+    "maps": [
+      "ctf_2fort",
+      "cp_dustbowl",
+      "cp_badlands",
+      "pl_badwater",
+      "pl_upward",
+      "koth_harvest_final"
+    ],
+    "mode": "Casual match",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Team Fortress 2 Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 232250,
+      "exe": "srcds_linux64",
+      "memoryGB": 2,
+      "diskGB": 20
+    }
+  },
+  "counter-strike-source": {
+    "title": "Counter-Strike: Source",
+    "port": 27060,
+    "rooms": 1,
+    "maps": [
+      "de_dust2",
+      "de_dust",
+      "de_inferno",
+      "de_nuke",
+      "de_train",
+      "cs_office",
+      "cs_italy"
+    ],
+    "mode": "Casual match",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Counter-Strike Source Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 232330,
+      "exe": "srcds_linux",
+      "memoryGB": 2,
+      "diskGB": 8,
+      "needs": "/usr/lib/i386-linux-gnu/libtinfo.so.5"
+    }
+  },
+  "core-keeper": {
+    "title": "Core Keeper",
+    "port": 1306,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "Core Keeper Dedicated Server",
+    "ownerSource": "steam",
+    "steam": {
+      "app": 1963720,
+      "exe": "CoreKeeperServer",
+      "memoryGB": 4,
+      "diskGB": 4,
+      "password": true,
+      "needs": "/usr/bin/Xvfb"
+    }
+  },
+  "necesse": {
+    "title": "Necesse",
+    "port": 14160,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Necesse Dedicated Server",
+    "ownerSource": "steam",
+    "windowsMax": 8,
+    "steam": {
+      "app": 1169370,
+      "exe": "jre/bin/java",
+      "memoryGB": 2,
+      "diskGB": 2
+    }
+  },
+  "ark-survival-evolved": {
+    "title": "ARK: Survival Evolved",
+    "port": 32970,
+    "rooms": 1,
+    "maps": [],
+    "mode": "The Island",
+    "access": [
+      "udp",
+      "udp+1",
+      "udp+2"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "ARK Survival Evolved Dedicated Server",
+    "ownerSource": "steam",
+    "steam": {
+      "app": 376030,
+      "exe": "ShooterGame/Binaries/Linux/ShooterGameServer",
+      "memoryGB": 8,
+      "diskGB": 30,
+      "password": true
+    }
+  },
+  "barotrauma": {
+    "title": "Barotrauma",
+    "port": 27220,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Submarine crew",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Barotrauma Dedicated Server",
+    "ownerSource": "steam",
+    "windowsMax": 16,
+    "steam": {
+      "app": 1026340,
+      "exe": "DedicatedServer",
+      "memoryGB": 2,
+      "diskGB": 4
+    }
+  },
+  "team-fortress-2:tf2-classified": {
+    "recipe": "tf2-classified",
+    "title": "Team Fortress 2 Classified",
+    "port": 28470,
+    "rooms": 1,
+    "maps": [
+      "ctf_2fort",
+      "cp_dustbowl",
+      "cp_badlands",
+      "pl_badwater",
+      "pl_upward",
+      "koth_harvest_final",
+      "arena_granary",
+      "dom_oilcanyon"
+    ],
+    "mode": "Casual match",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "TF2 Classified Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 3557020,
+      "exe": "srcds_linux64",
+      "memoryGB": 2,
+      "diskGB": 10,
+      "base": "team-fortress-2"
+    }
+  },
+  "fistful-of-frags": {
+    "title": "Fistful of Frags",
+    "port": 27650,
+    "rooms": 1,
+    "maps": [
+      "fof_depot",
+      "fof_fistful",
+      "fof_cripplecreek",
+      "fof_desperados",
+      "fof_robertlee",
+      "fof_sweetwater",
+      "fof_winterlong"
+    ],
+    "mode": "Shootout",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Fistful of Frags Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 295230,
+      "exe": "srcds_linux64",
+      "memoryGB": 2,
+      "diskGB": 8
+    }
+  },
+  "no-more-room-in-hell": {
+    "title": "No More Room in Hell",
+    "port": 27660,
+    "rooms": 1,
+    "maps": [
+      "nmo_broadway",
+      "nmo_cabin",
+      "nmo_asylum",
+      "nmo_chinatown",
+      "nmo_lakeside",
+      "nms_arpley",
+      "nms_drugstore",
+      "nms_northway"
+    ],
+    "mode": "Survival",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "No More Room in Hell Dedicated Server",
+    "ownerSource": "steam-lan",
+    "steam": {
+      "app": 317670,
+      "exe": "srcds_linux",
+      "memoryGB": 2,
+      "diskGB": 12,
+      "needs": "/usr/lib/i386-linux-gnu/libtinfo.so.5"
+    }
+  },
+  "enshrouded": {
+    "title": "Enshrouded",
+    "port": 33130,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "EnshroudedServer",
+    "ownerSource": "steam",
+    "windowsMax": 8,
+    "steam": {
+      "app": 2278520,
+      "exe": "enshrouded_server.exe",
+      "memoryGB": 8,
+      "diskGB": 10,
+      "password": true,
+      "wine": true,
+      "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"
+    }
+  },
+  "ark-survival-ascended": {
+    "title": "ARK: Survival Ascended",
+    "port": 33100,
+    "rooms": 1,
+    "maps": [],
+    "mode": "The Island",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "steam": {
+      "app": 2430930,
+      "exe": "ShooterGame/Binaries/Win64/ArkAscendedServer.exe",
+      "memoryGB": 16,
+      "diskGB": 20,
+      "password": true,
+      "wine": true,
+      "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"
+    }
+  },
+  "alien-swarm:alien-swarm-reactive-drop": {
+    "recipe": "alien-swarm-reactive-drop",
+    "title": "Alien Swarm: Reactive Drop",
+    "port": 28480,
+    "rooms": 1,
+    "maps": [
+      "lobby",
+      "asi-jac1-landingbay_01",
+      "asi-jac2-deima",
+      "asi-jac3-rydberg",
+      "asi-jac4-residential",
+      "asi-jac6-sewerjunction",
+      "asi-jac7-timorstation",
+      "dm_desert"
+    ],
+    "mode": "Co-op campaign",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "Alien Swarm Reactive Drop",
+    "ownerSource": "steam-lan",
+    "steam": {
+      "app": 582400,
+      "exe": "srcds_console.exe",
+      "memoryGB": 2,
+      "diskGB": 12,
+      "wine": true,
+      "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"
+    }
+  },
+  "renegade-x": {
+    "title": "Renegade X",
+    "port": 28500,
+    "rooms": 1,
+    "maps": [
+      "CNC-Canyon",
+      "CNC-Field",
+      "CNC-Islands",
+      "CNC-Walls",
+      "CNC-Mesa",
+      "CNC-Under",
+      "CNC-Volcano",
+      "CNC-Whiteout"
+    ],
+    "mode": "Command & Conquer",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Renegade X",
+    "ownerSource": "renx",
+    "windowsMax": 8,
+    "steam": {
+      "totem": "release",
+      "exe": "Binaries/Win64/UDK.exe",
+      "memoryGB": 8,
+      "diskGB": 22,
+      "wine": true,
+      "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"
+    }
+  },
+  "firestorm": {
+    "title": "Firestorm",
+    "port": 28520,
+    "rooms": 1,
+    "maps": [
+      "CQ-Rift",
+      "CQ-Fissure",
+      "CQ-Pharaoh",
+      "CQ-Phoenix",
+      "CQ-ScrinSite",
+      "CQ-Snofall",
+      "CQ-StormPoint",
+      "CQ-Wasteland",
+      "CQ-FiringRange"
+    ],
+    "mode": "Conquest",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "steam": {
+      "totem": "tsserver",
+      "exe": "Binaries/Win64/UDK.exe",
+      "memoryGB": 4,
+      "diskGB": 6,
+      "wine": true,
+      "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"
+    }
+  },
+  "counter-strike-2": {
+    "title": "Counter-Strike 2",
+    "port": 27030,
+    "rooms": 1,
+    "maps": [
+      "de_dust2",
+      "de_mirage",
+      "de_inferno",
+      "de_nuke",
+      "de_ancient",
+      "de_anubis",
+      "de_overpass",
+      "de_vertigo",
+      "de_train",
+      "cs_office",
+      "cs_italy"
+    ],
+    "mode": "Casual match",
+    "access": [
+      "udp"
+    ],
+    "slow": true,
+    "min": 2,
+    "steam": {
+      "app": 730,
+      "exe": "game/bin/linuxsteamrt64/cs2",
+      "memoryGB": 4,
+      "diskGB": 75,
+      "key": {
+        "name": "Steam game server token",
+        "url": "https://steamcommunity.com/dev/managegameservers",
+        "link": "Open Steam’s game server page",
+        "steps": [
+          "Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Counter-Strike 2.",
+          "Under “Create a new game server account”, enter 730 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.",
+          "Select Create, then copy the Login Token that appears in the list.",
+          "Paste the token below. Use it for this server only."
+        ],
+        "fields": [
+          {
+            "label": "Login Token",
+            "pattern": "[0-9a-fA-F]{32}",
+            "max": 32
+          }
+        ]
+      }
+    }
+  },
+  "unturned": {
+    "title": "Unturned",
+    "port": 27075,
+    "rooms": 1,
+    "maps": [
+      "PEI",
+      "Washington",
+      "Yukon",
+      "Russia",
+      "Germany"
+    ],
+    "mode": "Survival",
+    "access": [
+      "udp",
+      "udp+1",
+      "udp+2"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "U3DS",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 1110390,
+      "exe": "Unturned_Headless.x86_64",
+      "memoryGB": 2,
+      "diskGB": 4,
+      "key": {
+        "name": "Steam game server token",
+        "url": "https://steamcommunity.com/dev/managegameservers",
+        "link": "Open Steam’s game server page",
+        "steps": [
+          "Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Unturned.",
+          "Under “Create a new game server account”, enter 304930 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.",
+          "Select Create, then copy the Login Token that appears in the list.",
+          "Paste the token below. Use it for this server only."
+        ],
+        "fields": [
+          {
+            "label": "Login Token",
+            "pattern": "[0-9a-fA-F]{32}",
+            "max": 32
+          }
+        ]
+      }
+    }
+  },
+  "dont-starve-together": {
+    "title": "Don’t Starve Together",
+    "port": 11020,
+    "windowsPort": 10999,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Survival world",
+    "access": [
+      "udp",
+      "udp+1",
+      "udp+2"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "Don't Starve Together Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 6,
+    "steam": {
+      "app": 343050,
+      "exe": "bin64/dontstarve_dedicated_server_nullrenderer_x64",
+      "memoryGB": 2,
+      "diskGB": 6,
+      "key": {
+        "name": "Klei server token",
+        "url": "https://accounts.klei.com/account/game/servers?game=DontStarveTogether",
+        "link": "Open Klei’s game server page",
+        "steps": [
+          "Open Klei’s game server page and sign in with the Klei account you use for Don’t Starve Together.",
+          "Under “Add New Server”, enter any Cluster Name, such as PlayBound, and select Add New Server.",
+          "Copy the Server Token that appears in the list. It is long, so copy all of it.",
+          "Paste the token below. Use it for this server only."
+        ],
+        "fields": [
+          {
+            "label": "Server Token",
+            "pattern": "[!-~]{20,170}",
+            "max": 170
+          }
+        ]
+      }
+    }
+  },
+  "unfortunate-spacemen": {
+    "title": "Unfortunate Spacemen",
+    "port": 28490,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Game lobby",
+    "access": [
+      "udp+1"
+    ],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Unfortunate Spacemen Dedicated Server",
+    "ownerSource": "steam-lan",
+    "windowsMax": 16,
+    "steam": {
+      "app": 824240,
+      "exe": "UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe",
+      "memoryGB": 4,
+      "diskGB": 12,
+      "wine": true,
+      "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so",
+      "key": {
+        "name": "Steam game server token",
+        "url": "https://steamcommunity.com/dev/managegameservers",
+        "link": "Open Steam’s game server page",
+        "steps": [
+          "Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Unfortunate Spacemen.",
+          "Under “Create a new game server account”, enter 408900 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.",
+          "Select Create, then copy the Login Token that appears in the list.",
+          "Paste the token below. Use it for this server only."
+        ],
+        "fields": [
+          {
+            "label": "Login Token",
+            "pattern": "[0-9a-fA-F]{32}",
+            "max": 32
+          }
+        ]
+      }
+    }
+  },
+  "aneurism-iv": {
+    "title": "ANEURISM IV",
+    "port": 27016,
+    "rooms": 1,
+    "maps": [
+      "aneurismiv",
+      "misery"
+    ],
+    "mode": "Persistent world",
+    "access": [],
+    "world": true,
+    "slow": true,
+    "steam": {
+      "app": 2832030,
+      "exe": "aniv_server.x86_64",
+      "memoryGB": 8,
+      "diskGB": 4,
+      "key": {
+        "name": "SteamID and game server token",
+        "url": "https://steamcommunity.com/dev/managegameservers",
+        "link": "Open Steam’s game server page",
+        "steps": [
+          "In Steam, select your name in the top right, then Account details. Copy the 17-digit Steam ID under your account name. This makes you the server’s owner.",
+          "Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own ANEURISM IV.",
+          "Under “Create a new game server account”, enter 2773280 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.",
+          "Select Create, then copy the Login Token that appears in the list.",
+          "Paste the Steam ID and token below. Use the token for this server only."
+        ],
+        "fields": [
+          {
+            "label": "Steam ID (17 digits)",
+            "pattern": "76561[0-9]{12}",
+            "max": 17,
+            "show": true
+          },
+          {
+            "label": "Login Token",
+            "pattern": "[0-9a-fA-F]{32}",
+            "max": 32
+          }
+        ]
+      }
+    }
   }
 };
 export const forgeGames = {
@@ -555,38 +1322,6 @@ export const forgeGames = {
     "min": 2,
     "max": 16
   },
-  "team-fortress-2": {
-    "title": "Team Fortress 2",
-    "recipe": "team-fortress-2",
-    "access": [
-      "udp"
-    ],
-    "port": 27015,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Team Fortress 2 Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
-  "counter-strike-2": {
-    "title": "Counter-Strike 2",
-    "recipe": "counter-strike-2",
-    "access": [
-      "udp"
-    ],
-    "port": 27030,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
   "freedoom:zandronum": {
     "title": "Freedoom · Zandronum",
     "recipe": "freedoom",
@@ -684,18 +1419,6 @@ export const forgeGames = {
     "mode": "Private dedicated server",
     "managed": true
   },
-  "aneurism-iv": {
-    "title": "ANEURISM IV",
-    "recipe": "aneurism-iv",
-    "access": [],
-    "port": 27700,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
   "battlefield-1942-anthology": {
     "title": "Battlefield 1942",
     "recipe": "battlefield-1942-anthology",
@@ -732,63 +1455,6 @@ export const forgeGames = {
     "max": 16,
     "ownerSource": "ges"
   },
-  "counter-strike-source": {
-    "title": "Counter-Strike: Source",
-    "recipe": "counter-strike-source",
-    "access": [
-      "udp"
-    ],
-    "port": 27060,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Counter-Strike Source Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
-  "unturned": {
-    "title": "Unturned",
-    "recipe": "unturned",
-    "access": [
-      "udp",
-      "udp+1",
-      "udp+2"
-    ],
-    "port": 27075,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "U3DS",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
-  "core-keeper": {
-    "title": "Core Keeper",
-    "recipe": "core-keeper",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 1306,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Core Keeper Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
   "vintage-story": {
     "title": "Vintage Story",
     "recipe": "vintage-story",
@@ -808,64 +1474,6 @@ export const forgeGames = {
     "max": 16,
     "ownerSource": "vintage",
     "both": true
-  },
-  "necesse": {
-    "title": "Necesse",
-    "recipe": "necesse",
-    "access": [
-      "udp"
-    ],
-    "port": 14160,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Necesse Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "dont-starve-together": {
-    "title": "Don’t Starve Together",
-    "recipe": "dont-starve-together",
-    "access": [
-      "udp",
-      "udp+1",
-      "udp+2"
-    ],
-    "port": 11020,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPort": 10999,
-    "windowsPrepared": true,
-    "ownerFolder": "Don't Starve Together Dedicated Server",
-    "max": 6,
-    "ownerSource": "steam-lan"
-  },
-  "barotrauma": {
-    "title": "Barotrauma",
-    "recipe": "barotrauma",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 27220,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Barotrauma Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam"
   },
   "trackmania": {
     "title": "Trackmania",
@@ -887,265 +1495,6 @@ export const forgeGames = {
     "ownerSource": "trackmania",
     "both": true
   },
-  "renegade-x": {
-    "title": "Renegade X",
-    "recipe": "renegade-x",
-    "access": [
-      "udp"
-    ],
-    "port": 28500,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Renegade X",
-    "max": 8,
-    "ownerSource": "renx"
-  },
-  "firestorm": {
-    "title": "Firestorm",
-    "recipe": "firestorm",
-    "access": [
-      "udp"
-    ],
-    "port": 28520,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
-  "unfortunate-spacemen": {
-    "title": "Unfortunate Spacemen",
-    "recipe": "unfortunate-spacemen",
-    "access": [
-      "udp+1"
-    ],
-    "port": 28490,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Unfortunate Spacemen Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
-  "alien-swarm:alien-swarm-reactive-drop": {
-    "title": "Alien Swarm: Reactive Drop",
-    "recipe": "alien-swarm-reactive-drop",
-    "access": [
-      "udp"
-    ],
-    "port": 28480,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Alien Swarm Reactive Drop",
-    "max": 8,
-    "ownerSource": "steam-lan"
-  },
-  "team-fortress-2:tf2-classified": {
-    "title": "Team Fortress 2 Classified",
-    "recipe": "tf2-classified",
-    "access": [
-      "udp"
-    ],
-    "port": 28470,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "TF2 Classified Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
-  "rust": {
-    "title": "Rust",
-    "recipe": "rust",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32950,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "RustDedicated",
-    "max": 12,
-    "ownerSource": "steam"
-  },
-  "7-days-to-die": {
-    "title": "7 Days to Die",
-    "recipe": "7-days-to-die",
-    "access": [
-      "tcp",
-      "udp",
-      "udp+1",
-      "udp+2",
-      "udp+3"
-    ],
-    "port": 32500,
-    "span": 4,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "7 Days to Die Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "project-zomboid": {
-    "title": "Project Zomboid",
-    "recipe": "project-zomboid",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32801,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Project Zomboid Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "satisfactory": {
-    "title": "Satisfactory",
-    "recipe": "satisfactory",
-    "access": [
-      "tcp",
-      "udp",
-      "tcp+1"
-    ],
-    "port": 32777,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "SatisfactoryDedicatedServer",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "palworld": {
-    "title": "Palworld",
-    "recipe": "palworld",
-    "access": [
-      "udp",
-      "udp+2"
-    ],
-    "port": 33010,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "PalServer",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "ark-survival-evolved": {
-    "title": "ARK: Survival Evolved",
-    "recipe": "ark-survival-evolved",
-    "access": [
-      "udp",
-      "udp+1",
-      "udp+2"
-    ],
-    "port": 32970,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "ARK Survival Evolved Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "ark-survival-ascended": {
-    "title": "ARK: Survival Ascended",
-    "recipe": "ark-survival-ascended",
-    "access": [
-      "udp",
-      "udp+1",
-      "udp+2"
-    ],
-    "port": 33100,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true
-  },
-  "enshrouded": {
-    "title": "Enshrouded",
-    "recipe": "enshrouded",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 33130,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "EnshroudedServer",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "valheim": {
-    "title": "Valheim",
-    "recipe": "valheim",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32456,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Valheim dedicated server",
-    "max": 10,
-    "ownerSource": "steam"
-  },
   "unreal-tournament": {
     "title": "Unreal Tournament",
     "recipe": "unreal-tournament",
@@ -1164,42 +1513,6 @@ export const forgeGames = {
     "ownerFolder": "Unreal Tournament",
     "max": 16,
     "ownerSource": "oldunreal"
-  },
-  "fistful-of-frags": {
-    "title": "Fistful of Frags",
-    "recipe": "fistful-of-frags",
-    "access": [
-      "udp"
-    ],
-    "port": 27650,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Fistful of Frags Dedicated Server",
-    "max": 16,
-    "ownerSource": "steam-lan"
-  },
-  "no-more-room-in-hell": {
-    "title": "No More Room in Hell",
-    "recipe": "no-more-room-in-hell",
-    "access": [
-      "udp"
-    ],
-    "port": 27660,
-    "span": 1,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "No More Room in Hell Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam-lan"
   },
   "arma-3": {
     "title": "Arma 3",

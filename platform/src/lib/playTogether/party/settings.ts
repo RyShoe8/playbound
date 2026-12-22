@@ -20,7 +20,7 @@ import { releasePartyLan } from "@/lib/virtualLan/provision";
 import { defaultHostMode, isValidHostMode, resolvedHostMode } from "@/lib/multiplayer/hostModes";
 import { preferredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
 import { checkConfigSync } from "./configSync";
-import { parsePublicServer, provisionPartyConnectInBackground, resetPartyConnectState } from "./connect";
+import { parsePublicServer, preloadPartyGame, provisionPartyConnectInBackground, resetPartyConnectState } from "./connect";
 import { resolvePartyPeople } from "./people";
 import { loadPartyAsLeader, partyReply, type PartyLoadedDoc } from "./guards";
 import { attachConfigSync, hashPartyPassword, partyMemberIds, partyPayloadForDoc } from "./serialize";
@@ -93,6 +93,7 @@ export async function setPartyGame(
     },true);
     if(!doc)return retrySelection;
   }
+  preloadPartyGame(doc);
   const memberIds: string[] = doc.members.map((m: { userId: unknown }) => String(m.userId));
   const plain = doc.toObject() as Record<string, unknown>;
   const [, people] = await Promise.all([
@@ -415,6 +416,7 @@ export async function setPartyEdition(
       if(!doc)return retrySelection;
     }
   }
+  preloadPartyGame(doc);
 
   trackPartyEvent("party_edition_set", {
     partyId: String(doc._id),

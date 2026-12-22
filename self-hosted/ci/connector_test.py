@@ -28,6 +28,8 @@ with tempfile.TemporaryDirectory() as folder:
             assert key == seen[0][0]
             assert 'idleCores' not in payload['capabilities']
             assert payload['capabilities']['availableMB'] == 4
+            assert payload['capabilities']['publicKey'] == 'A'*392
+            assert 'counter-strike-2' not in payload['capabilities']['games']
             if len(seen) > 4:
                 raise connector.Unauthorized()
             return {'job': {'key': job, 'lease': 'a'*64, 'payload': {'action': 'map', 'map': 'oa_dm4'}}}
@@ -36,6 +38,8 @@ with tempfile.TemporaryDirectory() as folder:
         return {'ok': True}
 
     def local(request):
+        if request == {'action': 'public-key'}:
+            return {'publicKey': 'A'*392}
         assert request == {'action': 'map', 'map': 'oa_dm4', 'job': job, 'port': 27960}
         return {'rooms': [{'port': 27960, 'map': 'oa_dm4', 'state': 'online'}], 'free': 2048}
 

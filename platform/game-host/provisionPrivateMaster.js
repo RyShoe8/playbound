@@ -23,7 +23,14 @@ export function provisionableMaster(slug) {
   const catalog=approvedCatalog();
   if (!catalog || typeof slug!=="string" || !/^[a-z0-9][a-z0-9-]{0,95}$/.test(slug) ||
       !Object.hasOwn(catalog.games,slug) || !["steam","portable"].includes(catalog.games[slug])) return null;
-  return {sha256:catalog.sha256,provider:catalog.games[slug]};
+  const bytes=catalog.bytes?.[slug];
+  return {sha256:catalog.sha256,provider:catalog.games[slug],bytes:Number.isSafeInteger(bytes)&&bytes>0?bytes:0};
+}
+
+export function archivedSteamBuild(slug, appId, catalog = approvedCatalog()) {
+  if (!Number.isSafeInteger(appId) || appId <= 0 || catalog?.games?.[slug] !== "steam") return;
+  const build = catalog.steamBuilds?.[slug]?.["appmanifest_" + appId + ".acf"];
+  if (typeof build === "string" && /^\d{1,20}$/.test(build)) return build;
 }
 
 export async function restorePrivateMedia(game,file) {
@@ -65,6 +72,11 @@ export async function prepareVolume(slug, binaries, probe = inventoryProbe(), st
   const info = await stat(binaries[0]);
   if (!info.isFile()) throw Error("Missing server volume executable");
   return revision;
+}
+
+/** Whether a published volume would have to be downloaded. Never looks inside the volume. */
+export function volumeIsCold(binaries, probe = inventoryProbe(), cache = "/var/cache/playbound-master-volumes") {
+  return Boolean(probe(binaries)) && !fs.existsSync(path.join(cache, binaries[0].split("/")[4]));
 }
 
 export async function provisionPrivateMaster(gamesRoot,slug) {

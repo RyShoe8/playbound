@@ -13,6 +13,7 @@ import { requirements } from "../../platform/game-host/tools/prepare-forge-games
 import { forgeGames } from "../../platform/game-host/forgeControl.js";
 const catalog = createRequire(import.meta.url)("../services/selfHosted/games.json");
 const managed = createRequire(import.meta.url)("../services/selfHosted/forgeGames.json");
+const profiles = { ...catalog, ...managed };
 // These checks used disposable local rooms. They never populate hosted CI evidence.
 const locallyChecked = new Set([
   "openarena", "teeworlds", "teeworlds:ddnet",
@@ -40,14 +41,7 @@ const prerequisites = {
   "goldeneye-source": "Match the Source runtime and GoldenEye mod",
   "vintage-story": "Install the .NET 10 runtime and verify the persistent world",
   trackmania: "Verify the dedicated package and server account requirements",
-  "renegade-x": "Verify the standalone server and matching game data",
-  firestorm: "Stage the pinned Totem Arts server release with Wine Mono",
   "unreal-tournament": "Verify original server data and the compatible OldUnreal patch",
-  "unfortunate-spacemen": "Check the Steam server package and query port",
-  "alien-swarm-reactive-drop": "Verify the Reactive Drop dedicated package and mission files",
-  "tf2-classified": "Match the Classified client and dedicated package",
-  "ark-survival-ascended": "Validate the Windows server runtime and save recovery",
-  enshrouded: "Validate the Windows server package, runtime and query port",
   "arma-3": "Verify the dedicated Steam package, game data and connectivity",
 };
 
@@ -74,7 +68,7 @@ export function coverage(root) {
   return [...groups.values()].map(({ names: [slug, ...aliases], ubuntu, windows, optional }) => {
     if (!ubuntu.length && !optional.length) throw new Error("No machine integration for " + slug);
     const key = installationKey(slug);
-    const app = INSTALLATION_TARGETS[key]?.appId ?? forgeGames[optional[0]]?.depot?.appId;
+    const app = INSTALLATION_TARGETS[key]?.appId;
     const bundled = optional.some(id=>managed[id]?.ubuntuBundle);
     const next = optional.some(id=>managed[id]?.requiresData)
       ? "Import the original Quake II baseq2 PAKs on Ubuntu and run maintenance"
@@ -87,24 +81,24 @@ export function coverage(root) {
     const windowsCheck = windows.includes("flightgear")
       ? "Windows build, two-way relay and restart checked locally"
       : candidates.includes("battlefield-1943:reborn") ? "Local Windows import and lifecycle checked. Requires owner Xbox 360 data"
-      : candidates.some(id => managed[id]?.ownerFolder) ? "Windows import requires matching files and a compatible signed service. " +
+      : candidates.some(id => profiles[id]?.ownerFolder) ? "Windows import requires matching files and a compatible signed service. " +
         (candidates.includes("goldeneye-source") ? "Steam app 310 and GoldenEye 5.0.6 Windows server files. LAN only."
           : candidates.includes("unreal-tournament") ? "UT99 469b server data with the OldUnreal 469f RC8 Windows x86 patch."
           : candidates.includes("rust") ? "Steam dedicated server. No join password. Restrict network access."
-          : candidates.some(id => managed[id]?.ownerSource==="hx") ? "Retail Deus Ex with HX 0.9.89.4."
-          : candidates.some(id => managed[id]?.ownerSource==="mohaa") ? "OpenMoHAA 0.82.1 Windows x64 with retail Allied Assault data."
+          : candidates.some(id => profiles[id]?.ownerSource==="hx") ? "Retail Deus Ex with HX 0.9.89.4."
+          : candidates.some(id => profiles[id]?.ownerSource==="mohaa") ? "OpenMoHAA 0.82.1 Windows x64 with retail Allied Assault data."
           : candidates.includes("battlefield-1942-anthology") ? "Windows dedicated server 1.61b and retail Battlefield 1942 data. Berlin, Conquest, LAN only."
           : candidates.includes("trackmania") ? "Complete Ubisoft dedicated server ZIP with all four packs and 25 training maps. LAN only."
-          : candidates.some(id => managed[id]?.ownerSource==="rvgl") ? "RVGL Online full Windows x64 package."
+          : candidates.some(id => profiles[id]?.ownerSource==="rvgl") ? "RVGL Online full Windows x64 package."
           : candidates.includes("team-fortress-2:tf2-classified") ? "LAN only. Classified needs Steam 3557020 and TF2 server data from 232250."
           : candidates.includes("ark-survival-evolved") ? "Steam 376030, The Island. Private eight-player world, UDP 32970–32972."
           : candidates.includes("renegade-x") ? "Renegade X Windows x64 installation. CNC-Canyon, LAN only."
           : candidates.includes("triplea") ? "TripleA headless 2026-10.16.15815 plus Temurin 25.0.5.1+2 x64. Public lobby requires inbound TCP 3303."
-          : candidates.some(id => managed[id]?.ownerSource==="steam-lan")
+          : candidates.some(id => profiles[id]?.ownerSource==="steam-lan")
           ? "Steam installation. LAN only, no public listing."
-          : candidates.some(id => managed[id]?.ownerSource==="vintage")
+          : candidates.some(id => profiles[id]?.ownerSource==="vintage")
             ? "Vintage Story Windows 1.22.7 server and .NET 10."
-          : candidates.some(id => managed[id]?.ownerSource==="steam")
+          : candidates.some(id => profiles[id]?.ownerSource==="steam")
             ? "Steam dedicated server installation." : "GOG installation.")
       : candidates.length ? "Optional Windows trial only. Archive and native lifecycle unverified"
       : !windows.length ? "No Windows agent package"
@@ -115,7 +109,8 @@ export function coverage(root) {
     const packageInfo = optional.length ? inspectOptional(root, optional[0]) : undefined;
     const staged = packageInfo?.status ?? "";
     const ubuntuStatus = ubuntu.some(id=>catalog[id].requiresData) || optional.some(id=>managed[id]?.requiresData) ?
-      "Requires owner-supplied game data before installation" : bundled || !optional.length ? "Ubuntu installer" : packageInfo.checked ?
+      "Requires owner-supplied game data before installation" : ubuntu.some(id=>catalog[id].steam) ?
+      "Ubuntu installer. Downloads from " + (ubuntu.some(id=>catalog[id].steam?.totem) ? "Totem Arts" : "Steam") + " on first start" : bundled || !optional.length ? "Ubuntu installer" : packageInfo.checked ?
       "Local files checked. Host qualification pending" : "Requires local package and host qualification";
     const publisher = optional.length ? requirements(optional[0]).publisherBuild : null;
     return { slug, aliases, ubuntu, windows, optional, bundled, next, app, staged, windowsCheck, candidates, publisher, ubuntuStatus,
@@ -126,8 +121,8 @@ export function coverage(root) {
 // Public installation facts only. Never export local paths, profiles or credentials.
 export function preparedCatalog() {
   return Object.fromEntries(coverage().flatMap(row=>row.optional.map(id=>{
-    const {directory,app,publisherBuild,requiredFiles,archive,companions,ownerFolders,ownerInstall}=requirements(id);
-    return [id,{directory,app,...(app ? {depotPlatform:forgeGames[id].depot?.platform ?? "linux"} : {}),publisherBuild,archive:archive?.name ?? null,
+    const {directory,publisherBuild,requiredFiles,archive,companions,ownerFolders,ownerInstall}=requirements(id);
+    return [id,{directory,publisherBuild,archive:archive?.name ?? null,
       ...(ownerInstall ? {ownerInstall} : {}),companions,ownerFolders,requiredFiles,engines:row.engines.map(file=>file.replaceAll("\\","/")),next:row.next}];
   })));
 }

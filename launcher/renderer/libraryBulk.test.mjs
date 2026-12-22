@@ -33,7 +33,7 @@ test("existing and new Steam imports retry exact app artwork on each cloned imag
   assert.equal(urls.at(-1), route);
   assert.deepEqual(steamArt("custom-steam-620/1", null), []);
   const ctx = {};
-  vm.runInNewContext(source.slice(source.indexOf("function bindCoverFallback"), source.indexOf("function buildLibraryThumb")), ctx);
+  vm.runInNewContext(source.slice(source.indexOf("function bindCoverFallback"), source.indexOf("export async function recentArt")), ctx);
   const thumb = { dataset: { sources: JSON.stringify(urls) } };
   for (let i = 0; i < 3; i++) {
     const img = { src:urls[0], remove() { this.removed = true; } };
@@ -52,7 +52,7 @@ test("explicit covers win, then a cache miss resumes at the first Steam image", 
     window: { playbound: { steamLibraryArt() {} } },
     steamCovers: { observe(img, id, resume) { requests.push(id); resume(); } },
   };
-  vm.runInNewContext(source.slice(source.indexOf("function bindCoverFallback"), source.indexOf("function buildLibraryThumb")), ctx);
+  vm.runInNewContext(source.slice(source.indexOf("function bindCoverFallback"), source.indexOf("export async function recentArt")), ctx);
   const img = {};
   const sources = ["explicit", ...steamArt("custom-steam-620")];
   ctx.bindCoverFallback(img, { dataset: { sources: JSON.stringify(sources), steamAppId: "620" } });

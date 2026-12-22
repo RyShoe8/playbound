@@ -25,6 +25,7 @@ import { baseSeats, canSeatAnother, joinNeedsBoost, partySizeLimit } from "@/lib
 import { claimBoost, rebalanceBoost } from "@/lib/playTogether/party/boost";
 import { allocatePartySlots, releasePartySlots } from "@/lib/dedicatedHosting/entitlement";
 import { canJoinParty, canLeaveParty, canRemoveMember, nextLeader, derivePartyStatus } from "@/lib/playTogether/partyRules";
+import { preloadPartyGame } from "./connect";
 import { SKIP_VOICE, acceptedFriendIds, ensureLeaderMembership, findActiveLeaderParty, isMongoDuplicateKey, leaveOtherActiveParties, releaseActiveMembership, releasePartyMemberships, reserveActiveMembership, toRuleParty } from "./people";
 import { hashPartyPassword, partyPayloadForDoc } from "./serialize";
 
@@ -256,6 +257,7 @@ export async function createParty(opts: {
   }
 
   const createdId = String(doc._id);
+  preloadPartyGame(doc);
   if (planSub) {
     const held = await allocatePartySlots(planSub.subscriptionId, createdId, wantSlots);
     if (held.ok) {

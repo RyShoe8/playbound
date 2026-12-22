@@ -3,8 +3,17 @@
  * Extend eventType with new string values later without restructuring.
  */
 
-export const EVENT_TYPES = ["party", "tournament"] as const;
+export const EVENT_TYPES = ["party", "tournament", "campaign"] as const;
 export type EventType = (typeof EVENT_TYPES)[number] | (string & {});
+
+/** A game a tournament or campaign uses besides its main one. */
+export type EventGame = { gameSlug: string; editionSlug: string | null };
+export const MAX_ADDITIONAL_GAMES = 10;
+
+/** Event types that can run on several games. */
+export function supportsAdditionalGames(type: string): boolean {
+  return type === "tournament" || type === "campaign";
+}
 
 export function eventTypeLabel(type: string): string {
   if (type === "tournament") return "Tournament";

@@ -50,7 +50,7 @@ if (!matchesCatalog(metadata))
   throw Error("This signed service does not match the Windows hosting catalog.");
 Object.assign(pin, catalog(), { upgradeForge: true });
 if (metadata.ownerProfiles?.length) {
-  const games = require("../services/selfHosted/forgeGames.json");
+  const games = require("../services/selfHosted/gamePorts").catalog;
   if (!Array.isArray(metadata.ownerProfiles) || metadata.ownerProfiles.some(id => !games[id]?.ownerFolder))
     throw Error("Unknown owner game in the signed service.");
   pin.ownerProfiles = metadata.ownerProfiles;

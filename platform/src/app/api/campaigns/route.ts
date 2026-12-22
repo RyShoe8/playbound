@@ -66,7 +66,7 @@ export async function POST(req:Request){
   if(!previous||previous.campaign.gameSlug!==input.game||previous.campaign.organizerId!==id)return respond({error:"This party already has a different campaign."},409);
   const saved=previous.campaign;
   await PlatformEvent.updateOne({_id:key,eventType:"campaign",organizerId:id},{$setOnInsert:{
-    title:saved.name,eventType:"campaign",description:template.summary,gameSlug:saved.gameSlug,editionSlug:saved.editionSlug,
+    title:saved.name,eventType:"campaign",managedCampaign:true,description:template.summary,gameSlug:saved.gameSlug,editionSlug:saved.editionSlug,
     organizerId:id,hostType:"community",startsAt:new Date(saved.chapters[0].startsAt),
     endsAt:new Date(Date.parse(saved.chapters[4].startsAt)+86400000),publishedAt:now,
     visibility:"unlisted",status:"published",maxParticipants:limit

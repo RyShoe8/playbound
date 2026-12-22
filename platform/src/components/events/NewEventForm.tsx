@@ -1,6 +1,8 @@
 "use client";
 import {EventHostingPicker} from "@/components/events/EventHostingPicker";
+import {EventGamesPicker} from "@/components/events/EventGamesPicker";
 import type {EventOption} from "@/lib/events/hosting";
+import { supportsAdditionalGames, type EventGame } from "@/lib/events/types";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -21,6 +23,7 @@ export function NewEventForm({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [eventType, setEventType] = useState("tournament");
+  const [moreGames, setMoreGames] = useState<EventGame[]>([]);
   const [edition,setEdition]=useState("");const [hosting,setHosting]=useState("");
   const [gameSlug, setGameSlug] = useState(initialGameSlug);
   const [coverImage, setCoverImage] = useState<string | null>(null);
@@ -85,6 +88,7 @@ export function NewEventForm({
           description: description.trim(),
           eventType,
           gameSlug: gameSlug || null, editionSlug:edition||null,...(hosting?{hostingMode:hosting}:{}),
+          additionalGames: supportsAdditionalGames(eventType) ? moreGames : [],
           coverImage: coverImage || null,
 
           startsAt: new Date(startsAt).toISOString(),
@@ -131,6 +135,7 @@ export function NewEventForm({
           className="w-full"
         >
           <option value="tournament">Tournament</option>
+          <option value="campaign">Campaign</option>
           <option value="party">Scheduled party</option>
         </PremiumSelect>
       </label>
@@ -174,6 +179,8 @@ export function NewEventForm({
           ))}
         </PremiumSelect>
       </label>}
+
+      {supportsAdditionalGames(eventType) && <EventGamesPicker choices={choices} gameOptions={gameOptions} games={moreGames} change={setMoreGames}/>}
 
       {/* Cover Photo Upload & Preview */}
       <div className="space-y-2 text-sm">
@@ -253,8 +260,9 @@ export function NewEventForm({
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span className="font-semibold">Ends (optional)</span>
+          <span className="font-semibold">{eventType === "campaign" ? "Ends" : "Ends (optional)"}</span>
           <input
+            required={eventType === "campaign"}
             type="datetime-local"
             value={endsAt}
             onChange={(e) => setEndsAt(e.target.value)}

@@ -24,7 +24,7 @@ import { serializeEvent } from "@/lib/events/serialize";
 import { joinableServerForEvent } from "@/lib/communityHosting/discovery";
 import { getEventPresenceAggregates } from "@/lib/events/presenceAgg";
 import { syncEventAttendance } from "@/lib/events/attendance";
-import { eventUpdateSchema, validateGameSlug } from "@/lib/events/service";
+import { eventDetailsProblem, eventUpdateSchema } from "@/lib/events/service";
 import {
   cleanupEventDiscordVoice,
   placeEventDiscordVoice,
@@ -36,7 +36,7 @@ import {
   notifyEventUpdated,
 } from "@/lib/events/notifications";
 import { defaultEndsAt } from "@/lib/events/time";
-import { isEventStatus } from "@/lib/events/types";
+import { isEventStatus, supportsAdditionalGames } from "@/lib/events/types";
 import {
   Tournament,
   TournamentMatch,
@@ -230,9 +230,13 @@ export async function PATCH(req: Request, ctx: Ctx) {
       return NextResponse.json({ success: true, event: serializeEvent(event.toObject()) });
     }
 
-    if (body.gameSlug !== undefined && !(await validateGameSlug(body.gameSlug))) {
-      return NextResponse.json({ error: "Unknown game" }, { status: 400 });
-    }
+    const detailsProblem = await eventDetailsProblem({
+      gameSlug: body.gameSlug,
+      additionalGames: body.additionalGames,
+      eventType: body.eventType ?? event.eventType,
+      endsAt: body.endsAt !== undefined ? body.endsAt : event.endsAt,
+    });
+    if (detailsProblem) return NextResponse.json({ error: detailsProblem }, { status: 400 });
 
     /*
      * Both of these have a Discord side-effect, so the previous values are
@@ -252,6 +256,8 @@ export async function PATCH(req: Request, ctx: Ctx) {
     if (body.gameSlug !== undefined) event.gameSlug = body.gameSlug;
     if (body.coverImage !== undefined) event.coverImage = body.coverImage || null;
     if (body.editionSlug !== undefined) event.editionSlug = body.editionSlug;
+    if (body.additionalGames) event.set("additionalGames", body.additionalGames);
+    if (!supportsAdditionalGames(event.eventType) && event.additionalGames?.length) event.set("additionalGames", []);
     if (body.modSlugs) event.modSlugs = body.modSlugs;
     if (body.recommendedModSlugs) event.recommendedModSlugs = body.recommendedModSlugs;
     if (body.startsAt) event.startsAt = new Date(body.startsAt);
@@ -274,8 +280,9 @@ export async function PATCH(req: Request, ctx: Ctx) {
       if (body.status !== "draft" && !event.publishedAt) event.publishedAt = new Date();
     }
     if (body.visibility) event.visibility = body.visibility;
-    if (body.hostType) event.hostType = body.hostType;
-    if (body.featured !== undefined) event.featured = body.featured;
+    // Same rule as creation: only admins mark an event official or featured.
+    if (isAdmin && body.hostType) event.hostType = body.hostType;
+    if (isAdmin && body.featured !== undefined) event.featured = body.featured;
     if (body.discordInviteUrl !== undefined) {
       event.discordInviteUrl = body.discordInviteUrl || null;
     }

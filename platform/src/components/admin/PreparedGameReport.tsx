@@ -15,7 +15,7 @@ export function PreparedGameReport({report,onChange}:{
       <strong aria-live="polite">{report
         ? report.kind+" report · "+report.entries.size+" games · "+blocked+" need attention"
         : "Inspect a prepared host"}</strong>
-      <p className="text-xs text-muted-foreground">Open host, staging or desktop JSON reports from one batch.
+      <p className="text-xs text-muted-foreground">Open host or staging JSON reports from one batch.
         Files stay in this tab. Snapshots never change approvals or test results.</p>
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
     </div>
@@ -48,7 +48,6 @@ export function PackageDetails({id}:{id:string}) {
   return <details className="mt-1">
     <summary className="cursor-pointer text-primary">Package details</summary>
     <div className="mt-1 min-w-48 space-y-1 break-words text-muted-foreground">
-      {spec.app && <p>SteamCMD app {spec.app} · {"depotPlatform" in spec && spec.depotPlatform==="windows" ? "Windows files require Wine on Ubuntu" : "Linux"}</p>}
       {spec.archive && <p>Reviewed build {spec.publisherBuild} · {spec.archive}</p>}
       {"ownerInstall" in spec && <p>Use your original GOG install at <code>/srv/staging/{spec.ownerInstall.folder}</code>.
         {spec.ownerInstall.engineArchive
