@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 import SavedWorld from "@/lib/models/SavedWorld";
+import PlatformEvent from "@/lib/models/PlatformEvent";
 
 import { supportsSavedWorlds, type SavedWorldSummary } from "@/lib/savedWorldGames";
 
@@ -41,16 +42,18 @@ export async function resolvePartyWorld(party: {
   savedWorldId?: unknown;
   members?: Array<{ userId: unknown }>;
   hostingSource?: string | null;
+  eventId?: unknown;
 }): Promise<string | null> {
   const gameSlug = String(party.gameSlug || "");
   if (!supportsSavedWorlds(gameSlug) || !party.leaderId) return null;
   const memberIds = (party.members || []).map((m) => new Types.ObjectId(String(m.userId)));
   const now = new Date();
+  const eventId = party.eventId ? new Types.ObjectId(String(party.eventId)) : null;
   const worldId = party.savedWorldId ? String(party.savedWorldId) : "";
   if (Types.ObjectId.isValid(worldId)) {
     const updated = await SavedWorld.findOneAndUpdate(
       { _id: new Types.ObjectId(worldId), gameSlug },
-      { $addToSet: { memberIds: { $each: memberIds } }, $set: { lastPlayedAt: now } },
+      { $addToSet: { memberIds: { $each: memberIds } }, $set: { lastPlayedAt: now, ...(eventId ? { eventId } : {}) } },
       { new: true }
     ).select({ _id: 1 }).lean();
     if (updated) return String(updated._id);
@@ -61,6 +64,7 @@ export async function resolvePartyWorld(party: {
     createdBy: new Types.ObjectId(String(party.leaderId)),
     memberIds,
     lastPlayedAt: now,
+    eventId,
     expiresWhenUnused: party.hostingSource === "subscription",
   });
   return String(created._id);
@@ -90,6 +94,9 @@ export async function discardUnplayedPartyWorld(
  * when they saved. The game host's save folder goes first; a world whose
  * folder could not be removed (host down, room running) stays listed and is
  * retried on the next run.
+ *
+ * A campaign's worlds stay for the whole campaign. The usual wait starts when
+ * it ends, so a break between sessions never costs players their world.
  */
 export async function deleteUnusedSavedWorlds(
   retentionDays: number,
@@ -101,6 +108,7 @@ export async function deleteUnusedSavedWorlds(
   const expired = await SavedWorld.find({
     expiresWhenUnused: true,
     $or: [{ lastPlayedAt: { $lt: cutoff } }, { lastPlayedAt: null, createdAt: { $lt: cutoff } }],
+    eventId: { $nin: await PlatformEvent.distinct("_id", { eventType: "campaign", status: { $nin: ["draft", "cancelled"] }, endsAt: { $gte: cutoff } }) },
   }).select({ _id: 1 }).limit(200).lean();
   const gone: Types.ObjectId[] = [];
   for (const world of expired) {

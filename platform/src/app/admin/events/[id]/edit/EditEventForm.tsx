@@ -1,6 +1,8 @@
 "use client";
 import {EventHostingPicker} from "@/components/events/EventHostingPicker";
+import {EventGamesPicker} from "@/components/events/EventGamesPicker";
 import type {EventOption} from "@/lib/events/hosting";
+import { supportsAdditionalGames, type EventGame } from "@/lib/events/types";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -19,6 +21,7 @@ export type EditEventInitialValues = {
   description: string;
   eventType: string;
   gameSlug: string;editionSlug:string;hostingMode:string;
+  additionalGames: EventGame[];
   coverImage: string | null;
   startsAt: string;
   endsAt: string;
@@ -46,6 +49,7 @@ export function EditEventForm({
   const [title, setTitle] = useState(initialValues.title);
   const [description, setDescription] = useState(initialValues.description);
   const [eventType, setEventType] = useState(initialValues.eventType);
+  const [moreGames, setMoreGames] = useState(initialValues.additionalGames);
   const [edition,setEdition]=useState(initialValues.editionSlug);const [hosting,setHosting]=useState(initialValues.hostingMode);
   const [gameSlug, setGameSlug] = useState(initialValues.gameSlug);
   const [coverImage, setCoverImage] = useState<string | null>(initialValues.coverImage);
@@ -109,6 +113,7 @@ export function EditEventForm({
           description: description.trim(),
           eventType,
           gameSlug: gameSlug || null, editionSlug:edition||null,...(hosting?{hostingMode:hosting}:{}),
+          additionalGames: supportsAdditionalGames(eventType) ? moreGames : [],
           coverImage: coverImage || null,
           startsAt: startsAt ? new Date(startsAt).toISOString() : undefined,
           endsAt: endsAt ? new Date(endsAt).toISOString() : null,
@@ -147,8 +152,10 @@ export function EditEventForm({
           onChange={(e) => setEventType(e.target.value)}
           className="w-full"
         >
-          <option value="game_night">Game Night</option>
+          {/* Events from before Game Nights were retired keep their type. */}
+          {initialValues.eventType === "game_night" && <option value="game_night">Game Night</option>}
           <option value="tournament">Tournament</option>
+          <option value="campaign">Campaign</option>
           <option value="party">Party</option>
         </PremiumSelect>
       </label>
@@ -189,6 +196,8 @@ export function EditEventForm({
           ))}
         </PremiumSelect>
       </label>}
+
+      {supportsAdditionalGames(eventType) && <EventGamesPicker choices={choices} gameOptions={gameOptions} games={moreGames} change={setMoreGames}/>}
 
       {/* Cover Photo Upload & Preview */}
       <div className="space-y-2 text-sm">

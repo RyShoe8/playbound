@@ -3,11 +3,12 @@ import { after } from "next/server";
 import Party from "@/lib/models/Party";
 import { type PartyPayload } from "@/lib/playTogether/types";
 import { provisionPartyHost, reconcilePartyHostAlive } from "@/lib/gameHost/provision";
+import { preloadGameOnHost } from "@/lib/gameHost/client";
 import { provisionPartyLan, partyLanNeedsProvision } from "@/lib/virtualLan/provision";
 import { getPartyHostableGame, type HostedStatus } from "@/lib/gameHost/catalog";
 import { getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
 import { isDiscoveryReflectorConfigured, isVirtualLanConfigured } from "@/lib/virtualLan/client";
-import { resolvedHostMode } from "@/lib/multiplayer/hostModes";
+import { isValidHostMode, resolvedHostMode } from "@/lib/multiplayer/hostModes";
 import { readySummary } from "@/lib/playTogether/partyRules";
 import { PartyDoc, PublicServerFields } from "./types";
 
@@ -159,6 +160,21 @@ export function provisionPartyConnectInBackground<T extends Record<string, unkno
   if (due.host) marked.hosted = { ...((payloadDoc.hosted as object) || {}), status: "pending", error: null };
   if (due.lan) marked.lan = { ...((payloadDoc.lan as object) || {}), status: "pending" };
   return marked as T;
+}
+
+/**
+ * Fetch the server files as soon as a party picks a game PlayBound can host,
+ * so they are usually ready by the time the party starts its server.
+ */
+export function preloadPartyGame(doc: PartyDoc): void {
+  const slug = String(doc.gameSlug || "");
+  if (!slug || !isValidHostMode(slug, "dedicated", doc.editionSlug)) return;
+  const task = () => preloadGameOnHost(slug, String(doc._id));
+  try {
+    after(task);
+  } catch {
+    void task();
+  }
 }
 
 export async function ensurePartyConnectReady(
