@@ -45,7 +45,8 @@ const level = z
   );
 export function managedHostAllowed(id: Game, system?: string, action?: string, map?: string) {
   const spec = hostGames[id];
-  if (!("managed" in spec)) return true;
+  // Owner-imported Windows servers only start, stop and restart, even when Ubuntu manages more.
+  if (!("managed" in spec) && !(system === "windows" && "ownerFolder" in spec)) return true;
   if (system === "windows") return ("windows" in spec && spec.windows) ||
     ("windowsPrepared" in spec && !map && ["start","stop","restart","status",undefined].includes(action));
   return system === "ubuntu" && !map && !["map", "configure", "backup", "restore"].includes(action ?? "");
@@ -574,6 +575,9 @@ export const report = z
       .optional(),
     online: z.boolean(),
     phase: z.enum(["starting", "stopping", "blocked", "failed"]).optional(),
+    // Steam games download on first start and can need a password to join.
+    detail: z.enum(["downloading", "disk", "download"]).optional(),
+    joinPassword: z.string().regex(/^[a-z]{8}$/).optional(),
     map: level.nullable(),
     port: z
       .number()

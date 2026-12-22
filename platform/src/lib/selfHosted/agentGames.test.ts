@@ -116,6 +116,17 @@ it("keeps BombSquad settings on its Windows agent", () => {
   expect(operation.safeParse({game:"bombsquad",action:"configure",limit:9}).success).toBe(false);
 });
 
+it("limits owner-imported Windows servers to starting and stopping", () => {
+  for (const id of ["valheim","palworld","rust","project-zomboid","7-days-to-die"] as const) {
+    for (const action of ["start","stop","restart","status"])
+      expect(managedHostAllowed(id,"windows",action)).toBe(true);
+    for (const action of ["configure","backup","restore"]) {
+      expect(managedHostAllowed(id,"windows",action)).toBe(false);
+      expect(managedHostAllowed(id,"ubuntu",action)).toBe(true);
+    }
+  }
+});
+
 for (const [key, spec] of Object.entries(forgeGames)) {
   it(key + " checks Ubuntu runtime availability", () => {
     const [slug, edition = ""] = key.split(":");

@@ -18,7 +18,7 @@ For Quake II Original, place your GOG Original `baseq2/pak0.pak`, `pak1.pak` and
 
 All 39 standard Windows configurations have local lifecycle checks. A local pass does not verify a fresh Windows Server machine or an external connection.
 
-The standard installer catalog contains **40 Ubuntu configurations across 35 games** and **39 Windows configurations across 34 games**. These cover 36 and 35 of the 76 distinct Arena recipes respectively. Both systems also support Battlefield 1943 Reborn when the owner provides Xbox 360 files and the host reports the prepared edition. See the [Windows import instructions](../self-hosted/windows/README.md#battlefield-1943-reborn). The original game is excluded. DDNet has its own Arena recipe under Teeworlds. Five OpenRA configurations share one Arena recipe. The machine must report the installed package before offering a room.
+The standard installer catalog contains **45 Ubuntu configurations across 40 games** and **39 Windows configurations across 34 games**. These cover 41 and 35 of the 77 distinct Arena recipes respectively. Both systems also support Battlefield 1943 Reborn when the owner provides Xbox 360 files and the host reports the prepared edition. See the [Windows import instructions](../self-hosted/windows/README.md#battlefield-1943-reborn). The original game is excluded. DDNet has its own Arena recipe under Teeworlds. Five OpenRA configurations share one Arena recipe. The machine must report the installed package before offering a room.
 
 Windows lifecycle tests also covered Hurry Curry! 3.1.2, Hypersomnia, Freeciv 3.2.7 and OpenTTD 16.0. The two simulations save on controlled shutdown. The tests backed up, restored and restarted both, and changed maps on Hypersomnia. A clean service installation and off-host connections still need verification.
 
@@ -26,13 +26,13 @@ The Windows pilot adds YSoccer, Mindustry, Luanti with Minetest Game, OpenRCT2, 
 
 Separate Wine runs checked the three Warzone 2100 maps, three Unvanquished maps and eight Red Eclipse maps. Warzone accepted IPv4 loopback connections. The other two servers answered engine queries. TES3MP created a world, restarted, backed up, restored and started again with the configured limit. The Windows PID and dual-stack listener parser has separate offline tests. OpenSpades generated both maps and passed restart and settings recovery. Veloren generated a world, stopped gracefully, restored its database and reopened with the changed player limit.
 
-Native Windows tests passed for AssaultCube, SRB2Kart and Space Station 14. AssaultCube and SRB2Kart require 32-bit application support. Space Station 14 returned its expected build, authentication mode and player limit, then restored the preferences database. A client connection and a fresh service installation remain separate checks. Of 76 Arena recipes, 41 have no standard Windows package, including owner-prepared Reborn.
+Native Windows tests passed for AssaultCube, SRB2Kart and Space Station 14. AssaultCube and SRB2Kart require 32-bit application support. Space Station 14 returned its expected build, authentication mode and player limit, then restored the preferences database. A client connection and a fresh service installation remain separate checks. Of 77 Arena recipes, 42 have no standard Windows package, including owner-prepared Reborn.
 
 Windows also passed private room tests for BombSquad and Freedoom with Zandronum. ET: Legacy 2.86.2 x64 answered the local game query with the requested map and player limit on Oasis, Battery, Gold Rush, Radar and Rail Gun. Fuel Dump repeatedly crashed on initialisation so it is excluded from Windows choices. Ubuntu retains its own configuration.
 
 Seven [Windows profiles](../self-hosted/windows/README.md#isolated-windows-trials) passed local lifecycle tests on Windows x64. These include BZFlag, Hedgewars, The Battle for Wesnoth, 0 A.D., Xonotic, Terraria and FlightGear. Tests included two-way simulated FlightGear positions, the configured maps for 0 A.D. and Xonotic, and a Terraria world backup and restore. The source catalog includes these profiles. The signed service still needs a release and clean-machine validation. Local tests do not populate hosted runner evidence.
 
-The other **43 Arena recipes** now have [optional local runtime integrations](forge-private-runtimes.md). They require a prepared customer host, installation-specific qualification and explicit enrollment. That brings the code mappings to 77 of 77 recipes. These 43 remain outside the stock installer and have no real-engine acceptance from this run.
+The other **38 Arena recipes** now have [optional local runtime integrations](forge-private-runtimes.md). They require a prepared customer host, installation-specific qualification and explicit enrollment. That brings the code mappings to 77 of 77 recipes. These 38 remain outside the stock installer and have no real-engine acceptance from this run.
 
 The private bundle includes a first-install tool, per-game readiness checks and a SteamCMD staging command covering 18 reviewed depot IDs. The staging tests use synthetic Steam depots. TripleA passed a real publisher download, archive extraction and server JAR checksum check. Public lobby hosting still requires permission and matching maps. A real SteamCMD transfer still needs a host with Steam access. An isolated control test revoked approval during a running UDP fixture, rejected restart and confirmed shutdown. This test covers the controller only.
 
@@ -88,6 +88,19 @@ Run `python3 -B launcher/scripts/check-ubuntu-rooms.py` as an unprivileged accou
 
 The Ubuntu service may use 85% of the machine's memory for all standard rooms together. The rest stays free for the system. The limit follows the machine, so a larger PC or cloud plan allows larger games. The planner keeps 20% of capacity in reserve, which fits under this limit. If a room exceeds the limit, Linux ends a process in the service. The other rooms keep running unless it ends the PlayBound agent. Ubuntu maintenance updates Forge machines that still have the old 3 GB limit and keeps any other value. Orbit instances have no in-place maintenance. Orbit offers every compatible Lightsail plan with at least 4 GB.
 
+## Steam games on Forge and Orbit
+
+Valheim, Palworld, Rust, Project Zomboid and 7 Days to Die are standard Ubuntu games. The installer adds only Ubuntu's `steamcmd` package. Its consent text names the Steam Subscriber Agreement.
+
+* The first start downloads the server into `/var/lib/playbound/steam`. Later starts check for an update first, because Steam clients refuse servers on another build. If Steam is unreachable, a complete installed copy still starts. An interrupted update never starts.
+* My Servers shows the download and can cancel it. A canceled or failed download resumes on the next start.
+* A machine offers a game only with enough memory: 4 GB for Valheim and Project Zomboid, 6 GB for Rust and 7 Days to Die, 8 GB for Palworld. The disk allowances in `games.json` are planning estimates, not measured sizes.
+* Each game has one server per machine and one world. Backup and restore cover the world and the settings files in it. PlayBound rewrites only the name, ports, player limit and remote access settings, so other edits stay.
+* Valheim requires a password. PlayBound creates one and shows it to the owner while the server is online. Valheim always allows 10 players.
+* Stopping waits for the game to save. A save that outlasts one request shows as stopping. A game that hangs for three minutes after the request is closed.
+
+`test_steam.py` covers this lifecycle with a stand-in SteamCMD and stand-in engines. The real downloads and engines need the clean machine check below before release.
+
 ## Orbit recovery
 
 * My Servers → Orbit shows saved deployment records by owner, independently of machine seats. A second launcher can reopen a record and reauthorize with the original AWS account. Allow an IAM Identity Center role to read regions, instances, bundles, blueprints and instance port states. Creation, tags, setting the initial public ports and deletion require separate permissions. Review the role with the provider before a real test. Never enter an AWS secret key into PlayBound.
@@ -135,11 +148,11 @@ dotnet run --project self-hosted/ci/connector/Offline.csproj
 
 The first command exercises Ubuntu command handling and real snapshot files with simulated game processes. It checks the Windows command sequence with simulated service replies. The connector checks use simulated gateways and the .NET check uses a local named pipe. These checks can catch protocol regressions before downloading any game packages.
 
-For a clean installation check, the [manual workflow](../.github/workflows/self-hosted-qualification.yml) runs only on main with explicit approval to consume hosted minutes. Leave `all_rooms` off for the default OpenArena check. Enabling it tests the standard profiles from `games.json` on Ubuntu 24.04 (40 standard configurations plus Reborn and Quake II Original if owner files are present) and Windows Server 2022 and 2025 (39 configurations each). The extended checks allow up to 90 minutes for Ubuntu and 60 minutes per Windows image. Windows downloads the pinned service through the launcher and verifies the publisher, digest and embedded catalog before installation. Server 2022 checks a pilot upgrade and Server 2025 checks a fresh Forge install. Both run unpaired, including the default OpenArena check.
+For a clean installation check, the [manual workflow](../.github/workflows/self-hosted-qualification.yml) runs only on main with explicit approval to consume hosted minutes. Leave `all_rooms` off for the default OpenArena check. Enabling it tests the standard profiles from `games.json` on Ubuntu 24.04 (45 standard configurations plus Reborn and Quake II Original if owner files are present) and Windows Server 2022 and 2025 (39 configurations each). The extended checks allow up to 240 minutes for Ubuntu and 60 minutes per Windows image. Windows downloads the pinned service through the launcher and verifies the publisher, digest and embedded catalog before installation. Server 2022 checks a pilot upgrade and Server 2025 checks a fresh Forge install. Both run unpaired, including the default OpenArena check.
 
 Each room must start, reach online status, restart and stop. The runner changes maps where choices exist and checks backup and restore for configurable rooms. It stops the run if it cannot verify the initial state or clean up a room. Review the job summary for each game, port, elapsed time, failure stage and count of untested rooms. A missing package fails its check. Investigate any interrupted job before counting it as coverage.
 
-The 43 optional recipes require separate qualification on prepared hosts. Clean installations also leave signed distribution, external player connections, game ownership and paid cloud provisioning to the release checks below.
+The 38 optional recipes require separate qualification on prepared hosts. Clean installations also leave signed distribution, external player connections, game ownership and paid cloud provisioning to the release checks below.
 
 ## Before public release
 

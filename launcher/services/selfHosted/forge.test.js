@@ -89,7 +89,7 @@ test("the Windows importer restricts clipboard access to private world profiles"
   }
 });
 test("owner-only profiles are never part of default Windows downloads", () => {
-  const games = require("./forgeGames.json");
+  const games = require("./gamePorts").catalog;
   const owners = Object.entries(games).filter(([, spec]) => spec.ownerFolder);
   assert.equal(owners.length, 34);
   for (const [id, limit] of Object.entries({
@@ -99,12 +99,12 @@ test("owner-only profiles are never part of default Windows downloads", () => {
     "quake-ii-enhanced:original": 16, "core-keeper": 8, "deus-ex-goty-edition:hx-coop":8, trackmania:16, "battlefield-1942-anthology":16, "re-volt-rvgl:rvgl-online":16, "medal-of-honor-allied-assault":16, barotrauma: 16, necesse: 8, valheim: 10,
   })) {
     assert.ok(games[id].ownerFolder);
-    assert.equal(games[id].max, limit);
+    assert.equal(games[id].windowsMax ?? games[id].max, limit);
   }
   const downloads = require("./windowsServers").packages;
   for (const [, spec] of owners) {
     assert.ok(["renx","triplea","gog","steam","vintage","steam-lan","ges","oldunreal","hx","rvgl","mohaa","trackmania","bf42"].includes(spec.ownerSource));
-    assert.ok(spec.windowsPrepared && !spec.windows && spec.managed);
+    assert.ok(spec.windowsPrepared && !spec.windows && (spec.managed || spec.steam));
     assert.ok(!downloads.some(row => row[5] === spec.title));
   }
 });

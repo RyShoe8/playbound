@@ -416,6 +416,127 @@ export const hostGames = {
     "tcp": true,
     "mode": "Shared park",
     "windows": true
+  },
+  "valheim": {
+    "title": "Valheim",
+    "port": 32456,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 10,
+    "fixed": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Valheim dedicated server",
+    "ownerSource": "steam",
+    "steam": {
+      "app": 896660,
+      "exe": "valheim_server.x86_64",
+      "memoryGB": 4,
+      "diskGB": 5,
+      "password": true
+    }
+  },
+  "palworld": {
+    "title": "Palworld",
+    "port": 33010,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp",
+      "udp+2"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "PalServer",
+    "ownerSource": "steam",
+    "windowsMax": 8,
+    "steam": {
+      "app": 2394010,
+      "exe": "Pal/Binaries/Linux/PalServer-Linux-Shipping",
+      "memoryGB": 8,
+      "diskGB": 25
+    }
+  },
+  "rust": {
+    "title": "Rust",
+    "port": 32950,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Survival map",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "RustDedicated",
+    "ownerSource": "steam",
+    "windowsMax": 12,
+    "steam": {
+      "app": 258550,
+      "exe": "RustDedicated",
+      "memoryGB": 6,
+      "diskGB": 20
+    }
+  },
+  "project-zomboid": {
+    "title": "Project Zomboid",
+    "port": 32801,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "Project Zomboid Dedicated Server",
+    "ownerSource": "steam",
+    "windowsMax": 8,
+    "steam": {
+      "app": 380870,
+      "exe": "jre64/bin/java",
+      "memoryGB": 4,
+      "diskGB": 10
+    }
+  },
+  "7-days-to-die": {
+    "title": "7 Days to Die",
+    "port": 32500,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Navezgane",
+    "access": [
+      "tcp",
+      "udp",
+      "udp+1",
+      "udp+2",
+      "udp+3"
+    ],
+    "world": true,
+    "slow": true,
+    "max": 8,
+    "both": true,
+    "windowsPrepared": true,
+    "ownerFolder": "7 Days to Die Dedicated Server",
+    "ownerSource": "steam",
+    "steam": {
+      "app": 294420,
+      "exe": "7DaysToDieServer.x86_64",
+      "memoryGB": 6,
+      "diskGB": 25
+    }
   }
 };
 export const forgeGames = {
@@ -973,66 +1094,6 @@ export const forgeGames = {
     "max": 16,
     "ownerSource": "steam-lan"
   },
-  "rust": {
-    "title": "Rust",
-    "recipe": "rust",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32950,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "RustDedicated",
-    "max": 12,
-    "ownerSource": "steam"
-  },
-  "7-days-to-die": {
-    "title": "7 Days to Die",
-    "recipe": "7-days-to-die",
-    "access": [
-      "tcp",
-      "udp",
-      "udp+1",
-      "udp+2",
-      "udp+3"
-    ],
-    "port": 32500,
-    "span": 4,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "7 Days to Die Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "project-zomboid": {
-    "title": "Project Zomboid",
-    "recipe": "project-zomboid",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32801,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Project Zomboid Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
   "satisfactory": {
     "title": "Satisfactory",
     "recipe": "satisfactory",
@@ -1050,25 +1111,6 @@ export const forgeGames = {
     "managed": true,
     "windowsPrepared": true,
     "ownerFolder": "SatisfactoryDedicatedServer",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "palworld": {
-    "title": "Palworld",
-    "recipe": "palworld",
-    "access": [
-      "udp",
-      "udp+2"
-    ],
-    "port": 33010,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "PalServer",
     "max": 8,
     "ownerSource": "steam"
   },
@@ -1125,25 +1167,6 @@ export const forgeGames = {
     "windowsPrepared": true,
     "ownerFolder": "EnshroudedServer",
     "max": 8,
-    "ownerSource": "steam"
-  },
-  "valheim": {
-    "title": "Valheim",
-    "recipe": "valheim",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32456,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Valheim dedicated server",
-    "max": 10,
     "ownerSource": "steam"
   },
   "unreal-tournament": {

@@ -36,7 +36,7 @@ ProtectHome=yes
 # A share of this machine, so larger PCs and cloud plans can run larger games.
 MemoryMax=85%
 OOMPolicy=continue
-LimitFSIZE=8589934592
+LimitFSIZE=34359738368
 UMask=0077
 
 [Install]

@@ -183,7 +183,7 @@ async function registered() {
 }
 function ownerGames() {
   if (!currentRelease) return [];
-  const catalog = require("./forgeGames.json");
+  const { catalog } = require("./gamePorts");
   return (forge.release.ownerProfiles ?? []).filter(id => catalog[id]?.ownerFolder)
     .map(id => ({ id, title: catalog[id].title, folder: catalog[id].ownerFolder, source: catalog[id].ownerSource }));
 }

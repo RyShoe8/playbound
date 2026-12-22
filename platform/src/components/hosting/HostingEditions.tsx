@@ -52,6 +52,16 @@ const guides: Record<keyof typeof hostGames, string> = {
     "Start a deathmatch with the Xonotic 0.8.6 client. Changing arenas restarts the match.",
   flightgear:
     "Choose your aircraft and departure airport in FlightGear. Use the assigned multiplayer address and UDP port to fly together.",
+  valheim:
+    "The first start downloads the server from Steam and creates a world. Join by address and enter the password shown in My Servers. Up to 10 Vikings can play. Needs 4 GB of memory.",
+  palworld:
+    "The first start downloads the server from Steam, which takes a while. Join by address with the Steam version. Stop the server to back up the world and its settings. Needs 8 GB of memory.",
+  rust:
+    "The first start downloads the server from Steam and generates a map. Connect by address from the game console. Rust’s monthly updates can start a new map. Needs 6 GB of memory.",
+  "project-zomboid":
+    "The first start downloads the server from Steam. Choose Join, then add the address and port with a new username and password. Everyone needs the same game build. Needs 4 GB of memory.",
+  "7-days-to-die":
+    "The first start downloads the server from Steam. Survive on the Navezgane map with up to 8 players. Choose Join a Game, then connect to the address. Needs 6 GB of memory.",
   factorio:
     "Use the matching base game version without expansion mods. In Multiplayer, choose Connect to address. The server verifies player accounts.",
   terraria:

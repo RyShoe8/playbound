@@ -553,66 +553,6 @@
     "max": 16,
     "ownerSource": "steam-lan"
   },
-  "rust": {
-    "title": "Rust",
-    "recipe": "rust",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32950,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "RustDedicated",
-    "max": 12,
-    "ownerSource": "steam"
-  },
-  "7-days-to-die": {
-    "title": "7 Days to Die",
-    "recipe": "7-days-to-die",
-    "access": [
-      "tcp",
-      "udp",
-      "udp+1",
-      "udp+2",
-      "udp+3"
-    ],
-    "port": 32500,
-    "span": 4,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "7 Days to Die Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "project-zomboid": {
-    "title": "Project Zomboid",
-    "recipe": "project-zomboid",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32801,
-    "span": 2,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Project Zomboid Dedicated Server",
-    "max": 8,
-    "ownerSource": "steam"
-  },
   "satisfactory": {
     "title": "Satisfactory",
     "recipe": "satisfactory",
@@ -630,25 +570,6 @@
     "managed": true,
     "windowsPrepared": true,
     "ownerFolder": "SatisfactoryDedicatedServer",
-    "max": 8,
-    "ownerSource": "steam"
-  },
-  "palworld": {
-    "title": "Palworld",
-    "recipe": "palworld",
-    "access": [
-      "udp",
-      "udp+2"
-    ],
-    "port": 33010,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "PalServer",
     "max": 8,
     "ownerSource": "steam"
   },
@@ -705,25 +626,6 @@
     "windowsPrepared": true,
     "ownerFolder": "EnshroudedServer",
     "max": 8,
-    "ownerSource": "steam"
-  },
-  "valheim": {
-    "title": "Valheim",
-    "recipe": "valheim",
-    "access": [
-      "udp",
-      "udp+1"
-    ],
-    "port": 32456,
-    "span": 3,
-    "maps": [],
-    "rooms": 1,
-    "lobby": true,
-    "mode": "Private dedicated server",
-    "managed": true,
-    "windowsPrepared": true,
-    "ownerFolder": "Valheim dedicated server",
-    "max": 10,
     "ownerSource": "steam"
   },
   "unreal-tournament": {

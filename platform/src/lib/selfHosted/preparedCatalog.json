@@ -431,57 +431,9 @@
     "engines": [],
     "next": "Match the Classified client and dedicated package"
   },
-  "rust": {
-    "directory": "rust",
-    "app": 258550,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
-  "7-days-to-die": {
-    "directory": "7-days-to-die",
-    "app": 294420,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
-  "project-zomboid": {
-    "directory": "project-zomboid",
-    "app": 380870,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
   "satisfactory": {
     "directory": "satisfactory",
     "app": 1690800,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
-  },
-  "palworld": {
-    "directory": "palworld",
-    "app": 2394010,
     "depotPlatform": "linux",
     "publisherBuild": null,
     "archive": null,
@@ -526,18 +478,6 @@
     "requiredFiles": [],
     "engines": [],
     "next": "Validate the Windows server package, runtime and query port"
-  },
-  "valheim": {
-    "directory": "valheim",
-    "app": 896660,
-    "depotPlatform": "linux",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Steam server package, account requirements and room lifecycle"
   },
   "unreal-tournament": {
     "directory": "unreal-tournament",
