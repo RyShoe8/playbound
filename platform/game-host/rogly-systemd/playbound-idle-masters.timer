@@ -1,8 +1,0 @@
-[Unit]
-Description=Maintain the PlayBound game-host disk cache
-[Timer]
-OnBootSec=75min
-OnUnitInactiveSec=1h
-RandomizedDelaySec=10min
-[Install]
-WantedBy=timers.target

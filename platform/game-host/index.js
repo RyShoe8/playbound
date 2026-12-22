@@ -1,5 +1,6 @@
 import { firestormRooms } from "./firestormRooms.js";
-import { provisionPrivateMaster, prepareVolume, inventoryProbe } from "./provisionPrivateMaster.js";
+import { provisionPrivateMaster, provisionableMaster, prepareVolume, inventoryProbe, volumeIsCold } from "./provisionPrivateMaster.js";
+import { createInstallationCache, createPreloader, releasableInstallations } from "./installationCache.js";
 import { runtimeLaunchMode } from "./runtimeLaunchMode.js";
 import { supportsCustomerIdentity } from "./customerIdentityProfiles.js";
 /**
@@ -40,7 +41,7 @@ import {
   recipes,
 } from "./recipes.js";
 import { INSTALLATION_TARGETS, installationDependencies } from "./installationTargets.js";
-import { restoreMaster } from "./coldMasterCache.js";
+import { archivedBytes, restoreMaster } from "./coldMasterCache.js";
 import { canEnsure, ensureGame, ensureMissingGames, listEnsureableSlugs } from "./ensureGame.js";
 import { ET_SLUG, verifyEtLegacyReady } from "./etLegacyInstall.js";
 import { collectMetrics } from "./metrics.js";
@@ -118,6 +119,47 @@ const installationUpdates = createInstallationCoordinator({
   rooms: () => rooms.values(),
   gameSlugs: () => Object.keys(recipes),
 });
+const installationCache = createInstallationCache({
+  stateDir: process.env.GAME_HOST_STATE_DIR || "/var/lib/playbound-host/state",
+  runningSlugs: () => [...rooms.values()].filter((room) => !room.testSpawn).map((room) => room.gameSlug),
+});
+const preloader = createPreloader({
+  isCold: hasArchivedFiles,
+  isWanted: (slug) => installationCache.holds().some((hold) => hold.slug === slug),
+  async warm(gameSlug) {
+    // Count as a pending start, so cleanup and updates leave these files alone.
+    const release = installationUpdates.beginStart(gameSlug);
+    try { await prepareInstallation(gameSlug); } finally { release(); }
+  },
+});
+
+/** Bytes to fetch from the private archive before this shared installation can run. */
+function installationDownload(gameSlug) {
+  const local = installationDependencies(gameSlug).reduce((sum, key) => sum + archivedBytes(GAMES_ROOT, key), 0);
+  const master = !Object.hasOwn(worldRooms, gameSlug) && !fs.existsSync(path.join(GAMES_ROOT, gameSlug)) && provisionableMaster(gameSlug);
+  return local + (master ? master.bytes || 1 : 0);
+}
+
+/** Answers from markers and names only. It never opens an on-demand installation. */
+function hasArchivedFiles(gameSlug) {
+  if (!Object.hasOwn(recipes, gameSlug)) return false;
+  return installationDownload(gameSlug) > 0 || volumeIsCold(recipes[gameSlug].binaries);
+}
+
+/**
+ * Bring a game's shared files back from the private archive. Room starts,
+ * startup tests and preloading are the only callers.
+ * Returns the volume revision for games that run from a published volume.
+ */
+async function prepareInstallation(gameSlug) {
+  await installationCache.makeRoom(installationDownload(gameSlug), {
+    free: () => { const disk = fs.statfsSync(GAMES_ROOT); return disk.bavail * disk.bsize; },
+  });
+  for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT, dependency);
+  const volume = Object.hasOwn(worldRooms, gameSlug) && await prepareVolume(gameSlug, recipes[gameSlug]?.binaries);
+  if (!volume) await provisionPrivateMaster(GAMES_ROOT, gameSlug);
+  return volume;
+}
 const dailyInstallationUpdates = createDailyInstallationUpdates({
   checkPending: true,
   stateDir: process.env.GAME_HOST_STATE_DIR || "/var/lib/playbound-host/state",
@@ -965,7 +1007,7 @@ async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, e
 
   pendingWorldMiB += worldMiB;
   try {
-    return await startRoomReserved({
+    const result = await startRoomReserved({
       gameSlug,
       partyId,
       communityServerId,
@@ -980,6 +1022,9 @@ async function startRoomUnlocked({ gameSlug, partyId, communityServerId, name, e
       identityProfile, sealedToken, startingPark,
       testSpawn,
     });
+    // Only real servers are demand. Startup tests are not.
+    if (result.room && !testSpawn && !forgeMode) installationCache.used(gameSlug);
+    return result;
   } finally {
     pendingWorldMiB -= worldMiB;
     releaseInstallation();
@@ -1004,9 +1049,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       return { error: "Private Source server files require verified publication on this host." };
     }
   } else if (!forgeMode) {
-    for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT, dependency);
-    if (!Object.hasOwn(worldRooms, gameSlug) || !(await prepareVolume(gameSlug, recipes[gameSlug]?.binaries)))
-      await provisionPrivateMaster(GAMES_ROOT, gameSlug);
+    await prepareInstallation(gameSlug);
   }
   let resolved = pinnedBinary ? {recipe: recipes[gameSlug], binary: pinnedBinary} : resolveRecipe(gameSlug, roomCtx);
   if (!resolved) return { error: `Game ${gameSlug} is not hostable` };
@@ -1496,9 +1539,7 @@ async function testGameLifecycle(gameSlug) {
     }
   }
 
-  for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT,dependency);
-  const volume = Object.hasOwn(worldRooms, gameSlug) && await prepareVolume(gameSlug, recipes[gameSlug]?.binaries);
-  if (!volume) await provisionPrivateMaster(GAMES_ROOT,gameSlug);
+  const volume = await prepareInstallation(gameSlug);
   const resolved = resolveRecipe(gameSlug);
   if (!resolved) {
     const error = `Game ${gameSlug} is not hostable`;
@@ -1568,7 +1609,8 @@ async function runTestSpawnAll() {
   const results = {};
   const onDemand = inventoryProbe();
   for (const slug of slugs) {
-    if (onDemand(recipes[slug].binaries)) {
+    // Testing everything must not download the whole archive.
+    if (onDemand(recipes[slug].binaries) || hasArchivedFiles(slug)) {
       results[slug] = {ok:false, skipped:true, error:"On-demand installation. Test individually."};
       continue;
     }
@@ -1690,6 +1732,29 @@ const server = http.createServer(async (req, res) => {
       } catch (error) {
         json(res, 409, { error: error instanceof Error ? error.message : "Could not queue installation update" });
       }
+      return;
+    }
+    if (req.method === "GET" && url.pathname === "/cache") {
+      json(res, 200, { ...installationCache.report(releasableInstallations(GAMES_ROOT)), holds: installationCache.holds(), preloads: preloader.status() });
+      return;
+    }
+    if (req.method === "PUT" && url.pathname === "/cache/schedule") {
+      const body = await readBody(req);
+      let scheduled;
+      try { scheduled = installationCache.setSchedule(body); }
+      catch { json(res, 400, { error: "Invalid cache schedule" }); return; }
+      void preloader.add(scheduled);
+      json(res, 202, { ok: true, holds: scheduled.length, preloads: preloader.status() });
+      return;
+    }
+    if (req.method === "POST" && url.pathname === "/cache/preload") {
+      const { gameSlug, partyId } = await readBody(req);
+      if (typeof gameSlug !== "string" || !Object.hasOwn(recipes, gameSlug)) { json(res, 404, { error: "Game is not hosted here" }); return; }
+      // A party usually starts within the hour. After that it is ordinary recent use.
+      try { installationCache.hold(gameSlug, partyId, 60); }
+      catch { json(res, 400, { error: "Invalid party" }); return; }
+      void preloader.add([gameSlug]);
+      json(res, 202, { ok: true });
       return;
     }
     if (req.method === "GET" && url.pathname === "/metrics") {

@@ -1,5 +1,5 @@
 /** Exact agent GET routes that would otherwise look like mirror file paths. */
-const AGENT_GET_ROUTES = new Set(["/network", "/metrics", "/rooms", "/managed", "/updates", "/server-browser/rimworld", "/server-browser/hedgewars", "/server-browser/firestorm"]);
+const AGENT_GET_ROUTES = new Set(["/network", "/metrics", "/rooms", "/managed", "/updates", "/cache", "/server-browser/rimworld", "/server-browser/hedgewars", "/server-browser/firestorm"]);
 
 /**
  * True for agent API paths, which must never fall through to the public

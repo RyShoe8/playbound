@@ -1,7 +1,8 @@
 [Unit]
-Description=Reclaim idle server master cache
+Description=Check the PlayBound game file cache
 [Timer]
-OnBootSec=30min
-OnUnitInactiveSec=1h
+OnBootSec=5min
+OnUnitInactiveSec=1min
+AccuracySec=10s
 [Install]
 WantedBy=timers.target
