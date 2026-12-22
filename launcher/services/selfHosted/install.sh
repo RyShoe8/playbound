@@ -33,7 +33,9 @@ PrivateTmp=yes
 ProtectSystem=strict
 ReadWritePaths=/var/lib/playbound
 ProtectHome=yes
-MemoryMax=3G
+# A share of this machine, so larger PCs and cloud plans can run larger games.
+MemoryMax=85%
+OOMPolicy=continue
 LimitFSIZE=8589934592
 UMask=0077
 

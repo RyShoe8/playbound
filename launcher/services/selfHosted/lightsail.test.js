@@ -258,6 +258,29 @@ test("excludes private-only and incompatible offers", () => {
   );
 });
 
+test("offers machines of every size from 4 GB up", () => {
+  const plan = (ramSizeInGb) => ({
+    bundleId: "ram-" + ramSizeInGb,
+    isActive: true,
+    publicIpv4AddressCount: 1,
+    supportedPlatforms: ["LINUX_UNIX"],
+    power: 5,
+    ramSizeInGb,
+    price: ramSizeInGb * 5,
+  });
+  const image = {
+    platform: "LINUX_UNIX",
+    isActive: true,
+    blueprintId: "ubuntu_24_04",
+    type: "os",
+    minPower: 1,
+  };
+  assert.deepEqual(
+    choices("ubuntu", [image], [64, 2, 16, 32, 4].map(plan)).plans.map((p) => p.ram),
+    [4, 16, 32, 64],
+  );
+});
+
 test("a disabled provider cannot start the AWS CLI", async () => {
   const { cli } = require("./lightsail");
   const original = process.env.PLAYBOUND_LIGHTSAIL_LIVE;

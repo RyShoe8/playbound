@@ -95,7 +95,6 @@ function choices(os, blueprints, bundles) {
         b.supportedPlatforms.includes(image.platform) &&
         b.power >= image.minPower &&
         b.ramSizeInGb >= 4 &&
-        b.ramSizeInGb <= 16 &&
         Number.isFinite(b.price) &&
         b.price > 0 &&
         (!b.supportedAppCategories?.length ||
