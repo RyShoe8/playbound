@@ -19,6 +19,9 @@
  * button — which is the part that was actually diverging.
  */
 
+import type { InstallProgress } from "@/lib/gameHost/client";
+import { describeInstall } from "@/lib/gameHost/installText";
+
 /** Colour role. Each client maps these onto its own palette. */
 export type PartyActionTone = "primary" | "secondary" | "success" | "danger" | "muted";
 
@@ -47,6 +50,8 @@ export interface PartyActionButton {
 export interface PartyActionNote {
   tone: "info" | "error";
   text: string;
+  /** Present when `text` describes a server being installed, for clients that can draw a bar. */
+  install?: InstallProgress;
 }
 
 export interface PartyCouchPanel {
@@ -102,7 +107,7 @@ export interface PartyActionsInput {
   hostMode?: string | null;
   selfHostReady?: boolean;
   members: Array<{ userId: string; ready?: boolean }>;
-  hosted?: { enabled?: boolean; status?: string | null; error?: string | null } | null;
+  hosted?: { enabled?: boolean; status?: string | null; error?: string | null; install?: InstallProgress } | null;
   lan?: {
     enabled?: boolean;
     status?: string | null;
@@ -288,7 +293,15 @@ export function computePartyActions(input: PartyActionsInput): PartyActions {
   if (input.hostMode === "public" && hosted.enabled && hosted.status !== "ready") {
     notes.push({ tone: "info", text: PARTY_COPY.hostedPickServer });
   } else if (hosted.enabled && hosted.status === "pending") {
-    notes.push({ tone: "info", text: PARTY_COPY.hostedPending });
+    // In words here, so launchers that have no progress bar still say it.
+    const install = hosted.install ? describeInstall(hosted.install) : null;
+    notes.push({
+      tone: "info",
+      text: install
+        ? `${install.title}${install.percent !== null ? ` (${install.percent}%)` : ""}. ${install.ready}.`
+        : PARTY_COPY.hostedPending,
+      ...(hosted.install ? { install: hosted.install } : {}),
+    });
   } else if (hosted.enabled && hosted.status === "failed") {
     notes.push({ tone: "error", text: hosted.error || PARTY_COPY.hostedFailed });
   }

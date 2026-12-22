@@ -138,7 +138,17 @@ export type GameHostRoom = {
   settings?: Record<string, string | number | boolean>;
 };
 
+/** Where a starting server is. Byte counts and the ready time are null while they cannot be estimated. */
+export type InstallProgress = {
+  phase: "downloading" | "starting";
+  bytesDone: number | null;
+  bytesTotal: number | null;
+  /** Epoch milliseconds. */
+  readyAt: number | null;
+};
+
 export type ManagedHostStatus = {
+  install?: InstallProgress;
   status: "pending" | "recovering" | "running" | "failed" | "stopped";
   error?: string;
   room?: GameHostRoom;
@@ -443,17 +453,22 @@ export async function fetchGameHostMetrics(): Promise<
   }
 }
 
+/** A party room the agent is still starting, or one that recently failed to. Older agents do not report these. */
+export type PartyRoomStart =
+  | { status: "pending"; install: InstallProgress | null }
+  | { status: "failed"; error: string; at: number };
+
 export async function listHostRooms(): Promise<
-  { ok: true; rooms: GameHostRoom[] } | { ok: false; error: string }
+  { ok: true; rooms: GameHostRoom[]; starts?: Record<string, PartyRoomStart> } | { ok: false; error: string }
 > {
   try {
     const res = await hostFetch("/rooms", { method: "GET" });
     if (!res) return { ok: false, error: "Game host is not configured" };
-    const data = (await res.json().catch(() => ({}))) as { rooms?: GameHostRoom[]; error?: string };
+    const data = (await res.json().catch(() => ({}))) as { rooms?: GameHostRoom[]; starts?: Record<string, PartyRoomStart>; error?: string };
     if (!res.ok) {
       return { ok: false, error: data.error || `Game host returned ${res.status}` };
     }
-    return { ok: true, rooms: data.rooms || [] };
+    return { ok: true, rooms: data.rooms || [], ...(data.starts ? { starts: data.starts } : {}) };
   } catch (err) {
     return {
       ok: false,
@@ -523,7 +538,7 @@ export async function createHostRoom(opts: {
    * a save a group reloads week after week. Recipes without saves ignore it.
    */
   saveKey?: string | null;
-}): Promise<GameHostRoom | { error: string }> {
+}): Promise<GameHostRoom | { error: string; /** We stopped waiting, but the host may not have stopped. */ interrupted?: boolean }> {
   const cfg = hostConfig();
   if (!cfg) return { error: "Game host is not configured" };
 
@@ -570,7 +585,8 @@ export async function createHostRoom(opts: {
   } catch (err) {
     const message = err instanceof Error ? err.message : "Game host unreachable";
     console.warn("[gameHost] create room failed:", message);
-    return { error: message };
+    const interrupted = managedStartInterrupted(err) || (err instanceof Error && err.name === "TimeoutError");
+    return { error: message, ...(interrupted ? { interrupted } : {}) };
   }
 }
 

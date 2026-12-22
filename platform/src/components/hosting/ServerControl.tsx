@@ -9,6 +9,7 @@ import { pageHref } from "@/lib/designPreview";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Copy, RotateCw, TriangleAlert } from "lucide-react";
 import { SettingControl } from "@/components/friends/PartyServerSettings";
+import { InstallProgressBar } from "./InstallProgressBar";
 import { ServerFiles } from "./ServerFiles";
 import { ServerLogs } from "./ServerLogs";
 import {RoomProtection} from "./RoomProtection";
@@ -127,6 +128,7 @@ function ServerWorkspace({ serverId }: { serverId: string }) {
   const operation = useRef(false);
   const base = `/api/hosting/servers/${encodeURIComponent(serverId)}`;
 
+  const starting = control?.status.status === "pending";
   const load = useCallback(async () => {
     try {
       const data = await api(base);
@@ -141,12 +143,12 @@ function ServerWorkspace({ serverId }: { serverId: string }) {
 
   useEffect(() => {
     const first = setTimeout(() => void load(), 0);
-    const t = setInterval(() => void load(), 15_000);
+    const t = setInterval(() => void load(), starting ? 4_000 : 15_000);
     return () => {
       clearTimeout(first);
       clearInterval(t);
     };
-  }, [load]);
+  }, [load, starting]);
 
   async function run(work: () => Promise<unknown>, done?: string) {
     if (operation.current) return;
@@ -219,7 +221,7 @@ function ServerWorkspace({ serverId }: { serverId: string }) {
             <h1 className="text-2xl font-bold">{server.name}</h1>
             <p className="mt-1 text-sm text-muted-foreground" role="status">
               {control.status.status==="stopped" ? "Server offline · Public access closed"
-                : control.status.status==="pending" ? "Starting server · Preparing network access"
+                : control.status.status==="pending" ? control.status.install?.phase==="downloading" ? "Starting server · Installing game files" : "Starting server · Preparing network access"
                 : !running ? "Checking server status…"
                 : control.status.networkAccess==="open" ? "Ready for players · Network protection active"
                 : control.status.networkAccess==="relay" ? "Connected through the game’s relay"
@@ -375,6 +377,7 @@ function Overview({ server, control, loadedAt }: { server: Server; control: Cont
             {uptime(server.onlineSince) ? ` · up ${uptime(server.onlineSince)}` : ""}
           </p>
         ) : null}
+        {st.status === "pending" && st.install ? <InstallProgressBar install={st.install} /> : null}
         {st.error ? <p className="text-sm text-destructive">{st.error}</p> : null}
         {server.steamServerId && address && <p className="text-xs text-muted-foreground">Steam server ID</p>}
         {address ? (

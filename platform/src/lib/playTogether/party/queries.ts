@@ -6,6 +6,7 @@ import { PARTY_MAX_SIZE, PARTY_IDLE_TIMEOUT_MS, type PartyPayload } from "@/lib/
 import { setPresenceParty } from "@/lib/presence/server";
 import { renewLiveRooms } from "./idle";
 import { PartyDocLean, acceptedFriendIds, activePartyFilterForUser, ensureLeaderMembership, pickCanonicalPartyDoc, resolvePartyPeople } from "./people";
+import { withPartyStart } from "@/lib/gameHost/partyStart";
 import { OPEN_PARTY_STATUSES, PublicPartyPayload, applyConfigSync, attachConfigSync, partyMemberIds, partyPayloadForDoc, safeConfigSync, serializePartyDocs, toPublicPartyPayload } from "./serialize";
 
 /* ─── get party (4A) ─────────────────────────────────────────────────────── */
@@ -31,7 +32,7 @@ export async function getParty(
 
   return {
     party: await attachConfigSync(
-      await partyPayloadForDoc(doc as Record<string, unknown>),
+      await partyPayloadForDoc(await withPartyStart(doc as Record<string, unknown>)),
       viewerUserId,
       { doc: doc as Record<string, unknown> }
     ),
@@ -95,12 +96,13 @@ export async function listPartiesForUser(
    * is the request every member repeats every second while in a lobby.
    */
   const wantSync = Boolean(canonical.gameSlug) && canonical.status !== "ended";
-  const [people, sync] = await Promise.all([
+  const [people, sync, shown] = await Promise.all([
     resolvePartyPeople(partyMemberIds(canonical)),
     wantSync ? safeConfigSync(String(canonical._id), { doc: canonical }) : null,
+    withPartyStart(canonical as Record<string, unknown>),
   ]);
   const party = applyConfigSync(
-    await partyPayloadForDoc(canonical, { people }),
+    await partyPayloadForDoc(shown, { people }),
     sync,
     userId
   );

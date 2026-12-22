@@ -12,6 +12,7 @@ import sys
 import tarfile
 import tempfile
 import threading
+import time
 import urllib.parse
 import urllib.request
 
@@ -102,14 +103,48 @@ def archive_chunks(record):
     raise ValueError("Archive retries exhausted")
 
 
+class Progress:
+    """Tell the agent how much of a restore has arrived. It is only for display, so it never fails a restore."""
+    def __init__(self, name, total):
+        self.path = CACHE / ".progress" / (name + ".json")
+        self.total = total
+        self.bytes = 0
+        self.written = 0
+        self.save()
+
+    def add(self, count):
+        self.bytes += count
+        if time.monotonic() - self.written >= 1:
+            self.save()
+
+    def save(self):
+        self.written = time.monotonic()
+        try:
+            self.path.parent.mkdir(mode=0o755, exist_ok=True)
+            partial = self.path.with_suffix(".tmp")
+            partial.write_text(json.dumps(dict(bytes=self.bytes, total=self.total)))
+            partial.chmod(0o644)
+            partial.replace(self.path)
+        except OSError:
+            pass
+
+    def clear(self):
+        try:
+            self.path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
 def restore(name):
     record = json.loads((REGISTRY / (name + ".json")).read_bytes())
     CACHE.mkdir(mode=0o755, exist_ok=True)
     target = CACHE / name
     if target.is_dir():
         return
-    if shutil.disk_usage(CACHE).free < sum(v[1] or 0 for v in record["files"].values()) + 2**30:
+    total = sum(v[1] or 0 for v in record["files"].values())
+    if shutil.disk_usage(CACHE).free < total + 2**30:
         raise RuntimeError("Insufficient local cache space")
+    progress = Progress(name, total)
     with tempfile.TemporaryDirectory(dir=CACHE) as stage:
         root = Path(stage) / "tree"
         root.mkdir()
@@ -150,6 +185,7 @@ def restore(name):
                         while chunk := src.read(1024*1024):
                             h.update(chunk)
                             out.write(chunk)
+                            progress.add(len(chunk))
                     if h.hexdigest() != row[2]:
                         raise ValueError("Runtime file failed verification")
                     path.chmod(row[0])
@@ -168,6 +204,7 @@ def restore(name):
                 decoder.kill()
             decoder.wait()
             task.join()
+            progress.clear()
 
 
 if __name__ == "__main__":

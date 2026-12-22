@@ -1,6 +1,7 @@
 import { firestormRooms } from "./firestormRooms.js";
-import { provisionPrivateMaster, provisionableMaster, prepareVolume, inventoryProbe, volumeIsCold } from "./provisionPrivateMaster.js";
-import { createInstallationCache, createPreloader, releasableInstallations } from "./installationCache.js";
+import { provisionPrivateMaster, provisionableMaster, prepareVolume, inventoryProbe, volumeIsCold, openRentalVolume, rentalVolumeIsCold, rentalVolumes } from "./provisionPrivateMaster.js";
+import { createInstallationCache, createPreloader, releasableInstallations, volumeGame } from "./installationCache.js";
+import { createInstallProgress } from "./installProgress.js";
 import { runtimeLaunchMode } from "./runtimeLaunchMode.js";
 import { supportsCustomerIdentity } from "./customerIdentityProfiles.js";
 /**
@@ -42,7 +43,7 @@ import {
   recipes,
 } from "./recipes.js";
 import { INSTALLATION_TARGETS, installationDependencies } from "./installationTargets.js";
-import { archivedBytes, restoreMaster } from "./coldMasterCache.js";
+import { archivedBytes, remainingBytes, restoreMaster } from "./coldMasterCache.js";
 import { canEnsure, ensureGame, ensureMissingGames, listEnsureableSlugs } from "./ensureGame.js";
 import { ET_SLUG, verifyEtLegacyReady } from "./etLegacyInstall.js";
 import { collectMetrics } from "./metrics.js";
@@ -124,6 +125,9 @@ const installationCache = createInstallationCache({
   stateDir: process.env.GAME_HOST_STATE_DIR || "/var/lib/playbound-host/state",
   runningSlugs: () => [...rooms.values()].filter((room) => !room.testSpawn).map((room) => room.gameSlug),
 });
+const installProgress = createInstallProgress({
+  stateDir: process.env.GAME_HOST_STATE_DIR || "/var/lib/playbound-host/state",
+});
 const preloader = createPreloader({
   isCold: hasArchivedFiles,
   isWanted: (slug) => installationCache.holds().some((hold) => hold.slug === slug),
@@ -160,6 +164,27 @@ async function prepareInstallation(gameSlug) {
   const volume = Object.hasOwn(worldRooms, gameSlug) && await prepareVolume(gameSlug, recipes[gameSlug]?.binaries);
   if (!volume) await provisionPrivateMaster(GAMES_ROOT, gameSlug);
   return volume;
+}
+
+/** Follow the downloads and loading of one server start. Reads names and markers only. */
+function trackInstall(id, gameSlug, volumes) {
+  try { return beginInstall(id, gameSlug, volumes); }
+  catch (error) { console.warn("Install progress is unavailable for this start:", error?.message || error); }
+}
+function beginInstall(id, gameSlug, volumes) {
+  const keys = installationDependencies(gameSlug);
+  const shared = volumeIsCold(recipes[gameSlug]?.binaries) ? [recipes[gameSlug].binaries[0].split("/")[4]] : [];
+  const folder = path.join(GAMES_ROOT, gameSlug);
+  const total = forgeMode ? 0 : installationDownload(gameSlug);
+  const files = keys.reduce((sum, key) => sum + archivedBytes(GAMES_ROOT, key), 0);
+  return installProgress.begin(id, {
+    gameSlug,
+    local: {
+      total,
+      remaining: () => keys.reduce((sum, key) => sum + remainingBytes(GAMES_ROOT, key), 0) + (fs.existsSync(folder) ? 0 : total - files),
+    },
+    volumes: forgeMode ? [] : [...new Set([...shared, ...volumes.filter((name) => rentalVolumeIsCold(name))])],
+  });
 }
 const dailyInstallationUpdates = createDailyInstallationUpdates({
   checkPending: true,
@@ -1007,8 +1032,13 @@ async function startRoomUnlocked({ mission, gameSlug, partyId, communityServerId
   const releaseInstallation = installationUpdates.beginStart(gameSlug);
 
   pendingWorldMiB += worldMiB;
+  // Customer servers run from their own published folders, not the shared installation.
+  const volumes = customerOwned && identityProfile && !forgeMode ? rentalVolumes(gameSlug, volumeGame) : [];
+  let install, failure = "The server did not start";
   try {
+    if (!testSpawn) install = trackInstall(ownerId, gameSlug, volumes);
     const result = await startRoomReserved({
+      volumes, install,
       mission,
       gameSlug,
       partyId,
@@ -1026,8 +1056,13 @@ async function startRoomUnlocked({ mission, gameSlug, partyId, communityServerId
     });
     // Only real servers are demand. Startup tests are not.
     if (result.room && !testSpawn && !forgeMode) installationCache.used(gameSlug);
+    failure = result.error;
     return result;
+  } catch (error) {
+    failure = error?.message || failure;
+    throw error;
   } finally {
+    install?.finish(failure);
     pendingWorldMiB -= worldMiB;
     releaseInstallation();
     startCoordinator.releaseCapacity();
@@ -1035,11 +1070,15 @@ async function startRoomUnlocked({ mission, gameSlug, partyId, communityServerId
   }
 }
 
-async function startRoomReserved({ mission, gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, startingPark, testSpawn = false }) {
+async function startRoomReserved({ mission, gameSlug, partyId, communityServerId, name, editionSlug, mod, settings, leaderUsername, saveKey, customerOwned, resourceLimits, identityProfile, sealedToken, startingPark, testSpawn = false, volumes = [], install }) {
 
   // Recipes use partyId as a filesystem namespace; managed IDs serve that
   // internal purpose without creating a Party or entering byParty.
   const roomCtx = { identityProfile, editionSlug, mod, partyId: partyId || communityServerId, managed: Boolean(communityServerId), customerOwned: Boolean(customerOwned && communityServerId), testSpawn, name, settings, leaderUsername, saveKey };
+  for (const volume of volumes) {
+    await openRentalVolume(volume);
+    install?.volumeReady(volume);
+  }
   const pinnedBinary = privateSourceBinary(gameSlug, roomCtx);
   if (gameSlug === "arma-3" && !pinnedBinary && (customerOwned || process.env.PLAYBOUND_ARMA3_STAGING !== "1")) {
     return { error: "Arma 3 requires a private managed rental." };
@@ -1053,6 +1092,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
   } else if (!forgeMode) {
     await prepareInstallation(gameSlug);
   }
+  install?.loading();
   let resolved = pinnedBinary ? {recipe: recipes[gameSlug], binary: pinnedBinary} : resolveRecipe(gameSlug, roomCtx);
   if (!resolved) return { error: `Game ${gameSlug} is not hostable` };
 
@@ -1729,10 +1769,8 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         else if (body.action === "evict-cached-master") await installationUpdates.evict(body.key);
-        else {
-          if (body.action === "update" || (body.action === "rollback" && !INSTALLATION_TARGETS[body.key]?.archivedRollback)) await restoreMaster(GAMES_ROOT,body.key);
-          installationUpdates.queue(body.key, body.action, body.actor);
-        }
+        // The coordinator restores archived files itself, after answering. That can take most of an hour.
+        else installationUpdates.queue(body.key, body.action, body.actor);
         json(res, 202, { ...installationUpdates.snapshot(), daily: dailyInstallationUpdates.snapshot() });
       } catch (error) {
         json(res, 409, { error: error instanceof Error ? error.message : "Could not queue installation update" });
@@ -1769,7 +1807,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "GET" && url.pathname === "/rooms") {
-      json(res, 200, { rooms: [...rooms.values()].filter((r) => !r.communityServerId).map(publicRoom) });
+      json(res, 200, { rooms: [...rooms.values()].filter((r) => !r.communityServerId).map(publicRoom), starts: installProgress.list() });
       return;
     }
 
@@ -1784,7 +1822,10 @@ const server = http.createServer(async (req, res) => {
         rooms: [...rooms.values()].filter((r) => r.communityServerId).map((r) => ({
           ...publicRoom(r), resources: roomMetrics(r),
         })),
-        jobs: Object.fromEntries(managedJobs),
+        jobs: Object.fromEntries([...managedJobs].map(([id, job]) => {
+          const install = job.status === "pending" ? installProgress.view(id) : null;
+          return [id, install ? { ...job, install } : job];
+        })),
       });
       return;
     }

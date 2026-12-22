@@ -491,3 +491,22 @@ test("an archived-rollback game is not touched without a current archive record,
   assert.equal(f.read(f.current, "game/csgo/a.vpk"), "pack a, build 100");
   assert.deepEqual(f.leftovers(), []);
 });
+
+test("an update is queued before its archived files come back and shows how much is left", async (t) => {
+  let finish;
+  const f = fixture(t, { prepare: () => new Promise((resolve) => { finish = resolve; }) });
+  const dir = path.join(f.gamesRoot, key);
+  const files = [{ path: "tf/pak01_000.vpk", bytes: 3 * 1024 ** 3 }];
+  fs.mkdirSync(path.join(dir, "tf"));
+  fs.writeFileSync(path.join(dir, ".pb-rogly-depot.json"), JSON.stringify({ builds: [["appmanifest_232250.acf", "100"]], files }));
+  const job = f.coordinator.queue(key, "update", "admin");
+  assert.equal(job.status, "waiting");
+  assert.throws(() => f.coordinator.beginStart(key), /maintenance is queued/);
+  const running = f.coordinator.tick();
+  while (!finish) await new Promise((resolve) => setImmediate(resolve));
+  assert.match(f.coordinator.snapshot().jobs[0].message, /3\.0 GB left to download$/);
+  assert.doesNotMatch(f.store.read(job.id).message, /left/);
+  finish();
+  await running;
+  assert.equal(f.store.read(job.id).status, "downloading");
+});

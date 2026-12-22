@@ -5,6 +5,7 @@ import { useDevice } from "@/hooks/useDevice";
 import { SendToPC } from "@/components/launch/SendToPC";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
+import { InstallProgressBar } from "@/components/hosting/InstallProgressBar";
 import { PartyGamePicker } from "@/components/friends/PartyGamePicker";
 import { ArmaPartyContent } from "@/components/friends/ArmaPartyContent";
 import { armaCwrJoinContent } from "@/lib/multiplayer/armaCwrSelection";
@@ -1064,7 +1065,9 @@ export function PartyView({
             Hosted and LAN notes, resolved server-side. The launcher renders the
             same list in the same order from the same field.
           */}
-          {actions.notes.map((note) => (
+          {actions.notes.map((note) => note.install ? (
+            <InstallProgressBar key="install" install={note.install} className="w-full max-w-md" />
+          ) : (
             <p key={`${note.tone}:${note.text}`} className={partyNoteClass(note.tone)}>
               {note.text}
             </p>

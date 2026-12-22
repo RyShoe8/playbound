@@ -25,6 +25,12 @@ const VOLUME_GAMES = Object.freeze({
   ss14: "space-station-14", stk: "supertuxkart", tf2: "team-fortress-2", warzone: "warzone-2100",
 });
 
+/** The game a published volume belongs to, or null for engines and other parts. */
+export function volumeGame(name) {
+  const stem = name.match(/^playbound-isolated-([a-z0-9-]+?)-(?:data|python)(?:-[a-z0-9]+)?$/)?.[1];
+  return stem ? (Object.hasOwn(VOLUME_GAMES, stem) ? VOLUME_GAMES[stem] : stem) : null;
+}
+
 /** Every name a game's shared files can be recorded under. */
 function demandKeys(slug) {
   return new Set([slug, ...installationDependencies(slug)]);

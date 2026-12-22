@@ -1,3 +1,4 @@
+import type { InstallProgress } from "./client";
 import { trialBySlug, trialFor } from "./stagingGames";
 import { recipePlayerLimit } from "./playerLimits";
 import { catalogIntegrations } from "@/lib/integrations/overlay";
@@ -467,6 +468,7 @@ export type PartyHostedPayload = {
   name: string | null;
   error: string | null;
   roomCode?: string | null;
+  install?: InstallProgress;
   /** What the player still does in-game once Connect has joined them to the server. */
   steps?: string[];
 };
