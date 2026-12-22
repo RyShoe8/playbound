@@ -228,7 +228,7 @@ In the launcher, stop the rooms on the paired PC and choose **Import game**. Sel
 | Jedi Outcast | GOG GameData | 28070 | 16 |
 | Soldier of Fortune Platinum | GOG Soldier of Fortune | 28910 | 16 |
 | Arma Cold War Assault Remastered | GOG Remastered | 1985 | 16 |
-| Alien Swarm Reactive Drop | Steam Alien Swarm Reactive Drop | 28480 | 8 |
+| Alien Swarm Reactive Drop | Steam Alien Swarm Reactive Drop, or its free dedicated server (582400, build 25157705) | 28480 | 8 |
 | Unfortunate Spacemen | Steam Unfortunate Spacemen Dedicated Server | 28490 | 16 |
 | Quake II Original | GOG Quake II with baseq2 | 27986 | 16 |
 | Necesse | Steam Necesse Dedicated Server | 14160 | 8 |

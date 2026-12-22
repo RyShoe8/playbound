@@ -133,7 +133,14 @@ sealed partial class StrategyRoom {
         var config=Path.Combine(documents,"My Games","OpenMW","tes3mp-server.cfg");
         var marker="# PlayBound TES3MP "+World;
         var managed=File.Exists(config);
-        if(managed && File.ReadLines(config).FirstOrDefault()!=marker)
+        const string prefix="# PlayBound TES3MP ";
+        var owner=managed ? File.ReadLines(config).FirstOrDefault() : null;
+        // A trial that was cut short leaves its config behind. Reuse it once its world is
+        // gone, but not while its drive is only disconnected.
+        var world=owner?.StartsWith(prefix,StringComparison.Ordinal)==true ? owner[prefix.Length..] : null;
+        var orphaned=world!=null && Path.IsPathFullyQualified(world) &&
+            Directory.Exists(Path.GetPathRoot(world)) && !Directory.Exists(world);
+        if(managed && owner!=marker && !orphaned)
             throw new IOException("An existing TES3MP configuration belongs to another installation.");
         RecoverPlanet();
         if(!Directory.Exists(Planet)){

@@ -141,7 +141,7 @@ static class OwnerPackages {
             using(var check=File.OpenRead(temp)){
                 var hash=Convert.ToHexString(SHA256.HashData(check));
                 Console.WriteLine(profile.mod+" "+hash);
-                if(hash!=profile.sha256)throw new InvalidDataException("This build does not match the reviewed server files.");
+                if(!profile.Reviewed(hash))throw new InvalidDataException("This build does not match the reviewed server files.");
             }
             File.Delete(profile.Evidence(AppContext.BaseDirectory));
             File.Move(temp,Path.Combine(dest,profile.Package),true);
@@ -188,7 +188,10 @@ sealed partial record Strategy {
         new("star-wars-jedi-knight-ii","jk2",28070,"E48FE7A2BF0165854A980DD2DB9B51CF6159681DD841CE63574979BDA6CD105C","jk2mp.exe",candidate:true,lobby:true),
         new("soldier-of-fortune-platinum-edition","sof",28910,"0DB25A27467ED6111FBFCFCB5A01564C9FCE917713F62B70F79C0A8F83EBE571","SoF.exe",candidate:true,lobby:true),
         new("arma-cold-war-assault-remastered","poseidon",1985,"310794264002021F0894C09FF2BA89A69E50A1578CBA208104F2E423154E4AEB","PoseidonServer.exe",candidate:true,lobby:true),
-        new("alien-swarm:alien-swarm-reactive-drop","swarm",28480,"7A19B6E7485E6D0763C1DAEDE7CB716BCE5443F1F0EFD79D034E5F9B187BA469","srcds_console.exe",candidate:true,lobby:true),
+        new("alien-swarm:alien-swarm-reactive-drop","swarm",28480,"7A19B6E7485E6D0763C1DAEDE7CB716BCE5443F1F0EFD79D034E5F9B187BA469","srcds_console.exe",candidate:true,lobby:true) {
+            // The free dedicated server (582400, build 25157705) packs differently from the game folder.
+            otherSource="6CFA0A712753BCDFED0FA1984445414ED50881D2462302CB044B2D369F18CD1A"
+        },
         new("unfortunate-spacemen","spacemen",28490,"4402611D6E8AE6D8DCE969FF850782CF894E02A62FC0DB090D7676E6F5A5002E","UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe",candidate:true,lobby:true),
         ];
     }
@@ -198,6 +201,9 @@ sealed partial record Strategy {
         "tf" or "tf2classified"=>"ctf_2fort","ges"=>"ge_facility","css"=>"de_dust2","fof"=>"fof_depot","nmrih"=>"nmo_broadway",
         _=>throw new InvalidDataException("Unknown Source game.")
     };
+    // A game that can be imported from more than one Steam app has a reviewed build for each.
+    internal string? otherSource { get; init; }
+    internal bool Reviewed(string hash) => hash==sha256 || otherSource!=null && hash==otherSource;
     internal bool OwnerGame => Owned.Contains(this);
 }
 sealed partial class StrategyRoom {
