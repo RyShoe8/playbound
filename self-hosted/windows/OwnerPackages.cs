@@ -171,7 +171,7 @@ sealed partial record Strategy {
         new("rust","rust",32950,"0EBBC56D1BACFFBB3AD01EE710BB388B4D617F298E543F25DB6D5491163E3A1D","RustDedicated.exe",candidate:true,lobby:true),
         new("7-days-to-die","seven",32500,"6E5CFA1292340F0D8D94C5F2EDE57BC4D06B12371C969C3F927302F49CD54AFA","7DaysToDieServer.exe",candidate:true,lobby:true),
         new("project-zomboid","pz",32801,"0717C41FFA7F956E5B07C2206577007437B3BD282CFE684C181B6E820718B617","jre64/bin/java.exe",candidate:true,lobby:true),
-        new("dont-starve-together","dst",10999,"6E62B2A93AA44EDD2F36A49245D80E2CBC35B604C051E12113B60E37DDA52367","bin64/dontstarve_dedicated_server_nullrenderer_x64.exe",candidate:true,lobby:true),
+        new("dont-starve-together","dst",10999,"C70DC54925A93D14EA04F17B5998A0D9605D24EB00ABFCB9F7097077C85D035B","bin64/dontstarve_dedicated_server_nullrenderer_x64.exe",candidate:true,lobby:true),
         new("enshrouded","enshrouded",33130,"41C0D719043858B81947FE347FAC3FCD87784515018DEC269776F131969CCD7D","enshrouded_server.exe",candidate:true,lobby:true),
         new("palworld","pal",33010,"3F07239607C8C912B21D4D8B3E8BC15F3E4BBD53E38C760200D13ABCFC4ABD6F","Pal/Binaries/Win64/PalServer-Win64-Shipping-Cmd.exe",candidate:true,lobby:true),
         new("satisfactory","sat",32777,"B57CDBA1C4BE94696912C1E1DEA8AE43E1DDBCC59FA4C2EFEFC7BE72C25EC291","Engine/Binaries/Win64/FactoryServer-Win64-Shipping-Cmd.exe",candidate:true,lobby:true),
