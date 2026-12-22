@@ -66,6 +66,16 @@ const guides: Record<keyof typeof hostGames, string> = {
     "The first start downloads the server from Steam. In the game, open Server Manager and add the address and port. Sign in with the admin password shown in My Servers, then create a world. Keep that password private. Needs 8 GB of memory.",
   "ark-survival-evolved":
     "The first start downloads about 18 GB from Steam and creates a world on The Island. Join with the password shown in My Servers. Up to 8 players can join. Needs 8 GB of memory.",
+  enshrouded:
+    "The first start downloads the server from Steam and creates a world. Join by address and enter the password shown in My Servers. Up to 16 players can join. Needs 8 GB of memory.",
+  "ark-survival-ascended":
+    "The first start downloads the server from Steam and creates a world on The Island, which takes a while. Join with the password shown in My Servers. Up to 16 players can join. Needs 16 GB of memory.",
+  "alien-swarm:alien-swarm-reactive-drop":
+    "The first start downloads the server from Steam. Pick a mission, then connect by address from the game console. Up to 8 marines can join. Changing missions restarts the server.",
+  "renegade-x":
+    "The first start downloads about 8 GB from Totem Arts. Pick a map, then connect by address. Up to 16 players can join. Changing maps restarts the server. Needs 8 GB of memory.",
+  firestorm:
+    "The first start downloads the server from Totem Arts. Pick a map, then connect by address. Up to 16 players can join. Changing maps restarts the server. Needs 4 GB of memory.",
   barotrauma:
     "The first start downloads the server from Steam. Connect by address. Players vote on the submarine and game mode, and the round starts when they are ready.",
   "team-fortress-2:tf2-classified":

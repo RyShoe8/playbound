@@ -20,9 +20,9 @@ test("every recipe and configuration appears once, including edition-only aliase
   assert.deepEqual(rows.filter(r=>r.bundled && r.ubuntuStatus==="Ubuntu installer").flatMap(r=>r.optional).sort(),
     ["bombsquad","freedoom:zandronum","wolfenstein-enemy-territory"]);
   const prepared=Object.values(preparedCatalog());
-  assert.equal(prepared.filter(r=>r.app).length,8);
+  assert.equal(prepared.filter(r=>r.app).length,5);
   assert.deepEqual(prepared.filter(r=>r.depotPlatform==="windows").map(r=>r.directory).sort(),
-    ["alien-swarm-reactive-drop","ark-survival-ascended","enshrouded","unfortunate-spacemen"]);
+    ["unfortunate-spacemen"]);
   assert.equal(rows.filter(r=>r.windowsCheck.includes("under Wine")).length,0);
   assert.equal(rows.filter(r=>r.windows.length).length,35);
   assert.equal(rows.find(r=>r.slug==="triplea").publisher,"2026-10.16.15815");
@@ -89,7 +89,7 @@ test("the private package starts with its staged files alone", {skip:process.pla
   const missing = inspect();
   assert.equal(missing.status, 1, missing.stderr);
   const reports = JSON.parse(missing.stdout);
-  assert.equal(reports.length, 28);
+  assert.equal(reports.length, 23);
   assert.ok(reports.every(row => !row.checked && row.status === "Missing package files"));
   assert.equal(inspect("../unknown").status, 2);
   fs.mkdirSync(path.join(root,"quake-ii-original"));
@@ -159,8 +159,8 @@ test("all optional packages report staging needs independently of approval", t =
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "hosting-inventory-"));
   t.after(() => fs.rmSync(root, {recursive:true, force:true}));
   const rows = coverage(root).filter(r => r.optional.length);
-  assert.equal(rows.length, 28);
-  assert.equal(rows.filter(r => r.engines.length).length, 9);
+  assert.equal(rows.length, 23);
+  assert.equal(rows.filter(r => r.engines.length).length, 7);
   for (const row of rows) {
     assert.match(row.directory, /^[a-z0-9-]+$/);
     assert.equal(row.staged, "Missing package files", row.slug);
@@ -230,14 +230,14 @@ test("offline host assembly preserves source files, refuses collisions and never
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const keys=coverage().flatMap(r=>r.optional);
   const all=keys.map(requirements);
-  assert.equal(all.length,28);
-  assert.equal(all.filter(r=>r.app).length,8);
+  assert.equal(all.length,23);
+  assert.equal(all.filter(r=>r.app).length,5);
   assert.deepEqual(all.filter(r=>r.publisherBuild).map(r=>r.id).sort(),[
     "medal-of-honor-allied-assault","triplea","wolfenstein-enemy-territory","bombsquad",
     "freedoom:zandronum","re-volt-rvgl:rvgl-online","battlefield-1942-anthology","trackmania","vintage-story",
   ].sort());
-  assert.equal(all.filter(r=>r.isolated).length,24);
-  assert.equal(all.filter(r=>r.privateEngine).length,5);
+  assert.equal(all.filter(r=>r.isolated).length,19);
+  assert.equal(all.filter(r=>r.privateEngine).length,3);
   const first="arma-cold-war-assault-remastered";
   const output=path.join(root,"prepared");
   const dir=path.join(root,first);
@@ -300,7 +300,7 @@ test("mixed host batch plans all sources, preserves incomplete local games and f
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"forge-mixed-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const all=sources(root,coverage().flatMap(r=>r.optional));
-  assert.deepEqual(["steam","publisher","missing"].map(method=>all.filter(r=>r.method===method).length),[8,9,11]);
+  assert.deepEqual(["steam","publisher","missing"].map(method=>all.filter(r=>r.method===method).length),[5,9,9]);
   const local="arma-cold-war-assault-remastered";
   fs.mkdirSync(path.join(root,local));
   fs.writeFileSync(path.join(root,local,"PoseidonServer"),"fixture",{mode:0o755});
@@ -451,7 +451,7 @@ test("offline assembly uses only local packages and pinned archives and never fa
   fs.symlinkSync("openmohaa.archive",path.join(root,"bombsquad.archive"));
   fs.mkdirSync(path.join(root,"freedoom"));
   const rows=await prepare(root,path.join(root,"batch"),keys,()=>assert.fail("Steam called"),{offline:true});
-  assert.equal(rows.length,28);
+  assert.equal(rows.length,23);
   assert.equal(rows.filter(r=>r.method==="archive").length,7);
   assert.ok(rows.every(r=>!r.checked && ["archive","missing","copy"].includes(r.method)));
   assert.equal(rows.find(r=>r.id==="freedoom:zandronum").method,"copy");

@@ -21,7 +21,7 @@ it("maps every local profile and keeps the edition separate from the base game",
   const rows=Object.keys(catalog).map(key=>key===host.key?host:{key,state:"not configured"});
   const {entries,kind}=parseReports([JSON.stringify(rows)]);
   expect(kind).toBe("Host");
-  expect(entries.size).toBe(28);
+  expect(entries.size).toBe(23);
   expect(entries.get(host.key)?.label).toBe("awaiting approval");
   expect(entries.has("quake-ii-enhanced")).toBe(false);
   expect(parseReports([report({...host,state:"ready"})]).entries.get(host.key)?.label).toBe("Locally ready");

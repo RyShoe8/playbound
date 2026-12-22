@@ -73,6 +73,16 @@ PB_JAMMY_SOURCE
     test -e /usr/lib/i386-linux-gnu/libtinfo.so.5
   }
   optional steam_libraries
+  windows_games(){
+    # Wine runs the servers that only exist for Windows. Totem Arts publishes its files compressed with xdelta3.
+    dpkg --add-architecture i386
+    apt-get -o Acquire::Retries=2 update
+    apt-get -y --no-install-recommends install wine wine64 wine32:i386 xvfb xdelta3
+    test -x /usr/lib/wine/wine64
+    test -x /usr/bin/xdelta3
+    test -e /usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so
+  }
+  optional windows_games
   openspades(){
     # Noble x64, CPython 3.12. No sdists, dependency resolution or system site packages.
     apt-get -y --no-install-recommends install python3-pip

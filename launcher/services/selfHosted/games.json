@@ -644,5 +644,73 @@
     "ownerFolder": "No More Room in Hell Dedicated Server",
     "ownerSource": "steam-lan",
     "steam": { "app": 317670, "exe": "srcds_linux", "memoryGB": 2, "diskGB": 12, "needs": "/usr/lib/i386-linux-gnu/libtinfo.so.5" }
+  },
+  "enshrouded": {
+    "title": "Enshrouded",
+    "port": 33130,
+    "rooms": 1,
+    "maps": [],
+    "mode": "Dedicated world",
+    "access": ["udp"],
+    "world": true,
+    "slow": true,
+    "windowsPrepared": true,
+    "ownerFolder": "EnshroudedServer",
+    "ownerSource": "steam",
+    "windowsMax": 8,
+    "steam": { "app": 2278520, "exe": "enshrouded_server.exe", "memoryGB": 8, "diskGB": 10, "password": true, "wine": true, "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so" }
+  },
+  "ark-survival-ascended": {
+    "title": "ARK: Survival Ascended",
+    "port": 33100,
+    "rooms": 1,
+    "maps": [],
+    "mode": "The Island",
+    "access": ["udp", "udp+1"],
+    "world": true,
+    "slow": true,
+    "steam": { "app": 2430930, "exe": "ShooterGame/Binaries/Win64/ArkAscendedServer.exe", "memoryGB": 16, "diskGB": 20, "password": true, "wine": true, "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so" }
+  },
+  "alien-swarm:alien-swarm-reactive-drop": {
+    "recipe": "alien-swarm-reactive-drop",
+    "title": "Alien Swarm: Reactive Drop",
+    "port": 28480,
+    "rooms": 1,
+    "maps": ["lobby", "asi-jac1-landingbay_01", "asi-jac2-deima", "asi-jac3-rydberg", "asi-jac4-residential", "asi-jac6-sewerjunction", "asi-jac7-timorstation", "dm_desert"],
+    "mode": "Co-op campaign",
+    "access": ["udp"],
+    "slow": true,
+    "min": 2,
+    "max": 8,
+    "windowsPrepared": true,
+    "ownerFolder": "Alien Swarm Reactive Drop",
+    "ownerSource": "steam-lan",
+    "steam": { "app": 582400, "exe": "srcds_console.exe", "memoryGB": 2, "diskGB": 12, "wine": true, "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so" }
+  },
+  "renegade-x": {
+    "title": "Renegade X",
+    "port": 28500,
+    "rooms": 1,
+    "maps": ["CNC-Canyon", "CNC-Field", "CNC-Islands", "CNC-Walls", "CNC-Mesa", "CNC-Under", "CNC-Volcano", "CNC-Whiteout"],
+    "mode": "Command & Conquer",
+    "access": ["udp"],
+    "slow": true,
+    "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Renegade X",
+    "ownerSource": "renx",
+    "windowsMax": 8,
+    "steam": { "totem": "release", "exe": "Binaries/Win64/UDK.exe", "memoryGB": 8, "diskGB": 22, "wine": true, "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so" }
+  },
+  "firestorm": {
+    "title": "Firestorm",
+    "port": 28520,
+    "rooms": 1,
+    "maps": ["CQ-Rift", "CQ-Fissure", "CQ-Pharaoh", "CQ-Phoenix", "CQ-ScrinSite", "CQ-Snofall", "CQ-StormPoint", "CQ-Wasteland", "CQ-FiringRange"],
+    "mode": "Conquest",
+    "access": ["udp"],
+    "slow": true,
+    "min": 2,
+    "steam": { "totem": "tsserver", "exe": "Binaries/Win64/UDK.exe", "memoryGB": 4, "diskGB": 6, "wine": true, "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so" }
   }
 }

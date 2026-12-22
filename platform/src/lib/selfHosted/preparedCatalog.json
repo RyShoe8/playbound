@@ -309,32 +309,6 @@
     "engines": [],
     "next": "Verify the dedicated package and server account requirements"
   },
-  "renegade-x": {
-    "directory": "renegade-x",
-    "app": null,
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [
-      "Binaries/Win64/UDK.exe"
-    ],
-    "next": "Verify the standalone server and matching game data"
-  },
-  "firestorm": {
-    "directory": "firestorm",
-    "app": null,
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [
-      "Binaries/Win64/UDK.exe"
-    ],
-    "next": "Stage the pinned Totem Arts server release with Wine Mono"
-  },
   "unfortunate-spacemen": {
     "directory": "unfortunate-spacemen",
     "app": 824240,
@@ -346,42 +320,6 @@
     "requiredFiles": [],
     "engines": [],
     "next": "Check the Steam server package and query port"
-  },
-  "alien-swarm:alien-swarm-reactive-drop": {
-    "directory": "alien-swarm-reactive-drop",
-    "app": 582400,
-    "depotPlatform": "windows",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Verify the Reactive Drop dedicated package and mission files"
-  },
-  "ark-survival-ascended": {
-    "directory": "ark-survival-ascended",
-    "app": 2430930,
-    "depotPlatform": "windows",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Validate the Windows server runtime and save recovery"
-  },
-  "enshrouded": {
-    "directory": "enshrouded",
-    "app": 2278520,
-    "depotPlatform": "windows",
-    "publisherBuild": null,
-    "archive": null,
-    "companions": [],
-    "ownerFolders": [],
-    "requiredFiles": [],
-    "engines": [],
-    "next": "Validate the Windows server package, runtime and query port"
   },
   "unreal-tournament": {
     "directory": "unreal-tournament",
