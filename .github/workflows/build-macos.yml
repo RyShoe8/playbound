@@ -2,6 +2,12 @@ name: Build macOS Launcher
 
 on:
   workflow_dispatch:
+    inputs:
+      sign:
+        description: Sign a macOS update for internal staging
+        required: false
+        type: boolean
+        default: false
   push:
     paths:
       - "launcher/**"
@@ -53,11 +59,11 @@ jobs:
       - name: Build macOS Launcher
         if: steps.check.outputs.should_build == 'true'
         env:
-          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CSC_LINK: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.MAC_CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.MAC_CSC_KEY_PASSWORD || '' }}
+          APPLE_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.APPLE_TEAM_ID || '' }}
         run: npm run dist:mac
         working-directory: launcher
 
