@@ -76,6 +76,10 @@ Run `python3 -B launcher/scripts/check-ubuntu-rooms.py` as an unprivileged accou
 * Start a friends party from a recent successful room check. Verify the correct game, host, port and capacity. Forge uses the observed public IPv4 address and may require router forwarding. A friends party does not restrict raw network connections. Confirm LAN, WAN and NAT behavior with independent clients.
 * On a new Orbit Ubuntu instance, use Game access for friends to inspect or edit individual IPv4 addresses per UDP port. The launcher confirms the change and reads back the provider configuration. Rules remain until explicitly removed. Test cancellation, stale revisions, modified rules and unauthorized accounts. Windows and imported instances are excluded from this workflow.
 
+## Memory on Forge and Orbit
+
+The Ubuntu service may use 85% of the machine's memory for all standard rooms together. The rest stays free for the system. The limit follows the machine, so a larger PC or cloud plan allows larger games. The planner keeps 20% of capacity in reserve, which fits under this limit. If a room exceeds the limit, Linux ends a process in the service. The other rooms keep running unless it ends the PlayBound agent. Ubuntu maintenance updates Forge machines that still have the old 3 GB limit and keeps any other value. Orbit instances have no in-place maintenance. Orbit offers every compatible Lightsail plan with at least 4 GB.
+
 ## Orbit recovery
 
 * My Servers → Orbit shows saved deployment records by owner, independently of machine seats. A second launcher can reopen a record and reauthorize with the original AWS account. Allow an IAM Identity Center role to read regions, instances, bundles, blueprints and instance port states. Creation, tags, setting the initial public ports and deletion require separate permissions. Review the role with the provider before a real test. Never enter an AWS secret key into PlayBound.

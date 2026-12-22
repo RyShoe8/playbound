@@ -338,6 +338,9 @@ function upgradeScript(id, remove = false) {
         : []),
       "unit=/etc/systemd/system/playbound-local.service",
       "if ! grep -q '^KillMode=mixed$' \"$unit\"; then sed -i '/^\\[Service\\]$/a KillMode=mixed\\nTimeoutStopSec=180' \"$unit\"; fi",
+      // Only replace the old fixed default. Keep a limit the owner chose.
+      "sed -i 's/^MemoryMax=3G$/MemoryMax=85%/' \"$unit\"",
+      "if ! grep -q '^OOMPolicy=' \"$unit\"; then sed -i '/^\\[Service\\]$/a OOMPolicy=continue' \"$unit\"; fi",
       "sed -i 's/^LimitFSIZE=33554432$/LimitFSIZE=8589934592/' /etc/systemd/system/playbound-local.service",
       "systemctl daemon-reload",
       "work=$(mktemp -d /usr/local/bin/.playbound.XXXXXX)",

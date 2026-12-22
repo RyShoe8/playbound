@@ -60,6 +60,29 @@ test("Forge starts the agent before queueing optional games and protects mainten
   }
 });
 
+test("game memory scales with the machine on new and maintained installs", (t) => {
+  const fs = require("node:fs"), path = require("node:path");
+  const { execFileSync } = require("node:child_process");
+  const { bootstrap, upgradeScript } = require("./remote");
+  for (const script of [bootstrap(), bootstrap(true)]) {
+    assert.match(script, /^MemoryMax=85%$/m);
+    assert.match(script, /^OOMPolicy=continue$/m);
+  }
+  if (process.platform !== "linux") return;
+  const edits = upgradeScript(require("node:crypto").randomUUID())
+    .split("\n").filter((line) => /MemoryMax|OOMPolicy/.test(line)).join("\n");
+  const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "pb-unit-"));
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  const unit = path.join(dir, "test.service");
+  for (const [before, after] of [["3G", "85%"], ["12G", "12G"]]) {
+    fs.writeFileSync(unit, `[Unit]\n[Service]\nMemoryMax=${before}\n[Install]\n`);
+    for (let run = 0; run < 2; run++)
+      execFileSync("bash", ["-euc", edits], { env: { ...process.env, unit } });
+    assert.equal(fs.readFileSync(unit, "utf8"),
+      `[Unit]\n[Service]\nOOMPolicy=continue\nMemoryMax=${after}\n[Install]\n`);
+  }
+});
+
 test("closed Forge enrollment never changes a remote machine", async () => {
   let called = false;
   const host = remotePilot(async () => ({limit:1, machines:[], forgeEnrollment:false}),
