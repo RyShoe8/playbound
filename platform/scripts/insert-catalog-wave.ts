@@ -40,9 +40,13 @@ function same(a: unknown, b: unknown): boolean {
   return isDeepStrictEqual(JSON.parse(JSON.stringify(a ?? null)), b ?? null);
 }
 
+/** One answer in a game's FAQ, so a correction leaves the other entries alone. */
+const FAQ_ANSWER = /^faq\.\d{1,2}\.a$/;
+
 function atPath(row: Record<string, unknown>, path: string): unknown {
   return path.split(".").reduce<unknown>((value, part) =>
-    isRecord(value) ? value[part] : undefined, row);
+    isRecord(value) ? value[part]
+      : Array.isArray(value) && /^\d{1,2}$/.test(part) ? value[Number(part)] : undefined, row);
 }
 
 /**
@@ -104,6 +108,14 @@ export function parseWave(raw: unknown): Wave {
       throw new Error(`${identity}: expected must name exactly the fields being set`);
     }
     for (const field of fields) {
+      if (op.kind === "game" && FAQ_ANSWER.test(field)) {
+        // The old answer is the guard that the index still names the reviewed entry.
+        if (![op.expected[field], op.set[field]].every(value => typeof value === "string" && value.trim()) || "faq" in op.set) {
+          throw new Error(`${identity}: ${field} needs the full old and new answers`);
+        }
+        if (op.expected[field] === op.set[field]) throw new Error(`${identity}: ${field} has no change`);
+        continue;
+      }
       const parts = field.split(".");
       if (parts.some((part) => !/^[A-Za-z][A-Za-z0-9_]*$/.test(part)) ||
         (parts.some((part) => FORBIDDEN_FIELDS.has(part)) && !(field === "slug" && SLUG_RENAMES.has(identity)))) {
@@ -139,7 +151,8 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
         ? (await import("../src/lib/models/Edition")).default
         : (await import("../src/lib/models/CatalogMod")).default;
     try {
-      const fields = Object.keys(op.set);
+      // FAQ answers were checked as text in parseWave and have no schema path of their own.
+      const fields = Object.keys(op.set).filter(field => !(op.kind === "game" && FAQ_ANSWER.test(field)));
       for (const field of fields) {
         const playerCounter = op.kind === "game" && field === "integrations.playerCounter";
         const originalMultiplayer = op.kind === "game" && field === "integrations.originalMultiplayer";
@@ -164,7 +177,7 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
         if (fixes != null) launchFixesSchema.parse(fixes);
       }
       const candidate = new Model();
-      candidate.set(op.set, undefined, { strict: "throw" });
+      candidate.set(Object.fromEntries(fields.map(field => [field, op.set[field]])), undefined, { strict: "throw" });
       await candidate.validate(fields);
     } catch (error) {
       problems.push(`${op.kind}:${op.key}: ${error instanceof Error ? error.message : String(error)}`);

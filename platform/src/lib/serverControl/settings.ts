@@ -1694,6 +1694,18 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
       password: "PlayBound does not yet pass a Red Eclipse join password to clients.",
     },
   },
+  firestorm: {
+    slug: "firestorm",
+    settings: [
+      { key: "map", label: "Map", feature: "map", type: "enum", default: "CQ-Rift", options: [
+        ["CQ-Rift", "Rift"], ["CQ-Fissure", "Fissure"], ["CQ-Pharaoh", "Pharaoh"], ["CQ-Phoenix", "Phoenix"],
+        ["CQ-ScrinSite", "Scrin Site"], ["CQ-Snofall", "Snofall"], ["CQ-StormPoint", "Storm Point"],
+        ["CQ-Wasteland", "Wasteland"], ["CQ-FiringRange", "Firing Range"],
+      ].map(([value, label]) => ({ value, label })), apply: "restart", backend: "startup" },
+      { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number", default: 16, min: 2, max: 16, apply: "restart", backend: "config-file" },
+    ],
+    unavailable: { password: "PlayBound does not yet pass a Firestorm join password to players." },
+  },
   "quake-ii-original": {
     slug: "quake-ii-original",
     controlChannel: "rcon-quake2",

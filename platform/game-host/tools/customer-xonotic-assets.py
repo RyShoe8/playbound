@@ -14,6 +14,7 @@ ROOT = Path('/usr/local/libexec/playbound-isolated-xonotic-data-086')
 CACHE_ROOT = Path('/var/lib/playbound-customer-runtime/asset-verification-cache')
 ROOM_PINS = {
     "renegade-x": "abf3110e40e05dd72022e96f465f232502d26041742b157fd6e9d962b461b95b",
+    "firestorm": "58e415c2c0215fe1264bbe522a65c2af59bd343c228d38272437e7d2cd7e9a2e",
     "unfortunate-spacemen": "a9dc6c7fbb8061b27f7d6faa0be0ef2849d3cdc33dece18bbd19cfa6cbf6593b",
     "alien-swarm-reactive-drop": "86b67430e49d44958c2dffafd323357c77e28079cef7acc68f5cbece1e71e960",
     "tf2-classified": "d9da9cd9776af04fa5fdccf3e7007504158672333f7af5b813db8640ab50fc6a",

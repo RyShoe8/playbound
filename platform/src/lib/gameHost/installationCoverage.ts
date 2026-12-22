@@ -11,6 +11,7 @@ const GAPS: Record<string, Gap> = {
   "battlefield-1943-reborn": { category: "private-runtime", reason: "Review the Reborn Linux package and matching client version before upgrading. Keep licensed Xbox files private on each host." },
   "quake-ii-original": { category: "private-runtime", reason: "Manual updates: the original Quake II client protocol and licensed GOG PAK assets must remain paired with the reviewed Yamagi server. Replace the server only after a matching client join test and a rollback copy." },
   "renegade-x": { category: "private-runtime", reason: "Verify the Totem Arts manifest, Wine Mono and DirectX dependencies before promoting a new read-only server package." },
+  firestorm: { category: "private-runtime", reason: "Pin and stage a new Totem Arts server release together with Wine Mono, and match it to the current client version, before promoting it." },
   "arma-3": { category: "private-runtime", reason: "Update the Linux dedicated tool 233780 with an authorized Steam account. Verify mission archives, executable permissions and the Rogly profile before promotion." },
   "arma-cold-war-assault-remastered": { category: "private-runtime", reason: "Manual updates: the licensed Remastered engine and retail assets must be updated together from the owner's GOG/Steam installation. Verify the client protocol and each selected mod before replacing the server. No anonymous retail download or automatic mod upgrade is configured." },
   "vintage-story": ARCHIVE,

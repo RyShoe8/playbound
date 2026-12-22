@@ -1,6 +1,6 @@
 # Qualifying preinstalled games on Forge and Orbit
 
-The Ubuntu installer covers 37 standard configurations and a separate Battlefield 1943 Reborn configuration that requires owner-supplied files. Another 42 server recipes use the local runtime in `platform/game-host`. They are available only on a prepared Ubuntu x64 host with the matching game package, after local qualification and operator approval. Standard Orbit provisioning does not fetch licensed games, install Steam depots or run the qualification service. Windows uses its own native catalog.
+The Ubuntu installer covers 37 standard configurations and a separate Battlefield 1943 Reborn configuration that requires owner-supplied files. Another 43 server recipes use the local runtime in `platform/game-host`. They are available only on a prepared Ubuntu x64 host with the matching game package, after local qualification and operator approval. Standard Orbit provisioning does not fetch licensed games, install Steam depots or run the qualification service. Windows uses its own native catalog.
 
 Use a dedicated test machine with a paired Ubuntu connector. Keep it separate from a live Arena installation and its data. These steps start real game processes. Qualification uses the same stable room identity as later starts. Use fresh data and a test network that blocks unsolicited access. Some games contact their own account services.
 
@@ -18,7 +18,7 @@ The first command needs a new destination. The directory contains the private co
 
 ### Inspect files on a prepared machine
 
-From the private bundle's agent directory, run the checker as the staging account. The first command reports all 42 optional recipes. The second checks only the selected game IDs.
+From the private bundle's agent directory, run the checker as the staging account. The first command reports all 43 optional recipes. The second checks only the selected game IDs.
 
 ```sh
 node tools/inspect-forge-staging.mjs /path/to/staging
@@ -65,7 +65,7 @@ The download command uses anonymous SteamCMD access and a new destination. It va
 
 These files still require per-game preparation, isolated runtime installation and local qualification. The downloader does not install to a live game directory, provision licenses or tokens, run a server or grant approval. Test Steam access separately. File verification cannot establish player connectivity.
 
-## Prepare the 24 non-SteamCMD profiles
+## Prepare the 25 non-SteamCMD profiles
 
 Run these alternatives from the extracted agent folder. The first tries the eight reviewed publisher downloads where local files are missing. The second works entirely offline. Neither command invokes SteamCMD. The third checks a smaller offline selection for installation.
 
@@ -92,7 +92,7 @@ For incomplete batches, inspect `report.json` and `pending/`. Complete engine-on
 
 ## Plan and assemble a mixed selection
 
-From the agent directory, run the first command to inspect all 42 optional recipes without downloading or starting anything. A local package takes precedence, including when it is incomplete. The output marks each game for copying, SteamCMD, direct publisher download or manual staging.
+From the agent directory, run the first command to inspect all 43 optional recipes without downloading or starting anything. A local package takes precedence, including when it is incomplete. The output marks each game for copying, SteamCMD, direct publisher download or manual staging.
 
 ```sh
 node tools/prepare-forge-games.mjs --plan /srv/staging
@@ -154,7 +154,7 @@ Review `report.json`. A successful batch contains `games/` and a draft `forge-ro
 
 ## Select games manually
 
-Run `sudo -u playbound /usr/bin/node /opt/playbound-host/agent/forgeRuntime.js --inventory` to list the candidate paths and file access for all 42 optional games. Supply individual keys to narrow the report. A readable Windows image or executable native launcher still needs matching assets, dependencies and a successful lifecycle check.
+Run `sudo -u playbound /usr/bin/node /opt/playbound-host/agent/forgeRuntime.js --inventory` to list the candidate paths and file access for all 43 optional games. Supply individual keys to narrow the report. A readable Windows image or executable native launcher still needs matching assets, dependencies and a successful lifecycle check.
 
 Use the keys from the optional Ubuntu runtime column in the CSV. Run the following command to print a draft for the prepared packages. Add more keys separated by spaces. All profiles start unapproved. The command leaves existing settings untouched.
 
@@ -183,7 +183,7 @@ sudo -u playbound /usr/bin/node /opt/playbound-host/agent/forgeRuntime.js --chec
 
 A missing or inaccessible package needs installation or a permissions check. A missing or expired record requires a fresh qualification. A profile awaiting approval has passed the local lifecycle checks. A ready result describes local evidence only. Verify remote play separately.
 
-Use `sudo -u playbound /usr/bin/node /opt/playbound-host/agent/forgeRuntime.js --report` for a JSON inventory of all 42 profiles. It includes only game keys and local status.
+Use `sudo -u playbound /usr/bin/node /opt/playbound-host/agent/forgeRuntime.js --report` for a JSON inventory of all 43 profiles. It includes only game keys and local status.
 
 ## Approve or revoke a qualified selection
 
@@ -209,4 +209,4 @@ If the active profile loses approval or its engine changes, the next status chec
 
 ## Local verification scope
 
-The repository tests exercise all 42 optional mappings with simulated processes, including actual Python-to-Node socket messages and offline Orbit rule changes. The packaged service rejected all absent packages in an isolated namespace. A disposable UDP process also exercised activation, stable ports, launch arguments and shutdown. These results cover the controller. They do not certify any of the 42 game binaries or live AWS networking.
+The repository tests exercise all 43 optional mappings with simulated processes, including actual Python-to-Node socket messages and offline Orbit rule changes. The packaged service rejected all absent packages in an isolated namespace. A disposable UDP process also exercised activation, stable ports, launch arguments and shutdown. These results cover the controller. They do not certify any of the 43 game binaries or live AWS networking.

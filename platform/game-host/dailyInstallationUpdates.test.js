@@ -14,6 +14,9 @@ test("Pending feeds compare asset hashes, isolate failures and detect a newly po
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-pending-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const request = async url => {
+    if (url.endsWith("tsserver.json")) return Response.json({ game: {
+      patch_path: "TSServer18847", instructions_hash: "8cf4eb01ddc7632ead0097d0aceb400855bbedc4bed814dbce933e6a70e0fcfb",
+    }});
     if (url.includes("totemarts")) return Response.json({ game: {
       patch_path: "Patch18038", instructions_hash: "876df509541f9c90fc5e86083350545f35967d140ed378b0ecfb23efbc0cb778",
     }});
@@ -26,7 +29,7 @@ test("Pending feeds compare asset hashes, isolate failures and detect a newly po
       "branches" { "public" { "buildid" "1234" } } } }`;
     const rows = await pendingReleaseChecks(dir, {run, request});
     assert.deepEqual(Object.fromEntries(rows.map(row => [row.key, row.status])), {
-      "renegade-x": "unchanged", "monster-hunter-frontier": "check_failed",
+      "renegade-x": "unchanged", firestorm: "unchanged", "monster-hunter-frontier": "check_failed",
       "star-wars-jedi-knight-jedi-academy": "review_required", "risk-of-rain-2": status,
     });
   }

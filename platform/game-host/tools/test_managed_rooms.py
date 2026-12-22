@@ -31,6 +31,16 @@ class ManagedRooms(unittest.TestCase):
                     self.assertRaises(ValueError,room['encode'],game,port,{**c,'map':'CNC-Canyon?exec'})
                     self.assertRaises(ValueError,room['encode'],game,port,{**c,'maxPlayers':9})
                     continue
+                if game=='firestorm':
+                    c.update(map='CQ-Rift')
+                    self.assertTrue(room['encode'](game,last,c))
+                    self.assertRaises(ValueError,room['encode'],game,port+1,c)
+                    for bad in ({'map':'CQ-Rift?exec'},{'map':'CQ-TestMap_MP'},{'maxPlayers':17}):
+                        self.assertRaises(ValueError,room['encode'],game,port,{**c,**bad})
+                    boot=runpy.run_path(str(Path(__file__).with_name('customer-firestorm.py')))
+                    self.assertEqual((boot['FIRST_PORT'],boot['LAST_PORT'],boot['STRIDE'],boot['MAX_PLAYERS']),room['LIMITS'][game])
+                    self.assertEqual(list(boot['MAPS']),room['FIRESTORM_MAPS'])
+                    continue
                 if game=='unfortunate-spacemen':
                     from unittest.mock import patch
                     c.update(map='default')

@@ -67,6 +67,7 @@ export default function InstallationUpdates() {
               <li key={key} className="flex flex-wrap justify-between gap-x-3">
                 <span>{({
                   "renegade-x": "Renegade X",
+                  firestorm: "Firestorm",
                   "monster-hunter-frontier": "Monster Hunter Frontier",
                   "star-wars-jedi-knight-jedi-academy": "Jedi Academy",
                   "risk-of-rain-2": "Risk of Rain 2",

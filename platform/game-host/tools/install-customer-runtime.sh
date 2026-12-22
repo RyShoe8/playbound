@@ -98,8 +98,10 @@ for key in hypersomnia unvanquished; do
   install -d -o playbound -g playbound -m 700 "/var/lib/playbound-host/$key"
 done
 install -o root -g root -m 755 "$source_dir/customer-renegade-x.py" /usr/local/libexec/playbound-customer-renegade-x
+python3 -m py_compile "$source_dir/customer-firestorm.py"
+install -o root -g root -m 755 "$source_dir/customer-firestorm.py" /usr/local/libexec/playbound-customer-firestorm
 install -o root -g root -m 755 "$source_dir/pending_room_assets.py" /usr/local/libexec/playbound-customer-rx-assets
-for key in renegade-x unfortunate-spacemen ddnet openrct2 tf2-classified alien-swarm-reactive-drop openspades unreal-tournament fistful-of-frags no-more-room-in-hell arma-3 star-wars-jedi-knight-ii; do
+for key in renegade-x firestorm unfortunate-spacemen ddnet openrct2 tf2-classified alien-swarm-reactive-drop openspades unreal-tournament fistful-of-frags no-more-room-in-hell arma-3 star-wars-jedi-knight-ii; do
   install -d -o playbound -g playbound -m 700 "/var/lib/playbound-host/$key-servers"
 done
 install -d -o playbound -g playbound -m 700 /var/lib/playbound-host/arma-cwr-servers

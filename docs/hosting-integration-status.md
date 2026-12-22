@@ -24,7 +24,7 @@ The additional FlightGear Windows trial uses a pinned source build. Two independ
 
 Six other [opt-in Windows trials](../self-hosted/windows/README.md#isolated-windows-trials) cover BZFlag, Hedgewars, The Battle for Wesnoth, 0 A.D., Xonotic and Terraria. The packaging and command tests run offline. All six game archive requests returned HTTP 403 in this environment, so extraction and live Windows behavior remain unverified. They contribute zero to the standard Windows total. The planner requires explicit host inventory for each trial. The admin coverage table separates these trials and prepared Ubuntu hosts from standard installs.
 
-The other **42 Arena recipes** now have [optional local runtime integrations](forge-private-runtimes.md). They require a prepared customer host, installation-specific qualification and explicit enrollment. That brings the code mappings to 76 of 76 recipes. These 42 remain outside the stock installer and have no real-engine acceptance from this run.
+The other **43 Arena recipes** now have [optional local runtime integrations](forge-private-runtimes.md). They require a prepared customer host, installation-specific qualification and explicit enrollment. That brings the code mappings to 77 of 77 recipes. These 43 remain outside the stock installer and have no real-engine acceptance from this run.
 
 The private bundle includes a first-install tool, per-game readiness checks and a SteamCMD staging command covering 18 reviewed depot IDs. The staging tests use synthetic Steam depots. TripleA passed a real publisher download, archive extraction and server JAR checksum check. Public lobby hosting still requires permission and matching maps. A real SteamCMD transfer still needs a host with Steam access. An isolated control test revoked approval during a running UDP fixture, rejected restart and confirmed shutdown. This test covers the controller only.
 
@@ -127,7 +127,7 @@ For a clean installation check, the [manual workflow](../.github/workflows/self-
 
 Each room must start, reach online status, restart and stop. The runner changes maps where choices exist and checks backup and restore for configurable rooms. It stops the run if it cannot verify the initial state or clean up a room. Review the job summary for each game, port, elapsed time, failure stage and count of untested rooms. A missing package fails its check. Investigate any interrupted job before counting it as coverage.
 
-The 42 optional recipes require separate qualification on prepared hosts. Clean installations also leave signed distribution, external player connections, game ownership and paid cloud provisioning to the release checks below.
+The 43 optional recipes require separate qualification on prepared hosts. Clean installations also leave signed distribution, external player connections, game ownership and paid cloud provisioning to the release checks below.
 
 ## Before public release
 

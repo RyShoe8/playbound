@@ -121,6 +121,9 @@ const CLIENT_CONNECT_ARGS = {
    */
   "medal-of-honor-allied-assault": ["+connect", "{host}:{port}"],
   openttd: ["-n", "{host}:{port}"],
+  // UE3 takes the address as its first argument.
+  // https://wiki.totemarts.games/wiki/Command_Line
+  firestorm: ["{host}:{port}"],
   luanti: ["--go", "--address", "{host}", "--port", "{port}"],
   // Without --autoconnect the GTK client only pre-fills the connect dialog
   // (or ignores the address on the start screen) and both players sit in

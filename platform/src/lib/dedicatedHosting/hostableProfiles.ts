@@ -39,6 +39,9 @@ export function readyGameHostSlugs(
     .map(([slug]) => slug));
 }
 
+/** Totem Arts servers accept only the matching stock client. */
+const BASE_ONLY = new Set(["renegade-x", "firestorm"]);
+
 /** The shared admin enrollment gate. Files, publication and edition support
  * are independent: a game can be visible in VPS testing long before it appears
  * in Community Hosting or a paid subscription's available-game picker. */
@@ -48,7 +51,7 @@ export function readyPublishedHostableCatalog(
   const eligibleGames = games.filter((game) => !isNonDedicatedCatalogGame(game.slug, game.title) && normalizeStatus(game) === "published" && (readySlugs.has(game.slug) || editions.some(e => e.gameSlug === game.slug && readySlugs.has(rentalTrial(game.slug, e.slug)?.slug || getPartyHostableGame(game.slug, e.slug)?.slug || ""))));
   const allowed = new Set(eligibleGames.map((game) => game.slug));
   const storedKeys = new Set(stored.map((profile) => profile.key));
-  const eligibleEditions = editions.filter((edition) => edition.gameSlug !== "renegade-x" && allowed.has(edition.gameSlug) && (!trialFor(edition.gameSlug, edition.slug) || rentalTrial(edition.gameSlug, edition.slug)) &&
+  const eligibleEditions = editions.filter((edition) => !BASE_ONLY.has(edition.gameSlug) && allowed.has(edition.gameSlug) && (!trialFor(edition.gameSlug, edition.slug) || rentalTrial(edition.gameSlug, edition.slug)) &&
     readySlugs.has(rentalTrial(edition.gameSlug, edition.slug)?.slug || getPartyHostableGame(edition.gameSlug, edition.slug)?.slug || edition.gameSlug) &&
     (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "battlefield-1943", "quake-ii-enhanced", "star-wars-jedi-knight-ii"].includes(edition.gameSlug) || Boolean(getPartyHostableGame(edition.gameSlug, edition.slug))) &&
     !edition.isDefault && edition.slug !== "official" && edition.slug !== "base" &&
@@ -68,7 +71,7 @@ export function hostableProfileStubs(stored: StoredProfileRef[], editions: Editi
   const slugs = catalogSlugs;
   const stubs: ProfileStub[] = [];
   const add = (gameSlug: string, editionSlug: string | null) => {
-    if (gameSlug === "renegade-x" && editionSlug) return;
+    if (BASE_ONLY.has(gameSlug) && editionSlug) return;
     const key = `${gameSlug}:${editionSlug || "base"}`;
     if (storedKeys.has(key) || storedPairs.has(`${gameSlug}:${editionSlug || ""}`)) return;
     storedKeys.add(key);

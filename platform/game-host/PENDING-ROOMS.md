@@ -18,6 +18,20 @@ The command checks every file, prepares a private CNC-Canyon configuration, then
 
 This initializes two temporary Wine prefixes, checks display authentication and reopens the first prefix to check registry, logs and configuration. No game code runs. Extreme rentals use the isolated customer bootstrap on CNC-Canyon with up to eight players. Reserve 2 cores and 8 GiB per room. A private boot peaked at 5.3 GiB. Public joins and production recovery remain unverified. Never infer live memory from the downloader or shell check.
 
+## Firestorm
+
+Totem Arts publishes the server as its own product, tsserver, separate from the client. On the staging host install xdelta3, then run the following from game-host/tools with a new directory. It downloads release 1.1.1266 (TSServer18847), checks the publisher manifest and every file, and adds the pinned Wine Mono package.
+
+    python3 -I stage-firestorm.py "$FIRESTORM_STAGE"
+
+The resulting profile.json must match the firestorm pin in customer-xonotic-assets.py. The download is about 2.1 GB. Party and community rooms read the same files from /opt/playbound-host/games/firestorm. Rentals read the root-owned copy at /usr/local/libexec/playbound-isolated-firestorm-data-v1. Install Wine, Xvfb and the customer runtime first.
+
+Each room uses three UDP ports from 28520 to 28549 and only the first is public. The room disables remote console, the studio's outbound console bot, the public listing and a profiling listener on fixed port 13000 that two rooms cannot share. An idle room on Linux used about 1 GB of memory, a fifth of a core and a 1.6 GB Wine prefix. Reserve 2 cores and 6 GiB. The first start took about 35 seconds and later party starts about 14 seconds.
+
+Rentals run with the discord and Rx_TCPLink plugins turned off. Both read the game's own memory through ptrace when they load, which the rental syscall filter refuses, and the engine then crashes. Rx_TCPLink carries the remote and outbound consoles, which rooms already disable. Party rooms keep both plugins.
+
+The client joins with UDK.exe address:port, as documented at https://wiki.totemarts.games/wiki/Command_Line. Client and server must be the same release, so stage a new server whenever Game Centre ships a client update. The daily release check reports a new server build.
+
 ## Monster Hunter Frontier
 
 Use the Linux package and SCHEMA.sql from https://github.com/Mezeporta/Erupe/releases/tag/v9.4.1 and the quest archive linked in the release README saved as quests.7z. The archive hash records the staged bytes only. It does not establish content rights or client compatibility.
