@@ -4,6 +4,7 @@ import os
 import runpy
 import sys
 import tempfile
+import types
 import unittest
 
 BOOT = runpy.run_path(str(Path(__file__).with_name("customer-firestorm.py")))
@@ -81,6 +82,24 @@ class Firestorm(unittest.TestCase):
         os.kill(pid, 9)
         os.waitpid(pid, 0)
         self.assertEqual(parent, os.getpid())
+
+    def test_rental_gate_expects_the_limits_the_scope_is_given(self):
+        load = lambda name: runpy.run_path(str(Path(__file__).with_name(name)))
+        cpus, memory, pids = load("customer-resources.py")["PROFILES"]["firestorm"]
+        runtime = load("customer-runtime.py")["verify_scope"]
+        scope = self.work / "room.scope"
+        scope.mkdir()
+        for name, value in {"cpu.max": f"{cpus * 100000} 100000", "memory.max": memory, "memory.swap.max": 0,
+                            "pids.max": pids, "memory.oom.group": 1}.items():
+            (scope / name).write_text(str(value))
+        gate = {**runtime.__globals__, "GAME": "firestorm", "scope_path": lambda *_: scope,
+                "pwd": types.SimpleNamespace(getpwnam=lambda _: types.SimpleNamespace(pw_uid=1))}
+        (self.work / "2").mkdir()
+        (self.work / "2/cgroup").write_text("0::/system.slice/room.scope")
+        gate["Path"] = lambda _: self.work
+        check = types.FunctionType(runtime.__code__, gate)
+        resources = types.SimpleNamespace(verify_process=lambda *_: None)
+        self.assertEqual(check(resources, "id", 2, "x", cpus * 1000, memory // 1024 ** 2), scope)
 
     def test_package_members_cannot_leave_the_staging_folder(self):
         row = lambda path: [{"Path": path, "NewHash": "a"}]

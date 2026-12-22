@@ -453,7 +453,7 @@ def verify_scope(resources, server_id, pid, identity, cpu, memory):
     scope = scope_path(server_id, pid)
     if (Path('/proc') / str(pid) / 'cgroup').read_text().strip() != '0::/system.slice/' + scope.name: raise ValueError('Gate is not placed')
     quota, period = (scope / 'cpu.max').read_text().split()
-    if quota == 'max' or int(quota) * 1000 != cpu * int(period) or (scope / 'memory.max').read_text().strip() != str(memory * 1024 ** 2) or (scope / 'memory.swap.max').read_text().strip() != '0' or (scope / 'pids.max').read_text().strip() != ('256' if GAME in WORLD_ROOMS or GAME in ('goldeneye-source','deus-ex-goty-edition') else '128') or (scope / 'memory.oom.group').read_text().strip() != '1': raise ValueError('Runtime allocation differs')
+    if quota == 'max' or int(quota) * 1000 != cpu * int(period) or (scope / 'memory.max').read_text().strip() != str(memory * 1024 ** 2) or (scope / 'memory.swap.max').read_text().strip() != '0' or (scope / 'pids.max').read_text().strip() != ('256' if GAME in WORLD_ROOMS or GAME in ('firestorm','goldeneye-source','deus-ex-goty-edition') else '128') or (scope / 'memory.oom.group').read_text().strip() != '1': raise ValueError('Runtime allocation differs')
     return scope
 
 
