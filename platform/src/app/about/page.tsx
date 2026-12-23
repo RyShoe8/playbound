@@ -1,3 +1,4 @@
+import { countGames } from "@/lib/catalogCounts";
 import { FeatureStory } from "@/components/FeatureStory";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -34,7 +35,7 @@ export default async function AboutPage() {
   // dependency graph, not from a price on the game row, and this page does
   // not load that graph. Mod support is the other half of the new standard
   // and is readable straight off the catalog.
-  const modSupportedCount = games.filter((g) => g.features?.includes("Mod Support")).length;
+  const modSupportedCount = countGames(games.filter((g) => g.features?.includes("Mod Support")));
 
   const pillars = [
     {
@@ -107,7 +108,7 @@ export default async function AboutPage() {
       {/* Quick Stats Grid */}
       <div className="my-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-border/70 bg-card/50 p-4 text-center">
-          <div className="text-2xl font-black text-foreground sm:text-3xl">{games.length.toLocaleString("en-US")}</div>
+          <div className="text-2xl font-black text-foreground sm:text-3xl">{countGames(games).toLocaleString("en-US")}</div>
           <div className="mt-1 text-xs font-medium text-muted-foreground">Games that cleared the bar</div>
         </div>
         <div className="rounded-xl border border-border/70 bg-card/50 p-4 text-center">

@@ -1,3 +1,4 @@
+import { catalogMembers, countGames } from "@/lib/catalogCounts";
 import { guideInventory } from "@/lib/publicFacts/store";
 import { guideHref } from "@/lib/publicFacts/guides";
 import { listCollections } from "@/lib/collections";
@@ -40,7 +41,7 @@ async function buildCatalogJson() {
       },
       license: "CC BY 4.0 — attribution to PlayBound required",
       generatedAt: new Date().toISOString(),
-      count: games.length,
+      count: countGames(games),
       games: games.map((game) => ({
         slug: game.slug,
         title: game.title,
@@ -79,7 +80,7 @@ async function buildCatalogJson() {
         title: c.title,
         description: c.description,
         url: `${SITE_URL}/collections/${c.slug}`,
-        games: c.gameSlugs,
+        games: catalogMembers(games, c.gameSlugs).map(game => game.slug),
       })),
   };
 }

@@ -11,9 +11,7 @@ import { toHomeCardGame } from "@/lib/discoverListing";
 import { listMods } from "@/lib/mods";
 import { listPublicEvents } from "@/lib/events/service";
 import { getCatalogLiveStats, playingNowBySlug } from "@/lib/liveActivity";
-import { listEditionsForGames } from "@/lib/editions";
-import { summarizeCatalogEnhancements } from "@/lib/launcherEnhancements";
-import { activatableControlProfileCoverage } from "@/lib/controlProfiles/service";
+import { catalogFeatures } from "@/lib/catalogFeatures";
 import { NewHomeEditions } from "@/components/new/NewHomeEditions";
 import { hasLinkedLauncher } from "@/lib/library";
 import { FreeGamesSection, FreeGamesSectionFallback } from "@/components/FreeGamesSection";
@@ -37,12 +35,8 @@ export default async function NewHomePage() {
   ]);
   const launcherLinked = session?.user?.id ? await hasLinkedLauncher(session.user.id) : false;
   const bySlug = new Map(games.map(game => [game.slug, game]));
-  const [editionsByGame, controlCoverage] = await Promise.all([
-    listEditionsForGames(games),
-    activatableControlProfileCoverage().catch(() => ({})),
-  ]);
-  // The launcher's per-game extras, biggest first, for the "Only on PlayBound" panel.
-  const enhancements = summarizeCatalogEnhancements(games, editionsByGame, controlCoverage, 0)
+  const {editionsByGame, enhancements: features} = await catalogFeatures(games);
+  const enhancements = features
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
   const newestEditions = games.flatMap(game => (editionsByGame.get(game.slug) || [])

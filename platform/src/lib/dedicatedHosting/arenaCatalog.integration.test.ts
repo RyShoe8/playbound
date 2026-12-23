@@ -16,10 +16,15 @@ import { GET, PUT } from "@/app/api/admin/hosting/catalog/route";
 import { getTier, saveTier } from "./tier";
 import { activePolicy } from "./arenaStore";
 import { canStart } from "./arenaPolicy";
-import { createServer, startServer, stopServer } from "./servers";
+import { createServer, startServer, stopServer, offeredGames } from "./servers";
+import { plannerData } from "./plannerData";
+import { packageLineup } from "./packageLineup";
+import { lineupCounts } from "./publicLineup";
+import { countServerOptions } from "../catalogCounts";
+import { included, type ArenaRow } from "./hostingTable";
 vi.mock("@/lib/db", () => ({ default: async () => undefined }));
 vi.mock("next/cache", () => ({
-  revalidateTag: vi.fn(),
+  cacheLife: vi.fn(), cacheTag: vi.fn(), revalidateTag: vi.fn(),
   unstable_cache: (fn: unknown) => fn,
 }));
 const auth = vi.hoisted(() => ({ viewer: false }));
@@ -83,7 +88,8 @@ beforeAll(async () => {
     key: "basic",
     games: [{ profileKey: "openra:base", supportedRegions: ["us-central"] }],
     regions: [{ key: "us-central", label: "Dallas", salesEnabled: true }],
-    packages: [{ slots: 4, priceCents: 899, enabled: true }],
+    salesEnabled: true, startsDisabled: false,
+    packages: [{ slots: 4, priceCents: 899, enabled: true, currency: "usd", stripePriceId: "price_test" }],
   });
   await DedicatedSubscription.collection.insertOne({
     _id: sub,
@@ -171,6 +177,23 @@ it("audits without writes, rejects a stale activation and preserves existing ser
     );
   expect((await save(audit.token, [])).status).toBe(200);
   expect((await save(audit.token, [])).status).toBe(409);
+  // Compare actual option identities, not just totals, with a rotation block in place.
+  await CommunityServerProfile.updateOne({key:"openra:base"}, {$set:{verification:"blocked"}});
+  try {
+    const tier = await getTier("basic");
+    const admin = (await read()).rows.filter((r:ArenaRow) => included(r, "basic")) as ArenaRow[];
+    const keys = admin.map(r => r.key).sort();
+    expect(keys).toContain("openra:base");
+    expect(keys).not.toContain("openra:ra2");
+    const packageGames = await packageLineup(tier, true);
+    expect(lineupCounts(packageGames)).toEqual(countServerOptions(admin));
+    expect(packageGames.flatMap(g=>g.options!.map(o=>g.gameSlug+":"+(o.slug||"base"))).sort()).toEqual(keys);
+    expect((await offeredGames(tier,"us-central",4)).map(o=>o.profileKey).sort()).toEqual(keys);
+    const planner = await plannerData();
+    expect(Object.keys(planner.plans.find(p=>p.tier==="basic")?.sizes ?? {}).sort()).toEqual(keys);
+  } finally {
+    await CommunityServerProfile.updateOne({key:"openra:base"}, {$set:{verification:"verified"}});
+  }
   const create = () => createServer(String(owner), {
     profileKey: "openra:base", slots: 4, name: "Catalog restart test",
   });

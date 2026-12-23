@@ -1,4 +1,5 @@
 "use client";
+import { gameCountsBy, countGames } from "@/lib/catalogCounts";
 
 import { useMemo, useRef, useState } from "react";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
@@ -33,10 +34,8 @@ export function PartyGamePicker({
     setOpen(true);
   }
 
-  const genres = useMemo(
-    () => [...new Set(games.flatMap((g) => (g.genres || []).map((x) => x.trim()).filter(Boolean)))].sort((a, b) => a.localeCompare(b)),
-    [games]
-  );
+  const genreCounts = useMemo(() => gameCountsBy(games, g => (g.genres || []).map(x => x.trim())), [games]);
+  const genres = [...genreCounts.keys()].sort((a,b) => a.localeCompare(b));
   const visible = games.filter(
     (g) =>
       (!genre || (g.genres || []).some((x) => x.trim() === genre)) &&
@@ -48,9 +47,9 @@ export function PartyGamePicker({
       <label className="block">
         <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Genre</span>
         <PremiumSelect value={genre} onChange={(e) => setGenre(e.target.value)}>
-          <option value="">All genres ({games.length})</option>
+          <option value="">All genres ({countGames(games)})</option>
           {genres.map((g) => (
-            <option key={g} value={g}>{g} ({games.filter(game => game.genres?.some(x=>x.trim()===g)).length})</option>
+            <option key={g} value={g}>{g} ({genreCounts.get(g)})</option>
           ))}
         </PremiumSelect>
       </label>

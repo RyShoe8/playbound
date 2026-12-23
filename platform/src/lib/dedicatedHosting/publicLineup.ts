@@ -1,3 +1,4 @@
+import { countServerOptions } from "../catalogCounts";
 import type { PublicHostingGame } from "./publicTier";
 import type { HostingInventoryGame } from "./inventory";
 
@@ -26,7 +27,15 @@ export function hostingChoices(game: PublicHostingGame) {
 }
 
 export function serverChoiceCount(games: PublicHostingGame[]) {
-  return games.reduce((count, game) => count + hostingChoices(game).length, 0);
+  return lineupCounts(games).serverChoiceCount;
+}
+
+export function lineupCounts(games: PublicHostingGame[]) {
+  return countServerOptions(games.flatMap(game => {
+    const choices = game.options?.map(o => o.slug) ??
+      [...(game.hasBase === false ? [] : [""]), ...game.editions];
+    return choices.map(slug => ({ key: game.gameSlug + ":" + (slug || "base") }));
+  }));
 }
 
 export function featuredServers(games: PublicHostingGame[]) {

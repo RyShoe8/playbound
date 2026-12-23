@@ -1,3 +1,4 @@
+import { gameCountsBy } from "@/lib/catalogCounts";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
@@ -15,20 +16,18 @@ export default async function AdminDevelopersPage() {
   await dbConnect();
   const [developers, games] = await Promise.all([
     listAllDevelopers(),
-    CatalogGame.find().select("developerSlug").lean(),
+    CatalogGame.find().select("slug developerSlug").lean(),
   ]);
 
-  const gameCount = new Map<string, number>();
-  for (const game of games) {
-    const slug = (game as { developerSlug?: string }).developerSlug;
-    if (slug) gameCount.set(slug, (gameCount.get(slug) ?? 0) + 1);
-  }
+  const gameCount = gameCountsBy(games, g => g.developerSlug ? [g.developerSlug] : []);
 
   // A game pointing at a developer that no longer exists shows a broken credit
   // and a 404 profile link, so surface it here rather than leaving it to be
   // found on the public site.
   const known = new Set(developers.map((d) => d.slug));
   const orphanedSlugs = [...gameCount.keys()].filter((s) => s && !known.has(s));
+
+  const orphanedGames = orphanedSlugs.reduce((sum, slug) => sum + (gameCount.get(slug) ?? 0), 0);
 
   return (
     <div className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -50,7 +49,7 @@ export default async function AdminDevelopersPage() {
       {orphanedSlugs.length > 0 && (
         <div className="rounded-xl border border-amber-500/40 bg-amber-400/10 px-4 py-3 text-sm">
           <p className="font-semibold text-amber-500">
-            {orphanedSlugs.length} game{orphanedSlugs.length === 1 ? "" : "s"} credit a developer
+            {orphanedGames} {orphanedGames === 1 ? "game credits" : "games credit"} a developer
             that doesn&apos;t exist
           </p>
           <p className="mt-1 text-muted-foreground">
@@ -66,7 +65,7 @@ export default async function AdminDevelopersPage() {
           <thead>
             <tr className="border-b border-border bg-secondary/40 text-left text-xs tracking-wide text-muted-foreground uppercase">
               <th className="px-4 py-3 font-semibold">Developer</th>
-              <th className="px-4 py-3 font-semibold">Games</th>
+              <th className="px-4 py-3 font-semibold">Games (all statuses)</th>
               <th className="px-4 py-3 font-semibold">Location</th>
               <th className="px-4 py-3 font-semibold">Published</th>
               <th className="px-4 py-3 font-semibold" />

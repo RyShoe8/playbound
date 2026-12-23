@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getCollection, listCollections } from "@/lib/collections";
 import { notFound } from "next/navigation";
-import { gamesFor } from "@/lib/catalog";
+import { listGames } from "@/lib/catalog";
+import { catalogMembers } from "@/lib/catalogCounts";
 import { CollectionGamesList } from "@/components/CollectionGamesList";
 import { Badge } from "@/components/ui/bits";
 import { pageMetadata } from "@/lib/seo";
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const collection = await getCollection(slug);
   if (!collection) return { title: "Collection Not Found" };
 
-  const games = await gamesFor(collection.gameSlugs);
+  const games = catalogMembers(await listGames(), collection.gameSlugs);
   const names = games.slice(0, 4).map((g) => g.title).join(", ");
 
   const allFree = games.every((g) => !g.access || g.access.priceType === "FREE");
@@ -67,7 +68,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   const collection = await getCollection(slug);
   if (!collection) notFound();
 
-  const allGames = await gamesFor(collection.gameSlugs);
+  const allGames = catalogMembers(await listGames(), collection.gameSlugs);
   if (allGames.length === 0) notFound();
 
   /*

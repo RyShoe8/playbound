@@ -86,13 +86,13 @@ type CustomerServer = {
   statusReason: string | null;
 };
 
-const TABS = ["Plan", "Games", "Subscriptions", "Customer servers", "Billing", "Support"] as const;
+const TABS = ["Games", "Plan", "Subscriptions", "Customer servers", "Billing", "Support", "Forge & Orbit"] as const;
 const HOSTING_TIERS = ["basic", "pro", "extreme"] as const;
 type HostingTierKey = (typeof HOSTING_TIERS)[number];
 type Tab = (typeof TABS)[number];
 
 async function api(path: string, init?: RequestInit) {
-  const res = await fetch(path, { ...init, headers: { "content-type": "application/json" } });
+  const res = await fetch(path, { cache: "no-store", ...init, headers: { "content-type": "application/json" } });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
   return data;
@@ -101,21 +101,7 @@ async function api(path: string, init?: RequestInit) {
 const input = "rounded border border-border bg-background px-2 py-1 text-sm";
 
 export function AdminHostingPanel({privateTesting=false,canManage=false}:{privateTesting?:boolean;canManage?:boolean}={}) {
-  const [software,setSoftware]=useState(false);
-  return <div className="space-y-5">
-    <div role="group" aria-label="Hosting product" className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-1.5 sm:max-w-xl">
-      {["Arena","Forge & Orbit"].map((label,i)=><button type="button" key={label} aria-pressed={software===Boolean(i)} onClick={()=>setSoftware(Boolean(i))}
-        className="min-h-12 rounded-lg px-3 py-2 text-left hover:bg-secondary aria-pressed:bg-primary/15 aria-pressed:ring-1 aria-pressed:ring-primary">
-        <span className="block font-semibold">{label}</span><span className="text-sm text-muted-foreground">{i?"Machine licenses":"Hosted slots"}</span>
-      </button>)}
-    </div>
-    <div hidden={software}><ArenaAdmin canManage={canManage} /></div>
-    {software && <SelfHostedGrants privateTesting={privateTesting} />}
-  </div>;
-}
-
-function ArenaAdmin({canManage}:{canManage:boolean}) {
-  const [tab, setTab] = useState<Tab>("Plan");
+  const [tab, setTab] = useState<Tab>("Games");
   const [tier, setTier] = useState<Tier | null>(null);
   const [tierCatalogs, setTierCatalogs] = useState<Record<HostingTierKey, { tier: Tier; lineup: PublicHostingGame[]; profiles: ProfileInfo[] }> | null>(null);
   const [selectedPlanTier, setSelectedPlanTier] = useState<HostingTierKey>("basic");
@@ -124,9 +110,14 @@ function ArenaAdmin({canManage}:{canManage:boolean}) {
   const [openSupport, setOpenSupport] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
 
+  const refreshSizing = useCallback(async () => {
+    const basic = await api("/api/admin/hosting/tiers/basic", {signal:AbortSignal.timeout(20000)});
+    setTierCatalogs(current => current && {...current, basic});
+  }, []);
+
   const load = useCallback(async () => {
     const [t, pro, extreme, s, cs, support] = await Promise.all([
-      api("/api/admin/hosting/tiers/basic"),
+      api("/api/admin/hosting/tiers/basic", {signal:AbortSignal.timeout(30000)}),
       api("/api/admin/hosting/tiers/pro"),
       api("/api/admin/hosting/tiers/extreme"),
       api("/api/admin/hosting/subscriptions"),
@@ -170,7 +161,6 @@ function ArenaAdmin({canManage}:{canManage:boolean}) {
     }
   }
 
-  if (!tier) return <p className="text-sm text-muted-foreground">{message || "Loading Arena…"} {message && <button className="underline" onClick={()=>void load().then(()=>setMessage(null)).catch(e=>setMessage(e.message))}>Retry</button>}</p>;
 
   return (
     <div className="space-y-4">
@@ -183,11 +173,12 @@ function ArenaAdmin({canManage}:{canManage:boolean}) {
             onClick={() => setTab(t)}
             className={`rounded-lg px-3 py-1.5 text-sm ${tab === t ? "bg-primary text-primary-foreground" : "border border-border hover:bg-secondary"}`}
           >
-            {t}{t === "Support" && openSupport > 0 ? ` (${openSupport})` : ""}
+            {t === "Plan" ? "Arena plans" : t === "Forge & Orbit" ? "Forge & Orbit licenses" : t}{t === "Support" && openSupport > 0 ? ` (${openSupport})` : ""}
           </button>
         ))}
       </div>
-      {message ? <p className="rounded-lg border border-border bg-secondary/50 p-2 text-sm" role="status">{message}</p> : null}
+      {message ? <p className="rounded-lg border border-border bg-secondary/50 p-2 text-sm" role="status">{message} {!tier && <button className="underline" onClick={()=>void load().then(()=>setMessage(null)).catch(e=>setMessage(e.message))}>Retry</button>}</p> : null}
+      {!tier && !message && ["Plan","Subscriptions","Customer servers"].includes(tab) && <p role="status">Loading Arena…</p>}
       {tab === "Plan" && tierCatalogs ? <>
         <button type="button" className="rounded-lg border border-border px-3 py-2 text-sm" onClick={()=>{if(window.confirm("Apply approved pricing, catalog and resource limits for "+selectedPlanTier+", sync Stripe and open capacity-checked sales?"))void act(()=>api("/api/admin/hosting/publish-plan",{method:"POST",body:JSON.stringify({tier:selectedPlanTier,confirm:"publish-rooms-v1"})}),"Plan published. Checkout checks available capacity.")}}>Publish Arena {selectedPlanTier} slot packages</button>
         <div className="flex flex-wrap gap-2" aria-label="Hosting plan tier">
@@ -199,7 +190,8 @@ function ArenaAdmin({canManage}:{canManage:boolean}) {
           tier={tierCatalogs[selectedPlanTier].tier} onSave={savePlanTier}
           onSync={() => act(() => api("/api/admin/hosting/stripe-prices", { method: "POST", body: JSON.stringify({ tier: selectedPlanTier }) }), `${selectedPlanTier[0].toUpperCase()}${selectedPlanTier.slice(1)} Stripe prices synchronized. Check the Billing tab for checkout status.`)} />
       </> : null}
-      {tab === "Games" && tierCatalogs && <ArenaCatalog canManage={canManage} refresh={load}><PlannerSizing profiles={tierCatalogs.basic.profiles}/></ArenaCatalog>}
+      {tab === "Forge & Orbit" && <SelfHostedGrants privateTesting={privateTesting} />}
+      {tab === "Games" && <ArenaCatalog canManage={canManage} refresh={refreshSizing}>{tierCatalogs ? <PlannerSizing profiles={tierCatalogs.basic.profiles}/> : "Waiting for sizing data…"}</ArenaCatalog>}
       {tab === "Customer servers" && <NetworkPanel />}
       {tab === "Subscriptions" && tierCatalogs ? <SubscriptionsTab canManage={canManage} tiers={tierCatalogs} subs={subs} act={act} /> : null}
       {tab === "Customer servers" ? <ServersTab servers={servers} act={act} /> : null}
@@ -406,15 +398,25 @@ function PlanTab({ tier, onSave, onSync }: { tier: Tier; onSave: (t: Tier) => vo
 
 function CapacityStatus({ regionKey,tier }: { regionKey: string;tier:string }) {
   const [capacity, setCapacity] = useState<{ availableSlots: number; reason: string | null } | null>(null);
-  const refresh = useCallback(() => {
-    void api(`/api/admin/hosting/capacity?tier=${tier}&region=${encodeURIComponent(regionKey)}`)
-      .then((data) => setCapacity(data))
-      .catch(() => setCapacity({ availableSlots: 0, reason: "CAPACITY_UNAVAILABLE" }));
+  const [checking,setChecking] = useState(false);
+  const [checked,setChecked] = useState("");
+  const refresh = useCallback(async () => {
+    setChecking(true);
+    try {
+      const data = await api(`/api/admin/hosting/capacity?tier=${tier}&region=${encodeURIComponent(regionKey)}`, {signal:AbortSignal.timeout(20000)});
+      setCapacity(data);
+      setChecked("Checked "+new Date().toLocaleTimeString());
+    } catch {
+      setCapacity(null);
+      setChecked("Refresh failed. Try again.");
+    } finally {
+      setChecking(false);
+    }
   }, [regionKey,tier]);
   useEffect(() => { const timer = setTimeout(refresh, 0); return () => clearTimeout(timer); }, [refresh]);
   return <div className="flex items-center justify-between gap-2 rounded border border-border p-2 text-xs">
-    <span>{regionKey}: {capacity ? capacity.reason ? `Unavailable (${capacity.reason.replaceAll("_", " ").toLowerCase()})` : `${capacity.availableSlots} ${tier} slots available` : "Checking capacity…"}</span>
-    <button type="button" className="text-primary" onClick={refresh}>Refresh</button>
+    <span role="status">{regionKey}: {capacity ? capacity.reason ? `Unavailable (${capacity.reason.replaceAll("_", " ").toLowerCase()})` : `${capacity.availableSlots} ${tier} slots available` : checked ? "Unavailable" : "Checking capacity…"} {checking ? "" : checked}</span>
+    <button type="button" className="text-primary" disabled={checking} onClick={refresh}>{checking?"Refreshing…":"Refresh"}</button>
   </div>;
 }
 

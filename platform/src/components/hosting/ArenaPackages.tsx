@@ -4,6 +4,7 @@ import Link from "next/link";
 import { NavIcon } from "@/components/shell/NavIcon";
 import type { HostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import type { HostingMarketing } from "@/lib/dedicatedHosting/marketing";
+import { lineupCounts } from "@/lib/dedicatedHosting/publicLineup";
 import type { PublicHostingGame } from "@/lib/dedicatedHosting/publicTier";
 import { BasicSlotPicker } from "./BasicSlotPicker";
 import { HostingCatalogs } from "./HostingCatalogs";
@@ -38,7 +39,7 @@ export function ArenaPackages({ plans, art, partyGames, boost }: {
           const prices = p.packages.map((pkg) => pkg.priceCents);
           return <button key={p.key} type="button" aria-pressed={p.key === plan.key} onClick={() => choose({ tier: p.key })} className="pbp-choice">
             <strong className="block text-lg">{p.name}</strong>
-            <span className="block text-sm text-muted-foreground">{p.games.length} games to host</span>
+            <span className="block text-sm text-muted-foreground">{lineupCounts(p.games).gameCount} games to host</span>
             <span className="block text-sm text-muted-foreground">{prices.length ? `From $${(Math.min(...prices) / 100).toFixed(2)}/month` : "Pricing pending"}{p.available ? "" : " · preview"}</span>
           </button>;
         })}

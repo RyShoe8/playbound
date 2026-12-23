@@ -1,3 +1,4 @@
+import { countGames } from "@/lib/catalogCounts";
 import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
 import { PLAY_END_MATCH } from "./admin/gameplayEvents";
 /**
@@ -617,7 +618,7 @@ async function computeCatalogLiveStats(): Promise<CatalogLiveStats> {
   const asOf = new Date().toISOString();
 
   return {
-    gameCount: games.length,
+    gameCount: countGames(games),
     modCount: mods.length,
     editionCount,
     multiplayerPlayers,
