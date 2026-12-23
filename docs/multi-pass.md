@@ -10,7 +10,7 @@ Multi Pass is a personal PlayBound membership. Players manage it at `/multi-pass
 
 ## The buying page
 
-People pick games, then a party size, then see their pass and check out. The practice party runs in the browser and saves nothing (`src/lib/multiPass/partyDemo.ts`). The page is hidden until `multiPassPublic` in `src/lib/multiPass/visibility.ts` is true. Preview builds show it with checkout off.
+People pick games, then a party size, then see their pass and check out. The practice party runs in the browser and saves nothing (`src/lib/multiPass/partyDemo.ts`). `multiPassPublic` in `src/lib/multiPass/visibility.ts` shows or hides the page, menu links and badges. It does not open sales: that takes `MULTI_PASS_ENROLLMENT=1`, saved prices and **Allow new sales** in `/admin/multi-pass`.
 
 A game's party size comes from its catalog player limit. A game with no limit set counts as 8, the same as in the party picker, so fill those in to show it as playing bigger.
 

@@ -567,7 +567,9 @@ it("allows a subscriber to keep a paid plan after new enrollments close", async 
   expect(benefits(await Passes.findById(uid)).nextSeats).toBeNull();
 });
 
-it("keeps public membership endpoints closed even when Stripe enrollment is ready", async () => {
+it("keeps public membership endpoints closed while hidden, even when Stripe enrollment is ready", async () => {
+  const visibility = await import("./visibility");
+  const hidden = vi.spyOn(visibility, "multiPassPublic", "get").mockReturnValue(false);
   vi.stubEnv("MULTI_PASS_ENROLLMENT", "1");
   const { GET, POST } = await import("@/app/api/multi-pass/[action]/route");
   for (const action of ["plans", "me", "badges", "checkout", "reactivate", "change", "portal"]) {
@@ -579,4 +581,5 @@ it("keeps public membership endpoints closed even when Stripe enrollment is read
     expect(response.status).toBe(404);
     expect(response.headers.get("cache-control")).toContain("no-store");
   }
+  hidden.mockRestore();
 });

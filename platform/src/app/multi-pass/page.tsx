@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { MultiPassMark } from "@/components/MultiPassBadge";
@@ -6,14 +7,16 @@ import { exclusiveLibrary } from "@/lib/multiPass/access";
 import { passGames } from "@/lib/multiPass/passGames";
 import { plans } from "@/lib/multiPass/plans";
 import { config } from "@/lib/multiPass/store";
+import { pageMetadata } from "@/lib/seo";
 import { PassFlow } from "./PassFlow";
 import { connection } from "next/server";
 import { Suspense } from "react";
-export const metadata = multiPassPublic ? {
-  title: "Multi Pass | PlayBound",
+export const metadata: Metadata = multiPassPublic ? pageMetadata({
+  title: "Multi Pass | Bigger Parties for Your Whole Crew",
   description:
     "Bring up to 12 more friends to your PlayBound parties. One pass covers the whole party, from $5 a month.",
-} : { robots: { index: false } };
+  path: "/multi-pass",
+}) : { robots: { index: false } };
 
 // Preview builds show the page for review. Nothing can be bought there while it is hidden.
 const visible = () => multiPassPublic || process.env.VERCEL_ENV === "preview" || process.env.PLAYBOUND_LOCAL_PREVIEW === "1";
