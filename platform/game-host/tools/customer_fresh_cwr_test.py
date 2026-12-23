@@ -17,7 +17,7 @@ spec.loader.exec_module(fresh)
 
 class FreshCustomer(unittest.TestCase):
     def test_private_room_data_and_reentry(self):
-        for game in ('terraria', 'factorio', 'xonotic', 'counter-strike-2', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'hypersomnia', 'unvanquished', 'red-eclipse', 'sonic-robo-blast-2-kart', 'triplea', 'veloren', 'dont-starve-together', 'unturned'):
+        for game in ('terraria', 'factorio', 'xonotic', 'counter-strike-2', 'counter-strike-source', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'hypersomnia', 'unvanquished', 'red-eclipse', 'sonic-robo-blast-2-kart', 'triplea', 'veloren', 'dont-starve-together', 'unturned'):
             with self.subTest(game=game), tempfile.TemporaryDirectory() as temp:
                 host = Path(temp)
                 root = host / 'private'

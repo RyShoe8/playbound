@@ -1000,7 +1000,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
         settings = payload[2] if GAME in WORLD_PASSWORDS + ('unfortunate-spacemen',) else payload
         settings['privateToken'] = decode_rental_token(sealed,server_id,GAME)
         config = json.dumps(payload).encode()
-    if GAME in MANAGED_ROOMS or GAME in ('arma-3','star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic', 'counter-strike-2', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'hypersomnia', 'unvanquished', 'red-eclipse', 'triplea', 'veloren', 'dont-starve-together', 'unturned'):
+    if GAME in MANAGED_ROOMS or GAME in ('arma-3','star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic', 'counter-strike-2', 'counter-strike-source', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'hypersomnia', 'unvanquished', 'red-eclipse', 'triplea', 'veloren', 'dont-starve-together', 'unturned'):
         fresh=trusted_module('pb_fresh_cwr','playbound-customer-fresh-cwr')
         if fresh.fresh_candidate(server_id,legacy=LEGACY_ROOT):
             fresh.initialize(server_id,sys.modules[__name__],identities,GAME)
