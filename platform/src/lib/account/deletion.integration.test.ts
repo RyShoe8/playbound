@@ -70,7 +70,7 @@ it("retries storage failures, removes only the confirmed user and preserves othe
   const when=Date.now()+25*60000;
   const worlds=db().collection("savedworlds");
   await worlds.insertOne({memberIds:[account,friend],createdBy:account});
-  for(const name of ["reviews","libraryentries","launchercredentials","telemetryevents","userhardwareprofiles","partymessages"]){
+  for(const name of ["reviews","libraryentries","launchercredentials","telemetryevents","userhardwareprofiles","partymessages","ownedstorelibraries","storeawardcache","storeinstalljobs","storeinstalldevices","ownedstorelibraries","storeawardcache","storeinstalljobs","storeinstalldevices"]){
     await db().collection(name).insertMany([{userId:account},{userId:id},{userId:friend}]);
   }
   const campaigns=db().collection<{_id:string;campaign:object}>("event_campaigns");

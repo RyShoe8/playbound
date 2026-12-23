@@ -89,6 +89,7 @@ export async function GET(
       {
         slug: game.slug,
         title: game.title,
+        steamAppId: game.steamAppId || null,
         serverCapacity: gameServerCapacity(game.slug, capacityEditions),
         completionTimes: completionTimes(game.slug),
         blurb: game.tagline,

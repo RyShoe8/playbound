@@ -24,7 +24,7 @@ export function GamingProfile({shared}:{shared?:Stats}) {
       icons:ACHIEVEMENT_ICONS, shared,
       request:async body=>{
         const reply=await request("/api/me/gaming-profile?offset="+(-new Date().getTimezoneOffset()),body);
-        if(body && !reply.error)router.refresh();
+        if(body && body.action!=="platformGame" && !reply.error)router.refresh();
         return reply;
       },
       retro:el=>mountRetro(el,action=>request("/api/library/retro-profile",action)),

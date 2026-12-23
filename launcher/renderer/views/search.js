@@ -1,6 +1,6 @@
 import { uiIcon } from "../uiIcons.js";
 import {enabled as previewEnabled} from "../preview.js";
-import { libraryShortcuts } from "./library.js";
+import { libraryShortcuts, loadOwnedStoreGames } from "./library.js";
 import {cacheInvoke,CACHE_TTL,filterRelatedByDiscovery} from "../shared.js";
 import { createGameCard } from "../cards.js";
 import {
@@ -603,10 +603,12 @@ function additionalHits(q){
   const id=lookup;
   extraTimer=setTimeout(async()=>{
     const user=state.accountState?.userId;
-    const [mods,events,friends]=await Promise.all([
+    const [mods,events,friends,stores,deviceGames]=await Promise.all([
       cacheInvoke("mods",CACHE_TTL.mods,()=>window.playbound.getModsCatalog()).catch(()=>null),
       cacheInvoke("events",CACHE_TTL.events,()=>window.playbound.getEvents()).catch(()=>null),
-      user?cacheInvoke("search-friends-"+user,60000,()=>window.playbound.getFriends()).catch(()=>null):null
+      user?cacheInvoke("search-friends-"+user,60000,()=>window.playbound.getFriends()).catch(()=>null):null,
+      user?loadOwnedStoreGames().catch(()=>null):null,
+      user?cacheInvoke("installed",CACHE_TTL.installed,()=>window.playbound.getInstalled()).catch(()=>[]):[]
     ]);
     if(id!==lookup || state.currentView!=="search" || !host.isConnected||user!==state.accountState?.userId)return;
     function group(name,items,select){
@@ -619,6 +621,13 @@ function additionalHits(q){
         b.onclick=()=>select(hit);host.append(b);
       }
     }
+    const local=new Set(deviceGames.flatMap(game=>[game.slug,...(game.libraryAliases||[])]));
+    const owned=new Map();
+    for(const game of stores?.ownedStore||[]){
+      const key=game.catalogSlug||game.slug;
+      if(!game.products.some(id=>local.has(id))&&!local.has(key))owned.set(key,game);
+    }
+    group("In your store libraries",[...owned.values()],g=>api.navigateTo("library",{section:"owned",focusGame:g.slug,force:true}));
     group("Go to",Object.entries({settings:"Settings",friends:"Friends",multiplayer:"Multiplayer",servers:"Servers",myServers:"My servers",library:"Library",events:"Events",mods:"Mods"}).map(([slug,title])=>({slug,title})),g=>api.navigateTo(g.slug));
     group("Friends",(friends?.friends||[]).map(f=>({title:f.username})),()=>api.navigateTo("friends"));
     group("Events",filterRelatedByDiscovery(events?.events||[],e=>e.gameSlug),e=>api.openEventDetail(e.id,"search"));

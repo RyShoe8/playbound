@@ -4,7 +4,6 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import { GET, POST } from "./route";
 import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
 import { ownedSources } from "@/lib/library/ownedSources";
-import { profileSettings } from "@/lib/gameActivity/readProfile";
 
 const auth = vi.hoisted(() => ({ id: null as string | null }));
 vi.mock("@/lib/friendsAuth", () => ({ getFriendsUserId: () => auth.id }));
@@ -67,12 +66,12 @@ it("imports a public Steam summary, preserves it on failed refresh and disconnec
   expect(await saved.json()).toMatchObject({steam:{steamId,minutes:125,games:1}});
   expect(mock.mock.calls[1][0].searchParams.get("steamid")).toBe(steamId);
   const snapshot=await ownedSources(_id);
-  expect(snapshot.libraries.find(row=>row.source==="steam-profile")?.games).toEqual([{store:"Steam",id:"456",title:"Fixture"}]);
+  expect(snapshot.libraries.find(row=>row.source==="steam")?.games).toEqual([{store:"Steam",id:"456",title:"Fixture"}]);
   expect(mock).toHaveBeenCalledTimes(2);
   expect((await submit({action:"refreshSteam"})).status).toBe(422);
   mock.mockResolvedValueOnce(new Response("",{status:503}));
   expect((await submit({action:"refreshSteam"})).status).toBe(502);
-  expect((await (await profileSettings()).findOne({_id}))?.steam?.minutes).toBe(125);
+  expect(await OwnedStoreLibrary.findOne({userId:_id,steamId}).lean()).toMatchObject({steam:{minutes:125}});
   expect((await submit({action:"disconnectSteam"})).status).toBe(200);
   expect((await ownedSources(_id)).libraries.map(row=>row.source).sort()).toEqual(["laptop","pc"]);
   expect(await (await GET(new Request(url))).json()).toMatchObject({
@@ -148,4 +147,17 @@ it("saves unplayed titles and titles beyond the profile ranking without exposing
   expect(snapshot.libraries[0].games).toHaveLength(61);
   expect(snapshot.libraries[0].games[0]).toEqual({store:"Steam",id:"1",title:"Game 0"});
   expect((await (await GET(new Request(url))).json()).imports).toEqual([{store:"steam",count:61}]);
+});
+
+it("shows connected Galaxy achievements privately to the matching user on their profile and game page",async()=>{
+  const {platformGamesForTitle}=await import("@/lib/gameActivity/readProfile");
+  const userId=auth.id=String(new mongoose.Types.ObjectId());
+  const progress=[{id:"gog:44",store:"GOG",title:"Fixture",earned:["Solo"],locked:["Something"]}];
+  const row=await OwnedStoreLibrary.create({userId,source:"galaxy-test",games:[],achievements:true,progress});
+  const body={action:"platformGame",id:"gog:44",connectionId:String(row._id)};
+  expect((await (await submit(body)).json()).game).toEqual(progress[0]);
+  expect(await platformGamesForTitle(userId,"Fixture")).toEqual(progress);
+  auth.id=String(new mongoose.Types.ObjectId());
+  expect((await submit(body)).status).toBe(404);
+  expect(await platformGamesForTitle(auth.id,"Fixture")).toEqual([]);
 });

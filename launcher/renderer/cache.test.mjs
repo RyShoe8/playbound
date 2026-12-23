@@ -79,3 +79,17 @@ test("an uninterrupted request still caches normally", async () => {
   });
   assert.equal(calls, 0, "a fresh entry short-circuits the fetch");
 });
+
+test("a late response after switching accounts cannot start another store refresh", async () => {
+  cacheInvalidate();
+  const old = deferred(), next = deferred();
+  const previous = cacheInvoke("ownedStore", TTL, () => old.promise);
+  cacheInvalidate("ownedStore");
+  const current = cacheInvoke("ownedStore", TTL, () => next.promise);
+  old.resolve("old");
+  await previous;
+  const joined = cacheInvoke("ownedStore", TTL, () => assert.fail("duplicate import"));
+  next.resolve("current");
+  assert.deepEqual(await Promise.all([current, joined]), ["current", "current"]);
+  assert.equal(cachePeek("ownedStore", TTL).data, "current");
+});

@@ -23,12 +23,13 @@ async function discoverEpicGames(manifests) {
       if (!item || item.bIsIncompleteInstall || !item.DisplayName || !/^[a-z0-9_-]+$/i.test(item.CatalogItemId || "") ||
           !item.AppCategories?.includes("games") || (item.MainGameAppName && item.MainGameAppName !== item.AppName)) continue;
       const exe = await localExe(item.InstallLocation, item.LaunchExecutable);
-      if (exe) games.push({ slug: "custom-epic-" + item.CatalogItemId, title: item.DisplayName, exe, dir: item.InstallLocation, provider: "Epic" });
+      if (exe) games.push({ slug: "custom-epic-" + item.CatalogItemId, title: item.DisplayName, exe, dir: item.InstallLocation,
+        provider:"Epic", store:"epic", storeId:item.AppName, storeItemId:item.CatalogItemId, storeNamespace:item.CatalogNamespace });
     } catch { /* Stale installation or incomplete manifest. */ }
   }
   return games;
 }
-async function discoverGogGames(roots) {
+async function discoverGogGames(roots, wanted) {
   const games = [];
   for (const root of roots) {
     for (const folder of await fs.readdir(root, { withFileTypes: true }).catch(() => [])) {
@@ -36,7 +37,7 @@ async function discoverGogGames(roots) {
       const dir = path.join(root, folder.name);
       for (const name of await fs.readdir(dir).catch(() => [])) {
         const id = /^goggame-(\d+)\.info$/i.exec(name)?.[1];
-        if (!id) continue;
+        if (!id || (wanted && !wanted.has(id))) continue;
         try {
           const item = await readManifest(path.join(dir, name));
           if (String(item?.gameId) !== id || !item.name || (item.rootGameId && String(item.rootGameId) !== id)) continue;

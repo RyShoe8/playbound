@@ -49,7 +49,7 @@ const privateRecords = [
   "activepartymemberships","devices","discordconnections","eventrsvps","gamelinks",
   "hyperdisclobbymembers","hyperdiscratings","hyperdiscqueuetickets","importeddevicelibraries",
   "launchercredentials","libraryentries","librarymodentries","mixtapeprofiles","mixtapeuploads",
-  "networkpreferences","notifications","ownedstorelibraries","partymessages",
+  "networkpreferences","notifications","ownedstorelibraries","storeawardcache","storeinstalljobs","storeinstalldevices","partymessages",
   "platformsessions","playavailabilities","presences","remoteplaysessions","reviews","telemetryevents",
   "userhardwareprofiles","discussionposts","discussionreactions","guideposts","developerclaims",
   "dedicatedcapacityholds","dedicatedcapacityreservations","multipassactivities","multipassownerships",

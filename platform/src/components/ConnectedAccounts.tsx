@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { OwnedStoreImportButton } from "./OwnedStoreLibraryPanel";
 import { SectionHeader } from "@/components/ui/bits";
 import { useDiscordStore } from "@/stores/discordStore";
 import { CheckCircle2 } from "@/components/icons";
@@ -23,6 +24,7 @@ export function ConnectedAccounts({
     <section>
       <SectionHeader title="Connected Accounts" />
       <div className="space-y-4">
+        <OwnedStoreImportButton />
         {/* Google Account */}
         <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
           <div>

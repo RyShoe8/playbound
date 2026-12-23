@@ -65,20 +65,16 @@ function milestones(d,h){
 }
 import {retroPanel} from "./retro.js";
 
-function steamPanel(d,appId){
+export function steamPanel(d,appId,accountButton=true){
   if(!/^[1-9]\d{0,9}$/.test(String(appId)))return;
   const section=element("section");
-  const id=element("input");
-  id.placeholder="SteamID64 (optional on Windows)";
-  id.inputMode="numeric";id.maxLength=17;
-  id.setAttribute("aria-label","Public SteamID64");
   const result=element("div");
   result.setAttribute("aria-live","polite");
   const sync=button("Refresh Steam",async()=>{
     result.textContent="Checking Steam…";
     try{
-      const {awards}=await pb.experience("achievements",{appId:String(appId),steamId:id.value.trim()});
-      if(!d.open)return;
+      const {awards}=await pb.experience("achievements",{appId:String(appId)});
+      if(d.open===false || !d.isConnected)return;
       const unlocked=awards.filter(x=>x.earned).length;
       result.replaceChildren(element("p",unlocked+" / "+awards.length+" unlocked"));
       awards.sort((a,b)=>Number(b.earned)-Number(a.earned)||b.time-a.time);
@@ -93,8 +89,18 @@ function steamPanel(d,appId){
       more();
     }catch(e){result.textContent=e.message;}
   });
-  section.append(element("h3","Steam achievements"),element("p","Refresh sends the public SteamID64 and game ID to PlayBound. Leave blank to use the local Windows Steam account. No password required."),id,sync,result);
-  d.append(section);
+  section.append(element("h3","Steam achievements"),result);
+  if(accountButton)section.append(button("Connected accounts",async b=>{
+    let root=section.querySelector(".pb-owned");
+    if(root){root.remove();return}
+    const module=await import("./library-owned/owned.mjs").catch(()=>import("../../platform/public/library-owned/owned.mjs"));
+    root=element("div",null,"pb-owned");
+    const style=element("link");style.rel="stylesheet";style.href=new URL("./library-owned/owned.css",import.meta.url).href;
+    section.append(style,root);
+    await module.mountOwned(root,null,null,null,{onChange:()=>sync.click()});
+  }));
+  section.append(sync);d.append(section);
+  sync.click();
 }
 async function profile(game,ed){
   const edition=ed?.installedRecord?.editionSlug||ed?.slug||game.editionSlug||"official";

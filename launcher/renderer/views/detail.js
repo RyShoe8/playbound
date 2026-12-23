@@ -1465,7 +1465,7 @@ async function renderGameDetailView(slug, opts = {}) {
       });
     }
   });
-  void mountGameActivity(container, slug, detail.title);
+  void mountGameActivity(container, slug, detail.title, detail.steamAppId || detail.launcherInstall?.steamAppId || state.catalogCache?.find?.(g=>g.slug===slug)?.steamAppId);
 
   /*
    * Live stats, folded in whenever they land. The page has already painted by
@@ -2041,7 +2041,18 @@ async function renderGameDetailView(slug, opts = {}) {
       ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">${uiIcon("radio")} Play Remotely</button>` : ""}
     `;
-    document.getElementById("act-get-game")?.addEventListener("click", () => openStoreUrl(buy?.url));
+    const storeButton=document.getElementById("act-get-game");
+    storeButton?.addEventListener("click", () => openStoreUrl(buy?.url));
+    if(storeButton&&paidHero&&!physical&&!requiredTitles.length&&state.accountState?.connected){
+      const userId=state.accountState.userId;
+      void cacheInvoke("ownedStore",CACHE_TTL.cloudLibrary,()=>window.playbound.ownedStoreLibrary()).then(result=>{
+        if(!storeButton.isConnected||userId!==state.accountState?.userId||!result?.libraries?.some(lib=>lib.games.some(g=>g.catalogSlug===slug)))return;
+        const view=document.createElement("button");
+        view.className="btn-primary";view.textContent="View your store copies";
+        view.onclick=()=>api.navigateTo("library",{section:"owned",focusGame:slug,force:true});
+        storeButton.replaceWith(view);
+      }).catch(()=>{});
+    }
     bindAccountLibraryButton(document.getElementById("act-library"), {
       slug,
       name: detail.title,
@@ -3142,7 +3153,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   `;
 
   // ── Tab Switching ────────────────────────────────────────────────────────
-  void mountGameActivity(container, gameSlug, edition.gameTitle);
+  void mountGameActivity(container, gameSlug, edition.gameTitle, edition.steamAppId || edition.launcherInstall?.steamAppId);
   mountHeroMedia(container, {
     ...edition,
     title: edition.editionName,

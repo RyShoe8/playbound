@@ -3,7 +3,7 @@ import { ownedStoreKey } from "@/lib/ownedStoreGames";
 
 const label = z.string().trim().min(1).max(512);
 export const platformGameId=z.union([z.string().uuid().toLowerCase(),z.string().regex(/^gog:[1-9]\d{0,15}$/)]);
-const game = z.object({
+export const platformGame = z.object({
   id: platformGameId,
   store: label.max(80),
   title: label.max(256),
@@ -14,10 +14,10 @@ const game = z.object({
 export const importProgress = z.object({
   action: z.literal("importAchievements"),
   source: z.enum(["successstory","heroic-gog"]),
-  games: z.array(game).min(1).max(10000),
+  games: z.array(platformGame).min(1).max(10000),
 }).strict();
 
-export type PlatformGame = z.infer<typeof game>;
+export type PlatformGame = z.infer<typeof platformGame>;
 const stores = new Map(Object.entries({
   gog:"GOG", xbox:"Xbox", epic:"Epic Games", origin:"EA", ea:"EA", eaapp:"EA",
   battlenet:"Battle.net", steam:"Steam", playstation:"PlayStation", psn:"PlayStation",

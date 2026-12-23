@@ -682,15 +682,9 @@ function isAllowedExecutablePath(exePath) {
   return allowedExecutableRoots().some((root) => pathUnderRoot(full, root));
 }
 
-async function steamProgress({appId,steamId}) {
+async function steamProgress({appId}) {
   if(!/^[1-9]\d{0,9}$/.test(appId)) throw Error("Missing Steam application ID.");
-  if(!steamId){
-    const binding=require("./services/steamAccountSaves").captureSteamAccount();
-    if(!binding)throw Error("Enter your 17-digit SteamID64 or sign in to Steam.");
-    steamId=String(76561197960265728n+BigInt(binding.accountId));
-  }
-  if(!/^\d{17}$/.test(steamId))throw Error("Enter your 17-digit SteamID64.");
-  const result=await launcherJson("/api/library/steam-achievements",{method:"POST",body:{appId,steamId},timeoutMs:12000});
+  const result=await launcherJson("/api/library/steam-achievements",{method:"POST",body:{appId},timeoutMs:12000});
   if(!Array.isArray(result.awards))throw Error(result.error||"No Steam data available.");
   return result;
 }
@@ -4539,9 +4533,9 @@ function importRecordDigest(record) {
   return require("node:crypto").createHash("sha256").update(JSON.stringify(record)).digest("hex");
 }
 
-async function addScannedLibraryGames(slugs, progress) {
+async function addScannedLibraryGames(slugs, progress, detected) {
   let lastUpdate = 0;
-  const reviewed = reviewedLibraryCandidates;
+  const reviewed = detected?.candidates || reviewedLibraryCandidates;
   const selected = [...new Set(Array.isArray(slugs) ? slugs : [])].filter(slug => reviewed.has(slug));
   const verified = [];
   // Bound filesystem concurrency even on removable drives. Don't hold a
@@ -4560,7 +4554,7 @@ async function addScannedLibraryGames(slugs, progress) {
         return { slug, candidate, custom, entry, dir };
       } catch { /* A reviewed installation can disappear before import. */ }
     }));
-    if (reviewed !== reviewedLibraryCandidates) return { added: [] };
+    if (detected ? !detected.current() : reviewed !== reviewedLibraryCandidates) return { added: [] };
     verified.push(...batch.filter(Boolean));
     const checked = i + batch.length;
     if (progress && (checked === selected.length || Date.now() - lastUpdate >= 100)) {
@@ -4593,7 +4587,7 @@ async function addScannedLibraryGames(slugs, progress) {
   }
   if (added.length) {
     saveState(state);
-    saveSettings({...loadSettings(), lastLibraryImport:journal});
+    if(!detected)saveSettings({...loadSettings(), lastLibraryImport:journal});
     scheduleQuietLibrarySyncRetry();
     if (win && !win.isDestroyed()) win.webContents.send("install-detected", {slug:added[0].slug,scanned:added.length});
   }
@@ -4610,7 +4604,7 @@ let popularWindowsScan;
 function periodicWindowsInstallScan() {
   if (process.platform !== "win32") return Promise.resolve({ rows: [], roots: [] });
   if (!popularWindowsScan || Date.now() - popularWindowsScan.started > 15 * 60000) {
-    const result = require("./services/discoverStoreGames").windowsStoreRoots().then(async drives => {
+    const result = (storeDrives = require("./services/discoverStoreGames").windowsStoreRoots()).then(async drives => {
       const roots = require("./services/installationRoots").standardInstallationRoots({ drives });
       const steam = [...roots.steamRoots, ...steamLibraryDirs(drives)];
       const rows = await require("./services/knownWindowsGames").discoverKnownWindowsGames([
@@ -10564,6 +10558,10 @@ function sendGameExited(slug, editionSlug, child) {
   }
   if (win && !win.isDestroyed()) {
     win.webContents.send("game-exited", { slug });
+    const steamId=catalogEntry(slug)?.steamAppId || /^custom-steam-(\d+)$/.exec(slug)?.[1];
+    if(steamId && loadSettings().launcherToken){
+      void launcherJson("/api/library/steam-achievements",{method:"POST",body:{appId:String(steamId),afterPlay:true},timeoutMs:12000}).catch(()=>{});
+    }
   }
 }
 
@@ -12244,6 +12242,8 @@ function listInstalledGames() {
       slug,
       title: displayTitle,
       lastPlayed: recent[slug]?.lastPlayed || null,
+      libraryAliases: /^(steam|gog|epic)$/i.test(raw.store) && /^[\w.-]{1,128}$/.test(raw.storeId || "") ?
+        ["custom-"+raw.store.toLowerCase()+"-"+raw.storeId] : [],
       steamProgressId: raw.steamImportId || (raw.store === "steam" && raw.storeId) || entry?.steamAppId || (entry && (steamAppIdFor(entry)||steamAppIdForEntry(entry))) || null,
       store: isCustom ? raw.store || raw.provider || (raw.steamImportId ? "Steam" : null) : null,
       blurb: raw.blurb || entry?.blurb || (isCustom ? "Custom Game" : ""),
@@ -12739,33 +12739,108 @@ ipcMain.handle("open-mod-rollback-backup", (event, slug) => {
   requireTrustedIpc(event);
   return modRollbackControl.openBackup(slug);
 });
-ipcMain.handle("local-store-libraries", async event => {
-  requireTrustedIpc(event);
-  if (!loadSettings().launcherToken) throw new Error("Sign in to import your own libraries.");
-  const config = app.getPath("appData");
-  const roots = [path.join(config, "heroic", "store_cache")];
-  if (process.platform === "linux") roots.push(path.join(app.getPath("home"), ".var/app/com.heroicgameslauncher.hgl/config/heroic/store_cache"));
-  const files = [path.join(config, "PlayBoundLibrary", "playnite.json")];
-  for (const name of ["gog_library.json", "legendary_library.json", "nile_library.json"]) {
-    const match = roots.map(root => path.join(root, name)).find(file => fs.existsSync(file));
-    if (match) files.push(match);
-  }
-  const libraries = [];
-  if (process.platform === "win32") {
-    const scriptRoot = app.isPackaged ? process.resourcesPath : path.join(__dirname, "resources");
-    const helper = path.join(scriptRoot, "scripts", "PlayBound.GalaxyLibrary.exe");
-    if (fs.existsSync(helper)) {
-      const run = require("node:util").promisify(require("node:child_process").execFile);
-      const { stdout } = await run(helper, [], { windowsHide: true, timeout: 15000, maxBuffer: 12000000 });
-      if (stdout && JSON.parse(stdout).games?.length) libraries.push({ name: "galaxy.json", text: stdout });
+const connectedStores=require("./services/connectedStores");
+let storeDrives;
+const storeHandoffs=require("./services/storeHandoffs").createHandoffs({
+  loadSettings,saveSettings,open:safeOpenExternal,
+  async scan(store,ids){
+    if(store==="steam")return require("./services/discoverSteamGames").discoverSteamGames(steamLibraryRoots(), new Set(ids));
+    if(process.platform!=="win32")return [];
+    const stores=require("./services/discoverStoreGames");
+    if(store==="epic")return stores.discoverEpicGames(path.join(process.env.ProgramData || "C:\\ProgramData","Epic/EpicGamesLauncher/Data/Manifests"));
+    if(store!=="gog")return [];
+    storeDrives ||= stores.windowsStoreRoots().catch(()=>[]);
+    const roots=new Set(["C:\\GOG Games",path.join(process.env["ProgramFiles(x86)"]||"C:\\Program Files (x86)","GOG Galaxy","Games")]);
+    for(const drive of await storeDrives){
+      roots.add(path.join(drive,"GOG"));
+      roots.add(path.join(drive,"GOG Games"));
     }
+    return stores.discoverGogGames(roots,new Set(ids));
+  },
+  async accept(candidate,watch,current){
+    const slug="custom-"+watch.store+"-"+watch.id;
+    const state=loadState();
+    for(const [key,game] of Object.entries(state)){
+      if(!game||key==="__mods__")continue;
+      if(key===slug && game.pending)return false;
+      if(!exeOnDisk(game))continue;
+      if(key===slug||game.exe===candidate.exe||game.dir&&normalizeFsPath(game.dir)===normalizeFsPath(candidate.dir)){
+        // Never import a second copy of a game that the catalog already detected.
+        if(!game.storeId&&current()){
+          game.store=watch.store;game.storeId=watch.id;
+          game.storeNamespace=watch.namespace;game.storeItemId=watch.item;
+          saveState(state);
+          if(win&&!win.isDestroyed())win.webContents.send("install-detected",{slug:key,scanned:1});
+        }
+        return true;
+      }
+    }
+    const candidates=new Map([[slug,{...candidate,slug,custom:true,store:watch.store,storeId:watch.id}]]);
+    const result=await addScannedLibraryGames([slug],null,{candidates,current});
+    return !!result.added.length;
   }
-  for (const file of files) {
-    const stat = await fs.promises.lstat(file).catch(() => null);
-    if (!stat?.isFile() || stat.size > 12000000) continue;
-    libraries.push({ name: path.basename(file), text: await fs.promises.readFile(file, "utf8") });
-  }
-  return libraries;
+});
+ipcMain.handle("open-store-copy",async(event,url)=>{
+  requireTrustedIpc(event);
+  if(typeof url!=="string"||url.length>512)throw Error("Choose a store game.");
+  return storeHandoffs.start(url);
+});
+ipcMain.handle("add-store-copy",async(event,url)=>{
+  requireTrustedIpc(event);
+  if(typeof url!=="string"||url.length>512)return false;
+  return (await storeHandoffs.find([url],true)).length===1;
+});
+const storeController=connectedStores.controller({
+  app,loadSettings,saveSettings,name:getRemoteDeviceName,request:launcherJson,open:storeHandoffs.start,
+  inventory:()=>{
+    const ids=new Set();
+    for(const [slug,game] of Object.entries(loadState())){
+      if(slug==="__mods__"||!game||typeof game!=="object")continue;
+      // Match Play readiness. A stale directory, queued install or empty edition
+      // record must never acknowledge a remote install as complete.
+      if (!playableExePath(game) && !listEditionEntries(game).some(e => !e.pending && playableExePath(e))) continue;
+      if(/^[\w.-]{1,200}$/.test(slug))ids.add(slug);
+      const steam=game.steamImportId;
+      if(steam&&/^\d+$/.test(steam))ids.add("custom-steam-"+steam);
+      if(/^(steam|gog|epic)$/i.test(game.store)&&/^[\w.-]{1,128}$/.test(game.storeId||""))ids.add("custom-"+game.store.toLowerCase()+"-"+game.storeId);
+    }
+    return [...ids].slice(0,10000);
+  },
+  onChanged:()=>{if(win&&!win.isDestroyed())win.webContents.send("store-library-changed");},
+});
+function storeHandler(channel,read){
+  ipcMain.handle(channel,async event=>{
+    requireTrustedIpc(event);
+    const token=loadSettings().launcherToken;
+    if(!token)throw Error("Sign in to manage your connected accounts.");
+    const data=await read();
+    if(loadSettings().launcherToken!==token)throw Error("Your account changed. Reopen Connected accounts.");
+    return data;
+  });
+}
+storeHandler("local-store-libraries",()=>connectedStores.readLocal(app));
+storeHandler("legendary-library",()=>connectedStores.legendary(dialog));
+storeHandler("galaxy-progress",async()=>{
+  const file=await connectedStores.galaxy(app,true);
+  if(!file?.text)throw Error(file?.issue||"Open Galaxy and refresh your games first.");
+  const {accountRef,progress}=JSON.parse(file.text);
+  if(!progress?.length)throw Error("Galaxy didn’t return achievement progress. Uncheck achievements to import only your games.");
+  return {accountRef,progress};
+});
+storeHandler("gog-awards",()=>connectedStores.gogAwards(app));
+storeHandler("store-devices",()=>storeController.list());
+storeHandler("store-disable",async()=>{
+  const list=await storeController.list();
+  if(list.local)await launcherJson("/api/library/store-devices",{method:"POST",body:{action:"disable",device:list.local}});
+  return storeController.list();
+});
+storeHandler("store-enable",async()=>{
+  const token = loadSettings().launcherToken;
+  const {response}=await dialog.showMessageBox({type:"question",buttons:["Cancel","Allow requests"],defaultId:0,cancelId:0,
+    message:"Allow remote store requests on this computer?",
+    detail:"PlayBound will share installed game IDs with your account. You can open store installers here from your other devices. Store sign-in and confirmation may still be required."});
+  if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Connected accounts.");
+  return response===1?storeController.enable():storeController.list();
 });
 ipcMain.handle("library-shelf",async(event,body)=>{
   requireTrustedIpc(event);
@@ -12774,7 +12849,8 @@ ipcMain.handle("library-shelf",async(event,body)=>{
 });
 ipcMain.handle("owned-store-library", async (event, body) => {
   requireTrustedIpc(event);
-  if (!loadSettings().launcherToken) throw new Error("Sign in to PlayBound to import your store library.");
+  const token = loadSettings().launcherToken;
+  if (!token) throw new Error("Sign in to PlayBound to import your store library.");
   const encoded = body == null ? undefined : JSON.stringify(body);
   if (encoded && Buffer.byteLength(encoded) > 4000000) throw new Error("Library exceeds 4 MB.");
   const response = await fetch(getApiBase() + "/api/library/owned", {
@@ -12783,7 +12859,12 @@ ipcMain.handle("owned-store-library", async (event, body) => {
     body: encoded, signal: AbortSignal.timeout(20000),
   });
   const result = await response.json();
+  if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Connected accounts.");
   if (!response.ok) throw new Error(result.error || "Could not load the store library.");
+  if (!body && result.libraries?.length) {
+    result.installedProducts=await connectedStores.matchInstalls(result.libraries,storeHandoffs);
+    if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen Connected accounts.");
+  }
   return result;
 });
 ipcMain.handle("get-cloud-library", async () => {
@@ -15188,12 +15269,14 @@ function prefetchCatalogLiveStats() {
 
 ipcMain.handle("gaming-profile", async (event, change) => {
   requireTrustedIpc(event);
-  if (!loadSettings().launcherToken) throw new Error("Sign in to view your gaming profile.");
-  if (change != null && (!["steam", "refreshSteam", "disconnectSteam", "sharing", "importAchievements", "platformGame", "clearAchievements"].includes(change.action)
+  const token = loadSettings().launcherToken;
+  if (!token) throw new Error("Sign in to view your gaming profile.");
+  if (change != null && (!["steam", "connection", "refreshSteam", "disconnectSteam", "sharing", "importAchievements", "platformGame", "clearAchievements"].includes(change.action)
       || Buffer.byteLength(JSON.stringify(change)) > (change.action === "importAchievements" ? 4000000 : 1024))) throw new Error("Invalid profile action.");
   const path = "/api/me/gaming-profile?offset=" + (-new Date().getTimezoneOffset());
   const profile = await launcherJson(path, change == null ? { timeoutMs:15000 } : { method:"POST", body:change, timeoutMs:18000 })
     .catch(() => ({ error: change?.action === "steam" ? "Check your public Steam profile link and Game details visibility." : "Couldn’t update your profile. Try again." }));
+  if (loadSettings().launcherToken !== token) throw new Error("Your account changed. Reopen your profile.");
   if (Array.isArray(profile?.stats?.library)) {
     for (const game of profile.stats.library) game.cover = resolveMediaUrl(game.cover);
   }
@@ -18402,6 +18485,11 @@ if (gotLock) {
     
     createWindow();
     registerOverlayShortcut();
+    // Isolated tasks run after first paint. Only enrolled launchers poll for requests.
+    setInterval(()=>void storeHandoffs.check().catch(()=>{}),60000).unref();
+    setInterval(()=>void storeController.poll().catch(()=>{}),30000).unref();
+    setTimeout(()=>void storeController.sync().catch(()=>{}),45000).unref();
+    setInterval(()=>void storeController.sync().catch(()=>{}),60*60_000).unref();
     void telemetry.launcherInstalled();
     void telemetry.flushQueue();
     void retryModInstallTelemetry();

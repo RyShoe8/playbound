@@ -311,8 +311,9 @@ function createSecurity({ isPackaged, getApiBase }) {
     ) {
       return u.toString();
     }
-    // Epic store pages in the Epic Games Launcher, and nothing else that
-    // protocol handler can do (launch, install). See services/epicLauncher.js.
+    // Only a complete, encoded Epic artifact with the installer action.
+    if (/^com\.epicgames\.launcher:\/\/apps\/[\w-][\w.-]{0,127}%3A[\w-][\w.-]{0,127}%3A[\w-][\w.-]{0,127}\?action=installer$/.test(raw) && raw === u.href) return u.href;
+    // Existing store page handoffs.
     if (isEpicLauncherStoreLink(u)) {
       return u.toString();
     }

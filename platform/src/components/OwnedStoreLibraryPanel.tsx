@@ -19,10 +19,10 @@ export function OwnedStoreImportButton() {
     <>
       <button type="button" onClick={() => setOpen(true)}
         className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-bold">
-        <Download className="mr-2 size-4" /> Import store libraries
+        <Download className="mr-2 size-4" /> Connected accounts
       </button>
       {open && (
-        <div role="dialog" aria-modal="true" aria-label="Import store libraries"
+        <div role="dialog" aria-modal="true" aria-label="Connected accounts"
           className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 pt-[10vh]"
           onClick={event => { if (event.target === event.currentTarget) close(); }}
           onKeyDown={event => { if (event.key === "Escape") close(); }}>
@@ -59,13 +59,7 @@ function OwnedStoreImportPanel({ onChange }: { onChange: () => void }) {
     return () => { active = false; };
   }, []);
   return <><div className="mb-4 space-y-2 pr-7 text-sm text-muted-foreground">
-    <h2 className="text-lg font-bold text-foreground">Bring in your whole library</h2>
-    <p><strong className="text-foreground">Steam</strong> updates automatically when you link your public profile. You can also paste your profile link below.</p>
-    <p><strong className="text-foreground">GOG, Epic and other stores</strong> need a library import to include games you haven’t installed.</p>
-    <ol className="list-decimal space-y-1 pl-5">
-      <li>Open GOG Galaxy or Heroic and let it update your library. In Playnite, choose <strong>Extensions → PlayBound → Share library locally with PlayBound</strong>.</li>
-      <li>In the PlayBound launcher, open <strong>Library → Owned → Import libraries</strong>.</li>
-      <li>Choose <strong>Sync libraries on this device</strong>, then refresh this page.</li>
-    </ol>
+    <h2 className="text-lg font-bold text-foreground">Connected accounts</h2>
+    <p>Link once to use your games on every device. Only you can see your store activity.</p>
   </div><link rel="stylesheet" href="/library-owned/owned.css"/><div ref={ref} className="pb-owned" aria-label="Import store libraries">Loading…</div></>;
 }
