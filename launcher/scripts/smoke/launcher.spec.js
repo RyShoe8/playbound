@@ -100,11 +100,13 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       await expect(page.locator('#home-next-night .site-night-footer')).toContainText('2 going / 8');
       await expect(page.locator('#home-next-night .site-night-description')).toContainText('Bring your friends');
       // Startup can refresh the home feed between layout and screenshot capture.
+      // Freeze decorative motion for the image, keeping all card assertions.
+      const macRunner = process.platform === "darwin" && process.env.GITHUB_ACTIONS;
       await expect(async () => {
         const card = page.locator('#home-next-night .site-night-card');
         await expect(card).toContainText('Fixture Cup', {timeout: 2000});
-        await card.screenshot({path:testInfo.outputPath('home-game-night.png'),timeout: 3000});
-      }).toPass({timeout: 10000});
+        await card.screenshot({path:testInfo.outputPath('home-game-night.png'),animations: "disabled",timeout: macRunner ? 15000 : 3000});
+      }).toPass({timeout: macRunner ? 30000 : 10000});
       await expect(page.locator('#home-mods-grid')).toContainText('For Smoke Fixture Game');
       await expect(page.locator('.site-wordmark small')).toHaveText('Discover. Play. Connect.');
       await expect(page.locator('#site-account-name')).toHaveText('Smoke User');

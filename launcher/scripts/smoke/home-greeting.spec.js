@@ -26,7 +26,15 @@ test("the Home greeting does not restart when the player's name arrives", async(
       await new Promise(done=>setTimeout(done,300));
       applyAccountToSidebar({connected:true,userId:"u1",username:"Tester"});
       const during=h.lastElementChild.getAnimations()[0].startTime;
-      await new Promise(done=>setTimeout(done,2200));
+      // Renamed is longer than Tester. Let the full original 2.5s elapse on
+      // the animation timeline, even if a busy runner delays rendering.
+      await new Promise(resolve => {
+        const check = now => {
+          if (now >= original + 2500) resolve();
+          else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      });
       applyAccountToSidebar({connected:true,userId:"u1",username:"Renamed"});
       return {original,during,label:h.getAttribute("aria-label"),
         after:[...h.children].map(letter=>getComputedStyle(letter).opacity)};
