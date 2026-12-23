@@ -1040,7 +1040,7 @@ async function startRoomUnlocked({ mission, gameSlug, partyId, communityServerId
   const volumes = customerOwned && identityProfile && !forgeMode ? rentalVolumes(gameSlug, volumeGame) : [];
   let install, failure = "The server did not start";
   try {
-    if (!testSpawn) install = trackInstall(ownerId, gameSlug, volumes, Boolean(privateSourceBinary(gameSlug, { identityProfile, customerOwned })));
+    if (!testSpawn) install = trackInstall(ownerId, gameSlug, volumes, Boolean(privateSourceBinary(gameSlug, { identityProfile, customerOwned, managed: Boolean(communityServerId) })));
     const result = await startRoomReserved({
       volumes, install,
       mission,
