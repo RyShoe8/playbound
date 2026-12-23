@@ -6,16 +6,15 @@ import { ChevronLeft, ChevronRight, ExternalLink, Maximize, Minimize, Play, Volu
 import { HlsVideo } from "@/components/HlsVideo";
 import { TrailerFrame } from "@/components/TrailerFrame";
 import { canOptimizeImage } from "@/lib/imageHosts";
-import { playingEmbedUrl, type HeroMediaItem } from "@/lib/mediaEmbed";
+import { autoplayEmbedUrl, type HeroMediaItem } from "@/lib/mediaEmbed";
 
 /**
  * The game page media panel: a stage, one row of controls and a strip of
  * thumbnails. The launcher builds the same markup in renderer/heroMedia.js and
  * both use the classes in app/game-media.css.
  *
- * Nothing plays until the visitor asks. A trailer shows as a still with a Play
- * button, so opening a game page costs an image rather than a video stream,
- * and pressing Play is the gesture that lets it start with sound.
+ * A trailer starts by itself, always with the sound off, and loops until the
+ * visitor moves on. Choosing another trailer starts that one muted as well.
  *
  * The Media tab is a second, complete view of the same URLs.
  */
@@ -29,14 +28,15 @@ export function GameHeroMedia({
   cover?: string | null;
 }) {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [embedReady, setEmbedReady] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
+  // Players mount after hydration, so none of their load and play events are missed.
+  const hydrated = useSyncExternalStore(neverChanges, () => true, () => false);
   const { supported: canFullscreen, active: fullscreen } = useFullscreen(panelRef);
 
   const count = items.length;
@@ -53,22 +53,20 @@ export function GameHeroMedia({
     );
   }
 
+  /** Every trailer begins the same way: muted, with its still up until it is ready. */
+  function start() {
+    setFailed(false);
+    setEmbedReady(false);
+    setMuted(true);
+  }
+
   function show(next: number) {
     const target = (next + count) % count;
+    if (target !== index) start();
     setIndex(target);
-    setPlaying(false);
-    setFailed(false);
     // Have the following screenshot ready, so stepping through is instant.
     const following = items[(target + 1) % count];
     if (following.type === "image") new window.Image().src = following.src;
-  }
-
-  function play() {
-    setFailed(false);
-    setEmbedReady(false);
-    setPlaying(true);
-    // The Play button is about to unmount; keep keyboard focus in the panel.
-    panelRef.current?.focus({ preventScroll: true });
   }
 
   useEffect(() => {
@@ -82,6 +80,8 @@ export function GameHeroMedia({
   }, [index, fullscreen]);
 
   if (!item) return null;
+  const isImage = item.type === "image";
+  const playing = hydrated && !isImage && !failed;
 
   function onKeyDown(event: KeyboardEvent) {
     // The player's own arrow keys seek; leave them alone.
@@ -95,13 +95,12 @@ export function GameHeroMedia({
   function onTouchEnd(event: TouchEvent) {
     const start = touchStart.current;
     touchStart.current = null;
-    if (!start || playing || count < 2) return;
+    if (!start || !isImage || count < 2) return;
     const dx = event.changedTouches[0].clientX - start.x;
     const dy = event.changedTouches[0].clientY - start.y;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
   }
 
-  const isImage = item.type === "image";
   const label = isImage
     ? `Screenshot ${index - videoCount + 1} / ${shots.length}`
     : `Video ${index + 1} / ${videoCount}`;
@@ -125,7 +124,7 @@ export function GameHeroMedia({
         }}
         onTouchEnd={onTouchEnd}
       >
-        {isImage || !playing || failed || item.type === "embed" ? (
+        {!playing || item.type !== "video" ? (
           <Still
             key={`${index}-${item.src}`}
             sources={stillsFor(index)}
@@ -139,9 +138,9 @@ export function GameHeroMedia({
             poster={stillsFor(index)[0]}
             title={`${title} trailer`}
             autoPlay
+            loop
             muted={muted}
             onVolumeChange={(event) => setMuted(event.currentTarget.muted || event.currentTarget.volume === 0)}
-            onEnded={() => setPlaying(false)}
             onError={() => setFailed(true)}
           />
         )}
@@ -149,7 +148,7 @@ export function GameHeroMedia({
           // The still stays underneath until the provider's page is there.
           <TrailerFrame
             key={item.src}
-            src={playingEmbedUrl(item.embedUrl)}
+            src={autoplayEmbedUrl(item.embedUrl)}
             title={`${title} trailer`}
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
             allowFullScreen
@@ -157,17 +156,10 @@ export function GameHeroMedia({
             onLoad={() => setEmbedReady(true)}
           />
         ) : null}
-        {!isImage && !playing ? (
-          <button type="button" className="game-media-play" onClick={play}>
-            <span>
-              <Play aria-hidden /> Play video
-            </span>
-          </button>
-        ) : null}
         {failed ? (
           <div className="game-media-message" role="alert">
             <p>This video could not be played.</p>
-            <button type="button" onClick={play}>
+            <button type="button" onClick={start}>
               Try again
             </button>
           </div>
@@ -183,7 +175,7 @@ export function GameHeroMedia({
         <span className="game-media-count" aria-live="polite">
           {label}
         </span>
-        {item.type === "video" && playing && !failed ? (
+        {item.type === "video" && playing ? (
           <button
             type="button"
             className="game-media-sound"
@@ -281,6 +273,8 @@ function Thumb({ sources, alt }: { sources: string[]; alt: string }) {
     />
   );
 }
+
+const neverChanges = () => () => {};
 
 function subscribeFullscreen(notify: () => void) {
   document.addEventListener("fullscreenchange", notify);

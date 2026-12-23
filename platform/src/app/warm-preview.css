@@ -372,6 +372,8 @@ html[data-warm-preview] .new-game-intro {
 .new-game-intro h1 + p { text-wrap: pretty; font-size: clamp(1rem, 1.48cqi, 1.25rem); }
 .new-game-intro > div > div { max-width: 100%; }
 .new-game-intro > div > div.flex > :is(a,button) { flex: 1 1 40%; justify-content: center; white-space: nowrap; }
+/* Edition offers carry the store, price and discount in one button; let long ones wrap. */
+.edition-intro > div > div.flex > :is(a,button) { max-width: 100%; height: auto; min-height: 2.75rem; padding-inline: 1rem; white-space: normal; }
 .new-game-page > nav[data-surface] { margin-inline: var(--inset); }
 .new-game-page > .game-content { padding: clamp(.75rem, 1.75cqi, 2rem) var(--inset) var(--rhythm); }
 html[data-warm-preview] .new-game-overview {

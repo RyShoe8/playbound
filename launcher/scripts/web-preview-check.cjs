@@ -10,7 +10,7 @@ async function test(){
  page.setDefaultTimeout(30000);
  page.on("pageerror",e=>console.log("Error",e.message.slice(0,155)));
  const results=[];
- // Nothing may play before the visitor asks, and a trailer must have a way out.
+ // A trailer starts by itself without sound, and must have a way out.
  async function playTrailer(){
    const offline=await browser.newPage({viewport:{width:390,height:850}});
    await offline.route(/youtube/,route=>route.abort());
@@ -18,14 +18,12 @@ async function test(){
      await offline.goto(base+"/games/deus-ex-goty-edition",{waitUntil:"domcontentloaded"});
      const panel=offline.locator(".game-media");
      await expect(panel).toBeVisible();
-     await expect(panel.locator("iframe,video")).toHaveCount(0);
-     await panel.getByRole("button",{name:"Play video"}).click();
-     await expect(panel.locator("iframe")).toHaveCount(1);
+     await expect(panel.locator("iframe")).toHaveAttribute("src",/autoplay=1.*mute=1/);
      await expect(panel.getByRole("link",{name:/YouTube/})).toBeVisible();
      await panel.getByRole("button",{name:"Screenshot 1",exact:true}).click();
      await expect(panel.locator("iframe")).toHaveCount(0);
      await expect(panel.locator(".game-media-count")).toContainText("Screenshot 1 /");
-     console.log("Trailer play, provider link and screenshot navigation passed");
+     console.log("Trailer autoplay, provider link and screenshot navigation passed");
    }finally{await offline.close()}
  }
  const assert=require('node:assert/strict');

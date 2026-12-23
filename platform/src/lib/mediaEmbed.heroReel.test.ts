@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heroMediaItems, playingEmbedUrl } from "./mediaEmbed";
+import { heroMediaItems, autoplayEmbedUrl } from "./mediaEmbed";
 
 describe("what the hero reel is given to show", () => {
   it("leads with video, then screenshots in curated order", () => {
@@ -62,13 +62,15 @@ describe("what the hero reel is given to show", () => {
     expect(items).toHaveLength(5);
   });
 
-  it("starts an embedded trailer when Play is pressed, and does not mute it", () => {
-    const youtube = new URL(playingEmbedUrl("https://www.youtube-nocookie.com/embed/abc123"));
+  it("starts an embedded trailer by itself, muted and looping", () => {
+    const youtube = new URL(autoplayEmbedUrl("https://www.youtube-nocookie.com/embed/abc123"));
     expect(youtube.pathname).toBe("/embed/abc123");
     expect(youtube.searchParams.get("autoplay")).toBe("1");
-    expect(youtube.searchParams.has("mute")).toBe(false);
-    const vimeo = new URL(playingEmbedUrl("https://player.vimeo.com/video/98765"));
+    expect(youtube.searchParams.get("mute")).toBe("1");
+    expect(youtube.searchParams.get("playlist")).toBe("abc123");
+    const vimeo = new URL(autoplayEmbedUrl("https://player.vimeo.com/video/98765"));
     expect(vimeo.searchParams.get("autoplay")).toBe("1");
-    expect(vimeo.searchParams.has("muted")).toBe(false);
+    expect(vimeo.searchParams.get("muted")).toBe("1");
+    expect(vimeo.searchParams.get("loop")).toBe("1");
   });
 });

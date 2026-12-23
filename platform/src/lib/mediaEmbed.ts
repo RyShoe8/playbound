@@ -73,12 +73,20 @@ export function isPlayableVideoUrl(url: string): boolean {
   return looksLikeDirectVideo(normalized);
 }
 
-/** The provider page's player URL for someone who just pressed Play. */
-export function playingEmbedUrl(embedUrl: string): string {
+/** The provider's player URL for the hero: plays by itself, muted, and loops. */
+export function autoplayEmbedUrl(embedUrl: string): string {
   const url = new URL(embedUrl);
   url.searchParams.set("autoplay", "1");
+  url.searchParams.set("loop", "1");
   url.searchParams.set("playsinline", "1");
-  if (url.hostname.includes("youtube")) url.searchParams.set("rel", "0");
+  if (url.hostname.includes("youtube")) {
+    url.searchParams.set("mute", "1");
+    url.searchParams.set("rel", "0");
+    // YouTube loops a single video only when it is also named as the playlist.
+    url.searchParams.set("playlist", url.pathname.split("/").filter(Boolean).at(-1) ?? "");
+  } else {
+    url.searchParams.set("muted", "1");
+  }
   return url.toString();
 }
 

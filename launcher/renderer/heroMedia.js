@@ -16,12 +16,20 @@ function icon(name, fill = 'none') {
   return `<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 }
 
-/** The provider's player URL for someone who just pressed Play. */
-export function playingEmbedUrl(embedUrl) {
+/** The provider's player URL for the hero: plays by itself, muted, and loops. */
+export function autoplayEmbedUrl(embedUrl) {
   const url = new URL(embedUrl);
   url.searchParams.set('autoplay', '1');
+  url.searchParams.set('loop', '1');
   url.searchParams.set('playsinline', '1');
-  if (url.hostname.includes('youtube')) url.searchParams.set('rel', '0');
+  if (url.hostname.includes('youtube')) {
+    url.searchParams.set('mute', '1');
+    url.searchParams.set('rel', '0');
+    // YouTube loops a single video only when it is also named as the playlist.
+    url.searchParams.set('playlist', url.pathname.split('/').filter(Boolean).at(-1) || '');
+  } else {
+    url.searchParams.set('muted', '1');
+  }
   return url.toString();
 }
 
@@ -74,9 +82,9 @@ function barButton(label, content) {
  * thumbnails. The website builds the same markup in GameHeroMedia.tsx and both
  * use the classes in gameMedia.css.
  *
- * Nothing plays until the player asks, so opening a game never starts a video
- * stream beside a running game. The stage has a fixed shape: switching media
- * never moves the game's native action buttons.
+ * A trailer starts by itself, always with the sound off, and loops until the
+ * player moves on. The stage has a fixed shape: switching media never moves the
+ * game's native action buttons.
  */
 export function mountHeroMedia(container, detail, classifyVideo, playableVideo, thumbnail = src => src) {
   const hero = container.querySelector('.detail-hero');
@@ -98,7 +106,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     if (!stage.querySelector('img,video,iframe')) stage.insertAdjacentHTML('afterbegin', navIconSvg('games', 'pb-no-media'));
   };
   let current = 0;
-  let muted = false;
+  let muted = true;
 
   const panel = document.createElement('div');
   panel.className = 'game-media';
@@ -148,13 +156,6 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     if (!item) { noMedia(); return; }
     if (item.stills.length) stage.append(still(item.stills, item.type === 'image' ? `${title} ${item.label.toLowerCase()}` : '', { onMissing: noMedia }));
     else if (!detail.coverImage) noMedia();
-    if (item.type !== 'video') return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'game-media-play';
-    button.innerHTML = `<span>${icon('play')} Play video</span>`;
-    button.addEventListener('click', play);
-    stage.append(button);
   };
 
   const showFailure = () => {
@@ -176,8 +177,8 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
   function play() {
     clearStage();
     const item = media[current];
-    // The Play button is gone; keep keyboard focus in the panel.
-    panel.focus({ preventScroll: true });
+    // Every trailer begins the same way: muted.
+    muted = true;
     if (item.embedUrl) {
       const frame = document.createElement('iframe');
       frame.title = `${title} trailer`;
@@ -185,7 +186,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
       frame.allowFullscreen = true;
       frame.dataset.ready = 'false';
       frame.addEventListener('load', () => { frame.dataset.ready = 'true'; });
-      frame.src = playingEmbedUrl(item.embedUrl);
+      frame.src = autoplayEmbedUrl(item.embedUrl);
       // The still stays underneath until the provider's page is there.
       if (item.stills.length) stage.append(still(item.stills, ''));
       stage.append(frame);
@@ -199,6 +200,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     const live = () => stage.contains(video);
     video.controls = true;
     video.autoplay = true;
+    video.loop = true;
     video.muted = muted;
     video.playsInline = true;
     video.preload = 'metadata';
@@ -209,7 +211,6 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
       muted = video.muted || video.volume === 0;
       showSound();
     });
-    video.addEventListener('ended', () => { if (live()) showStill(); });
     // Releasing the player clears its source, which also reports an error.
     video.addEventListener('error', () => { if (live() && video.getAttribute('src')) showFailure(); });
     stage.append(video);
@@ -220,7 +221,8 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
 
   const show = index => {
     current = (index + media.length) % (media.length || 1);
-    showStill();
+    if (media[current]?.type === 'video') play();
+    else showStill();
     const item = media[current];
     if (!item) return;
     const kind = media.filter(entry => entry.type === item.type);

@@ -158,7 +158,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       expect(after.y).toBe(before.y);
       expect(after.x).toBe(before.x);
       await page.screenshot({ path: testInfo.outputPath('game-detail-layout.png') });
-      // A trailer waits for Play, runs with sound, and stops when another item is chosen.
+      // A trailer starts by itself without sound, and stops when another item is chosen.
       await page.evaluate(async () => {
         const {mountHeroMedia} = await import('./heroMedia.js');
         const container = document.querySelector('#view-game-detail');
@@ -172,14 +172,10 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
         ]}, src => ({kind:'direct', src}), () => true);
       });
       const media = page.locator('.game-media');
-      await expect(media.locator('video')).toHaveCount(0);
-      await media.getByRole('button',{name:'Play video',exact:true}).click();
-      await expect.poll(() => media.locator('video').evaluate(video => !video.paused && !video.muted && video.currentTime > 0)).toBe(true);
-      await media.getByRole('button',{name:'Turn video sound off',exact:true}).click();
-      expect(await media.locator('video').evaluate(video => video.muted)).toBe(true);
+      await expect.poll(() => media.locator('video').evaluate(video => !video.paused && video.muted && video.loop && video.currentTime > 0)).toBe(true);
+      await media.getByRole('button',{name:'Turn video sound on',exact:true}).click();
+      expect(await media.locator('video').evaluate(video => video.muted)).toBe(false);
       await media.getByRole('button',{name:'Next media',exact:true}).click();
-      await expect(media.locator('video')).toHaveCount(0);
-      await media.getByRole('button',{name:'Play video',exact:true}).click();
       await expect(media.getByRole('alert')).toContainText('could not be played');
       await media.getByRole('button',{name:'Screenshot 1',exact:true}).click();
       await expect(media.locator('.game-media-count')).toHaveText('Screenshot 1 / 1');

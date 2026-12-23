@@ -98,7 +98,8 @@ import { ModCard } from "@/components/ModCard";
 import { LauncherInstallButton } from "@/components/LauncherInstallButton";
 import { launcherPlayModUrl } from "@/lib/launcher";
 import { modsForEdition } from "@/lib/mods";
-import { classifyMediaUrl } from "@/lib/mediaEmbed";
+import { classifyMediaUrl, heroMediaItems } from "@/lib/mediaEmbed";
+import { GameHeroMedia } from "@/components/GameHeroMedia";
 import { TrailerFrame } from "@/components/TrailerFrame";
 import { HlsVideo } from "@/components/HlsVideo";
 import { SystemRequirements } from "@/components/catalog/SystemRequirements";
@@ -327,6 +328,7 @@ export default async function EditionPage({
     ? edition.branding.videos.filter(Boolean)
     : (game.videos ?? []).filter(Boolean);
   const heroImage = edition.branding.heroImage;
+  const heroMedia = heroMediaItems(videos, screenshots);
 
   const communityLinks = [
     { href: edition.links.discord, label: "Discord", icon: MessagesSquare },
@@ -337,7 +339,7 @@ export default async function EditionPage({
   ].filter((l): l is { href: string; label: string; icon: typeof Globe } => Boolean(l.href));
 
   return (
-    <div>
+    <div className="new-game-page">
       <TelemetryOnce event="edition_view" properties={telemetryProps} />
       <JsonLd
         data={graph(
@@ -377,94 +379,108 @@ export default async function EditionPage({
       />
 
       {/* ── Hero ─────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-border">
-        {heroImage ? (
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url(${heroImage})` }}
-            aria-hidden
+      <section className={heroMedia.length > 0 ? "new-game-hero" : "relative overflow-hidden border-b border-border"}>
+        {/* The same panel as the game page. Editions without any media keep the artwork backdrop. */}
+        {heroMedia.length > 0 ? (
+          <GameHeroMedia
+            key={`${edition.id}-${tab}`}
+            items={heroMedia}
+            title={edition.name}
+            cover={heroImage || game.coverImage}
           />
         ) : (
-          <GameArt game={game} showTitle={false} className="absolute inset-0" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-black/30" />
-        <div className="relative space-y-4 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-          <Link
-            href={`/games/${game.slug}`}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-white/70 hover:text-white hover:underline"
-          >
-            ← {game.title}
-          </Link>
-          <h1 className="max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-            {edition.name}
-          </h1>
-          {edition.serverName && (
-            <p className="text-sm font-semibold text-white/70">Server: {edition.serverName}</p>
-          )}
-          {edition.shortDescription && (
-            <p className="max-w-3xl text-base leading-relaxed text-white/90 sm:text-lg">{edition.shortDescription}</p>
-          )}
-          <p className="text-xs font-medium text-white/70">
-            {[game.genres.filter(Boolean).join(" / "), edition.releaseYear ?? game.releaseYear]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <EditionTypeBadge edition={edition} />
-            <VerificationBadge level={edition.verificationLevel} />
-            <EditionStatusBadge edition={edition} />
-            {liveStats && liveStats.playingNow > 0 ? (
-              <EditionPopulationBadge edition={edition} population={liveStats.playingNow} />
-            ) : liveStats ? (
-              <PlayingNowBadge
-                count={liveStats.playingNow}
-                className="border-white/20 bg-black/40 text-white"
+          <>
+            {heroImage ? (
+              <div
+                className="absolute inset-0 bg-cover bg-center"
+                style={{ backgroundImage: `url(${heroImage})` }}
+                aria-hidden
               />
-            ) : null}
-          </div>
-          <RatingBadges ratings={ratings} href={`${pageBase}?tab=reviews`} />
-          <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            {game.multiPassExclusive && (multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>)}
-            {game.multiPassExclusive && !await mayPlay(session?.user?.id??null,game.slug) ? null : missingBase ? (<>{prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
-              <PlayCta game={game} installed editionSlug={edition.slug} size="lg" />
             ) : (
-              <>
-                <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />
-                {/* One Add to Library: saves it to the account and asks the
-                    launcher to find it on this PC (signed out: launcher only). */}
-                <EditionLibraryButton
-                  slug={game.slug}
-                  editionSlug={edition.slug}
-                  editionName={edition.name}
-                  initiallySaved={isSavedEdition}
-                  signedIn={Boolean(session?.user)}
-                  size="lg"
-                />
-                {secondary.map((alt) => (
-                  <EditionInstallButton
-                    key={alt.method}
-                    action={alt}
-                    telemetryProps={telemetryProps}
-                    size="lg"
-                    variant="secondary"
-                  />
-                ))}
-              </>
+              <GameArt game={game} showTitle={false} className="absolute inset-0" />
             )}
-            {editionSupportsPartyPlay(edition) && <PartyAccess game={game} tier={tierFor(await gameAccessTiers(),game.slug)}
-              standalone={!!edition.isStandalone && !isBaseRelease(edition) && !needsBase && !["steam","gog","epic"].includes(edition.installMethod)}>
-              <Link className="inline-flex items-center rounded-full bg-secondary px-5 py-3 font-bold" href={`/friends?game=${encodeURIComponent(game.slug)}&edition=${encodeURIComponent(edition.slug)}`}>Start Party</Link>
-            </PartyAccess>}
-            {session?.user?.id && <SendToPC target={{gameSlug:game.slug,editionSlug:edition.slug}} title={game.title+" · "+edition.name}/>}
-            <ShareButtons
-              url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
-              title={`${edition.name} · ${game.title}`}
-              text={edition.shortDescription || game.tagline}
-              kind="edition"
-              slug={`${game.slug}/${edition.slug}`}
-              tone="onImage"
-            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-black/30" />
+          </>
+        )}
+        <div className={heroMedia.length > 0 ? "new-game-intro edition-intro" : "relative px-4 py-10 sm:px-6 sm:py-14 lg:px-8"}>
+          <div className="space-y-4">
+            <Link
+              href={`/games/${game.slug}`}
+              className="inline-flex items-center gap-1 text-sm font-semibold text-white/70 hover:text-white hover:underline"
+            >
+              ← {game.title}
+            </Link>
+            <h1 className="max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+              {edition.name}
+            </h1>
+            {edition.serverName && (
+              <p className="text-sm font-semibold text-white/70">Server: {edition.serverName}</p>
+            )}
+            {edition.shortDescription && (
+              <p className="max-w-3xl text-base leading-relaxed text-white/90 sm:text-lg">{edition.shortDescription}</p>
+            )}
+            <p className="text-xs font-medium text-white/70">
+              {[game.genres.filter(Boolean).join(" / "), edition.releaseYear ?? game.releaseYear]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <EditionTypeBadge edition={edition} />
+              <VerificationBadge level={edition.verificationLevel} />
+              <EditionStatusBadge edition={edition} />
+              {liveStats && liveStats.playingNow > 0 ? (
+                <EditionPopulationBadge edition={edition} population={liveStats.playingNow} />
+              ) : liveStats ? (
+                <PlayingNowBadge
+                  count={liveStats.playingNow}
+                  className="border-white/20 bg-black/40 text-white"
+                />
+              ) : null}
+            </div>
+            <RatingBadges ratings={ratings} href={`${pageBase}?tab=reviews`} />
+            <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              {game.multiPassExclusive && (multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>)}
+              {game.multiPassExclusive && !await mayPlay(session?.user?.id??null,game.slug) ? null : missingBase ? (<>{prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
+                <PlayCta game={game} installed editionSlug={edition.slug} size="lg" />
+              ) : (
+                <>
+                  <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />
+                  {/* One Add to Library: saves it to the account and asks the
+                      launcher to find it on this PC (signed out: launcher only). */}
+                  <EditionLibraryButton
+                    slug={game.slug}
+                    editionSlug={edition.slug}
+                    editionName={edition.name}
+                    initiallySaved={isSavedEdition}
+                    signedIn={Boolean(session?.user)}
+                    size="lg"
+                  />
+                  {secondary.map((alt) => (
+                    <EditionInstallButton
+                      key={alt.method}
+                      action={alt}
+                      telemetryProps={telemetryProps}
+                      size="lg"
+                      variant="secondary"
+                    />
+                  ))}
+                </>
+              )}
+              {editionSupportsPartyPlay(edition) && <PartyAccess game={game} tier={tierFor(await gameAccessTiers(),game.slug)}
+                standalone={!!edition.isStandalone && !isBaseRelease(edition) && !needsBase && !["steam","gog","epic"].includes(edition.installMethod)}>
+                <Link className="inline-flex items-center rounded-full bg-secondary px-5 py-3 font-bold" href={`/friends?game=${encodeURIComponent(game.slug)}&edition=${encodeURIComponent(edition.slug)}`}>Start Party</Link>
+              </PartyAccess>}
+              {session?.user?.id && <SendToPC target={{gameSlug:game.slug,editionSlug:edition.slug}} title={game.title+" · "+edition.name}/>}
+              <ShareButtons
+                url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
+                title={`${edition.name} · ${game.title}`}
+                text={edition.shortDescription || game.tagline}
+                kind="edition"
+                slug={`${game.slug}/${edition.slug}`}
+                tone="onImage"
+              />
+            </div>
           </div>
         </div>
       </section>

@@ -3138,7 +3138,14 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
   // ── Tab Switching ────────────────────────────────────────────────────────
   void mountGameActivity(container, gameSlug, edition.gameTitle);
-  mountHeroMedia(container, { ...edition, title: edition.editionName }, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
+  mountHeroMedia(container, {
+    ...edition,
+    title: edition.editionName,
+    // Same fallback as the website: the edition's own media, the game's otherwise.
+    videos: edition.videos?.length ? edition.videos : gameDetail?.videos,
+    screenshots: edition.screenshots?.length ? edition.screenshots : gameDetail?.screenshots,
+    coverImage: coverUrl,
+  }, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
   document.getElementById("edition-detail-tabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest(".detail-tab");
     if (!btn) return;
