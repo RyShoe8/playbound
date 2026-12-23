@@ -21,7 +21,8 @@ app.on('web-contents-created', (_event, contents) => {
   contents.on('render-process-gone', (_event, details) => recordError(JSON.stringify(details)));
 });
 shell.openExternal = async () => { throw new Error('External navigation disabled in smoke test'); };
-fs.writeFileSync(path.join(root, 'settings.json'), JSON.stringify({ gamesDir: path.join(root, 'games'), apiBase: 'http://localhost:1' }));
+fs.writeFileSync(path.join(root, 'settings.json'), JSON.stringify({ gamesDir: path.join(root, 'games'), apiBase: process.env.PLAYBOUND_SMOKE_SITE || 'http://localhost:1',
+  ...(process.env.PLAYBOUND_SMOKE_SITE ? { launcherToken: 'smoke-token' } : {}) }));
 // An opt-in local test may use only a temporary preview identity and three
 // exact loopback routes. The party snapshot below also stays on loopback. All normal smoke requests stay offline.
 const localTransfer = process.env.PB_LOCAL_TRANSFER_TEST === "1" && process.env.PLAYBOUND_PREVIEW === "1";
@@ -76,6 +77,7 @@ if(process.env.PLAYBOUND_SMOKE_DISC){
   fixture.commerce={requiresPurchase:true,physicalCopies:[{title:"PC CD-ROM",priceCents:1495,url:"https://www.ebay.com/itm/123456789012"}]};
 }
 const account = process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' ? {connected:false} : { connected: true, userId: 'smoke-user', username: 'Smoke User',
+  ...(process.env.PLAYBOUND_SMOKE_SITE ? {apiBase:process.env.PLAYBOUND_SMOKE_SITE} : {}),
   ...(process.env.PLAYBOUND_SMOKE_PICTURES === "1" ? {apiBase:"https://playbound.test"} : {}) };
 // Install is simulated (no download), but it leaves a real game on disk and a
 // real record in installed.json, so Uninstall runs the launcher's own removal
@@ -191,7 +193,7 @@ if (process.env.PLAYBOUND_HOSTING_PROMO) {
     return {subscription:null, shared:[]};
   };
   handlers['get-hosting-promo'] = () => ({
-    planner:{online:true,games:[{key:'a:base',title:'OpenArena',name:'Base game',slug:'openarena',edition:'',genres:['Shooter'],sample:{cores:1,ram:2,players:8,count:12,date:'2026-12-01'}},{key:'b:base',title:'Hedgewars',name:'Base game',slug:'hedgewars',edition:'',genres:['Strategy']}],plans:[{tier:'basic',region:'us-central',label:'Dallas',packages:[{slots:4,price:800},{slots:12,price:2100}],sizes:{'a:base':[2,3,4,5,6,7,8]}},{tier:'pro',region:'us-central',label:'Dallas',packages:[{slots:4,price:1300},{slots:12,price:3500}],sizes:{'a:base':[2,3,4,5,6,7,8],'b:base':[2,3,4,5,6,7,8]}}]},
+    planner:{online:true,games:[{key:'a:base',title:'OpenArena',name:'Base game',slug:'openarena',edition:'',genres:['Shooter'],panel:['maps','players','live','bots','world'],sample:{cores:1,ram:2,players:8,count:12,date:'2026-12-01'}},{key:'b:base',title:'Hedgewars',name:'Base game',slug:'hedgewars',edition:'',genres:['Strategy'],panel:['world']}],plans:[{tier:'basic',region:'us-central',label:'Dallas',packages:[{slots:4,price:800},{slots:12,price:2100}],sizes:{'a:base':[2,3,4,5,6,7,8]}},{tier:'pro',region:'us-central',label:'Dallas',packages:[{slots:4,price:1300},{slots:12,price:3500}],sizes:{'a:base':[2,3,4,5,6,7,8],'b:base':[2,3,4,5,6,7,8]}}]},
     places:[{key:'us-central',label:'US Central',lat:32.8,lon:-96.8,point:{x:379,y:256}}],
     gameCount:15, editionCount:1, available:true, region:'US Central', regionKey:'us-central',
     boost:{enabled:true,seats:4}, packages:[{slots:4,priceCents:800},{slots:12,priceCents:2100}],

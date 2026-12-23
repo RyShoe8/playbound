@@ -11,7 +11,8 @@ import { currentSubscription } from "@/lib/dedicatedHosting/servers";
 import { RUNNABLE_STATUSES } from "@/lib/dedicatedHosting/entitlement";
 import { plannerData } from "@/lib/dedicatedHosting/plannerData";
 import { licenses } from "@/lib/dedicatedHosting/planner";
-import HostingPage from "../page";
+import { HostingStore } from "@/components/hosting/HostingStore";
+import { ServersWithoutPlan } from "@/components/hosting/HostingDashboard";
 
 export const metadata: Metadata = {
   title: "My Servers — PlayBound Hosting",
@@ -43,10 +44,14 @@ export default async function HostingServersPage({ searchParams }: {
     </>
   ) : null;
   if (!subscription || !(RUNNABLE_STATUSES as readonly string[]).includes(subscription.status)) {
-    return <>{machines}<HostingPage/></>;
+    return <HostingStore servers machines={machines}>{owner && <ServersWithoutPlan/>}</HostingStore>;
   }
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <header className="space-y-2">
+        <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl">My Servers</h1>
+        <p className="text-lg text-muted-foreground">Your saved worlds, players, maps, and server controls.</p>
+      </header>
       {machines}
       <HostingDashboard planner={await plannerData()} />
     </div>

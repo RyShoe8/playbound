@@ -11,8 +11,9 @@ export function mountSiteShell() {
   const library = nav.querySelector('[data-view="library"]');
   library.closest(".nav-group").after(nav.querySelector('[data-view="deals"]'));
   const workspace = document.createElement('div'); workspace.className = 'site-workspace';
-  workspace.innerHTML = '<p class="site-workspace-label">Your workspace</p><button class="nav-btn" id="site-my-servers">' + navIconSvg('servers') + '<span>My servers</span></button><button class="nav-btn" id="site-developer">' + navIconSvg('developer') + '<span>Developer tools</span></button>';
+  workspace.innerHTML = '<p class="site-workspace-label">Your workspace</p><button class="nav-btn" id="site-multi-pass">' + navIconSvg('multiPass') + '<span>Multi Pass</span></button><button class="nav-btn" id="site-my-servers">' + navIconSvg('servers') + '<span>My servers</span></button><button class="nav-btn" id="site-developer">' + navIconSvg('developer') + '<span>Developer tools</span></button>';
   sidebar.querySelector('.sidebar-scroll').append(workspace);
+  workspace.querySelector('#site-multi-pass').dataset.view = 'multiPass';
   workspace.querySelector('#site-my-servers').dataset.view = 'myServers';
   workspace.querySelector('#site-developer').dataset.view = 'developer';
   workspace.append(nav.querySelector('[data-view="couch"]'));
@@ -27,12 +28,6 @@ export function mountSiteShell() {
   menu.innerHTML = '<summary aria-label="Account menu">'+uiIcon("ellipsis", "", 20)+'</summary><div></div>';
   const settings = footer.querySelector('[data-view="settings"]');
   menu.querySelector('div').append(settings, footer.querySelector('.sidebar-status'));
-  const pass = document.createElement("button");
-  pass.className="nav-btn"; pass.title="Manage Multi Pass"; pass.innerHTML=navIconSvg("multiPass")+"<span>Multi Pass</span>";
-  pass.onclick=()=>window.playbound.openExternal((state.accountState?.apiBase||"https://playbound.club")+"/multi-pass");
-  const updatePass = () => { if (state.accountState?.entitlements?.multiPassPublic) menu.querySelector("div").prepend(pass); else pass.remove(); };
-  updatePass();
-  document.addEventListener("pass-access", updatePass);
   const signOut = document.createElement('button'); signOut.className = 'nav-btn'; signOut.textContent = 'Sign out'; signOut.id = 'site-signout';
   signOut.addEventListener('click', async () => { signOut.disabled = true; try { await window.playbound.clearLauncherToken(); await refreshAccountStatus(); menu.open = false; api.paintHomeGrids?.(); } finally { signOut.disabled = false; } });
   menu.querySelector('div').append(signOut);

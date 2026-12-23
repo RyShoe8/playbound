@@ -1,5 +1,11 @@
 "use client";
-import {useImperativeHandle,useRef,useState,type Ref} from "react";
+import {getImageProps} from "next/image";
+import {useEffect,useImperativeHandle,useMemo,useRef,useState,type Ref} from "react";
+import {showcaseHtml,wireShowcase} from "@/lib/dedicatedHosting/panelShowcase";
+import type {PlannerData} from "@/lib/dedicatedHosting/plannerData";
+import {canOptimizeImage} from "@/lib/imageHosts";
+import {panelIcon} from "./panelIcons";
+import "./servers-page.css";
 import {ServerControl} from "./ServerControl";
 import {registerDemo} from "./demoSession";
 
@@ -16,14 +22,14 @@ export function PanelDemo({ref}: {ref: Ref<PanelDemoHandle>}) {
   </dialog>;
 }
 
-export function PanelTour() {
+const VIDEO = {src: "/hosting/control-panel.mp4", poster: "/hosting/control-panel.jpg"};
+const image = (src: string) => getImageProps({src, alt: "", width: 64, height: 84, unoptimized: !canOptimizeImage(src)}).props.src;
+
+/** The film, the features and what each game supports. The launcher shows the same section. */
+export function PanelTour({data}: {data?: PlannerData}) {
   const demo=useRef<PanelDemoHandle>(null);
-  return <section id="panel-tour" className="rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 to-card p-6 sm:p-9">
-    <p className="text-sm font-bold uppercase tracking-widest text-primary">Server control panel</p>
-    <h2 className="mt-2 text-3xl font-bold">Run game night from the same place you play.</h2>
-    <p className="mt-3 max-w-2xl text-muted-foreground">Players, Maps, Backups and Console are all in the panel. Try changing the map, kicking a player or restoring your settings.</p>
-    <button type="button" className="mt-5 rounded-lg bg-primary px-5 py-3 font-bold text-primary-foreground" onClick={()=>demo.current?.open()}>Try the control panel</button>
-    <p className="mt-2 text-xs text-muted-foreground">Sample data. Changes disappear when you close the demo.</p>
-    <PanelDemo ref={demo}/>
-  </section>;
+  const root=useRef<HTMLDivElement>(null);
+  const html=useMemo(()=>({__html: showcaseHtml(data ?? {}, {icon: panelIcon, image, video: VIDEO})}),[data]);
+  useEffect(()=>wireShowcase(root.current!,{open:()=>demo.current?.open()}),[html]);
+  return <><div ref={root} dangerouslySetInnerHTML={html}/><PanelDemo ref={demo}/></>;
 }

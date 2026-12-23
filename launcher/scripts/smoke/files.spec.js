@@ -10,7 +10,7 @@ test('native file browser edits with a version check and shows recoverable histo
     const page = await application.firstWindow();
     await expect(page.locator('#site-account-name')).toHaveText('Smoke User');
     await page.locator('#site-my-servers').click();
-    await page.getByRole('button',{name:'Manage server',exact:true}).click();
+    await page.getByRole('button',{name:'Manage Fixture Clubhouse',exact:true}).click();
     await page.locator('.workspace-manager-tabs').getByRole('button',{name:'Files',exact:true}).click();
     const pane = page.locator('[data-file-manager]');
     await pane.getByRole('button',{name:'world.json',exact:true}).click();

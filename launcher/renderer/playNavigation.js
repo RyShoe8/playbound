@@ -1,5 +1,5 @@
 import { navIconSvg } from "./navIcons.js";
-import { api, state, views } from "./shared.js";
+import { api, views } from "./shared.js";
 
 // Keep the Friends renderer mounted independently so party, voice and invite
 // handlers survive trips to the server browser and back.
@@ -25,8 +25,6 @@ export function playNavigation(active) {
   action("friends", "Friends", "friends", () => api.navigateTo("friends", {section:"roster"}));
   action("schedule", "Scheduled", "events", () => api.navigateTo("events", {filter:"party"}));
   action("availability", "Availability", "multiplayer", () => api.navigateTo("friends", {availability:true}));
-  if (state.accountState?.entitlements?.multiPassPublic) {
-    action("pass", "Multi Pass", "multiPass", () => document.querySelector('.site-account-menu [title="Manage Multi Pass"]')?.click());
-  }
+  action("pass", "Multi Pass", "multiPass", () => api.navigateTo("multiPass"));
   return bar;
 }

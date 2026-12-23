@@ -3,6 +3,7 @@ import { discardTrailers } from "./hlsVideo.js";
 import { renderHomeView } from "./home.js";
 import { setUpPreview, enabled as previewEnabled } from "./preview.js";
 import { wirePcTransfer } from "./transfer.js";
+import { wireWebPages } from "./webPages.js";
 import { mountSiteShell } from "./siteShell.js";
 import { setSystemIdle } from "./pollGate.js";
 import { promptDaggerfallBaseChoice } from "./daggerfallBaseChoice.js";
@@ -104,6 +105,7 @@ function isSameDeepLinkContext(a, b) {
 }
 
 const viewLoaders = {
+  multiPass: () => import("./webPages.js"),
   myServers: () => import("./views/workspace.js"),
   developer: () => import("./views/workspace.js"),
   games: () => import("./views/games.js"),
@@ -406,6 +408,7 @@ async function navigateToView(viewName, params = {}) {
     return api.renderGearDetailView?.(params.slug);
   }
   if (viewName === "settings") return api.renderSettingsView?.(params.section);
+  if (viewName === "multiPass") return api.renderMultiPassView?.();
   if (viewName === "myServers") return api.renderMyServersView?.();
   if (viewName === "developer") return api.renderDeveloperView?.();
   if (viewName === "gameDetail") {
@@ -670,6 +673,7 @@ function wireMainEvents() {
   });
 
   if (previewEnabled("navigation")) wirePcTransfer();
+  wireWebPages();
   window.playbound.onNavigate?.((data) => {
     if (!data?.view) return;
     if (data.view === "gameDetail" && data.slug) {

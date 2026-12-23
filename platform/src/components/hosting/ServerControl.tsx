@@ -7,7 +7,7 @@ import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 import Link from "next/link";
 import { pageHref } from "@/lib/designPreview";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Copy, RotateCw, TriangleAlert } from "@/components/icons";
+import { Archive, Bot, Clock, Copy, Flag, Folder, Globe, History, Map as MapIcon, Monitor, RotateCw, ScrollText, ShieldCheck, SlidersHorizontal, Terminal, TriangleAlert, User } from "@/components/icons";
 import { SettingControl } from "@/components/friends/PartyServerSettings";
 import { InstallProgressBar } from "./InstallProgressBar";
 import { ServerFiles } from "./ServerFiles";
@@ -105,6 +105,16 @@ function WorldPanel({slug,base}:{slug:string;base:string}){
   const root=useRef<HTMLDivElement>(null);
   useEffect(()=>mountWorld(root.current!,slug,payload=>api(base+"/files",{method:"POST",body:JSON.stringify(payload)})),[base,slug]);
   return <div ref={root}/>;
+}
+
+/** The same icons as the launcher's panel (serverManager.js). */
+const TAB_ICONS: Record<string, typeof Monitor> = {
+  Overview: Monitor, World: Globe, Files: Folder, Settings: SlidersHorizontal, Bots: Bot, Maps: MapIcon, Lobby: Flag, Players: User,
+  Console: Terminal, Logs: ScrollText, Backups: Archive, Maintenance: Clock, Access: ShieldCheck, Activity: History,
+};
+function TabIcon({ name, className }: { name: string; className: string }) {
+  const Icon = TAB_ICONS[name];
+  return Icon ? <Icon className={className} /> : null;
 }
 
 export function ServerControl({ serverId }: { serverId: string }) {
@@ -272,7 +282,7 @@ function ServerWorkspace({ serverId }: { serverId: string }) {
             </div>}
         </details>
       )}
-      <div className="flex flex-wrap gap-2 border-b border-border" role="tablist" aria-label="Server management">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Server management">
         {tabs.map((t) => (
           <button
             key={t}
@@ -289,9 +299,9 @@ function ServerWorkspace({ serverId }: { serverId: string }) {
               chooseTab(tabs[index]);
               document.getElementById(`server-tab-${tabs[index]}`)?.focus();
             }}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === t ? "border-primary font-semibold" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold ${tab === t ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-secondary"}`}
           >
-            {t}
+            <TabIcon name={t} className="size-5" />{t}
           </button>
         ))}
       </div>
@@ -300,7 +310,7 @@ function ServerWorkspace({ serverId }: { serverId: string }) {
       {notice ? <p className="rounded-lg border border-border bg-secondary/50 p-3 text-sm" role="status">{notice}</p> : null}
 
       <div id="server-tab-panel" role="tabpanel" aria-labelledby={`server-tab-${tab}`}>
-      {tab === "Overview" ? <><Overview server={server} control={control} loadedAt={loadedAt} /><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tabs.filter((name) => name !== "Overview").map((name) => <button key={name} type="button" className="rounded-xl border border-border bg-card p-4 text-left hover:bg-secondary" onClick={() => chooseTab(name)}><strong className="block">{name}</strong><span className="text-sm text-muted-foreground">{({ World: "Explore the latest save and game-specific details", Settings: "Name, visibility, and game rules", Files: "Saved worlds, downloads, and file history", Maps: "Starting map and rotation", Lobby: "Choose tracks and start a Re-Volt race", Bots: "Fill empty slots with AI players", Players: "See and moderate connected players", Console: "Run advanced game commands", Backups: "Protect your setup and saved world", Access: "Share management with your team", Maintenance: "Schedule configuration backups or empty-server restarts", Activity: "See who changed what" } as Record<string, string>)[name]}</span></button>)}</div></> : null}
+      {tab === "Overview" ? <><Overview server={server} control={control} loadedAt={loadedAt} /><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tabs.filter((name) => name !== "Overview").map((name) => <button key={name} type="button" className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 text-left hover:bg-secondary" onClick={() => chooseTab(name)}><TabIcon name={name} className="size-8" /><span><strong className="block">{name}</strong><span className="text-sm text-muted-foreground">{({ World: "Explore the latest save and game-specific details", Settings: "Name, visibility, and game rules", Files: "Saved worlds, downloads, and file history", Maps: "Starting map and rotation", Lobby: "Choose tracks and start a Re-Volt race", Bots: "Fill empty slots with AI players", Players: "See and moderate connected players", Console: "Run advanced game commands", Backups: "Protect your setup and saved world", Access: "Share management with your team", Maintenance: "Schedule configuration backups or empty-server restarts", Activity: "See who changed what" } as Record<string, string>)[name]}</span></span></button>)}</div></> : null}
       {tab === "Settings" || tab === "Bots" ? (
         <SettingsTab
           key={`${serverId}|${tab}`}

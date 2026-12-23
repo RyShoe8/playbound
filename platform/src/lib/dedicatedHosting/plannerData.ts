@@ -9,6 +9,7 @@ import {
 } from "../selfHosted/availability";
 import { softwareCheckoutEnabled } from "../selfHosted/billing";
 import { machineGames as hostGames, machineId } from "./hostGames";
+import { panelControls } from "./panelControls";
 import { publicSizing } from "./sizingReview";
 import { normalizeStatus } from "@/lib/catalogStatus";
 import { cacheLife, cacheTag } from "next/cache";
@@ -39,6 +40,8 @@ export type Workload = {
   title: string;
   edition: string;
   name: string;
+  /** What the control panel can change in this game's server. */
+  panel?: string[];
   sizing?: ReturnType<typeof publicSizing>;
   sample?: {
     cores: number;
@@ -215,6 +218,7 @@ export async function plannerData(): Promise<PlannerData> {
         ...(profile?.sizingReviews?.length
           ? { sizing: publicSizing(profile) }
           : {}),
+        panel: panelControls(slug, edition, profile?.recipeSlug),
         aliases,
         genres: [...(record?.genres || [])],
         ...(typeof cover === "string" && /^(https:\/\/|\/(?!\/))/.test(cover)

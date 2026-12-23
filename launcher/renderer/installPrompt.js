@@ -60,7 +60,7 @@ export function componentCardHtml(c, { compact = false } = {}) {
         <div class="pb-component-name">${esc(c.name)}${c.role ? `<span class="pb-component-role">${esc(c.role)}</span>` : ""}</div>
         ${meta ? `<div class="pb-component-meta" title="${esc(c.license || "")}">${meta}</div>` : ""}
       </div>
-      ${c.url ? `<button type="button" class="pb-component-link" data-pb-link="${esc(c.url)}" title="Open ${esc(c.urlLabel || c.url)} in your browser">
+      ${c.url ? `<button type="button" class="pb-component-link" data-pb-link="${esc(c.url)}" title="Open ${esc(c.urlLabel || c.url)}">
         ${esc(c.urlLabel || "Official site")} ${promptIcon("link", "pb-prompt-svg is-inline")}
       </button>` : ""}
     </div>`;

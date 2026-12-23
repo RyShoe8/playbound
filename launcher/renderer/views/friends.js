@@ -4594,7 +4594,7 @@ async function launchPartyGame(party) {
   const browserUrl = browserPartyUrl(catalogGame);
   if (browserUrl) {
     await window.playbound.openExternal(browserUrl);
-    setStatus("Game opened in your browser — follow the party's room instructions to play together.");
+    setStatus("Game opened. Follow the party's room instructions to play together.");
     return;
   }
 

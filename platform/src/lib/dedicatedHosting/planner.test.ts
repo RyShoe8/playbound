@@ -116,8 +116,14 @@ it("ships identical planner code and layout in Electron", () => {
     "machinePanel.js",
     "hostingPlan.js",
     "hostingFlow.js",
+    "installText.js",
+    "park.js",
+    "rentalCredential.js",
+    "panelShowcase.js",
+    "serversPage.js",
     "hosting-planner.css",
     "hosting-flow.css",
+    "servers-page.css",
   ]) {
     const css = file.endsWith(".css");
     expect(

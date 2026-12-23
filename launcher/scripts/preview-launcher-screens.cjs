@@ -203,14 +203,10 @@ async function snap(page,key){
    await expect(page.locator(".preview-switches")).toHaveCount(0);
    await expect(page.locator('#sidebar-discovery input[value="PAID"]')).toHaveCount(1);
    await expect(page.locator('#friend-size-toggle [data-nav-icon="friendView"]')).toBeVisible();
+   await expect(page.locator('#site-multi-pass [data-nav-icon="multiPass"]')).toBeVisible();
    await page.locator(".site-account-menu summary").click();
-   await expect(page.locator('.site-account-menu [data-nav-icon="multiPass"]')).toBeVisible();
-   expect(await page.evaluate(()=>{
-     const menu=document.querySelector(".site-account-menu>div");
-     const pass=menu.querySelector('[data-nav-icon="multiPass"]').parentElement;
-     return menu.getBoundingClientRect().bottom<=document.querySelector(".site-account").getBoundingClientRect().top &&
-       pass.clientWidth>=pass.scrollWidth;
-   })).toBe(true);
+   expect(await page.evaluate(()=>document.querySelector(".site-account-menu>div").getBoundingClientRect().bottom<=
+     document.querySelector(".site-account").getBoundingClientRect().top)).toBe(true);
    await snap(page,"navigation");
  });
  await capture({PLAYBOUND_SMOKE_PARTY_VERSIONS:"servers"},async page=>{
