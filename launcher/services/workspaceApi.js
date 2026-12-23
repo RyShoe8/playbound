@@ -1,11 +1,11 @@
 const ROUTES = [
-  ['GET|POST', /^\/api\/hosting\/plan$/],
   ['POST', /^\/api\/hosting\/software$/],
   ['POST', /^\/api\/hosting\/self-hosted$/],
   ['GET|POST', /^\/api\/hosting\/servers\/[a-f0-9]{24}\/network$/],
   ['GET', /^\/api\/hosting\/availability\?tier=(?:basic|pro|extreme)(?:&region=[a-z0-9-]{2,40})?$/],
 
   ['POST', /^\/api\/hosting\/checkout$/],
+  ['GET', /^\/api\/geo\/me$/],
   ['GET', /^\/api\/hosting\/me$/],
   ['POST', /^\/api\/hosting\/servers$/],
   ['GET|PATCH|DELETE', /^\/api\/hosting\/servers\/[a-f0-9]{24}$/],

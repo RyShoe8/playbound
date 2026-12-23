@@ -260,7 +260,7 @@ export async function manage(
             subscription_data: { metadata },
             expires_at: expires,
             success_url: url + "?checkout=success",
-            cancel_url: url,
+            cancel_url: url + "?checkout=canceled#pass",
             line_items: [{ price: plan.price, quantity: 1 }],
           },
           { idempotencyKey: intent },

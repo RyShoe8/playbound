@@ -145,8 +145,6 @@ html[data-pb~="party"] #view-events #events-sections .pb-next-event{
 @media(max-width:1050px){.pb-home-lead{grid-template-columns:minmax(0,1fr) 258px}.pb-home-lead #home-feature .site-feature-copy{padding:18px}.pb-home-lead .pb-shortcuts{flex-wrap:wrap}html[data-pb~="catalog"] #view-home #pb-recent:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr))}#pb-recent button:nth-child(n+6){display:none}}
 
 html[data-pb~="hosting"] #content .pb-planner{--pbp-surface:#141e2c;--bg-dark:#0d1622}
-html[data-pb~="hosting"] .hosting-promo-page :is(.hosting-card,.hosting-plan,.hosting-hero){background:#141e2c;border-color:#2b3b4e}
-html[data-pb~="hosting"] .hosting-promo-page :is(.hosting-tile,.hosting-picker,.hosting-tiers button:not([aria-pressed=true])){border:1px solid #293d55;background:#101a27}
 html[data-pb~="hosting"] .hosting-promo-page .hosting-games{grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));max-height:58vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#495e77 transparent}
 
 /* Group settings by the task. Keep mounted controls and unsaved input intact. */

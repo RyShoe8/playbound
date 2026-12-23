@@ -33,6 +33,7 @@ export type Workload = {
   uncapped?: boolean;
   recipe?: string;
   cover?: string;
+  genres?: string[];
   aliases?: string[];
   slug: string;
   title: string;
@@ -118,7 +119,7 @@ export async function plannerData(): Promise<PlannerData> {
     const catalog = await CatalogGame.find({
       $or: [{ slug: { $in: slugs } }, { features: "Dedicated Servers" }],
     })
-      .select("slug title status published coverImage playboundSupported")
+      .select("slug title status published coverImage genres playboundSupported")
       .lean();
     const titles = catalog.filter(
       (g) =>
@@ -198,7 +199,8 @@ export async function plannerData(): Promise<PlannerData> {
             hasBase: false,
           })[0]
         : "Base game";
-      const cover = titles.find((g) => g.slug === slug)?.coverImage;
+      const record = titles.find((g) => g.slug === slug);
+      const cover = record?.coverImage;
       const aliases = Object.entries(HOSTABLE_SLUG_ALIASES)
         .filter(([, canonical]) => canonical === slug)
         .map(([alias]) => alias);
@@ -214,6 +216,7 @@ export async function plannerData(): Promise<PlannerData> {
           ? { sizing: publicSizing(profile) }
           : {}),
         aliases,
+        genres: [...(record?.genres || [])],
         ...(typeof cover === "string" && /^(https:\/\/|\/(?!\/))/.test(cover)
           ? { cover }
           : {}),

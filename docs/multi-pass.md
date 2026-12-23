@@ -8,6 +8,12 @@ Multi Pass is a personal PlayBound membership. Players manage it at `/multi-pass
 | 8 | $9 | `STRIPE_MULTI_PASS_8_PRICE_ID` |
 | 12 | $13 | `STRIPE_MULTI_PASS_12_PRICE_ID` |
 
+## The buying page
+
+People pick games, then a party size, then see their pass and check out. The practice party runs in the browser and saves nothing (`src/lib/multiPass/partyDemo.ts`). The page is hidden until `multiPassPublic` in `src/lib/multiPass/visibility.ts` is true. Preview builds show it with checkout off.
+
+A game's party size comes from its catalog player limit. A game with no limit set counts as 8, the same as in the party picker, so fill those in to show it as playing bigger.
+
 ## Use PlayBound’s existing Stripe integration
 
 1. In `/admin/multi-pass`, select **Check configuration**. Verify the account mode before making changes. The page uses PlayBound’s existing Stripe credentials, signed hosting webhook and customer portal. No second Stripe connection is required. Run the acceptance checks in staging with test mode first.
