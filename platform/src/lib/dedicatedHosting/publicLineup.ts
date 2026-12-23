@@ -38,6 +38,20 @@ export function lineupCounts(games: PublicHostingGame[]) {
   }));
 }
 
+/** What a plan runs that the plan below it does not, one entry per game with only the new versions. */
+export function addedOptions(games: PublicHostingGame[], lower: PublicHostingGame[]): PublicHostingGame[] {
+  const below = new Map(lower.map((game) => [game.gameSlug, game]));
+  return games.flatMap((game) => {
+    const base = below.get(game.gameSlug);
+    if (!base) return [game];
+    if (!game.options || !base.options) return [];
+    const had = new Set(base.options.map((option) => option.slug));
+    const options = game.options.filter((option) => !had.has(option.slug));
+    return options.length ? [{ ...game, options, hasBase: options.some((o) => !o.slug),
+      editions: options.map((o) => o.slug).filter(Boolean) }] : [];
+  });
+}
+
 export function featuredServers(games: PublicHostingGame[]) {
   const picks = ["star-wars-jedi-knight-ii", "fistful-of-frags", "no-more-room-in-hell", "vintage-story", "openra", "openspades", "unreal-tournament", "counter-strike-source"];
   return [...games].sort((a,b) => Number(picks.includes(b.gameSlug)) - Number(picks.includes(a.gameSlug))).slice(0,8);

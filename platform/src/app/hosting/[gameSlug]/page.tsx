@@ -20,6 +20,8 @@ import { allowedSlotSizes, type HostingTierKey } from "@/lib/dedicatedHosting/ti
 import { hostingPageSlugs, packageLineup } from "@/lib/dedicatedHosting/packageLineup";
 import { loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
 import {HostingEditions} from "@/components/hosting/HostingEditions";
+import { CopyPoints, CopyQuestions } from "@/components/hosting/HostingCopy";
+import { GAME_HOSTING_COPY } from "@/lib/dedicatedHosting/hostingCopy";
 
 type Props = { params: Promise<{ gameSlug: string }> };
 
@@ -72,8 +74,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return { title: "Not Found" };
   const title=data.guide?data.title:data.game.title;
   return pageMetadata({
-    title: `${title} Server Hosting | PlayBound`,
-    description: `Explore ${title} dedicated server support, compatible editions, hardware estimates and current hosting availability on PlayBound.`,
+    title: `${title} Server Hosting`,
+    description: GAME_HOSTING_COPY[gameSlug]?.description ?? `Explore ${title} dedicated server support, compatible editions, hardware estimates and current hosting availability on PlayBound.`,
 
     path: `/hosting/${gameSlug}`,
   });
@@ -85,11 +87,12 @@ export default async function GameHostingPage({ params }: Props) {
   if (!data) notFound();
   if(data.guide){
     const catalog=await getGame(gameSlug).catch(()=>null);
+    const copy=GAME_HOSTING_COPY[gameSlug];
     return <main className="space-y-8 px-4 py-10 lg:px-8">
       <Link className="text-primary" href="/hosting">← Hosting</Link>
       <section className="grid gap-6 rounded-2xl border border-border bg-card p-6 md:grid-cols-[1fr_35%]">
         <div className="space-y-4"><h1 className="text-4xl font-bold">{data.title} server hosting</h1>
-        {catalog?.tagline && <p>{catalog.tagline}</p>}
+        {copy ? <p>{copy.intro}</p> : catalog?.tagline && <p>{catalog.tagline}</p>}
         <p>Dedicated server support · {data.profiles.map(p=>p.name).join(", ")}</p>
         <p className="text-muted-foreground">No Arena packages are currently available for this game. Check server details for other hosting options.</p>
         <Link className="inline-flex text-primary" href={`/games/${gameSlug}`}>View {data.title} →</Link></div>
@@ -97,6 +100,7 @@ export default async function GameHostingPage({ params }: Props) {
       </section>
       <HostingEditions profiles={data.profiles} planner={data.planner}/>
       <Flow planner={data.planner} plans={data.plans} slug={gameSlug}/>
+      {copy && <><CopyPoints heading={copy.heading} points={copy.points}/><CopyQuestions heading={`${data.title} server questions`} questions={copy.questions} read={copy.read}/></>}
     </main>
   }
   const { tier, tierKey, game, sizes, catalog, cheapest } = data;
@@ -114,11 +118,14 @@ export default async function GameHostingPage({ params }: Props) {
   const canyon = gameSlug === "renegade-x";
   const automaticRoom = canUseDedicated(gameSlug, game.hasBase === false ? game.editions[0] : undefined);
 
-  const related = others.slice(0, 5);
+  const copy = GAME_HOSTING_COPY[gameSlug];
+  const picked = (copy?.related ?? []).flatMap((slug) => others.find((g) => g.gameSlug === slug) ?? []);
+  const related = [...picked, ...others.filter((g) => !picked.includes(g))].slice(0, 5);
   const art = await hostingGameArt([gameSlug, ...related.map((g) => g.gameSlug)]);
   const heroArt = art[gameSlug];
   const ways = [
-    { icon: Server, title: "Always-on server", text: canyon ? "Host a match on CNC-Canyon. Start or stop the room from My Servers and share its address with your players." : `A ${game.title} server that runs all week on your slots, with backups, settings and admin tools.` },
+    // A page with its own text says what the server does in its own words.
+    ...(copy ? [] : [{ icon: Server, title: "Always-on server", text: canyon ? "Host a match on CNC-Canyon. Start or stop the room from My Servers and share its address with your players." : `A ${game.title} server that runs all week on your slots, with backups, settings and admin tools.` }]),
     { icon: Users, title: "Play with your party", text: automaticRoom ? `Start a ${game.title} party on your spare slots. It runs while you play and hands the slots back when you're done.` : `Invite your party to your ${game.title} server. Share the server address with your group so everyone joins the same match.` },
     ...(boost.enabled ? [{ icon: Zap, title: "Party Boost", text: `Add up to ${boost.seats} slots to any ${game.title} party you join, even when every slot is busy.` }] : []),
 
@@ -139,14 +146,14 @@ export default async function GameHostingPage({ params }: Props) {
           <p className="text-sm font-semibold tracking-wide text-primary uppercase">Included with PlayBound Hosting {planName(tierKey)}</p>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{game.title} Server Hosting</h1>
           <p className="text-lg text-muted-foreground">
-            Choose a server size for {game.title}. Stop the server when you’re done to free the slots for another game.
+            {copy?.intro ?? `Choose a server size for ${game.title}. Stop the server when you’re done to free the slots for another game.`}
           </p>
           {game.gameSlug === "unfortunate-spacemen" && (
             <p className="text-sm">Each server needs a unique <a className="underline" href="https://steamcommunity.com/dev/managegameservers" target="_blank" rel="noopener noreferrer">Steam game server login token</a>. Use app ID 408900 and enter the token in My Servers during setup.</p>
           )}
           {canyon ? (
             <p className="text-sm font-medium">Base game only. Host CNC-Canyon for {sizes[0]} to {sizes.at(-1)} players in US Central. Use direct IP to join. Custom maps, mods and remote console commands are unavailable.</p>
-          ) : catalog?.tagline ? <p className="text-sm text-muted-foreground">{catalog.tagline}</p> : null}
+          ) : catalog?.tagline && !copy ? <p className="text-sm text-muted-foreground">{catalog.tagline}</p> : null}
           {connect ? (
             <p className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">
               <Network className="size-3.5" aria-hidden /> {connect.origin === "lan" ? "LAN-only game" : "Couch co-op game"} · online with PlayBound Connect
@@ -167,8 +174,9 @@ export default async function GameHostingPage({ params }: Props) {
 
       <HostingEditions profiles={data.profiles} planner={data.planner}/>
       <Flow planner={data.planner} plans={data.plans} slug={gameSlug}/>
+      {copy ? <CopyPoints heading={copy.heading} points={copy.points} /> : null}
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold">Hosting options for {game.title}</h2>
+        <h2 className="text-2xl font-bold">{copy ? `${game.title} parties on your plan` : `Hosting options for ${game.title}`}</h2>
         <div className={`grid gap-4 ${ways.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {ways.map(({ icon: Icon, title, text }) => (
             <article key={title} className="rounded-2xl border border-border bg-card p-5">
@@ -181,7 +189,8 @@ export default async function GameHostingPage({ params }: Props) {
       </section>
 
       <section className="rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/10 to-card p-6">
-        <h2 className="text-lg font-bold">How many slots for your group?</h2>
+        <h2 className="text-lg font-bold">How many slots for {copy ? game.title : "your group"}?</h2>
+        {copy ? <p className="mt-2 text-sm">{copy.size}</p> : null}
         <p className="mt-2 text-sm text-muted-foreground">
           A {exampleSize}-player dedicated server uses {exampleSize} rental slots while running. Stopping it returns those slots to your plan.
           {boost.enabled && " Party Boost adds slots to parties only. It does not increase rental capacity."}
@@ -218,6 +227,8 @@ export default async function GameHostingPage({ params }: Props) {
           <p className="text-sm text-muted-foreground">Friends never need a subscription to join you.</p>
         </div>
       </section>
+
+      {copy ? <CopyQuestions heading={`${game.title} server questions`} questions={copy.questions} read={copy.read} /> : null}
 
       {related.length ? (
         <section className="space-y-3">
