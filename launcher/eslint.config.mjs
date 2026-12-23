@@ -55,6 +55,7 @@ const nodeGlobals = {
 
 const browserGlobals = {
   window: "readonly",
+  CSS: "readonly",
   document: "readonly",
   navigator: "readonly",
   localStorage: "readonly",

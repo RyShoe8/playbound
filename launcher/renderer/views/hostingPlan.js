@@ -104,7 +104,12 @@ export const SORTS = [
   ["name", "A to Z"],
   ["genre", "Genre"],
 ];
-/** Filter and order the list. Sorting by genre returns one group per genre. */
+/**
+ * Filter and order the list. Sorting by genre returns one group per genre.
+ * @param {any[]} list
+ * @param {{term?: string, genre?: string, sort?: string, popular?: string[]}} [view]
+ * @returns {{name: string, games: any[]}[]}
+ */
 export function arrange(list, { term = "", genre = "", sort = "popular", popular = [] } = {}) {
   const query = term.trim().toLowerCase();
   const rank = (g) => popular.indexOf(g.slug) + 1 || popular.length + 1;
@@ -188,7 +193,14 @@ export function machineNeeds(data, keys, players, os = "") {
   };
 }
 
-/** Which chosen games one machine can run: "yes", "small", "system" or "unknown". */
+/**
+ * Which chosen games one machine can run: "yes", "small", "system" or "unknown".
+ * @param {any} data
+ * @param {string[]} keys
+ * @param {number} players
+ * @param {{cores: number, ram: number, os: string}} machine
+ * @returns {{key: string, state: string, support: string, need?: any}[]}
+ */
 export function machineCheck(data, keys, players, { cores, ram, os }) {
   const needs = machineNeeds(data, keys, players, os);
   return keys.map((key) => {
