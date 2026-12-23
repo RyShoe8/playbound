@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heroMediaItems } from "./mediaEmbed";
+import { heroMediaItems, playingEmbedUrl } from "./mediaEmbed";
 
 describe("what the hero reel is given to show", () => {
   it("leads with video, then screenshots in curated order", () => {
@@ -46,10 +46,9 @@ describe("what the hero reel is given to show", () => {
   });
 
   it("caps the reel rather than paginating a hero", () => {
-    // Every extra slide is another dot in a strip that has to stay readable,
-    // and the Media tab is where the full set belongs.
+    // The strip scrolls, but the Media tab is where an enormous gallery belongs.
     const shots = Array.from({ length: 40 }, (_, i) => `/s${i}.jpg`);
-    expect(heroMediaItems([], shots)).toHaveLength(12);
+    expect(heroMediaItems([], shots)).toHaveLength(30);
     expect(heroMediaItems([], shots, 3)).toHaveLength(3);
   });
 
@@ -61,5 +60,15 @@ describe("what the hero reel is given to show", () => {
     const items = heroMediaItems(vids, shots, 5);
     expect(items.filter((i) => i.type === "video")).toHaveLength(4);
     expect(items).toHaveLength(5);
+  });
+
+  it("starts an embedded trailer when Play is pressed, and does not mute it", () => {
+    const youtube = new URL(playingEmbedUrl("https://www.youtube-nocookie.com/embed/abc123"));
+    expect(youtube.pathname).toBe("/embed/abc123");
+    expect(youtube.searchParams.get("autoplay")).toBe("1");
+    expect(youtube.searchParams.has("mute")).toBe(false);
+    const vimeo = new URL(playingEmbedUrl("https://player.vimeo.com/video/98765"));
+    expect(vimeo.searchParams.get("autoplay")).toBe("1");
+    expect(vimeo.searchParams.has("muted")).toBe(false);
   });
 });

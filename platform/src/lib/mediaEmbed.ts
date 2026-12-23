@@ -73,6 +73,15 @@ export function isPlayableVideoUrl(url: string): boolean {
   return looksLikeDirectVideo(normalized);
 }
 
+/** The provider page's player URL for someone who just pressed Play. */
+export function playingEmbedUrl(embedUrl: string): string {
+  const url = new URL(embedUrl);
+  url.searchParams.set("autoplay", "1");
+  url.searchParams.set("playsinline", "1");
+  if (url.hostname.includes("youtube")) url.searchParams.set("rel", "0");
+  return url.toString();
+}
+
 /** Canonical watch URL for YouTube; https for everything else. */
 export function normalizeVideoUrl(url: string): string | null {
   const normalized = toHttps(url.trim());
@@ -122,7 +131,7 @@ export type HeroMediaItem =
 export function heroMediaItems(
   videos: readonly string[] | undefined,
   screenshots: readonly string[] | undefined,
-  limit = 12
+  limit = 30
 ): HeroMediaItem[] {
   const items: HeroMediaItem[] = [];
 
@@ -154,9 +163,8 @@ export function heroMediaItems(
   }
 
   /*
-   * Capped. Every extra slide is another dot in a strip that has to stay
-   * readable at the bottom of a hero, and nobody arrows through forty
-   * screenshots — the Media tab is where the full set lives.
+   * Capped so a game with an enormous gallery does not send hundreds of
+   * thumbnails with its first page — the Media tab is where the full set lives.
    */
   return items.slice(0, limit);
 }

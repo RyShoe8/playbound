@@ -344,7 +344,7 @@ export async function GamePageFrame({
           * untouched — this is a second view of those URLs, not a move.
           */}
         {heroMedia.length > 0 ? (
-          <GameHeroMedia key={`${game.slug}-${tab}`} items={heroMedia} title={game.title} poster={game.coverImage} />
+          <GameHeroMedia key={`${game.slug}-${tab}`} items={heroMedia} title={game.title} cover={game.coverImage} />
         ) : (
           <GameArt game={game} showTitle={false} className="absolute inset-0" />
         )}
