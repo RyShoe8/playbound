@@ -13,6 +13,8 @@ type PopulatedUser = {
   _id?: unknown;
   username?: string;
   image?: string | null;
+  preferences?: { appearOffline?: boolean; hideActivityFromFriends?: boolean };
+  disabled?: boolean;
   connectedAccounts?: { discord?: { discordUserId?: string | null } | null } | null;
 };
 
@@ -27,6 +29,7 @@ export type FriendRequestRow = {
   id: unknown;
   user: FriendRequestUser;
   createdAt: unknown;
+  card?: { minutes: number; sharedGames: string[]; rank?: { game: string; percentile: number } };
 };
 
 export type FriendRequests = {
@@ -51,7 +54,8 @@ export async function listFriendRequests(userId: string): Promise<FriendRequests
 
   const [incomingDocs, outgoingDocs] = await Promise.all([
     Friend.find({ recipientId: userId, status: "pending" })
-      .populate({ path: "requesterId", select: "username image connectedAccounts" })
+      .select("+requestCard")
+      .populate({ path: "requesterId", select: "username image connectedAccounts disabled preferences.appearOffline preferences.hideActivityFromFriends" })
       .lean(),
     Friend.find({ requesterId: userId, status: "pending" })
       .populate({ path: "recipientId", select: "username image connectedAccounts" })
@@ -59,15 +63,20 @@ export async function listFriendRequests(userId: string): Promise<FriendRequests
   ]);
 
   return {
-    incoming: incomingDocs.map((doc) => ({
-      id: doc._id,
-      user: formatUser(doc.requesterId as PopulatedUser),
-      createdAt: doc.createdAt,
-    })),
+    incoming: incomingDocs.map((doc) => {
+      const sender = doc.requesterId as PopulatedUser | null;
+      const hidden = !sender || sender.disabled || sender.preferences?.appearOffline || sender.preferences?.hideActivityFromFriends;
+      return {
+        id: doc._id,
+        user: formatUser(sender),
+        createdAt: doc.updatedAt ?? doc.createdAt,
+        ...(!hidden && doc.requestCard ? { card: doc.requestCard } : {}),
+      };
+    }),
     outgoing: outgoingDocs.map((doc) => ({
       id: doc._id,
       user: formatUser(doc.recipientId as PopulatedUser),
-      createdAt: doc.createdAt,
+      createdAt: doc.updatedAt ?? doc.createdAt,
     })),
   };
 }

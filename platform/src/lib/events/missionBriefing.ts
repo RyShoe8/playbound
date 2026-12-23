@@ -13,7 +13,7 @@ type Rail=Chapter&Orders;
 const signals:Signal[]=[
   {
     title:"Return to sender",
-    story:"The courier got six miles on a flat tire and another twenty yards on foot. We found a letter sewn into his coat. It was addressed to a gun crew in the old city. Strange thing is, there are two gun crews.",
+    story: "At dawn a dispatch rider walked into the aid station at Oasis with a broken collarbone and a very particular request. Would the doctor please cut off his boots and leave his jacket alone? The doctor obliged. The corporal who took the jacket away to mend it found a firing order stitched into the lining.\n\nIt gives the exact minute a column of Allied tanks will come round the bend below the Old City. From the road you can see the north gun. The south gun is tucked behind the houses, trained on the spot where the drivers will try to turn back. Somebody has been out there with a measuring tape.\n\nThe fight starts at the flag. Whoever holds it gets fresh men into the city faster. Once the wall goes, listen for the call from each gun pit. The Allies need both guns blown before the column arrives. The Axis can let half the city fall and still spring the ambush with one.",
     afterWin:"",afterLoss:"",
     attack:{
       goal:"Destroy both anti-tank guns before time runs out.",
@@ -32,7 +32,7 @@ const signals:Signal[]=[
   },
   {
     title:"The gun on the cliff",
-    story:"Hold the envelope up to a lamp and the watermark turns into a coastline. Someone’s been mailing firing coordinates to the big gun above the beach. The next entry is due at dawn. It’s in your handwriting.",
+    story: "Our clerk held the envelope over his desk lamp and a stretch of coastline appeared in the paper. He recognized the headland at once. He used to take his wife fishing there, back when the biggest thing on the cliff was a café. There’s a coastal battery on the foundations now.\n\nAt first light the gun crew will take a set of coordinates over the wire. We got a look at the order. It carries the signature of an officer who spent last night playing cards in this office. He was sitting on my left.\n\nThe Allies have to build a way up from the beach and get dynamite into the control room. The Axis can buy time by bringing down the ramp, but someone had better stay inside. From the gun deck you can see ten miles out to sea and very little of the man coming up the back stairs.",
     afterWin:"You won the fight at Oasis. The letter got out anyway.",
     afterLoss:"Oasis went to the other squad. Our clerk kept the envelope.",
     attack:{
@@ -52,7 +52,7 @@ const signals:Signal[]=[
   },
   {
     title:"Payment on delivery",
-    story:"The forged orders came from a bank. According to the ledger, the price of one artillery strike is two crates of gold. The manager has helpfully parked a truck outside.",
+    story: "The officer recognized the signature after all. He’d put it on a cheque six months ago. Our clerk followed the cheque to a bank in town, where the night manager has booked two crates of gold for collection. The entry in the ledger reads “clerical expenses.”\n\nThe bank faces a square covered by a stolen Allied tank. Get that tank running and it can knock the doors off the vault for us. There’s a truck waiting down the street, close enough to hear the shot and far enough away to make carrying a crate an unpleasant business.\n\nThe Allies need both crates aboard and an escort all the way out of town. For the Axis, the best chance may come after the vault is empty. A barrier across a narrow street can keep a fortune sitting in plain sight until the clock runs out.",
     afterWin:"Your work at the battery bought us time to follow the money.",
     afterLoss:"We lost the battery. We still have the signature on the orders.",
     attack:{
@@ -72,7 +72,7 @@ const signals:Signal[]=[
   },
   {
     title:"Someone is listening",
-    story:"There’s a receipt stamped three minutes before the bank opened. Someone up on the ridge knew the route in advance. Two radar dishes are turning in the rain. We want a look at what’s inside.",
+    story: "The bank stamped our receipt at 06:17. A listening post on the ridge reported the exact amount three minutes earlier. I asked the operator to check his watch. He put the time signal through to my headphones and waited for an apology.\n\nTwo radar sets are working above the valley. In this rain you can hear the dishes turning long before you see them. Intelligence wants a component from each set so they can work out how the traffic is getting through. They’ve sent one truck and a driver who insists he knows a shortcut.\n\nThe Allies must bring both parts down to the truck. A dropped part goes straight back to its dish if an Axis soldier reaches it first. Watch the paths downhill. A squad can take the whole ridge and lose the job in the last few yards.",
     afterWin:"You took Gold Rush. Somebody on the ridge was keeping score too.",
     afterLoss:"Gold Rush belongs to the other squad. A soggy receipt is all we brought back.",
     attack:{
@@ -92,7 +92,7 @@ const signals:Signal[]=[
   },
   {
     title:"The last address",
-    story:"The last message is a delivery order for an entire depot’s worth of fuel. The driver’s signature is on the bottom. It belongs to the courier we found at Oasis. There’s a truck warming up across the river.",
+    story: "We finally heard the whole transmission. A truck is due at the depot across the river to collect enough fuel to keep a division moving. The signature on the delivery slip belongs to the dispatch rider from Oasis. I rang the aid station. His bed was empty, his boots were still under it and somebody had fetched him a clean jacket.\n\nThe bridge is out. Allied Engineers will have to put it back together under fire, then keep the tank moving through the tunnel until it can open the depot. The engine carries a long way over the water. The Axis will know exactly when to fall back to the yard.\n\nInside the wire it comes down to one charge at the fuel dump. The Allies have to keep it ticking and the Axis have to get a pair of pliers to it. If you spot that truck, take a look at the passenger seat. We’re still missing a mailbag.",
     afterWin:"The ridge was yours. Our radio operator finally heard the whole message.",
     afterLoss:"We lost the ridge. Our operator caught six words before the signal died.",
     attack:{
@@ -114,7 +114,7 @@ const signals:Signal[]=[
 
 const rail:Rail[]=[
   {
-    title:"The night shift",story:"At 02:10 a freight train rolled out of the pass. Its driver handed us a timetable for a line that closed nine years ago. The next train is carrying an entire division’s winter supply.",
+    title:"The night shift",story: "At 02:10 the signalman at Blitz rang headquarters to ask permission to clear a freight train through the pass. The desk officer told him the line had closed nine years ago. The signalman held the receiver out of the window until the last wagon went by.\n\nThe train left two commanders racing to establish a base along the route. Deploy on open ground and get a refinery working while your first scout checks the three oil derricks. The middle one will pay for a great deal of armor, provided your Engineer survives the walk.\n\nKeep an eye on the road home from the ore field. A commander who sends everything to the center may come back to find an empty refinery. Break the rival base to take Blitz. Our people will follow the train.",
     afterWin:"",afterLoss:"",
     goal:"Build a working base and defeat the other commander.",
     steps:["Find your mobile construction vehicle. Deploy it on open ground and use the construction yard to put up a power plant.",
@@ -123,7 +123,7 @@ const rail:Rail[]=[
     tip:"Spend the first load of ore. Money in the bank won’t protect a harvester."
   },
   {
-    title:"The empty siding",story:"A lamp swings in the signal box. The driver has left a second timetable under it. This one sends the freight around the fighting. Someone has thought of everything except the tracks in the snow.",
+    title:"The empty siding",story: "The night train ran straight through Sidestep without stopping. In the signal box we found a second timetable folded into the lamp housing. The driver has drawn a route around the fighting in blue pencil. There’s a thumbprint in the margin, still wet with engine oil.\n\nYou’re rebuilding from a single construction vehicle. Send scouts to opposite corners while the refinery goes up. The northwest and southeast derricks are far enough apart that a commander trying to hold both can spend the entire battle on the road.\n\nSecure the income you can defend. When armor appears on one flank, find out what it left behind on the other. The duel ends at the enemy base.",
     afterWin:"You won at Blitz. The train left before anyone could put a guard on it.",
     afterLoss:"Blitz cost you the line. The driver has offered us a way around.",
     goal:"Scout both flanks and break the opposing base.",
@@ -133,7 +133,7 @@ const rail:Rail[]=[
     tip:"Watch the minimap while building. The first thing to disappear on a quiet flank is usually the scout."
   },
   {
-    title:"Short weight",story:"The mine claims it shipped forty cars of ore. The weighbridge says twenty. Our driver has circled the name of a second refinery and added a small, deeply unhelpful question mark.",
+    title:"Short weight",story: "The shipping office at Ore Lord swears it dispatched forty loaded cars. The weighbridge clerk swears only twenty went past him. Both men have offered to resign if the other one goes first. Our driver has circled a second refinery on the map.\n\nThere’s barely a diagonal between the two bases here and no oil derrick to cover a shortfall. Put your first refinery close to the ore. Send a scout across early enough to see where the other commander’s harvesters turn for home.\n\nA small raiding party can pull half an army off the production line. Keep your own trucks moving and use the opening to hit the buildings replacing the enemy’s losses. We’ll settle the paperwork once the shooting stops.",
     afterWin:"You took Sidestep. We’ve got the shipping papers.",
     afterLoss:"Sidestep went against you. The mine kept a carbon copy.",
     goal:"Keep ore coming in and take down the rival base.",
@@ -143,7 +143,7 @@ const rail:Rail[]=[
     tip:"If both armies lose the same number of tanks, the commander still mining usually replaces them first."
   },
   {
-    title:"A line in the sand",story:"Twenty missing freight cars have turned up in the desert. All empty. The rails are still warm and there’s a fresh oil stain at the junction. Someone has put a lot of effort into making us look the wrong way.",
+    title:"A line in the sand",story: "Twenty empty cars are baking on a siding in the desert. There’s an oil slick under the last axle and a row of small footprints leading away from the doors. The stationmaster says he’s seen no passengers. He’s also just ordered breakfast for two hundred.\n\nBehind the Veil puts you and your opponent near opposite corners. Four oil derricks lie between you. Scout the outer approaches before you commit to the two in the middle, where even a modest force can look like the start of a major offensive.\n\nPick a route you can supply and leave a reserve by the refineries. When you find the gap in the opposing line, drive through to the base. The stationmaster has agreed to tell us where the breakfast went.",
     afterWin:"You secured Ore Lord. A shipping clerk gave us a set of coordinates.",
     afterLoss:"You lost Ore Lord. A clerk traded the coordinates for a seat on the last train.",
     goal:"Find the exposed flank and defeat the opposing commander.",
@@ -153,7 +153,7 @@ const rail:Rail[]=[
     tip:"An oil derrick pays for holding ground. It won’t win the match by itself."
   },
   {
-    title:"The last train north",story:"All forty cars are accounted for. The missing twenty are full of people from the towns up the line. The driver has been running an evacuation under a freight number. One last crossing, then he can turn the lights on.",
+    title:"The last train north",story: "The driver finally called in. He’s been moving families out of the towns above the pass under a freight number. The missing twenty cars carried the last of them to the desert. Tonight he’s taking the empty train back for the railway crews who stayed behind to keep the signals lit.\n\nAt Pitfight one base starts north and the other south. A gem field sits squarely between them, rich enough to turn a skirmish into an armored column in a hurry. Scout the sides before you risk a harvester in the middle.\n\nKeep a second source of ore running and protect the construction yard through the first exchange. This is the last duel. Defeat the opposing commander and we can give the driver an answer before he reaches the pass.",
     afterWin:"You took the desert junction and found the driver’s last message.",
     afterLoss:"The junction is gone. The driver got one last message through.",
     goal:"Hold your economy together and win the final duel.",

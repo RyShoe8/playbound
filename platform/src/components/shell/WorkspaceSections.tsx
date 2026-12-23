@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import { inPreview } from "@/lib/preview";
 
 const choices = {
-  friends:[["roster","Friends",Users],["schedule","Find a time",CalendarDays],["privacy","Activity privacy",ShieldCheck]],
+  friends:[["roster","Friends",Users],["schedule","Find a time",CalendarDays],["requests","Requests",UserRound],["privacy","Privacy",ShieldCheck]],
   play:[["parties","Open parties",Gamepad2],["servers","Public servers",Globe2],["friends","Friends",Users],["schedule","Scheduled",CalendarDays]],
   hub:[["gaming","My profile",Gamepad2],["profile","Account",UserRound],["links","Connections",LockKeyhole],["activity","Activity",Trophy],["devices","Devices",Monitor]],
 } as const;
@@ -23,7 +23,7 @@ export function useWorkspaceSection(area: Area, initial?:string) {
   const active=params.get("section") || initial;
   return choices[area].find(([id])=>id===active)?.[0] || choices[area][0][0];
 }
-export function WorkspaceSections({area,active}:{area: Area;active:string}) {
+export function WorkspaceSections({area,active,requests=0}:{area: Area;active:string;requests?:number}) {
   return <nav className="pb-section-nav" aria-label={{play:"Play together",friends:"Friends",hub:"Hub"}[area]}>
     {choices[area].map(([id,title,Icon])=>
       <button type="button" key={id} aria-pressed={active===id} onClick={()=>{
@@ -34,7 +34,7 @@ export function WorkspaceSections({area,active}:{area: Area;active:string}) {
       }}>
         <Icon aria-hidden size={18}/>{area==="hub" && (id==="gaming" || id==="links")
           ? <><span className="gp-full-tab">{title}</span><span className="gp-short-tab">{id==="gaming"?"Stats":"Links"}</span></>
-          : title}
+          : title}{id==="requests" && requests>0 ? ` · ${requests}` : null}
       </button>)}
     </nav>;
 }

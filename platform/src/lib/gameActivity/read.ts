@@ -63,6 +63,13 @@ const distribution = unstable_cache(
   { revalidate: 3600 },
 );
 
+export async function playtimeRank(slug: string, total: number, totals?: number[]) {
+  const population = totals ?? await distribution(slug);
+  return total && population.length >= 10
+    ? Math.min(100, Math.ceil(100 * (1 + population.filter(n => n > total).length) / population.length))
+    : null;
+}
+
 async function player(slug: string, userId: string, offset: number) {
   const filter = { ...scope(slug), userId };
   const [starts, ends, backup, totals] = await Promise.all([
@@ -88,10 +95,7 @@ async function player(slug: string, userId: string, offset: number) {
       })
     : [];
   const stats = personal(starts, ends, Math.floor((Date.now() + offset * 60000) / DAY), offset);
-  const percentile =
-    stats.total && totals.length >= 10
-      ? Math.min(100, Math.ceil((100 * (1 + totals.filter((n) => n > stats.total).length)) / totals.length))
-      : null;
+  const percentile = await playtimeRank(slug, stats.total, totals);
   return { ...stats, percentile, parties: parties.length, saved: !!backup };
 }
 

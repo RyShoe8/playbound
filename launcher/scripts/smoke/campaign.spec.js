@@ -31,6 +31,17 @@ test("campaign shows the chosen template, persists the host story and preserves 
     await page.locator('#sidebar [data-view="events"]').first().click();
     await expect(page.locator("#view-games")).toHaveCSS("content-visibility","hidden");
     const card=page.locator(".site-event-row").filter({hasText:"Northline"});
+    const desk = page.locator("#campaign-desk");
+    await page.locator('[data-event-filter="tournament"]').click();
+    await expect(desk).toBeHidden();
+    await expect(card).toHaveCount(0);
+    await page.locator('[data-event-filter="campaign"]').click();
+    await expect(desk).toBeVisible();
+    await expect(desk.locator('[data-operation="series-factorio"]')).toContainText("3 chapters");
+    await expect(desk.locator('[data-sample="dead-letter"]')).toBeVisible();
+    await expect(page.locator("#btn-create-event")).toBeHidden();
+    await expect(card).toBeVisible();
+    await page.locator('[data-event-filter="all"]').click();
     await card.click();
     const campaign=page.locator('.view.active [data-campaign="operations"]');
     await expect(campaign).toContainText("The rail crossing");

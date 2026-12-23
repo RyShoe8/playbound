@@ -32,6 +32,7 @@ export async function POST(req: Request) {
     const friendshipId = String(friendRequest._id);
     const recipientId = String(friendRequest.recipientId);
     friendRequest.status = "cancelled";
+    friendRequest.requestCard = null;
     await friendRequest.save();
 
     void markFriendRequestNotificationsRead({

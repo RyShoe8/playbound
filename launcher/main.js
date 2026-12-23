@@ -14084,6 +14084,7 @@ ipcMain.handle("mark-notifications-read", async (_event, opts = {}) => {
     return { ok: false, error: err?.message || "Network error", unreadCount: null };
   }
 });
+ipcMain.handle("list-play-invites", () => launcherJson("/api/play-invites"));
 ipcMain.handle("play-invite-action", async (_event, inviteId, action) => {
   try {
     const res = await apiFetch(`${getApiBase()}/api/play-invites/${encodeURIComponent(inviteId)}`, {
@@ -16493,12 +16494,12 @@ ipcMain.handle("discover-players", async (_event, params) => {
   }
 });
 
-ipcMain.handle("send-friend-request", async (_event, targetUserId) => {
+ipcMain.handle("send-friend-request", async (_event, targetUserId, shareStats) => {
   try {
     const res = await apiFetch(`${getApiBase()}/api/friends/request`, {
       method: "POST",
       headers: launcherApiHeaders({ "content-type": "application/json" }),
-      body: JSON.stringify({ targetUserId })
+      body: JSON.stringify({ targetUserId, shareStats: shareStats === true })
     });
     if (!res.ok) {
       const data = await res.json().catch(() => null);

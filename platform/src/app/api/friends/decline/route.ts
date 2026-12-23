@@ -32,6 +32,7 @@ export async function POST(req: Request) {
 
     const friendshipId = String(friendRequest._id);
     friendRequest.status = "declined";
+    friendRequest.requestCard = null;
     await friendRequest.save();
 
     void markFriendRequestNotificationsRead({

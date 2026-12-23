@@ -1,0 +1,31 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, it, vi } from "vitest";
+import type { SerializedEvent } from "@/lib/events/serialize";
+import { NewEventsSchedule } from "./NewEventsSchedule";
+
+const query = vi.hoisted(() => new URLSearchParams());
+vi.mock("next/navigation", () => ({ useSearchParams: () => query, useRouter: () => ({}) }));
+
+const events = ["campaign", "tournament", "party"].map(eventType => ({
+  eventType, id: eventType, title: "Fixture " + eventType,
+  startsAt: "2030-01-01T20:00:00Z", endsAt: "2030-01-01T21:00:00Z",
+})) as SerializedEvent[];
+
+it.each(["all", "campaign", "tournament", "unknown"])("filters the entire schedule for %s", filter => {
+  query.set("filter", filter);
+  const html = renderToStaticMarkup(<NewEventsSchedule events={events} titles={{}}/>);
+  expect(html.includes("Fixture tournament")).toBe(filter !== "campaign");
+  expect(html.includes("Fixture campaign")).toBe(filter !== "tournament");
+  expect(html.includes("Watch sample recap")).toBe(filter !== "tournament");
+  expect(html).not.toContain("Fixture party");
+  expect(html).not.toContain("across five maps");
+});
+
+it("distinguishes an empty bracket list from available campaign previews", () => {
+  query.set("filter", "tournament");
+  const empty = () => renderToStaticMarkup(<NewEventsSchedule events={[]} titles={{}}/>);
+  expect(empty()).toContain("No tournaments scheduled yet");
+  query.set("filter", "campaign");
+  expect(empty()).not.toContain("No events scheduled");
+  expect(empty()).toContain("3 chapters");
+});

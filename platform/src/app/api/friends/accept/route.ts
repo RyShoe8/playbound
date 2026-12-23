@@ -37,6 +37,7 @@ export async function POST(req: Request) {
 
     friendRequest.status = "accepted";
     friendRequest.acceptedAt = new Date();
+    friendRequest.requestCard = null;
     await friendRequest.save();
 
     const fromUsername =
