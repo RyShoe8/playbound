@@ -431,6 +431,14 @@ export function buildCompletionTimesHtml(times) {
   </section>`;
 }
 
+function serverCapacityRow(capacity) {
+  if (!capacity?.label) return "";
+  return `<div class="detail-sidebar-row detail-server-capacity">
+    <span class="detail-sidebar-label">Max players per server</span>
+    <span class="detail-sidebar-val">${escapeHtml(capacity.label)}</span>
+  </div>`;
+}
+
 function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
   const dev = detail.developer || detail.developerName || "Independent";
   const pub = detail.publisher || "—";
@@ -491,6 +499,7 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
           <span class="detail-sidebar-label">Multiplayer</span>
           <span class="detail-sidebar-val">${escapeHtml(mp)}</span>
         </div>
+        ${serverCapacityRow(detail.serverCapacity)}
         <div class="detail-sidebar-row">
           <span class="detail-sidebar-label">Controller</span>
           <span class="detail-sidebar-val">${escapeHtml(controller)}</span>
@@ -2984,6 +2993,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 <span class="detail-sidebar-label">Size</span>
                 <span class="detail-sidebar-val">${escapeHtml(sizeText)}</span>
               </div>
+              ${serverCapacityRow(edition.serverCapacity)}
               ${edition.developerName ? `<div class="detail-sidebar-row">
                 <span class="detail-sidebar-label">Developer</span>
                 <span class="detail-sidebar-val">${escapeHtml(edition.developerName)}</span>

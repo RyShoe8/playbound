@@ -226,6 +226,43 @@ class RuntimeBoundaries(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.command(Path('/fixture/data'), 7, 1320, 2048, native_settings=result, **options)
 
+    def test_wine_reserves_virtual_space_inside_the_existing_room(self):
+        for slug, port, gib in [('alien-swarm-reactive-drop', 28480, 16), ('unfortunate-spacemen', 28490, 256)]:
+            module.select_game(slug)
+            with patch.object(module, 'config_bytes', return_value=b'{}'):
+                args = module.command(Path('/private/data'), 7, port, 1024, asset_directory=19)
+            self.assertIn('--as=' + str(gib * 1024 ** 3), args)
+            self.assertIn('--unshare-user', args)
+            self.assertIn('/room-bootstrap.py', args)
+
+    def test_ark_binary_mount_is_read_only_and_separate_from_saves(self):
+        mounts = module.world_mounts('ark-survival-evolved', 19)
+        self.assertEqual(mounts[:3], ['--ro-bind', '/proc/self/fd/19/ShooterGame/Binaries',
+                                      '/runtime/ShooterGame/Binaries'])
+        self.assertNotIn('--bind', mounts)
+        for name in ('Engine', 'ShooterGame/Saved', 'ShooterGame/Content'):
+            i = mounts.index('/runtime/' + name)
+            self.assertEqual(mounts[i-2:i], ['--symlink', '/tmp/runtime/' + name])
+        self.assertEqual(module.world_mounts('rust', 19)[:3],
+                         ['--ro-bind', '/proc/self/fd/19/RustDedicated', '/runtime/RustDedicated'])
+        self.assertIn('/runtime/server', module.world_mounts('rust', 19))
+        self.assertIn('/runtime/Pal/Binaries/Linux/PalServer-Linux-Shipping',
+                      module.world_mounts('palworld', 19))
+        self.assertIn('/runtime/Pal/Binaries/Linux/steamclient.so', module.world_mounts('palworld', 19))
+        self.assertIn('/tmp/runtime/ShooterGame/Binaries/Win64/ArkAscendedServer.exe',
+                      module.world_mounts('ark-survival-ascended', 19))
+        self.assertEqual(module.world_mounts('valheim', 19), [])
+
+    def test_raknet_self_test_is_limited_to_the_room_listener(self):
+        self.assertEqual(module.self_test_port('project-zomboid', 32801), (32801, 32802))
+        self.assertEqual(module.self_test_port('project-zomboid', 32819), (32819, 32820))
+        self.assertEqual(module.self_test_port('rust', 32950), 32950)
+        self.assertEqual(module.self_test_port('rust', 32965), 32965)
+        self.assertEqual(module.self_test_port('morrowind', 25580), 25580)
+        self.assertEqual(module.self_test_port('arma-cold-war-assault-remastered', 26000), 26000)
+        for slug in ('valheim', 'ark-survival-evolved', 'unknown'):
+            self.assertIsNone(module.self_test_port(slug, 32801))
+
     def test_private_display_handoff_requires_enforced_policy_and_trusted_sources(self):
         policy, entry = Mock(), Mock()
         policy.verify_enforced.return_value = 'playbound-customer-ipc-40000'
@@ -244,7 +281,7 @@ class RuntimeBoundaries(unittest.TestCase):
             self.assertIn('counter-strike-source', module.GUARDED_X86_GAMES)
             streams = module.private_display_handoff(args, 40000, 20, 21, guarded_streams=True)
             self.assertEqual(streams[7:13], ['/usr/bin/python3', '-I', '/proc/self/fd/20', '21', '--guarded-streams', '--unshare-user'])
-            self.assertEqual(module.PRIVATE_DISPLAY_GAMES, ('core-keeper', 're-volt-rvgl', 'valheim'))
+            self.assertEqual(module.PRIVATE_DISPLAY_GAMES, ('core-keeper', 're-volt-rvgl', 'valheim', 'ark-survival-evolved', 'rust', 'palworld'))
             self.assertEqual(module.GUARDED_STREAM_GAMES, ('unvanquished', 'enshrouded', 'ark-survival-ascended'))
             with self.assertRaises(ValueError):
                 module.private_display_handoff(['/usr/bin/bwrap', '--seccomp', '22', '--', '/fixed'], 40000, 20, 21)
@@ -882,9 +919,24 @@ class RuntimeBoundaries(unittest.TestCase):
             self.assertTrue(module.runtime_status(resources,ID,42,IDENTITY)['running'])
         policy.verify.assert_called()
 
+    def test_renegade_uses_the_resource_supervisor_task_budget(self):
+        module.select_game('renegade-x')
+        scope = module.scope_path(ID, 42)
+        resources = SimpleNamespace(verify_process=lambda *args: None,
+                                    allocation=Mock(return_value=(2, 8192 * 1024 ** 2, 256)))
+        values = {'/proc/42/cgroup': '0::/system.slice/' + scope.name,
+                  str(scope / 'cpu.max'): '200000 100000', str(scope / 'memory.max'): str(8192 * 1024 ** 2),
+                  str(scope / 'memory.swap.max'): '0', str(scope / 'pids.max'): '256', str(scope / 'memory.oom.group'): '1'}
+        with patch.object(module.pwd, 'getpwnam', return_value=SimpleNamespace(pw_uid=1001)), patch.object(Path, 'read_text', lambda file: values[str(file)]):
+            self.assertEqual(module.verify_scope(resources, ID, 42, IDENTITY, 2000, 8192), scope)
+            resources.allocation.assert_called_once_with('renegade-x', (2000, 8192))
+            values[str(scope / 'pids.max')] = '128'
+            with self.assertRaises(ValueError):
+                module.verify_scope(resources, ID, 42, IDENTITY, 2000, 8192)
+
     def test_parent_identity_and_actual_kernel_limits_are_required_before_execution(self):
         scope = module.scope_path(ID, 42)
-        resources = SimpleNamespace(verify_process=lambda *args: None)
+        resources = SimpleNamespace(verify_process=lambda *args: None, allocation=Mock(return_value=(0.75,1536 * 1024 ** 2,128)))
         values = {'/proc/42/cgroup': '0::/system.slice/' + scope.name, str(scope / 'cpu.max'): '75000 100000', str(scope / 'memory.max'): str(1536 * 1024 ** 2), str(scope / 'memory.swap.max'): '0', str(scope / 'pids.max'): '128', str(scope / 'memory.oom.group'): '1'}
         with patch.object(module.pwd, 'getpwnam', return_value=SimpleNamespace(pw_uid=1001)), patch.object(Path, 'read_text', lambda file: values[str(file)]):
             self.assertEqual(module.verify_scope(resources, ID, 42, IDENTITY, 750, 1536), scope)

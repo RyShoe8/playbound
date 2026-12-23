@@ -138,6 +138,7 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   "fishing-planet": ["Fishing Planet","Add each other in Fishing Planet and pick a waterway everyone has unlocked.","Create a Friends Only room. Friends should select that room at the same waterway before choosing a fishing spot."],
   "fistful-of-frags": ["Fistful Of Frags","Choose a server and share its name and map.","Find it in the server browser and join the same match."],
   "goose-goose-duck": ["Goose Goose Duck","Have one player create a private game.","Send the room code to the party and use it to join."],
+  "grand-theft-auto-v": ["Grand Theft Auto V","Use the same GTA Online version as your friends. Have the host create an invite-only session.","Invite the party from the in-game friends list. Enhanced and Legacy use separate sessions."],
   "grand-theft-auto-v-legacy": ["Grand Theft Auto V Legacy","Enter GTA Online on the Legacy version. Have the host create an invite-only session.","Use the in-game friends list to invite the party. Enhanced and Legacy use separate sessions."],
   "hearthstone": ["Hearthstone","Add your opponent as a Battle.net friend in the same region.","Challenge them from the friends list and agree on a format."],
   "marvel-rivals": ["Marvel Rivals","Open the friends panel and add your teammates using their in-game names.","Invite them to your team and agree on a mode before queuing."],
@@ -3409,7 +3410,7 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
   if (adapter.adapterType !== "official") return [];
   if (gameSlug === "mechwarrior-3" && editionSlug === "unmech3") return nativeLobbies.unmech3.slice(1);
   if (gameSlug === "minecraft") return minecraftPartySteps(editionSlug);
-  if (gameSlug === "grand-theft-auto-v-legacy" && editionSlug === "fivem") {
+  if ((gameSlug === "grand-theft-auto-v" || gameSlug === "grand-theft-auto-v-legacy") && editionSlug === "fivem") {
     return ["Open FiveM with your licensed GTA V installation. Share the same server listing or cfx.re join link.", "Join through FiveM. Complete that server's entry requirements and wait for its resources to load."];
   }
   if (adapter.client?.inGameSteps?.length) return adapter.client.inGameSteps;

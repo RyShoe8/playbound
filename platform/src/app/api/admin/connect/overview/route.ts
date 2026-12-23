@@ -15,6 +15,8 @@ import { clientVersionForHostableGame, expectedServerVersionForHostableGame, hos
 import { listActivePartiesForConnectAdmin } from "@/lib/playTogether/adminActiveParties";
 import dbConnect from "@/lib/db";
 import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
+import { PENDING_DEDICATED_GAMES, pendingEditions, pendingGameRequirement, isPendingEditionOnlyGame } from "@/lib/dedicatedHosting/pendingGames";
+import Edition from "@/lib/models/Edition";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { isNonDedicatedCatalogGame } from "@/lib/gameHost/nonDedicatedCatalog";
 
@@ -100,17 +102,26 @@ export async function GET() {
   const versionBySlug = Object.fromEntries(versionRows.map((v) => [v.slug, v]));
   // The database's Dedicated Servers taxonomy includes games awaiting a VPS
   // recipe or installed files. They must remain visible for operator testing.
-  const catalogGames = await CatalogGame.find({ features: "Dedicated Servers" })
-    .select({ slug: 1, title: 1 }).lean();
+  const [catalogGames, fiveM] = await Promise.all([
+    CatalogGame.find({ $or: [
+      { features: "Dedicated Servers" },
+      { slug: { $in: PENDING_DEDICATED_GAMES.map(g => g.gameSlug) } },
+    ] }).select({ slug: 1, title: 1 }).lean(),
+    Edition.exists({ gameSlug: "grand-theft-auto-v", slug: "fivem", status: "active", suppressesSeed: { $ne: true } }),
+  ]);
   const gameSlugs = dedicatedOverviewSlugs(
     Object.keys({ ...HOSTABLE_GAMES, ...DEDICATED_ONLY_GAMES }),
-    gameStatus, HOSTABLE_SLUG_ALIASES, catalogGames.filter((game) => !isNonDedicatedCatalogGame(game.slug, game.title)).map((game) => game.slug)
+    gameStatus, HOSTABLE_SLUG_ALIASES,
+    catalogGames.filter(game => !isPendingEditionOnlyGame(game.slug) && !isNonDedicatedCatalogGame(game.slug, game.title))
+      .map(game => game.slug)
   ).filter((slug) => !isNonDedicatedCatalogGame(slug));
   // Admin inventory includes draft/testing/watchlist titles. Public catalog
   // visibility must not decide whether an operator can test a VPS recipe.
   const catalogTitles = await CatalogGame.find({ slug: { $in: gameSlugs } })
     .select({ slug: 1, title: 1 }).lean();
   const titleBySlug = new Map(catalogTitles.map((game) => [game.slug, game.title]));
+  // GTA Online has no dedicated recipe. Keep the FiveM review edition-specific.
+  if (fiveM && !gameSlugs.includes("grand-theft-auto-v:fivem")) gameSlugs.push("grand-theft-auto-v:fivem");
   const games = gameSlugs.filter((slug) => !isNonDedicatedCatalogGame(slug, titleBySlug.get(slug))).map((slug) => {
     const game = HOSTABLE_GAMES[slug] ?? DEDICATED_ONLY_GAMES[slug];
     const agentAlias = Object.keys(HOSTABLE_SLUG_ALIASES).find((alias) => HOSTABLE_SLUG_ALIASES[alias] === slug && gameStatus[alias]);
@@ -122,7 +133,8 @@ export async function GET() {
     const serverVersion = versions?.serverVersion ?? health?.gameVersions?.[slug] ?? expectedServerVersionForHostableGame(slug);
     return {
       slug,
-      title: DEDICATED_ONLY_GAMES[slug]?.title ?? titleBySlug.get(slug) ?? game?.title ?? slug.replace(/-/g, " "),
+      requirement: pendingEditions.get(slug) ?? pendingGameRequirement(slug),
+      title: slug === "grand-theft-auto-v:fivem" ? "Grand Theft Auto V · FiveM" : DEDICATED_ONLY_GAMES[slug]?.title ?? titleBySlug.get(slug) ?? game?.title ?? slug.replace(/-/g, " "),
       ...availability,
       defaultPort: game?.defaultPort ?? null,
       protocol: game?.protocol ?? null,

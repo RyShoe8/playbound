@@ -59,7 +59,14 @@ def start(root, work, port, config):
     def run(argv, **extra):
         subprocess.run(argv, env={**env, **extra}, cwd=home, stdin=subprocess.DEVNULL, check=True, timeout=90)
     run(["wineboot", "-i"], WINEDLLOVERRIDES="mscoree,mshtml=")
-    run(["wine", "msiexec", "/i", r"Z:\game-data\redist\wine-mono-8.1.0-x86.msi", "/qn"])
+    # Wine takes an exclusive lock on the MSI. Keep shared assets read-only
+    # and let the installer lock a copy in this room's private scratch space.
+    package = home / "wine-mono-8.1.0-x86.msi"
+    try:
+        shutil.copyfile(root / "redist" / package.name, package)
+        run(["wine", "msiexec", "/i", "Z:" + str(package).replace("/", "\\"), "/qn"])
+    finally:
+        package.unlink(missing_ok=True)
     dx = root / "redist/dx-check"
     for file in ("D3DCompiler_43.dll", "d3dx9_43.dll", "d3dx11_43.dll"):
         for src, directory in ((dx, "system32"), (dx/"x86", "syswow64")):

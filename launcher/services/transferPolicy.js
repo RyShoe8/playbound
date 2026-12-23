@@ -4,11 +4,14 @@ const {setTimeout:delay}=require("node:timers/promises");
 function limits(value={}){
   return {
     rate:[1,2,5,10,20,50].includes(value.rate)?value.rate:0,
-    updates:["night","day"].includes(value.updates)?value.updates:"any",
+    updates:["night","day","evening"].includes(value.updates)?value.updates:"any",
   };
 }
 function updateAllowed(period,hour=new Date().getHours()){
-  return period==="night"?hour<6:period==="day"?hour>=6&&hour<18:true;
+  if(period==="night")return hour>=2&&hour<8;
+  if(period==="day")return hour>=8&&hour<18;
+  if(period==="evening")return hour>=18||hour<2;
+  return true;
 }
 // Charge bytes before handing them to the stream. Keep waits interruptible,
 // discard unused credit and never leave a paused transfer behind on cancellation.

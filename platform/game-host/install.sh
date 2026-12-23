@@ -1043,6 +1043,14 @@ fi
 
 echo "==> systemd"
 cp -f "$AGENT_SRC/playbound-game-host.service" /etc/systemd/system/playbound-game-host.service
+# Optional operator-only startup credential. Paid rooms use per-customer tokens.
+if [ -f /etc/playbound-spacemen.env ] && [ ! -L /etc/playbound-spacemen.env ] && [ "$(stat -c '%u:%a' /etc/playbound-spacemen.env)" = "0:600" ]; then
+  install -d -m 0755 /etc/systemd/system/playbound-game-host.service.d
+  cat > /etc/systemd/system/playbound-game-host.service.d/spacemen-test.conf <<'PB_SPACEMEN'
+[Service]
+LoadCredential=spacemen-test.env:/etc/playbound-spacemen.env
+PB_SPACEMEN
+fi
 cp -f "$AGENT_SRC/playbound-community-hosting.service" /etc/systemd/system/playbound-community-hosting.service
 cp -f "$AGENT_SRC/playbound-community-hosting.timer" /etc/systemd/system/playbound-community-hosting.timer
 systemctl daemon-reload

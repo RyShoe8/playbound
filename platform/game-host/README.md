@@ -104,6 +104,38 @@ will fail party provision until you install it. Freedoom uses `zandronum-server`
 or `chocolate-server` — `install.sh` and `ensureGame.js` install Zandronum 3.2
 dedicated server and Freedoom Phase 1+2 IWADs.
 
+### Startup verification
+
+On a Rogly-backed node, check `gameStatus[slug].ready`. The agent restores a
+cold package when an operator selects **Test**. A cold server can be ready
+even when `installed` is false. Compare the successful `lastSpawnTest` revision
+with the current package revision. Wait for a queued installation update to
+finish before retesting. Leave occupied rooms running.
+
+A passing test confirms startup and cleanup for that revision. It does not
+measure performance at the player limit. Check the following when diagnosing
+isolated starts.
+
+- **ARK Survival Evolved**, **Rust** and **Palworld** launch read-only binaries
+  under `/runtime`. Their Steam sockets use the same per-room isolation as
+  Valheim. The temporary configuration and saved worlds stay separate. Never grant execution to the temporary directory.
+- **Project Zomboid** probes both UDP listeners during startup. Its room UID
+  needs the exact pair assigned by `network/room-ports.json`. Deploy
+  `customer-host-network.py` before `customer-runtime.py` for this change.
+- **Reactive Drop** and **Unfortunate Spacemen** reserve virtual address space
+  for Wine. The room's memory limit still applies to actual RAM use.
+
+- **Unfortunate Spacemen** uses an operator Steam game server login token for
+  its disposable test only. Store the assignment `SPACEMEN_GSLT_1=<token>` in
+  `/etc/playbound-spacemen.env` as root with mode 0600. During installation,
+  systemd's LoadCredential makes that file available privately to the agent.
+  Use a token reserved for this test. Rentals supply their own tokens.
+- **Don't Starve Together** requires a private Klei cluster token for the test
+  room. On a default installation its file is
+  `/var/lib/playbound-host/dont-starve-together-servers-rooms/pb-est-dont-starve-together/PlayBound/Cluster_1/cluster_token.txt`.
+  The shortened name comes from the last 24 characters of the test party ID.
+  Keep this file readable only by the service account. Do not reuse customer credentials.
+
 ## Games this host covers
 
 Installed by default (must show `true` in `/health` after `install.sh`):

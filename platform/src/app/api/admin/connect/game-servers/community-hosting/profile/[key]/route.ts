@@ -5,15 +5,16 @@ import { requireAdminSession } from "@/lib/requireAdmin";
 import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
 import { fetchGameHostHealth } from "@/lib/gameHost/client";
 import { profileSettingsSchema, slotOverrideSchema, validateProfileReadiness } from "@/lib/communityHosting/profileSettings";
-import { communitySlotCap, getEffectiveEnvelope } from "@/lib/communityHosting/reconcile";
+import { communitySlotCap, communitySlotOptions, getEffectiveEnvelope } from "@/lib/communityHosting/reconcile";
 import { loadRotationCatalog } from "@/lib/communityHosting/loadRotationCatalog";
 import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 
-function slotError(recipe: string, value: number | null | undefined) {
+function slotError(recipe: string, value: number | null | undefined, gameMaxPlayers?: number | null) {
   if (value == null) return null;
-  const cap = communitySlotCap(recipe);
-  if (cap === null) return NextResponse.json({ error: "This server cannot enforce a slot limit." }, { status: 400 });
+  const cap = communitySlotCap(recipe, gameMaxPlayers);
+  if (cap === null) return NextResponse.json({ error: "No verified slot limit is available for this server." }, { status: 400 });
   if (value > cap) return NextResponse.json({ error: `This server supports up to ${cap} slots.` }, { status: 400 });
+  if (!communitySlotOptions(recipe, cap).includes(value)) return NextResponse.json({ error: "Select a supported server slot count." }, { status: 400 });
   return null;
 }
 
@@ -45,7 +46,7 @@ export async function PUT(req: Request, context: { params: Promise<{ key: string
     const choices = await loadRotationCatalog([profile], new Set());
     const choice = choices.get(normalizedKey);
     if (!choice) return NextResponse.json({ error: "This game is no longer eligible." }, { status: 409 });
-    const invalid = slotError(choice.recipeSlug, slots.data.maxPlayersOverride);
+    const invalid = slotError(choice.recipeSlug, slots.data.maxPlayersOverride, choice.gameMaxPlayers);
     if (invalid) return invalid;
     const result = await CommunityServerProfile.updateOne(
       { _id: profile._id, enabled: true },
@@ -63,6 +64,7 @@ export async function PUT(req: Request, context: { params: Promise<{ key: string
   const [gameSlug, editionPart] = normalizedKey.split(":");
   const editionSlug = editionPart === "base" ? null : editionPart;
   let recipeSlug = profileRecipeSlug({ gameSlug, editionSlug });
+  let gameMaxPlayers: number | null = null;
   if (parsed.data.enabled) {
     const health = await fetchGameHostHealth();
     const ready = readyRecipes(health.configured?health.health:undefined);
@@ -72,8 +74,10 @@ export async function PUT(req: Request, context: { params: Promise<{ key: string
       return NextResponse.json({ error: "Check the published dedicated integration and VPS readiness before enabling rotation." }, { status: 409 });
     }
     recipeSlug = choice.recipeSlug;
+    gameMaxPlayers = choice.gameMaxPlayers;
   }
-  const invalid = slotError(recipeSlug, parsed.data.maxPlayersOverride);
+  if (!parsed.data.enabled && parsed.data.maxPlayersOverride != null) return NextResponse.json({ error: "Enable rotation before setting slots." }, { status: 400 });
+  const invalid = slotError(recipeSlug, parsed.data.maxPlayersOverride, gameMaxPlayers);
   if (invalid) return invalid;
   const base = current ? null : await CommunityServerProfile.findOne({
     gameSlug,

@@ -2814,6 +2814,14 @@ body {
   flex-shrink: 0;
 }
 
+.detail-server-capacity .detail-sidebar-label {
+  flex: 1 1 50%;
+}
+
+.detail-server-capacity .detail-sidebar-val {
+  max-width: 55%;
+}
+
 .detail-sidebar-val {
   color: var(--text-main);
   font-weight: 600;

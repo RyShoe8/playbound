@@ -596,5 +596,5 @@ export async function mountPreferences(d,updates){
 
   d=updates;
   toggle("hold","Wait between installs","Finish active transfers and pause queued games while you play.");
-  d.append(row("Update schedule","Start updates during these local hours when enabled.",select([["any","Any time"],["night","Midnight – 6 AM"],["day","6 AM – 6 PM"]],p.updates,v=>pb.experience("preferences",{updates:v}))));
+  d.append(row("Update schedule","Start updates during these local hours when enabled.",select([["any","Any time"],["night","2 AM – 8 AM"],["day","8 AM – 6 PM"],["evening","6 PM – 2 AM"]],p.updates,v=>pb.experience("preferences",{updates:v}))));
 }

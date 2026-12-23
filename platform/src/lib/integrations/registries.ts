@@ -10,7 +10,7 @@ import { isPartyAdapterSlug } from "@/lib/multiplayer/partyAdapterSlugs";
 import { canUseCouch } from "@/lib/multiplayer/hostModes";
 import boundaries from "../../../game-host/network/room-ports.json";
 import { dedicatedIntegration } from "@/lib/gameHost/catalog";
-import { PENDING_DEDICATED_GAMES } from "@/lib/dedicatedHosting/pendingGames";
+import { pendingGameRequirement } from "@/lib/dedicatedHosting/pendingGames";
 import { supportsSavedWorlds } from "@/lib/savedWorldGames";
 import { hasServerProvider } from "@/lib/servers/registry";
 import type { RegistryLookups } from "./status";
@@ -38,7 +38,7 @@ export const codeRegistries: RegistryLookups = {
     return {recipeSlug:hosted.slug,title:hosted.title,port:hosted.defaultPort,protocol:hosted.protocol,protectedPorts};
   },
   pendingDedicated(slug) {
-    return catalogIntegrations(slug)?.dedicatedServerPending ?? PENDING_DEDICATED_GAMES.find((g) => g.gameSlug === slug)?.requirement ?? null;
+    return pendingGameRequirement(slug);
   },
   savedWorlds: (slug) => supportsSavedWorlds(slug),
   hasPlayerCounter: (slug) => hasServerProvider(slug),

@@ -5,6 +5,21 @@ import { catalogIntegrations } from "@/lib/integrations/overlay";
  * These are informational listings, never tier profiles or server choices. */
 export const PENDING_DEDICATED_GAMES = [
   {
+    gameSlug: "dayz",
+    title: "DayZ",
+    requirement: "Provide an authorized install of DayZ Server (Steam tool 223350), then verify startup, ports and player counts.",
+  },
+  {
+    gameSlug: "swat-4-gold-edition",
+    title: "SWAT 4 Gold Edition",
+    requirement: "Supply the licensed Windows game files and dedicated executable. Verify the server configuration, mode limits and player query.",
+  },
+  {
+    gameSlug: "mechwarrior-living-legends",
+    title: "MechWarrior Living Legends",
+    requirement: "Stage the matching dedicated server release and verify map rotation, network ports and the player query.",
+  },
+  {
     gameSlug: "project-reality-bf2",
     title: "Project Reality: BF2",
     requirement: "Requires an approved Project Reality server license and the matching server files before staging.",
@@ -46,13 +61,31 @@ export const PENDING_DEDICATED_GAMES = [
   },
 ] as const;
 
-const pendingSlugs = new Set<string>(PENDING_DEDICATED_GAMES.map((game) => game.gameSlug));
+// A working parent server or a staging-only process does not qualify an edition.
+export const pendingEditions: ReadonlyMap<string, string> = new Map([
+  ["grand-theft-auto-v:fivem", "Requires FXServer, a private Cfx.re server registration key, and confirmation of commercial hosting rights before offering rentals."],
+  ["minecraft:java", "Java is in private staging. Verify port protection and approve hosting before enrollment."],
+  ["minecraft:bedrock", "Bedrock is in private staging. Verify port protection and approve hosting before enrollment."],
+  ["arma-3:cold-war-rearmed-iii", "Validate a private room with the Cold War Rearmed III mod and its missions. The base server check only covers unmodded Arma 3."],
+]);
+
+// A catalog tag on the parent describes the edition, not a separate base server.
+export function isPendingEditionOnlyGame(slug: string) {
+  return slug === "minecraft" || slug === "grand-theft-auto-v" || slug === "grand-theft-auto-v-legacy";
+}
+
+const requirements = new Map<string, string>(PENDING_DEDICATED_GAMES.map(game => [game.gameSlug, game.requirement]));
+
+export function pendingGameRequirement(slug: string) {
+  return catalogIntegrations(slug)?.dedicatedServerPending || requirements.get(slug) || null;
+}
 
 export function isPendingDedicatedGame(gameSlug: string): boolean {
-  return pendingSlugs.has(gameSlug) || Boolean(catalogIntegrations(gameSlug)?.dedicatedServerPending);
+  return Boolean(pendingGameRequirement(gameSlug));
 }
 
 export function isPendingDedicatedProfile(profileKey: string): boolean {
+  if (pendingEditions.has(profileKey) || isPendingEditionOnlyGame(profileKey.split(":", 1)[0])) return true;
   if (profileKey.startsWith("renegade-x:")) return profileKey !== "renegade-x:base";
   if (profileKey.startsWith("firestorm:")) return profileKey !== "firestorm:base";
   if (profileKey.startsWith("arma-3:")) return profileKey !== "arma-3:base";

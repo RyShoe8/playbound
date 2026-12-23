@@ -1,4 +1,5 @@
 import { DEDICATED_ONLY_GAMES, HOSTABLE_GAMES, HOSTABLE_SLUG_ALIASES } from "./catalog";
+import { pendingEditions } from "../dedicatedHosting/pendingGames";
 import { INSTALLATION_UPDATE_KEYS } from "./installationKeys";
 import type { InstallationCoverageRow, InstallationUpdateSnapshot } from "./installationTypes";
 
@@ -35,15 +36,15 @@ const awaitingRuntime: InstallationCoverageRow[] = [
     reason: "Java 26.4 passed private staging startup, status and world restore with Java 25. Daily discovery monitors Mojang stable releases. Two simultaneous staging rooms used distinct UIDs and ports and independently restored and reopened their own worlds. Two concurrent managed rooms retained their processes and status queries across an agent restart and stopped with a world save. Customer enrollment is pending. New JARs need compatibility review before promotion." },
   { id: "minecraft:bedrock", name: "Minecraft · Bedrock Edition", category: "review",
     reason: "Official Bedrock Linux 1.26.70.3 passed private signaling, console player count, clean shutdown, world backup, restore and restart. Approved for private staging. Two simultaneous staging rooms used distinct UIDs and ports and independently restored and reopened their worlds. Two concurrent managed rooms retained their processes, console player counts and graceful stop after an agent restart. Customer enrollment is pending." },
-  { id: "grand-theft-auto-v-legacy:fivem", name: "Grand Theft Auto V Legacy · FiveM", category: "review",
-    reason: "Requires FXServer, a private Cfx.re server registration key, and confirmation of commercial hosting rights before offering rentals." },
+  { id: "grand-theft-auto-v:fivem", name: "Grand Theft Auto V · FiveM", category: "review",
+    reason: pendingEditions.get("grand-theft-auto-v:fivem")! },
   { id: "ark-survival-ascended", name: "ARK: Survival Ascended", category: "review",
     reason: "The official Ascended Windows server started The Island in private Wine staging and initialized Steam and EOS. World recovery testing exhausted the 8100 MiB staging limit. Verify recovery with more memory, client join, customer isolation and commercial hosting authorization before rentals." },
   { id: "enshrouded", name: "Enshrouded", category: "review",
     reason: "The official Windows server depot installed and validated in private staging. The private Wine runtime reached its running state and answered a Steam query with the configured four slots. The Windows console shutdown saved world0.ksd and exited cleanly twice. The restored world matched its backup and answered a new query. Customer isolation and a matching client join still need verification." },
 ];
 
-const runtimeEditions: Record<string, string> = { "minecraft-java": "minecraft:java", "minecraft-bedrock": "minecraft:bedrock" };
+const runtimeEditions: Record<string, string> = { "grand-theft-auto-v-legacy:fivem": "grand-theft-auto-v:fivem", "minecraft-java": "minecraft:java", "minecraft-bedrock": "minecraft:bedrock" };
 const normalize = (slug: string) => Object.hasOwn(runtimeEditions, slug) ? runtimeEditions[slug] : Object.hasOwn(HOSTABLE_SLUG_ALIASES, slug) ? HOSTABLE_SLUG_ALIASES[slug] : slug === "deus-ex" ? "deus-ex-goty-edition" : slug === "open-fortress" ? "team-fortress-2" : slug;
 const title = (slug: string) => slug === "aneurism-iv" ? "ANEURISM IV" : slug.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 

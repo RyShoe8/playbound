@@ -6,6 +6,21 @@ const game = (slug: string) => ({slug, title: slug, status: "published"});
 const edition = (gameSlug: string, slug: string) => ({gameSlug, slug, status: "active", visibility: "public"});
 afterEach(() => setCatalogIntegrations([]));
 
+it("excludes pending rooms even with saved profiles, a dedicated tag and a ready parent", () => {
+  const keys = ["arma-3:cold-war-rearmed-iii", "minecraft:java", "minecraft:bedrock", "grand-theft-auto-v:fivem"];
+  const games = ["arma-3", "minecraft", "grand-theft-auto-v", "dayz"].map(game);
+  const editions = keys.map(key => {
+    const [slug, id] = key.split(":");
+    return { ...edition(slug, id), features: ["Dedicated Servers"] };
+  });
+  const rows = rotationCatalog(games, editions, [], keys.map(key => ({ key, gameSlug: key.split(":")[0] })), new Set([
+    "arma-3", "minecraft-java", "minecraft-bedrock", "grand-theft-auto-v", "dayz"
+  ]));
+  for (const key of [...keys, "dayz:base", "grand-theft-auto-v:base", "minecraft:base"]) {
+    expect(rows.has(key), key).toBe(false);
+  }
+});
+
 it("includes dedicated-only and catalog integrations independently of party hosting", () => {
   setCatalogIntegrations([["new-game", {dedicatedServer:{port:2000,portEnd:2010,protocol:"udp"}}]]);
   const rows = rotationCatalog(["battlefield-1942-anthology","red-eclipse","new-game"].map(game),[],[],[],new Set(["red-eclipse","new-game"]));
@@ -32,6 +47,13 @@ it("honors database removals, blocked integrations and publication status", () =
   const rows = rotationCatalog([game("openra"),game("quake-ii-enhanced"),{...game("terraria"),status:"testing"}],
     [{...original,suppressesSeed:true}],[original],[],new Set(["quake-ii-original","openra","terraria"]));
   expect(rows.size).toBe(0);
+});
+
+it("carries the current catalog maximum into each base game and edition", () => {
+  const rows = rotationCatalog([{...game("team-fortress-2"),maxPlayers:24}],
+    [edition("team-fortress-2","open-fortress")], [], [], new Set(["team-fortress-2","open-fortress"]));
+  expect(rows.get("team-fortress-2:base")?.gameMaxPlayers).toBe(24);
+  expect(rows.get("team-fortress-2:open-fortress")?.gameMaxPlayers).toBe(24);
 });
 
 it("hosts Reborn without offering the closed console service", () => {
