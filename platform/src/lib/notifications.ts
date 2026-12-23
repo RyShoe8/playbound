@@ -34,7 +34,7 @@ export async function createFriendRequestNotification(opts: {
       type: "friend_request",
       title: `${username} sent you a friend request`,
       body: "Open Friends to accept or decline.",
-      href: "/friends",
+      href: "/friends?section=requests",
       meta: {
         friendshipId: String(opts.friendshipId),
         fromUserId: opts.fromUserId,

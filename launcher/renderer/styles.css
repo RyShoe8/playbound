@@ -2600,6 +2600,22 @@ body {
   color: var(--text-muted);
 }
 
+.req-platform + .req-platform { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.req-platform strong, .pc-meter strong, .pc-meter p { color: var(--text); }
+.req-platform ul { margin: 6px 0 0; padding-left: 18px; list-style: disc; line-height: 1.6; }
+.req-platform li::marker { color: #a78bfa; }
+.pc-meter { --meter: #34d399; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pc-meter[data-state="minimum"] { --meter: #fbbf24; }
+.pc-meter[data-state="short"] { --meter: #fb9875; }
+.pc-meter[data-state="unknown"] { --meter: var(--text-muted); }
+.pc-meter b { color: var(--meter); }
+.pc-meter small { color: var(--text-muted); font-size: 12px; }
+.pc-meter > div { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: space-between; }
+.pc-meter p { margin: 7px 0 0; }
+.pc-track { position: relative; margin: 7px 0; border-radius: 6px; overflow: hidden; height: 8px; background: rgba(173,190,220,.18); }
+.pc-track i:first-child { height: 100%; background: var(--meter); border-radius: 6px; }
+.pc-track i + i { position: absolute; height: 100%; width: 2px; background: white; }
+
 .hardware-compat-panel {
   display: flex;
   flex-direction: column;
@@ -2796,6 +2812,14 @@ body {
   color: var(--text-muted);
   font-weight: 500;
   flex-shrink: 0;
+}
+
+.detail-server-capacity .detail-sidebar-label {
+  flex: 1 1 50%;
+}
+
+.detail-server-capacity .detail-sidebar-val {
+  max-width: 55%;
 }
 
 .detail-sidebar-val {

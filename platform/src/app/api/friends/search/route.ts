@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Types } from "mongoose";
 import dbConnect from "@/lib/db";
 import User from "@/lib/models/User";
 import Friend from "@/lib/models/Friend";
@@ -11,9 +12,9 @@ export async function GET(req: Request) {
   }
 
   const { searchParams } = new URL(req.url);
-  const query = searchParams.get("q");
+  const query = searchParams.get("q")?.trim().replace(/^@/, "").toLowerCase();
 
-  if (!query || query.length < 3) {
+  if (!query || query.length < 3 || query.length > 64) {
     return NextResponse.json({ users: [] });
   }
 
@@ -21,15 +22,21 @@ export async function GET(req: Request) {
     await dbConnect();
 
     // Search by username only — never match or expose email.
-    const users = await User.find({
-      $and: [
-        { _id: { $ne: userId } },
-        { username: { $regex: query, $options: "i" } },
-      ],
-    })
-      .select("username image connectedAccounts")
-      .limit(20)
-      .lean();
+    // Rank before limiting, so a full username can never be buried by
+    // substring matches. Treat user input as literal text, including "$".
+    const term = { $literal: query };
+    const users = await User.aggregate<{
+      _id: Types.ObjectId; username: string; image?: string;
+      connectedAccounts?: { discord?: { discordUserId?: string } };
+    }>([
+      { $match: { _id: { $ne: new Types.ObjectId(userId) }, disabled: { $ne: true }, needsUsername: { $ne: true } } },
+      { $project: { username: 1, image: 1, "connectedAccounts.discord.discordUserId": 1,
+        name: { $ifNull: ["$usernameNormalized", { $toLower: "$username" }] } } },
+      { $set: { position: { $indexOfCP: ["$name", term] }, exact: { $eq: ["$name", term] } } },
+      { $match: { position: { $gte: 0 } } },
+      { $sort: { exact: -1, position: 1, name: 1 } },
+      { $limit: 20 },
+    ]);
 
     if (users.length === 0) {
       return NextResponse.json({ users: [] });
@@ -48,7 +55,9 @@ export async function GET(req: Request) {
     const friendshipMap = new Map();
     for (const f of friendships) {
       const otherId = f.requesterId.toString() === userId ? f.recipientId.toString() : f.requesterId.toString();
+      if (friendshipMap.get(otherId)?.status === "blocked") continue;
       friendshipMap.set(otherId, {
+        id: f._id,
         status: f.status,
         isRequester: f.requesterId.toString() === userId,
       });
@@ -70,6 +79,7 @@ export async function GET(req: Request) {
         image: u.image,
         discordLinked: !!u.connectedAccounts?.discord?.discordUserId,
         friendStatus,
+        requestId: friendStatus === "incoming_request" ? relationship.id : undefined,
       };
     });
 

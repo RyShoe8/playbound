@@ -1,4 +1,5 @@
 import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
+import CatalogGame from "@/lib/models/CatalogGame";
 import { managedRoomSettings, communityIsolation } from "@/lib/communityHosting/reconcile";
 import { Types } from "mongoose";
 import { NextResponse } from "next/server";
@@ -29,8 +30,13 @@ export async function POST(req: Request, context: Context) {
   const recipeSlug = profileRecipeSlug(profile);
   const community = server.ownerType !== "user";
   if (community && (body.action === "start" || body.action === "restart")) {
-    const config = await CommunityHostingConfig.findOne({ key: "global" }).lean();
-    const desired = managedRoomSettings(recipeSlug, config ?? {}, profile);
+    const [config, game] = await Promise.all([
+      CommunityHostingConfig.findOne({ key: "global" }).lean(),
+      CatalogGame.findOne({ slug: profile.gameSlug }).select("maxPlayers").lean(),
+    ]);
+    const desired = managedRoomSettings(recipeSlug, config ?? {}, {
+      maxPlayersOverride: profile.maxPlayersOverride, gameMaxPlayers: game?.maxPlayers,
+    });
     if (desired) {
       server.settings = { ...server.settings, ...desired };
       server.maxPlayerCount = desired.maxPlayers;

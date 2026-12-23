@@ -8,6 +8,7 @@ import { deriveInstallSteps } from "@/lib/enrich";
 import { absoluteMediaUrl, sizeLabelFromMB, hasServerBrowser, supportsMultiplayer } from "@/lib/launcherInstall";
 import { listMods } from "@/lib/mods";
 import { listDevelopers } from "@/lib/developers";
+import { gameServerCapacity, requiresEditionCapacity } from "@/lib/gameHost/serverCapacity";
 import { listEditionsForGame } from "@/lib/editions";
 import { listUnlockedByMaster, toLauncherUnlocks } from "@/lib/masterCopy";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
@@ -38,7 +39,9 @@ export async function GET(
     const gameTier = tierFor(tiers, slug);
     // Started now, awaited at the end, so the eBay lookup overlaps the rest.
     const copiesPromise = physicalCopiesByPlatform(game, affiliates, "launcher");
-    const together = game.slug === "rimworld" && (await listEditionsForGame(game)).some(e => e.slug === "rimworld-together" && e.visibility === "public");
+    const capacityEditions = requiresEditionCapacity(game.slug)
+      ? (await listEditionsForGame(game)).filter(e => e.visibility === "public") : [];
+    const together = game.slug === "rimworld" && capacityEditions.some(e => e.slug === "rimworld-together");
 
     const baseCover = absoluteMediaUrl(game.coverImage, origin);
     const mods = gameMods.map((m) => ({
@@ -86,6 +89,7 @@ export async function GET(
       {
         slug: game.slug,
         title: game.title,
+        serverCapacity: gameServerCapacity(game.slug, capacityEditions),
         completionTimes: completionTimes(game.slug),
         blurb: game.tagline,
         description: game.description,

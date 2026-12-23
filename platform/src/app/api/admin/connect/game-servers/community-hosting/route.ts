@@ -10,7 +10,7 @@ import { fetchGameHostHealth, fetchGameHostMetrics, listManagedHostRooms } from 
 import { loadRotationCatalog } from "@/lib/communityHosting/loadRotationCatalog";
 import { HOSTABLE_SLUG_ALIASES } from "@/lib/gameHost/catalog";
 import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
-import { communitySlotCap, communityRuntimeReservation, getEffectiveEnvelope, managedRoomSettings } from "@/lib/communityHosting/reconcile";
+import { communitySlotCap, communitySlotOptions, communityRuntimeReservation, getEffectiveEnvelope, managedRoomSettings } from "@/lib/communityHosting/reconcile";
 import { populationPeriods, populationReading } from "@/lib/communityHosting/population";
 import { managedQueryKind, queryManagedOccupancy, type ManagedOccupancy } from "@/lib/communityHosting/playerQuery";
 import {readyRecipes} from "@/lib/gameHost/readiness";
@@ -39,7 +39,12 @@ export async function GET() {
   ]);
   const asOf = new Date();
   const population = await populationPeriods(config?.node?.regionKey || "us-central", asOf);
-  const profileByKey = new Map(profiles.map((profile) => [profile.key, { ...profile, recipeSlug: profileRecipeSlug(profile) }]));
+  const readySlugs = readyRecipes(health.configured?health.health:undefined);
+  const choices = await loadRotationCatalog(profiles, readySlugs);
+  const profileByKey = new Map(profiles.map((profile) => {
+    const choice = choices.get(profile.key);
+    return [profile.key, { ...profile, recipeSlug: choice?.recipeSlug ?? profileRecipeSlug(profile), gameMaxPlayers: choice?.gameMaxPlayers }];
+  }));
   const serverById = new Map(servers.map((server) => [String(server._id), server]));
   const liveCounts = new Map<string, ManagedOccupancy | null>();
   if (agent.ok) {
@@ -92,8 +97,6 @@ export async function GET() {
     ramBytes: runningReservations.reduce((sum, envelope) => sum + envelope.ramBytes, 0),
   };
   const defaults = new CommunityHostingConfig({ key: "global" }).toObject();
-  const readySlugs = readyRecipes(health.configured?health.health:undefined);
-  const choices = await loadRotationCatalog(profiles, readySlugs);
   const titles: Record<string, string> = {};
   const editionNames: Record<string, string> = {};
   const finalProfilesMap = new Map<string, unknown>();
@@ -109,9 +112,10 @@ export async function GET() {
       queryVerified: false, joinVerified: false, sampleCount: 0,
       envelope: base?.envelope ?? getEffectiveEnvelope(null, recipeSlug),
     };
+    const slotCap = communitySlotCap(recipeSlug, choice.gameMaxPlayers);
     finalProfilesMap.set(key, {
-      ...profile, recipeSlug, slotCap: communitySlotCap(recipeSlug),
-      defaultSlots: managedRoomSettings(recipeSlug, config || {})?.maxPlayers,
+      ...profile, recipeSlug, slotCap, slotOptions: communitySlotOptions(recipeSlug, slotCap),
+      defaultSlots: managedRoomSettings(recipeSlug, config || {}, choice)?.maxPlayers,
       waitingFor: !ready ? "Waiting for VPS readiness" :
         !managedQueryKind(recipeSlug, profile) ? "Automatic starts need player counts" : null,
     });

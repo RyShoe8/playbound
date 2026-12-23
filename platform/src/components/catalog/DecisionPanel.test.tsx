@@ -21,6 +21,19 @@ const base = { ...edition, virtual: true, name: "Official", slug: "official", ty
 const mod = { title: "Map pack", slug: "maps", baseGameSlug: game.slug, editionSlug: "community" } as CatalogModPublic;
 
 describe("public catalog facts", () => {
+  it("explains how to meet up and which save files to copy without exposing launcher templates", () => {
+    const example = { ...game, slug:"ark-survival-evolved", launcherInstall:{
+      kind:"external", enabled:true, fixes:{saves:{win32:{verified:"internal check notes",path:{directory:{ancestor:"{exeDir}",marker:"Binaries/Win64/ShooterGame.exe",child:"Saved/SavedArksLocal"},
+        files:["*.ark","*.arkprofile","*.arktribe"]}}}}
+    }} as Game;
+    const html=renderToStaticMarkup(<GameDecision game={example} editions={[]} />);
+    expect(html).toContain("Join ARK");
+    expect(html).toContain("Unofficial");
+    expect(html).toContain("Saved → SavedArksLocal");
+    expect(html).toContain("files ending in .ark, .arkprofile");
+    expect(html).not.toMatch(/Party presence|\{exeDir\}|\*\.ark|Listed download/);
+  });
+
   it("automatically shows useful facts in production and withdraws sparse panels", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("PLAYBOUND_FACT_GAMES", undefined);
@@ -44,10 +57,10 @@ describe("public catalog facts", () => {
     expect(modOptions({ ...sparse, compatibility: "Unknown" }).ready).toBe(false);
     expect(modOptions({ ...sparse, compatibility: "Requires the original files" }).ready).toBe(true);
     const scoped = { ...mod, platforms: ["Linux" as const] };
-    expect(modOptions(scoped, game).rows.flat()).not.toContain("Platforms listed for both");
+    expect(modOptions(scoped, game).rows.flat()).not.toContain("Where you can use both");
     const result = modOptions(scoped, game, { ...edition, platforms: ["Windows"] });
-    expect(JSON.stringify(result)).toContain("No shared platform listed");
-    expect(JSON.stringify(result)).toContain("Requires an existing game folder");
+    expect(JSON.stringify(result)).toContain("couldn’t find a platform they have in common");
+    expect(JSON.stringify(result)).toContain("Install the original game first.");
     expect(JSON.stringify(modOptions({ ...sparse, sourceReviewStatus: "unverified", sizeMB: 45 }))).not.toContain("45 MB");
   });
 
@@ -110,7 +123,7 @@ describe("public catalog facts", () => {
       graphics: { win32: { wrapper: "dgvoodoo", api: "directdraw", arch: "x86" } },
       compatibility: { linux: { preferredRunners: ["proton", "wine"] } },
     }, ["Linux"]);
-    expect(facts.setup).toEqual([{ system: "Linux", detail: "Preferred compatibility software in order: Proton, Wine" }]);
+    expect(facts.setup).toEqual([{ system: "Linux", detail: "To run the game, try Proton, then Wine." }]);
   });
 
   it("expires version checks and withholds held releases", () => {
@@ -126,7 +139,7 @@ describe("public catalog facts", () => {
   it("keeps download checks distinct from gameplay and suppresses raw diagnostics", () => {
     const html = (status: string) => renderToStaticMarkup(<InstallHealthNotice game={{ ...game,
       launcherInstall: { ...game.launcherInstall!, versionCheckStatus: status, lastVersionCheckAt: new Date(), versionCheckNote: "secret" } }} />);
-    expect(html("ok")).toContain("Release source checked");
+    expect(html("ok")).toContain("We checked the download link on");
     expect(html("ok")).not.toContain("Verified working");
     expect(html("broken")).not.toContain("secret");
   });
@@ -136,9 +149,10 @@ describe("public catalog facts", () => {
     expect(html).toContain('id="edition-comparison"');
     expect(html).toContain('scope="col"');
     expect(html).toContain('scope="row"');
-    expect(html).toContain(save.path);
+    expect(html).toContain("Press Windows + R");
+    expect(html).toContain("Example → Saves");
     expect(html).not.toContain(save.verified);
-    expect(html).toContain("Existing game folder required");
+    expect(html).toContain("Install the original game first.");
     expect(html).toContain("/standards#catalog-evidence");
   });
 
@@ -147,8 +161,8 @@ describe("public catalog facts", () => {
     expect(page).toContain("/games/example#edition-comparison");
     const html = renderToStaticMarkup(<ModDecision game={game} editions={[edition]} mod={{ ...mod,
       hardwareRequirements: { additional: { ramMB: 4096 } } }} />);
-    expect(html).toContain("4096 MB");
+    expect(html).toContain("4 GB");
     expect(html).toContain("/games/example/editions/community");
-    expect(html).toContain("Version compatibility has not been confirmed");
+    expect(html).toContain("We haven’t confirmed which versions");
   });
 });

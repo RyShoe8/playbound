@@ -3,6 +3,7 @@ import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {mayPlay} from "@/lib/multiPass/access";
 import {MultiPassMark} from "@/components/MultiPassBadge";
 import {PartyAccess} from "@/components/PartyAccess";
+import { editionServerCapacity } from "@/lib/gameHost/serverCapacity";
 import {editionSupportsPartyPlay} from "@/lib/multiplayer/support";
 import {gameAccessTiers,tierFor} from "@/lib/access/tiers";
 import {isBaseRelease} from "@/lib/editionInstalled";
@@ -607,6 +608,7 @@ function OverviewTab({
   const sizeText = size
     ? `~${size}`
     : "—";
+  const capacity = editionServerCapacity(game.slug, edition.slug);
   const panels = factsEnabled(game.slug) && editionOptions(game, edition, siblings).ready;
 
   return (
@@ -792,6 +794,12 @@ function OverviewTab({
                 </Link>
               </dd>
             </div>
+            {capacity && (
+              <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
+                <dt className="text-muted-foreground">Max players per server</dt>
+                <dd className="font-semibold text-right">{capacity.label}</dd>
+              </div>
+            )}
             {!panels && <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
               <dt className="text-muted-foreground">Install Method</dt>
               <dd className="font-semibold text-right">{INSTALL_METHOD_LABELS[edition.installMethod]}</dd>

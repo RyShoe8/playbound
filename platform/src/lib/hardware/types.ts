@@ -87,6 +87,8 @@ export type CompatibilityResult = {
       gpu?: string | null;
       gpuTier?: PerformanceTierOrUnknown | null;
       ramMB?: number | null;
+      storageMB?: number | null;
+      vramMB?: number | null;
       os?: string | null;
     };
     required: {

@@ -3,7 +3,9 @@ import { z } from "zod";
 import dbConnect from "@/lib/db";
 import Device from "@/lib/models/Device";
 import { getFriendsUserId } from "@/lib/friendsAuth";
-import { registerDeviceSchema, renameDeviceSchema } from "@/lib/devices/schema";
+import { registerDeviceSchema, renameDeviceSchema, streamingPermissionSchema } from "@/lib/devices/schema";
+import { streamingState } from "@/lib/devices/streaming";
+import RemotePlaySession from "@/lib/models/RemotePlaySession";
 
 /**
  * GET /api/devices — every PC registered to this account, for PlayBound
@@ -17,7 +19,7 @@ export async function GET(req: Request) {
   }
   await dbConnect();
   const docs = await Device.find({ userId })
-    .select("deviceId name customName platform lastSeenAt capabilities lanAddresses hostPort")
+    .select("deviceId name customName platform lastSeenAt streamingAllowed capabilities lanAddresses hostPort")
     .lean();
   return NextResponse.json({
     devices: docs.map((d) => ({
@@ -25,11 +27,54 @@ export async function GET(req: Request) {
       name: d.customName || d.name,
       platform: d.platform,
       lastSeenAt: d.lastSeenAt?.toISOString?.() ?? null,
-      capabilities: d.capabilities || {},
+      ...streamingState(d),
       lanAddresses: d.lanAddresses || [],
       hostPort: d.hostPort || null,
     })),
   });
+}
+
+/** Name any computer on this account, online or not. */
+async function renameDevice(userId: string, body: unknown) {
+  const parsed = renameDeviceSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid name" }, { status: 400 });
+  }
+  const { deviceId, name } = parsed.data;
+  await dbConnect();
+  const result = await Device.updateOne({ userId, deviceId }, { $set: { customName: name } });
+  if (!result.matchedCount) return NextResponse.json({ error: "Computer not found" }, { status: 404 });
+  return NextResponse.json({ deviceId, name });
+}
+
+/**
+ * PATCH /api/devices — `{deviceId, name}` renames a PC, `{deviceId, streamingAllowed}`
+ * changes its account permission. Neither may register a PC or refresh its heartbeat.
+ */
+export async function PATCH(req: Request) {
+  const userId = await getFriendsUserId(req);
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const body = await req.json().catch(() => null);
+  if (body && typeof body === "object" && "name" in body) return renameDevice(userId, body);
+  const parsed = streamingPermissionSchema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: "Invalid streaming setting" }, { status: 400 });
+
+  const { deviceId, streamingAllowed } = parsed.data;
+  await dbConnect();
+  const device = await Device.findOneAndUpdate(
+    { userId, deviceId },
+    { $set: { streamingAllowed } },
+    { returnDocument: "after" }
+  ).select("streamingAllowed capabilities").lean();
+  if (!device) return NextResponse.json({ error: "Computer not found" }, { status: 404 });
+
+  if (!streamingAllowed) {
+    await RemotePlaySession.updateMany(
+      { userId, hostDeviceId: deviceId, status: "requested" },
+      { $set: { status: "declined", endedAt: new Date() } }
+    );
+  }
+  return NextResponse.json(streamingState(device));
 }
 
 /**
@@ -78,30 +123,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: err.issues[0]?.message ?? "Invalid device" }, { status: 400 });
     }
     console.error("Device register error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
-  }
-}
-
-/** PATCH /api/devices — name any computer on this account, online or not. */
-export async function PATCH(req: Request) {
-  const userId = await getFriendsUserId(req);
-  if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  const parsed = renameDeviceSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid name" }, { status: 400 });
-  }
-  const { deviceId, name } = parsed.data;
-  try {
-    await dbConnect();
-    const result = await Device.updateOne({ userId, deviceId }, { $set: { customName: name } });
-    if (!result.matchedCount) {
-      return NextResponse.json({ error: "This computer is no longer linked." }, { status: 404 });
-    }
-    return NextResponse.json({ success: true, deviceId, name });
-  } catch (err) {
-    console.error("Device rename error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

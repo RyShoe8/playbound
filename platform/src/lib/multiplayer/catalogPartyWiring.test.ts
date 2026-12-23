@@ -109,6 +109,9 @@ it("uses the Minecraft edition selected by the party", () => {
 
 it("keeps native parties usable even when PlayBound rentals are deferred", () => {
   expect(getOfficialPartySteps("dayz", null).join(" ")).toContain("DayZ launcher");
+  expect(getOfficialPartySteps("grand-theft-auto-v", null).join(" ")).toContain("GTA Online");
+  expect(getOfficialPartySteps("grand-theft-auto-v", null, "fivem").join(" ")).toContain("cfx.re");
+  expect(getOfficialPartySteps("grand-theft-auto-v", "dedicated", "fivem")).toEqual([]);
   expect(getOfficialPartySteps("grand-theft-auto-v-legacy", null).join(" ")).toContain("GTA Online");
   expect(getOfficialPartySteps("grand-theft-auto-v-legacy", null, "fivem").join(" ")).toContain("cfx.re");
   expect(getOfficialPartySteps("grand-theft-auto-v-legacy", "dedicated", "fivem")).toEqual([]);

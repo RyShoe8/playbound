@@ -34,6 +34,7 @@ async function showStats(root) {
   await mountGamingProfile(root,{
     icons:ACHIEVEMENT_ICONS,
     request:change=>window.playbound.gamingProfile(change),
+    downloadExtension:()=>window.playbound.openExternal("https://playbound.club/library-owned/PlayBoundLibrary.pext"),
     openGame:slug=>api.openGameDetail?.(slug,"settings"),
     openCampaign:()=>api.navigateTo("events"),
     openStores:()=>api.navigateTo("library",{section:"owned",view:"owned",force:true}),
@@ -160,7 +161,7 @@ async function renderSettingsView(requested) {
         <button class="btn-primary btn-sm" id="set-btn-signin">${state.accountState.connected ? "Switch account" : "Sign in"}</button>
         ${
           state.accountState.connected
-            ? '<button class="btn-danger btn-sm" id="set-btn-signout">Sign out</button>'
+            ? '<button class="btn-secondary btn-sm" id="set-btn-picture">Change profile picture ↗</button><button class="btn-danger btn-sm" id="set-btn-signout">Sign out</button>'
             : `<button type="button" class="btn-secondary btn-sm" id="set-btn-forgot">Forgot password</button>
         <p class="settings-hint" style="flex-basis: 100%; margin: 4px 0 0;">Google accounts have no PlayBound password — use Sign in (browser) instead of Forgot password.</p>`
         }
@@ -281,6 +282,10 @@ async function renderSettingsView(requested) {
   `;
 
   document.getElementById("set-btn-signin").addEventListener("click", () => window.playbound.signIn());
+  document.getElementById("set-btn-picture")?.addEventListener("click", () => {
+    const base = (state.accountState.apiBase || settings.apiBase || "https://playbound.club").replace(/\/$/, "");
+    window.playbound.openExternal(`${base}/profile?edit=1`);
+  });
   document.getElementById("set-btn-forgot")?.addEventListener("click", () => {
     const base = (state.accountState.apiBase || settings.apiBase || "https://playbound.club").replace(/\/$/, "");
     window.playbound.openExternal(`${base}/forgot-password`);

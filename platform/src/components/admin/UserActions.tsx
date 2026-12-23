@@ -6,13 +6,14 @@ import { useRouter } from "next/navigation";
 export type AdminUserRow = {
   id: string;
   username: string;
+  image: string | null;
   email: string;
   role: "user" | "developer" | "admin_viewer" | "admin";
   tester: boolean;
   emailVerified: boolean;
   signupMethod: "Google" | "Standard" | "Unknown";
   disabled: boolean;
-  createdAt: string;
+  createdAt: string | null;
 };
 
 export function UserActions({
@@ -25,6 +26,7 @@ export function UserActions({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [removed, setRemoved] = useState("");
   const isSelf = user.id === currentUserId;
 
   async function patch(body: { role?: AdminUserRow["role"]; tester?: boolean; disabled?: boolean }) {
@@ -46,6 +48,28 @@ export function UserActions({
       setBusy(false);
     } catch {
       setError("Couldn't reach the server.");
+      setBusy(false);
+    }
+  }
+
+  async function removePicture() {
+    const image = user.image;
+    if (!image || !confirm(`Remove ${user.username}’s picture? They’ll be notified that it was inappropriate.`)) return;
+    setBusy(true);
+    setError("");
+    try {
+      const revision = new URL(image, location.origin).searchParams.get("v");
+      const res = await fetch(`/api/admin/users/${user.id}/avatar?v=${revision}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setError(data?.error ?? "Couldn’t remove this picture.");
+        return;
+      }
+      setRemoved(image);
+      router.refresh();
+    } catch {
+      setError("Couldn’t reach the server.");
+    } finally {
       setBusy(false);
     }
   }
@@ -72,6 +96,13 @@ export function UserActions({
   return (
     <div className="space-y-1">
       <div className="flex flex-wrap gap-1.5">
+        {user.image && removed !== user.image && !isSelf && (
+          <button type="button" disabled={busy} onClick={removePicture}
+            className="rounded-full border border-destructive/40 px-2.5 py-1 text-[11px] font-bold text-destructive disabled:opacity-60">
+            Remove picture
+          </button>
+        )}
+        {removed && (!user.image || user.image === removed) && <span role="status">Picture removed and user notified.</span>}
         {user.role !== "admin" ? (
           <button
             type="button"

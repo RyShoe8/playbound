@@ -145,6 +145,7 @@ export const guidedPartySlugs: ReadonlySet<string> = new Set([
   "fishing-planet",
   "fistful-of-frags",
   "goose-goose-duck",
+  "grand-theft-auto-v",
   "grand-theft-auto-v-legacy",
   "hearthstone",
   "marvel-rivals",

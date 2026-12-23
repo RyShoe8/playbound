@@ -8,7 +8,7 @@ import type { HostingSettings } from "@/lib/communityHosting/settings";
 import type { ProfileSettings } from "@/lib/communityHosting/profileSettings";
 import InstallationUpdates from "./InstallationUpdates";
 
-type Profile = ProfileSettings & { slotCap?: number | null; defaultSlots?: number; removalOnly?: boolean; waitingFor?: string | null; key: string; gameSlug: string; editionSlug?: string | null; recipeSlug?: string | null; sampleCount?: number; envelope?: { cpuCores?: number; ramBytes?: number; measuredThroughPlayers?: number }; lastSampleAt?: string | null };
+type Profile = ProfileSettings & { slotCap?: number | null; slotOptions?: number[]; defaultSlots?: number; removalOnly?: boolean; waitingFor?: string | null; key: string; gameSlug: string; editionSlug?: string | null; recipeSlug?: string | null; sampleCount?: number; envelope?: { cpuCores?: number; ramBytes?: number; measuredThroughPlayers?: number }; lastSampleAt?: string | null };
 type Server = { _id: string; name: string; gameSlug: string; editionSlug?: string | null; desiredState: string; runtimeState: string; playerCount?: number | null; maxPlayers?: number | null; bots?: number | null; playerCountCheckedAt?: string | null; decisionReason?: string | null; resources?: { available: boolean; cpuCores?: number | null; rssBytes?: number }; reservedEnvelope?: { cpuCores: number; ramBytes: number } | null };
 type Reservation = { sourceKey: string; profileKey: string; state: string; warmupAt: string };
 
@@ -58,7 +58,9 @@ function ProfileRow({ profile, label, game, onSaved }: { profile: Profile; label
   const [status, setStatus] = useState("");
   const [draftSlots, setDraftSlots] = useState<number | null | undefined>();
   const saved = profile.maxPlayersOverride ?? null;
-  const slots = draftSlots === undefined ? saved : draftSlots;
+  const selected = draftSlots === undefined ? saved : draftSlots;
+  const slots = selected == null ? null : profile.slotOptions?.filter(size => size <= selected).at(-1) ?? null;
+  const fixedSlots = profile.slotOptions?.length === 1 ? profile.slotOptions[0] : null;
   const dirty = slots !== saved;
   async function save(change: Partial<ProfileSettings>) {
     setBusy(true); setStatus("Saving…");
@@ -83,18 +85,25 @@ function ProfileRow({ profile, label, game, onSaved }: { profile: Profile; label
         {bots.kind === "mode" && <p className="text-xs text-muted-foreground">{bots.detail}</p>}
         <p className="text-xs text-muted-foreground">{profile.removalOnly ? "No longer eligible for automatic hosting" : profile.waitingFor || usageLabel(profile)}</p>
       </div>
+      {profile.slotCap == null && profile.defaultSlots != null && !profile.removalOnly && !waiting &&
+        <div className="grid gap-1 text-xs text-muted-foreground">
+          <span>Default ({profile.defaultSlots}) · Game max unknown</span>
+          <a className="font-medium text-primary underline" href={`/admin/games/${encodeURIComponent(profile.gameSlug)}/edit`}>Set max players</a>
+        </div>}
       {profile.slotCap != null && !profile.removalOnly && !waiting && <div className="flex flex-wrap items-end gap-2">
-        <label className="grid gap-1 text-xs font-medium text-muted-foreground">Max slots
+        {fixedSlots != null ? (
+          <span className="text-xs text-muted-foreground">{fixedSlots} slots · Fixed by the game</span>
+        ) : <label className="grid gap-1 text-xs font-medium text-muted-foreground">Max slots · up to {profile.slotCap}
           <select aria-label={`Max slots · ${game} · ${label}`} disabled={busy} value={slots ?? ""}
             className="h-9 rounded-lg border border-input bg-background px-2 text-sm text-foreground disabled:opacity-50"
             onChange={e => setDraftSlots(e.target.value === "" ? null : Number(e.target.value))}>
             <option value="">Default ({profile.defaultSlots})</option>
-            {Array.from({ length: profile.slotCap - 1 }, (_, i) => <option key={i} value={i + 2}>{i + 2}</option>)}
+            {profile.slotOptions?.map(size => <option key={size} value={size}>{size}{size === profile.slotCap ? " (max)" : ""}</option>)}
           </select>
-        </label>
+        </label>}
         {profile.enabled && dirty && <button type="button" disabled={busy}
           className="h-9 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-          onClick={() => void save({ maxPlayersOverride: slots })}>Save slots</button>}
+          onClick={() => void save({ maxPlayersOverride: slots })}>{fixedSlots != null ? "Clear old override" : "Save slots"}</button>}
       </div>}
       <button type="button" disabled={busy || waiting} onClick={() => void save(profile.enabled
         ? { enabled: false }
@@ -341,7 +350,7 @@ export function CommunityHostingPanel() {
     {tab !== "Community servers" && message && <p role="status" className="sticky top-2 z-10 rounded-lg border bg-secondary p-3 text-sm">{message}</p>}
     {tab === "Game rotation" && data && <div>
       <h3 className="text-lg font-semibold">Game rotation</h3>
-      <p className="mt-1 text-sm text-muted-foreground">Set max slots for each base game or edition where supported. Default uses the global setting up to the game’s limit. Changes apply at the next hosting check when the server is empty and unreserved.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Set max slots for each base game or edition where supported. Adjustable servers default to the largest supported size at or below the global setting. Fixed-size games always use their required size. Changes apply at the next hosting check when the server is empty and unreserved.</p>
       <p className="mt-1 text-xs text-muted-foreground">Removing a game prevents future automatic starts. To stop a running server, use Community servers.</p>
       <div className="my-3 flex flex-wrap gap-2">
         {["In rotation", "Available to add", "Waiting for VPS"].map(active => (

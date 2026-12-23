@@ -55,7 +55,7 @@ async function localHome(current, catalogReady){
 let generation = 0;
 function ensureHomeShell() {
   if (views.home.querySelector('.site-home-layout')) return;
-  views.home.innerHTML = `<div class="site-page-heading"><p class="site-eyebrow">Your Clubhouse</p><h1 class="view-title">Good to see you, Commander</h1><p class="view-sub">Great games, Good Company. One place to play.</p></div>
+  views.home.innerHTML = `<div class="site-page-heading"><p class="site-eyebrow">YOUR GAMEROOM</p><h1 class="view-title">Good to see you, Commander</h1><p class="view-sub">Great games, Good Company. One place to play.</p></div>
     <div class="site-home-layout"><div class="site-main-stack">
     <section id="home-feature" class="site-home-feature" aria-label="Latest released game">Loading your next game…</section>
     <div id="pb-recent" aria-label="Recently played" hidden></div>

@@ -10,7 +10,7 @@ import type { FormEvent, ReactNode } from "react";
 import { inPreview } from "@/lib/preview";
 
 const choices = {
-  friends:[["roster","Friends",Users],["schedule","Find a time",CalendarDays],["privacy","Activity privacy",ShieldCheck]],
+  friends:[["roster","Friends",Users],["schedule","Find a time",CalendarDays],["requests","Requests",UserRound],["privacy","Privacy",ShieldCheck]],
   play:[["parties","Open parties",Gamepad2],["servers","Public servers",Globe2],["friends","Friends",Users],["schedule","Scheduled",CalendarDays]],
   hub:[["gaming","My profile",Gamepad2],["profile","Account",UserRound],["links","Connections",LockKeyhole],["activity","Activity",Trophy],["devices","Devices",Monitor]],
 } as const;
@@ -23,7 +23,7 @@ export function useWorkspaceSection(area: Area, initial?:string) {
   const active=params.get("section") || initial;
   return choices[area].find(([id])=>id===active)?.[0] || choices[area][0][0];
 }
-export function WorkspaceSections({area,active}:{area: Area;active:string}) {
+export function WorkspaceSections({area,active,requests=0}:{area: Area;active:string;requests?:number}) {
   return <nav className="pb-section-nav" aria-label={{play:"Play together",friends:"Friends",hub:"Hub"}[area]}>
     {choices[area].map(([id,title,Icon])=>
       <button type="button" key={id} aria-pressed={active===id} onClick={()=>{
@@ -34,7 +34,7 @@ export function WorkspaceSections({area,active}:{area: Area;active:string}) {
       }}>
         <Icon aria-hidden size={18}/>{area==="hub" && (id==="gaming" || id==="links")
           ? <><span className="gp-full-tab">{title}</span><span className="gp-short-tab">{id==="gaming"?"Stats":"Links"}</span></>
-          : title}
+          : title}{id==="requests" && requests>0 ? ` · ${requests}` : null}
       </button>)}
     </nav>;
 }
@@ -52,44 +52,96 @@ export function ProfileSections({gaming,account,links,activity,devices}: Record<
 }
 
 type Receiver={device:string;name:string;os:string};
-type StreamPc={deviceId:string;name:string;platform?:string;lastSeenAt?:string;capabilities?:{remotePlayHost?:boolean}};
+type StreamPc = {
+  deviceId: string;
+  name: string;
+  lastSeenAt?: string;
+  streamingAllowed: boolean;
+  launcherHosting: boolean;
+};
+
+function RenameComputer({deviceId, name, onDone}: {deviceId: string; name: string; onDone: (name?: string) => void}) {
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const next = String(new FormData(event.currentTarget).get("name") || "").trim();
+    if (!next) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      const response = await fetch("/api/devices", {
+        method: "PATCH",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({deviceId, name: next}),
+        signal: AbortSignal.timeout(9000),
+      });
+      if (!response.ok) throw Error();
+      onDone(next);
+    } catch {
+      setFailed(true);
+      setSaving(false);
+    }
+  }
+  return <form className="flex flex-wrap items-center gap-2.5" onSubmit={save} onKeyDown={e => {if (e.key === "Escape" && !saving) onDone();}}>
+    <input name="name" aria-label={`New name for ${name}`} defaultValue={name} maxLength={120} required autoFocus />
+    <button disabled={saving}>{saving ? "Saving…" : "Save name"}</button>
+    <button type="button" disabled={saving} onClick={() => onDone()}>Cancel</button>
+    {failed && <p role="alert">Couldn’t save the name. Try again.</p>}
+  </form>;
+}
+
+function StreamingComputer({pc}: {pc: StreamPc & {online: boolean}}) {
+  const [{streamingAllowed, launcherHosting}, setPermission] = useState({
+    streamingAllowed: pc.streamingAllowed, launcherHosting: pc.launcherHosting,
+  });
+  const [name, setName] = useState(pc.name);
+  const [renaming, setRenaming] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function toggle() {
+    setSaving(true);
+    setFailed(false);
+    try {
+      const response = await fetch("/api/devices", {
+        method: "PATCH",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({deviceId: pc.deviceId, streamingAllowed: !streamingAllowed}),
+        signal: AbortSignal.timeout(9000),
+      });
+      if (!response.ok) throw Error();
+      const result = await response.json();
+      setPermission({streamingAllowed: result.streamingAllowed, launcherHosting: result.launcherHosting});
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+  return <div className="pb-input-row">
+    <div>
+      {renaming ? <RenameComputer deviceId={pc.deviceId} name={name} onDone={next => {
+        if (next) setName(next);
+        setRenaming(false);
+      }} /> : <strong>{name}</strong>}
+      <p role="status">{pc.online ? "Online" : "Offline"} · {!streamingAllowed ? "Streaming off" : launcherHosting ? "Streaming on" : "Off in launcher"}</p>
+      {streamingAllowed && !launcherHosting && <p>To host games, turn on Streaming under Devices in this PC’s launcher.</p>}
+      {failed && <p role="alert">Couldn’t confirm the change. Refresh Devices or try again.</p>}
+    </div>
+    {!renaming && <button type="button" aria-label={`Rename ${name}`} onClick={() => setRenaming(true)}>Rename</button>}
+    <button type="button" role="switch" aria-label={`Allow streaming from ${name}`}
+      aria-checked={streamingAllowed} disabled={saving} onClick={toggle}>
+      <span aria-hidden className={`flex h-6 w-10 shrink-0 items-center rounded-full p-1 ${streamingAllowed ? "justify-end bg-emerald-300" : "bg-slate-500"}`}>
+        <span className={`size-4 rounded-full ${streamingAllowed ? "bg-slate-900" : "bg-white"}`} />
+      </span>
+      {saving ? "Saving…" : "Allow streaming"}
+    </button>
+  </div>;
+}
 export function ConnectedDevices({standalone=false}:{standalone?:boolean}) {
   const {data,status}=useSession();
   const owner=data?.user?.id;
   return <DeviceList key={owner || "guest"} owner={owner} standalone={standalone} status={status}/>;
-}
-function StreamPcRow({pc,onRenamed}:{pc:StreamPc & {online:boolean};onRenamed:(name:string)=>void}) {
-  const [editing,setEditing]=useState(false);
-  const [saving,setSaving]=useState(false);
-  const [failed,setFailed]=useState(false);
-  if(!editing) return <div className="pb-input-row">
-    <strong>{pc.name}</strong>
-    <span>{pc.capabilities?.remotePlayHost===false?"Streaming off":pc.online?"Online · Streaming on":"Offline"}</span>
-    <button type="button" aria-label={"Rename "+pc.name} onClick={()=>{setFailed(false);setEditing(true);}}>Rename</button>
-  </div>;
-  async function save(event:FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const name=String(new FormData(event.currentTarget).get("name") || "").trim();
-    if(!name) return;
-    setSaving(true);
-    setFailed(false);
-    try {
-      const res=await fetch("/api/devices",{method:"PATCH",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({deviceId:pc.deviceId,name}),signal:AbortSignal.timeout(9000)});
-      if(!res.ok) throw Error();
-      onRenamed(name);
-      setEditing(false);
-    } catch {setFailed(true);}
-    finally {setSaving(false);}
-  }
-  return <div className="pb-input-row">
-    <form className="pb-kit-line" onSubmit={save} onKeyDown={e=>{if(e.key==="Escape" && !saving)setEditing(false);}}>
-      <input name="name" aria-label={"New name for "+pc.name} defaultValue={pc.name} maxLength={120} required autoFocus/>
-      <button disabled={saving}>Save name</button>
-      <button type="button" disabled={saving} onClick={()=>setEditing(false)}>Cancel</button>
-      <span role="status">{saving?"Saving…":failed?"Couldn’t save the name. Try again.":""}</span>
-    </form>
-  </div>;
 }
 function DeviceList({owner,status,standalone}:{owner?:string;status:string;standalone:boolean}) {
   const [hosts,setHosts]=useState<(StreamPc & {online:boolean})[]>();
@@ -161,17 +213,17 @@ function DeviceList({owner,status,standalone}:{owner?:string;status:string;stand
     {owner ? <>
     <div className="pb-kit-panel">
       <h2>Streaming computers</h2>
-      <p>On the computer with your games, open Devices in the launcher and turn on streaming. On another computer, open a game and choose Play Remotely.</p>
+      <p>Keep PlayBound open on the PC with the game installed. On another PC, open the game in PlayBound and choose <strong>Play Remotely</strong>.</p>
+      <p>Turning off streaming blocks new sessions. Active sessions can finish.</p>
       <p role="status">{hostError ? "Couldn’t load your streaming computers. Try refreshing." : !hosts ? "Checking streaming…" : hosts.length ? null : "No linked computers yet."}</p>
-      {hosts?.map(pc=><StreamPcRow key={pc.deviceId} pc={pc} onRenamed={name=>
-        setHosts(all=>all?.map(other=>other.deviceId===pc.deviceId?{...other,name}:other))}/>)}
+      {hosts?.map(pc=><StreamingComputer key={pc.deviceId} pc={pc} />)}
     </div>
     <div className="pb-kit-panel"><h2>Send to PC</h2>
     <p role="status" className="text-sm text-muted-foreground">{failed ? "Couldn’t check for computers. Refresh to try again." : !list ? "Checking for computers…" : list.length ?
-      "Choose Send to PC on a game, edition or party to open it in your launcher." : "Keep PlayBound open on your computer to receive games and party links."}</p>
+      "Choose Send to PC on a game, edition or party page. Accept the prompt in the launcher to open the link. Installation and streaming are separate steps." : "Keep PlayBound open on your computer to receive games and party links."}</p>
     {list?.map(pc=><div key={pc.device} className="flex flex-wrap items-center gap-3 rounded-xl bg-secondary p-4">
       <Monitor aria-hidden size={21} className="text-primary"/><strong className="break-all">{pc.name}</strong>
-      <span className="text-sm text-muted-foreground">{pc.os}</span><span className="ml-auto text-sm font-semibold text-emerald-400">Available</span>
+      <span className="text-sm text-muted-foreground">{pc.os}</span><span className="ml-auto text-sm font-semibold text-emerald-400">Ready to receive links</span>
     </div>)}
 
     </div>

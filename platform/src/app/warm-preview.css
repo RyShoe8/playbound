@@ -749,7 +749,7 @@ html[data-pb~="party"] .new-multiplayer .pb-section-nav{background:none;padding:
 .pb-scenario .pb-campaign{border:1px solid #314254;overflow:hidden;border-radius:18px;background:#101a25}
 .pb-scenario .pb-briefing p{max-width:48ch;line-height:1.5;margin-top:10px;color:#d5e3ef;text-shadow:0 1px 4px #061221}
 .scenario-body{padding:clamp(12px,2vw,25px)}
-.scenario-chapters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.scenario-chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:7px}
 .scenario-chapters button,.scenario-controls :is(a,button){border:1px solid #364657;border-radius:10px;padding:12px;background:#172333;color:#e2eef8;font-size:14px;text-align:left}
 .scenario-chapters span{display:block;font-size:11px;letter-spacing:.1em;color:#a6bace;margin-bottom:3px}
 .scenario-chapters button[aria-pressed=true],.scenario-roles button[aria-pressed=true],.scenario-controls>:last-child{background:var(--campaign-tone);color:#101923;border-color:transparent}
@@ -766,4 +766,5 @@ html[data-pb~="party"] .new-multiplayer .pb-section-nav{background:none;padding:
   .scenario-chapters button:last-child{grid-column:1/-1}
   .scenario-roles button{font-size:12px;padding-inline:8px;min-height:39px}
   .scenario-links,.scenario-links a{font-size:12px;gap:2px}
+  .scenario-links button{order:1;width:100%;justify-content:center}
 }

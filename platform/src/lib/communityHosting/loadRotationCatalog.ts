@@ -9,7 +9,7 @@ import { rotationCatalog } from "./rotationCatalog";
 // edition-specific server appears in the agent's health response.
 export async function loadRotationCatalog(profiles: StoredProfileRef[], ready: ReadonlySet<string>) {
   const [games, rows] = await Promise.all([
-    CatalogGame.find({}).select("slug title status published").lean(),
+    CatalogGame.find({}).select("slug title status published maxPlayers").lean(),
     Edition.find({}).select("gameSlug slug name status visibility features isDefault suppressesSeed").lean(),
     ensureCatalogIntegrations(),
   ]);

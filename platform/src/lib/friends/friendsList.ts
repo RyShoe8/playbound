@@ -70,7 +70,7 @@ export async function listFriendsForUser(userId: string) {
     // Projected: this runs on every party poll, and all it needs from a game is
     // a title and enough to answer "can I join". See listGamesForJoin.
     listGamesForJoin(),
-    listSharedLibraryByFriend(userId, friendIdStrings),
+    listSharedLibraryByFriend(userId, friendIdStrings, true),
     Party.find({
       status: { $nin: ["ended"] },
       lastActivity: { $gte: partyCutoff },
@@ -167,7 +167,7 @@ export async function listFriendsForUser(userId: string) {
       discordLinked: discordLinkedSet.has(user.id.toString()),
       presence,
       join,
-      sharedGames: sharedByFriend[user.id.toString()] || [],
+      sharedGames: user.hideActivity || user.appearOffline ? [] : sharedByFriend[user.id.toString()] || [],
     };
   });
 

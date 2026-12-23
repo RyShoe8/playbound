@@ -34,6 +34,8 @@ const DeviceSchema = new Schema(
     customName: { type: String },
     platform: { type: String, enum: ["windows","macos","linux"], default: "windows" },
     lastSeenAt: { type: Date, required: true, default: Date.now },
+    // Account permission is independent of the capabilities reported by the launcher.
+    streamingAllowed: { type: Boolean, default: true },
     capabilities: { type: DeviceCapabilitiesSchema, default: () => ({}) },
     /** Current private LAN addresses, visible only to other devices on this account. */
     lanAddresses: { type: [String], default: [] },

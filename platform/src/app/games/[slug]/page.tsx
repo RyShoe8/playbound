@@ -4,6 +4,7 @@ import { OverviewDescription } from "@/components/catalog/OverviewDescription";
 import { answersFor } from "@/lib/publicFacts/store";
 import { isBaseGameRequirement } from "@/lib/access/resolver";
 import { ObservedActivity } from "@/components/catalog/ObservedActivity";
+import { gameServerCapacity } from "@/lib/gameHost/serverCapacity";
 import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
 import { guideHref, guidePublished } from "@/lib/publicFacts/guides";
@@ -577,6 +578,7 @@ async function OverviewTab({
   includeTesting: boolean;
 }) {
   if (!game) return null;
+  const capacity = gameServerCapacity(game.slug, editions);
   const [affiliates, unlocks, relatedComparisons] = await Promise.all([
     getStoreAffiliateMap(),
     game.masterCopy ? listUnlockedByMaster(game.slug, { includeTesting }) : Promise.resolve(null),
@@ -696,6 +698,7 @@ async function OverviewTab({
             ["License", game.license],
             ...(!panels && game.platforms.length ? [["Platforms", game.platforms.join(", ")]] : []),
             ...(!panels && game.sizeMB > 0 ? [["Download size", game.sizeMB >= 1000 ? `${(game.sizeMB / 1000).toFixed(1)} GB` : `${game.sizeMB} MB`]] : []),
+            ...(capacity ? [["Max players per server", capacity.label]] : []),
             ["Launch", game.launchMethods.map((m) => (m === "install" ? "Install" : m === "server" ? "Dedicated Servers" : "Browser")).join(" · ")],
             ...(game.steamDeck ? [["Steam Deck", "Compatible"]] : []),
             ...(game.engine ? [["Engine", game.engine]] : []),

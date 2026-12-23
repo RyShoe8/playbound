@@ -34,3 +34,8 @@ export const renameDeviceSchema = z
   .strict();
 
 export type RegisterDeviceInput = z.infer<typeof registerDeviceSchema>;
+
+export const streamingPermissionSchema = z.object({
+  deviceId: registerDeviceSchema.shape.deviceId,
+  streamingAllowed: z.boolean(),
+}).strict();

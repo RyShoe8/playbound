@@ -1,6 +1,8 @@
 "use client";
 import { WorkspaceSections, useWorkspaceSection } from "@/components/shell/WorkspaceSections";
-import { inPreview } from "@/lib/preview";
+import { watchInvites, type PlayInvite, compatibleGames, leadAction, requestCards, type WindowRow } from "../../../public/library-owned/friendDirectory.mjs";
+import "../../../public/library-owned/friendDirectory.css";
+import { supportsMultiplayer } from "@/lib/multiplayer/support";
 
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState, useRef, type ReactNode } from "react";
@@ -9,15 +11,15 @@ import { useFriendsStore, type FriendUser } from "@/stores/friendsStore";
 import { AddFriends } from "@/components/friends/AddFriends";
 import { FriendInviteClaim } from "@/components/friends/FriendInviteClaim";
 import { FriendsUpcomingEvents } from "@/components/events/FriendsUpcomingEvents";
-import { Avatar } from "@/components/ui/bits";
-import { Gamepad2, Globe2, LogIn, PartyPopper, UserMinus, Users, X } from "lucide-react";
+
+import { Globe2, LogIn, PartyPopper, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { telemetry } from "@/lib/telemetry";
 import { usePartyStore, refreshPartyAndFriends } from "@/stores/partyStore";
 import { PartyView, type PartyGameOption } from "@/components/friends/PartyView";
 import { PartyDiscovery } from "@/components/friends/PartyDiscovery";
-import { PartyConfigSync } from "@/components/friends/PartyConfigSync";
+
 import { CreatePartyPanel } from "@/components/friends/CreatePartyPanel";
 import { PopoutButton } from "@/components/friends/PopoutButton";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -72,183 +74,30 @@ function PrivacyToggle({
   );
 }
 
-function FriendCard({
-  friend,
-  subtitle,
-  playing,
-  away,
-  offline,
-  onRemove,
-  lfgJoinSlug,
-  partyId,
-  onJoinParty,
-  inYourParty,
-}: {
-  friend: FriendUser;
-  subtitle: ReactNode;
-  playing?: boolean;
-  away?: boolean;
-  offline?: boolean;
-  onRemove: (id: string) => void;
-  /**
-   * Set only by the Looking for Players section. Someone who is looking is not
-   * necessarily in-game yet, so `friend.join` — which is derived from what they
-   * are currently playing — is empty and the card would otherwise offer no way
-   * to act on the signal at all.
-   */
-  lfgJoinSlug?: string | null;
-  partyId?: string | null;
-  onJoinParty?: (partyId: string) => void;
-  inYourParty?: boolean;
-}) {
-  const gameSlug = friend.presence.currentGameId;
-  const join = friend.join;
-  const showJoin =
-    playing &&
-    gameSlug &&
-    join?.href &&
-    (join.capability === "supported" || join.capability === "requiresManualJoin");
+function RequestList() {
+  const { incomingRequests, outgoingRequests, respond } = useFriendsStore();
+  const host = useRef<HTMLDivElement>(null);
+  const signature = JSON.stringify([incomingRequests, outgoingRequests]);
+  useEffect(() => {
+    const [incoming, outgoing] = JSON.parse(signature);
+    requestCards(host.current!, incoming, outgoing, {
+      respond, profile: name => window.open("/users/" + encodeURIComponent(name), "_blank", "noopener")
+    });
+  }, [signature, respond]);
+  return <div ref={host} className="fd-requests" />;
+}
 
-  const shared = friend.sharedGames || [];
-  const shownShared = shared.slice(0, 8);
-  const extraShared = shared.length - shownShared.length;
-
-  return (
-    <div
-      className={`flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5 ${
-        offline ? "opacity-70" : ""
-      }`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="relative shrink-0">
-            <Avatar name={friend.username} size="lg" />
-            {playing || away || !offline ? (
-              <span className="absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full bg-card">
-                <span
-                  className={`size-2.5 rounded-full ${
-                    playing ? "bg-violet-500" : away ? "bg-amber-400" : "bg-emerald-500"
-                  }`}
-                />
-              </span>
-            ) : null}
-          </div>
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-lg font-extrabold tracking-tight">
-              <Link
-                href={`/users/${encodeURIComponent(friend.username)}`}
-                className="hover:underline"
-              >
-                {friend.username}<MultiPassBadge name={friend.username}/>
-              </Link>
-              {friend.discordLinked ? (
-                <span
-                  className="inline-block size-2.5 rounded-full bg-[#5865F2]"
-                  title="Discord linked"
-                />
-              ) : null}
-            </p>
-            <div className="mt-0.5 text-sm text-muted-foreground">{subtitle}</div>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-        {inYourParty ? (
-          <span className="text-[11px] font-semibold text-muted-foreground">In your party</span>
-        ) : partyId ? (
-          <button
-            type="button"
-            className="rounded-md bg-play px-2.5 py-1 text-[11px] font-bold text-play-foreground hover:brightness-110"
-            onClick={() => onJoinParty?.(partyId)}
-          >
-            Join Party
-          </button>
-        ) : showJoin ? (
-          <Link
-            href={join.href!}
-            className="rounded-md bg-play px-2.5 py-1 text-[11px] font-bold text-play-foreground hover:brightness-110"
-            onClick={() =>
-              telemetry.track("join_game_clicked", {
-                gameSlug: gameSlug || undefined,
-                friendId: friend.id,
-                capability: join.capability,
-                surface: "friends_page",
-              })
-            }
-          >
-            {join.label || "Join Game"}
-          </Link>
-        ) : playing && gameSlug ? (
-          <Link
-            href={`/games/${encodeURIComponent(gameSlug)}`}
-            className="rounded-md bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground hover:brightness-110"
-            onClick={() =>
-              telemetry.track("friend_view_game_clicked", { gameSlug, friendId: friend.id })
-            }
-          >
-            View Game
-          </Link>
-        ) : lfgJoinSlug ? (
-          <Link
-            href={`/games/${encodeURIComponent(lfgJoinSlug)}`}
-            className="rounded-md bg-play px-2.5 py-1 text-[11px] font-bold text-play-foreground hover:brightness-110"
-            onClick={() =>
-              telemetry.track("lfg_join_clicked", {
-                gameSlug: lfgJoinSlug,
-                friendId: friend.id,
-                surface: "friends_page",
-              })
-            }
-          >
-            Join
-          </Link>
-        ) : null}
-        {friend.discordLinked && playing ? (
-          <a
-            href="https://discord.com/app"
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-md border border-border bg-secondary px-2 py-1 text-[11px] font-bold hover:bg-secondary/80"
-            onClick={() => telemetry.track("friend_discord_clicked", { source: "friends_playing" })}
-          >
-            Discord
-          </a>
-        ) : null}
-        <button
-          type="button"
-          title="Remove friend"
-          className="rounded-md border border-border bg-secondary px-2 py-1.5 text-muted-foreground hover:text-foreground"
-          onClick={() => {
-            if (confirm(`Remove ${friend.username}?`)) onRemove(friend.id);
-          }}
-        >
-          <UserMinus className="size-3.5" />
-        </button>
-        </div>
-      </div>
-      <div className="mt-auto">
-        {shownShared.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5">
-            {shownShared.map((game) => (
-              <Link
-                key={game.slug}
-                href={`/games/${encodeURIComponent(game.slug)}`}
-                className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground hover:bg-secondary/80"
-              >
-                {game.title}
-              </Link>
-            ))}
-            {extraShared > 0 ? (
-              <span className="rounded-full bg-secondary/70 px-2.5 py-1 text-xs font-semibold text-muted-foreground">
-                +{extraShared} more
-              </span>
-            ) : null}
-          </div>
-        ) : (
-          <p className="text-xs text-muted-foreground">No shared installs yet</p>
-        )}
-      </div>
-    </div>
-  );
+function AddDialog({ children, close }: {children: ReactNode; close:()=>void}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    dialog.querySelector("input")?.focus();
+  }, []);
+  return <dialog ref={ref} className="fd-modal" aria-label="Add friends" onClose={close}>
+    <button type="button" className="fd-close" aria-label="Close" onClick={close}>×</button>
+    {children}
+  </dialog>;
 }
 
 /**
@@ -367,25 +216,6 @@ function LfgGamePicker({
   );
 }
 
-function FriendsSection({
-  title,
-  count,
-  children,
-}: {
-  title: string;
-  count: number;
-  children: ReactNode;
-}) {
-  return (
-    <section className="space-y-3">
-      <h3 className="text-base font-bold">
-        {title} - {count}
-      </h3>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
-    </section>
-  );
-}
-
 export function FriendsView({
   games,
   genres,
@@ -393,15 +223,26 @@ export function FriendsView({
   games: PartyGameOption[];
   genres: string[];
 }) {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const [addOpen, setAddOpen] = useState(false);
   const [appearOffline, setAppearOffline] = useState(false);
   const [hideActivity, setHideActivity] = useState(false);
   const [allowPlayInvites, setAllowPlayInvites] = useState(true);
   const [notifyFriendActivity, setNotifyFriendActivity] = useState(true);
-  const redesign=inPreview("party");
-  const section=useWorkspaceSection("friends");
-  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const section = useWorkspaceSection("friends");
+  const [more, setMore] = useState(false);
+  const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [showGames, setShowGames] = useState(false);
+  const [invite, setInvite] = useState<PlayInvite | null>(null);
+  useEffect(() => {
+    if (status !== "authenticated" || section !== "roster" || !document.querySelector(".pb-inbox button")) return;
+    return watchInvites(async () => (await fetch("/api/play-invites")).json(), setInvite);
+  }, [status, section]);
+  const [windows, setWindows] = useState<WindowRow[]>([]);
+  const availability = useRef<{quick:()=>void; plan:(id:string)=>void}>(null);
+  const [invitees, setInvitees] = useState<string[]>([]);
+  const [edition, setEdition] = useState<string>();
   const [appearBusy, setAppearBusy] = useState(false);
   const [lfgBusy, setLfgBusy] = useState(false);
   const [lfgActive, setLfgActive] = useState(false);
@@ -410,20 +251,13 @@ export function FriendsView({
   const [createOpen, setCreateOpen] = useState(false);
   const [createGameSlug, setCreateGameSlug] = useState<string | undefined>();
   const {
-    playingFriends,
-    awayFriends,
-    onlineFriends,
-    offlineFriends,
-    lookingFriends,
-    inPartyFriends,
+    friends,
+    refreshError,
+    fetchFriends,
     incomingRequests,
-    outgoingRequests,
     startPolling,
     stopPolling,
-    acceptRequest,
-    declineRequest,
-    cancelRequest,
-    removeFriend,
+    removeFriend, blockUser,
   } = useFriendsStore();
   
   const searchParams = useSearchParams();
@@ -431,6 +265,7 @@ export function FriendsView({
   const pathname = usePathname();
   const partyParam = searchParams.get("party");
   const gameParam = searchParams.get("game");
+  const editionParam = searchParams.get("edition");
   const joiningPartyRef = useRef<string | null>(null);
   const focusedPartyRef = useRef<string | null>(null);
   
@@ -441,17 +276,17 @@ export function FriendsView({
     startPolling: startPartyPolling, 
     stopPolling: stopPartyPolling,
     joinParty,
-    fetchParties
   } = usePartyStore();
 
   useEffect(() => {
     if (!activeParty || (partyParam || joiningPartyRef.current) !== activeParty.id || focusedPartyRef.current === activeParty.id) return;
+    if (section!=="roster") return;
     const panel = document.getElementById("active-party");
     if (!panel || status !== "authenticated") return;
     focusedPartyRef.current = activeParty.id;
     panel.focus({ preventScroll: true });
     panel.scrollIntoView({ block: "start" });
-  }, [activeParty, partyParam, status]);
+  }, [activeParty, partyParam, status, section]);
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -484,6 +319,7 @@ export function FriendsView({
         void (alreadyJoined ? Promise.resolve() : joinParty(partyParam)).finally(() => {
           const next = new URLSearchParams(window.location.search);
           next.delete("party");
+          next.delete("section");
           const q = next.toString();
           router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
         });
@@ -493,11 +329,14 @@ export function FriendsView({
       if (gameParam) {
         if (!usePartyStore.getState().activeParty && games.some((game) => game.slug === gameParam)) {
           queueMicrotask(() => {
+            setEdition(editionParam || undefined);
             setCreateGameSlug(gameParam);
             setCreateOpen(true);
           });
         }
-        router.replace("/friends", { scroll: false });
+        const next = new URLSearchParams(window.location.search);
+        next.delete("game"); next.delete("edition");
+        router.replace(pathname + (next.size ? "?" + next : ""), { scroll: false });
       }
       startPartyPolling(5000);
     }
@@ -505,7 +344,7 @@ export function FriendsView({
       stopPolling();
       stopPartyPolling();
     };
-  }, [status, startPolling, stopPolling, startPartyPolling, stopPartyPolling, partyParam, gameParam, games, joinParty, pathname, router]);
+  }, [status, startPolling, stopPolling, startPartyPolling, stopPartyPolling, partyParam, gameParam, editionParam, games, joinParty, pathname, router]);
 
   async function patchVisibility(patch: Record<string, boolean>) {
     setAppearBusy(true);
@@ -642,85 +481,96 @@ export function FriendsView({
     );
   }
 
-  const hasPending = incomingRequests.length > 0 || outgoingRequests.length > 0;
-  const hasFriends =
-    playingFriends.length +
-      awayFriends.length +
-      onlineFriends.length +
-      offlineFriends.length >
-    0;
-  const lookingOnly = lookingFriends.filter((f) => f.presence.status !== "playing");
-  const offlineIds = new Set(offlineFriends.map((f) => f.id));
-  const onlineAll: FriendUser[] = [];
-  const seenOnline = new Set<string>();
-  for (const f of [
-    ...inPartyFriends,
-    ...playingFriends,
-    ...lookingOnly,
-    ...onlineFriends,
-    ...awayFriends,
-  ]) {
-    if (offlineIds.has(f.id) || seenOnline.has(f.id)) continue;
-    seenOnline.add(f.id);
-    onlineAll.push(f);
+  const selected = friends.filter(f => picked.includes(f.id));
+  const shared = compatibleGames(selected, games.filter(supportsMultiplayer));
+  const free = friends.filter(f => f.presence.lookingForPlayers || windows.some(w => w.id === f.id && w.free));
+  const lead = leadAction(friends, activeParty, discoverableParties, free,
+    windows.find(w => w.match && friends.some(f => f.id === w.id)), incomingRequests.length,
+    invite && {...invite, title:games.find(g=>g.slug===invite.gameSlug)?.title});
+
+  function navigate(tab: string) {
+    const url = new URL(location.href);
+    url.searchParams.set("section",tab);
+    window.history.pushState(null, "", url);
   }
-
-  return (
-    <div className="new-friends-layout space-y-5" data-friends-view={redesign ? section : undefined}>
-      <FriendInviteClaim />
-
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Friends</h1>
-          </div>
-          <PopoutButton />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {!activeParty ? (
-            <button
-              type="button"
-              onClick={() => {
-                setCreateOpen((v) => !v);
-                if (!createOpen) setAddOpen(false);
-              }}
-              className="rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:brightness-110"
-            >
-              {createOpen ? "Close" : "Start Party"}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            disabled={lfgBusy}
-            onClick={() => void toggleLfg()}
-            className="rounded-lg border border-border bg-secondary px-3 py-1.5 text-sm font-semibold hover:bg-secondary/80 disabled:opacity-60"
-            title="Let people know you want a game (expires in 60 minutes)"
-          >
-            {lfgBusy
-              ? "Saving…"
-              : lfgActive
-              ? "Stop looking"
-              : lfgPickerOpen
-              ? "Close"
-              : "Look for party"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setAddOpen((v) => !v);
-              if (!addOpen) setCreateOpen(false);
-            }}
-            className="rounded-lg border border-border bg-secondary px-3 py-1.5 text-sm font-semibold hover:bg-secondary/80"
-          >
-            {addOpen ? "Close" : "Add Friend"}
-          </button>
-        </div>
+  function review(ids: string[], slug?: string, editionSlug?: string) {
+    if (activeParty) { document.getElementById("active-party")?.scrollIntoView(); return; }
+    if (section!=="roster") navigate("roster");
+    setInvitees(ids); setCreateGameSlug(slug); setEdition(editionSlug);
+    setCreateOpen(true);
+    requestAnimationFrame(() => document.getElementById("friend-create")?.scrollIntoView({block:"start"}));
+  }
+  function takeLead() {
+    switch (lead.type) {
+      case "party": document.getElementById("active-party")?.scrollIntoView(); break;
+      case "invite": document.querySelector<HTMLButtonElement>(".pb-inbox button")?.click(); break;
+      case "join": if (lead.id) void joinParty(lead.id); break;
+      case "choose": setPicked(free.slice(0,7).map(f=>f.id)); setShowGames(true); break;
+      case "time": if (lead.id) availability.current?.plan(lead.id); navigate("schedule"); break;
+      case "requests": navigate("requests"); break;
+      case "add": setAddOpen(true); break;
+    }
+  }
+  function group(f: FriendUser) {
+    return free.includes(f) ? "Free now" : f.presence.status === "offline" ? "Offline" : "Online";
+  }
+  function row(f: FriendUser) {
+    const p = f.presence;
+    const room = discoverableParties.find(r => r.id === p.currentPartyId);
+    const joinable = room && !activeParty && room.memberCount < room.maxSize && !room.hasPassword && ["friends","public"].includes(room.visibility);
+    const game = p.status === "playing" && p.currentGameId;
+    const link = game && f.join?.href && ["supported","requiresManualJoin"].includes(f.join.capability) ? f.join : null;
+    const time = windows.find(w => w.id===f.id);
+    const status = p.currentPartyId ? (activeParty?.id===p.currentPartyId ? "In your party" : "In a party") :
+      p.lookingForPlayers ? "Looking for players" : time?.free ? "Free now" : game ? "Playing" : p.status==="away" ? "Away" : group(f);
+    const context = p.currentGameTitle || p.lookingForPlayersGameTitle || (time?.free ? time.label : f.sharedGames?.length ? f.sharedGames.length+" shared game"+(f.sharedGames.length===1?"":"s") : "");
+    return <div className="fd-person-row" key={f.id}>
+      <input type="checkbox" aria-label={"Select "+f.username} checked={picked.includes(f.id)}
+        onChange={e=>setPicked(e.target.checked?[...picked,f.id]:picked.filter(id=>id!==f.id))}/>
+      <span className="fd-face">{f.username[0]}
+        {/* Remote account images use a local initial when a provider fails. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {f.image && /^(https:|\/)/.test(f.image) && <img alt={`Profile picture of ${f.username}`} src={f.image} referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>}
+      </span>
+      <div className="fd-name">
+        <Link href={"/users/"+encodeURIComponent(f.username)}>{f.username}<MultiPassBadge name={f.username}/></Link>
+        <small>{[status,context].filter(Boolean).join(" · ")}</small>
       </div>
-
-      {addOpen ? <AddFriends games={games} genres={genres} /> : null}
-      {createOpen ? (
-        <CreatePartyPanel gameSlug={createGameSlug} editionSlug={createGameSlug && createGameSlug===gameParam?searchParams.get("edition")||undefined:undefined} onCreated={() => { setCreateOpen(false); setCreateGameSlug(undefined); }} />
-      ) : null}
+      {joinable ? <button className="fd-primary" onClick={()=>void joinParty(room.id)}>Join party</button> :
+        game ? <Link className="fd-button" href={link?.href || "/games/"+encodeURIComponent(game)}>{link?.label || "View game"}</Link> :
+        !activeParty && free.includes(f) ? <button className="fd-button" onClick={()=>review([f.id])}>Invite</button> : null}
+      <details className="fd-more"><summary aria-label={"Options for "+f.username}>•••</summary>
+        <div><Link href={"/users/"+encodeURIComponent(f.username)}>View profile</Link>
+        {!activeParty && <button onClick={()=>review([f.id])}>Invite to party</button>}
+        {f.discordLinked && <a href="https://discord.com/app" target="_blank" rel="noreferrer">Discord</a>}
+        <button onClick={()=>{if(confirm("Remove "+f.username+"?")) void removeFriend(f.id);}}>Remove friend</button>
+        <button onClick={()=>{if(confirm("Block "+f.username+"?")) void blockUser(f.id);}}>Block</button></div>
+      </details>
+    </div>;
+  }
+  const matches = friends.filter(f=>f.username.toLowerCase().includes(query.trim().toLowerCase()));
+  return (
+    <div className="fd-page">
+      <FriendInviteClaim />
+      <header className="fd-line">
+        <h1 className="text-3xl font-extrabold tracking-tight">Friends</h1>
+        <div className="fd-actions">
+          <div className="fd-secondary" data-open={more}>
+            <PopoutButton />
+          {!activeParty && <button className="fd-button" onClick={()=>createOpen ? setCreateOpen(false) : review([])}>{createOpen ? "Close" : "Start party"}</button>}
+          <button className="fd-button" disabled={lfgBusy} onClick={()=>void toggleLfg()}>{lfgActive ? "Stop looking" : lfgPickerOpen ? "Close" : "Look for party"}</button>
+          </div>
+          <button className="fd-button" onClick={()=>{if(section!=="schedule") navigate("schedule"); availability.current?.quick();}}>I’m free now</button>
+          <button className="fd-primary" onClick={()=>setAddOpen(true)}>+ Add friends</button>
+          <button className="fd-button fd-menu" aria-label="More friend actions" aria-expanded={more} onClick={()=>setMore(!more)}>•••</button>
+        </div>
+      </header>
+      {addOpen && <AddDialog close={()=>setAddOpen(false)}><AddFriends games={games} genres={genres}/></AddDialog>}
+      {createOpen && !activeParty && <div id="friend-create">
+        <div className="fd-line"><strong>{games.find(g=>g.slug===createGameSlug)?.title || "Review party"} {edition}</strong><button className="fd-button" onClick={()=>setCreateOpen(false)}>Cancel</button></div>
+        <CreatePartyPanel key={[createGameSlug,edition,...invitees].join(":")} initialFriends={invitees} playerLimit={Math.min(8,games.find(g=>g.slug===createGameSlug)?.maxPlayers || 8)} gameSlug={createGameSlug} editionSlug={edition}
+          onCreated={()=>{setCreateOpen(false);setPicked([]);}} />
+      </div>}
       {lfgPickerOpen && !lfgActive ? (
         <LfgGamePicker
           games={games}
@@ -744,19 +594,13 @@ export function FriendsView({
         </p>
       ) : null}
 
-      {redesign && <WorkspaceSections area="friends" active={section}/>}
-      {(!redesign || section==="schedule") && <PlayAvailabilityPanel games={games} />}
-      <div hidden={redesign && section!=="privacy"} className="new-friends-privacy rounded-xl border border-border bg-card/40 px-3 py-2">
-        <button hidden={redesign}
-          type="button"
-          className="flex w-full items-center justify-between gap-2 text-left text-sm font-semibold"
-          onClick={() => setPrivacyOpen((v) => !v)}
-        >
-          <span>Activity privacy</span>
-          <span className="text-xs text-muted-foreground">{privacyOpen ? "Hide" : "Show"}</span>
-        </button>
-        {redesign || privacyOpen ? (
-          <div className="mt-3 space-y-2 border-t border-border pt-3">
+      <WorkspaceSections area="friends" active={section} requests={incomingRequests.length}/>
+      <div hidden={section!=="schedule"}>
+        <PlayAvailabilityPanel key={friends.map(f=>f.id).sort().join(",")} games={games} onWindows={setWindows} ref={availability} />
+      </div>
+      {section==="requests" && <RequestList />}
+      <div hidden={section!=="privacy"} className="rounded-xl border border-border bg-card p-4">
+          <div className="space-y-2">
             <PrivacyToggle
               label="Appear offline"
               description="Friends see you as offline"
@@ -788,7 +632,6 @@ export function FriendsView({
               }
             />
           </div>
-        ) : null}
       </div>
 
       {partyError && !activeParty ? (
@@ -807,173 +650,44 @@ export function FriendsView({
         </div>
       ) : null}
 
+      {section==="roster" && refreshError && <div role="alert" className="fd-line">Couldn’t refresh your friends. <button className="fd-button" onClick={()=>void fetchFriends()}>Retry</button></div>}
+      {section==="roster" && <section className="fd-lead"><div><small>PLAY TOGETHER</small><h2>{lead.title}</h2><p>{lead.info}</p></div><button className="fd-primary" onClick={takeLead}>{lead.action}</button></section>}
       {activeParty && (
-        <div id="active-party" tabIndex={-1} aria-label="Your party" className="new-friends-active-party space-y-3">
+        <div hidden={section!=="roster"} id="active-party" tabIndex={-1} aria-label="Your party" className="new-friends-active-party space-y-3">
           <PartyView party={activeParty} games={games} />
         </div>
       )}
       
-      {!activeParty && (!redesign || section==="roster") && <div className="new-friends-party"><PartyDiscovery /></div>}
-
-      <div hidden={redesign && section!=="roster"} className="new-friends-list space-y-8">
-        {!hasFriends && !hasPending ? (
-          <div className="rounded-lg border border-dashed border-border px-4 py-10 text-center">
-            <p className="text-sm text-muted-foreground">
-              No friends yet. Find someone above — outgoing requests will show here until they
-              accept.
-            </p>
-            <button
-              type="button"
-              onClick={() => setAddOpen(true)}
-              className="mt-3 inline-flex rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground hover:brightness-110"
-            >
-              Find Friends
-            </button>
+      {section==="roster" && <div className="fd-columns">
+        <div>
+          <input className="fd-input" type="search" aria-label="Search friends" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search friends"/>
+          {!!selected.length && <div className="fd-selection">
+            <div className="fd-actions"><strong>{selected.length} selected</strong>
+              <button className="fd-button" onClick={()=>setShowGames(!showGames)}>Shared games</button>
+              {!activeParty && <button className="fd-primary" onClick={()=>review(selected.map(f=>f.id))}>Invite to party</button>}
+              <button className="fd-button" onClick={()=>{setPicked([]);setShowGames(false);}}>Clear</button></div>
+            {showGames && <div className="fd-actions">
+              {!shared.length && <small>No matching multiplayer installs for this group. Check editions and player limits.</small>}
+              {shared.map(g=><button key={g.slug} className="fd-button" onClick={()=>activeParty ? router.push("/games/"+encodeURIComponent(g.slug)) : review(selected.map(f=>f.id),g.slug,g.editionSlug)}>{g.title} {g.editionSlug}</button>)}
+            </div>}
+          </div>}
+          {!matches.length && <p className="fd-muted">{friends.length ? "No friends match that name." : "Your friends will appear here."}</p>}
+          {["Free now","Online","Offline"].map(label=>{
+            const people = matches.filter(f=>group(f)===label);
+            return people.length ? <section key={label} className="fd-group"><h3>{label} · {people.length}</h3>{people.map(row)}</section> : null;
+          })}
+        </div>
+        <aside className="space-y-4">
+          <div className="fd-card"><h3>Up next</h3>
+            {windows.slice(0,3).map(w=><button className="fd-window" key={w.id} onClick={()=>{availability.current?.plan(w.id);navigate("schedule");}}>{w.username}<small>{w.label}{w.match ? " · Both free" : ""}</small></button>)}
+            {!windows.length && <p className="fd-muted">No shared times yet.</p>}
+            <button className="fd-button" onClick={()=>navigate("schedule")}>Find a time →</button>
           </div>
-        ) : null}
-
-        {onlineAll.length > 0 ? (
-          <FriendsSection title="Online" count={onlineAll.length}>
-            {onlineAll.map((f) => {
-              const inParty = Boolean(f.presence.currentPartyId);
-              const isPlaying = f.presence.status === "playing";
-              const isAway = f.presence.status === "away";
-              const isLooking = Boolean(f.presence.lookingForPlayers);
-              return (
-                <FriendCard
-                  key={f.id}
-                  friend={f}
-                  playing={isPlaying}
-                  away={isAway}
-                  onRemove={removeFriend}
-                  partyId={inParty ? f.presence.currentPartyId : null}
-                  inYourParty={Boolean(
-                    inParty && activeParty?.id && f.presence.currentPartyId === activeParty.id
-                  )}
-                  lfgJoinSlug={!isPlaying && isLooking ? f.presence.lookingForPlayersGameId ?? null : null}
-                  onJoinParty={(id) => {
-                    void joinParty(id);
-                  }}
-                  subtitle={
-                    inParty ? (
-                      <span className="text-primary">
-                        In a party
-                        {f.presence.currentGameTitle || f.presence.currentGameId
-                          ? ` · ${f.presence.currentGameTitle || f.presence.currentGameId}`
-                          : ""}
-                      </span>
-                    ) : isPlaying ? (
-                      <span className="flex items-center gap-1 text-primary">
-                        <Gamepad2 className="size-3.5" />
-                        Playing {f.presence.currentGameTitle || f.presence.currentGameId}
-                        {isLooking ? " · Looking for players" : ""}
-                      </span>
-                    ) : isLooking ? (
-                      <span>
-                        Looking for players
-                        {f.presence.lookingForPlayersGameTitle
-                          ? ` · ${f.presence.lookingForPlayersGameTitle}`
-                          : ""}
-                      </span>
-                    ) : isAway ? (
-                      "Away"
-                    ) : (
-                      "Online on PlayBound"
-                    )
-                  }
-                />
-              );
-            })}
-          </FriendsSection>
-        ) : null}
-
-        {offlineFriends.length > 0 ? (
-          <FriendsSection title="Offline" count={offlineFriends.length}>
-            {offlineFriends.map((f) => (
-              <FriendCard
-                key={f.id}
-                friend={f}
-                offline
-                onRemove={removeFriend}
-                subtitle="Offline"
-              />
-            ))}
-          </FriendsSection>
-        ) : null}
-
-        {incomingRequests.length > 0 ? (
-          <FriendsSection title="Incoming Requests" count={incomingRequests.length}>
-            {incomingRequests.map((req) => (
-              <div
-                key={req.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5"
-              >
-                <div className="flex min-w-0 items-center gap-4">
-                  <Avatar name={req.user.username} size="lg" />
-                  <div className="min-w-0">
-                    <Link
-                      href={`/users/${encodeURIComponent(req.user.username)}`}
-                      className="text-lg font-extrabold hover:underline"
-                    >
-                      {req.user.username}<MultiPassBadge name={req.user.username}/>
-                    </Link>
-                    <p className="text-sm text-muted-foreground">Wants to be friends</p>
-                  </div>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => acceptRequest(req.id)}
-                    className="rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:brightness-110"
-                  >
-                    Accept
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => declineRequest(req.id)}
-                    className="rounded-md bg-destructive/15 px-3 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/25"
-                  >
-                    Decline
-                  </button>
-                </div>
-              </div>
-            ))}
-          </FriendsSection>
-        ) : null}
-
-        {outgoingRequests.length > 0 ? (
-          <FriendsSection title="Outgoing Requests" count={outgoingRequests.length}>
-            {outgoingRequests.map((req) => (
-              <div
-                key={req.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5"
-              >
-                <div className="flex min-w-0 items-center gap-4">
-                  <Avatar name={req.user.username} size="lg" />
-                  <div className="min-w-0">
-                    <Link
-                      href={`/users/${encodeURIComponent(req.user.username)}`}
-                      className="text-lg font-extrabold hover:underline"
-                    >
-                      {req.user.username}<MultiPassBadge name={req.user.username}/>
-                    </Link>
-                    <p className="text-sm text-muted-foreground">Pending</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => cancelRequest(req.id)}
-                  className="rounded-md border border-border bg-secondary px-3 py-1.5 text-xs font-bold hover:bg-secondary/80"
-                >
-                  Cancel
-                </button>
-              </div>
-            ))}
-          </FriendsSection>
-        ) : null}
-      </div>
-
-      <FriendsUpcomingEvents />
+          <FriendsUpcomingEvents />
+          {!activeParty && <PartyDiscovery />}
+        </aside>
+      </div>}
+      {section==="schedule" && <FriendsUpcomingEvents />}
     </div>
   );
 }

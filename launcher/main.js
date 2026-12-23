@@ -13711,7 +13711,12 @@ ipcMain.handle("remote-play-list-devices", async () => {
     const data = await res.json().catch(() => null);
     if (!res.ok) return { ok: false, error: data?.error || "Could not load devices", devices: [] };
     const selfId = getRemoteDeviceId();
-    return { ok: true, devices: (data?.devices || []).filter((d) => d.deviceId !== selfId) };
+    const devices = data?.devices || [];
+    return {
+      ok: true,
+      streamingAllowed: devices.find((d) => d.deviceId === selfId)?.streamingAllowed,
+      devices: devices.filter((d) => d.deviceId !== selfId),
+    };
   } catch (err) {
     return { ok: false, error: err?.message || String(err), devices: [] };
   }
@@ -14106,6 +14111,7 @@ ipcMain.handle("mark-notifications-read", async (_event, opts = {}) => {
     return { ok: false, error: err?.message || "Network error", unreadCount: null };
   }
 });
+ipcMain.handle("list-play-invites", () => launcherJson("/api/play-invites"));
 ipcMain.handle("play-invite-action", async (_event, inviteId, action) => {
   try {
     const res = await apiFetch(`${getApiBase()}/api/play-invites/${encodeURIComponent(inviteId)}`, {
@@ -14134,6 +14140,9 @@ ipcMain.handle("request-friend-party", async (_event, recipientId, gameSlug) => 
 });
 ipcMain.handle("campaign-mission",async (_event,input)=>{
   if(!input)return launcherJson("/api/campaigns");
+  if(input.action==="highlights" && /^[a-f0-9]{24}$/.test(input.id) && Number.isInteger(input.index)
+    && input.index>=0 && input.index<5 && ["status","watch","remove"].includes(input.operation))
+    return launcherJson("/api/campaigns/highlights",{method:"POST",body:{id:input.id,index:input.index,action:input.operation}});
   if(input.action==="preview" && ["dead-letter","northline","series-mindustry","series-factorio","series-valorant"].includes(input.key))
     return launcherJson("/api/campaigns?preview="+input.key);
   if(!["create","ready","join","progress"].includes(input.action) ||
@@ -15107,8 +15116,8 @@ function prefetchCatalogLiveStats() {
 ipcMain.handle("gaming-profile", async (event, change) => {
   requireTrustedIpc(event);
   if (!loadSettings().launcherToken) throw new Error("Sign in to view your gaming profile.");
-  if (change != null && (!["steam", "refreshSteam", "disconnectSteam", "sharing"].includes(change.action)
-      || JSON.stringify(change).length > 1024)) throw new Error("Invalid profile action.");
+  if (change != null && (!["steam", "refreshSteam", "disconnectSteam", "sharing", "importAchievements", "platformGame", "clearAchievements"].includes(change.action)
+      || Buffer.byteLength(JSON.stringify(change)) > (change.action === "importAchievements" ? 4000000 : 1024))) throw new Error("Invalid profile action.");
   const path = "/api/me/gaming-profile?offset=" + (-new Date().getTimezoneOffset());
   const profile = await launcherJson(path, change == null ? { timeoutMs:15000 } : { method:"POST", body:change, timeoutMs:18000 })
     .catch(() => ({ error: change?.action === "steam" ? "Check your public Steam profile link and Game details visibility." : "Couldn’t update your profile. Try again." }));
@@ -16512,12 +16521,12 @@ ipcMain.handle("discover-players", async (_event, params) => {
   }
 });
 
-ipcMain.handle("send-friend-request", async (_event, targetUserId) => {
+ipcMain.handle("send-friend-request", async (_event, targetUserId, shareStats) => {
   try {
     const res = await apiFetch(`${getApiBase()}/api/friends/request`, {
       method: "POST",
       headers: launcherApiHeaders({ "content-type": "application/json" }),
-      body: JSON.stringify({ targetUserId })
+      body: JSON.stringify({ targetUserId, shareStats: shareStats === true })
     });
     if (!res.ok) {
       const data = await res.json().catch(() => null);

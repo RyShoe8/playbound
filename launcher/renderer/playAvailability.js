@@ -1,5 +1,5 @@
 /*
- * "Who can play tonight?" for the launcher Friends page.
+ * "Your availability" for the launcher Friends page.
  *
  * The same planner the website's Friends page has (PlayAvailabilityPanel):
  * share a window or your usual week, see which friends are free today, and
@@ -10,6 +10,7 @@
  */
 import { api, escapeHtml } from './shared.js';
 import { catalogGameSupportsParty } from './partyGameEligibility.js';
+import { friendDirectory } from './friendDirectory.js';
 import { availableAt } from './playMatch.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -41,6 +42,7 @@ const parseMinute = (value) => Number(value.slice(0, 2)) * 60 + Number(value.sli
 export function mountPlayAvailability(host, { compact = false } = {}) {
   if (!host || host.dataset.mounted === '1') return;
   host.dataset.mounted = '1';
+  let directory;
   const s = {
     loading: true, failed: false, busy: false, error: '', notice: '', editOpen: false,
     availability: emptyAvailability(), draft: emptyAvailability(), friends: [],
@@ -51,6 +53,7 @@ export function mountPlayAvailability(host, { compact = false } = {}) {
   async function load() {
     s.loading = true; s.failed = false; s.error = ''; paint();
     try {
+      directory = await friendDirectory();
       const data = await window.playbound.getPlayAvailability?.();
       if (!data || data.error) throw new Error(data?.error || 'Could not load availability. Please try again.');
       const saved = data.availability || emptyAvailability();
@@ -75,23 +78,20 @@ export function mountPlayAvailability(host, { compact = false } = {}) {
       const res = await window.playbound.savePlayAvailability?.(next);
       if (!res || res.error) throw new Error(res?.error || 'Could not save availability');
       s.availability = res.availability; s.draft = JSON.parse(JSON.stringify(res.availability));
-      s.scheduleOpen = false; s.notice = res.availability.publishLooking ? 'Saved. You’ll appear in Looking to Party during your play windows.' : 'Availability saved. Only your friends can see it.';
+      s.eventTime = ''; s.editOpen = false; s.notice = res.availability.publishLooking ? 'Saved. You’ll appear in Looking to Party during your play windows.' : 'Availability saved. Only your friends can see it.';
       s.now = Date.now();
     } catch (err) { s.error = err.message || 'Could not save availability'; }
     s.busy = false; paint();
-  }
-  function shareWindow(starts, hours) {
-    return save({ ...s.availability, window: { startsAt: starts.toISOString(), endsAt: new Date(starts.getTime() + hours * 3600000).toISOString() } });
+    return s.error;
   }
   const fmt = (time) => new Date(time).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: s.availability.timezone });
   const chosen = () => s.friends.filter((f) => s.selected.has(f.id));
   const overlap = () => (s.selected.size ? commonAvailability([s.availability, ...chosen().map((f) => f.availability)], s.now, s.duration) : []);
-  function freeToday() {
-    const endOfDay = new Date(s.now); endOfDay.setHours(24, 0, 0, 0);
-    return s.friends.flatMap((friend) => {
-      for (let t = s.now; t < endOfDay.getTime(); t += 15 * 60000) if (availableAt(friend.availability, t)) return [{ ...friend, freeAt: t }];
-      return [];
-    });
+  function plan(row) {
+    s.selected = new Set([row.id]);
+    s.eventTime = row.match && row.from>Date.now() ? new Date(row.from).toISOString() : '';
+    s.duration = row.to-row.from >= 3600000 ? 60 : 30;
+    paint();
   }
   async function createEvent() {
     if (s.busy) return;
@@ -122,23 +122,31 @@ export function mountPlayAvailability(host, { compact = false } = {}) {
     if (s.failed) { host.innerHTML = `<section class="site-panel site-pad"><p role="alert" class="view-sub">${escapeHtml(s.error)}</p>${btn('pa-retry', 'Retry availability')}</section>`; host.querySelector('#pa-retry').onclick = load; return; }
     const a = s.availability;
     const slots = overlap();
-    const free = freeToday();
+    if (!directory) return;
+    const windows = directory.nextWindows(s, s.now, availableAt);
+    host.dispatchEvent(new CustomEvent("friendtimes", { detail: windows }));
+    host.onplan = id => {
+      const row = windows.find(w=>w.id===id);
+      if (row) plan(row);
+    };
     const windowLine = a.window && Date.parse(a.window.endsAt) > s.now ? `<p class="view-sub">${Date.parse(a.window.startsAt) <= s.now ? 'Free now until' : `Scheduled for ${escapeHtml(fmt(a.window.startsAt))} until`} ${escapeHtml(fmt(a.window.endsAt))}</p>` : '';
     const shared = s.games.filter((g) => chosen().length && chosen().every((f) => (f.sharedGames || []).some((sg) => sg.slug === g.slug)));
     const others = s.games.filter((g) => !shared.some((c) => c.slug === g.slug));
     const opt = (g) => `<option value="${escapeHtml(g.slug)}" ${s.game === g.slug ? 'selected' : ''}>${escapeHtml(g.title)}</option>`;
     host.innerHTML = `<section class="site-panel site-pad play-availability-panel" style="display:grid;gap:14px;">
       <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px;">
-        <div><h2 style="margin:0">Who can play tonight?</h2><p class="view-sub" style="margin:4px 0 0">Share a time with friends, or find a time together.</p></div>
+        <div><h2 style="margin:0">Your availability</h2><p class="view-sub" style="margin:4px 0 0">${a.publishLooking ? 'Looking to Party during play windows' : 'Friends only'} · ${escapeHtml(a.timezone)}</p></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">${btn('pa-refresh', 'Refresh availability')}${compact ? '' : btn('pa-edit', s.editOpen ? 'Close availability' : 'Weekly schedule')}</div>
       </div>
       ${s.error ? `<p role="alert" class="create-party-error" style="display:block">${escapeHtml(s.error)}</p>` : ''}${s.notice ? `<p role="status" class="view-sub">${escapeHtml(s.notice)}</p>` : ''}
       ${windowLine}
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">${btn('pa-now', 'Free now · 2 hours')}${btn('pa-schedule', 'Choose a time', `aria-expanded="${s.scheduleOpen}"`)}${windowLine ? btn('pa-clear', 'Clear this window') : ''}${compact ? '' : btn('pa-stop', 'Stop sharing availability')}</div>
-      ${s.scheduleOpen ? `<form id="pa-window" style="display:flex;flex-wrap:wrap;align-items:end;gap:10px">
-        <label>Starts · local time<input class="create-party-input" required type="datetime-local" id="pa-start" value="${escapeHtml(s.start)}"></label>
-        <label>Duration<select class="create-party-input" id="pa-hours">${[0.5,1,2,3,4].map(h => `<option value="${h}" ${s.hours === h ? 'selected' : ''}>${h === 0.5 ? '30 minutes' : h === 1 ? '1 hour' : h + ' hours'}</option>`).join('')}</select></label>
-        <button class="btn-primary" ${s.busy ? 'disabled' : ''}>Share time</button></form>` : ''}
+      <div class="fd-actions">
+        <button type="button" class="fd-primary" id="pa-schedule" ${s.busy?'disabled':''}>+ Set availability</button>
+        ${btn('pa-now', 'I’m free now')}${windowLine ? btn('pa-clear','Remove one-time window') : ''}
+      </div>
+      ${compact ? '' : a.weekly.map((slot,i)=>`<div class="fd-line">
+        <span>Every ${DAYS[slot.day]} · ${minuteText(slot.startMinute)} – ${minuteText(slot.endMinute)}</span>
+        <button class="fd-button" data-remove-week="${i}">Remove</button></div>`).join('')}
       ${s.recentGames.length ? `<p class="view-sub">Recently played by you · ${escapeHtml(s.recentGames.join(', '))}</p>` : ''}
       ${s.editOpen ? `<div class="site-panel" style="padding:14px;display:grid;gap:12px;">
         <p class="view-sub" style="margin:0">Your full schedule stays friends-only. One-time windows expire automatically. Your usual week stays saved until you change it. Appear offline and Hide activity also hide availability and automatic Looking to Party listings.</p>
@@ -146,14 +154,18 @@ export function mountPlayAvailability(host, { compact = false } = {}) {
         <h3 style="margin:0">My usual week</h3>
         <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;"><input type="checkbox" id="pa-looking" ${s.draft.publishLooking ? 'checked' : ''}><span>Show me in Looking to Party during my play windows<br><small class="view-sub">Signed-in players can see your name and installed games while you’re available. Your full schedule stays friends-only. Save below to apply.</small></span></label>
         <p class="view-sub" style="margin:0;font-size:12px">Choose daytime or evening windows. For overnight availability, use a window on each day.</p>
-        ${[1, 2, 3, 4, 5, 6, 0].map((day) => {
-          const slot = s.draft.weekly.find((x) => x.day === day);
-          return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;"><label style="width:120px;display:flex;gap:8px;align-items:center;font-size:13px;"><input type="checkbox" data-day="${day}" ${slot ? 'checked' : ''}>${DAYS[day]}</label>${slot ? `<input type="time" class="create-party-input" style="width:auto" data-start="${day}" value="${minuteText(slot.startMinute)}"> <span>to</span> <input type="time" class="create-party-input" style="width:auto" data-end="${day}" value="${minuteText(slot.endMinute)}">` : ''}</div>`;
-        }).join('')}
+        ${s.draft.weekly.map((slot,i) => `<div class="fd-actions">
+          <select class="create-party-input" aria-label="Day" data-day="${i}">${DAYS.map((day,j)=>`<option value="${j}" ${j===slot.day?'selected':''}>${day}</option>`).join('')}</select>
+          <input aria-label="Start" type="time" class="create-party-input" data-start="${i}" value="${minuteText(slot.startMinute)}">
+          <input aria-label="End" type="time" class="create-party-input" data-end="${i}" value="${minuteText(slot.endMinute%1440)}">
+        </div>`).join('')}
         ${btn('pa-save-week', 'Save my usual week')}
       </div>` : ''}
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">${free.map((f) => `<span class="chip chip-accent">${escapeHtml(f.username)} · ${f.freeAt === s.now ? 'free now' : `free at ${new Date(f.freeAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`}${f.recentGames?.length ? `<small style="display:block">Recently played · ${escapeHtml(f.recentGames.join(', '))}</small>` : ''}</span>`).join('')}</div>
-      ${free.length ? '' : '<p class="view-sub" style="margin:0">No friends have shared an available time today yet.</p>'}
+      <h3>When your friends are free</h3>
+      ${windows.map(row=>`<div class="fd-line">
+        <div><strong>${escapeHtml(row.username)}</strong> · ${escapeHtml(row.label)}<small>${row.match?'You’re both free':'Friend’s time'} · Local time</small></div>
+        ${compact?'':`<button class="fd-button" data-plan="${escapeHtml(row.id)}">${row.match?'Plan a party':'Select'}</button>`}
+      </div>`).join('') || '<p class="view-sub">No friends have shared a time this week yet.</p>'}
       ${compact ? '' : `<div style="display:grid;gap:12px;border-top:1px solid var(--border);padding-top:14px;">
         <h3 style="margin:0">Find a time together</h3>
         <p class="view-sub" style="margin:0">Select friends to find a shared window in the next seven days. Times below are in ${escapeHtml(a.timezone)}.</p>
@@ -177,34 +189,18 @@ export function mountPlayAvailability(host, { compact = false } = {}) {
     const $ = (id) => host.querySelector(`#${id}`);
     $('pa-refresh').onclick = load;
     if (!compact) $('pa-edit').onclick = () => { s.editOpen = !s.editOpen; paint(); };
-    $('pa-now').onclick = () => shareWindow(new Date(), 2);
-    $('pa-schedule').onclick = () => {
-      s.start = localInput(new Date(Math.ceil((Date.now() + 1) / 1800000) * 1800000));
-      s.scheduleOpen = !s.scheduleOpen; paint();
-    };
-    if (s.scheduleOpen) {
-      $('pa-start').oninput = e => { s.start = e.target.value; };
-      $('pa-hours').onchange = e => { s.hours = Number(e.target.value); };
-      $('pa-window').onsubmit = e => {
-        e.preventDefault();
-        const date = new Date(s.start);
-        if (!(date.getTime() > Date.now())) { s.error = 'Choose a future start time.'; paint(); return; }
-        void shareWindow(date, s.hours);
-      };
-    }
+    $('pa-now').onclick = () => directory.editWindow(s.availability, save, true);
+    $('pa-schedule').onclick = () => directory.editWindow(s.availability, save);
+    host.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>host.onplan(b.dataset.plan));
+    host.querySelectorAll('[data-remove-week]').forEach(b=>b.onclick=()=>save({...s.availability,weekly:s.availability.weekly.filter((_,i)=>i!==Number(b.dataset.removeWeek))}));
     if ($('pa-clear')) $('pa-clear').onclick = () => save({ ...s.availability, window: null });
     if (compact) return;
-    if (!compact) $('pa-stop').onclick = () => save(emptyAvailability(s.availability.timezone));
     if (s.editOpen) {
       $('pa-tz').oninput = (e) => { s.draft.timezone = e.target.value; };
       $('pa-looking').onchange = (e) => { s.draft.publishLooking = e.target.checked; };
-      host.querySelectorAll('[data-day]').forEach((box) => { box.onchange = () => {
-        const day = Number(box.dataset.day);
-        s.draft.weekly = box.checked ? [...s.draft.weekly.filter((x) => x.day !== day), { day, startMinute: 19 * 60, endMinute: 22 * 60 }] : s.draft.weekly.filter((x) => x.day !== day);
-        paint();
-      }; });
-      host.querySelectorAll('[data-start]').forEach((input) => { input.onchange = () => { const slot = s.draft.weekly.find((x) => x.day === Number(input.dataset.start)); if (slot) slot.startMinute = parseMinute(input.value); }; });
-      host.querySelectorAll('[data-end]').forEach((input) => { input.onchange = () => { const slot = s.draft.weekly.find((x) => x.day === Number(input.dataset.end)); if (slot) slot.endMinute = parseMinute(input.value); }; });
+      host.querySelectorAll('[data-day]').forEach(el=>el.onchange=()=>{s.draft.weekly[el.dataset.day].day=Number(el.value);});
+      host.querySelectorAll('[data-start]').forEach(el=>el.onchange=()=>{s.draft.weekly[el.dataset.start].startMinute=parseMinute(el.value);});
+      host.querySelectorAll('[data-end]').forEach(el=>el.onchange=()=>{s.draft.weekly[el.dataset.end].endMinute=parseMinute(el.value)||1440;});
       $('pa-save-week').onclick = () => save(s.draft);
     }
     host.querySelectorAll('[data-friend]').forEach((box) => { box.onchange = () => { if (box.checked) s.selected.add(box.dataset.friend); else s.selected.delete(box.dataset.friend); s.eventTime = ''; paint(); }; });

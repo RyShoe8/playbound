@@ -45,10 +45,10 @@ export function summarizeSteam(steamId:string, items:unknown[]) {
   };
 }
 
-export async function importSteamProfile(input:string, key:string):Promise<SteamSummary> {
+/** Keep unplayed games and games with private playtime out of the ranking, not out of Owned. */
+export async function importSteamProfile(input:string, key:string, timeout=AbortSignal.timeout(12000)) {
   const identity=steamIdentity(input);
   if(!identity) throw new Error("Invalid profile");
-  const timeout=AbortSignal.timeout(12000);
   async function request(path:string, args:Record<string,string>){
     const url=new URL(path,"https://api.steampowered.com");
     url.search=new URLSearchParams({key,...args}).toString();
@@ -60,5 +60,14 @@ export async function importSteamProfile(input:string, key:string):Promise<Steam
   if(typeof steamId!=="string" || !/^7656119\d{10}$/.test(steamId))throw new SteamProfileHidden("Unknown profile");
   const result=await request("/IPlayerService/GetOwnedGames/v1/",{steamid:steamId,include_appinfo:"1",include_played_free_games:"1"});
   if(!Array.isArray(result?.games))throw new SteamProfileHidden("No visible library");
-  return summarizeSteam(steamId,result.games);
+  const steam=summarizeSteam(steamId,result.games);
+  const titles=new Map<number,string>();
+  for(const row of result.games){
+    if(Number.isSafeInteger(row?.appid) && row.appid>0 && typeof row.name==="string" && row.name.trim()){
+      titles.set(row.appid,row.name.trim().slice(0,256));
+    }
+  }
+  if(!titles.size)throw new SteamProfileHidden("No visible titles");
+  const games=[...titles].map(([id,title])=>({store:"Steam",id:String(id),title}));
+  return {steam,games};
 }

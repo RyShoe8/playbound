@@ -10,7 +10,8 @@ export function mountDeviceHub(root) {
     <h1 class="pb-kit-heading">${navIconSvg("devices")} Devices</h1>
     <section class="pb-kit-panel pb-stream-host">
       <div class="pb-kit-line">
-        <div><h2>Streaming</h2><p id="pb-stream-info">Checking this computer…</p></div>
+        <div><h2>Streaming</h2><p id="pb-stream-info">Checking this computer…</p>
+          <p id="pb-stream-permission" role="status"></p></div>
         <button type="button" role="switch" aria-label="Stream games from this computer" id="pb-pc-host" disabled>Checking…</button>
       </div>
       <details><summary>Rename this computer</summary>
@@ -42,11 +43,12 @@ export function mountDeviceHub(root) {
   dispose = () => {active=false; observer.disconnect(); unmount?.();};
   const toggle = root.querySelector("#pb-pc-host");
   const info = root.querySelector("#pb-stream-info");
+  const permission = root.querySelector("#pb-stream-permission");
   const preference = "pb.streamFrom."+(account?.userId || account?.username || "guest");
   function paintToggle(on) {
     toggle.setAttribute("aria-checked",String(on));
     toggle.textContent=on?"Streaming on":"Streaming off";
-    info.textContent=(input.defaultValue || "This computer")+(on ? " can host games for your account. Leave PlayBound open to stream." : " can receive streams. Turn on hosting to play its games elsewhere.");
+    info.textContent=(input.defaultValue || "This computer")+(on ? " has hosting enabled locally. Leave PlayBound open to stream." : " can receive streams. Turn on hosting to play its games elsewhere.");
     toggle.disabled=false;
   }
   function renameComputer(pc,row) {
@@ -94,6 +96,9 @@ export function mountDeviceHub(root) {
     try {
       const data=await pb.remotePlayListDevices();
       if (!data.ok) throw Error();
+      permission.textContent=data.streamingAllowed===false
+        ? "Streaming is blocked on your account. Turn on Allow streaming for this PC on the PlayBound website under Devices."
+        : "";
       list.replaceChildren();
       if (!data.devices.length) list.textContent="No other computers linked yet.";
       for(const pc of data.devices) {

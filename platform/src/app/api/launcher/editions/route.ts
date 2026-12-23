@@ -1,3 +1,4 @@
+import { editionServerCapacity } from "@/lib/gameHost/serverCapacity";
 import {privateRecipe} from "@/lib/multiPass/recipe";
 import { completionTimes } from "@/lib/completionTimes";
 import { NextResponse } from "next/server";
@@ -63,6 +64,7 @@ export async function GET(req: Request) {
           editionId: edition.id,
           editionSlug: edition.slug,
           editionName: edition.name,
+          serverCapacity: editionServerCapacity(game.slug, edition.slug),
           completionTimes: completionTimes(game.slug, edition.virtual ? undefined : edition.slug),
           editionType: edition.type,
           editionParty: editionSupportsPartyPlay(edition),

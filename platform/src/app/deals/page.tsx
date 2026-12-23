@@ -104,22 +104,15 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
 
       {/* ── Standing explanation of what belongs here ───────────── */}
       <section className="rounded-2xl border border-border bg-card p-6">
-        <h2 className="text-lg font-bold tracking-tight">What this page is</h2>
+        <h2 className="text-lg font-bold tracking-tight">How we find deals</h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          This is a deal finder, not a recommendation list. Both halves are found
-          directly on the stores, not from PlayBound&apos;s own catalog — a title
-          showing up here is not a claim that we have played it, tested it, or would
-          otherwise recommend it, the way a game on the rest of the site is. We only
-          list a discount at {DEEP_DISCOUNT_MIN_PERCENT}% or deeper, because a game at
-          ten percent off is a price change rather than a deal, and a section full of
-          those is one nobody bothers reading — so expect it to be thinner some days
-          than others. The free giveaways are the same idea: tracked from the stores
-          themselves, so a giveaway appearing here is a statement about availability,
-          not an endorsement.
+          We check the stores for free giveaways and games that are at least {DEEP_DISCOUNT_MIN_PERCENT}% off.
+          Some days the list is short. A game can land here before anyone at PlayBound has
+          tried it, so check the reviews before you grab a game.
         </p>
         <p className="mt-3 text-sm">
           <Link href="/standards" className="font-bold text-primary hover:underline">
-            See what PlayBound does recommend
+            How we choose games to recommend
           </Link>
         </p>
       </section>

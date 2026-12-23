@@ -59,3 +59,12 @@ it("refuses other accounts, guests, unknown computers and bad names", async () =
   expect((await rename("a\nb")).status).toBe(400);
   expect(await listed()).toEqual(["DESKTOP-1"]);
 });
+
+it("keeps renaming and the streaming permission independent", async () => {
+  await report("DESKTOP-1");
+  await rename("Laptop");
+  expect((await PATCH(request("PATCH", owner, { deviceId, streamingAllowed: false }))).status).toBe(200);
+  expect(await listed()).toEqual(["Laptop"]);
+  await rename("Office");
+  expect((await Device.findOne({ deviceId }).lean())!.streamingAllowed).toBe(false);
+});

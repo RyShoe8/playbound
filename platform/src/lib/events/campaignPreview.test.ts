@@ -1,3 +1,5 @@
+import { statSync } from "node:fs";
+import { missions } from "./campaignCards";
 import { describe, expect, it } from "vitest";
 import { previewCampaign } from "./campaignPreview";
 
@@ -26,4 +28,19 @@ describe("read-only campaign previews", () => {
     expect(chapters.every(c => c.sides[0].orders[0].role === "Red Alert · 1v1")).toBe(true);
     expect(previewCampaign("unknown")).toBeNull();
   });
+});
+
+it.each(missions)("matches the chapter count, sample and dispatches for $title", card => {
+  const { chapters } = previewCampaign(card.key)!;
+  expect(chapters).toHaveLength(card.chapters);
+  expect(chapters[0].name).toBe(card.sample);
+  expect(statSync("public/library-owned/recaps/"+card.key+".mp4").size).toBeGreaterThan(0);
+  for (const { sides } of chapters) {
+    for (const { story } of sides) {
+      const paragraphs = story.split("\n\n");
+      expect(paragraphs.length).toBeGreaterThanOrEqual(2);
+      expect(paragraphs.length).toBeLessThanOrEqual(3);
+      expect(paragraphs.every(p => p.trim().length > 0)).toBe(true);
+    }
+  }
 });

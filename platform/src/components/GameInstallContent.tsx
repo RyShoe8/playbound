@@ -40,8 +40,8 @@ export async function GameInstallContent({ game }: { game: Game }) {
           How to install {game.title}
         </h2>
         <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-          {game.title} is listed for {game.platforms.join(", ")}.{" "}
-          {game.sizeMB > 0 && `The listed download size is ${sizeLabel(game.sizeMB)}. `}
+          {game.title} is available on {game.platforms.join(", ")}.{" "}
+          {game.sizeMB > 0 && `The download is about ${sizeLabel(game.sizeMB)}. `}
           {oneClick
             ? "On a computer, the fastest route is the PlayBound Launcher. On a phone or tablet, use the official store or site instead."
             : `Download it from the official site at ${game.website}.`}
