@@ -48,7 +48,7 @@ export function setUpPreview() {
   if (!enabled("navigation")) return;
   const nav = document.querySelector(".sidebar-nav");
   const play = nav.querySelector('[data-view="multiplayer"]');
-  play.lastChild.textContent = "Play together";
+  play.lastChild.textContent = "Play Together";
   play.before(nav.querySelector(".library-nav-group"));
   if (enabled("party")) nav.querySelector('[data-view="friends"]')?.remove();
   const games = nav.querySelector(".nav-group .nav-sub");
@@ -62,7 +62,7 @@ export function setUpPreview() {
   editions.removeAttribute("aria-hidden");
   // Signed-in users open settings from their profile. Keep the guest menu usable.
   const profile = document.getElementById("site-account");
-  profile.title = "My profile and settings";
+  profile.title = "My Profile and Settings";
   document.querySelector("#statusbar [data-control-center]")?.remove();
   const preferences = document.querySelector(".site-preferences");
   preferences.open = true;

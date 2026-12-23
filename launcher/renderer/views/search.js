@@ -628,7 +628,7 @@ function additionalHits(q){
       if(!game.products.some(id=>local.has(id))&&!local.has(key))owned.set(key,game);
     }
     group("In your store libraries",[...owned.values()],g=>api.navigateTo("library",{section:"owned",focusGame:g.slug,force:true}));
-    group("Go to",Object.entries({settings:"Settings",friends:"Friends",multiplayer:"Multiplayer",servers:"Servers",myServers:"My servers",library:"Library",events:"Events",mods:"Mods"}).map(([slug,title])=>({slug,title})),g=>api.navigateTo(g.slug));
+    group("Go to",Object.entries({settings:"Settings",friends:"Friends",multiplayer:"Multiplayer",servers:"Servers",myServers:"My Servers",library:"Library",events:"Events",mods:"Mods"}).map(([slug,title])=>({slug,title})),g=>api.navigateTo(g.slug));
     group("Friends",(friends?.friends||[]).map(f=>({title:f.username})),()=>api.navigateTo("friends"));
     group("Events",filterRelatedByDiscovery(events?.events||[],e=>e.gameSlug),e=>api.openEventDetail(e.id,"search"));
     group("Mods",filterRelatedByDiscovery(mods?.mods||[],m=>m.baseGameSlug),m=>api.openModDetail(m.slug,"search"));

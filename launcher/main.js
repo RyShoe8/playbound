@@ -14025,7 +14025,7 @@ ipcMain.handle("report-bug", async (_event, payload = {}) => {
   const description = String(payload.description || "").trim();
   const contactEmail = String(payload.contactEmail || "").trim();
   if (title.length < 3) return { ok: false, error: "Title is too short." };
-  if (description.length < 10) return { ok: false, error: "Please describe the bug in more detail." };
+  if (description.length < 10) return { ok: false, error: "Please add a little more detail." };
 
   const settings = loadSettings();
   const headers = {
@@ -14044,6 +14044,7 @@ ipcMain.handle("report-bug", async (_event, payload = {}) => {
       body: JSON.stringify({
         title: title.slice(0, 160),
         description: description.slice(0, 8000),
+        kind: payload.kind === "suggestion" ? "suggestion" : "bug",
         source: "launcher",
         contactEmail: contactEmail.slice(0, 200),
         launcherVersion: app.getVersion(),

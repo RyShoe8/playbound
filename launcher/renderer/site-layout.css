@@ -31,6 +31,8 @@
 .nav-btn.sub-nav-btn .nav-icon { width:18px; height:18px; }
 .sidebar-discord { border:1px solid #38bdf866; border-radius:5px; color:var(--accent-light); background:none; padding:9px; font-size:12px; }
 .sidebar-footer { border-top:1px solid var(--border); padding-top:12px; }
+/* Feedback sits at the foot of the menu, as on the website. */
+#site-feedback { margin-top:auto; flex-shrink:0; }
 .sidebar-footer { display:flex; flex-direction:row; align-items:center; gap:6px; position:relative; }
 .sidebar-footer .site-account { padding-top:0; min-width:0; }
 .site-account-menu summary { display:grid; place-items:center; cursor:pointer; list-style:none; width:32px; height:34px; color:var(--text-muted); border-radius:8px; }

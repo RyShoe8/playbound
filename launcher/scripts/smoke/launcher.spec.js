@@ -130,7 +130,9 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       await expect(page.locator('#mp-hub-stat-grid')).toBeVisible();
       expect(await page.locator('.mp-hub-container').evaluate(element => element.getBoundingClientRect().width > element.parentElement.clientWidth - 80)).toBe(true);
       await page.screenshot({ path: testInfo.outputPath('multiplayer-layout.png') });
-      await expect(page.locator('.site-workspace > .nav-btn').first()).toHaveText('Multi Pass');
+      // Same items and order as the website's NewSiteShell, without Administration.
+      await expect(page.locator('.site-workspace > .nav-btn')).toHaveText(['Multi Pass','My Servers','Devices','Developer Tools']);
+      await expect(page.locator('#site-feedback')).toHaveText('Feedback');
       await expect(page.locator('.pb-play-navigation [data-play-view="pass"]').first()).toBeAttached();
       await page.locator('#site-my-servers').click();
       await expect(page.getByRole('heading',{name:'My Servers',exact:true})).toBeVisible();

@@ -1096,7 +1096,7 @@ export async function refreshMultiPass(){
     label.append(icon);
   }
   const description=document.getElementById("site-account-description");
-  if(description)description.textContent=active?"Multi Pass · +"+result.multiPass.additionalPartySlots+" slots":"My profile";
+  if(description)description.textContent=active?"Multi Pass · +"+result.multiPass.additionalPartySlots+" slots":"My Profile";
   document.dispatchEvent(new Event("pass-access"));
 }
 if(typeof window!=="undefined" && window.addEventListener)window.addEventListener("focus",refreshMultiPass);
@@ -1133,7 +1133,7 @@ export function applyAccountToSidebar(acc) {
     accountAvatar.innerHTML = playerPictureHtml(acc?.connected ? acc.image : null,
       acc?.connected ? (acc.username || "PB").slice(0, 2).toUpperCase() : "PB");
   }
-  if (accountDescription) accountDescription.textContent = acc?.connected ? "My profile" : "Your account";
+  if (accountDescription) accountDescription.textContent = acc?.connected ? "My Profile" : "Your account";
   const guestSettings = document.querySelector(".site-account-menu [data-view=settings]");
   if (guestSettings) guestSettings.hidden = !!acc?.connected;
   const signOut = document.getElementById("site-signout");
