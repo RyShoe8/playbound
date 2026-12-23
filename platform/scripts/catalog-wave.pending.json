@@ -1,4 +1,1386 @@
 {
-  "id": null,
-  "operations": []
+  "id": "who-its-for-20261223-04",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "project-zomboid",
+      "expected": {
+        "bestFor": [
+          "Patient scavengers who plan routes together",
+          "Groups building a self-sufficient homestead",
+          "Survival fans who enjoy tuning sandbox rules"
+        ],
+        "notFor": [
+          "Players attached to permanent character progress",
+          "Groups seeking quick mission matchmaking",
+          "Friends who dislike inventory management"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "a story that tells you it is about how you died",
+          "to board up the windows and still forget the back door",
+          "to learn cooking, carpentry and panic in one small Kentucky town"
+        ],
+        "notFor": [
+          "one scratch ending a long life would break your heart",
+          "you want to fight your way through crowds of zombies",
+          "reading, sorting and planning sound like admin"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "property-rush",
+      "expected": {
+        "bestFor": [
+          "Friends who want a property-trading game without an install",
+          "Groups who enjoy auctions, trades and debt negotiations"
+        ],
+        "notFor": [
+          "Players who need a self-hosted game server",
+          "Players looking for a verified gamepad layout"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to lend a friend money and enjoy it far too much",
+          "auctions and trades where being charming is a real strategy",
+          "property games for two to six people without the lost pieces"
+        ],
+        "notFor": [
+          "losing to dice makes you flip tables",
+          "haggling with friends sounds awkward",
+          "you want a deep, serious economy game"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "quake-champions",
+      "expected": {
+        "bestFor": [
+          "Competitive FPS veterans who love rocket jumping, strafe jumping, and fast arena combat",
+          "Duelists looking for the ultimate 1v1 tactical shooter experience",
+          "Players wanting pure mechanical aim drills (tracking, flicking, projectile prediction)",
+          "Fans of Quake III Arena and Unreal Tournament looking for a modern matchmade title",
+          "Gamers with high-refresh-rate monitors seeking responsive uncapped frame rates"
+        ],
+        "notFor": [
+          "Players who prefer tactical, slow-paced mil-sims (e.g. CS2, Valorant, or Rainbow Six)",
+          "Those looking for a single-player narrative campaign",
+          "Casual players frustrated by high initial mechanical skill curves",
+          "Pilots wanting modifiable source-port servers (which classic Quake III / OpenArena offer instead)"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to steal the armor, hear someone panic and be waiting at the door",
+          "rocket jumps, railguns and champions with one nasty trick each",
+          "duels where you always know exactly why you lost"
+        ],
+        "notFor": [
+          "you prefer to hold a corner and wait",
+          "being beaten badly while you learn is not worth it to you",
+          "you want a campaign full of monsters"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "quake-ii-enhanced",
+      "expected": {
+        "bestFor": [
+          "Anyone who wants a shooter campaign with weight and readable enemies rather than bullet sponges",
+          "Four friends who want genuine online or split-screen co-op through a full campaign",
+          "Mod archaeologists — the bundled Original build still loads 1997-era game DLLs",
+          "Steam Deck and low-spec owners; even the Enhanced build asks very little"
+        ],
+        "notFor": [
+          "Players expecting Quake 1's gothic tone or its pure movement-shooter pacing",
+          "Anyone who wants to mod the Enhanced build — it will not load classic game DLLs, and you need the Original executable instead",
+          "Mac and Linux players; GOG ships a Windows build only, with no official port of the remaster",
+          "People who dislike backtracking through hub levels to flip a switch"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "a railgun, a long hallway and a very surprised Strogg",
+          "a chain of alien bases where each mission changes the last one",
+          "a whole campaign, plus the expansions, to share with friends"
+        ],
+        "notFor": [
+          "you want the gothic castles of the first Quake",
+          "going back to find a switch bores you",
+          "you want to talk to anyone, because nobody here is interested"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rainbow-six-siege",
+      "expected": {
+        "bestFor": [
+          "Teams that enjoy deliberate communication and map study",
+          "Shooter players who value information and utility over kill counts"
+        ],
+        "notFor": [
+          "Players seeking a relaxed solo queue or instant map mastery",
+          "Anyone unwilling to install Ubisoft Connect or tolerate a steep learning curve"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to listen through a wall and decide it should not be a wall any more",
+          "five people planning a break-in while five others nail down the furniture",
+          "to win a round with a drone, a camera and good timing"
+        ],
+        "notFor": [
+          "you want constant action and quick respawns",
+          "learning dozens of maps and gadgets sounds like an exam",
+          "being killed through the floor would feel unfair"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "re-volt-rvgl",
+      "expected": {
+        "bestFor": [
+          "Arcade racing fans who love Micro Machines, TrackMania, and Mario Kart",
+          "Players who appreciate tactile, springy physics and responsive drifting",
+          "Local split-screen and online multiplayer racing with friends",
+          "Community content lovers who want access to hundreds of custom tracks and cars"
+        ],
+        "notFor": [
+          "Sim-racing enthusiasts seeking realistic telemetry and licensed GT sports cars",
+          "Players easily frustrated by RC car roll-overs and bouncy obstacle collisions",
+          "Those who dislike weapon power-ups in racing games"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to race a toy car through a supermarket and get lost behind the freezers",
+          "bouncy physics that turn a doorstep into a stunt",
+          "fireworks and water balloons for people who are winning too much"
+        ],
+        "notFor": [
+          "a flipped car on the last lap would break you",
+          "you want real cars and clean racing",
+          "you only care about speed, not silly places to drive"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "red-eclipse",
+      "expected": {
+        "bestFor": [
+          "Players who want parkour inside an arena shooter",
+          "Groups that enjoy mutators and custom maps"
+        ],
+        "notFor": [
+          "Players who need a large ranked population",
+          "Anyone who prefers slow tactical gunfights"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to run along a wall, kick off and shoot someone on the way",
+          "mutators that let you ruin the rules in the best way",
+          "strange modes, from bomber ball to races, when shooting is not enough"
+        ],
+        "notFor": [
+          "you want soldiers, real guns and quiet corners",
+          "finding a full game quickly is a must",
+          "unlocks and levels are what drive you"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "regular-human-basketball",
+      "expected": {
+        "bestFor": [
+          "Couch groups of two to four with controllers",
+          "Party nights where laughter matters more than skill",
+          "Players on macOS or Linux who want native local multiplayer",
+          "Low-spec PCs and the Steam Deck"
+        ],
+        "notFor": [
+          "Solo players — it is built around cooperating humans",
+          "Anyone who wants a realistic basketball sim",
+          "People who need a free game — it costs $4.99",
+          "Players who want dedicated competitive servers and ladders"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "giant robots playing basketball, and four idiots trying to drive them",
+          "to sneak into the other team's robot and pull all the wrong levers",
+          "a game you can explain in one sentence and never master"
+        ],
+        "notFor": [
+          "you want a proper game of basketball with rules and star players",
+          "you need to be in control of what happens",
+          "you have nobody to play with this weekend"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "relic-hunters-zero-remix",
+      "expected": {
+        "bestFor": [
+          "Players who want a free twin-stick / bullet-hell campaign with couch co-op",
+          "GOG users who prefer DRM-free offline installs",
+          "Two-pad living-room sessions and PlayBound Couch parties",
+          "Fans of Rogue Snail's tone (Chroma Squad, Knights of Pen & Paper)"
+        ],
+        "notFor": [
+          "Anyone expecting native online co-op or dedicated servers",
+          "Groups that need more than two simultaneous human players",
+          "Players who refuse a GOG account for the free claim",
+          "Anyone needing deep competitive ranked shooters"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "cartoon space ducks and turtles with a lot of guns",
+          "to dash between bullets, grab the relic pieces and feel very cool",
+          "short, bright runs that work well with a friend on the sofa"
+        ],
+        "notFor": [
+          "you want hundreds of different powers and builds",
+          "you want a long story about these characters",
+          "slow, careful shooting is more your style"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "renegade-x",
+      "expected": {
+        "bestFor": [
+          "Teams who want Battlefield-scale combined arms with objectives that permanently change the match",
+          "Command & Conquer fans who have always wanted to stand inside the base they built"
+        ],
+        "notFor": [
+          "Players looking for solo progression, ranked matchmaking, or a constant stream of unlocks",
+          "Controller-first players or anyone who wants a lightweight download and five-minute rounds"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to sneak into an enemy base and blow up the building that makes their tanks",
+          "Command & Conquer from the ground, with your own eyes and a wrench",
+          "long team battles where saving one refinery can matter more than ten kills"
+        ],
+        "notFor": [
+          "you want quick rounds and instant rewards",
+          "repairing walls and vehicles while others shoot sounds dull",
+          "you prefer commanding the whole army from above"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil",
+      "expected": {
+        "bestFor": [
+          "Players who enjoy routing a familiar place with scarce supplies",
+          "Anyone curious where survival horror’s inventory puzzles began"
+        ],
+        "notFor": [
+          "Players expecting modern free aiming and an over-the-shoulder camera",
+          "Friends who want co-op in the original game without the separate SHATTERED edition"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to hear a zombie before the camera lets you see it",
+          "a mansion that opens up one key, one secret and one bad idea at a time",
+          "to decide whether that corridor is worth your last three bullets"
+        ],
+        "notFor": [
+          "fixed cameras and stiff turning make you want to scream",
+          "walking back for the right item feels like wasted time",
+          "good acting matters to you, because the lines are gloriously bad"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil-containment",
+      "expected": {
+        "bestFor": [
+          "Players curious about a new story inside the original Resident Evil PC engine",
+          "Fans who want to see the Arklay incident from Umbrella’s side"
+        ],
+        "notFor": [
+          "Players who need every planned ending and area finished today",
+          "Players looking for co-op or competitive multiplayer"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to see the mansion disaster from the side of the people who caused it",
+          "new rooms and puzzles in a place you thought you knew",
+          "classic slow horror with little ammunition and a lot of doors"
+        ],
+        "notFor": [
+          "you have never played the original and want to know who everyone is",
+          "you need a finished story with every ending in place",
+          "you want modern horror with free movement and aiming"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "reticulating-splines",
+      "expected": {
+        "bestFor": [
+          "City builders who want classic planning with modern presentation",
+          "Friends willing to test experimental shared-city multiplayer"
+        ],
+        "notFor": [
+          "Players seeking a verified dedicated-server deployment",
+          "Players requiring a tested physical-controller layout"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to run one city with a rival mayor who hates your zoning",
+          "the look and logic of SimCity 2000 with some fresh personality",
+          "arguments about taxes with people you like"
+        ],
+        "notFor": [
+          "you want one mayor with all the power",
+          "early, still-changing games annoy you",
+          "you want curved roads and huge 3D cities"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "return-of-reckoning",
+      "expected": {
+        "bestFor": [
+          "Friends who want to defend a keep together on a weeknight",
+          "Tanks who like protecting real people in PvP",
+          "Old WAR players itching to get back to Nordenwatch"
+        ],
+        "notFor": [
+          "Players who want an offline campaign",
+          "Groups determined to play on opposite sides together",
+          "Anyone after a controller-first action RPG"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to stand in a doorway as a Dwarf and dare thirty people to move you",
+          "sieges with rams, boiling oil and shouting",
+          "tanks who can truly shield the healer behind them"
+        ],
+        "notFor": [
+          "fighting other players is the part of online games you avoid",
+          "you want a rich story to follow by yourself",
+          "losing a keep after two hours would spoil your week"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "richard-burns-rally-rally-sim-fans",
+      "expected": {
+        "bestFor": [
+          "Drivers who enjoy learning a stage one corner at a time",
+          "Wheel users who want an active community rally scene"
+        ],
+        "notFor": [
+          "Players wanting a quick one-file install",
+          "Groups seeking a real-time shared race lobby"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to trust your co-driver at 140 kilometers an hour in the fog",
+          "one of the toughest, most honest rally games ever made",
+          "hundreds of stages and online rallies run by people who live for this"
+        ],
+        "notFor": [
+          "you want to win soon",
+          "a single tree ending ten minutes of good driving is too cruel",
+          "you want other cars beside you on the road"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rimworld",
+      "expected": {
+        "bestFor": [
+          "Players who enjoy deep colony management and emergent stories",
+          "Mod-curious builders willing to tune a complicated world"
+        ],
+        "notFor": [
+          "Players who require native multiplayer in the base game",
+          "Anyone looking for a light, controller-only management game"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to plan a perfect colony and lose it to one sad man and a box of explosives",
+          "colonists who fall in love, start fights and refuse to do the dishes",
+          "stories you will tell friends who did not ask"
+        ],
+        "notFor": [
+          "grim choices about prisoners, organs and hunger upset you",
+          "you want to control one hero directly",
+          "losing everything to bad luck feels like wasted time"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "risk-of-rain-2",
+      "expected": {
+        "bestFor": [
+          "Friends who like fast co-op runs and build experiments",
+          "Players comfortable learning by failing and trying again"
+        ],
+        "notFor": [
+          "Players who want a persistent campaign with permanent gear",
+          "Anyone sensitive to very busy combat effects"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to pick up your fortieth item and stop understanding what your gun does",
+          "a clock that makes every extra minute more dangerous and more tempting",
+          "friends, chaos and a boss the size of a hill"
+        ],
+        "notFor": [
+          "you want to keep your gear after you lose",
+          "too many effects on screen gives you a headache",
+          "a slow first ten minutes would bore you"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rollercoaster-tycoon",
+      "expected": {
+        "bestFor": [
+          "Players who enjoy management games with visible cause and effect",
+          "Coaster builders who want track design tied to physics, throughput, and profit",
+          "Low-spec Windows PCs and short scenario-based play sessions",
+          "Anyone who prefers a complete one-time purchase over live-service progression"
+        ],
+        "notFor": [
+          "Players who need a modern high-resolution interface out of the box",
+          "Anyone looking for first-person ride building or contemporary 3D presentation",
+          "Players who want a free game; RollerCoaster Tycoon is a paid commercial title",
+          "Mac or Linux users unwilling to configure a compatibility layer or OpenRCT2 with legally owned assets"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to charge for the toilets and be loved anyway",
+          "to build a coaster so scary that nobody will ride it",
+          "parks you can fix by asking one unhappy guest what is wrong"
+        ],
+        "notFor": [
+          "you want to ride your coasters in first person",
+          "queues and sick guests sound stressful",
+          "you want to build freely, since most parks have goals to meet"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rust",
+      "expected": {
+        "bestFor": [
+          "Small crews who enjoy high-stakes PvP",
+          "Builders keen on plumbing, farming and electricity",
+          "Friends who enjoy bargaining over proximity chat"
+        ],
+        "notFor": [
+          "Groups who need their base safe while offline",
+          "Players attached to permanent worlds",
+          "Friends with little patience for early setbacks"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to wake up naked on a beach with a rock and enemies everywhere",
+          "a base that is part home, part trap and part argument",
+          "friendships and betrayals that no writer would dare to invent"
+        ],
+        "notFor": [
+          "losing everything while you sleep is a deal breaker",
+          "toxic neighbors would ruin it for you",
+          "you want to survive against nature more than people"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ryzom",
+      "expected": {
+        "bestFor": [
+          "players who want a social, classless MMO",
+          "crafters and explorers who enjoy learning deep systems"
+        ],
+        "notFor": [
+          "players who need modern quest guidance",
+          "solo players who want a fast power curve"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "a living planet where animals hunt, plants matter and seasons change",
+          "to learn every craft and every kind of magic with one character",
+          "a small online world where people remember your name"
+        ],
+        "notFor": [
+          "you want a clear path with quest arrows",
+          "working on a skill for days sounds slow",
+          "you want big crowds and constant new events"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "satisfactory",
+      "expected": {
+        "bestFor": [
+          "Pairs who enjoy tracing production bottlenecks",
+          "Railway enthusiasts planning freight networks",
+          "Industrial architects with strong opinions about pipework"
+        ],
+        "notFor": [
+          "Players who dislike working with rates and ratios",
+          "Groups after competitive factory sabotage",
+          "Anyone hoping for a fresh random map each run"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to walk along a conveyor belt you built through a waterfall",
+          "to unlock trains, jetpacks and one more very good reason to start over",
+          "a beautiful alien planet to cover in pipes with your friends"
+        ],
+        "notFor": [
+          "leaving an ugly factory behind would keep you awake",
+          "you want fighting to be the main event",
+          "working out how many screws you need sounds like school"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sephiria",
+      "expected": {
+        "bestFor": [
+          "Action roguelite fans who like tinkering between fights",
+          "Online groups of up to four who enjoy trading finds"
+        ],
+        "notFor": [
+          "Players who prefer automatic equipment upgrades",
+          "Groups looking for couch co-op"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "a brave rabbit, a shifting tower and a lot of sharp objects",
+          "to fit artifacts into your bag like a puzzle until they become a build",
+          "to take three friends along when the tower gets rude"
+        ],
+        "notFor": [
+          "starting over after a loss annoys you",
+          "you want to act first and never think about your bag",
+          "you want a slow story more than quick fights"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "seven-kingdoms-ancient-adversaries",
+      "expected": {
+        "bestFor": [
+          "RTS players who want politics, trade, and espionage alongside battles",
+          "Friends who enjoy unpredictable multiplayer stories more than rigid build orders"
+        ],
+        "notFor": [
+          "Players who need a modern interface, large readable units, or gentle onboarding",
+          "Anyone looking for a story-heavy campaign instead of systemic sandbox matches"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to win a war by hiring the enemy general",
+          "spies, traders and unhappy villagers who matter as much as soldiers",
+          "to summon a god when diplomacy has run its course"
+        ],
+        "notFor": [
+          "you want quick attacks and simple armies",
+          "people who quit because they do not trust you would drive you mad",
+          "you want a story campaign"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shadow-warrior-classic-complete",
+      "expected": {
+        "bestFor": [
+          "Fans of Duke Nukem 3D and Build-engine shooters looking for the ninja-themed sibling",
+          "Anyone who wants a fast, funny, low-commitment FPS for a few evenings",
+          "Retro shooter completionists — base game plus two expansions, all free"
+        ],
+        "notFor": [
+          "Players sensitive to dated, broad 1997 humor — the jokes have not been softened for modern sensibilities",
+          "Anyone wanting modern shooter pacing, cover systems, or regenerating health",
+          "Players looking for co-op or online multiplayer"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "a sword, sticky bombs and a hero who never shuts up",
+          "levels full of vehicles, secrets and exploding things",
+          "fast nineties shooting in the family of Duke Nukem 3D"
+        ],
+        "notFor": [
+          "crude jokes and old stereotypes will ruin it for you",
+          "hunting for keys in busy levels gets on your nerves",
+          "you want a serious ninja story"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shattered-pixel-dungeon",
+      "expected": {
+        "bestFor": [
+          "Traditional turn-based roguelikes with permadeath",
+          "Exceptional balance and genuinely varied viable builds",
+          "Very short sessions — a run fits into a lunch break",
+          "The smallest hardware and storage requirements in the catalog",
+          "Players who want difficulty that feels fair rather than random"
+        ],
+        "notFor": [
+          "You want real-time action combat",
+          "You dislike permadeath and losing all progress on a run",
+          "You want modern visuals rather than pixel art",
+          "You want multiplayer, since this is single-player only"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to drink an unknown potion and find out it was fire",
+          "to win with your head, a door and one well-thrown dart",
+          "six heroes who each make the same dungeon a new problem"
+        ],
+        "notFor": [
+          "losing a two-hour run to one mistake hurts too much",
+          "you want to grow stronger every time you fail",
+          "you want fast fingers to matter"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shock-troopers",
+      "expected": {
+        "bestFor": [
+          "Two players on one PC who want a top-down co-op shooter",
+          "Fans of Commando, Mercs and Metal Slug looking for the next one",
+          "Players who like replaying with different characters and routes",
+          "Low-spec Windows laptops and handheld PCs"
+        ],
+        "notFor": [
+          "Players who want a story-driven campaign",
+          "Mac or Linux players who need supported native builds",
+          "Anyone hoping to play online with Steam owners",
+          "People who dislike high arcade difficulty"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to choose the jungle, the mountain or the valley before the shooting starts",
+          "eight fighters and a dodge roll that makes you feel invincible until you are not",
+          "explosions, motorbikes and an army that did not see you coming"
+        ],
+        "notFor": [
+          "you want upgrades that last from one run to the next",
+          "dying a lot is not how you learn",
+          "you want a story beyond \"rescue and destroy\""
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "simcity-2000",
+      "expected": {
+        "bestFor": [
+          "Mayors who will redraw a railway to save one park",
+          "Fans of fixing a struggling city on a tight budget"
+        ],
+        "notFor": [
+          "Anyone looking for shared online cities",
+          "Players who need scalable menus or a step-by-step tutorial"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to dig a subway under a neighborhood you cannot bring yourself to knock down",
+          "newspapers, advisors and a llama or two",
+          "to fix a city in trouble, then cause a different kind of trouble"
+        ],
+        "notFor": [
+          "you want curved roads and close-up streets",
+          "balancing taxes and pipes sounds like real life",
+          "you want a set ending to reach"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sky-children-of-the-light",
+      "expected": {
+        "bestFor": [
+          "players who want gentle social exploration",
+          "friends looking for cross-platform cooperative wandering"
+        ],
+        "notFor": [
+          "players seeking combat-heavy progression",
+          "anyone who dislikes seasonal cosmetics and online-only worlds"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to hold hands with a stranger and fly over a sea of clouds",
+          "to make a friend without saying a word",
+          "a soft, musical world that leaves you calmer than it found you"
+        ],
+        "notFor": [
+          "you want fights, loot and challenge",
+          "collecting candles again tomorrow does not tempt you",
+          "you want your story told in words"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "slapshot-rebound",
+      "expected": {
+        "bestFor": [
+          "Playing cooperatively with friends",
+          "Playing on the couch with a gamepad"
+        ],
+        "notFor": [
+          "You are short on disk space — this is a 2.0 GB install",
+          "You are on Linux — there is no native build",
+          "You are on macOS — there is no native build"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "hockey where the puck does not stick to you and neither does the glory",
+          "three-on-three matches that turn on one good pass",
+          "to feel your stick handling get better week by week"
+        ],
+        "notFor": [
+          "you want real teams, fights and a season",
+          "missing the puck twenty times at the start would end it for you",
+          "you want the game to help you aim"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "soccer-brawl",
+      "expected": {
+        "bestFor": [
+          "Players who want arcade soccer with real contact and short matches",
+          "Two-player pad rivalries online via PlayBound Connect",
+          "Fans of Super Sidekicks looking for a meaner five-a-side cousin",
+          "Low-spec Windows machines that still want crisp 2D sports"
+        ],
+        "notFor": [
+          "Anyone who refuses a paid GOG purchase",
+          "Players seeking eleven-a-side simulation and VAR realism",
+          "Large parties that need more than two human netplay seats"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "seven-a-side soccer where the tackle comes with an uppercut",
+          "cyborg players and special shots that blow the keeper into the net",
+          "short matches to settle small disagreements"
+        ],
+        "notFor": [
+          "you want fouls to be called",
+          "passing and tactics are why you love soccer",
+          "you want to build a team over a season"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "soldier-of-fortune-platinum-edition",
+      "expected": {
+        "bestFor": [
+          "Players who enjoy fast, demanding turn-of-the-century PC shooters",
+          "Friends willing to use LAN or direct IP for classic multiplayer",
+          "Anyone who likes campaign firefights with varied locations and weapon roles"
+        ],
+        "notFor": [
+          "Players who want restrained violence or a subtle story",
+          "Anyone expecting built-in online matchmaking or native controller support",
+          "Players unwilling to buy and install their own GOG copy"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "a loud, trashy action movie with you in the lead",
+          "to shoot the gun out of a man's hand instead of ending him",
+          "a trip around the world that visits trains, bases and bad people"
+        ],
+        "notFor": [
+          "graphic gore and lost limbs are too much for you",
+          "you want a clever story",
+          "you like sneaking, since plans here last about nine seconds"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sonic-robo-blast-2-kart",
+      "expected": {
+        "bestFor": [
+          "Players who want free online kart racing with items and battle mode",
+          "SRB2 fans who already know +connect and the Message Board",
+          "Local splitscreen parties and PlayBound Connect private races",
+          "Anyone comparing free kart options beyond SuperTuxKart"
+        ],
+        "notFor": [
+          "Players who only want officially licensed Sonic Team / Sega products",
+          "Anyone expecting modern AAA kart presentation or anti-cheat ranked ladders",
+          "Groups that refuse Doom-engine visual aesthetics"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "hard, fast kart racing where a good drift is worth more than luck",
+          "Sonic, a pile of silly items and tracks full of surprises",
+          "a battle mode for people you no longer want to race"
+        ],
+        "notFor": [
+          "you want gentle steering you can learn in one race",
+          "being hit just before the line makes you leave the room",
+          "you want famous official tracks and a grand story"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "space-station-14",
+      "expected": {
+        "bestFor": [
+          "Players who want stories that emerge rather than stories that are written",
+          "Anyone curious about Space Station 13 who bounced off the BYOND client",
+          "Long sessions — rounds typically run one to two hours",
+          "People who enjoy roleplay and being in character with strangers",
+          "Modest hardware; it is 2D and undemanding"
+        ],
+        "notFor": [
+          "Short sessions — you cannot meaningfully play this in fifteen minutes",
+          "Anyone who wants persistent progression, unlocks or a gear treadmill",
+          "Players who dislike reading, learning systems, or asking other people for help",
+          "Solo play, since an empty station has essentially nothing to do"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to arrive as the janitor and end up running the revolution",
+          "a two-hour disaster that started with a banana peel",
+          "to be a doctor, a chef, a spy or a clown among real people"
+        ],
+        "notFor": [
+          "you want to be useful in the first ten minutes",
+          "playing a role in front of strangers makes you shy",
+          "you want your work to last after the round"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sport-animals",
+      "expected": {
+        "bestFor": [
+          "Friend groups that want a quick, silly team game",
+          "Players who like physics-driven sports and chaotic goals",
+          "Low-commitment sessions — matches take about five minutes",
+          "Anyone who wants free cosmetics without a battle pass"
+        ],
+        "notFor": [
+          "Players who need confirmed controller support — the store page does not state it",
+          "People wanting a polished esports-style sports sim",
+          "Anyone who needs a big, always-full player base at every hour",
+          "macOS and Linux players — it is Windows only"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to lower the gravity and send a small animal over the goal",
+          "five-minute matches that nobody can take seriously",
+          "rules you can change until the sport makes no sense"
+        ],
+        "notFor": [
+          "you want a skill ladder to climb for years",
+          "you like real sports with real tactics",
+          "you would mostly be playing alone"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stalker-anomaly",
+      "expected": {
+        "bestFor": [
+          "Players who want free-roam Zone survival without buying the trilogy",
+          "Anyone who enjoys deep inventory, faction, and difficulty tuning",
+          "Veterans ready for the optional GAMMA hardcore pack after a clean Anomaly install"
+        ],
+        "notFor": [
+          "Players who want a short linear campaign with modern AAA UI",
+          "Anyone unwilling to install a large ModDB package or (for GAMMA) a long launcher-driven addon set"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to walk through a storm toward one warm campfire",
+          "to join a faction, make enemies and choose your own way across the Zone",
+          "to hear something breathe in a dark lab and turn off your lamp"
+        ],
+        "notFor": [
+          "hunger, broken guns and radiation sound like chores",
+          "you want a guided story with an ending in sight",
+          "two bullets killing you is not fair in your eyes"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stalker-lost-alpha",
+      "expected": {
+        "bestFor": [
+          "S.T.A.L.K.E.R. veterans curious about the enormous early vision behind Shadow of Chernobyl",
+          "Players who love lonely exploration, oppressive atmosphere, and ambitious fan-made campaigns"
+        ],
+        "notFor": [
+          "First-time stalkers who want the smoothest or most coherent introduction to the series",
+          "Anyone unwilling to download six separate files and tolerate an older, rough-edged installer"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "the bigger, stranger Zone that was planned before Shadow of Chernobyl",
+          "long, lonely walks through swamps, cities and labs that were cut",
+          "an alternate story for people who thought they knew this one"
+        ],
+        "notFor": [
+          "this would be your first visit to the Zone",
+          "long distances with little happening test you",
+          "rough edges pull you out of the mood"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-trek-online",
+      "expected": {
+        "bestFor": [
+          "Star Trek fans who want a long original captain’s career",
+          "Players who enjoy methodical starship builds and episodic co-op"
+        ],
+        "notFor": [
+          "Anyone sensitive to lockboxes and dense free-to-play storefronts",
+          "Players expecting modern ground combat and a clean new-user interface"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "your own captain, your own ship and a crew you picked yourself",
+          "space battles where you turn to face the enemy with your strong shield",
+          "to meet old friends from the shows in new episodes"
+        ],
+        "notFor": [
+          "shooting on foot has to feel great for you",
+          "builds with dozens of parts and numbers tire you",
+          "you want talking and exploring to replace most of the fighting"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-empire-at-war-gold-pack",
+      "expected": {
+        "bestFor": [
+          "Star Wars fans who want to command fleets",
+          "Strategy players who like a galaxy map over tactical battles",
+          "Anyone who wants to play huge Star Wars mods"
+        ],
+        "notFor": [
+          "Players who want deep, modern RTS land combat",
+          "Mac or Linux users",
+          "Anyone who wants GOG online multiplayer out of the box"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to shoot the engines off a Star Destroyer and watch it drift",
+          "a map of the galaxy where every planet is worth something",
+          "to send Darth Vader to solve a small problem"
+        ],
+        "notFor": [
+          "battles on the ground are what matter most to you",
+          "you want to build big bases and economies",
+          "you want deep diplomacy between empires"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-fate-of-the-galaxy",
+      "expected": {
+        "bestFor": [
+          "Players who grew up on X-Wing, TIE Fighter or X-Wing Alliance",
+          "Joystick, HOTAS and VR owners looking for something worth the desk space",
+          "Star Wars fans who want the films' dogfights rather than an arcade take",
+          "Mission makers who want a real editor and shareable text-file missions"
+        ],
+        "notFor": [
+          "Anyone wanting a large online multiplayer scene; play is LAN and a few community servers",
+          "Players on tight disk space; the Windows install is about 9.3 GB",
+          "People expecting an official, licensed Star Wars release",
+          "Players who want planetary or ground combat; every mission is set in space"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to turn an X-wing hard and hear a TIE scream past",
+          "to balance shields, engines and lasers while something is chasing you",
+          "to write your own missions once you have flown the rest"
+        ],
+        "notFor": [
+          "you want lightsabers and planets to walk on",
+          "fast dogfights make you lose your sense of up",
+          "you want a big story with famous faces"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-galactic-battlegrounds-saga",
+      "expected": {
+        "bestFor": [
+          "Age of Empires II veterans who want familiar, responsive macro and micro mechanics in a sci-fi setting",
+          "Star Wars enthusiasts looking for authentic planetary campaigns spanning the Original Trilogy and Clone Wars",
+          "LAN strategists seeking deep 8-player matches with varied factions, air combat, and custom scenarios"
+        ],
+        "notFor": [
+          "Players expecting modern full-3D tactical cameras or squad-based cover systems like Company of Heroes",
+          "Anyone unwilling to learn classic resource gathering, villager micro, and tech age progression"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "Age of Empires II with Wookiees",
+          "campaigns with the Trade Federation, the Rebels, the Empire and the Gungans",
+          "to crush a carefully built wall with a walker"
+        ],
+        "notFor": [
+          "you have had enough of sending workers to collect food",
+          "you want to lead ships in space",
+          "you want each faction to play in its own way from the first minute"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-galaxies",
+      "expected": {
+        "bestFor": [
+          "MMO players craving deep player-driven economies, resource gathering, and artisanal crafting",
+          "Star Wars fans wanting an authentic, living galaxy to explore at their own pace",
+          "Roleplayers who love building houses, decorating cantinas, and establishing player cities",
+          "Space combat enthusiasts looking for multi-crew starships and space dogfights (Jump to Lightspeed)"
+        ],
+        "notFor": [
+          "Players who prefer modern linear quest-hub leveling with yellow exclamation points",
+          "Gamers looking for modern action-combat with dodge rolls and telegraph indicators"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to be a dancer, a droid builder or a bounty hunter in the same cantina",
+          "a house on Tatooine and neighbors who are real people",
+          "gear made by a player with a reputation to protect"
+        ],
+        "notFor": [
+          "you want to be the chosen one by lunchtime",
+          "you need quests to point the way",
+          "you want sharp, modern combat"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-jedi-knight-ii",
+      "expected": {
+        "bestFor": [
+          "Fans of Kyle Katarn and the Jedi Knight series",
+          "Groups interested in competitive lightsaber duels"
+        ],
+        "notFor": [
+          "Groups seeking a cooperative story campaign",
+          "Players who want a lightsaber in the opening mission"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "the moment you finally get your lightsaber back",
+          "to pull a trooper off a ledge and look innocent",
+          "saber duels with real weight, reach and timing"
+        ],
+        "notFor": [
+          "you want the saber from the first minute",
+          "hidden switches and tricky jumps make you reach for a guide",
+          "you want a slow, thoughtful story"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-knights-of-the-old-republic",
+      "expected": {
+        "bestFor": [
+          "Players who want companion-driven RPGs with a clear, adventurous Star Wars story",
+          "Anyone who likes turn-based planning without leaving real-time exploration"
+        ],
+        "notFor": [
+          "Players who need modern animation, action combat, or morally subtle choices every time",
+          "Anyone determined to avoid old interfaces or occasional pathfinding trouble"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "a Star Wars story with one of the best surprises in games",
+          "to travel with a rude assassin droid who calls people meatbags",
+          "to choose between light and dark, and see your friends react"
+        ],
+        "notFor": [
+          "you want to swing the lightsaber yourself",
+          "a slow first planet will make you give up",
+          "you want gray choices, because this evil is very evil"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
+      "expected": {
+        "bestFor": [
+          "Players who want character-driven RPGs where conversations reshape the party",
+          "Star Wars fans interested in the consequences of war, power, and mentorship"
+        ],
+        "notFor": [
+          "Players who need modern real-time combat, cinematic animation, or a perfectly tidy ending",
+          "Anyone unwilling to use the restored-content edition for the strongest first playthrough"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "Kreia, a teacher who will argue with your kindest decision",
+          "a darker, sadder Star Wars about what war does to people",
+          "companions who change because of how you treat them"
+        ],
+        "notFor": [
+          "you want clear heroes and villains",
+          "an ending with loose threads would bother you",
+          "you have not met the first game, which this one likes to discuss"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-the-old-republic",
+      "expected": {
+        "bestFor": [
+          "Star Wars and KOTOR fans wanting an epic, fully voiced cinematic story RPG",
+          "Solo players who enjoy narrative RPGs with companion romances and moral choices",
+          "MMO fans seeking classic tab-target dungeon Flashpoints and endgame Operations",
+          "Roleplayers who love custom outfits, lightsaber color crystals, and galactic player housing"
+        ],
+        "notFor": [
+          "Players looking for twitch-based action combat with dodge rolls",
+          "Gamers who want an unguided, non-narrative sandbox without story cutscenes"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "eight long Star Wars stories, each with a voice and a lead role for you",
+          "to be a polite Sith or a terrible Jedi",
+          "dungeons where your friends vote on what to say to the villain"
+        ],
+        "notFor": [
+          "standing still and pressing skills in order bores you",
+          "you want a world that players shape",
+          "you want a short story, because these take their time"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "starbound",
+      "expected": {
+        "bestFor": [
+          "Friends who want a shared exploration and building sandbox",
+          "Players who enjoy large mod ecosystems"
+        ],
+        "notFor": [
+          "Players who want a tightly directed story at every step",
+          "Controller-first players expecting native PC gamepad support"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to beam down to a planet nobody has named yet",
+          "a ship that turns into your home, zoo and storage problem",
+          "to build a town and have odd little aliens move in"
+        ],
+        "notFor": [
+          "you want tight, demanding combat",
+          "planets starting to feel alike would lose you",
+          "you want a strong story from start to finish"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "starcraft",
+      "expected": {
+        "bestFor": [
+          "Anyone who wants to understand why RTS design peaked here",
+          "Sixty missions of single-player campaign, no multiplayer required",
+          "Players curious about the game that built professional esports",
+          "Very old hardware — it is a 1998 game and runs on anything"
+        ],
+        "notFor": [
+          "Players who need modern visuals or interface conveniences",
+          "Anyone hoping for a gentle multiplayer ladder; the skill floor is brutal",
+          "Linux users, who will need Wine or Proton rather than a native build",
+          "Those who want the 4K art, which is the paid Remastered upgrade"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "six zerglings at the front door before you have a soldier",
+          "three armies with nothing in common except wanting you gone",
+          "a space opera with betrayals that still hurt"
+        ],
+        "notFor": [
+          "doing five things at once sounds stressful",
+          "you want to select a huge army with one click",
+          "being beaten quickly online would put you off"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stardew-valley",
+      "expected": {
+        "bestFor": [
+          "Friends who want a low-pressure shared world",
+          "Players who enjoy farming, town life, and small self-set goals"
+        ],
+        "notFor": [
+          "Players who want constant combat or urgent objectives",
+          "Groups that cannot agree who owns and opens the farm save"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to plant parsnips on Monday and be in love by autumn",
+          "to spend a day fishing, digging or talking and call it progress",
+          "a small town whose people have more going on than they first admit"
+        ],
+        "notFor": [
+          "a clock on every farm day would stress you out",
+          "you need constant danger",
+          "doing the watering every morning sounds like a chore"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "steel-legions",
+      "expected": {
+        "bestFor": [
+          "Fans of steampunk settings and vehicle combat",
+          "Players who enjoy upgrade grinds and customising a single machine",
+          "People curious about early-2010s free online games that are still alive",
+          "Windows players who want a free PvP game with low demands"
+        ],
+        "notFor": [
+          "Players who dislike premium currencies and freemium progression",
+          "Anyone wanting modern graphics or a large active player base",
+          "Mac or Linux players",
+          "People who want a game that runs without an account"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "one steampunk war machine that you grow from scrappy to monstrous",
+          "to hunt raiders for fuel while other players hunt you",
+          "four rival factions to fight for, or against"
+        ],
+        "notFor": [
+          "you want a busy modern battlefield",
+          "slow upgrades that go faster for paying players bother you",
+          "you want a story to follow"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "streets-of-rage-remake",
+      "expected": {
+        "bestFor": [
+          "Two friends who want immediate couch co-op, loud music, and an evening of arcade brawling",
+          "Streets of Rage fans who enjoy unlocking routes, fighters, modes, and deeply cut series references"
+        ],
+        "notFor": [
+          "Players who need online matchmaking, modern widescreen presentation, or a polished commercial interface",
+          "Anyone uncomfortable downloading an unofficial fan project from a long-running community mirror"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to clean up the streets with a pipe, a friend and wonderful music",
+          "routes that split, so the next run is not the same as the last",
+          "nearly everyone from the old games, ready to unlock"
+        ],
+        "notFor": [
+          "punching people for an hour is enough for one lifetime",
+          "you want long combos and deep character building",
+          "you want a new story instead of a love letter"
+        ]
+      }
+    }
+  ]
 }
