@@ -180,3 +180,52 @@ dialog.pp-dialog[open]{display:flex;flex-direction:column;gap:14px}
   .pp-gallery{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px}
 }
 @media(prefers-reduced-motion:reduce){.pp-dialog .pp-tile{transition:none}}
+
+/* The web profile keeps the list of connections visible while editing one account. */
+.gp-external>.pb-owned .pb-connections,
+.gp-external>.pb-owned [data-accounts]{gap:0;margin:0}
+.gp-external>.pb-owned{margin-top:16px}
+.gp-account{border-top:1px solid #2b3b50;min-width:0}
+.gp-account-head,.gp-account-actions,.gp-account-copy strong,.gp-account-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gp-account-head{padding-block:17px;gap:12px}
+.gp-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#203a50;color:#89d9ff}
+.gp-mark svg{width:25px;height:25px}
+.gp-steam-mark{background:linear-gradient(150deg,#245b86,#11304d);color:#eff9ff}
+.gp-retro-mark{background:#382e54;color:#d0b1ff}
+.gp-account-copy{flex:1 1 200px;min-width:0}
+.gp-account-copy strong{font-size:16px;letter-spacing:-.015em;line-height:1.35;row-gap:4px}
+.gp-profile .gp-account-copy small{display:block;color:#adc1d5;opacity:1;margin-top:3px}
+.gp-connected,.gp-sync-error{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:0;color:#71e0bc}
+.gp-sync-error{color:#ffb39e}
+.gp-connected::before,.gp-sync-error::before{content:"";background:currentColor;width:6px;height:6px;border-radius:50%}
+.gp-account-actions{margin-left:auto}
+.gp-profile .gp-expand{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:122px}
+.gp-expand::after,.gp-external>.pb-owned summary::before{content:"";width:7px;height:7px;display:inline-block;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+.gp-expand[aria-expanded=true]::after,.gp-external>.pb-owned details[open]>summary::before{transform:translateY(2px) rotate(225deg)}
+.gp-account-actions button:not(.gp-expand),.gp-profile .gp-account-footer .gp-button{color:#91dcff;border-color:transparent;background:none}
+.gp-account-body:not([hidden]){display:grid;gap:12px;padding:16px;background:#0c1622;border-radius:12px;margin-bottom:16px;min-width:0}
+.gp-account-body>div:not(.pb-retro){display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.gp-account-body>div>label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.gp-account-body .pb-retro{margin:0;border:0;padding:0;background:none}
+.gp-account-body .pb-retro>strong{display:none}
+.gp-profile .gp-account-body input:not([type=checkbox]){background:#16273a;border-color:#3a526a}
+.gp-external>.pb-owned summary{display:flex;gap:10px;align-items:center;color:#9bdfff;font-weight:600;text-decoration:none;padding-block:8px;list-style:none}
+.gp-external>.pb-owned summary::-webkit-details-marker{display:none}
+.gp-external>.pb-owned summary::before{flex-shrink:0}
+.gp-external>.pb-owned summary:hover,.gp-external>.pb-owned summary:focus-visible{color:white}
+.gp-external>.pb-owned details>:not(summary){margin-top:8px}
+.gp-external>.gp-platforms[hidden],.gp-remote:has([data-devices]:empty){display:none}
+.gp-account-footer{border-top:1px solid #2b3b50;padding-top:12px;justify-content:space-between}
+.gp-profile .gp-account-footer .gp-button{padding-inline:0}
+.gp-account-footer .gp-remote[open]{flex-basis:100%}
+.gp-external>.pb-owned .gp-remote summary{font-size:13px;color:#b2c5da}
+.gp-external>.pb-owned [role=status]:not(:empty){padding-block:10px;color:#ceeaff}
+@container (max-width:540px){
+  .gp-account-head{gap:10px;padding-block:14px}
+  .gp-account-actions{grid-column:1/-1;margin-left:52px}
+  .gp-profile .gp-expand{min-width:0}
+  .gp-account-actions button:not(.gp-expand){padding-inline:0;margin-right:6px}
+  .gp-account-head{display:grid;grid-template-columns:42px minmax(0,1fr)}
+  .gp-account-body{padding:12px}
+  .gp-account-footer{gap:4px}
+}

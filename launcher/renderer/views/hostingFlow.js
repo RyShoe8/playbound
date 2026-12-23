@@ -66,7 +66,7 @@ const PITCH = {
   arena: {
     title: "Pick the games for your dedicated servers",
     copy: "These are real dedicated servers that we run for you. They stay on when you log off, so your friends can keep playing without you.",
-    points: ["Always on, even when you’re not", "We run the machines", "Every game on your level is included"],
+    points: ["Always on, even when you're not", "We bring the hardware and software", "Change games at any time"],
   },
   forge: {
     title: "Pick the games you want to host",
@@ -81,7 +81,7 @@ const PITCH = {
 };
 
 /**
- * The hosting buying flow. Each option is a tab with the same three screens:
+ * The hosting buying flow. Arena keeps all three steps together on one page:
  * games and players, where it runs, then the plan with its price.
  *
  * config supplies what differs between the website and the launcher:
@@ -125,6 +125,7 @@ export function mountHostingFlow(root, data, config = {}) {
   let locating = "idle";
   let stock = null;
   let stockFor = "";
+  let arena = null; // Mounted game picker, location and review for the current Arena tab.
 
   restore();
   root.classList.add("hf");
@@ -167,7 +168,13 @@ export function mountHostingFlow(root, data, config = {}) {
   const tier = () => state.tier || autoTier();
   const place = () => places.find((p) => p.key === state.region);
   const sizes = () => sizesFor(data, tier(), picks(), state.region);
-  const size = () => sizes().find((s) => s.slots === state.slots);
+  const size = () => sizes().find((s) => s.slots === state.slots && !s.needs.length);
+  // Keep the current selections only while the catalog can still supply them.
+  function reconcileArena() {
+    const chosen = picks();
+    if (!chosen.length || !sizesFor(data, tier(), chosen).some((s) => s.slots === state.slots && !s.needs.length)) state.slots = 0;
+    if (!state.slots || !size()) state.region = "";
+  }
   const names = (keys) => listNames(keys.map((key) => fullName(byKey.get(key))));
   const origin = () => AREAS.find((a) => a.name === state.area) || here;
   const ready = {
@@ -212,14 +219,37 @@ export function mountHostingFlow(root, data, config = {}) {
     config.track(event, props);
   }
 
-  /** Open a screen, or the furthest one the choices allow. */
+  function scrollToSection(target, quiet = false, block = "start") {
+    const smooth = !quiet && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ block, behavior: smooth ? "smooth" : "instant" });
+    if (!quiet) target.focus({ preventScroll: true });
+  }
+
+  /** Open a step, or the furthest one the choices allow. */
   function go(step, { quiet = false } = {}) {
+    if (isArena()) reconcileArena();
     const order = STEPS[state.option].map(([key]) => key);
     let to = order.includes(step) ? step : "games";
     while (!ready[to]()) to = order[order.indexOf(to) - 1];
+    const inArena = isArena() && arena !== null;
     state.step = to;
-    draw();
+    if (inArena) {
+      root.dataset.step = to;
+      save();
+      drawProgress();
+      arena.refresh();
+    } else draw();
     config.onChange?.({ option: state.option, step: to, quiet });
+    if (arena && (inArena || to !== "games")) {
+      // A short map can end before the sticky summary. Leave enough room for
+      // both columns when scrolling to the last section of the builder.
+      if (to === "place") {
+        const gap = Math.max(0, arena.side.offsetHeight - arena.place.offsetHeight);
+        arena.place.style.setProperty("--hf-map-gap", gap + "px");
+      }
+      scrollToSection(arena[to].querySelector("h2"), quiet);
+      return;
+    }
     if (quiet) return;
     const title = screen.querySelector("h2");
     // Leave the page where it is when the top of the flow is already in view.
@@ -239,13 +269,14 @@ export function mountHostingFlow(root, data, config = {}) {
     root.dataset.step = state.step;
     drawTabs();
     drawProgress();
+    arena = null;
+    refreshPings = () => {};
     screen.replaceChildren();
     if (!data.games.length) {
       screen.append(h("p", { class: "hf-empty" }, data.online ? "No games are available to host right now." : "Hosting plans are taking a moment to load. Please try again shortly."));
       return;
     }
-    if (state.step === "games") drawGames();
-    else if (state.step === "plan" && isArena()) drawArenaPlan();
+    if (isArena() || state.step === "games") drawGames();
     else if (state.step === "plan") drawSoftwarePlan();
     else if (state.option === "forge") drawMachine();
     else drawPlaces();
@@ -311,7 +342,10 @@ export function mountHostingFlow(root, data, config = {}) {
   }
   /** Redraw this screen and put the focus back on the choice someone pressed. */
   function redraw(focus) {
-    draw();
+    if (arena) {
+      save();
+      arena.refresh();
+    } else draw();
     if (focus) screen.querySelector(focus)?.focus({ preventScroll: true });
   }
 
@@ -349,6 +383,13 @@ export function mountHostingFlow(root, data, config = {}) {
       // Picking games sets the level again. It can be changed on the plan.
       state.tier = "";
       record("hosting_planner_started");
+      if (isArena()) {
+        reconcileArena();
+        if (state.step !== "games") {
+          state.step = root.dataset.step = "games";
+          config.onChange?.({ option: state.option, step: state.step, quiet: false });
+        }
+      }
       save();
       drawProgress();
       paintSide();
@@ -411,7 +452,7 @@ export function mountHostingFlow(root, data, config = {}) {
         ...groups.map((group) => h("section", {}, group.name && h("h3", {}, group.name, h("span", {}, String(group.games.length))), h("div", { class: "hf-grid", "data-short": String(!filtered) }, group.games.map(card)))),
       );
       if (!groups.length) grid.append(h("p", { class: "hf-empty" }, "No games match. Try another name or genre."));
-      // Phones start with a short list. The button only shows there.
+      // Keep the next section close even with a large Arena catalog.
       else if (!filtered && list.length > 12)
         grid.append(
           h("button", { class: "hf-more", onclick: (event) => { grid.querySelector(".hf-grid").dataset.short = "false"; event.currentTarget.remove(); } }, "Show all " + list.length + " games"),
@@ -421,10 +462,37 @@ export function mountHostingFlow(root, data, config = {}) {
       const chosen = picks();
       side.replaceChildren(...(isArena() ? arenaSide(chosen) : softwareSide(chosen)));
       const label = chosen.length ? plural(chosen.length, "game") : "No games yet";
+      const pkg = isArena() && ready.place() && size();
+      const title = paths.find((p) => p.key === state.option).name;
       dock.replaceChildren(
-        h("span", {}, h("strong", {}, isArena() ? "Arena " + levelName(tier()) : paths.find((p) => p.key === state.option).name), h("span", {}, label)),
-        h("button", { class: "hf-primary", disabled: !chosen.length, onclick: () => { const q = side.querySelector(".hf-ask"); q.scrollIntoView({ block: "center" }); q.focus({ preventScroll: true }); } }, "Next: players", arrow()),
+        h("span", {}, h("strong", {}, isArena() && chosen.length ? "Arena " + levelName(tier()) : title),
+          h("span", {}, pkg ? pkg.slots + " players · " + money(pkg.price) + "/mo" : label)),
       );
+      if (!pkg) dock.append(h("button", { class: "hf-primary", disabled: !chosen.length, onclick: () => scrollToSection(side.querySelector(".hf-ask")) }, "Next: players", arrow()));
+      if (!arena) return;
+
+      arena.place.hidden = !pkg;
+      arena.plan.hidden = !ready.plan();
+      if (!pkg) {
+        arena.plan.replaceChildren();
+        return;
+      }
+      if (!arena.place.childElementCount) drawPlaces(arena.place);
+      else refreshPings();
+      if (ready.plan()) drawArenaPlan(arena.plan, side, dock);
+      else {
+        arena.plan.replaceChildren();
+        side.append(h("dl", { class: "hf-details" }, row("Location", locationButton(true))), total(pkg));
+        dock.append(locationButton());
+      }
+    }
+    function locationButton(inSummary = false) {
+      const choose = () => {
+        const first = arena.place.querySelector(".hf-place:enabled");
+        if (first && state.step === "place") scrollToSection(first, false, "nearest");
+        else go("place");
+      };
+      return h("button", { class: inSummary ? "hf-change" : "hf-primary", onclick: choose }, "Choose location", !inSummary && arrow());
     }
     function chosenGames(chosen) {
       if (!chosen.length) return h("p", { class: "hf-none" }, "Pick your first game and your plan appears here. Choose as many as you want.");
@@ -434,7 +502,7 @@ export function mountHostingFlow(root, data, config = {}) {
         chosen.map((key) => {
           const game = byKey.get(key);
           const entry = lists[state.option].find((g) => g.slug === game.slug);
-          return h("li", {}, art(game, "hf-thumb"), h("span", {}, fullName(game)), isArena() && badge(levelOf(data, key)), h("button", { "aria-label": "Remove " + fullName(game), onclick: () => { toggle(entry, key); side.querySelector("h3")?.focus(); } }, cross()));
+          return h("li", {}, art(game, "hf-thumb"), h("span", {}, fullName(game)), isArena() && badge(levelOf(data, key)), h("button", { "aria-label": "Remove " + fullName(game), onclick: () => { toggle(entry, key); side.querySelector("h3")?.focus({ preventScroll: true }); } }, cross()));
         }),
       );
     }
@@ -442,11 +510,16 @@ export function mountHostingFlow(root, data, config = {}) {
       return h(
         "div",
         { class: "hf-players" },
-        h("h3", { class: "hf-ask", tabindex: "-1" }, "How many people do you want to be able to play on your servers?"),
+        h("h3", { class: "hf-ask", tabindex: "-1" }, isArena() ? "Players at once" : "How many people do you want to be able to play on your servers?"),
         choices("Players", items, isArena() ? state.slots : state.players, (n) => {
-          if (isArena()) state.slots = n;
-          else state.players = n;
-          go(ready.plan() ? "plan" : "place");
+          if (!isArena()) {
+            state.players = n;
+            go(ready.plan() ? "plan" : "place");
+            return;
+          }
+          state.slots = n;
+          if (!size() || !place() || state.step === "games") go("place");
+          else redraw('.hf-sizes [data-key="' + n + '"]');
         }, "hf-sizes"),
         h("p", { class: "hf-fine" }, note),
       );
@@ -456,17 +529,25 @@ export function mountHostingFlow(root, data, config = {}) {
       const at = LEVELS.indexOf(level);
       const why = at > 0 ? chosen.filter((key) => levelOf(data, key) === level) : [];
       const count = lists.arena.filter((g) => LEVELS.indexOf(g.support) <= at).length;
+      const packages = sizesFor(data, level, chosen);
+      const local = sizes();
+      const blocked = packages.some((s) => s.needs.length);
       return [
         kicker("Your Arena plan"),
         h("div", { class: "hf-level", "aria-live": "polite", "data-level": chosen.length ? level : "" },
           h("h3", { tabindex: "-1" }, chosen.length ? "Arena " + levelName(level) : "Not started yet"),
           h("div", { class: "hf-ladder", "aria-hidden": "true" }, LEVELS.map((key, i) => h("span", { "data-level": key, "data-on": String(chosen.length > 0 && i <= at) }, levelName(key)))),
-          chosen.length > 0 && h("p", {}, why.length ? "Needed for " + (why.length > 2 ? names(why.slice(0, 2)) + " and " + (why.length - 2) + " more" : names(why)) + ". You also get every other game on this level, " + count + " in all." : "Covers everything you picked. You get all " + count + " games on this level."),
+          chosen.length > 0 && !ready.place() && h("p", {}, why.length ? "Needed for " + (why.length > 2 ? names(why.slice(0, 2)) + " and " + (why.length - 2) + " more" : names(why)) + ". You also get every other game on this level, " + count + " in all." : "Covers everything you picked. You get all " + count + " games on this level."),
         ),
         chosenGames(chosen),
         askPlayers(
-          sizesFor(data, level, chosen).map((s) => ({ key: s.slots, name: String(s.slots), note: chosen.length ? money(s.price) + "/mo" : "players", off: !chosen.length ? "Pick a game first" : s.needs.length ? names(s.needs) + " needs a bigger plan" : "" })),
-          chosen.length ? sizeNote(sizesFor(data, level, chosen)) : "Pick at least one game first.",
+          packages.map((s) => {
+            const offer = local.find((p) => p.slots === s.slots);
+            const full = offer && stockFor === level + state.region && stock && !stock.includes(s.slots);
+            return { key: s.slots, name: String(s.slots), note: !chosen.length ? "players" : full ? "Full" : money((offer || s).price) + "/mo",
+              off: !chosen.length ? "Pick a game first" : s.needs.length ? names(s.needs) + " needs a bigger plan" : "" };
+          }),
+          chosen.length && (blocked || !ready.place()) ? sizeNote(packages) : "",
         ),
       ];
     }
@@ -488,11 +569,17 @@ export function mountHostingFlow(root, data, config = {}) {
       ];
     }
 
-    screen.append(
-      h("header", { class: "hf-pitch" }, ...heading(pitch.title, !config.compact && pitch.copy), h("ul", { class: "hf-points" }, pitch.points.map((text) => h("li", {}, tick(), text)))),
-      h("div", { class: "hf-build" }, h("section", { class: "hf-pick", "aria-label": "Games" }, h("div", { class: "hf-tools" }, status, search, sort), chips, grid), side),
-      dock,
-    );
+    const games = h("header", { class: "hf-pitch" }, ...heading(pitch.title, !config.compact && pitch.copy), h("ul", { class: "hf-points" }, pitch.points.map((text) => h("li", {}, tick(), text))));
+    const build = h("div", { class: "hf-build" }, h("section", { class: "hf-pick", "aria-label": "Games" }, h("div", { class: "hf-tools" }, status, search, sort), chips, grid), side);
+    if (isArena()) {
+      arena = {
+        games, side, refresh: paintSide,
+        place: h("section", { class: "hf-location", "aria-label": "Server location" }),
+        plan: h("section", { class: "hf-plan", "aria-label": "Review your plan" }),
+      };
+      build.append(arena.place, arena.plan);
+    }
+    screen.append(games, build, dock);
     paint();
     paintSide();
   }
@@ -510,7 +597,7 @@ export function mountHostingFlow(root, data, config = {}) {
     here = await config.locate().catch(() => null);
     if (!Number.isFinite(here?.lat) || !Number.isFinite(here?.lon)) here = null;
     locating = "done";
-    if (state.step !== "games") refreshPings();
+    refreshPings();
   }
   let refreshPings = () => {};
   function ping(to) {
@@ -519,7 +606,7 @@ export function mountHostingFlow(root, data, config = {}) {
     const word = pingWord(ms);
     return h("span", { class: "hf-ping", "data-grade": word.toLowerCase().replace(" ", "-") }, h("strong", {}, "~" + ms, h("small", {}, " ms")), h("span", {}, word));
   }
-  function drawPlaces() {
+  function drawPlaces(target = screen) {
     const cloud = state.option === "orbit";
     const options = cloud ? CLOUD_REGIONS : places;
     const cards = h("div", { class: "hf-places" });
@@ -532,30 +619,33 @@ export function mountHostingFlow(root, data, config = {}) {
     };
     const status = h("p", { class: "hf-fine", role: "status" });
     function paint() {
-      const best = origin() && [...options].sort((a, b) => (pingBetween(origin(), a) ?? 1e9) - (pingBetween(origin(), b) ?? 1e9))[0];
+      const available = cloud ? options : options.filter((p) => sizesFor(data, tier(), picks(), p.key).some((s) => s.slots === state.slots && !s.needs.length));
+      const best = origin() && [...available].sort((a, b) => (pingBetween(origin(), a) ?? 1e9) - (pingBetween(origin(), b) ?? 1e9))[0];
       cards.replaceChildren(
         ...options.map((p) =>
           h(
             "button",
-            { class: "hf-place", "data-key": p.key, "aria-pressed": String(p.key === (cloud ? state.cloud : state.region)), onclick: () => { state[cloud ? "cloud" : "region"] = p.key; go("plan"); } },
+            { class: "hf-place", "data-key": p.key, disabled: !available.includes(p), "aria-pressed": String(p.key === (cloud ? state.cloud : state.region)), onclick: () => { state[cloud ? "cloud" : "region"] = p.key; go("plan"); } },
             h("span", { class: "hf-place-name" }, h("strong", {}, p.label), best === p && options.length > 1 && h("em", {}, "Closest")),
             ping(p),
-            h("span", { class: "hf-place-go" }, "Put my servers here", arrow()),
+            h("span", { class: "hf-place-go" }, !available.includes(p) ? "Unavailable for this size" : !cloud && state.region === p.key ? "Selected" : "Put my servers here", !cloud && state.region === p.key ? tick() : arrow()),
           ),
         ),
       );
+      const latency = arena?.plan.querySelector(".hf-latency");
+      if (latency && place()) latency.replaceWith(pingStat(place()));
       status.textContent = locating === "done" && !here && !state.area ? "We couldn’t work out where you are. Choose the closest area above." : "Estimated from distance. Your real ping depends on your internet provider.";
     }
     refreshPings = paint;
     const map = !cloud && config.statePaths?.length && options.some((p) => p.point) ? drawMap(options) : null;
-    screen.append(
+    target.append(
       h("header", { class: "hf-pitch" }, ...heading("Where do you want your servers?", options.length === 1 ? "We host in one location today. Check your ping, then choose it." : "Closer means less lag. Pick the one that’s best for most of your group.")),
       h("div", { class: "hf-where", "data-map": String(Boolean(map)) },
         map,
         h("div", { class: "hf-where-list" }, h("label", { class: "hf-from" }, "Estimate ping from", from), cards, status),
       ),
-      h("button", { class: "hf-back", onclick: () => go("games") }, back(), "Back to games"),
     );
+    if (cloud) target.append(h("button", { class: "hf-back", onclick: () => go("games") }, back(), "Back to games"));
     paint();
     void locate();
   }
@@ -682,7 +772,9 @@ export function mountHostingFlow(root, data, config = {}) {
   const stat = (value, label, note) => h("div", { class: "hf-stat" }, h("strong", {}, value), h("span", {}, label), note && h("small", {}, note));
   function pingStat(at) {
     const ms = pingBetween(origin(), at);
-    return ms === null ? stat(at.label.split(" · ").at(-1), "server location") : stat("~" + ms + " ms", "estimated ping", at.label);
+    const result = ms === null ? stat(at.label.split(" · ").at(-1), "server location") : stat("~" + ms + " ms", "estimated ping", at.label);
+    result.classList.add("hf-latency");
+    return result;
   }
   const setting = (label, control, note) => h("div", { class: "hf-setting" }, h("h3", {}, label), control, note && h("p", { class: "hf-fine" }, note));
   function gameStrip(list, chosen, title, text, openAll) {
@@ -735,7 +827,9 @@ export function mountHostingFlow(root, data, config = {}) {
     );
   }
 
-  function drawArenaPlan() {
+  const total = (pkg) => h("p", { class: "hf-total", "aria-live": "polite" }, h("span", {}, "Monthly total"), h("strong", {}, money(pkg.price)));
+
+  function drawArenaPlan(review, side, dock) {
     const chosen = picks();
     const level = tier();
     const pkg = size();
@@ -782,11 +876,17 @@ export function mountHostingFlow(root, data, config = {}) {
     const setLevel = (key) => {
       state.tier = key === autoTier() ? "" : key;
       // Sizes can differ between levels, so keep the closest one that fits.
-      const next = sizes();
-      if (!next.some((s) => s.slots === state.slots)) state.slots = (next.find((s) => s.slots >= state.slots) || next.at(-1)).slots;
+      const next = sizes().filter((s) => !s.needs.length);
+      if (!next.length) {
+        state.region = "";
+        reconcileArena();
+        go(ready.place() ? "place" : "games");
+        return;
+      }
+      if (!size()) state.slots = (next.find((s) => s.slots >= state.slots) || next.at(-1)).slots;
       redraw('.hf-levels [data-key="' + key + '"]');
     };
-    const levels = LEVELS.filter((key) => sizesFor(data, key, [], state.region).length).map((key) => {
+    const levels = LEVELS.filter((key) => sizesFor(data, key, chosen, state.region).some((s) => !s.needs.length)).map((key) => {
       const same = sizesFor(data, key, [], state.region).find((s) => s.slots === pkg.slots);
       return { key, name: levelName(key), note: same ? money(same.price) + "/mo" : "" };
     });
@@ -798,50 +898,49 @@ export function mountHostingFlow(root, data, config = {}) {
           h("p", { class: "hf-fine" }, "One boost per party, and one party at a time. Your admins share it. Game limits and available capacity apply, and it doesn’t change the size of your dedicated servers."))
       : null;
 
-    screen.append(
-      h("div", { class: "hf-plan", "data-level": level },
-        h("header", { class: "hf-plan-head" },
-          icon("arena", "hf-plan-icon"),
-          h("div", {}, kicker("Your always-on dedicated servers"), h("h2", { tabindex: "-1" }, "Arena " + levelName(level)), h("p", {}, "Runs on our machines in " + at.label + ", even when you’re offline.")),
-          h("div", { class: "hf-price" }, h("strong", {}, money(pkg.price)), h("span", {}, "per month")),
-        ),
-        h("div", { class: "hf-stats" },
-          stat(String(pkg.slots), "players at once"),
-          stat(String(serversAtOnce(pkg.slots)), serversAtOnce(pkg.slots) === 1 ? "server at once" : "different servers at once"),
-          stat(String(list.length), "games included"),
-          pingStat(at),
-        ),
-        missing.length > 0 && h("div", { class: "hf-warn", role: "status" }, h("p", {}, h("strong", {}, "Arena " + levelName(level) + " doesn’t include " + names(missing) + ".")), h("button", { class: "hf-second", onclick: () => setLevel(autoTier()) }, "Go back to " + levelName(autoTier()))),
-        h("div", { class: "hf-plan-body" },
-          h("div", { class: "hf-plan-main" },
-            h("section", { class: "hf-box hf-settings" },
-              setting("Players", choices("Players", sizes().map((s) => ({ key: s.slots, name: String(s.slots), note: full(s.slots) ? "Full" : money(s.price), off: s.needs.length ? names(s.needs) + " needs a bigger plan" : "" })), pkg.slots, (n) => { state.slots = n; redraw('.hf-sizes [data-key="' + n + '"]'); }, "hf-sizes")),
-              setting("Plan level", choices("Plan level", levels.map((l) => ({ ...l, note: [count(l.key) + " games", l.note].filter(Boolean).join(" · ") })), level, setLevel, "hf-levels")),
-              setting("Location", choices("Location", places.map((p) => { const ms = pingBetween(origin(), p); return { key: p.key, name: p.label, note: ms === null ? "" : "~" + ms + " ms" }; }), at.key, (key) => { state.region = key; redraw('.hf-spots [data-key="' + key + '"]'); }, "hf-spots")),
-            ),
-            gameStrip(list, chosen, "Play any of these " + list.length + " games", "Not just the ones you picked. Swap games whenever you like at no extra cost.", () => showGames(list, level, pkg.slots)),
-            panelBox(),
-            partyBox(boost),
-            questionsBox(),
-          ),
-          h("aside", { class: "hf-order", "aria-label": "Order summary" },
-            kicker("Your order"),
-            h("dl", {}, row("Plan", "Arena " + levelName(level)), row("Players", pkg.slots + " at once"), row("Servers", serversAtOnce(pkg.slots) + " at once"), row("Location", at.label), config.boost?.enabled && row("Party Boost", "+" + config.boost.seats + " spots")),
-            h("p", { class: "hf-total" }, h("span", {}, "Monthly total"), h("strong", {}, money(pkg.price))),
-            buyButton(),
-            full(pkg.slots) && h("p", { class: "hf-fine" }, "This size is full in " + at.label + " right now. Try another size or level."),
-            opened,
-            error,
-            h("ul", { class: "hf-assure" }, ["No setup fee", "Cancel any time", "Secure checkout with Stripe"].map((t) => h("li", {}, tick(), t))),
-          ),
-        ),
-        h("button", { class: "hf-back", onclick: () => go("games") }, back(), "Change games"),
+    review.dataset.level = level;
+    review.replaceChildren(...[
+      h("header", { class: "hf-plan-head" },
+        icon("arena", "hf-plan-icon"),
+        h("div", {}, kicker("Your always-on dedicated servers"), h("h2", { tabindex: "-1" }, "Arena " + levelName(level)), h("p", {}, "Runs on our machines in " + at.label + ", even when you’re offline.")),
+        h("div", { class: "hf-price" }, h("strong", {}, money(pkg.price)), h("span", {}, "per month")),
       ),
-      h("div", { class: "hf-dock" }, h("span", {}, h("strong", {}, money(pkg.price) + "/month"), h("span", {}, levelName(level) + " · " + pkg.slots + " players")), buyButton()),
-    );
+      h("div", { class: "hf-stats" },
+        stat(String(pkg.slots), "players at once"),
+        stat(String(serversAtOnce(pkg.slots)), serversAtOnce(pkg.slots) === 1 ? "server at once" : "different servers at once"),
+        stat(String(list.length), "games included"),
+        pingStat(at),
+      ),
+      missing.length > 0 && h("div", { class: "hf-warn", role: "status" }, h("p", {}, h("strong", {}, "Arena " + levelName(level) + " doesn’t include " + names(missing) + ".")), h("button", { class: "hf-second", onclick: () => setLevel(autoTier()) }, "Go back to " + levelName(autoTier()))),
+      h("div", { class: "hf-plan-main" },
+        h("section", { class: "hf-box hf-settings" },
+          setting("Plan level", choices("Plan level", levels.map((l) => ({ ...l, note: [count(l.key) + " games", l.note].filter(Boolean).join(" · ") })), level, setLevel, "hf-levels")),
+          h("div", { class: "hf-edits" },
+            h("button", { class: "hf-second", onclick: () => go("games") }, "Change games"),
+            h("button", { class: "hf-second", onclick: () => scrollToSection(side.querySelector(".hf-ask")) }, "Change players"),
+            h("button", { class: "hf-second", onclick: () => go("place") }, "Change location"),
+          ),
+        ),
+        gameStrip(list, chosen, "Play any of these " + list.length + " games", "Swap games whenever you like at no extra cost.", () => showGames(list, level, pkg.slots)),
+        panelBox(),
+        partyBox(boost),
+        questionsBox(),
+      ),
+    ].filter(Boolean));
+    side.append(...[
+      h("dl", { class: "hf-details" }, row("Players", pkg.slots + " at once"), row("Servers", serversAtOnce(pkg.slots) + " at once"),
+        row("Location", h("button", { class: "hf-change", onclick: () => go("place"), "aria-label": "Change location, currently " + at.label }, at.label)),
+        config.boost?.enabled && row("Party Boost", "+" + config.boost.seats + " spots")),
+      total(pkg),
+      buyButton(),
+      full(pkg.slots) && h("p", { class: "hf-fine" }, "This size is full in " + at.label + " right now. Try another size or level."),
+      opened,
+      error,
+      h("ul", { class: "hf-assure" }, ["No setup fee", "Cancel any time", "Secure checkout with Stripe"].map((t) => h("li", {}, tick(), t))),
+    ].filter(Boolean));
+    dock.firstChild.append(h("span", {}, at.label));
+    dock.append(buyButton());
     record("hosting_planner_result", { outcome: "arena", sizing: "unknown" });
-    refreshPings = () => state.step === "plan" && draw();
-    void locate();
     void checkStock(level);
   }
   const row = (name, value) => h("div", {}, h("dt", {}, name), h("dd", {}, value));
@@ -854,7 +953,7 @@ export function mountHostingFlow(root, data, config = {}) {
     if (stockFor !== key || !Array.isArray(found)) return;
     stock = found;
     // Only redraw when it changes what can be bought.
-    if (state.step === "plan" && isArena() && sizes().some((s) => !stock.includes(s.slots))) draw();
+    if (arena && ready.plan() && sizes().some((s) => !stock.includes(s.slots))) arena.refresh();
   }
 
   function drawSoftwarePlan() {

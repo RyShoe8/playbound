@@ -27,7 +27,11 @@ export function GamingProfile({shared}:{shared?:Stats}) {
         if(body && body.action!=="platformGame" && !reply.error)router.refresh();
         return reply;
       },
-      retro:el=>mountRetro(el,action=>request("/api/library/retro-profile",action)),
+      retro:(el,onUser)=>mountRetro(el,async action=>{
+        const result=await request("/api/library/retro-profile",action);
+        if(!result.error)onUser?.(result.user);
+        return result;
+      }),
       openGame:slug=>router.push("/games/"+encodeURIComponent(slug)+"?tab=achievements"),
       openCampaign:()=>router.push("/events"),
       openStores:()=>router.push("/library?view=owned"),

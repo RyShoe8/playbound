@@ -55,10 +55,10 @@ export async function mountOwned(root, request, openLink, localLibraries, option
   root.innerHTML=`<section class="pb-connections">
     <div data-accounts></div>
     <details data-steam open><summary>Add another Steam profile</summary>
-    <form><label>Public Steam profile link or SteamID64
+    <form><label>Public Steam profile link or 17-digit ID
     <input name="steamId" maxlength="256" placeholder="steamcommunity.com/id/…" autocomplete="off" required></label>
     <button>Import Steam stats</button></form>
-    <small>Steam updates your public games and playtime. Enable achievements separately for each profile.</small></details>
+    <small>Make your Steam profile and game details public to sync games and playtime. You can turn on achievements after connecting.</small></details>
     <div data-local><strong>Epic, GOG and more</strong><p></p></div>
     <div data-devices></div>
     <details><summary>Advanced imports</summary>
@@ -68,6 +68,7 @@ export async function mountOwned(root, request, openLink, localLibraries, option
   const status=root.querySelector("[role=status]");
   const list=root.querySelector("[data-accounts]");
   const form=root.querySelector("form");
+  const steam=root.querySelector("[data-steam]");
   const local=root.querySelector("[data-local]");
   const area=root.querySelector(".pb-connections");
   let busy=false;
@@ -85,18 +86,33 @@ export async function mountOwned(root, request, openLink, localLibraries, option
     const el=add(host,"button",text);el.type="button";el.onclick=()=>work(fn);return el;
   }
   const names={"steam-profile":"Steam",steam:"Steam",galaxy:"GOG Galaxy",playnite:"Playnite","heroic-gog":"GOG · Heroic","heroic-epic":"Epic · Heroic","heroic-amazon":"Amazon · Heroic",file:"File",legendary:"Epic · Legendary","epic-reviewed":"Epic · Confirmed by you"};
-  function paint(accounts){
+  function paint(data){
+    const {accounts=[]}=data;
+    // A refresh rebuilds the list. Preserve open settings and keyboard focus by account ID.
+    const expanded=new Set(Array.from(list.querySelectorAll("[data-account][aria-expanded=true]"),el=>el.dataset.account));
+    const focused=list.contains(document.activeElement)?document.activeElement.dataset.control:null;
     list.replaceChildren();
     const main=accounts.find(a=>a.steamId);
-    const steam=root.querySelector("[data-steam]");
     steam.open=!main;
     steam.querySelector("summary").hidden=!main;
+    const layout=options.profileLayout;
+    if(layout&&!main)layout.account(list,null,"Steam").body.append(steam);
     for(const item of accounts){
-      const box=add(list,"article","");
-      add(box,"strong",(names[item.source]||item.source)+(item.steamId?" · "+item.steamId:item.hint?" · "+item.hint:""));
-      add(box,"small", (item.library?item.count.toLocaleString()+" games":"Hidden from Owned")+
-        (item.updatedAt?" · Last synced "+new Date(item.updatedAt).toLocaleString():"")+(item.issue?" · Refresh failed. Kept your last sync.":""));
+      const name=names[item.source]||item.source;
+      const row=layout?.account(list,item,name,data,item===main,expanded.has(item.id));
+      if(row)row.toggle.dataset.account=item.id;
+      const box=row?.body || add(list,"article","");
+      if(!row){
+        add(box,"strong",name+(item.steamId?" · "+item.steamId:item.hint?" · "+item.hint:""));
+        add(box,"small", (item.library?item.count.toLocaleString()+" games":"Hidden from Owned")+
+          (item.updatedAt?" · Last synced "+new Date(item.updatedAt).toLocaleString():"")+(item.issue?" · Refresh failed. Kept your last sync.":""));
+      }
       const controls=add(box,"div","");
+      function rememberFocus(el,key){
+        if(!row)return;
+        el.dataset.control=item.id+"-"+key;
+        if(focused===el.dataset.control)el.focus({preventScroll:true});
+      }
       async function change(operation,enabled){
         const result=await profile({action:"connection",operation,id:item.id,revision:item.revision,enabled});
         if(result?.error)throw Error(result.error);
@@ -105,16 +121,19 @@ export async function mountOwned(root, request, openLink, localLibraries, option
       const toggle=(name,key)=>{
         const label=add(controls,"label","");
         const check=add(label,"input","");check.type="checkbox";check.checked=item[key];
+        rememberFocus(check,key);
         check.onchange=()=>{check.checked=item[key];void work(()=>change(key,!item[key]))};
         label.append(" "+name);
       };
-      toggle("Owned","library");
+      toggle(row?"Show in Owned":"Owned","library");
       if(item.steamId){
         add(box,"small","Public Steam profile. Steam checks access when you install.");
-        toggle("Achievements","achievements");
+        toggle(row?"Show achievements":"Achievements","achievements");
         if(item!==main)button(controls,"Use for stats",()=>change("select"));
-        else add(controls,"small","Used for stats");
-        button(controls,"Sync now",()=>change("refresh"));
+        else if(!row)add(controls,"small","Used for stats");
+        const sync=button(row?.actions||controls,"Sync now",()=>change("refresh"));
+        if(row)row.actions.prepend(sync);
+        rememberFocus(sync,"refresh");
       }
       if(item.source==="galaxy"&&item.achievements)button(controls,"Remove linked achievements",()=>change("achievements",false));
       if(item.auto)button(controls,"Stop auto-sync",()=>change("stopSync"));
@@ -124,13 +143,14 @@ export async function mountOwned(root, request, openLink, localLibraries, option
       const confirmButton=button(confirmBox,"Remove connection",()=>change("disconnect"));
       button(confirmBox,"Keep connected",()=>{confirmBox.hidden=true;disconnect.focus();return "Kept this connection."});
       const disconnect=button(controls,"Disconnect",()=>{confirmBox.hidden=false;confirmButton.focus();return "Confirm removal below."});
+      if(row&&item===main)box.append(steam);
     }
   }
   async function refresh(){
     document.dispatchEvent(new Event("pb-accounts-changed"));
     options.onChange?.();
     const data=options.reload ? await options.reload() : await request();
-    paint(data.accounts||[]);
+    paint(data);
   }
   form.onsubmit=e=>{
     e.preventDefault();
@@ -210,7 +230,7 @@ export async function mountOwned(root, request, openLink, localLibraries, option
   async function showDevices(result){
     devices.replaceChildren();
     if(!result?.devices)return;
-    add(devices,"strong","Install from another device");
+    if(!options.profileLayout)add(devices,"strong","Install from another device");
     if(!result.devices.length&&!desktop)add(devices,"p","Open Connected accounts on the computer you want to install on and allow requests there.");
     for(const pc of result.devices){
       const line=add(devices,"div","");
@@ -230,13 +250,14 @@ export async function mountOwned(root, request, openLink, localLibraries, option
     const selected=file.files[0];file.value="";
     if(!selected||selected.size>12000000)throw Error("Choose a library file smaller than 12 MB.");
     const result=await request(parseLibraryFile(await selected.text(),selected.name));
-    await refresh();return result.count+" games imported.";
+    await refresh();return result.count+(result.count===1?" game imported.":" games imported.");
   });
   const exporter=root.querySelector("a");
   exporter.onclick=e=>{e.preventDefault();void openLink(exporter.href)};
+  options.profileLayout?.extras({area,local,devices,library:file.closest("details")});
   try {
     const data=options.initial || await (options.reload ? options.reload() : request());
-    paint(data.accounts || []);
+    paint(data);
     status.textContent=data.warning || "";
   }catch(e){status.textContent=e.message}
 }

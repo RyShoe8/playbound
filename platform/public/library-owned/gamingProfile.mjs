@@ -1,5 +1,5 @@
 // The website and the launcher render the same profile. All account and game
-// strings go through textContent. Only built-in achievement artwork is SVG.
+// strings go through textContent. Only built-in icons use SVG markup.
 import { mountOwned } from "./owned.mjs";
 const tiers=["platinum","gold","silver","bronze"];
 const number=n=>n.toLocaleString();
@@ -230,9 +230,9 @@ export function heroicGogProgress(library,cache) {
   return {source:"heroic-gog",games};
 }
 
-function platformImports(root,initial,options) {
+function platformImports(root,initial,options,importHost) {
   const box=add(root,"section",null,"gp-service gp-platforms");
-  add(box,"strong","Platform achievements");
+  if(!importHost)add(box,"strong","Platform achievements");
   if(window.playbound?.gogAwards)control(box,"Sync GOG achievements from Heroic",async()=>{
     try{
       const data=await window.playbound.gogAwards();
@@ -243,8 +243,8 @@ function platformImports(root,initial,options) {
       status.textContent="GOG achievements updated.";
     }catch(e){status.textContent=e.message}
   });
-  const advanced=add(box,"details",null);
-  add(advanced,"summary","Advanced · Import from Playnite or Heroic");
+  const advanced=add(importHost||box,"details",null);
+  add(advanced,"summary",importHost?"Import achievements":"Advanced · Import from Playnite or Heroic");
   const help=add(advanced,"details",null);
   add(help,"summary","How to export achievements");
   add(help,"p","Install SuccessStory and the PlayBound Library extension 1.2 or later in Playnite. Refresh SuccessStory, then choose PlayBound → Export achievements for PlayBound. Only games with cached platform achievements are included.");
@@ -259,12 +259,13 @@ function platformImports(root,initial,options) {
   const clear=control(actions,"Remove import",()=>{
     if(window.confirm("Remove all imported platform achievements?"))void save(true);
   });
-  const status=add(box,"p","","gp-hint");status.setAttribute("role","status");
+  const status=add(importHost?advanced:box,"p","","gp-hint");status.setAttribute("role","status");
   const view=add(box,"div",null,"gp-form");
   const jump=add(root.closest(".gp-profile").querySelector(".gp-trophy"),"div",null);
   function paint(data){
     view.replaceChildren();jump.replaceChildren();
     clear.hidden=!data;
+    if(importHost)box.hidden=!data;
     if(!data)return;
     const total=data.games.reduce((n,g)=>n+g.earned,0);
     control(jump,number(total)+" imported unlocks ↓",()=>view.scrollIntoView({block:"center"}),"gp-import");
@@ -340,23 +341,148 @@ function platformImports(root,initial,options) {
   paint(initial);
 }
 
+async function steamAwards(root,games){
+  await Promise.all(games.map(async game=>{
+    const group=add(root,"details",null,"gp-provider");
+    const label=add(group,"summary",game.title+" · Checking achievements…");
+    const body={appId:String(game.id)};
+    try{
+      const {awards}=window.playbound?await window.playbound.experience("achievements",body)
+        :await fetch("/api/library/steam-achievements",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json());
+      if(!awards?.length){group.remove();return;}
+      const earned=awards.filter(a=>a.earned).map(a=>a.name);
+      label.textContent=game.title+" · "+earned.length+" / "+awards.length+" unlocked";
+      platformAwards(group,{earned,locked:awards.filter(a=>!a.earned).map(a=>a.name)});
+    }catch{group.remove()}
+  }));
+  if(!root.childElementCount)add(root,"p","Steam didn’t return any achievements for these games.","gp-hint");
+}
+
+function linkedAwards(summary,{accounts=[],linkedProgress=[]},options){
+  for(const {connectionId,games} of linkedProgress){
+    const group=add(summary,"details",null,"gp-provider");
+    const account=accounts.find(a=>a.id===connectionId);
+    add(group,"summary","GOG Galaxy · "+games.reduce((n,g)=>n+g.earned,0)+" unlocked"+(account?.hint?" · "+account.hint:""));
+    for(const game of games){
+      const block=add(group,"details",null,"gp-unlocks");
+      add(block,"summary",game.title+" · "+game.earned+" / "+game.total);
+      block.ontoggle=async()=>{
+        if(!block.open||block.childElementCount>1)return;
+        const content=add(block,"div","Loading…");
+        try{
+          const reply=await options.request({action:"platformGame",id:game.id,connectionId});
+          if(!reply.game)throw Error();
+          content.replaceChildren();platformAwards(content,reply.game);
+        }catch{content.textContent="Couldn’t load progress. Refresh to try again."}
+      };
+    }
+  }
+}
+
+// Fixed artwork only. Profile names, store labels and game titles are plain text.
+const accountIcons={
+  steam:'<circle cx="12" cy="12" r="11" fill="currentColor"/><g stroke="#10253b" fill="none"><circle cx="16" cy="8" r="4" stroke-width="1.8"/><circle cx="16" cy="8" r="2" fill="#10253b"/><circle cx="8" cy="16" r="3.2" stroke-width="1.6"/><path d="M0 12l8 4m2-2 4-4" stroke-width="3" stroke-linecap="round"/></g>',
+  retro:'<path d="M7 6h10c2 0 3 2 4 6l1 5c0 3-3 4-5 1l-2-2H9l-2 2c-2 3-5 2-5-1l1-5c1-4 2-6 4-6Z"/><path d="M6 11h4M8 9v4m7-1h.1M18 10h.1"/>',
+  library:'<path d="M4 4v16m4-16v16m4-16v16m3-15 5 14"/>',
+};
+
+function accountRow(host,icon,title,description,action,expanded=false){
+  const row=add(host,"section",null,"gp-account");
+  const head=add(row,"div",null,"gp-account-head");
+  const mark=add(head,"span",null,"gp-mark gp-"+icon+"-mark");
+  mark.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+accountIcons[icon]+'</svg>';
+  const copy=add(head,"div",null,"gp-account-copy");
+  const name=add(copy,"strong",title);
+  const note=add(copy,"small",description);
+  const actions=add(head,"div",null,"gp-account-actions");
+  const body=add(row,"div",null,"gp-account-body");
+  body.hidden=!expanded;
+  const toggle=control(actions,action,()=>{
+    body.hidden=!body.hidden;
+    toggle.setAttribute("aria-expanded",String(!body.hidden));
+  },"gp-button gp-expand");
+  toggle.setAttribute("aria-expanded",String(expanded));
+  toggle.setAttribute("aria-label",action+(action==="Add games"?" from ":" ")+title);
+  return {body,actions,name,note,toggle};
+}
+
+function webAccounts(settings,initial,options){
+  return {
+    account(list,item,title,data,main,expanded){
+      if(!item)return accountRow(list,"steam","Steam","Bring your games and playtime to PlayBound.","Connect");
+      const stats=main && data.steam;
+      const multiple=item.steamId && data.accounts.filter(a=>a.steamId).length>1;
+      if(multiple)title+=" · …"+item.steamId.slice(-4);
+      else if(item.hint)title+=" · "+item.hint;
+      const facts=[];
+      if(multiple&&main)facts.push("Used for stats");
+      const count=stats?stats.games:item.count;
+      if(item.library||stats)facts.push(number(count)+(count===1?" game":" games"));
+      if(stats&&stats.minutes!=null)facts.push(time(stats.minutes*60000)+" played");
+      if(!item.library)facts.push("Hidden from Owned");
+      if(item.updatedAt)facts.push("Synced "+new Date(item.updatedAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}));
+      const row=accountRow(list,item.steamId?"steam":"library",title,facts.join(" · "),"Manage",expanded);
+      add(row.name,"span",item.issue?"Sync failed":"Connected",item.issue?"gp-sync-error":"gp-connected");
+      if(item.issue)add(row.note,"span"," · Showing your last sync.");
+      if(item.steamId)add(row.body,"small","Steam ID · "+item.steamId);
+      const games=stats&&item.achievements?stats.top.filter(g=>g.id).slice(0,3):[];
+      if(games.length){
+        const details=add(row.body,"details",null);
+        add(details,"summary","Achievements for your most played games");
+        const results=add(details,"div",null);
+        details.ontoggle=()=>{
+          if(details.open&&!results.childElementCount)void steamAwards(results,games);
+        };
+      }
+      const progress=data.linkedProgress?.find(p=>p.connectionId===item.id);
+      if(progress)linkedAwards(row.body,{accounts:[item],linkedProgress:[progress]},options);
+      return row;
+    },
+    extras({area,local,devices,library}){
+      const retro=accountRow(area,"retro","RetroAchievements","Track your progress in retro games.","Connect");
+      options.retro(add(retro.body,"div",null),user=>{
+        retro.name.textContent="RetroAchievements";
+        if(user)add(retro.name,"span","Connected","gp-connected");
+        retro.note.textContent=user||"Track your progress in retro games.";
+        retro.toggle.textContent=user?"Manage":"Connect";
+        retro.toggle.setAttribute("aria-label",retro.toggle.textContent+" RetroAchievements");
+      });
+      const other=accountRow(area,"library","Epic, GOG and more","Sync with the launcher or import games and achievements.","Add games");
+      local.remove();
+      add(other.body,"p","Open Connected accounts in the PlayBound launcher to sync games from your computer.");
+      library.querySelector("summary").textContent="Import a game library";
+      other.body.append(library);
+      platformImports(settings,initial.platformSummary,options,other.body);
+      const footer=add(area,"div",null,"gp-account-footer");
+      control(footer,"View owned games",options.openStores);
+      const remote=add(footer,"details",null,"gp-remote");
+      add(remote,"summary","Install from another device");
+      remote.append(devices);
+    }
+  };
+}
+
 function connections(root,data,options,steamChanged){
   const settings=add(root,"section",null,"gp-panel gp-external");
   settings.tabIndex=-1;
   settings.setAttribute("aria-label","Connected accounts");
   const header=add(settings,"div",null,"gp-heading");
   add(header,"h3","Connected accounts");add(header,"small","Only you");
-  add(settings,"p","Imported stats appear at the top of your profile, separate from your PlayBound totals.","gp-hint");
-  const grid=add(settings,"div",null,"gp-connections");
-  const steam=add(grid,"div",null,"gp-service");
-  const retro=add(grid,"div",null,"gp-service");
-  options.retro(add(retro,"div",null));
-  {
-    const css=add(steam,"link",null);
-    css.rel="stylesheet";
-    css.href=window.playbound ? new URL("./owned.css",import.meta.url).href : "/library-owned/owned.css";
-    const summary=add(steam,"div",null,"gp-form");
-    const update=({steam:info,accounts=[],linkedProgress=[]})=>{
+  add(settings,"p","Stats from linked accounts stay separate from your PlayBound totals.","gp-hint");
+  const css=add(settings,"link",null);
+  css.rel="stylesheet";
+  css.href=window.playbound ? new URL("./owned.css",import.meta.url).href : "/library-owned/owned.css";
+  let host=settings,update=()=>{};
+  if(window.playbound){
+    const grid=add(settings,"div",null,"gp-connections");
+    host=add(grid,"div",null,"gp-service");
+    const retro=add(grid,"div",null,"gp-service");
+    options.retro(add(retro,"div",null));
+    const summary=add(host,"div",null,"gp-form");
+    platformImports(settings,data.platformSummary,options);
+    const stores=add(settings,"div",null,"gp-actions");
+    update=next=>{
+      const {steam:info,accounts=[],imports=[]}=next;
       summary.replaceChildren();
       add(summary,"strong","Steam");
       if(info){
@@ -365,59 +491,28 @@ function connections(root,data,options,steamChanged){
           const row=add(summary,"div",null,"gp-external-row");
           add(row,"span",game.title);add(row,"b",time(game.minutes*60000));
         }
-        if(accounts.find(a=>a.steamId)?.achievements){
-          for(const game of info.top.filter(g=>g.id).slice(0,3)){
-            const group=add(summary,"details",null,"gp-provider");
-            const label=add(group,"summary",game.title+" · Checking achievements…");
-            const body={appId:String(game.id)};
-            const lookup=window.playbound?window.playbound.experience("achievements",body)
-              :fetch("/api/library/steam-achievements",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json());
-            void lookup.then(({awards})=>{
-              if(!awards?.length){group.remove();return;}
-              const earned=awards.filter(a=>a.earned).map(a=>a.name);
-              label.textContent=game.title+" · "+earned.length+" / "+awards.length+" unlocked";
-              platformAwards(group,{earned,locked:awards.filter(a=>!a.earned).map(a=>a.name)});
-            }).catch(()=>group.remove());
-          }
-        }
+        if(accounts.find(a=>a.steamId)?.achievements)void steamAwards(summary,info.top.filter(g=>g.id).slice(0,3));
       }
-      for(const {connectionId,games} of linkedProgress){
-        const group=add(summary,"details",null,"gp-provider");
-        const account=accounts.find(a=>a.id===connectionId);
-        add(group,"summary","GOG Galaxy · "+games.reduce((n,g)=>n+g.earned,0)+" unlocked"+(account?.hint?" · "+account.hint:""));
-        for(const game of games){
-          const block=add(group,"details",null,"gp-unlocks");
-          add(block,"summary",game.title+" · "+game.earned+" / "+game.total);
-          block.ontoggle=async()=>{
-            if(!block.open||block.childElementCount>1)return;
-            const content=add(block,"div","Loading…");
-            try{
-              const reply=await options.request({action:"platformGame",id:game.id,connectionId});
-              if(!reply.game)throw Error();
-              content.replaceChildren();platformAwards(content,reply.game);
-            }catch{content.textContent="Couldn’t load progress. Refresh to try again."}
-          };
-        }
-      }
+      linkedAwards(summary,next,options);
+      stores.replaceChildren();
+      const names={gog:"GOG",xbox:"Xbox",epic:"Epic",steam:"Steam"};
+      for(const store of imports)add(stores,"span",(Object.hasOwn(names,store.store)?names[store.store]:store.store)+" · "+number(store.count)+" owned");
+      control(stores,"View owned games",options.openStores);
     };
     update(data);
-    void mountOwned(add(steam,"div",null),null,null,null,{profile:options.request,initial:data,reload:async()=>{
+  }
+  void mountOwned(add(host,"div",null),null,null,null,{
+    profile:options.request,initial:data,
+    profileLayout:window.playbound?null:webAccounts(settings,data,options),
+    reload:async()=>{
       const next=await options.request();
       if(next.error)throw Error(next.error);
-      update(next);steamChanged(next.steam,!!next.steam);paintCounts(next.imports);return next;
-    }});
-  }
-  platformImports(settings,data.platformSummary,options);
-  const stores=add(settings,"div",null,"gp-actions");
-  function paintCounts(imports){
-    stores.replaceChildren();
-    for(const store of imports || []){
-    const names={gog:"GOG",xbox:"Xbox",epic:"Epic",steam:"Steam"};
-    add(stores,"span",(Object.hasOwn(names,store.store)?names[store.store]:store.store)+" · "+number(store.count)+" owned");
-  }
-    control(stores,"View owned games",options.openStores);
-  }
-  paintCounts(data.imports);
+      update(next);
+      steamChanged(next.steam,!!next.steam && (!!window.playbound||!data.steam));
+      data=next;
+      return next;
+    }
+  });
 }
 
 export async function mountGamingProfile(root,options){
