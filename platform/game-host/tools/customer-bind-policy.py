@@ -63,7 +63,8 @@ AUXILIARY_PROFILES = {
     "ark-survival-evolved": (32970,32988,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     "ark-survival-ascended": (33100,33115,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     "enshrouded": (33130,33144,2,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
-    'valheim': (32456,32483,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP))),
+    # Steam's networking also opens one UDP socket on a port the system picks.
+    'valheim': (32456,32483,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     "ddnet": (28460,28469,1,()),
     "openrct2": (11753,11762,1,()),
     'openspades': (32887,32905,2,((-1,socket.IPPROTO_TCP),)),
