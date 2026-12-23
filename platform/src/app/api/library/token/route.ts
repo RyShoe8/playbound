@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
+import { avatarUrl } from "@/lib/avatarUrl";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import User from "@/lib/models/User";
@@ -91,6 +92,7 @@ export async function GET(req: Request) {
         userId: String(user._id),
         email: user.email || null,
         username: user.username || null,
+        image: avatarUrl(user.image, String(user._id)),
         role: user.role || "user",
         isAdmin: user.role === "admin",
         isTester: Boolean((user as { tester?: boolean }).tester),

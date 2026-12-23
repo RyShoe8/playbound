@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Download, HardDriveDownload } from "@/components/icons";
 import type { ConfigSyncMember } from "@/lib/playTogether/types";
+import { PlayerPicture } from "@/components/ui/PlayerPicture";
 import { usePartyStore } from "@/stores/partyStore";
 import { telemetry } from "@/lib/telemetry";
 import { PartyHostInstallPicker } from "@/components/friends/PartyHostInstallPicker";
@@ -59,6 +60,7 @@ export function PartyConfigSync({
   const storeSync = usePartyStore((s) =>
     s.activeParty?.id === partyId ? s.activeParty.configSync : undefined
   );
+  const members = usePartyStore((s) => (s.activeParty?.id === partyId ? s.activeParty.members : undefined));
   const readiness = usePartyStore((s) =>
     s.activeParty?.id === partyId ? s.activeParty.readiness : undefined
   );
@@ -195,7 +197,7 @@ export function PartyConfigSync({
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <div className="flex size-6 items-center justify-center rounded-full bg-muted text-[10px] font-bold">
-                    {m.username.charAt(0).toUpperCase()}
+                    <PlayerPicture username={m.username} image={members?.find((p) => p.userId === m.userId)?.image} />
                   </div>
                   <span className="font-semibold">{isYou ? "You" : <>{m.username}<MultiPassBadge name={m.username}/></>}</span>
                   <span className="truncate text-muted-foreground">

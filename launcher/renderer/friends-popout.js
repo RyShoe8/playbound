@@ -14,6 +14,15 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
+function pictureHtml(image, name) {
+  return escapeHtml(name.charAt(0).toUpperCase()) + (/^https?:\/\//i.test(image || "")
+    ? `<img class="player-picture" alt="" referrerpolicy="no-referrer" src="${escapeHtml(image)}">` : "");
+}
+// Image errors do not bubble, so listen on the way down.
+document.addEventListener("error", (event) => {
+  if (event.target?.classList?.contains("player-picture")) event.target.remove();
+}, true);
+
 function friendSubtitle(f) {
   const presence = f.presence || {};
   const isPlaying = presence.status === "playing";
@@ -84,7 +93,7 @@ function friendRowHtml(f) {
   const cls = statusClass(f);
   return `
     <div class="friends-popout-row ${cls}">
-      <div class="friends-popout-avatar">${escapeHtml((f.username || "?").charAt(0).toUpperCase())}
+      <div class="friends-popout-avatar">${pictureHtml(f.image, f.username || "?")}
         ${cls !== "offline" ? `<span class="friends-popout-dot ${cls}"></span>` : ""}
       </div>
       <div class="friends-popout-meta">
@@ -111,7 +120,7 @@ function requestRowHtml(req, kind) {
         )}">Cancel</button>`;
   return `
     <div class="friends-popout-row">
-      <div class="friends-popout-avatar">${escapeHtml(name.charAt(0).toUpperCase())}</div>
+      <div class="friends-popout-avatar">${pictureHtml(req.user?.image, name)}</div>
       <div class="friends-popout-meta">
         <div class="friends-popout-name">${escapeHtml(name)}</div>
         <div class="friends-popout-sub">${kind === "incoming" ? "Wants to be friends" : "Pending"}</div>

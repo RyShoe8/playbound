@@ -821,6 +821,19 @@ function resolveMediaUrl(pathOrUrl) {
   return s.startsWith("/") ? `${base}${s}` : `${base}/${s}`;
 }
 
+/**
+ * Player pictures arrive as site paths, which the file:// renderer cannot load.
+ * Rewrites them in place wherever a friend, request or party member carries one.
+ */
+function resolvePlayerPictures(value) {
+  if (!value || typeof value !== "object") return value;
+  if (typeof value.image === "string" && /^\/(?:api\/)?avatars\//.test(value.image)) {
+    value.image = resolveMediaUrl(value.image);
+  }
+  for (const child of Object.values(value)) resolvePlayerPictures(child);
+  return value;
+}
+
 /** Normalize media fields returned by event endpoints for the file:// renderer. */
 function resolveEventMedia(payload) {
   if (!payload || typeof payload !== "object") return payload;
@@ -2626,7 +2639,7 @@ async function launcherJson(path, { method = "GET", body, timeoutMs } = {}) {
     // those, so only the error message gets a fallback, not the whole body.
     return { ...data, error: data.error || `HTTP ${res.status}` };
   }
-  return data;
+  return resolvePlayerPictures(data);
 }
 
 async function collectHardwareProfile() {
@@ -2707,4 +2720,4 @@ function getRemoteDeviceName() {
   return settings.remoteDeviceName || os.hostname() || "This PC";
 }
 
-module.exports = { setCarryPlayerFiles, takeRollbackDir, loadHardwareModule, PROTOCOL, DEFAULT_GAMES_DIR, STATE_FILE, SETTINGS_FILE, CATALOG_CACHE_FILE, LIVE_STATS_CACHE_FILE, DEFAULT_API_BASE, UPDATER_FEED_URL, configureYoutubeEmbedIdentity, registerDownloadHostFromUrl, registerCatalogEntryHosts, isAllowedApiBase, assertDownloadUrl, assertOpenExternalUrl, loadSettings, saveSettings, gamesRoot, getApiBase, parseDeepLink, extractLinkHandoff, CATALOG_CACHE_VERSION, loadCachedCatalogFile, loadCachedCatalog, saveCatalogCache, INSTALLED_SLUG_ALIASES, migrateInstalledSlugAliases, safeOpenExternal, steamAppIdForEntry, normalizeFsPath, pathUnderRoot, rememberLocatedRoot, LIBRARY_BATCH_TIMEOUT_MS, LIBRARY_ITEM_SYNC_TIMEOUT_MS, formatLibrarySyncError, isSyncTimeoutError, syncLibraryItemsIndividually, postLibraryBatch, runLibrarySync, loadState, saveState, DEFAULT_EDITION_SLUG, ensureGameInstallRecord, listEditionEntries, findJarInDir, exeOnDisk, playableExePath, pickPrimaryEdition, syncGameInstallSummary, editionInstallDir, pullCompatibilityPreference, pushCompatibilityPreference, pushDiscoveryPreference, fetchLauncherEditions, catalogEntryFromEdition, resolveEditionForInstall, resolveMediaUrl, resolveEventMedia, launcherApiHeaders, API_TIMEOUT_MS, apiFetch, CATALOG_TTL_MS, hostArchAssetScore, hostOsAssetScore, sortAssetsForHost, pickGithubAsset, assetPatternsForEntry, itchNoDownloadsReason, resolveDownload, resolveModDownload, installQueue, saveData, zipDirectory, cloudSaves, verifyChecksumMd5, verifyChecksumSha256, reportInstall, extractZip, extractDmg, extractPkg, sevenZipBinary, getAvailableDiskSpace, extract7z, unwrapSingleRootDirectory, promoteStagingDir, unpackNestedArchives, repairUnixExtractedBinaries, findExecutable, preferRunnableCandidate, findInstallerInDir, ensureUnixExecutable, findNamedPortableExe, findYSoccerOnlineJar, compatPrefixesRoot, expandWinPath, stripRegQuotes, uninstallExeCache, controlProfileCache, CONTROL_PROFILE_TTL_MS, fetchControlProfile, listFixedDriveRoots, EXE_SCAN_SKIP_DIR, shouldSkipScanDir, writeJarLauncher, installErrorCode, httpStatusFromInstallError, normalizeProcessImageName, probeServerLatency, CATALOG_LIVE_STATS_TTL_MS, loadLiveStatsDiskCache, saveLiveStatsDiskCache, liveStatsDisk, fetchCatalogLiveStats, launcherJson, collectHardwareProfile, shouldSyncHardwareProfile, getRemoteDeviceId, getRemoteDeviceName };
+module.exports = { setCarryPlayerFiles, takeRollbackDir, loadHardwareModule, PROTOCOL, DEFAULT_GAMES_DIR, STATE_FILE, SETTINGS_FILE, CATALOG_CACHE_FILE, LIVE_STATS_CACHE_FILE, DEFAULT_API_BASE, UPDATER_FEED_URL, configureYoutubeEmbedIdentity, registerDownloadHostFromUrl, registerCatalogEntryHosts, isAllowedApiBase, assertDownloadUrl, assertOpenExternalUrl, loadSettings, saveSettings, gamesRoot, getApiBase, parseDeepLink, extractLinkHandoff, CATALOG_CACHE_VERSION, loadCachedCatalogFile, loadCachedCatalog, saveCatalogCache, INSTALLED_SLUG_ALIASES, migrateInstalledSlugAliases, safeOpenExternal, steamAppIdForEntry, normalizeFsPath, pathUnderRoot, rememberLocatedRoot, LIBRARY_BATCH_TIMEOUT_MS, LIBRARY_ITEM_SYNC_TIMEOUT_MS, formatLibrarySyncError, isSyncTimeoutError, syncLibraryItemsIndividually, postLibraryBatch, runLibrarySync, loadState, saveState, DEFAULT_EDITION_SLUG, ensureGameInstallRecord, listEditionEntries, findJarInDir, exeOnDisk, playableExePath, pickPrimaryEdition, syncGameInstallSummary, editionInstallDir, pullCompatibilityPreference, pushCompatibilityPreference, pushDiscoveryPreference, fetchLauncherEditions, catalogEntryFromEdition, resolveEditionForInstall, resolveMediaUrl, resolvePlayerPictures, resolveEventMedia, launcherApiHeaders, API_TIMEOUT_MS, apiFetch, CATALOG_TTL_MS, hostArchAssetScore, hostOsAssetScore, sortAssetsForHost, pickGithubAsset, assetPatternsForEntry, itchNoDownloadsReason, resolveDownload, resolveModDownload, installQueue, saveData, zipDirectory, cloudSaves, verifyChecksumMd5, verifyChecksumSha256, reportInstall, extractZip, extractDmg, extractPkg, sevenZipBinary, getAvailableDiskSpace, extract7z, unwrapSingleRootDirectory, promoteStagingDir, unpackNestedArchives, repairUnixExtractedBinaries, findExecutable, preferRunnableCandidate, findInstallerInDir, ensureUnixExecutable, findNamedPortableExe, findYSoccerOnlineJar, compatPrefixesRoot, expandWinPath, stripRegQuotes, uninstallExeCache, controlProfileCache, CONTROL_PROFILE_TTL_MS, fetchControlProfile, listFixedDriveRoots, EXE_SCAN_SKIP_DIR, shouldSkipScanDir, writeJarLauncher, installErrorCode, httpStatusFromInstallError, normalizeProcessImageName, probeServerLatency, CATALOG_LIVE_STATS_TTL_MS, loadLiveStatsDiskCache, saveLiveStatsDiskCache, liveStatsDisk, fetchCatalogLiveStats, launcherJson, collectHardwareProfile, shouldSyncHardwareProfile, getRemoteDeviceId, getRemoteDeviceName };

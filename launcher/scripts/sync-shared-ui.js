@@ -10,6 +10,7 @@ const files = [
   "owned.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs",
   "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs",
   "retroProfile.mjs", "worldTools.mjs", "competition.mjs", "gamingProfile.mjs",
+  "profilePictures.mjs", "picturePicker.mjs",
   "profile.css", "preview.css", "dead-letter.webp", "northline.webp",
   "mindustry.svg", "factorio.svg", "valorant.svg",
 ];
