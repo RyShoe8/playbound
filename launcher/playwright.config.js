@@ -2,7 +2,9 @@ const { defineConfig } = require('@playwright/test');
 module.exports = defineConfig({
   globalSetup: require.resolve('./scripts/sync-shared-ui'),
   testDir: './scripts/smoke',
-  timeout: 60000,
+  // A cold Electron launch on shared Intel Mac runners can take 20–30s
+  // before the multi-screen scenarios even begin. Keep assertion limits intact.
+  timeout: process.platform === "darwin" && process.env.GITHUB_ACTIONS ? 180000 : 60000,
   expect: { timeout: 15000 },
   workers: 1,
   retries: 0,

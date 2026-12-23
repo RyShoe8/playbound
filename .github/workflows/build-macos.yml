@@ -68,7 +68,12 @@ jobs:
         run: npx playwright install chromium --only-shell
         working-directory: launcher
 
-      - name: Build macOS Launcher
+      - name: Validate catalog and run macOS launcher tests
+        if: steps.check.outputs.should_build == 'true'
+        run: npm run dist:mac:prepare
+        working-directory: launcher
+
+      - name: Package universal macOS launcher
         if: steps.check.outputs.should_build == 'true'
         env:
           CSC_LINK: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.MAC_CSC_LINK || '' }}
@@ -76,7 +81,7 @@ jobs:
           APPLE_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.APPLE_ID || '' }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
           APPLE_TEAM_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.APPLE_TEAM_ID || '' }}
-        run: npm run dist:mac
+        run: npm run dist:mac:package
         working-directory: launcher
 
       - name: Stage Mac installer and any signed update for hot cache
