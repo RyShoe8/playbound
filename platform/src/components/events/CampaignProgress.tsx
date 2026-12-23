@@ -14,10 +14,10 @@ import { EventLocalWhen } from "@/components/LocalTime";
 type Summary = ReturnType<typeof campaignSummary>;
 type Draft = { index:number; field:"briefing"|"recap"; text:string };
 
-function Scoreboard({title,players,et,totals=false}:{
-  title:string;players:Summary["totals"] | Summary["chapters"][number]["stats"];et:boolean;totals?:boolean;
+function Scoreboard({title,players,gameSlug,totals=false}:{
+  title:string;players:Summary["totals"] | Summary["chapters"][number]["stats"];gameSlug:string;totals?:boolean;
 }) {
-  const {labels, rows} = campaignScores(players,et,totals);
+  const {labels, rows} = campaignScores(players,gameSlug==="wolfenstein-enemy-territory",totals,gameSlug);
   return <div className="pb-scoreboard">
     <table>
       <caption>{title}</caption>
@@ -43,7 +43,6 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
   const advance=useCallback(()=>{
     if(!draft&&!pending) window.location.reload();
   },[draft,pending]);
-  const et=story.template.key==="dead-letter";
   async function save() {
     if (!draft || pending || stale) return;
     setPending(true);
@@ -114,7 +113,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
         {sample && <p className="text-xs text-muted-foreground">Local demo with simulated teams and results. Live result tracking is off.</p>}
       </div>
       {!!story.totals?.length&&<div className="px-4 sm:px-6">
-        <Scoreboard players={story.totals} et={et} totals title={"Player totals · "+story.next+(story.next===1?" map":" maps")}/>
+        <Scoreboard players={story.totals} gameSlug={gameSlug} totals title={"Player totals · "+story.next+(story.next===1?" map":" maps")}/>
       </div>}
       {story.achievements?.length>0 && <CampaignAchievements badges={story.achievements} preview={sample || !story.teams.some(t=>t.mine)}/>}
       <h3 className="px-4 pb-2 font-bold sm:px-6">{story.template.log}</h3>
@@ -135,7 +134,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
             {ch.complete && !sample && story.template.key==="northline-duel" && story.teams.some(t=>t.mine) &&
               <CampaignHighlights id={eventId} index={i}/>}
             {ch.edited && <details className="text-sm"><summary className="cursor-pointer font-medium text-muted-foreground">Original match report</summary><p className={copy}>{ch.generated}</p></details>}
-            {!!ch.stats.length && <Scoreboard players={ch.stats} et={et} title={story.template.stats}/>}
+            {!!ch.stats.length && <Scoreboard players={ch.stats} gameSlug={gameSlug} title={story.template.stats}/>}
             {organizer && draft?.index!==i && <button type="button" disabled={!!draft} className={action} onClick={()=>{setNotice("");setDraft({index:i,field,text:ch[field]});}}><Pencil size={14}/>Edit {field}</button>}
             {draft?.index===i && <form className="space-y-2" onSubmit={e=>{e.preventDefault();void save();}}>
               <label className="block text-sm font-semibold">Chapter {i+1} {draft.field}

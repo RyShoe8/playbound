@@ -23,6 +23,7 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
   return <div className="pb-scenario">
     <div className="scenario-links">
       <Link href="/events?filter=campaign"><ChevronLeft size={16}/> Campaigns</Link>
+      {card.slug==="valorant"&&<Link href="/events/riot">Riot account setup <ChevronRight size={16}/></Link>}
       <Link href={"/games/"+card.slug}>View game <ChevronRight size={16}/></Link>
     </div>
     <article data-campaign={theme} className="pb-campaign">
@@ -62,7 +63,7 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
         </nav>
         <div className="scenario-roles">
           <h2 aria-live="polite">{chapter.name}</h2>
-          {theme === "signals" && <div role="group" aria-label="Squad">
+          {(theme === "signals" || card.slug === "valorant") && <div role="group" aria-label="Squad">
             {chapter.sides.map(({orders:[o]}, i)=><button type="button" key={o.team} aria-pressed={i===side} onClick={()=>switchSide(i)}>{o.team} · {o.role.split(" · ").at(-1)}</button>)}
           </div>}
         </div>

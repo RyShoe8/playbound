@@ -5,7 +5,7 @@ import { inspectRecipe } from "@/lib/gameHost/readiness";
 import { inPreview } from "@/lib/preview";
 import { missions } from "../../../public/library-owned/campaignSamples.mjs";
 import { manifest } from "./campaignMissions";
-import { riotConfigured } from "./valorant.server";
+import { riotSetupIssue } from "./valorant.server";
 
 type Setting = { _id: string; active: boolean; updatedBy: string; updatedAt: Date };
 const initial = new Set(["dead-letter", "northline"]);
@@ -29,7 +29,7 @@ export function siteRoomsEnabled() {
 }
 
 function roomIssue(slug: string, health?: GameHostHealth) {
-  if (slug === "valorant") return riotConfigured() ? null : "Riot linking is unavailable";
+  if (slug === "valorant") return riotSetupIssue();
   if (!health?.ok) return "Game host unavailable";
   if (!health.campaignRooms) return "Rooms are off on the game host";
   if (!health.publicIp && !getGameHostPublicIp()) return "Missing game server address";

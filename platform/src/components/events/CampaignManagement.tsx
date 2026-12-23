@@ -46,7 +46,9 @@ export function CampaignManagement({ initial, canManage }: { initial: Rows; canM
         <div className="min-w-0">
           <Link className="font-semibold hover:underline" href={"/events/campaigns/" + row.key}>{row.title}</Link>
           <span className="block text-xs text-muted-foreground sm:ml-2 sm:inline">{row.game}</span>
-          {row.active && !sharedIssue && row.issue && <p className="text-xs text-amber-500">{row.issue} · <Link className="underline" href="/admin/connect/game-servers#capabilities">Check servers</Link></p>}
+          {!sharedIssue && row.issue && (row.active || row.slug==="valorant") && <p className="text-xs text-amber-500">{row.issue} · {row.slug==="valorant"
+            ? <Link className="underline" href="/events/riot">View account setup</Link>
+            : <Link className="underline" href="/admin/connect/game-servers#capabilities">Check servers</Link>}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-3 text-sm">
           <span className={row.active && !row.issue ? "text-emerald-500" : "text-muted-foreground"}>

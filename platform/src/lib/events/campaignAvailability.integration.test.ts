@@ -7,7 +7,7 @@ import { PATCH } from "@/app/api/admin/events/campaigns/route";
 import { fetchGameHostHealth } from "@/lib/gameHost/client";
 import Party from "@/lib/models/Party";
 import User from "@/lib/models/User";
-import { startableGames } from "./campaignAvailability.server";
+import { campaignAvailability, startableGames } from "./campaignAvailability.server";
 import { coopPlan } from "./campaignCoop";
 import { etBuild } from "./campaignMissions";
 import { openRaBuild } from "./openraReplay";
@@ -88,6 +88,28 @@ it("gates each co-op campaign independently on its switch, build and startup che
   expect(await startableGames()).toEqual([et, "openra"]);
   host.gameVersions.mindustry = coopPlan("mindustry")!.build;
   expect(await startableGames()).toEqual([et, "openra", "mindustry"]);
+});
+
+it("keeps VALORANT closed until Riot configuration is complete, even without the game host", async () => {
+  vi.mocked(fetchGameHostHealth).mockResolvedValue({configured:false,error:"Offline"});
+  const row=async()=>(await campaignAvailability()).find(r=>r.slug==="valorant")!;
+  vi.stubEnv("RIOT_VAL_API_KEY","");
+  expect((await row()).issue).toMatch(/production API key/);
+  await change("series-valorant",true);
+  expect(await startableGames()).toEqual([]);
+  vi.stubEnv("RIOT_VAL_API_KEY","test");
+  vi.stubEnv("RIOT_CLIENT_ID","test");
+  vi.stubEnv("RIOT_CLIENT_SECRET","");
+  expect((await row()).issue).toMatch(/client credentials/);
+  vi.stubEnv("RIOT_CLIENT_SECRET","test");
+  vi.stubEnv("VERCEL_ENV","production");
+  for(const uri of ["invalid","https://example.com/api/auth/riot","https://playbound.club/api/other"]){
+    vi.stubEnv("RIOT_REDIRECT_URI",uri);
+    expect(await startableGames()).toEqual([]);
+  }
+  vi.stubEnv("RIOT_REDIRECT_URI","https://playbound.club/api/auth/riot");
+  expect(await startableGames()).toEqual(["valorant"]);
+  vi.unstubAllEnvs();
 });
 
 it("requires write access, validates settings and rechecks stale clients on create", async () => {

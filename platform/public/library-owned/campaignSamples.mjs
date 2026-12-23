@@ -122,10 +122,11 @@ export function recapSample(card) {
 }
 
 // A missing measurement and a measured zero mean different things.
-export function campaignScores(players, et, totals) {
+export function campaignScores(players, et, totals, gameSlug) {
+  const valorant = gameSlug === "valorant";
   const fields = totals
-    ? [["wins","Won"],["played","Played"],...(et ? [["kills","Kills"],["deaths","Deaths"],["assists","Assists"],["xp","XP"]] : [])]
-    : [["decision","Result"],["kills","Kills"],["losses",et?"Deaths":"Losses"],["assists","Assists"],["score",et?"XP":"Points"]];
+    ? [["wins","Won"],["played","Played"],...(et || valorant ? [["kills","Kills"],["deaths","Deaths"]] : []),...(et ? [["assists","Assists"],["xp","XP"]] : [])]
+    : [["decision","Result"],["kills","Kills"],["losses",et||valorant?"Deaths":"Losses"],["assists","Assists"],["score",et?"XP":"Points"]];
   const columns = fields.filter(([key]) => players.some(p => p[key] != null));
   return {
     labels: columns.map(([,label]) => label),

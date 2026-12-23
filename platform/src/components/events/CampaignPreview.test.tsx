@@ -17,6 +17,11 @@ it.each(missions)("embeds the public recap and each $title mission in order", ca
   expect(html).toContain("Sample recap · "+card.sample);
   expect(html).toContain(data.chapters.length+" maps");
   expect(html).toContain(card.setup);
+  if(card.slug==="valorant"){
+    expect(html).toContain('href="/events/riot"');
+    expect(html).toContain("Red · Ascent");
+    expect(html).toContain("Blue · Ascent");
+  }
   expect(html).toContain("saves your progress automatically after each verified map");
   expect(html).toContain("Unfinished maps must be replayed");
   expect(html).not.toContain("Watch sample recap");
@@ -52,4 +57,6 @@ it("separates missing scores from zero and only labels recorded metrics",()=>{
   expect(campaignScores(rows,false,false).labels).toEqual(["Kills","Losses","Points"]);
   const totals=rows.map(row=>({...row,played:3,wins:1}));
   expect(campaignScores(totals,false,true).labels).toEqual(["Won","Played"]);
+  expect(campaignScores(rows,false,false,"valorant").labels).toEqual(["Kills","Deaths","Points"]);
+  expect(campaignScores(totals.map(row=>({...row,deaths:0})),false,true,"valorant").labels).toEqual(["Won","Played","Kills","Deaths"]);
 });

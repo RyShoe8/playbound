@@ -13,15 +13,17 @@ function back(status:string){
 }
 export async function POST(req:Request){
   const id=await getFriendsUserId();
-  if(!id||!process.env.RIOT_REDIRECT_URI||req.headers.get("origin")!==new URL(process.env.RIOT_REDIRECT_URI).origin)return new Response(null,{status:403});
+  const origin=new URL(req.url).origin;
+  if(!id||req.headers.get("origin")!==origin)return new Response(null,{status:403});
   const form=await req.formData();
   const jar=await cookies();
   if(form.get("action")==="unlink"){
     jar.delete(stateName);
     await (await riotLinks()).deleteOne({_id:id});
-    return back("unlinked");
+    // Players can still withdraw consent during a provider outage or key rotation.
+    return NextResponse.redirect(new URL("/events/riot?status=unlinked",origin),303);
   }
-  if(!enabled()||form.get("consent")!=="yes")return new Response(null,{status:403});
+  if(!enabled()||origin!==new URL(process.env.RIOT_REDIRECT_URI!).origin||form.get("consent")!=="yes")return new Response(null,{status:403});
   const state=randomBytes(24).toString("hex");
   jar.set(stateName,state+"."+id,{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:600});
   const url=new URL("https://auth.riotgames.com/authorize");
@@ -34,8 +36,10 @@ export async function GET(req:Request){
   const id=await getFriendsUserId();
   const jar=await cookies(),expected=jar.get(stateName)?.value;
   const params=new URL(req.url).searchParams,state=params.get("state"),code=params.get("code");
-  if(!id||!state||!code||expected!==state+"."+id)return back("retry");
+  if(!id||!state||expected!==state+"."+id)return back("retry");
   jar.delete(stateName);
+  if(params.get("error")==="access_denied")return back("cancelled");
+  if(!code||params.has("error"))return back("retry");
   try{
     const auth=Buffer.from(process.env.RIOT_CLIENT_ID+":"+process.env.RIOT_CLIENT_SECRET).toString("base64");
     const token=await fetch("https://auth.riotgames.com/token",{method:"POST",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(7000),

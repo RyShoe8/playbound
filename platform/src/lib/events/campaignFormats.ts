@@ -44,7 +44,7 @@ export const seriesTemplates: CampaignTemplate[] = seriesGames.map(gameSlug=>{
     dispatch:(stage,winner)=>shared ? stage+(winner?" completed.":" missed.") :
       stage+(winner?" went to "+winner+".":" finished level."),
     leader:(player,n)=>player+" led with "+n+" kills.",
-    losses:(player,n)=>player+" took "+n+" losses."
+    losses:(player,n)=>gameSlug==="valorant"?player+" recorded "+n+(n===1?" death.":" deaths."):player+" took "+n+" losses."
   };
 });
 

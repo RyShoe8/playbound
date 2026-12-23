@@ -43,9 +43,10 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
       <select value={days} onChange={e=>setDays(Number(e.target.value))}><option value="1">Every day</option><option value="7">Every week</option></select>
     </label>}</div>
     {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{savedCampaignLabel(row)} →</Link>)}
-    <div className="pb-mission-list">{missions.filter(m=>m.slug!=="valorant"||list?.valorant).map(m=><article key={m.key} data-operation={m.key}>
+    <div className="pb-mission-list">{missions.map(m=><article key={m.key} data-operation={m.key}>
       <small>{m.game}</small><h3>{m.title}</h3><strong>{m.chapters} maps · {m.label}</strong><p>{m.story}</p>
-      {m.slug==="valorant"&&<><Link className="underline" href="/events/riot">Link Riot account</Link>
+      {m.slug==="valorant"&&!list?.valorant&&<small>Preview only · Live signups closed</small>}
+      {m.slug==="valorant"&&list?.valorant&&<><Link className="underline" href="/events/riot">Link Riot account</Link>
         <label> Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
           {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></>}
       <div>{list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m.slug)}>Start {m.title}</button>}

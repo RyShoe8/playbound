@@ -212,15 +212,15 @@ it.each([["openra",true],[etBuild.gameSlug,true],["openra",false],[etBuild.gameS
   await sweepMissions();
   expect((await PlatformEvent.findById(id).lean())?.endsAt).toEqual(event?.endsAt);
 });
-it("reserves a linked VALORANT custom game and reads its final once, with no VPS calls", async()=>{
-  const t=Date.now()-360000;
+it("scores three VALORANT custom games, tolerates concurrent check-ins and stops on unlink", async()=>{
+  const t=Date.now()-2*86400000-360000;
   const id=String(new mongo.ObjectId());
   const table=mongoose.connection.db!.collection<CampaignDocument>("event_campaigns");
   const users=Array.from({length:10},(_,i)=>({id:"user-"+i,name:"Agent "+i}));
   const c=planValorant(id,users[0].id,users,new Date(t),1);
   const links=await riotLinks();
   const identities=users.map((u,i)=>({_id:u.id,puuid:"authenticated-"+i,linkedAt:new Date(t-3600)}));
-  const matchId=randomUUID();
+  let matchId=randomUUID(),chapter=0,started=t;
   const prev=rooms.size;
   const runner={...newRunner(id),valorant:{region:"na"}};
   await table.insertOne({_id:id,campaign:c,runner});
@@ -230,21 +230,24 @@ it("reserves a linked VALORANT custom game and reads its final once, with no VPS
   }
   const fetchMock=vi.fn(async(url:string)=>{
     expect(url.startsWith("https://na.api.riotgames.com/val/match/v1/")).toBe(true);
-    if(url.includes("matchlists"))return Response.json({history:[{matchId,gameStartTimeMillis:t+1000}]});
-    return Response.json({matchInfo:{gameVersion:"10.05",matchId,mapId:c.chapters[0].mapId,gameStartMillis:t+1000,gameLengthMillis:70000,
+    if(url.includes("matchlists"))return Response.json({history:[{matchId,gameStartTimeMillis:started+1000}]});
+    expect(url.endsWith("/matches/"+matchId)).toBe(true);
+    return Response.json({matchInfo:{gameVersion:"10.05",matchId,mapId:c.chapters[chapter].mapId,gameStartMillis:started+1000,gameLengthMillis:70000,
       isCompleted:true,provisioningFlowId:"CustomGame",gameMode:"/Game/GameModes/Bomb/BombGameMode.BombGameMode_C",isRanked:false},
-      teams:[{teamId:"Red",won:false},{teamId:"Blue",won:true}],
+      teams:[{teamId:"Red",won:chapter===1},{teamId:"Blue",won:chapter!==1}],
       players:c.players.map((p,i)=>({puuid:identities[i].puuid,teamId:p.team,stats:{kills:i,deaths:3}}))});
   });
   const keys=["RIOT_CLIENT_ID","RIOT_CLIENT_SECRET","RIOT_REDIRECT_URI","RIOT_VAL_API_KEY"];
   const saved=keys.map(k=>process.env[k]);
   try{
-    for(const k of keys)process.env[k]=k==="RIOT_REDIRECT_URI"?"https://example.com/api/auth/riot":"test";
+    for(const k of keys)process.env[k]=k==="RIOT_REDIRECT_URI"?"https://playbound.club/api/auth/riot":"test";
     vi.stubGlobal("fetch",fetchMock);
     await links.insertMany(identities.slice(1));
     await expect(step(t,{id:users[0].id,ready:true})).rejects.toThrow("links required");
     await links.insertOne(identities[0]);
-    for(const u of users)await step(t,{id:u.id,ready:true});
+    const views=await Promise.all(users.map(u=>step(t,{id:u.id,ready:true})));
+    expect(views.filter(v=>v.view?.available)).toHaveLength(1);
+    expect(views.map(v=>v.view!.arrived.length).sort((a,b)=>a-b)).toEqual([1,2,3,4,5,6,7,8,9,10]);
     expect(fetchMock).not.toHaveBeenCalled();
     await step(t+80000);
     await step(t+90000);
@@ -260,6 +263,22 @@ it("reserves a linked VALORANT custom game and reads its final once, with no VPS
     await step(t+86500000);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect((await table.findOne({_id:id}))!.campaign.next).toBe(1);
+
+    await links.insertOne({...identities[0],linkedAt:new Date(t+86510000)});
+    for(chapter=1;chapter<=2;chapter++){
+      started=t+chapter*86400000+120000;
+      matchId=randomUUID();
+      for(const u of users)await step(started,{id:u.id,ready:true});
+      const result=await step(started+90000);
+      expect(result.done).toBe(chapter===2);
+    }
+    const saved=(await table.findOne({_id:id}))!;
+    expect(saved.campaign.next).toBe(3);
+    expect(saved.campaign.chapters.map(ch=>ch.evidence?.winner)).toEqual(["Blue","Red","Blue"]);
+    expect(campaignSummary(saved.campaign).standing).toBe("Blue won the campaign.");
+    expect(saved.runner?.completionPending).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+    expect(rooms.size).toBe(prev);
   }finally{
     vi.unstubAllGlobals();
     keys.forEach((k,i)=>{if(saved[i]===undefined)delete process.env[k];else process.env[k]=saved[i];});

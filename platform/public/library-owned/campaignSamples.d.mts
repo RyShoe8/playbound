@@ -19,7 +19,7 @@ export function missionMap(card: MissionCard, chapters: readonly {name:string}[]
   caption: string;
   stops: {name:string;x:number;y:number}[];
 } | null;
-export function campaignScores(players: readonly {name:string;team:string}[], et:boolean, totals:boolean): {
+export function campaignScores(players: readonly {name:string;team:string}[], et:boolean, totals:boolean, gameSlug?:string): {
   labels:string[];
   rows:{name:string;team:string;values:string[]}[];
 };

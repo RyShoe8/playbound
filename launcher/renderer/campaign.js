@@ -19,7 +19,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
   function scoreboard(parent,title,players,et,totals=false) {
     const host=item(parent,"div",null,"pb-scoreboard");
     void campaignUI().then(({campaignScores})=>{
-      const {labels,rows}=campaignScores(players,et,totals);
+      const {labels,rows}=campaignScores(players,et,totals,data.event?.gameSlug);
       const table=item(host,"table");
       item(table,"caption",title);
       const header=item(item(table,"thead"),"tr");
@@ -147,7 +147,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         };
       };
       story.chapters.forEach((chapter,i)=>choice(picker,(i+1)+". "+chapter.name,i===story.next,()=>{story.next=i}));
-      if(story.template.theme==="signals"){
+      if(story.template.theme==="signals"||story.template.key==="series-valorant"){
         const roles=item(panel,"div",null,"pb-squad-picker");
         roles.setAttribute("role","group");
         roles.setAttribute("aria-label","Squad");
@@ -357,7 +357,11 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
   const notice=host.querySelector("[role=status]");
   const valorant=host.querySelector('[data-operation="series-valorant"]');
   const region=document.createElement("select");
-  if(!data?.valorant)valorant.remove();
+  if(!data?.valorant){
+    const status=document.createElement("small");
+    status.textContent="Preview only · Live signups closed";
+    valorant.append(status);
+  }
   else{
     const link=document.createElement("button");
     link.textContent="Link Riot account";
