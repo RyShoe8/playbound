@@ -15,8 +15,6 @@ const files = (dir, ext) =>
     .map((name) => dir + String(name).replaceAll("\\", "/"))
     .filter((name) => ext.test(name) && !/\.test\./.test(name) && !/^\.\/(vendor|fonts)\//.test(name));
 
-// Rebuilt with its own icons in the hosting page rework.
-const PENDING = new Set(["./views/workspace.js"]);
 // Emoji and symbols that stand in for an icon. Plain text arrows are fine.
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{231A}\u{231B}\u{23E9}-\u{23FF}\u{2B50}]/u;
 
@@ -46,7 +44,6 @@ test("icons in static HTML are the current artwork", () => {
 
 test("no launcher screen draws a line icon or an emoji icon", () => {
   for (const file of files("./", /\.(js|html)$/)) {
-    if (PENDING.has(file)) continue;
     const code = read(file).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     assert.doesNotMatch(code, /<svg[^>]*viewBox="0 0 24 24"/, `${file} has a hand-written icon; use uiIcon()`);
     const emoji = code.match(EMOJI);
