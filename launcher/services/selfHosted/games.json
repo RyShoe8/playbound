@@ -711,6 +711,10 @@
     "access": ["udp"],
     "slow": true,
     "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Firestorm dedicated server",
+    "ownerSource": "firestorm",
+    "windowsMax": 8,
     "steam": { "totem": "tsserver", "exe": "Binaries/Win64/UDK.exe", "memoryGB": 4, "diskGB": 6, "wine": true, "needs": "/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so" }
   },
   "counter-strike-2": {

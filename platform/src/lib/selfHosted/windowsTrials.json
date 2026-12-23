@@ -1,0 +1,33 @@
+{
+  "aneurism-iv": {
+    "check": "Steam provides a Linux server only. Use Ubuntu with an owner Steam ID and a unique game server token.",
+    "steamTool": 2832030
+  },
+  "ark-survival-ascended": {
+    "check": "Verify The Island on a higher-memory Windows host, including startup, save, restart and shutdown.",
+    "steamTool": 2430930,
+    "mod": "asa",
+    "memoryGiB": 10,
+    "files": ["ShooterGame/Binaries/Win64/ArkAscendedServer.exe"]
+  },
+  "arma-3": {
+    "check": "Import Steam tool 233780 with a separate Steam account. Verify the private Stratis lobby and query port.",
+    "steamTool": 233780,
+    "mod": "arma3",
+    "property": "ReviewArma3",
+    "files": ["arma3server_x64.exe", "addons/missions_f.pbo", "dta/bin.pbo", "steam_api64.dll", "battleye/beserver_x64.dll"]
+  },
+  "counter-strike-2": {
+    "check": "Verify a private Dust II LAN room using Steam app 730. Public listing requires a separate Steam token check.",
+    "steamTool": 730,
+    "mod": "cs2",
+    "property": "ReviewCS2",
+    "files": ["game/bin/win64/cs2.exe", "game/csgo/bin/win64/server.dll", "game/csgo/gameinfo.gi", "game/csgo/pak01_dir.vpk", "game/csgo/maps/de_dust2.vpk"]
+  },
+  "factorio": {
+    "check": "Review a full Windows Factorio package and verify that a private world saves and reopens.",
+    "mod": "factorio",
+    "property": "ReviewFactorio",
+    "files": ["bin/x64/factorio.exe", "data/core/info.json", "data/base/info.json", "data/server-settings.example.json"]
+  }
+}

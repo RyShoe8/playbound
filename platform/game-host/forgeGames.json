@@ -6,6 +6,31 @@
     "span": 1,
     "protocol": "udp"
   },
+  "arma-cold-war-assault-remastered:csla-ii": {
+    "title": "Arma · CSLA II",
+    "recipe": "arma-cold-war-assault-remastered",
+    "requiredFiles": ["mods/@CSLA/mod.json"],
+    "port": 1986,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "arma-cold-war-assault-remastered:fdfmod": {
+    "title": "Arma · FDF Mod",
+    "recipe": "arma-cold-war-assault-remastered",
+    "requiredFiles": ["mods/finmod/mod.json"],
+    "port": 1987,
+    "span": 1,
+    "protocol": "udp"
+  },
+  "soldier-of-fortune-platinum-edition:openmerc": {
+    "title": "Soldier of Fortune · openMERC",
+    "recipe": "soldier-of-fortune-platinum-edition",
+    "sourceEngine": "openMerc-ded",
+    "requiredFiles": ["openmerc/gamex86.so", "openmerc/player.so", "openmerc/zz_openmerc.pak", "base/pak0.pak"],
+    "port": 28912,
+    "span": 2,
+    "protocol": "udp"
+  },
   "deus-ex-goty-edition:hx-coop": {
     "title": "Deus Ex · HX Co-op",
     "recipe": "deus-ex-goty-edition",

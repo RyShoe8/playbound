@@ -1,5 +1,5 @@
 import { uiIcon } from "../uiIcons.js";
-import {machineGames as hostGames} from "./hostGames.js";
+import {machineGames as hostGames, catalogId} from "./hostGames.js";
 import { mountMachines } from "./machinePanel.js";
 import { mountHostingFlow } from "./hostingFlow.js";
 import { mountPlanner, mountSoftwareBilling } from "./plannerView.js";
@@ -157,7 +157,7 @@ function wireHostingPromo(root, promo, account = {}) {
 async function joinOrbitGame(slug,host,port){
   if(!Object.hasOwn(hostGames,slug)||!/^\d{1,3}(\.\d{1,3}){3}$/.test(host)||!Number.isInteger(port))throw Error("Unknown server.");
   const profile=hostGames[slug];
-  const [baseGame,editionSlug=null]=slug.split(":");
+  const [baseGame,editionSlug=null]=catalogId(slug).split(":");
   slug=baseGame;
   const installed=await window.playbound.getInstalled();
   const game=installed.find(g=>g.slug===slug);

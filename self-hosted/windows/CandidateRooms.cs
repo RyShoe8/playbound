@@ -205,8 +205,9 @@ sealed partial class StrategyRoom {
 
     volatile Process? lobbyReady;
     void LaunchCandidate(string dir){
+        if(profile.mod=="asa")File.Delete(ArkLog);
         if(profile.SourceLobby && trialRoot!=null)File.Delete(Path.Combine(dir,profile.SourceFolder,"console.log"));
-        if(profile.SourceLobby || profile.mod is "asa" or "ase" or "bf42" or "rust" or "seven" or "enshrouded" or "pal" or "sat" or "unturned" or "terraria" or "swarm" or "valheim" or "baro"){
+        if(profile.SourceLobby || profile.mod is "cs2" or "openmerc" or "asa" or "ase" or "bf42" or "rust" or "seven" or "enshrouded" or "pal" or "sat" or "unturned" or "terraria" or "swarm" or "valheim" or "baro"){
             terminal=new ServerTerminal();
             try {
                 server=terminal.Start(CandidateStart(dir));
@@ -216,7 +217,15 @@ sealed partial class StrategyRoom {
             started=DateTime.UtcNow;
             return;
         }
-        server=Process.Start(CandidateStart(dir))??throw new IOException("Candidate launch failed.");
+        var launch=CandidateStart(dir);
+        if(profile.mod=="factorio")PrepareFactorioWorld(launch);
+        server=Process.Start(launch)??throw new IOException("Candidate launch failed.");
+        if(profile.mod=="factorio"){
+            var child=server;
+            child.OutputDataReceived+=(_,e)=>{
+                if(e.Data?.Contains("Hosting game at",StringComparison.Ordinal)==true)lobbyReady=child;
+            };
+        }
         started=DateTime.UtcNow;
         if(profile.mod=="quake2")return;
         if(profile.mod=="pz")StartZomboid();
@@ -294,12 +303,15 @@ sealed partial class StrategyRoom {
         } catch(IOException){}
         return false;
     }
-    // ARK buffers ShooterGame.log. Query the actual game state rather than a log line.
-    async Task<bool> EvolvedReady(){
+    // A bound socket can precede map load. Check the map and slot limit on both starts.
+    async Task<bool> ServerQueryReady(int port,string map,bool requirePassword){
         using var deadline=new CancellationTokenSource(1800);
         try{
-            using var query=new UdpClient();
-            query.Connect(IPAddress.Loopback,Port+2);
+            // Source filters self-queries. Keep the test client on a separate loopback address.
+            using var query=profile.mod is "openfortress" or "cs2"
+                ? new UdpClient(new IPEndPoint(IPAddress.Parse("127.0.0.2"),0))
+                : new UdpClient();
+            query.Connect(IPAddress.Loopback,port);
             byte[] request=[255,255,255,255,84,.."Source Engine Query\0"u8];
             await query.SendAsync(request,deadline.Token);
             var data=(await query.ReceiveAsync(deadline.Token)).Buffer;
@@ -307,18 +319,27 @@ sealed partial class StrategyRoom {
                 await query.SendAsync(new ReadOnlyMemory<byte>([..request,..data[5..]]),deadline.Token);
                 data=(await query.ReceiveAsync(deadline.Token)).Buffer;
             }
+            return AcceptGameQuery(data,map,requirePassword);
+        }catch(Exception e) when(e is OperationCanceledException or SocketException){return false;}
+    }
+    internal bool AcceptGameQuery(byte[] data,string map,bool requirePassword){
             if(data.Length<16 || BinaryPrimitives.ReadInt32LittleEndian(data)!=-1 || data[4]!=73)return false;
+            var fields=new string[4];
             int at=6;
             for(int i=0;i<4;i++){
                 int end=Array.IndexOf(data,(byte)0,at);
                 if(end<0)return false;
-                if(i==1 && Encoding.UTF8.GetString(data,at,end-at)!="TheIsland")return false;
+                fields[i]=Encoding.UTF8.GetString(data,at,end-at);
                 at=end+1;
             }
-            if(data.Length<=at+7 || data[at+3]!=Limit)return false;
-            if(data[at+7]!=1)throw new IOException("ARK reported a public room. The private server import was canceled.");
+            if(data.Length<=at+7 || data[at+3]!=Limit || data[at+2]>Limit)return false;
+            if(profile.mod=="arma3"){
+                if(!fields[2].Equals("arma3",StringComparison.OrdinalIgnoreCase))return false;
+                if(!(fields[1]=="" && fields[3]=="Waiting") && !fields[1].Equals("Stratis",StringComparison.OrdinalIgnoreCase))return false;
+            }else if(fields[1]!=map)return false;
+            if(profile.mod=="cs2" && (fields[2]!="csgo" || BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(at))!=730))return false;
+            if(requirePassword && data[at+7]!=1)throw new IOException("The server reported an unprotected room. Private import canceled.");
             return true;
-        }catch(Exception e) when(e is OperationCanceledException or SocketException){return false;}
     }
     bool SourceLoaded(){
         if(trialRoot==null)return false;
@@ -367,6 +388,11 @@ sealed partial class StrategyRoom {
         int consecutive=0;
         while(DateTime.UtcNow-started<StartupTimeout){
             if(server is not { HasExited:false }){
+                if(trialRoot!=null && profile.mod=="firestorm"){
+                    var log=Path.Combine(profile.Folder(trialRoot),"UDKGame","Logs","Launch.log");
+                    if(File.Exists(log))foreach(var line in File.ReadLines(log).Where(l=>l.Contains("Critical:")).TakeLast(4))
+                        Console.Error.WriteLine(line);
+                }
                 if(trialRoot!=null && (profile.SourceLobby || profile.mod=="swarm")){
                     var path=Path.Combine(profile.Folder(trialRoot),profile.SourceLobby?profile.SourceFolder:"reactivedrop","console.log");
                     if(File.Exists(path))foreach(var line in File.ReadLines(path).TakeLast(12))Console.Error.WriteLine(line);
@@ -379,7 +405,10 @@ sealed partial class StrategyRoom {
                 if((profile.mod=="etlegacy" || profile.Unvanquished || profile.Eclipse) && await MatchInfo()==null){consecutive=0;continue;}
                 if(profile.mod=="bf42" && !await BattlefieldLoaded()){consecutive=3;await Task.Delay(500);continue;}
                 if(profile.mod=="ut99" && !await UnrealMapLoaded()){consecutive=3;await Task.Delay(500);continue;}
-                if(profile.mod=="ase" && !await EvolvedReady()){
+                if((profile.mod=="cs2" && !await ServerQueryReady(Port,"de_dust2",true)) ||
+                   (profile.mod=="arma3" && !await ServerQueryReady(Port+1,"Stratis",true)) ||
+                   (profile.mod=="ase" && !await ServerQueryReady(Port+2,"TheIsland",true)) ||
+                   (profile.mod=="openfortress" && !await ServerQueryReady(Port,profile.SourceMap,false))){
                     consecutive=3;
                     await Task.Delay(500);
                     continue;
@@ -427,13 +456,16 @@ sealed partial class StrategyRoom {
                     if(!File.Exists(room.FactorySettings))throw new IOException("The factory claim was not saved.");
                     room.factoryNetwork=true; // second login must work without another claim, still bound to loopback
                 }
-                if(p.mod=="ase"){
+                if(p.mod is "ase" or "asa"){
                     await room.Apply("stop");
-                    var save=new FileInfo(Path.Combine(p.Folder(root.FullName),"ShooterGame","Saved","SavedArks","TheIsland.ark"));
+                    var save=new FileInfo(room.ArkIsland);
                     if(!save.Exists || save.Length==0)throw new IOException("ARK did not save The Island on stop.");
                 }
                 await room.CheckStart("restart");
                 await room.Apply("stop");
+                if(p.mod=="asa" && !(new FileInfo(room.ArkIsland) is {Exists:true,Length:>0}))
+                    throw new IOException("ARK Ascended failed to preserve The Island on restart.");
+                if(p.mod=="factorio")AssertFactorioSave(room.FactorioSave);
                 if(p.mod=="rust" && !Directory.EnumerateFiles(Path.Combine(p.Folder(root.FullName),"server","playbound"),"*.sav",SearchOption.AllDirectories).Any(file=>new FileInfo(file).Length>0))
                     throw new IOException("Rust did not save its world.");
                 if(p.mod=="seven" && !Directory.EnumerateFiles(Path.Combine(room.World,"data","Saves"),"main.ttw",SearchOption.AllDirectories).Any(file=>new FileInfo(file).Length>0))

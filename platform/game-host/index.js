@@ -1182,7 +1182,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
   // clear â€” e.g. a root-owned systemd unit this agent's unprivileged user
   // can't signal. Rather than surface that as a hard failure on the very
   // first port, retry across a few ports in the recipe's range.
-  if (forgeMode) recipe = fixedRecipe(recipe, gameSlug);
+  if (forgeMode) recipe = fixedRecipe(recipe, gameSlug, ctx.editionSlug);
   const maxAttempts = (testSpawn || forgeMode) ? 1 : Math.min(5, recipe.portEnd - recipe.portStart + 1);
   let lastError = `No free ports for ${gameSlug}`;
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {

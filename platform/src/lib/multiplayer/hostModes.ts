@@ -1,4 +1,4 @@
-import { forgeGames, hostGames } from "../dedicatedHosting/hostGames";
+import { forgeGames, hostGames, machineId } from "../dedicatedHosting/hostGames";
 /**
  * Where a party's game server runs: a public dedicated server from the live
  * list, the PlayBound VPS, or the host's own PC.
@@ -331,9 +331,13 @@ export function resolvedHostMode(
 
 /** A verified machine can supply its address even without a public server browser. */
 export function canJoinMachineServer(gameSlug: string, editionSlug?: string | null) {
-  const key = editionSlug ? gameSlug + ":" + editionSlug : gameSlug;
+  const key = machineId(editionSlug ? gameSlug + ":" + editionSlug : gameSlug);
   // Optional private runtimes are edition-specific and require a fresh
   // machine job. Relay-only titles have no public address to share.
+  if (Object.hasOwn(hostGames, key)) {
+    const spec = hostGames[key as keyof typeof hostGames];
+    if ("access" in spec && !spec.access.length) return false;
+  }
   if (Object.hasOwn(forgeGames, key)) return forgeGames[key as keyof typeof forgeGames].access.length > 0;
   if (isValidHostMode(gameSlug, "public", editionSlug)) return true;
   // Owner-downloaded Steam servers are joined by address inside the game.

@@ -2,7 +2,7 @@ using System.IO.Compression;
 using System.Diagnostics;
 using System.Security.Cryptography;
 
-static class OwnerPackages {
+static partial class OwnerPackages {
     // A title without its engine packs raises a modal Code 102.
     internal static readonly HashSet<string> TrackmaniaFiles = new(
         new[]{"TrackmaniaServer.exe","Packs/Trackmania.Title.Pack.Gbx","Packs/resource.pak",
@@ -18,14 +18,45 @@ static class OwnerPackages {
     }
     internal static readonly string[] FortressMaps=["ctf_2fort","cp_dustbowl","pl_badwater","pl_upward","pl_goldrush","ctf_turbine","koth_harvest_final"];
     // Local, non-elevated import only. No command from a room can select a path.
-    static bool Include(string mod,string file){
+    internal static bool Include(string mod,string file){
         string name=file.ToLowerInvariant();
         var first=name.Split('/')[0];
         if(mod=="seven" && name.StartsWith("data/worlds/pregen"))return false;
         if(mod=="tf" && name.StartsWith("tf/maps/") && name.EndsWith(".bsp"))
             return FortressMaps.Contains(Path.GetFileNameWithoutExtension(name));
         return mod switch {
+            // Only stock game assets. No user mods, saves, session data or existing server configs.
+            "factorio" => name is "bin/x64/factorio.exe" or "data/server-settings.example.json" ||
+                (name.StartsWith("bin/x64/") && name.EndsWith(".dll")) ||
+                name.StartsWith("data/core/") || name.StartsWith("data/base/") ||
+                name is "data/changelog.txt" or "data/credits.txt" or "data/license.txt",
+            "arma3" => name is "arma3server_x64.exe" or "steam_api64.dll" or "steamclient64.dll" or
+                "tier0_s64.dll" or "vstdlib_s64.dll" or "steam_appid.txt" or "battleye/beserver_x64.dll" ||
+                (first=="keys" && name.EndsWith(".bikey")) ||
+                (first is "addons" or "dta" or "aow" or "argo" or "curator" or "enoch" or "expansion" or
+                    "heli" or "jets" or "kart" or "mark" or "orange" or "tacops" or "tank" &&
+                    (name.EndsWith(".pbo") || name.EndsWith(".bisign"))),
+            "cs2" => name is "game/bin/win64/cs2.exe" or "game/csgo/steam.inf" ||
+                (name.StartsWith("game/") && name.Split('/').ElementAtOrDefault(1) is
+                    ("bin" or "core" or "csgo" or "csgo_core" or "csgo_imported") &&
+                    !name.Contains("/workshop/") && !name.Contains("/addons/") &&
+                    (name.EndsWith(".vpk") || name.EndsWith(".dll") || name.EndsWith("/gameinfo.gi") ||
+                     name.EndsWith(".vdata") || name.EndsWith(".vmanifest") || name.EndsWith(".vsndevts") ||
+                     name.EndsWith("/gamemodes.txt") || name.EndsWith("/cfg/valve.rc") ||
+                     name.EndsWith("/cfg/default.cfg") || name.Contains("/cfg/gamemode_") && name.EndsWith(".cfg") && !name.EndsWith("_server.cfg"))),
+            "openfortress" => first is "bin" or "hl2" or "platform" ||
+                name is "srcds.exe" or "thirdpartylegalnotices.txt" ||
+                FortressPayload(name) ||
+                name is "tf-base/tf/scripts/items/items_game.txt" or "tf-base/tf/scripts/items/items_game.txt.sig" ||
+                name.StartsWith("open_fortress/bin/") && name.EndsWith(".dll") ||
+                name is "open_fortress/gameinfo_template.txt" or "open_fortress/maps/dm_2fort.bsp" or
+                    "open_fortress/maps/dm_2fort.nav" or "open_fortress/cfg/valve.rc" ||
+                first=="open_fortress" && name.Split('/').ElementAtOrDefault(1) is
+                    ("classes" or "models" or "particles" or "resource" or "scenes" or "scripts"),
             "triplea" => first=="jre" || name is "bin/game-headless.jar" or ".triplea-root",
+            "firestorm" => first=="engine" || name.StartsWith("binaries/win64/") ||
+                name.StartsWith("udkgame/cookedpcserver/") || name.StartsWith("udkgame/localization/") ||
+                name.StartsWith("udkgame/config/default") || name.StartsWith("udkgame/config/cq-"),
             "rx" => first=="engine" || name.StartsWith("binaries/win64/") ||
                 name.StartsWith("udkgame/cookedpc/") || name.StartsWith("udkgame/localization/") ||
                 name.StartsWith("udkgame/config/default") || name.StartsWith("udkgame/config/cnc-"),
@@ -84,6 +115,14 @@ static class OwnerPackages {
             "core" => first is "corekeeperserver_data" or "d3d12" or "localization" or "monobleedingedge" ||
                 name=="corekeeperserver.exe" || (!name.Contains('/') && name.EndsWith(".dll")),
             "jk2" => name is "jk2mp.exe" or "openal32.dll" or "base/assets0.pk3" or "base/assets1.pk3" or "base/assets2.pk3" or "base/assets5.pk3",
+            "openmerc" => name is "openmerc-ded.exe" or "openmerc/gamex86.dll" or "openmerc/player.dll" or
+                "openmerc/zz_openmerc.pak" or "openmerc/openmerc-portable.txt" ||
+                (first=="base" && name.EndsWith(".pak")) || (!name.Contains('/') && name.EndsWith(".dll")),
+            "fdfmod" => Include("poseidon",file) || name=="mods/finmod/mod.json" ||
+                name.StartsWith("mods/finmod/") && (name.EndsWith(".pbo") || name.EndsWith(".bin") ||
+                name.EndsWith(".cfg") || name.EndsWith(".wrp") || name.EndsWith(".sqs")),
+            "csla" => Include("poseidon",file) || name=="mods/@csla/mod.json" ||
+                name.StartsWith("mods/@csla/") && (name.EndsWith(".pbo") || name.EndsWith(".bin") || name.EndsWith(".cfg")),
             "sof" => name is "sof.exe" or "base/gamex86.dll" or "base/player.dll" || (first=="base" && name.EndsWith(".pak")) || (!name.Contains('/') && name.EndsWith(".dll")),
             "poseidon" => first is "poseidonserver.exe" or "openal32.dll" or "addons" or "bin" or "dta" or "dtaext" or "fonts" or "mpmissions" or "worlds",
             // The engine crashes while rebuilding the stock sound cache. valve.rc applies +map.
@@ -101,9 +140,38 @@ static class OwnerPackages {
         };
     }
 
-    internal static void Prepare(string id,string directory,string? dependency=null){
+    // The reviewed TF2 server depot has 22 payloads. The index can remain
+    // on a disk after its payloads were evicted. Reject that case before
+    // copying several gigabytes or asking the engine to mount a broken set.
+    static bool FortressPayload(string file){
+        const string prefix="tf-base/tf/tf2_misc_";
+        if(!file.StartsWith(prefix,StringComparison.Ordinal))return false;
+        var suffix=file.AsSpan(prefix.Length);
+        return suffix.SequenceEqual("dir.vpk") ||
+            (suffix.Length==7 && suffix[3..].SequenceEqual(".vpk") &&
+             suffix[0]=='0' && char.IsAsciiDigit(suffix[1]) && char.IsAsciiDigit(suffix[2]) &&
+             int.Parse(suffix[..3],System.Globalization.CultureInfo.InvariantCulture)<22);
+    }
+    static void CheckFortress(string root){
+        var tf=Path.Combine(root,"tf");
+        foreach(var suffix in Enumerable.Range(0,22).Select(i=>i.ToString("D3",System.Globalization.CultureInfo.InvariantCulture)).Append("dir")){
+            var file=new FileInfo(Path.Combine(tf,"tf2_misc_"+suffix+".vpk"));
+            if(!file.Exists || file.Length==0 || file.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                throw new InvalidDataException("Incomplete TF2 dedicated server. Verify Steam app 232250 and try again.");
+        }
+    }
+
+    internal static void Prepare(string id,string directory,string? dependency=null,string? modFolder=null){
         var profile=Strategy.Owned.Single(p=>p.slug==id);
         var source=Path.GetFullPath(directory);
+        if(profile.mod=="openfortress"){
+            if(dependency==null || modFolder==null ||
+                !File.Exists(Path.Combine(source,"srcds.exe")) ||
+                !File.Exists(Path.Combine(modFolder,"bin","server.dll")) ||
+                !File.Exists(Path.Combine(modFolder,"maps","dm_2fort.bsp")))
+                throw new InvalidDataException("Select the Source SDK server, TF2 dedicated server and open_fortress folders in order.");
+            CheckFortress(dependency);
+        }else if(modFolder!=null)throw new InvalidDataException("Unexpected mod folder.");
         if(profile.mod=="bf42" && !File.Exists(Path.Combine(source,profile.exe!)))
             throw new IOException("Select the Battlefield 1942 server folder containing BF1942_w32ded.exe v1.61b and Mods/bf1942. The retail BF1942.exe cannot run unattended.");
         if(!(profile.mod=="triplea" && dependency!=null) && !File.Exists(Path.Combine(source,profile.exe!)))throw new IOException("Select the directory containing "+profile.exe);
@@ -112,20 +180,27 @@ static class OwnerPackages {
         try {
             var options=new EnumerationOptions{RecurseSubdirectories=true,AttributesToSkip=FileAttributes.ReparsePoint,IgnoreInaccessible=false};
             // A second install supplies stock data only. Neither source is ever modified.
-            string? mount=profile.mod switch { "tf2classified"=>"tf-base", "triplea"=>"jre", _=>null };
+            string? mount=profile.mod switch { "tf2classified" or "openfortress"=>"tf-base", "triplea"=>"jre", _=>null };
             if(dependency!=null && mount==null)throw new InvalidDataException("Unexpected second directory.");
             var extra=dependency==null ? null : Path.GetFullPath(dependency);
-            string Input(string file)=>extra!=null && file.StartsWith(mount+"/",StringComparison.Ordinal)
+            var modPath=modFolder==null ? null : Path.GetFullPath(modFolder);
+            const string prefix="open_fortress/";
+            string Input(string file)=>modPath!=null && file.StartsWith(prefix,StringComparison.Ordinal)
+                ? Path.Combine(modPath,file[prefix.Length..]) : extra!=null && file.StartsWith(mount+"/",StringComparison.Ordinal)
                 ? Path.Combine(extra,file[(mount!.Length+1)..]) : Path.Combine(source,file);
             var primary=Directory.EnumerateFiles(source,"*",options)
                 .Select(f=>Path.GetRelativePath(source,f).Replace('\\','/'))
-                .Where(f=>extra==null || !f.StartsWith(mount+"/",StringComparison.OrdinalIgnoreCase));
+                .Where(f=>extra==null || !f.StartsWith(mount+"/",StringComparison.OrdinalIgnoreCase))
+                .Where(f=>modPath==null || !f.StartsWith(prefix,StringComparison.OrdinalIgnoreCase));
+            if(modPath!=null)primary=primary.Concat(Directory.EnumerateFiles(modPath,"*",options)
+                .Select(f=>prefix+Path.GetRelativePath(modPath,f).Replace('\\','/')));
             var mounted=extra==null ? Enumerable.Empty<string>() : Directory.EnumerateFiles(extra,profile.mod=="tf2classified"?"*.vpk":"*",options)
                 .Select(f=>mount+"/"+Path.GetRelativePath(extra,f).Replace('\\','/'));
             var files=primary.Concat(mounted).Where(f=>Include(profile.mod,f)).Order(StringComparer.Ordinal).ToArray();
-            if(profile.mod=="tf2classified" && !File.Exists(Input("tf-base/tf/tf2_misc_dir.vpk")))
+            if(mount=="tf-base" && !File.Exists(Input("tf-base/tf/tf2_misc_dir.vpk")))
                 throw new IOException("Include the TF2 dedicated server VPKs in tf-base (tf, hl2 and platform).");
             if(profile.mod=="tm")CheckTrackmania(source);
+            CheckDedicatedFiles(profile.mod,files);
             long bytes=files.Sum(file=>new FileInfo(Input(file)).Length);
             if(new DriveInfo(dest).AvailableFreeSpace < bytes*2 + 512L*1024*1024)
                 throw new IOException("Free space is needed for both staging and testing.");
@@ -157,10 +232,16 @@ sealed partial record Strategy {
         new("re-volt-rvgl:rvgl-online","rvgl",2310,"166963DF06D8AA27440BA4961030539D0060C315CB44306783EA8D29209DF36F","rvgl.exe",candidate:true,lobby:true),
         new("trackmania","tm",23520,"AB2988D81B83C7648C86A298D9AA612AC960989FE1ACD0A923B92453310A13BE","TrackmaniaServer.exe",candidate:true,lobby:true),
         new("battlefield-1942-anthology","bf42",14567,"1DB3C1361C0823C341D9C94D972796453F85F36D6EB151CCEAAADC8F8039F993","BF1942_w32ded.exe",candidate:true,lobby:true),
+        new("team-fortress-2:open-fortress","openfortress",27150,"130A07D3C7139D0B13F322D186A0791376936FA27A8E28B92AC4DA407D89D64E","srcds.exe",candidate:true,lobby:true),
         new("team-fortress-2:tf2-classified","tf2classified",28470,"E5951EDE289D871BF414BB6FFA4505922C2096D044CC2503131BD87C8ED3751C","srcds_win64.exe",candidate:true,lobby:true),
         new("triplea","triplea",3303,"76C45AADB371B8585A7B4EF396319014A4E369B238E73C4B744032E06224FD9D","jre/bin/java.exe",candidate:true,lobby:true),
+        new("firestorm","firestorm",28520,"FD24ED0D34C10EC632E3067CE8EE639329931A02F75CB1981F42EA65C499D529","Binaries/Win64/UDK.exe",candidate:true,lobby:true),
         new("renegade-x","rx",28500,"57927E7B6D97745542C3040416E4DCB28C2D24C6554264C69A3BD8E9C16C941C","Binaries/Win64/UDK.exe",candidate:true,lobby:true),
 #if DEBUG
+        // Unreviewed packages can be measured but can never pass Reviewed or enter a release.
+        new("factorio","factorio",34197,ReviewPin("Factorio"),"bin/x64/factorio.exe",candidate:true,lobby:true),
+        new("arma-3","arma3",2402,ReviewPin("Arma3"),"arma3server_x64.exe",candidate:true,lobby:true),
+        new("counter-strike-2","cs2",27030,ReviewPin("CS2"),"game/bin/win64/cs2.exe",candidate:true,lobby:true),
         // Fingerprinted only. Exclude from releases until a larger Windows host passes qualification.
         new("ark-survival-ascended","asa",33100,"15C6BE61519B7EFA0CA8EBD39CEDF72FA9B2C00E1EF6D884AF3F10E3296D4EC5","ShooterGame/Binaries/Win64/ArkAscendedServer.exe",candidate:true,lobby:true),
 #endif
@@ -186,6 +267,9 @@ sealed partial record Strategy {
         new("quake-ii-enhanced:original","quake2",27986,"24AE02F3B3D1103FF70531B4BD9B102A34FE93AA3C198981A685AEC934315EBB","quake2.exe",candidate:true,lobby:true),
         new("core-keeper","core",1306,"6CAA5DFE7353C3C4D849BECBD0BF5C773F20342CDFC0140A9757A97300F7093B","CoreKeeperServer.exe",candidate:true,lobby:true),
         new("star-wars-jedi-knight-ii","jk2",28070,"E48FE7A2BF0165854A980DD2DB9B51CF6159681DD841CE63574979BDA6CD105C","jk2mp.exe",candidate:true,lobby:true),
+        new("soldier-of-fortune-platinum-edition:openmerc","openmerc",28912,"49364D0FCAE6B69C7C6363D020F9D7A76C725C7D9A0DED8347000781AEDB7B6A","openMerc-ded.exe",candidate:true,lobby:true),
+        new("arma-cold-war-assault-remastered:fdfmod","fdfmod",1987,"E2606483C8109BFC49FE389B2ADB2A95EB623CAD643C8FC8AF70D93633ACDB1A","PoseidonServer.exe",candidate:true,lobby:true),
+        new("arma-cold-war-assault-remastered:csla-ii","csla",1986,"C29E70DEEB7A0C253F4E2E1F4F97E31F6918F700899F8E994618D7B2772A9BA7","PoseidonServer.exe",candidate:true,lobby:true),
         new("soldier-of-fortune-platinum-edition","sof",28910,"0DB25A27467ED6111FBFCFCB5A01564C9FCE917713F62B70F79C0A8F83EBE571","SoF.exe",candidate:true,lobby:true),
         new("arma-cold-war-assault-remastered","poseidon",1985,"310794264002021F0894C09FF2BA89A69E50A1578CBA208104F2E423154E4AEB","PoseidonServer.exe",candidate:true,lobby:true),
         new("alien-swarm:alien-swarm-reactive-drop","swarm",28480,"7A19B6E7485E6D0763C1DAEDE7CB716BCE5443F1F0EFD79D034E5F9B187BA469","srcds_console.exe",candidate:true,lobby:true) {
@@ -195,20 +279,20 @@ sealed partial record Strategy {
         new("unfortunate-spacemen","spacemen",28490,"4402611D6E8AE6D8DCE969FF850782CF894E02A62FC0DB090D7676E6F5A5002E","UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe",candidate:true,lobby:true),
         ];
     }
-    internal bool SourceLobby => mod is "tf2classified" or "tf" or "ges" or "css" or "fof" or "nmrih";
-    internal string SourceFolder => mod switch { "css"=>"cstrike","ges"=>"gesource",_=>mod };
+    internal bool SourceLobby => mod is "openfortress" or "tf2classified" or "tf" or "ges" or "css" or "fof" or "nmrih";
+    internal string SourceFolder => mod switch { "openfortress"=>"open_fortress", "css"=>"cstrike","ges"=>"gesource",_=>mod };
     internal string SourceMap => mod switch {
-        "tf" or "tf2classified"=>"ctf_2fort","ges"=>"ge_facility","css"=>"de_dust2","fof"=>"fof_depot","nmrih"=>"nmo_broadway",
+        "openfortress"=>"dm_2fort","tf" or "tf2classified"=>"ctf_2fort","ges"=>"ge_facility","css"=>"de_dust2","fof"=>"fof_depot","nmrih"=>"nmo_broadway",
         _=>throw new InvalidDataException("Unknown Source game.")
     };
     // A game that can be imported from more than one Steam app has a reviewed build for each.
     internal string? otherSource { get; init; }
-    internal bool Reviewed(string hash) => hash==sha256 || otherSource!=null && hash==otherSource;
+    internal bool Reviewed(string hash) => hash.Length==64 && (hash==sha256 || otherSource!=null && hash==otherSource);
     internal bool OwnerGame => Owned.Contains(this);
 }
 sealed partial class StrategyRoom {
     internal static string JoinPassword(string home,string mod,bool admin=false){
-        if(mod is not ("ase" or "asa" or "hx" or "ut99" or "seven" or "valheim" or "pz" or "enshrouded" or "pal" or "sat"))throw new InvalidDataException("Unsupported private server.");
+        if(mod is not ("factorio" or "arma3" or "cs2" or "ase" or "asa" or "hx" or "ut99" or "seven" or "valheim" or "pz" or "enshrouded" or "pal" or "sat"))throw new InvalidDataException("Unsupported private server.");
         var dir=Directory.CreateDirectory(Path.Combine(home,"strategy",mod));
         var path=Path.Combine(dir.FullName,admin?"admin-password":"join-password");
         if(!File.Exists(path)){
@@ -224,6 +308,9 @@ sealed partial class StrategyRoom {
         string port=Port.ToString(),ip=trialRoot==null?"0.0.0.0":"127.0.0.1";
         string[] args;
         switch(profile.mod){
+            case "factorio": case "arma3": case "cs2":
+                args=DedicatedArguments(dir,ip);
+                break;
             case "hx": case "mohaa": case "bf42": case "rvgl": case "tm":
                 args=ClassicArguments(dir,info,ip);
                 break;
@@ -246,13 +333,15 @@ sealed partial class StrategyRoom {
                     "-port="+port,"-multihome="+ip,"-ini="+ini,"-userini="+Path.Combine(World,"User.ini"),
                     "-abslog="+Path.Combine(World,"server.log"),"-unattended","-nohomedir"];
                 break;
-            case "triplea": case "rx": case "asa": case "ase":
+            case "triplea": case "firestorm": case "rx": case "asa": case "ase":
                 args=AdditionalArguments(dir,info,ip);
                 break;
-            case "tf2classified": case "tf": case "ges": case "css": case "fof": case "nmrih":
-                args=["-game",profile.SourceFolder,"-console","-strictportbind","-nohltv","-nomaster",
+            case "openfortress": case "tf2classified": case "tf": case "ges": case "css": case "fof": case "nmrih":
+                args=["-game",profile.SourceFolder,"-console","-strictportbind","-nohltv",
                     "-ip",ip,"-port",port,"+clientport",(Port+1000).ToString(),"+sv_lan","1",
                     "+hostname","PlayBound","-maxplayers",Limit.ToString()];
+                // Open Fortress stops answering LAN queries with -nomaster. Keep sv_lan on.
+                if(profile.mod!="openfortress")args=["-nomaster",..args];
                 if(profile.mod=="tf2classified"){
                     info.Environment["SteamAppId"]=info.Environment["SteamGameId"]="3557020";
                     args=["-tf_path",Path.Combine(dir,"tf-base"),..args];
@@ -300,16 +389,19 @@ sealed partial class StrategyRoom {
                 args=["+set","dedicated","1","+set","net_ip",ip,"+set","net_port",port,"+set","fs_homepath",World,
                     "+set","sv_hostname","PlayBound","+set","sv_maxclients","16","+set","g_gametype","0","+map","ffa_bespin"];
                 break;
+            case "openmerc":
             case "sof":
                 args=["+set","dedicated","1","+set","ip",ip,"+set","port",port,"+set","gamespyport",(Port+1).ToString(),
                     "+set","public","0","+set","maxclients","16","+set","deathmatch","1","+map","dm/nycdm1","+set","hostname","PlayBound"];
                 break;
+            case "fdfmod":
+            case "csla":
             case "poseidon":
                 var config=Path.Combine(World,"server.cfg");
                 File.WriteAllText(config,"hostname=\"PlayBound\";\nmaxPlayers=16;\nequalModRequired=1;\npassword=\"\";\nvoteMissionPlayers=1;\n");
                 args=["--config",config,"--port",port,"--bind-address",ip,"--password","","--private","--max-threads","2",
-                    "--log-file",Path.Combine(World,"server.log"),"--mods-dir",Path.Combine(World,"mods"),
-                    "--workshop-dir",Path.Combine(World,"workshop"),"--mod",""];
+                    "--log-file",Path.Combine(World,"server.log"),"--mods-dir",Path.Combine(profile.mod=="poseidon" ? World : dir,"mods"),
+                    "--workshop-dir",Path.Combine(World,"workshop"),"--mod",profile.mod switch { "csla"=>"@CSLA","fdfmod"=>"finmod",_=>"" }];
                 break;
             case "swarm":
                 args=["-game","reactivedrop","-clientport",(Port+1000).ToString(),"-condebug","-console","-strictportbind",

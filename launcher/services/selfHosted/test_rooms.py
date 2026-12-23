@@ -6,6 +6,190 @@ import agent
 
 
 class Rooms(unittest.TestCase):
+    def test_source_packages_require_real_queries_and_room_limits(self):
+        from unittest.mock import Mock
+        for port, query in ((27150,27150),(27120,27120),(2402,2403)):
+            child = Mock()
+            child.poll.return_value = None
+            with self.subTest(port=port), patch.dict(agent.ROOMS,{port:child}), \
+                    patch.dict(agent.LEVELS,{port:'default'}), patch.object(agent,'owns_socket',return_value=True) as owns, \
+                    patch.object(agent,'settings',return_value={'limit':8}), patch.object(agent,'source_info') as info:
+                info.return_value = ('map',3,2)
+                self.assertEqual(agent.probe(port),dict(map='default',players=3,bots=2))
+                info.assert_called_once_with(query, arma=port==2402)
+                if port == 2402:
+                    owns.assert_called_with(child,port,1)
+                info.return_value = ('map',8,1)
+                self.assertIsNone(agent.probe(port))
+                info.side_effect = OSError()
+                self.assertIsNone(agent.probe(port))
+                owns.return_value = False
+                info.reset_mock()
+                self.assertIsNone(agent.probe(port))
+                info.assert_not_called()
+
+    def test_custom_runtime_settings_and_load_markers(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from unittest.mock import Mock
+        import xml.etree.ElementTree as xml
+        with TemporaryDirectory() as tmp, patch.object(agent,'ROOT',Path(tmp)), \
+                patch.object(agent,'settings',return_value={'limit':8}), patch.object(agent,'owns_socket',return_value=True):
+            base = Path(tmp)/'games'
+            for port, marker in ((3303,'Waiting for users to connect.'),(23520,'...Load succeeds')):
+                folder = Path(tmp)/str(port)
+                folder.mkdir()
+                source = base/agent.GAMES[agent.game_for(port)]['recipe']
+                if port == 23520:
+                    (source/'Packs').mkdir(parents=True)
+                    (source/'UserData/Maps/Campaigns').mkdir(parents=True)
+                    (source/'TrackmaniaServer').touch()
+                args,cwd,env = agent.custom_command(port,base)
+                if port == 23520:
+                    self.assertIn('/lan',args)
+                    cfg = xml.parse(cwd/'UserData/Config/playbound.txt')
+                    self.assertEqual(cfg.findtext('server_options/max_players'),'8')
+                    self.assertEqual(cfg.findtext('system_config/xmlrpc_allowremote'),'False')
+                    self.assertEqual(len(xml.parse(cwd/'UserData/Maps/MatchSettings/playbound.txt').findall('map')),25)
+                else:
+                    self.assertEqual(env['BOT_PORT'],'3303')
+                    self.assertEqual(env['BOT_NAME'],agent.custom_command(port,base)[2]['BOT_NAME'])
+                child = Mock()
+                child.poll.return_value = None
+                with patch.dict(agent.ROOMS,{port:child}),patch.dict(agent.LEVELS,{port:'default'}):
+                    agent.LOADED.discard(port)
+                    self.addCleanup(agent.LOADED.discard,port)
+                    (folder/'console.log').write_text('Starting')
+                    self.assertIsNone(agent.probe(port))
+                    (folder/'console.log').write_text(marker)
+                    self.assertIsNone(agent.probe(port)['players'])
+            folder = Path(tmp)/'2402'
+            folder.mkdir()
+            (base/'arma-3/battleye').mkdir(parents=True)
+            for name in ('beserver_x64.so','beserver.so','eula.txt'):
+                (base/'arma-3/battleye'/name).touch()
+            (base/'arma-3/battleye').chmod(0o555)
+            args,cwd,_ = agent.custom_command(2402,base)
+            (base/'arma-3/battleye').chmod(0o755)
+            self.assertTrue((cwd/'battleye').stat().st_mode & 0o200)
+            self.assertIn('-port=2402',args)
+            self.assertFalse((cwd/'battleye/beserver_x64.so').samefile(base/'arma-3/battleye/beserver_x64.so'))
+            cfg = (folder/'server.cfg').read_text()
+            for item in ('MP_COOP_m01.Stratis','BattlEye=1;','verifySignatures=2;','maxPlayers=8;'):
+                self.assertIn(item,cfg)
+
+    def test_waiting_map_is_specific_to_arma(self):
+        with patch.object(agent.socket,'socket') as sock:
+            udp = sock.return_value.__enter__.return_value
+            udp.recv.return_value = b'\xff\xff\xff\xffI\x11PlayBound\0\0Arma3\0Waiting\0\0\0\0\x10\0'
+            self.assertEqual(agent.source_reply('127.0.0.1',2403,b'q',arma=True),('Waiting',0,0))
+            self.assertEqual(agent.source_reply('127.0.0.1',2403,b'q')[0],'')
+            udp.recv.return_value = udp.recv.return_value.replace(b'Arma3',b'other')
+            with self.assertRaises(ValueError):
+                agent.source_reply('127.0.0.1',2403,b'q',arma=True)
+
+    def test_open_fortress_protects_shared_tf2_and_repairs_incomplete_assets(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as tmp, patch.object(agent,'ROOT',Path(tmp)), \
+                patch.object(agent,'steam_installed',return_value=True), patch.object(agent,'in_use') as used, \
+                patch.object(agent,'enough_space',return_value=True), patch.object(agent.subprocess,'run') as run:
+            (agent.ROOT/'steam').mkdir()
+            used.side_effect = [False,True]
+            agent.steam_update('team-fortress-2')
+            run.assert_not_called()
+            self.assertEqual(used.call_args.args[0],agent.ROOT/'27150/runtime')
+            used.side_effect = [False,False]
+            run.return_value.returncode = 0
+            agent.steam_update('team-fortress-2')
+            self.assertIn('validate',run.call_args.args[0])
+
+    def test_lobby_actions_are_scoped(self):
+        for command in ({'type':'click','x':640,'y':1}, {'type':'key','key':'Alt+F4'},
+                        {'type':'click','x':True,'y':0}, {'type':'preview','window':'root'}):
+            with self.assertRaisesRegex(ValueError, 'Invalid lobby input'):
+                agent.apply({'port':2310,'action':'rvgl','input':command})
+        with self.assertRaisesRegex(ValueError, 'Invalid lobby'):
+            agent.apply({'port':27960,'action':'rvgl','input':{'type':'preview'}})
+        with self.assertRaisesRegex(ValueError, 'Start RVGL first'):
+            agent.apply({'port':2310,'action':'rvgl','input':{'type':'preview'}})
+
+    def test_hx_query_requires_coop_and_matching_limits(self):
+        with patch.dict(agent.LEVELS, {7790:'01_NYC_UNATCOIsland'}), patch.object(agent, 'settings', return_value={'limit':8}), \
+                patch.object(agent.socket, 'socket') as sock:
+            udp = sock.return_value.__enter__.return_value
+            packet = b'\\hostport\\7790\\mapname\\Island\\gametype\\HXGameInfo\\numplayers\\3\\maxplayers\\8\\queryid\\31.1\\final\\'
+            udp.recv.return_value = packet
+            self.assertEqual(agent.gamespy_info(7790)['players'], 3)
+            udp.connect.assert_called_with(('127.0.0.1',7791))
+            for invalid in [packet.replace(b'HXGameInfo', b'DM'),packet.replace(b'7790', b'7791'),packet[:-4]]:
+                udp.recv.return_value = invalid
+                self.assertIsNone(agent.gamespy_info(7790))
+
+    def test_stock_shooter_queries(self):
+        with patch.dict(agent.LEVELS, {28070: 'ffa_bespin', 12203: 'dm/mohdm1'}), \
+                patch.object(agent, 'settings', return_value={'limit': 16}), \
+                patch.object(agent.socket, 'socket') as sock:
+            udp = sock.return_value.__enter__.return_value
+            response = agent.PREFIX + b'statusResponse\n\\mapname\\ffa_bespin\\sv_maxclients\\16\n5 35 "one"\n2 0 "bot"\n'
+            udp.recv.return_value = response
+            self.assertEqual(agent.stock_shooter_info(28070), dict(map='ffa_bespin', players=1, bots=1))
+            udp.send.assert_called_with(agent.PREFIX + b'getstatus\n')
+            for packet in [response.replace(b'16', b'12'), response.replace(b'bespin', b'yavin'), b'']:
+                udp.recv.return_value = packet
+                self.assertIsNone(agent.stock_shooter_info(28070))
+            udp.recv.return_value = agent.PREFIX + b'\x01statusResponse\n\\mapname\\dm/mohdm1\\sv_maxclients\\16\n35 "one"\n'
+            self.assertEqual(agent.stock_shooter_info(12203), dict(map='dm/mohdm1', players=1, bots=None))
+            udp.send.assert_called_with(agent.PREFIX + b'\x02getstatus\n')
+
+    def test_cwr_validates_edition_and_excludes_two_reserved_slots(self):
+        import struct, zlib
+
+        def response(mod=b'csla-2.2', port=1986, serial=7, players=3, seats=18):
+            data = bytearray(458)
+            struct.pack_into('<HH', data, 0, len(data), 1)
+            struct.pack_into('<I', data, 24, 0xfff1e8ac)
+            struct.pack_into('<i', data, 284, 305)
+            struct.pack_into('<i2xHiI80s', data, 336, seats, port, players, serial, mod)
+            struct.pack_into('<I', data, 4, zlib.crc32(data))
+            return bytes(data)
+
+        with patch.dict(agent.LEVELS, {1986:'default'}), patch.object(agent, 'settings', return_value={'limit':16}), \
+                patch.object(agent.os, 'urandom', return_value=struct.pack('<I', 7)), patch.object(agent.socket, 'socket') as sock:
+            udp = sock.return_value.__enter__.return_value
+            udp.recv.return_value = response()
+            self.assertEqual(agent.cwr_info(1986), dict(map='default', players=3, bots=None))
+            udp.connect.assert_called_with(('127.0.0.1', 1986))
+            for packet in [response(b''), response(b'fdf-mod-1.3'), response(port=1985), response(serial=8),
+                           response(players=17), response(seats=16), response()[:-1]+b'x', b'']:
+                udp.recv.return_value = packet
+                self.assertIsNone(agent.cwr_info(1986))
+
+    def test_openmerc_reports_players_on_edition_query_port(self):
+        with patch.dict(agent.LEVELS, {28912:'dm/nycdm1'}), patch.object(agent, 'settings', return_value={'limit':16}), \
+                patch.object(agent.socket, 'socket') as sock:
+            udp = sock.return_value.__enter__.return_value
+            udp.recv.return_value = b'\\hostname\\PlayBound\\hostport\\28912\\mapname\\dm/nycdm1\\numplayers\\4\\maxplayers\\16\\final\\\\queryid\\2.1'
+            self.assertEqual(agent.gamespy_info(28912)['players'], 4)
+            udp.connect.assert_called_with(('127.0.0.1', 28913))
+            udp.recv.return_value = udp.recv.return_value.replace(b'28912', b'28910')
+            self.assertIsNone(agent.gamespy_info(28912))
+
+    def test_ut_query_must_match_room(self):
+        with patch.dict(agent.LEVELS, {27770: 'DM-Deck16]['}), \
+                patch.object(agent, 'settings', return_value={'limit': 16}), \
+                patch.object(agent.socket, 'socket') as sock:
+            udp = sock.return_value.__enter__.return_value
+            response = b'\\hostport\\27770\\mapname\\DM-Deck16][\\numplayers\\3\\maxplayers\\16\\final\\'
+            udp.recv.return_value = response
+            self.assertEqual(agent.gamespy_info(27770), dict(map='DM-Deck16][', players=3, bots=None))
+            udp.connect.assert_called_with(('127.0.0.1', 27771))
+            udp.send.assert_called_with(b'\\info\\')
+            for packet in [response.replace(b'27770', b'7777'), response.replace(b'16', b'12'),
+                           response.replace(b'\\3\\', b'\\17\\'), b'']:
+                udp.recv.return_value = packet
+                self.assertIsNone(agent.gamespy_info(27770))
+
     def test_wait_for_listener_before_join(self):
         game = 'openra:combined-arms'
         port = agent.GAMES[game]['port']
@@ -180,6 +364,33 @@ class Rooms(unittest.TestCase):
             self.assertEqual((settings['OtherSetting'], settings['MaxPlayers'], settings['Port']), (7, 6, port))
             for field in ('UseUPnP', 'EnableServerBrowser', 'EnableServerTelemetry'):
                 self.assertIs(settings[field], False)
+
+    def test_vintage_waits_for_running_world_and_graceful_save(self):
+        import tempfile
+        from pathlib import Path
+        import subprocess
+        from unittest.mock import Mock
+        port = agent.GAMES['vintage-story']['port']
+        proc = Mock(spec=['poll', 'wait', 'stdin', 'returncode'])
+        proc.poll.return_value = None
+        proc.returncode = 0
+        proc.wait.side_effect = [subprocess.TimeoutExpired('save', 18), 0]
+        with tempfile.TemporaryDirectory() as root, patch.object(agent, 'ROOT', Path(root)), \
+                patch.object(agent, 'LOADED', set()), patch.object(agent, 'owns_socket', return_value=True), \
+                patch.dict(agent.ROOMS, {port: proc}), patch.dict(agent.LEVELS, {port: 'default'}):
+            log = Path(root) / str(port) / 'console.log'
+            log.parent.mkdir()
+            log.write_text('Entering runphase WorldReady')
+            self.assertIsNone(agent.probe(port))
+            log.write_text('Entering runphase RunGame' + 'x' * 9000)
+            self.assertEqual(agent.probe(port)['map'], 'default')
+            self.assertFalse(agent.stop(port))
+            self.assertIn(port, agent.ROOMS)
+            proc.stdin.close.assert_not_called()
+            self.assertTrue(agent.stop(port))
+            proc.stdin.close.assert_called_once_with()
+            self.assertNotIn(port, agent.ROOMS)
+            proc.stdin.write.assert_called_once_with(b'/stop\n')
 
     def test_openspades_waits_for_map_load(self):
         import tempfile

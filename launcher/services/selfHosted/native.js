@@ -194,14 +194,22 @@ async function importGame(id, progress) {
   if (!state?.paired || state.strategyActive || state.ddnetActive || state.teeActive ||
       state.rooms.some(room => room.state !== "stopped"))
     throw Error("Connect Forge and stop all servers on this PC first.");
-  const paths = await require("./ownerFolders").selectOwnerFolders(game, require("electron").dialog);
+  const paths = await require("./ownerFolders").selectOwnerFolders(
+    game, require("electron").dialog, require("../main/core").editionInstallDir,
+  );
   if (!paths) return { canceled: true };
   await checkSetup();
   await forge.prepareHost(forge.release, root, progress);
   progress("Checking and copying " + game.title + " locally");
   try {
     await run(exe, ["--prepare-game", id, ...paths], { windowsHide: true });
-  } catch {
+  } catch (error) {
+    if (id === "team-fortress-2:open-fortress") {
+      if (error.stderr?.includes("Incomplete TF2 dedicated server"))
+        throw Error("Team Fortress 2 server files are missing. Verify Steam app 232250, then select its installation folder.");
+      if (error.stderr?.includes("Select the Source SDK server"))
+        throw Error("Select the SDK folder with srcds.exe, the TF2 server folder containing tf, then open_fortress with its bin and maps folders.");
+    }
     throw Error("Check free disk space and select the supported " + game.folder + " installation. The server files must match the reviewed version.");
   }
   progress("Testing " + game.title + " startup and restart");

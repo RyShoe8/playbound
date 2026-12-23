@@ -122,10 +122,13 @@ if game == 'dont-starve-together':
     for line in sys.stdin:
         if line == 'c_shutdown(true)\n': quit()
 if game == 'aneurism-iv':
-    print('Launched with', *args, '\nSteam GameServer authenticated. Steam ID: 90000000000000000\nMap aneurismiv has been loaded successfully.\nServer started.', flush=True)
+    print('Launched with', *args, '\nSteam GameServer authenticated. Steam ID: 90000000000000000\nMap nm_nightmare has been loaded successfully.\nServer started.', flush=True)
     assert os.environ['ANIV_DATA_ROOT'] == str(world)
+    assert value('--data-dir') == str(world)
     (room / 'aniv.json').write_text(json.dumps({k: v for k, v in os.environ.items() if k.startswith('ANIV_')}))
-    while True: time.sleep(1)
+    signal.signal(signal.SIGINT, wrong)
+    for line in sys.stdin:
+        if line == 'quit\n': quit()
 if game == 'palworld':
     class Api(http.server.BaseHTTPRequestHandler):
         def reply(self):
@@ -359,6 +362,23 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
     def launch(self, port):
         return json.loads((agent.ROOT / str(port) / 'launch.json').read_text())
 
+    def test_aneurism_persistent_room_overrides_and_clean_shutdown(self):
+        port = self.port('aneurism-iv')
+        world = agent.ROOT / str(port) / 'world'
+        self.call(port, 'configure', limit=5)
+        self.until(port, 'online', 'start')
+        config = world / 'config/server.d/playbound.cfg'
+        self.assertEqual(config.read_text(), f'hostname "PlayBound {port}"\nmaxplayers 5\nmap "nm_nightmare"\n')
+        self.assertFalse(agent.world_file(world).exists())
+        self.until(port, 'stopped', 'stop')
+        self.assertEqual(agent.world_file(world).read_text(), 'saved')
+        original = world / 'config/server.cfg'
+        original.write_text('sv_reports 1\n')
+        agent.steam_command(port, 'misery')
+        self.assertIn('map "nm_misery"', config.read_text())
+        self.assertEqual(original.read_text(), 'sv_reports 1\n')
+        self.assertNotIn(TOKEN, config.read_text())
+
     def test_every_game_installs_saves_and_restores(self):
         self.assertEqual(len(GAMES), 25)
         for game in GAMES:
@@ -396,6 +416,7 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
                 self.until(port, 'online', 'start')
                 self.until(port, 'stopped', 'stop')
 
+    @patch.dict(os.environ, DISPLAY=':88', WAYLAND_DISPLAY='wayland-88')
     def test_launch_settings(self):
         for game in GAMES:
             port = self.port(game)

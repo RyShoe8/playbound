@@ -39,6 +39,26 @@ async function verifyUbuntuBundle(request = fetch) {
     );
 }
 
+// Confirm the service is still available before reserving a seat or
+// ordering a VM. On the machine the bootstrap verifies digest and signer.
+async function verifyWindowsBundle(release, request = fetch) {
+  if (!require("./forge").valid(release) ||
+      (release.profiles && !require("./forgeCatalog").matchesCatalog(release)))
+    throw Error("Update PlayBound to get a matching signed Windows service. No machine was created.");
+  try {
+    const response = await request(release.url, {
+      method: "HEAD", redirect: "error", signal: AbortSignal.timeout(12000),
+    });
+    const size = Number(response.headers.get("content-length"));
+    if (response.status === 200 && Number.isSafeInteger(size) && size > 0 &&
+        (!release.bytes || release.bytes === size) &&
+        !response.headers.get("content-type")?.toLowerCase().includes("text/html")) return;
+  } catch {
+    // Keep provider error details out of the purchase dialog.
+  }
+  throw Error("The Windows service download is unavailable or incomplete. No machine was created.");
+}
+
 function cloudBoot(os, id, ip, release = {}, inline = false) {
   if (
     !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(
@@ -151,4 +171,4 @@ function cloudBoot(os, id, ip, release = {}, inline = false) {
     "</powershell>",
   ].join("\r\n");
 }
-module.exports = { cloudBoot, ubuntuBundle, verifyUbuntuBundle };
+module.exports = { cloudBoot, ubuntuBundle, verifyUbuntuBundle, verifyWindowsBundle };

@@ -9,7 +9,35 @@
     "engines": [
       "PoseidonServer"
     ],
-    "next": "Match the Cold War Assault Remastered server and edition files"
+    "next": "Copy the original Remastered 3.05 folder with PoseidonServer into /opt/playbound-import/Remastered, then run Forge maintenance. CSLA II and FDF download automatically."
+  },
+  "arma-cold-war-assault-remastered:csla-ii": {
+    "directory": "arma-cold-war-assault-remastered",
+    "publisherBuild": null,
+    "archive": null,
+    "companions": [],
+    "ownerFolders": [],
+    "requiredFiles": [
+      "mods/@CSLA/mod.json"
+    ],
+    "engines": [
+      "PoseidonServer"
+    ],
+    "next": "Copy the original Remastered 3.05 folder with PoseidonServer into /opt/playbound-import/Remastered, then run Forge maintenance. CSLA II and FDF download automatically."
+  },
+  "arma-cold-war-assault-remastered:fdfmod": {
+    "directory": "arma-cold-war-assault-remastered",
+    "publisherBuild": null,
+    "archive": null,
+    "companions": [],
+    "ownerFolders": [],
+    "requiredFiles": [
+      "mods/finmod/mod.json"
+    ],
+    "engines": [
+      "PoseidonServer"
+    ],
+    "next": "Copy the original Remastered 3.05 folder with PoseidonServer into /opt/playbound-import/Remastered, then run Forge maintenance. CSLA II and FDF download automatically."
   },
   "deus-ex-goty-edition:hx-coop": {
     "directory": "deus-ex",
@@ -19,7 +47,7 @@
     "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
-    "next": "Verify the HX co-op package and licensed Deus Ex data"
+    "next": "Copy the original Deus Ex GOTY 1.112fm folder into /opt/playbound-import/Deus Ex, then run Forge maintenance. HX installs automatically."
   },
   "medal-of-honor-allied-assault": {
     "directory": "openmohaa",
@@ -34,7 +62,7 @@
       "game.so"
     ],
     "engines": [],
-    "next": "Match OpenMoHAA with the required retail game data"
+    "next": "Copy the seven original Pak0.pk3 through Pak6.pk3 files from main into /opt/playbound-import/openmohaa/main, then run Forge maintenance."
   },
   "star-wars-jedi-knight-ii": {
     "directory": "star-wars-jedi-knight-ii",
@@ -53,7 +81,7 @@
     "engines": [
       "linux-amd64/jk2mvded"
     ],
-    "next": "Check Jedi Outcast assets and the matching multiplayer engine"
+    "next": "Copy assets0.pk3, assets1.pk3, assets2.pk3 and assets5.pk3 from GameData/base into /opt/playbound-import/jedi-outcast/base, then run Forge maintenance."
   },
   "triplea": {
     "directory": "triplea",
@@ -65,7 +93,7 @@
       "bin/game-headless.jar"
     ],
     "engines": [],
-    "next": "Verify lobby hosting authorization and matching maps before the server can listen"
+    "next": "Qualify Windows. Verify clean installations and network access"
   },
   "bombsquad": {
     "directory": "bombsquad",
@@ -136,7 +164,7 @@
       "lib/libunistring.so.2"
     ],
     "engines": [],
-    "next": "Verify the RVGL release with compatible tracks and vehicles"
+    "next": "Qualify Windows. Verify clean installations and network access"
   },
   "quake-ii-enhanced:original": {
     "directory": "quake-ii-original",
@@ -158,7 +186,24 @@
       "run-server",
       "q2ded"
     ],
-    "next": "Import the original Quake II baseq2 PAKs on Ubuntu and run maintenance"
+    "next": "Copy pak0.pak, pak1.pak and pak2.pak from the original release into /opt/playbound-import/quake2/baseq2, then run Forge maintenance."
+  },
+  "soldier-of-fortune-platinum-edition:openmerc": {
+    "directory": "soldier-of-fortune-platinum-edition",
+    "publisherBuild": null,
+    "archive": null,
+    "companions": [],
+    "ownerFolders": [],
+    "requiredFiles": [
+      "openmerc/gamex86.so",
+      "openmerc/player.so",
+      "openmerc/zz_openmerc.pak",
+      "base/pak0.pak"
+    ],
+    "engines": [
+      "openMerc-ded"
+    ],
+    "next": "Copy the original pak0.pak through pak3.pak and gs.pak from Soldier of Fortune Platinum into /opt/playbound-import/sof/base, then run Forge maintenance."
   },
   "soldier-of-fortune-platinum-edition": {
     "directory": "soldier-of-fortune-platinum-edition",
@@ -178,7 +223,7 @@
     "engines": [
       "win107f/SoF.exe"
     ],
-    "next": "Verify the Platinum server engine and licensed game data"
+    "next": "Copy the original 1.07f Soldier of Fortune Platinum folder, including SoF.exe and base, into /opt/playbound-import/sof, then run Forge maintenance."
   },
   "team-fortress-2:open-fortress": {
     "directory": "open-fortress",
@@ -188,7 +233,7 @@
     "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
-    "next": "Check the mod, SDK and mounted Team Fortress 2 data together"
+    "next": "Place the reviewed open_fortress.7z in /opt/playbound-import and run Forge maintenance. The previous2021 SDK installs automatically. The first start also needs space for the TF2 server."
   },
   "battlefield-1942-anthology": {
     "directory": "battlefield-1942-anthology",
@@ -204,7 +249,7 @@
       "mods/bf1942/settings/maplist.con"
     ],
     "engines": [],
-    "next": "Verify the Linux server distribution, libraries and maps"
+    "next": "Qualify Windows. Verify clean installations and network access"
   },
   "goldeneye-source": {
     "directory": "goldeneye-source",
@@ -214,7 +259,7 @@
     "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
-    "next": "Match the Source runtime and GoldenEye mod"
+    "next": "Place GoldenEye_Source_v5.0.6_full_server_windows.7z in /opt/playbound-import and run Forge maintenance. The Windows Source 2007 SDK installs automatically."
   },
   "vintage-story": {
     "directory": "vintage-story",
@@ -233,7 +278,7 @@
       "VintagestoryServer",
       "server.sh"
     ],
-    "next": "Install the .NET 10 runtime and verify the persistent world"
+    "next": "Qualify Windows. Verify clean installations and network access"
   },
   "trackmania": {
     "directory": "trackmania",
@@ -243,7 +288,7 @@
     "ownerFolders": [],
     "requiredFiles": [],
     "engines": [],
-    "next": "Verify the dedicated package and server account requirements"
+    "next": "Qualify Windows. Verify clean installations and network access"
   },
   "unreal-tournament": {
     "directory": "unreal-tournament",
@@ -255,7 +300,7 @@
     "engines": [
       "System/ucc-bin"
     ],
-    "next": "Verify original server data and the compatible OldUnreal patch"
+    "next": "Qualify Windows. Verify clean installations and network access"
   },
   "arma-3": {
     "directory": "arma-3",
@@ -267,6 +312,6 @@
     "engines": [
       "arma3server_x64"
     ],
-    "next": "Verify the dedicated Steam package, game data and connectivity"
+    "next": "Copy a clean Linux Arma 3 Dedicated Server (Steam tool 233780) to /opt/playbound-import/arma-3. Run Forge maintenance. Base game only, no Workshop mods."
   }
 }

@@ -4,13 +4,25 @@ using System.Text.RegularExpressions;
 
 sealed partial class StrategyRoom {
     internal static void StageAdditional(Strategy p,string temp,string root,bool trial){
+        if(p.mod=="openfortress"){
+            // Bind only to the import's verified VPKs. Never follow a player's gameinfo paths.
+            var mod=Path.Combine(temp,"open_fortress");
+            var template=File.ReadAllText(Path.Combine(mod,"gameinfo_template.txt"));
+            var placeholders=new Regex(@"(?ms)^[ \t]*game[ \t]+""first"".*?^[ \t]*game[ \t]+""last""");
+            if(placeholders.Count(template)!=1)throw new InvalidDataException("Unexpected Open Fortress search paths.");
+            var paths="            game    |all_source_engine_paths|tf-base/tf/tf2_misc.vpk\n"+
+                      "            game    |all_source_engine_paths|tf-base/tf";
+            File.WriteAllText(Path.Combine(mod,"gameinfo.txt"),placeholders.Replace(template,paths));
+            File.WriteAllText(Path.Combine(mod,"cfg","mapcycle.txt"),p.SourceMap+Environment.NewLine);
+            File.WriteAllText(Path.Combine(temp,"steam_appid.txt"),"243750");
+        }
         if(p.mod=="tf2classified")File.WriteAllText(Path.Combine(temp,"steam_appid.txt"),"3557020");
         if(p.mod is "ase" or "asa"){
             var saved=Path.Combine(temp,"ShooterGame","Saved");
             if(trial)Directory.CreateDirectory(saved);
             else Directory.CreateSymbolicLink(saved,Directory.CreateDirectory(Path.Combine(root,"state","strategy",p.mod,"Saved")).FullName);
         }
-        if(p.mod!="rx")return;
+        if(p.mod is not ("rx" or "firestorm"))return;
         var game=Path.Combine(temp,"UDKGame");
         var config=Path.Combine(game,"Config");
         void Replace(string file,string pattern,string replacement){
@@ -21,13 +33,15 @@ sealed partial class StrategyRoom {
             File.WriteAllText(path,re.Replace(text,replacement),Encoding.Latin1);
         }
         void Set(string file,string key,string value)=>Replace(file,"^"+key+@"=[^\r\n]*",key+"="+value);
+        if(p.mod=="firestorm")Set("RenegadeX","bListed","false");
         Set("RenegadeX","bEnableRcon","False");
         Set("RenegadeX","bLogRcon","False");
         Replace("RenegadeX",@"^(\[RenX_Game\.Rx_Rcon_Out\]\r?\n)Address=[^\r\n]*\r?\nPort=[0-9]+","$1Address=\r\nPort=0");
         Set("Game","MaxPlayers","8");
         Set("Game","MaxSpectators","0");
         Set("Game","ServerName","PlayBound");
-        Set("Engine","bSerializeStartupPackagesFromMemory","false");
+        // Firestorm uses fully compressed PCServer packages during startup.
+        if(p.mod=="rx")Set("Engine","bSerializeStartupPackagesFromMemory","false");
         int port=p.port;
         Set("Engine","QueryPort",(port+2).ToString());
         Replace("Engine",@"^\[URL\]","[URL]\r\nPort="+port+"\r\nPeerPort="+(port+1));
@@ -79,7 +93,7 @@ sealed partial class StrategyRoom {
                 "-Ptriplea.server=true","-Ptriplea.server.password=","-Ptriplea.port="+Port];
         }
         info.WorkingDirectory=Path.GetDirectoryName(info.FileName)!;
-        if(profile.mod=="rx"){
+        if(profile.mod is "rx" or "firestorm"){
             var game=Path.Combine(dir,"UDKGame");
             if(trialRoot==null){
                 var config=Directory.CreateDirectory(Path.Combine(World,"Config")).FullName;
@@ -88,6 +102,8 @@ sealed partial class StrategyRoom {
                 foreach(var f in Directory.GetFiles(Path.Combine(game,"StockConfig")))
                     File.Copy(f,Path.Combine(config,Path.GetFileName(f)),true);
             }
+            if(profile.mod=="firestorm")return ["server","CQ-Rift?MaxPlayers=8?bIsLanMatch=true",
+                "-port="+Port,"-multihome="+ip,"-unattended","-nullrhi","-seekfreeloadingserver","-nosound","-nosplash","-log","-forcelogflush"];
             return ["server","CNC-Canyon?Game=RenX_Game.Rx_Game?MaxPlayers=8?bIsLanMatch=true",
                 "-port="+Port,"-multihome="+ip,"-unattended","-nullrhi","-seekfreeloading","-nosound","-nosplash","-log"];
         }

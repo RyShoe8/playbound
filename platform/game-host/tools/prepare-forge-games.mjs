@@ -42,7 +42,7 @@ export function requirements(id) {
   const pinned = privateSourceBinary(plan.gameSlug, {...plan, managed:true});
   return {
     id, directory: inspectOptional(null,id).directory,
-    ownerInstall: ownerInstall(inspectOptional(null,id).directory),
+    ownerInstall: id.endsWith(":openmerc") ? null : ownerInstall(inspectOptional(null,id).directory),
     requiredFiles: forgeGames[id].requiredFiles ?? [],
     publisherBuild: release?.buildId ?? null,
     archive: release ? {
@@ -196,7 +196,7 @@ export function sources(source,ids) {
     const row=requirements(id);
     const local=fs.lstatSync(path.join(input,row.directory),{throwIfNoEntry:false});
     const archive=row.archive && fs.lstatSync(path.join(input,row.archive.name),{throwIfNoEntry:false});
-    const method=local?"copy":ownerSource(input,row.directory)?"owner":archive?"archive":row.publisherBuild?"publisher":"missing";
+    const method=local?"copy":row.ownerInstall && ownerSource(input,row.directory)?"owner":archive?"archive":row.publisherBuild?"publisher":"missing";
     return {...row,method};
   });
 }
@@ -230,6 +230,12 @@ export async function prepare(source, destination, ids, {includePublisher=false,
     try {
       if(method==="missing"){
         rows.push({...row,checked:false,status:row.ownerInstall?"Supply the original GOG folder "+row.ownerInstall.folder:"Supply the server package in "+row.directory+(row.archive?" or provide "+row.archive.name:"")});
+        continue;
+      }
+      // Editions share a package tree, but each must pass its own file checks.
+      if (rows.some(previous => previous.directory === row.directory && previous.checked)) {
+        const {checked,status}=inspectOptional(work,id);
+        rows.push({...row,checked,status});
         continue;
       }
       if (method==="owner") {

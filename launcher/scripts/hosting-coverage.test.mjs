@@ -9,6 +9,64 @@ import { recipes } from "../../platform/game-host/recipes.js";
 
 const catalog = createRequire(import.meta.url)("../services/selfHosted/games.json");
 
+test("every Windows gap has matching admin, coverage and qualification guidance", () => {
+  const require = createRequire(import.meta.url);
+  const trials = require("../../platform/src/lib/selfHosted/windowsTrials.json");
+  const included = require("../services/selfHosted/gamePorts.js").catalog;
+  const missing = Object.keys(included).filter(id => !included[id].windows && !included[id].windowsPrepared);
+  assert.deepEqual(Object.keys(trials).sort(), missing.sort());
+  const rows = coverage();
+  const profiles = fs.readFileSync(new URL("../../self-hosted/windows/OwnerPackages.cs", import.meta.url),"utf8");
+  for (const [id, spec] of Object.entries(trials)) {
+    const row = rows.find(r => [...r.ubuntu, ...r.optional].includes(id));
+    assert.equal(row.windowsCheck, spec.check, id);
+    if (included[id].steam) assert.equal(spec.steamTool, included[id].steam.app);
+    if (!spec.mod) {
+      assert.equal(id, "aneurism-iv");
+      assert.equal(included[id].steam.exe, "aniv_server.x86_64");
+      continue;
+    }
+    assert.ok(profiles.includes(`new("${id}","${spec.mod}",`), id);
+    assert.ok(profiles.includes(`"${spec.files[0]}"`), id);
+    if (spec.property) assert.ok(profiles.includes(`ReviewPin("${spec.property.slice(6)}")`), id);
+  }
+});
+
+test("Ubuntu uses the same reviewed SDK assembly as the game host", () => {
+  const setup = fs.readFileSync(new URL("../services/selfHosted/extra-games.sh", import.meta.url),"utf8").replaceAll("\r","");
+  for (const [tag,filename] of [["OF","openFortressPackage.py"],["GE","goldenEyePackage.py"]]) {
+    const code = fs.readFileSync(new URL("../../platform/game-host/"+filename,import.meta.url),"utf8").replaceAll("\r","").trimEnd();
+    assert.ok(setup.includes("<<'PB_ASSEMBLE_"+tag+"'\n"+code+"\nPB_ASSEMBLE_"+tag+"\n"),filename);
+  }
+  assert.match(setup,/\+app_update 244310 -beta previous2021 validate \+quit/);
+  assert.match(setup,/\+app_update 310 validate \+quit/);
+});
+
+test("Ubuntu owner package instructions and digests match the specific edition", async () => {
+  const details = preparedCatalog();
+  assert.match(details["soldier-of-fortune-platinum-edition:openmerc"].next, /playbound-import\/sof\/base/);
+  assert.match(details["soldier-of-fortune-platinum-edition"].next, /SoF\.exe/i);
+  assert.doesNotMatch(details["soldier-of-fortune-platinum-edition"].next, /openmerc/i);
+  assert.match(details["deus-ex-goty-edition:hx-coop"].next, /playbound-import\/Deus Ex/);
+  const { PACKAGES } = await import("../../platform/scripts/cwr-mod-packages.mjs");
+  const require = createRequire(import.meta.url);
+  const { files } = require("../../platform/game-host/customerArmaCwrAssets.json");
+  const { createHash } = await import("node:crypto");
+  const source = fs.readFileSync(new URL("../services/selfHosted/extra-games.sh", import.meta.url), "utf8");
+  const digest = createHash("sha256");
+  const stock = files.filter(file=>!file.path.startsWith("mods/")).map(file=>file.path+"\0"+file.sha256+"\n").sort();
+  assert.equal(stock.length, 445);
+  assert.ok(source.includes(digest.update(stock.join("")).digest("hex")));
+  for (const key of ["csla-ii", "fdfmod"]) {
+    const id = "arma-cold-war-assault-remastered:"+key;
+    const mod = require("../services/selfHosted/forgeGames.json")[id].cwrMod;
+    assert.equal(mod.id, PACKAGES[key].id);
+    assert.equal(mod.folder, PACKAGES[key].folder);
+    assert.ok(source.includes(PACKAGES[key].sha256));
+    assert.match(details[id].next, /playbound-import\/Remastered/);
+  }
+});
+
 test("every recipe and configuration appears once, including edition-only aliases", () => {
   const rows = coverage();
   assert.deepEqual(rows.filter(r => r.windowsCheck === "Windows lifecycle check pending").map(r => r.slug), []);
@@ -16,7 +74,7 @@ test("every recipe and configuration appears once, including edition-only aliase
   assert.deepEqual(reborn.ubuntu, ["battlefield-1943:reborn"]);
   assert.match(reborn.ubuntuStatus,/owner-supplied/);
   assert.deepEqual(rows.filter(r=>r.bundled && r.ubuntuStatus==="Ubuntu installer").flatMap(r=>r.optional).sort(),
-    ["bombsquad","freedoom:zandronum","wolfenstein-enemy-territory"]);
+    ["battlefield-1942-anthology","bombsquad","freedoom:zandronum","re-volt-rvgl:rvgl-online","trackmania","triplea","unreal-tournament","vintage-story","wolfenstein-enemy-territory"]);
   assert.equal(rows.filter(r=>r.windowsCheck.includes("under Wine")).length,0);
   assert.equal(rows.filter(r=>r.windows.length).length,35);
   assert.equal(rows.find(r=>r.slug==="triplea").publisher,"2026-10.16.15815");
@@ -56,7 +114,7 @@ test("the private package starts with its staged files alone", {skip:process.pla
   const missing = inspect();
   assert.equal(missing.status, 1, missing.stderr);
   const reports = JSON.parse(missing.stdout);
-  assert.equal(reports.length, 18);
+  assert.equal(reports.length, 21);
   assert.ok(reports.every(row => !row.checked && row.status === "Missing package files"));
   assert.equal(inspect("../unknown").status, 2);
   fs.mkdirSync(path.join(root,"quake-ii-original"));
@@ -81,7 +139,8 @@ test("all optional packages report staging needs independently of approval", t =
   assert.equal(rows.filter(r => r.engines.length).length, 7);
   for (const row of rows) {
     assert.match(row.directory, /^[a-z0-9-]+$/);
-    assert.equal(row.staged, "Missing package files", row.slug);
+    assert.equal(row.staged, row.optional.length === 1 ? "Missing package files" :
+      row.optional.map(id => id + ": Missing package files").join(" | "), row.slug);
     fs.mkdirSync(path.join(root, row.directory));
   }
   for (const row of coverage(root).filter(r => r.optional.length)) {
@@ -100,7 +159,10 @@ test("all optional packages report staging needs independently of approval", t =
     }
   }
   for (const row of coverage(root).filter(r => r.engines.length)) {
-    assert.equal(row.staged, (row.required.length ? "Engine and required files present: " : "Engine file only: ") + row.engines[0], row.slug);
+    const details = preparedCatalog();
+    assert.equal(row.staged, row.optional.map(id => (row.optional.length > 1 ? id + ": " : "") +
+      (details[id].requiredFiles.length ? "Engine and required files present: " : "Engine file only: ") +
+      details[id].engines[0]).join(" | "), row.slug);
     assert.deepEqual(row.ubuntu, []);
     assert.deepEqual(row.windows, row.optional.filter(id=>["bombsquad","wolfenstein-enemy-territory","freedoom:zandronum"].includes(id)));
   }
@@ -148,12 +210,12 @@ test("offline host assembly preserves source files, refuses collisions and never
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const keys=coverage().flatMap(r=>r.optional);
   const all=keys.map(requirements);
-  assert.equal(all.length,18);
+  assert.equal(all.length,21);
   assert.deepEqual(all.filter(r=>r.publisherBuild).map(r=>r.id).sort(),[
     "medal-of-honor-allied-assault","triplea","wolfenstein-enemy-territory","bombsquad",
     "freedoom:zandronum","re-volt-rvgl:rvgl-online","battlefield-1942-anthology","trackmania","vintage-story",
   ].sort());
-  assert.equal(all.filter(r=>r.isolated).length,15);
+  assert.equal(all.filter(r=>r.isolated).length,17);
   assert.equal(all.filter(r=>r.privateEngine).length,2);
   const first="arma-cold-war-assault-remastered";
   const output=path.join(root,"prepared");
@@ -210,7 +272,7 @@ test("mixed host batch plans all sources, preserves incomplete local games and f
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"forge-mixed-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const all=sources(root,coverage().flatMap(r=>r.optional));
-  assert.deepEqual(["publisher","missing"].map(method=>all.filter(r=>r.method===method).length),[9,9]);
+  assert.deepEqual(["publisher","missing"].map(method=>all.filter(r=>r.method===method).length),[9,12]);
   const local="arma-cold-war-assault-remastered";
   fs.mkdirSync(path.join(root,local));
   fs.writeFileSync(path.join(root,local,"PoseidonServer"),"fixture",{mode:0o755});
@@ -289,6 +351,29 @@ test("Windows packages require verified archives and unbundled trials require op
   assert.deepEqual(fs.readdirSync(dir),[]);
 });
 
+test("Windows qualification stages the same filenames and pinned packages as the launcher", () => {
+  const require = createRequire(import.meta.url);
+  const { profiles, packages } = require("../../self-hosted/ci/windows-candidates.cjs");
+  const launcher = require("../services/selfHosted/windowsServers");
+  const strategy = require("../services/selfHosted/windowsStrategy.json");
+  const staged = packages(profiles.map(p => p.slug));
+  const expected = [
+    ...launcher.packages,
+    ...launcher.components,
+    ...strategy.map(p => [p.mod + ".zip", p.url, p.sha256]),
+  ];
+  assert.equal(staged.size, expected.length);
+  for (const [file, url, hash] of expected) {
+    assert.equal(staged.get(file)?.url, url, file);
+    assert.equal(staged.get(file)?.sha256.toLowerCase(), hash.toLowerCase(), file);
+  }
+  assert.deepEqual([...packages(["luanti", "luanti"]).keys()], ["luanti.zip", "minetest-game.zip"]);
+  assert.deepEqual([...packages(["space-station-14"]).keys()], ["space-station-14.zip", "space-station-14-dotnet.zip"]);
+  assert.deepEqual([...packages(["mindustry"]).keys()], ["jre.zip", "mindustry.jar", "ysoccer.jar"]);
+  assert.deepEqual([...packages(["openra"]).keys()], ["ra.zip"]);
+  assert.throws(() => packages(["factorio"]), /Unknown candidate/);
+});
+
 test("offline assembly uses only local packages and pinned archives and never falls back to network",async t=>{
   const {prepare,sources}=await import("../../platform/game-host/tools/prepare-forge-games.mjs");
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"forge-offline-"));
@@ -305,7 +390,7 @@ test("offline assembly uses only local packages and pinned archives and never fa
   fs.symlinkSync("openmohaa.archive",path.join(root,"bombsquad.archive"));
   fs.mkdirSync(path.join(root,"freedoom"));
   const rows=await prepare(root,path.join(root,"batch"),keys,{offline:true});
-  assert.equal(rows.length,18);
+  assert.equal(rows.length,21);
   assert.equal(rows.filter(r=>r.method==="archive").length,7);
   assert.ok(rows.every(r=>!r.checked && ["archive","missing","copy"].includes(r.method)));
   assert.equal(rows.find(r=>r.id==="freedoom:zandronum").method,"copy");
@@ -316,4 +401,26 @@ test("admin package requirements match the reviewed server recipes",()=>{
   const expected=preparedCatalog();
   assert.deepEqual(createRequire(import.meta.url)("../../platform/src/lib/selfHosted/preparedCatalog.json"),expected,
     "Regenerate with node launcher/scripts/hosting-coverage.mjs --admin-catalog");
+});
+
+test("shared installs copy once and validate each Arma edition independently", async t => {
+  const { prepare } = await import("../../platform/game-host/tools/prepare-forge-games.mjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "forge-editions-"));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const slug = "arma-cold-war-assault-remastered";
+  const keys = [slug,slug+":csla-ii",slug+":fdfmod"];
+  const add = folder => {
+    const dir = path.join(root,slug,"mods",folder);
+    fs.mkdirSync(dir,{recursive:true});
+    fs.writeFileSync(path.join(dir,"mod.json"),"{}");
+  };
+  add("@CSLA");
+  fs.writeFileSync(path.join(root,slug,"PoseidonServer"),"fixture",{mode:0o755});
+  const first = await prepare(root,path.join(root,"partial"),keys);
+  assert.deepEqual(first.map(r=>r.checked),[true,true,false]);
+  assert.match(first[2].status,/finmod/);
+  add("finmod");
+  const second = await prepare(root,path.join(root,"full"),keys);
+  assert.ok(second.every(r=>r.checked));
+  assert.deepEqual(second.map(r=>r.ports.first),[1985,1986,1987]);
 });

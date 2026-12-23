@@ -66,6 +66,58 @@ with tempfile.TemporaryDirectory() as folder:
         (engine/'.forge-ready').unlink()
         assert not connector.bundled_game('quake-ii-enhanced:original')
 
+    for key, files in {
+        'star-wars-jedi-knight-ii': ['linux-amd64/jk2mvded', 'base/assetsmv.pk3', 'base/assetsmv2.pk3',
+                                     *[f'base/assets{i}.pk3' for i in (0, 1, 2, 5)]],
+        'medal-of-honor-allied-assault': ['omohaaded', 'game.so', *[f'main/Pak{i}.pk3' for i in range(6)], 'main/pak6.pk3'],
+        'unreal-tournament': ['System/ucc-bin-amd64', 'System/Engine.so', 'System/Core.so', 'System/libSDL3.so.0',
+                              'System/Botpack.u', 'System/Default.ini', 'Maps/DM-Deck16][.unr'],
+    }.items():
+        root = state/key
+        for item in ['.forge-ready', *files]:
+            (root/item).parent.mkdir(parents=True, exist_ok=True)
+            (root/item).write_bytes(b'test')
+        (root/files[0]).chmod(0o755)
+        with patch.object(connector, 'Path', return_value=state), patch.object(connector.os.path, 'lexists', return_value=False):
+            assert connector.bundled_game(key)
+            (root/files[-1]).unlink()
+            assert not connector.bundled_game(key)
+
+    arma = 'arma-cold-war-assault-remastered'
+    for name in ['PoseidonServer', '.forge-ready', 'BIN/CONFIG.BIN','DTA/Abel.pbo','Worlds/abel.wrp','MPMissions/test/mission.sqm']:
+        (state/arma/name).parent.mkdir(parents=True, exist_ok=True)
+        (state/arma/name).write_bytes(b'test')
+    (state/arma/'PoseidonServer').chmod(0o755)
+    with patch.object(connector, 'Path', return_value=state), patch.object(connector.os.path, 'lexists', return_value=False):
+        assert connector.bundled_game(arma)
+        for edition in [':csla-ii', ':fdfmod']:
+            key = arma + edition
+            assert not connector.bundled_game(key)
+            mod = connector.FORGE[key]['cwrMod']
+            package = state/mod['package']
+            root = package/'mods'/mod['folder']
+            for name in ['mod.json', *mod['files']]:
+                (root/name).parent.mkdir(parents=True, exist_ok=True)
+                (root/name).write_bytes(b'test')
+            assert not connector.bundled_game(key)
+            (package/'.forge-ready').touch()
+            assert connector.bundled_game(key)
+            (root/mod['files'][0]).unlink()
+            assert not connector.bundled_game(key)
+            assert connector.bundled_game(arma)
+
+    vintage = state / 'vintage-story'
+    for name in ['.forge-ready', 'dotnet/dotnet', 'dotnet/host/fxr/10.0.16/libhostfxr.so',
+                 'VintagestoryServer.dll', 'VintagestoryServer.runtimeconfig.json', 'VintagestoryAPI.dll',
+                 'VintagestoryLib.dll', 'Mods/VSEssentials.dll', 'Mods/VSCreativeMod.dll', 'Mods/VSSurvivalMod.dll']:
+        (vintage/name).parent.mkdir(parents=True, exist_ok=True)
+        (vintage/name).write_bytes(b'test')
+    (vintage/'dotnet/dotnet').chmod(0o755)
+    with patch.object(connector, 'Path', return_value=state), patch.object(connector.os.path, 'lexists', return_value=False):
+        assert connector.bundled_game('vintage-story')
+        (vintage/'Mods/VSSurvivalMod.dll').unlink()
+        assert not connector.bundled_game('vintage-story')
+
     original = connector.tick
     with patch.object(connector, 'STATE', state), patch.object(connector, 'Path', fixture_path), \
          patch.object(connector, 'forge', return_value={'games': []}), \

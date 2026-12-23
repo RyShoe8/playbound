@@ -140,6 +140,7 @@ function provision({
   approve,
   preview = false,
   checkBundle = require("./cloudBoot").verifyUbuntuBundle,
+  checkWindows = require("./cloudBoot").verifyWindowsBundle,
 }) {
   let quote,
     busy = false;
@@ -409,7 +410,7 @@ function provision({
       const d = await record.read();
       switch (input.op) {
         case "cloudInfo": {
-          if (d?.stage === "connected" && d.os === "ubuntu" && !d.imported) {
+          if (d?.stage === "connected" && !d.imported) {
             const machine = (await api({ op: "list" }).catch(() => null))?.machines?.find(
               m => m.id === d.id && m.pairedAt,
             );
@@ -478,6 +479,7 @@ function provision({
             );
           }
           if (!preview && selection.os === "ubuntu") await checkBundle();
+          if (!preview && selection.os === "windows") await checkWindows(release);
           await api({ op: "reserveCloud", id, os: selection.os });
           await record.write(deployment);
           quote = null;
@@ -549,6 +551,8 @@ function provision({
                 room +
                 " from My Servers, then check again.",
             };
+          const bindings = endpoints(game, target);
+          if (!bindings.length) return {message: title + " uses the game’s own connection service."};
           const fresh = await instance(d);
           if (
             !fresh ||
@@ -563,8 +567,6 @@ function provision({
             "get-instance-port-states",
             { instanceName: d.name },
           );
-          const bindings = endpoints(game, target);
-          if (!bindings.length) return {message: title + " uses the game’s own connection service."};
           for (const {protocol, port} of bindings)
             if (
               !portStates.some(

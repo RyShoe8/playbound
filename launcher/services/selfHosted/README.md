@@ -1,5 +1,39 @@
 # PlayBound Self-Hosted private pilot
 
+## Ubuntu game files
+
+Forge maintenance and Orbit setup install Unreal Tournament from the LinuxGSM server package and the pinned OldUnreal amd64 patch. It runs Deck 16 on UDP 27770 and answers game queries on UDP 27771. Master server announcements and web admin are disabled.
+
+Battlefield 1942 runs Berlin in Conquest on UDP 14567 with local hosting and direct IP joins. The server requires the 32-bit Ubuntu libraries installed by the setup script. Player counts are unavailable in this mode.
+
+RVGL Online runs on UDP 2310 in a private virtual display. Open **View host lobby** on the running machine to choose a language, configure the race and start it. The panel requests a window preview only when you open, refresh or control the lobby. No host desktop is required.
+
+For the games below, copy only the original data from your licensed installation onto each Ubuntu host, then run Forge maintenance. The installer verifies each file before activating the server. The engine is installed separately. Original game assets are never bundled with the agent.
+
+| Game | Files | Host directory |
+| --- | --- | --- |
+| Arma Cold War Assault Remastered | Original 3.05 Remastered folder, including PoseidonServer and MPMissions. The installer adds CSLA II and FDF from the pinned workshop downloads. | `/opt/playbound-import/Remastered` |
+| Deus Ex GOTY with HX Co-op | Clean 1.112fm install. Setup adds HX and starts Liberty Island with eight slots. | `/opt/playbound-import/Deus Ex` |
+| Soldier of Fortune Platinum | Original 1.07f install including SoF.exe, engine DLLs and base. The original game and openMERC run separately. | `/opt/playbound-import/sof` |
+| Soldier of Fortune Platinum (openMERC only) | pak0.pak through pak3.pak and gs.pak from base | `/opt/playbound-import/sof/base` |
+| Jedi Outcast | assets0.pk3, assets1.pk3, assets2.pk3 and assets5.pk3 from GameData/base | `/opt/playbound-import/jedi-outcast/base` |
+| Medal of Honor Allied Assault | Pak0.pk3 through Pak6.pk3 from main | `/opt/playbound-import/openmohaa/main` |
+
+### Additional Ubuntu servers
+
+- **Trackmania** runs in LAN mode on port 23520. The installer includes all 25 training tracks. There is no public Nadeo listing. The XML-RPC console stays local.
+- **TripleA** includes its Java runtime and World War II Classic. Starting it connects to the public TripleA lobby. Allow inbound TCP 3303. Each room keeps its lobby name across restarts.
+
+For the three packages below, place the files under `/opt/playbound-import/` on the Ubuntu machine and run Forge maintenance. Only clean, reviewed versions are accepted. The installer verifies the files before switching versions. Keep Steam credentials off the machine.
+
+| Game | What to provide | First launch |
+| --- | --- | --- |
+| Open Fortress | `open_fortress.7z` or a reviewed `open-fortress/` runtime | SteamCMD installs TF2 assets. The server loads dm_2fort on UDP 27150. |
+| GoldenEye: Source | `GoldenEye_Source_v5.0.6_full_server_windows.7z` or a reviewed `goldeneye-source/` runtime | Wine prepares the server and loads ge_archives on UDP 27120. |
+| Arma 3 | Clean Linux server files from Steam tool 233780 in `arma-3/` | Stratis co-op waits for a player. The server uses UDP 2402 and the query uses UDP 2403. Workshop mods are excluded. |
+
+The two archives need the corresponding Source SDK from SteamCMD. A reviewed runtime already includes that SDK. These rooms have no join password. Restrict network access to the intended players.
+
 ## This PC
 
 The desktop test shortcut launches Electron with scripts/local-host-pilot.cjs. It opens My servers in a separate development profile. The installed launcher retains its protocol registration. Requires Node, the launcher and platform development dependencies, a cached MongoDB 8.2.11 test binary, WSL2 x64 and D: storage. The launcher installs a checksum-pinned Ubuntu 24.04 image in PlayBound-Test-Host and the distro OpenArena server. Game traffic uses UDP 27960 on the WSL NAT address. Do not forward ports or publish this instance.

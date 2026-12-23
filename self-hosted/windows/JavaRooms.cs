@@ -77,7 +77,7 @@ sealed partial class StrategyRoom {
         Path.Combine(World,profile.Park ? "backup.park" : "backup.msav");
     string Settings => Path.Combine(World,"players");
     bool ValidLimit(int? n) => profile.Reborn ? n is >=2 and <=24 : profile.mod is "0ad" or "bombsquad" || profile.Kart || profile.Warzone ? n is >=2 and <=8 : profile.mod is "freeciv" or "hypersomnia" or "bzflag" or "xonotic" || profile.Unvanquished || profile.Eclipse || profile.Spades || profile.Cube || profile.Racing ? n is >=2 and <=16 : n is >=1 and <=16;
-    int Limit => profile.OwnerGame ? profile.mod switch { "rx" or "ase" or "asa" or "hx" or "seven" or "swarm" or "core" or "necesse" or "nmrih" or "pz" or "enshrouded" or "sat" or "pal" => 8, "rust"=>12, "dst"=>6, "valheim" => 10, _=>16 } : profile.maps!=null ? Match().players : profile.Configurable && File.Exists(Settings) && int.TryParse(File.ReadAllText(Settings),out int n) && ValidLimit(n) ? n : 6;
+    int Limit => profile.OwnerGame ? profile.mod switch { "rx" or "firestorm" or "ase" or "asa" or "hx" or "seven" or "swarm" or "core" or "necesse" or "nmrih" or "pz" or "enshrouded" or "sat" or "pal" => 8, "rust"=>12, "dst"=>6, "valheim" => 10, _=>16 } : profile.maps!=null ? Match().players : profile.Configurable && File.Exists(Settings) && int.TryParse(File.ReadAllText(Settings),out int n) && ValidLimit(n) ? n : 6;
     void ManageWorld(string action,int? limit){
         if(!profile.Configurable || (!(profile.Kart && action=="backup") && (File.Exists(Desired) || server is { HasExited:false })))
             throw new InvalidDataException("Stop the server before editing the world.");

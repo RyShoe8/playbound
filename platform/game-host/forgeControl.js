@@ -41,8 +41,10 @@ export function roomPlan(key, config) {
   };
 }
 
-export function fixedRecipe(recipe, gameSlug) {
-  const spec = Object.values(forgeGames).find(g => g.recipe === gameSlug);
+export function fixedRecipe(recipe, gameSlug, editionSlug = "") {
+  const entry = Object.entries(forgeGames).find(([key, game]) =>
+    game.recipe === gameSlug && (key.split(":")[1] ?? "") === editionSlug);
+  const spec = entry?.[1];
   const span = recipe.portSpan || (recipe.portStride > 1 ? 2 : 1);
   if (!spec || spec.span !== span || recipe.protocol !== spec.protocol ||
       spec.port < recipe.portStart || spec.port + span - 1 > recipe.portEnd ||

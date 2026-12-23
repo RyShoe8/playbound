@@ -23,9 +23,9 @@ if (args is ["--describe-forge"]) {
     }));
     return 0;
 }
-if (args is ["--prepare-game",var ownerId,var sourcePath,..] && args.Length<=4) {
+if (args is ["--prepare-game",var ownerId,var sourcePath,..] && args.Length<=5) {
     if (!Environment.UserInteractive || new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)) return 5;
-    try { OwnerPackages.Prepare(ownerId,sourcePath,args.ElementAtOrDefault(3)); return 0; }
+    try { OwnerPackages.Prepare(ownerId,sourcePath,args.ElementAtOrDefault(3),args.ElementAtOrDefault(4)); return 0; }
     catch(Exception e) { Console.Error.WriteLine(e.Message);return 1; }
 }
 if (args is ["--qualify-game", var gameId]) {
@@ -39,6 +39,10 @@ if (args is ["--qualify-game", var gameId]) {
     return 0;
 }
 #if DEBUG
+if (args is ["--check-windows-trials"]) {
+    StrategyRoom.CheckWindowsTrials();
+    return 0;
+}
 if (args is ["--stage-strategy-fixture"]) {
     if (!Environment.UserInteractive || new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)) return 5;
     using var install=new Strategy.Install();

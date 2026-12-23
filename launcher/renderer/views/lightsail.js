@@ -148,6 +148,7 @@ export async function mountLightsail(panel, manage, transport = null, cloudPlan 
             : "Windows limits game access to the original connection’s IPv4 address.",
         );
         const ports = [];
+        const inGameOnly = new Set();
         for (const {
           title: game,
           port: base,
@@ -155,96 +156,109 @@ export async function mountLightsail(panel, manage, transport = null, cloudPlan 
           both,
           rooms,
           access,
-        } of Object.entries(hostGames).filter(
-          ([key, g]) => d.os === "ubuntu" ? (!g.managed && !g.requiresData) || (d.installedGames?.includes(key) && (!g.managed || g.access.length))
-            : g.windows || (g.windowsPrepared && d.installedGames?.includes(key)),
-        ).map(([,g]) => g))
-          for (let i = 0; i < (d.os === "ubuntu" ? (rooms ?? 10) : 1); i++)
+        } of Object.entries(hostGames).filter(([key, g]) => {
+          if (d.installedGames && !d.installedGames.includes(key)) return false;
+          if (d.os === "ubuntu")
+            return !!d.installedGames || (!g.managed && !g.requiresData);
+          return g.windows || (g.windowsPrepared && !!d.installedGames);
+        }).map(([,g]) => g))
+          for (let i = 0; i < (d.os === "ubuntu" ? (rooms ?? 10) : 1); i++) {
+            if (access?.length === 0) inGameOnly.add(String(base + i));
             ports.push([
               String(base + i),
               game +
                 " " +
                 (i + 1) +
-                (access ? " · " + access.map(rule => {
+                (access?.length === 0 ? " · In-game connection" : access ? " · " + access.map(rule => {
                   const [protocol, offset] = rule.split("+");
-                  return protocol.toUpperCase() + " " + (base + Number(offset || 0));
+                  return protocol.toUpperCase() + " " + (base + i + Number(offset || 0));
                 }).join(", ") : (tcp ? " · TCP " : both ? " · TCP + UDP " : " · UDP ") + (base + i)),
             ]);
-        const port = select(access, "Server", ports);
-        const form = element(access, "div", "");
-        port.onchange = () => form.replaceChildren();
-        button(access, "Check connection", async () => {
-          const target = Number(port.value);
-          status.textContent = "Checking server and port " + target + "…";
-          const check = await call("cloudCheck", { id: d.id, port: target });
-          status.textContent = check.message;
-        });
-        if (d.os === "ubuntu")
-          button(access, "View access", async () => {
-            const target = Number(port.value);
-            const data = await call("cloudGuests", { id: d.id, port: target });
-            if (Number(port.value) !== target) return;
+          }
+        if (!ports.length) {
+          element(access, "p", "No installed servers to check yet. Refresh after installing a game.");
+        } else {
+          const port = select(access, "Server", ports);
+          const form = element(access, "div", "");
+          let viewAccess;
+          port.onchange = () => {
             form.replaceChildren();
-            status.textContent =
-              "Access loaded. Review changes before applying.";
-            element(
-              form,
-              "p",
-              (data.enabled ? "Allowed" : "Closed") + " · Owner " + data.owner,
-            );
-            const label = element(
-              form,
-              "label",
-              "Guest addresses (separate with commas) ",
-            );
-            const guests = element(label, "input", "");
-            guests.placeholder = "IPv4 addresses";
-            guests.maxLength = 300;
-            guests.value = data.guests.join(", ");
-            if (data.reviewUnavailable)
+            if (viewAccess) viewAccess.hidden = inGameOnly.has(port.value);
+          };
+          button(access, "Check connection", async () => {
+            const target = Number(port.value);
+            status.textContent = "Checking server and port " + target + "…";
+            const check = await call("cloudCheck", { id: d.id, port: target });
+            status.textContent = check.message;
+          });
+          if (d.os === "ubuntu")
+            viewAccess = button(access, "View access", async () => {
+              const target = Number(port.value);
+              const data = await call("cloudGuests", { id: d.id, port: target });
+              if (Number(port.value) !== target) return;
+              form.replaceChildren();
+              status.textContent =
+                "Access loaded. Review changes before applying.";
               element(
                 form,
                 "p",
-                "Couldn’t check party requests. Reopen View access to retry.",
+                (data.enabled ? "Allowed" : "Closed") + " · Owner " + data.owner,
               );
-            for (const ip of data.requests ?? []) {
-              if (data.guests.includes(ip) || ip === data.owner) continue;
-              button(form, "Add party request · " + ip, async () => {
-                guests.value = [
-                  ...new Set([
-                    ...guests.value.split(/[,\s]+/).filter(Boolean),
-                    ip,
-                  ]),
-                ].join(", ");
-                status.textContent =
-                  "Added for review. No firewall changes yet.";
-              });
-            }
-            const apply = async (enabled) => {
-              const addresses = enabled
-                ? guests.value.split(/[,\s]+/).filter(Boolean)
-                : [];
-              const res = await call("cloudAccess", {
-                id: d.id,
-                port: target,
-                enabled,
-                guests: addresses,
-                requested: addresses.filter(
-                  (ip) =>
-                    data.requests?.includes(ip) && !data.guests.includes(ip),
-                ),
-              });
-              status.textContent = res.message;
-              form.replaceChildren();
-            };
-            button(
-              form,
-              data.enabled ? "Review changes" : "Review and open port",
-              () => apply(true),
-            );
-            if (target !== 27960 && data.enabled)
-              button(form, "Close game access", () => apply(false));
-          });
+              const label = element(
+                form,
+                "label",
+                "Guest addresses (separate with commas) ",
+              );
+              const guests = element(label, "input", "");
+              guests.placeholder = "IPv4 addresses";
+              guests.maxLength = 300;
+              guests.value = data.guests.join(", ");
+              if (data.reviewUnavailable)
+                element(
+                  form,
+                  "p",
+                  "Couldn’t check party requests. Reopen View access to retry.",
+                );
+              for (const ip of data.requests ?? []) {
+                if (data.guests.includes(ip) || ip === data.owner) continue;
+                button(form, "Add party request · " + ip, async () => {
+                  guests.value = [
+                    ...new Set([
+                      ...guests.value.split(/[,\s]+/).filter(Boolean),
+                      ip,
+                    ]),
+                  ].join(", ");
+                  status.textContent =
+                    "Added for review. No firewall changes yet.";
+                });
+              }
+              const apply = async (enabled) => {
+                const addresses = enabled
+                  ? guests.value.split(/[,\s]+/).filter(Boolean)
+                  : [];
+                const res = await call("cloudAccess", {
+                  id: d.id,
+                  port: target,
+                  enabled,
+                  guests: addresses,
+                  requested: addresses.filter(
+                    (ip) =>
+                      data.requests?.includes(ip) && !data.guests.includes(ip),
+                  ),
+                });
+                status.textContent = res.message;
+                form.replaceChildren();
+              };
+              button(
+                form,
+                data.enabled ? "Review changes" : "Review and open port",
+                () => apply(true),
+              );
+              if (target !== 27960 && data.enabled)
+                button(form, "Close game access", () => apply(false));
+            });
+          port.onchange();
+        }
       }
       button(
         actions,

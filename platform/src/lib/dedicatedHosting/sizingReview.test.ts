@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import builds from "../selfHosted/machineBuilds.json";
 import { change, publicSizing, type Review } from "./sizingReview";
 import { placeWorkloads, estimate, agentMix, agentCompatibility } from "./planner";
 const metrics = { cores: 1, ram: 2, disk: 20, upload: 4, ports: 2, players: 4 };
@@ -138,6 +139,37 @@ it("keeps worlds intact and reuses resources only when switching games", () => {
 });
 
 
+it("shows the original Ubuntu files needed until the host confirms the import", () => {
+  for (const [slug, edition, path] of [
+    ["arma-cold-war-assault-remastered", "", "Remastered"],
+    ["star-wars-jedi-knight-ii", "", "jedi-outcast/base"],
+    ["medal-of-honor-allied-assault", "openmohaa", "openmohaa/main"],
+  ]) {
+    const selection = [{ key: slug, players: 6, count: 1 }];
+    const data = { games: [{ key: slug, slug, edition }] };
+    expect(agentCompatibility(data, selection, { os: "ubuntu" }, true).issues[0])
+      .toContain("/opt/playbound-import/" + path);
+    expect(agentCompatibility(data, selection, { os: "ubuntu", games: [slug] }, true))
+      .toEqual({ limit: 1, issues: [] });
+  }
+});
+
+it.each([
+  ["aneurism-iv", "Steam ID"],
+  ["factorio", "headless server"],
+  ["arma-3", "233780"],
+  ["counter-strike-2", "Steam game server token"],
+  ["ark-survival-ascended", "16 GB"],
+])("keeps %s off unqualified Windows hosts and explains the Ubuntu option", (slug, detail) => {
+  const data = { games: [{ key: slug, slug }] };
+  const room = [{key: slug, players: 6, count: 1}];
+  const win = agentCompatibility(data, room, {os:"windows", games:[slug]}, true);
+  expect(win.limit).toBe(0);
+  expect(win.issues[0]).toContain("Ubuntu host");
+  expect(win.issues[0]).toContain(detail);
+  expect(agentCompatibility(data, room, {os:"ubuntu", games:[slug]}, true).limit).toBeGreaterThan(0);
+});
+
 it("names the game and the compatibility issue before suggesting more hardware", () => {
   const data = { games: [
     { key: "l", slug: "luanti" },
@@ -157,11 +189,13 @@ it("names the game and the compatibility issue before suggesting more hardware",
   expect(review("factorio").issues[0]).toContain("Ubuntu");
   expect(agentCompatibility(data, [row, row], win, true).issues[0]).toContain("Luanti supports 1 room");
   expect(agentCompatibility(data, [row], {...win, games: ["openarena"]}, true).issues[0]).toContain("missing");
-  expect(agentCompatibility(data, [{...row,key:"v"}], {os:"ubuntu"}, true).issues[0]).toContain("approved server package");
+  expect(agentCompatibility(data, [{...row,key:"v"}], {os:"ubuntu"}, true)).toEqual({limit: 1, issues: []});
   expect(agentCompatibility(data, [{...row,key:"p"}], {os:"ubuntu"}, true)).toEqual({limit: 1, issues: []});
   expect(agentCompatibility(data, [{...row,key:"p"}], {os:"ubuntu", games:["openarena"]}, true).issues[0]).toContain("at least 8 GB");
   // Windows uses the server folder the owner imported, with its own player limit.
-  expect(agentCompatibility(data, [{...row,key:"p"}], win, true).issues[0]).toContain("imported through Forge");
+  expect(agentCompatibility(data, [{...row,key:"p"}], win, true).issues[0]).toContain(
+    (builds.windowsImports as string[]).includes("palworld") ? "imported through Forge" : "newer signed Forge service",
+  );
   expect(agentCompatibility(data, [{...row,key:"p"}], {...win, games:["palworld"]}, true)).toEqual({limit: 1, issues: []});
   expect(agentCompatibility(data, [{...row,key:"p",players:9}], {...win, games:["palworld"]}, true).issues[0]).toContain("1–8 players");
 });

@@ -1,4 +1,4 @@
-import { machineGames as hostGames } from "./hostGames.js";
+import { machineGames as hostGames, catalogId } from "./hostGames.js";
 /** Lock a game key so that only the machine with the matching private key can read it. */
 export async function lockKey(publicKey, value) {
   const algorithm = { name: "RSA-OAEP", hash: "SHA-256" };
@@ -399,7 +399,9 @@ export function mountMachines(
       Object.entries(hostGames).map(([key, g]) => [key, g.title]),
     );
     const games = (caps?.games ?? ["openarena"]).filter((key) =>
-      Object.hasOwn(hostGames, key) && (!hostGames[key].managed || caps?.system === "ubuntu" || (caps?.system === "windows" && (hostGames[key].windows || hostGames[key].windowsPrepared))),
+      Object.hasOwn(hostGames, key) && (caps?.system === "windows"
+        ? hostGames[key].windows || hostGames[key].windowsPrepared
+        : !hostGames[key].managed || caps?.system === "ubuntu"),
     );
     if (!games.length) {
       tag(panel, "p", "Update PlayBound to manage this agent’s games.");
@@ -412,7 +414,10 @@ export function mountMachines(
       return spec.maps;
     };
     const noMaps = () => !roomMaps().length;
+    const mapLabel = (id) => game.value === "aneurism-iv"
+      ? ({ aneurismiv: "Nightmare", misery: "Misery" }[id] ?? id) : id;
     const world = () => !!hostGames[game.value].world;
+    const download = () => hostGames[game.value === "team-fortress-2:open-fortress" ? "team-fortress-2" : game.value].steam;
     const source = () => (hostGames[game.value].steam?.totem ? "Totem Arts" : "Steam");
     const base = (slug) =>
       slug === "openarena"
@@ -572,6 +577,43 @@ export function mountMachines(
     const tools = tag(panel, "div", "");
     tools.hidden = true;
     const players = tag(panel, "div", "");
+    const lobby = tag(panel, "div", "");
+    function showLobby(frame) {
+      lobby.replaceChildren();
+      lobby.hidden = false;
+      const input = (command) => send({ action: "rvgl", input: command });
+      const controls = tag(lobby, "div", "");
+      const refresh = tag(controls, "button", frame ? "Refresh lobby" : "View host lobby");
+      refresh.type = "button";
+      refresh.onclick = () => input({ type: "preview" });
+      if (!frame) return;
+      const hide = tag(controls, "button", "Hide lobby");
+      hide.type = "button";
+      hide.onclick = () => showLobby();
+      tag(lobby, "p", "Click the preview or use the buttons to choose a track. In the waiting room, refresh to check who’s ready, then select Start race.");
+      const preview = tag(lobby, "img", "");
+      preview.alt = "RVGL host lobby";
+      preview.draggable = false;
+      preview.style.cssText = "display:block;width:100%;max-width:640px;height:auto;cursor:pointer";
+      preview.src = "data:image/jpeg;base64," + frame;
+      preview.onclick = (event) => {
+        const rect = preview.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = Math.floor((event.clientX - rect.left) * 640 / rect.width);
+        const y = Math.floor((event.clientY - rect.top) * 480 / rect.height);
+        if (x >= 0 && x < 640 && y >= 0 && y < 480) input({ type: "click", x, y });
+      };
+      const keys = tag(lobby, "div", "");
+      for (const [key, label] of Object.entries({
+        Left: "Left", Up: "Up", Down: "Down", Right: "Right", Return: "Select",
+        Escape: "Back", space: "Space", Tab: "Start race (Tab)", BackSpace: "Backspace",
+      })) {
+        const button = tag(keys, "button", label);
+        button.type = "button";
+        button.onclick = () => input({ type: "key", key });
+      }
+    }
+
     const usage = tag(panel, "p", "");
     const limit = tag(tools, "select", "");
     limit.setAttribute("aria-label", "Player limit");
@@ -639,9 +681,10 @@ export function mountMachines(
         return;
       invite.disabled = true;
       try {
+        const [gameSlug, editionSlug] = catalogId(game.value).split(":");
         await party({
-          gameSlug: game.value.split(":")[0],
-          editionSlug: game.value.split(":")[1],
+          gameSlug,
+          editionSlug,
           machineJob,
           visibility: "friends",
           hostMode: "public",
@@ -659,6 +702,8 @@ export function mountMachines(
       stopOnly = false,
       busy = false;
     function choose() {
+      lobby.hidden = true;
+      lobby.replaceChildren();
       stopOnly = false;
       keyBox.hidden = true;
       setRooms();
@@ -679,10 +724,20 @@ export function mountMachines(
         (access ? ports || "Join through the game service" :
           (hostGames[game.value].tcp ? "TCP " : hostGames[game.value].both ? "TCP + UDP " : "UDP ") + port) +
         (port === 27960 || access?.length === 0 ? "" : " · Check network access before inviting friends") +
-        (hostGames[game.value].steam && caps?.system !== "windows" ? " · Downloads from " + source() + " on first start. Allow " + hostGames[game.value].steam.diskGB + " GB of disk space" : "");
+        (download() && caps?.system !== "windows" ? " · Downloads " +
+          (game.value === "team-fortress-2:open-fortress" ? "Team Fortress 2 files " : "") +
+          "from " + source() + " on first start. Allow " + download().diskGB + " GB of disk space" : "");
+      if (caps?.system === "ubuntu") {
+        if (game.value === "triplea") network.textContent += " · Public TripleA lobby. No password. Allow inbound TCP 3303 before starting.";
+        if (game.value === "trackmania")
+          network.textContent += " · LAN only. Join from the same network.";
+        if (["goldeneye-source","team-fortress-2:open-fortress"].includes(game.value))
+          network.textContent += " · No join password. Restrict access to trusted players.";
+        if (game.value === "arma-3") network.textContent += " · Base game, Stratis co-op. No password. Restrict access to trusted players.";
+      }
       if (caps?.system === "windows") {
         const spec = hostGames[game.value];
-        if (game.value === "rust" || ["renx","rvgl","mohaa","trackmania","bf42"].includes(spec.ownerSource)) network.textContent += " · No join password. Restrict access to trusted players on your network.";
+        if (game.value === "rust" || ["openmerc","fdfmod","csla","firestorm","renx","rvgl","mohaa","trackmania","bf42"].includes(spec.ownerSource)) network.textContent += " · No join password. Restrict access to trusted players on your network.";
         else if (spec.ownerSource === "triplea")
           network.textContent += " · Public TripleA lobby. No password. Allow inbound TCP 3303.";
         else if (spec.ownerSource === "steam-lan" || spec.ownerSource === "ges")
@@ -699,7 +754,7 @@ export function mountMachines(
       select.replaceChildren();
       select.setAttribute("aria-label", titles[game.value] + " map");
       for (const map of roomMaps()) {
-        select.add(new window.Option(map, map));
+        select.add(new window.Option(mapLabel(map), map));
       }
       select._syncCustomSelect?.();
       state.textContent = "Check status to view game controls.";
@@ -710,12 +765,20 @@ export function mountMachines(
     async function send(action) {
       if (busy) return;
       busy = true;
+      const viewing = action.action === "rvgl";
+      if (!viewing) {
+        lobby.hidden = true;
+        lobby.replaceChildren();
+      }
       prompt.hidden = keyBox.hidden = true;
-      invite.hidden = tools.hidden = enter.hidden = true;
-      usage.textContent = "";
-      players.replaceChildren();
-      connection.textContent = "";
+      if (!viewing) {
+        invite.hidden = tools.hidden = enter.hidden = true;
+        usage.textContent = "";
+        players.replaceChildren();
+        connection.textContent = "";
+      }
       const fields = [run, change, status, select, restart, game, room];
+      if (viewing) fields.push(...lobby.querySelectorAll("button"));
       if (caps)
         action = { ...action, game: game.value, room: Number(room.value) };
       fields.forEach((btn) => (btn.disabled = true));
@@ -731,6 +794,12 @@ export function mountMachines(
           if (["queued", "leased"].includes(job.state)) continue;
           if (job.state !== "done" || !job.output) break;
           const result = job.output;
+          if (viewing) {
+            if (!result.frame || result.port !== base(game.value)) break;
+            showLobby(result.frame);
+            state.textContent = "Running · Host lobby updated";
+            return;
+          }
           stopOnly = result.phase === "blocked";
           if (stopOnly) {
             online = false;
@@ -748,7 +817,7 @@ export function mountMachines(
             run.textContent = "Cancel download";
             restart.hidden = change.hidden = select.hidden = true;
             state.textContent =
-              "Downloading " + titles[game.value] +
+              "Downloading " + (game.value === "team-fortress-2:open-fortress" ? "Team Fortress 2 for Open Fortress" : titles[game.value]) +
               " from " + source() + ". The game starts by itself when this finishes. You can close PlayBound and check status later.";
             return;
           }
@@ -797,6 +866,7 @@ export function mountMachines(
             machineJob = key;
             invite.hidden = !party || result.limit === 1;
           }
+          if (online && caps?.rvglLobbyV1 && game.value === "re-volt-rvgl:rvgl-online") showLobby();
           if (online && caps?.rosterV1 && game.value === "openarena") {
             for (const player of result.roster ?? []) {
               const item = tag(players, "div", "");
@@ -859,7 +929,7 @@ export function mountMachines(
             ? "Running · " +
               (noMaps()
                 ? hostGames[game.value].mode
-                : result.map || "Map unavailable") +
+                : mapLabel(result.map) || "Map unavailable") +
               " · " +
               (result.players ?? "Unknown") +
               " players"
@@ -869,7 +939,7 @@ export function mountMachines(
               ? result.detail === "key"
                 ? titles[game.value] + " didn’t accept the saved key. Create a new one, replace it below and start the game again."
                 : result.detail === "disk"
-                ? "This machine needs more free disk space. Allow " + hostGames[game.value].steam.diskGB + " GB for " + titles[game.value] + ", then start it again."
+                ? "This machine needs more free disk space. Allow " + download().diskGB + " GB for " + titles[game.value] + ", then start it again."
                 : result.detail === "download"
                   ? "The download from " + source() + " didn’t finish. Start the game again to resume it."
                   : "The server exited. Check the host before starting again."
@@ -881,6 +951,11 @@ export function mountMachines(
         }
         throw Error("No response");
       } catch {
+        if (viewing) {
+          showLobby();
+          state.textContent = "Lobby unavailable. Refresh the preview before sending another command.";
+          return;
+        }
         state.textContent =
           "Could not confirm the game state. Check status before retrying.";
         restart.hidden = run.hidden = change.hidden = select.hidden = true;

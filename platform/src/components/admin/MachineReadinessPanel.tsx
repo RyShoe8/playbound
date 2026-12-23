@@ -38,7 +38,9 @@ const machineFilters = [
   "Ubuntu installer",
   "Windows installer",
   "Requires preparation",
+  "Windows unavailable",
   "Windows trial",
+  "Release required",
   "Check mapping",
   "Tests outstanding",
   "Failed checks",
@@ -88,6 +90,8 @@ export function MachineReadinessPanel({
         (value === "Windows installer" && m.windows === "Installer") ||
         (value === "Requires preparation" &&
           (m.ubuntu !== "Installer" || m.windows === "Owner files")) ||
+        (value === "Release required" && m.windows === "Release required") ||
+        (value === "Windows unavailable" && m.windows === "Unavailable") ||
         (value === "Windows trial" && m.windows === "Trial") ||
         (value === "Check mapping" && !m.mapped) ||
         (value === "Tests outstanding" &&
@@ -332,6 +336,11 @@ export function MachineReadinessPanel({
                                 {m.id} · {m.arena}
                                 {!m.published && " · Unpublished"}
                               </p>
+                              {m.windowsCheck && (
+                                <p className="text-amber-700 dark:text-amber-400">
+                                  {m.windowsCheck}
+                                </p>
+                              )}
                               {entry && (
                                 <p>
                                   {entry.label} · {entry.next}
@@ -401,7 +410,8 @@ export function MachineReadinessPanel({
             <p className="text-muted-foreground">
               Forge and Orbit share the host installer. Tests check local rooms
               on clean machines. Orbit still needs a cloud connection test. Each
-              paired machine reports its own installed games.
+              paired machine reports its own installed games. “Release required”
+              means the signed Windows service does not include that import yet.
             </p>
             <div className="grid gap-2 sm:grid-cols-3">
               {data.runs.map(({ image, run, date, stale }, i) => (

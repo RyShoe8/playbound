@@ -11,7 +11,8 @@ it("maps every local profile and keeps the edition separate from the base game",
   const rows=Object.keys(catalog).map(key=>key===host.key?host:{key,state:"not configured"});
   const {entries,kind}=parseReports([JSON.stringify(rows)]);
   expect(kind).toBe("Host");
-  expect(entries.size).toBe(18);
+  expect(entries.size).toBe(21);
+  expect(entries.has("soldier-of-fortune-platinum-edition:openmerc")).toBe(true);
   expect(entries.get(host.key)?.label).toBe("awaiting approval");
   expect(entries.has("quake-ii-enhanced")).toBe(false);
   expect(parseReports([report({...host,state:"ready"})]).entries.get(host.key)?.label).toBe("Locally ready");

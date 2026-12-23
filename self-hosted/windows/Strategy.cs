@@ -182,7 +182,7 @@ sealed partial class StrategyRoom(Strategy profile,string home,bool test,string?
     DateTime started;
     TimeSpan StartupTimeout => TimeSpan.FromMinutes(profile.mod switch {
         "asa" or "ase" or "rust" or "seven" => 12,
-        "pz" or "dst" => 8,
+        "pz" or "dst" or "cs2" or "arma3" => 8,
         "enshrouded" or "sat" or "pal" or "core" or "valheim" or "unturned" or "vintage" => 5,
         _=>2
     });
@@ -213,6 +213,9 @@ sealed partial class StrategyRoom(Strategy profile,string home,bool test,string?
         if(profile.mod=="tm")return UdpBound(server.Id,Port) &&
             (OwnsListener(server.Id,Port,2) || OwnsListener(server.Id,Port,23)) &&
             WorldLoaded(server,Path.Combine(profile.Folder(trialRoot??AppContext.BaseDirectory),"Logs",$"ConsoleLog.{server.Id}.txt"),"...Load succeeds");
+        if(profile.mod=="asa")return UdpBound(server.Id,Port) && AscendedReady(server);
+        if(profile.mod=="arma3")return UdpBound(server.Id,Port) && UdpBound(server.Id,Port+1);
+        if(profile.mod=="factorio")return UdpBound(server.Id,Port) && lobbyReady==server;
         if(profile.mod=="ase")return UdpBound(server.Id,Port) && UdpBound(server.Id,Port+2);
         if(profile.mod=="triplea")return OwnsListener(server.Id,Port,2) || OwnsListener(server.Id,Port,23);
         if(profile.OwnerGame)return (profile.mod!="spacemen" || lobbyReady==server) && UdpBound(server.Id,Port);
@@ -290,6 +293,15 @@ sealed partial class StrategyRoom(Strategy profile,string home,bool test,string?
     }
     internal async Task Stop() {
         if(server is {HasExited:false}){
+            if(profile.mod=="factorio"){
+                var previous=File.GetLastWriteTimeUtc(FactorioSave);
+                if(lobbyReady==server)await server.StandardInput.WriteLineAsync("/server-save");
+                await server.StandardInput.WriteLineAsync("/quit");
+                if(!server.WaitForExit(60000))throw new IOException("Factorio is still saving.");
+                AssertFactorioSave(FactorioSave);
+                if(lobbyReady==server && File.GetLastWriteTimeUtc(FactorioSave)<=previous)
+                    throw new IOException("Factorio did not confirm a new save.");
+            }
             if(profile.mod is "rust" or "seven"){
                 if(profile.mod=="rust")await QuitRust(server);
                 else await StopSeven(server);
@@ -322,7 +334,7 @@ sealed partial class StrategyRoom(Strategy profile,string home,bool test,string?
             if(profile.Park && Listening())await SavePark();
             if(profile.mod=="terraria" || profile.Rim || profile.Veloren || profile.Station)await StopPlanet();
             if(profile.mod=="mindustry" && Listening()) await SaveWorld();
-            if((profile.Unvanquished || profile.SourceLobby) && terminal!=null){
+            if((profile.Unvanquished || profile.SourceLobby || profile.mod=="cs2") && terminal!=null){
                 // Let Daemon close its game VM before replacing the map or package.
                 try { terminal.QuitDaemon(); } catch(IOException) { /* fall back to the managed tree */ }
                 server.WaitForExit(5000);

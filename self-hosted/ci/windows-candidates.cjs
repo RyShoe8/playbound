@@ -3,17 +3,36 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const run = require("node:util").promisify(require("node:child_process").execFile);
 const { ensurePackage } = require("../../launcher/services/selfHosted/nativePackage");
-const candidates = require("../../launcher/services/selfHosted/windowsNative.json").filter(p => p.candidate);
+const native = require("../../launcher/services/selfHosted/windowsNative.json");
+const strategy = require("../../launcher/services/selfHosted/windowsStrategy.json");
+const java = require("../../launcher/services/selfHosted/windowsJava.json");
+const launcher = require("../../launcher/services/selfHosted/windowsServers");
+const candidates = native.filter(p => p.candidate);
+const downloads = [...launcher.packages, ...launcher.components];
+const profiles = [...native, ...strategy, ...java.games];
 
 function packages(ids) {
   const files = new Map();
+  function add(part) {
+    // Match both the URL and digest, then use the launcher's filename. Some
+    // content archives and runtimes have names unrelated to the game ID.
+    const item = downloads.find(([, url, hash]) =>
+      url === part.url && hash.toLowerCase() === part.sha256.toLowerCase());
+    if (!item) throw Error("Missing launcher package for " + part.url);
+    files.set(item[0], part);
+  }
   for (const id of ids) {
-    const p = candidates.find(p => p.slug === id);
+    const p = profiles.find(p => p.slug === id);
     if (!p) throw Error("Unknown candidate " + id);
-    files.set(p.mod + (p.mod==="hurry-curry" ? ".exe" : p.extractor ? ".archive" : ".zip"), p);
-    if(p.content)files.set(p.mod+"-data.zip",p.content);
-    if (p.xna) files.set("terraria-xna.msi",p.xna);
-    if (p.extractor) files.set("reader-" + p.extractor.sha256.slice(0,12) + ".msi", p.extractor);
+    if (strategy.includes(p)) {
+      files.set(p.mod + ".zip", p);
+    } else if (java.games.includes(p)) {
+      // JavaBundle.Stage validates the shared JRE and both JARs together.
+      for (const part of [java.runtime, ...java.games]) add(part);
+    } else {
+      for (const part of [p, p.content, p.xna, p.extractor, p.dotnet, ...(p.wheels ?? [])])
+        if (part) add(part);
+    }
   }
   return files;
 }
@@ -39,9 +58,9 @@ async function stage(dir, ids, download = (url, tmp) =>
 if (require.main === module) {
   const [mode,dir,...ids] = process.argv.slice(2);
   if (mode === "--list") {
-    for (const p of candidates) console.log(p.slug,p.url ?? p.build,p.sha256);
+    for (const p of profiles) console.log(p.slug,p.url ?? p.build,p.sha256);
   } else if (mode === "--stage" && dir && ids.length) {
     stage(dir,ids).catch(err => {console.error(err.message);process.exitCode=1;});
   } else throw Error("Use --list or --stage <pilot/game directory> <game IDs...>");
 }
-module.exports = { packages,stage,candidates };
+module.exports = { packages,stage,candidates,profiles };

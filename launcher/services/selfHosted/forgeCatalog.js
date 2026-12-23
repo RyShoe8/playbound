@@ -23,4 +23,31 @@ function matchesCatalog(info) {
     && Object.entries(expected.manifests).every(([name, hash]) => info.manifests?.[name] === hash);
 }
 
-module.exports = { catalog, matchesCatalog };
+// An older signed service can keep its existing rooms. Publishing a new one
+// must also account for the exact set of reviewed owner-file imports.
+function checkRelease(info) {
+  if (!matchesCatalog(info)) throw Error("The service does not match the Windows hosting catalog.");
+  const expected = Object.entries(require("./gamePorts").catalog)
+    .filter(([,game]) => game.ownerFolder).map(([id]) => id).sort();
+  const actual = info.ownerProfiles;
+  if (!Array.isArray(actual) || !actual.every(id => typeof id === "string"))
+    throw Error("The service did not provide its Windows import list.");
+  const missing = expected.filter(id => !actual.includes(id));
+  const extra = actual.filter(id => !expected.includes(id));
+  if (missing.length || extra.length || new Set(actual).size !== actual.length)
+    throw Error("Windows imports differ. Missing " + (missing.join(", ") || "none") +
+      ". Unexpected " + (extra.join(", ") || "none") +
+      (new Set(actual).size !== actual.length ? ". Duplicate import IDs." : "."));
+  return { ...catalog(), ownerProfiles: expected, upgradeForge: true };
+}
+
+// Read metadata produced by the locally built service. This check never
+// executes a supplied program, signs a binary or changes the release pin.
+if (require.main === module) {
+  const info = JSON.parse(readFileSync(0, "utf8").replace(/^\uFEFF/,""));
+  const checked = checkRelease(info);
+  console.log("Windows hosting catalog matched " + checked.profiles.length +
+    " installers and " + checked.ownerProfiles.length + " owner imports.");
+}
+
+module.exports = { catalog, matchesCatalog, checkRelease };

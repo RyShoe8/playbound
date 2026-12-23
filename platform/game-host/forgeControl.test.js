@@ -23,8 +23,8 @@ function fixture(qualification = false) {
     config, qualification, available: () => true, find: id => rooms.get(id),
     healthy: room => room.ready, metrics: () => ({available:false}),
     async start(plan) {
-      const spec = Object.values(forgeGames).find(g => g.recipe === plan.gameSlug);
-      const room = { ...plan, port: spec.port, ready:true };
+      const spec = fixedRecipe(recipes[plan.gameSlug], plan.gameSlug, plan.editionSlug);
+      const room = { ...plan, port: spec.portStart, ready:true };
       rooms.set(plan.communityServerId, room);
       launches.push(plan);
       return {room};
@@ -41,7 +41,7 @@ test("every optional game owns one distinct in-range reservation and exact publi
   const ids = new Set();
   const {config} = fixture();
   for (const [key, spec] of Object.entries(forgeGames)) {
-    const recipe = fixedRecipe(recipes[spec.recipe], spec.recipe);
+    const recipe = fixedRecipe(recipes[spec.recipe], spec.recipe, key.split(":")[1]);
     assert.equal(recipe.portStart, spec.port);
     const net = policy[spec.recipe];
     assert.equal((spec.port - net.first) % net.stride, 0, key);

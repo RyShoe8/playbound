@@ -16,6 +16,31 @@ function setup(os = "ubuntu", overrides = {}) {
   const refresh = () => dispatch({ op: "cloudRefresh" });
   return { provider, dispatch, quote, create, refresh };
 }
+test("Windows verifies the pinned service before spending a seat or ordering", async () => {
+  const { verifyWindowsBundle } = require("./cloudBoot");
+  const release = { ...require("./forge").release, bytes: 100 };
+  const head = (size, status = 200, type = "application/octet-stream") => async (url, opts) => {
+    assert.equal(url, release.url);
+    assert.equal(opts.method, "HEAD");
+    assert.equal(opts.redirect, "error");
+    return new Response(null, { status, headers: { "Content-Length": String(size), "Content-Type": type } });
+  };
+  await verifyWindowsBundle(release, head(100));
+  for (const check of [head(0),head(99),head(100,404),head(100,200,"text/html"),async()=>{throw Error("offline");}])
+    await assert.rejects(verifyWindowsBundle(release,check), /No machine was created/);
+  await assert.rejects(verifyWindowsBundle({...release, profiles: []},head(100)), /matching signed/);
+  const base = previewProvider();
+  let reserves = 0;
+  const { create, provider } = setup("windows", {
+    preview:false, release, confirm:async()=>true,
+    checkWindows: async pin => verifyWindowsBundle(pin,head(99)),
+    api: async action => { if (action.op === "reserveCloud") reserves++; return base.api(action); },
+  });
+  await assert.rejects(create(), /incomplete/);
+  assert.equal(reserves,0);
+  assert.ok(!provider.calls.includes("create-instances"));
+});
+
 for (const os of ["ubuntu", "windows"]) {
   test(
     os + " creates once, resumes after relaunch and confirms deletion",
@@ -175,6 +200,29 @@ test("never configure or delete a mismatched cloud machine", async () => {
   assert.ok(!base.calls.includes("delete-instance"));
   assert.ok(!base.calls.includes("put-instance-public-ports"));
 });
+test("Steam relay rooms skip public port probing and firewall checks", async () => {
+  const base = previewProvider();
+  const { create, refresh, dispatch } = setup("ubuntu", {
+    aws: base.aws,
+    probe: async () => assert.fail("Relay-only game has no public port"),
+    run: async (_, action) => {
+      assert.equal(action.game, "aneurism-iv");
+      return { online: true, port: 27016 };
+    },
+    api: async (action) => {
+      const reply = await base.api(action);
+      for (const machine of reply.machines)
+        machine.capabilities = { games: ["aneurism-iv"], rooms: 1 };
+      return reply;
+    },
+  });
+  const { id } = await create();
+  await refresh();
+  const count = base.calls.length;
+  const result = await dispatch({ op: "cloudCheck", id, port: 27016 });
+  assert.match(result.message, /own connection service/);
+  assert.equal(base.calls.length, count);
+});
 test("Windows rules and room probes only target the configured Windows server ports", async () => {
   const base = previewProvider();
   const ports = [];
@@ -197,7 +245,9 @@ test("Windows rules and room probes only target the configured Windows server po
     },
   });
   const { id } = await create();
-  await refresh();
+  const refreshed = await refresh();
+  assert.deepEqual(refreshed.installedGames, ["openarena", "teeworlds"]);
+  assert.deepEqual((await dispatch({ op: "cloudInfo" })).deployment.installedGames, refreshed.installedGames);
   const { portStates } = await base.aws(
     "us-east-1",
     "get-instance-port-states",

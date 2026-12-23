@@ -61,6 +61,13 @@ test("the Ubuntu web download stays in sync with the launcher and does not run u
     JSON.parse(require("node:fs").readFileSync(target, "utf8")).join("\n"),
     setup,
   );
+  const consent = setup.split("read -rp")[0];
+  const ownerFiles = consent.split("\n").find(line => line.includes("your own original files"));
+  assert.ok(ownerFiles);
+  for (const game of Object.values(require("./forgeGames.json")).filter(g => g.ubuntuBundle)) {
+    assert.ok(consent.includes(game.title));
+    assert.equal(ownerFiles.includes(game.title), !!game.requiresData);
+  }
   assert.ok(setup.indexOf("read -rp") < setup.indexOf("apt-get"));
   assert.match(setup, /test ! -e \/etc\/playbound-cloud-id/);
 });

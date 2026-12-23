@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Local machine agent. Only the service account can open the control socket."""
 import json
-GAMES = json.loads('''{"openarena":{"title":"OpenArena","port":27960,"maps":["oa_dm1","oa_dm2","oa_dm3","oa_dm4","oa_dm5","oa_dm6","oa_dm7"],"windows":true},"teeworlds":{"title":"Teeworlds","port":8303,"maps":["dm1","dm2","dm3","dm6","dm7","dm8","dm9"],"windows":true},"luanti":{"title":"Luanti","port":30000,"maps":[],"world":true,"mode":"Minetest Game","windows":true},"assaultcube":{"title":"AssaultCube","windows":true,"access":["udp","udp+1"],"port":28763,"maps":[],"mode":"Server rotation","rooms":1,"min":2},"supertuxkart":{"title":"SuperTuxKart","windows":true,"port":2759,"maps":[],"mode":"Race lobby","min":2,"max":8},"mindustry":{"title":"Mindustry","port":6567,"maps":[],"mode":"Survival","world":true,"both":true,"windows":true},"ysoccer":{"title":"YSoccer","port":24500,"maps":[],"mode":"Match lobby","both":true,"lobby":true,"windows":true},"battle-for-wesnoth":{"title":"The Battle for Wesnoth","port":15000,"maps":[],"mode":"Multiplayer lobby","tcp":true,"lobby":true,"windows":true},"openra":{"title":"OpenRA · Red Alert","port":1234,"windows":true,"mod":"ra","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openhv":{"title":"OpenHV","port":1255,"windows":true,"mod":"hv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"earth-2140-trilogy:opene2140":{"title":"OpenE2140","port":1275,"windows":true,"mod":"e2140","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:combined-arms":{"title":"OpenRA · Combined Arms","port":1295,"windows":true,"mod":"ca","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:tiberian-dawn-hd":{"title":"OpenRA · Tiberian Dawn HD","port":1315,"windows":true,"mod":"cnc","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:ra2":{"title":"OpenRA · Romanov’s Vengeance","port":1335,"windows":true,"mod":"rv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:crystallized-nexus":{"title":"OpenRA · Crystallized Nexus","port":1355,"windows":true,"mod":"cn","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"hedgewars":{"title":"Hedgewars","port":46631,"maps":[],"mode":"Game lobby","tcp":true,"lobby":true,"windows":true},"freeciv":{"title":"Freeciv","port":5556,"maps":[],"mode":"Civilization","tcp":true,"world":true,"min":2,"windows":true},"bzflag":{"title":"BZFlag","port":5155,"maps":[],"mode":"Random free-for-all","both":true,"min":2,"windows":true},"openttd":{"title":"OpenTTD","port":3979,"maps":[],"mode":"Transport network","both":true,"world":true,"windows":true},"teeworlds:ddnet":{"recipe":"ddnet","title":"DDNet","windows":true,"port":28460,"maps":["Tutorial","LearnToPlay","Gold Mine","Sunny Side Up","Tsunami","coverage"]},"battlefield-1943:reborn":{"recipe":"battlefield-1943-reborn","requiresData":true,"windowsPrepared":true,"title":"Battlefield 1943 Reborn","port":18300,"rooms":10,"maps":["wake","guadalcanal","iwo","coral"],"mode":"Classic","min":2,"max":24},"red-eclipse":{"title":"Red Eclipse","windows":true,"access":["udp","udp+1"],"port":28801,"rooms":1,"maps":["rift","auster","cyanide","ennui","fortitude","institute","octavus","trespass"],"mode":"Arena","min":2},"xonotic":{"title":"Xonotic","port":26000,"maps":["stormkeep","afterslime","darkzone","finalrage","glowplant","fuse"],"mode":"Deathmatch","min":2,"windows":true},"flightgear":{"title":"FlightGear","port":5000,"maps":[],"mode":"Multiplayer relay","lobby":true,"windows":true},"factorio":{"title":"Factorio","port":34197,"maps":[],"mode":"Freeplay","world":true},"terraria":{"title":"Terraria","port":7777,"maps":[],"mode":"Classic world","tcp":true,"world":true,"slow":true,"windows":true},"hypersomnia":{"title":"Hypersomnia","port":8412,"maps":["de_cyberaqua","de_silo","fy_minilab"],"mode":"Casual","min":2,"windows":true},"hurry-curry":{"title":"Hurry Curry!","port":27032,"tcp":true,"maps":[],"mode":"Voting lobby","lobby":true,"windows":true},"0ad":{"title":"0 A.D.","port":20595,"maps":["mainland","alpine_lakes"],"min":2,"max":8,"rooms":1,"slow":true,"windows":true},"warzone-2100":{"title":"Warzone 2100","windows":true,"port":2100,"maps":["Sk-Clover","Sk-MizaMaze","Sk-Manhattan"],"tcp":true,"min":2,"max":8},"openspades":{"title":"OpenSpades","windows":true,"port":32887,"maps":["classicgen","random"],"mode":"Capture the flag","min":2},"morrowind":{"title":"Morrowind · TES3MP","windows":true,"port":25565,"maps":[],"world":true,"mode":"Cooperative world"},"veloren":{"title":"Veloren","windows":true,"port":14004,"tcp":true,"rooms":1,"maps":[],"world":true,"mode":"Adventure","slow":true},"unvanquished":{"title":"Unvanquished","windows":true,"port":27976,"min":2,"maps":["plat23","parpax","chasm"],"slow":true},"sonic-robo-blast-2-kart":{"title":"Sonic Robo Blast 2 Kart","windows":true,"port":5029,"slow":true,"maps":["MAP01","MAP02","MAP03"],"min":2,"mode":"Race"},"space-station-14":{"title":"Space Station 14","windows":true,"port":1212,"maps":[],"both":true,"world":true,"slow":true,"mode":"Station rounds"},"rimworld:rimworld-together":{"recipe":"rimworld-together","title":"RimWorld Together","windows":true,"port":25590,"maps":[],"world":true,"tcp":true,"mode":"Shared planet"},"rollercoaster-tycoon:openrct2":{"recipe":"openrct2","title":"OpenRCT2","port":11753,"maps":[],"world":true,"tcp":true,"mode":"Shared park","windows":true},"valheim":{"title":"Valheim","port":32456,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp","udp+1"],"world":true,"slow":true,"max":10,"fixed":true,"windowsPrepared":true,"ownerFolder":"Valheim dedicated server","ownerSource":"steam","steam":{"app":896660,"exe":"valheim_server.x86_64","memoryGB":4,"diskGB":5,"password":true}},"palworld":{"title":"Palworld","port":33010,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp","udp+2"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"PalServer","ownerSource":"steam","windowsMax":8,"steam":{"app":2394010,"exe":"Pal/Binaries/Linux/PalServer-Linux-Shipping","memoryGB":8,"diskGB":25}},"rust":{"title":"Rust","port":32950,"rooms":1,"maps":[],"mode":"Survival map","access":["udp","udp+1"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"RustDedicated","ownerSource":"steam","windowsMax":12,"steam":{"app":258550,"exe":"RustDedicated","memoryGB":6,"diskGB":20}},"project-zomboid":{"title":"Project Zomboid","port":32801,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp","udp+1"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"Project Zomboid Dedicated Server","ownerSource":"steam","windowsMax":8,"steam":{"app":380870,"exe":"jre64/bin/java","memoryGB":4,"diskGB":10}},"7-days-to-die":{"title":"7 Days to Die","port":32500,"rooms":1,"maps":[],"mode":"Navezgane","access":["tcp","udp","udp+1","udp+2","udp+3"],"world":true,"slow":true,"max":8,"both":true,"windowsPrepared":true,"ownerFolder":"7 Days to Die Dedicated Server","ownerSource":"steam","steam":{"app":294420,"exe":"7DaysToDieServer.x86_64","memoryGB":6,"diskGB":25}},"satisfactory":{"title":"Satisfactory","port":32777,"rooms":1,"maps":[],"mode":"Dedicated world","access":["tcp","udp","tcp+1"],"world":true,"slow":true,"both":true,"max":8,"windowsPrepared":true,"ownerFolder":"SatisfactoryDedicatedServer","ownerSource":"steam","steam":{"app":1690800,"exe":"Engine/Binaries/Linux/FactoryServer-Linux-Shipping","memoryGB":8,"diskGB":15,"adminPassword":true}},"team-fortress-2":{"title":"Team Fortress 2","port":27015,"rooms":1,"maps":["ctf_2fort","cp_dustbowl","cp_badlands","pl_badwater","pl_upward","koth_harvest_final"],"mode":"Casual match","access":["udp"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"Team Fortress 2 Dedicated Server","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":232250,"exe":"srcds_linux64","memoryGB":2,"diskGB":20}},"counter-strike-source":{"title":"Counter-Strike: Source","port":27060,"rooms":1,"maps":["de_dust2","de_dust","de_inferno","de_nuke","de_train","cs_office","cs_italy"],"mode":"Casual match","access":["udp"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"Counter-Strike Source Dedicated Server","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":232330,"exe":"srcds_linux","memoryGB":2,"diskGB":8,"needs":"/usr/lib/i386-linux-gnu/libtinfo.so.5"}},"core-keeper":{"title":"Core Keeper","port":1306,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp","udp+1"],"world":true,"slow":true,"max":8,"windowsPrepared":true,"ownerFolder":"Core Keeper Dedicated Server","ownerSource":"steam","steam":{"app":1963720,"exe":"CoreKeeperServer","memoryGB":4,"diskGB":4,"password":true,"needs":"/usr/bin/Xvfb"}},"necesse":{"title":"Necesse","port":14160,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"Necesse Dedicated Server","ownerSource":"steam","windowsMax":8,"steam":{"app":1169370,"exe":"jre/bin/java","memoryGB":2,"diskGB":2}},"ark-survival-evolved":{"title":"ARK: Survival Evolved","port":32970,"rooms":1,"maps":[],"mode":"The Island","access":["udp","udp+1","udp+2"],"world":true,"slow":true,"max":8,"windowsPrepared":true,"ownerFolder":"ARK Survival Evolved Dedicated Server","ownerSource":"steam","steam":{"app":376030,"exe":"ShooterGame/Binaries/Linux/ShooterGameServer","memoryGB":8,"diskGB":30,"password":true}},"barotrauma":{"title":"Barotrauma","port":27220,"rooms":1,"maps":[],"mode":"Submarine crew","access":["udp","udp+1"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"Barotrauma Dedicated Server","ownerSource":"steam","windowsMax":16,"steam":{"app":1026340,"exe":"DedicatedServer","memoryGB":2,"diskGB":4}},"team-fortress-2:tf2-classified":{"recipe":"tf2-classified","title":"Team Fortress 2 Classified","port":28470,"rooms":1,"maps":["ctf_2fort","cp_dustbowl","cp_badlands","pl_badwater","pl_upward","koth_harvest_final","arena_granary","dom_oilcanyon"],"mode":"Casual match","access":["udp"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"TF2 Classified Dedicated Server","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":3557020,"exe":"srcds_linux64","memoryGB":2,"diskGB":10,"base":"team-fortress-2"}},"fistful-of-frags":{"title":"Fistful of Frags","port":27650,"rooms":1,"maps":["fof_depot","fof_fistful","fof_cripplecreek","fof_desperados","fof_robertlee","fof_sweetwater","fof_winterlong"],"mode":"Shootout","access":["udp"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"Fistful of Frags Dedicated Server","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":295230,"exe":"srcds_linux64","memoryGB":2,"diskGB":8}},"no-more-room-in-hell":{"title":"No More Room in Hell","port":27660,"rooms":1,"maps":["nmo_broadway","nmo_cabin","nmo_asylum","nmo_chinatown","nmo_lakeside","nms_arpley","nms_drugstore","nms_northway"],"mode":"Survival","access":["udp"],"slow":true,"min":2,"max":8,"windowsPrepared":true,"ownerFolder":"No More Room in Hell Dedicated Server","ownerSource":"steam-lan","steam":{"app":317670,"exe":"srcds_linux","memoryGB":2,"diskGB":12,"needs":"/usr/lib/i386-linux-gnu/libtinfo.so.5"}},"enshrouded":{"title":"Enshrouded","port":33130,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"EnshroudedServer","ownerSource":"steam","windowsMax":8,"steam":{"app":2278520,"exe":"enshrouded_server.exe","memoryGB":8,"diskGB":10,"password":true,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"}},"ark-survival-ascended":{"title":"ARK: Survival Ascended","port":33100,"rooms":1,"maps":[],"mode":"The Island","access":["udp","udp+1"],"world":true,"slow":true,"steam":{"app":2430930,"exe":"ShooterGame/Binaries/Win64/ArkAscendedServer.exe","memoryGB":16,"diskGB":20,"password":true,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"}},"alien-swarm:alien-swarm-reactive-drop":{"recipe":"alien-swarm-reactive-drop","title":"Alien Swarm: Reactive Drop","port":28480,"rooms":1,"maps":["lobby","asi-jac1-landingbay_01","asi-jac2-deima","asi-jac3-rydberg","asi-jac4-residential","asi-jac6-sewerjunction","asi-jac7-timorstation","dm_desert"],"mode":"Co-op campaign","access":["udp"],"slow":true,"min":2,"max":8,"windowsPrepared":true,"ownerFolder":"Alien Swarm Reactive Drop","ownerSource":"steam-lan","steam":{"app":582400,"exe":"srcds_console.exe","memoryGB":2,"diskGB":12,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"}},"renegade-x":{"title":"Renegade X","port":28500,"rooms":1,"maps":["CNC-Canyon","CNC-Field","CNC-Islands","CNC-Walls","CNC-Mesa","CNC-Under","CNC-Volcano","CNC-Whiteout"],"mode":"Command & Conquer","access":["udp"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"Renegade X","ownerSource":"renx","windowsMax":8,"steam":{"totem":"release","exe":"Binaries/Win64/UDK.exe","memoryGB":8,"diskGB":22,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"}},"firestorm":{"title":"Firestorm","port":28520,"rooms":1,"maps":["CQ-Rift","CQ-Fissure","CQ-Pharaoh","CQ-Phoenix","CQ-ScrinSite","CQ-Snofall","CQ-StormPoint","CQ-Wasteland","CQ-FiringRange"],"mode":"Conquest","access":["udp"],"slow":true,"min":2,"steam":{"totem":"tsserver","exe":"Binaries/Win64/UDK.exe","memoryGB":4,"diskGB":6,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"}},"counter-strike-2":{"title":"Counter-Strike 2","port":27030,"rooms":1,"maps":["de_dust2","de_mirage","de_inferno","de_nuke","de_ancient","de_anubis","de_overpass","de_vertigo","de_train","cs_office","cs_italy"],"mode":"Casual match","access":["udp"],"slow":true,"min":2,"steam":{"app":730,"exe":"game/bin/linuxsteamrt64/cs2","memoryGB":4,"diskGB":75,"key":{"name":"Steam game server token","url":"https://steamcommunity.com/dev/managegameservers","link":"Open Steam’s game server page","steps":["Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Counter-Strike 2.","Under “Create a new game server account”, enter 730 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.","Select Create, then copy the Login Token that appears in the list.","Paste the token below. Use it for this server only."],"fields":[{"label":"Login Token","pattern":"[0-9a-fA-F]{32}","max":32}]}}},"unturned":{"title":"Unturned","port":27075,"rooms":1,"maps":["PEI","Washington","Yukon","Russia","Germany"],"mode":"Survival","access":["udp","udp+1","udp+2"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"U3DS","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":1110390,"exe":"Unturned_Headless.x86_64","memoryGB":2,"diskGB":4,"key":{"name":"Steam game server token","url":"https://steamcommunity.com/dev/managegameservers","link":"Open Steam’s game server page","steps":["Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Unturned.","Under “Create a new game server account”, enter 304930 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.","Select Create, then copy the Login Token that appears in the list.","Paste the token below. Use it for this server only."],"fields":[{"label":"Login Token","pattern":"[0-9a-fA-F]{32}","max":32}]}}},"dont-starve-together":{"title":"Don’t Starve Together","port":11020,"windowsPort":10999,"rooms":1,"maps":[],"mode":"Survival world","access":["udp","udp+1","udp+2"],"world":true,"slow":true,"max":8,"windowsPrepared":true,"ownerFolder":"Don't Starve Together Dedicated Server","ownerSource":"steam-lan","windowsMax":6,"steam":{"app":343050,"exe":"bin64/dontstarve_dedicated_server_nullrenderer_x64","memoryGB":2,"diskGB":6,"key":{"name":"Klei server token","url":"https://accounts.klei.com/account/game/servers?game=DontStarveTogether","link":"Open Klei’s game server page","steps":["Open Klei’s game server page and sign in with the Klei account you use for Don’t Starve Together.","Under “Add New Server”, enter any Cluster Name, such as PlayBound, and select Add New Server.","Copy the Server Token that appears in the list. It is long, so copy all of it.","Paste the token below. Use it for this server only."],"fields":[{"label":"Server Token","pattern":"[!-~]{20,170}","max":170}]}}},"unfortunate-spacemen":{"title":"Unfortunate Spacemen","port":28490,"rooms":1,"maps":[],"mode":"Game lobby","access":["udp+1"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"Unfortunate Spacemen Dedicated Server","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":824240,"exe":"UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe","memoryGB":4,"diskGB":12,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so","key":{"name":"Steam game server token","url":"https://steamcommunity.com/dev/managegameservers","link":"Open Steam’s game server page","steps":["Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Unfortunate Spacemen.","Under “Create a new game server account”, enter 408900 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.","Select Create, then copy the Login Token that appears in the list.","Paste the token below. Use it for this server only."],"fields":[{"label":"Login Token","pattern":"[0-9a-fA-F]{32}","max":32}]}}},"aneurism-iv":{"title":"ANEURISM IV","port":27016,"rooms":1,"maps":["aneurismiv","misery"],"mode":"Persistent world","access":[],"world":true,"slow":true,"steam":{"app":2832030,"exe":"aniv_server.x86_64","memoryGB":8,"diskGB":4,"key":{"name":"SteamID and game server token","url":"https://steamcommunity.com/dev/managegameservers","link":"Open Steam’s game server page","steps":["In Steam, select your name in the top right, then Account details. Copy the 17-digit Steam ID under your account name. This makes you the server’s owner.","Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own ANEURISM IV.","Under “Create a new game server account”, enter 2773280 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.","Select Create, then copy the Login Token that appears in the list.","Paste the Steam ID and token below. Use the token for this server only."],"fields":[{"label":"Steam ID (17 digits)","pattern":"76561[0-9]{12}","max":17,"show":true},{"label":"Login Token","pattern":"[0-9a-fA-F]{32}","max":32}]}}},"bombsquad":{"title":"BombSquad","recipe":"bombsquad","access":["udp"],"port":43210,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"windows":true,"windowsMaps":[],"min":2,"max":8},"wolfenstein-enemy-territory":{"title":"Wolfenstein: Enemy Territory","recipe":"wolfenstein-enemy-territory","access":["udp"],"port":27950,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"windows":true,"windowsMaps":["oasis","battery","goldrush","radar","railgun"],"min":2,"max":16},"freedoom:zandronum":{"title":"Freedoom · Zandronum","recipe":"freedoom","access":["udp"],"port":10666,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"windows":true,"windowsMaps":["map01","map02","map03","map04","map05","map06"],"min":2,"max":16},"quake-ii-enhanced:original":{"title":"Quake II · Original","recipe":"quake-ii-original","access":["udp"],"port":27986,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"requiresData":true,"max":16,"windowsPrepared":true,"ownerFolder":"Quake II","ownerSource":"gog"}}''')
+GAMES = json.loads('''{"openarena":{"title":"OpenArena","port":27960,"maps":["oa_dm1","oa_dm2","oa_dm3","oa_dm4","oa_dm5","oa_dm6","oa_dm7"],"windows":true},"teeworlds":{"title":"Teeworlds","port":8303,"maps":["dm1","dm2","dm3","dm6","dm7","dm8","dm9"],"windows":true},"luanti":{"title":"Luanti","port":30000,"maps":[],"world":true,"mode":"Minetest Game","windows":true},"assaultcube":{"title":"AssaultCube","windows":true,"access":["udp","udp+1"],"port":28763,"maps":[],"mode":"Server rotation","rooms":1,"min":2},"supertuxkart":{"title":"SuperTuxKart","windows":true,"port":2759,"maps":[],"mode":"Race lobby","min":2,"max":8},"mindustry":{"title":"Mindustry","port":6567,"maps":[],"mode":"Survival","world":true,"both":true,"windows":true},"ysoccer":{"title":"YSoccer","port":24500,"maps":[],"mode":"Match lobby","both":true,"lobby":true,"windows":true},"battle-for-wesnoth":{"title":"The Battle for Wesnoth","port":15000,"maps":[],"mode":"Multiplayer lobby","tcp":true,"lobby":true,"windows":true},"openra":{"title":"OpenRA · Red Alert","port":1234,"windows":true,"mod":"ra","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openhv":{"title":"OpenHV","port":1255,"windows":true,"mod":"hv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"earth-2140-trilogy:opene2140":{"title":"OpenE2140","port":1275,"windows":true,"mod":"e2140","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:combined-arms":{"title":"OpenRA · Combined Arms","port":1295,"windows":true,"mod":"ca","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:tiberian-dawn-hd":{"title":"OpenRA · Tiberian Dawn HD","port":1315,"windows":true,"mod":"cnc","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:ra2":{"title":"OpenRA · Romanov’s Vengeance","port":1335,"windows":true,"mod":"rv","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"openra:crystallized-nexus":{"title":"OpenRA · Crystallized Nexus","port":1355,"windows":true,"mod":"cn","tcp":true,"lobby":true,"mode":"Strategy lobby","maps":[]},"hedgewars":{"title":"Hedgewars","port":46631,"maps":[],"mode":"Game lobby","tcp":true,"lobby":true,"windows":true},"freeciv":{"title":"Freeciv","port":5556,"maps":[],"mode":"Civilization","tcp":true,"world":true,"min":2,"windows":true},"bzflag":{"title":"BZFlag","port":5155,"maps":[],"mode":"Random free-for-all","both":true,"min":2,"windows":true},"openttd":{"title":"OpenTTD","port":3979,"maps":[],"mode":"Transport network","both":true,"world":true,"windows":true},"teeworlds:ddnet":{"recipe":"ddnet","title":"DDNet","windows":true,"port":28460,"maps":["Tutorial","LearnToPlay","Gold Mine","Sunny Side Up","Tsunami","coverage"]},"battlefield-1943:reborn":{"recipe":"battlefield-1943-reborn","requiresData":true,"windowsPrepared":true,"title":"Battlefield 1943 Reborn","port":18300,"rooms":10,"maps":["wake","guadalcanal","iwo","coral"],"mode":"Classic","min":2,"max":24},"red-eclipse":{"title":"Red Eclipse","windows":true,"access":["udp","udp+1"],"port":28801,"rooms":1,"maps":["rift","auster","cyanide","ennui","fortitude","institute","octavus","trespass"],"mode":"Arena","min":2},"xonotic":{"title":"Xonotic","port":26000,"maps":["stormkeep","afterslime","darkzone","finalrage","glowplant","fuse"],"mode":"Deathmatch","min":2,"windows":true},"flightgear":{"title":"FlightGear","port":5000,"maps":[],"mode":"Multiplayer relay","lobby":true,"windows":true},"factorio":{"title":"Factorio","port":34197,"maps":[],"mode":"Freeplay","world":true},"terraria":{"title":"Terraria","port":7777,"maps":[],"mode":"Classic world","tcp":true,"world":true,"slow":true,"windows":true},"hypersomnia":{"title":"Hypersomnia","port":8412,"maps":["de_cyberaqua","de_silo","fy_minilab"],"mode":"Casual","min":2,"windows":true},"hurry-curry":{"title":"Hurry Curry!","port":27032,"tcp":true,"maps":[],"mode":"Voting lobby","lobby":true,"windows":true},"0ad":{"title":"0 A.D.","port":20595,"maps":["mainland","alpine_lakes"],"min":2,"max":8,"rooms":1,"slow":true,"windows":true},"warzone-2100":{"title":"Warzone 2100","windows":true,"port":2100,"maps":["Sk-Clover","Sk-MizaMaze","Sk-Manhattan"],"tcp":true,"min":2,"max":8},"openspades":{"title":"OpenSpades","windows":true,"port":32887,"maps":["classicgen","random"],"mode":"Capture the flag","min":2},"morrowind":{"title":"Morrowind · TES3MP","windows":true,"port":25565,"maps":[],"world":true,"mode":"Cooperative world"},"veloren":{"title":"Veloren","windows":true,"port":14004,"tcp":true,"rooms":1,"maps":[],"world":true,"mode":"Adventure","slow":true},"unvanquished":{"title":"Unvanquished","windows":true,"port":27976,"min":2,"maps":["plat23","parpax","chasm"],"slow":true},"sonic-robo-blast-2-kart":{"title":"Sonic Robo Blast 2 Kart","windows":true,"port":5029,"slow":true,"maps":["MAP01","MAP02","MAP03"],"min":2,"mode":"Race"},"space-station-14":{"title":"Space Station 14","windows":true,"port":1212,"maps":[],"both":true,"world":true,"slow":true,"mode":"Station rounds"},"rimworld:rimworld-together":{"recipe":"rimworld-together","title":"RimWorld Together","windows":true,"port":25590,"maps":[],"world":true,"tcp":true,"mode":"Shared planet"},"rollercoaster-tycoon:openrct2":{"recipe":"openrct2","title":"OpenRCT2","port":11753,"maps":[],"world":true,"tcp":true,"mode":"Shared park","windows":true},"valheim":{"title":"Valheim","port":32456,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp","udp+1"],"world":true,"slow":true,"max":10,"fixed":true,"windowsPrepared":true,"ownerFolder":"Valheim dedicated server","ownerSource":"steam","steam":{"app":896660,"exe":"valheim_server.x86_64","memoryGB":4,"diskGB":5,"password":true}},"palworld":{"title":"Palworld","port":33010,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp","udp+2"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"PalServer","ownerSource":"steam","windowsMax":8,"steam":{"app":2394010,"exe":"Pal/Binaries/Linux/PalServer-Linux-Shipping","memoryGB":8,"diskGB":25}},"rust":{"title":"Rust","port":32950,"rooms":1,"maps":[],"mode":"Survival map","access":["udp","udp+1"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"RustDedicated","ownerSource":"steam","windowsMax":12,"steam":{"app":258550,"exe":"RustDedicated","memoryGB":6,"diskGB":20}},"project-zomboid":{"title":"Project Zomboid","port":32801,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp","udp+1"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"Project Zomboid Dedicated Server","ownerSource":"steam","windowsMax":8,"steam":{"app":380870,"exe":"jre64/bin/java","memoryGB":4,"diskGB":10}},"7-days-to-die":{"title":"7 Days to Die","port":32500,"rooms":1,"maps":[],"mode":"Navezgane","access":["tcp","udp","udp+1","udp+2","udp+3"],"world":true,"slow":true,"max":8,"both":true,"windowsPrepared":true,"ownerFolder":"7 Days to Die Dedicated Server","ownerSource":"steam","steam":{"app":294420,"exe":"7DaysToDieServer.x86_64","memoryGB":6,"diskGB":25}},"satisfactory":{"title":"Satisfactory","port":32777,"rooms":1,"maps":[],"mode":"Dedicated world","access":["tcp","udp","tcp+1"],"world":true,"slow":true,"both":true,"max":8,"windowsPrepared":true,"ownerFolder":"SatisfactoryDedicatedServer","ownerSource":"steam","steam":{"app":1690800,"exe":"Engine/Binaries/Linux/FactoryServer-Linux-Shipping","memoryGB":8,"diskGB":15,"adminPassword":true}},"team-fortress-2":{"title":"Team Fortress 2","port":27015,"rooms":1,"maps":["ctf_2fort","cp_dustbowl","cp_badlands","pl_badwater","pl_upward","koth_harvest_final"],"mode":"Casual match","access":["udp"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"Team Fortress 2 Dedicated Server","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":232250,"exe":"srcds_linux64","memoryGB":2,"diskGB":20}},"counter-strike-source":{"title":"Counter-Strike: Source","port":27060,"rooms":1,"maps":["de_dust2","de_dust","de_inferno","de_nuke","de_train","cs_office","cs_italy"],"mode":"Casual match","access":["udp"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"Counter-Strike Source Dedicated Server","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":232330,"exe":"srcds_linux","memoryGB":2,"diskGB":8,"needs":"/usr/lib/i386-linux-gnu/libtinfo.so.5"}},"core-keeper":{"title":"Core Keeper","port":1306,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp","udp+1"],"world":true,"slow":true,"max":8,"windowsPrepared":true,"ownerFolder":"Core Keeper Dedicated Server","ownerSource":"steam","steam":{"app":1963720,"exe":"CoreKeeperServer","memoryGB":4,"diskGB":4,"password":true,"needs":"/usr/bin/Xvfb"}},"necesse":{"title":"Necesse","port":14160,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"Necesse Dedicated Server","ownerSource":"steam","windowsMax":8,"steam":{"app":1169370,"exe":"jre/bin/java","memoryGB":2,"diskGB":2}},"ark-survival-evolved":{"title":"ARK: Survival Evolved","port":32970,"rooms":1,"maps":[],"mode":"The Island","access":["udp","udp+1","udp+2"],"world":true,"slow":true,"max":8,"windowsPrepared":true,"ownerFolder":"ARK Survival Evolved Dedicated Server","ownerSource":"steam","steam":{"app":376030,"exe":"ShooterGame/Binaries/Linux/ShooterGameServer","memoryGB":8,"diskGB":30,"password":true}},"barotrauma":{"title":"Barotrauma","port":27220,"rooms":1,"maps":[],"mode":"Submarine crew","access":["udp","udp+1"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"Barotrauma Dedicated Server","ownerSource":"steam","windowsMax":16,"steam":{"app":1026340,"exe":"DedicatedServer","memoryGB":2,"diskGB":4}},"team-fortress-2:tf2-classified":{"recipe":"tf2-classified","title":"Team Fortress 2 Classified","port":28470,"rooms":1,"maps":["ctf_2fort","cp_dustbowl","cp_badlands","pl_badwater","pl_upward","koth_harvest_final","arena_granary","dom_oilcanyon"],"mode":"Casual match","access":["udp"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"TF2 Classified Dedicated Server","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":3557020,"exe":"srcds_linux64","memoryGB":2,"diskGB":10,"base":"team-fortress-2"}},"fistful-of-frags":{"title":"Fistful of Frags","port":27650,"rooms":1,"maps":["fof_depot","fof_fistful","fof_cripplecreek","fof_desperados","fof_robertlee","fof_sweetwater","fof_winterlong"],"mode":"Shootout","access":["udp"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"Fistful of Frags Dedicated Server","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":295230,"exe":"srcds_linux64","memoryGB":2,"diskGB":8}},"no-more-room-in-hell":{"title":"No More Room in Hell","port":27660,"rooms":1,"maps":["nmo_broadway","nmo_cabin","nmo_asylum","nmo_chinatown","nmo_lakeside","nms_arpley","nms_drugstore","nms_northway"],"mode":"Survival","access":["udp"],"slow":true,"min":2,"max":8,"windowsPrepared":true,"ownerFolder":"No More Room in Hell Dedicated Server","ownerSource":"steam-lan","steam":{"app":317670,"exe":"srcds_linux","memoryGB":2,"diskGB":12,"needs":"/usr/lib/i386-linux-gnu/libtinfo.so.5"}},"enshrouded":{"title":"Enshrouded","port":33130,"rooms":1,"maps":[],"mode":"Dedicated world","access":["udp"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"EnshroudedServer","ownerSource":"steam","windowsMax":8,"steam":{"app":2278520,"exe":"enshrouded_server.exe","memoryGB":8,"diskGB":10,"password":true,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"}},"ark-survival-ascended":{"title":"ARK: Survival Ascended","port":33100,"rooms":1,"maps":[],"mode":"The Island","access":["udp","udp+1"],"world":true,"slow":true,"steam":{"app":2430930,"exe":"ShooterGame/Binaries/Win64/ArkAscendedServer.exe","memoryGB":16,"diskGB":20,"password":true,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"}},"alien-swarm:alien-swarm-reactive-drop":{"recipe":"alien-swarm-reactive-drop","title":"Alien Swarm: Reactive Drop","port":28480,"rooms":1,"maps":["lobby","asi-jac1-landingbay_01","asi-jac2-deima","asi-jac3-rydberg","asi-jac4-residential","asi-jac6-sewerjunction","asi-jac7-timorstation","dm_desert"],"mode":"Co-op campaign","access":["udp"],"slow":true,"min":2,"max":8,"windowsPrepared":true,"ownerFolder":"Alien Swarm Reactive Drop","ownerSource":"steam-lan","steam":{"app":582400,"exe":"srcds_console.exe","memoryGB":2,"diskGB":12,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"}},"renegade-x":{"title":"Renegade X","port":28500,"rooms":1,"maps":["CNC-Canyon","CNC-Field","CNC-Islands","CNC-Walls","CNC-Mesa","CNC-Under","CNC-Volcano","CNC-Whiteout"],"mode":"Command & Conquer","access":["udp"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"Renegade X","ownerSource":"renx","windowsMax":8,"steam":{"totem":"release","exe":"Binaries/Win64/UDK.exe","memoryGB":8,"diskGB":22,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"}},"firestorm":{"title":"Firestorm","port":28520,"rooms":1,"maps":["CQ-Rift","CQ-Fissure","CQ-Pharaoh","CQ-Phoenix","CQ-ScrinSite","CQ-Snofall","CQ-StormPoint","CQ-Wasteland","CQ-FiringRange"],"mode":"Conquest","access":["udp"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"Firestorm dedicated server","ownerSource":"firestorm","windowsMax":8,"steam":{"totem":"tsserver","exe":"Binaries/Win64/UDK.exe","memoryGB":4,"diskGB":6,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so"}},"counter-strike-2":{"title":"Counter-Strike 2","port":27030,"rooms":1,"maps":["de_dust2","de_mirage","de_inferno","de_nuke","de_ancient","de_anubis","de_overpass","de_vertigo","de_train","cs_office","cs_italy"],"mode":"Casual match","access":["udp"],"slow":true,"min":2,"steam":{"app":730,"exe":"game/bin/linuxsteamrt64/cs2","memoryGB":4,"diskGB":75,"key":{"name":"Steam game server token","url":"https://steamcommunity.com/dev/managegameservers","link":"Open Steam’s game server page","steps":["Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Counter-Strike 2.","Under “Create a new game server account”, enter 730 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.","Select Create, then copy the Login Token that appears in the list.","Paste the token below. Use it for this server only."],"fields":[{"label":"Login Token","pattern":"[0-9a-fA-F]{32}","max":32}]}}},"unturned":{"title":"Unturned","port":27075,"rooms":1,"maps":["PEI","Washington","Yukon","Russia","Germany"],"mode":"Survival","access":["udp","udp+1","udp+2"],"world":true,"slow":true,"windowsPrepared":true,"ownerFolder":"U3DS","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":1110390,"exe":"Unturned_Headless.x86_64","memoryGB":2,"diskGB":4,"key":{"name":"Steam game server token","url":"https://steamcommunity.com/dev/managegameservers","link":"Open Steam’s game server page","steps":["Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Unturned.","Under “Create a new game server account”, enter 304930 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.","Select Create, then copy the Login Token that appears in the list.","Paste the token below. Use it for this server only."],"fields":[{"label":"Login Token","pattern":"[0-9a-fA-F]{32}","max":32}]}}},"dont-starve-together":{"title":"Don’t Starve Together","port":11020,"windowsPort":10999,"rooms":1,"maps":[],"mode":"Survival world","access":["udp","udp+1","udp+2"],"world":true,"slow":true,"max":8,"windowsPrepared":true,"ownerFolder":"Don't Starve Together Dedicated Server","ownerSource":"steam-lan","windowsMax":6,"steam":{"app":343050,"exe":"bin64/dontstarve_dedicated_server_nullrenderer_x64","memoryGB":2,"diskGB":6,"key":{"name":"Klei server token","url":"https://accounts.klei.com/account/game/servers?game=DontStarveTogether","link":"Open Klei’s game server page","steps":["Open Klei’s game server page and sign in with the Klei account you use for Don’t Starve Together.","Under “Add New Server”, enter any Cluster Name, such as PlayBound, and select Add New Server.","Copy the Server Token that appears in the list. It is long, so copy all of it.","Paste the token below. Use it for this server only."],"fields":[{"label":"Server Token","pattern":"[!-~]{20,170}","max":170}]}}},"unfortunate-spacemen":{"title":"Unfortunate Spacemen","port":28490,"rooms":1,"maps":[],"mode":"Game lobby","access":["udp+1"],"slow":true,"min":2,"windowsPrepared":true,"ownerFolder":"Unfortunate Spacemen Dedicated Server","ownerSource":"steam-lan","windowsMax":16,"steam":{"app":824240,"exe":"UnfortunateSpacemen/Binaries/Win64/UnfortunateSpacemenServer.exe","memoryGB":4,"diskGB":12,"wine":true,"needs":"/usr/lib/i386-linux-gnu/wine/i386-unix/ntdll.so","key":{"name":"Steam game server token","url":"https://steamcommunity.com/dev/managegameservers","link":"Open Steam’s game server page","steps":["Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own Unfortunate Spacemen.","Under “Create a new game server account”, enter 408900 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.","Select Create, then copy the Login Token that appears in the list.","Paste the token below. Use it for this server only."],"fields":[{"label":"Login Token","pattern":"[0-9a-fA-F]{32}","max":32}]}}},"aneurism-iv":{"title":"ANEURISM IV","port":27016,"rooms":1,"maps":["aneurismiv","misery"],"mode":"Persistent world","access":[],"world":true,"slow":true,"steam":{"app":2832030,"exe":"aniv_server.x86_64","memoryGB":8,"diskGB":4,"key":{"name":"SteamID and game server token","url":"https://steamcommunity.com/dev/managegameservers","link":"Open Steam’s game server page","steps":["In Steam, select your name in the top right, then Account details. Copy the 17-digit Steam ID under your account name. This makes you the server’s owner.","Open Steam’s game server page and sign in. Your Steam account needs a verified phone number and at least one purchase, and it must own ANEURISM IV.","Under “Create a new game server account”, enter 2773280 as the App ID. For the memo, type anything that helps you recognize it, such as PlayBound.","Select Create, then copy the Login Token that appears in the list.","Paste the Steam ID and token below. Use the token for this server only."],"fields":[{"label":"Steam ID (17 digits)","pattern":"76561[0-9]{12}","max":17,"show":true},{"label":"Login Token","pattern":"[0-9a-fA-F]{32}","max":32}]}}},"arma-cold-war-assault-remastered":{"title":"Arma: Cold War Assault Remastered","recipe":"arma-cold-war-assault-remastered","access":["udp"],"port":1985,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"requiresData":true,"max":16,"ubuntuImport":"Copy the original Remastered 3.05 folder with PoseidonServer into /opt/playbound-import/Remastered, then run Forge maintenance. CSLA II and FDF download automatically.","windowsPrepared":true,"ownerFolder":"Remastered","ownerSource":"gog"},"arma-cold-war-assault-remastered:csla-ii":{"title":"Arma · CSLA II","recipe":"arma-cold-war-assault-remastered","access":["udp"],"port":1986,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"cwrMod":{"id":"csla-2.2","folder":"@CSLA","package":"arma-cwr-csla","files":["Bin/config.bin","AddOns/BDM_Avignon.pbo"]},"ubuntuBundle":true,"requiresData":true,"max":16,"ubuntuImport":"Copy the original Remastered 3.05 folder with PoseidonServer into /opt/playbound-import/Remastered, then run Forge maintenance. CSLA II and FDF download automatically.","windowsPrepared":true,"ownerFolder":"Remastered with CSLA II","ownerSource":"csla"},"arma-cold-war-assault-remastered:fdfmod":{"title":"Arma · FDF Mod","recipe":"arma-cold-war-assault-remastered","access":["udp"],"port":1987,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"cwrMod":{"id":"fdf-mod-1.3","folder":"finmod","package":"arma-cwr-fdf","files":["bin/config.cpp","addons/apcrus.pbo"]},"ubuntuBundle":true,"requiresData":true,"max":16,"ubuntuImport":"Copy the original Remastered 3.05 folder with PoseidonServer into /opt/playbound-import/Remastered, then run Forge maintenance. CSLA II and FDF download automatically.","windowsPrepared":true,"ownerFolder":"Remastered with FDF Mod","ownerSource":"fdfmod"},"soldier-of-fortune-platinum-edition:openmerc":{"title":"Soldier of Fortune · openMERC","recipe":"soldier-of-fortune-platinum-edition","access":["udp","udp+1"],"port":28912,"span":2,"maps":["dm/nycdm1"],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"min":2,"ubuntuBundle":true,"requiresData":true,"max":16,"ubuntuImport":"Copy the original pak0.pak through pak3.pak and gs.pak from Soldier of Fortune Platinum into /opt/playbound-import/sof/base, then run Forge maintenance.","windowsPrepared":true,"ownerFolder":"Soldier of Fortune with openMERC","ownerSource":"openmerc"},"deus-ex-goty-edition:hx-coop":{"title":"Deus Ex · HX Co-op","recipe":"deus-ex-goty-edition","access":["udp","udp+1"],"port":7790,"span":3,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"wine32":true,"slow":true,"min":2,"ubuntuBundle":true,"requiresData":true,"max":8,"ubuntuImport":"Copy the original Deus Ex GOTY 1.112fm folder into /opt/playbound-import/Deus Ex, then run Forge maintenance. HX installs automatically.","windowsPrepared":true,"ownerFolder":"Deus Ex","ownerSource":"hx"},"medal-of-honor-allied-assault":{"title":"Medal of Honor: Allied Assault","recipe":"medal-of-honor-allied-assault","access":["udp"],"port":12203,"span":1,"maps":["dm/mohdm1"],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"requiresData":true,"max":16,"ubuntuImport":"Copy the seven original Pak0.pk3 through Pak6.pk3 files from main into /opt/playbound-import/openmohaa/main, then run Forge maintenance.","windowsPrepared":true,"ownerFolder":"OpenMoHAA","ownerSource":"mohaa"},"star-wars-jedi-knight-ii":{"title":"Star Wars Jedi Knight II: Jedi Outcast","recipe":"star-wars-jedi-knight-ii","access":["udp"],"port":28070,"span":1,"maps":["ffa_bespin"],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"requiresData":true,"max":16,"ubuntuImport":"Copy assets0.pk3, assets1.pk3, assets2.pk3 and assets5.pk3 from GameData/base into /opt/playbound-import/jedi-outcast/base, then run Forge maintenance.","windowsPrepared":true,"ownerFolder":"GameData","ownerSource":"gog"},"triplea":{"title":"TripleA","recipe":"triplea","access":["tcp"],"port":3303,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Public TripleA lobby","managed":true,"ubuntuBundle":true,"slow":true,"customRuntime":true,"windowsPrepared":true,"ownerFolder":"TripleA game-headless","max":16,"ownerSource":"triplea","tcp":true},"bombsquad":{"title":"BombSquad","recipe":"bombsquad","access":["udp"],"port":43210,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"windows":true,"windowsMaps":[],"min":2,"max":8},"wolfenstein-enemy-territory":{"title":"Wolfenstein: Enemy Territory","recipe":"wolfenstein-enemy-territory","access":["udp"],"port":27950,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"windows":true,"windowsMaps":["oasis","battery","goldrush","radar","railgun"],"min":2,"max":16},"freedoom:zandronum":{"title":"Freedoom · Zandronum","recipe":"freedoom","access":["udp"],"port":10666,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"windows":true,"windowsMaps":["map01","map02","map03","map04","map05","map06"],"min":2,"max":16},"re-volt-rvgl:rvgl-online":{"title":"Re-Volt · RVGL Online","recipe":"re-volt-rvgl","access":["udp"],"port":2310,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"slow":true,"windowsPrepared":true,"ownerFolder":"RVGL","max":16,"ownerSource":"rvgl"},"quake-ii-enhanced:original":{"title":"Quake II · Original","recipe":"quake-ii-original","access":["udp"],"port":27986,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"requiresData":true,"max":16,"ubuntuImport":"Copy pak0.pak, pak1.pak and pak2.pak from the original release into /opt/playbound-import/quake2/baseq2, then run Forge maintenance.","windowsPrepared":true,"ownerFolder":"Quake II","ownerSource":"gog"},"soldier-of-fortune-platinum-edition":{"title":"Soldier of Fortune Platinum","recipe":"soldier-of-fortune-platinum-edition","access":["udp","udp+1"],"port":28910,"span":2,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"wine32":true,"slow":true,"min":2,"ubuntuBundle":true,"requiresData":true,"max":16,"ubuntuImport":"Copy the original 1.07f Soldier of Fortune Platinum folder, including SoF.exe and base, into /opt/playbound-import/sof, then run Forge maintenance.","windowsPrepared":true,"ownerFolder":"Soldier of Fortune","ownerSource":"gog"},"team-fortress-2:open-fortress":{"title":"Open Fortress","recipe":"open-fortress","access":["udp"],"port":27150,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"customRuntime":true,"slow":true,"ubuntuBundle":true,"requiresData":true,"max":16,"ubuntuImport":"Place the reviewed open_fortress.7z in /opt/playbound-import and run Forge maintenance. The previous2021 SDK installs automatically. The first start also needs space for the TF2 server.","windowsPrepared":true,"ownerFolder":"Source SDK 2013 Dedicated Server (previous2021)","ownerSource":"openfortress"},"battlefield-1942-anthology":{"title":"Battlefield 1942","recipe":"battlefield-1942-anthology","access":["udp"],"port":14567,"span":1,"maps":["berlin"],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"min":2,"windowsPrepared":true,"ownerFolder":"Battlefield 1942 Server","max":16,"ownerSource":"bf42"},"goldeneye-source":{"title":"GoldenEye: Source","recipe":"goldeneye-source","access":["udp"],"port":27120,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"customRuntime":true,"slow":true,"wine32":true,"ubuntuBundle":true,"requiresData":true,"max":16,"ubuntuImport":"Place GoldenEye_Source_v5.0.6_full_server_windows.7z in /opt/playbound-import and run Forge maintenance. The Windows Source 2007 SDK installs automatically.","windowsPrepared":true,"ownerFolder":"Source 2007 Dedicated Server","ownerSource":"ges"},"vintage-story":{"title":"Vintage Story","recipe":"vintage-story","access":["tcp","udp"],"port":42420,"span":1,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"slow":true,"windowsPrepared":true,"ownerFolder":"Vintage Story Windows server","max":16,"ownerSource":"vintage","both":true},"trackmania":{"title":"Trackmania","recipe":"trackmania","access":["udp","tcp"],"port":23520,"span":2,"maps":[],"rooms":1,"lobby":true,"mode":"LAN · 25 training tracks","managed":true,"ubuntuBundle":true,"slow":true,"customRuntime":true,"windowsPrepared":true,"ownerFolder":"TrackmaniaServer","max":16,"ownerSource":"trackmania","both":true},"unreal-tournament":{"title":"Unreal Tournament","recipe":"unreal-tournament","access":["udp","udp+1"],"port":27770,"span":2,"maps":["DM-Deck16]["],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"ubuntuBundle":true,"min":2,"windowsPrepared":true,"ownerFolder":"Unreal Tournament","max":16,"ownerSource":"oldunreal"},"arma-3":{"title":"Arma 3","recipe":"arma-3","access":["udp","udp+1","udp+2","udp+3","udp+4"],"port":2402,"span":6,"maps":[],"rooms":1,"lobby":true,"mode":"Private dedicated server","managed":true,"customRuntime":true,"slow":true,"ubuntuBundle":true,"requiresData":true,"max":16,"ubuntuImport":"Copy a clean Linux Arma 3 Dedicated Server (Steam tool 233780) to /opt/playbound-import/arma-3. Run Forge maintenance. Base game only, no Workshop mods."}}''')
 import os
 import pathlib
 import socket
@@ -73,14 +73,14 @@ def maps_for(port):
     return GAMES[game_for(port)]['maps'] or (['world'] if GAMES[game_for(port)].get('world') else ['default'])
 
 
-def owns_socket(proc, port):
+def owns_socket(proc, port, offset=0):
     # Confirm this child actually owns each required socket. Never report a
     # different process using the same port as a successful game start.
     base = pathlib.Path('/proc') / str(proc.pid)
     try:
         sockets = set()
         dirs = [base]
-        if game_for(port) in ('battlefield-1943:reborn','bombsquad') or GAMES[game_for(port)].get('steam', {}).get('wine'):
+        if GAMES[game_for(port)].get('wine32') or game_for(port) in ('battlefield-1943:reborn','bombsquad') or GAMES[game_for(port)].get('steam', {}).get('wine'):
             # Managers may spawn the game from a worker thread. Wine's own server holds a game's sockets.
             children = {pid for file in (base/'task').glob('*/children') for pid in file.read_text().split()}
             dirs.extend(pathlib.Path('/proc') / pid for pid in children)
@@ -101,7 +101,7 @@ def owns_socket(proc, port):
                 continue
             for line in table.read_text().splitlines()[1:]:
                 fields = line.split()
-                if int(fields[1].split(':')[1], 16) == port and 'socket:[' + fields[9] + ']' in sockets:
+                if int(fields[1].split(':')[1], 16) == port + offset and 'socket:[' + fields[9] + ']' in sockets:
                     if protocol == 'udp' or fields[3] == '0A':
                         required.discard(protocol)
                         if not required:
@@ -181,6 +181,110 @@ def game_info(port):
         if 0<=players<=16:
             return dict(map=level,players=players,bots=None)
     except (OSError,ValueError,IndexError):
+        pass
+    return None
+
+
+def cwr_info(port):
+    # Remastered's PapaBear enumeration, shared wire format with game-host/armaCwrQuery.js.
+    import struct, zlib
+    serial = int.from_bytes(os.urandom(4), 'little')
+    packet = bytearray(struct.pack('<HHII12xII', 32, 0x801, 0, serial, 0xeee191ae, 0))
+    struct.pack_into('<I', packet, 4, zlib.crc32(packet))
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+            udp.settimeout(.5)
+            udp.connect(('127.0.0.1', port))
+            udp.send(packet)
+            reply = bytearray(udp.recv(8192))
+        if len(reply) not in (352, 434, 458):
+            return None
+        length, flags, checksum = struct.unpack_from('<HHI', reply)
+        struct.pack_into('<I', reply, 4, 0)
+        if length != len(reply) or not flags & 1 or zlib.crc32(reply) != checksum:
+            return None
+        body = reply[24:]
+        if struct.unpack_from('<I', body)[0] != 0xfff1e8ac or struct.unpack_from('<i', body, 260)[0] != 305:
+            return None
+        mod = GAMES[game_for(port)].get('cwrMod', {}).get('id', '')
+        if body[328:408].split(b'\0', 1)[0] != mod.encode():
+            return None
+        seats, reported, players, echoed = struct.unpack_from('<i2xHiI', body, 312)
+        # The engine reserves two additional transport slots.
+        if (reported == port and echoed == serial and seats - 2 == settings(port)['limit']
+                and 0 <= players <= seats - 2):
+            return dict(map=LEVELS[port], players=players, bots=None)
+    except OSError:
+        pass
+    return None
+
+
+def gamespy_info(port):
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+            udp.settimeout(.5)
+            udp.connect(('127.0.0.1', port + 1))
+            udp.send(b'\\info\\')
+            fields = udp.recv(8192).decode('latin1').split('\\')[1:]
+        values = dict(zip(fields[::2], fields[1::2]))
+        players, limit = int(values['numplayers']), int(values['maxplayers'])
+        game = game_for(port)
+        if game == 'deus-ex-goty-edition:hx-coop':
+            # The party can progress to other maps after starting on Liberty Island.
+            valid = (values.get('gametype') == 'HXGameInfo' and fields[-2:] == ['final','']
+                     and re.fullmatch(r'\d{1,8}\.1',values.get('queryid','')) and bool(values.get('mapname')))
+        elif game == 'soldier-of-fortune-platinum-edition':
+            valid = values.get('gametype') == 'DM' and 'final' in values and bool(values.get('mapname'))
+        else:
+            valid = values.get('mapname') == LEVELS[port]
+        if (valid and int(values['hostport']) == port and limit == settings(port)['limit']
+                and 0 <= players <= limit):
+            return dict(map=LEVELS[port], players=players, bots=None)
+    except (OSError, ValueError, KeyError):
+        pass
+    return None
+
+
+def tournament_config(system, folder, port, limit):
+    # Start from the pinned defaults every time. Allow the LAN query actor only,
+    # excluding the public master servers, beacon and web administration.
+    ini = (system/'Default.ini').read_text(encoding='latin1')
+    ini = re.sub(r'(?im)^(ServerActors=(?!IpServer\.UdpServerQuery$)|(?:AdminPassword|GamePassword|MaxPlayers|MinPlayers)=).*$', '', ini)
+    ini = re.sub(r'(?im)^ServerName=.*$', 'ServerName=PlayBound', ini)
+    ini = re.sub(r'(?im)^Port=\d+$', f'Port={port}', ini)
+    ini = ini.replace('[Engine.GameInfo]', f'[Engine.GameInfo]\nMaxPlayers={limit}\nMinPlayers=0')
+    path = folder/'PlayBound.ini'
+    path.write_text(ini, encoding='latin1')
+    return path
+
+
+def stock_shooter_info(port):
+    mohaa = game_for(port) == 'medal-of-honor-allied-assault'
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+            udp.settimeout(.5)
+            udp.connect(('127.0.0.1', port))
+            udp.send(PREFIX + (b'\x02' if mohaa else b'') + b'getstatus\n')
+            packet = udp.recv(8192)
+        header, info, *rows = packet.splitlines()
+        if header != PREFIX + (b'\x01' if mohaa else b'') + b'statusResponse':
+            return None
+        fields = info.decode('latin1').split('\\')[1:]
+        values = dict(zip(fields[::2], fields[1::2]))
+        limit = int(values['sv_maxclients'])
+        if values['mapname'] != LEVELS[port] or limit != settings(port)['limit']:
+            return None
+        if mohaa:
+            # OpenMoHAA reports humans only and omits the score column.
+            players = sum(bool(re.match(rb'^\s*-?\d+\s+"', row)) for row in rows)
+            bots = None
+        else:
+            pings = [int(m[1]) for row in rows if (m := re.match(rb'^\s*-?\d+\s+(-?\d+)\s+"', row))]
+            bots = pings.count(0)
+            players = len(pings) - bots
+        if players + (bots or 0) <= limit:
+            return dict(map=LEVELS[port], players=players, bots=bots)
+    except (OSError, ValueError, KeyError):
         pass
     return None
 
@@ -280,6 +384,23 @@ def probe(port):
                     return None
             if GAMES[game_for(port)].get('steam'):
                 return steam_info(port)
+            if GAMES[game_for(port)].get('recipe') == 'arma-cold-war-assault-remastered':
+                return cwr_info(port)
+            if game_for(port) in ('goldeneye-source','team-fortress-2:open-fortress','arma-3'):
+                arma = game_for(port) == 'arma-3'
+                if arma and not owns_socket(child, port, 1):
+                    return None
+                try:
+                    current, players, bots = source_info(port + int(arma), arma=arma)
+                    if not current or players + bots > settings(port)['limit']:
+                        return None
+                    return dict(map=LEVELS[port], players=players, bots=bots)
+                except (ValueError, OSError):
+                    return None
+            if GAMES[game_for(port)].get('wine32') or game_for(port) in ('unreal-tournament', 'soldier-of-fortune-platinum-edition:openmerc'):
+                return gamespy_info(port) if owns_socket(child, port, 1) else None
+            if game_for(port) in ('star-wars-jedi-knight-ii', 'medal-of-honor-allied-assault'):
+                return stock_shooter_info(port)
             if game_for(port) == 'quake-ii-enhanced:original':
                 return quake2_info(port)
             if game_for(port) == 'teeworlds':
@@ -290,6 +411,9 @@ def probe(port):
                 return unvanquished_info(port)
             # A bound socket can precede the map or the interactive save console.
             marker = {
+                'trackmania': b'...Load succeeds',
+                'triplea': b'Waiting for users to connect.',
+                'vintage-story': b'Entering runphase RunGame',
                 'openspades': b'Map loaded successfully',
                 'rollercoaster-tycoon:openrct2': b'openrct2 $',
                 'rimworld:rimworld-together': b'Listening for users at 0.0.0.0:' + str(port).encode(),
@@ -298,8 +422,14 @@ def probe(port):
                 marker = b'Map is now "' + LEVELS[port].encode() + b':'
             if marker and port not in LOADED:
                 with (ROOT/str(port)/'console.log').open('rb') as log:
-                    log.seek(max(0, os.fstat(log.fileno()).st_size - 8192))
-                    if marker not in log.read():
+                    # Vintage Story announces a ready world only once, before
+                    # normal in-game logging can move the message out of the tail.
+                    if game_for(port) in ('trackmania','triplea','vintage-story'):
+                        output = log.read(1024 * 1024)
+                    else:
+                        log.seek(max(0, os.fstat(log.fileno()).st_size - 8192))
+                        output = log.read()
+                    if marker not in output:
                         return None
                     LOADED.add(port)
             if game_for(port) in ('bzflag','openttd','teeworlds:ddnet'):
@@ -318,10 +448,10 @@ def probe(port):
             return None
         lines = packet.decode('ascii', 'replace').splitlines()
         fields = lines[1].split('\\')[1:]
-        settings = dict(zip(fields[::2], fields[1::2]))
+        server_info = dict(zip(fields[::2], fields[1::2]))
         bots = sum(1 for row in lines[2:] if row.split()[1:2] == ['0'])
-        return {'map': settings.get('mapname'), 'players': len(lines[2:]) - bots, 'bots': bots,
-                'name': settings.get('sv_hostname')}
+        return {'map': server_info.get('mapname'), 'players': len(lines[2:]) - bots, 'bots': bots,
+                'name': server_info.get('sv_hostname')}
 
 
 def players_from_status(text, pid):
@@ -394,6 +524,14 @@ def close_terminal(proc):
     if hasattr(proc, 'terminal'):
         proc.capture.join(timeout=2)
         proc.terminal.close()
+    # The room has finished. Release its input pipe even when it exited on
+    # its own, without waiting for garbage collection after the next launch.
+    stream = getattr(proc, 'stdin', None)
+    if stream is not None and hasattr(stream, 'close'):
+        try:
+            stream.close()
+        except BrokenPipeError:
+            pass
 
 
 def save_park(proc, port):
@@ -429,7 +567,9 @@ def downloading(proc):
     # The helper replaces itself with the game, so its own command line means
     # that Steam is still working. No marker file can go stale.
     try:
-        return b'run-steam' in pathlib.Path(f'/proc/{proc.pid}/cmdline').read_bytes().split(b'\0')
+        args = pathlib.Path(f'/proc/{proc.pid}/cmdline').read_bytes().split(b'\0')
+        fortress = str(GAMES['team-fortress-2:open-fortress']['port']).encode()
+        return b'run-steam' in args or (b'run-legacy' in args and fortress in args)
     except OSError:
         return False
 
@@ -536,12 +676,12 @@ def palworld_api(port, action, body=None):
         client.close()
 
 
-def source_info(port):
+def source_info(port, *, arma=False):
     """Ask a server for its Steam query reply: map, people and bots."""
     question = b'\xff' * 4 + b'TSource Engine Query\0'
     for host in ('127.0.0.1', own_address()):
         try:
-            return source_reply(host, port, question)
+            return source_reply(host, port, question, arma=arma)
         except (OSError, ValueError, IndexError):
             continue  # Some engines ignore questions from the loopback address.
     raise ValueError('No server query reply')
@@ -556,7 +696,7 @@ def own_address():
             return '127.0.0.1'
 
 
-def source_reply(host, port, question):
+def source_reply(host, port, question, *, arma=False):
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
         udp.settimeout(.5)
         udp.connect((host, port))
@@ -569,7 +709,14 @@ def source_reply(host, port, question):
         raise ValueError('Invalid server query')
     fields = reply[6:].split(b'\0', 4)
     players, _, bots = fields[4][2:5]
-    return fields[1].decode('latin1'), max(0, players - bots), bots
+    level = fields[1].decode('latin1')
+    if arma:
+        if fields[2].lower() != b'arma3':
+            raise ValueError('Unexpected Arma 3 server response')
+        # A fresh Arma lobby loads the mission when the first player joins.
+        if not level and fields[3] == b'Waiting':
+            level = 'Waiting'
+    return level, max(0, players - bots), bots
 
 
 def factory_api(port, function, data=None, token=None):
@@ -783,7 +930,7 @@ def stop_steam(port, proc, wait=18):
                 ark_console(port, 'SaveWorld')
             except (OSError, ValueError):
                 print('ARK did not confirm its save. Its last autosave remains.', file=sys.stderr)
-        console = {'project-zomboid': b'quit\n', 'necesse': b'stop\n', 'unturned': b'Shutdown\n',
+        console = {'project-zomboid': b'quit\n', 'aneurism-iv': b'quit\n', 'necesse': b'stop\n', 'unturned': b'Shutdown\n',
                    'dont-starve-together': b'c_shutdown(true)\n'}.get(game)
         if console and loaded:
             proc.stdin.write(console)
@@ -807,6 +954,11 @@ def stop_steam(port, proc, wait=18):
 def steam_folder(game):
     # An edition's key has a colon, which would split a library path.
     return ROOT / 'steam' / game.replace(':', '-')
+
+
+def fortress_assets(install):
+    return all((install/name).is_file() for name in
+               ('tf/tf2_misc_dir.vpk','tf/tf2_misc_000.vpk','hl2/hl2_textures_dir.vpk'))
 
 
 def steam_installed(game):
@@ -972,16 +1124,19 @@ def steam_update(game):
     env = {k: v for k, v in os.environ.items() if not k.startswith('XDG_')}
     env.update(HOME=str(home), LC_ALL='C.UTF-8')
     ready = steam_installed(game)
-    if ready and in_use(install):
+    # Open Fortress mounts TF2 through gameinfo.txt rather than an argument.
+    tf2 = game == 'team-fortress-2'
+    if ready and (in_use(install) or (tf2 and in_use(ROOT/str(GAMES['team-fortress-2:open-fortress']['port'])/'runtime'))):
         print('Another server is using these files. Starting without an update.', flush=True)
         return
-    if not enough_space(install, spec, ready):
+    repair = tf2 and ready and not fortress_assets(install)
+    if not enough_space(install, spec, ready and not repair):
         return
     for attempt in range(3):
         time.sleep(attempt * 5)
         result = subprocess.run(['/usr/games/steamcmd', '+force_install_dir', str(install),
                                  *(['+@sSteamCmdForcePlatformType', 'windows'] if spec.get('wine') else []), '+login', 'anonymous',
-                                 '+app_update', str(spec['app']), '+quit'], env=env, stdin=subprocess.DEVNULL)
+                                 '+app_update', str(spec['app']), *(['validate'] if repair else []), '+quit'], env=env, stdin=subprocess.DEVNULL)
         if result.returncode == 0 and steam_installed(game):
             return
     if not steam_installed(game):
@@ -1433,13 +1588,182 @@ def steam_command(port, level):
         return args, cwd, env
     elif game == 'aneurism-iv':
         owner, token = key.split(':')
+        # Keep existing room and backup IDs. The current Linux server reads
+        # these settings from config/server.d after the owner's server.cfg.
+        initial_map = {'aneurismiv': 'nm_nightmare', 'misery': 'nm_misery'}[level]
+        config = world / 'config/server.d'
+        config.mkdir(parents=True, exist_ok=True)
+        write_config(config / 'playbound.cfg',
+                     f'hostname "{name}"\nmaxplayers {limit}\nmap "{initial_map}"\n')
         env = {'LD_LIBRARY_PATH': str(install / 'linux64'), 'ANIV_COMMUNITY_OWNER_STEAM_ID': owner, 'ANIV_SERVER_NAME': name,
-               'ANIV_MAX_PLAYERS': str(limit), 'ANIV_MAP': level, 'ANIV_ROTATION': 'persistent-world',
+               'ANIV_MAX_PLAYERS': str(limit), 'ANIV_MAP': initial_map, 'ANIV_ROTATION': 'persistent-world',
                'ANIV_SERVER_PASSWORD': '', 'ANIV_DATA_ROOT': str(world)}
-        args = [exe, '-batchmode', '-nographics', '-logFile', '-', '-gslt', token]
+        args = [exe, '-batchmode', '-nographics', '-logFile', '-', '--data-dir', str(world), '-gslt', token]
     else:
         raise ValueError('Missing server launch configuration')
     return args, install, env
+
+
+def trackmania_command(port, source, folder, limit):
+    cwd = folder/'runtime'
+    config = cwd/'UserData/Config'
+    settings_dir = cwd/'UserData/Maps/MatchSettings'
+    config.mkdir(parents=True, exist_ok=True)
+    settings_dir.mkdir(parents=True, exist_ok=True)
+    link(cwd/'Packs', source/'Packs')
+    link(settings_dir.parent/'Campaigns', source/'UserData/Maps/Campaigns')
+    # No remote RPC or default administrator credentials, even on a private network.
+    levels = ''.join(f'<level><name>{role}</name><password>{os.urandom(24).hex()}</password></level>'
+                     for role in ('SuperAdmin','Admin','User'))
+    write_config(config/'playbound.txt', f'<dedicated><authorization_levels>{levels}</authorization_levels>'
+                 f'<server_options><name>PlayBound</name><max_players>{limit}</max_players><hide_server>1</hide_server></server_options>'
+                 f'<system_config><title>Trackmania</title><server_port>{port}</server_port><xmlrpc_port>{port+1}</xmlrpc_port>'
+                 '<xmlrpc_allowremote>False</xmlrpc_allowremote></system_config></dedicated>')
+    tracks = ''.join(f'<map><file>Campaigns/Training/Training - {i:02}.Map.Gbx</file></map>' for i in range(1,26))
+    write_config(settings_dir/'playbound.txt', '<playlist><gameinfos><game_mode>0</game_mode>'
+                 '<script_name>Trackmania/TM_TimeAttack_Online</script_name></gameinfos>'
+                 f'<startindex>0</startindex>{tracks}</playlist>')
+    shutil.copy2(source/'TrackmaniaServer', cwd/'TrackmaniaServer')
+    return [str(cwd/'TrackmaniaServer'), '/lan','/dedicated_cfg=playbound.txt',
+            '/game_settings=MatchSettings/playbound.txt','/nodaemon'], cwd, {}
+
+
+def custom_command(port, base):
+    game = game_for(port)
+    folder = ROOT/str(port)
+    limit = settings(port)['limit']
+    source = base/GAMES[game]['recipe']
+    if game == 'trackmania':
+        return trackmania_command(port, source, folder, limit)
+    if game == 'triplea':
+        maps = folder/'downloadedMaps'
+        maps.mkdir(exist_ok=True)
+        link(maps/'world_war_ii_classic',source/'maps/world_war_ii_classic')
+        env = dict(BOT_COMMENT='automated_host', BOT_NAME='Bot_PB_'+room_secret(port,'bot-name',7),
+                   BOT_PORT=str(port), BOT_LOBBY_URI='https://prod.triplea-game.org', MAPS_FOLDER=str(maps))
+        return [str(source/'jre/bin/java'), f'-Duser.home={folder}', '-Xmx512M','-Djava.awt.headless=true',
+                '-jar',str(source/'bin/game-headless.jar'),'-Ptriplea.server=true','-Ptriplea.server.password=',
+                f'-Ptriplea.port={port}'], folder, env
+    if game == 'arma-3':
+        write_config(folder/'server.cfg', f'hostname="PlayBound";\npassword="";\nmaxPlayers={limit};\n'
+                     'verifySignatures=2;\nBattlEye=1;\npersistent=0;\n'
+                     'class Missions { class PlayBound { template="MP_COOP_m01.Stratis"; difficulty="Regular"; }; };\n')
+        # BattlEye stages its launch binaries under cwd. Keep its writes local to the room.
+        cwd = folder/'runtime'
+        cwd.mkdir(exist_ok=True)
+        for item in source.iterdir():
+            if item.name not in ('battleye','.forge-ready'):
+                link(cwd/item.name, item)
+        # The package may be read-only. copytree would also copy its directory
+        # permissions, preventing BattlEye from creating battleye/launch.
+        (cwd/'battleye').mkdir(exist_ok=True)
+        for name in ('beserver_x64.so','beserver.so','eula.txt'):
+            shutil.copyfile(source/'battleye'/name,cwd/'battleye'/name)
+        return [str(source/'arma3server_x64'),f'-port={port}',f'-config={folder}/server.cfg',
+                f'-profiles={folder}','-name=server'],cwd,dict(LD_LIBRARY_PATH=str(source))
+    if game not in ('team-fortress-2:open-fortress','goldeneye-source'):
+        raise ValueError('Unknown Source package')
+    return custom_source(port, source, folder, limit, game == 'goldeneye-source')
+
+
+def custom_source(port, source, folder, limit, golden):
+    mod = 'gesource' if golden else 'open_fortress'
+    level = 'ge_archives' if golden else 'dm_2fort'
+    cwd = folder/'runtime'
+    target = cwd/mod
+    target.mkdir(parents=True,exist_ok=True)
+    for item in source.iterdir():
+        if item.name not in (mod,'defaults','srcds.exe','srcds_linux','.forge-ready','sdk-build.json','bin'):
+            link(cwd/item.name,item)
+    for item in (source/mod).iterdir():
+        if item.name not in ('cfg','gameinfo.txt','maps','bin','python','modelsounds.cache'):
+            link(target/item.name,item)
+    for name in ('logs','cache','custom','maps','downloads','download','downloadlists'):
+        (target/name).mkdir(exist_ok=True)
+    for item in (source/mod/'maps').iterdir():
+        if item.name != 'graphs':
+            link(target/'maps'/item.name,item)
+    shutil.copytree(source/'defaults/cfg',target/'cfg',dirs_exist_ok=True)
+    write_config(target/'cfg/playbound.cfg','hostname "PlayBound"\nsv_password ""\nsv_lan 0\nrcon_password ""\n')
+    flags = ['-console','-game',mod,'-norestart','-strictportbind','-nohltv','-ip','0.0.0.0',
+             '-port',str(port),'+clientport',str(port+1000),'-maxplayers',str(limit),'+map',level,'+exec','playbound.cfg']
+    if golden:
+        shutil.copyfile(source/'srcds.exe',cwd/'srcds.exe')
+        for name in ('bin','gesource/bin','gesource/gameinfo.txt'):
+            link(cwd/name,source/name)
+        shutil.copytree(source/mod/'python',target/'python',dirs_exist_ok=True)
+        return ['/usr/bin/wine','srcds.exe',*flags],cwd,wine_room(port,bits=32,display=True)
+    tf2 = steam_folder('team-fortress-2')
+    if not fortress_assets(tf2):
+        print('Missing Team Fortress 2 assets. Stop any running TF2 server and start Open Fortress again.',flush=True)
+        sys.exit(76)
+    # The SDK asks for *_srv while the mod opens its modules by the original names.
+    aliases = {'datacache','dedicated','engine','materialsystem','replay','scenefilecache',
+               'shaderapiempty','soundemittersystem','studiorender','vphysics'}
+    for item in (source/'bin').iterdir():
+        actual = item.with_name(item.stem+'_srv.so') if item.suffix=='.so' and item.stem in aliases else item
+        link(cwd/'bin'/item.name,actual)
+    for item in (source/mod/'bin').iterdir():
+        link(target/'bin'/item.name, item.with_name('server.so') if item.name=='server_srv.so' else item)
+    link(folder/'.steam/sdk32/steamclient.so',source/'bin/steamclient.so')
+    template = (source/mod/'gameinfo.txt').read_text()
+    write_config(target/'gameinfo.txt',template.replace('/opt/playbound-host/games/team-fortress-2/',str(tf2)+'/'))
+    shutil.copy2(source/'srcds_linux',cwd/'srcds_linux')
+    return [str(cwd/'srcds_linux'),*flags,'+maxplayers',str(limit)],cwd,dict(
+        LD_LIBRARY_PATH=f'{cwd}/bin:{cwd}/{mod}/bin:{cwd}')
+
+
+def run_legacy(port):
+    game = game_for(port)
+    folder = ROOT/str(port)
+    limit = settings(port)['limit']
+    base = pathlib.Path('/usr/local/lib/playbound')
+    if GAMES[game].get('customRuntime'):
+        if game == 'team-fortress-2:open-fortress':
+            steam_download(GAMES['team-fortress-2']['port'])
+        args,cwd,env = custom_command(port, base)
+    elif game == 're-volt-rvgl:rvgl-online':
+        cwd = base/'re-volt-rvgl'
+        env = dict(DISPLAY=virtual_display(), LD_LIBRARY_PATH=str(cwd/'lib'),
+                   ALSOFT_DRIVERS='null', SDL_AUDIODRIVER='dummy', LIBGL_ALWAYS_SOFTWARE='1')
+        args = [str(cwd/'rvgl.64'), '-lobby', '-profile', 'PlayBound',
+                '-serverport', str(port), '-nosound', '-window', '640', '480']
+    elif game == 'deus-ex-goty-edition:hx-coop':
+        source = base/'deus-ex-hx'
+        cwd = folder/'System'
+        shutil.copytree(source/'System', cwd, dirs_exist_ok=True)
+        for sub in ('Maps','Music','Sounds','Textures'):
+            dest = folder/sub
+            if not dest.exists():
+                dest.symlink_to(source/sub, target_is_directory=True)
+        (folder/'Save').mkdir(exist_ok=True)
+        ini = (source/'System/HXDefault.ini').read_text(encoding='latin1')
+        for key, value in [('Port',port), ('MaxPlayers',limit), ('AllowDownloads','False'), ('DoUplink','False'), ('ServerName','PlayBound')]:
+            ini, changed = re.subn(r'(?im)^'+key+'=.*$', f'{key}={value}', ini)
+            if changed != 1:
+                raise ValueError('Unexpected HX settings')
+        ini = re.sub(r'(?im)^ServerActors=HX\.HXUdp(?:ServerUplink|Beacon).*$', '', ini)
+        (cwd/'HX.ini').write_text(ini,encoding='latin1',newline='\r\n')
+        env = wine_room(port, bits=32)
+        args = ['/usr/bin/wine', 'HCC.exe', 'server', '01_NYC_UNATCOIsland', '-ini=HX.ini',
+                '-userini=HXUser.ini', '-log=HXServer.log']
+    elif game == 'soldier-of-fortune-platinum-edition':
+        source = base/'sof-platinum'
+        cwd = folder/'runtime'
+        (cwd/'base').mkdir(exist_ok=True, parents=True)
+        for asset in source.rglob('*'):
+            if asset.is_file() and asset.name != '.forge-ready':
+                dest = cwd/asset.relative_to(source)
+                if not dest.exists():
+                    dest.symlink_to(asset)
+        env = wine_room(port, bits=32, display=True)
+        args = ['/usr/bin/wine','SoF.exe','+set','dedicated','1','+set','port',str(port),
+                '+set','gamespyport',str(port+1),'+set','public','0','+set','maxclients',str(limit),
+                '+set','deathmatch','1','+map','dm/nycdm1','+set','hostname','PlayBound']
+    else:
+        raise ValueError('Unsupported server')
+    os.chdir(cwd)
+    os.execve(args[0], args, {**os.environ, **env})
 
 
 def run_steam(port, level):
@@ -1458,7 +1782,14 @@ def run_steam(port, level):
 def stop(port):
     proc = ROOMS.get(port)
     if proc and proc.poll() is None:
-        if GAMES[game_for(port)].get('steam'):
+        if game_for(port) == 'team-fortress-2:open-fortress' and downloading(proc):
+            end_group(proc, signal.SIGTERM)
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                end_group(proc, signal.SIGKILL)
+                proc.wait()
+        elif GAMES[game_for(port)].get('steam'):
             if not stop_steam(port, proc):
                 return False
         elif game_for(port) == 'rollercoaster-tycoon:openrct2':
@@ -1472,6 +1803,16 @@ def stop(port):
                     os.killpg(proc.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
+                proc.wait()
+        elif (GAMES[game_for(port)].get('recipe') == 'arma-cold-war-assault-remastered'
+              or GAMES[game_for(port)].get('customRuntime')
+              or game_for(port) in ('battlefield-1942-anthology','re-volt-rvgl:rvgl-online')
+              or GAMES[game_for(port)].get('wine32')):
+            proc.terminate()
+            try:
+                proc.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                proc.kill()
                 proc.wait()
         elif GAMES[game_for(port)].get('mod') or game_for(port) in ('battlefield-1943:reborn','sonic-robo-blast-2-kart','0ad','warzone-2100','openspades','bzflag','teeworlds:ddnet','hedgewars','ysoccer','red-eclipse','xonotic','flightgear','hypersomnia','hurry-curry','supertuxkart','assaultcube','battle-for-wesnoth'):
             proc.terminate()
@@ -1520,6 +1861,18 @@ def stop(port):
                 proc.wait(timeout=18)
             except subprocess.TimeoutExpired:
                 raise ValueError('The world is still saving. Check status before retrying.')
+        elif game_for(port) == 'vintage-story':
+            if not getattr(proc, 'stopping', False):
+                proc.stdin.write(b'/stop\n')
+                proc.stdin.flush()
+                proc.stopping = True
+            try:
+                proc.wait(timeout=18)
+            except subprocess.TimeoutExpired:
+                # World generation can delay command handling. Never kill a saving server.
+                return False
+            if proc.returncode:
+                raise ValueError('Vintage Story closed unexpectedly. Check the server log.')
         elif game_for(port) == 'space-station-14':
             try:
                 proc.communicate(b'shutdown\n', timeout=20)
@@ -1546,6 +1899,8 @@ def stop(port):
                 proc.kill()
                 proc.wait()
     if proc is not None:
+        if GAMES[game_for(port)].get('wine32'):
+            end_wine(port)
         close_terminal(proc)
     LOADED.discard(port)
     LEVELS.pop(port, None)
@@ -1598,6 +1953,12 @@ def world_entries(root):
 
 def world_file(folder):
     slug = game_for(int(folder.parent.name))
+    if slug == 'aneurism-iv':
+        # The server writes config, identity and secret files even if Steam
+        # authentication fails before a persistent world has been created.
+        return next((p for p in folder.rglob('*') if p.is_file() and
+                     p.relative_to(folder).parts[0] not in ('config', 'secrets', 'live-identity')),
+                    folder / 'worlds/state.json')
     saves = {
         'valheim': ['worlds_local/Dedicated.db'],
         'palworld': ['SaveGames/0/*/Level.sav'],
@@ -1613,7 +1974,6 @@ def world_file(folder):
         'ark-survival-ascended': ['SavedArks/TheIsland_WP/TheIsland_WP.ark'],
         'unturned': ['Level/*/**/*'],
         'dont-starve-together': ['PlayBound/Cluster_1/Master/save/session/**/*'],
-        'aneurism-iv': ['**/*'],
     }.get(slug)
     if saves:
         return next((path for name in saves for path in folder.glob(name) if path.is_file()), folder / saves[0])
@@ -1717,11 +2077,93 @@ def start(port, level):
                 recover_world(world)
                 world.mkdir(exist_ok=True)
             args = [sys.executable, '-I', '-B', str(pathlib.Path(__file__).resolve()), 'run-steam', str(port), level]
+        elif game.get('customRuntime') or game.get('wine32') or game_for(port) == 're-volt-rvgl:rvgl-online':
+            if game_for(port) == 'trackmania':
+                with socket.socket() as check:
+                    check.bind(('127.0.0.1',port+1))
+            if game_for(port) == 'arma-3':
+                for offset in range(1,5):
+                    with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as check:
+                        check.bind(('0.0.0.0',port+offset))
+            if game.get('wine32') and not game.get('customRuntime'):
+                with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as check:
+                    check.bind(('0.0.0.0', port + 1))
+            args = [sys.executable, '-I', '-B', str(pathlib.Path(__file__).resolve()), 'run-legacy', str(port)]
+        elif game.get('recipe') == 'arma-cold-war-assault-remastered':
+            cwd = engine.parent/game['recipe']
+            edition = game.get('cwrMod')
+            mod_root = cwd.parent/edition['package'] if edition else cwd
+            mod = edition['folder'] if edition else ''
+            config = folder/'server.cfg'
+            config.write_text(f'hostname="PlayBound";\nmaxPlayers={limit};\nequalModRequired=1;\n'
+                              'password="";\nvoteMissionPlayers=1;\nvoteThreshold=0.5;\n')
+            extra_env = dict(XDG_CACHE_HOME=str(folder/'cache'), POSEIDON_USER_DIR=str(folder/'user'),
+                             POSEIDON_CACHE_DIR=str(folder/'cache'), POSEIDON_TEMP_DIR=str(folder/'temp'))
+            args = [str(cwd/'PoseidonServer'), '--config', str(config), '--port', str(port),
+                    '--bind-address', '0.0.0.0', '--password', '', '--private', '--max-threads', '2',
+                    '--log-file', str(folder/'server.log'), '--mods-dir', str(mod_root/'mods'),
+                    '--workshop-dir', str(folder/'workshop'), '--mod', mod]
+        elif game_for(port) == 'battlefield-1942-anthology':
+            cwd = engine
+            source = engine/'mods/bf1942/settings'
+            overlay = folder/'settings'
+            if not overlay.exists():
+                shutil.copytree(source, overlay)
+            (folder/'logs').mkdir(exist_ok=True)
+            (overlay/'maplist.con').write_text(
+                f'game.addLevel {level} GPM_CQ bf1942\ngame.setCurrentLevel {level} GPM_CQ bf1942\n')
+            values = dict(serverName='"PlayBound"', serverDedicated=1, serverInternet=0,
+                          serverIP='0.0.0.0', serverPort=port, serverMaxPlayers=limit,
+                          serverPassword='""', serverReservedPassword='""', gameSpyLANPort=0,
+                          gameSpyPort=0, ASEPort=0, serverPunkBuster=0)
+            config = (source/'serversettings.con').read_text(encoding='latin1').splitlines()
+            replaced = {'game.' + key.lower() for key in values}
+            lines = [line for line in config if not line.strip() or line.split()[0].lower() not in replaced]
+            lines.extend(f'game.{key} {value}' for key, value in values.items())
+            (overlay/'serversettings.con').write_text('\n'.join(lines) + '\n', encoding='latin1')
+            args = [str(engine/'bf1942_lnxded'), '+overlayPath', str(folder)]
+        elif game_for(port) == 'soldier-of-fortune-platinum-edition:openmerc':
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as check:
+                check.bind(('0.0.0.0', port + 1))
+            cwd = engine.parent/'openmerc'
+            args = [str(cwd/'openMerc-ded'), '+set', 'port', str(port),
+                    '+set', 'gamespyport', str(port + 1), '+set', 'public', '0',
+                    '+set', 'maxclients', str(limit), '+set', 'deathmatch', '1',
+                    '+map', level, '+set', 'hostname', 'PlayBound']
+        elif game_for(port) == 'unreal-tournament':
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as check:
+                check.bind(('0.0.0.0', port + 1))
+            cwd = engine/'System'
+            config = tournament_config(cwd, folder, port, limit)
+            extra_env['LD_LIBRARY_PATH'] = str(cwd)
+            args = [str(cwd/'ucc-bin-amd64'), 'server',
+                    f'{level}.unr?game=Botpack.DeathMatchPlus?MaxPlayers={limit}?MinPlayers=0',
+                    'ini=' + str(config), '-port=' + str(port)]
+        elif game_for(port) in ('star-wars-jedi-knight-ii', 'medal-of-honor-allied-assault'):
+            jedi = game_for(port) == 'star-wars-jedi-knight-ii'
+            binary = 'linux-amd64/jk2mvded' if jedi else 'omohaaded'
+            cwd = engine
+            args = [str(engine/binary), '+set', 'dedicated', '1',
+                    '+set', 'fs_basepath', str(engine), '+set', 'fs_homepath', str(folder),
+                    '+set', 'net_port', str(port), '+set', 'sv_hostname', 'PlayBound',
+                    '+set', 'sv_allowDownload', '0', '+set', 'sv_maxclients', str(limit),
+                    '+set', 'g_gametype', '0' if jedi else '1']
+            if not jedi:
+                args += ['+set', 'sv_gamespy', '0']
+            args += ['+map', level]
         elif game_for(port) == 'quake-ii-enhanced:original':
             cwd = engine.parent/'quake-ii-original'
             args = [str(cwd/'q2ded'), '+set', 'basedir', str(cwd), '+set', 'port', str(port),
                     '+set', 'public', '0', '+set', 'deathmatch', '1', '+set', 'hostname', 'PlayBound',
                     '+set', 'maxclients', str(limit), '+map', 'q2dm1']
+        elif game_for(port) == 'vintage-story':
+            cwd = engine
+            data = folder / 'data'
+            data.mkdir(exist_ok=True)
+            config = dict(ServerName='PlayBound', Port=port, MaxClients=limit,
+                          AdvertiseServer=False, Upnp=False)
+            args = [str(engine/'dotnet/dotnet'), str(engine/'VintagestoryServer.dll'),
+                    '--dataPath', str(data), '--withconfig', json.dumps(config)]
         elif game_for(port) == 'bombsquad':
             cwd = engine
             config = folder/'config.toml'
@@ -2023,22 +2465,73 @@ def start(port, level):
             raise ValueError('Missing server launch configuration')
         env = {**os.environ, 'HOME': str(folder), 'XDG_CONFIG_HOME': str(folder),
                'XDG_DATA_HOME': str(folder), **extra_env}
+        if game.get('wine32') or game.get('steam', {}).get('wine'):
+            # Keep Wine off the host desktop. Games that require a display
+            # receive their own X server from wine_room in the child.
+            for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY'):
+                env.pop(key, None)
         if port in ROOMS:
             close_terminal(ROOMS[port])
         if game_for(port) == 'rollercoaster-tycoon:openrct2':
             proc = park_process(args, folder, env, output)
         else:
             proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=output, env=env,
-                start_new_session=game_for(port) == "bombsquad" or bool(game.get("steam")),
+                start_new_session=game_for(port) in ("bombsquad","team-fortress-2:open-fortress") or bool(game.get("steam")),
                 stderr=subprocess.STDOUT, cwd=pathlib.Path(args[0]).parent if game.get('mod') else (cwd or folder))
     LOADED.discard(port)
     ROOMS[port] = proc
     LEVELS[port] = level
 
 
+def rvgl_lobby(port, command):
+    """Control only our running RVGL window on its per-game virtual display."""
+    import base64
+    if game_for(port) != 're-volt-rvgl:rvgl-online' or not isinstance(command, dict):
+        raise ValueError('Invalid lobby')
+    kind = command.get('type')
+    if kind == 'key' and set(command) == {'type','key'} and command['key'] in (
+            'Up','Down','Left','Right','Return','Escape','BackSpace','Tab','space'):
+        key = command['key']
+    elif kind == 'click' and set(command) == {'type','x','y'} and all(
+            type(command[k]) is int and 0 <= command[k] < limit for k, limit in [('x',640),('y',480)]):
+        pass
+    elif command != {'type':'preview'}:
+        raise ValueError('Invalid lobby input')
+    proc = ROOMS.get(port)
+    if (not proc or proc.poll() is not None or not owns_socket(proc, port)
+            or not os.path.samefile(f'/proc/{proc.pid}/exe','/usr/local/lib/playbound/re-volt-rvgl/rvgl.64')):
+        raise ValueError('Start RVGL first')
+    env = pathlib.Path(f'/proc/{proc.pid}/environ').read_bytes().split(b'\0')
+    display = next((s[8:].decode('ascii') for s in env if re.fullmatch(rb'DISPLAY=:[0-9]+',s)), None)
+    if not display:
+        raise ValueError('No local game display')
+    def run(*args):
+        return subprocess.run(args, check=True, timeout=3, capture_output=True,
+                              env={'DISPLAY':display, 'PATH':'/usr/bin:/bin','HOME':str(ROOT/str(port))}).stdout
+    window = run('/usr/bin/xdotool','search','--onlyvisible','--pid',str(proc.pid)).strip()
+    if not window.isdigit():
+        raise ValueError('No unique game window')
+    size = run('/usr/bin/xdotool','getwindowgeometry','--shell',window).splitlines()
+    if b'WIDTH=640' not in size or b'HEIGHT=480' not in size:
+        raise ValueError('Unexpected lobby size')
+    if kind == 'key':
+        run('/usr/bin/xdotool','keydown',key,'sleep','0.1','keyup',key)
+    elif kind == 'click':
+        run('/usr/bin/xdotool','mousemove','--window',window,str(command['x']),str(command['y']),
+            'sleep','0.08','mousedown','1','sleep','0.08','mouseup','1')
+    if kind != 'preview':
+        time.sleep(0.45)
+    frame = run('/usr/bin/import-im6.q16','-window',window,'-quality','56','jpeg:-')
+    if not frame.startswith(b'\xff\xd8\xff') or len(frame) > 100000:
+        raise ValueError('Invalid lobby preview')
+    return {'frame':base64.b64encode(frame).decode('ascii'), 'free':shutil.disk_usage(ROOT).free}
+
+
 def apply(request):
     action = request['action']
     port = request.get('port', 27960)
+    if action == 'rvgl':
+        return rvgl_lobby(port, request.get('input'))
     levels = maps_for(port)
     spec = GAMES[game_for(port)]
     persistent = bool(spec.get('world'))
@@ -2057,10 +2550,10 @@ def apply(request):
         raise ValueError('Invalid port or map')
     proc = ROOMS.get(port)
     running = proc is not None and proc.poll() is None
-    if spec.get('steam') and getattr(proc, 'stopping', None):
+    if (spec.get('steam') or game_for(port) == 'vintage-story') and getattr(proc, 'stopping', None):
         # A large world can outlast one request. Finish the stop here. Only a
         # game that hangs for minutes after its save request is forced to close.
-        if running and action not in ('stop', 'restart'):
+        if spec.get('steam') and running and action not in ('stop', 'restart'):
             stop_steam(port, proc, 0)
             running = proc.poll() is None
         if not running:
@@ -2141,7 +2634,7 @@ def apply(request):
         pending = ROOT / 'rooms.tmp'
         pending.write_text(json.dumps({str(p): LEVELS[p] for p, child in ROOMS.items()
                                       if child.poll() is None and not
-                                      (GAMES[game_for(p)].get('steam') and getattr(child, 'stopping', None))}))
+                                      getattr(child, 'stopping', False)}))
         pending.replace(ROOT / 'rooms.json')
     rooms = []
     for p, child in list(ROOMS.items()):
@@ -2174,6 +2667,12 @@ def apply(request):
             pass
         state = 'online' if info else 'failed' if child.poll() is not None else 'starting'
         extra = {}
+        if game_for(p) == 'vintage-story' and getattr(child, 'stopping', False):
+            state, info = 'stopping', None
+        if game_for(p) == 'team-fortress-2:open-fortress':
+            detail = 'downloading' if downloading(child) else STEAM_FAILURES.get(child.poll())
+            if detail:
+                extra['detail'] = detail
         if steam:
             # An exit after a stop request is the stop finishing. The next request clears the room.
             if getattr(child, 'stopping', None):
@@ -2186,7 +2685,7 @@ def apply(request):
             if state == 'online' and steam.get('adminPassword'):
                 extra['adminPassword'] = room_secret(p, 'admin-password', 12)
         rooms.append({'port': p, 'resources': resources, 'state': state, 'log': tail, **extra, **(info or {})})
-    held = subprocess.run(['flock', '-n', '/var/lib/playbound/keep', 'true']).returncode != 0
+    held = subprocess.run(['flock', '-n', str(ROOT / 'keep'), 'true']).returncode != 0
     members = [{'id': key, 'name': item[1]} for key, item in roster(port).items()] if request.get('job') and action in ('status','kick') else []
     backed_up = world_file(snapshot).is_file() if persistent else (ROOT / (str(port) + '.backup')).is_file()
     extra = {'key': 'saved' if saved_key(port) else 'missing'} if spec.get('steam', {}).get('key') else {}
@@ -2224,7 +2723,10 @@ class Handler(socketserver.StreamRequestHandler):
                 if key in history:
                     if history[key] != request:
                         raise ValueError('Operation already claimed')
-                    request = {'action': 'status', 'port': request.get('port', 27960), 'job': job}
+                    if request.get('action') == 'rvgl':
+                        request = {**request, 'input':{'type':'preview'}}
+                    else:
+                        request = {'action': 'status', 'port': request.get('port', 27960), 'job': job}
                 else:
                     # Reserve before applying. A lost reply must never repeat a restart.
                     history[key] = request
@@ -2256,6 +2758,8 @@ if __name__ == '__main__':
                 server.serve_forever()
         finally:
             stop_all()
+    elif sys.argv[1:2] == ['run-legacy']:
+        run_legacy(int(sys.argv[2]))
     elif sys.argv[1:2] == ['run-steam']:
         run_steam(int(sys.argv[2]), sys.argv[3])
     else:

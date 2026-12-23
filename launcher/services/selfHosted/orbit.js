@@ -3,6 +3,10 @@ const { cloudMachine } = require("./cloudMachine");
 const { orbitAccount } = require("./orbitAccount");
 const forge = require("./forge");
 
+function signedWindows() {
+  return forge.valid(forge.release) && require("./forgeCatalog").matchesCatalog(forge.release);
+}
+
 function createOrbit({ send, connect = orbitAccount, create = cloudMachine }) {
   let session,
     active,
@@ -110,7 +114,7 @@ function createOrbit({ send, connect = orbitAccount, create = cloudMachine }) {
         return {
           ...(await active.machine.dispatch(input)),
           guided: true,
-          signedWindows: forge.valid(forge.release),
+          signedWindows: signedWindows(),
           account: account.status(),
         };
       }
@@ -136,7 +140,7 @@ function createOrbit({ send, connect = orbitAccount, create = cloudMachine }) {
         !available
       )
         throw Error("Enrollment closed or all slots are in use.");
-      if (input.os === "windows" && !forge.valid(forge.release))
+      if (input.os === "windows" && !signedWindows())
         throw Error("Windows is awaiting a signed service release.");
       return await active.machine.dispatch(input);
     } finally {

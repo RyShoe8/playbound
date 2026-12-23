@@ -150,12 +150,16 @@ export async function mountLocalMachine(host, { escapeHtml, back }) {
     add.onclick = async () => {
       const game = setup.ownerGames.find(g => g.id === picker.value);
       if (!game) return;
-      const source = game.source === "hx" ? "Deus Ex with HX 0.9.89.4" :
+      const source = game.source === "openmerc" ? "openMERC 0.2.2" :
+        game.source === "fdfmod" ? "FDF Mod 1.35" :
+        game.source === "csla" ? "CSLA II 2.2" :
+        game.source === "firestorm" ? "Firestorm dedicated server" :
+        game.source === "hx" ? "Deus Ex with HX 0.9.89.4" :
         game.source === "mohaa" ? "OpenMoHAA 0.82.1 Windows x64 with retail Pak0–6 in main" :
         game.source === "rvgl" ? "RVGL Online full Windows x64" :
         game.source === "oldunreal" ? "OldUnreal" : game.source === "ges" ? "GoldenEye: Source" :
         game.source === "vintage" ? "Vintage Story" : game.source === "gog" ? "GOG" : "Steam";
-      const scope = ["renx","rvgl","mohaa","trackmania","bf42"].includes(game.source) ? " No join password. Restrict access to trusted players on your network."
+      const scope = ["openmerc","fdfmod","csla","firestorm","renx","rvgl","mohaa","trackmania","bf42"].includes(game.source) ? " No join password. Restrict access to trusted players on your network."
         : game.source === "steam-lan" ? " LAN only. This server will not appear in Steam’s public list."
         : game.source === "ges" ? " Use Steam app 310 with the GoldenEye 5.0.6 Windows server files in gesource. LAN only."
         : game.source === "oldunreal" ? " Use the UT99 469b server data with the OldUnreal 469f RC8 Windows x86 patch. Copy the join password here after import."
@@ -167,8 +171,18 @@ export async function mountLocalMachine(host, { escapeHtml, back }) {
         : game.id === "satisfactory" ? " Forge claims the server privately. Use the admin password in Server Manager to create or load a world."
         : !copy.hidden ? " Copy the join password here after import."
         : game.id === "quake-ii-enhanced:original" ? " Use the original release with baseq2, not Enhanced." : "";
-      const instructions = game.id === "team-fortress-2:tf2-classified"
+      const instructions = game.source === "openfortress"
+        ? "Select three folders in order. First choose Source SDK 2013 Dedicated Server (Steam 244310, previous2021 branch), then Team Fortress 2 Dedicated Server (Steam 232250), then the open_fortress mod folder. Forge hosts Deathmatch on dm_2fort for up to 16 players on your LAN. There is no join password."
+        : game.id === "team-fortress-2:tf2-classified"
         ? "Select the Classified server folder (Steam 3557020), then the Team Fortress 2 dedicated server folder (Steam 232250). Forge copies the required game data."
+        : game.source === "openmerc"
+        ? "Select the installed openMERC edition containing openMerc-ded.exe, openmerc and the original Platinum base folder."
+        : game.source === "fdfmod"
+        ? "Select the FDF edition folder containing PoseidonServer.exe and mods/finmod."
+        : game.source === "csla"
+        ? "Select the CSLA II edition folder containing PoseidonServer.exe and mods/@CSLA."
+        : game.source === "firestorm"
+        ? "Select the Firestorm dedicated server folder containing Binaries, Engine and UDKGame. Forge hosts CQ-Rift for eight players with remote administration off."
         : game.source === "renx"
         ? "Select the Renegade X game folder containing Binaries, Engine and UDKGame. Forge runs CNC-Canyon on your LAN with remote administration off."
         : game.source === "triplea"

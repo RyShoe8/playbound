@@ -15,7 +15,12 @@ test("Ubuntu control and snapshot protocol covers every standard profile", async
   const replies = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
   const rows = profiles("linux");
   assert.deepEqual(rows.map(row=>row.game).sort(), [...Object.keys(catalog).filter(k => !catalog[k].steam?.key),
-    "bombsquad","freedoom:zandronum","wolfenstein-enemy-territory","quake-ii-enhanced:original"].sort());
+    "bombsquad","freedoom:zandronum","wolfenstein-enemy-territory","quake-ii-enhanced:original","vintage-story",
+    "star-wars-jedi-knight-ii","medal-of-honor-allied-assault","unreal-tournament",
+    "triplea","trackmania","team-fortress-2:open-fortress","goldeneye-source","arma-3",
+    "deus-ex-goty-edition:hx-coop","soldier-of-fortune-platinum-edition","re-volt-rvgl:rvgl-online",
+    "battlefield-1942-anthology","soldier-of-fortune-platinum-edition:openmerc",
+    "arma-cold-war-assault-remastered","arma-cold-war-assault-remastered:csla-ii","arma-cold-war-assault-remastered:fdfmod"].sort());
   try {
     for (const row of rows) {
       await exercise(row, async request => {
@@ -110,7 +115,12 @@ test("qualification records exact results and excludes unavailable games from ex
   const summary = [];
   await assert.rejects(runRooms(rows, () => assert.fail("missing package launched"),
     line=>summary.push(line), results, new Set()), /1 failed/);
-  assert.deepEqual(results, {luanti:"missing","battlefield-1943:reborn":"missing","quake-ii-enhanced:original":"missing"});
+  assert.deepEqual(results, {luanti:"missing","battlefield-1943:reborn":"missing","quake-ii-enhanced:original":"missing",
+    "arma-3":"missing","goldeneye-source":"missing","team-fortress-2:open-fortress":"missing",
+    "deus-ex-goty-edition:hx-coop":"missing","soldier-of-fortune-platinum-edition":"missing",
+    "star-wars-jedi-knight-ii":"missing","medal-of-honor-allied-assault":"missing",
+    "arma-cold-war-assault-remastered":"missing","arma-cold-war-assault-remastered:csla-ii":"missing",
+    "arma-cold-war-assault-remastered:fdfmod":"missing","soldier-of-fortune-platinum-edition:openmerc":"missing"});
   assert.match(summary.join(" "), /owner files required/);
 });
 

@@ -65,7 +65,10 @@ for (const [recipe, spec] of Object.entries(hostGames)) {
             map,
           }).success,
         ).toBe(true);
-      expect(canJoinMachineServer(slug, edition || null)).toBe(true);
+      expect(canJoinMachineServer(slug, edition || null)).toBe(!("access" in spec && !spec.access.length));
+      expect(managedHostAllowed(recipe as keyof typeof hostGames, "windows", "start")).toBe(
+        "windows" in spec || "windowsPrepared" in spec,
+      );
     },
   );
 }
@@ -93,6 +96,14 @@ it.each([
 
 it("allows 24 slots for Reborn without raising other rooms", () => {
   const input = {game:"battlefield-1943:reborn", action:"configure", limit:24};
+  const game = { key: input.game, slug: "battlefield-1943", edition: "reborn" };
+  for (const os of ["windows","ubuntu"]) {
+    const host = { os, games:[input.game] };
+    expect(agentCapacity(host,game,24)).toBeGreaterThan(0);
+    expect(agentCapacity(host,game,25)).toBe(0);
+    expect(agentCapacity({os},game,24)).toBe(0);
+    expect(agentCapacity({os},{slug:"openarena",key:"openarena",edition:""},17)).toBe(0);
+  }
   expect(operation.safeParse(input).success).toBe(true);
   expect(operation.safeParse({...input,game:"openarena"}).success).toBe(false);
   const status = {online:true,port:18300,map:"wake",limit:24,players:19,bots:5,free:2048};
@@ -114,6 +125,15 @@ it("keeps BombSquad settings on its Windows agent", () => {
   expect(managedHostAllowed("bombsquad","ubuntu","configure")).toBe(false);
   expect(managedHostAllowed("bombsquad",undefined,"start")).toBe(false);
   expect(operation.safeParse({game:"bombsquad",action:"configure",limit:9}).success).toBe(false);
+});
+
+it("restricts Open Fortress to lifecycle controls on both systems", () => {
+  for (const system of ["windows", "ubuntu"]) {
+    for (const action of ["start", "stop", "restart", "status"])
+      expect(managedHostAllowed("team-fortress-2:open-fortress",system,action)).toBe(true);
+    for (const action of ["configure", "map", "backup", "restore"])
+      expect(managedHostAllowed("team-fortress-2:open-fortress",system,action)).toBe(false);
+  }
 });
 
 it("limits owner-imported Windows servers to starting and stopping", () => {
@@ -161,5 +181,41 @@ it("shows the standard and prepared host choices across the full catalog", () =>
     const overLimit = Math.max(max, windowsMax) + 1;
     expect(packageOptions(data, [{key, players:overLimit, count:1}], true), key).toEqual({standard:[], prepared:false});
     expect(agentCapacity({ os:"ubuntu", games:[key] }, data.games[0], max), key).toBeGreaterThan(0);
+    if (key === "battlefield-1943:reborn")
+      expect(packageOptions(data, [{key, players:24, count:1}], true)).toEqual({standard:[], prepared:true});
   }
+});
+
+it("plans published editions against exact agent capabilities, even on older hosts", () => {
+  for(const [key,id] of [
+    ["deus-ex-goty-edition:playbound-hx-coop","deus-ex-goty-edition:hx-coop"],
+    ["medal-of-honor-allied-assault:openmohaa","medal-of-honor-allied-assault"],
+    ["morrowind:tes3mp","morrowind"],
+    ["arma-cold-war-assault-remastered:csla-ii","arma-cold-war-assault-remastered:csla-ii"],
+    ["arma-cold-war-assault-remastered:fdfmod","arma-cold-war-assault-remastered:fdfmod"],
+    ["soldier-of-fortune-platinum-edition:openmerc","soldier-of-fortune-platinum-edition:openmerc"],
+  ]){
+    const [slug,edition]=key.split(":");
+    const host = {os:"ubuntu", games:[id]};
+    expect(agentCapacity(host,{key,slug,edition},6),key).toBeGreaterThan(0);
+    expect(agentCapacity(host,{key,slug,edition:"other"},6),key).toBe(0);
+    expect(canJoinMachineServer(slug,edition),key).toBe(true);
+  }
+});
+
+it("restricts RVGL lobby inputs and previews to the Ubuntu online edition", () => {
+  const game = "re-volt-rvgl:rvgl-online";
+  const op = { game, action: "rvgl", input: { type: "click", x: 639, y: 479 } };
+  expect(managedHostAllowed(game, "ubuntu", op.action)).toBe(true);
+  expect(managedHostAllowed(game, "windows", op.action)).toBe(false);
+  expect(operation.safeParse(op).success).toBe(true);
+  for (const input of [{type:"preview"}, {type:"key", key:"Return"}])
+    expect(operation.safeParse({...op,input}).success).toBe(true);
+  for (const patch of [{game:"openarena"}, {room:2}, {action:"start"}, {input:undefined},
+    {input:{...op.input,x:640}}, {input:{type:"key",key:"Alt+Tab"}}, {input:{type:"preview",window:"root"}}])
+    expect(operation.safeParse({...op,...patch}).success).toBe(false);
+  const status = {online:true,port:2310,map:null,players:null,bots:null,free:2048,frame:"/9j/2Q=="};
+  expect(report.safeParse(status).success).toBe(true);
+  for (const patch of [{port:27960}, {frame:"file:///some/path"}, {frame:"/9j/"+"a".repeat(135000)}])
+    expect(report.safeParse({...status,...patch}).success).toBe(false);
 });

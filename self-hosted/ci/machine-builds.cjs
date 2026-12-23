@@ -20,6 +20,7 @@ function digest(files) {
 
 function builds() {
   return {
+    windowsImports: valid(release) && require("../../launcher/services/selfHosted/forgeCatalog").matchesCatalog(release) ? release.ownerProfiles ?? [] : [],
     windowsSigned: valid(release) && require("../../launcher/services/selfHosted/forgeCatalog").matchesCatalog(release),
     ubuntu: digest(["self-hosted/ci/ubuntu.sh", ...["agent.py","connector.py","remote.js","extra-games.sh","forgeGames.json"].map(f=>host+f)]),
     windows: digest(["self-hosted/ci/windows.ps1","self-hosted/ci/stage-signed-forge.ps1",host+"forge.js",

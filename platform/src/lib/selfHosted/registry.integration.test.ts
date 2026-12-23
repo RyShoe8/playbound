@@ -24,7 +24,7 @@ it("only offers Windows world imports reported by the connected host", async () 
   const ports = {
       "battlefield-1942-anthology":14567, trackmania:23520,
       "deus-ex-goty-edition:hx-coop":7790, "medal-of-honor-allied-assault":12203, "re-volt-rvgl:rvgl-online":2310,
-      "team-fortress-2:tf2-classified":28470, triplea:3303, "ark-survival-evolved":32970, "renegade-x":28500, "team-fortress-2":27015, "goldeneye-source":27120, "unreal-tournament":27770, rust:32950, "7-days-to-die":32500,
+      "team-fortress-2:open-fortress":27150,"team-fortress-2:tf2-classified":28470, triplea:3303, "ark-survival-evolved":32970, "renegade-x":28500, "team-fortress-2":27015, "goldeneye-source":27120, "unreal-tournament":27770, rust:32950, "7-days-to-die":32500,
       "dont-starve-together":10999, "project-zomboid":32801, palworld:33010, satisfactory:32777, enshrouded:33130 };
   for (const game of Object.keys(ports) as (keyof typeof ports)[]) {
     const caps = {system:"windows" as const,games:[game],rooms:1,free:700000000};
@@ -341,4 +341,63 @@ it("routes only supported games, rooms and maps and falls back safely after a co
   await enqueue(owner, id, action);
   expect(await poll(id, agent)).toBeNull();
   await expect(enqueue(owner, id, action)).rejects.toThrow();
+});
+
+it("binds a TES3MP invitation to the paired host's existing Morrowind room", async () => {
+  const owner = key(), agent = key();
+  await grant(owner, 1, "admin");
+  const id = await enroll(await issue(owner), agent, "Morrowind");
+  const caps = { games: ["morrowind" as const], rooms: 10, free: 123 };
+  const check = () => poll(id, agent, new Date(), caps, "203.0.113.11");
+  await check();
+  const job = await enqueue(owner, id, {action: "start", game:"morrowind", room:1});
+  const claim = await check();
+  await complete(id, job.key, claim!.lease!, true, new Date(), {
+    online:true, port:25565, limit:6, map:null, players:0, bots:null, free:123,
+  });
+  expect(await partyServer(owner,"morrowind",job.key,"tes3mp")).toMatchObject({server:{port:25565}});
+  expect(await partyServer(owner,"morrowind",job.key,"openmw")).toBeNull();
+});
+
+it("keeps RVGL lobby previews private and the original party invitation valid", async () => {
+  const owner = key(), agent = key();
+  await grant(owner, 1, "admin");
+  const id = await enroll(await issue(owner), agent, "Race server");
+  const game = "re-volt-rvgl:rvgl-online" as const;
+  const caps = {system:"ubuntu" as const, games:[game], rooms:1, free:2048};
+  const lobby = {game, room:1, action:"rvgl", input:{type:"preview"}};
+  await poll(id, agent, new Date(), caps);
+  await expect(enqueue(owner, id, lobby)).rejects.toThrow();
+  const check = () => poll(id, agent, new Date(), {...caps, rvglLobbyV1:true}, "203.0.113.11");
+  await check();
+  const status = {online:true, port:2310, map:null, players:null, bots:null, free:2048};
+  const preview = {...status, frame:"/9j/2Q=="};
+  const start = await enqueue(owner, id, {game, room:1, action:"start"});
+  const claimed = await check();
+  await expect(complete(id, start.key, claimed!.lease!, true, new Date(), preview)).rejects.toThrow();
+  await complete(id, start.key, claimed!.lease!, true, new Date(), status);
+  const job = await enqueue(owner, id, lobby);
+  const view = await check();
+  expect(view?.payload).toEqual(lobby);
+  await complete(id, job.key, view!.lease!, true, new Date(), preview);
+  const invite = (key: string) => partyServer(owner, "re-volt-rvgl", key, "rvgl-online");
+  expect(await invite(job.key)).toBeNull();
+  expect(await invite(start.key)).toMatchObject({server:{port:2310}});
+});
+
+it("uses the eight-player HX cap even if the agent only reports an online lobby", async () => {
+  const owner = key(), agent = key();
+  await grant(owner, 1, "admin");
+  const id = await enroll(await issue(owner), agent, "DX server");
+  const game = "deus-ex-goty-edition:hx-coop" as const;
+  const caps = {system:"ubuntu" as const, games:[game], rooms:1, free:2048};
+  const check = () => poll(id, agent, new Date(), caps, "203.0.113.11");
+  await check();
+  const start = await enqueue(owner, id, {game, room:1, action:"start"});
+  const claimed = await check();
+  await complete(id, start.key, claimed!.lease!, true, new Date(), {
+    online:true, port:7790, map:"default", players:0, bots:null, free:2048,
+  });
+  expect(await partyServer(owner, "deus-ex-goty-edition", start.key, "playbound-hx-coop"))
+    .toMatchObject({limit:8, server:{port:7790}});
 });

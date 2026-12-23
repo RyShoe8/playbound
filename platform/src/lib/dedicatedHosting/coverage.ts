@@ -1,4 +1,4 @@
-import { machineGames } from "./hostGames";
+import { machineGames, machineId } from "./hostGames";
 import { machineSetup } from "../selfHosted/machineReadiness";
 import { countGames } from "../catalogCounts";
 import type { PlannerData } from "./plannerData";
@@ -71,7 +71,7 @@ export function auditHosting(
       if (!seen.has(slug)) note(slug, "Missing " + label);
   }
   const machines = data.games.map((g) => {
-    const recipe = g.edition ? g.slug + ":" + g.edition : g.slug;
+    const recipe = machineId(g.edition ? g.slug + ":" + g.edition : g.slug);
     const setup = Object.hasOwn(machineGames, recipe)
       ? machineSetup(machineGames[recipe as keyof typeof machineGames]) : undefined;
     const arena = [

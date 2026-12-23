@@ -949,6 +949,10 @@ export const hostGames = {
     ],
     "slow": true,
     "min": 2,
+    "windowsPrepared": true,
+    "ownerFolder": "Firestorm dedicated server",
+    "ownerSource": "firestorm",
+    "windowsMax": 8,
     "steam": {
       "totem": "tsserver",
       "exe": "Binaries/Win64/UDK.exe",
@@ -1199,10 +1203,98 @@ export const forgeGames = {
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 16,
+    "ubuntuImport": "Copy the original Remastered 3.05 folder with PoseidonServer into /opt/playbound-import/Remastered, then run Forge maintenance. CSLA II and FDF download automatically.",
     "windowsPrepared": true,
     "ownerFolder": "Remastered",
-    "max": 16,
     "ownerSource": "gog"
+  },
+  "arma-cold-war-assault-remastered:csla-ii": {
+    "title": "Arma · CSLA II",
+    "recipe": "arma-cold-war-assault-remastered",
+    "access": [
+      "udp"
+    ],
+    "port": 1986,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true,
+    "cwrMod": {
+      "id": "csla-2.2",
+      "folder": "@CSLA",
+      "package": "arma-cwr-csla",
+      "files": [
+        "Bin/config.bin",
+        "AddOns/BDM_Avignon.pbo"
+      ]
+    },
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 16,
+    "ubuntuImport": "Copy the original Remastered 3.05 folder with PoseidonServer into /opt/playbound-import/Remastered, then run Forge maintenance. CSLA II and FDF download automatically.",
+    "windowsPrepared": true,
+    "ownerFolder": "Remastered with CSLA II",
+    "ownerSource": "csla"
+  },
+  "arma-cold-war-assault-remastered:fdfmod": {
+    "title": "Arma · FDF Mod",
+    "recipe": "arma-cold-war-assault-remastered",
+    "access": [
+      "udp"
+    ],
+    "port": 1987,
+    "span": 1,
+    "maps": [],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true,
+    "cwrMod": {
+      "id": "fdf-mod-1.3",
+      "folder": "finmod",
+      "package": "arma-cwr-fdf",
+      "files": [
+        "bin/config.cpp",
+        "addons/apcrus.pbo"
+      ]
+    },
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 16,
+    "ubuntuImport": "Copy the original Remastered 3.05 folder with PoseidonServer into /opt/playbound-import/Remastered, then run Forge maintenance. CSLA II and FDF download automatically.",
+    "windowsPrepared": true,
+    "ownerFolder": "Remastered with FDF Mod",
+    "ownerSource": "fdfmod"
+  },
+  "soldier-of-fortune-platinum-edition:openmerc": {
+    "title": "Soldier of Fortune · openMERC",
+    "recipe": "soldier-of-fortune-platinum-edition",
+    "access": [
+      "udp",
+      "udp+1"
+    ],
+    "port": 28912,
+    "span": 2,
+    "maps": [
+      "dm/nycdm1"
+    ],
+    "rooms": 1,
+    "lobby": true,
+    "mode": "Private dedicated server",
+    "managed": true,
+    "min": 2,
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 16,
+    "ubuntuImport": "Copy the original pak0.pak through pak3.pak and gs.pak from Soldier of Fortune Platinum into /opt/playbound-import/sof/base, then run Forge maintenance.",
+    "windowsPrepared": true,
+    "ownerFolder": "Soldier of Fortune with openMERC",
+    "ownerSource": "openmerc"
   },
   "deus-ex-goty-edition:hx-coop": {
     "title": "Deus Ex · HX Co-op",
@@ -1218,9 +1310,15 @@ export const forgeGames = {
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "wine32": true,
+    "slow": true,
+    "min": 2,
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 8,
+    "ubuntuImport": "Copy the original Deus Ex GOTY 1.112fm folder into /opt/playbound-import/Deus Ex, then run Forge maintenance. HX installs automatically.",
     "windowsPrepared": true,
     "ownerFolder": "Deus Ex",
-    "max": 8,
     "ownerSource": "hx"
   },
   "medal-of-honor-allied-assault": {
@@ -1231,14 +1329,19 @@ export const forgeGames = {
     ],
     "port": 12203,
     "span": 1,
-    "maps": [],
+    "maps": [
+      "dm/mohdm1"
+    ],
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 16,
+    "ubuntuImport": "Copy the seven original Pak0.pk3 through Pak6.pk3 files from main into /opt/playbound-import/openmohaa/main, then run Forge maintenance.",
     "windowsPrepared": true,
     "ownerFolder": "OpenMoHAA",
-    "max": 16,
     "ownerSource": "mohaa"
   },
   "star-wars-jedi-knight-ii": {
@@ -1249,14 +1352,19 @@ export const forgeGames = {
     ],
     "port": 28070,
     "span": 1,
-    "maps": [],
+    "maps": [
+      "ffa_bespin"
+    ],
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 16,
+    "ubuntuImport": "Copy assets0.pk3, assets1.pk3, assets2.pk3 and assets5.pk3 from GameData/base into /opt/playbound-import/jedi-outcast/base, then run Forge maintenance.",
     "windowsPrepared": true,
     "ownerFolder": "GameData",
-    "max": 16,
     "ownerSource": "gog"
   },
   "triplea": {
@@ -1270,8 +1378,11 @@ export const forgeGames = {
     "maps": [],
     "rooms": 1,
     "lobby": true,
-    "mode": "Private dedicated server",
+    "mode": "Public TripleA lobby",
     "managed": true,
+    "ubuntuBundle": true,
+    "slow": true,
+    "customRuntime": true,
     "windowsPrepared": true,
     "ownerFolder": "TripleA game-headless",
     "max": 16,
@@ -1361,6 +1472,8 @@ export const forgeGames = {
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "ubuntuBundle": true,
+    "slow": true,
     "windowsPrepared": true,
     "ownerFolder": "RVGL",
     "max": 16,
@@ -1382,6 +1495,7 @@ export const forgeGames = {
     "ubuntuBundle": true,
     "requiresData": true,
     "max": 16,
+    "ubuntuImport": "Copy pak0.pak, pak1.pak and pak2.pak from the original release into /opt/playbound-import/quake2/baseq2, then run Forge maintenance.",
     "windowsPrepared": true,
     "ownerFolder": "Quake II",
     "ownerSource": "gog"
@@ -1400,9 +1514,15 @@ export const forgeGames = {
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "wine32": true,
+    "slow": true,
+    "min": 2,
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 16,
+    "ubuntuImport": "Copy the original 1.07f Soldier of Fortune Platinum folder, including SoF.exe and base, into /opt/playbound-import/sof, then run Forge maintenance.",
     "windowsPrepared": true,
     "ownerFolder": "Soldier of Fortune",
-    "max": 16,
     "ownerSource": "gog"
   },
   "team-fortress-2:open-fortress": {
@@ -1417,7 +1537,16 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "customRuntime": true,
+    "slow": true,
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 16,
+    "ubuntuImport": "Place the reviewed open_fortress.7z in /opt/playbound-import and run Forge maintenance. The previous2021 SDK installs automatically. The first start also needs space for the TF2 server.",
+    "windowsPrepared": true,
+    "ownerFolder": "Source SDK 2013 Dedicated Server (previous2021)",
+    "ownerSource": "openfortress"
   },
   "battlefield-1942-anthology": {
     "title": "Battlefield 1942",
@@ -1427,11 +1556,15 @@ export const forgeGames = {
     ],
     "port": 14567,
     "span": 1,
-    "maps": [],
+    "maps": [
+      "berlin"
+    ],
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "ubuntuBundle": true,
+    "min": 2,
     "windowsPrepared": true,
     "ownerFolder": "Battlefield 1942 Server",
     "max": 16,
@@ -1450,9 +1583,15 @@ export const forgeGames = {
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "customRuntime": true,
+    "slow": true,
+    "wine32": true,
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 16,
+    "ubuntuImport": "Place GoldenEye_Source_v5.0.6_full_server_windows.7z in /opt/playbound-import and run Forge maintenance. The Windows Source 2007 SDK installs automatically.",
     "windowsPrepared": true,
     "ownerFolder": "Source 2007 Dedicated Server",
-    "max": 16,
     "ownerSource": "ges"
   },
   "vintage-story": {
@@ -1469,6 +1608,8 @@ export const forgeGames = {
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "ubuntuBundle": true,
+    "slow": true,
     "windowsPrepared": true,
     "ownerFolder": "Vintage Story Windows server",
     "max": 16,
@@ -1487,8 +1628,11 @@ export const forgeGames = {
     "maps": [],
     "rooms": 1,
     "lobby": true,
-    "mode": "Private dedicated server",
+    "mode": "LAN · 25 training tracks",
     "managed": true,
+    "ubuntuBundle": true,
+    "slow": true,
+    "customRuntime": true,
     "windowsPrepared": true,
     "ownerFolder": "TrackmaniaServer",
     "max": 16,
@@ -1504,11 +1648,15 @@ export const forgeGames = {
     ],
     "port": 27770,
     "span": 2,
-    "maps": [],
+    "maps": [
+      "DM-Deck16]["
+    ],
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
     "managed": true,
+    "ubuntuBundle": true,
+    "min": 2,
     "windowsPrepared": true,
     "ownerFolder": "Unreal Tournament",
     "max": 16,
@@ -1530,7 +1678,21 @@ export const forgeGames = {
     "rooms": 1,
     "lobby": true,
     "mode": "Private dedicated server",
-    "managed": true
+    "managed": true,
+    "customRuntime": true,
+    "slow": true,
+    "ubuntuBundle": true,
+    "requiresData": true,
+    "max": 16,
+    "ubuntuImport": "Copy a clean Linux Arma 3 Dedicated Server (Steam tool 233780) to /opt/playbound-import/arma-3. Run Forge maintenance. Base game only, no Workshop mods."
   }
 };
 export const machineGames = { ...hostGames, ...forgeGames };
+export const windowsImports = new Set(["7-days-to-die","alien-swarm:alien-swarm-reactive-drop","ark-survival-evolved","arma-cold-war-assault-remastered","arma-cold-war-assault-remastered:csla-ii","arma-cold-war-assault-remastered:fdfmod","barotrauma","battlefield-1942-anthology","core-keeper","counter-strike-source","deus-ex-goty-edition:hx-coop","dont-starve-together","enshrouded","firestorm","fistful-of-frags","goldeneye-source","medal-of-honor-allied-assault","necesse","no-more-room-in-hell","palworld","project-zomboid","quake-ii-enhanced:original","re-volt-rvgl:rvgl-online","renegade-x","rust","satisfactory","soldier-of-fortune-platinum-edition","soldier-of-fortune-platinum-edition:openmerc","star-wars-jedi-knight-ii","team-fortress-2","team-fortress-2:open-fortress","team-fortress-2:tf2-classified","trackmania","triplea","unfortunate-spacemen","unreal-tournament","unturned","valheim","vintage-story"]);
+const bindings = {
+  "deus-ex-goty-edition:playbound-hx-coop": "deus-ex-goty-edition:hx-coop",
+  "morrowind:tes3mp": "morrowind",
+  "medal-of-honor-allied-assault:openmohaa": "medal-of-honor-allied-assault"
+};
+export function machineId(key) { return Object.hasOwn(bindings, key) ? bindings[key] : key; }
+export function catalogId(id) { return Object.keys(bindings).find(key => bindings[key] === id) ?? id; }

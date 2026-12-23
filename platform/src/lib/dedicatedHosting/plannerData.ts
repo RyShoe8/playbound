@@ -8,7 +8,7 @@ import {
   orbitEnrollment,
 } from "../selfHosted/availability";
 import { softwareCheckoutEnabled } from "../selfHosted/billing";
-import { machineGames as hostGames } from "./hostGames";
+import { machineGames as hostGames, machineId } from "./hostGames";
 import { publicSizing } from "./sizingReview";
 import { normalizeStatus } from "@/lib/catalogStatus";
 import { cacheLife, cacheTag } from "next/cache";
@@ -265,7 +265,7 @@ export async function plannerData(): Promise<PlannerData> {
     }
     for (const ed of editions)
       if (
-        (Object.hasOwn(hostGames, ed.gameSlug + ":" + ed.slug) ||
+        (Object.hasOwn(hostGames, machineId(ed.gameSlug + ":" + ed.slug)) ||
           (ed.features?.includes("Dedicated Servers") &&
             dedicatedIntegration(ed.gameSlug, ed.slug))) &&
         !["base", "official"].includes(ed.slug)

@@ -1,6 +1,44 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { valid, linkedHost } = require("./forge");
+test("Forge suggests only the exact installed edition and always honors the folder picker", async t => {
+  const fs = require("node:fs/promises");
+  const path = require("node:path");
+  const { selectOwnerFolders } = require("./ownerFolders");
+  const dir = await fs.mkdtemp(path.join(require("node:os").tmpdir(), "forge-owner-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  await fs.mkdir(path.join(dir, "mods/finmod"), { recursive: true });
+  await fs.writeFile(path.join(dir, "PoseidonServer.exe"), "");
+  const suggested = [];
+  const game = { id: "arma-cold-war-assault-remastered:fdfmod", folder: "FDF" };
+  const dialog = { async showOpenDialog(options) {
+    suggested.push(options.defaultPath);
+    return { canceled: suggested.length === 2, filePaths: ["alternate"] };
+  }};
+  const resolveEdition = (...parts) => parts.join(":") === game.id ? dir : undefined;
+  assert.deepEqual(await selectOwnerFolders(game, dialog, resolveEdition), ["alternate"]);
+  await fs.writeFile(path.join(dir, "mods/finmod/mod.json"), "{}");
+  assert.equal(await selectOwnerFolders(game, dialog, resolveEdition), null);
+  assert.deepEqual(await selectOwnerFolders({ ...game, id: game.id.replace("fdfmod","csla-ii") }, dialog, () => dir), ["alternate"]);
+  assert.deepEqual(suggested, [undefined, dir, undefined]);
+});
+test("Open Fortress requires all three local folders and cancels before staging", async () => {
+  const { selectOwnerFolders } = require("./ownerFolders");
+  for (const cancel of [1, 2, 3, 4]) {
+    const selected = [];
+    const paths = await selectOwnerFolders({ id: "team-fortress-2:open-fortress", folder: "SDK" }, {
+      async showOpenDialog({title}) {
+        selected.push(title);
+        return { canceled: selected.length === cancel, filePaths: ["folder"+selected.length] };
+      },
+    });
+    assert.equal(selected.length, Math.min(cancel, 3));
+    assert.match(selected[0], /1 of 3.*SDK/);
+    if (cancel > 1) assert.match(selected[1], /2 of 3.*232250/);
+    if (cancel > 2) assert.match(selected[2], /3 of 3.*open_fortress/);
+    assert.deepEqual(paths, cancel === 4 ? ["folder1","folder2","folder3"] : null);
+  }
+});
 test("local dependencies require both folder selections before any import", async () => {
   const { selectOwnerFolders } = require("./ownerFolders");
   for (const [id, label] of [["team-fortress-2:tf2-classified", "232250"], ["triplea", "Temurin"], ["team-fortress-2", null]]) {
@@ -91,8 +129,10 @@ test("the Windows importer restricts clipboard access to private world profiles"
 test("owner-only profiles are never part of default Windows downloads", () => {
   const games = require("./gamePorts").catalog;
   const owners = Object.entries(games).filter(([, spec]) => spec.ownerFolder);
-  assert.equal(owners.length, 34);
+  assert.equal(owners.length, 39);
   for (const [id, limit] of Object.entries({
+    "team-fortress-2:open-fortress": 16, "firestorm": 8, "soldier-of-fortune-platinum-edition:openmerc": 16,
+    "arma-cold-war-assault-remastered:csla-ii": 16, "arma-cold-war-assault-remastered:fdfmod": 16,
     "team-fortress-2:tf2-classified": 16, triplea: 16, "ark-survival-evolved": 8, "renegade-x": 8, "team-fortress-2": 16, "goldeneye-source": 16, "unreal-tournament": 16, rust: 12, "7-days-to-die": 8,
     "project-zomboid": 8, "dont-starve-together": 6, palworld: 8, satisfactory: 8, enshrouded: 8,
     "counter-strike-source": 16, "vintage-story": 16, unturned: 16, "fistful-of-frags": 16, "no-more-room-in-hell": 8,
@@ -103,7 +143,7 @@ test("owner-only profiles are never part of default Windows downloads", () => {
   }
   const downloads = require("./windowsServers").packages;
   for (const [, spec] of owners) {
-    assert.ok(["renx","triplea","gog","steam","vintage","steam-lan","ges","oldunreal","hx","rvgl","mohaa","trackmania","bf42"].includes(spec.ownerSource));
+    assert.ok(["openfortress","fdfmod","csla","openmerc","firestorm","renx","triplea","gog","steam","vintage","steam-lan","ges","oldunreal","hx","rvgl","mohaa","trackmania","bf42"].includes(spec.ownerSource));
     assert.ok(spec.windowsPrepared && !spec.windows && (spec.managed || spec.steam));
     assert.ok(!downloads.some(row => row[5] === spec.title));
   }
@@ -243,6 +283,18 @@ test("a changed Windows manifest or missing room invalidates a previously signed
   }
 });
 
+test("a new Forge release requires exactly the supported Windows imports", () => {
+  const { checkRelease, catalog, matchesCatalog } = require("./forgeCatalog");
+  const old = { ...catalog(), upgradeForge: true };
+  const ids = Object.entries(require("./gamePorts").catalog).filter(([, spec]) => spec.ownerFolder).map(([id]) => id);
+  assert.ok(matchesCatalog(old));
+  assert.throws(() => checkRelease(old), /import list/);
+  for (const ownerProfiles of [[], ids.slice(1), [...ids,ids[0]], [...ids,"unknown"], [false]])
+    assert.throws(() => checkRelease({ ...old, ownerProfiles }), /import/);
+  const next = checkRelease({ ...old, ownerProfiles: [...ids].reverse() });
+  assert.deepEqual(next.ownerProfiles, [...ids].sort());
+  assert.ok(matchesCatalog(next));
+});
 test("an interrupted pairing can link the installed service without starting a game", async () => {
   const state = { service: true, forge: true, native: true, rooms: [], maps: [] };
   const commands = [];

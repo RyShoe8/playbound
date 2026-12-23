@@ -1,10 +1,19 @@
 import { expect, it } from "vitest";
-import { machineReadiness } from "./machineReadiness";
+import { machineReadiness, machineSetup } from "./machineReadiness";
 import builds from "./machineBuilds.json";
 import { machineGames } from "../dedicatedHosting/hostGames";
 
 const describe = (key: string) => ({
   recipe: key.split(":")[0], published: true, verified: true, reason: "Ready",
+});
+
+it("distinguishes direct Ubuntu installers from owner imports for the last five packages", () => {
+  for (const id of ["trackmania", "triplea"] as const) {
+    expect(machineSetup(machineGames[id]).ubuntu).toBe("Installer");
+  }
+  for (const id of ["arma-3", "goldeneye-source", "team-fortress-2:open-fortress"] as const) {
+    expect(machineSetup(machineGames[id]).ubuntu).toBe("Owner files");
+  }
 });
 
 it("keeps exact editions and does not transfer Arena startup evidence to machines", () => {
@@ -24,6 +33,13 @@ it("keeps exact editions and does not transfer Arena startup evidence to machine
       windows:"Installer", tests:["untested","untested","untested"],
     });
   }
+  for (const row of rows) {
+    if (row.windows === "Unavailable") expect(row.windowsCheck).toBeTruthy();
+    else expect(row.windowsCheck).toBeUndefined();
+    if ("ownerFolder" in machineGames[row.id as keyof typeof machineGames]) {
+      expect(row.windows).toBe((builds.windowsImports as string[]).includes(row.id) ? "Owner files" : "Release required");
+    }
+  }
   expect(rows.filter(r=>r.ubuntu==="Prepared host").every(r=>r.tests[0]===null)).toBe(true);
 });
 
@@ -36,4 +52,20 @@ it("qualifies each image independently and invalidates evidence when the agent c
   });
   expect(data.rows.find(r=>r.key==="luanti:base")?.tests).toEqual(["failed","passed","stale"]);
   expect(data.rows.find(r=>r.key==="openarena:base")?.tests).toEqual(["untested","untested","stale"]);
+});
+
+it("matches each reviewed edition to the persisted host ID without claiming another edition", () => {
+  const { rows } = machineReadiness(describe);
+  for (const [id, option] of [
+    ["morrowind", "morrowind:tes3mp"],
+    ["deus-ex-goty-edition:hx-coop", "deus-ex-goty-edition:playbound-hx-coop"],
+    ["medal-of-honor-allied-assault", "medal-of-honor-allied-assault:openmohaa"],
+    ["arma-cold-war-assault-remastered:csla-ii", "arma-cold-war-assault-remastered:csla-ii"],
+    ["arma-cold-war-assault-remastered:fdfmod", "arma-cold-war-assault-remastered:fdfmod"],
+    ["soldier-of-fortune-platinum-edition:openmerc", "soldier-of-fortune-platinum-edition:openmerc"],
+  ]) {
+    expect(rows.filter(row => row.key === option)).toMatchObject([{ id, mapped: true }]);
+  }
+  expect(new Set(rows.map(row=>row.key)).size).toBe(rows.length);
+  expect(rows.some(row=>row.key === "morrowind:openmw")).toBe(false);
 });

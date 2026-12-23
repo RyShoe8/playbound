@@ -9,6 +9,12 @@
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
+  <!-- Local review builds only. The released service never accepts external package pins. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <AssemblyMetadata Include="ReviewFactorio" Value="$(ReviewFactorio)" />
+    <AssemblyMetadata Include="ReviewArma3" Value="$(ReviewArma3)" />
+    <AssemblyMetadata Include="ReviewCS2" Value="$(ReviewCS2)" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../launcher/services/selfHosted/windowsStrategy.json" LogicalName="windowsStrategy.json" />
     <EmbeddedResource Include="../../launcher/services/selfHosted/windowsJava.json" LogicalName="windowsJava.json" />

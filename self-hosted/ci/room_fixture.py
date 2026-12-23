@@ -15,6 +15,9 @@ def start(port, level):
     (folder / "console.log").touch()
     if agent.GAMES[agent.game_for(port)].get("world"):
         save = agent.world_file(folder / "world")
+        # With no existing save, the agent returns the game's search pattern.
+        # Use a real matching path, including on Windows where '*' is invalid.
+        save = Path(str(save).replace("**", "session").replace("*", "fixture"))
         save.parent.mkdir(parents=True, exist_ok=True)
         save.write_bytes(b"fixture")
     def change_map(message):

@@ -45,16 +45,8 @@ if (!valid(pin) || expectedSigner.toUpperCase() !== pin.signer.toUpperCase())
 const metadata = JSON.parse(execFileSync(path.resolve(file), ["--describe-forge"], {
   windowsHide: true, encoding: "utf8", timeout: 30000,
 }));
-const { matchesCatalog, catalog } = require("../services/selfHosted/forgeCatalog");
-if (!matchesCatalog(metadata))
-  throw Error("This signed service does not match the Windows hosting catalog.");
-Object.assign(pin, catalog(), { upgradeForge: true });
-if (metadata.ownerProfiles?.length) {
-  const games = require("../services/selfHosted/gamePorts").catalog;
-  if (!Array.isArray(metadata.ownerProfiles) || metadata.ownerProfiles.some(id => !games[id]?.ownerFolder))
-    throw Error("Unknown owner game in the signed service.");
-  pin.ownerProfiles = metadata.ownerProfiles;
-}
+const { checkRelease } = require("../services/selfHosted/forgeCatalog");
+Object.assign(pin, checkRelease(metadata), { bytes: fs.statSync(file).size });
 fs.writeFileSync(
   path.join(__dirname, "../services/selfHosted/forgeRelease.json"),
   JSON.stringify(pin, null, 2) + "\n",

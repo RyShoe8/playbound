@@ -13,7 +13,7 @@ export const plans = [
   { machines: 3, monthly: 999, yearly: 7000 },
   { machines: 10, monthly: 2499, yearly: 17500 },
 ] as const;
-import { machineGames as hostGames } from "../dedicatedHosting/hostGames";
+import { machineGames as hostGames, machineId } from "../dedicatedHosting/hostGames";
 type Game = keyof typeof hostGames;
 const game = z.enum(Object.keys(hostGames) as [Game, ...Game[]]);
 function gameMaps(spec: (typeof hostGames)[Game]): string[] {
@@ -27,6 +27,7 @@ export const capabilities = z
     cores: z.number().int().min(1).max(4096).optional(),
     idleCores: z.number().min(0).max(4096).optional(),
     rosterV1: z.literal(true).optional(),
+    rvglLobbyV1: z.literal(true).optional(),
     settingsV1: z.literal(true).optional(),
     games: z.array(game).min(1).max(Object.keys(hostGames).length),
     rooms: z.number().int().min(1).max(10),
@@ -54,7 +55,10 @@ function needsKey(id: Game) {
   return "steam" in spec && "key" in spec.steam;
 }
 export function managedHostAllowed(id: Game, system?: string, action?: string, map?: string) {
+  if (action === "rvgl") return id === "re-volt-rvgl:rvgl-online" && system === "ubuntu" && !map;
   const spec = hostGames[id];
+  if (system === "windows" && !("windows" in spec && spec.windows) &&
+      !("windowsPrepared" in spec && spec.windowsPrepared)) return false;
   // Owner-imported Windows servers only start, stop and restart, even when Ubuntu manages more.
   if (!("managed" in spec) && !(system === "windows" && "ownerFolder" in spec)) return true;
   if (system === "windows") return ("windows" in spec && spec.windows) ||
@@ -75,7 +79,20 @@ export const operation = z
       "restore",
       "kick",
       "key",
+      "rvgl",
     ]),
+    input: z.discriminatedUnion("type", [
+      z.object({ type: z.literal("preview") }).strict(),
+      z.object({
+        type: z.literal("key"),
+        key: z.enum(["Up", "Down", "Left", "Right", "Return", "Escape", "BackSpace", "Tab", "space"]),
+      }).strict(),
+      z.object({
+        type: z.literal("click"),
+        x: z.number().int().min(0).max(639),
+        y: z.number().int().min(0).max(479),
+      }).strict(),
+    ]).optional(),
     secret: z.string().regex(/^[A-Za-z0-9+/]{342}==$/).optional(),
     player: z
       .string()
@@ -93,6 +110,8 @@ export const operation = z
       (x.action === "kick" && x.game !== "openarena")
     )
       return false;
+    if ((x.action === "rvgl") !== (x.input !== undefined)) return false;
+    if (x.action === "rvgl" && x.game !== "re-volt-rvgl:rvgl-online") return false;
     if ((x.action === "configure") !== (x.limit !== undefined)) return false;
     if ((x.action === "key") !== (x.secret !== undefined)) return false;
     if (x.action === "key" && !needsKey(x.game ?? "openarena")) return false;
@@ -468,6 +487,7 @@ export async function enqueue(
   if (!managedHostAllowed(payload.game ?? "openarena", caps?.system, payload.action, payload.map))
     throw Error("Private runtime is unavailable on this machine.");
   if (
+    (payload.action === "rvgl" && !caps?.rvglLobbyV1) ||
     (payload.action === "kick" && !caps?.rosterV1) ||
     (payload.action === "key" && !caps?.publicKey) ||
     (["configure", "backup", "restore"].includes(payload.action) &&
@@ -483,7 +503,7 @@ export async function enqueue(
         payload,
         state: "queued",
         expires: new Date(+now + 60000),
-        purgeAt: new Date(+now + 86400000),
+        purgeAt: new Date(+now + (payload.action === "rvgl" ? 120000 : 86400000)),
       },
     },
     { upsert: true, returnDocument: "after" },
@@ -564,6 +584,7 @@ export async function poll(
   const payload = operation.parse(job.payload);
   if (
     (!managedHostAllowed(payload.game ?? "openarena", info?.system, payload.action, payload.map)) ||
+    (payload.action === "rvgl" && !info?.rvglLobbyV1) ||
     (payload.action === "kick" && !info?.rosterV1) ||
     (payload.action === "key" && !info?.publicKey) ||
     (["configure", "backup", "restore"].includes(payload.action) &&
@@ -578,6 +599,7 @@ export async function poll(
 }
 export const report = z
   .object({
+    frame: z.string().max(133336).regex(/^\/9j\/[A-Za-z0-9+/]*={0,2}$/).optional(),
     roster: z
       .array(
         z
@@ -619,6 +641,7 @@ export const report = z
   })
   .strict()
   .refine(result => {
+    if (result.frame && (!result.online || result.port !== hostGames["re-volt-rvgl:rvgl-online"].port)) return false;
     const reborn = hostGames["battlefield-1943:reborn"];
     const max = result.port && result.port >= reborn.port && result.port < reborn.port + reborn.rooms
       ? reborn.max : 16;
@@ -636,7 +659,7 @@ export async function partyServer(
       (typeof editionSlug !== "string" || !/^[a-z0-9-]+$/.test(editionSlug)))
   )
     return null;
-  const recipe = editionSlug ? gameSlug + ":" + editionSlug : gameSlug;
+  const recipe = machineId(editionSlug ? gameSlug + ":" + editionSlug : gameSlug);
   if (
     !Object.hasOwn(hostGames, recipe) ||
     !z.string().uuid().safeParse(key).success
@@ -650,6 +673,7 @@ export async function partyServer(
   }).lean();
   if (
     !job?.output?.online ||
+    job.payload.action === "rvgl" ||
     job.output.phase ||
     (job.payload.game ?? "openarena") !== recipe
   )
@@ -660,7 +684,7 @@ export async function partyServer(
     createdAt: { $gt: job.createdAt },
     "payload.game": job.payload.game,
     "payload.room": job.payload.room,
-    "payload.action": { $ne: "status" },
+    "payload.action": { $nin: ["status", "rvgl"] },
   });
   if (newer) return null;
   const machine = (await list(owner)).machines.find(
@@ -669,8 +693,9 @@ export async function partyServer(
   if (!machine?.pairedAt || !("joinAddress" in machine) || !machine.joinAddress)
     return null;
   const definition = hostGames[recipe as Game];
-  if ("managed" in definition && (!machine.capabilities?.games.includes(recipe as Game) ||
-      !definition.access.length || !managedHostAllowed(recipe as Game, machine.capabilities.system))) return null;
+  if (("access" in definition && !definition.access.length) ||
+      (machine.capabilities && !machine.capabilities.games.includes(recipe as Game)) ||
+      !managedHostAllowed(recipe as Game, machine.capabilities?.system)) return null;
   const port =
     (gameSlug === "openarena"
       ? (machine.capabilities?.basePort ?? definition.port)
@@ -692,7 +717,7 @@ export async function partyServer(
       protected: false,
       mod: null,
     },
-    limit: job.output.limit ?? 16,
+    limit: Math.min(job.output.limit ?? 16, "max" in definition ? definition.max : 16),
   };
 }
 export async function readJob(owner: string, machineId: string, key: string) {
@@ -719,6 +744,7 @@ export async function complete(
       machineId,
       key,
       lease,
+      ...(output?.frame ? { "payload.action": "rvgl" } : {}),
       state: "leased",
       leaseEnds: { $gt: now },
       expires: { $gt: now },

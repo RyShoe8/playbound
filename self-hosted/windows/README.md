@@ -193,7 +193,11 @@ uses the installer's hash, extraction, executable path and rollback checks.
 The same command accepts all registered Windows profiles with their required
 packages, including standard installs. Run it from an isolated test directory. It never writes a qualification marker.
 
-For the other six games, stage an explicit selection from the repository root. The tool rechecks
+For a batch of Windows servers, stage an explicit selection from the repository root. The tool accepts
+the native, Java and OpenRA engine profiles and stages only their required packages.
+Mindustry and YSoccer share one Java installation, so selecting either stages both JARs.
+OpenArena, Teeworlds and DDNet use the separate base service checks.
+Licensed imports still require the owner's files. The tool rechecks
 existing archives in the destination before downloading. Offline operators
 can supply the matching files as bzflag.archive, battle-for-wesnoth.archive,
 hedgewars.archive, 0ad.archive, xonotic.zip and terraria.archive and terraria-xna.msi. The five
@@ -219,6 +223,16 @@ Terraria uses the verified 7-Zip reader to extract private assemblies from Micro
 
 0 A.D. 0.28 uses a large-file NSIS variant. ZeroAd.cs streams the reviewed LZMA blocks through the verified reader and copies the required files to fixed destinations. A new publisher build needs a fresh offset review before updating the digest. Retest both maps and the game port.
 
+## Checking the Windows build before signing
+
+From the repository root, compare the built service with the launcher’s installer list, manifest hashes and owner import IDs. Run this before using a signing operation.
+
+```powershell
+& $servicePath --describe-forge | node launcher/services/selfHosted/forgeCatalog.js
+```
+
+Set `$servicePath` to the local PlayBoundPilot.exe. A mismatch must be resolved before publishing. A match checks compatibility only. Game imports still require the matching files and local startup test.
+
 ## Optional Windows game imports
 
 In the launcher, stop the rooms on the paired PC and choose **Import game**. Select the local installation below. Files stay on the host. The service checks the exact reviewed build, tests startup and restart, then asks for Windows approval to install the prepared files. An older signed service without the corresponding owner profile cannot import it. A game update that changes the selected files requires another package review.
@@ -237,6 +251,7 @@ In the launcher, stop the rooms on the paired PC and choose **Import game**. Sel
 | Valheim | Steam Valheim dedicated server | 32456 | 10 |
 | Unreal Tournament (1999) | UT99 469b server data with OldUnreal 469f RC8 Windows x86 | 27770–27771 | 16 |
 | GoldenEye: Source | Steam Source 2007 Dedicated Server (310) with GoldenEye 5.0.6 Windows files | 27120 | 16 |
+| Open Fortress | Source SDK 2013 Dedicated Server (244310, previous2021) + TF2 Dedicated Server (232250, build 27429231) + open_fortress | 27150 | 16 |
 | Team Fortress 2 | Steam Team Fortress 2 Dedicated Server (232250, build 27429231) | 27015 | 16 |
 | Rust | Steam Rust Dedicated Server (258550, build 27502668) | 32950–32951 | 12 |
 | 7 Days to Die | Steam 7 Days to Die Dedicated Server (294420, build 27247313) | 32500 TCP and 32500–32503 UDP | 8 |
@@ -262,6 +277,8 @@ In the launcher, stop the rooms on the paired PC and choose **Import game**. Sel
 
 The reviewed Windows packages for this batch are Steam tool 232330 build 27426644, 295230 build 27595886, 317670 build 24996675 and 1110390 build 26977943. Use a clean Steam installation. Vintage Story uses the [official Windows x64 server archive](https://cdn.vintagestory.at/gamefiles/stable/vs_server_win-x64_1.22.7.zip), extracted into its own folder. Never distribute private game files in the launcher.
 
+For Open Fortress select the SDK root, TF2 dedicated server root and open_fortress directory in that order. Use clean installs. The TF2 index and all 22 matching misc archives are required. Forge mounts those files locally and runs LAN Deathmatch on dm_2fort without a join password. Qualification checks the map and slot count from a second loopback address, restarts and stops the server.
+
 Use a clean staging directory for custom imports. For UT99, extract the Maps, Textures, Music, Sounds and System folders from the LinuxGSM 469b server data (20261102), then overlay OldUnreal-UTPatch469f-Windows-x86.zip from v469f-rc8. Select the directory above System. The service runs only the Windows executable. Forge checks the Deck16 map and player limit over the query port during import. For GoldenEye, install Steam app 310 into a separate directory and extract the 5.0.6 Windows server archive beside srcds.exe. GoldenEye and Team Fortress 2 run in LAN mode. Team Fortress 2 imports 2Fort, Dustbowl, Badwater, Upward, Gold Rush, Turbine and Harvest. The included map cycle stays within this set.
 
 Rust has no join password. Limit access at the network boundary before starting a room. Remote administration stays on loopback. 7 Days to Die uses Steam and LAN without EOS cross-play. It starts an unlisted, password-protected Navezgane world with the web dashboard off. The game enables a local-only console on a temporary loopback port for clean shutdown. Local accounts on that host can access the console. Use a trusted host.
@@ -273,6 +290,37 @@ For Satisfactory, let Forge claim the local server before connecting. Use **Copy
 These profiles use fixed rules with start, stop, restart and status controls. Alien Swarm, Unfortunate Spacemen, Counter-Strike Source, Fistful of Frags, No More Room in Hell and Unturned run in LAN mode. The three Source trials verify the map-start event on each boot using fresh private console logs. Unturned uses PEI. Its Servers directory links to the protected Forge state directory during service installation, keeping saves separate from disposable program files. Vintage Story uses a private server with automatic router changes disabled. Keep the full server package intact, including debug symbols. Valheim also needs its adjacent UDP query port. Select Valheim in the import menu on the paired PC and use **Copy Valheim password** to share the generated password with invited players. The service stores it under its protected world folder. The launcher copies it to the Windows clipboard locally. It is never included in the hosting API response. Passing a local lifecycle test does not verify Internet reachability or a Steam master listing. Do not publish these private archives with the service.
 
 Before release, check service-account permissions, reboot recovery and actual client connectivity on a clean installation. Verify the FlightGear archive is available at the pinned URL before releasing the launcher.
+
+### Windows trial builds
+
+Use `self-hosted/ci/qualify-windows-game.ps1` from an ordinary Windows test account with the .NET 10 SDK. The default inspection reads only the candidate folder. The script shares its checklist with Admin and the coverage report. For example, in PowerShell
+
+```powershell
+$trial = @{ Game = 'counter-strike-2'; Source = 'D:\SteamLibrary\steamapps\common\Counter-Strike Global Offensive' }
+./self-hosted/ci/qualify-windows-game.ps1 @trial
+./self-hosted/ci/qualify-windows-game.ps1 @trial -Mode Measure
+# After independent review of this specific build and package
+./self-hosted/ci/qualify-windows-game.ps1 @trial -Mode Qualify -ReviewedHash $approvedDigest
+```
+
+Use the same flow for Arma 3 and Factorio. For ARK Ascended, omit `-ReviewedHash` because the test binary already pins the reviewed archive. Qualify runs the actual server in a disposable test directory on the TEMP drive. It requires room for the archive and its extracted copy. It never upgrades the installed service or enables a game in the release. ANEURISM IV inspection explains the Ubuntu path without requiring a Windows folder.
+
+The customer installer excludes all four native trials below. ANEURISM IV uses Ubuntu only. Its Steam tool 2832030 ships a Linux server. A bundled Steamworks DLL alone cannot host it on Windows.
+
+Run `pwsh -File self-hosted/ci/verify-windows-imports.ps1` from the repository root with .NET 10 on PATH to exercise configuration, import, tampering and rollback checks with inert test files.
+
+Use a separate, non-elevated Windows test account. Keep discovery, public registration and paid cloud deployments off during these tests. The test harness does not need Steam credentials.
+
+| Trial | Clean folder required | Local checks |
+| --- | --- | --- |
+| Factorio | Full Windows standalone ZIP extracted, containing `bin/x64/factorio.exe` and `data/base` | UDP 34197, private base game with 16 slots, create, save, reopen and save again |
+| Arma 3 | Windows dedicated server from Steam tool 233780, including keys and BattlEye | UDP 2402 and query 2403, 16 slots, password, Stratis or its waiting lobby |
+| Counter-Strike 2 | Windows Steam app 730 folder containing `game/bin/win64/cs2.exe` | UDP 27030, private Dust II LAN server with 16 slots. Public registration needs a separate test. |
+
+1. Build the service in Debug with .NET 10. Run `PlayBoundPilot.exe --check-windows-trials` for offline configuration checks. This starts no game.
+2. Run `PlayBoundPilot.exe --prepare-game ID FOLDER` with the slug `factorio`, `arma-3` or `counter-strike-2`. The first pass prints a SHA-256 and rejects the unknown package. Verify its publisher, version and contents before trusting any digest. Ensure there is space for the original files, the staged ZIP and the extracted copy.
+3. After independent review, build a separate Debug copy with the appropriate MSBuild property `-p:ReviewFactorio=SHA256`, `-p:ReviewArma3=SHA256` or `-p:ReviewCS2=SHA256`. Release builds ignore these properties. Run preparation again and then `PlayBoundPilot.exe --qualify-game ID`. The qualification must complete using the actual server binaries.
+4. Record the results and version before moving any profile to the release catalog. Verify password handoff, firewall ports, a separate client connection and the installed service on a clean Windows host. A passing configuration test alone cannot enable the profile.
 
 ### Development only — ARK Survival Ascended
 

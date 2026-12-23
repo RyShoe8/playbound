@@ -1,4 +1,4 @@
-import { machineGames as hostGames } from "./hostGames.js";
+import { machineGames as hostGames, machineId, windowsImports } from "./hostGames.js";
 // Fit the current allocation before suggesting a paid upgrade. Usage
 // includes party reservations. Scheduled downgrades reduce capacity now.
 export function currentFit(me, rows, simultaneous, region = "") {
@@ -189,7 +189,7 @@ export function estimate(
 
 // Match the selected edition exactly. A base package cannot host a different edition.
 const recipeKey = (game) =>
-  game.edition ? game.slug + ":" + game.edition : game.slug;
+  machineId(game.edition ? game.slug + ":" + game.edition : game.slug);
 const roomMax = (host, spec) =>
   (host?.os === "windows" && spec?.windowsMax) || (spec?.max ?? 16);
 export function agentCapacity(host, game, players) {
@@ -228,6 +228,14 @@ export function machinePackage(game, host, allowImport) {
     files: !ready, ram: spec.steam?.memoryGB || 0, disk: spec.steam?.diskGB || 0,
   };
 }
+// Describe only the setup customers can use today. Development builds do not grant eligibility.
+const windowsGuide = new Map([
+  ["aneurism-iv", "The dedicated server runs on Linux. Have your Steam ID and a dedicated game server token ready."],
+  ["arma-3", "Import the Linux Arma 3 Dedicated Server files (Steam tool 233780) through Forge maintenance."],
+  ["counter-strike-2", "Use a dedicated Steam game server token for Counter-Strike 2."],
+  ["ark-survival-ascended", "Choose at least " + hostGames["ark-survival-ascended"].steam.memoryGB + " GB of memory."],
+  ["factorio", "Ubuntu setup includes the headless server."],
+]);
 export function agentCompatibility(data, selection, host, simultaneous) {
   const demand = new Map();
   const issues = new Set();
@@ -245,16 +253,21 @@ export function agentCompatibility(data, selection, host, simultaneous) {
     if (capacity) {
       issues.add(title + " supports " + capacity + (capacity === 1 ? " room" : " rooms") +
         " on this machine. Choose fewer rooms or add another machine.");
+    } else if (host?.os === "windows" && spec && !spec.windows && !spec.windowsPrepared && windowsGuide.has(key)) {
+      issues.add(title + " needs an Ubuntu host. " + windowsGuide.get(key));
     } else if (!spec || (host?.os === "windows" && !spec.windows && !spec.windowsPrepared)) {
       issues.add(title + (spec && !spec.managed
         ? " needs an Ubuntu host."
         : " is unavailable on this host."));
     } else if (host?.os === "windows" && spec.windowsPrepared && !host.games?.includes(key)) {
-      issues.add(title + (spec.ownerFolder ? " needs the matching local server files imported through Forge." : spec.requiresData
+      issues.add(title + (spec.ownerFolder && !windowsImports.has(key)
+        ? " needs a newer signed Forge service for Windows. Choose Ubuntu or a machine that already has this game."
+        : spec.ownerFolder ? " needs the matching local server files imported through Forge." : spec.requiresData
         ? " needs your own Xbox 360 game data on this Windows host."
         : " needs a locally qualified Windows package or an Ubuntu host."));
     } else if (spec.requiresData && !host?.games?.includes(key)) {
-      issues.add(title + " needs your own game files on the Ubuntu host before it can run.");
+      issues.add(spec.ubuntuImport ? title + " — " + spec.ubuntuImport
+        : title + " needs your own game files on the Ubuntu host before it can run.");
     } else if (spec.managed && !(host?.os === "windows" && spec.windows) && !spec.ubuntuBundle && !host?.games?.includes(key)) {
       issues.add(title + " requires an Ubuntu host with an approved server package.");
     } else if (spec.steam && host?.games && !host.games.includes(key)) {
