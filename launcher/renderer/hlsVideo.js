@@ -43,8 +43,12 @@ function loadHls() {
   return hlsModule;
 }
 
-/** Point a <video> at a source, attaching hls.js when it is an HLS playlist. */
-export async function attachVideoSource(video, src) {
+/**
+ * Point a <video> at a source, attaching hls.js when it is an HLS playlist.
+ * onFatal runs when the stream cannot be played at all; hls.js reports that
+ * itself, not through the element's error event.
+ */
+export async function attachVideoSource(video, src, onFatal) {
   if (!video || !src) return;
   if (!isHlsUrl(src) || video.canPlayType("application/vnd.apple.mpegurl")) {
     video.src = src;
@@ -58,6 +62,7 @@ export async function attachVideoSource(video, src) {
       return;
     }
     const hls = new Hls({ capLevelToPlayerSize: true });
+    if (onFatal) hls.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal) onFatal(); });
     hls.loadSource(src);
     hls.attachMedia(video);
     streams.set(video, hls);

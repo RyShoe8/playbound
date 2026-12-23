@@ -21,6 +21,8 @@ export function HlsVideo({
   onVolumeChange,
   onPlay,
   onPause,
+  onEnded,
+  onError,
 }: {
   src: string;
   poster?: string;
@@ -34,9 +36,17 @@ export function HlsVideo({
   onVolumeChange?: ReactEventHandler<HTMLVideoElement>;
   onPlay?: ReactEventHandler<HTMLVideoElement>;
   onPause?: ReactEventHandler<HTMLVideoElement>;
+  onEnded?: ReactEventHandler<HTMLVideoElement>;
+  /** The stream or file cannot be played at all, not a recoverable stall. */
+  onError?: () => void;
 }) {
   const internalRef = useRef<HTMLVideoElement>(null);
   const ref = videoRef ?? internalRef;
+  // Kept in a ref so a new callback never restarts the stream.
+  const errorRef = useRef(onError);
+  useEffect(() => {
+    errorRef.current = onError;
+  }, [onError]);
 
   useEffect(() => {
     const video = ref.current;
@@ -67,9 +77,14 @@ export function HlsVideo({
         return;
       }
       const hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+      hls.on(Hls.Events.ERROR, (_event, data) => {
+        if (data.fatal) errorRef.current?.();
+      });
       hls.loadSource(src);
       hls.attachMedia(video);
       destroy = () => hls.destroy();
+    }).catch(() => {
+      if (!cancelled) errorRef.current?.();
     });
     return () => {
       cancelled = true;
@@ -98,6 +113,11 @@ export function HlsVideo({
       onVolumeChange={onVolumeChange}
       onPlay={onPlay}
       onPause={onPause}
+      onEnded={onEnded}
+      onError={(event) => {
+        // Removing the source on unmount also fires an error; only a real one counts.
+        if (event.currentTarget.getAttribute("src")) onError?.();
+      }}
       loop={loop}
       playsInline
       preload="metadata"

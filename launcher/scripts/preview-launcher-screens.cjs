@@ -63,7 +63,7 @@ async function snap(page,key){
      await snap(page,"home-new");
      await nav("games");
      await page.locator("#games-grid .game-card").first().press("Enter");
-     await expect(page.locator(".site-media-stage")).toBeVisible();
+     await expect(page.locator(".game-media-stage")).toBeVisible();
      await snap(page,"game-new");
      await page.setViewportSize({width:1024,height:800});
      await snap(page,"game-small");
@@ -236,7 +236,7 @@ async function snap(page,key){
  await capture({PLAYBOUND_SMOKE_EDITIONS:"1"},async (page,app)=>{
     await page.locator('#sidebar [data-view="games"]').first().click();
     await page.locator("#games-grid .game-card").first().press("Enter");
-    await expect(page.locator(".site-media-stage")).toBeVisible();
+    await expect(page.locator(".game-media-stage")).toBeVisible();
     await snap(page,"detail");
     await page.locator("#topbar-back-btn").click();
     for(const id of ["events","multiplayer","settings"]){
