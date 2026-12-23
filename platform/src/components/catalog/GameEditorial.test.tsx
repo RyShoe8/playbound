@@ -22,6 +22,13 @@ it("publishes each editorial note once before the optional assessment or in its 
   expect(html).toContain("That One Thing");
 });
 
+it("puts the verdict after the long description", () => {
+  const html = renderToStaticMarkup(<GameEditorial game={game}><p>The long read</p></GameEditorial>);
+  const order = [game.thatOneThing, game.whyWePickedIt, "The long read", "Our Verdict"].map(text => html.indexOf(text));
+  expect(order[0]).toBeGreaterThan(-1);
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+});
+
 it("shows standalone notes and skips missing or repeated copy", () => {
   const html = renderToStaticMarkup(<GameEditorial game={{ ...game, thatOneThing: undefined,
     whyWePickedIt: game.qualityBar.verdict }} />);

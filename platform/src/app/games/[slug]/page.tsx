@@ -599,14 +599,14 @@ async function OverviewTab({
           <GameEditorial
             game={game}
             weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
-          />
-
-          <OverviewDescription
-            title={game.title}
-            heading="The long read"
-            text={game.longDescription}
-            summaries={[game.description, game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
-          />
+          >
+            <OverviewDescription
+              title={game.title}
+              heading="The long read"
+              text={game.longDescription}
+              summaries={[game.description, game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
+            />
+          </GameEditorial>
         </div>
       </div>
       <div className="game-side">

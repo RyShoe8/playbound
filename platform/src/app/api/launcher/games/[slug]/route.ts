@@ -139,6 +139,7 @@ export async function GET(
         thatOneThing: game.thatOneThing || null,
         soundtrack: game.soundtrack ?? null,
         qualityBar: game.qualityBar || null,
+        verdictHighlight: game.verdictHighlight || null,
         multiplayer: together || game.slug === "unturned" || hasServerBrowser(game),
         hasServerBrowser: together || game.slug === "unturned" || hasServerBrowser(game),
         isMultiplayer: together || supportsMultiplayer(game),
