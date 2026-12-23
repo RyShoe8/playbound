@@ -29,12 +29,13 @@ test("imports a large external Steam library, filters all games and undoes witho
     await expect(page.getByRole("button",{name:"Find installed games"})).toBeHidden();
     await expect(page.locator("#library-owned")).toBeHidden();
     await addGames.click();
-    await page.locator(".pb-add-menu").getByRole("button",{name:"Import store libraries"}).click();
-    await expect(page.locator("#library-owned summary")).toHaveText("Import store libraries");
-    await expect(page.locator("#library-owned")).toContainText("Sync libraries on this device");
+    await page.locator(".pb-add-menu").getByRole("button",{name:"Connected accounts"}).click();
+    const accounts = page.locator("#library-owned");
+    await expect(accounts).toBeVisible();
+    await expect(accounts.getByRole("button",{name:"Sync libraries on this device"})).toBeVisible();
     await page.locator("#sidebar").getByRole("button", {name:"Installed", exact:true}).click();
     await expect(page.locator("#library-owned")).toBeHidden();
-    await expect(page.getByRole("button",{name:"Import store libraries"})).toBeHidden();
+    await expect(page.locator("#pb-ownership [data-import]")).toBeHidden();
     await expect(page.locator("#library-order")).toHaveCount(0);
     await addGames.click();
     await page.locator(".pb-add-menu").getByRole("button",{name:"Find installed games"}).click();
