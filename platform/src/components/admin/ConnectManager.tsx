@@ -1,4 +1,5 @@
 "use client";
+import { countGames } from "@/lib/catalogCounts";
 
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -713,7 +714,7 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">Dedicated games on VPS</h2>
               <p className="text-xs text-muted-foreground">
-                {visibleGames.length} of {data?.games?.length} games · includes unpublished games
+                {countGames(visibleGames)} of {countGames(data?.games ?? [])} games · includes unpublished games
               </p>
             </div>
             <div className="mb-4 flex flex-wrap gap-2">

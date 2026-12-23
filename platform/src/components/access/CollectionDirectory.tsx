@@ -1,4 +1,5 @@
 "use client";
+import { countGames } from "@/lib/catalogCounts";
 
 import Link from "next/link";
 import { useDiscoveryMode } from "@/hooks/useDiscoveryMode";
@@ -65,7 +66,7 @@ export function CollectionDirectory({
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-lg font-bold">{collection.title}</h2>
                 <span className="text-xs font-semibold text-muted-foreground">
-                  {collection.gameSlugs.length} games
+                  {countGames(collection.gameSlugs)} games
                 </span>
               </div>
               <p className="mt-2 leading-relaxed text-muted-foreground">{collection.description}</p>

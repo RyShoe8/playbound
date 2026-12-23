@@ -1,3 +1,4 @@
+import { countGames } from "@/lib/catalogCounts";
 import { FeatureStory } from "@/components/FeatureStory";
 import Link from "next/link";
 import { Users, Wifi, Server, Sparkles, Gamepad2, ArrowRight } from "@/components/icons";
@@ -62,7 +63,7 @@ export default async function PlayWithFriendsIndexPage() {
           },
           {
             "@type": "ItemList",
-            numberOfItems: multiplayerGames.length,
+            numberOfItems: countGames(multiplayerGames),
             itemListElement: multiplayerGames.map((g, i) => ({
               "@type": "ListItem",
               position: i + 1,
@@ -124,7 +125,7 @@ export default async function PlayWithFriendsIndexPage() {
         <div className="flex items-center justify-between border-b border-border pb-4">
           <div>
             <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-              All Multiplayer Setup Guides ({multiplayerGames.length})
+              All Multiplayer Setup Guides ({countGames(multiplayerGames)})
             </h2>
             <p className="text-xs text-muted-foreground">
               {managedCount} titles with full PlayBound Connect auto-hosting support

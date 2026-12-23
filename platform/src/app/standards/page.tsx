@@ -1,3 +1,4 @@
+import { countGames } from "@/lib/catalogCounts";
 import { FeatureStory, StoryImage } from "@/components/FeatureStory";
 import Link from "next/link";
 import { ArrowRight, Check, ShieldCheck } from "@/components/icons";
@@ -25,7 +26,7 @@ const FAQ = [
 export default async function StandardsPage() {
   const games = await listGames();
   // Publication is the editorial decision. Older records can lack a scorecard.
-  const published = games.length;
+  const published = countGames(games);
 
   return (
     <div className="px-4 py-12 sm:px-6 lg:px-8">

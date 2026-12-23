@@ -11,7 +11,7 @@ import { HostingRegionMap } from "./HostingRegionMap";
 import { mostPopularGameSlugs } from "@/lib/catalog";
 import { hostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import { loadHostingInventory } from "@/lib/dedicatedHosting/inventory";
-import { serverChoiceCount, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
+import { lineupCounts, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
 import { packageLineup } from "@/lib/dedicatedHosting/packageLineup";
 import { loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
 import type { HostingTierKey } from "@/lib/dedicatedHosting/tier";
@@ -38,7 +38,7 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
   const packages = [...tier.packages].filter((pkg) => pkg.enabled !== false).sort((a, b) => a.order - b.order);
   const salesRegion = tier.regions.find((entry) => entry.salesEnabled);
   const region = salesRegion?.label || "Regions pending";
-  const options = serverChoiceCount(games);
+  const { gameCount, serverChoiceCount: options } = lineupCounts(games);
 
   return <PackageScope><div className="w-full space-y-12 px-4 py-10 sm:px-6 lg:px-8">
     <JsonLd data={graph(breadcrumbSchema([
@@ -54,7 +54,7 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
         <h1 className="text-4xl font-extrabold sm:text-5xl">Your server, your games, your people.</h1>
 
         <p className="text-lg text-muted-foreground">Choose your games and switch between saved servers. Run one server per eight slots, rounded up. {tier.salesEnabled ? "" : "Sales are currently closed."}</p>
-        <p className="text-sm font-semibold"><a href="#dedicated-games" className="hover:underline">{games.length} dedicated games · {options} server options</a> · <a href="#party-games" className="text-primary hover:underline">{marketing.partyGames.length} party games{marketing.boost.enabled && " with Party Boost"}</a></p>
+        <p className="text-sm font-semibold"><a href="#dedicated-games" className="hover:underline">{gameCount} games · {options} server options</a> · <a href="#party-games" className="text-primary hover:underline">{marketing.partyGameCount} party games{marketing.boost.enabled && " with Party Boost"}</a></p>
       </div>
     </header>
 

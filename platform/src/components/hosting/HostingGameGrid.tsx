@@ -1,4 +1,5 @@
 "use client";
+import { countGames } from "@/lib/catalogCounts";
 
 import { useMemo, useState } from "react";
 import { hostingChoices } from "@/lib/dedicatedHosting/publicLineup";
@@ -33,7 +34,7 @@ export function HostingGameGrid({ games, art, slots }: { slots: number; games: P
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${games.length} games`}
+            placeholder={`Search ${countGames(games)} games`}
             className="w-full rounded-full border border-border bg-background py-2.5 pr-4 pl-9 text-sm"
           />
         </label>

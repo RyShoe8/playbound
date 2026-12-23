@@ -1,4 +1,5 @@
 "use client";
+import { countGames } from "@/lib/catalogCounts";
 
 import { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
@@ -280,7 +281,7 @@ export function AdminGamesTable({
       if (aVal > bVal) return sortDir === "asc" ? 1 : -1;
       return 0;
     });
-  }, [rows, deferredQuery, statusFilter, sortCol, sortDir, modCounts]);
+  }, [rows, deferredQuery, statusFilter, sortCol, sortDir, modCounts, editionControllerSupport]);
 
   const totalPages = pageSize > 0 ? Math.max(1, Math.ceil(filtered.length / pageSize)) : 1;
   const paginatedRows = useMemo(() => {
@@ -341,7 +342,7 @@ export function AdminGamesTable({
 
       {(query || statusFilter !== "all") && (
         <p className="text-xs text-muted-foreground">
-          {filtered.length} of {rows.length} game{rows.length === 1 ? "" : "s"}
+          {countGames(filtered)} of {countGames(rows)} game{countGames(rows) === 1 ? "" : "s"}
         </p>
       )}
 

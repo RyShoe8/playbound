@@ -1,3 +1,4 @@
+import { countGames } from "@/lib/catalogCounts";
 import Link from "next/link";
 import { DeveloperPromo } from "@/components/developer/DeveloperPromo";
 import { getServerSession } from "next-auth/next";
@@ -66,7 +67,7 @@ export default async function DeveloperDashboard() {
             <Gamepad2 className="size-4 text-primary" />
             Games Managed
           </div>
-          <p className="mt-2 text-2xl font-extrabold">{games.length}</p>
+          <p className="mt-2 text-2xl font-extrabold">{countGames(games)}</p>
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">

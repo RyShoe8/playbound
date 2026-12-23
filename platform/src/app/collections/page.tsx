@@ -1,3 +1,4 @@
+import { catalogMembers } from "@/lib/catalogCounts";
 import { Layers } from "@/components/icons";
 import { listCollections } from "@/lib/collections";
 import { listGames } from "@/lib/catalog";
@@ -25,7 +26,10 @@ export default async function CollectionsIndexPage() {
    * cookie read, which costs the route its prerendering to produce output that
    * is identical for anyone who has not changed the setting.
    */
-  const [games, collections] = await Promise.all([listGames(), listCollections()]);
+  const [games, rawCollections] = await Promise.all([listGames(), listCollections()]);
+  const collections = rawCollections.map(c => ({
+    ...c, gameSlugs: catalogMembers(games, c.gameSlugs).map(game => game.slug),
+  })).filter(c => c.gameSlugs.length);
   const referenced = new Set(collections.flatMap((c) => c.gameSlugs));
   const titleBySlug: Record<string, string> = {};
   for (const game of games) {

@@ -1,3 +1,4 @@
+import { countGames } from "@/lib/catalogCounts";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -389,7 +390,7 @@ export default async function GameplayAnalyticsPage({
     ]);
     data = gameplay;
     catalog = {
-      games: games.length,
+      games: countGames(games),
       mods: mods.length,
       developers: developers.length,
     };
@@ -469,7 +470,7 @@ export default async function GameplayAnalyticsPage({
             <PeriodStatTile
               label="Game installs"
               primary={String(gameInstallsTotal)}
-              hint={`${catalog.games} in catalog`}
+              hint={`${catalog.games} across all statuses`}
               href="/admin/games"
               periods={gameInstalls}
             />

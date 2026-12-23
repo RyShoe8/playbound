@@ -73,15 +73,26 @@ jobs:
         run: npm run dist:mac:prepare
         working-directory: launcher
 
-      - name: Package universal macOS launcher
-        if: steps.check.outputs.should_build == 'true'
+      # Even an empty CSC_LINK is a certificate path to electron-builder.
+      # Omit all certificate variables entirely for unsigned staging.
+      - name: Package unsigned universal macOS launcher
+        if: steps.check.outputs.should_build == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.sign)
         env:
-          CSC_LINK: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.MAC_CSC_LINK || '' }}
-          CSC_KEY_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.MAC_CSC_KEY_PASSWORD || '' }}
-          APPLE_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.APPLE_ID || '' }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
-          APPLE_TEAM_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && secrets.APPLE_TEAM_ID || '' }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run dist:mac:package
+        working-directory: launcher
+
+      - name: Package signed universal macOS launcher
+        if: steps.check.outputs.should_build == 'true' && github.event_name == 'workflow_dispatch' && inputs.sign
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          test -n "$CSC_LINK" || { echo "Missing Mac signing certificate"; exit 1; }
+          npm run dist:mac:package
         working-directory: launcher
 
       - name: Stage Mac installer and any signed update for hot cache

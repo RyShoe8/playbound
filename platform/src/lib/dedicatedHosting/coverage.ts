@@ -1,4 +1,6 @@
-import { hostGames, forgeGames } from "./hostGames";
+import { machineGames } from "./hostGames";
+import { machineSetup } from "../selfHosted/machineReadiness";
+import { countGames } from "../catalogCounts";
 import type { PlannerData } from "./plannerData";
 
 type Report = {
@@ -70,11 +72,8 @@ export function auditHosting(
   }
   const machines = data.games.map((g) => {
     const recipe = g.edition ? g.slug + ":" + g.edition : g.slug;
-    const prepared = Object.hasOwn(forgeGames, recipe) ? forgeGames[recipe as keyof typeof forgeGames] : undefined;
-    const definition = Object.hasOwn(hostGames, recipe)
-      ? hostGames[recipe as keyof typeof hostGames]
-      : undefined;
-    const bundled = !!prepared && "ubuntuBundle" in prepared && !("requiresData" in prepared);
+    const setup = Object.hasOwn(machineGames, recipe)
+      ? machineSetup(machineGames[recipe as keyof typeof machineGames]) : undefined;
     const arena = [
       ...new Set(
         data.plans
@@ -95,15 +94,15 @@ export function auditHosting(
           : g.title + " · " + g.name
         : g.title,
       arena,
-      ubuntu: bundled || (!!definition && !("requiresData" in definition)),
-      ubuntuPrepared: (!!prepared && !bundled) || (!!definition && "requiresData" in definition),
-      windowsTrial: (!!definition && "windowsPrepared" in definition && definition.windowsPrepared) || (!!prepared && "ownerFolder" in prepared),
-      windows: definition ? "windows" in definition && definition.windows : !!prepared && "windows" in prepared && prepared.windows,
+      ubuntu: setup?.ubuntu === "Installer",
+      ubuntuPrepared: setup?.ubuntu === "Prepared host" || setup?.ubuntu === "Owner files",
+      windowsTrial: setup?.windows === "Trial" || setup?.windows === "Owner files",
+      windows: setup?.windows === "Installer",
     };
   });
   return {
     machines,
-    games: expected.size,
+    games: countGames([...expected]),
     profiles: profiles.size,
     measured,
     issues: [...issues]

@@ -1,3 +1,4 @@
+import { countGames } from "@/lib/catalogCounts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { gamesByDeveloper, listGames } from "@/lib/catalog";
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
    * rather than a wrong one — but setting it here is still correct.
    */
   const games = await gamesByDeveloper(dev.slug);
-  const n = games.length;
+  const n = countGames(games);
   const sentence = (text?: string | null) => {
     const t = (text || "").trim();
     return t && !/[.!?]$/.test(t) ? `${t}.` : t;
@@ -221,7 +222,7 @@ export default async function DeveloperPage({ params }: { params: Promise<{ slug
       {devGames.length > 0 && (
         <section>
           <h2 className="text-lg font-bold">
-            All {devGames.length} {devGames.length === 1 ? "game" : "games"} by {dev.name}
+            All {countGames(devGames)} {devGames.length === 1 ? "game" : "games"} by {dev.name}
           </h2>
           <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
             {devGames.map((g) => (

@@ -3,8 +3,8 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { Plus } from "@/components/icons";
 import { listAllCollections } from "@/lib/collections";
-import dbConnect from "@/lib/db";
-import CatalogGame from "@/lib/models/CatalogGame";
+import { listGames } from "@/lib/catalog";
+import { catalogMembers } from "@/lib/catalogCounts";
 
 export const metadata: Metadata = { title: "Admin · Collections" };
 
@@ -12,12 +12,11 @@ export default async function AdminCollectionsPage() {
   // Never prerendered — see the layout. Each segment prerenders
   // independently, so the layout's opt-out does not cover this page.
   await connection();
-  await dbConnect();
   const [collections, games] = await Promise.all([
     listAllCollections(),
-    CatalogGame.find({ published: true }).select("slug").lean(),
+    listGames(),
   ]);
-  const known = new Set(games.map((g) => String((g as { slug: string }).slug)));
+  const known = new Set(games.map((g) => g.slug));
 
   return (
     <div className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -71,7 +70,7 @@ export default async function AdminCollectionsPage() {
                       <span className="block text-xs text-muted-foreground">{c.slug}</span>
                     </td>
                     <td className="px-4 py-2.5">
-                      {c.gameSlugs.length}
+                      {catalogMembers(games, c.gameSlugs).length}
                       {missing.length > 0 && (
                         <span className="ml-2 rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-bold text-amber-500">
                           {missing.length} missing

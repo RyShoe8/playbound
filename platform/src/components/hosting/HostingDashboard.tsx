@@ -1,4 +1,5 @@
 "use client";
+import { countServerOptions } from "@/lib/catalogCounts";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { ServerPlanner } from "./ServerPlanner";
 import type { PlannerData } from "@/lib/dedicatedHosting/plannerData";
@@ -162,6 +163,7 @@ export function HostingDashboard({planner}:{planner?:PlannerData}) {
   }
 
   const sub = me.subscription;
+  const lineup = me.games && countServerOptions(me.games.map(g => ({key:g.profileKey})));
   const free = Math.min(sub.slotCapacity, sub.scheduledChange?.targetSlots || sub.slotCapacity) - sub.allocatedSlots;
   const atLimit = me.limits ? me.servers.length >= me.limits.maxSavedServers : false;
 
@@ -245,7 +247,7 @@ export function HostingDashboard({planner}:{planner?:PlannerData}) {
       ) : null}
 
       <details className="rounded-xl border border-border bg-card p-4">
-        <summary className="cursor-pointer font-semibold">Dedicated games and editions on your plan · {me.games?.length || 0} options</summary>
+        <summary className="cursor-pointer font-semibold">Games on your plan · {lineup ? `${lineup.gameCount} games · ${lineup.serverChoiceCount} server options` : "List unavailable"}</summary>
         <ul className="my-4 grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
           {me.games?.map(g=><li key={g.profileKey} className="rounded-lg bg-background p-3 text-sm"><strong>{g.gameTitle}</strong><div className="text-muted-foreground">{hostingEditionName(g)} · {g.sizes[0] === g.sizes.at(-1) ? g.sizes[0] : g.sizes[0]+"–"+g.sizes.at(-1)} slots</div></li>)}
         </ul>

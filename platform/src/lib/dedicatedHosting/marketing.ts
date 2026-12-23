@@ -1,3 +1,4 @@
+import { countGames } from "../catalogCounts";
 /**
  * Numbers and lists the hosting marketing pages show.
  *
@@ -93,7 +94,7 @@ export async function loadHostingMarketing(): Promise<HostingMarketing> {
   cacheLife("minutes");
   cacheTag("party-limits", "games", "editions", "catalog", HOSTING_TIER_TAG, "hosting-inventory");
   const [games, limits, offers] = await Promise.all([
-    listGames().catch(() => [] as Game[]),
+    listGames(),
     getPlatformLimits().catch(() => null),
     Promise.all((["basic", "pro", "extreme"] as const).map(async key => {
       const { tier, live } = await loadPublicTier(key);
@@ -114,7 +115,7 @@ export async function loadHostingMarketing(): Promise<HostingMarketing> {
   const partyGames = includeDedicatedGames(playableGames, offers.flat(), games);
   return {
     partyGames,
-    partyGameCount: partyGames.length,
+    partyGameCount: countGames(partyGames),
     connectGames,
     boost: { enabled: limits?.partyBoostEnabled === true, seats: limits?.partyBoostSeats ?? 4 },
     freePartySize: limits?.maxFreePartySize ?? 8,

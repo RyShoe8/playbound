@@ -7,7 +7,7 @@ import { mostPopularGameSlugs } from "@/lib/catalog";
 import { hostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import { loadHostingInventory } from "@/lib/dedicatedHosting/inventory";
 import { loadHostingMarketing } from "@/lib/dedicatedHosting/marketing";
-import { hostingChoices, featuredServers, serverChoiceCount, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
+import { hostingChoices, featuredServers, lineupCounts, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
 import { packageLineup } from "@/lib/dedicatedHosting/packageLineup";
 import { loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
 
@@ -43,7 +43,7 @@ export async function GET(req: Request) {
       packages:tier.packages.filter(p=>p.enabled!==false).sort((a,b)=>a.order-b.order).map(({slots,priceCents})=>({slots,priceCents})),
       features:[...FEATURES,`Keep ${tier.backupRetention} backups per server`,"All party games included",
         ...(marketing.boost.enabled?[`Party Boost adds up to ${marketing.boost.seats} extra slots to any party you join`]:[])],
-      gameCount:games.length,editionCount:games.reduce((sum,g)=>sum+g.editions.length,0),serverChoiceCount:serverChoiceCount(games),
+      ...lineupCounts(games),
       hero:featuredServers(games).map(({gameSlug:slug,title:name})=>({slug,name,cover:absolute(art[slug]?.coverImage)})).filter(g=>g.cover),
       games:games.map(game=>({slug:game.gameSlug,title:game.title,editions:game.editions,choices:hostingChoices(game),
         options:game.options,cover:absolute(art[game.gameSlug]?.coverImage)})),

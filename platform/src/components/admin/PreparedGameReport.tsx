@@ -13,7 +13,7 @@ export function PreparedGameReport({report,onChange}:{
   return <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3">
     <div className="min-w-48 flex-1">
       <strong aria-live="polite">{report
-        ? report.kind+" report · "+report.entries.size+" games · "+blocked+" need attention"
+        ? report.kind+" report · "+report.entries.size+" server options · "+blocked+" need attention"
         : "Inspect a prepared host"}</strong>
       <p className="text-xs text-muted-foreground">Open host or staging JSON reports from one batch.
         Files stay in this tab. Snapshots never change approvals or test results.</p>

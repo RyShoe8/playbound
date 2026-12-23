@@ -1,4 +1,5 @@
 "use client";
+import { countGames } from "@/lib/catalogCounts";
 
 import { useRef, useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
@@ -62,7 +63,7 @@ export function GenreGameRow({
         <div className="flex items-center gap-2.5">
           <h2 className="text-xl font-bold tracking-tight text-foreground">{genre}</h2>
           <span className="inline-flex items-center rounded-full bg-secondary/80 px-2 py-0.5 text-xs font-semibold text-muted-foreground border border-border/40 tabular-nums">
-            {games.length}
+            {countGames(games)}
           </span>
         </div>
 

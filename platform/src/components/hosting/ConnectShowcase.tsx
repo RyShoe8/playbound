@@ -1,4 +1,5 @@
 "use client";
+import { countGames } from "@/lib/catalogCounts";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -19,12 +20,12 @@ export function ConnectShowcase({ games }: { games: ConnectGame[] }) {
   const [origin, setOrigin] = useState<OnlineOrigin | "all">("all");
   const filtered = origin === "all" ? games : games.filter((g) => g.origin === origin);
   const shown = open ? filtered : filtered.slice(0, 10);
-  const count = (o: OnlineOrigin) => games.filter((g) => g.origin === o).length;
+  const count = (o: OnlineOrigin) => countGames(games.filter((g) => g.origin === o));
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by how the game played before">
-        {([["all", `All ${games.length}`], ["lan", `${ORIGIN_TEXT.lan} · ${count("lan")}`], ["couch", `${ORIGIN_TEXT.couch} · ${count("couch")}`]] as const).map(([key, label]) => (
+        {([["all", `All ${countGames(games)}`], ["lan", `${ORIGIN_TEXT.lan} · ${count("lan")}`], ["couch", `${ORIGIN_TEXT.couch} · ${count("couch")}`]] as const).map(([key, label]) => (
           <button
             key={key}
             type="button"

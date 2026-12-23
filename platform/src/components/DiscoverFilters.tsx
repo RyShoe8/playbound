@@ -1,4 +1,5 @@
 "use client";
+import { countGames, gameCountsBy } from "@/lib/catalogCounts";
 
 import { useSession } from "next-auth/react";
 import { inPreview } from "@/lib/preview";
@@ -107,11 +108,12 @@ export function DiscoverFilters({
   const [librarySlugs, setLibrarySlugs] = useState<{ userId: string; slugs: string[] } | null>(null);
   const [libraryError, setLibraryError] = useState(false);
   useEffect(() => {
-    if (!session?.user || !excludeLibrary) return;
+    const userId = session?.user?.id;
+    if (!userId || !excludeLibrary) return;
     const controller = new AbortController();
     fetch("/api/library", { signal: controller.signal })
       .then((response) => { if (!response.ok) throw new Error("Library unavailable"); return response.json(); })
-      .then((data) => { setLibrarySlugs({ userId: session.user.id, slugs: data.entries.map((entry: { gameSlug: string }) => entry.gameSlug) }); setLibraryError(false); })
+      .then((data) => { setLibrarySlugs({ userId, slugs: data.entries.map((entry: { gameSlug: string }) => entry.gameSlug) }); setLibraryError(false); })
       .catch(() => { if (!controller.signal.aborted) setLibraryError(true); });
     return () => controller.abort();
   }, [session?.user?.id, excludeLibrary]);
@@ -285,12 +287,7 @@ export function DiscoverFilters({
 
   /* Derive available genres from games matching base filters */
   const allGenresWithCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const g of baseFiltered) {
-      for (const gen of g.genres) {
-        counts.set(gen, (counts.get(gen) ?? 0) + 1);
-      }
-    }
+    const counts = gameCountsBy(baseFiltered, g => g.genres);
     for (const value of activeGenres) if (!counts.has(value)) counts.set(value,0);
     // Sort genres alphabetically
     return [...counts.entries()]
@@ -306,17 +303,7 @@ export function DiscoverFilters({
    * undo it.
    */
   const allTagsWithCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const g of baseFiltered) {
-      for (const t of g.tags) {
-        // Vocabulary, not free text. Games carry 152 distinct tags between
-        // them and 96 of those appear exactly once, so counting every string
-        // turned this panel into a wall of chips that mostly matched a single
-        // game — and none of them existed on /search, which reads TAGS.
-        if (!CANONICAL_TAGS.has(t)) continue;
-        counts.set(t, (counts.get(t) ?? 0) + 1);
-      }
-    }
+    const counts = gameCountsBy(baseFiltered, g => g.tags.filter(t => CANONICAL_TAGS.has(t)));
     // A tag already picked stays visible even at zero, or a filter that
     // narrowed the list to nothing would vanish with no way to undo it.
     for (const t of selectedTags) if (!counts.has(t)) counts.set(t, 0);
@@ -339,13 +326,7 @@ export function DiscoverFilters({
    * — a value with no matches in the current results is never offered.
    */
   const allFeaturesWithCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const g of baseFiltered) {
-      for (const f of g.features) {
-        if (!CANONICAL_FEATURES.has(f)) continue;
-        counts.set(f, (counts.get(f) ?? 0) + 1);
-      }
-    }
+    const counts = gameCountsBy(baseFiltered, g => g.features.filter(f => CANONICAL_FEATURES.has(f)));
     for (const f of selectedFeatures) if (!counts.has(f)) counts.set(f, 0);
     return [...counts.entries()]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
@@ -477,9 +458,9 @@ export function DiscoverFilters({
   /* Count total unique games currently displayed */
   const totalDisplayCount = useMemo(() => {
     if (!selectedGenre) {
-      return baseFiltered.length;
+      return countGames(baseFiltered);
     }
-    return baseFiltered.filter((g) => g.genres.some(name=>activeGenres.includes(name))).length;
+    return countGames(baseFiltered.filter((g) => g.genres.some(name=>activeGenres.includes(name))));
   }, [baseFiltered, activeGenres, selectedGenre]);
 
   useEffect(() => {
@@ -540,7 +521,7 @@ export function DiscoverFilters({
       <div className="new-mobile-genre">
         <span id="discover-genre-label">Genre</span>
         <PremiumSelect aria-labelledby="discover-genre-label" value={selectedGenre} onChange={(event) => handleSelectGenre(event.target.value)}>
-          <option value="">All genres ({baseFiltered.length})</option>
+          <option value="">All genres ({countGames(baseFiltered)})</option>
           {allGenresWithCounts.map(({name,count}) => <option key={name} value={name}>{name} ({count})</option>)}
         </PremiumSelect>
       </div>
@@ -564,7 +545,7 @@ export function DiscoverFilters({
                 : "text-muted-foreground"
             )}
           >
-            {baseFiltered.length}
+            {countGames(baseFiltered)}
           </span>
         </button>
 
