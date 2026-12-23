@@ -551,7 +551,7 @@ function parkPicker(onChange) {
       if (turn !== current) return;
       let text = "";
       for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
-      onChange(ext + "." + btoa(text));
+      onChange(ext + "." + window.btoa(text));
       status.textContent = "Ready to upload with this server.";
     } catch {
       if (turn === current) status.textContent = "Couldn’t read that park. Try another file.";
