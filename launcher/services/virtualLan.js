@@ -553,6 +553,7 @@ async function writeAdapterFile(gameDir, adapterFile, adapterName) {
 
 module.exports = {
   autoInstallNetBird,
+  bundledMsiPath,
   DOWNLOAD_URL,
   describeOverlayDetail,
   findCli,

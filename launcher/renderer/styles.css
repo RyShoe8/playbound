@@ -4279,6 +4279,38 @@ button:disabled {
   max-width: 600px;
 }
 
+/* Settings › This PC and Help. The --pb colours come from release.css when it is loaded. */
+.settings-group.sw-section { max-width: none; }
+.sw-section-head {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sw-section-head>div {flex:1 1 320px;min-width:0}
+.hw-specs {display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:4px 0 0}
+.hw-specs>div {background:var(--pb-wash, rgba(0, 0, 0, 0.2));border:1px solid var(--pb-line, var(--border));border-radius:11px;padding:12px 14px;min-width:0}
+.hw-specs dt {font-size:12px;color:var(--pb-sub, var(--text-muted));margin-bottom:4px}
+.hw-specs dd {margin:0;font-size:14px;font-weight:650;line-height:1.4;color:var(--pb-heading, var(--text-main))}
+.sw-group {font-size:14px;font-weight:700;color:var(--pb-sub, var(--text-muted));margin:20px 0 9px}
+.sw-list {border:1px solid var(--pb-line, var(--border));border-radius:13px;background:var(--pb-wash, rgba(0, 0, 0, 0.2));overflow:hidden}
+.sw-item {display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px}
+.sw-item+.sw-item {border-top:1px solid var(--pb-line, var(--border))}
+.sw-icon {width:40px;height:40px;border-radius:10px;background:var(--pb-action, rgba(255, 255, 255, 0.08));color:var(--pb-sky, var(--accent-light));display:grid;place-items:center}
+.sw-icon svg {width:22px;height:22px}
+.sw-head {display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.sw-head h4 {margin:0;font-size:15px;font-weight:700;color:var(--pb-heading, var(--text-main))}
+.sw-role {font-size:13px;color:var(--pb-sub, var(--text-muted))}
+.sw-badge {font-size:12px;font-weight:650;border-radius:6px;padding:2px 8px;background:#124643;color:#7be8cd}
+.sw-badge.is-missing {background:var(--pb-action, rgba(255, 255, 255, 0.08));color:var(--pb-sub, var(--text-muted))}
+.sw-body p {margin:6px 0 0;font-size:14px;line-height:1.5;color:inherit;max-width:74ch}
+.sw-body .sw-note,.sw-body .sw-meta,p.sw-note {font-size:13px;color:var(--pb-sub, var(--text-muted))}
+.sw-link {background:none;border:0;padding:0;font:inherit;color:var(--pb-sky, var(--accent-light));cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.sw-body .sw-result {display:flex;align-items:flex-start;gap:7px;font-weight:600}
+.sw-result svg {width:17px;height:17px;flex:none;margin-top:2px}
+.sw-body .sw-result.is-ok {color:#7be8cd}
+.sw-body .sw-result.is-bad {color:#ffb3a7}
+.sw-actions .btn-danger {border-radius:9px}
+.sw-actions {display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:300px}
+#set-discord .btn-sm {display:inline-flex;align-items:center;gap:8px}
+#set-discord .nav-icon {width:20px;height:20px;margin:0}
+@media(max-width:1010px){.sw-item{grid-template-columns:40px minmax(0,1fr)}.sw-actions{grid-column:2;justify-content:flex-start;max-width:none}}
+
 .settings-label {
   font-size: 14px;
   font-weight: 700;

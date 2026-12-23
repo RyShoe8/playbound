@@ -2,6 +2,7 @@ const { spawn } = require("child_process");
 const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");
+const { removeRuntimeFolder } = require("./removeRuntimeFolder");
 
 const STEAMCMD_WINDOWS_URL =
   "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip";
@@ -52,21 +53,24 @@ function createSteamCmdInstaller({
   const binary = path.join(root, "steamcmd.exe");
   let ensurePromise = null;
 
-  async function ensureInstalled() {
+  /** @param {{ force?: boolean, confirmed?: boolean }} [opts] */
+  async function ensureInstalled(opts = {}) {
     if (platform !== "win32") {
       throw new Error("Anonymous SteamCMD installs are currently supported on Windows only.");
     }
-    if (fs.existsSync(binary)) return binary;
+    if (!opts.force && fs.existsSync(binary)) return binary;
     if (ensurePromise) return ensurePromise;
 
     ensurePromise = (async () => {
-      if (onBeforeInstall && !(await onBeforeInstall())) {
+      if (!opts.confirmed && onBeforeInstall && !(await onBeforeInstall())) {
         throw new Error("SteamCMD setup was cancelled.");
       }
       onProgress?.({ phase: "steamcmd", message: "Downloading SteamCMD from Valve to install this game's files…" });
-      await fsp.mkdir(root, { recursive: true });
       const archive = path.join(tempPath, "playbound-launcher", "steamcmd.zip");
       await downloadTo(STEAMCMD_WINDOWS_URL, archive);
+      // Clear the old copy only once its replacement has downloaded.
+      if (opts.force) await removeRuntimeFolder(root);
+      await fsp.mkdir(root, { recursive: true });
       await extractArchive(archive, root);
       await fsp.rm(archive, { force: true }).catch(() => {});
       if (!fs.existsSync(binary)) {
@@ -111,7 +115,13 @@ function createSteamCmdInstaller({
     return { version: `steamcmd-${normalizedAppId}`, dir: installDir };
   }
 
-  return { ensureInstalled, install };
+  return {
+    ensureInstalled,
+    install,
+    binary: () => binary,
+    installed: () => fs.existsSync(binary),
+    uninstall: () => removeRuntimeFolder(root),
+  };
 }
 
 module.exports = {

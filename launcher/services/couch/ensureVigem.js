@@ -43,7 +43,8 @@ function resolveSetupPath() {
 
 function probeProvider() {
   const provider = createProvider();
-  return provider.probe();
+  // Each probe starts its own host process; end it once it has answered.
+  return provider.probe().finally(() => provider.dispose?.());
 }
 
 /**

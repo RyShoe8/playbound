@@ -137,13 +137,29 @@ async function packageFiles(value, { resourceRoots, cacheDir }) {
     if (!root) throw new Error("The bundled dgVoodoo files are missing. Repair the PlayBound installation.");
     return Object.fromEntries(names.map(n => [n, fs.readFileSync(path.join(root, n))]));
   }
+  const archive = await ensureDxvk(cacheDir);
+  // Extract only exact known members from a verified archive, never arbitrary paths.
+  return Object.fromEntries(names.map(n => [n, execFileSync("tar", ["-xOf", archive, `dxvk-${DXVK.version}/${value.arch === "x86" ? "x32" : "x64"}/${n}`], { maxBuffer: 32 * 1024 * 1024, timeout: 30000, windowsHide: true })]));
+}
+
+const dxvkArchive = cacheDir => path.join(cacheDir, "dxvk", DXVK.version, "package.tar.gz");
+
+/** "missing", "ok" or "damaged": whether the cached DXVK package is the exact release PlayBound expects. */
+function dxvkState(cacheDir) {
+  const archive = dxvkArchive(cacheDir);
+  if (!fs.existsSync(archive)) return "missing";
+  return hash(fs.readFileSync(archive)) === DXVK.sha256 ? "ok" : "damaged";
+}
+
+/** Path to a verified DXVK package, downloading it when absent or damaged. */
+async function ensureDxvk(cacheDir, { force = false } = {}) {
   const root = path.join(cacheDir, "dxvk", DXVK.version);
   assertDirectory(root, true);
   fs.mkdirSync(root, { recursive: true });
-  const archive = path.join(root, "package.tar.gz");
+  const archive = dxvkArchive(cacheDir);
   const archiveStat = fs.lstatSync(archive, { throwIfNoEntry: false });
   if (archiveStat && (!archiveStat.isFile() || archiveStat.isSymbolicLink())) throw new Error("Unsafe graphics cache archive");
-  let bytes = archiveStat ? fs.readFileSync(archive) : null;
+  let bytes = archiveStat && !force ? fs.readFileSync(archive) : null;
   if (!bytes || hash(bytes) !== DXVK.sha256) {
     const response = await fetch(DXVK.url, { signal: AbortSignal.timeout(120000) });
     if (!response.ok) throw new Error(`DXVK download failed (${response.status}).`);
@@ -152,8 +168,7 @@ async function packageFiles(value, { resourceRoots, cacheDir }) {
     assertDirectory(root);
     atomicWrite(archive, bytes);
   }
-  // Extract only exact known members from a verified archive, never arbitrary paths.
-  return Object.fromEntries(names.map(n => [n, execFileSync("tar", ["-xOf", archive, `dxvk-${DXVK.version}/${value.arch === "x86" ? "x32" : "x64"}/${n}`], { maxBuffer: 32 * 1024 * 1024, timeout: 30000, windowsHide: true })]));
+  return archive;
 }
 
 async function prepare({ fixes, enabled, exe, platform = process.platform, resourceRoots = [], cacheDir, loadPackage = packageFiles }) {
@@ -173,4 +188,4 @@ async function prepare({ fixes, enabled, exe, platform = process.platform, resou
   return value.wrapper === "dxvk" ? { WINEDLLOVERRIDES: DLLS.dxvk[value.api].map(n => `${n.replace(/\.dll$/, "")}=n,b`).join(";") } : {};
 }
 
-module.exports = { recipe, prepare, reconcile, peArchitecture, isEnabled, DXVK };
+module.exports = { recipe, prepare, reconcile, peArchitecture, isEnabled, DXVK, dxvkState, ensureDxvk };
