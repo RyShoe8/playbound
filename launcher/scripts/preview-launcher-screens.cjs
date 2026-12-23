@@ -229,8 +229,7 @@ async function snap(page,key){
  });
  await capture({PLAYBOUND_HOSTING_PROMO:"1"},async page=>{
    await page.locator("#site-my-servers").click();
-   await expect(page.locator(".pb-planner .pbp-editions")).toHaveCount(3);
-   await page.locator(".pbp-editions").first().evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+   await expect(page.locator(".pb-planner [role=tab]")).toHaveCount(3);
    await snap(page,"plans");
  });
  await capture({PLAYBOUND_SMOKE_EDITIONS:"1"},async (page,app)=>{

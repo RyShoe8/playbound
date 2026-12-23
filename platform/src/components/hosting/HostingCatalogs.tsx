@@ -1,11 +1,11 @@
 "use client";
 import { countGames } from "@/lib/catalogCounts";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Server, Users } from "lucide-react";
 import { GameArt } from "@/components/GameArt";
+import { NavIcon } from "@/components/shell/NavIcon";
 import type { HostingMarketing } from "@/lib/dedicatedHosting/marketing";
 import type { HostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import type { PublicHostingGame } from "@/lib/dedicatedHosting/publicTier";
@@ -29,13 +29,36 @@ export function HostingCatalogs({ games: lineup, art, partyGames, boost, plan, p
   const [search, setSearch] = useState("");
 
   const [mode, setMode] = useState("");
+  const [list, setList] = useState<"dedicated-games" | "party-games">("dedicated-games");
+  // Links elsewhere point straight at one list. Open it, then bring it into view.
+  useEffect(() => {
+    function follow() {
+      const id = location.hash.slice(1);
+      if (id !== "dedicated-games" && id !== "party-games") return;
+      setList(id);
+      requestAnimationFrame(() => document.getElementById("games")?.scrollIntoView({ block: "start", behavior: "instant" }));
+    }
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
   const query = search.trim().toLowerCase();
   const matches = partyGames.filter(game => (!mode || game.origin === mode) &&
     [game.title, game.slug, ...game.editions].some(value => value.toLowerCase().includes(query)));
 
-  return <div id="games" className="space-y-12 scroll-mt-24">
-    <section id="dedicated-games" className="scroll-mt-24 space-y-5">
-      <h2 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><Server aria-hidden className="shrink-0 text-primary" />Games · {gameCount}</h2>
+  return <div id="games" className="space-y-5 scroll-mt-24">
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <h2 className="text-2xl font-bold sm:text-3xl">What you can play</h2>
+      <div role="group" aria-label="Game lists" className="flex flex-wrap gap-2">
+        {([["dedicated-games", "servers", "Dedicated games", gameCount], ["party-games", "friends", "Party games", countGames(partyGames)]] as const).map(([id, icon, label, count]) =>
+          <button key={id} type="button" aria-pressed={list === id} aria-controls={id} onClick={() => setList(id)}
+            className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary/10">
+            <NavIcon name={icon} size={20} />{label} · {count}
+          </button>)}
+      </div>
+    </div>
+    <section id="dedicated-games" hidden={list !== "dedicated-games"} className="scroll-mt-24 space-y-5">
+      <h3 className="text-xl font-bold">Dedicated servers · {gameCount}</h3>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter dedicated games by package">
         {[{slots:0,priceCents:0}, ...packages].map(pkg => <button type="button" key={pkg.slots} aria-pressed={slots === pkg.slots} onClick={()=>select(pkg.slots)}
           className="rounded-xl border border-border bg-card px-4 py-2 text-left text-sm font-semibold hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary">
@@ -48,14 +71,14 @@ export function HostingCatalogs({ games: lineup, art, partyGames, boost, plan, p
       <a href="#plans" className="inline-block font-semibold text-primary hover:underline">{slots ? "Choose "+slots+" slots" : "Compare prices"} →</a>
     </section>
 
-    <section id="party-games" className="scroll-mt-24 space-y-5 rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card p-4 sm:p-8">
+    <section id="party-games" hidden={list !== "party-games"} className="scroll-mt-24 space-y-5 rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card p-4 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><Users aria-hidden className="shrink-0 text-primary" />Party games · {countGames(partyGames)}</h2>
+        <h3 className="text-xl font-bold">Party games · {countGames(partyGames)}</h3>
         <Link href="/multiplayer?startParty=1" className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Start a party</Link>
       </div>
       <p className="max-w-3xl text-muted-foreground">Every dedicated server game is a party game. You can also play together through virtual LAN, remote couch co-op and the game’s own online modes. Each player still needs access to the game where required.</p>
       {boost.enabled && <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-background/70 p-4">
-        <div className="min-w-[min(100%,16rem)] flex-1 p-2"><h3 className="text-xl font-bold text-primary">Party Boost</h3>
+        <div className="min-w-[min(100%,16rem)] flex-1 p-2"><h4 className="text-xl font-bold text-primary">Party Boost</h4>
           <p className="mt-2">Get up to {boost.seats} extra slots for any party you join, even when every server slot is in use.</p>
           <p className="mt-2 text-sm text-muted-foreground">One boost per party, one party at a time. Game limits and available capacity apply.</p></div>
         <Image width={1349} height={698} src="/hosting-party.png" alt="Three friends getting ready for Xonotic in a PlayBound party" loading="lazy" className="w-full rounded-xl md:w-1/2"/>
