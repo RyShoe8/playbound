@@ -448,7 +448,7 @@ function serverCapacityRow(capacity) {
   </div>`;
 }
 
-function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
+function buildOverviewSidebarHtml(detail, slug, liveStats = null, commerceHtml = "") {
   const dev = detail.developer || detail.developerName || "Independent";
   const pub = detail.publisher || "—";
   const release = detail.releaseYear || detail.releaseDate || "—";
@@ -470,8 +470,8 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
     <aside class="detail-overview-sidebar">
       <!-- Activity leads the sidebar: it is the only part that changes while
            you are looking at the page, and it fills in after the paint. -->
-      ${buildCompletionTimesHtml(detail.completionTimes)}
       <div id="detail-activity-slot">${liveStats ? buildActivityPanelHtml(liveStats) : ""}</div>
+      ${buildCompletionTimesHtml(detail.completionTimes)}
       <div data-play-stats></div>
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
@@ -519,6 +519,7 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
         </div>
       </div>
 
+      ${commerceHtml}
       ${detail.website || detail.discord || detail.discordInvite || detail.githubRepo ? `
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
@@ -944,11 +945,6 @@ async function renderGameDetailView(slug, opts = {}) {
 
   // Cached stats paint immediately; anything still in flight arrives below.
   const cachedLive = cachePeek(`live:${slug}`, CACHE_TTL.liveStatsGame)?.data || null;
-  const playingChip = cachedLive
-    ? `<span class="playing-now-chip" id="detail-playing-chip">${formatStatNumber(
-        Number(cachedLive.playingNow) || 0
-      )} playing now</span>`
-    : `<span class="playing-now-chip" id="detail-playing-chip" hidden></span>`;
   const liveStats = cachedLive;
 
   const faqHtml = (detail.faq || [])
@@ -1066,7 +1062,7 @@ async function renderGameDetailView(slug, opts = {}) {
       <div class="detail-hero-inner">
         <p class="game-kicker">${[detail.developer || detail.developerName, detail.releaseYear].filter(Boolean).map((v) => escapeHtml(String(v))).join(" / ")}</p>
         <p class="detail-hero-sub">${escapeHtml(detail.blurb || "")}</p>
-        <div class="chip-row">${genreChips}${(detail.isMultiplayer ?? detail.multiplayer) ? '<span class="chip chip-accent">Multiplayer</span>' : ""}${detail.testing ? '<span class="chip chip-accent">Testing</span>' : ""}${detail.approxSize ? `<span class="chip">${escapeHtml(detail.approxSize)}</span>` : ""}${playingChip}<span id="detail-ratings-chip"></span></div>
+        <div class="chip-row">${genreChips}${(detail.isMultiplayer ?? detail.multiplayer) ? '<span class="chip chip-accent">Multiplayer</span>' : ""}${detail.testing ? '<span class="chip chip-accent">Testing</span>' : ""}${detail.approxSize ? `<span class="chip">${escapeHtml(detail.approxSize)}</span>` : ""}<span id="detail-ratings-chip"></span></div>
         <div class="detail-hero-actions" id="detail-actions"></div>
       </div>
     </section>
@@ -1076,7 +1072,6 @@ async function renderGameDetailView(slug, opts = {}) {
       <div class="detail-tab-panel ${state.detailActiveTab === "overview" ? "active" : ""}" data-panel="overview">
         <div class="detail-overview-grid">
           <div class="detail-overview-main">
-            ${commerceHtml}
             ${thatOneThingHtml}
             ${
               detail.masterCopy
@@ -1134,7 +1129,7 @@ async function renderGameDetailView(slug, opts = {}) {
 
           </div>
 
-          ${buildOverviewSidebarHtml(detail, slug, liveStats)}
+          ${buildOverviewSidebarHtml(detail, slug, liveStats, commerceHtml)}
         </div>
       </div>
 
@@ -1474,11 +1469,6 @@ async function renderGameDetailView(slug, opts = {}) {
    */
   void livePromise.then((stats) => {
     if (!stats || renderToken !== detailRenderToken) return;
-    const chip = document.getElementById("detail-playing-chip");
-    if (chip) {
-      chip.textContent = `${formatStatNumber(Number(stats.playingNow) || 0)} playing now`;
-      chip.hidden = false;
-    }
     const slot = document.getElementById("detail-activity-slot");
     if (slot) slot.innerHTML = buildActivityPanelHtml(stats);
   });
@@ -2875,11 +2865,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
               ? `<span class="chip chip-accent">${escapeHtml(edition.verificationLevel.replace(/_/g, " "))}</span>`
               : ""
           }
-          ${
-            liveStats
-              ? `<span class="playing-now-chip" id="edition-playing-chip">${formatStatNumber(liveStats.playingNow)} playing now</span>`
-              : `<span class="playing-now-chip" id="edition-playing-chip" hidden></span>`
-          }
           ${sizeText !== "—" ? `<span class="chip">${escapeHtml(sizeText)}</span>` : ""}
           <span id="edition-ratings-chip"></span>
         </div>
@@ -3477,11 +3462,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
   void livePromise.then((stats) => {
     if (!stats || renderToken !== editionDetailRenderToken) return;
-    const chip = container.querySelector("#edition-playing-chip");
-    if (chip) {
-      chip.textContent = `${formatStatNumber(Number(stats.playingNow) || 0)} playing now`;
-      chip.hidden = false;
-    }
     const slot = container.querySelector("#edition-activity-slot");
     if (slot) slot.innerHTML = buildActivityPanelHtml(stats, "Edition Activity");
   });

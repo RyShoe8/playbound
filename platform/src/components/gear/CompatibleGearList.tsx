@@ -33,13 +33,13 @@ export async function CompatibleGearList({ gameSlug, gameTitle }: { gameSlug: st
   });
 
   return (
-    <div className="space-y-4">
+    <section className="space-y-4">
       <h2 className="text-lg font-bold">Recommended Gear for {gameTitle}</h2>
       <div className="grid gap-4">
         {list.map((item) => (
           <GearCard key={item.gear.slug} gear={item.gear} rank={item.rank} notes={item.notes} />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

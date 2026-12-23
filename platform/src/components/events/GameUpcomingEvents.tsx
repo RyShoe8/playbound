@@ -5,14 +5,7 @@ import { EventLocalWhen } from "@/components/LocalTime";
 
 export async function GameUpcomingEvents({ gameSlug }: { gameSlug: string }) {
   const events = await listPublicEvents({ gameSlug, limit: 5 });
-  if (!events.length) return (
-    <section className="preview-only rounded-xl border border-border bg-card p-4 space-y-3">
-      <h2 className="font-bold">Find people to play with</h2>
-      <p className="text-sm text-muted-foreground">Nothing scheduled yet. Bring your friends together for a party.</p>
-      <Link href={`/events/create?game=${encodeURIComponent(gameSlug)}`} className="inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Create event</Link>
-      <p className="text-xs text-muted-foreground">Sign in to publish a community event.</p>
-    </section>
-  );
+  if (!events.length) return null;
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">

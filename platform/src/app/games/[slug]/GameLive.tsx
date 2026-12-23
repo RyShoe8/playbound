@@ -1,13 +1,12 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { PlayingNowBadge } from "@/components/ActivityStats";
 import { ActivityStatsCard } from "@/components/ActivityStatsCard";
 import type { EntityLiveStats, TopPlayer } from "@/lib/liveActivity";
 
 const Live = createContext<EntityLiveStats | null>(null);
 
-// One request feeds both displays. A slow multiplayer provider cannot hold
+// A slow multiplayer provider cannot hold
 // the page HTML or its metadata open. The API applies catalog visibility.
 export function GameLiveProvider({ slug, children }: { slug: string; children: ReactNode }) {
   const [stats, setStats] = useState<EntityLiveStats | null>(null);
@@ -25,11 +24,6 @@ export function GameLiveProvider({ slug, children }: { slug: string; children: R
   return <Live.Provider value={stats}>{children}</Live.Provider>;
 }
 
-export function GameHeroPlayingNow() {
-  const stats = useContext(Live);
-  return stats ? <PlayingNowBadge count={stats.playingNow} className="border-white/15 bg-black/40 text-white" /> : null;
-}
-
 export function GameActivityDisplay({ topPlayers }: { topPlayers: TopPlayer[] }) {
   const liveStats = useContext(Live);
   if (!liveStats) return null;
@@ -37,6 +31,7 @@ export function GameActivityDisplay({ topPlayers }: { topPlayers: TopPlayer[] })
   return (
     <ActivityStatsCard
       topPlayers={topPlayers}
+      playingNow={liveStats.playingNow || undefined}
       rows={[
         { label: "Players this month", value: liveStats.playersThisMonth },
         ...(liveStats.launcherPlayers

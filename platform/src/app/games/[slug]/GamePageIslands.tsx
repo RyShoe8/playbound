@@ -15,7 +15,7 @@ import { gamePageSession } from "./session";
 import { GameActivityDisplay } from "./GameLive";
 import { inPreview } from "@/lib/preview";
 import { hasChoosableEditions } from "@/lib/editionTypes";
-import { relatedGames } from "@/lib/relatedGames";
+import { similarGamesFor } from "@/lib/recommendations/similarGames.server";
 import { Play, Users } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
@@ -93,6 +93,13 @@ const resolveInitiallyInLibrary = cache(async function resolveInitiallyInLibrary
     return { signedIn: true, initiallyInLibrary: false };
   }
 });
+
+async function ownedGameSlugs(): Promise<Set<string>> {
+  const userId = (await gamePageSession())?.user?.id;
+  if (!userId) return new Set();
+  const rows = await safeQuery(() => LibraryEntry.find({ userId }).select("gameSlug").lean<{ gameSlug: string }[]>(), []);
+  return new Set(rows.map((row) => row.gameSlug));
+}
 
 function Pulse({ className }: { className?: string }) {
   return <div className={`animate-pulse rounded bg-muted/50 ${className ?? ""}`} />;
@@ -264,11 +271,19 @@ export async function GameWhyIssueLink({ gameSlug }: { gameSlug: string }) {
 
 export async function GameSimilarBlock({ game }: { game: Game }) {
   const includeTesting = await viewerCanSeeTesting();
-  const [allGames, { mode, tiers }] = await Promise.all([
+  const [allGames, ranked, { mode, tiers }, owned] = await Promise.all([
     listGames({ includeTesting }),
+    similarGamesFor(game.slug, { includeTesting }),
     getDiscoveryContext(),
+    ownedGameSlugs(),
   ]);
-  const similar = relatedGames(game, filterGamesByMode(allGames, mode, tiers));
+  const visible = new Map(filterGamesByMode(allGames, mode, tiers).map((item) => [item.slug, item]));
+  const matches = ranked.flatMap(({ slug, reason }) => {
+    const item = visible.get(slug);
+    return item ? [{ ...toHomeCardGame(item), reason }] : [];
+  });
+  // Something new to play is more use than a game already in the library.
+  const similar = [...matches.filter((item) => !owned.has(item.slug)), ...matches.filter((item) => owned.has(item.slug))].slice(0, 20);
   if (similar.length === 0) return null;
   return (
     <section>
@@ -279,7 +294,7 @@ export async function GameSimilarBlock({ game }: { game: Game }) {
        * decorate recommendation cards with transient player counts.
        */}
       {/* Card-sized projections: full records were ~160 KB of page payload. */}
-      <CompatibleMoreLikeThis games={similar.map(toHomeCardGame)} />
+      <CompatibleMoreLikeThis games={similar} />
     </section>
   );
 }
