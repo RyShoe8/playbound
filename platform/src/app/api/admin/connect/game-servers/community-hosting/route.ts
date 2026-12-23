@@ -10,7 +10,7 @@ import { fetchGameHostHealth, fetchGameHostMetrics, listManagedHostRooms } from 
 import { loadRotationCatalog } from "@/lib/communityHosting/loadRotationCatalog";
 import { HOSTABLE_SLUG_ALIASES } from "@/lib/gameHost/catalog";
 import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
-import { communityRuntimeReservation, getEffectiveEnvelope, managedRoomSettings } from "@/lib/communityHosting/reconcile";
+import { communitySlotCap, communityRuntimeReservation, getEffectiveEnvelope, managedRoomSettings } from "@/lib/communityHosting/reconcile";
 import { populationPeriods, populationReading } from "@/lib/communityHosting/population";
 import { managedQueryKind, queryManagedOccupancy, type ManagedOccupancy } from "@/lib/communityHosting/playerQuery";
 import {readyRecipes} from "@/lib/gameHost/readiness";
@@ -63,7 +63,7 @@ export async function GET() {
     // When the live query succeeds, use its values; when it fails/times out
     // (occupancy === null), derive the cap from the same settings the
     // reconciler passed to the game-host when it started the server.
-    const roomSettings = profile ? managedRoomSettings(profile.recipeSlug || profile.gameSlug, config || {}) : undefined;
+    const roomSettings = profile && server.ownerType !== "user" ? managedRoomSettings(profile.recipeSlug || profile.gameSlug, config || {}, profile) : undefined;
     const storedMax = (server as unknown as { maxPlayerCount?: number }).maxPlayerCount;
     const fallbackMax = storedMax ?? roomSettings?.maxPlayers ?? null;
     return {
@@ -110,7 +110,8 @@ export async function GET() {
       envelope: base?.envelope ?? getEffectiveEnvelope(null, recipeSlug),
     };
     finalProfilesMap.set(key, {
-      ...profile, recipeSlug,
+      ...profile, recipeSlug, slotCap: communitySlotCap(recipeSlug),
+      defaultSlots: managedRoomSettings(recipeSlug, config || {})?.maxPlayers,
       waitingFor: !ready ? "Waiting for VPS readiness" :
         !managedQueryKind(recipeSlug, profile) ? "Automatic starts need player counts" : null,
     });

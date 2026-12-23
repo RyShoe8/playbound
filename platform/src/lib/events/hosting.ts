@@ -6,6 +6,7 @@ import CapacityReservation from "@/lib/models/CapacityReservation";
 import AutomatedEventConfig from "@/lib/models/AutomatedEventConfig";
 import CommunityServer from "../models/CommunityServer";
 import {
+  managedRoomSettings,
   reserveEvent,
   getEffectiveEnvelope,
 } from "@/lib/communityHosting/reconcile";
@@ -29,6 +30,7 @@ export async function eventInventory() {
   const enabled =
     config?.enabled && config.node?.enabled && !config.node?.draining;
   const byKey = new Map(rows.map((r) => [r.key, r]));
+  const profilesByKey = new Map(profiles.map(p => [p.key, p]));
   const choices: EventOption[] = [];
   for (const game of games) {
     if (
@@ -52,6 +54,7 @@ export async function eventInventory() {
               : !hosted
                 ? "Event hosting not enabled"
                 : "Dedicated ready";
+      const slots = hosted && row?.recipe ? managedRoomSettings(row.recipe, config ?? {}, profilesByKey.get(key)) : undefined;
       choices.push({
         key,
         slug: game.slug,
@@ -62,7 +65,7 @@ export async function eventInventory() {
         reason,
         region,
         max: Math.min(
-          config?.maxPlayersPerServer || 16,
+          slots?.maxPlayers ?? config?.maxPlayersPerServer ?? 16,
           rentalPlayerLimit(key, game.maxPlayers),
         ),
       });

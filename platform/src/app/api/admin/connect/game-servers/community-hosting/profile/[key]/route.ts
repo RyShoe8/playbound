@@ -4,10 +4,18 @@ import dbConnect from "@/lib/db";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
 import { fetchGameHostHealth } from "@/lib/gameHost/client";
-import { profileSettingsSchema, validateProfileReadiness } from "@/lib/communityHosting/profileSettings";
-import { getEffectiveEnvelope } from "@/lib/communityHosting/reconcile";
+import { profileSettingsSchema, slotOverrideSchema, validateProfileReadiness } from "@/lib/communityHosting/profileSettings";
+import { communitySlotCap, getEffectiveEnvelope } from "@/lib/communityHosting/reconcile";
 import { loadRotationCatalog } from "@/lib/communityHosting/loadRotationCatalog";
 import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
+
+function slotError(recipe: string, value: number | null | undefined) {
+  if (value == null) return null;
+  const cap = communitySlotCap(recipe);
+  if (cap === null) return NextResponse.json({ error: "This server cannot enforce a slot limit." }, { status: 400 });
+  if (value > cap) return NextResponse.json({ error: `This server supports up to ${cap} slots.` }, { status: 400 });
+  return null;
+}
 
 export async function PUT(req: Request, context: { params: Promise<{ key: string }> }) {
   const { session, error } = await requireAdminSession();
@@ -25,6 +33,26 @@ export async function PUT(req: Request, context: { params: Promise<{ key: string
       { $set: { enabled: false, rotationEligible: false, updatedBy: session!.user.id } }
     );
     if (!result.matchedCount) return NextResponse.json({ error: "Profile no longer exists" }, { status: 404 });
+    return NextResponse.json({ ok: true });
+  }
+  // A slot edit must never re-enable a removed profile or overwrite its other settings.
+  if (body && Object.hasOwn(body, "maxPlayersOverride") && Object.keys(body).length === 1) {
+    const slots = slotOverrideSchema.safeParse(body);
+    if (!slots.success) return NextResponse.json({ error: "Choose a whole number from 2 to 64 or the default." }, { status: 400 });
+    await dbConnect();
+    const profile = await CommunityServerProfile.findOne({ key: normalizedKey, enabled: true }).lean();
+    if (!profile) return NextResponse.json({ error: "Profile is no longer in rotation." }, { status: 409 });
+    const choices = await loadRotationCatalog([profile], new Set());
+    const choice = choices.get(normalizedKey);
+    if (!choice) return NextResponse.json({ error: "This game is no longer eligible." }, { status: 409 });
+    const invalid = slotError(choice.recipeSlug, slots.data.maxPlayersOverride);
+    if (invalid) return invalid;
+    const result = await CommunityServerProfile.updateOne(
+      { _id: profile._id, enabled: true },
+      { $set: { maxPlayersOverride: slots.data.maxPlayersOverride, updatedBy: session!.user.id } },
+      { runValidators: true }
+    );
+    if (!result.matchedCount) return NextResponse.json({ error: "Profile changed. Refresh and try again." }, { status: 409 });
     return NextResponse.json({ ok: true });
   }
   const parsed = profileSettingsSchema.safeParse(body);
@@ -45,6 +73,8 @@ export async function PUT(req: Request, context: { params: Promise<{ key: string
     }
     recipeSlug = choice.recipeSlug;
   }
+  const invalid = slotError(recipeSlug, parsed.data.maxPlayersOverride);
+  if (invalid) return invalid;
   const base = current ? null : await CommunityServerProfile.findOne({
     gameSlug,
     $or: [{ editionSlug: null }, { key: `${gameSlug}:base` }],

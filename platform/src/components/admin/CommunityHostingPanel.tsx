@@ -8,7 +8,7 @@ import type { HostingSettings } from "@/lib/communityHosting/settings";
 import type { ProfileSettings } from "@/lib/communityHosting/profileSettings";
 import InstallationUpdates from "./InstallationUpdates";
 
-type Profile = ProfileSettings & { removalOnly?: boolean; waitingFor?: string | null; key: string; gameSlug: string; editionSlug?: string | null; recipeSlug?: string | null; sampleCount?: number; envelope?: { cpuCores?: number; ramBytes?: number; measuredThroughPlayers?: number }; lastSampleAt?: string | null };
+type Profile = ProfileSettings & { slotCap?: number | null; defaultSlots?: number; removalOnly?: boolean; waitingFor?: string | null; key: string; gameSlug: string; editionSlug?: string | null; recipeSlug?: string | null; sampleCount?: number; envelope?: { cpuCores?: number; ramBytes?: number; measuredThroughPlayers?: number }; lastSampleAt?: string | null };
 type Server = { _id: string; name: string; gameSlug: string; editionSlug?: string | null; desiredState: string; runtimeState: string; playerCount?: number | null; maxPlayers?: number | null; bots?: number | null; playerCountCheckedAt?: string | null; decisionReason?: string | null; resources?: { available: boolean; cpuCores?: number | null; rssBytes?: number }; reservedEnvelope?: { cpuCores: number; ramBytes: number } | null };
 type Reservation = { sourceKey: string; profileKey: string; state: string; warmupAt: string };
 
@@ -46,7 +46,7 @@ async function saveProfile(p: Profile, change: Partial<ProfileSettings>) {
     cooldownMinutes: p.cooldownMinutes ?? null, ...change,
   };
   const response = await fetch(`/api/admin/connect/game-servers/community-hosting/profile/${encodeURIComponent(p.key)}`, {
-    method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(next.enabled ? next : { enabled: false }),
+    method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(change.enabled === undefined ? change : next.enabled ? next : { enabled: false }),
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.error || "Could not save");
@@ -56,9 +56,18 @@ async function saveProfile(p: Profile, change: Partial<ProfileSettings>) {
 function ProfileRow({ profile, label, game, onSaved }: { profile: Profile; label: string; game: string; onSaved: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
-  async function toggle(on: boolean) {
+  const [draftSlots, setDraftSlots] = useState<number | null | undefined>();
+  const saved = profile.maxPlayersOverride ?? null;
+  const slots = draftSlots === undefined ? saved : draftSlots;
+  const dirty = slots !== saved;
+  async function save(change: Partial<ProfileSettings>) {
     setBusy(true); setStatus("Saving…");
-    try { await saveProfile(profile, { enabled: on, rotationEligible: on }); await onSaved(); setStatus(""); }
+    try {
+      await saveProfile(profile, change);
+      await onSaved();
+      setDraftSlots(undefined);
+      setStatus("");
+    }
     catch (error) { setStatus(error instanceof Error ? error.message : "Could not save"); }
     finally { setBusy(false); }
   }
@@ -74,7 +83,22 @@ function ProfileRow({ profile, label, game, onSaved }: { profile: Profile; label
         {bots.kind === "mode" && <p className="text-xs text-muted-foreground">{bots.detail}</p>}
         <p className="text-xs text-muted-foreground">{profile.removalOnly ? "No longer eligible for automatic hosting" : profile.waitingFor || usageLabel(profile)}</p>
       </div>
-      <button type="button" disabled={busy || waiting} onClick={() => void toggle(!profile.enabled)}
+      {profile.slotCap != null && !profile.removalOnly && !waiting && <div className="flex flex-wrap items-end gap-2">
+        <label className="grid gap-1 text-xs font-medium text-muted-foreground">Max slots
+          <select aria-label={`Max slots · ${game} · ${label}`} disabled={busy} value={slots ?? ""}
+            className="h-9 rounded-lg border border-input bg-background px-2 text-sm text-foreground disabled:opacity-50"
+            onChange={e => setDraftSlots(e.target.value === "" ? null : Number(e.target.value))}>
+            <option value="">Default ({profile.defaultSlots})</option>
+            {Array.from({ length: profile.slotCap - 1 }, (_, i) => <option key={i} value={i + 2}>{i + 2}</option>)}
+          </select>
+        </label>
+        {profile.enabled && dirty && <button type="button" disabled={busy}
+          className="h-9 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          onClick={() => void save({ maxPlayersOverride: slots })}>Save slots</button>}
+      </div>}
+      <button type="button" disabled={busy || waiting} onClick={() => void save(profile.enabled
+        ? { enabled: false }
+        : { enabled: true, rotationEligible: true, ...(profile.slotCap != null ? { maxPlayersOverride: slots } : {}) })}
         aria-label={(waiting ? "VPS not ready" : action) + " · " + game + " · " + label}
         className={`rounded-lg border px-3 py-2 text-sm font-medium disabled:opacity-50 ${profile.enabled ? "border-red-400/40 text-red-300 hover:bg-red-500/10" : "border-primary/50 hover:bg-primary/15"}`}>
         {busy ? "Saving…" : waiting ? "VPS not ready" : action}
@@ -275,7 +299,7 @@ export function CommunityHostingPanel() {
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-3"><h3 className="font-semibold">VPS safety limits</h3>
           <label className="flex items-center justify-between gap-2 text-sm">Region label <input className="w-36 rounded border bg-background px-2 py-1" value={config.node.regionLabel} onChange={(e) => field("node", "regionLabel", e.target.value)} /></label>
-          <label className="flex items-center justify-between gap-2 text-sm">Maximum players per server <input className="w-24 rounded border bg-background px-2 py-1 text-right" type="number" min="2" max="64" step="1" value={config.maxPlayersPerServer ?? 16} onChange={(e) => section("maxPlayersPerServer", Number(e.target.value))} /></label>
+          <label className="flex items-center justify-between gap-2 text-sm">Default max slots per server <input className="w-24 rounded border bg-background px-2 py-1 text-right" type="number" min="2" max="64" step="1" value={config.maxPlayersPerServer ?? 16} onChange={(e) => section("maxPlayersPerServer", Number(e.target.value))} /></label>
           <label className="flex items-center justify-between gap-2 text-sm">Bot fill <span className="flex items-center gap-1"><input className="w-20 rounded border bg-background px-2 py-1 text-right" type="number" min="0" max="100" step="5" value={config.botFillPercent ?? 50} onChange={(e) => section("botFillPercent", Number(e.target.value))} />%</span></label>
           {(config.botFillPercent ?? 0) === 0 ? (
             <div className="flex items-center justify-between gap-2 text-xs text-amber-500">
@@ -317,7 +341,8 @@ export function CommunityHostingPanel() {
     {tab !== "Community servers" && message && <p role="status" className="sticky top-2 z-10 rounded-lg border bg-secondary p-3 text-sm">{message}</p>}
     {tab === "Game rotation" && data && <div>
       <h3 className="text-lg font-semibold">Game rotation</h3>
-      <p className="mt-1 text-sm text-muted-foreground">Changes save immediately. Removing a game prevents future automatic starts. To stop a running server, use Community servers.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Set max slots for each base game or edition where supported. Default uses the global setting up to the game’s limit. Changes apply at the next hosting check when the server is empty and unreserved.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Removing a game prevents future automatic starts. To stop a running server, use Community servers.</p>
       <div className="my-3 flex flex-wrap gap-2">
         {["In rotation", "Available to add", "Waiting for VPS"].map(active => (
           <button key={String(active)} type="button" aria-pressed={rotationList === active} onClick={() => setRotationList(active)}

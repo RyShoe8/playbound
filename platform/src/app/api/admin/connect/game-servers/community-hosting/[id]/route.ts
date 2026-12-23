@@ -30,8 +30,11 @@ export async function POST(req: Request, context: Context) {
   const community = server.ownerType !== "user";
   if (community && (body.action === "start" || body.action === "restart")) {
     const config = await CommunityHostingConfig.findOne({ key: "global" }).lean();
-    const desired = managedRoomSettings(recipeSlug, config ?? {});
-    if (desired?.botFill !== undefined) server.settings = { ...server.settings, ...desired };
+    const desired = managedRoomSettings(recipeSlug, config ?? {}, profile);
+    if (desired) {
+      server.settings = { ...server.settings, ...desired };
+      server.maxPlayerCount = desired.maxPlayers;
+    }
   }
   const adapter = createManagedVpsAdapter({
     id, gameSlug: server.gameSlug, recipeSlug,
