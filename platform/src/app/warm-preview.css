@@ -373,7 +373,8 @@ html[data-warm-preview] .new-game-intro {
 .new-game-intro > div > div { max-width: 100%; }
 .new-game-intro > div > div.flex > :is(a,button) { flex: 1 1 40%; justify-content: center; white-space: nowrap; }
 /* Edition offers carry the store, price and discount in one button; let long ones wrap. */
-.edition-intro > div > div.flex > :is(a,button) { max-width: 100%; height: auto; min-height: 2.75rem; padding-inline: 1rem; white-space: normal; }
+.edition-intro > div > div.flex > :is(a,button) { flex: 1 1 auto; max-width: 100%; height: auto; min-height: 2.75rem; padding-inline: 1rem; font-size: .9375rem; white-space: normal; }
+.edition-intro > div > div.flex > :is(a,button) > :is(span,s,del) { white-space: nowrap; }
 .new-game-page > nav[data-surface] { margin-inline: var(--inset); }
 .new-game-page > .game-content { padding: clamp(.75rem, 1.75cqi, 2rem) var(--inset) var(--rhythm); }
 html[data-warm-preview] .new-game-overview {
