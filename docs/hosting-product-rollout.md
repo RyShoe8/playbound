@@ -14,7 +14,7 @@ Lead with “What do you want to play?” and a searchable game picker. Offer a 
 
 Only advertise resizing or adding machines where automated and supported. Provider quotas, game limits and the connected-machine allowance still apply.
 
-Three paths, two billing systems. Use an existing software entitlement for any mix of Forge and Orbit machines. A rented VPS already in hand fits Forge. Use Orbit for provider account discovery and provisioning. Detect an already linked machine before counting a second seat. Arena and software can coexist. Keep Club membership and general party perks separate, with no implied dedicated compute. Friends do not need a hosting purchase to join, subject to game ownership and access rules.
+Three paths, two billing systems. Choose one product per software license. A Forge license covers self-managed machines and an Orbit license covers Lightsail instances. A rented VPS already in hand fits Forge. Use Orbit for provider account discovery and provisioning. Detect an already linked machine before counting a second seat. Arena and software can coexist. Keep Club membership and general party perks separate, with no implied dedicated compute. Friends do not need a hosting purchase to join, subject to game ownership and access rules.
 
 ### Show the limits before checkout
 

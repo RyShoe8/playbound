@@ -1176,7 +1176,7 @@ function PartyCapacityNote({ party }: { party: PartyPayload }) {
   }
 
   if (multiPassPublic && cap.multiPassSeats) {
-    lines.push(<p key="pass" className="text-xs font-semibold text-primary">Multi Pass · +{cap.multiPassSeats} party slots</p>);
+    lines.push(<p key="pass" className="text-xs font-semibold text-primary">Multi Pass · {Math.min(cap.multiPassSeats, cap.capacity)} guaranteed party slots</p>);
   } else if (multiPassPublic && !cap.seatsRemaining && cap.source !== "subscription") {
     lines.push(<a key="pass" href="/multi-pass" className="text-xs underline">Need more seats? Explore Multi Pass</a>);
   }
@@ -1229,7 +1229,7 @@ function PartyCapacityNote({ party }: { party: PartyPayload }) {
     } else {
       lines.push(
         <p key="full" className="text-xs text-amber-600 dark:text-amber-500">
-          All free party slots are in use right now. Someone leaving a party frees one up.
+          All community party slots are in use right now. Someone leaving a party frees one up.
         </p>
       );
     }

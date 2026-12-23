@@ -9,7 +9,7 @@ import { plans } from "@/lib/multiPass/plans";
 import { GameArt } from "./GameArt";
 
 export type PartyDemoHandle = { open: (seats: PassSeats) => void };
-const TASKS = [["grow", "Grow past the free size"], ["game", "Pick a game"], ["start", "Ready up and start"], ["chat", "Say hi in chat"]] as const;
+const TASKS = [["grow", "Use extra slots"], ["game", "Pick a game"], ["start", "Ready up and start"], ["chat", "Say hi in chat"]] as const;
 
 /** A practice party over the page. Friends are simulated. */
 export function PartyDemo({ ref, free, games }: { ref: Ref<PartyDemoHandle>; free: number; games: PassGame[] }) {
@@ -88,7 +88,7 @@ function Room({ free, seats, games }: { free: number; seats: PassSeats; games: P
         ? party.game.title + " holds " + limit + " people"
         : party.pass
           ? "Your party is full"
-          : "Free parties stop at " + free + ". Turn the pass on to keep going.";
+          : "No more community slots. Turn the pass on to invite more people.";
   return (
     <div className="hf-dialog-body mp-room">
       <ol className="mp-tasks" aria-label="Things to try">
@@ -132,20 +132,24 @@ function Room({ free, seats, games }: { free: number; seats: PassSeats; games: P
         <section className="hf-box" aria-label="Party members">
           <div className="hf-box-head">
             <div>
-              <h3>{members.length} of {limit} people</h3>
+              <h3>{members.length} in party · {spots} open</h3>
               <p role="status">{why}</p>
             </div>
             <button type="button" className="mp-switch" role="switch" aria-checked={party.pass} onClick={() => send({ type: "pass", on: !party.pass })}>
-              <MultiPassMark size={26} /><span>Pass +{seats}</span><i aria-hidden />
+              <MultiPassMark size={26} /><span>{seats}-slot pass</span><i aria-hidden />
             </button>
           </div>
+          <button type="button" className="hf-second" aria-pressed={party.community} onClick={() => send({ type: "community", on: !party.community })}>
+            Community slots · {party.community ? free + " available" : "Pool full"}
+          </button>
+          <p className="hf-fine">{party.pass ? Math.min(seats, limit) : 0} guaranteed · {Math.max(0, limit - (party.pass ? seats : 0))} community. Existing players stay if availability drops.</p>
           <div className="hf-quick">
             <button type="button" className="hf-second" disabled={full} onClick={() => send({ type: "invite", count: 1 })}><UserPlus className="size-5" />Invite a friend</button>
             <button type="button" className="hf-second" disabled={full} onClick={() => send({ type: "invite", count: spots })}>Fill the party</button>
           </div>
           <ul className="mp-people">
             {members.map((m, i) => (
-              <li key={m.name} data-ready={m.ready} data-extra={i >= free}>
+              <li key={m.name} data-ready={m.ready} data-extra={party.pass && i < seats}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={m.image} alt={`Profile picture of ${m.name}`} width={38} height={38} />
                 <span>
@@ -156,10 +160,10 @@ function Room({ free, seats, games }: { free: number; seats: PassSeats; games: P
               </li>
             ))}
             {Array.from({ length: Math.max(0, limit - members.length) }, (_, i) => (
-              <li key={"open" + i} className="mp-open" data-extra={members.length + i >= free}>{i < invited.length ? "Joining…" : members.length + i >= free ? "Pass spot" : "Open"}</li>
+              <li key={"open" + i} className="mp-open" data-extra={party.pass && members.length + i < seats}>{i < invited.length ? "Joining…" : party.pass && members.length + i < seats ? "Guaranteed" : "Community"}</li>
             ))}
           </ul>
-          {!party.pass && cost && <p className="hf-fine">The pass you’re looking at adds {seats} spots for {dollars(cost.cents)} a month.</p>}
+          {!party.pass && cost && <p className="hf-fine">The pass you’re looking at guarantees {seats} slots for {dollars(cost.cents)} a month.</p>}
         </section>
 
         <div className="mp-side">

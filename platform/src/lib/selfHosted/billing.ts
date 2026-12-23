@@ -62,7 +62,11 @@ export async function softwareCheckout(
   machines: number,
   period: Period,
   origin: string,
+  choice?: "forge" | "orbit",
 ) {
+  const licenseProduct = choice ?? (forgeEnrollment() !== orbitEnrollment() ? (forgeEnrollment() ? "forge" : "orbit") : undefined);
+  if (!licenseProduct || !(licenseProduct === "forge" ? forgeEnrollment() : orbitEnrollment()))
+    throw Error("Choose an available hosting product");
   if (!(await softwareCheckoutEnabled())) throw Error("Unavailable");
   const api = stripe();
   const price = (await softwareCatalog())?.ids[
@@ -84,6 +88,7 @@ export async function softwareCheckout(
       billingState: "canceled",
       active: false,
       [`machines.${machines}`]: { $exists: false },
+      machines: { $not: { $elemMatch: { cloud: licenseProduct === "forge" ? { $ne: null } : null } } },
     },
     {
       $set: {
@@ -91,6 +96,7 @@ export async function softwareCheckout(
         billingPrice: price,
         billingInterval: period,
         billingLive: billingLive(),
+        licenseProduct,
         billingKey: key,
         billingRevision: 0,
         limit: machines,
@@ -116,6 +122,7 @@ export async function softwareCheckout(
         billingPrice: price,
         billingInterval: period,
         billingLive: billingLive(),
+        licenseProduct,
         billingKey: key,
         billingRevision: 0,
         billingState: "pending",
@@ -130,10 +137,11 @@ export async function softwareCheckout(
     account.active ||
     account.billingSubscription ||
     account.billingState !== "pending" ||
+    (account.licenseProduct && account.licenseProduct !== licenseProduct) ||
     account.billingPrice !== price
   )
     throw Error("Existing entitlement or checkout");
-  const metadata = { product, owner, intent: account.billingKey };
+  const metadata = { product, owner, intent: account.billingKey, licenseProduct };
   const session = account.billingCheckout
     ? await api.checkout.sessions.retrieve(account.billingCheckout)
     : await api.checkout.sessions.create(
@@ -400,12 +408,13 @@ export async function billingSummary(owner: string) {
   await dbConnect();
   const a = await Accounts.findOne({ owner })
     .select(
-      "active limit billingKey billingSubscription billingState billingInterval billingCancel paidUntil machines.id billingRequestedPrice",
+      "active limit licenseProduct billingKey billingSubscription billingState billingInterval billingCancel paidUntil machines.id billingRequestedPrice",
     )
     .lean();
   if (!a) return { state: "available" };
   return {
     state: a.billingKey ? a.billingState : "manual",
+    licenseProduct: a.licenseProduct,
     machines: a.limit,
     period: a.billingInterval,
     renewalOff: !!a.billingCancel,

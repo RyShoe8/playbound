@@ -1,4 +1,4 @@
-import { billingLive } from "@/lib/selfHosted/availability";
+import { billingLive, forgeEnrollment, orbitEnrollment } from "@/lib/selfHosted/availability";
 import { z } from "zod";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import {
@@ -26,6 +26,7 @@ const input = z.discriminatedUnion("op", [
   z
     .object({
       op: z.literal("checkout"),
+      licenseProduct: z.enum(["forge", "orbit"]).optional(),
       machines: z.union([z.literal(1), z.literal(3), z.literal(10)]),
       period: z.enum(["month", "year"]),
     })
@@ -70,9 +71,10 @@ export async function POST(req: Request) {
                       body.machines,
                       body.period,
                       origin,
+                      body.licenseProduct,
                     );
     return Response.json(
-      { ...data, live: billingLive(), sales: await softwareCheckoutEnabled() },
+      { ...data, live: billingLive(), sales: await softwareCheckoutEnabled(), products: { forge: forgeEnrollment(), orbit: orbitEnrollment() } },
       {
         headers: { "Cache-Control": "private, no-store" },
       },

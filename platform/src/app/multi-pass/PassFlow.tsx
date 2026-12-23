@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MultiPassMark } from "@/components/MultiPassBadge";
 import { ArrowLeft, ArrowRight, Check, EyeOff, Gamepad2, Users, X } from "@/components/icons";
 import { arrange, genreCounts } from "@/lib/dedicatedHosting/hostingPlan";
-import { dollars, passFor, passForGames, passLabel, passQuestions, type PassGame, type PassSeats } from "@/lib/multiPass/passPlan";
+import { dollars, passFor, partyRange, savings, passQuestions, type PassGame, type PassSeats } from "@/lib/multiPass/passPlan";
 import { GameArt } from "./GameArt";
 import { PartyDemo, type PartyDemoHandle } from "./PartyDemo";
 import { PassAccount } from "./PassAccount";
@@ -18,7 +18,6 @@ type Exclusive = { slug: string; title: string; coverImage?: string };
 type Sort = "size" | "popular" | "name" | "genre";
 const SAVE_KEY = "playbound.multipass.flow.v1";
 const SORTS: [Sort, string][] = [["size", "Biggest parties"], ["popular", "Most popular"], ["name", "A to Z"], ["genre", "Genre"]];
-const names = (list: string[]) => new Intl.ListFormat("en", { type: "conjunction" }).format(list);
 const games = (n: number) => n + (n === 1 ? " game" : " games");
 
 export function PassFlow({ list, plans, free, boost, popular, exclusives, onSale }: {
@@ -44,7 +43,9 @@ export function PassFlow({ list, plans, free, boost, popular, exclusives, onSale
   const loaded = useRef(false);
 
   const chosen = picked.flatMap((slug) => list.find((game) => game.slug === slug) ?? []);
-  const useful = passForGames(chosen, free);
+  const [groupSize, setGroupSize] = useState(4);
+  const [shared, setShared] = useState(false);
+  const useful = passFor(groupSize, shared ? free : 0);
   const screen = step === "pass" && seats ? "pass" : "games";
 
   // Come back to the same plan after signing in, a reload or a canceled checkout.
@@ -90,7 +91,7 @@ export function PassFlow({ list, plans, free, boost, popular, exclusives, onSale
   }
   const toggle = (slug: string) => setPicked((now) => (now.includes(slug) ? now.filter((s) => s !== slug) : [...now, slug]));
 
-  const steps = [["games", "Games and people"], ["pass", "Your pass"]] as const;
+  const steps = [["games", "Plan your party"], ["pass", "Review your pass"]] as const;
   return (
     <div className="hf mp" ref={root} data-step={screen}>
       {message && <p className="hf-box mp-message" role="status">{message}</p>}
@@ -110,7 +111,7 @@ export function PassFlow({ list, plans, free, boost, popular, exclusives, onSale
             })}
           </ol>
           {screen === "games"
-            ? <Games {...{ list, plans, free, popular, chosen, picked, seats, useful, toggle, choose }} onTry={() => demo.current?.open(seats || useful)} />
+            ? <Games {...{ list, plans, free, popular, chosen, picked, groupSize, setGroupSize, shared, setShared, useful, toggle, choose }} onTry={() => demo.current?.open(useful || plans[0].seats)} />
             : renderPass(plans.find((plan) => plan.seats === seats)!)}
         </div>
       </div>
@@ -119,10 +120,9 @@ export function PassFlow({ list, plans, free, boost, popular, exclusives, onSale
   );
 
   function renderPass(plan: Plan) {
-    const people = free + plan.seats;
+    const people = partyRange(plan.seats, free).maximum;
     const holding = list.filter((game) => game.holds >= people);
-    const bigger = list.filter((game) => game.holds > free);
-    const short = chosen.filter((game) => game.holds < people);
+    const short = chosen.filter((game) => game.holds < groupSize);
     const button = buying(plan);
     const buy = (
       <button type="button" className="hf-primary hf-buy" disabled={button.disabled} onClick={button.act}>
@@ -134,46 +134,45 @@ export function PassFlow({ list, plans, free, boost, popular, exclusives, onSale
         <header className="hf-plan-head">
           <MultiPassMark size={84} />
           <div>
-            <p className="hf-kicker">One pass, room for everyone</p>
-            <h2 tabIndex={-1}>Multi Pass +{plan.seats}</h2>
-            <p>Your parties can hold {people} people. Only you need the pass.</p>
+            <p className="hf-kicker">One pass per party</p>
+            <h2 tabIndex={-1}>Multi Pass · {plan.seats} slots</h2>
+            <p>You have {plan.seats} guaranteed party slots, including yours. Up to {free} available community slots can bring the total to {people}.</p>
           </div>
           <div className="hf-price"><strong>{dollars(plan.cents)}</strong><span>per month</span></div>
         </header>
         <div className="hf-stats">
-          <Stat value={String(people)} label="people in your party" />
-          <Stat value={"+" + plan.seats} label={"on top of the free " + free} />
-          <Stat value={String(bigger.length)} label="games play bigger with it" />
-          <Stat value="1" label="pass for the whole party" />
+          <Stat value={String(plan.seats)} label="guaranteed slots" />
+          <Stat value={"+" + free} label="community slots when available" />
+          <Stat value={String(people)} label="maximum party size" />
+          <Stat value="1" label="pass for the party" />
         </div>
         <div className="hf-plan-body">
           <div className="hf-plan-main">
             <section className="hf-box hf-settings">
               <div className="hf-setting">
-                <h3>Party size</h3>
-                <Sizes {...{ plans, free, seats: plan.seats, useful }} pick={(next) => next && setSeats(next)} paidOnly />
+                <h3>Guaranteed slots</h3>
+                <Sizes plans={plans} seats={plan.seats} pick={setSeats} />
+                <p className="hf-fine">Game and room limits still apply. Only the guaranteed slots are available independently of the community pool.</p>
               </div>
               {chosen.length > 0 && (
                 <div className="hf-setting">
                   <h3>Your games</h3>
                   <ul className="hf-checks">
                     {chosen.map((game) => (
-                      <li key={game.slug} data-state={game.holds >= people ? "yes" : "part"}>
+                      <li key={game.slug} data-state={game.holds >= groupSize ? "yes" : "part"}>
                         <GameArt game={game} className="hf-thumb" /><span>{game.title}</span>
-                        <em>{game.holds >= people ? <><Check className="hf-mark" />Holds all {people}</> : "Holds up to " + game.holds}</em>
+                        <em>{Math.min(game.holds, plan.seats)} guaranteed · up to {Math.min(game.holds, people)}</em>
                       </li>
                     ))}
                   </ul>
-                  {useful !== plan.seats && useful > 0 && <p className="hf-fine">Pass +{useful} is the best fit for these games.</p>}
-                  {useful === 0 && <p className="hf-fine">These games fit in a free party, so you don’t need a pass for them.</p>}
-                  {short.length > 0 && useful === plan.seats && <p className="hf-fine">The game sets its own limit, and a pass can’t change that.</p>}
+                  {short.length > 0 && <p className="hf-fine">Some games hold fewer than {groupSize} players. A pass cannot raise a game’s limit.</p>}
                 </div>
               )}
             </section>
             <section className="hf-box hf-control mp-try">
               <div className="hf-control-copy">
                 <div className="hf-box-title"><Users className="hf-icon" /><h3>Try the party system now</h3></div>
-                <p>Invite friends, watch the party grow past {free}, pick a game and start it together. It’s a practice party, so nothing you do there is real.</p>
+                <p>Switch community slots on and off to see how many friends can still join. This practice party doesn’t use real slots.</p>
                 <button type="button" className="hf-second" onClick={() => demo.current?.open(plan.seats)}>Try a practice party<ArrowRight className="hf-mark" /></button>
               </div>
               <PartyShot people={people} />
@@ -182,7 +181,7 @@ export function PassFlow({ list, plans, free, boost, popular, exclusives, onSale
               <div className="hf-box-head">
                 <div>
                   <h3>{games(holding.length)} can hold all {people} of you</h3>
-                  <p>{bigger.length} of our {list.length} party games go past {free} people.</p>
+                  <p>At full community availability. Your pass guarantees {plan.seats} slots in these games.</p>
                 </div>
                 <button type="button" className="hf-second" onClick={() => go("games")}>See all {list.length} games</button>
               </div>
@@ -206,7 +205,7 @@ export function PassFlow({ list, plans, free, boost, popular, exclusives, onSale
               </section>
               <section className="hf-box">
                 <div className="hf-box-title"><MultiPassMark size={34} /><h3>A badge by your name</h3></div>
-                <p>Your pass shows next to your username in parties, chats and on your profile.</p>
+                <p>Your Multi Pass icon appears beside your name on your profile, posts and party chats.</p>
               </section>
             </div>
             <details className="hf-box hf-questions">
@@ -219,8 +218,9 @@ export function PassFlow({ list, plans, free, boost, popular, exclusives, onSale
           <aside className="hf-order" aria-label="Order summary">
             <p className="hf-kicker">Your order</p>
             <dl>
-              <div><dt>Pass</dt><dd>Multi Pass +{plan.seats}</dd></div>
-              <div><dt>Party size</dt><dd>Up to {people} people</dd></div>
+              <div><dt>Pass</dt><dd>Multi Pass · {plan.seats} slots</dd></div>
+              <div><dt>Guaranteed</dt><dd>{plan.seats} including you</dd></div>
+              <div><dt>With community slots</dt><dd>Up to {people}</dd></div>
               <div><dt>Friends need a pass</dt><dd>No</dd></div>
             </dl>
             <p className="hf-total"><span>Monthly total</span><strong>{dollars(plan.cents)}</strong></p>
@@ -230,8 +230,8 @@ export function PassFlow({ list, plans, free, boost, popular, exclusives, onSale
             <p className="hf-fine">Renews every month until you cancel. Prices are in US dollars.</p>
           </aside>
         </div>
-        <button type="button" className="hf-back" onClick={() => go("games")}><ArrowLeft className="hf-mark" />Change games or party size</button>
-        <div className="hf-dock"><span><strong>{dollars(plan.cents)}/month</strong><span>Up to {people} people</span></span>{buy}</div>
+        <button type="button" className="hf-back" onClick={() => go("games")}><ArrowLeft className="hf-mark" />Change games or pass</button>
+        <div className="hf-dock"><span><strong>{dollars(plan.cents)}/month</strong><span>{plan.seats} guaranteed</span></span>{buy}</div>
       </div>
     );
   }
@@ -265,13 +265,13 @@ export function PassFlow({ list, plans, free, boost, popular, exclusives, onSale
 
 const Stat = ({ value, label }: { value: string; label: string }) => <div className="hf-stat"><strong>{value}</strong><span>{label}</span></div>;
 
-function Sizes({ plans, free, seats, useful, pick, paidOnly = false }: { plans: Plan[]; free: number; seats: PassSeats | null; useful: PassSeats; pick: (seats: PassSeats) => void; paidOnly?: boolean }) {
-  const items: { seats: PassSeats; cents: number }[] = [...(paidOnly ? [] : [{ seats: 0 as const, cents: 0 }]), ...plans];
+function Sizes({ plans, seats, pick }: { plans: Plan[]; seats: PassSeats | null; pick: (seats: Plan["seats"]) => void }) {
   return (
-    <div className="hf-choices hf-sizes" role="group" aria-label="Party size">
-      {items.map((item) => (
-        <button key={item.seats} type="button" aria-pressed={seats === item.seats} data-fit={useful > 0 && useful === item.seats} onClick={() => pick(item.seats)}>
-          <strong>{free + item.seats}</strong><span>{item.seats ? dollars(item.cents) + "/mo" : "Free"}</span>
+    <div className="hf-choices hf-sizes" role="group" aria-label="Guaranteed slots">
+      {plans.map((item) => (
+        <button key={item.seats} type="button" aria-pressed={seats === item.seats} onClick={() => pick(item.seats)}>
+          <strong>{item.seats} slots</strong><span>{dollars(item.cents)}/mo</span>
+          {savings(item) > 0 && <small>Save {savings(item)}%</small>}
         </button>
       ))}
     </div>
@@ -280,7 +280,7 @@ function Sizes({ plans, free, seats, useful, pick, paidOnly = false }: { plans: 
 
 /** A still of a party, with the pass spots picked out. */
 function PartyShot({ people }: { people: number }) {
-  const faces = ["gamer", "fox", "robot", "yeti", "bunny", "shark", "cat", "knight", "ranger", "racer", "toaster", "ufo", "dragon", "frog", "pirate", "ghost", "owl", "mech", "penguin", "wizard"];
+  const faces = ["gamer", "fox", "robot", "yeti", "bunny", "shark", "cat", "knight", "ranger", "racer", "toaster", "ufo", "dragon", "frog", "pirate", "ghost", "owl", "mech", "penguin", "wizard", "alien", "duck", "bard", "bat"];
   return (
     <div className="hf-screen-shot mp-shot" aria-hidden>
       <div><b>Friday night party</b><i>{people} of {people}</i></div>
@@ -290,9 +290,10 @@ function PartyShot({ people }: { people: number }) {
   );
 }
 
-function Games({ list, plans, free, popular, chosen, picked, seats, useful, toggle, choose, onTry }: {
+function Games({ list, plans, free, popular, chosen, picked, groupSize, setGroupSize, shared, setShared, useful, toggle, choose, onTry }: {
   list: PassGame[]; plans: Plan[]; free: number; popular: string[]; chosen: PassGame[]; picked: string[];
-  seats: PassSeats | null; useful: PassSeats; toggle: (slug: string) => void; choose: (seats: PassSeats) => void; onTry: () => void;
+  groupSize: number; setGroupSize: (n: number) => void; shared: boolean; setShared: (value: boolean) => void;
+  useful: PassSeats | null; toggle: (slug: string) => void; choose: (seats: PassSeats) => void; onTry: () => void;
 }) {
   const [term, setTerm] = useState("");
   const [genre, setGenre] = useState("");
@@ -305,22 +306,31 @@ function Games({ list, plans, free, popular, chosen, picked, seats, useful, togg
     const found = arrange(list, { term, genre, sort: sort === "size" ? "popular" : sort, popular }) as { name: string; games: PassGame[] }[];
     if (sort !== "size") return found;
     // Past the largest pass, extra room makes no difference to a party.
-    const room = (game: PassGame) => Math.max(free, Math.min(most, game.holds));
+    const room = (game: PassGame) => Math.min(most, game.holds);
     return found.map((group) => ({ ...group, games: [...group.games].sort((a, b) => room(b) - room(a)) }));
-  }, [list, term, genre, sort, popular, free, most]);
+  }, [list, term, genre, sort, popular, most]);
   const shown = new Set(groups.flatMap((group) => group.games.map((game) => game.slug))).size;
   const filtered = Boolean(term.trim() || genre || sort === "genre" || all);
-  const bigger = list.filter((game) => game.holds > free).length;
-  const why = useful ? chosen.filter((game) => passFor(game.holds, free) === useful).map((game) => game.title) : [];
+  const suggested = plans.find((p) => p.seats === useful);
+  const largest = plans[plans.length - 1].seats;
+  const minimumShared = Math.max(0, groupSize - (useful ?? largest));
   return (
     <>
       <header className="hf-pitch">
-        <h2 tabIndex={-1}>What do you want to play together?</h2>
-        <p className="hf-lead">Parties of {free} are free. One Multi Pass makes room for up to {most}, and your friends don’t need their own.</p>
-        <ul className="hf-points">
-          {["Only one person needs the pass", "Works in any party you join", bigger + " games play bigger"].map((text) => <li key={text}><Check className="hf-mark" />{text}</li>)}
-        </ul>
+        <h2 tabIndex={-1}>How many people are playing?</h2>
+        <p className="hf-lead">Count yourself. One pass works whether you start the party or join a friend’s.</p>
       </header>
+      <div className="mp-planner">
+        <div className="mp-count">
+          <button type="button" aria-label="One fewer player" disabled={groupSize <= 2} onClick={() => setGroupSize(groupSize - 1)}>−</button>
+          <output aria-live="polite">{groupSize} players</output>
+          <button type="button" aria-label="One more player" disabled={groupSize >= most} onClick={() => setGroupSize(groupSize + 1)}>+</button>
+        </div>
+        <div className="mp-strategy" role="group" aria-label="Community slot preference">
+          <button type="button" aria-pressed={!shared} onClick={() => setShared(false)}>Guarantee everyone</button>
+          <button type="button" aria-pressed={shared} onClick={() => setShared(true)}>Use community slots first</button>
+        </div>
+      </div>
       <div className="hf-build">
         <section className="hf-pick" aria-label="Games">
           <div className="hf-tools">
@@ -335,22 +345,22 @@ function Games({ list, plans, free, popular, chosen, picked, seats, useful, togg
               <button key={name} type="button" aria-pressed={genre === name} onClick={() => setGenre(name)}>{name || "All genres"}<span>{count}</span></button>
             ))}
           </div>
-          <p className="hf-fine mp-legend">The badge shows the smallest pass that fills that game’s party.</p>
+          <p className="hf-fine mp-legend">Optional · Pick games to check party limits. Each card shows the largest PlayBound party the game allows with community slots available.</p>
           <div className="hf-library">
             {groups.map((group) => (
               <section key={group.name}>
                 {group.name && <h3>{group.name}<span>{group.games.length}</span></h3>}
                 <div className="hf-grid" data-short={!filtered}>
                   {group.games.map((game) => {
-                    const need = passFor(game.holds, free);
+                    const limit = Math.min(game.holds, most);
                     const on = picked.includes(game.slug);
                     return (
                       <article key={game.slug} className="hf-card" data-on={on}>
-                        <button type="button" className="hf-card-main" aria-pressed={on} aria-label={game.title + ", up to " + game.holds + " people, " + passLabel(need)} onClick={() => toggle(game.slug)}>
+                        <button type="button" className="hf-card-main" aria-pressed={on} aria-label={game.title + ", up to " + limit + " players"} onClick={() => toggle(game.slug)}>
                           <GameArt game={game} />
-                          <span className="hf-badge" data-pass={need}>{passLabel(need)}</span>
+                          <span className="hf-badge">Up to {limit}</span>
                           <span className="hf-card-tick"><Check className="hf-mark" /></span>
-                          <span className="hf-card-copy"><strong>{game.title}</strong><span>{["Up to " + game.holds, game.genres[0]].filter(Boolean).join(" · ")}</span></span>
+                          <span className="hf-card-copy"><strong>{game.title}</strong><span>{limit < groupSize ? "Too small for " + groupSize : game.genres[0]}</span></span>
                         </button>
                       </article>
                     );
@@ -363,40 +373,35 @@ function Games({ list, plans, free, popular, chosen, picked, seats, useful, togg
           </div>
         </section>
         <aside className="hf-side" aria-label="Your Multi Pass">
-          <p className="hf-kicker">Your party</p>
           <div className="hf-level" aria-live="polite">
-            <h3>{!chosen.length ? "How big can it get?" : useful ? "Multi Pass +" + useful : "Free party"}</h3>
-            <div className="hf-ladder mp-ladder" aria-hidden>
-              {[0 as const, ...plans.map((plan) => plan.seats)].map((n) => <span key={n} data-pass={n} data-on={chosen.length > 0 && n <= useful}>{free + n}</span>)}
-            </div>
-            <p>
-              {!chosen.length
-                ? "Pick games to see how many people they hold, or go straight to your party size."
-                : useful
-                  ? names(why.length > 2 ? [...why.slice(0, 2), why.length - 2 + " more"] : why) + (why.length === 1 ? " can" : " can all") + " fill a party of " + (free + useful) + (Math.max(...chosen.map((g) => g.holds)) < free + useful ? " or close to it." : ".")
-                  : (chosen.length === 1 ? "This game fits" : "These games all fit") + " in a free party. You don’t need a pass."}
-            </p>
+            <p className="hf-kicker">For {groupSize} players</p>
+            <h3>{suggested ? suggested.seats + " guaranteed slots" : useful === 0 ? "Community slots only" : "Up to " + largest + " guaranteed"}</h3>
+            <p>{useful === 0
+              ? "You can play without a pass if all " + groupSize + " community slots are available. None are guaranteed."
+              : minimumShared
+                ? "You’ll need " + minimumShared + " available community " + (minimumShared === 1 ? "slot" : "slots") + " for everyone to join. " + (useful === null ? "No pass guarantees more than " + largest + "." : "")
+                : "Everyone fits even when the community pool is full. With community slots, this pass can fit up to " + (free + (useful ?? largest)) + "."}</p>
+          </div>
+          <div className="hf-players">
+            <h3 ref={ask} tabIndex={-1}>Compare guaranteed slots</h3>
+            <Sizes plans={plans} seats={useful} pick={choose} />
+            <p className="hf-fine">Monthly USD · Savings per slot compared with the 4-slot pass. Choose a plan to review it.</p>
+            {suggested && <button type="button" className="hf-primary" onClick={() => choose(suggested.seats)}>Review {suggested.seats} slots · {dollars(suggested.cents)}/mo<ArrowRight className="hf-mark" /></button>}
+            {useful === 0 && <Link className="hf-second" href="/friends">Try community slots</Link>}
           </div>
           {chosen.length > 0 && (
             <ul className="hf-chosen" aria-label="Games you picked">
               {chosen.map((game) => (
-                <li key={game.slug}><GameArt game={game} className="hf-thumb" /><span>{game.title}</span><small>Up to {game.holds}</small><button type="button" aria-label={"Remove " + game.title} onClick={() => toggle(game.slug)}><X className="hf-mark" /></button></li>
+                <li key={game.slug}><GameArt game={game} className="hf-thumb" /><span>{game.title}</span><small>{game.holds < groupSize ? "Limit " + game.holds : "Fits " + groupSize}</small><button type="button" aria-label={"Remove " + game.title} onClick={() => toggle(game.slug)}><X className="hf-mark" /></button></li>
               ))}
             </ul>
           )}
-          <div className="hf-players">
-            <h3 ref={ask} tabIndex={-1}>How many people do you want in your party?</h3>
-            <Sizes {...{ plans, free, seats, useful }} pick={choose} />
-            {seats === 0
-              ? <p role="status">You’re all set. Parties of {free} are free. <Link className="underline" href="/friends">Start a party</Link></p>
-              : <p className="hf-fine">{useful ? "The marked size fits your games best." : "Counting you. Each game keeps its own limit."}</p>}
-          </div>
           <button type="button" className="hf-second" onClick={onTry}>Try a practice party</button>
         </aside>
       </div>
       <div className="hf-dock">
-        <span><strong>{chosen.length ? (useful ? "Multi Pass +" + useful : "Free party") : "Pick your games"}</strong><span>{chosen.length ? games(chosen.length) : "Or skip to party size"}</span></span>
-        <button type="button" className="hf-primary" onClick={() => { ask.current?.scrollIntoView({ block: "center" }); ask.current?.focus({ preventScroll: true }); }}>Next: people<ArrowRight className="hf-mark" /></button>
+        <span><strong>{groupSize} players</strong><span>{suggested ? suggested.seats + " guaranteed" : useful === 0 ? "Subject to availability" : largest + " guaranteed max"}</span></span>
+        <button type="button" className="hf-primary" onClick={() => { ask.current?.scrollIntoView({ block: "center" }); ask.current?.focus({ preventScroll: true }); }}>Compare passes<ArrowRight className="hf-mark" /></button>
       </div>
     </>
   );

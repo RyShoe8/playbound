@@ -156,6 +156,7 @@ const schema = new Schema(
     limit: { type: Number, enum: [1, 3, 10], required: true },
     active: { type: Boolean, default: true },
     grantedBy: String,
+    licenseProduct: { type: String, enum: ["forge", "orbit"] },
     billingKey: String,
     billingRefunds: [String],
     billingLive: Boolean,
@@ -234,7 +235,7 @@ async function releaseExpired(owner: string, now = new Date()) {
   );
 }
 
-function access() {
+export function machineAccessFilter() {
   return {
     active: true,
     $or: [
@@ -249,7 +250,7 @@ function access() {
 }
 export async function list(owner: string) {
   await releaseExpired(owner);
-  const account = await Accounts.findOne({ owner, ...access() })
+  const account = await Accounts.findOne({ owner, ...machineAccessFilter() })
     .select("-pending -machines.credential")
     .lean();
   if (!account) throw Error("No active Self-Hosted subscription.");
@@ -288,6 +289,14 @@ export async function list(owner: string) {
     ),
   };
 }
+// Bind an unclassified legacy grant on its first machine. Check both the
+// stored choice and old machines inside the atomic seat claim.
+function productFilter(product: "forge" | "orbit") {
+  return {
+    licenseProduct: { $in: [null, product] },
+    machines: { $not: { $elemMatch: { cloud: product === "forge" ? { $ne: null } : null } } },
+  };
+}
 const room = {
   $expr: {
     $lt: [
@@ -300,7 +309,7 @@ export async function issue(owner: string, now = new Date()) {
   await releaseExpired(owner, now);
   const token = secret();
   const result = await Accounts.updateOne(
-    { owner, ...access(), ...room },
+    { owner, ...machineAccessFilter(), ...productFilter("forge"), ...room },
     { $set: { pending: digest(token), pendingUntil: new Date(+now + 300000) } },
   );
   if (!result.matchedCount) throw Error("No available machine slots.");
@@ -315,8 +324,9 @@ export async function reserveCloud(
   await releaseExpired(owner, now);
   const claimUntil = new Date(+now + 30 * 60_000);
   const result = await Accounts.updateOne(
-    { owner, ...access(), ...room, "machines.id": { $ne: id } },
+    { owner, ...machineAccessFilter(), ...productFilter("orbit"), ...room, "machines.id": { $ne: id } },
     {
+      $set: { licenseProduct: "orbit" },
       $push: {
         machines: {
           id,
@@ -332,7 +342,7 @@ export async function reserveCloud(
     !result.modifiedCount &&
     !(await Accounts.exists({
       owner,
-      ...access(),
+      ...machineAccessFilter(),
       machines: { $elemMatch: { id, cloud: os, claimUntil: { $gt: now } } },
     }))
   )
@@ -348,7 +358,7 @@ export async function bindCloud(
   const bound = await Accounts.updateOne(
     {
       owner,
-      ...access(),
+      ...machineAccessFilter(),
       machines: {
         $elemMatch: {
           id,
@@ -374,7 +384,7 @@ export async function claimCloud(
   const credential = digest(identity);
   const result = await Accounts.updateOne(
     {
-      ...access(),
+      ...machineAccessFilter(),
       machines: {
         $elemMatch: {
           id,
@@ -391,7 +401,7 @@ export async function claimCloud(
   if (
     !result.modifiedCount &&
     !(await Accounts.exists({
-      ...access(),
+      ...machineAccessFilter(),
       machines: {
         $elemMatch: {
           id,
@@ -426,10 +436,12 @@ export async function enroll(
     {
       pending: digest(token),
       pendingUntil: { $gt: now },
-      ...access(),
+      ...machineAccessFilter(),
       ...room,
+      ...productFilter("forge"),
     },
     {
+      $set: { licenseProduct: "forge" },
       $push: {
         machines: { id, name, credential, claimReceipt, pairedAt: now },
       },
@@ -445,7 +457,7 @@ export async function enroll(
       pairedAt: { $gte: new Date(now.getTime() - 120000) },
     };
     const retry = await Accounts.findOne(
-      { ...access(), machines: { $elemMatch: match } },
+      { ...machineAccessFilter(), machines: { $elemMatch: match } },
       { "machines.$": 1 },
     ).lean();
     if (retry?.machines[0]?.id) return retry.machines[0].id;
@@ -470,7 +482,7 @@ export async function disconnect(
   );
 }
 export async function authorize(owner: string, id: string) {
-  if (!(await Accounts.exists({ owner, ...access(), "machines.id": id })))
+  if (!(await Accounts.exists({ owner, ...machineAccessFilter(), "machines.id": id })))
     throw Error("Machine is unavailable.");
 }
 export async function enqueue(
@@ -528,7 +540,7 @@ export async function poll(
 ) {
   const account = await Accounts.findOneAndUpdate(
     {
-      ...access(),
+      ...machineAccessFilter(),
       machines: { $elemMatch: { id: machineId, credential: digest(key) } },
     },
     {

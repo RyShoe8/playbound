@@ -1,8 +1,13 @@
 "use client";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { useEffect, useState } from "react";
+import { NavIcon } from "./shell/NavIcon";
+import type { SubscriberProduct } from "@/lib/multiPass/subscriberBadges";
 
-const listeners = new Map<string, Set<(value: boolean) => void>>();
+type Entry = { name: string; products: SubscriberProduct[] };
+const labels = { arena: "Arena", forge: "Forge", orbit: "Orbit" };
+
+const listeners = new Map<string, Set<(value: SubscriberProduct[]) => void>>();
 const pending = new Set<string>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 let interval: ReturnType<typeof setInterval> | undefined;
@@ -21,12 +26,13 @@ function queue(key: string) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ names: batch }),
         });
-        const active = new Set<string>(res.ok ? (await res.json()).names : []);
+        const entries: Entry[] = res.ok ? (await res.json()).badges ?? [] : [];
+        const active = new Map(entries.map(row => [row.name, row.products]));
         batch.forEach((n) =>
-          listeners.get(n)?.forEach((fn) => fn(active.has(n))),
+          listeners.get(n)?.forEach((fn) => fn(active.get(n) ?? [])),
         );
       } catch {
-        batch.forEach((n) => listeners.get(n)?.forEach((fn) => fn(false)));
+        batch.forEach((n) => listeners.get(n)?.forEach((fn) => fn([])));
       }
     }
   }, 35);
@@ -53,10 +59,10 @@ export function MultiPassMark({ size = 20 }: { size?: number }) {
 }
 export function MultiPassBadge({ name }: { name?: string | null }) {
   const key = multiPassPublic ? name?.trim().toLowerCase() || "" : "";
-  const [active, setActive] = useState("");
+  const [active, setActive] = useState<Entry | null>(null);
   useEffect(() => {
     if (!key) return;
-    const update = (v: boolean) => setActive(v ? key : "");
+    const update = (products: SubscriberProduct[]) => setActive({ name: key, products });
     if (!listeners.has(key)) listeners.set(key, new Set());
     listeners.get(key)!.add(update);
     queue(key);
@@ -77,9 +83,18 @@ export function MultiPassBadge({ name }: { name?: string | null }) {
       }
     };
   }, [key]);
-  return active && active === key ? (
-    <span style={{ marginInlineStart: 4, whiteSpace: "nowrap" }}>
-      <MultiPassMark size={18} />
+  return active?.name === key ? <SubscriberIcons products={active.products} /> : null;
+}
+
+export function SubscriberIcons({ products }: { products: SubscriberProduct[] }) {
+  if (!products.length) return null;
+  return (
+    <span style={{ display: "inline-flex", gap: 3, marginInlineStart: 5, verticalAlign: "middle", alignItems: "center" }}>
+      {products.map(product => product === "multiPass" ? <MultiPassMark key={product} size={18} /> : (
+        <span key={product} role="img" aria-label={labels[product]} title={labels[product]}>
+          <NavIcon name={product} size={18} className="block" />
+        </span>
+      ))}
     </span>
-  ) : null;
+  );
 }

@@ -111,7 +111,7 @@ async function setup() {
   await Settings.create({
     _id: "site",
     enabled: true,
-    prices: { "4": "price_4", "8": "price_8", "12": "price_12" },
+    prices: { "4": "price_4", "8": "price_8", "12": "price_12", "16": "price_16" },
   });
   api.prices.retrieve.mockImplementation(async (id) =>
     price(Number(id.slice(6))),
@@ -164,6 +164,20 @@ it("accepts only the exact monthly USD prices and starts with sales closed", asy
     expect(
       validPrice({ ...price(tier.seats), unit_amount: 1 }, tier.seats),
     ).toBe(false);
+  }
+});
+it("checks out 16 guaranteed slots and covers the host even at zero community availability", async () => {
+  await setup();
+  const { POST } = await import("@/app/api/multi-pass/[action]/route");
+  const response = await POST(request("/api/multi-pass/checkout", { seats: 16 }), { params: Promise.resolve({action:"checkout"}) });
+  expect(response.status).toBe(200);
+  expect(api.checkout.sessions.create.mock.calls[0][0].line_items).toEqual([{ price:"price_16", quantity:1 }]);
+  for (const {seats} of plans) {
+    const ctx = {multiPassSeats: seats, freeHardCap: 8, planSlots: 0, absoluteCap: 64, memberCount: 0, poolAvailable: 0};
+    expect(partyCapacity(ctx)).toBe(seats);
+    expect(canSeatAnother(ctx).ok).toBe(true);
+    expect(canSeatAnother({...ctx, memberCount: seats}).ok).toBe(false);
+    expect(partyCapacity({...ctx, poolAvailable: 8})).toBe(seats + 8);
   }
 });
 it("serializes checkout, does not grant on redirect and rejects an unrelated product", async () => {
@@ -357,17 +371,64 @@ it("prepares only missing prices in the existing Stripe account without opening 
   );
   expect((await run("test")).status).toBe(200);
   expect((await run("test")).status).toBe(200);
-  expect(api.prices.create).toHaveBeenCalledTimes(2);
+  expect(api.prices.create).toHaveBeenCalledTimes(3);
   expect(api.prices.create.mock.calls.map(([p]) => p.unit_amount)).toEqual([
-    900, 1300,
+    900, 1200, 1500,
   ]);
   expect((await config()).plans.map((p) => p.price)).toEqual([
     "price_4",
     "price_8",
     "price_12",
+    "price_16",
   ]);
   expect((await Settings.findById("site"))?.enabled).toBe(false);
   expect(api.checkout.sessions.create).not.toHaveBeenCalled();
+});
+it("moves new 12-slot purchases to $12 and retains old renewals without changing the subscription", async () => {
+  const { sub } = await subscribe();
+  const { POST } = await import("@/app/api/admin/multi-pass/route");
+  vi.stubEnv("VERCEL_ENV","preview");
+  const old = { ...price(12), id:"price_old", unit_amount:1300 };
+  expect(validPrice(old,12)).toBe(false);
+  await Settings.updateOne({_id:"site"}, {$set:{enabled:false,prices:{"4":"price_4","8":"price_8","12":old.id}}});
+  api.prices.retrieve.mockImplementation(async id => id === old.id ? old : price(Number(id.slice(6))));
+  api.prices.list.mockResolvedValue({data:[]});
+  api.products.retrieve.mockResolvedValue({active:true,metadata:{product:"playbound_multi_pass"}});
+  api.prices.create.mockImplementation(async d => price(Number(d.metadata.seats)));
+  const response = await POST(request("/api/admin/multi-pass",{action:"prepare",mode:"test"}));
+  expect(response.status).toBe(200);
+  expect((await config()).retired?.get(old.id)).toBe(12);
+  expect(api.prices.create.mock.calls.map(([p]) => p.unit_amount)).toEqual([1200,1500]);
+  sub.items.data[0].price = old;
+  await reconcilePasses();
+  expect(benefits(await Passes.findById(uid)).additionalPartySlots).toBe(12);
+  expect(api.subscriptions.update).not.toHaveBeenCalled();
+});
+it("returns only active owner badges and never combines Forge with Orbit", async () => {
+  const { subscriberBadges } = await import("./subscriberBadges");
+  const { Accounts, issue, reserveCloud } = await import("../selfHosted/registry");
+  const { default: Dedicated } = await import("../models/DedicatedSubscription");
+  const ids = Array.from({length: 6}, () => new mongoose.Types.ObjectId());
+  const people = ids.map((_id,i) => ({_id, usernameNormalized:"u"+i}));
+  const now = new Date();
+  await Passes.create({_id:String(ids[0]), grantSeats:16,grantUntil:new Date(+now+60000)});
+  await Dedicated.collection.insertOne({userId:ids[0],status:"active",admins:[{userId:ids[1]}]});
+  await Accounts.create([
+    {owner:String(ids[0]), active:true, limit:3, licenseProduct:"forge"},
+    {owner:String(ids[1]), active:true, limit:3, licenseProduct:"orbit"},
+    {owner:String(ids[2]), active:false, limit:1, licenseProduct:"orbit"},
+    {owner:String(ids[3]), active:true, limit:1, licenseProduct:"forge",billingKey:"expired",paidUntil:new Date(0)},
+    {owner:String(ids[4]), active:true, limit:1},
+    {owner:String(ids[5]), active:true, limit:1, machines:[{id:"old",name:"old",credential:"test", cloud:"ubuntu"}]},
+  ]);
+  expect(await subscriberBadges(people)).toEqual([
+    {name:"u0",products:["multiPass","arena","forge"]},
+    {name:"u1",products:["orbit"]},
+    {name:"u5",products:["orbit"]},
+  ]);
+  await expect(issue(String(ids[1]))).rejects.toThrow();
+  await expect(reserveCloud(String(ids[0]),"wrong","ubuntu")).rejects.toThrow();
+  await expect(issue(String(ids[0]))).resolves.toBeTruthy();
 });
 it("routes signed events through the shared webhook and enforces membership on private downloads", async () => {
   const visibility = await import("./visibility");
@@ -531,7 +592,7 @@ it("checks deployed configuration with no mutations and reports a partial hostin
     const report = (await res.json()) as { name: string; ok: boolean }[];
     expect(JSON.stringify(report)).not.toContain("whsec_mock");
     expect(report.filter((c) => c.name.startsWith("+") && c.ok)).toHaveLength(
-      3,
+      plans.length,
     );
     return report.find((c) => c.name.includes("webhook"))?.ok;
   };

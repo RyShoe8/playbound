@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MultiPassBadge } from "@/components/MultiPassBadge";
 import { Pin, MessagesSquare } from "@/components/icons";
 import type { CategoryMeta, DiscussionCategory } from "@/lib/discussion/categories";
 import { CATEGORY_META } from "@/lib/discussion/categories";
@@ -229,7 +230,7 @@ export function DiscussionBoard({
                           {t.title}
                         </Link>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          {CATEGORY_META[t.category]?.shortLabel}
+                          {t.authorUsername}<MultiPassBadge name={t.authorUsername} /> · {CATEGORY_META[t.category]?.shortLabel}
                           {t.isSolved ? " · Solved" : ""}
                           {t.status === "locked" ? " · Locked" : ""}
                         </p>
@@ -253,7 +254,7 @@ export function DiscussionBoard({
                 >
                   <p className="font-semibold">{t.title}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {CATEGORY_META[t.category]?.shortLabel} · {t.replyCount} replies
+                    {t.authorUsername}<MultiPassBadge name={t.authorUsername} /> · {CATEGORY_META[t.category]?.shortLabel} · {t.replyCount} replies
                     {t.isSolved ? " · Solved" : ""}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -276,7 +277,7 @@ function TopicRow({ href, topic: t }: { href: string; topic: TopicListItem }) {
       <div>
         <p className="font-semibold">{t.title}</p>
         <p className="text-xs text-muted-foreground">
-          {CATEGORY_META[t.category]?.shortLabel}
+          {t.authorUsername}<MultiPassBadge name={t.authorUsername} /> · {CATEGORY_META[t.category]?.shortLabel}
           {t.isSolved ? " · Solved" : ""}
         </p>
       </div>

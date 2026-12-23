@@ -10,7 +10,7 @@ function renewal(account: Account) {
     return "Your renewal payment failed. Update your payment method by " + new Date(account.graceUntil).toLocaleString() + " to keep your benefits.";
   if (account.status !== "active") return "Check Billing & invoices to resolve your payment, then refresh your status.";
   if (account.cancelAtEnd) return "Your paid plan ends on " + day(account.periodEnd) + ".";
-  if (account.nextSeats) return "Your plan changes to +" + account.nextSeats + " slots on " + day(account.periodEnd) + ".";
+  if (account.nextSeats) return "Your plan changes to " + account.nextSeats + " guaranteed slots on " + day(account.periodEnd) + ".";
   return "Your plan renews on " + day(account.periodEnd) + ".";
 }
 
@@ -30,7 +30,7 @@ export function PassAccount({ account, notice, pending, request }: Pass) {
         <section className="hf-box" aria-label="Your membership">
           <div className="hf-box-title">
             <MultiPassMark size={34} />
-            <h2>{account.active ? "Your pass · +" + account.additionalPartySlots + " spots" : "Payment required"}</h2>
+            <h2>{account.active ? "Your pass · " + account.additionalPartySlots + " guaranteed slots" : "Payment required"}</h2>
           </div>
           {account.grantUntil && <p>Complimentary access through {day(account.grantUntil)}</p>}
           {account.subscribed && (

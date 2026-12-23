@@ -38,7 +38,7 @@ export default async function HostingServersPage({ searchParams }: {
   ]);
   const machines = owner && (access?.machinePilot || access?.softwareBilling) ? (
     <>
-      {access.softwareBilling && <SoftwareBilling machines={count} period={cycle}/>}
+      {access.softwareBilling && <SoftwareBilling product={license ? product : undefined} machines={count} period={cycle}/>}
       {access.machinePilot && <><ConnectedMachines/><OrbitRecovery owner={owner}/></>}
     </>
   ) : null;

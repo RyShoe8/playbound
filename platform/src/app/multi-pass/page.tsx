@@ -12,9 +12,9 @@ import { PassFlow } from "./PassFlow";
 import { connection } from "next/server";
 import { Suspense } from "react";
 export const metadata: Metadata = multiPassPublic ? pageMetadata({
-  title: "Multi Pass | Bigger Parties for Your Whole Crew",
+  title: "Multi Pass | Guaranteed Party Slots",
   description:
-    "Bring up to 12 more friends to your PlayBound parties. One pass covers the whole party, from $5 a month.",
+    "Guarantee 4, 8, 12 or 16 PlayBound party slots from $5 a month, even when community slots run out.",
   path: "/multi-pass",
 }) : { robots: { index: false } };
 
@@ -36,8 +36,8 @@ async function MultiPassContent() {
       <header className="flex items-center gap-5" data-hosting-extra>
         <MultiPassMark size={76} />
         <div className="space-y-1">
-          <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl">Multi Pass makes room for the whole crew.</h1>
-          <p className="text-lg text-muted-foreground">Bigger parties for everyone you play with. Pick your games, choose your party size and go.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl">Multi Pass guarantees your party slots.</h1>
+          <p className="text-lg text-muted-foreground">From $5 a month, four of you can start a party even when every community slot is taken. When all {free} community slots are available, the same pass fits up to {free + 4} people.</p>
         </div>
       </header>
       {!multiPassPublic && <p className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm"><strong>Preview only.</strong> Multi Pass is hidden from the public, so nothing can be bought here.</p>}

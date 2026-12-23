@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { planFor } from "@/lib/multiPass/plans";
+import { legacyPlan, plans } from "@/lib/multiPass/plans";
 import { plans as machinePlans } from "@/lib/selfHosted/registry";
 import type { History, Money, Sub, Term } from "./compute";
 
@@ -43,7 +43,7 @@ function describePlan(product: string, price: Stripe.Price, hold?: Hold): PlanIn
   const interval = price.recurring?.interval ?? "month", intervalCount = price.recurring?.interval_count ?? 1;
   const base = { product, interval, intervalCount };
   if (product === "multi_pass") {
-    const plan = [4, 8, 12].map(planFor).find((p) => p?.cents === price.unit_amount);
+    const plan = [...plans, legacyPlan].find((p) => p.cents === price.unit_amount);
     if (plan) return { ...base, id: `slots_${plan.seats}`, name: `${plan.seats} extra slots`, capacity: plan.seats };
   }
   if (product === "machine_license") {

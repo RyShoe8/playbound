@@ -11,6 +11,7 @@ const FRIENDS = [
   ["Pixelpaw", "cat"], ["Rook", "knight"], ["Juniper", "ranger"], ["Bolt", "racer"], ["Waffles", "toaster"],
   ["Nimbus", "ufo"], ["Cinder", "dragon"], ["Moss", "frog"], ["Harbor", "pirate"], ["Echo", "ghost"],
   ["Quill", "owl"], ["Dynamo", "mech"], ["Pebble", "penguin"], ["Vesper", "wizard"],
+  ["Nova", "alien"], ["Sunny", "duck"], ["Lyric", "bard"], ["Echoes", "bat"],
 ].map(([name, picture]) => ({ name, image: `/avatars/${picture}.svg` }));
 export const DEMO_FRIENDS = FRIENDS.length;
 
@@ -20,6 +21,7 @@ export type DemoParty = {
   seats: PassSeats;
   /** Whether the pass is switched on, so people can see the difference. */
   pass: boolean;
+  community: boolean;
   status: "forming" | "launching" | "playing";
   game: PassGame | null;
   members: DemoMember[];
@@ -41,6 +43,7 @@ export type DemoAction =
   | { type: "again" }
   | { type: "say"; text: string }
   | { type: "reply" }
+  | { type: "community"; on: boolean }
   | { type: "pass"; on: boolean };
 
 const say = (state: DemoParty, from: string, text: string) => [...state.chat, { id: (state.chat.at(-1)?.id ?? 0) + 1, from, text }];
@@ -49,7 +52,7 @@ const REPLIES = ["Ready when you are!", "This is going to be good.", "One sec, g
 export function startDemo(free: number, seats: PassSeats): DemoParty {
   const friends = FRIENDS.slice(0, Math.max(0, Math.min(3, free - 1)));
   const state: DemoParty = {
-    free, seats, pass: seats > 0, status: "forming", game: null, invited: [], chat: [],
+    free, seats, pass: seats > 0, community: true, status: "forming", game: null, invited: [], chat: [],
     members: [{ name: YOU, image: "/avatars/gamer.svg", ready: false }, ...friends.map((f) => ({ ...f, ready: false }))],
     tried: { grow: false, game: false, start: false, chat: false },
   };
@@ -57,8 +60,8 @@ export function startDemo(free: number, seats: PassSeats): DemoParty {
 }
 
 /** How many people the party can hold right now. */
-export function demoLimit({ free, seats, pass, game }: DemoParty) {
-  return Math.min(free + (pass ? seats : 0), game?.holds ?? Infinity);
+export function demoLimit({ free, seats, pass, community, game }: DemoParty) {
+  return Math.min((community ? free : 0) + (pass ? seats : 0), game?.holds ?? Infinity);
 }
 export const demoSpots = (state: DemoParty) =>
   Math.max(0, Math.min(demoLimit(state) - state.members.length - state.invited.length, FRIENDS.length + 1 - state.members.length - state.invited.length));
@@ -113,8 +116,10 @@ export function demoReducer(state: DemoParty, action: DemoAction): DemoParty {
       const turn = state.chat.length;
       return friends.length ? { ...state, chat: say(state, friends[turn % friends.length].name, REPLIES[turn % REPLIES.length]) } : state;
     }
+    case "community":
+      return { ...state, community: action.on, invited: [] };
     case "pass":
       // Turning a pass off never removes anyone, the same as a real one ending.
-      return { ...state, pass: action.on && state.seats > 0 };
+      return { ...state, pass: action.on && state.seats > 0, invited: [] };
   }
 }

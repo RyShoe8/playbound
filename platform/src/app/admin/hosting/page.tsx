@@ -17,8 +17,7 @@ export default async function AdminHostingPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Hosting</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Arena runs on PlayBound servers. Forge and Orbit share one license for
-          customer machines.
+          Arena runs on PlayBound servers. Forge covers customer machines and Orbit covers Lightsail instances.
         </p>
       </div>
       <AdminHostingPanel

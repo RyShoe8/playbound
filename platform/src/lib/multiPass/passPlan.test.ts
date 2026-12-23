@@ -1,7 +1,8 @@
+import { plans } from "./plans";
 import { describe, expect, it } from "vitest";
 import { isProfilePicture } from "@/lib/avatarUrl";
 import { demoActions, demoLimit, demoReducer, demoSpots, startDemo, type DemoAction, type DemoParty } from "./partyDemo";
-import { gameHolds, passFor, passForGames, passQuestions, type PassGame } from "./passPlan";
+import { gameHolds, passFor, savings, partyRange, passQuestions, type PassGame } from "./passPlan";
 
 const game = (holds: number): PassGame => ({ slug: "g" + holds, title: "G", genres: [], words: "g", holds });
 const run = (state: DemoParty, ...actions: DemoAction[]) => actions.reduce(demoReducer, state);
@@ -10,21 +11,23 @@ const allReady = (state: DemoParty) => { for (const m of state.members) if (m.na
 
 describe("pass sizes", () => {
   it("picks the smallest pass that seats everyone", () => {
-    expect([1, 8, 9, 12, 13, 17, 64].map((n) => passFor(n, 8))).toEqual([0, 0, 4, 4, 8, 12, 12]);
-    expect(passForGames([game(4), game(16)], 8)).toBe(8);
-    expect(passForGames([], 8)).toBe(0);
+    expect([1, 4, 5, 8, 9, 12, 13, 16, 17].map(n => passFor(n))).toEqual([4, 4, 8, 8, 12, 12, 16, 16, null]);
+    expect([4, 8, 9, 12, 13, 17, 24, 25].map(n => passFor(n, 8))).toEqual([0, 0, 4, 4, 8, 12, 16, null]);
+    expect(plans.map(savings)).toEqual([0, 10, 20, 25]);
+    expect(partyRange(4, 8)).toEqual({guaranteed: 4, maximum: 12});
+    expect(partyRange(16, 8, 4)).toEqual({guaranteed: 4, maximum: 4});
   });
   it("doesn’t promise room in a game nobody has measured", () => {
     expect(gameHolds(null)).toBe(8);
     expect(gameHolds(32)).toBe(32);
   });
-  it("answers ten questions", () => {
-    expect(passQuestions({ free: 8, boost: { enabled: true, seats: 4 }, exclusives: 0 })).toHaveLength(10);
+  it("explains community availability", () => {
+    expect(passQuestions({ free: 8, boost: { enabled: true, seats: 4 }, exclusives: 0 })).toHaveLength(11);
   });
 });
 
 describe("practice party", () => {
-  it("fills to the free size, then further with a pass", () => {
+  it("fills the available community slots, then further with a pass", () => {
     const party = startDemo(8, 8);
     expect(party.members.every((m) => isProfilePicture(m.image))).toBe(true);
     const free = arriveAll(run(party, { type: "pass", on: false }, { type: "invite", count: 50 }));
@@ -39,7 +42,10 @@ describe("practice party", () => {
     expect(demoSpots(off)).toBe(0);
   });
   it("can fill the largest pass", () => {
-    expect(arriveAll(run(startDemo(8, 12), { type: "invite", count: 50 })).members).toHaveLength(20);
+    expect(arriveAll(run(startDemo(8, 16), { type: "invite", count: 50 })).members).toHaveLength(24);
+    const busy = run(startDemo(8, 4), { type: "community", on: false });
+    expect(demoLimit(busy)).toBe(4);
+    expect(demoLimit(run(busy, {type:"pass", on:false}))).toBe(0);
   });
   it("respects what the game holds", () => {
     const party = run(startDemo(8, 8), { type: "pick", game: game(10) });

@@ -1,3 +1,4 @@
+import { plans } from "@/lib/multiPass/plans";
 import { billingMode, preparePrices, readiness } from "@/lib/multiPass/setup";
 import { z } from "zod";
 import { requireAdminSession } from "@/lib/requireAdmin";
@@ -222,7 +223,7 @@ export async function GET(req: Request) {
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }
-const seats = z.union([z.literal(4), z.literal(8), z.literal(12)]);
+const seats = z.literal(plans.map((p) => p.seats));
 const username = z.string().trim().min(1).max(80);
 const body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("prepare"), mode: z.enum(["test", "live"]) }),
@@ -244,7 +245,7 @@ const body = z.discriminatedUnion("action", [
     enabled: z.boolean(),
     disabled: z.array(seats),
     graceDays: z.number().int().min(0).max(30),
-    prices: z.array(z.string().regex(/^(price_[a-zA-Z0-9]+)?$/)).length(3),
+    prices: z.array(z.string().regex(/^(price_[a-zA-Z0-9]+)?$/)).length(plans.length),
   }),
 ]);
 export async function POST(req: Request) {
@@ -271,6 +272,10 @@ export async function POST(req: Request) {
       const values = Object.fromEntries(
         current.plans.map((p, i) => [String(p.seats), prices[i]]),
       );
+      const retired = new Map(current.retired ?? []);
+      for (const [i, p] of current.plans.entries()) {
+        if (p.price && p.price !== prices[i]) retired.set(p.price, p.seats);
+      }
       // Do not overwrite settings edited while Stripe was responding.
       if (before) {
         const result = await Settings.updateOne(
@@ -279,7 +284,7 @@ export async function POST(req: Request) {
             enabled: { $ne: true },
             prices: before.prices ?? null,
           },
-          { $set: { prices: values } },
+          { $set: { prices: values, retired } },
         );
         if (!result.matchedCount) return bad();
       } else

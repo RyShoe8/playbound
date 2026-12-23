@@ -1,9 +1,9 @@
-import { stripe, validPrice } from "./billing";
-import { plans } from "./plans";
+import { stripe, validPrice, legacyPrice } from "./billing";
+import { legacyPlan, plans } from "./plans";
 import { config } from "./store";
 
 const productId = "playbound_multi_pass";
-const lookup = (seats: number) => productId + "_usd_month_" + seats + "_v1";
+const lookup = (seats: number) => productId + "_usd_month_" + seats + (seats === legacyPlan.seats ? "_v2" : "_v1");
 export function billingMode() {
   const key = process.env.STRIPE_SECRET_KEY;
   if (key?.startsWith("sk_live_")) return "live";
@@ -19,30 +19,28 @@ export async function preparePrices(
 ) {
   if (billingMode() === "unavailable") throw Error("Stripe unavailable");
   const api = stripe();
-  const missing = current.plans.filter((p) => !p.price);
-  const found = missing.length
-    ? (
-        await api.prices.list({
-          lookup_keys: missing.map((p) => lookup(p.seats)),
-          limit: 100,
-        })
-      ).data
-    : [];
-  const prices = await Promise.all(
-    current.plans.map(async (p) => {
-      const existing = p.price
-        ? await api.prices.retrieve(p.price)
-        : found.find((row) => row.lookup_key === lookup(p.seats));
-      if (
-        existing &&
-        (!existing.active ||
-          !validPrice(existing, p.seats) ||
-          (!p.price && existing.product !== productId))
-      )
+  const prices = await Promise.all(current.plans.map(async (p) => {
+    if (!p.price) return undefined;
+    const saved = await api.prices.retrieve(p.price);
+    if (legacyPrice(saved, p.seats)) return undefined;
+    if (!saved.active || !validPrice(saved, p.seats)) throw Error("Invalid price");
+    return saved.id;
+  }));
+  const missing = current.plans.filter((_, i) => !prices[i]);
+  if (missing.length) {
+    const found = await api.prices.list({
+      lookup_keys: missing.map((p) => lookup(p.seats)),
+      limit: 100,
+    });
+    for (const [i, p] of current.plans.entries()) {
+      if (prices[i]) continue;
+      const match = found.data.find((row) => row.lookup_key === lookup(p.seats));
+      if (!match) continue;
+      if (match.product !== productId || !match.active || !validPrice(match, p.seats))
         throw Error("Invalid price");
-      return existing?.id;
-    }),
-  );
+      prices[i] = match.id;
+    }
+  }
   if (prices.some((id) => !id)) {
     const product = await api.products.retrieve(productId).catch(async (e) => {
       if (e.code !== "resource_missing") throw e;

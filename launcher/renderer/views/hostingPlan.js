@@ -335,7 +335,7 @@ export function planQuestions(option, { data, boost, name = "" }) {
       : ["What else do I pay for?", "Amazon bills you directly for the cloud server. PlayBound charges for the license."],
     ...(forge ? [] : [["How do I stop the cloud charges?", "Delete the server in your cloud account. Closing PlayBound, stopping a game or canceling your license doesn’t stop Amazon’s charges."]]),
     ["How long does setup take?", "It depends on your connection and the games you pick, because each game downloads to " + (forge ? "your machine" : "your cloud server") + " first. My Servers shows the progress."],
-    ["Can I use one license for Forge and Orbit?", "Yes. One license covers your PCs, rented servers and cloud servers, up to the number of machines you choose."],
+    ["Can I use one license for Forge and Orbit?", "No. Choose Forge for machines you manage, or Orbit for Amazon Lightsail. All machines on your license use the same product."],
     ["Can I switch games later?", "Yes. Add, stop and swap games on " + own + " whenever you like."],
     ["Is Party Boost included?", boost?.enabled ? "No. Party Boost comes with Arena plans. You can still use parties with " + name + "." : "No. You can still use parties with " + name + "."],
     ["How do I get support?", "Open My Servers, or ask in the hosting support room on our Discord."],

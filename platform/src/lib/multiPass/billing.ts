@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { randomUUID } from "node:crypto";
 import dbConnect from "@/lib/db";
 import { Activity, Passes, config } from "./store";
-import { planFor } from "./plans";
+import { legacyPlan, planFor } from "./plans";
 
 const product = "playbound_multi_pass";
 const ref = (value: string | { id: string } | null | undefined) =>
@@ -16,10 +16,17 @@ export const stripe = () =>
   });
 const second = 1000;
 export function validPrice(p: Stripe.Price, seats: number) {
-  const plan = planFor(seats);
+  return matchesPrice(p, planFor(seats)?.cents);
+}
+
+export function legacyPrice(p: Stripe.Price, seats: number) {
+  return seats === legacyPlan.seats && matchesPrice(p, legacyPlan.cents);
+}
+
+function matchesPrice(p: Stripe.Price, cents?: number) {
   return (
-    !!plan &&
-    p.unit_amount === plan.cents &&
+    !!cents &&
+    p.unit_amount === cents &&
     p.currency === "usd" &&
     p.livemode === live() &&
     p.recurring?.interval === "month" &&
@@ -95,7 +102,7 @@ async function refresh(owner: string, lock: string, id: string, api: Stripe) {
     !!seats &&
     sub.items.data.length === 1 &&
     item.quantity === 1 &&
-    validPrice(item.price, seats);
+    (validPrice(item.price, seats) || legacyPrice(item.price, seats));
   const invoice =
     typeof sub.latest_invoice === "object" ? sub.latest_invoice : null;
   const paid = invoice?.status === "paid";
@@ -231,7 +238,7 @@ export async function manage(
           if (
             old.status === "open" &&
             old.url &&
-            old.metadata?.seats === String(seats)
+            old.metadata?.seats === String(seats) && old.metadata.price === plan.price
           )
             return { url: old.url };
           if (old.status === "complete") {
@@ -242,7 +249,7 @@ export async function manage(
         } else if (row.pendingUntil && row.pendingUntil > new Date())
           throw Error("Checkout pending");
         const intent = randomUUID();
-        const metadata = { owner, product, intent, seats: String(seats) };
+        const metadata = { owner, product, intent, seats: String(seats), price: plan.price };
         const expires = Math.floor(Date.now() / 1000) + 2100;
         await Passes.updateOne(
           { _id: owner, lock },

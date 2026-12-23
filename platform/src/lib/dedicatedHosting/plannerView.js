@@ -386,7 +386,7 @@ export function mountPlanner(root, data, config) {
     "Amazon Lightsail charges you for the server directly. Closing PlayBound or stopping a game does not stop those charges. Delete the server in your cloud account when you no longer need it.",
   );
 
-  // Step 3 for Forge and Orbit: one license covers both.
+  // Step 3 for Forge and Orbit: each license belongs to one product.
   const { section: licenseStep, label: licenseLabel } = step(
     3,
     "Choose your license",
@@ -396,7 +396,7 @@ export function mountPlanner(root, data, config) {
   element(
     licenseStep,
     "p",
-    "One license covers your PCs, rented servers and cloud servers. Run as many game servers as your machines and games allow.",
+    "Choose Forge for your own machines or Orbit for Lightsail. All machines on the license use the same product.",
   );
   const license = { machines: licenses[0].machines, year: true };
   const quoteLicense = () => {
@@ -490,7 +490,7 @@ export function mountPlanner(root, data, config) {
     cycle.hidden = offers.hidden = true;
     const form = element(licenseStep, "div", "", "pbp-license-form");
     offers.after(form);
-    config.license(form);
+    config.license(form, { currentProduct: () => option });
   }
 
   function select(key) {
@@ -1122,11 +1122,11 @@ export function mountSoftwareBilling(root, request, open, defaults = {}) {
   }
   function show(data) {
     card.replaceChildren();
-    if (!defaults.product) element(card, "h2", "Forge and Orbit");
+    if (!defaults.currentProduct) element(card, "h2", data.licenseProduct === "orbit" ? "Orbit" : data.licenseProduct === "forge" ? "Forge" : "Machine license");
     element(
       card,
       "p",
-      "One shared software license. Cloud providers bill you separately. Canceling renewal does not stop your machines or their charges.",
+      "Each license covers one product. Cloud providers bill you separately. Canceling renewal does not stop your machines or their charges.",
     );
     if (data.state === "manual") {
       element(
@@ -1142,6 +1142,9 @@ export function mountSoftwareBilling(root, request, open, defaults = {}) {
         return;
       }
       const fields = element(card, "div", "", "pbp-pair");
+      const products = [["forge", "Forge"], ["orbit", "Orbit"]].filter(([key]) => data.products?.[key] !== false);
+      const product = defaults.currentProduct ? null : field(fields, "Product", products);
+      if (product && products.some(([key]) => key === defaults.product)) product.value = defaults.product;
       const count = field(
         fields,
         "Machine allowance",
@@ -1163,6 +1166,7 @@ export function mountSoftwareBilling(root, request, open, defaults = {}) {
         () =>
           run({
             op: "checkout",
+            licenseProduct: product?.value || defaults.currentProduct?.(),
             machines: Number(count.value),
             period: period.value,
           }),
@@ -1202,6 +1206,7 @@ export function mountSoftwareBilling(root, request, open, defaults = {}) {
           () =>
             run({
               op: "checkout",
+              licenseProduct: data.licenseProduct,
               machines: data.machines,
               period: data.period,
             }),

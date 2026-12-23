@@ -1,7 +1,9 @@
+import { plans } from "@/lib/multiPass/plans";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { z } from "zod";
 import { getFriendsUserId } from "@/lib/friendsAuth";
-import { config, membership, seatMap } from "@/lib/multiPass/store";
+import { subscriberBadges } from "@/lib/multiPass/subscriberBadges";
+import { config, membership } from "@/lib/multiPass/store";
 import {
   exclusiveLibrary,
   mayPlay,
@@ -105,11 +107,11 @@ export async function POST(req: Request, { params }: Context) {
     })
       .select("usernameNormalized")
       .lean();
-    const seats = await seatMap(users.map((u) => String(u._id)));
+    const badges = await subscriberBadges(users);
     return json({
-      names: users
-        .filter((u) => seats.get(String(u._id)))
-        .map((u) => u.usernameNormalized),
+      badges,
+      // Older launchers expect a list of Multi Pass holders.
+      names: badges.filter(row => row.products.includes("multiPass")).map(row => row.name),
     });
   }
   const id = await getFriendsUserId(req);
@@ -122,7 +124,7 @@ export async function POST(req: Request, { params }: Context) {
     return json({ error: "Not found" }, 404);
   const data = z
     .object({
-      seats: z.union([z.literal(4), z.literal(8), z.literal(12)]).optional(),
+      seats: z.literal(plans.map((p) => p.seats)).optional(),
     })
     .strict()
     .safeParse(body);

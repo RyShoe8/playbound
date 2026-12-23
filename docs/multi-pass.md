@@ -2,22 +2,25 @@
 
 Multi Pass is a personal PlayBound membership. Players manage it at `/multi-pass`. Staff use `/admin/multi-pass`. The membership is independent of hosting invoices and dedicated server capacity.
 
-| Extra party slots | Monthly USD | Stripe price variable |
+| Guaranteed party slots | Monthly USD | Stripe price variable |
 | --- | --- | --- |
 | 4 | $5 | `STRIPE_MULTI_PASS_4_PRICE_ID` |
 | 8 | $9 | `STRIPE_MULTI_PASS_8_PRICE_ID` |
-| 12 | $13 | `STRIPE_MULTI_PASS_12_PRICE_ID` |
+| 12 | $12 | `STRIPE_MULTI_PASS_12_PRICE_ID` |
+| 16 | $15 | `STRIPE_MULTI_PASS_16_PRICE_ID` |
+
+A pass covers its slots even when the community pool has none left. The holder counts toward the guarantee. With up to eight available community slots, these passes allow parties of up to 12, 16, 20 or 24 players, subject to game and room limits. Only the largest pass applies. Existing $13 subscriptions for 12 slots retain their original price until a plan change.
 
 ## The buying page
 
-People pick games, then a party size, then see their pass and check out. The practice party runs in the browser and saves nothing (`src/lib/multiPass/partyDemo.ts`). The public page is enabled by `multiPassPublic` in `src/lib/multiPass/visibility.ts`. Opening sales also requires `MULTI_PASS_ENROLLMENT=1`, saved prices and **Allow new sales** in `/admin/multi-pass`. When visibility is off, preview builds show the page with checkout disabled.
+People select their group size and decide whether to guarantee everyone or rely on available community slots. Picking games checks capacity without changing the recommendation. The practice party runs in the browser and saves nothing (`src/lib/multiPass/partyDemo.ts`). The public page is enabled by `multiPassPublic` in `src/lib/multiPass/visibility.ts`. Opening sales also requires `MULTI_PASS_ENROLLMENT=1`, saved prices and **Allow new sales** in `/admin/multi-pass`. When visibility is off, preview builds show the page with checkout disabled.
 
 A game's party size comes from its catalog player limit. A game with no limit set counts as 8, the same as in the party picker, so fill those in to show it as playing bigger.
 
 ## Use PlayBound’s existing Stripe integration
 
 1. In `/admin/multi-pass`, select **Check configuration**. Verify the account mode before making changes. The page uses PlayBound’s existing Stripe credentials, signed hosting webhook and customer portal. No second Stripe connection is required. Run the acceptance checks in staging with test mode first.
-2. With sales closed, select **Prepare missing prices**. This uses saved price IDs and the optional environment variables above, reuses matching Multi Pass lookup keys and creates only missing prices in the displayed mode. It saves the resulting IDs without starting subscriptions. If existing prices were created manually, save their IDs in **Billing settings** first. The dashboard takes precedence over environment variables.
+2. With sales closed, select **Prepare missing prices**. This uses saved price IDs and the optional environment variables above, reuses matching Multi Pass lookup keys and creates only missing prices in the displayed mode. During the four-tier rollout the old $13 price is retained for existing subscriptions and a new $12 price is used for new purchases. It saves the resulting IDs without starting subscriptions. If existing prices were created manually, save their IDs in **Billing settings** first. The dashboard takes precedence over environment variables.
 3. Recheck configuration. The shared webhook at `/api/hosting/stripe-webhook` should receive checkout.session.completed, checkout.session.expired, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid and invoice.payment_failed. Keep all existing hosting events enabled. The check reads the endpoint registration and detects the presence of the signing secret. Confirm actual delivery with a test checkout. The redirect alone grants no access. The default billing portal should support invoices and payment method updates. Use `STRIPE_MULTI_PASS_PORTAL_CONFIG` only if a dedicated configuration is needed.
 4. Reuse PlayBound’s `CRON_SECRET`. The Vercel job calls `GET /api/cron/multi-pass` every ten minutes with bearer authentication. It revisits up to 20 of the oldest checkout and subscription snapshots per run. Monitor non-2xx responses and adjust throughput as membership grows. Webhooks remain the primary update mechanism.
 5. Set `MULTI_PASS_ENROLLMENT=1` and enable enrollment and the intended prices in admin only after testing. Production requires live Stripe keys. To pause sales, disable enrollment and retain webhooks, reconciliation and access to billing for existing subscribers.
@@ -29,7 +32,7 @@ A game's party size comes from its catalog player limit. A game with no limit se
 - In **PlayBound Exclusives**, run **Check packages** for each game. The report shows the expected storage path and file size for each advertised desktop platform on the original and each public active edition. Review installer warnings and missing or inaccessible objects. The check reads object metadata only. It cannot validate the ZIP contents, start the game or verify that anonymous bucket access is blocked. Test a real install on each supported platform.
 - Download requests verify object metadata after the account check. Missing objects, inaccessible objects and files smaller than a ZIP header produce an unavailable response. Signed downloads expire after five minutes. The updated launcher checks online at install and play. This cannot revoke a previously downloaded binary or prevent execution outside PlayBound. Saves and installed data remain in place. Distribute the updated launcher before publishing restricted games.
 - Record permanent purchases in admin with a verified order reference. Existing purchases need to be recorded before enabling restrictions. A bookmark, imported store match or local install never unlocks an exclusive package.
-- Use the server component `AdPlacement` around any future ad provider, including script tags. The site currently has no third-party ad loader. The account endpoint also returns `showAds`. The public badge lookup returns only active usernames.
+- Use the server component `AdPlacement` around any future ad provider, including script tags. The site currently has no third-party ad loader. The account endpoint also returns `showAds`. The public badge lookup returns matching usernames and active product icons only.
 
 ## Acceptance checks
 
