@@ -88,7 +88,7 @@
   .detail-overview-main > * { margin-block: 0; }
   .detail-tab-panel :is(.detail-section, .detail-sidebar-card) { padding: clamp(16px, 1.7cqi, 22px); border: 1px solid #2a3b4e; border-radius: 15px; background: var(--panel); }
   .detail-tab-panel :is(.detail-section, .detail-sidebar-card) .detail-sidebar-card { background: #101b27; border-color: #2b3948; }
-  .detail-tab-panel .detail-section:has(> .detail-one-thing-card) { padding: 0; border: 0; background: none; }
+  .detail-tab-panel .detail-section:has(> .detail-one-thing-card) { padding: 0 !important; border: 0; background: none; }
   .fit-card, .guide-card, .shot-card, .detail-edition-card, .review-full-card { background-color: #101b27; }
   .activity-panel { width: auto; max-width: none; margin: 0; padding: clamp(16px, 1.7cqi, 22px); border: 1px solid #2a3b4e; border-radius: 15px; background: var(--panel); }
   .detail-one-thing-card {
