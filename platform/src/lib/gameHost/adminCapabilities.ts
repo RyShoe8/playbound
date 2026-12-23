@@ -32,6 +32,7 @@ export function adminCapabilities(r:Pick<ServerOption,"slug"|"key"|"recipe"|"tit
     ...(!profile?.maps&&restartMap?["Change map on restart"]:[]),
     ...(archive?["World backup and restore"]:[]),...(files?["World files"]:[])];
   const pilot=hostedCampaign(r.slug,r.edition);
+  const coop=r.slug==="mindustry"||r.slug==="factorio";
   const et=r.slug==="wolfenstein-enemy-territory";
   return {
     key:r.key,title:r.title,name:r.name,recipe:r.recipe,version:r.version,reason:r.reason,ready:r.ready,verified:r.verified,
@@ -44,11 +45,11 @@ export function adminCapabilities(r:Pick<ServerOption,"slug"|"key"|"recipe"|"tit
     rotation:!!channel&&!!profile?.maps?.rotation,
     pilot:pilot&&{
       evidenceKey:evidenceKey(pilot),
-      build:pilot.build,source:et?"ET: Legacy objective scoreboard":"Authenticated server log and replay footer",
-      maps:campaignTemplate(pilot.gameSlug,pilot.editionSlug,pilot.template).chapters.map(ch=>ch.name),label:et?"Dead Letter · ET: Legacy":"Northline · Red Alert",
-      reads:["Teams","Map winner","Duration","Campaign wins","Human appearances",...(et?["Seat","Attack or defense","Bot substitutions","Kills","Deaths","Assists","XP"]:["Individual outcome","Time of decision"])],
-      controls:et?["Five objective maps","Alternate sides","Assign squads","Fill up to four bots","Start match"]:["Five 1v1 maps","Two authenticated profiles","Record server replay","Lock map pool"],
-      limit:et?"No credit to humans for bot performance.":"No unit kills, economy totals or in-match points in the replay footer."
+      build:pilot.build,source:coop?"Server objective report":et?"ET: Legacy objective scoreboard":"Authenticated server log and replay footer",
+      maps:campaignTemplate(pilot.gameSlug,pilot.editionSlug,pilot.template).chapters.map(ch=>ch.name),label:coop?campaignTemplate(pilot.gameSlug,pilot.editionSlug,pilot.template).name:et?"Dead Letter · ET: Legacy":"Northline · Red Alert",
+      reads:coop?["Crew","Objective","Target","Progress","Duration"]:["Teams","Map winner","Duration","Campaign wins","Human appearances",...(et?["Seat","Attack or defense","Bot substitutions","Kills","Deaths","Assists","XP"]:["Individual outcome","Time of decision"])],
+      controls:coop?["Three stages","Confirm crew","Start mission"]:et?["Five objective maps","Alternate sides","Assign squads","Fill up to four bots","Start match"]:["Five 1v1 maps","Two authenticated profiles","Record server replay","Lock map pool"],
+      limit:coop?"All players must be present for the objective.":et?"No credit to humans for bot performance.":"No unit kills, economy totals or in-match points in the replay footer."
     }
   };
 }

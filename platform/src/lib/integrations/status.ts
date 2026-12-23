@@ -1,4 +1,5 @@
 import { trialFor } from "@/lib/gameHost/stagingGames";
+import { campaignReview, reviewEntry } from "../events/campaignReview";
 import { serverBots } from "@/lib/communityHosting/bots";
 import { editionReview, reviewExperience } from "./experience";
 import { gogPresenceProduct } from "../gogPresence";
@@ -371,6 +372,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("todo", [...routes].join(", ") + " · Check for repeatable objectives and teams. Verify a trusted API, log or replay reports match ID, map, players, bots, finish time and winner or draw.", "Campaign setup")
     : e("na", "No network multiplayer route for campaigns"));
 
+  systems.campaigns = reviewEntry(slug, systems.campaigns);
+
   // Player counter
   // A browser link or store page cannot report a running process.
   const recipe = game.launcherInstall;
@@ -477,6 +480,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     title: game.title,
     catalogStatus: game.status ?? "published",
     systems,
+    campaignReview: campaignReview(slug, systems.campaigns),
     artworkReview:[
       !game.coverImage&&"Cover",!game.screenshots?.some(Boolean)&&"Screenshots",!game.videos?.some(Boolean)&&"Video",
       ...editions.filter(e=>!e.virtual&&e.status!=="archived"&&e.status!=="deprecated").flatMap(e=>{

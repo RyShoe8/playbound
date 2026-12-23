@@ -24,6 +24,7 @@ import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import {managedTestOptions} from "./managedRooms.js";
 import path from "node:path";
+import {mindustryInput} from "./campaignCoop.js";
 import {campaignEndpoint,prepareMission} from "./campaignRooms.js";
 import { worldRooms, worldMemoryError } from "./worldRooms.js";
 import fs from "node:fs";
@@ -1410,7 +1411,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
           if (!testSpawn) roomNetwork.restart(room,next);
           if (recipe.stdin) {
             try {
-              next.stdin?.write(recipe.stdin(port, ctx));
+              next.stdin?.write(mission && gameSlug==="mindustry" ? mindustryInput(mission,port) : recipe.stdin(port, ctx));
             } catch (err) {
               console.warn("stdin write failed on restart", err);
             }
@@ -1432,7 +1433,7 @@ async function startRoomReserved({ mission, gameSlug, partyId, communityServerId
 
     if (recipe.stdin) {
       try {
-        child.stdin?.write(recipe.stdin(port, ctx));
+        child.stdin?.write(mission && gameSlug==="mindustry" ? mindustryInput(mission,port) : recipe.stdin(port, ctx));
       } catch (err) {
         console.warn("stdin write failed", err);
       }

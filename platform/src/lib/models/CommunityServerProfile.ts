@@ -30,6 +30,7 @@ const CommunityServerProfileSchema = new Schema({
   sampleCount: { type: Number, default: 0, min: 0 },
   lastSampleAt: { type: Date, default: null },
   lastVerifiedAt: { type: Date, default: null },
+  maxPlayersOverride: { type: Number, default: null, min: 2, max: 64, validate: (value: number | null) => value == null || Number.isInteger(value) },
   weight: { type: Number, default: 1, min: 1, max: 100 },
   minimumOnlineMinutes: { type: Number, default: null, min: 0 },
   idleMinutes: { type: Number, default: null, min: 15 },

@@ -55,7 +55,7 @@ export async function catalogSnapshot() {
       .lean(),
     CommunityServerProfile.find({})
       .select(
-        "key gameSlug editionSlug recipeSlug enabled envelope sampleCount verification blockedReason",
+        "key gameSlug editionSlug recipeSlug enabled maxPlayersOverride envelope sampleCount verification blockedReason",
       )
       .lean(),
     CommunityHostingConfig.findOne({ key: "global" })

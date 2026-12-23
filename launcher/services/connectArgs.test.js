@@ -133,7 +133,7 @@ test("new party dedicated games either join directly or show the server address"
     applyConnectTemplates(CLIENT_CONNECT_ARGS["f-e-a-r-platinum"], { host: "100.82.1.9", port: 27888 }),
     ["+join", "100.82.1.9:27888"]
   );
-  for (const slug of ["terraria", "core-keeper", "factorio", "necesse", "barotrauma"]) {
+  for (const slug of ["terraria", "core-keeper", "necesse", "barotrauma"]) {
     assert.equal(CLIENT_CONNECT_ARGS[slug], null, slug);
     assert.equal(joinsFromInGameMenu(slug), true, slug);
   }
@@ -276,7 +276,7 @@ test("machine game joins use the allocated port and the correct protocol", () =>
   for (const slug of ["red-eclipse", "xonotic", "hypersomnia", "flightgear", "factorio", "terraria"]) {
     assert.equal(defaultGamePort(slug), games[slug].port, slug);
     assert.equal(defaultGameProtocol(slug), games[slug].tcp ? "tcp" : "udp", slug);
-    if (["factorio","terraria"].includes(slug)) {
+    if (slug==="terraria") {
       assert.equal(joinsFromInGameMenu(slug), true);
     } else {
       const args = applyConnectTemplates(CLIENT_CONNECT_ARGS[slug], join);

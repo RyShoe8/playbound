@@ -57,7 +57,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
         <div>
           <Link href={"/games/"+encodeURIComponent(gameSlug)}>{gameName}</Link>
           <span> / {story.template.section}</span>
-          <h1>{mission?<><small>{story.name} · {String(mission.chapter).padStart(2,"0")} / 05</small>{mission.title}</>:story.name}</h1>
+          <h1>{mission?<><small>{story.name} · {String(mission.chapter).padStart(2,"0")} / {String(story.chapters.length).padStart(2,"0")}</small>{mission.title}</>:story.name}</h1>
           {description && !mission && <p>{description}</p>}
         </div>
       </header>

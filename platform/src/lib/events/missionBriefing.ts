@@ -1,3 +1,4 @@
+import {seriesBriefing,seriesEnding} from "./campaignStories";
 import type { Campaign } from "./campaign";
 import {campaignTemplate} from "./campaignTemplates";
 import callsigns from "../../../game-host/campaignSquads.json";
@@ -167,7 +168,7 @@ export function missionBriefing(c:Campaign,viewer?:string|null){
   const i=c.next;
   const chapter=c.chapters[i];
   const et=c.template.key==="dead-letter";
-  if((!et&&c.template.key!=="northline-duel")||c.template.version!==1)return;
+  if((!et&&c.template.key!=="northline-duel")||c.template.version!==1)return seriesBriefing(c,viewer);
   const me=c.players.find(p=>p.id===viewer&&!p.bot);
   const rival=c.players.find(p=>!p.bot&&p.team!==me?.team);
   const team=me?.team;
@@ -206,6 +207,7 @@ export function missionBriefing(c:Campaign,viewer?:string|null){
 }
 
 export function closingDispatch(c:Campaign,viewer?:string|null){
+  if(c.chapters.length===3)return seriesEnding(c,viewer);
   if(c.next!==5||c.chapters.length!==5||!["dead-letter","northline-duel"].includes(c.template.key))return;
   const player=c.players.find(p=>p.id===viewer&&!p.bot);
   const last=c.chapters[4].evidence;

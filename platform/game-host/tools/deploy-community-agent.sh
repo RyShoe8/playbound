@@ -10,6 +10,9 @@ backup=/opt/playbound-host/agent.backup-community-20260924
 test "$(id -u)" -eq 0
 test -f "$stage/managedRegistry.js"
 test -f "$stage/processMetrics.js"
+test -s "$stage/campaignCoop.js"
+test -s "$stage/campaignCoop.json"
+test -s "$stage/campaignBuilds.js"
 test -s "$stage/campaignRooms.js"
 test -s "$stage/campaignSquads.json"
 test -s "$stage/campaign-et.lua"
@@ -45,7 +48,7 @@ for src in "$stage"/*.js; do
   chown playbound:playbound "$live/$(basename "$src")"
   chmod 644 "$live/$(basename "$src")"
 done
-install -m 644 -o playbound -g playbound "$stage/campaignSquads.json" "$stage/campaign-et.lua" "$live/"
+install -m 644 -o playbound -g playbound "$stage/campaignSquads.json" "$stage/campaign-et.lua" "$stage/campaignCoop.json" "$live/"
 cp -a "$stage/tes3mp" "$live/"
 cp -a "$stage/netbird" "$live/"
 cp -a "$stage/assets/." "$live/assets/"

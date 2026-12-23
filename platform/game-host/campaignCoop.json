@@ -1,0 +1,12 @@
+{
+  "factorio": [
+    {"map":"copper-line","objective":"electronic-circuit","target":100,"briefing":"Start fresh. Wire up copper cable and feed an assembler until the team makes 100 green circuits."},
+    {"map":"night-shift","objective":"automation-science-pack","target":100,"briefing":"New factory, same crew. Build a line that turns gears and copper plates into 100 red science packs."},
+    {"map":"foundry","objective":"steel-plate","target":150,"briefing":"The last shipment needs 150 steel plates. Keep the furnaces burning and watch the iron supply."}
+  ],
+  "mindustry": [
+    {"map":"Fork","objective":"Defend Fork","target":5,"briefing":"Cover both approaches on Fork. Keep the core standing through five waves."},
+    {"map":"Maze","objective":"Defend Maze","target":10,"briefing":"Build around the bends on Maze. Supply a second firing line before the tenth wave."},
+    {"map":"Fortress","objective":"Defend Fortress","target":15,"briefing":"Hold Fortress through fifteen waves. Split the work between ammunition, repairs and the front."}
+  ]
+}

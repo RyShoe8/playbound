@@ -38,6 +38,12 @@ export function GameIntegrationStatus({ report }: { report: GameIntegrationRepor
                 <span><IntegrationStatusBadge status={entry.status} /></span>
                 <span className="text-muted-foreground">
                   {entry.detail}
+                  {s === "campaigns" && report.campaignReview && <span className="block text-xs">
+                    {report.campaignReview.queued && <strong className="block">Queued for implementation</strong>}
+                    {report.campaignReview.finding&&<span className="block">{report.campaignReview.finding}</span>}
+                    {report.campaignReview.level} · {report.campaignReview.capture} · Reviewed {report.campaignReview.reviewed}
+                    {report.campaignReview.reference && <> · <a className="underline" href={report.campaignReview.reference} target="_blank" rel="noreferrer">Reference</a></>}
+                  </span>}
                   {entry.source && <span className="ml-2 text-[11px] opacity-70">({entry.source})</span>}
                 </span>
               </li>

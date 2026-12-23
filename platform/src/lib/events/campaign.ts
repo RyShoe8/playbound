@@ -1,4 +1,5 @@
 import { campaignHonors } from "./campaignHonors";
+import {sharedObjective} from "./campaignFormats";
 import {botName,missionBriefing,closingDispatch} from "./missionBriefing";
 import {campaignTemplate} from "./campaignTemplates";
 import { z } from "zod";
@@ -8,10 +9,12 @@ const member = z.object({id:key, name:z.string().trim().min(1).max(64), team:key
 const map = z.object({mapId:key, name:key, startsAt:z.string().datetime({offset:true}), briefing:z.string().max(2000).default("")});
 const metric = z.number().int().min(0).max(1_000_000);
 const evidence = z.object({
-  source:key, matchId:key, build:key, gameSlug:key, editionSlug:key, mapId:key, attempt:key,
+  source:key, matchId:key, build:key, observedBuild:key.optional(), gameSlug:key, editionSlug:key, mapId:key, attempt:key,
   finishedAt:z.string().datetime({offset:true}), durationSeconds:z.number().int().positive().max(86400).optional(), winner:key.nullable(),
+  objective:z.object({name:key,before:metric.optional(),after:metric.optional(),target:metric.optional(),met:z.boolean()}).optional(),
+  tickets:z.array(z.object({team:key,remaining:metric})).length(2).optional(),
   players:z.array(z.object({
-    id:key,team:key,kills:metric.optional(),losses:metric.optional(),score:metric.optional(),
+    id:key,team:key,position:z.number().int().min(1).max(128).optional(),kills:metric.optional(),losses:metric.optional(),score:metric.optional(),
     assists:metric.optional(), bot:z.boolean().optional(), outcome:z.enum(["Won","Lost"]).optional(),decisionSeconds:z.number().int().min(0).max(86400).optional()
   })).min(2).max(128)
 });
@@ -41,8 +44,9 @@ export function planCampaign(input:unknown,reader?:ResultReader):Campaign {
   const c=season.parse(input);
   checkBuild(c,reader);
   campaignTemplate(c.gameSlug,c.editionSlug,c.template);
-  if(new Set(c.players.map(p=>p.id)).size!==c.players.length || new Set(c.players.map(p=>p.team)).size<2)
-    throw Error("Assign each player to exactly one of at least two teams");
+  const sides=new Set(c.players.map(p=>p.team)).size;
+  if(new Set(c.players.map(p=>p.id)).size!==c.players.length || (sharedObjective(c.gameSlug)?sides!==1:sides<2))
+    throw Error("Assign each player once and check the team count for this campaign");
   if(c.chapters.some((ch,i)=>i && Date.parse(ch.startsAt)<=Date.parse(c.chapters[i-1].startsAt)))
     throw Error("Chapters must be scheduled in order");
   return {...c,next:0,revision:0,chapters:c.chapters.map(ch=>({...ch,attempts:[]}))};
@@ -108,6 +112,7 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
   const mine=c.players.find(p=>p.id===viewer)?.team;
   function standing(last:boolean, games:number) {
     if(!games) return "";
+    if(sharedObjective(c.gameSlug))return standings.values().next().value+" of "+games+" objectives completed.";
     const [first,second]=[...standings].sort((a,b)=>b[1]-a[1]);
     const lead=first[1]-second[1];
     if(!lead) return last ? "The campaign ends in a tie." : "The teams are level.";
@@ -123,6 +128,15 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
     const notes:string[]=[];
     if(result){
       notes.push(template.dispatch(ch.name,result.winner));
+      if(result.tickets)notes.push("Remaining tickets • "+result.tickets.map(t=>t.team+" "+t.remaining).join(" / ")+".");
+      if(result.objective){
+        const o=result.objective;
+        if(o.before!=null && o.after!=null && o.target!=null)
+          notes.push(o.name+" went from "+o.before+" to "+o.after+" against a target of "+o.target+".");
+        else notes.push(o.name+(o.met?" completed.":" missed."));
+      }
+      const podium=result.players.filter(p=>p.position).sort((a,b)=>a.position!-b.position!).slice(0,3);
+      if(podium.length)notes.push(podium.map(p=>p.position+". "+c.players.find(m=>m.id===p.id)!.name).join(" · "));
       if(result.players.every(p=>p.outcome && p.decisionSeconds!=null)){
         const survivors=result.players.filter(p=>p.outcome==="Won");
         const winners=result.players.filter(p=>p.team===result.winner);
@@ -154,8 +168,9 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
       mapScore:result ? [...standings].map(([team,wins])=>({team,wins})) : undefined,
       durationSeconds:result?.durationSeconds,
       complete:!!result, winner:result?.winner ?? null,
-      stats:result?.players.map(({id,team,kills,losses,score,assists,bot,outcome,decisionSeconds})=>({
-        name:bot ? botName(c,id)+" (bot)" : c.players.find(p=>p.id===id)!.name,team,kills,losses,score,assists,bot,
+      tickets:result?.tickets, objective:result?.objective,
+      stats:result?.players.map(({id,team,position,kills,losses,score,assists,bot,outcome,decisionSeconds})=>({
+        name:bot ? botName(c,id)+" (bot)" : c.players.find(p=>p.id===id)!.name,team,position,kills,losses,score,assists,bot,
         decision:outcome && decisionSeconds!=null
           ? outcome+" at "+Math.floor(decisionSeconds/60)+":"+String(decisionSeconds%60).padStart(2,"0") : undefined
       })) ?? [],
@@ -169,6 +184,6 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
   }).filter(p=>p.played>0);
   return {name:c.name,revision:c.revision,next:c.next,totals,achievements:campaignHonors(c,viewer),mission:missionBriefing(c,viewer),ending:closingDispatch(c,viewer),
     standing:standing(c.chapters.length===c.next,c.next),template:{...c.template,...template.presentation},teams:[...standings].map(([team,wins])=>({team,wins,mine:mine===team,
-    record:chapters.slice(0,c.next).map(ch=>!ch.winner?"Draw":ch.winner===team?"Win":"Loss"),
+    record:chapters.slice(0,c.next).map(ch=>!ch.winner?(sharedObjective(c.gameSlug)?"Missed":"Draw"):ch.winner===team?"Win":"Loss"),
     members:c.players.filter(p=>p.team===team).map(p=>p.bot?botName(c,p.id)+" (bot)":p.name)})).sort((a,b)=>Number(b.mine)-Number(a.mine)),chapters};
 }

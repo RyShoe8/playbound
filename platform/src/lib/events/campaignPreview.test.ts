@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest";
 import { previewCampaign } from "./campaignPreview";
 
 describe("read-only campaign previews", () => {
+  it.each(["mindustry","factorio","valorant"])("previews all three %s chapters", game => {
+    const { chapters } = previewCampaign("series-"+game)!;
+    expect(chapters).toHaveLength(3);
+    chapters.forEach(({sides}, i) => {
+      expect(sides[0]).toMatchObject({art:game, chapter:i+1, recipient:"Ace"});
+      expect(sides[0].orders[0].goal).toBeTruthy();
+    });
+  });
   it("shows both squads' actual orders on every Dead Letter map", () => {
     const { chapters } = previewCampaign("dead-letter")!;
     expect(chapters.map(c => c.name)).toEqual(["Oasis", "Battery", "Gold Rush", "Radar", "Fuel Dump"]);

@@ -1,14 +1,16 @@
 import {campaignHost} from "@/lib/gameHost/client";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 import {campaignTable} from "./campaignStore";
+import {valorantTick} from "./valorant.server";
 import {automation} from "./campaignAutomation";
 
-export async function syncMission(eventId:string,actor?:{id:string;ready?:boolean;profile?:number;join?:boolean}) {
+export async function syncMission(eventId:string,actor?:{id:string;ready?:boolean;profile?:number;factoryName?:string;join?:boolean}) {
   const table=await campaignTable();
   const event=await PlatformEvent.findOne({_id:eventId,eventType:"campaign"}).select("status").lean();
   if(!event)throw Error("No campaign event");
   const cancel=event.status==="cancelled";
-  const update=await automation(table,campaignHost).tick(eventId,Date.now(),actor,cancel);
+  const online=await table.findOne({_id:eventId,"campaign.gameSlug":"valorant","runner.valorant":{$exists:true}});
+  const update=online?.runner?await valorantTick(table,online.campaign,online.runner,Date.now(),actor,cancel):await automation(table,campaignHost).tick(eventId,Date.now(),actor,cancel);
   if(!cancel){
     if(update.done){
       await PlatformEvent.updateOne({_id:eventId,status:{$nin:["completed","cancelled"]}},
@@ -26,7 +28,7 @@ export async function syncMission(eventId:string,actor?:{id:string;ready?:boolea
 export async function sweepMissions(){
   if(process.env.PLAYBOUND_CAMPAIGN_ROOMS!=="1")return;
   const table=await campaignTable();
-  const due=await table.find({$or:[{"runner.mission.order":{$exists:true}},{"runner.completionPending":true}],"runner.pollAt":{$lte:Date.now()}},
+  const due=await table.find({$or:[{"runner.mission.order":{$exists:true}},{"runner.valorant.start":{$exists:true}},{"runner.completionPending":true}],"runner.pollAt":{$lte:Date.now()}},
     {projection:{_id:1}}).sort({"runner.pollAt":1}).limit(20).toArray();
   for(let i=0;i<due.length;i+=3)await Promise.all(due.slice(i,i+3).map(async row=>{
     try{await syncMission(row._id);}

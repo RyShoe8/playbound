@@ -42,7 +42,7 @@ test("ET waits for a closed scoreboard and reads the objective winner independen
 test("both game host installers ship mission runtime dependencies", () => {
   const bootstrap=readFileSync(new URL("./install.sh",import.meta.url),"utf8");
   const deploy=readFileSync(new URL("./tools/deploy-community-agent.sh",import.meta.url),"utf8");
-  for (const file of ["campaignRooms.js","campaignSquads.json","campaign-et.lua"]) {
+  for (const file of ["campaignCoop.js","campaignCoop.json","campaignBuilds.js","campaignRooms.js","campaignSquads.json","campaign-et.lua"]) {
     assert.ok(bootstrap.includes('"$AGENT_SRC/'+file+'"'),file);
     assert.ok(deploy.includes('test -s "$stage/'+file+'"'),file);
     if (!file.endsWith(".js")) assert.ok(deploy.split("\n").some(line=>line.startsWith("install ") && line.includes('"$stage/'+file+'"')),file);

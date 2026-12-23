@@ -1,3 +1,4 @@
+import { planValorant } from "./campaignValorantPlan";
 import { campaignHonors } from "./campaignHonors";
 import { missions } from "./campaignCards";
 import { scheduleMissions } from "./campaignMissions";
@@ -10,7 +11,10 @@ export function previewCampaign(key: string) {
   const card = missions.find(m => m.key === key);
   if (!card) return null;
   const players = [{id:"one",name:"Ace"}, {id:"two",name:"Skye"}];
-  const campaign = scheduleMissions(card.slug, "preview", "one", players, new Date("2026-01-01T00:00:00Z"));
+  const start = new Date("2026-01-01T00:00:00Z");
+  const campaign = card.slug === "valorant"
+    ? planValorant("preview", "one", [...players, ...["Kit","Echo","Ray","Scout","Jax","Mo","Sage","Fox"].map(name=>({id:name,name}))], start, 1)
+    : scheduleMissions(card.slug, "preview", "one", players, start);
   const template = campaignTemplate(card.slug, campaign.editionSlug, campaign.template);
   const chapters = campaign.chapters.map((chapter, next) => ({
     name: chapter.name,

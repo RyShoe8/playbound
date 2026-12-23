@@ -5,6 +5,7 @@
  * Veloren Rust server, .NET hosts) are excluded — they hang at 100%+ CPU.
  */
 
+import { installedCampaignBuilds } from "./campaignBuilds.js";
 import { spawn } from "node:child_process";
 import { recipes, resolveRecipe } from "./recipes.js";
 import { inventoryProbe } from "./provisionPrivateMaster.js";
@@ -33,7 +34,6 @@ const PROBES = {
   xonotic: { args: ["+version"], pick: pickFirstVersion },
   openarena: { args: ["+version"], pick: pickFirstVersion },
   "0-ad": { args: ["-version"], pick: pickFirstVersion },
-  openra: { args: ["--version"], pick: pickFirstVersion },
   unvanquished: { args: ["-v"], pick: pickFirstVersion },
   "battle-for-wesnoth": { args: ["--version"], pick: pickFirstVersion },
   flightgear: { args: ["--version"], pick: pickFirstVersion },
@@ -122,7 +122,7 @@ async function probeBinary(slug, binary) {
 }
 
 async function refreshGameVersions() {
-  const out = {};
+  const out = installedCampaignBuilds();
   const onDemand = inventoryProbe();
   for (const slug of Object.keys(PROBES)) {
     // Asking a sleeping installation its version would download all of it.

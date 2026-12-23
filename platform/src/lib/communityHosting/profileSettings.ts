@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+export const slotOverrideSchema = z.object({
+  maxPlayersOverride: z.number().int().min(2).max(64).nullable(),
+}).strict();
+
 export const profileSettingsSchema = z.object({
   verification: z.enum(["testing", "verified", "blocked"]),
   blockedReason: z.string().max(500).nullable(),
@@ -8,6 +12,7 @@ export const profileSettingsSchema = z.object({
   joinVerified: z.boolean(),
   enabled: z.boolean(),
   rotationEligible: z.boolean(),
+  maxPlayersOverride: slotOverrideSchema.shape.maxPlayersOverride.optional(),
   weight: z.number().int().min(1).max(100),
   minimumOnlineMinutes: z.number().int().min(0).max(10080).nullable(),
   idleMinutes: z.number().int().min(15).max(10080).nullable(),

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="1080" viewBox="0 0 1200 1080">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101832"/><stop offset=".56" stop-color="#6a5293"/><stop offset="1" stop-color="#ff9b71"/></linearGradient>
+    <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#12223c"/><stop offset=".6" stop-color="#218e9e"/><stop offset="1" stop-color="#bffea9"/></linearGradient>
+    <linearGradient id="fire" x2="0" y2="1"><stop stop-color="#350f43"/><stop offset=".6" stop-color="#e15461"/><stop offset="1" stop-color="#ffd479"/></linearGradient>
+    <pattern id="stars" width="183" height="71" patternUnits="userSpaceOnUse"><path d="M15 17h3m11 18h1m31-23h1m29 43h1m33-14h4m39 1h1m-27-24h1" stroke="#e1fff5" stroke-opacity=".7" stroke-width="2"/></pattern>
+    <g id="land">
+      <path d="M0 0h1200v203H0z" fill="url(#stars)"/>
+      <path fill="#181933" opacity=".46" d="M0 230l196-150 71 27 109 90 111-91 75 42 47-17 63 63 58-42 53 42 44-12 135 34 133-119 105 71v192H0z"/>
+      <path fill="#191c37" d="M0 168l176 22 142-58 104 89 73-4 61 35 112-33 112 23 238-9 89-87 93-10v224H0z"/>
+      <path fill="#10152a" d="M0 277l406-40 205 58 210-42 194 12 113-59 72-9v163H0z"/>
+    </g>
+    <g id="core" stroke-linejoin="round">
+      <path d="M0-88l106 51v66L0 82l-106-53v-66z" fill="#151830" stroke="#8393bd" stroke-width="3"/>
+      <path d="M0-88l106 51L0 17l-106-54z" fill="#404870"/>
+      <path d="M-97-17L0 33l97-50M-97 0L0 50L97 0" fill="none" stroke="#f8a347" stroke-width="5"/>
+      <path d="M-74-36l74-38 74 38L0 2z" fill="#121534" stroke="#98a5c0" stroke-width="5"/>
+      <path d="M0-128l42 67L0-15l-42-46z" fill="#ff9740"/><path d="M0-128l42 67L0-49l-42-12z" fill="#ffde6d"/><path d="M0-128v79l-42-12z" fill="#fffacf"/>
+      <path d="M0-145v-30m-37 53-18-24m92 24 18-24" stroke="#ffe08d" stroke-width="5"/>
+    </g>
+    <g id="drone"><path d="M-39-14L0 0l41-14-19 26H-19z" fill="#111635"/><path d="M-12 6h24" stroke="#ff7668" stroke-width="5"/></g>
+    <g id="grid"><path d="M0 0l44-22 44 22v77L44 99 0 77z" fill="#10162c" stroke="#55628a" stroke-width="2"/><path d="M0 0l44-22 44 22-44 22z" fill="#455277"/><path d="M12 24l32 16 32-16" stroke="#ff8e5f" stroke-width="5" fill="none"/></g>
+  </defs>
+  <svg width="1200" height="360">
+    <path fill="url(#sky)" d="M0 0h1200v360H0z"/><circle cx="737" cy="126" r="72" fill="#ffdc9f"/>
+    <use xlink:href="#land"/>
+    <path d="M470 360l310-104 100-12 118 28 193 88" stroke="#de875b" stroke-width="10" stroke-dasharray="20 7" fill="none"/>
+    <use xlink:href="#core" transform="translate(843 223)"/><use xlink:href="#drone" transform="translate(1012 97) rotate(-12)"/><use xlink:href="#drone" transform="translate(1065 65) scale(.55)"/>
+  </svg>
+  <svg y="360" width="1200" height="360">
+    <path fill="url(#ice)" d="M0 0h1200v360H0z"/><circle cx="953" cy="109" r="64" fill="#ccffe7"/>
+    <use xlink:href="#land"/>
+    <use xlink:href="#grid" x="587" y="175"/><use xlink:href="#grid" x="675" y="131"/><use xlink:href="#grid" x="763" y="175"/>
+    <use xlink:href="#core" transform="translate(881 192) scale(.78)"/>
+    <use xlink:href="#grid" x="1027" y="131"/><use xlink:href="#grid" x="939" y="175"/><use xlink:href="#grid" x="851" y="219"/><use xlink:href="#grid" x="939" y="263"/>
+    <path d="M640 345l166-82-88-43" fill="none" stroke="#65e9dd" stroke-width="8" stroke-dasharray="15 6"/>
+    <use xlink:href="#drone" transform="translate(689 70) scale(.8)"/>
+  </svg>
+  <svg y="720" width="1200" height="360">
+    <path fill="url(#fire)" d="M0 0h1200v360H0z"/><circle cx="815" cy="161" r="130" fill="#ffcc78"/>
+    <use xlink:href="#land"/><path fill="#1d1c39" d="M612 309V145h23v-39h36v39h25v74h234v-91h25V94h36v34h27v210z"/>
+    <use xlink:href="#core" transform="translate(813 222)"/>
+    <use xlink:href="#grid" x="594" y="193"/><use xlink:href="#grid" x="682" y="237"/><use xlink:href="#grid" x="950" y="193"/><use xlink:href="#grid" x="862" y="237"/>
+    <use xlink:href="#drone" transform="translate(511 60) rotate(15)"/><use xlink:href="#drone" transform="translate(1058 48) rotate(-9) scale(.65)"/>
+    <path stroke="#ffeba0" stroke-width="3" d="M653 106L557 76M977 94l54-33"/>
+  </svg>
+</svg>

@@ -65,12 +65,20 @@ export function botFillFor(maxPlayers: number, percent: number | undefined) {
   return Math.min(maxPlayers - 1, Math.round((pct / 100) * maxPlayers));
 }
 
+export function communitySlotCap(recipeSlug: string) {
+  return PLAYER_LIMIT_RECIPES.has(recipeSlug) ? Math.min(64, recipePlayerLimit(recipeSlug)) : null;
+}
+
 export function managedRoomSettings(
   recipeSlug: string,
-  config: { maxPlayersPerServer?: number; botFillPercent?: number }
+  config: { maxPlayersPerServer?: number; botFillPercent?: number },
+  profile?: { maxPlayersOverride?: number | null } | null
 ): { maxPlayers: number; botFill?: number } | undefined {
-  if (!PLAYER_LIMIT_RECIPES.has(recipeSlug)) return undefined;
-  const maxPlayers = Math.min(recipePlayerLimit(recipeSlug), config.maxPlayersPerServer ?? 16);
+  const cap = communitySlotCap(recipeSlug);
+  if (cap == null) return undefined;
+  const override = profile?.maxPlayersOverride;
+  const maxPlayers = Math.min(cap, override != null && Number.isInteger(override) && override >= 2
+    ? override : config.maxPlayersPerServer ?? 16);
   const botPercent = config.botFillPercent !== undefined ? config.botFillPercent : 50;
   return BOT_FILL_RECIPES.has(recipeSlug)
     ? { maxPlayers, botFill: botFillFor(maxPlayers, botPercent) }
@@ -468,7 +476,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       if (players !== null && players > 0) server.lastOccupiedAt = now;
       if (!server.onlineSince) server.onlineSince = now;
       const recipeSlug = profile?.recipeSlug || server.gameSlug;
-      const desiredSettings = managedRoomSettings(recipeSlug, config);
+      const desiredSettings = managedRoomSettings(recipeSlug, config, profile);
       const botIssue = recipeSlug === "medal-of-honor-allied-assault"
         ? botFillIssue(desiredSettings?.botFill, room.settings, bots, room.processStartedAt ?? room.createdAt, now)
         : null;
@@ -624,7 +632,8 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       if (booking.hostingMode==="hosted") {
         const recipe = profileByKey.get(due.profileKey)!.recipeSlug;
         const evidence = inspectRecipe(health.configured ? health.health : undefined, recipe);
-        const limit = Math.min(recipePlayerLimit(recipe), config.maxPlayersPerServer ?? 16);
+        const limit = managedRoomSettings(recipe, config, profileByKey.get(due.profileKey))?.maxPlayers
+          ?? Math.min(recipePlayerLimit(recipe), config.maxPlayersPerServer ?? 16);
         const reason = !evidence.verified ? "STARTUP_TEST_REQUIRED" : booking.maxParticipants && booking.maxParticipants > limit ? "EVENT_PLAYER_LIMIT" : null;
         if (reason) {
           await CapacityReservation.updateOne({_id:due._id},{$set:{decisionReason:reason}});
@@ -680,7 +689,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         await recordHostingAction("community_server_capacity_blocked", { gameSlug: dueProfile.gameSlug, editionSlug: dueProfile.editionSlug, profileKey: dueProfile.key }, decision.reason);
         return { action: "waiting", reason: decision.reason };
       }
-      const warmupSettings = managedRoomSettings(dueProfile.recipeSlug || dueProfile.gameSlug, config);
+      const warmupSettings = managedRoomSettings(dueProfile.recipeSlug || dueProfile.gameSlug, config, dueProfile);
       const slug = `pb-${dueProfile.key}-${config.node.regionKey}`;
       const server = await CommunityServer.findOneAndUpdate({ slug }, {
         $setOnInsert: {
@@ -717,7 +726,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         editionSlug: dueProfile.editionSlug,
         mod: dueProfile.mod,
         name: server.name,
-        settings: managedRoomSettings(dueProfile.recipeSlug || dueProfile.gameSlug, config),
+        settings: warmupSettings,
       });
       if (started.status === "failed" && installationPaused(started.error)) {
         server.runtimeState = "stopped";
@@ -782,7 +791,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         lastBlockedReason = decision.reason;
         continue;
       }
-      const candidateSettings = managedRoomSettings(candidate.recipeSlug || candidate.gameSlug, config);
+      const candidateSettings = managedRoomSettings(candidate.recipeSlug || candidate.gameSlug, config, candidate);
       const slug = `pb-${candidate.key}-${config.node.regionKey}`;
       const server = await CommunityServer.findOneAndUpdate({ slug }, {
         $setOnInsert: {
@@ -806,7 +815,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         editionSlug: candidate.editionSlug,
         mod: candidate.mod,
         name: server.name,
-        settings: managedRoomSettings(candidate.recipeSlug || candidate.gameSlug, config),
+        settings: candidateSettings,
       });
       if (started.status === "failed") {
         server.desiredState = "stopped";
@@ -869,10 +878,10 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
       server.runtimeState = "pending";
       server.decisionReason = "RECOVERING_RUNTIME";
       await server.save();
-      const recoverySettings = managedRoomSettings(recoveryProfile.recipeSlug || recoveryProfile.gameSlug, config);
+      const recoverySettings = managedRoomSettings(recoveryProfile.recipeSlug || recoveryProfile.gameSlug, config, recoveryProfile);
       if (recoverySettings) {
         server.settings = { ...((server.settings as Record<string, unknown>) || {}), ...recoverySettings };
-        if (server.maxPlayerCount == null) server.maxPlayerCount = recoverySettings.maxPlayers;
+        server.maxPlayerCount = recoverySettings.maxPlayers;
       }
       const result = await requestManagedHostRoom({
         communityServerId: String(server._id),
