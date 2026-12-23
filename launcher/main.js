@@ -13684,7 +13684,12 @@ ipcMain.handle("remote-play-list-devices", async () => {
     const data = await res.json().catch(() => null);
     if (!res.ok) return { ok: false, error: data?.error || "Could not load devices", devices: [] };
     const selfId = getRemoteDeviceId();
-    return { ok: true, devices: (data?.devices || []).filter((d) => d.deviceId !== selfId) };
+    const devices = data?.devices || [];
+    return {
+      ok: true,
+      streamingAllowed: devices.find((d) => d.deviceId === selfId)?.streamingAllowed,
+      devices: devices.filter((d) => d.deviceId !== selfId),
+    };
   } catch (err) {
     return { ok: false, error: err?.message || String(err), devices: [] };
   }
