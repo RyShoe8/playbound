@@ -5,13 +5,7 @@ import { PLAY_START_MATCH } from "../admin/gameplayEvents";
 import { fields, playerScope, validEnd } from "./read";
 import { buildProfile, type ProfileEvent, type ProfileGame, type PartyPair } from "./profile";
 import { campaignTable } from "../events/campaignStore";
-import type { SteamSummary } from "./steamProfile";
-
-type ProfileSettings = { _id:string; sharing?:"friends"|"private"; steam?:SteamSummary };
-export async function profileSettings() {
-  const db = await dbConnect();
-  return db.connection.collection<ProfileSettings>("gamingprofiles");
-}
+export { profileSettings } from "../library/ownedSources";
 
 // A single indexed user history and a batched check for co-players replace
 // one activity, percentile, and ownership request per game.

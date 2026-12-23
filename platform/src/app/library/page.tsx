@@ -2,7 +2,7 @@ import {membership} from "@/lib/multiPass/store";
 import {exclusiveLibrary} from "@/lib/multiPass/access";
 import { isBaseEditionSlug } from "@/lib/playTogether/editionMatch";
 import { OwnedStoreImportButton } from "@/components/OwnedStoreLibraryPanel";
-import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
+import { ownedSources } from "@/lib/library/ownedSources";
 import { ownedStoreActions, ownedStoreCover, ownedStoreSlug, uniqueOwnedStoreGames, type OwnedStoreGame } from "@/lib/ownedStoreGames";
 import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
 import { inPreview } from "@/lib/preview";
@@ -70,7 +70,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           Install with the PlayBound app, or add a catalog game you already own — synced to your account.
         </p>
         <Link
-          href="/login?callbackUrl=/library"
+          href={ownedView ? "/login?callbackUrl=%2Flibrary%3Fview%3Downed" : "/login?callbackUrl=/library"}
           className="mt-2 flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground transition-all hover:brightness-110"
         >
           <LogIn className="size-4" /> Sign In
@@ -99,6 +99,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   let resolveImport = (slug: string, _title?: string) => slug;
   let hiddenElsewhereCount = 0;
   let ownedStoreGames: OwnedStoreGame[] = [];
+  let storeWarning: string | undefined;
 
   const userAgent = (await headers()).get("user-agent") || "";
   const viewerPlatform = platformFromUserAgent(userAgent);
@@ -121,10 +122,11 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         .sort({ updatedAt: -1 })
         .lean(),
       ImportedDeviceLibrary.find({ userId: session.user.id }).select("games mods").lean<typeof importedDevices>(),
-      accountView ? OwnedStoreLibrary.find({ userId: session.user.id }).select("games -_id").lean<{ games: OwnedStoreGame[] }[]>() : [],
+      accountView ? ownedSources(String(session.user.id)) : null,
     ]);
     importedDevices = devices;
-    ownedStoreGames = uniqueOwnedStoreGames(storeLibraries);
+    ownedStoreGames = uniqueOwnedStoreGames(storeLibraries?.libraries ?? []);
+    storeWarning = storeLibraries?.warning;
     const installedGames = new Set(devices.flatMap(device => device.games.map(game => game.slug)));
     const installedEditions = new Set<string>();
     for (const row of rows) {
@@ -325,6 +327,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const visibleOrphans = libraryOrphans.filter(e=>inView(e.gameSlug, e.installed || imported.has(e.gameSlug)));
   const visibleKeys = new Set([...visibleGames.map(g=>g.slug),...visibleOrphans.map(e=>e.gameSlug)]);
   const confirmed = [...visibleKeys].filter(key=>installedAnywhere.has(key));
+  const sourceCounts = new Map<string,number>();
+  if (ownedView) for (const slug of visibleKeys) {
+    for (const key of sources.get(slug) ?? []) sourceCounts.set(key,(sourceCounts.get(key) ?? 0)+1);
+  }
   const hasAny = visibleKeys.size > 0;
   const savedCount = ownedView ? libraryGames.length + libraryOrphans.length - visibleKeys.size : 0;
   return (
@@ -334,13 +340,14 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">{ownedView ? "Owned" : savedView ? "Saved & included" : personal === "favorites" ? "Favorites" : "Library"} {installCounts && !personal && (
             <span className="inline-block align-middle text-sm font-medium tracking-normal text-muted-foreground" style={inPreview("library") ? {display:"block",fontFamily:"var(--font-sans,system-ui)"} : undefined}>
-              {ownedView ? `${visibleKeys.size} ${visibleKeys.size===1?"game":"games"} · ${confirmed.length} installed across devices · ${visibleKeys.size-confirmed.length} not installed`
+              {ownedView ? `${visibleKeys.size} ${visibleKeys.size===1?"game":"games"} owned · ${confirmed.length} installed across devices · ${visibleKeys.size-confirmed.length} not installed`
                 : savedView ? "Saved for later or included with a subscription" : <>{installCounts.games} {installCounts.games === 1 ? "game" : "games"} · {installCounts.editions} {installCounts.editions === 1 ? "edition" : "editions"} · {installCounts.mods} {installCounts.mods === 1 ? "mod" : "mods"} installed across devices</>
               }
             </span>
           )}</h1>
         </div>
-        <details className="pb-add-menu"><summary>＋ Add games</summary><div><OwnedStoreImportButton />
+        {ownedView && <OwnedStoreImportButton />}
+        <details className="pb-add-menu"><summary>＋ Add games</summary><div>{!ownedView && <OwnedStoreImportButton />}
         {viewerPlatform === "desktop" && <a className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-bold" href={launcherKnown || importedDevices.length ? "playbound://import-library" : downloadUrl}>
           {launcherKnown || importedDevices.length ? "Find installed games" : "Get launcher to import games"}
         </a>}
@@ -357,6 +364,16 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         )}</div></details>
       </div>
 
+      {ownedView && !loadFailed && <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+        {storeWarning && <p role="status" className="w-full text-amber-500">{storeWarning}</p>}
+        {!ownedStoreGames.length && !storeWarning && <p>No store libraries synced yet. Import one to see games you own but haven’t installed.</p>}
+        {ownedStoreGames.length > 0 && [...sourceNames].map(([key, name]) => {
+          const count = sourceCounts.get(key) ?? 0;
+          return count > 0 ? <span key={key} className="rounded-lg border border-border bg-card px-3 py-1.5">
+            {name} <strong className="ml-1 tabular-nums text-foreground">{count}</strong>
+          </span> : null;
+        })}
+      </div>}
       {inPreview("library") && <nav aria-label="Library views" className="grid grid-cols-3 rounded-xl border border-border bg-card p-1 lg:hidden">
         {([["Installed",""],["Owned","owned"],["Favorites","favorites"]] as const).map(([name,tab])=>
           <Link key={tab} href={tab?"/library?view="+tab:"/library"}

@@ -58,5 +58,7 @@ function OwnedStoreImportPanel({ onChange }: { onChange: () => void }) {
     start().catch(() => { if (active && ref.current) ref.current.textContent = "Could not load store libraries. Refresh to try again."; });
     return () => { active = false; };
   }, []);
-  return <><link rel="stylesheet" href="/library-owned/owned.css"/><div ref={ref} className="pb-owned" aria-label="Import store libraries">Loading…</div></>;
+  return <><p className="mb-3 pr-7 text-sm text-muted-foreground">
+    A linked Steam profile syncs automatically when your game details are public. For GOG Galaxy, Playnite or Heroic, open Owned in the launcher and choose “Sync libraries on this device” under Import store libraries. You can also upload an export here.
+  </p><link rel="stylesheet" href="/library-owned/owned.css"/><div ref={ref} className="pb-owned" aria-label="Import store libraries">Loading…</div></>;
 }

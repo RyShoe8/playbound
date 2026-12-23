@@ -22,7 +22,11 @@ export function GamingProfile({shared}:{shared?:Stats}) {
     const host=root.current!;
     void mountGamingProfile(host,{
       icons:ACHIEVEMENT_ICONS, shared,
-      request:body=>request("/api/me/gaming-profile?offset="+(-new Date().getTimezoneOffset()),body),
+      request:async body=>{
+        const reply=await request("/api/me/gaming-profile?offset="+(-new Date().getTimezoneOffset()),body);
+        if(body && !reply.error)router.refresh();
+        return reply;
+      },
       retro:el=>mountRetro(el,action=>request("/api/library/retro-profile",action)),
       openGame:slug=>router.push("/games/"+encodeURIComponent(slug)+"?tab=achievements"),
       openCampaign:()=>router.push("/events"),
