@@ -8,7 +8,7 @@ html[data-pb~="navigation"] #sidebar {background:#0d1622;border-right:1px solid 
 html[data-pb~="navigation"] :is(#content .view-title, .site-feature-copy h2, #content .site-page-heading h1,.mp-hero h1) {
   font-family:var(--font-sans, "Segoe UI",sans-serif);font-weight:760;letter-spacing:-.035em;font-size:clamp(26px,2.35vw,38px);line-height:1.17;color:var(--pb-heading)
 }
-html[data-pb~="navigation"] #content :is(.site-panel,.game-card,.hosting-card,.site-event-row,.mp-party-card,.mp-empty-card) {
+html[data-pb~="navigation"] #content :is(.site-panel,.game-card,.site-event-row,.mp-party-card,.mp-empty-card) {
   background:var(--pb-panel);border-color:var(--pb-line);border-radius:14px
 }
 html[data-pb~="navigation"] #content :is(.view-sub,.section-header .site-text-link){color:var(--pb-sub)}
@@ -147,7 +147,6 @@ html[data-pb~="party"] #view-events #events-sections .pb-next-event{
 @media(max-width:1050px){.pb-home-lead{grid-template-columns:minmax(0,1fr) 258px}.pb-home-lead #home-feature .site-feature-copy{padding:18px}.pb-home-lead .pb-shortcuts{flex-wrap:wrap}html[data-pb~="catalog"] #view-home #pb-recent:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr))}#pb-recent button:nth-child(n+6){display:none}}
 
 html[data-pb~="hosting"] #content .pb-planner{--pbp-surface:#141e2c;--bg-dark:#0d1622}
-html[data-pb~="hosting"] .hosting-promo-page .hosting-games{grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));max-height:58vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#495e77 transparent}
 
 /* Group settings by the task. Keep mounted controls and unsaved input intact. */
 .pb-hub-tabs {display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px;border:1px solid var(--pb-line);border-radius:14px;background:var(--pb-wash);margin:18px 0}

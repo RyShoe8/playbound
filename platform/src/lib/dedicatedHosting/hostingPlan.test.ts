@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { estimateLatencyMs } from "../servers/latencyEstimate";
 import {
-  arrange, gameList, genreCounts, levelFor, machineCatalog, machineCheck, measuredChoices, serverMix, validMachine, missingAt, pingBetween, planQuery, planQuestions, readPlan, serversAtOnce, sizesFor,
+  arrange, gameList, genreCounts, levelFor, machineCatalog, machineCheck, machineFit, machineFor, cloudSize, arenaMatch, serverMix, validMachine, missingAt, pingBetween, planQuery, planQuestions, readPlan, serversAtOnce, sizesFor,
 } from "./hostingPlan.js";
 import type { PlannerData } from "./plannerData";
 
@@ -92,15 +92,32 @@ it("requires a real Forge machine and scopes connected hosts to the exact editio
 
 const room = (key: string, players: number, count = 1) => ({ key, players, count });
 
-it("shows measured sizes only for the exact eligible edition, including the right OS and hardware budget", () => {
-  const windows = { cores: 1, ram: 4, disk: 12, players: 4, upload: 1, ports: 1 };
-  const withReviews = { ...data, games: data.games.map(g => g.edition ? { ...g, sizing: { windows } } : g) };
-  const win = machineCatalog(withReviews, machine);
-  expect(measuredChoices(win, 4)[0].choices).toHaveLength(2);
-  expect(measuredChoices(win, 5)[0].choices).toEqual([expect.objectContaining({ key: "openra:base" })]);
-  expect(measuredChoices(win, 17)).toEqual([]);
-  expect(measuredChoices(machineCatalog(withReviews, { ...machine, ram: 3 }), 4)[0].choices).toHaveLength(1);
-  expect(measuredChoices(machineCatalog(withReviews, { ...machine, os: "ubuntu" }), 4)[0].choices).toHaveLength(1);
+it("recommends a machine from the known need or the Arena room, whichever is bigger", () => {
+  const { entries, list } = machineCatalog(serverGames, { os: "ubuntu" });
+  expect(list.map((g) => [g.slug, g.support])).toContainEqual(["factorio", "pro"]);
+  const mix = serverMix(entries, [room("factorio:base", 8), room("openra:base", 8)], { os: "ubuntu" });
+  const together = machineFor(serverGames, mix.checks, "ubuntu")!;
+  const alone = machineFor(serverGames, mix.checks, "ubuntu", false)!;
+  expect(together.ram).toBeGreaterThan(alone.ram);
+  expect(together.disk).toBe(alone.disk);
+  expect(machineFor(serverGames, mix.checks, "windows")!.ram).toBe(together.ram + 3);
+  expect(machineFor(serverGames, [], "ubuntu")).toBeNull();
+});
+it("grades a machine against the recommendation and the known minimum", () => {
+  const need = { cores: 4, ram: 9, disk: 20 };
+  const least = { cores: 2, ram: 4, disk: 12 };
+  expect(machineFit(need, least, { cores: 8, ram: 16 }).grade).toBe("good");
+  expect(machineFit(need, least, { cores: 8, ram: 6 }).grade).toBe("tight");
+  expect(machineFit(need, least, { cores: 1, ram: 6 }).grade).toBe("short");
+});
+it("picks the smallest Lightsail server that fits and says when none does", () => {
+  expect(cloudSize({ cores: 1, ram: 3, disk: 10 })).toMatchObject({ ram: 4, usd: 24 });
+  expect(cloudSize({ cores: 4, ram: 5, disk: 10 })).toMatchObject({ ram: 16, usd: 84 });
+  expect(cloudSize({ cores: 40, ram: 5, disk: 10 })).toBeNull();
+});
+it("only compares with Arena when Arena runs every game", () => {
+  expect(arenaMatch(data, ["openra:base"], 8)).toEqual({ tier: "basic", slots: 12, price: 2400 });
+  expect(arenaMatch(data, ["openra:base", "wolfet:base"], 8)).toBeNull();
 });
 
 it("checks slots for each game, including Windows limits and the Reborn exception", () => {

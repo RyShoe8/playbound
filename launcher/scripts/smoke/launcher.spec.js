@@ -135,7 +135,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       await expect(page.locator('#site-feedback')).toHaveText('Feedback');
       await expect(page.locator('.pb-play-navigation [data-play-view="pass"]').first()).toBeAttached();
       await page.locator('#site-my-servers').click();
-      await expect(page.getByRole('heading',{name:'My servers',exact:true})).toBeVisible();
+      await expect(page.getByRole('heading',{name:'My Servers',exact:true})).toBeVisible();
       await expect(page.getByText('No saved servers yet.',{exact:true})).toBeVisible();
       await page.locator('#site-developer').click();
       await expect(page.getByRole('heading',{name:'Developer Dashboard',exact:true})).toBeVisible();

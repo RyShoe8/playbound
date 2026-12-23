@@ -426,6 +426,7 @@ contextBridge.exposeInMainWorld("playbound", {
   onSystemIdle: (cb) => ipcRenderer.on("system-idle", (_event, data) => cb(Boolean(data?.idle))),
   onTransfer: cb => ipcRenderer.on("pc-transfer", (_event, id) => cb(id)),
   respondTransfer: (id, action) => ipcRenderer.invoke("pc-transfer-response", id, action),
+  onWebPage: (cb) => ipcRenderer.on("web-page", (_event, message) => cb(message)),
   onNavigate: (cb) => ipcRenderer.on("navigate", (_event, data) => cb(data || {})),
   onOpenNotification: (cb) => {
     const listener = (_event, data) => cb(data || {});

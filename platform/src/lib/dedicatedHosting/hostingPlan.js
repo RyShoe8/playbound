@@ -85,7 +85,7 @@ export function gameList(data, option, supportFor = (game) => option === "arena"
     entry.words.push(game.name, game.edition);
     bySlug.set(game.slug, entry);
   }
-  const order = (c) => (option === "arena" ? LEVELS.indexOf(c.support) : 0);
+  const order = (c) => LEVELS.indexOf(c.support);
   return [...bySlug.values()].map((entry) => {
     const choices = entry.choices.sort((a, b) => order(a) - order(b));
     return { ...entry, choices, support: choices[0].support, words: entry.words.join(" ").toLowerCase() };
@@ -210,29 +210,92 @@ export function validMachine({ os, cores, ram, disk }) {
     (disk == null || disk === "" || valid(disk, 1000000));
 }
 
+/** How hard one server works a machine, on the same three-step scale as the Arena levels. */
+export const weightName = (key) => ({ basic: "Light", pro: "Medium", extreme: "Heavy" })[key] || "";
+/** What Arena sets aside for one server at each level. Used where a game has no measurement of its own. */
+const ROOM = {
+  basic: { cores: 1, ram: 2, disk: 10 },
+  pro: { cores: 2, ram: 4, disk: 10 },
+  extreme: { cores: 2, ram: 8, disk: 10 },
+};
+function weightOf(data, check) {
+  const known = check.required;
+  if (known.ram > 4 || known.cores > 3) return "extreme";
+  const level = levelOf(data, check.key);
+  if (level) return level;
+  // Nothing measured and not on Arena: plan for a medium server rather than a small one.
+  return known.ram > 2 || known.cores > 1.5 || !(known.ram || known.cores) ? "pro" : "basic";
+}
+/** A comfortable allowance for one server: the known need, or the Arena room when that is bigger. */
+export function roomPlan(data, check) {
+  const room = ROOM[weightOf(data, check)];
+  return {
+    cores: Math.max(room.cores, check.required.cores),
+    ram: Math.max(room.ram, check.required.ram),
+    disk: Math.max(room.disk, check.required.disk),
+  };
+}
+/** What the operating system keeps for itself, in GB. */
+const SYSTEM_RAM = { windows: 4, ubuntu: 1 };
+/** The machine to recommend for a mix of servers, rounded up to whole numbers. */
+export function machineFor(data, checks, os, simultaneous = true) {
+  if (!checks.length) return null;
+  const rooms = checks.map((c) => ({ ...roomPlan(data, c), count: c.count }));
+  const total = (field) => rooms.reduce((sum, r) => sum + r[field] * r.count, 0);
+  const peak = (field) => (simultaneous ? total(field) : Math.max(...rooms.map((r) => r[field] * r.count)));
+  return {
+    cores: Math.max(2, Math.ceil(peak("cores"))),
+    ram: Math.ceil(peak("ram") + SYSTEM_RAM[os]),
+    disk: Math.ceil(total("disk")),
+  };
+}
+/**
+ * Compare a machine with the recommendation and with the least we know it needs.
+ * @param {{cores:number, ram:number, disk:number}} need
+ * @param {{cores:number, ram:number, disk:number}} least
+ * @param {{cores:number, ram:number, disk?:number}} have
+ */
+export function machineFit(need, least, have) {
+  const parts = ["cores", "ram", "disk"].filter((key) => have[key] != null).map((key) => ({
+    key, need: need[key], have: have[key],
+    grade: have[key] >= need[key] ? "good" : have[key] >= least[key] ? "tight" : "short",
+  }));
+  const grade = ["short", "tight"].find((g) => parts.some((p) => p.grade === g)) || "good";
+  return { parts, grade };
+}
+
+/**
+ * Amazon's list prices for Linux servers with a public IPv4 address, in US
+ * dollars a month. Checked Dec 23 2026 against the Lightsail bundle list. The
+ * launcher reads live prices before anything is created.
+ */
+export const LIGHTSAIL = [
+  { ram: 4, cores: 2, disk: 80, usd: 24 },
+  { ram: 8, cores: 2, disk: 160, usd: 44 },
+  { ram: 16, cores: 4, disk: 320, usd: 84 },
+  { ram: 32, cores: 8, disk: 640, usd: 164 },
+  { ram: 64, cores: 16, disk: 1280, usd: 384 },
+];
+export const cloudSize = (need) =>
+  need && LIGHTSAIL.find((s) => s.ram >= need.ram && s.cores >= need.cores && s.disk >= need.disk) || null;
+
+/** The cheapest Arena plan for the same servers, or null when Arena can't run them all. */
+export function arenaMatch(data, keys, slots) {
+  if (!keys.length || keys.some((key) => !levelOf(data, key))) return null;
+  const tier = levelFor(data, keys);
+  const pkg = sizesFor(data, tier, keys).find((s) => !s.needs.length && s.slots >= slots);
+  return pkg ? { tier, slots: pkg.slots, price: pkg.price } : null;
+}
+
 /** OS and edition decide eligibility first. Hardware can only narrow it. */
 export function machineCatalog(data, host, orbit = false) {
   const checks = machineCheck(data, data.games.map((g) => g.key), 2, host, orbit);
   const entries = new Map(checks.map((c) => [c.key, c]));
   const list = gameList(data, orbit ? "orbit" : "forge", (game) => {
     const c = entries.get(game.key);
-    if (!c.pkg || c.state === "small") return "";
-    return c.through >= c.pkg.min ? "Up to " + plural(c.through, "slot") : c.pkg.files ? "Bring files" : "Check specs";
+    return !c.pkg || c.state === "small" ? "" : weightOf(data, c);
   });
   return { list, entries };
-}
-
-// Keep edition matches separate. A measured base game says nothing about an
-// unmeasured conversion, even if they share a cover and catalog slug.
-export function measuredChoices({ list, entries }, slots) {
-  if (!slots) return list;
-  return list.flatMap((game) => {
-    const choices = game.choices.filter(({ key }) => {
-      const c = entries.get(key);
-      return c.pkg.min <= slots && c.through >= slots;
-    });
-    return choices.length ? [{ ...game, choices, support: choices[0].support }] : [];
-  });
 }
 
 // Each row represents copies of one exact edition. Alternating rooms
