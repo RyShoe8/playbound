@@ -283,7 +283,8 @@ function createBundledSoftware(deps) {
       async check() {
         const bin = dosbox.status().dosBoxBin;
         if (!bin) return { ok: false, message: "DOSBox was not found." };
-        const result = await run(bin, ["--version"]);
+        // Without these, DOSBox writes a settings file into the player's profile first.
+        const result = await run(bin, ["-noprimaryconf", "-nolocalconf", "--version"]);
         const version = /version\s+v?(\d[\w.-]*)/i.exec(result.output)?.[1];
         return result.code === 0
           ? { ok: true, message: `DOSBox Staging${version ? ` ${version}` : ""} started normally.` }
