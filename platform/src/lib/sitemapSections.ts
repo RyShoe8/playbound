@@ -14,8 +14,8 @@ import { availableComparisons } from "@/lib/comparisonsAvailable";
 import { listWeeklyIssues } from "@/lib/weekly";
 import { listPublishedBlogPosts } from "@/lib/blog";
 import { listPublishedGear } from "@/lib/gear";
-import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { SITE_URL } from "@/lib/site";
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { lastMod, newestUpdate } from "@/lib/sitemapDates";
 import { hostingPageSlugs } from "@/lib/dedicatedHosting/packageLineup";
 import { HOSTING_TIER_TAG } from "@/lib/dedicatedHosting/publicTier";
@@ -33,6 +33,7 @@ import { gearPagePath } from "@/lib/pagePaths";
  * standalone value that would compete with the game page itself.
  */
 import type { SitemapSection } from "./sitemapIndex";
+import { isOpenToSearch } from "@/lib/searchRelease";
 export * from "./sitemapIndex";
 
 type Entries = MetadataRoute.Sitemap;
@@ -74,10 +75,10 @@ async function pagesSection(): Promise<Entries> {
     { url: `${SITE_URL}/multiplayer`, changeFrequency: "hourly", priority: 0.8 },
     { url: `${SITE_URL}/connect`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/hosting`, changeFrequency: "weekly", priority: 0.8 },
+    ...(multiPassPublic ? [{ url: `${SITE_URL}/multi-pass`, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
     ...plans.map(key => ({ url: `${SITE_URL}/hosting/${key}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...hostingGames.map(slug => ({ url: `${SITE_URL}/hosting/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
 
-    { url: `${SITE_URL}/play-with-friends`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/guides`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/controls`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/editions`, changeFrequency: "weekly", priority: 0.8 },
@@ -153,8 +154,7 @@ async function gamesSection(): Promise<Entries> {
 }
 
 /*
- * Editions and the play-with-friends pages hang off a game, so they share one
- * section and one game list. Individual event pages are deliberately absent:
+ * Editions of public games. Individual event pages are deliberately absent:
  * they go stale within days and each one is noindex.
  */
 async function editionsSection(): Promise<Entries> {
@@ -162,7 +162,7 @@ async function editionsSection(): Promise<Entries> {
   cacheLife("hours");
   cacheTag("catalog");
   cacheTag("editions");
-  const [{ slugs, games }, editions] = await Promise.all([gameSlugs(), listAllPublicEditions()]);
+  const [{ slugs }, editions] = await Promise.all([gameSlugs(), listAllPublicEditions()]);
   // Only real, active editions are indexed. Unlisted, draft and hidden ones, and
   // the generated Official edition that would duplicate its game page, are not.
   const editionRoutes = editions
@@ -173,16 +173,7 @@ async function editionsSection(): Promise<Entries> {
       priority: 0.7,
       ...lastMod(e.updatedAt),
     }));
-  // Same gate the page itself uses: a curated multiplayer adapter and a live game.
-  const playWithFriends = games
-    .filter((g) => g.slug in MULTIPLAYER_ADAPTERS)
-    .map((g) => ({
-      url: `${SITE_URL}/play-with-friends/${g.slug}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-      ...lastMod(g.updatedAt),
-    }));
-  return [...editionRoutes, ...playWithFriends];
+  return editionRoutes;
 }
 
 async function modsSection(): Promise<Entries> {
@@ -262,8 +253,14 @@ const BUILDERS: Record<SitemapSection, () => Promise<Entries>> = {
   developers: developersSection,
 };
 
+/** Every eligible page in a section, including ones still held out of search. */
 export function buildSitemapSection(section: SitemapSection): Promise<Entries> {
   return BUILDERS[section]();
+}
+
+/** What crawlers get: the section's eligible pages, limited to those open to search. */
+export async function buildReleasedSitemapSection(section: SitemapSection): Promise<Entries> {
+  return (await buildSitemapSection(section)).filter((entry) => isOpenToSearch(entry.url));
 }
 
 const escapeXml = (value: string) =>

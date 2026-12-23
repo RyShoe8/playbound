@@ -6,7 +6,7 @@ import { getOfficialPartySteps, getMultiplayerAdapter, MULTIPLAYER_ADAPTERS } fr
 import type { Subject } from "./context";
 import type { PublicEvidence } from "./evidence";
 
-export function adapterTypeLabel(type: string) {
+function adapterTypeLabel(type: string) {
   switch (type) {
     case "managed-server": return "Join the same game server.";
     case "direct-ip": return "Use the host’s server address to join.";

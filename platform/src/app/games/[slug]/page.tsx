@@ -5,7 +5,6 @@ import { answersFor } from "@/lib/publicFacts/store";
 import { isBaseGameRequirement } from "@/lib/access/resolver";
 import { ObservedActivity } from "@/components/catalog/ObservedActivity";
 import { gameServerCapacity } from "@/lib/gameHost/serverCapacity";
-import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { ReviewedAnswers } from "@/components/catalog/ReviewedAnswers";
 import { guideHref, guidePublished } from "@/lib/publicFacts/guides";
 import { gameOptions } from "@/lib/publicFacts/readiness";
@@ -25,7 +24,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import { gamePageSession } from "./session";
 import { GameLiveProvider } from "./GameLive";
-import { Radio, LayoutGrid, Newspaper, Play, Wrench } from "@/components/icons";
+import { LayoutGrid, Newspaper, Play, Wrench } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
@@ -299,11 +298,6 @@ async function GamePageFrame({
       <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} hasBase={hasBase} />}>
         <GameHeroActions game={game} choosable={choosable} hasBase={hasBase} />
       </Suspense>
-      {Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug) && (
-        <Link href={`/play-with-friends/${game.slug}`} className="game-tool">
-          <Radio aria-hidden /> Play online
-        </Link>
-      )}
     </>
   );
   // Trailers and screenshots. A game with no media keeps its generated art.

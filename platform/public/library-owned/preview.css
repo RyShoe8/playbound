@@ -107,7 +107,7 @@ html[data-pb~="catalog"] #games-tag-section details[open]{flex-basis:100%}
 html[data-pb~="library"] #view-library:not(.active),
 html[data-pb~="catalog"] #view-games:not(.active) {display:block;position:absolute;contain:strict;content-visibility:hidden;pointer-events:none;inset-inline:0;height:0;padding-block:0;overflow:hidden}
 
-html[data-pb~="catalog"] .new-game-page :is(.text-primary,.text-primary svg,a[href^="/play-with-friends/"]) {color:#81d6ff}
+html[data-pb~="catalog"] .new-game-page :is(.text-primary,.text-primary svg) {color:#81d6ff}
 html[data-pb~="catalog"] .new-game-page .game-aside :is(dt,dd) {word-break:normal;overflow-wrap:normal;min-width:min-content}
 html[data-pb~="catalog"] .game-aside dl > div {gap:14px;flex-wrap:wrap}
 html[data-pb~="catalog"] .new-game-page .game-aside dl > div > :first-child {min-width:max-content}

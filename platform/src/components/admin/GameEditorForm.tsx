@@ -1450,7 +1450,7 @@ export function GameEditorForm({
               />
               <p className="mt-1 text-xs text-muted-foreground">
                 Real concurrent-player cap for one session — a lobby size, a match size, a
-                server slot count. Feeds /play-with-friends and structured data, so leave it
+                server slot count. Feeds the game page and structured data, so leave it
                 blank rather than estimate.
               </p>
             </div>

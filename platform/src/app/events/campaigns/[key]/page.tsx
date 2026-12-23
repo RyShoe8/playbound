@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/seo";
 import { missions } from "@/lib/events/campaignCards";
 import { previewCampaign } from "@/lib/events/campaignPreview";
 import { CampaignPreview } from "@/components/events/CampaignPreview";
@@ -9,7 +10,12 @@ export function generateStaticParams() {
 export async function generateMetadata({params}: {params:Promise<{key:string}>}) {
   const {key} = await params;
   const card = missions.find(m => m.key === key);
-  return { title: card ? card.title + " · " + card.game + " campaign preview" : "Campaign preview" };
+  if (!card) return { title: "Campaign preview" };
+  return pageMetadata({
+    title: card.title + " · " + card.game + " campaign preview",
+    description: card.story,
+    path: `/events/campaigns/${key}`,
+  });
 }
 export default async function Preview({params}: {params:Promise<{key:string}>}) {
   const data = previewCampaign((await params).key);

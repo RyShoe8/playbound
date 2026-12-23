@@ -111,7 +111,7 @@ async function run() {
         scheme: c.scheme, layout: c.layout, verified: !!c.verified, sourced: !!c.sourceUrl,
       })),
       requirements: !!game.systemRequirements?.min, multiplayer,
-      guides: [guideHref(game, "install"), guideHref(game, "controls"), ...(multiplayer ? ["/play-with-friends/" + game.slug] : [])],
+      guides: [guideHref(game, "install"), guideHref(game, "controls")],
       editionPages: choices.map((e,i) => ({
         panel: (({ready, rows, reference}) => ({ ready, rows, reference }))(editionOptions(game, e, choices.filter(choice => choice !== e))),
         url: editionPagePath(game.slug, e), version: e.version, method: e.installMethod, checked: e.verifiedAt, updated: e.updatedAt,

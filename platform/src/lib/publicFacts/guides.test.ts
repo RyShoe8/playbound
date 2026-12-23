@@ -33,10 +33,10 @@ describe("reviewed guides", () => {
     }
   });
   it("links HowTo steps to the actual task and never invents cost or time", () => {
-    const data = howToSchema(game, game.installSteps!, { name: "Play together", path: "/play-with-friends/example" });
+    const data = howToSchema(game, game.installSteps!, { name: "Play together", path: "/games/example/install" });
     expect(data).toMatchObject({ name: "Play together" });
     expect(data).not.toHaveProperty("estimatedCost");
     expect(data).not.toHaveProperty("totalTime");
-    expect(JSON.stringify(data)).toContain("/play-with-friends/example#step-3");
+    expect(JSON.stringify(data)).toContain("/games/example/install#step-3");
   });
 });

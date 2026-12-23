@@ -1,6 +1,5 @@
 import { catalogMembers } from "@/lib/catalogCounts";
 import { guideHref } from "@/lib/publicFacts/guides";
-import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { listCollections } from "@/lib/collections";
 import { listGames } from "@/lib/catalog";
@@ -89,9 +88,6 @@ async function buildLlmsTxt(): Promise<string> {
       lines.push(`  - Last verified: ${game.qualityBar.lastVerified}`);
     }
     lines.push(`  - Install guide: ${SITE_URL}${guideHref(game, "install")}`);
-    if (Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug)) {
-      lines.push(`  - Play with friends: ${SITE_URL}/play-with-friends/${game.slug}`);
-    }
     if (game.launchMethods.includes("server")) {
       lines.push(
         `  - Live multiplayer & servers: ${SITE_URL}/multiplayer?game=${game.slug}`
@@ -150,9 +146,6 @@ async function buildLlmsTxt(): Promise<string> {
   }
   lines.push("## Multiplayer & Setup Guides");
   lines.push("");
-  lines.push(
-    `- [How to Play PC Games With Friends](${SITE_URL}/play-with-friends): Curated game guides explaining dedicated servers, virtual LAN, and party launch.`
-  );
   lines.push(
     `- [How to Play LAN Games Over Internet](${SITE_URL}/guides/lan-over-internet): Hamachi and Radmin VPN alternative explaining CGNAT bypass and automated virtual networking.`
   );

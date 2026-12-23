@@ -134,12 +134,12 @@ export default function GuidesIndexPage() {
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <Link
-            href="/play-with-friends"
+            href="/multiplayer?startParty=1"
             className="flex items-center justify-between rounded-xl border border-border/80 bg-secondary/30 p-3 hover:border-primary/50 transition-colors"
           >
             <div className="flex items-center gap-2">
               <Users className="size-4 text-primary" />
-              <span className="text-xs font-bold">50+ Game Guides</span>
+              <span className="text-xs font-bold">Start a Party</span>
             </div>
             <ArrowRight className="size-3 text-muted-foreground" />
           </Link>
