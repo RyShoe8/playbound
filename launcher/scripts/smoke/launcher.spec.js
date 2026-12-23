@@ -162,7 +162,9 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       const before = await installPosition();
       await page.getByRole('button',{name:'Screenshot 2',exact:true}).click();
       const after = await installPosition();
-      expect(after.y).toBe(before.y);
+      // Adding fractional scrollTop to a viewport coordinate can introduce
+      // floating-point noise. Still fail if the button moves by 0.005 CSS px.
+      expect(after.y).toBeCloseTo(before.y, 2);
       expect(after.x).toBe(before.x);
       await page.screenshot({ path: testInfo.outputPath('game-detail-layout.png') });
       // A trailer starts by itself without sound, and stops when another item is chosen.
