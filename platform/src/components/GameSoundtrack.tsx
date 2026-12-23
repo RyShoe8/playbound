@@ -1,4 +1,4 @@
-import { Download, Music, PlayCircle, Radio, ShoppingCart } from "lucide-react";
+import { Download, Music, PlayCircle, Radio, ShoppingCart } from "@/components/icons";
 import type { GameSoundtrack as Soundtrack, SoundtrackLinkKind } from "@/lib/data/types";
 
 const KIND_META: Record<SoundtrackLinkKind, { label: string; Icon: typeof Music }> = {

@@ -13,6 +13,7 @@ import { InstallProgressBar } from "@/components/hosting/InstallProgressBar";
 import type { InstallProgress } from "@/lib/gameHost/client";
 import { HostingSupport } from "@/components/hosting/HostingSupport";
 import { HostingAdmins } from "@/components/hosting/HostingAdmins";
+import { Zap } from "@/components/icons";
 
 type Server = {
   id: string;
@@ -231,7 +232,7 @@ export function HostingDashboard({planner}:{planner?:PlannerData}) {
 
       {me.boost?.enabled ? (
         <p className="flex items-center gap-2 text-sm">
-          <span aria-hidden className="text-primary">⚡</span>
+          <Zap className="size-4" />
           {me.boost.inUse ? (
             <span>
               Party Boost in use by {me.boost.inUse.holderUsername}<MultiPassBadge name={me.boost.inUse.holderUsername}/> ·{" "}

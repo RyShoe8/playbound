@@ -7,6 +7,7 @@ import { serverBots } from "@/lib/communityHosting/bots";
 import type { HostingSettings } from "@/lib/communityHosting/settings";
 import type { ProfileSettings } from "@/lib/communityHosting/profileSettings";
 import InstallationUpdates from "./InstallationUpdates";
+import { AlertTriangle } from "@/components/icons";
 
 type Profile = ProfileSettings & { slotCap?: number | null; defaultSlots?: number; removalOnly?: boolean; waitingFor?: string | null; key: string; gameSlug: string; editionSlug?: string | null; recipeSlug?: string | null; sampleCount?: number; envelope?: { cpuCores?: number; ramBytes?: number; measuredThroughPlayers?: number }; lastSampleAt?: string | null };
 type Server = { _id: string; name: string; gameSlug: string; editionSlug?: string | null; desiredState: string; runtimeState: string; playerCount?: number | null; maxPlayers?: number | null; bots?: number | null; playerCountCheckedAt?: string | null; decisionReason?: string | null; resources?: { available: boolean; cpuCores?: number | null; rssBytes?: number }; reservedEnvelope?: { cpuCores: number; ramBytes: number } | null };
@@ -303,7 +304,7 @@ export function CommunityHostingPanel() {
           <label className="flex items-center justify-between gap-2 text-sm">Bot fill <span className="flex items-center gap-1"><input className="w-20 rounded border bg-background px-2 py-1 text-right" type="number" min="0" max="100" step="5" value={config.botFillPercent ?? 50} onChange={(e) => section("botFillPercent", Number(e.target.value))} />%</span></label>
           {(config.botFillPercent ?? 0) === 0 ? (
             <div className="flex items-center justify-between gap-2 text-xs text-amber-500">
-              <span>⚠️ Bot fill is set to 0% (bots disabled).</span>
+              <span><AlertTriangle className="mr-1 inline-block size-4 align-[-0.2em]" />Bot fill is set to 0% (bots disabled).</span>
               <button type="button" onClick={() => section("botFillPercent", 50)} className="underline hover:text-amber-400 font-medium">Set to 50%</button>
             </div>
           ) : null}

@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   Users,
   Wrench,
-} from "lucide-react";
+} from "@/components/icons";
 import { listGames } from "@/lib/catalog";
 import { listEditionsForGames } from "@/lib/editions";
 import { summarizeCatalogEnhancements } from "@/lib/launcherEnhancements";

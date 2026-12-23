@@ -2,7 +2,7 @@
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 import { useMemo } from "react";
-import { Check, CircleAlert, Plus, X } from "lucide-react";
+import { Check, CircleAlert, Plus, X } from "@/components/icons";
 import type { GameFaq, InstallStep, QualityBar } from "@/lib/data/types";
 import type { ReadinessField } from "@/lib/enrich";
 import { QUALITY_BAR } from "@/lib/site";

@@ -4,6 +4,7 @@
  * account library without installing it, backed by the same account library
  * the site uses, so adding here shows up there and the other way round.
  */
+import { uiIcon } from "./uiIcons.js";
 
 /**
  * Where a game or edition stands in the account library.
@@ -45,7 +46,8 @@ export function bindLibraryButton(button, { slug, editionSlug = null, name, conn
       button.title = "Sign in to keep games in your PlayBound library";
       return;
     }
-    button.textContent = state.saved ? "✓ In Library" : "Add to Library";
+    button.textContent = state.saved ? "In Library" : "Add to Library";
+    if (state.saved) button.insertAdjacentHTML?.("afterbegin", `${uiIcon("check")} `);
     button.title = state.locked
       ? `${label} is installed on another device, so it stays in your library`
       : state.saved
@@ -123,7 +125,8 @@ export function bindAddToLibraryButton(button, { slug, editionSlug = null, name,
 
   const paint = () => {
     button.setAttribute?.("aria-pressed", String(state.saved));
-    button.textContent = busy ? "Looking…" : state.saved ? "✓ In Library" : "Add to Library";
+    button.textContent = busy ? "Looking…" : state.saved ? "In Library" : "Add to Library";
+    if (state.saved && !busy) button.insertAdjacentHTML?.("afterbegin", `${uiIcon("check")} `);
     button.title = state.saved
       ? `${label} is in your library. Click to find it on this PC.`
       : `Find ${label} on this PC, or choose its folder`;

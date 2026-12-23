@@ -3,7 +3,7 @@ import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 import { useState } from "react";
-import { Check, Clock, Gamepad2, Mail, Search, UserPlus } from "lucide-react";
+import { Check, Clock, Gamepad2, Mail, Search, UserPlus } from "@/components/icons";
 import { useFriendsStore } from "@/stores/friendsStore";
 
 type Result = {

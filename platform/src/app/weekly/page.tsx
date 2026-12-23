@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, Sparkles, Gift, Rocket } from "lucide-react";
+import { Mail, Sparkles, Gift, Rocket } from "@/components/icons";
 import { gamesFor } from "@/lib/catalog";
 import { listWeeklyIssues } from "@/lib/weekly";
 import { pageMetadata } from "@/lib/seo";

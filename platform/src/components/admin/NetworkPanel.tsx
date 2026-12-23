@@ -2,7 +2,7 @@
 import { useEffect,useState,useRef } from "react";
 import type { NetworkReport } from "@/lib/gameHost/client";
 import {ProtectionHistory} from "./ProtectionHistory";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@/components/icons";
 
 const rateNames:Record<string,string>={
   connect:"TCP connections", source:"Steam queries", quake:"Quake queries", mohaa:"MOHAA queries",

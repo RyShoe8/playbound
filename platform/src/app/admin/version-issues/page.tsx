@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
-import { AlertTriangle, ArrowLeft } from "lucide-react";
+import { AlertTriangle, ArrowLeft } from "@/components/icons";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";

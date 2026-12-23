@@ -6,7 +6,7 @@ import { steamArt } from "../../public/library-owned/steamArt.mjs";
 import {createShelf} from "../../public/library-owned/sync.mjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Download, ExternalLink, FolderOpen, LibraryBig, Play, Trash2, UserPlus, Users } from "lucide-react";
+import { Check, ChevronDown, Download, ExternalLink, FolderOpen, LibraryBig, Play, Trash2, UserPlus, Users, Star } from "@/components/icons";
 import { editionCountFor, preferredInstall } from "@/lib/library/installedEditions";
 import type { Game } from "@/lib/data/types";
 import {
@@ -415,7 +415,7 @@ function LibraryLauncherAction({ href, label, className }: { href: string; label
       onResult: () => window.setTimeout(() => setOpening(false), 1500),
     });
   }}>
-    {label === "Play" ? <Play className="size-3 fill-current" /> : <Download className="size-3" />}
+    {label === "Play" ? <Play className="size-3" /> : <Download className="size-3" />}
     {opening ? "Opening…" : label}
   </button>;
 }
@@ -540,7 +540,7 @@ function MobileLibraryRow({
             skipLibraryClaim
             className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-play px-3 text-sm font-bold text-play-foreground"
           >
-            <Play className="size-3.5 fill-current" /> Play
+            <Play className="size-3.5" /> Play
           </MobileOutboundCta>
         ) : ownedElsewhere ? (
           <MobileOutboundCta
@@ -1167,7 +1167,7 @@ export function LibraryGrid({
       </div>
 
       {accountView && selectedIndex<0 && <p aria-live="polite" className="text-sm text-muted-foreground">{ordered.length} {ordered.length===1?"result":"results"}{scope?null:" across all devices"}</p>}
-      {!ordered.length&&!source&&!genre&&!nameFilter&&!group&&<p>{scope==="favorites"?"Open a game and choose ☆ Favorite to pin it here.":scope==="collections"?"No games in your saved collections.":"No games in this view."}</p>}
+      {!ordered.length&&!source&&!genre&&!nameFilter&&!group&&<p>{scope==="favorites"?"Open a game and choose Favorite to pin it here.":scope==="collections"?"No games in your saved collections.":"No games in this view."}</p>}
       {group==="friends"&&friendHint&&<p role="status">{friendHint}</p>}
       {!(group==="friends"&&friendHint)&&!ordered.length && (source || genre || group || nameFilter) && <p>No games match these filters. <button onClick={()=>{setSource("");setGenre("");setGroup("");setQuery("");}}>Clear filters</button></p>}
       {emptyFiltered ? (
@@ -1211,7 +1211,7 @@ export function LibraryGrid({
                 requestAnimationFrame(()=>{top.current?.focus({preventScroll:true});top.current?.scrollIntoView({block:"center"});});
               }}>
                 <span className="pb-art">{game?<GameArt game={game} showTitle={false} className="size-full"/>:entry?<ImportedCover entry={entry} title={title}/>:title[0]}</span>
-                <strong>{mark?.star?"★ ":""}{title}</strong>
+                <strong>{mark?.star&&<Star aria-label="Favorite" className="mr-1 inline-block size-4 align-[-0.15em]" />}{title}</strong>
                 <small>{[count ? count + (count === 1 ? " edition" : " editions") : "", ownedInstalls ? installed.has(slug) ? "Installed" : "Not installed" : ""].filter(Boolean).join(" · ")}</small>
               </button>
               {!current&&<div className="pb-fast">
@@ -1223,7 +1223,7 @@ export function LibraryGrid({
                 {entry ? <ImportedCover entry={entry} title={title} backdrop /> : (game?.screenshots?.[0]||game?.coverImage)&&<img className="pb-backdrop" src={game?.screenshots?.[0]||game?.coverImage||undefined} alt={title + (game?.screenshots?.[0] ? " gameplay screenshot" : " cover art")}/>}
                 <div className="pb-hubbar">
                   <button ref={top} onClick={closeGame}>← Library</button>
-                  <button aria-pressed={!!mark?.star} onClick={()=>saveMark(slug,{star:!mark?.star})}>{mark?.star?"★":"☆"} Favorite</button>
+                  <button aria-pressed={!!mark?.star} onClick={()=>saveMark(slug,{star:!mark?.star})}><Star className={cn("mr-1 inline-block size-4 align-[-0.15em]",!mark?.star&&"opacity-45 grayscale")} />Favorite</button>
                   <span role="status">{feedback}</span>
                 </div>
                 {quickParty&&!inParty&&<CreatePartyPanel importedSlug={entry?.gameSlug&&/^custom-(steam|epic|gog|flatpak|xbox)-/.test(entry.gameSlug)?entry.gameSlug:undefined} initialName={entry?.title} gameSlug={game?.slug} editionSlug={bySlug.get(slug)?.editionSlug||undefined} onCreated={(id) => { setQuickParty(false); partyRouter.push(`/friends?party=${encodeURIComponent(id)}`); }}/>}

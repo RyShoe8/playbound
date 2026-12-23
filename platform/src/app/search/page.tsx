@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { FolderHeart, Search, SlidersHorizontal } from "lucide-react";
+import { FolderHeart, Search, SlidersHorizontal } from "@/components/icons";
 import { searchAll, searchGames, type GameFilter } from "@/lib/catalog";
 import { getDiscoveryContext } from "@/lib/access/discover";
 import {

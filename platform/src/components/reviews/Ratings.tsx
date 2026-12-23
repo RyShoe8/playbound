@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExternalLink, Newspaper, Users } from "lucide-react";
+import { ExternalLink, Newspaper, Users } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { formatOutletScore, normalizedScore, toneForScore, type RatingTone } from "@/lib/ratings";
 import type { Ratings } from "@/lib/ratingsData";

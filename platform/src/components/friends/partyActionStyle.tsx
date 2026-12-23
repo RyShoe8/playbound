@@ -1,4 +1,4 @@
-import { Check, Crown, Download, Loader2, LogOut, Phone, Play, Users, X } from "lucide-react";
+import { Check, Crown, Download, Loader2, LogOut, Phone, Play, Users, X } from "@/components/icons";
 import type { PartyActionIcon, PartyActionTone } from "@/lib/playTogether/partyActions";
 
 /**
@@ -36,8 +36,7 @@ export function PartyActionIconView({
   if (!Icon) return null;
   // The spinner is the one icon whose meaning depends on motion.
   const spin = icon === "loader" ? " animate-spin" : "";
-  const fill = icon === "play" ? " fill-current" : "";
-  return <Icon className={`${className}${spin}${fill}`} aria-hidden />;
+  return <Icon className={`${className}${spin}`} aria-hidden />;
 }
 
 const TONES: Record<PartyActionTone, string> = {

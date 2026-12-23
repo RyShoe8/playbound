@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Gift, ExternalLink, Clock } from "lucide-react";
+import { Gift, ExternalLink, Clock } from "@/components/icons";
 import type { FreeOfferRecord } from "@/lib/freeOffers/types";
 import {
   cleanDealTitle,

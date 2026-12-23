@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, FolderOpen, Play, Puzzle, Trash2 } from "lucide-react";
+import { ChevronDown, FolderOpen, Play, Puzzle, Trash2 } from "@/components/icons";
 import {
   launcherOpenModFolderUrl,
   launcherPlayModUrl,
@@ -62,7 +62,7 @@ function ModRowActions({ slug, title }: { slug: string; title: string }) {
         className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-play px-2 py-0.5 text-[10px] font-bold text-play-foreground hover:brightness-110"
         title={`Play ${title}`}
       >
-        <Play className="size-2.5 fill-current" /> Play
+        <Play className="size-2.5" /> Play
       </a>
       <a
         href={launcherOpenModFolderUrl(slug)}

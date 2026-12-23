@@ -1,5 +1,6 @@
 import { BrandLogoSvg } from "@/components/brand/BrandLogoSvg";
 import { ImageResponse } from "next/og";
+import { ShareIcon } from "@/components/icons/ShareIcon";
 import { SITE_NAME, SITE_PUBLIC_HOST } from "@/lib/site";
 
 export const alt = `${SITE_NAME} Launcher — The Universal PC Game Launcher`;
@@ -135,7 +136,8 @@ export default function LauncherOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              ⚡ 1-Click Game Installs
+              <ShareIcon name="zap" />
+              1-Click Game Installs
             </div>
             <div
               style={{
@@ -150,7 +152,8 @@ export default function LauncherOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              📡 Zero-Config LAN Streaming
+              <ShareIcon name="radio" />
+              Zero-Config LAN Streaming
             </div>
             <div
               style={{
@@ -165,7 +168,8 @@ export default function LauncherOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              🛡️ Verified Community Mods
+              <ShareIcon name="shieldCheck" />
+              Verified Community Mods
             </div>
           </div>
         </div>

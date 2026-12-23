@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Bot, ExternalLink, Pencil, RefreshCw, Trash2 } from "lucide-react";
+import { Bot, ExternalLink, Pencil, RefreshCw, Trash2 } from "@/components/icons";
 import { aggregateEditorial, formatOutletScore, normalizedScore } from "@/lib/ratings";
 
 interface GameOption {

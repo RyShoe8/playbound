@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RefreshCw, Check, AlertCircle } from "lucide-react";
+import { RefreshCw, Check, AlertCircle } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import type { StoreSlug } from "@/lib/freeOffers/types";
 import { storeShortName } from "@/lib/freeOffers/labels";

@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
-import { ArrowLeft, Lightbulb, Megaphone } from "lucide-react";
+import { ArrowLeft, Lightbulb, Megaphone } from "@/components/icons";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import BugReport from "@/lib/models/BugReport";

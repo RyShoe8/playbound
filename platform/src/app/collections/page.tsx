@@ -1,4 +1,4 @@
-import { Layers } from "lucide-react";
+import { Layers } from "@/components/icons";
 import { listCollections } from "@/lib/collections";
 import { listGames } from "@/lib/catalog";
 import { CollectionDirectory } from "@/components/access/CollectionDirectory";

@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search } from "@/components/icons";
 import type { CatalogModPublic } from "@/lib/mods";
 
 type AdminModRow = CatalogModPublic & {

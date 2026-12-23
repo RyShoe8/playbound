@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Mail } from "lucide-react";
+import { Mail } from "@/components/icons";
 import { getRecaptchaToken, recaptchaConfigured } from "@/lib/recaptchaClient";
 import { RecaptchaBlockedNote } from "@/components/RecaptchaBlockedNote";
 import { useTelemetry } from "@/lib/telemetry";

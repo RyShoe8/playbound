@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 import type { DiscoverListingGame } from "@/lib/discoverListing";
 import { GameCard } from "@/components/GameCard";
 import { cn } from "@/lib/utils";

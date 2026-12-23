@@ -3,7 +3,7 @@ import { DeveloperPromo } from "@/components/developer/DeveloperPromo";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { listManageableGames, listManageableDevelopers, listManageableEditions, listManageableMods } from "@/lib/developerAccess";
-import { Gamepad2, Building2, ExternalLink, Edit3, ShieldCheck, Sparkles } from "lucide-react";
+import { Gamepad2, Building2, ExternalLink, Edit3, ShieldCheck, Sparkles } from "@/components/icons";
 import { CoverImage } from "@/components/CoverImage";
 
 export default async function DeveloperDashboard() {

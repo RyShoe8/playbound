@@ -11,7 +11,7 @@ import {
   Gift,
   ArrowRight,
   Layers,
-} from "lucide-react";
+} from "@/components/icons";
 import { pageMetadata } from "@/lib/seo";
 import { withOutboundUtm } from "@/lib/utm";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";

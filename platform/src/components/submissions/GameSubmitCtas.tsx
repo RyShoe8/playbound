@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Layers, Wrench } from "lucide-react";
+import { Layers, Wrench } from "@/components/icons";
 import { modNounFor } from "@/lib/modNoun";
 
 /**

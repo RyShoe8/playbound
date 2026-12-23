@@ -16,7 +16,7 @@ import {
   ChevronRight,
   ChevronDown,
   ChevronUp,
-} from "lucide-react";
+} from "@/components/icons";
 import { CoverImage } from "@/components/CoverImage";
 import { LocalTime } from "@/components/LocalTime";
 import type {

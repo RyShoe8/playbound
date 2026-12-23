@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Mail, UserPlus } from "lucide-react";
+import { Mail, UserPlus } from "@/components/icons";
 import { AuthDivider, GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { RecaptchaNotice } from "@/components/RecaptchaNotice";
 import { RecaptchaBlockedNote } from "@/components/RecaptchaBlockedNote";

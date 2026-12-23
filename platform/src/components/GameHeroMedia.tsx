@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX } from "@/components/icons";
 import { HeroEmbedVideo } from "@/components/HeroEmbedVideo";
 import { HlsVideo } from "@/components/HlsVideo";
 

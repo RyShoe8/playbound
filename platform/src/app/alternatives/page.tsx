@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Award } from "lucide-react";
+import { Award } from "@/components/icons";
 import { alternativePages } from "@/lib/data/alternatives";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, graph, breadcrumbSchema, ORGANIZATION_ID } from "@/components/JsonLd";

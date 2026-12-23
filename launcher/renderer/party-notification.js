@@ -4,6 +4,7 @@
  * Appears directly above the system tray / notification status area when
  * a party invite arrives while the launcher is minimized.
  */
+import { uiIcon } from "./uiIcons.js";
 
 let currentInvite = null;
 let isDismissing = false;
@@ -49,7 +50,7 @@ function renderInvite(data) {
 
   // Icon
   if (avatarEl) {
-    avatarEl.textContent = isPlayInvite ? "🎮" : "👥";
+    avatarEl.innerHTML = uiIcon(isPlayInvite ? "games" : "friends", "", 22);
   }
 
   // Title

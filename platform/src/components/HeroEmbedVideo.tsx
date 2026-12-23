@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { Pause, Play, Volume2, VolumeX } from "@/components/icons";
 import type { HeroMediaItem } from "@/lib/mediaEmbed";
 
 type YouTubePlayer = {

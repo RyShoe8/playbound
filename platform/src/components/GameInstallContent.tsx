@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExternalLink, Monitor, Terminal } from "lucide-react";
+import { ExternalLink, Monitor, Terminal } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import { getDeveloper } from "@/lib/developers";
 import { isLauncherInstallable } from "@/lib/launcher";

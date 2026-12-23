@@ -22,6 +22,7 @@ import { useProgressiveList } from "@/hooks/useProgressiveList";
 import { cn } from "@/lib/utils";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { TAGS, FEATURES } from "@/lib/gamePayload";
+import { ChevronRight, SlidersHorizontal } from "@/components/icons";
 
 /*
  * The filterable tag vocabulary, shared with /search.
@@ -518,7 +519,7 @@ export function DiscoverFilters({
     <div className="discover-filters space-y-5">
       {redesign && <div className="pb-refine-bar">
         <button type="button" aria-controls="pb-refine" aria-expanded={refine} onClick={()=>setRefine(v=>!v)}>
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 7h4m4 0h12M2 17h12m4 0h4"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+          <SlidersHorizontal size={17} />
           Filters{chosen.length ? " ("+chosen.length+")" : ""}
         </button>
         <span>{chosen.length ? chosen.join(" · ") : "Genres, tags and features"}</span>
@@ -605,7 +606,7 @@ export function DiscoverFilters({
                   className={cn("inline-block transition-transform duration-150", tagsOpen && "rotate-90")}
                   aria-hidden
                 >
-                  ▸
+                  <ChevronRight className="size-3.5" />
                 </span>
                 Tags
                 {selectedTags.length > 0 && (
@@ -627,7 +628,7 @@ export function DiscoverFilters({
                   className={cn("inline-block transition-transform duration-150", featuresOpen && "rotate-90")}
                   aria-hidden
                 >
-                  ▸
+                  <ChevronRight className="size-3.5" />
                 </span>
                 Features
                 {selectedFeatures.length > 0 && (

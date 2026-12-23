@@ -5,7 +5,7 @@ import { CampaignAchievements } from "../GamingProfile";
 import { MissionOrders } from "./MissionOrders";
 import { MissionReady } from "./CampaignDesk";
 import { useState,useCallback } from "react";
-import { CheckCircle2, Flag, Pencil, Trophy } from "lucide-react";
+import { CheckCircle2, Flag, Pencil, Trophy } from "@/components/icons";
 import type { campaignSummary } from "@/lib/events/campaign";
 import { EventLocalWhen } from "@/components/LocalTime";
 

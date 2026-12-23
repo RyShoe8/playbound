@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Search, X } from "lucide-react";
+import { Plus, Search, X } from "@/components/icons";
 import { launcherLocateUrl } from "@/lib/launcher";
 import Link from "next/link";
 import { useDevice } from "@/hooks/useDevice";

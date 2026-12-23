@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { SerializedEvent } from "@/lib/events/serialize";
 import { EventLocalWhen } from "@/components/LocalTime";
 import { eventTypeLabel } from "@/lib/events/types";
+import { CalendarDays } from "@/components/icons";
 
 export function NewEventsSchedule({ events, titles }: {
   events: SerializedEvent[];
@@ -25,7 +26,7 @@ export function NewEventsSchedule({ events, titles }: {
     <div className="new-panel new-event-schedule">
       {visible.length ? visible.map(event => <Link className="new-event-row" href={`/events/${event.id}`} key={event.id}>
         <div className="new-event-time"><EventLocalWhen startsAt={event.startsAt} endsAt={event.endsAt} /></div>
-        {event.coverImage ? <img src={event.coverImage} alt={`${event.title} event artwork`} className="new-event-thumb" loading="lazy" /> : <div className="new-event-thumb new-event-placeholder" aria-hidden="true">▶</div>}
+        {event.coverImage ? <img src={event.coverImage} alt={`${event.title} event artwork`} className="new-event-thumb" loading="lazy" /> : <div className="new-event-thumb new-event-placeholder" aria-hidden="true"><CalendarDays size={34} /></div>}
         <div className="new-event-summary">
           <p className="new-eyebrow">{event.status === "live" ? "● Live now · " : ""}{eventTypeLabel(String(event.eventType))}{event.featured ? " · Featured" : ""}</p>
           <h2>{event.title}</h2>

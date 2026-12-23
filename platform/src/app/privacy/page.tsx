@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Shield, Lock, Eye, Cpu, Users, Server, Mail, Trash2, ArrowLeft } from "lucide-react";
+import { Shield, Lock, Eye, Cpu, Users, Server, Mail, Trash2, ArrowLeft } from "@/components/icons";
 import { pageMetadata } from "@/lib/seo";
 import { withOutboundUtm } from "@/lib/utm";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";

@@ -1,4 +1,4 @@
-import { Gift } from "lucide-react";
+import { Gift } from "@/components/icons";
 import { Badge } from "@/components/ui/bits";
 import { listActiveOffers } from "@/lib/freeOffers/service";
 import { FreeGamesSectionClient } from "@/components/FreeGamesSectionClient";
@@ -26,7 +26,7 @@ export function FreeGamesSectionFallback() {
           <Gift className="size-3" /> Free Games
         </Badge>
         <h2 className="text-xl font-bold tracking-tight">
-          🎁 Free Games This Week
+          Free Games This Week
         </h2>
         <p className="mt-0.5 text-sm text-muted-foreground">
           Loading free games…

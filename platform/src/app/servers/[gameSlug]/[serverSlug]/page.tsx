@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Globe, Map as MapIcon, Server, Users } from "lucide-react";
+import { Globe, Map as MapIcon, Server, Users } from "@/components/icons";
 import { pageMetadata } from "@/lib/seo";
 import { launcherJoinUrl } from "@/lib/launcher";
 import { loadPublicServer } from "@/lib/dedicatedHosting/view";

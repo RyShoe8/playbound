@@ -12,7 +12,7 @@ import {
   choosablePublicEditions,
   type EditionOption,
 } from "@/lib/servers/editionOptions";
-import { Lock, RefreshCw, Server, Users } from "lucide-react";
+import { Lock, RefreshCw, Server, Users } from "@/components/icons";
 import { launcherJoinUrl, launcherPlayUrl, isOneClickSlug } from "@/lib/launcher";
 import type { GameServer } from "@/lib/servers/types";
 import {uniqueServers,serverInfo} from "../../public/library-owned/serverTools.mjs";

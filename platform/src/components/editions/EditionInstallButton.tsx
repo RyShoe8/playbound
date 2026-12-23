@@ -5,7 +5,7 @@ import { useLauncherKnown } from "@/components/LauncherKnownContext";
 
 import { useState } from "react";
 import Link from "next/link";
-import { Download, ExternalLink, Play, Terminal } from "lucide-react";
+import { Download, ExternalLink, Play, Terminal } from "@/components/icons";
 import { telemetry } from "@/lib/telemetry";
 import type { InstallAction } from "@/lib/editionInstall";
 import {

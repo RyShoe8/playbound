@@ -1,3 +1,4 @@
+import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
 import { dealGenres, matchesDealFilters } from "../dealFilters.js";
 import { createFreeOfferCard, storeDisplayName } from "../cards.js";
@@ -345,11 +346,11 @@ async function renderDealsView() {
     </div>
     <div id="deals-status" class="view-sub" style="padding: 24px 0;">Loading deals…</div>
     <section id="deals-discount-section" class="hidden">
-      <div class="section-header"><span>🏷️ On sale now</span></div>
+      <div class="section-header"><span>${uiIcon("deals")} On sale now</span></div>
       <div id="deals-discount-grid" class="game-grid"></div>
     </section>
     <section id="deals-free-section" class="hidden">
-      <div class="section-header"><span>🎁 Free right now</span></div>
+      <div class="section-header"><span>${uiIcon("gift")} Free right now</span></div>
       <div id="deals-free-grid" class="game-grid"></div>
     </section>
   `;

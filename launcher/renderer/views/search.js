@@ -1,3 +1,4 @@
+import { uiIcon } from "../uiIcons.js";
 import {enabled as previewEnabled} from "../preview.js";
 import { libraryShortcuts } from "./library.js";
 import {cacheInvoke,CACHE_TTL,filterRelatedByDiscovery} from "../shared.js";
@@ -92,7 +93,7 @@ let siteTimer = null;
 
 function filterSection(title, chipsId, countId) {
   return `<details class="search-filter-section">
-    <summary>${title}<span id="${countId}" class="search-badge hidden">0</span><span class="search-section-chevron">▾</span></summary>
+    <summary>${title}<span id="${countId}" class="search-badge hidden">0</span><span class="search-section-chevron">${uiIcon("chevronDown")}</span></summary>
     <div class="search-chips-wrap" id="${chipsId}"></div>
   </details>`;
 }
@@ -381,7 +382,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
     ];
     pills.classList.toggle("hidden", removable.length === 0);
     pills.innerHTML = removable.length
-      ? `<span class="search-active-label">Active:</span>${removable.map(([key, label, value]) => `<button type="button" class="search-active-pill" data-key="${key}" data-value="${escapeHtml(value)}">${label}: ${escapeHtml(value)} ✕</button>`).join("")}`
+      ? `<span class="search-active-label">Active:</span>${removable.map(([key, label, value]) => `<button type="button" class="search-active-pill" data-key="${key}" data-value="${escapeHtml(value)}">${label}: ${escapeHtml(value)} ${uiIcon("x")}</button>`).join("")}`
       : "";
     pills.querySelectorAll(".search-active-pill").forEach((pill) => {
       pill.addEventListener("click", () => {

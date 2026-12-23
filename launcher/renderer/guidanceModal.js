@@ -6,6 +6,7 @@
  * shows a brief notice pointing there. showLaunchGuidanceModal is kept for
  * surfaces that still want the full in-launcher view.
  */
+import { uiIcon } from "./uiIcons.js";
 
 function escapeHtml(s) {
   return String(s ?? "")
@@ -345,7 +346,7 @@ export function showLaunchGuidanceModal(opts = {}) {
             <div class="guidance-address-val-wrap">
               <span class="guidance-address-val" id="guidance-addr-text">${escapeHtml(address)}</span>
               <button type="button" class="guidance-btn-copy" id="guidance-copy-btn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                ${uiIcon("copy", "", 16)}
                 Copy Address
               </button>
             </div>
@@ -368,7 +369,7 @@ export function showLaunchGuidanceModal(opts = {}) {
           <p class="guidance-subtitle">In-game controls, how to leave the game, and quick tips</p>
         </div>
         <button type="button" class="guidance-btn-close" id="guidance-close-top" aria-label="Close">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          ${uiIcon("x", "", 18)}
         </button>
       </div>
 

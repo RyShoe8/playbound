@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass } from "lucide-react";
+import { Compass } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import { GameCard, PlayCta } from "@/components/GameCard";
 import { GetGameCta, type StoreAffiliateMap } from "@/components/GameCommerce";

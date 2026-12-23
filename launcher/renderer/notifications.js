@@ -2,6 +2,7 @@
  * Launcher notification bell & live toast popups — same Mongo notifications as the site, with
  * readAt synced through /api/notifications/read so web + launcher stay aligned.
  */
+import { uiIcon } from "./uiIcons.js";
 import { api, setStatus, state } from "./shared.js";
 import { CADENCE } from "./cadence.js";
 
@@ -114,12 +115,12 @@ function showNotificationToast(n) {
   const inviteId = n.meta?.inviteId || "";
   const icon =
     n.type === "party_invite" || n.type === "party_joined"
-      ? "👥"
+      ? "friends"
       : n.type === "play_invite"
-      ? "🎮"
+      ? "games"
       : n.type?.startsWith("friend")
-      ? "👤"
-      : "🔔";
+      ? "user"
+      : "bell";
 
   let actionsHtml = "";
   if (hasPartyJoin(n)) {
@@ -156,10 +157,10 @@ function showNotificationToast(n) {
   toast.innerHTML = `
     <div class="pb-toast-head">
       <div class="pb-toast-title-wrap">
-        <span class="pb-toast-icon">${icon}</span>
+        <span class="pb-toast-icon">${uiIcon(icon)}</span>
         <span class="pb-toast-title">${escapeHtml(n.title)}</span>
       </div>
-      <button type="button" class="pb-toast-close" aria-label="Dismiss">✕</button>
+      <button type="button" class="pb-toast-close" aria-label="Dismiss">${uiIcon("x")}</button>
     </div>
     ${n.body ? `<p class="pb-toast-body">${escapeHtml(n.body)}</p>` : ""}
     <div class="pb-toast-actions">

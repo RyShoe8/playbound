@@ -3,6 +3,7 @@
 import {RetroProfile} from "./RetroProfile";
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { Check } from "@/components/icons";
 import type { ActivityPanel } from "@/lib/gameActivity/display";
 import { ACHIEVEMENT_ICONS, type AchievementIconName } from "@/lib/gameActivity/achievementIcons";
 import { ACHIEVEMENT_GROUPS, type AchievementTier } from "@/lib/gameActivity/stats";
@@ -148,7 +149,7 @@ function Achievements({ data }: { data: ActivityPanel }) {
                     </div>
                     <p>{b.description}</p>
                     <div className="ach-status">
-                      <span>{b.unlocked ? "✓ Unlocked" : "Locked"}</span>
+                      <span>{b.unlocked ? <><Check className="mr-1 inline-block size-3.5 align-[-0.15em]" />Unlocked</> : "Locked"}</span>
                       <span>{b.progress}</span>
                     </div>
                     {personal && !b.unlocked && b.goal > 1 && <Bar b={b} />}

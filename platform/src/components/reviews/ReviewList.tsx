@@ -1,6 +1,6 @@
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { RatingStar, Star } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { EmptyHint } from "@/components/ui/bits";
 import { ContentForm } from "@/components/ContentForm";
@@ -26,11 +26,11 @@ export function RatingStars({ value, size = "size-4" }: { value: number; size?: 
   return (
     <div className="flex">
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star
+        <RatingStar
           key={i}
           className={cn(
             size,
-            i <= Math.round(value) ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"
+            i <= Math.round(value) ? "text-amber-400" : "text-muted-foreground/40"
           )}
         />
       ))}
@@ -135,7 +135,7 @@ export function ReviewList({
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-bold">&ldquo;{r.title}&rdquo;</p>
                   <span className="flex items-center gap-1 text-sm font-semibold">
-                    <Star className="size-3.5 fill-amber-400 text-amber-400" /> {r.rating}
+                    <RatingStar className="size-3.5 text-amber-400" /> {r.rating}
                   </span>
                 </div>
                 {/* Which edition a review covers changes how to read it, so on

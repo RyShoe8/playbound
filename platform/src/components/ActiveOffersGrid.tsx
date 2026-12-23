@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useProgressiveList } from "@/hooks/useProgressiveList";
-import { Gift } from "lucide-react";
+import { Gift } from "@/components/icons";
 import type { FreeOfferRecord } from "@/lib/freeOffers/types";
 import { FreeGameCard } from "@/components/FreeGameCard";
 import { EmptyHint } from "@/components/ui/bits";

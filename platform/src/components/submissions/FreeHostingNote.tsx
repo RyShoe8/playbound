@@ -1,4 +1,4 @@
-import { Infinity as InfinityIcon } from "lucide-react";
+import { Infinity as InfinityIcon } from "@/components/icons";
 
 /** Shown on every submission form: accepted submissions are hosted free, forever. */
 export function FreeHostingNote({ noun }: { noun: string }) {

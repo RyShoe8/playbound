@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "@/components/icons";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import Gear from "@/lib/models/Gear";

@@ -1,4 +1,4 @@
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ShieldCheck } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 
 import { checkedDate } from "@/lib/publicFacts";

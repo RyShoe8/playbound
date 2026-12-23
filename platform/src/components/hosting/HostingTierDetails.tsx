@@ -3,7 +3,7 @@ import { PlanLinks } from "@/components/hosting/PlanLinks";
 import { PanelTour } from "@/components/hosting/PanelTour";
 import { PackageScope } from "@/components/hosting/PackageScope";
 import Link from "next/link";
-import { Check, Gamepad2, Server, SlidersHorizontal, Users } from "lucide-react";
+import { Check, Gamepad2, Server, SlidersHorizontal, Users } from "@/components/icons";
 import { BasicSlotPicker } from "./BasicSlotPicker";
 import { HostingCatalogs } from "./HostingCatalogs";
 import { loadHostingMarketing } from "@/lib/dedicatedHosting/marketing";

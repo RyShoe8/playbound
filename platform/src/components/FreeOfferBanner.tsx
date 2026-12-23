@@ -1,6 +1,6 @@
 "use client";
 
-import { Gift, ExternalLink, Clock, History } from "lucide-react";
+import { Gift, ExternalLink, Clock, History } from "@/components/icons";
 import type { FreeOfferRecord } from "@/lib/freeOffers/types";
 import {
   offerTypeLabel,

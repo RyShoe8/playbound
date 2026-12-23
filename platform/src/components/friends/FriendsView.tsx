@@ -10,7 +10,7 @@ import { AddFriends } from "@/components/friends/AddFriends";
 import { FriendInviteClaim } from "@/components/friends/FriendInviteClaim";
 import { FriendsUpcomingEvents } from "@/components/events/FriendsUpcomingEvents";
 import { Avatar } from "@/components/ui/bits";
-import { Gamepad2, Globe2, LogIn, PartyPopper, UserMinus, Users, X } from "lucide-react";
+import { Gamepad2, Globe2, LogIn, PartyPopper, UserMinus, Users, X } from "@/components/icons";
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { telemetry } from "@/lib/telemetry";

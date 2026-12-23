@@ -5,7 +5,7 @@ import {useSession} from "next-auth/react";
 import {useEffect, useState, useRef} from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CalendarDays, Gamepad2, Globe2, LockKeyhole, Monitor, ShieldCheck, Trophy, Users, UserRound } from "lucide-react";
+import { CalendarDays, Gamepad2, Globe2, LockKeyhole, Monitor, ShieldCheck, Trophy, Users, UserRound } from "@/components/icons";
 import type { ReactNode } from "react";
 import { inPreview } from "@/lib/preview";
 

@@ -4,7 +4,7 @@ import { useLauncherOs } from "@/hooks/useLauncherOs";
 import { useLauncherKnown } from "@/components/LauncherKnownContext";
 
 import { useState } from "react";
-import { FolderSearch, Loader2, Download } from "lucide-react";
+import { FolderSearch, Loader2, Download } from "@/components/icons";
 import { launcherLocateUrl } from "@/lib/launcher";
 import {
   launcherDownloadUrlForOs,

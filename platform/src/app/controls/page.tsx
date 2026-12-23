@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Gamepad2, Keyboard, MonitorPlay, MousePointer2, SlidersHorizontal, Layers3 } from "lucide-react";
+import { ArrowRight, Gamepad2, Keyboard, MonitorPlay, MousePointer2, SlidersHorizontal, Layers3 } from "@/components/icons";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, graph, breadcrumbSchema, ORGANIZATION_ID } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";

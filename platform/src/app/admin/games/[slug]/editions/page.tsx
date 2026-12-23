@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons";
 import { getGame } from "@/lib/catalog";
 import { listAllEditionsForGame, deriveVirtualEdition, editionSource } from "@/lib/editions";
 import { EDITION_STATUS_LABELS, EDITION_TYPE_LABELS, VERIFICATION_LABELS } from "@/lib/editionTypes";

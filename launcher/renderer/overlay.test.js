@@ -53,7 +53,8 @@ async function renderOverlay(context, serverSettings, extraPlaybound = {}) {
     ...extraPlaybound,
   };
   const {navIconSvg}=await import("./navIcons.js");
-  runInNewContext(source.replace('import { navIconSvg } from "./navIcons.js";', ''), { navIconSvg, document, window: { playbound }, console, setInterval: () => 0, setTimeout });
+  const {uiIcon}=await import("./uiIcons.js");
+  runInNewContext(source.replace('import { navIconSvg } from "./navIcons.js";', '').replace('import { uiIcon } from "./uiIcons.js";', ''), { navIconSvg, uiIcon, document, window: { playbound }, console, setInterval: () => 0, setTimeout });
   for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
   return { root, tabs, subject, clickTab: (tab) => buttons.get(tab)?.() };
 }
@@ -277,7 +278,7 @@ test("Morrowind admin sees players with Make Ally, ally and invite states, and R
   );
   const html = overlay.root.innerHTML;
   assert.match(html, /TES3MP admin: <strong>Jacky Daytona/);
-  assert.match(html, /Hormus[\s\S]*Ally ✓/);
+  assert.match(html, /Hormus[\s\S]*Ally <svg class="ui-icon" data-icon="check"/);
   assert.match(html, /Guest[\s\S]*Invite sent/);
   assert.match(html, /data-make-ally="3"/);
   assert.doesNotMatch(html, /data-make-ally="0"/);

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useCallback,useEffect,useRef,useState} from "react";
-import {Copy, Headphones, Send, Gamepad2, UsersRound, Check, Radio} from "lucide-react";
+import {Copy, Headphones, Send, Gamepad2, UsersRound, Check, Radio} from "@/components/icons";
 type Snapshot = {room:{name:string;game:string|null;address:string|null;voice:string|null;
   title:string|null;edition:string|null;cover:string|null;playing:number;guests:number;capacity:number;
   status:"forming"|"ready"|"launching"|"playing";mode:"public"|"dedicated"|"couch"|"self"|null};label:string;

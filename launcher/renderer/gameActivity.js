@@ -1,4 +1,5 @@
 import { escapeHtml } from "./shared.js";
+import { uiIcon } from "./uiIcons.js";
 import { ACHIEVEMENT_ICONS } from "./achievementIcons.js";
 
 function rows(values) {
@@ -52,7 +53,7 @@ function badgeCard(b, personal) {
     <div class="ach-body">
       <div class="ach-name"><h4>${escapeHtml(b.name)}</h4><span class="ach-tier">${TIER_LABEL[b.tier]}</span></div>
       <p>${escapeHtml(b.description)}</p>
-      <div class="ach-status"><span>${b.unlocked ? "✓ Unlocked" : "Locked"}</span><span>${escapeHtml(b.progress || "")}</span></div>
+      <div class="ach-status"><span>${b.unlocked ? `${uiIcon("check")} Unlocked` : "Locked"}</span><span>${escapeHtml(b.progress || "")}</span></div>
       ${showBar ? bar(b) : ""}
     </div></li>`;
 }

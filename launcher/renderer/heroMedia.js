@@ -1,3 +1,4 @@
+import { uiIcon } from "./uiIcons.js";
 import { navIconSvg } from "./navIcons.js";
 import { attachVideoSource, releaseTrailer } from './hlsVideo.js';
 
@@ -119,7 +120,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo) 
   media.forEach((item, index) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = item.type === 'video' ? `▶ Video ${index + 1}` : `Image ${index + 1}`;
+    button.innerHTML = item.type === 'video' ? `${uiIcon("play")} Video ${index + 1}` : `Image ${index + 1}`;
     button.addEventListener('click', () => show(index));
     tabs.append(button);
   });

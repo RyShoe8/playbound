@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { AlertTriangle, Bug, Inbox, ListChecks, Megaphone, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Bug, Inbox, ListChecks, Megaphone, type IconType } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import BugReport from "@/lib/models/BugReport";
 import GameSubmission from "@/lib/models/GameSubmission";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Admin · Inbox" };
 
 const CLOSED = ["resolved", "dismissed"];
 
-type Row = { label: string; href: string; icon: LucideIcon; count: number; hint: string };
+type Row = { label: string; href: string; icon: IconType; count: number; hint: string };
 
 /** Everything waiting on a person, in one place. Each row opens the queue it counts. */
 export default async function AdminInboxPage() {

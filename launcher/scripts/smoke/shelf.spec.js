@@ -88,10 +88,10 @@ test("cover navigation, favorites and party shortcuts survive changing screens",
     await page.screenshot({path:testInfo.outputPath("hub.png")});
     await grid.getByRole("button",{name:/Favorite/}).click();
     await page.keyboard.press("Escape");
-    await expect(tile).toContainText("★");
+    await expect(tile.locator('strong [data-icon="favorites"]')).toBeVisible();
     await page.locator("#sidebar [data-view=home]").first().click();
     await page.locator("#sidebar [data-view=library]").first().click();
-    await expect(tile).toContainText("★");
+    await expect(tile.locator('strong [data-icon="favorites"]')).toBeVisible();
     await page.locator('#sidebar [data-library-section="favorites"]').click();
     await expect(grid.locator(".pb-face")).toHaveCount(1);
     await expect(tile).toBeVisible();

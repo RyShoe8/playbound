@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { RatingStar } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useTelemetry } from "@/lib/telemetry";
 
@@ -184,10 +184,10 @@ export function ContentForm({
           <div className="flex items-center gap-1">
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} stars`}>
-                <Star
+                <RatingStar
                   className={cn(
                     "size-6",
-                    n <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"
+                    n <= rating ? "text-amber-400" : "text-muted-foreground/40"
                   )}
                 />
               </button>

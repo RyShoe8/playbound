@@ -1,3 +1,4 @@
+import { uiIcon } from "./uiIcons.js";
 import { enabled } from "./preview.js";
 import { navIconSvg } from "./navIcons.js";
 import { mountPlayTogether } from "./playTogether.js";
@@ -99,10 +100,9 @@ function paintFeature(game) {
   copy.innerHTML = `<p class="site-eyebrow">Latest release</p><h2>${escapeHtml(game.title)}</h2><p>${escapeHtml(game.tagline || game.blurb || game.description || '')}</p><button class="btn-primary">Explore game →</button>`;
   copy.querySelector('button').addEventListener('click', () => api.openGameDetail?.(game.slug, 'home')); host.append(copy);
 }
-const eventIcon = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
-const calendarIcon = eventIcon('<path d="M8 2v4m8-4v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/>');
-const playersIcon = eventIcon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>');
-const gamepadIcon = eventIcon('<path d="M6 12h4m-2-2v4m7-1h.01m2-2h.01M6 8h12a4 4 0 0 1 3.9 3.1l1.1 5.8a3 3 0 0 1-5 2.8l-2-1.7H8l-2 1.7a3 3 0 0 1-5-2.8l1.1-5.8A4 4 0 0 1 6 8Z"/>');
+const calendarIcon = uiIcon("events");
+const playersIcon = uiIcon("friends");
+const gamepadIcon = uiIcon("games");
 function paintUpcoming(events, catalog) {
   const night = events.find(event => ["tournament","campaign"].includes(event.eventType) && !['cancelled', 'completed'].includes(event.status));
   const host = document.getElementById('home-next-night');

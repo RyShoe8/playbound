@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "@/components/icons";
 import type { AdtractionReport } from "@/lib/commerce/adtraction/reportTypes";
 
 const count = (value: number) => value.toLocaleString("en-US");
