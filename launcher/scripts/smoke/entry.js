@@ -21,7 +21,8 @@ app.on('web-contents-created', (_event, contents) => {
   contents.on('render-process-gone', (_event, details) => recordError(JSON.stringify(details)));
 });
 shell.openExternal = async () => { throw new Error('External navigation disabled in smoke test'); };
-fs.writeFileSync(path.join(root, 'settings.json'), JSON.stringify({ gamesDir: path.join(root, 'games'), apiBase: 'http://localhost:1' }));
+fs.writeFileSync(path.join(root, 'settings.json'), JSON.stringify({ gamesDir: path.join(root, 'games'), apiBase: process.env.PLAYBOUND_SMOKE_SITE || 'http://localhost:1',
+  ...(process.env.PLAYBOUND_SMOKE_SITE ? { launcherToken: 'smoke-token' } : {}) }));
 // An opt-in local test may use only a temporary preview identity and three
 // exact loopback routes. The party snapshot below also stays on loopback. All normal smoke requests stay offline.
 const localTransfer = process.env.PB_LOCAL_TRANSFER_TEST === "1" && process.env.PLAYBOUND_PREVIEW === "1";
@@ -76,6 +77,7 @@ if(process.env.PLAYBOUND_SMOKE_DISC){
   fixture.commerce={requiresPurchase:true,physicalCopies:[{title:"PC CD-ROM",priceCents:1495,url:"https://www.ebay.com/itm/123456789012"}]};
 }
 const account = process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' ? {connected:false} : { connected: true, userId: 'smoke-user', username: 'Smoke User',
+  ...(process.env.PLAYBOUND_SMOKE_SITE ? {apiBase:process.env.PLAYBOUND_SMOKE_SITE} : {}),
   ...(process.env.PLAYBOUND_SMOKE_PICTURES === "1" ? {apiBase:"https://playbound.test"} : {}) };
 // Install is simulated (no download), but it leaves a real game on disk and a
 // real record in installed.json, so Uninstall runs the launcher's own removal

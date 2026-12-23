@@ -2,9 +2,6 @@ import { uiIcon } from "./uiIcons.js";
 import { api, state, refreshAccountStatus } from './shared.js';
 import { navIconSvg } from './navIcons.js';
 
-// Passes are sold on the website, so this is the same first workspace link it has there.
-export const openMultiPass = () => window.playbound.openExternal((state.accountState?.apiBase || 'https://playbound.club') + '/multi-pass');
-
 export function mountSiteShell() {
   const sidebar = document.getElementById('sidebar');
   const nav = sidebar.querySelector('.sidebar-nav');
@@ -14,9 +11,9 @@ export function mountSiteShell() {
   const library = nav.querySelector('[data-view="library"]');
   library.closest(".nav-group").after(nav.querySelector('[data-view="deals"]'));
   const workspace = document.createElement('div'); workspace.className = 'site-workspace';
-  workspace.innerHTML = '<p class="site-workspace-label">Your workspace</p><button class="nav-btn" id="site-multi-pass" title="Opens Multi Pass in your browser">' + navIconSvg('multiPass') + '<span>Multi Pass</span></button><button class="nav-btn" id="site-my-servers">' + navIconSvg('servers') + '<span>My servers</span></button><button class="nav-btn" id="site-developer">' + navIconSvg('developer') + '<span>Developer tools</span></button>';
+  workspace.innerHTML = '<p class="site-workspace-label">Your workspace</p><button class="nav-btn" id="site-multi-pass">' + navIconSvg('multiPass') + '<span>Multi Pass</span></button><button class="nav-btn" id="site-my-servers">' + navIconSvg('servers') + '<span>My servers</span></button><button class="nav-btn" id="site-developer">' + navIconSvg('developer') + '<span>Developer tools</span></button>';
   sidebar.querySelector('.sidebar-scroll').append(workspace);
-  workspace.querySelector('#site-multi-pass').onclick = openMultiPass;
+  workspace.querySelector('#site-multi-pass').dataset.view = 'multiPass';
   workspace.querySelector('#site-my-servers').dataset.view = 'myServers';
   workspace.querySelector('#site-developer').dataset.view = 'developer';
   workspace.append(nav.querySelector('[data-view="couch"]'));

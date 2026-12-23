@@ -119,7 +119,7 @@ async function startCheckout({tier, region, slots, price}) {
     const data = await request('/api/hosting/checkout', 'POST', { tier, regionKey:region, slots, expectedPriceCents:price, checkoutKey });
     if (typeof data?.url !== 'string' || new URL(data.url).origin !== 'https://checkout.stripe.com') throw new Error('Checkout returned an invalid destination');
     window.playbound.openExternal(data.url);
-    return 'Finish paying in your browser, then come back to My Servers.';
+    return 'Checkout is open. You’ll come back here when you’re done.';
   } catch (error) {
     if (/hold has expired|session is no longer open|key already belongs/i.test(error.message)) delete state.hostingCheckoutKeys[key];
     throw error.message === 'SOLD_OUT' ? new Error('This size is full right now. Try another size, or check back soon.') : error;
