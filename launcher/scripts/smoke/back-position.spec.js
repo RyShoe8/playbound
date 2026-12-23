@@ -18,7 +18,7 @@ test("Back restores the games list after opening a game twice",async()=>{
       const before=await position();
       expect(before).toBeGreaterThan(500);
       await card.click();
-      await expect(page.locator(".site-media-stage")).toBeVisible();
+      await expect(page.locator(".game-media-stage")).toBeVisible();
       await expect.poll(position).toBe(0);
       await expect(page.locator("#detail-editions-list .detail-edition-card")).toHaveCount(1);
       await expect(page.locator("#detail-editions-list")).toContainText("Community Fixture");

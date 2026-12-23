@@ -155,6 +155,9 @@ contextBridge.exposeInMainWorld("playbound", {
   getServerControlInfo: (slug) => ipcRenderer.invoke("get-server-control-info", slug),
   ensureManagedJava: (opts) => ipcRenderer.invoke("ensure-managed-java", opts || {}),
   getJavaStatus: () => ipcRenderer.invoke("get-java-status"),
+  /** Third-party programs PlayBound uses: what is here, and check/install/reinstall/uninstall. */
+  listBundledSoftware: () => ipcRenderer.invoke("bundled-software-list"),
+  bundledSoftwareAction: (id, action) => ipcRenderer.invoke("bundled-software-action", id, action),
   getNetBirdStatus: () => ipcRenderer.invoke("get-netbird-status"),
   installNetBird: () => ipcRenderer.invoke("install-netbird"),
   getVigemStatus: () => ipcRenderer.invoke("get-vigem-status"),

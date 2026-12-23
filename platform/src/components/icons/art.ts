@@ -35,6 +35,10 @@ export const arrowDownRight =
   '<path fill="none" stroke-width="6.4" d="M8 8l15 15M24 11v13H11"/><path fill="none" stroke="currentColor" stroke-width="4" d="M8 8l15 15M24 11v13H11"/>';
 export const arrowUpDown =
   '<path fill="none" stroke-width="5.8" d="M10 26V7m-6 6 6-6 6 6M22 6v19m-6-6 6 6 6-6"/><path fill="none" stroke="currentColor" stroke-width="3.4" d="M10 26V7m-6 6 6-6 6 6M22 6v19m-6-6 6 6 6-6"/>';
+export const maximize =
+  '<path fill="none" stroke-width="6.4" d="M12 5H5v7M20 5h7v7M12 27H5v-7M20 27h7v-7"/><path fill="none" stroke="currentColor" stroke-width="4" d="M12 5H5v7M20 5h7v7M12 27H5v-7M20 27h7v-7"/>';
+export const minimize =
+  '<path fill="none" stroke-width="6.4" d="M12 5v7H5M20 5v7h7M12 27v-7H5M20 27v-7h7"/><path fill="none" stroke="currentColor" stroke-width="4" d="M12 5v7H5M20 5v7h7M12 27v-7H5M20 27v-7h7"/>';
 export const externalLink =
   '<path fill="none" stroke-width="6" d="M18 5h9v9M26 6 14 18M12 8H5v19h19v-7"/><path fill="none" stroke="currentColor" stroke-width="3.6" d="M18 5h9v9M26 6 14 18M12 8H5v19h19v-7"/>';
 export const ellipsis =

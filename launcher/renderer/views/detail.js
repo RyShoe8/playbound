@@ -47,6 +47,7 @@ import {
   toggleQueuePopover,
   modsLabel,
   refreshMultiPass,
+  resizedImageUrl,
 } from "../shared.js";
 import { maybeOfferPhoneControllerThenPlay, playModWithInputChoice } from "../phoneController.js";
 
@@ -1274,7 +1275,7 @@ async function renderGameDetailView(slug, opts = {}) {
   `;
 
   const editionsList = document.getElementById("detail-editions-list");
-  mountHeroMedia(container, detail, classifyMediaUrl, isPlayableVideo);
+  mountHeroMedia(container, detail, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
   if (editionsList && editions.length > 0) {
     for (const ed of editions) {
       const card = document.createElement("div");
@@ -2516,7 +2517,7 @@ async function renderModDetailView(slug) {
   `;
 
   const guidesSec = document.getElementById("mod-detail-guides-sec");
-  mountHeroMedia(container, detail, classifyMediaUrl, isPlayableVideo);
+  mountHeroMedia(container, detail, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
   void (async () => {
     const guidesRes =
       (await window.playbound.getModGuides?.(slug)) || { guides: [] };
@@ -3141,7 +3142,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
   // ── Tab Switching ────────────────────────────────────────────────────────
   void mountGameActivity(container, gameSlug, edition.gameTitle);
-  mountHeroMedia(container, { ...edition, title: edition.editionName }, classifyMediaUrl, isPlayableVideo);
+  mountHeroMedia(container, { ...edition, title: edition.editionName }, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
   document.getElementById("edition-detail-tabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest(".detail-tab");
     if (!btn) return;

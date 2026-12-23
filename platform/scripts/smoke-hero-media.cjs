@@ -1,49 +1,65 @@
+// Drives the real GameHeroMedia component in Chromium: node scripts/smoke-hero-media.cjs
 const { buildSync } = require('esbuild');
-const { chromium } = require(require.resolve('playwright', { paths: [require('node:path').resolve(__dirname, '../../launcher')] }));
+const path = require('node:path');
+const { chromium } = require(require.resolve('playwright', { paths: [path.resolve(__dirname, '../../launcher')] }));
 const assert = require('node:assert/strict');
-process.chdir(require('node:path').resolve(__dirname, '..'));
-const bundle = buildSync({stdin:{contents:`import React from 'react'; import {createRoot} from 'react-dom/client'; import {GameHeroMedia} from './src/components/GameHeroMedia'; window.renderHero=(items)=>{window.reactRoot??=createRoot(document.getElementById('root'));window.reactRoot.render(<GameHeroMedia items={items} title="Test"/>)};`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,format:'iife',jsx:'automatic'}).outputFiles[0].text;
-(async()=>{
- const browser=await chromium.launch({headless:true});
- try {
- const page=await browser.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
- await page.route('https://player.vimeo.com/**',r=>r.fulfill({body:'',contentType:'text/html'}));
- await page.setContent('<div id="root" style="position:relative;height:400px"></div>');
- await page.evaluate(()=>{
- window.calls=[];
- window.YT={Player:class{constructor(el,o){this.o=o;this.muted=true;el.replaceWith(document.createElement('iframe'));setTimeout(()=>o.events.onReady(),0)} mute(){this.muted=true} unMute(){this.muted=false} setVolume(){} isMuted(){return this.muted} playVideo(){window.calls.push('yt-play');this.o.events.onStateChange({data:1})} pauseVideo(){this.o.events.onStateChange({data:2})} destroy(){window.calls.push('yt-destroy')}}};
- window.Vimeo={Player:class{constructor(){this.events={}}on(e,f){this.events[e]=f}ready(){return Promise.resolve()}play(){window.calls.push('vimeo-play');this.events.play?.({});return Promise.resolve()}pause(){this.events.pause?.({});return Promise.resolve()}setVolume(){return Promise.resolve(1)}setMuted(m){this.events.volumechange?.({muted:m,volume:1});return Promise.resolve(m)}destroy(){window.calls.push('vimeo-destroy');return Promise.resolve()}}};
- Object.defineProperty(HTMLMediaElement.prototype,'play',{value(){this.dispatchEvent(new Event('play'));window.calls.push('direct-play');return Promise.resolve()}});
- Object.defineProperty(HTMLMediaElement.prototype,'pause',{value(){this.dispatchEvent(new Event('pause'))}});
- });
- await page.addScriptTag({content:bundle});
- for(const kind of ['youtube','vimeo']) {
- await page.evaluate(kind=>window.renderHero([{type:'embed',kind,src:`https://${kind}.com/123`,embedUrl:kind==='youtube'?'https://www.youtube-nocookie.com/embed/123':'https://player.vimeo.com/video/123',poster:null},{type:'image',src:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}]),kind);
- await page.getByRole('button',{name:'Pause video',exact:true}).waitFor();
- await page.getByRole('button',{name:'Turn video sound on',exact:true}).click();
- await page.getByRole('button',{name:'Turn video sound off',exact:true}).waitFor();
- await page.getByRole('button',{name:'Pause video',exact:true}).click();
- await page.getByRole('button',{name:'Play video',exact:true}).waitFor();
- await page.getByRole('button',{name:'Turn video sound off',exact:true}).click();
- await page.getByRole('button',{name:'Turn video sound on',exact:true}).waitFor();
- await page.getByRole('button',{name:'Next media',exact:true}).click();
- assert.equal(await page.locator('iframe').count(),0);
- await page.evaluate(()=>window.reactRoot.render(null));
- await page.waitForTimeout(50);
- }
- await page.evaluate(()=>window.renderHero([{type:'video',kind:'direct',src:'https://example.com/trailer.mp4'}]));
- await page.locator('video').waitFor();
- assert.equal(await page.locator('video').evaluate(v=>v.autoplay&&v.muted&&v.playsInline),true);
- await page.locator('video').evaluate(v=>v.dispatchEvent(new Event('canplay')));
- await page.getByRole('button',{name:'Pause video',exact:true}).waitFor();
- await page.getByRole('button',{name:'Turn video sound on',exact:true}).click();
- assert.equal(await page.locator('video').evaluate(v=>v.muted),false);
- const calls=await page.evaluate(()=>window.calls);
- for(const call of ['yt-play','yt-destroy','vimeo-play','vimeo-destroy','direct-play']) assert(calls.includes(call),call);
- assert.deepEqual(errors,[]);
- console.log('PASS: muted autoplay, sound toggles, pause/play, and slide cleanup for YouTube/Vimeo; native autoplay and sound toggle. Provider APIs mocked.');
- } finally {await browser.close()}
-})().catch(e=>{console.error(e);process.exitCode=1});
+process.chdir(path.resolve(__dirname, '..'));
+const bundle = buildSync({stdin:{contents:`import React from 'react'; import {createRoot} from 'react-dom/client'; import {GameHeroMedia} from './src/components/GameHeroMedia'; window.renderHero=(items)=>{window.reactRoot??=createRoot(document.getElementById('root'));window.reactRoot.render(<GameHeroMedia key={items[0].src} items={items} title="Test"/>)};`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,format:'iife',jsx:'automatic',define:{'process.env.NODE_ENV':'"development"','process.env':'{}'}}).outputFiles[0].text;
+const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(10000);
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.route('https://**', route => route.fulfill({ body: '<title>player</title>', contentType: 'text/html' }));
+    await page.setContent('<div id="root" style="width:800px"></div>');
+    await page.addStyleTag({ path: 'src/app/game-media.css' });
+    await page.addScriptTag({ content: bundle });
+    const button = name => page.getByRole('button', { name, exact: true });
 
+    for (const [kind, host, link] of [['youtube', 'https://www.youtube-nocookie.com/embed/123', 'YouTube'], ['vimeo', 'https://player.vimeo.com/video/123', 'Vimeo']]) {
+      await page.evaluate(items => window.renderHero(items), [{ type: 'embed', kind, src: `https://${kind}.com/123`, embedUrl: host, poster: null }, { type: 'image', src: pixel }]);
+      await button('Play video').waitFor();
+      assert.equal(await page.locator('iframe').count(), 0, 'nothing loads before Play');
+      await button('Play video').click();
+      const src = new URL(await page.locator('iframe').getAttribute('src'));
+      assert.equal(src.searchParams.get('autoplay'), '1');
+      await page.locator('iframe[data-ready="true"]').waitFor();
+      await page.getByRole('link', { name: new RegExp(link) }).waitFor();
+      await button('Next media').click();
+      assert.equal(await page.locator('iframe').count(), 0, 'leaving a trailer unloads it');
+      assert.equal(await page.locator('.game-media-count').textContent(), 'Screenshot 1 / 1');
+    }
 
+    // A clip recorded here, so real decoding, sound and ending are exercised offline.
+    const clip = await page.evaluate(async () => {
+      const canvas = document.createElement('canvas'); canvas.width = 320; canvas.height = 180;
+      const context = canvas.getContext('2d');
+      const recorder = new MediaRecorder(canvas.captureStream(25), { mimeType: 'video/webm' });
+      const parts = []; recorder.ondataavailable = e => parts.push(e.data);
+      const stopped = new Promise(done => { recorder.onstop = done; });
+      recorder.start();
+      const end = performance.now() + 2500;
+      while (performance.now() < end) { context.fillStyle = `hsl(${performance.now() / 10} 80% 50%)`; context.fillRect(0, 0, 320, 180); await new Promise(requestAnimationFrame); }
+      recorder.stop(); await stopped;
+      return URL.createObjectURL(new Blob(parts, { type: 'video/webm' }));
+    });
+    await page.evaluate(src => window.renderHero([{ type: 'video', kind: 'direct', src }]), clip);
+    await button('Play video').click();
+    await page.waitForFunction(() => { const v = document.querySelector('.game-media video'); return v && !v.paused && v.currentTime > 0.2; });
+    assert.equal(await page.locator('video').evaluate(v => v.muted), false, 'Play starts with sound');
+    await button('Turn video sound off').click();
+    assert.equal(await page.locator('video').evaluate(v => v.muted), true);
+    await button('Turn video sound on').waitFor();
+    await button('Play video').waitFor(); // the clip ends and the still returns
+    assert.equal(await page.locator('video').count(), 0);
 
+    await page.evaluate(() => window.renderHero([{ type: 'video', kind: 'direct', src: 'https://example.com/broken.mp4' }]));
+    await button('Play video').click();
+    await page.getByRole('alert').waitFor();
+    await button('Try again').waitFor();
+    assert.deepEqual(errors, []);
+    console.log('PASS: click to play, provider embeds, sound, ending, failure and cleanup.');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

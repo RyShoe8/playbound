@@ -77,6 +77,8 @@ export const Settings2 = /*#__PURE__*/ menuIcon("settings");
 export const Star = /*#__PURE__*/ menuIcon("favorites");
 
 export const Plus = /*#__PURE__*/ icon("plus", art.plus);
+export const Maximize = /*#__PURE__*/ icon("maximize", art.maximize);
+export const Minimize = /*#__PURE__*/ icon("minimize", art.minimize);
 export const Minus = /*#__PURE__*/ icon("minus", art.minus);
 export const X = /*#__PURE__*/ icon("x", art.x);
 export const Check = /*#__PURE__*/ icon("check", art.check);

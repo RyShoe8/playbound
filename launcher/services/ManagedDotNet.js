@@ -12,6 +12,7 @@ const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");
 const os = require("os");
+const { removeRuntimeFolder } = require("./removeRuntimeFolder");
 
 /** Major version SS14.Launcher currently targets (Launcher.props TargetFramework). */
 const DOTNET_MAJOR = 10;
@@ -187,7 +188,7 @@ function createManagedDotNet(deps) {
    * already bundle their runtime, and other titles that need this will ship
    * their own until we add those platforms here.
    *
-   * @param {{ force?: boolean, major?: number }} [opts]
+   * @param {{ force?: boolean, confirmed?: boolean, major?: number }} [opts] confirmed: the player already chose to install it
    * @returns {Promise<{ ok: boolean, root?: string | null, source?: 'system' | 'managed', version?: string, error?: string, alreadyPresent?: boolean, skipped?: boolean }>}
    */
   async function ensureManagedDotNet(opts = {}) {
@@ -212,7 +213,7 @@ function createManagedDotNet(deps) {
 
     installPromise = (async () => {
       try {
-        if (onBeforeInstall && !(await onBeforeInstall())) {
+        if (!opts.confirmed && onBeforeInstall && !(await onBeforeInstall())) {
           return { ok: false, error: ".NET Desktop Runtime setup was cancelled." };
         }
         onProgress?.({
@@ -282,6 +283,15 @@ function createManagedDotNet(deps) {
     return installPromise;
   }
 
+  /** Remove PlayBound's private copy. A system-wide .NET is never touched. */
+  async function uninstall() {
+    await removeRuntimeFolder(getRoot());
+    const settings = { ...loadSettings() };
+    delete settings.managedDotNetRoot;
+    delete settings.managedDotNetVersion;
+    saveSettings(settings);
+  }
+
   function status() {
     const system = findSystemDotNetRoot(DOTNET_MAJOR);
     const managed = findManagedDotNetRoot();
@@ -314,6 +324,7 @@ function createManagedDotNet(deps) {
     findManagedDotNetRoot,
     findSystemDotNetRoot,
     ensureManagedDotNet,
+    uninstall,
     launchEnv,
     status,
     resolveDesktopRuntimeZip,
