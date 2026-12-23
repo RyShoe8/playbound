@@ -90,10 +90,10 @@ async function test(){
      await page.setViewportSize({width,height:width===1187?793:900});
      await page.waitForTimeout(125);
      if(name==="paid" || name==="free"){
-       const frame=page.locator(".new-game-hero .game-media-stage").first();
+       const frame=page.locator(".game-showcase .game-media-stage").first();
        const bounds=await frame.boundingBox();
        assert(bounds);
-       const controls=await page.locator(".new-game-hero .game-media-bar button").evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()));
+       const controls=await page.locator(".game-showcase .game-media-bar button").evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()));
        for(let i=0;i<controls.length;i++){
          const a=controls[i];
          assert(a.y>=bounds.y+bounds.height-1 && a.height>=43 && a.width>=43 && a.right<=bounds.x+bounds.width+1,"controls outside row "+width);

@@ -52,6 +52,7 @@ import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/
 import { getRatings } from "@/lib/ratingsData";
 import { ContentForm } from "@/components/ContentForm";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
+import { GameHeading } from "@/components/catalog/GameHeading";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { visibleCategories } from "@/lib/discussion/categories";
 import { editionScopedUgcFilter } from "@/lib/ugcTarget";
@@ -338,8 +339,47 @@ export default async function EditionPage({
     { href: edition.links.forum, label: "Forum", icon: MessagesSquare },
   ].filter((l): l is { href: string; label: string; icon: typeof Globe } => Boolean(l.href));
 
+  // As on game pages: media and summary on Overview and Media, content first everywhere else.
+  const showcase = tab === "overview" || tab === "media";
+  const actions = (
+    <>
+      {game.multiPassExclusive && (multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>)}
+      {game.multiPassExclusive && !await mayPlay(session?.user?.id??null,game.slug) ? null : missingBase ? (<>{showcase && prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
+        <PlayCta game={game} installed editionSlug={edition.slug} size="lg" />
+      ) : (
+        <>
+          <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />
+          {/* One Add to Library: saves it to the account and asks the
+              launcher to find it on this PC (signed out: launcher only). */}
+          <EditionLibraryButton
+            slug={game.slug}
+            editionSlug={edition.slug}
+            editionName={edition.name}
+            initiallySaved={isSavedEdition}
+            signedIn={Boolean(session?.user)}
+            size="lg"
+          />
+          {secondary.map((alt) => (
+            <EditionInstallButton
+              key={alt.method}
+              action={alt}
+              telemetryProps={telemetryProps}
+              size="lg"
+              variant="secondary"
+            />
+          ))}
+        </>
+      )}
+      {editionSupportsPartyPlay(edition) && <PartyAccess game={game} tier={tierFor(await gameAccessTiers(),game.slug)}
+        standalone={!!edition.isStandalone && !isBaseRelease(edition) && !needsBase && !["steam","gog","epic"].includes(edition.installMethod)}>
+        <Link className="game-tool" href={`/friends?game=${encodeURIComponent(game.slug)}&edition=${encodeURIComponent(edition.slug)}`}>Start Party</Link>
+      </PartyAccess>}
+      {session?.user?.id && <SendToPC target={{gameSlug:game.slug,editionSlug:edition.slug}} title={game.title+" · "+edition.name}/>}
+    </>
+  );
+
   return (
-    <div className="new-game-page">
+    <div className="new-game-page game-studio">
       <TelemetryOnce event="edition_view" properties={telemetryProps} />
       <JsonLd
         data={graph(
@@ -378,113 +418,14 @@ export default async function EditionPage({
         )}
       />
 
-      {/* ── Hero ─────────────────────────────────────────────────── */}
-      <section className={heroMedia.length > 0 ? "new-game-hero" : "relative overflow-hidden border-b border-border"}>
-        {/* The same panel as the game page. Editions without any media keep the artwork backdrop. */}
-        {heroMedia.length > 0 ? (
-          <GameHeroMedia
-            key={`${edition.id}-${tab}`}
-            items={heroMedia}
-            title={edition.name}
-            cover={heroImage || game.coverImage}
-          />
-        ) : (
-          <>
-            {heroImage ? (
-              <div
-                className="absolute inset-0 bg-cover bg-center"
-                style={{ backgroundImage: `url(${heroImage})` }}
-                aria-hidden
-              />
-            ) : (
-              <GameArt game={game} showTitle={false} className="absolute inset-0" />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-black/30" />
-          </>
-        )}
-        <div className={heroMedia.length > 0 ? "new-game-intro edition-intro" : "relative px-4 py-10 sm:px-6 sm:py-14 lg:px-8"}>
-          <div className="space-y-4">
-            <Link
-              href={`/games/${game.slug}`}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-white/70 hover:text-white hover:underline"
-            >
-              ← {game.title}
-            </Link>
-            <h1 className="max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-              {edition.name}
-            </h1>
-            {edition.serverName && (
-              <p className="text-sm font-semibold text-white/70">Server: {edition.serverName}</p>
-            )}
-            {edition.shortDescription && (
-              <p className="max-w-3xl text-base leading-relaxed text-white/90 sm:text-lg">{edition.shortDescription}</p>
-            )}
-            <p className="text-xs font-medium text-white/70">
-              {[game.genres.filter(Boolean).join(" / "), edition.releaseYear ?? game.releaseYear]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <EditionTypeBadge edition={edition} />
-              <VerificationBadge level={edition.verificationLevel} />
-              <EditionStatusBadge edition={edition} />
-              {liveStats && liveStats.playingNow > 0 ? (
-                <EditionPopulationBadge edition={edition} population={liveStats.playingNow} />
-              ) : liveStats ? (
-                <PlayingNowBadge
-                  count={liveStats.playingNow}
-                  className="border-white/20 bg-black/40 text-white"
-                />
-              ) : null}
-            </div>
-            <RatingBadges ratings={ratings} href={`${pageBase}?tab=reviews`} />
-            <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              {game.multiPassExclusive && (multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>)}
-              {game.multiPassExclusive && !await mayPlay(session?.user?.id??null,game.slug) ? null : missingBase ? (<>{prerequisite}{baseGameBuy && <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />}</>) : isInstalled ? (
-                <PlayCta game={game} installed editionSlug={edition.slug} size="lg" />
-              ) : (
-                <>
-                  <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />
-                  {/* One Add to Library: saves it to the account and asks the
-                      launcher to find it on this PC (signed out: launcher only). */}
-                  <EditionLibraryButton
-                    slug={game.slug}
-                    editionSlug={edition.slug}
-                    editionName={edition.name}
-                    initiallySaved={isSavedEdition}
-                    signedIn={Boolean(session?.user)}
-                    size="lg"
-                  />
-                  {secondary.map((alt) => (
-                    <EditionInstallButton
-                      key={alt.method}
-                      action={alt}
-                      telemetryProps={telemetryProps}
-                      size="lg"
-                      variant="secondary"
-                    />
-                  ))}
-                </>
-              )}
-              {editionSupportsPartyPlay(edition) && <PartyAccess game={game} tier={tierFor(await gameAccessTiers(),game.slug)}
-                standalone={!!edition.isStandalone && !isBaseRelease(edition) && !needsBase && !["steam","gog","epic"].includes(edition.installMethod)}>
-                <Link className="inline-flex items-center rounded-full bg-secondary px-5 py-3 font-bold" href={`/friends?game=${encodeURIComponent(game.slug)}&edition=${encodeURIComponent(edition.slug)}`}>Start Party</Link>
-              </PartyAccess>}
-              {session?.user?.id && <SendToPC target={{gameSlug:game.slug,editionSlug:edition.slug}} title={game.title+" · "+edition.name}/>}
-              <ShareButtons
-                url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
-                title={`${edition.name} · ${game.title}`}
-                text={edition.shortDescription || game.tagline}
-                kind="edition"
-                slug={`${game.slug}/${edition.slug}`}
-                tone="onImage"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
+      {/* ── Heading and tabs ───────────────────────────────────── */}
+      <GameHeading
+        title={edition.name}
+        crumbs={[{ label: "Games", href: "/discover" }, { label: game.title, href: `/games/${game.slug}` }]}
+      >
+        {!showcase && actions}
+        <Link href={`/games/${game.slug}`} className="game-tool">Go to {game.title}</Link>
+      </GameHeading>
       {/* ── Sticky tab nav ───────────────────────────────────────── */}
       <CatalogNav surface="Edition" active={tab}
         items={EDITION_NAV_ORDER.map(t => {
@@ -497,7 +438,65 @@ export default async function EditionPage({
           };
         })} />
 
-      <div className="px-4 py-8 sm:px-6 lg:px-8">
+      {/* ── Media and summary ──────────────────────────────────── */}
+      {showcase && (
+        <section className="game-showcase">
+          {heroMedia.length > 0 ? (
+            <GameHeroMedia
+              key={`${edition.id}-${tab}`}
+              items={heroMedia}
+              title={edition.name}
+              cover={heroImage || game.coverImage}
+            />
+          ) : (
+            <div className="game-showcase-art">
+              {heroImage ? (
+                <div
+                  className="absolute inset-0 bg-cover bg-center"
+                  style={{ backgroundImage: `url(${heroImage})` }}
+                  aria-hidden
+                />
+              ) : (
+                <GameArt game={game} showTitle={false} className="absolute inset-0" />
+              )}
+            </div>
+          )}
+          <div className="game-summary">
+            <p className="game-kicker">
+              {[edition.developerName, edition.releaseYear ?? game.releaseYear].filter(Boolean).join(" / ")}
+            </p>
+            {edition.shortDescription && <p className="game-lead">{edition.shortDescription}</p>}
+            {edition.serverName && <p className="text-sm font-semibold">Server: {edition.serverName}</p>}
+            <div className="game-tags">
+              <EditionTypeBadge edition={edition} />
+              <VerificationBadge level={edition.verificationLevel} />
+              <EditionStatusBadge edition={edition} />
+              {game.genres.filter(Boolean).map(genre => <Badge key={genre} tone="outline">{genre}</Badge>)}
+            </div>
+            <div className="game-meta">
+              {liveStats && liveStats.playingNow > 0 ? (
+                <EditionPopulationBadge edition={edition} population={liveStats.playingNow} />
+              ) : liveStats ? (
+                <PlayingNowBadge count={liveStats.playingNow} />
+              ) : null}
+              <RatingBadges ratings={ratings} href={`${pageBase}?tab=reviews`} />
+            </div>
+            <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />
+            <div className="game-actions">
+              {actions}
+              <ShareButtons
+                url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
+                title={`${edition.name} · ${game.title}`}
+                text={edition.shortDescription || game.tagline}
+                kind="edition"
+                slug={`${game.slug}/${edition.slug}`}
+              />
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div className="game-content">
         {tab === "overview" && (
           <OverviewTab
             game={game}
@@ -628,8 +627,8 @@ function OverviewTab({
   const panels = factsEnabled(game.slug) && editionOptions(game, edition, siblings).ready;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
-      <div className="min-w-0 space-y-10">
+    <div className="new-game-overview grid">
+      <div className="game-story min-w-0">
         <GameEditorial game={game} edition={edition} />
         <OverviewDescription
           title={edition.name}
@@ -638,59 +637,31 @@ function OverviewTab({
         />
 
         {edition.features.length > 0 && (
-          <section>
-            <SectionHeader title="What makes it different" />
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          <section className="game-panel">
+            <h2>What makes it different</h2>
+            <ul className="game-differences">
               {edition.features.map((feature) => (
-                <li
-                  key={feature}
-                  className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3.5 text-sm leading-relaxed"
-                >
-                  <GameFeatureIcon feature={feature} className="mt-0.5 size-4 shrink-0 text-primary" />
-                  <span className="font-medium text-foreground/90">{feature}</span>
-                </li>
+                <li key={feature}><GameFeatureIcon feature={feature} /> <span>{feature}</span></li>
               ))}
             </ul>
           </section>
         )}
 
         {((edition.bestFor?.length ?? 0) > 0 || (edition.notFor?.length ?? 0) > 0) && (
-          <section>
-            <h2 className="text-lg font-bold">Who it&apos;s for</h2>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              {edition.bestFor?.length ? (
-                <div className="rounded-lg border border-border bg-card p-4">
-                  <p className="text-xs font-semibold tracking-wide text-primary uppercase">
-                    Great if you want
-                  </p>
-                  <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-                    {edition.bestFor.map((item) => (
-                      <li key={item} className="flex gap-2">
-                        <span aria-hidden className="text-primary">
-                          +
-                        </span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {edition.notFor?.length ? (
-                <div className="rounded-lg border border-border bg-card p-4">
-                  <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    Look elsewhere if
-                  </p>
-                  <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-                    {edition.notFor.map((item) => (
-                      <li key={item} className="flex gap-2">
-                        <span aria-hidden>−</span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
+          <section className="game-panel game-fit">
+            <h2>Who it&apos;s for</h2>
+            {edition.bestFor?.length ? (
+              <>
+                <p className="game-kicker">Great if you want</p>
+                <ul>{edition.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
+              </>
+            ) : null}
+            {edition.notFor?.length ? (
+              <>
+                <p className="game-kicker">Look elsewhere if</p>
+                <ul>{edition.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
+              </>
+            ) : null}
           </section>
         )}
 
@@ -787,7 +758,7 @@ function OverviewTab({
 
       </div>
 
-      <aside className="min-w-0 space-y-6">
+      <aside className="game-aside min-w-0">
         <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
         {liveStats && <ActivityStatsCard
           rows={[

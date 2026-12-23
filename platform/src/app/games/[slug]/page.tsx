@@ -25,7 +25,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import { gamePageSession } from "./session";
 import { GameLiveProvider, GameHeroPlayingNow } from "./GameLive";
-import { ChevronDown, Radio, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Wrench } from "lucide-react";
+import { ChevronDown, Radio, Film, Gamepad2, Image as ImageIcon, LayoutGrid, Newspaper, Play, Wrench } from "lucide-react";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
@@ -56,6 +56,7 @@ import { EditorialReviewList, RatingBadges, RatingsSummary } from "@/components/
 import { getRatings } from "@/lib/ratingsData";
 import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { GameUpcomingEvents } from "@/components/events/GameUpcomingEvents";
+import { GameHeading } from "@/components/catalog/GameHeading";
 import { CatalogNav } from "@/components/catalog/CatalogNav";
 import { visibleCategories } from "@/lib/discussion/categories";
 import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
@@ -278,7 +279,9 @@ export async function GamePageFrame({
       : `${root}?tab=${key}`,
     label: key === "mods" ? modNounFor(game.slug).many
       : key === "install" && isBrowserGame(game) ? "Play" : key,
-    count: (key === "discussion" || key === "reviews") && (
+    count: key === "editions" || key === "mods" ? (
+      <span className="game-tab-count">{key === "editions" ? editions.length : gameMods.length}</span>
+    ) : (key === "discussion" || key === "reviews") && (
       <Suspense fallback={null}>
         <GameTabCount gameSlug={game.slug} kind={key} />
       </Suspense>
@@ -292,9 +295,24 @@ export async function GamePageFrame({
     { key: "requirements", href: root + "#system-requirements", label: "System requirements" },
   ] : [];
 
+  // Trailers and the summary belong to Overview and Media; other tabs go straight to their content.
+  const showcase = tab === "overview" || tab === "media";
+  const actions = (
+    <>
+      <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} hasBase={hasBase} />}>
+        <GameHeroActions game={game} choosable={choosable} hasBase={hasBase} />
+      </Suspense>
+      {Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug) && (
+        <Link href={`/play-with-friends/${game.slug}`} className="game-tool">
+          <Radio aria-hidden /> Play online
+        </Link>
+      )}
+    </>
+  );
+
   return (
     <GameLiveProvider key={game.slug} slug={game.slug}>
-    <div className="new-game-page">
+    <div className="new-game-page game-studio">
       <TelemetryOnce
         event="game_viewed"
         properties={{ gameSlug: game.slug, gameTitle: game.title }}
@@ -326,121 +344,82 @@ export async function GamePageFrame({
         </div>
       )}
 
-      {/* ── Hero ───────────────────────────────────────────────── */}
-      <section
-        className={`new-game-hero relative overflow-hidden border-b border-border ${
-          /*
-           * Height only when there is something to look at. The hero has
-           * always been as tall as its own text, which is right for a game
-           * with generated art and far too short to crop a screenshot into.
-           */
-          heroMedia.length > 0 ? "flex min-h-[24rem] flex-col sm:min-h-[30rem]" : ""
-        }`}
+      {/* ── Heading and tabs ───────────────────────────────────── */}
+      <GameHeading
+        title={game.title}
+        crumbs={[
+          { label: "Games", href: "/discover" },
+          ...game.genres.slice(0, 1).map(genre => ({ label: genre, href: `/discover?genre=${encodeURIComponent(genre)}` })),
+        ]}
       >
-        {/*
-          * Trailers and screenshots, arrowed through like Steam. A game with
-          * no media keeps the generated art it always had, so nothing about
-          * the page changes for the titles that have none. The Media tab is
-          * untouched — this is a second view of those URLs, not a move.
-          */}
-        {heroMedia.length > 0 ? (
-          <GameHeroMedia key={`${game.slug}-${tab}`} items={heroMedia} title={game.title} cover={game.coverImage} />
-        ) : (
-          <GameArt game={game} showTitle={false} className="absolute inset-0" />
-        )}
-        {/*
-          * pointer-events-none matters: these cover the whole hero, and without
-          * it the reel's arrows and dots would be unclickable.
-          *
-          * The vertical scrim is lighter over real media than over generated
-          * art. The old value was tuned against a flat two-colour gradient,
-          * where washing it out costs nothing; over a screenshot it costs the
-          * screenshot. The horizontal one then buys the title block its
-          * contrast back without dimming the whole frame.
-          */}
-        <div
-          className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${
-            heroMedia.length > 0
-              ? "from-background via-background/50 to-background/10"
-              : "from-background via-background/70 to-background/20"
-          }`}
-        />
-        {heroMedia.length > 0 ? (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/85 via-background/25 to-transparent" />
-        ) : null}
-        {/*
-          * mt-auto is what puts the words at the foot of a hero that is now
-          * taller than they are; without it they sit at the top and the install
-          * buttons float in the middle of the artwork.
-          *
-          * pointer-events-auto belongs on the blocks that are actually
-          * interactive, never on the row. A row is full width, so re-enabling
-          * it there covers the reel with a transparent sheet — including the
-          * gap between the title and the buttons, which is exactly where the
-          * play control sits.
-          */}
-        <div className="new-game-intro pointer-events-none relative z-10 mt-auto px-4 pt-24 pb-14 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="pointer-events-auto w-full min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <LaunchBadge game={game} />
-                <Suspense fallback={null}>
-                  <GameHeroInLibraryBadge slug={game.slug} />
-                </Suspense>
-                {game.genres.map((g) => (
-                  <Link key={g} href={`/discover?genre=${encodeURIComponent(g)}`} className="pointer-events-auto">
-                    <Badge tone="outline">{g}</Badge>
-                  </Link>
-                ))}
-              </div>
-              <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{game.title}</h1>
-              <p className="mt-2 text-muted-foreground sm:text-lg">{game.tagline}</p>
-              <div className="mt-3">
-                <GameHeroPlayingNow />
-              </div>
-              {panels && (needsPcDisc(game.slug) || isBaseGameRequirement(game.access)) &&
-                <p className="mt-2 text-sm font-semibold">{needsPcDisc(game.slug) ? "Original PC disc required for the base game" : "Requires your own copy or original game files"}</p>}
-              <div className="mt-3 empty:hidden">
-                <Suspense fallback={null}>
-                  <GameHeroRatings slug={game.slug} />
-                </Suspense>
-              </div>
-              <Suspense fallback={null}>
-                <GameEnhancementChips game={game} editions={editions} href={`/games/${game.slug}#playbound-enhancements`} />
-              </Suspense>
-            </div>
-            <div className="pointer-events-auto flex flex-wrap items-center gap-2 [&>:is(a,button)]:h-11 [&>:is(a,button)]:px-5 [&>:is(a,button)]:text-[15px] [&>:is(a,button)>svg]:size-[18px]">
-              <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} hasBase={hasBase} />}>
-                <GameHeroActions game={game} choosable={choosable} hasBase={hasBase} />
-              </Suspense>
-              {Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug) && (
-                <Link href={`/play-with-friends/${game.slug}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 font-bold text-primary hover:bg-primary/20">
-                  <Radio aria-hidden className="size-5" /> Play online
-                </Link>
-              )}
-              {panels && game.launcherInstall?.versionCheckStatus === "broken" &&
-                <div className="basis-full"><InstallHealthNotice game={game} /></div>}
-            </div>
-          </div>
+        {/* The summary carries the actions on Overview and Media. The other tabs keep them up here. */}
+        {!showcase && actions}
+        <Link href="/discover" className="game-tool"><LayoutGrid aria-hidden /> Browse games</Link>
+      </GameHeading>
+      <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
+      <CatalogNav surface="Game" active={tab} grouped={grouped} items={[...sections, ...extras]} />
 
-          {(activeOffer || historicalOffers.length > 0) && (
-            <div className="pointer-events-auto mt-6">
-              <FreeOfferBanner activeOffer={activeOffer} historicalOffers={historicalOffers} />
-            </div>
+      {/* ── Media and summary ──────────────────────────────────── */}
+      {showcase && (
+        <section className="game-showcase">
+          {/* Trailers and screenshots. A game with no media keeps its generated art. */}
+          {heroMedia.length > 0 ? (
+            <GameHeroMedia key={`${game.slug}-${tab}`} items={heroMedia} title={game.title} cover={game.coverImage} />
+          ) : (
+            <div className="game-showcase-art"><GameArt game={game} showTitle={false} className="absolute inset-0" /></div>
           )}
-        </div>
-      </section>
+          <div className="game-summary">
+            <p className="game-kicker">
+              {[developer?.name, game.releaseYear].filter(Boolean).join(" / ")}
+            </p>
+            <p className="game-lead">{game.tagline}</p>
+            <div className="game-tags">
+              <LaunchBadge game={game} />
+              <Suspense fallback={null}>
+                <GameHeroInLibraryBadge slug={game.slug} />
+              </Suspense>
+              {game.genres.map((g) => (
+                <Link key={g} href={`/discover?genre=${encodeURIComponent(g)}`}>
+                  <Badge tone="outline">{g}</Badge>
+                </Link>
+              ))}
+              {game.platforms.map((platform) => <Badge key={platform} tone="outline">{platform}</Badge>)}
+            </div>
+            <div className="game-meta">
+              <GameHeroPlayingNow />
+              <Suspense fallback={null}>
+                <GameHeroRatings slug={game.slug} />
+              </Suspense>
+            </div>
+            {panels && (needsPcDisc(game.slug) || isBaseGameRequirement(game.access)) &&
+              <p className="text-sm font-semibold">{needsPcDisc(game.slug) ? "Original PC disc required for the base game" : "Requires your own copy or original game files"}</p>}
+            <Suspense fallback={null}>
+              <GameEnhancementChips game={game} editions={editions} href={`/games/${game.slug}#playbound-enhancements`} />
+            </Suspense>
+            <div className="game-actions">
+              {actions}
+              <ShareButtons
+                url={`${SITE_URL}/games/${game.slug}`}
+                title={game.title}
+                text={game.tagline}
+                kind="game"
+                slug={game.slug}
+              />
+              {panels && game.launcherInstall?.versionCheckStatus === "broken" &&
+                <div className="game-actions-note"><InstallHealthNotice game={game} /></div>}
+            </div>
+            {(activeOffer || historicalOffers.length > 0) && (
+              <FreeOfferBanner activeOffer={activeOffer} historicalOffers={historicalOffers} />
+            )}
+          </div>
+        </section>
+      )}
 
       <Suspense fallback={null}>
         <GameIncompatibilityBannerAsync game={game} />
       </Suspense>
 
-      {/* ── Tabs ───────────────────────────────────────────────── */}
-      <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
-      <CatalogNav surface="Game" active={tab} grouped={grouped} items={[...sections, ...extras]} />
-
-      <div className="game-content px-4 py-8 sm:px-6 lg:px-8">
+      <div className="game-content">
         {tab === "overview" && (
           <OverviewTab
             panels={panels}
@@ -614,69 +593,61 @@ async function OverviewTab({
     })
   );
 
+  // The short description introduces the game when there is a longer read to follow it.
+  const intro = game.longDescription?.trim() && game.description?.trim() !== game.longDescription.trim() &&
+    game.description?.trim() !== game.tagline?.trim() ? game.description?.trim() : undefined;
+
   return (
     <div className="new-game-overview grid">
-      <div className="game-story min-w-0 space-y-10">
+      <div className="game-story min-w-0">
         <GameEditorial
           game={game}
           weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
-        />
-        <OverviewDescription
-          title={game.title}
-          text={game.longDescription || game.description}
-          summaries={[game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
-        />
+        >
+          {(intro || game.features.length > 0) && (
+            <section id="about-the-game" className="game-panel">
+              <h2>{intro ? "About the game" : "Features"}</h2>
+              {intro && <p>{intro}</p>}
+              {game.features.length > 0 && (
+                <ul className="game-features">
+                  {game.features.map((f) => (
+                    <li key={f}><GameFeatureIcon feature={f} /> {f}</li>
+                  ))}
+                </ul>
+              )}
+              <div className="game-links">
+                <Link className="game-tool" href="#system-requirements">System requirements</Link>
+                {!isBrowserGame(game) && <Link className="game-tool" href={guideHref(game, "install")}>How to install</Link>}
+                {hasControls(game.controls) && <Link className="game-tool" href={guideHref(game, "controls")}>Controls</Link>}
+              </div>
+            </section>
+          )}
+        </GameEditorial>
 
         {(game.bestFor?.length || game.notFor?.length) && (
-          <section id="player-fit" className="scroll-mt-24">
-            <h2 className="text-lg font-bold">Who it&apos;s for</h2>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              {game.bestFor?.length ? (
-                <div className="rounded-lg border border-border bg-card p-4">
-                  <p className="text-xs font-semibold tracking-wide text-primary uppercase">
-                    Great if you want
-                  </p>
-                  <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-                    {game.bestFor.map((item) => (
-                      <li key={item} className="flex gap-2">
-                        <span aria-hidden className="text-primary">
-                          +
-                        </span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {game.notFor?.length ? (
-                <div className="rounded-lg border border-border bg-card p-4">
-                  <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    Look elsewhere if
-                  </p>
-                  <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-                    {game.notFor.map((item) => (
-                      <li key={item} className="flex gap-2">
-                        <span aria-hidden>−</span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
+          <section id="player-fit" className="game-panel game-fit">
+            <h2>Who it&apos;s for</h2>
+            {game.bestFor?.length ? (
+                  <>
+                    <p className="game-kicker">Great if you want</p>
+                    <ul>{game.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
+                  </>
+                ) : null}
+                {game.notFor?.length ? (
+                  <>
+                    <p className="game-kicker">Look elsewhere if</p>
+                    <ul>{game.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
+                  </>
+                ) : null}
           </section>
         )}
 
-        {game.features.length > 0 && <section>
-          <h2 className="text-lg font-bold">Features</h2>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {game.features.map((f) => (
-              <div key={f} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
-                <GameFeatureIcon feature={f} /> {f}
-              </div>
-            ))}
-          </div>
-        </section>}
+        <OverviewDescription
+          title={game.title}
+          heading={intro ? "The long read" : undefined}
+          text={game.longDescription || game.description}
+          summaries={[intro, game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
+        />
       </div>
       <aside className="game-aside min-w-0">
         {developer && (
@@ -747,7 +718,7 @@ async function OverviewTab({
           <GameFeaturingAside gameSlug={game.slug} />
         </Suspense>
       </aside>
-      <div className="game-depth min-w-0 space-y-10">
+      <div className="game-depth min-w-0">
         {panels && <GameDecision game={game} editions={editions} />}
         {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
 
