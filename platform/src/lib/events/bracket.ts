@@ -1,6 +1,8 @@
 import mongoose, { Types } from "mongoose";
 import dbConnect from "@/lib/db";
 import { Tournament, TournamentMatch, TournamentParticipant, TournamentTeam } from "@/lib/models/Tournament";
+import PlatformEvent from "@/lib/models/PlatformEvent";
+import { includesValorant, VALORANT_MIN_TEAMS, valorantRequirement, valorantSetupProblem } from "./tournamentRules";
 import { seedOrder, validateScore } from "./bracketHelpers";
 
 function reject(message:string, status=409):never {
@@ -17,6 +19,14 @@ export async function generateSingleElimBracket(tournamentId:string) {
     if(t.format!=="single_elim")reject("Select single elimination to generate a bracket.",400);
     const existing=await TournamentMatch.countDocuments({tournamentId}).session(session);
     if(existing || t.bracketGeneratedAt)return {matches:existing};
+    const event = await PlatformEvent.findById(t.eventId)
+      .select("gameSlug additionalGames").session(session).lean();
+    if (!event) reject("Event not found", 404);
+    const valorant = includesValorant(event);
+    if (valorant) {
+      const problem = valorantSetupProblem(t.teamSize);
+      if (problem) reject(problem, 400);
+    }
     const registered=await TournamentParticipant.find({tournamentId,userId:{$ne:null},
       state:{$in:t.checkInRequired?["checked_in"]:["registered","checked_in"]}})
       .sort({createdAt:1,_id:1}).session(session);
@@ -32,6 +42,11 @@ export async function generateSingleElimBracket(tournamentId:string) {
           {$setOnInsert:{state:"registered"}},{upsert:true,returnDocument:"after",session});
         players.push(slot);
       }
+    }
+    // Count eligible rosters only. The transaction rolls back team slots on rejection.
+    if (valorant && players.length < VALORANT_MIN_TEAMS) {
+      const stage = t.checkInRequired ? "fully checked in" : "fully registered";
+      reject(`${valorantRequirement} Teams ${stage}: ${players.length}.`, 400);
     }
     if(players.length<2)reject(t.checkInRequired?"At least two full entries must check in.":"Register at least two full entries.",400);
     if(players.length>4096)reject("Bracket size exceeds the supported limit.",400);

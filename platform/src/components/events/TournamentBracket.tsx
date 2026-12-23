@@ -27,6 +27,7 @@ type Match = {
 export function TournamentBracket({
   eventId,
   format,
+  requirement,
   teamSize = 1,
   participants,
   matches,
@@ -34,6 +35,7 @@ export function TournamentBracket({
 }: {
   eventId: string;
   format: string;
+  requirement?: string;
   teamSize?: number;
   participants: Participant[];
   matches: Match[];
@@ -88,8 +90,7 @@ export function TournamentBracket({
         </h2>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold capitalize text-muted-foreground">
-            {format.replace(/_/g, " ")} · {participants.length}{" "}
-            {teamSize > 1 ? "teams" : "players"}
+            {format.replace(/_/g, " ")} · {participants.filter(p => p.userId).length} players
           </span>
           {isAdmin ? (
             <button
@@ -106,11 +107,11 @@ export function TournamentBracket({
 
       {!matches.length ? (
         <p className="mt-3 text-sm text-muted-foreground">
-          {isAdmin
+          {requirement ?? (isAdmin
             ? teamSize > 1
               ? "Generate the bracket once at least two full teams have registered."
               : "Generate the bracket once at least two people have registered."
-            : "Bracket not generated yet."}
+            : "Bracket not generated yet.")}
         </p>
       ) : (
         <div className="mt-4 space-y-6 overflow-x-auto">

@@ -1,3 +1,4 @@
+import { includesValorant, valorantRequirement } from "@/lib/events/tournamentRules";
 import {TournamentTeam} from "@/lib/models/Tournament";
 import User from "@/lib/models/User";
 import {canOpenScheduled} from "./scheduled";
@@ -5,7 +6,7 @@ import {canOpenScheduled} from "./scheduled";
 import type { TournamentDoc,TournamentMatchDoc,TournamentParticipantDoc } from "@/lib/models/Tournament";
 import type { PlatformEventDoc } from "@/lib/models/PlatformEvent";
 
-type EventInfo=Pick<PlatformEventDoc,"eventType"|"status"|"startsAt"|"endsAt"|"organizerId"|"createdBy">;
+type EventInfo=Pick<PlatformEventDoc,"gameSlug"|"additionalGames"|"eventType"|"status"|"startsAt"|"endsAt"|"organizerId"|"createdBy">;
 type Competition=Pick<TournamentDoc,"_id"|"teamSize"|"format"|"checkInRequired">;
 type Participant=Pick<TournamentParticipantDoc,"_id"|"userId"|"teamId"|"state"|"seed">;
 type Match=Pick<TournamentMatchDoc,"_id"|"round"|"matchNumber"|"status"|"disputed"|"nextMatchId"|"participantAId"|"participantBId"|"winnerParticipantId"|"scoreA"|"scoreB"> & {
@@ -29,6 +30,7 @@ export async function competitionView(event:EventInfo, tournament:Competition, p
   const locked=new Set(matches.filter(m=>m.disputed).map(m=>String(m.nextMatchId)));
   const windowOpen=canOpenScheduled(event,true);
   return {referee,teamSize:tournament.teamSize,checkInRequired:tournament.checkInRequired,
+    requirement:includesValorant(event) ? valorantRequirement : undefined,
     format:tournament.format,entrants:members,rounds:matches.map(m=>{
       const id=String(m._id),a=String(m.participantAId||""),b=String(m.participantBId||"");
       const mine=active.has(a)||active.has(b);

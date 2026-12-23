@@ -41,6 +41,7 @@ import { TournamentBracket } from "@/components/events/TournamentBracket";
 import { TournamentCheckInButton } from "@/components/events/TournamentCheckInButton";
 import { EventRoster } from "@/components/events/EventRoster";
 import { EventLocalWhen } from "@/components/LocalTime";
+import { includesValorant, valorantRequirement } from "@/lib/events/tournamentRules";
 import { teamSizeLabel } from "@/lib/events/types";
 import {
   Tournament,
@@ -449,6 +450,7 @@ async function EventDetails({ params }: Props) {
           <TournamentBracket
             eventId={event.id}
             format={tournamentPayload.format}
+            requirement={includesValorant(event) ? valorantRequirement : undefined}
             teamSize={tournamentPayload.teamSize}
             participants={tournamentPayload.participants}
             matches={tournamentPayload.matches}

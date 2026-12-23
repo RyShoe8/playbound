@@ -3,6 +3,7 @@ import {EventHostingPicker} from "@/components/events/EventHostingPicker";
 import {EventGamesPicker} from "@/components/events/EventGamesPicker";
 import type {EventOption} from "@/lib/events/hosting";
 import { supportsAdditionalGames, type EventGame } from "@/lib/events/types";
+import { includesValorant, VALORANT_TEAM_SIZE, valorantRequirement } from "@/lib/events/tournamentRules";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -39,6 +40,8 @@ export function NewEventForm({
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   const [message, setMessage] = useState("");
 
+  const valorant = eventType === "tournament" && includesValorant({ gameSlug, additionalGames: moreGames });
+  const effectiveTeamSize = valorant ? VALORANT_TEAM_SIZE : teamSize;
   const selectedGame = gameOptions.find((g) => g.slug === gameSlug);
   const effectiveCover = coverImage || selectedGame?.coverImage || null;
 
@@ -107,7 +110,7 @@ export function NewEventForm({
           ...(eventType === "tournament"
             ? {
                 tournamentFormat,
-                teamSize: Number(teamSize) || 1,
+                teamSize: Number(effectiveTeamSize) || 1,
                 checkInRequired: true,
               }
             : {}),
@@ -317,11 +320,15 @@ export function NewEventForm({
               type="number"
               min={1}
               max={16}
-              value={teamSize}
+              value={effectiveTeamSize}
+              readOnly={valorant}
               onChange={(e) => setTeamSize(e.target.value)}
               className="w-full rounded-lg border border-border bg-secondary/50 px-3 py-2 text-foreground"
             />
           </label>
+          {valorant && <p className="text-sm text-muted-foreground sm:col-span-2">
+            {valorantRequirement} All players must check in before you generate the bracket.
+          </p>}
         </div>
       ) : null}
       {state === "error" || message ? (

@@ -7,7 +7,7 @@ export const tournamentGuide = {
     ["Meet your opponent", "Open your pairing and enter the match party when it’s ready. Your next opponent appears as results come in."],
     ["Settle the score", "Organizers record winners and scores. Players can flag a disputed result for review before the next match."],
   ],
-  sizes: [1,2,3,4],
+  sizes: [1,2,3,4,5],
 };
 
 export function mountBracketDemo(host) {

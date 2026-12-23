@@ -41,6 +41,7 @@ export function mountCompetition(host, board, submit) {
   if(member?.state==="registered")button(head,"Check in",()=>({action:"check_in"}),true);
   else if(member?.state==="checked_in")add(head,"strong","Checked in");
   if(!rounds.length) {
+    if(board.requirement)add(host,"p",board.requirement);
     const registered=entrants.filter(p=>p.individual);
     add(host,"p",registered.filter(p=>p.state==="checked_in").length+" of "+registered.length+" players checked in");
     if(referee && board.format==="single_elim"){

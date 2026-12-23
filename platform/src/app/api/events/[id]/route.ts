@@ -1,3 +1,4 @@
+import { includesValorant, valorantSetupProblem } from "@/lib/events/tournamentRules";
 import { competitionView } from "@/lib/events/competition";
 import { currentCampaign } from "@/lib/events/campaignStore";
 import { campaignArtwork } from "@/lib/events/campaignTemplates";
@@ -245,6 +246,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
      * back out of) that game's area.
      */
     if(body.hostingMode!==undefined)event.hostingMode=body.hostingMode;
+    const wasValorant = event.eventType === "tournament" && includesValorant(event);
     const previousTitle = event.title;
     const previousGameSlug = event.gameSlug || null;
     const previousStartsAt = new Date(event.startsAt).toISOString();
@@ -274,6 +276,15 @@ export async function PATCH(req: Request, ctx: Ctx) {
     }
     if (body.maxParticipants !== undefined) {
       event.maxParticipants = body.maxParticipants;
+    }
+    if (event.eventType === "tournament" && includesValorant(event) &&
+        (!wasValorant || event.isModified("maxParticipants"))) {
+      const tournament = await Tournament.findOne({ eventId: event._id }).select("teamSize bracketGeneratedAt");
+      if (!tournament || (!wasValorant && tournament.bracketGeneratedAt)) {
+        return NextResponse.json({ error: "Create a new VALORANT tournament before seeding the bracket." }, { status: 409 });
+      }
+      const problem = valorantSetupProblem(tournament.teamSize, event.maxParticipants);
+      if (problem) return NextResponse.json({ error: problem }, { status: 400 });
     }
     if (body.status && isEventStatus(body.status)) {
       event.status = body.status;

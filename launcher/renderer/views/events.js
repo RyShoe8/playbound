@@ -208,7 +208,12 @@ async function renderEventsView() {
                 <option value="2">2v2 (Duos)</option>
                 <option value="3">3v3 (Trios)</option>
                 <option value="4">4v4 (Squads)</option>
+                <option value="5">5v5</option>
               </select>
+            </div>
+            <div class="form-group" id="event-valorant-size" style="display:none">
+              <strong>5v5</strong>
+              <span>VALORANT requires at least 4 full teams of 5 (20 players) checked in.</span>
             </div>
           </div>
 
@@ -414,9 +419,17 @@ async function renderEventsView() {
 
   enhanceSelect(typeSelect);
   enhanceSelect(document.getElementById("event-tournament-format"));
-  enhanceSelect(document.getElementById("event-team-size"));
-
-  gameSelect?.addEventListener("change", () => {
+  const teamSizeSelect = document.getElementById("event-team-size");
+  enhanceSelect(teamSizeSelect);
+  const valorantSize = document.getElementById("event-valorant-size");
+  function syncTeamSize() {
+    const valorant = gameSelect.value === "valorant";
+    teamSizeSelect.closest(".form-group").style.display = valorant ? "none" : "";
+    valorantSize.style.display = valorant ? "" : "none";
+  }
+  syncTeamSize();
+  gameSelect.addEventListener("change", () => {
+    syncTeamSize();
     updateCoverPreview();
   });
 
@@ -439,6 +452,7 @@ async function renderEventsView() {
     const startsInput = document.getElementById("event-starts-at");
     if (startsInput && !startsInput.value) startsInput.value = localIso;
     updateCoverPreview();
+    syncTeamSize();
     modal.classList.add("open");
   }
   openBtn?.addEventListener("click",openModal);
@@ -495,7 +509,7 @@ async function renderEventsView() {
       ...(eventType === "tournament"
         ? {
             tournamentFormat: document.getElementById("event-tournament-format")?.value || "single_elim",
-            teamSize: Number(document.getElementById("event-team-size")?.value) || 1,
+            teamSize: gameSlug === "valorant" ? 5 : Number(teamSizeSelect.value) || 1,
             checkInRequired: true,
           }
         : {}),

@@ -16,6 +16,7 @@ import {
   supportsAdditionalGames,
 } from "@/lib/events/types";
 import { getRsvpCountsForEvents } from "@/lib/events/rsvpCounts";
+import { includesValorant, VALORANT_TEAM_SIZE, valorantSetupProblem } from "./tournamentRules";
 import { serializeEvent } from "@/lib/events/serialize";
 
 export const eventCreateSchema = z.object({
@@ -154,6 +155,12 @@ export async function createPlatformEvent(
 ) {
   const problem = await eventDetailsProblem(body);
   if (problem) throw Object.assign(new Error(problem), { status: 400 });
+  const valorant = body.eventType === "tournament" && includesValorant(body);
+  const teamSize = body.teamSize ?? (valorant ? VALORANT_TEAM_SIZE : 1);
+  if (valorant) {
+    const setupProblem = valorantSetupProblem(teamSize, body.maxParticipants);
+    if (setupProblem) throw Object.assign(new Error(setupProblem), { status: 400 });
+  }
   const startsAt = new Date(body.startsAt);
   if (Number.isNaN(startsAt.getTime())) {
     throw Object.assign(new Error("Invalid startsAt"), { status: 400 });
@@ -209,7 +216,7 @@ export async function createPlatformEvent(
     await Tournament.create({
       eventId: doc._id,
       format: body.tournamentFormat || "single_elim",
-      teamSize: body.teamSize || 1,
+      teamSize,
       checkInRequired: body.checkInRequired !== false,
     });
   }
