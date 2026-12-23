@@ -7,6 +7,7 @@ const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");
 const os = require("os");
+const { removeRuntimeFolder } = require("./removeRuntimeFolder");
 
 const DOSBOX_REPO = "dosbox-staging/dosbox-staging";
 let installPromise = null;
@@ -231,7 +232,7 @@ function createManagedDosBox(deps) {
   }
 
   /**
-   * @param {{ force?: boolean }} [opts]
+   * @param {{ force?: boolean, confirmed?: boolean }} [opts] confirmed: the player already chose to install it
    * @returns {Promise<{ ok: boolean, dosBoxBin?: string, error?: string, alreadyPresent?: boolean }>}
    */
   async function ensureManagedDosBox(opts = {}) {
@@ -246,7 +247,7 @@ function createManagedDosBox(deps) {
 
     installPromise = (async () => {
       try {
-        if (onBeforeInstall && !(await onBeforeInstall())) {
+        if (!opts.confirmed && onBeforeInstall && !(await onBeforeInstall())) {
           return { ok: false, error: "DOSBox Staging setup was cancelled." };
         }
         onProgress?.({ phase: "dosbox", message: "Downloading DOSBox Staging to run this classic game…" });
@@ -300,6 +301,14 @@ function createManagedDosBox(deps) {
     return installPromise;
   }
 
+  async function uninstall() {
+    await removeRuntimeFolder(getRoot());
+    const settings = { ...loadSettings() };
+    delete settings.managedDosBoxHome;
+    delete settings.managedDosBoxBinary;
+    saveSettings(settings);
+  }
+
   function status() {
     const dosBoxBin = findManagedDosBoxBinary();
     return {
@@ -313,6 +322,7 @@ function createManagedDosBox(deps) {
     getRoot,
     findManagedDosBoxBinary,
     ensureManagedDosBox,
+    uninstall,
     status,
   };
 }

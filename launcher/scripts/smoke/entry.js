@@ -165,6 +165,9 @@ if (process.env.PLAYBOUND_SMOKE_SETUP_OS) {
   handlers['install-vigem'] = slowOk;
   handlers['install-netbird'] = slowOk;
 }
+// Settings › This PC as a Windows PC would show it. The real service runs over
+// pretend programs; nothing on the host is installed, removed or started.
+if (process.env.PLAYBOUND_SMOKE_SOFTWARE) Object.assign(handlers, require('./software-fixture')(appPath));
 if (process.env.PLAYBOUND_HOSTING_PROMO) {
   let savedPlan;
   handlers['workspace-request'] = (_event,input) => {

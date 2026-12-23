@@ -181,7 +181,7 @@ html[data-pb~="hosting"] .hosting-promo-page .hosting-games{grid-template-column
 .pb-hub-grid .settings-group {width:100%;min-width:0;max-width:none;margin:0;background:var(--pb-panel);border:1px solid var(--pb-line);border-radius:15px;padding:clamp(16px,2vw,26px);overflow-wrap:anywhere}
 .pb-hub-grid .settings-label {font-size:18px;letter-spacing:-.02em;margin-bottom:9px;color:var(--pb-heading)}
 .pb-hub-grid .settings-hint {font-size:14px;line-height:1.55;color:var(--pb-sub)}
-.pb-hub-grid .settings-group:has(#set-transfer-prefs), .pb-hub-grid #set-gameplay {grid-column:1 / -1}
+.pb-hub-grid .settings-group:has(#set-transfer-prefs), .pb-hub-grid #set-gameplay, .pb-hub-grid .sw-section {grid-column:1 / -1}
 .pb-hub-grid input:not([type=checkbox]),.pb-hub-grid textarea {max-width:100%;width:100%;min-width:0;box-sizing:border-box}
 .pb-hub-grid input[type=checkbox] {width:17px;height:17px;flex:none;accent-color:var(--pb-sky)}
 .pb-hub-grid .xp-row {gap:15px;flex-wrap:wrap}

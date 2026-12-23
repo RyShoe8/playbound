@@ -26,7 +26,7 @@ $paths = @(
 )
 $uninstall = @(Get-ItemProperty $paths |
   Where-Object { $_.DisplayName -or $_.DisplayIcon -or $_.InstallLocation } |
-  Select-Object DisplayName, InstallLocation, DisplayIcon, PSChildName, UninstallString)
+  Select-Object DisplayName, InstallLocation, DisplayIcon, DisplayVersion, PSChildName, UninstallString)
 $gogPaths = @('HKLM:\\Software\\GOG.com\\Games\\*', 'HKLM:\\Software\\WOW6432Node\\GOG.com\\Games\\*', 'HKCU:\\Software\\GOG.com\\Games\\*')
 $gog = @(Get-ItemProperty $gogPaths | Where-Object { $_.gameName -and $_.path } | ForEach-Object {
   [PSCustomObject]@{ DisplayName = $_.gameName; InstallLocation = $_.path; DisplayIcon = $_.exe; PSChildName = ('GOG ' + $_.PSChildName) }

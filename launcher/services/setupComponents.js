@@ -16,7 +16,10 @@ const COMPONENTS = Object.freeze({
   flatpak: Object.freeze({
     id: "flatpak", icon: "runtime", name: "Flatpak",
     role: "Linux game installation", maker: "The Flatpak project",
-    license: "Open source", url: "https://flatpak.org/setup/", urlLabel: "flatpak.org",
+    license: "Open source",
+    about:
+      "Installs the Linux games that are only published as Flatpaks. It is part of your Linux system, so your software manager handles updates and removal.",
+    url: "https://flatpak.org/setup/", urlLabel: "flatpak.org",
   }),
   netbird: Object.freeze({
     id: "netbird",
@@ -33,6 +36,8 @@ const COMPONENTS = Object.freeze({
       "PlayBound connects it when a party starts and disconnects it when you leave.",
     ]),
     footprint: "Included with PlayBound (about 22 MB). Adds a small background network service. Windows asks for administrator approval once.",
+    about:
+      "Joins your PC to your party's private network, so LAN and direct-connect games work over the internet. It only connects while you are in a party that needs it.",
     url: "https://netbird.io",
     urlLabel: "netbird.io",
     sourceUrl: "https://github.com/netbirdio/netbird",
@@ -54,6 +59,8 @@ const COMPONENTS = Object.freeze({
       "The same driver popular controller apps such as DS4Windows rely on.",
     ]),
     footprint: "Included with PlayBound (about 6 MB). Adds a signed Windows driver. Windows asks for administrator approval once.",
+    about:
+      "Makes phone controllers, remote friends' controllers and unusual pads appear in games as a standard Xbox controller.",
     url: "https://github.com/nefarius/ViGEmBus",
     urlLabel: "github.com/nefarius/ViGEmBus",
     sourceUrl: "https://github.com/nefarius/ViGEmBus",
@@ -66,6 +73,8 @@ const COMPONENTS = Object.freeze({
     role: "Game runtime",
     maker: "Eclipse Adoptium",
     license: "Open source (GPLv2 with Classpath Exception)",
+    about:
+      "Runs games written in Java, such as Mindustry. PlayBound keeps a private copy, or uses Java already on this PC.",
     url: "https://adoptium.net",
     urlLabel: "adoptium.net",
   }),
@@ -76,6 +85,8 @@ const COMPONENTS = Object.freeze({
     role: "Game runtime",
     maker: "Microsoft",
     license: "Free, open source (MIT)",
+    about:
+      "Runs Windows games built on .NET 10, such as Space Station 14. PlayBound keeps a private copy, or uses .NET already on this PC.",
     url: "https://dotnet.microsoft.com",
     urlLabel: "dotnet.microsoft.com",
   }),
@@ -86,6 +97,8 @@ const COMPONENTS = Object.freeze({
     role: "DOS emulator",
     maker: "The DOSBox Staging team",
     license: "Open source (GPLv2)",
+    about:
+      "Runs classic DOS games such as TES: Arena on a modern PC.",
     url: "https://www.dosbox-staging.org",
     urlLabel: "dosbox-staging.org",
   }),
@@ -96,6 +109,8 @@ const COMPONENTS = Object.freeze({
     role: "Emulator frontend",
     maker: "Libretro",
     license: "Open source (GPLv3)",
+    about:
+      "Runs classic console, arcade and Amiga games. PlayBound adds the right core, the part that plays each system, when a game needs it. Uninstalling keeps your saves and settings.",
     url: "https://www.retroarch.com",
     urlLabel: "retroarch.com",
   }),
@@ -106,8 +121,45 @@ const COMPONENTS = Object.freeze({
     role: "Download tool",
     maker: "Valve",
     license: "Free from Valve",
+    about:
+      "Valve's download tool. It fetches free game files that are only published on Steam, without a Steam account.",
     url: "https://developer.valvesoftware.com/wiki/SteamCMD",
     urlLabel: "developer.valvesoftware.com",
+  }),
+  dgvoodoo: Object.freeze({
+    id: "dgvoodoo",
+    icon: "disk",
+    name: "dgVoodoo 2",
+    role: "Graphics compatibility",
+    maker: "Dege",
+    license: "Free to redistribute with games",
+    about:
+      "Lets older Windows games that expect early versions of DirectX draw correctly on current graphics cards.",
+    url: "https://github.com/dege-diosg/dgVoodoo2",
+    urlLabel: "github.com/dege-diosg/dgVoodoo2",
+  }),
+  dxvk: Object.freeze({
+    id: "dxvk",
+    icon: "disk",
+    name: "DXVK",
+    role: "Graphics compatibility",
+    maker: "The DXVK project",
+    license: "Open source (zlib)",
+    about:
+      "Translates DirectX to Vulkan, so some Windows games run faster on Linux. Used when you turn on a game's graphics enhancement.",
+    url: "https://github.com/doitsujin/dxvk",
+    urlLabel: "github.com/doitsujin/dxvk",
+  }),
+  sevenzip: Object.freeze({
+    id: "sevenzip",
+    icon: "disk",
+    name: "7-Zip",
+    role: "Archive tool",
+    maker: "Igor Pavlov",
+    license: "Open source (LGPL)",
+    about: "Unpacks game and mod downloads.",
+    url: "https://www.7-zip.org",
+    urlLabel: "7-zip.org",
   }),
 });
 

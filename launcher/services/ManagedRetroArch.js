@@ -126,14 +126,37 @@ function coreBinary(root, core, platform = process.platform) {
   );
 }
 
+/** Player data, at each place a platform's RetroArch keeps it. */
+const PLAYER_DATA_RE =
+  /^(?:RetroArch-Win64\/|RetroArch\.app\/Contents\/(?:MacOS|Resources)\/)?(?:saves|states|system|config|screenshots|playlists|recordings|logs|retroarch[^/]*\.cfg)$/i;
+
+/** Delete everything under dir except player data; returns whether dir is now empty. */
+async function removeProgramFiles(dir, prefix) {
+  let empty = true;
+  for (const entry of await fsp.readdir(dir, { withFileTypes: true })) {
+    const relative = `${prefix}${entry.name}`;
+    const full = path.join(dir, entry.name);
+    if (PLAYER_DATA_RE.test(relative)) {
+      empty = false;
+    } else if (entry.isDirectory()) {
+      if (await removeProgramFiles(full, `${relative}/`)) await fsp.rmdir(full);
+      else empty = false;
+    } else {
+      await fsp.rm(full, { force: true });
+    }
+  }
+  return empty;
+}
+
 function createManagedRetroArch({ userDataPath, downloadTo, extractArchive, onProgress, onBeforeInstall }) {
   const root = managedRetroArchRoot(userDataPath);
   let runtimeJob = null;
   const coreJobs = new Map();
 
-  async function ensureRuntime() {
+  /** @param {{ force?: boolean, confirmed?: boolean }} [opts] */
+  async function ensureRuntime(opts = {}) {
     let binary = runtimeBinary(root);
-    if (fs.existsSync(binary)) return { ok: true, binary, shared: true, alreadyPresent: true };
+    if (!opts.force && fs.existsSync(binary)) return { ok: true, binary, shared: true, alreadyPresent: true };
     if (runtimeJob) return runtimeJob;
     runtimeJob = (async () => {
       /*
@@ -144,7 +167,7 @@ function createManagedRetroArch({ userDataPath, downloadTo, extractArchive, onPr
       const ext = RETROARCH_URL.toLowerCase().endsWith(".dmg") ? "dmg" : "7z";
       const temp = path.join(root, ".downloads", `RetroArch-${RETROARCH_VERSION}.${ext}`);
       try {
-        if (onBeforeInstall && !(await onBeforeInstall())) {
+        if (!opts.confirmed && onBeforeInstall && !(await onBeforeInstall())) {
           return { ok: false, error: "RetroArch setup was cancelled." };
         }
         onProgress?.({ phase: "retroarch", message: "Preparing RetroArch to run this classic game…" });
@@ -168,11 +191,11 @@ function createManagedRetroArch({ userDataPath, downloadTo, extractArchive, onPr
     return runtimeJob;
   }
 
-  async function ensureCore(core) {
+  async function ensureCore(core, opts = {}) {
     let target = coreBinary(root, core);
     const url = CORE_URLS[core];
     if (!target || !url) return { ok: false, error: `Unsupported RetroArch core: ${core}` };
-    if (fs.existsSync(target)) return { ok: true, corePath: target, binary: runtimeBinary(root), alreadyPresent: true };
+    if (!opts.force && fs.existsSync(target)) return { ok: true, corePath: target, binary: runtimeBinary(root), alreadyPresent: true };
     if (coreJobs.has(core)) return coreJobs.get(core);
     const job = (async () => {
       const runtime = await ensureRuntime();
@@ -199,7 +222,39 @@ function createManagedRetroArch({ userDataPath, downloadTo, extractArchive, onPr
     return job;
   }
 
-  return { root: () => root, runtimeBinary: () => runtimeBinary(root), coreBinary: (core) => coreBinary(root, core), ensureRuntime, ensureCore };
+  /** Cores that have been downloaded so far, by name. */
+  function installedCores() {
+    return CORES.filter((core) => fs.existsSync(coreBinary(root, core)));
+  }
+
+  /** Download RetroArch and its cores again over the current copy. Saves stay. */
+  async function reinstall() {
+    const cores = installedCores();
+    const runtime = await ensureRuntime({ force: true, confirmed: true });
+    if (!runtime.ok) return runtime;
+    for (const core of cores) {
+      const result = await ensureCore(core, { force: true });
+      if (!result.ok) return result;
+    }
+    return runtime;
+  }
+
+  /**
+   * Remove RetroArch and its cores. Saves, save states, system ROMs and the
+   * player's configuration live inside the same folder, so those are kept and
+   * are picked up again by the next install.
+   */
+  async function uninstall() {
+    const current = path.join(root, "current");
+    if (!fs.existsSync(current)) return;
+    // A running RetroArch locks its executable on Windows. Take that first, so
+    // a refused uninstall leaves everything as it was.
+    await fsp.rm(runtimeBinary(root), { force: true });
+    await removeProgramFiles(current, "");
+    await fsp.rm(path.join(root, ".downloads"), { recursive: true, force: true });
+  }
+
+  return { root: () => root, runtimeBinary: () => runtimeBinary(root), coreBinary: (core) => coreBinary(root, core), ensureRuntime, ensureCore, installedCores, reinstall, uninstall };
 }
 
 module.exports = {

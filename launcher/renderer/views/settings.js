@@ -1,7 +1,9 @@
 import { enabled } from "../preview.js";
 import { navIconSvg } from "../navIcons.js";
 import { createFreeOfferCard, createGameCard } from "../cards.js";
+import { mountBundledSoftware, SOFTWARE_SECTION_HTML } from "../bundledSoftware.js";
 import {
+  DISCORD_INVITE,
   api,
   buildActivityPanelHtml,
   editionsContextSlug,
@@ -23,6 +25,7 @@ import {
 } from "../shared.js";
 
 let cachedHwHtml = null;
+let cachedHwSynced = "";
 let currentSection = "play";
 
 async function showStats(root) {
@@ -91,6 +94,36 @@ function mountHub(container, requested) {
   choose([...menu.children].some(button=>button.dataset.section===initial) ? initial : "play");
 }
 
+
+/** Help › Discord: connect the account used for party voice, or join the server. */
+function mountDiscord(card) {
+  const link = card.querySelector("#set-btn-discord-link");
+  const status = card.querySelector("#set-discord-status");
+  card.querySelector("#set-btn-discord-join").onclick = () => window.playbound.openDiscordInvite(DISCORD_INVITE);
+  async function fill() {
+    if (!state.accountState.connected) {
+      status.textContent = "Sign in to PlayBound to connect your Discord account.";
+      link.disabled = true;
+      return;
+    }
+    const discord = await window.playbound.getDiscordStatus();
+    if (!card.isConnected) return;
+    if (discord?.linked) {
+      status.textContent = `Connected as ${discord.globalName || discord.username || "your Discord account"}.`;
+      link.lastChild.textContent = "Switch account";
+      link.className = "btn-secondary btn-sm";
+    } else {
+      status.textContent = discord?.error ? "Couldn't check whether Discord is connected." : "Not connected yet.";
+    }
+  }
+  link.onclick = () => {
+    void window.playbound.linkDiscord();
+    status.textContent = "Finish connecting in the window that opened.";
+    // Linking happens in another window. Look again when the player comes back.
+    window.addEventListener("focus", () => void fill(), { once: true });
+  };
+  void fill();
+}
 
 async function renderSettingsView(requested) {
   const container = views.settings;
@@ -227,30 +260,26 @@ async function renderSettingsView(requested) {
       </label>
     </div>
 
-    <div class="settings-group" data-preference="device">
-      <label class="settings-label">Your Gaming PC</label>
-      <p class="settings-hint">Used to check game compatibility on playbound.club. Synced when you sign in.</p>
-      <div id="set-hw-summary" style="margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--text-muted);">Loading…</div>
-      <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn-secondary btn-sm" id="set-btn-hw-refresh" ${state.accountState.connected ? "" : "disabled"}>Sync now</button>
+    <div class="settings-group sw-section" data-preference="device">
+      <div class="sw-section-head">
+        <div>
+          <h2 class="settings-label">Your gaming PC</h2>
+          <p class="settings-hint">Used to check which games will run well here. <span id="set-hw-synced"></span></p>
+        </div>
+        <button class="btn-secondary btn-sm" id="set-btn-hw-refresh" ${state.accountState.connected ? "" : "disabled title=\"Sign in to sync\""}>Sync now</button>
       </div>
+      <div id="set-hw-summary">Loading…</div>
     </div>
+    ${SOFTWARE_SECTION_HTML}
 
-    <div class="settings-group" data-preference="device">
-      <label class="settings-label">Java runtime</label>
-      <p class="settings-hint">Needed for jar games like Mindustry. PlayBound can install a private Temurin JDK 17, or use Java already on your system.</p>
-      <div id="set-java-status" style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">Checking…</div>
-      <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn-secondary btn-sm" id="set-btn-java-install">Install / repair Java</button>
+    <div class="settings-group" data-preference="help" id="set-discord">
+      <h2 class="settings-label">Discord</h2>
+      <p class="settings-hint">Ask for help, find people to play with and hear about new games. Connect your account so party voice can bring you straight to your friends.</p>
+      <p class="settings-hint" id="set-discord-status" role="status"></p>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn-primary btn-sm" id="set-btn-discord-link">${navIconSvg("discord")}Connect Discord</button>
+        <button type="button" class="btn-secondary btn-sm" id="set-btn-discord-join">Join our server</button>
       </div>
-    </div>
-
-    <div class="settings-group" data-preference="device">
-      <label class="settings-label">DOSBox runtime</label>
-      <p class="settings-hint">Used for DOS games like TES: Arena. PlayBound installs a private copy of DOSBox Staging on first Play.</p>
-      <div id="set-dosbox-status" style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">${
-        settings.dosBoxRuntime?.installed ? "DOSBox Staging installed" : "Not installed yet — first Play of a DOS game will download it."
-      }</div>
     </div>
 
     <div class="settings-group" data-preference="help">
@@ -262,21 +291,6 @@ async function renderSettingsView(requested) {
       <div style="margin-top: 10px;">
         <button class="btn-secondary btn-sm" id="set-btn-bug">Send report</button>
       </div>
-    </div>
-
-    <div class="settings-group" data-preference="help">
-      <label class="settings-label">Open Source Components</label>
-      <p class="settings-hint">PlayBound Setup includes the established ViGEmBus controller driver and NetBird network client for games and multiplayer. PlayBound checks them again when needed and explains any repair here. Java, .NET, DOSBox, and RetroArch are prepared on demand for games that need them; portable runtimes stay in PlayBound's data folder.</p>
-      <ul style="margin: 8px 0 0 16px; padding: 0; font-size: 12px; color: var(--text-muted); line-height: 1.6;">
-        <li><strong>ViGEmBus / Nefarius</strong> — Virtual gamepad emulation driver (MIT)</li>
-        <li><strong>NetBird</strong> — WireGuard mesh networking for online multiplayer (BSD-3-Clause)</li>
-        <li><strong>DOSBox Staging</strong> — DOS compatibility environment (GPL-2.0)</li>
-        <li><strong>Eclipse Temurin Java</strong> — Java runtime for games that require it</li>
-        <li><strong>Microsoft .NET</strong> — Desktop runtime for games that require it</li>
-        <li><strong>RetroArch</strong> — Runtime and cores for supported classic games</li>
-        <li><strong>SteamCMD</strong> — Valve's download helper for public game files</li>
-        <li><strong>dgVoodoo</strong> — Compatibility files for selected older Windows games</li>
-      </ul>
     </div>
   `;
 
@@ -369,9 +383,11 @@ async function renderSettingsView(requested) {
   });
 
   const hwSummary = document.getElementById("set-hw-summary");
+  const hwSynced = document.getElementById("set-hw-synced");
   const hwRefresh = document.getElementById("set-btn-hw-refresh");
   if (cachedHwHtml && hwSummary) {
     hwSummary.innerHTML = cachedHwHtml;
+    hwSynced.textContent = cachedHwSynced;
   }
   async function fillHwSummary() {
     if (!hwSummary || !window.playbound.getHardwareProfile) {
@@ -399,19 +415,19 @@ async function renderSettingsView(requested) {
           : "Unknown";
       const errs = Array.isArray(p.detectionErrors) ? p.detectionErrors.filter(Boolean) : [];
       const drive = p.storage?.installDrive;
+      const specs = [
+        ["Processor", cpuLabel],
+        ["Graphics", gpuLabel],
+        ["Memory", ram],
+        drive && ["Install drive", `${drive.mount || ""} · ${drive.freeMB == null ? "Space unavailable" : `${(drive.freeMB / 1024).toFixed(1)} GB free`}`],
+        ["System", [p.os?.name || p.os?.family, p.os?.version].filter(Boolean).join(" ") || "Unknown"],
+      ].filter(Boolean);
       cachedHwHtml = `
-        <div><strong>CPU</strong> ${escapeHtml(cpuLabel)}</div>
-        <div><strong>GPU</strong> ${escapeHtml(gpuLabel)}</div>
-        <div><strong>Memory</strong> ${escapeHtml(ram)}</div>
-        ${drive ? `<div><strong>Install drive</strong> ${escapeHtml(drive.mount || "")} · ${drive.freeMB == null ? "Space unavailable" : (drive.freeMB / 1024).toFixed(1) + " GB free"}</div>` : ""}
-        <div><strong>OS</strong> ${escapeHtml([p.os?.name || p.os?.family, p.os?.version].filter(Boolean).join(" ") || "Unknown")}</div>
-        ${res?.syncedAt ? `<div style="margin-top:6px;opacity:0.8;">Last synced: ${escapeHtml(String(res.syncedAt).slice(0, 19).replace("T", " "))}</div>` : ""}
-        ${
-          errs.length
-            ? `<div style="margin-top:8px;font-size:12px;opacity:0.75;">Notes: ${escapeHtml(errs.slice(0, 3).join("; "))}</div>`
-            : ""
-        }
+        <dl class="hw-specs">${specs.map(([name, value]) => `<div><dt>${name}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
+        ${errs.length ? `<p class="sw-note">Notes: ${escapeHtml(errs.slice(0, 3).join("; "))}</p>` : ""}
       `;
+      cachedHwSynced = res?.syncedAt ? `Last synced ${new Date(res.syncedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}.` : "";
+      hwSynced.textContent = cachedHwSynced;
       hwSummary.innerHTML = cachedHwHtml;
     } catch (err) {
       if (!cachedHwHtml) hwSummary.textContent = err?.message || "Detection failed.";
@@ -436,52 +452,8 @@ async function renderSettingsView(requested) {
     };
   }
 
-  const javaStatus = document.getElementById("set-java-status");
-  const javaBtn = document.getElementById("set-btn-java-install");
-  async function fillJavaStatus() {
-    if (!javaStatus) return;
-    try {
-      const st = window.playbound.getJavaStatus
-        ? await window.playbound.getJavaStatus()
-        : { managed: settings.javaRuntime, systemAvailable: false };
-      const managed = st?.managed || settings.javaRuntime || {};
-      if (managed.installed) {
-        javaStatus.textContent = `PlayBound Java ${managed.version || "17"} installed`;
-        if (javaBtn) javaBtn.textContent = "Reinstall Java";
-      } else if (st?.systemAvailable || st?.usable) {
-        javaStatus.textContent =
-          "Using system Java (works for Mindustry). Optional: install PlayBound’s private JDK 17.";
-        if (javaBtn) javaBtn.textContent = "Install PlayBound Java";
-      } else {
-        javaStatus.textContent = "Not found — install from here or Adoptium";
-        if (javaBtn) javaBtn.textContent = "Install Java";
-      }
-    } catch {
-      javaStatus.textContent = "Couldn’t check Java status";
-    }
-  }
-  void fillJavaStatus();
-  if (javaBtn && window.playbound.ensureManagedJava) {
-    javaBtn.onclick = async () => {
-      javaBtn.disabled = true;
-      javaStatus.textContent = "Downloading Java 17…";
-      setStatus("Installing Java 17…");
-      try {
-        const res = await window.playbound.ensureManagedJava({
-          force: Boolean(settings.javaRuntime?.installed),
-        });
-        if (!res?.ok) throw new Error(res?.error || "Install failed");
-        setStatus("Java 17 ready.");
-        settings.javaRuntime = { installed: true, version: "17" };
-        await fillJavaStatus();
-      } catch (err) {
-        setStatus(err?.message || "Java install failed", true);
-        await fillJavaStatus();
-      } finally {
-        javaBtn.disabled = false;
-      }
-    };
-  }
+  mountBundledSoftware(container.querySelector("#set-software"));
+  mountDiscord(container.querySelector("#set-discord"));
 
   document.getElementById("set-btn-check-update")?.addEventListener("click", async () => {
     const checkBtn = document.getElementById("set-btn-check-update");
