@@ -367,6 +367,7 @@ class RuntimeBoundaries(unittest.TestCase):
                     self.assertIn('/runtime/Servers/PlayBound',command)
                     self.assertIn('/game-data/Servers/PlayBound',command)
                 if game=='trackmania':self.assertIn('/server/runtime/Packs',command)
+                self.assertEqual('/cs2-defaults' in command, game == 'counter-strike-2')
                 if helper=='source':self.assertIn('/fixture/data/private-cfg',command)
 
     def test_dst_keeps_private_cluster_and_fixed_port_triple(self):

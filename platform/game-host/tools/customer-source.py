@@ -1,5 +1,6 @@
 #!/usr/bin/python3 -I
 """Fixed reviewed Source contracts. Wine engines are excluded."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -72,6 +73,45 @@ def private_write(file, content):
             os.unlink(temporary)
 
 
+# The private cfg mount hides Valve's user_keys_default.vcfg, which CS2
+# requires even on a headless server. Import only these reviewed defaults.
+CS2_DEFAULTS = {
+    'boot.vcfg': 'dbf816a9adbd88b0c50b20fad2bcec3e86fc41f71dbe975dea52b524a3ad6c0c',
+    'machine_convars_default.vcfg': '10e8c6d9d81c95a70c93b7adc79a8bd0da32004c198821778b4bba614726ccdf',
+    'server_default.cfg': 'a84e4a9a6c338620872c5da8f014f562b8637592d0964c7d62a458ba684e0951',
+    'user_keys_default.vcfg': 'aa07bfee305320de8cef87914d876de763574122b483a4444e5b35c9d19aa175',
+    'user_keys_dev_default.vcfg': '75532f6a84f1cd8045fbc18f90d569ec3f07ca979304b8c2802c42192c2d47c6',
+    'gamemode_competitive.cfg': '925ab200b3b3ea50e7d607d1e5d86e057816faa9c25ed39dd1ca6a61b2fd888d',
+    'gamemode_casual.cfg': '93788d102b3c1918f9efcb07fb1ddddcf01af05bbad489fea86b36b46d6768d0',
+}
+
+
+def reviewed_defaults(source):
+    result = {}
+    directory = os.open(source, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+    try:
+        for name, expected in CS2_DEFAULTS.items():
+            fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=directory)
+            with os.fdopen(fd, 'rb') as stream:
+                info = os.fstat(fd)
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                    raise ValueError('Invalid default configuration file')
+                data = stream.read(256 * 1024)
+                if hashlib.sha256(data).hexdigest() != expected or len(data) != info.st_size:
+                    raise ValueError('CS2 default needs review: ' + name)
+                result[name] = data.decode('ascii')
+    finally:
+        os.close(directory)
+    return result
+
+
+def seed_cs2(root, source):
+    defaults = reviewed_defaults(source)
+    cfg = private_directory(root, 'private-cfg')
+    for name, text in defaults.items():
+        private_write(cfg / name, text)
+
+
 def prepare(root, value, port, game):
     settings(json.dumps(value), port, game)
     cfg = private_directory(root, 'private-cfg')
@@ -117,6 +157,8 @@ if __name__ == '__main__':
         raise SystemExit('Reserved runtime namespace required')
     payload = json.loads(Path('/server/server.cfg').read_text())
     value = settings(json.dumps(payload['configuration']), payload['port'], payload['game'])
+    if payload['game'] == 'counter-strike-2':
+        seed_cs2(Path('/server'), Path('/cs2-defaults'))
     prepare(Path('/server'), value, payload['port'], payload['game'])
     command = arguments(value, payload['port'], payload['game'])
     os.chdir('/runtime/game' if payload['game'] == 'counter-strike-2' else '/runtime')
