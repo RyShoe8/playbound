@@ -53,41 +53,6 @@
 .game-media-stage > iframe[data-ready="false"] { opacity: 0; }
 @keyframes game-media-in { from { opacity: 0; } }
 
-.game-media-play {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 12px;
-  border: 0;
-  border-radius: inherit;
-  background: linear-gradient(#0c142012, #07101c66);
-  color: #fff;
-  cursor: pointer;
-}
-.game-media-play > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 48px;
-  max-width: 95%;
-  padding: 10px 20px;
-  border: 1px solid #ffffff48;
-  border-radius: 40px;
-  background: #08111edb;
-  box-shadow: 0 4px 20px #0005;
-  backdrop-filter: blur(8px);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.2;
-  transition: transform .2s, background .2s;
-}
-.game-media-play:hover > span { transform: scale(1.04); background: #072133; }
-
 .game-media-message {
   position: absolute;
   inset: 0;
@@ -196,7 +161,6 @@
 }
 .game-media-strip span svg { width: 10px; height: 10px; }
 .game-media :is(button, a):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.game-media-play:focus-visible { outline-offset: -5px; }
 
 /* Full screen keeps the controls and thumbnails, so it doubles as a gallery viewer. */
 .game-media:fullscreen {

@@ -69,11 +69,6 @@ html[data-warm-preview] :is(.new-card-art,.preview-mod-art){height:auto;aspect-r
 html[data-warm-preview] .new-card-title{display:block;font-size:14px;line-height:1.3;font-weight:700;margin-bottom:5px}
 html[data-warm-preview] .new-rail-links{display:flex;flex-direction:column;margin-top:12px}
 html[data-warm-preview] .new-rail-links a{padding:12px 0;border-top:1px solid var(--border);font-size:13px}
-html[data-warm-preview] .new-game-hero{display:grid;grid-template-columns:minmax(0,3fr) minmax(25rem,2fr);min-height:0;border-bottom:1px solid var(--border)}
-html[data-warm-preview] .new-game-hero>:first-child:not(.game-media){position:relative;inset:auto;aspect-ratio:16/9;align-self:start;min-height:0;background:#000}
-html[data-warm-preview] .new-game-hero>.pointer-events-none.absolute{display:none}
-html[data-warm-preview] .new-game-intro{padding:26px;margin:0;align-self:center;pointer-events:auto}
-html[data-warm-preview] .new-game-intro>div{flex-direction:column;align-items:flex-start;gap:16px}
 html[data-warm-preview] .new-game-overview{gap:24px}
 html[data-warm-preview] .new-multiplayer-heading{padding:20px;border-radius:12px;background:var(--card);box-shadow:none}
 html[data-warm-preview] .new-multiplayer-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
@@ -82,7 +77,7 @@ html[data-warm-preview] .new-multiplayer-filter{grid-column:1/-1}
 html[data-warm-preview] .new-multiplayer-servers{grid-column:1;grid-row:1 / span 3}
 html[data-warm-preview] :is(.new-multiplayer-friends,.new-multiplayer-parties){grid-column:2}
 @media(max-width:1200px){html[data-warm-preview] .new-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-warm-preview] .new-home-layout{grid-template-columns:minmax(0,1fr) 240px;gap:18px}}
-@media(max-width:800px){html[data-warm-preview] :is(.new-home-layout,.new-game-hero,.new-multiplayer-layout){grid-template-columns:minmax(0,1fr)}html[data-warm-preview] .new-multiplayer-layout>*{grid-column:1;grid-row:auto}html[data-warm-preview] .new-page-heading{align-items:flex-start;flex-direction:column}html[data-warm-preview] .new-feature-copy{padding:20px}}
+@media(max-width:800px){html[data-warm-preview] :is(.new-home-layout,.new-multiplayer-layout){grid-template-columns:minmax(0,1fr)}html[data-warm-preview] .new-multiplayer-layout>*{grid-column:1;grid-row:auto}html[data-warm-preview] .new-page-heading{align-items:flex-start;flex-direction:column}html[data-warm-preview] .new-feature-copy{padding:20px}}
 html[data-warm-preview] .new-card-art p.truncate{display:none}
 html[data-warm-preview] .new-home-event .new-event-card{display:grid;grid-template-columns:200px minmax(0,1fr)}
 html[data-warm-preview] .new-home-event .new-event-card>:first-child{height:100%;min-height:180px}
@@ -355,23 +350,7 @@ html[data-warm-preview] .shell-main main .new-game-page {
   --inset: clamp(.75rem, 2.5cqi, 2.5rem);
   --rhythm: clamp(1.35rem, 3cqi, 3rem);
 }
-html[data-warm-preview] .new-game-hero {
-  margin-bottom: .5rem;
-  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--primary) 10%, transparent), transparent 65%), var(--card);
-}
-html[data-warm-preview] .new-game-intro {
-  min-width: 0;
-  padding: clamp(1.125rem, 2.35cqi, 2.5rem);
-  overflow-wrap: anywhere;
-}
-.new-game-intro h1 {
-  font-size: clamp(2rem, 4cqi, 4.25rem);
-  line-height: 1.04;
-  text-wrap: balance;
-}
-.new-game-intro h1 + p { text-wrap: pretty; font-size: clamp(1rem, 1.48cqi, 1.25rem); }
-.new-game-intro > div > div { max-width: 100%; }
-.new-game-intro > div > div.flex > :is(a,button) { flex: 1 1 40%; justify-content: center; white-space: nowrap; }
+/* Edition offers carry the store, price and discount in one button; let long ones wrap. */
 .new-game-page > nav[data-surface] { margin-inline: var(--inset); }
 .new-game-page > .game-content { padding: clamp(.75rem, 1.75cqi, 2rem) var(--inset) var(--rhythm); }
 html[data-warm-preview] .new-game-overview {
@@ -419,14 +398,12 @@ html[data-warm-preview] .new-game-overview {
 }
 .game-content details[open] > summary::after { background-size: 10px 2px, 0 0, auto; }
 @container game (width < 60rem) {
-  html[data-warm-preview] :is(.new-game-hero, .new-game-overview) { grid-template-columns: minmax(0, 1fr); }
+  html[data-warm-preview] .new-game-overview { grid-template-columns: minmax(0, 1fr); }
   .game-aside { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start; }
   .game-content [id] { scroll-margin-top: 9rem; }
 }
 @container game (width < 45rem) {
   .game-faq { grid-template-columns: minmax(0, 1fr); }
-  .new-game-intro > div > div.flex { width: 100%; }
-  .new-game-page .new-game-intro > div > div.flex > :is(a,button) { padding-inline: .75rem; font-size: .875rem; }
 }
 /* Web uses accent-text for links, while Electron uses it for button labels. */
 html[data-warm-preview][data-pb~="navigation"] :is(body,#app,.new-site-shell) {
@@ -530,27 +507,6 @@ html[data-pb] .new-multiplayer-layout[data-play-view]>*, html[data-pb~="party"] 
 }
 
 /* Match the desktop game's gallery, actions and section navigation. */
-html[data-warm-preview] .new-game-page > .new-game-hero {
-  margin:var(--inset) var(--inset) 1rem;
-  border:1px solid var(--border);border-radius:1.25rem;
-  background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--primary) 15%,transparent),transparent 68%),var(--card);
-}
-html[data-warm-preview] .new-game-page .new-game-hero>:first-child {min-width:0;align-self:center}
-html[data-warm-preview] .new-game-page .new-game-intro>div>div.pointer-events-auto.flex {
-  width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));align-items:stretch;gap:.55rem
-}
-html[data-warm-preview] .new-game-page .new-game-intro>div>div.pointer-events-auto.flex>:is(a,button) {
-  min-width:0;white-space:normal;line-height:1.25;padding:.6rem .75rem;border-radius:.75rem;text-align:center;min-height:2.75rem;height:auto
-}
-.new-game-page .new-game-intro .basis-full {grid-column:1/-1}
-.new-game-page .new-game-hero * {scrollbar-color:#446482 #0f1e2b;scrollbar-width:thin}
-@container (max-width:56rem) {
-  html[data-warm-preview] .new-game-page>.new-game-hero {grid-template-columns:minmax(0,1fr)}
-}
-@media (max-width:640px) {
-  html[data-warm-preview] .new-game-page>.new-game-hero {margin:.5rem .625rem .75rem;border-radius:1rem}
-  html[data-warm-preview] .new-game-page .new-game-intro {padding:1rem}
-}
 
 @media (max-width:640px) {
  .pb-add-devices .pb-kit-panel:last-child {order:-1}

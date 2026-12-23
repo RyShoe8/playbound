@@ -21,7 +21,6 @@ export function HlsVideo({
   onVolumeChange,
   onPlay,
   onPause,
-  onEnded,
   onError,
 }: {
   src: string;
@@ -36,7 +35,6 @@ export function HlsVideo({
   onVolumeChange?: ReactEventHandler<HTMLVideoElement>;
   onPlay?: ReactEventHandler<HTMLVideoElement>;
   onPause?: ReactEventHandler<HTMLVideoElement>;
-  onEnded?: ReactEventHandler<HTMLVideoElement>;
   /** The stream or file cannot be played at all, not a recoverable stall. */
   onError?: () => void;
 }) {
@@ -113,7 +111,6 @@ export function HlsVideo({
       onVolumeChange={onVolumeChange}
       onPlay={onPlay}
       onPause={onPause}
-      onEnded={onEnded}
       onError={(event) => {
         // Removing the source on unmount also fires an error; only a real one counts.
         if (event.currentTarget.getAttribute("src")) onError?.();

@@ -1,22 +1,24 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { heroMediaItems, playingEmbedUrl } from './heroMedia.js';
+import { heroMediaItems, autoplayEmbedUrl } from './heroMedia.js';
 
 const here = import.meta.url;
 const classify = url => url.includes('youtube')
   ? { kind: 'youtube', src: url, embedUrl: 'https://www.youtube.com/embed/abc123?rel=0' }
   : { kind: 'direct', src: url };
 
-test('pressing Play starts an embedded trailer with its sound', () => {
-  const youtube = new URL(playingEmbedUrl('https://www.youtube.com/embed/abc123?widget_referrer=x'));
+test('embedded trailers start by themselves, muted and looping', () => {
+  const youtube = new URL(autoplayEmbedUrl('https://www.youtube.com/embed/abc123?widget_referrer=x'));
   assert.equal(youtube.searchParams.get('autoplay'), '1');
   assert.equal(youtube.searchParams.get('widget_referrer'), 'x');
-  assert.equal(youtube.searchParams.has('mute'), false);
+  assert.equal(youtube.searchParams.get('mute'), '1');
+  assert.equal(youtube.searchParams.get('playlist'), 'abc123');
 
-  const vimeo = new URL(playingEmbedUrl('https://player.vimeo.com/video/98765'));
+  const vimeo = new URL(autoplayEmbedUrl('https://player.vimeo.com/video/98765'));
   assert.equal(vimeo.searchParams.get('autoplay'), '1');
-  assert.equal(vimeo.searchParams.has('muted'), false);
+  assert.equal(vimeo.searchParams.get('muted'), '1');
+  assert.equal(vimeo.searchParams.get('loop'), '1');
 });
 
 test('trailers lead, and every item has a still to show', () => {
