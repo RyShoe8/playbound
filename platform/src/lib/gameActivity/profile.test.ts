@@ -36,3 +36,11 @@ it("keeps hidden Steam time unknown and never counts an app twice",()=>{
   expect(summarizeSteam("1",[{...row,playtime_forever:65},{...row,playtime_forever:65},{appid:4,playtime_forever:-1}]))
     .toMatchObject({games:2,minutes:65,top:[{title:"Test",minutes:65}]});
 });
+it("records Steam games played, recent time and more than five top games",()=>{
+  const rows=Array.from({length:60},(_,i)=>({appid:i+1,name:"Game "+i,playtime_forever:i,playtime_2weeks:i===59?30:undefined}));
+  const steam=summarizeSteam("1",rows);
+  expect(steam).toMatchObject({games:60,played:59,recent:30});
+  expect(steam.top).toHaveLength(50);
+  expect(steam.top[0]).toEqual({id:60,title:"Game 59",minutes:59});
+  expect(summarizeSteam("1",[{appid:3,name:"Test"}]).recent).toBeNull();
+});

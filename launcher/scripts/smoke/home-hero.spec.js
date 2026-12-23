@@ -51,8 +51,11 @@ test("Jump back in holds its position for long, short and missing descriptions",
     await page.locator(".gp-form button[type=submit]").click();
     await expect(page.locator(".gp-form")).toContainText("1h 20m");
     await expect(page.locator(".gp-headline")).toContainText("1h");
+    await expect(page.locator(".gp-steam")).toContainText("1h 20m");
+    await expect(page.locator(".gp-game")).toContainText("Fixture");
     await page.locator(".gp-form").getByRole("button",{name:"Disconnect"}).click();
     await expect(page.locator(".gp-form input")).toBeVisible();
+    await expect(page.locator(".gp-steam")).toBeHidden();
     await page.locator(".gp-visibility input").check();
     await expect(page.locator(".gp-visibility")).toContainText("Shared with friends");
     await page.locator(".pb-hub-tabs [data-section=play]").click();
