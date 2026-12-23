@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { SectionHeader } from "@/components/ui/bits";
 import { useDiscordStore } from "@/stores/discordStore";
+import { CheckCircle2 } from "@/components/icons";
 
 export function ConnectedAccounts({
   googleConnected,
@@ -34,7 +35,7 @@ export function ConnectedAccounts({
           </div>
           {googleConnected && (
             <span className="flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-              ✅ Connected
+              <CheckCircle2 className="size-3.5" /> Connected
             </span>
           )}
         </div>
@@ -76,7 +77,7 @@ export function ConnectedAccounts({
             {loading ? null : discordLinked ? (
               <div className="flex items-center gap-4">
                 <span className="flex items-center gap-1 rounded-full bg-[#5865F2]/10 px-3 py-1 text-xs font-bold text-[#5865F2]">
-                  🟢 Connected
+                  <CheckCircle2 className="size-3.5" /> Connected
                 </span>
                 <button
                   type="button"

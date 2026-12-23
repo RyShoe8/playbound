@@ -2,7 +2,7 @@
  * Achievements tab, shared by the web game page and the launcher.
  * platform/src/app/achievements.css and launcher/renderer/achievements.css are
  * identical copies; launcher/renderer/achievementIcons.test.mjs keeps them so. Self-contained palette so it reads the same on both dark themes.
- * Group hue colors the artwork; tier colors the medallion ring.
+ * Group hue colors the medallion; tier colors the medallion ring.
  */
 .ach {
   --ach-surface: rgba(255, 255, 255, 0.035);
@@ -110,7 +110,7 @@
   font-size: 15px;
   font-weight: 800;
 }
-.ach-group-title svg { width: 20px; height: 20px; color: var(--g); }
+.ach-group-title svg { width: 20px; height: 20px; }
 .ach-group-title span { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ach-muted); }
 .ach-grid {
   display: grid;
@@ -193,9 +193,8 @@
     inset 0 2px 0 rgba(255, 255, 255, 0.18);
 }
 .ach-medal > .ach-glyph {
-  width: 30px;
-  height: 30px;
-  color: color-mix(in srgb, var(--g) 60%, #fff);
+  width: 34px;
+  height: 34px;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
 }
 .ach-card[data-state="locked"] .ach-medal,
@@ -206,14 +205,14 @@
   box-shadow: none;
 }
 .ach-card[data-state="locked"] .ach-glyph,
-.ach-next .ach-glyph { color: var(--g); opacity: 0.55; }
+.ach-next .ach-glyph { filter: grayscale(0.65); opacity: 0.6; }
 .ach-medal > .ach-lock {
   position: absolute;
   right: -4px;
   bottom: -4px;
   width: 20px;
   height: 20px;
-  padding: 3px;
+  padding: 2px;
   border-radius: 50%;
   background: #1c1828;
   border: 1px solid var(--ach-line);

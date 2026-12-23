@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { ChevronDown, Users } from "lucide-react";
+import { ChevronDown, Users } from "@/components/icons";
 
 /** Desktop stays expanded; mobile starts compact without a hydration/layout flash. */
 export function PlayTogetherPanel({ children }: { children: ReactNode }) {

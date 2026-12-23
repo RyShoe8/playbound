@@ -11,28 +11,18 @@
  * once ask one after the other instead of hiding each other.
  */
 
+import { uiIcon } from "./uiIcons.js";
+
+/** Names the main process uses for an icon, mapped to the shared artwork. */
 const ICONS = {
-  network: '<path d="M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm-7 12a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm14 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/><path d="M12 9v3m0 0-5.2 3.5M12 12l5.2 3.5M8 18h8"/>',
-  controller: '<path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 4a2.6 2.6 0 0 1-4.5 1.2L14.2 16H9.8l-2.4 2.2A2.6 2.6 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7Z"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="16" cy="11" r=".6"/><circle cx="17.8" cy="13" r=".6"/>',
-  runtime: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3m5 0h5"/>',
-  shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.4-4.6"/>',
-  disk: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 14h18"/><circle cx="17" cy="16.6" r=".7"/>',
-  trash: '<path d="M4 7h16M9.5 7V4.5h5V7m-8 0 .9 12.2A2 2 0 0 0 9.4 21h5.2a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10 11v6m4-6v6"/>',
-  alert: '<path d="M12 3.5 2.6 19.5h18.8L12 3.5Z"/><path d="M12 10v4.2"/><circle cx="12" cy="17" r=".7"/>',
-  download: '<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M4.5 19.5h15"/>',
-  link: '<path d="M14 4h6v6m0-6-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
-  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-  keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M6 13.5h.01M18 13.5h.01M8.5 14.5h7"/>',
-  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/>',
-  plane: '<path d="M10.5 13.5 3 11l1.5-1.5 7.5 1L16.5 6a2.1 2.1 0 0 1 3 3L15 13.5l1 7.5-1.5 1.5-2.5-7.5-3 3V20l-1.5 1.5-1-3.5-3.5-1L4 15.5h2.5l3-3"/>',
-  wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M3.5 10.5h6.3M14.2 10.5h6.3M12 14.2V21"/>',
-  touch: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.8a6 6 0 0 1-4.6-2.2L4.4 16a1.5 1.5 0 0 1 2.3-2L9 16"/>',
-  party: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M14 20a4.5 4.5 0 0 1 7.5-3.4"/>',
+  controller: "games", runtime: "terminal", shield: "shieldCheck", disk: "hardDrive",
+  alert: "triangleAlert", link: "externalLink", phone: "smartphone", party: "friends",
+  network: "network", trash: "trash", download: "download", check: "check",
+  keyboard: "keyboard", plane: "plane", wheel: "wheel", touch: "touch",
 };
 
 export function promptIcon(name, cls = "pb-prompt-svg") {
-  const body = ICONS[name] || ICONS.shield;
-  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  return uiIcon(ICONS[name] || ICONS.shield, cls);
 }
 
 function esc(s) {
@@ -195,7 +185,7 @@ function renderChoice(spec) {
                 </span>
                 ${c.sub ? `<span class="pb-choice-sub">${esc(c.sub)}</span>` : ""}
               </span>
-              <svg class="pb-choice-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              ${uiIcon("chevronRight", "pb-choice-chevron")}
             </button>`).join("")}
         </div>
         ${spec.footnote ? `<p class="pb-choice-footnote">${esc(spec.footnote)}</p>` : ""}

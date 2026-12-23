@@ -13,7 +13,7 @@ import {
   Sparkles,
   Tag,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { GENRES, TAGS, PLATFORMS, FEATURES } from "@/lib/gamePayload";
 import type { DiscoveryMode } from "@/lib/access/discoveryMode";
 import { useTelemetry } from "@/lib/telemetry";

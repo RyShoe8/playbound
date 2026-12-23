@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "@/components/icons";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 

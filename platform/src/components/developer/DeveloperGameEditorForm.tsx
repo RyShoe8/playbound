@@ -17,7 +17,7 @@ import {
   AlertCircle,
   Plus,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 import { GENRES, PLATFORMS, FEATURES, LAUNCH_METHODS, LAUNCHER_KINDS } from "@/lib/gamePayload";
 import type { DeveloperGamePayload } from "@/lib/developerGamePayload";
 

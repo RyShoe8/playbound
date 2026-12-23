@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Award, Check } from "lucide-react";
+import { Award, Check } from "@/components/icons";
 import { gamesFor } from "@/lib/catalog";
 import { alternativePages, alternativesBySlug } from "@/lib/data/alternatives";
 import { pageMetadata, sizeLabel } from "@/lib/seo";

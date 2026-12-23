@@ -9,7 +9,7 @@ import {
   ChevronRight,
   Layers,
   Minus,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   WINDOW_LABELS,
   type FailureRates,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Gamepad2, Users, SlidersHorizontal, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Gamepad2, Users, SlidersHorizontal, ShieldCheck } from "@/components/icons";
 
 export function DeveloperPromo() {
   return <div className="w-full min-w-0 space-y-10">

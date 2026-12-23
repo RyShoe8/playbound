@@ -23,13 +23,13 @@ import {
   TrainFront,
   Truck,
   Zap,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import { Badge } from "@/components/ui/bits";
 import { cn } from "@/lib/utils";
 
-const icons: Record<string, LucideIcon> = {
+const icons: Record<string, IconType> = {
   Blocks,
   Bomb,
   Bug,
@@ -99,7 +99,6 @@ export function GameArt({
       />
       <Icon
         className={cn(iconClass, "relative text-white/85 drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)]")}
-        strokeWidth={1.5}
       />
       {game.coverImage ? (
         <CoverImage

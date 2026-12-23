@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileText, ShieldAlert, CheckCircle, Scale, AlertTriangle, ArrowLeft } from "lucide-react";
+import { FileText, ShieldAlert, CheckCircle, Scale, AlertTriangle, ArrowLeft } from "@/components/icons";
 import { pageMetadata } from "@/lib/seo";
 import { withOutboundUtm } from "@/lib/utm";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";

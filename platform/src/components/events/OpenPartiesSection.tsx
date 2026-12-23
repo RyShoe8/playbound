@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Users } from "lucide-react";
+import { Users } from "@/components/icons";
 import { JoinPartyButton } from "@/components/friends/JoinPartyButton";
 import { partyDisplayName } from "@/lib/playTogether/types";
 import type { PublicPartyPayload } from "@/lib/playTogether/party";

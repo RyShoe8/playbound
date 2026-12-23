@@ -48,7 +48,7 @@ test('adds then removes, invalidating the cached library', async () => {
   assert.equal(button.textContent, 'Add to Library');
   await button.click();
   assert.deepEqual(calls[0], { slug: 'a', editionSlug: 'a-hd', saved: true });
-  assert.equal(button.textContent, '✓ In Library');
+  assert.equal(button.textContent, 'In Library');
   assert.equal(button.attrs['aria-pressed'], 'true');
   await button.click();
   assert.deepEqual(calls[1], { slug: 'a', editionSlug: 'a-hd', saved: false });
@@ -78,7 +78,7 @@ test('a game installed on another device cannot be removed here', async () => {
     loadCloudLibrary: async () => ({ entries: [{ gameSlug: 'b', installed: true }] }),
   });
   await tick();
-  assert.equal(button.textContent, '✓ In Library');
+  assert.equal(button.textContent, 'In Library');
   assert.equal(button.disabled, true);
   await button.click();
   assert.equal(saves, 0);
@@ -133,7 +133,7 @@ test('add to library: a scan miss can still add it to the account library', asyn
   });
   await button.click();
   assert.deepEqual(saves, [{ slug: 'a', editionSlug: 'a-mp', saved: true }]);
-  assert.equal(button.textContent, '✓ In Library');
+  assert.equal(button.textContent, 'In Library');
 });
 
 test('add to library: signed out only offers the folder picker', async () => {

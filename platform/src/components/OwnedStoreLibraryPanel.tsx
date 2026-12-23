@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, X } from "lucide-react";
+import { Download, X } from "@/components/icons";
 
 /**
  * Import controls for store libraries. The owned games themselves are cards in

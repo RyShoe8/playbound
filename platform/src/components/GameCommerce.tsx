@@ -2,7 +2,7 @@
 
 import {needsPcDisc} from "@/lib/access/discOnly";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import type { RetailOffer } from "@/lib/access/types";
 import { formatCents, gameRequiresPurchase, isBaseGameRequirement } from "@/lib/access/resolver";

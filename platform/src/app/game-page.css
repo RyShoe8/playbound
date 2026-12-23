@@ -51,7 +51,7 @@
   display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .6rem;
   border: 1px solid #31455b; border-radius: 7px; background: #1b2a3b; color: #cfe0f1; font-size: .75rem; font-weight: 600;
 }
-.game-features svg { width: .9rem; height: .9rem; }
+.game-features svg { width: 1.1rem; height: 1.1rem; }
 .game-differences { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
 .game-differences li { display: flex; align-items: flex-start; gap: .6rem; padding: .75rem; border: 1px solid #2b3948; border-radius: 10px; background: #101b27; font-size: .875rem; line-height: 1.5; }
 .game-differences svg { flex: none; width: 1rem; height: 1rem; margin-top: .15rem; }
@@ -64,7 +64,7 @@
   transition: background-color .16s, border-color .16s;
 }
 .game-tool:hover { border-color: #4b7294; background: #23374c; color: #fff; }
-.game-tool svg { flex: none; width: 1rem; height: 1rem; }
+.game-tool svg { flex: none; width: 1.15rem; height: 1.15rem; }
 
 /* ── The page ── */
 html[data-warm-preview] .shell-main main .game-studio {

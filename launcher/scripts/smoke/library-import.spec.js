@@ -51,7 +51,7 @@ test("imports a large external Steam library, filters all games and undoes witho
     await expect(current.getByLabel("Collection name")).toHaveCount(0);
     await expect(current.locator(".pb-hubbar").getByRole("button",{name:"Save",exact:true})).toHaveCount(0);
     await current.getByRole("button",{name:/← Library/}).click();
-    await expect(first).toContainText("★");
+    await expect(first.locator('strong [data-icon="favorites"]')).toBeVisible();
     const filter = page.getByRole("searchbox", {name:"Filter by game name"});
     await expect(page.getByRole("navigation",{name:"Library pages"})).toHaveCount(0);
     await filter.fill(" FiXtUrE 125 ");

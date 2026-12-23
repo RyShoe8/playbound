@@ -16,7 +16,7 @@ import { GameActivityDisplay } from "./GameLive";
 import { inPreview } from "@/lib/preview";
 import { hasChoosableEditions } from "@/lib/editionTypes";
 import { relatedGames } from "@/lib/relatedGames";
-import { Play, Users } from "lucide-react";
+import { Play, Users } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import Review from "@/lib/models/Review";

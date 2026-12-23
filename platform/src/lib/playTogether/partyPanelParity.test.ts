@@ -145,7 +145,7 @@ describe("party panel parity", () => {
         new RegExp(`${icon}:\\s*[A-Z]`)
       );
       expect(launcher, `the launcher's ICON set has no ${icon}`).toMatch(
-        new RegExp(`\\b${icon}:\\s*\``)
+        new RegExp(`\\b${icon}:\\s*uiIcon\\(`)
       );
     }
   });

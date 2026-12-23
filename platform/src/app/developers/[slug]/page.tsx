@@ -2,7 +2,7 @@ import { countGames } from "@/lib/catalogCounts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { gamesByDeveloper, listGames } from "@/lib/catalog";
-import { Globe, MapPin, Newspaper } from "lucide-react";
+import { Globe, MapPin, Newspaper } from "@/components/icons";
 import { getDeveloper } from "@/lib/developers";
 import { DiscoverableCountTile } from "@/components/access/DiscoverableCountTile";
 import { fetchGithubReleases } from "@/lib/github";

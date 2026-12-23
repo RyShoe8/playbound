@@ -2,7 +2,7 @@ import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { BookOpen, CheckCircle2, HelpCircle, MessagesSquare, Star, Users } from "lucide-react";
+import { BookOpen, CheckCircle2, HelpCircle, MessagesSquare, Star, Users } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";

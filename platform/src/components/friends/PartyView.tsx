@@ -13,7 +13,7 @@ import { SavedWorldPicker } from "@/components/friends/SavedWorldPicker";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Users, Crown, LogOut, X, Phone, HardDriveDownload, Zap } from "lucide-react";
+import { Users, Crown, LogOut, X, Phone, HardDriveDownload, Zap } from "@/components/icons";
 import { usePartyStore } from "@/stores/partyStore";
 import { computePartyActions } from "@/lib/playTogether/partyActions";
 import { PartyActionIconView, partyButtonClass, partyNoteClass } from "./partyActionStyle";

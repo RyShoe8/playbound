@@ -1,5 +1,5 @@
 import { inPreview } from "@/lib/preview";
-import { Clock3 } from "lucide-react";
+import { Clock3 } from "@/components/icons";
 import { completionTimes } from "@/lib/completionTimes";
 
 export function CompletionTimes({ gameSlug, editionSlug }: { gameSlug: string; editionSlug?: string }) {

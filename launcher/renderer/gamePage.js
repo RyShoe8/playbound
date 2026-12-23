@@ -3,10 +3,8 @@
  * More row, and the actions, which sit in the summary on Overview and Media and
  * next to the title everywhere else. Styles: gamePage.css.
  */
+import { uiIcon } from "./uiIcons.js";
 
-const line = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${paths}</svg>`;
-const MORE_ICON = line('<path d="M5 12h.01M12 12h.01M19 12h.01"/>');
-const DOWN_ICON = line('<path d="m7 10 5 5 5-5"/>');
 const CORE_TABS = ["overview", "editions", "mods", "media", "controls", "achievements", "servers"];
 const SHOWCASE_TABS = ["overview", "media"];
 
@@ -52,7 +50,7 @@ export function mountGamePage(container) {
   more.type = "button";
   more.className = "detail-tab game-tab-more";
   more.setAttribute("aria-controls", extra.id);
-  more.innerHTML = `${MORE_ICON}<span>More</span>${DOWN_ICON}`;
+  more.innerHTML = `${uiIcon("ellipsis")}<span>More</span>${uiIcon("chevronDown")}`;
   if (extra.children.length) core.append(more);
   nav.replaceChildren(core, extra);
 

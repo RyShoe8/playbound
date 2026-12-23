@@ -6,7 +6,7 @@ import { supportsAdditionalGames, type EventGame } from "@/lib/events/types";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Upload, X, Image as ImageIcon } from "lucide-react";
+import { Upload, X, Image as ImageIcon } from "@/components/icons";
 
 function toLocalDatetimeInput(iso: string | null | undefined): string {
   if (!iso) return "";

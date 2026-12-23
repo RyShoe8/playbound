@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Share2 } from "lucide-react";
+import { Check, Copy, Share2 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { telemetry } from "@/lib/telemetry";
 

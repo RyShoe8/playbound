@@ -1,3 +1,4 @@
+import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
 import { navIconSvg } from "../navIcons.js";
 import { partyStore } from "../partyStore.js";
@@ -165,16 +166,7 @@ function paintMultiplayerView(container) {
         <div class="mp-hub-banner-top">
           <div class="mp-hub-banner-text">
             <div class="mp-hub-badge">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5 14.5 17.5"></polyline>
-                <line x1="13" y1="19" x2="19" y2="13"></line>
-                <line x1="16" y1="16" x2="20" y2="20"></line>
-                <line x1="19" y1="21" x2="21" y2="19"></line>
-                <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5 14.5 6.5"></polyline>
-                <line x1="5" y1="14" x2="9" y2="18"></line>
-                <line x1="7" y1="17" x2="4" y2="20"></line>
-                <line x1="3" y1="19" x2="5" y2="21"></line>
-              </svg>
+              ${uiIcon("multiplayer", "", 16)}
               <span>Multiplayer Hub</span>
             </div>
             <h1 class="mp-hub-title">${enabled("party")?"Play together":"Multiplayer"}</h1>
@@ -185,11 +177,11 @@ function paintMultiplayerView(container) {
 
           <div class="mp-hub-actions">
             <button type="button" id="mp-btn-start-party" class="btn-primary mp-action-btn">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              ${uiIcon("plus", "", 17)}
               ${createPartyOpen ? "Close Party Panel" : "Start Party"}
             </button>
             <button type="button" id="mp-btn-ltp" class="btn-secondary mp-action-btn ${ltpActive ? "mp-ltp-active" : ""}">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"></circle><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"></path></svg>
+              ${uiIcon("radio", "", 17)}
               ${ltpActive ? "Looking to Party (Active)" : "Looking to Party"}
             </button>
           </div>
@@ -199,7 +191,7 @@ function paintMultiplayerView(container) {
         <div class="mp-hub-stat-grid" id="mp-hub-stat-grid">
           <div class="mp-hub-stat-card">
             <div class="mp-hub-stat-label">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#22d3ee" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+              ${uiIcon("servers", "", 16)}
               <span>Tracked Server Players</span>
             </div>
             <div class="mp-hub-stat-val text-cyan">${stat(summary.totalServerPlayers)}</div>
@@ -207,7 +199,7 @@ function paintMultiplayerView(container) {
 
           <div class="mp-hub-stat-card">
             <div class="mp-hub-stat-label">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--accent-light)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              ${uiIcon("friends", "", 16)}
               <span>Open Parties</span>
             </div>
             <div class="mp-hub-stat-val text-primary">${stat(summary.totalOpenParties)}</div>
@@ -215,7 +207,7 @@ function paintMultiplayerView(container) {
 
           <div class="mp-hub-stat-card">
             <div class="mp-hub-stat-label">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="12" cy="12" r="2"></circle><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"></path></svg>
+              ${uiIcon("radio", "", 16)}
               <span>Users Looking to Party</span>
             </div>
             <div class="mp-hub-stat-val text-amber">${stat(summary.totalUsersLooking)}</div>
@@ -223,7 +215,7 @@ function paintMultiplayerView(container) {
 
           <div class="mp-hub-stat-card">
             <div class="mp-hub-stat-label">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--text-muted)" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg>
+              ${uiIcon("servers", "", 16)}
               <span>Servers Online</span>
             </div>
             <div class="mp-hub-stat-val">${stat(summary.totalServersOnline)}</div>
@@ -254,7 +246,7 @@ function paintMultiplayerView(container) {
             <h3>Start a PlayBound Party</h3>
             <p>Parties coordinate players, sync game editions &amp; mods, and launch directly together into servers or host sessions.</p>
           </div>
-          <button type="button" class="mp-drawer-close" id="mp-close-party-drawer">✕</button>
+          <button type="button" class="mp-drawer-close" id="mp-close-party-drawer">${uiIcon("x")}</button>
         </div>
         <div class="mp-drawer-body">
           <div class="mp-form-row">
@@ -290,7 +282,7 @@ function paintMultiplayerView(container) {
             <h3>What games do you want to play right now?</h3>
             <p>Select games you want to play. PlayBound will match you with players searching for overlapping games or direct you into open parties.</p>
           </div>
-          <button type="button" class="mp-drawer-close" id="mp-close-ltp-drawer">✕</button>
+          <button type="button" class="mp-drawer-close" id="mp-close-ltp-drawer">${uiIcon("x")}</button>
         </div>
 
         <div class="mp-drawer-body">
@@ -306,7 +298,7 @@ function paintMultiplayerView(container) {
                         return `
                           <span class="mp-ltp-selected-chip">
                             ${escapeHtml(g?.gameTitle || slug)}
-                            <button type="button" class="mp-chip-remove" data-slug="${escapeHtml(slug)}">✕</button>
+                            <button type="button" class="mp-chip-remove" data-slug="${escapeHtml(slug)}">${uiIcon("x")}</button>
                           </span>
                         `;
                       })
@@ -550,7 +542,7 @@ function wireLtpChipListeners() {
                   return `
                     <span class="mp-ltp-selected-chip">
                       ${escapeHtml(g?.gameTitle || s)}
-                      <button type="button" class="mp-chip-remove" data-slug="${escapeHtml(s)}">✕</button>
+                      <button type="button" class="mp-chip-remove" data-slug="${escapeHtml(s)}">${uiIcon("x")}</button>
                     </span>
                   `;
                 })
@@ -582,7 +574,7 @@ function wireLtpChipRemoveListeners() {
                   return `
                     <span class="mp-ltp-selected-chip">
                       ${escapeHtml(g?.gameTitle || s)}
-                      <button type="button" class="mp-chip-remove" data-slug="${escapeHtml(s)}">✕</button>
+                      <button type="button" class="mp-chip-remove" data-slug="${escapeHtml(s)}">${uiIcon("x")}</button>
                     </span>
                   `;
                 })

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { getServerSession } from "next-auth/next";
-import { CalendarDays, Users, Gamepad2 } from "lucide-react";
+import { CalendarDays, Users, Gamepad2 } from "@/components/icons";
 import { authOptions } from "@/lib/auth";
 import { listGames } from "@/lib/catalog";
 import { eventGameOptions } from "@/lib/events/gameOptions";

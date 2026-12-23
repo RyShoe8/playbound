@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "@/components/icons";
 
 export default function AdminDiscordExclusionsPage() {
   const [exclusions, setExclusions] = useState<string[]>([]);

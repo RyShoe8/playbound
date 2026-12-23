@@ -6,7 +6,7 @@ import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { canEditGame } from "@/lib/developerAccess";
 import { DeveloperGameEditorForm } from "@/components/developer/DeveloperGameEditorForm";
-import { ExternalLink, ArrowLeft } from "lucide-react";
+import { ExternalLink, ArrowLeft } from "@/components/icons";
 
 export default async function DeveloperGameEditPage({
   params,

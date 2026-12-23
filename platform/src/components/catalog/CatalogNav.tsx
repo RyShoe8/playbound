@@ -6,8 +6,8 @@ import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import {
   LayoutGrid, Layers, Puzzle, Gamepad2, Ellipsis,
   Download, Images, Star, Trophy, Server, BookOpen, Newspaper, MessagesSquare,
-  Wrench, HardDrive, Monitor, SlidersHorizontal, X, type LucideIcon,
-} from "lucide-react";
+  Wrench, HardDrive, Monitor, SlidersHorizontal, X, type IconType,
+} from "@/components/icons";
 import styles from "./CatalogNav.module.css";
 
 export type SectionLink = {
@@ -17,7 +17,7 @@ export type SectionLink = {
   count?: ReactNode;
 };
 
-const icons: Record<string, LucideIcon> = {
+const icons: Record<string, IconType> = {
   overview: LayoutGrid, editions: Layers, mods: Puzzle,
   install: Download, controls: Gamepad2, media: Images, reviews: Star,
   achievements: Trophy, servers: Server, guides: BookOpen, news: Newspaper,

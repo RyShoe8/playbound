@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "@/components/icons";
 
 export function EcommerceMatchButton({ slug, label = "Match catalog" }: { slug?: string; label?: string }) {
   const [busy, setBusy] = useState(false);

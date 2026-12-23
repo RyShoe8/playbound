@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useSession } from "next-auth/react";
-import { Download, ExternalLink, MonitorPlay } from "lucide-react";
+import { Download, ExternalLink, MonitorPlay } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import { telemetry } from "@/lib/telemetry";
 import { useGameSession } from "@/hooks/useGameSession";

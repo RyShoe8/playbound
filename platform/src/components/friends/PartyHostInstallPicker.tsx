@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Download, HardDriveDownload } from "lucide-react";
+import { Download, HardDriveDownload } from "@/components/icons";
 import type { InstallAction } from "@/lib/editionInstall";
 import { telemetry } from "@/lib/telemetry";
 import { usePartyStore } from "@/stores/partyStore";

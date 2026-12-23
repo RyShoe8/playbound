@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
-import { Gift, CheckCircle, Clock, AlertTriangle, ExternalLink } from "lucide-react";
+import { Gift, CheckCircle, Clock, AlertTriangle, ExternalLink } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import FreeOffer from "@/lib/models/FreeOffer";
 import IngestionLog from "@/lib/models/IngestionLog";

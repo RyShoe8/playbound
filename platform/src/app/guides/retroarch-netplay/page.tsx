@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Joystick, ArrowRight, Sparkles } from "lucide-react";
+import { Joystick, ArrowRight, Sparkles } from "@/components/icons";
 import { pageMetadata } from "@/lib/seo";
 import { Badge } from "@/components/ui/bits";
 import {

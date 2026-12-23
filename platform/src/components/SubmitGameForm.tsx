@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Send } from "lucide-react";
+import { Send } from "@/components/icons";
 
 const subscribe = () => () => {};
 

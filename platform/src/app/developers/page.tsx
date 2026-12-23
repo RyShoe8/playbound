@@ -1,5 +1,5 @@
 import { FeatureStory } from "@/components/FeatureStory";
-import { Users } from "lucide-react";
+import { Users } from "@/components/icons";
 import { listGames } from "@/lib/catalog";
 import { DeveloperDirectory } from "@/components/access/DeveloperDirectory";
 import { listDevelopers } from "@/lib/developers";

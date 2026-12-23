@@ -3,7 +3,7 @@ import { countGames } from "@/lib/catalogCounts";
 
 import { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, X, ArrowUp, ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, X, ArrowUp, ArrowDown, ChevronLeft, ChevronRight } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import { CATALOG_STATUSES, type CatalogStatus } from "@/lib/catalogStatus";
 import type { GameHealthArea, GameHealthStatus } from "@/lib/admin/gameHealth";

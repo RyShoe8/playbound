@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
-import { ArrowLeft, Inbox } from "lucide-react";
+import { ArrowLeft, Inbox } from "@/components/icons";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import GameSubmission from "@/lib/models/GameSubmission";

@@ -4,7 +4,7 @@ import { inPreview } from "@/lib/preview";
 import { CampaignDesk } from "@/components/events/CampaignDesk";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Plus } from "lucide-react";
+import { CalendarDays, Plus } from "@/components/icons";
 import type { SerializedEvent } from "@/lib/events/serialize";
 import { EventLocalWhen } from "@/components/LocalTime";
 import { eventTypeLabel } from "@/lib/events/types";
@@ -48,7 +48,7 @@ export function NewEventsSchedule({ events, titles }: {
       {(!campaigns || visible.length > 0) && <div className="new-panel new-event-schedule" aria-live="polite">
         {visible.length ? visible.map(event => <Link className="new-event-row" href={`/events/${event.id}`} key={event.id}>
           <div className="new-event-time"><EventLocalWhen startsAt={event.startsAt} endsAt={event.endsAt} /></div>
-          {event.coverImage ? <img src={event.coverImage} alt={`${event.title} event artwork`} className="new-event-thumb" loading="lazy" /> : <div className="new-event-thumb new-event-placeholder" aria-hidden="true">▶</div>}
+          {event.coverImage ? <img src={event.coverImage} alt={`${event.title} event artwork`} className="new-event-thumb" loading="lazy" /> : <div className="new-event-thumb new-event-placeholder" aria-hidden="true"><CalendarDays size={34} /></div>}
           <div className="new-event-summary">
             <p className="new-eyebrow">{event.status === "live" ? "● Live now · " : ""}{eventTypeLabel(String(event.eventType))}{event.featured ? " · Featured" : ""}</p>
             <h2>{event.title}</h2>

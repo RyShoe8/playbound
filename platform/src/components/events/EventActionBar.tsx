@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { MessagesSquare } from "lucide-react";
+import { MessagesSquare } from "@/components/icons";
 import { SITE_DISCORD_INVITE } from "@/lib/site";
 import { withOutboundUtm } from "@/lib/utm";
 import { PlayCta } from "@/components/GameCard";

@@ -1,4 +1,4 @@
-import { BadgeCheck, CircleAlert, ShieldCheck, Users } from "lucide-react";
+import { BadgeCheck, CircleAlert, ShieldCheck, Users } from "@/components/icons";
 import { Badge } from "@/components/ui/bits";
 import {
   EDITION_STATUS_LABELS,

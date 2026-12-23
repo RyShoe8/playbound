@@ -1,6 +1,6 @@
 import React, { SelectHTMLAttributes, useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Check, Search } from "lucide-react";
+import { ChevronDown, Check, Search } from "@/components/icons";
 
 export type PremiumSelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
   searchable?: boolean;

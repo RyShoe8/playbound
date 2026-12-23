@@ -3,6 +3,7 @@
  * Games with controller support get a clear choice; Couch Mode is not required.
  */
 
+import { uiIcon } from "./uiIcons.js";
 import { escapeHtml, setStatus } from "./shared.js";
 import { showBrandedChoice } from "./installPrompt.js";
 import {
@@ -401,7 +402,7 @@ export function promptPhoneControllerPairing({ session, title }) {
       <div class="phone-controller-sheet phone-controller-pairing-sheet">
         <div class="phone-controller-header">
           <div class="phone-controller-badge">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            ${uiIcon("smartphone", "", 15)}
             Connect Phone
           </div>
           <h2 id="phone-controller-title">Scan to connect your controller</h2>
@@ -432,7 +433,7 @@ export function promptPhoneControllerPairing({ session, title }) {
 
         <div class="phone-controller-pairing-actions">
           <button type="button" class="btn-primary phone-controller-action-btn" id="btn-launch-paired">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            ${uiIcon("play", "", 18)}
             Launch Game
           </button>
           <button type="button" class="btn-secondary phone-controller-action-btn" id="btn-skip-phone">Play without phone</button>
@@ -504,7 +505,7 @@ function showPhoneJoinBanner(state) {
       <span>Scan the QR, or open playbound.club/c and enter ${escapeHtml(code)}</span>
     </div>
     <button type="button" class="btn-secondary btn-sm" id="phone-controller-banner-copy">Copy code</button>
-    <button type="button" class="btn-secondary btn-sm" id="phone-controller-banner-dismiss" aria-label="Dismiss">✕</button>
+    <button type="button" class="btn-secondary btn-sm" id="phone-controller-banner-dismiss" aria-label="Dismiss">${uiIcon("x")}</button>
   `;
   bar.querySelector("#phone-controller-banner-dismiss")?.addEventListener("click", () => {
     bar.remove();

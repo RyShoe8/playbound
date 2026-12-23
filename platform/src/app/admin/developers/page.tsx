@@ -2,7 +2,7 @@ import { gameCountsBy } from "@/lib/catalogCounts";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons";
 import { listAllDevelopers } from "@/lib/developers";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
