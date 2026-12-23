@@ -16,9 +16,16 @@ on:
     branches:
       - main
 
+# Only one build should update the Mac staging alias at a time.
+concurrency:
+  group: playbound-mac-staging
+  cancel-in-progress: false
+
 jobs:
   build:
-    runs-on: macos-latest
+    # The arm64 pool has canceled releases before checkout. Both workers
+    # build a universal DMG. Keep signing on its original runner.
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.sign && 'macos-latest' || 'macos-15-intel' }}
 
     steps:
       - name: Checkout Repository
@@ -74,7 +81,14 @@ jobs:
 
       - name: Stage Mac installer and any signed update for hot cache
         if: steps.check.outputs.should_build == 'true'
-        run: npm run upload:launcher -- --mac
+        # A queued retry can finish after another worker has already staged this release.
+        run: |
+          live=$(curl -fsSL --retry 3 "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/admin-mac.yml?run=$GITHUB_RUN_ID" | awk '/^version:/ {print $2}' | tr -d '\r')
+          if node -e 'const local=require("../launcher/package.json").version; process.exit(local.localeCompare(process.argv[1],"en",{numeric:true})<=0?0:1)' "$live"; then
+            echo "Mac staging already has this version or newer."
+            exit 0
+          fi
+          npm run upload:launcher -- --mac
         working-directory: platform
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN || vars.BLOB_READ_WRITE_TOKEN }}
