@@ -103,6 +103,8 @@ html[data-pb~="party"] #view-multiplayer :is(.mp-hub-badge,.mp-hub-desc){display
 html[data-pb~="party"] #view-multiplayer .mp-hub-title{font:750 clamp(26px,2.35vw,38px)/1.15 "Segoe UI",sans-serif;letter-spacing:-.035em;margin:0}
 html[data-pb~="party"] #view-multiplayer .mp-hub-banner-top{margin:0 0 14px}
 .pb-tablist button:hover{border-color:#4c8cb7}
+.pb-play-navigation {margin-bottom:16px}
+.pb-play-navigation button[aria-pressed=true]{background:#163751;border-color:#2e668c;color:#fff}
 .pb-tablist .nav-icon{width:18px;height:18px}
 html[data-pb~="party"] #mp-hub-stat-grid{margin:16px 0 0;padding:0;display:flex;gap:12px 22px;flex-wrap:wrap;border:0}
 html[data-pb~="party"] #mp-hub-stat-grid .mp-hub-stat-card {display:flex;flex-direction:row;align-items:center;gap:6px;background:none;border:0;padding:0;box-shadow:none;flex:none}

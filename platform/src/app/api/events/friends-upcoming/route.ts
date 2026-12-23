@@ -9,7 +9,7 @@ import EventRsvp from "@/lib/models/EventRsvp";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 import User from "@/lib/models/User";
 import { serializeEvent } from "@/lib/events/serialize";
-import { PUBLIC_LISTABLE_STATUSES } from "@/lib/events/types";
+import { EVENT_TYPES, PUBLIC_LISTABLE_STATUSES } from "@/lib/events/types";
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -42,6 +42,7 @@ export async function GET(req: Request) {
     const events = await PlatformEvent.find({
       _id: { $in: eventIds.map((id) => new Types.ObjectId(id)) },
       visibility: "public",
+      eventType: { $in: EVENT_TYPES },
       status: { $in: PUBLIC_LISTABLE_STATUSES.filter((s) => s !== "completed") },
       startsAt: { $gte: new Date(now.getTime() - 2 * 3600_000) },
     })

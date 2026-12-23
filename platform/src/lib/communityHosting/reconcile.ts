@@ -322,7 +322,8 @@ async function syncReservations(now: Date, regionKey: string, profiles: Array<{ 
   const warmupHours = nightly?.nightly?.warmupHours ?? 4;
   const graceHours = nightly?.nightly?.graceHours ?? 1;
   const events = await PlatformEvent.find({
-    $or:[{hostingMode:"hosted"},{generatedBy:"game_night_planner",hostingMode:null}],
+    hostingMode: "hosted",
+    eventType: { $in: ["party", "tournament", "campaign"] },
     startsAt: { $gte: new Date(now.getTime()-86400000), $lt: new Date(now.getTime() + 8 * 86_400_000) },
     status: { $nin: ["cancelled","completed","draft"] },
   }).select({ _id: 1, gameSlug: 1, editionSlug: 1, startsAt: 1, endsAt: 1 }).lean();
@@ -725,7 +726,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
           name: "PlayBound.Club Community Server",
           desiredState: "running",
           runtimeState: "pending",
-          decisionReason: "GAME_NIGHT_WARMUP",
+          decisionReason: "HOSTED_EVENT_WARMUP",
           lastReconciledAt: now,
           ...(warmupSettings ? { settings: warmupSettings, maxPlayerCount: warmupSettings.maxPlayers } : {}),
         },
@@ -770,7 +771,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
         return { action: "failed", reason: started.error };
       }
       await recordHostingAction("community_server_start", server);
-      return { action: "starting", reason: `game night warmup: ${dueProfile.key}` };
+      return { action: "starting", reason: `hosted event warmup: ${dueProfile.key}` };
     }
 
     // Limit to 1 community server per game: skip any profile whose gameSlug

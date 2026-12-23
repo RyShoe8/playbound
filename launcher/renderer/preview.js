@@ -47,11 +47,10 @@ export function setUpPreview() {
   }
   if (!enabled("navigation")) return;
   const nav = document.querySelector(".sidebar-nav");
-  const workspace = document.querySelector(".site-workspace");
   const play = nav.querySelector('[data-view="multiplayer"]');
   play.lastChild.textContent = "Play together";
   play.before(nav.querySelector(".library-nav-group"));
-  workspace.querySelector(".site-workspace-label").after(nav.querySelector('[data-view="friends"]'));
+  if (enabled("party")) nav.querySelector('[data-view="friends"]')?.remove();
   const games = nav.querySelector(".nav-group .nav-sub");
   for (const name of ["mods", "deals"]) {
     const item = nav.querySelector('[data-view="' + name + '"]');

@@ -6,6 +6,7 @@ import {
   TournamentParticipant,
 } from "@/lib/models/Tournament";
 import {
+  EVENT_TYPES,
   canRsvp,
   deriveEventStatus,
   isRsvpStatus,
@@ -28,7 +29,7 @@ export async function setEventRsvp(opts: {
   }
 
   await dbConnect();
-  const event = await PlatformEvent.findById(opts.eventId);
+  const event = await PlatformEvent.findOne({ _id: opts.eventId, eventType: { $in: EVENT_TYPES } });
   if (!event) return { ok: false, error: "Event not found", code: 404 };
 
   const endsAt = event.endsAt || defaultEndsAt(new Date(event.startsAt));

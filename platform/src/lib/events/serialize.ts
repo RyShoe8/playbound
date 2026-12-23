@@ -26,7 +26,7 @@ export type SerializedEvent = {
   organizerId: string | null;
   hostType: string;
   startsAt: string;
-  endsAt: string;
+  endsAt: string | null;
   timezone: string;
   registrationDeadline: string | null;
   maxParticipants: number | null;
@@ -56,6 +56,7 @@ type EventLike = {
   hostType?: string | null;
   startsAt: Date | string;
   endsAt?: Date | string | null;
+  managedCampaign?: boolean;
   timezone?: string | null;
   registrationDeadline?: Date | string | null;
   maxParticipants?: number | null;
@@ -75,7 +76,9 @@ export function serializeEvent(
   const startsAt = new Date(e.startsAt);
   const endsAt = e.endsAt ? new Date(e.endsAt) : defaultEndsAt(startsAt);
   const rawStatus = (e.status || "registration_open") as EventStatus;
-  const status = deriveEventStatus({
+  // Managed campaigns finish when the last result arrives, even weeks after creation.
+  const managed = e.eventType === "campaign" && e.managedCampaign;
+  const status = managed ? rawStatus : deriveEventStatus({
     status: rawStatus,
     startsAt,
     endsAt,
@@ -84,13 +87,15 @@ export function serializeEvent(
       : null,
   });
   const timezone = e.timezone || "";
-  const when = formatEventWhen(startsAt, { endsAt });
+  const when = managed && !e.endsAt
+    ? { dateLine: "Play at your own pace", timeLine: "", rangeLine: "" }
+    : formatEventWhen(startsAt, { endsAt });
 
   return {
     id: String(e._id),
     title: e.title,
     description: e.description || "",
-    eventType: (e.eventType === "game_night" ? "party" : e.eventType || "party") as EventType,
+    eventType: (e.eventType || "party") as EventType,
     gameSlug: e.gameSlug || null,
     coverImage: eventCoverUrl(e.coverImage || fallbackCover),
     editionSlug: e.editionSlug || null,
@@ -104,7 +109,7 @@ export function serializeEvent(
         : null,
     hostType: e.hostType || "playbound",
     startsAt: startsAt.toISOString(),
-    endsAt: endsAt.toISOString(),
+    endsAt: managed && !e.endsAt ? null : endsAt.toISOString(),
     timezone,
     registrationDeadline: e.registrationDeadline
       ? new Date(e.registrationDeadline).toISOString()

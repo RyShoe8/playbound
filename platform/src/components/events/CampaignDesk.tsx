@@ -1,7 +1,7 @@
 "use client";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
-import { missions, campaignProgress, savedCampaignLabel } from "../../../public/library-owned/campaignSamples.mjs";
+import { missions, campaignProgress, savedCampaignLabel, planWithGroup } from "../../../public/library-owned/campaignSamples.mjs";
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
@@ -20,7 +20,6 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
   const [notice,message]=useState("");
   const [pending,wait]=useState(false);
   const [region,setRegion]=useState("na");
-  const [days,setDays]=useState(1);
   useEffect(()=>{
     if (!showControls) return;
     const controller=new AbortController();
@@ -29,26 +28,28 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
     }).catch(()=>{});
     return ()=>controller.abort();
   },[showControls]);
-  async function start(game:string){
+  async function start(card:typeof missions[number]){
+    const game=card.slug;
+    const plan=await planWithGroup(card);
+    if(!plan)return;
     wait(true);
     try{
-      const data=await send({action:"create",game,days,...(game==="valorant"?{region}:{})});
+      const data=await send({action:"create",game,...plan,...(game==="valorant"?{region}:{})});
       router.push("/events/"+data.id);
     }catch(e){message((e as Error).message);wait(false);}
   }
   return <section className="pb-campaign-desk pb-campaign-catalog" aria-label="Campaigns">
     <div className="pb-mission-intro"><div><p className="new-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
     <p>{campaignProgress}</p></div>
-    {list?.enabled && <label>First chapter today · next chapter
-      <select value={days} onChange={e=>setDays(Number(e.target.value))}><option value="1">Every day</option><option value="7">Every week</option></select>
-    </label>}</div>
+    </div>
     {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{savedCampaignLabel(row)} →</Link>)}
     <div className="pb-mission-list">{missions.filter(m=>m.slug!=="valorant"||list?.valorant).map(m=><article key={m.key} data-operation={m.key}>
       <small>{m.game}</small><h3>{m.title}</h3><strong>{m.chapters} maps · {m.label}</strong><p>{m.story}</p>
       {m.slug==="valorant"&&<><Link className="underline" href="/events/riot">Link Riot account</Link>
         <label> Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
           {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></>}
-      <div>{list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m.slug)}>Start {m.title}</button>}
+      {m.slug==="openra" && <p className="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>}
+      <div>{list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m)}>Create {m.title}</button>}
       <Link href={"/games/"+m.slug}>View game</Link>
       <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link></div>
     </article>)}</div>
@@ -113,7 +114,7 @@ export function MissionReady({id,next,onAdvance}:{id:string;next:number;onAdvanc
       {progress.needsName&&<label>Factorio username<input autoComplete="off" maxLength={32} value={factoryName} onChange={e=>setFactoryName(e.target.value)}/></label>}
       {progress.needsProfile&&<label>OpenRA profile number<input inputMode="numeric" value={profile} onChange={e=>choose(e.target.value.replace(/\D/g,"").slice(0,10))}/></label>}
       {progress.offerHighlights&&<label className="pb-recap-consent"><input type="checkbox" checked={highlights}
-        onChange={e=>allow(e.target.checked)}/>Save this replay for highlights if both players agree. Both of you can watch for 30 days. The video shows names and gameplay, with no voice or chat.</label>}
+        onChange={e=>allow(e.target.checked)}/>Make an automatic mission recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.</label>}
       <button className="new-button primary" type="button" disabled={busy||(progress.needsName&&!factoryName.trim())||(progress.needsProfile&&!profile)} onClick={()=>void ready()}>Ready up</button></>}
     <small role="status">{notice||(reconnecting?"Reconnecting to your mission…":progress.message)||(progress.arrived.length?progress.arrived.join(", ")+" ready":"One player per team can open the room.")}</small>
   </div>;

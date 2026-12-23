@@ -19,7 +19,7 @@ export function eventTypeLabel(type: string): string {
   if (type === "tournament") return "Tournament";
   if (type === "campaign") return "Campaign";
   if (type === "party") return "Party";
-  return type === "game_night" ? "Scheduled party" : "Event";
+  return "Event";
 }
 
 export function teamSizeLabel(size: number): string {

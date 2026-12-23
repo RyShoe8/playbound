@@ -16,7 +16,7 @@ for (const mode of ['matched', 'still-different', 'sync-failed']) {
       const page = await application.firstWindow();
       // Bootstrap navigates to Home. Wait for the catalog before changing views.
       await expect(page.locator('#home-newest-grid')).toContainText('Smoke Fixture Game');
-      await page.locator('[data-view="friends"]').click();
+      await require('./openFriends')(page);
       const versions = page.locator('.party-sync-versions');
       await expect(versions).toContainText('Fixture Mod 1.0 (host 2.0)');
       await expect(page.locator('.party-sync-ready')).toHaveCount(0);

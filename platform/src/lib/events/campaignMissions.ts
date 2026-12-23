@@ -13,6 +13,28 @@ export const duelMaps=[
 ] as const;
 export const etMaps=["oasis","battery","goldrush","radar","fueldump"] as const;
 
+/** An undated mission is available as soon as the previous map is complete.
+ * Keep an internal lower bound for match evidence, separate from the date shown to players. */
+export function applyMissionSchedule(campaign: Pick<Campaign, "chapters">, schedule: (string | null)[] | undefined, now: Date) {
+  const slots = schedule ?? campaign.chapters.map(() => null);
+  if (slots.length !== campaign.chapters.length) return false;
+  let previous = -Infinity;
+  const times: string[] = [];
+  for (const slot of slots) {
+    if (slot !== null) {
+      const time = Date.parse(slot);
+      if (!Number.isFinite(time) || time < +now - 60_000 || time <= previous) return false;
+      previous = time;
+    }
+    times.push(new Date(slot === null ? Math.max(+now, previous) : previous).toISOString());
+  }
+  campaign.chapters.forEach((chapter, i) => {
+    chapter.startsAt = times[i];
+    chapter.flexible = slots[i] === null;
+  });
+  return true;
+}
+
 export function manifest(game:string) {
   if(game===etBuild.gameSlug)return {...etBuild,maps:etMaps,template:{key:"dead-letter",version:1},teams:["Fox","Baker"],size:6};
   if(game===openRaBuild.gameSlug)return {...openRaBuild,maps:duelMaps,template:{key:"northline-duel",version:1},teams:["North","South"],size:2};

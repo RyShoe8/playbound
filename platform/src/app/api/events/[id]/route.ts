@@ -36,7 +36,7 @@ import {
   notifyEventUpdated,
 } from "@/lib/events/notifications";
 import { defaultEndsAt } from "@/lib/events/time";
-import { isEventStatus, supportsAdditionalGames } from "@/lib/events/types";
+import { EVENT_TYPES, isEventStatus, supportsAdditionalGames } from "@/lib/events/types";
 import {
   Tournament,
   TournamentMatch,
@@ -54,7 +54,7 @@ export async function GET(_req: Request, ctx: Ctx) {
 
   try {
     await dbConnect();
-    const event = await PlatformEvent.findById(id).lean();
+    const event = await PlatformEvent.findOne({ _id: id, eventType: { $in: EVENT_TYPES } }).lean();
     if (!event) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
@@ -86,7 +86,7 @@ export async function GET(_req: Request, ctx: Ctx) {
         gameSlug: event.gameSlug,
       }),
       event.gameSlug ? getGame(event.gameSlug) : Promise.resolve(null),
-      (event.hostingMode==="hosted"||(!event.hostingMode&&event.generatedBy === "game_night_planner")) ? joinableServerForEvent(String(event._id)) : Promise.resolve(null),
+      event.hostingMode==="hosted" ? joinableServerForEvent(String(event._id)) : Promise.resolve(null),
     ]);
 
     let myRsvp: string | null = null;
@@ -211,7 +211,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
   try {
     const body = eventUpdateSchema.parse(await req.json());
     await dbConnect();
-    const event = await PlatformEvent.findById(id);
+    const event = await PlatformEvent.findOne({ _id: id, eventType: { $in: EVENT_TYPES } });
     if (!event) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     const isOrganizer = currentUserId && (String(event.organizerId || event.createdBy) === currentUserId);

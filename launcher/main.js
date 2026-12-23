@@ -14277,6 +14277,10 @@ ipcMain.handle("request-friend-party", async (_event, recipientId, gameSlug) => 
 });
 ipcMain.handle("campaign-mission",async (_event,input)=>{
   if(!input)return launcherJson("/api/campaigns");
+  if(input.action==="profile-recaps" && ["list","watch","share","hide"].includes(input.change?.action)){
+    const {action,clip}=input.change;
+    return launcherJson("/api/campaigns/profile-recaps",{method:"POST",body:{action,clip}});
+  }
   if(input.action==="highlights" && /^[a-f0-9]{24}$/.test(input.id) && Number.isInteger(input.index)
     && input.index>=0 && input.index<5 && ["status","watch","remove"].includes(input.operation))
     return launcherJson("/api/campaigns/highlights",{method:"POST",body:{id:input.id,index:input.index,action:input.operation}});

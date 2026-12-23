@@ -23,3 +23,5 @@ export function campaignScores(players: readonly {name:string;team:string}[], et
   labels:string[];
   rows:{name:string;team:string;values:string[]}[];
 };
+
+export function planWithGroup(card:MissionCard): Promise<{schedule?:(string | null)[]} | null>;

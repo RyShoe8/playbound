@@ -1,6 +1,6 @@
 import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
-import { navIconSvg } from "../navIcons.js";
+import { playNavigation } from "../playNavigation.js";
 import { partyStore } from "../partyStore.js";
 import {
   api,
@@ -111,6 +111,9 @@ export async function renderMultiplayerView(params = {}) {
   // Repaint with live data
   paintMultiplayerView(container);
   markViewReady(container);
+  if (params.tab === "servers" && state.currentView === "multiplayer") {
+    container.querySelector("#mp-overview-servers-sec")?.scrollIntoView({block:"start"});
+  }
 
   /*
    * The first answer can be last time's snapshot (the site recomputes slowly), so look once more
@@ -342,20 +345,7 @@ function paintMultiplayerView(container) {
   bindSoonEvents();
   paintTabContent();
   if(enabled("party")){
-    const bar = document.createElement("nav");
-    bar.className="pb-tablist";
-    bar.setAttribute("aria-label","Multiplayer options");
-    const action=(name,icon,run)=>{
-      const btn=document.createElement("button");btn.innerHTML=navIconSvg(icon)+name;
-      btn.onclick=run;bar.append(btn);
-    };
-    action("Friends","friends",()=>api.navigateTo("friends"));
-    action("Public servers","servers",()=>container.querySelector("#mp-overview-servers-sec")?.scrollIntoView({block:"start"}));
-    action("Scheduled","events",()=>api.navigateTo("events",{filter:"party"}));
-    action("Availability","multiplayer",()=>api.navigateTo("friends",{availability:true}));
-    if(state.accountState?.entitlements?.multiPassPublic){
-      action("Multi Pass","multiPass",()=>document.querySelector('.site-account-menu [title="Manage Multi Pass"]')?.click());
-    }
+    const bar = playNavigation("parties");
     container.querySelector(".mp-hub-banner-top").after(bar);
     container.querySelector("#mp-open-friends")?.parentElement.remove();
     const parties=container.querySelector(".site-multiplayer-main .mp-section");

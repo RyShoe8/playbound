@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { mountGamingProfile, campaignAwards } from "../../public/library-owned/gamingProfile.mjs";
+import { mountGamingProfile, mountMissionRecaps, campaignAwards } from "../../public/library-owned/gamingProfile.mjs";
 import { mountRetro } from "../../public/library-owned/retroProfile.mjs";
 import { ACHIEVEMENT_ICONS } from "@/lib/gameActivity/achievementIcons";
 import type { GamingProfile as Stats } from "@/lib/gameActivity/profile";
@@ -22,6 +22,7 @@ export function GamingProfile({shared}:{shared?:Stats}) {
     const host=root.current!;
     void mountGamingProfile(host,{
       icons:ACHIEVEMENT_ICONS, shared,
+      recaps:body=>request("/api/campaigns/profile-recaps",body),
       request:async body=>{
         const reply=await request("/api/me/gaming-profile?offset="+(-new Date().getTimezoneOffset()),body);
         if(body && body.action!=="platformGame" && !reply.error)router.refresh();
@@ -41,6 +42,16 @@ export function GamingProfile({shared}:{shared?:Stats}) {
     return ()=>host.replaceChildren();
   },[router,shared]);
   return <div ref={root} className="gp-profile" aria-label="Gaming stats" role="region" />;
+}
+
+export function PublicMissionRecaps({username}:{username:string}) {
+  const root=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const host=root.current!;
+    void mountMissionRecaps(host,action=>request("/api/campaigns/profile-recaps",{...action,profile:username}));
+    return ()=>host.replaceChildren();
+  },[username]);
+  return <section key={username} ref={root} aria-label="Mission recaps" className="gp-recaps" />;
 }
 
 export function CampaignAchievements({badges,preview=false}:{badges:CampaignHonor[];preview?:boolean}) {

@@ -1,7 +1,7 @@
 import {it,expect} from "vitest";
 import {automation,newRunner,runnerView} from "./campaignAutomation";
 import {campaignSummary,editStory} from "./campaign";
-import {etBuild,etMaps,scheduleMissions} from "./campaignMissions";
+import {applyMissionSchedule,etBuild,etMaps,scheduleMissions} from "./campaignMissions";
 
 const now=Date.parse("2026-05-02T12:00:00Z");
 const roster=Array.from({length:7},(_,i)=>({id:"p"+i,name:"Player "+i}));
@@ -174,4 +174,36 @@ it("keeps the match available for retry when saving its result fails",async()=>{
   await tick("event",now+82000);
   expect(calls.map(r=>r.action)).toEqual(["start","progress","progress","stop"]);
   expect(doc.campaign.next).toBe(1);
+});
+
+it("plays undated missions back to back and lets the same group resume months later", async () => {
+  const {doc,tick,calls}=fixture();
+  expect(applyMissionSchedule(doc.campaign,undefined,new Date(now))).toBe(true);
+  expect(campaignSummary(doc.campaign,"p0").chapters.every(ch=>ch.flexible)).toBe(true);
+  for (const [i,t] of [now,now+60000,now+90*86400000].entries()) {
+    const before=await tick("event",t,{id:"p0"});
+    expect(before.view).toMatchObject({next:i,scheduled:false,ready:false,available:false});
+    await tick("event",t,ready(0));
+    expect(doc.runner.mission).toBeUndefined();
+    await tick("event",t,ready(1));
+    expect(doc.runner.mission?.order.map).toBe(etMaps[i]);
+    await tick("event",t+21000);
+    expect(doc.campaign.next).toBe(i+1);
+  }
+  expect(calls.filter(c=>c.action==="stop")).toHaveLength(3);
+});
+
+it("only waits for dates the party deliberately picked", () => {
+  const {doc}=fixture();
+  const later=now+3600000;
+  const slots=[null,new Date(later).toISOString(),null,null,null];
+  expect(applyMissionSchedule(doc.campaign,slots,new Date(now))).toBe(true);
+  const waiting=(at:number)=>runnerView(doc.campaign,doc.runner,"p0",at).scheduled;
+  expect(waiting(now)).toBe(false);
+  doc.campaign.next=1;
+  expect(waiting(now)).toBe(true);
+  expect(waiting(later)).toBe(false);
+  doc.campaign.next=2;
+  expect(waiting(later)).toBe(false);
+  expect(doc.campaign.chapters[2].flexible).toBe(true);
 });

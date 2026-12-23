@@ -175,7 +175,7 @@ function applyNavChrome(viewName) {
     const isMultiplayerParent = btn.dataset.view === "multiplayer";
     const active =
       (Boolean(navKey) && btn.dataset.view === navKey) ||
-      (isMultiplayerParent && (viewName === "multiplayer" || viewName === "servers")) ||
+      (isMultiplayerParent && (viewName === "multiplayer" || viewName === "servers" || viewName === "friends")) ||
       (isEventsParent && (viewName === "events" || viewName === "eventDetail")) ||
       (isGearParent && (viewName === "gear" || viewName === "gearDetail")) ||
       (isGamesParent &&
@@ -368,7 +368,13 @@ async function navigateToView(viewName, params = {}) {
   if (state.currentView !== viewName || state.currentViewParams !== params) return;
 
   if (!force && KEEP_ALIVE.has(viewName) && isViewReady(views[viewName])) {
-    if (viewName === "friends") void api.refreshFriendsData?.();
+    if (viewName === "friends") {
+      if (params.section || params.availability) return api.renderFriendsView?.(params);
+      void api.refreshFriendsData?.();
+    }
+    if (viewName === "multiplayer" && params.tab === "servers") {
+      views.multiplayer.querySelector("#mp-overview-servers-sec")?.scrollIntoView({block:"start"});
+    }
     return;
   }
 

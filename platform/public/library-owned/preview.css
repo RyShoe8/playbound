@@ -521,3 +521,28 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
   .pb-demo-title h3 {font-size:16px}
   .pb-demo-match button {min-height:44px}
 }
+
+.pb-group-plan{margin:auto;width:min(94vw,490px);max-height:90dvh;overflow:auto;background:#111e2c;color:#eff7ff;border:1px solid #38546e;border-radius:20px;padding:clamp(16px,4vw,26px);box-shadow:0 25px 75px #0009;color-scheme:dark}
+.pb-group-plan::backdrop{background:#040913c9;backdrop-filter:blur(5px)}
+.pb-group-plan form{display:grid;gap:12px;min-width:0;font:500 14px/1.5 system-ui}
+.pb-group-plan small{color:#6ae1ff;font-weight:800;letter-spacing:.12em}
+.pb-group-plan h2{font-size:22px;font-weight:800;margin:0}
+.pb-group-plan p{margin:0;color:#bed2e5}
+.pb-group-plan [role=alert]{color:#ffadac}
+.pb-group-plan label,.pb-group-plan footer,.pb-plan-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pb-plan-times label{justify-content:space-between;padding:5px 0}
+.pb-group-plan input[type=datetime-local],.pb-group-plan button{border:1px solid #3b5671;background:#192b3d;color:#eff7ff;max-width:100%;min-width:0;border-radius:9px;padding:9px;min-height:42px}
+.pb-group-plan details{background:#0d1825;border:1px solid #30495f;border-radius:12px;padding:0 12px;min-width:0}
+.pb-group-plan summary{padding:12px 0;cursor:pointer;font-weight:700}
+.pb-group-plan summary span{float:right;font-size:12px;color:#6ae1ff}
+.pb-group-plan details[open]{padding-bottom:12px}
+.pb-group-plan details p{font-size:13px;margin-bottom:10px}
+.pb-group-plan .pb-plan-tools{margin-top:12px;font-size:12px}
+.pb-group-plan [role=alert]:empty{display:none}
+.pb-group-plan button{cursor:pointer;font-weight:700}
+.pb-group-plan button:hover{border-color:#55ceff}
+.pb-group-plan footer{justify-content:flex-end}
+.pb-group-plan button[type=submit]{background:#65deff;color:#081725}
+
+.pb-mission-list article p.pb-auto-recaps{background:#08172ad9;color:#d9eafa;padding:12px 14px;border-radius:10px;border-left:3px solid #58d4ff;font-size:14px;line-height:1.45}
+.pb-auto-recaps strong{display:block;color:#80e4ff;margin-bottom:3px}

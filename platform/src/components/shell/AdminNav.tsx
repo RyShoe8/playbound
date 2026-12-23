@@ -369,6 +369,7 @@ export function AdminNav() {
   return (
     <nav className="border-b border-border bg-card/40">
       <div className="flex gap-1 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
+        <Link href="/" className="shrink-0 self-center rounded-md px-3 py-2 text-sm font-semibold text-primary hover:bg-secondary">← PlayBound</Link>
         {links.map((item) => (
           <NavPill
             key={item.href + item.label}

@@ -45,7 +45,7 @@ export function DeveloperPromo() {
     <section className="grid gap-5 md:grid-cols-3" aria-label="PlayBound developer benefits">
       {[
         { Icon: Gamepad2, title: "A home for your game", copy: "Share your story, screenshots, trailers, requirements, and download links on a dedicated game page." },
-        { Icon: Users, title: "Bring players together", copy: "Help players discover your multiplayer experience, form parties, and connect through community game nights. Available integrations depend on your game." },
+        { Icon: Users, title: "Bring players together", copy: "Help players discover your multiplayer experience, form parties, and compete in tournaments. Available integrations depend on your game." },
         { Icon: SlidersHorizontal, title: "Support that fits your game", copy: "Submit your game so we can evaluate its multiplayer modes and controller mappings. Players can see the supported ways to play directly on your game page." },
       ].map(({ Icon, title, copy }) => <article key={title} className="rounded-2xl border border-border bg-card p-7"><Icon className="mb-5 size-7 text-primary" /><h2 className="text-xl font-bold">{title}</h2><p className="mt-3 leading-relaxed text-muted-foreground">{copy}</p></article>)}
     </section>

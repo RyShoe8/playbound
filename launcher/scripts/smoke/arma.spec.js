@@ -30,7 +30,7 @@ test('ARMA party picker uses the shared dropdown and a missing mod does not rein
     // Wait for bootstrap's initial navigation before issuing another route.
     // The install-path fixture is written before the renderer has finished booting.
     await expect(page.getByRole('heading', { name: 'Good to see you, Smoke User' })).toBeVisible();
-    await page.locator('[data-view="friends"]').click();
+    await require('./openFriends')(page);
     const picker = page.locator('.premium-select[data-for="party-cwr-content-select"]');
     await expect(picker.locator('.premium-select-btn')).toHaveText(/Remastered — base game/);
     await picker.locator('.premium-select-btn').click();
@@ -83,7 +83,7 @@ test('guest updates a mismatched mod and the party panel rechecks the reported v
     application = await _electron.launch({args, env});
     const page = await application.firstWindow();
     await expect(page.getByRole('heading', {name:'Good to see you, Smoke User'})).toBeVisible();
-    await page.locator('[data-view="friends"]').click();
+    await require('./openFriends')(page);
     const versions = page.locator('.party-sync-versions');
     await expect(versions).toContainText('1.0 (host 1.1)');
     await versions.getByRole('button', {name:/Update/}).click();

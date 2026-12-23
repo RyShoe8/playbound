@@ -8,6 +8,6 @@ export const primaryLinks = [
 ] as const satisfies readonly (readonly [string, string, NavIconName])[];
 export function activeDestination(path: string) {
   if (/^\/(games|editions|mods|deals)(\/|$)/.test(path)) return "/discover";
-  if (/^\/(party|parties|play-with-friends)(\/|$)/.test(path)) return "/multiplayer";
+  if (/^\/(friends|party|parties|play-with-friends)(\/|$)/.test(path)) return "/multiplayer";
   return "/" + path.split("/")[1];
 }

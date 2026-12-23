@@ -8,7 +8,7 @@ for(const mode of ['servers','showcase'])test('launcher party '+mode,async()=>{
   try {
     const page=await app.firstWindow();
     await expect(page.locator('#home-newest-grid')).toContainText('Smoke Fixture Game');
-    await page.locator('[data-view="friends"]').click();
+    await require('./openFriends')(page);
     const party=page.locator(".party-panel").filter({hasText:"Sidewinder"}).first();
     await expect(party).toContainText('Sidewinder');
     await expect(party.getByRole('button',{name:/Ready up/i})).toHaveCount(1);

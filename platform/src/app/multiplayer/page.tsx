@@ -7,6 +7,7 @@ import dbConnect from "@/lib/db";
 import LibraryEntry from "@/lib/models/LibraryEntry";
 import LibraryModEntry from "@/lib/models/LibraryModEntry";
 import { MultiplayerHome } from "@/components/MultiplayerHome";
+import { redirect } from "next/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { listDiscoverableGames } from "@/lib/access/discover";
 import { getMultiplayerActivitySnapshot } from "@/lib/multiplayer/activity";
@@ -23,8 +24,16 @@ export const metadata: Metadata = pageMetadata({
   images: ["/multiplayer/opengraph-image"],
 });
 
-export default async function MultiplayerPage() {
+export default async function MultiplayerPage({searchParams}: {searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   await connection();
+  const query = await searchParams;
+  if(query.section==="friends"){
+    const next = new URLSearchParams();
+    for(const [key,value] of Object.entries(query)){
+      if(key!=="section" && value)for(const part of [value].flat())next.append(key,part);
+    }
+    redirect("/friends"+(next.size ? "?"+next : ""));
+  }
   const session = await getServerSession(authOptions);
   let installedGameSlugs: string[] = [];
   let installedModSlugs: string[] = [];

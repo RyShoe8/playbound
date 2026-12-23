@@ -105,7 +105,7 @@ async function snap(page,key){
  }
  if(process.argv.includes("--couch-code")){
    return capture({PLAYBOUND_SMOKE_SHELF:"1",PLAYBOUND_SMOKE_COUCH_CODE:"1"},async page=>{
-     await page.locator('#sidebar [data-view="friends"]').first().click();
+     await require('./smoke/openFriends')(page);
      const panel=page.locator(".party-couch");
      await expect(panel).toContainText("DEMO42");
      await expect(panel.locator("#btn-party-couch-open")).toHaveAttribute("data-url","https://example.invalid/c/DEMO42");
@@ -214,7 +214,7 @@ async function snap(page,key){
    await snap(page,"navigation");
  });
  await capture({PLAYBOUND_SMOKE_PARTY_VERSIONS:"servers"},async page=>{
-    await page.locator('#sidebar [data-view="friends"]').first().click();
+    await require('./smoke/openFriends')(page);
     const panel=page.locator(".party-panel").filter({hasText:"Sidewinder"}).first();
     await expect(panel.getByRole("button",{name:/Ready up/i})).toHaveCount(1);
     await expect(panel.locator(".party-public-server-row")).toHaveCount(30);

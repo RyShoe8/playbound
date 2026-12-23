@@ -46,7 +46,7 @@
 .game-fit ul { margin: .5rem 0 1rem; padding-left: 1.15rem; list-style: disc; }
 .game-fit ul:last-child { margin-bottom: 0; }
 .game-fit li { padding-block: .15rem; color: #e4ecf5; }
-.game-features { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+.game-features { display: flex; flex-wrap: wrap; gap: .4rem; }
 .game-features li {
   display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .6rem;
   border: 1px solid #31455b; border-radius: 7px; background: #1b2a3b; color: #cfe0f1; font-size: .75rem; font-weight: 600;

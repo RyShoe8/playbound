@@ -109,18 +109,20 @@ function AddDialog({ children, close }: {children: ReactNode; close:()=>void}) {
  * dead end.
  */
 function LfgGamePicker({
+  initialGames,
   games,
   busy,
   onCancel,
   onConfirm,
 }: {
+  initialGames: string[];
   games: PartyGameOption[];
   busy: boolean;
   onCancel: () => void;
   onConfirm: (slugs: string[]) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>(initialGames);
 
   const titleOf = (slug: string) => games.find((g) => g.slug === slug)?.title || slug;
 
@@ -247,6 +249,7 @@ export function FriendsView({
   const [lfgBusy, setLfgBusy] = useState(false);
   const [lfgActive, setLfgActive] = useState(false);
   const [lfgGames, setLfgGames] = useState<string[]>([]);
+  const [searchGames, setSearchGames] = useState<string[]>([]);
   const [lfgPickerOpen, setLfgPickerOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [createGameSlug, setCreateGameSlug] = useState<string | undefined>();
@@ -385,6 +388,7 @@ export function FriendsView({
    */
   async function toggleLfg() {
     if (!lfgActive) {
+      setSearchGames([]);
       setLfgPickerOpen((v) => !v);
       return;
     }
@@ -523,6 +527,8 @@ export function FriendsView({
     const time = windows.find(w => w.id===f.id);
     const status = p.currentPartyId ? (activeParty?.id===p.currentPartyId ? "In your party" : "In a party") :
       p.lookingForPlayers ? "Looking for players" : time?.free ? "Free now" : game ? "Playing" : p.status==="away" ? "Away" : group(f);
+    const search = p.lookingForPlayersGameIds?.length ? p.lookingForPlayersGameIds :
+      p.lookingForPlayersGameId ? [p.lookingForPlayersGameId] : [];
     const context = p.currentGameTitle || p.lookingForPlayersGameTitle || (time?.free ? time.label : f.sharedGames?.length ? f.sharedGames.length+" shared game"+(f.sharedGames.length===1?"":"s") : "");
     return <div className="fd-person-row" key={f.id}>
       <input type="checkbox" aria-label={"Select "+f.username} checked={picked.includes(f.id)}
@@ -537,6 +543,11 @@ export function FriendsView({
         <small>{[status,context].filter(Boolean).join(" · ")}</small>
       </div>
       {joinable ? <button className="fd-primary" onClick={()=>void joinParty(room.id)}>Join party</button> :
+        p.lookingForPlayers && search.length ? <button className="fd-button" onClick={()=>{
+          setSearchGames(search);
+          setLfgPickerOpen(true);
+          requestAnimationFrame(()=>document.getElementById("friend-search-games")?.scrollIntoView({block:"center"}));
+        }}>Join search</button> :
         game ? <Link className="fd-button" href={link?.href || "/games/"+encodeURIComponent(game)}>{link?.label || "View game"}</Link> :
         !activeParty && free.includes(f) ? <button className="fd-button" onClick={()=>review([f.id])}>Invite</button> : null}
       <details className="fd-more"><summary aria-label={"Options for "+f.username}>•••</summary>
@@ -571,13 +582,13 @@ export function FriendsView({
         <CreatePartyPanel key={[createGameSlug,edition,...invitees].join(":")} initialFriends={invitees} playerLimit={Math.min(8,games.find(g=>g.slug===createGameSlug)?.maxPlayers || 8)} gameSlug={createGameSlug} editionSlug={edition}
           onCreated={()=>{setCreateOpen(false);setPicked([]);}} />
       </div>}
-      {lfgPickerOpen && !lfgActive ? (
-        <LfgGamePicker
+      {lfgPickerOpen ? (
+        <div id="friend-search-games"><LfgGamePicker key={searchGames.join(",")} initialGames={searchGames}
           games={games}
           busy={lfgBusy}
           onCancel={() => setLfgPickerOpen(false)}
           onConfirm={(slugs) => void startLfg(slugs)}
-        />
+        /></div>
       ) : null}
       {lfgActive ? (
         <p className="text-sm text-muted-foreground">

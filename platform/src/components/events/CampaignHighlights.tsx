@@ -80,7 +80,7 @@ export function CampaignHighlights({id,index}:{id:string;index:number}){
         {confirm?<><span>Remove for everyone?</span>
           <button className="min-h-11 px-2" disabled={busy} onClick={()=>void act("remove")}>Remove</button>
           <button className="min-h-11 px-2" onClick={()=>ask(false)}>Cancel</button></>:
-          <><span>Campaign members only · 30 days</span><button className="min-h-11 px-2" onClick={()=>ask(true)}>Remove video</button></>}
+          <><span>30 days · <a href="/profile" className="underline">Manage sharing in My profile</a></span><button className="min-h-11 px-2" onClick={()=>ask(true)}>Remove video</button></>}
       </div>
       {notice&&<p role="status" className="px-3 pb-2 text-sm">{notice}</p>}
     </div>}

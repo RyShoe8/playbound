@@ -17,6 +17,7 @@ export type FriendUser = {
     lastHeartbeat?: Date;
     lastSeen?: Date;
     lookingForPlayers?: boolean;
+    lookingForPlayersGameIds?: string[];
     lookingForPlayersGameId?: string | null;
     /** Resolved server-side; the id alone is a slug and reads as one in the UI. */
     lookingForPlayersGameTitle?: string | null;

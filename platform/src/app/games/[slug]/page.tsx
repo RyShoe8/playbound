@@ -24,7 +24,6 @@ import { GameSubmitCtas } from "@/components/submissions/GameSubmitCtas";
 import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import { gamePageSession } from "./session";
-import { GameLiveProvider } from "./GameLive";
 import { ChevronDown, Radio, Film, Gamepad2, Image as ImageIcon, LayoutGrid, Newspaper, Play, Wrench } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
@@ -64,7 +63,6 @@ import { getDiscordPresence } from "@/lib/discordPresence";
 import { withOutboundUtm } from "@/lib/utm";
 import { AcceptPlayInviteEffect } from "@/components/friends/AcceptPlayInviteEffect";
 import { GameMultiplayerSection } from "@/components/GameMultiplayerSection";
-import { PlayTogetherPanel } from "@/components/game/PlayTogetherPanel";
 import { GameAdminStatusBar } from "@/components/game/GameAdminStatusBar";
 import { canViewAdmin } from "@/lib/adminAccess";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
@@ -103,8 +101,6 @@ import { TrailerFrame } from "@/components/TrailerFrame";
 import { HlsVideo } from "@/components/HlsVideo";
 import { deriveInstallSteps, deriveFaq } from "@/lib/enrich";
 import {
-  GameActivityAside,
-  GameActivityAsideFallback,
   GameCommerceSection,
   GameCommunityAside,
   GameEditionsBlock,
@@ -359,6 +355,13 @@ async function GamePageFrame({
           {panels && game.launcherInstall?.versionCheckStatus === "broken" &&
             <div className="game-actions-note"><InstallHealthNotice game={game} /></div>}
         </div>
+        {tab === "overview" && game.features.length > 0 && (
+          <ul className="game-features" aria-label="Game features">
+            {game.features.map((feature) => (
+              <li key={feature}><GameFeatureIcon feature={feature} /> {feature}</li>
+            ))}
+          </ul>
+        )}
         {(activeOffer || historicalOffers.length > 0) && (
           <FreeOfferBanner activeOffer={activeOffer} historicalOffers={historicalOffers} />
         )}
@@ -370,7 +373,6 @@ async function GamePageFrame({
   );
 
   return (
-    <GameLiveProvider key={game.slug} slug={game.slug}>
     <div className="new-game-page game-studio">
       <TelemetryOnce
         event="game_viewed"
@@ -543,7 +545,6 @@ async function GamePageFrame({
         )}
       </div>
     </div>
-    </GameLiveProvider>
   );
 }
 
@@ -607,10 +608,6 @@ async function OverviewTab({
     })
   );
 
-  // The short description introduces the game when there is a longer read to follow it.
-  const intro = game.longDescription?.trim() && game.description?.trim() !== game.longDescription.trim() &&
-    game.description?.trim() !== game.tagline?.trim() ? game.description?.trim() : undefined;
-
   return (
     <div className="new-game-overview grid">
       {/* An accepted invite lands here. Shows nothing itself. */}
@@ -621,50 +618,13 @@ async function OverviewTab({
           <GameEditorial
             game={game}
             weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
-          >
-            {(intro || game.features.length > 0) && (
-              <section id="about-the-game" className="game-panel">
-                <h2>{intro ? "About the game" : "Features"}</h2>
-                {intro && <p>{intro}</p>}
-                {game.features.length > 0 && (
-                  <ul className="game-features">
-                    {game.features.map((f) => (
-                      <li key={f}><GameFeatureIcon feature={f} /> {f}</li>
-                    ))}
-                  </ul>
-                )}
-                <div className="game-links">
-                  <Link className="game-tool" href="#system-requirements">System requirements</Link>
-                  {!isBrowserGame(game) && <Link className="game-tool" href={guideHref(game, "install")}>How to install</Link>}
-                  {hasControls(game.controls) && <Link className="game-tool" href={guideHref(game, "controls")}>Controls</Link>}
-                </div>
-              </section>
-            )}
-          </GameEditorial>
-
-          {(game.bestFor?.length || game.notFor?.length) && (
-            <section id="player-fit" className="game-panel game-fit">
-              <h2>Who it&apos;s for</h2>
-              {game.bestFor?.length ? (
-                    <>
-                      <p className="game-kicker">Great if you want</p>
-                      <ul>{game.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
-                    </>
-                  ) : null}
-                  {game.notFor?.length ? (
-                    <>
-                      <p className="game-kicker">Look elsewhere if</p>
-                      <ul>{game.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
-                    </>
-                  ) : null}
-            </section>
-          )}
+          />
 
           <OverviewDescription
             title={game.title}
-            heading={intro ? "The long read" : undefined}
-            text={game.longDescription || game.description}
-            summaries={[intro, game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
+            heading="The long read"
+            text={game.longDescription}
+            summaries={[game.description, game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
           />
         </div>
       </div>
@@ -678,6 +638,23 @@ async function OverviewTab({
           <GameEnhancementsSection game={game} editions={editions} />
         </Suspense>
         {supportsMultiplayer(game) && <GameMultiplayerSection gameSlug={game.slug} />}
+        {(!!game.bestFor?.length || !!game.notFor?.length) && (
+          <section id="player-fit" className="game-panel game-fit scroll-mt-24">
+            <h2>Who it&apos;s for</h2>
+            {game.bestFor?.length ? (
+              <>
+                <p className="game-kicker">Great if you want</p>
+                <ul>{game.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
+              </>
+            ) : null}
+            {game.notFor?.length ? (
+              <>
+                <p className="game-kicker">Look elsewhere if</p>
+                <ul>{game.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
+              </>
+            ) : null}
+          </section>
+        )}
         <aside className="game-aside min-w-0">
           {developer && (
             <Link
@@ -720,9 +697,6 @@ async function OverviewTab({
           <ObservedActivity slug={game.slug} />
           {hasCheckins(game.slug) && <GameCheckin key={game.slug} slug={game.slug} />}
           <CompletionTimes gameSlug={game.slug} />
-          <Suspense fallback={<GameActivityAsideFallback />}>
-            <GameActivityAside gameSlug={game.slug} />
-          </Suspense>
           <GameActivity slug={game.slug} />
           <Suspense fallback={null}>
             <GameUpcomingEvents gameSlug={game.slug} />
@@ -762,12 +736,6 @@ async function OverviewTab({
         )}
 
         <SystemRequirements game={game} showDetails={panels} />
-        {supportsMultiplayer(game) && (
-          <Suspense fallback={null}>
-            <PlayTogetherPanel game={game} editions={editions} />
-          </Suspense>
-        )}
-
         <ReviewedAnswers game={game} editions={editions} />
         <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
 

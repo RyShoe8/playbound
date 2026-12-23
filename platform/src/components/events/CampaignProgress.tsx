@@ -89,7 +89,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
         )}</div>
         {next && <div className="space-y-2">
           <h2 className="text-xl font-extrabold [overflow-wrap:anywhere]">{next.name}</h2>
-          <p className="text-sm font-medium text-muted-foreground"><EventLocalWhen startsAt={next.startsAt} /></p>
+          <p className="text-sm font-medium text-muted-foreground">{next.flexible ? "Play whenever your group is ready." : <EventLocalWhen startsAt={next.startsAt} />}</p>
           {!mission&&next.assignment&&<p className="font-semibold">{next.assignment}</p>}
           {!mission&&next.briefing && <p className={copy}>{next.briefing}</p>}
         </div>}
@@ -124,11 +124,11 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
           <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 text-sm">
             {ch.complete?<CheckCircle2 size={17} className="shrink-0 text-emerald-400"/>:<span className="w-4 shrink-0 text-center text-muted-foreground">{i+1}</span>}
             <strong className="min-w-0 flex-1 [overflow-wrap:anywhere]">{ch.name}</strong>
-            <span className="max-w-[42%] text-right text-xs text-muted-foreground [overflow-wrap:anywhere]">{ch.complete?(ch.winner?ch.winner+" won":"Draw"):i===story.next?"Next chapter":"Scheduled"}</span>
+            <span className="max-w-[42%] text-right text-xs text-muted-foreground [overflow-wrap:anywhere]">{ch.complete?(ch.winner?ch.winner+" won":"Draw"):i===story.next?"Next chapter":ch.flexible?"Play whenever":"Scheduled"}</span>
             <span aria-hidden="true" className="text-lg group-open:rotate-45">+</span>
           </summary>
           <div className="space-y-3 pb-4">
-            <p className="text-xs text-muted-foreground"><EventLocalWhen startsAt={ch.startsAt}/>{ch.durationSeconds && " · "+Math.floor(ch.durationSeconds/60)+"m "+(ch.durationSeconds%60)+"s played"}</p>
+            <p className="text-xs text-muted-foreground">{ch.flexible ? (ch.complete ? "Completed" : "No date needed") : <EventLocalWhen startsAt={ch.startsAt}/>}{ch.durationSeconds && " · "+Math.floor(ch.durationSeconds/60)+"m "+(ch.durationSeconds%60)+"s played"}</p>
             {ch.briefing && <p data-kind="briefing" className={copy}>{ch.briefing}</p>}
             {ch.mapScore && <p className="text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">Campaign after this map · {ch.mapScore.map(t=>t.team+" "+t.wins).join(" – ")}</p>}
             {ch.complete && <p className={copy}>{ch.recap}</p>}
