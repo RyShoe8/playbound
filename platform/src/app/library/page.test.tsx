@@ -53,6 +53,8 @@ it("counts uninstalled store games once across storefronts, separately from inst
   const owned=await render("owned");
   expect(owned).toContain("5 games owned · 2 installed across devices · 3 not installed");
   expect(owned.match(/Never played/g)).toHaveLength(1);
+  expect(owned).toContain("Steam</strong> · 2 imported");
+  expect(owned).toContain("GOG</strong> · 2 imported");
   for (const title of ["Local game","Scanned copy","Epic exclusive","Xbox exclusive"]) expect(owned).toContain(title);
   expect(owned).not.toContain("Wishlist");
   expect(owned).toContain("Saved &amp; included (1)");
@@ -60,5 +62,8 @@ it("counts uninstalled store games once across storefronts, separately from inst
 
 it("explains why the two totals match when no store has been imported",async()=>{
   sources.mockResolvedValue({libraries:[]});
-  expect(await render("owned")).toContain("No store libraries synced yet");
+  const page=await render("owned");
+  expect(page).toContain("No store libraries synced yet");
+  expect(page).toContain("GOG</strong> · 1 installed only");
+  expect(page).not.toContain("GOG</strong> · 1 imported");
 });

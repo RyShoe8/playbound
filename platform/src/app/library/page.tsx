@@ -268,13 +268,20 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
    */
   const sources = new Map<string, Set<string>>();
   const sourceNames = new Map<string, string>();
+  const storeLabels = new Map(["Steam","GOG","Epic","Xbox","Flatpak"].map(label => ["custom-"+label.toLowerCase()+"-",label]));
+  const importedSources = new Map<string, Set<string>>();
   const addSource = (slug: string, id: string, name?: string) => {
     const source = id.match(/^custom-([^-]+)-/)?.[0];
     if (!source) return;
     const values = sources.get(slug) ?? new Set<string>();
     values.add(source);
     sources.set(slug, values);
-    if (name || !sourceNames.has(source)) sourceNames.set(source, name || source.slice(7,-1));
+    if (name || !sourceNames.has(source)) sourceNames.set(source, storeLabels.get(source) || name || source.slice(7,-1));
+    if (name && ownedView) {
+      const titles = importedSources.get(source) ?? new Set<string>();
+      titles.add(slug);
+      importedSources.set(source,titles);
+    }
   };
   const aliases = new Map<string, string[]>();
   for (const [id, game] of imported) {
@@ -331,6 +338,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   if (ownedView) for (const slug of visibleKeys) {
     for (const key of sources.get(slug) ?? []) sourceCounts.set(key,(sourceCounts.get(key) ?? 0)+1);
   }
+  const scannedStores = [...sourceNames].filter(([key])=>storeLabels.has(key) && !importedSources.has(key) && sourceCounts.has(key));
   const hasAny = visibleKeys.size > 0;
   const savedCount = ownedView ? libraryGames.length + libraryOrphans.length - visibleKeys.size : 0;
   return (
@@ -367,12 +375,19 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       {ownedView && !loadFailed && <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
         {storeWarning && <p role="status" className="w-full text-amber-500">{storeWarning}</p>}
         {!ownedStoreGames.length && !storeWarning && <p>No store libraries synced yet. Import one to see games you own but haven’t installed.</p>}
-        {ownedStoreGames.length > 0 && [...sourceNames].map(([key, name]) => {
-          const count = sourceCounts.get(key) ?? 0;
-          return count > 0 ? <span key={key} className="rounded-lg border border-border bg-card px-3 py-1.5">
-            {name} <strong className="ml-1 tabular-nums text-foreground">{count}</strong>
-          </span> : null;
-        })}
+        {[...importedSources].map(([key, titles]) => (
+          <span key={key} className="rounded-lg border border-border bg-card px-3 py-1.5">
+            <strong className="text-foreground">{sourceNames.get(key)}</strong> · {titles.size} imported
+          </span>
+        ))}
+        {scannedStores.map(([key,name]) => (
+          <span key={key} className="rounded-lg border border-border bg-card px-3 py-1.5">
+            <strong className="text-foreground">{name}</strong> · {sourceCounts.get(key)} installed only
+          </span>
+        ))}
+        {scannedStores.length>0 && ownedStoreGames.length>0 && <p className="w-full">
+          Missing games? Choose <strong className="text-foreground">Import store libraries</strong> to include games you haven’t installed.
+        </p>}
       </div>}
       {inPreview("library") && <nav aria-label="Library views" className="grid grid-cols-3 rounded-xl border border-border bg-card p-1 lg:hidden">
         {([["Installed",""],["Owned","owned"],["Favorites","favorites"]] as const).map(([name,tab])=>
