@@ -13,11 +13,11 @@ import { games } from "./games";
  * Games added by a one-off wave script are inserted straight into the database
  * and the script is deleted once it has run, so the static seed is NOT a
  * complete list of what is live — it is the fallback used only while the
- * database is empty. Verified against /api/public/catalog: these two are
+ * database is empty. Verified against /api/public/catalog: these are
  * published on the site but absent from the seed. Without this allowlist the
  * check below would reject a perfectly valid recommendation.
  */
-const PUBLISHED_ONLY_IN_DB = ["next-gen-chess", "villagers-and-heroes"];
+const PUBLISHED_ONLY_IN_DB = ["next-gen-chess", "villagers-and-heroes", "path-of-exile"];
 
 describe("alternatives pages", () => {
   const knownSlugs = new Set([...games.map((g) => g.slug), ...PUBLISHED_ONLY_IN_DB]);

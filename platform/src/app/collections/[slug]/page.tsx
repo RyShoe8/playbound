@@ -34,7 +34,10 @@ import {
  * renders it and every request after that is served from the cache.
  */
 export async function generateStaticParams() {
-  return (await listCollections()).map((c) => ({ slug: c.slug }));
+  // Couch co-op has its own guide page in ../best-couch-coop.
+  return (await listCollections())
+    .filter((c) => c.slug !== "best-couch-coop")
+    .map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {

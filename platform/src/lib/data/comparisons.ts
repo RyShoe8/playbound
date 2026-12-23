@@ -122,20 +122,15 @@ export const comparisons: Comparison[] = [
     slug: "mindustry-vs-factorio",
     aSlug: "mindustry",
     bSlug: "factorio",
-    bExternal: {
-      name: "Factorio",
-      note: "Commercial, published by Wube Software. Not in the PlayBound catalog — it is not free, and never discounts.",
-      website: "https://www.factorio.com",
-    },
     title: "Mindustry vs Factorio",
     intro:
       "Both are about conveyor belts, throughput and production ratios. One costs money and never discounts; the other is free and adds a combat layer that changes how you build.",
     rows: [
-      { aspect: "Price", a: "Free, open-source (GPL-3.0)", b: "Paid, never discounted" },
+      { aspect: "Price", a: "Free from the developer and PlayBound (GPL-3.0)", b: "Paid, never discounted" },
       { aspect: "Perspective", a: "Top-down 2D", b: "Top-down 2D" },
       { aspect: "Map structure", a: "Bounded maps — a series of optimisation puzzles", b: "Effectively endless single world" },
       { aspect: "Combat", a: "Central — waves attack your network", b: "Peripheral — biters are a nuisance" },
-      { aspect: "Install size", a: "~250 MB", b: "~2 GB" },
+      { aspect: "Install size", a: "~250 MB", b: "~2.5 GB" },
       { aspect: "Multiplayer", a: "Co-op and PvP, free public servers", b: "Co-op" },
       { aspect: "Session length", a: "Short — a map is an evening", b: "Long — a save is a month" },
       { aspect: "Modding", a: "Built-in browser, JSON and Java", b: "Extensive, Lua" },
@@ -145,7 +140,7 @@ export const comparisons: Comparison[] = [
     chooseB:
       "You want the deepest possible logistics simulation, an endless world to grow into, and you do not mind paying full price.",
     verdict:
-      "Mindustry is the best free alternative to Factorio: a free, open-source factory automation game with conveyor logistics and production chains, plus a tower-defence layer where enemies attack your network. It uses bounded maps and shorter sessions rather than Factorio's endless world, and installs in about 250 MB.",
+      "Mindustry is a free, open-source factory game where enemies attack your conveyor belts, and its campaign fits into a few weeks. Factorio costs $35 and never goes on sale, but its factory can keep one save going for hundreds of hours. Start with Mindustry if you want a fight and Factorio if you want a hobby.",
   },
   {
     slug: "endless-sky-vs-naev",
