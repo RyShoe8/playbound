@@ -18,9 +18,6 @@ import { FreeGamesSection, FreeGamesSectionFallback } from "@/components/FreeGam
 import { FeaturedModsRow } from "@/components/access/FeaturedModsRow";
 import { HomePlayTogether } from "./HomePlayTogether";
 import { PlayTogetherPanel } from "./PlayTogetherPanel";
-import Image from "next/image";
-
-const FRIEND_VIEW_IMAGE = { width: 808, height: 1180 };
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { EventCard } from "@/components/events/EventCard";
@@ -82,7 +79,15 @@ export default async function NewHomePage() {
       </div>
       <aside className="new-home-rail">
         {session?.user ? <HomePlayTogether games={games.filter(supportsMultiplayer).map(g => ({ slug:g.slug, title:g.title, genres:g.genres || [], free:g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }))} /> : <PlayTogetherPanel><p>Find players who are free and invite them to play.</p><div className="home-play-actions"><Link className="new-button" href="/multiplayer?startParty=1">Start a Party</Link><Link className="new-button primary" href="/login?callbackUrl=/">Sign in to share availability</Link></div></PlayTogetherPanel>}
-        <section className="new-panel new-pad friend-view-cta"><p className="friend-view-eyebrow"><NavIcon name="friendView" size={23} className="inline-block mr-2 align-middle"/>Friend View</p><h2>Your friends, on top of any game</h2><Image src="/brand/friend-view.png" alt="The Friend View window, showing friends online, the next friend free to play, and an Invite button" width={FRIEND_VIEW_IMAGE.width} height={FRIEND_VIEW_IMAGE.height} sizes="320px" /><p>Shrink PlayBound to a small window that floats over whatever you&apos;re playing. See who&apos;s free and send an invite without alt-tabbing.</p>{launcherLinked ? <a className="new-button primary" href={`${launcherScheme}://friend-size`}>Try Friend View</a> : <Link className="new-button primary" href="/launcher">Get the free launcher</Link>}<small>{launcherLinked ? "Or press Ctrl+P in any game." : "Then try Friend View in your next game."}</small></section>
+        <section className="new-panel new-pad friend-view-cta">
+          <h2><NavIcon name="friendView" size={24} />Friend View</h2>
+          <p>See who’s free and invite friends without leaving your game.</p>
+          {launcherLinked ? (
+            <a className="new-button primary" href={`${launcherScheme}://friend-size`}>Open Friend View</a>
+          ) : (
+            <Link className="new-button primary" href="/launcher">Get the free launcher</Link>
+          )}
+        </section>
         {enhancements.length > 0 ? <section className="new-panel new-pad"><p className="friend-view-eyebrow">Only on PlayBound</p><h2>Games run better in the launcher</h2><ul className="mt-2 space-y-1.5 text-sm">{enhancements.map(e => <li key={e.key} className="flex justify-between gap-3"><span>{e.title}</span><span className="font-bold whitespace-nowrap">{e.count} games</span></li>)}</ul><p className="mt-2 text-xs text-muted-foreground">Each game page shows exactly what it gets.</p><Link className="new-button primary mt-3" href="/launcher#enhancements">See what it adds</Link></section> : null}
         <section className="new-panel new-pad"><h2>Discover more</h2><nav className="new-rail-links"><Link href="/collections">Curated collections →</Link><Link href="/deals">Free games & deals →</Link><Link href="/weekly">Weekly newsletter →</Link><Link href="/multiplayer">Community servers →</Link></nav></section>
       </aside>

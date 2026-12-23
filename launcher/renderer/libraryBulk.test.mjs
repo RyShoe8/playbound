@@ -5,6 +5,8 @@ import vm from "node:vm";
 import { coverSources, steamArt } from "../../platform/public/library-owned/owned.mjs";
 
 const source = readFileSync(new URL("./views/library.js", import.meta.url), "utf8");
+const artwork = readFileSync(new URL("./libraryArt.js", import.meta.url), "utf8");
+const fallback = artwork.slice(artwork.indexOf("function bindCoverFallback"), artwork.indexOf("export async function recentArt"));
 
 test("large shelf yields to input and filtering cancels stale cards", () => {
   const work = new Set();
@@ -33,7 +35,7 @@ test("existing and new Steam imports retry exact app artwork on each cloned imag
   assert.equal(urls.at(-1), route);
   assert.deepEqual(steamArt("custom-steam-620/1", null), []);
   const ctx = {};
-  vm.runInNewContext(source.slice(source.indexOf("function bindCoverFallback"), source.indexOf("export async function recentArt")), ctx);
+  vm.runInNewContext(fallback, ctx);
   const thumb = { dataset: { sources: JSON.stringify(urls) } };
   for (let i = 0; i < 3; i++) {
     const img = { src:urls[0], remove() { this.removed = true; } };
@@ -52,7 +54,7 @@ test("explicit covers win, then a cache miss resumes at the first Steam image", 
     window: { playbound: { steamLibraryArt() {} } },
     steamCovers: { observe(img, id, resume) { requests.push(id); resume(); } },
   };
-  vm.runInNewContext(source.slice(source.indexOf("function bindCoverFallback"), source.indexOf("export async function recentArt")), ctx);
+  vm.runInNewContext(fallback, ctx);
   const img = {};
   const sources = ["explicit", ...steamArt("custom-steam-620")];
   ctx.bindCoverFallback(img, { dataset: { sources: JSON.stringify(sources), steamAppId: "620" } });

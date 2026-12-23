@@ -1,7 +1,8 @@
 import { uiIcon } from "../uiIcons.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { partyStore } from "../partyStore.js";
-import { createSteamCoverLoader } from "../steamCoverLoader.mjs";
+import { bindCoverFallback, resetCoverLoader } from "../libraryArt.js";
+export { recentArt } from "../libraryArt.js";
 import {covers} from "../artCache.mjs";
 import {itemSupportsController} from "../controllerTag.js";
 import { bindPackSwitch } from "../packSwitch.js";
@@ -45,7 +46,6 @@ function paintTitle(el, starred, title) {
 
 let librarySnapshot;
 let libraryRevision = 0;
-let steamCovers;
 let scanGeneration = 0;
 
 document.addEventListener("pb-accounts-changed",()=>{
@@ -317,7 +317,7 @@ async function loadLibraryLocalData() {
 }
 
 function paintLibraryLoading(list) {
-  steamCovers?.reset();
+  resetCoverLoader();
   // No columns while loading; the redistribute listener keys off this being
   // empty, so it must not hold cards that are no longer on the page.
 
@@ -326,7 +326,7 @@ function paintLibraryLoading(list) {
 }
 
 function paintLibraryList(list, snapshot) {
-  steamCovers?.reset();
+  resetCoverLoader();
   clearTimeout(shelfTimers.get(list));
   librarySnapshot = snapshot;
   shelfSettings();
@@ -624,7 +624,7 @@ function shelfSettings(){
 }
 api.changeShelfOwner=()=>{
   ++libraryRevision;
-  steamCovers?.reset();
+  resetCoverLoader();
   warmShelf=null;shelf?.stop();shelf=null;marks={};activeSlug="";librarySnapshot=null;
   cacheInvalidate("cloudLibrary");cacheInvalidate("ownedStore");
   void toggleOwnedImportPanel(false);
@@ -1288,59 +1288,6 @@ function isMeaningfulEditionName(name) {
   const trimmed = String(name || "").trim();
   if (!trimmed) return false;
   return !/^(official|default|standard|base|vanilla)\b/i.test(trimmed);
-}
-
-// Event handlers do not survive cloneNode. Rebind the same ordered
-// fallbacks to the thumbnail, shelf face and expanded backdrop.
-function bindCoverFallback(img, thumb) {
-  const sources = JSON.parse(thumb.dataset.sources);
-  const id = thumb.dataset.steamAppId;
-  // Preserve explicit catalog/import covers. Check disk before the first
-  // automatically generated Steam URL, even if an explicit cover failed.
-  const localIndex = id && window.playbound.steamLibraryArt
-    ? sources.findIndex(src => src.startsWith("https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/" + id + "/"))
-    : -1;
-  let index = 0;
-  function remote() {
-    img.onerror = () => { index++; next(); };
-    img.src = sources[index];
-  }
-  function next() {
-    if (index >= sources.length) {
-      img.onerror = null;
-      img.remove();
-    } else if (index === localIndex) {
-      steamCovers ??= createSteamCoverLoader(appId => window.playbound.steamLibraryArt(appId));
-      steamCovers.observe(img, id, remote);
-    } else remote();
-  }
-  next();
-}
-
-// Use the same disk cache and exact-title artwork lookup as the library. An
-// imported install can have only a store ID, with no cover in its local record.
-export async function recentArt(games) {
-  const {view}=await loadOwnedModule();
-  const bySlug = new Map(games.map(game=>{
-    const title=game.title||"";
-    const fallback=game.slug.startsWith("custom-")
-      ? "https://playbound.club/api/library/artwork/"+encodeURIComponent(game.slug)+"?title="+encodeURIComponent(title)
-      : "";
-    return [game.slug, [...new Set([...(game.covers||[]), ...view.steamArt(game.slug,null,"https://playbound.club"),fallback].filter(Boolean))]];
-  }));
-  return (parent,game,entry,hero=false)=>{
-    const src=game.coverImage||entry?.coverImage;
-    const choices=[hero && entry?.screenshots?.[0],src && !hero && resizedImageUrl(src,256),
-      src,entry?.coverImage,game.coverUrl,...(bySlug.get(game.slug)||[]),entry?.screenshots?.[0]];
-    const sources=[...new Set(choices.filter(s=>typeof s==="string" && s))];
-    if(!sources.length)return;
-    const img=new Image();
-    img.alt="";
-    if(hero)img.className="site-feature-art";
-    else img.loading="lazy";
-    parent.append(img);
-    bindCoverFallback(img,{dataset:{sources:JSON.stringify(sources),steamAppId:/^custom-steam-([1-9]\d{0,9})$/.exec(game.slug)?.[1]}});
-  };
 }
 
 function buildLibraryThumb(game) {

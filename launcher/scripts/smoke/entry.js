@@ -238,6 +238,17 @@ if (process.env.PLAYBOUND_SMOKE_IMPORT) {
   for (const name of Object.keys(native)) native[name] = async () => [];
   require('../../services/main/gameFixes').listUninstallRegistryDump = async () => [];
 }
+if (process.env.PLAYBOUND_SMOKE_FRIEND_VIEW === "1") {
+  // Use the local HTTPS image fixtures so the companion's image policy is exercised offline.
+  const games = Array.from({length: 40}, (_, i) => ({
+    ...fixture, slug: "picker-" + i, title: "Picker game " + i,
+    coverImage: "https://playbound.test/avatars/" + (i === 0 ? "arcade" : "alien") + ".svg",
+  }));
+  games[2] = fixture; // Shared with the invite flow in the Play tab.
+  handlers["get-catalog"] = () => games;
+  handlers["get-installed"] = () => [{...games[0], coverImage: "https://playbound.test/avatars/missing-art.svg"}];
+  handlers["get-cloud-library"] = () => ({entries: [{gameSlug: games[1].slug}]});
+}
 if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
  const games=["xonotic","supertux","warzone-2100","endless-sky","naev","shattered-pixel-dungeon","battle-for-wesnoth","supertuxkart","zero-k","openttd","mindustry","0ad"].map((slug,i)=>({
    ...fixture,slug,title:slug.split("-").map(p=>p[0].toUpperCase()+p.slice(1)).join(" "),installed:true,exe:"fixture.exe",dir:root,

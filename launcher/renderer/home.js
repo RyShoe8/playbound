@@ -3,7 +3,7 @@ import { enabled } from "./preview.js";
 import { navIconSvg } from "./navIcons.js";
 import { mountPlayTogether } from "./playTogether.js";
 import { createFreeOfferCard, createGameCard, createModCard } from './cards.js';
-import { api, CACHE_TTL, cacheInvoke, cacheInvalidate, escapeHtml, filterCatalogGames, hasEditionDetail, markViewReady, state, views } from './shared.js';
+import { api, CACHE_TTL, cacheInvoke, cacheInvalidate, escapeHtml, filterCatalogGames, hasEditionDetail, isMacOS, markViewReady, state, views } from './shared.js';
 import { diversifyOffers, homepageSelections } from './siteLayout.js';
 
 const section = (id, title, view) => `<section><div class="section-header"><h2>${title}</h2><button class="site-text-link" data-home-view="${view}">See all →</button></div><div class="game-grid" id="${id}-grid"></div></section>`;
@@ -69,8 +69,15 @@ function ensureHomeShell() {
     ${section('home-mods', 'Newest Mods', 'mods')}
     </div><aside class="site-home-rail">
     <div id="home-availability"></div>
-    <section class="site-panel site-pad site-friend-view"><p class="site-eyebrow">${navIconSvg("friendView")}Friend View</p><h2>Your friends, on top of any game</h2><img src="friend-view.png" alt="The Friend View window, showing friends online, the next friend free to play, and an Invite button" loading="lazy"><p>Shrink PlayBound to a small window that floats over whatever you're playing. See who's free and send an invite without alt-tabbing.</p><button type="button" class="btn-primary" id="home-friend-size">Try Friend View</button><p><kbd>Ctrl / ⌘ + P</kbd> opens it in game.</p><button class="btn-secondary" data-home-view="couch">Controller setup</button></section>
-    <section class="site-panel site-pad"><h2>Discover more</h2><nav class="site-rail-links"><button data-home-view="deals">Free games & deals →</button><button data-home-view="multiplayer">Community servers →</button></nav></section>
+    <section class="site-panel site-pad site-friend-view">
+      <h2>${navIconSvg("friendView")}Friend View</h2>
+      <p>See who’s free and invite friends without leaving your game.</p>
+      <div class="site-friend-actions">
+        <button type="button" class="btn-primary" id="home-friend-size">Open Friend View</button>
+        <small>In-game overlay <kbd>${isMacOS() ? "⌘" : "Ctrl"}+P</kbd></small>
+      </div>
+    </section>
+    <section class="site-panel site-pad"><h2>Discover more</h2><nav class="site-rail-links"><button data-home-view="deals">Free games & deals →</button><button data-home-view="multiplayer">Community servers →</button><button data-home-view="couch">Controller setup →</button></nav></section>
     </aside></div>`;
   if(enabled("catalog")){
     const find = selector=>views.home.querySelector(selector);

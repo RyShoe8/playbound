@@ -904,24 +904,31 @@ async function loadPicker() {
     ]);
     picker.serverGames = (index?.games || []).filter(game => game.supported && game.title);
     picker.catalog = Array.isArray(catalog) ? catalog : [];
+    picker.catalogBySlug = new Map(picker.catalog.map(game => [game.slug, game]));
     const bySlug = new Map((Array.isArray(library) ? library : []).map(game =>
       [game.slug, { ...game, playable: !game.pending || Boolean(game.exe || game.installedEditions?.some(e => e.exe)) }]));
+    picker.libraryBySlug = bySlug;
     const sorted = () => [...bySlug.values()].sort((a, b) => String(a.title).localeCompare(String(b.title)));
     picker.library = sorted();
     if (["game", "library"].includes(state.activeTab)) renderAfterRefresh();
     const cloud = await window.playbound.getCloudLibrary?.();
-    const titles = new Map(picker.catalog.map(game => [game.slug, game.title]));
-    for (const { gameSlug } of cloud?.entries || []) {
+    for (const { gameSlug, title, coverImage } of cloud?.entries || []) {
       if (!gameSlug || bySlug.has(gameSlug)) continue;
-      bySlug.set(gameSlug, { slug: gameSlug, title: titles.get(gameSlug) || gameSlug.replace(/-/g, " "), playable: false });
+      bySlug.set(gameSlug, {
+        slug: gameSlug, coverImage, playable: false,
+        title: picker.catalogBySlug.get(gameSlug)?.title || title || gameSlug.replace(/-/g, " "),
+      });
     }
     picker.library = sorted();
   } catch { return; }
-  // Never repaint under someone typing: this runs just after the overlay opens.
-  if (document.activeElement?.dataset?.picker) return;
   if (["game", "library", "server"].includes(state.activeTab)) renderAfterRefresh();
 }
 function renderAfterRefresh() {
+  // Update results without disturbing a search already in progress.
+  if (state.activeTab === "library" && document.activeElement?.id === "library-search") {
+    refreshLibraryRows();
+    return;
+  }
   // A late context or catalog response must not replace an open dropdown.
   if (!root.querySelector(".premium-select.open") && !document.activeElement?.dataset?.picker) render();
 }
@@ -956,7 +963,11 @@ function libraryHtml() {
   const games = picker.library.filter((g) => !q || String(g.title || "").toLowerCase().includes(q));
   if (!games.length) return q ? `<p class="note">No matching library games.</p>` : `<p class="note">Your saved and installed games appear here.</p>`;
   return games
-    .map((g) => `<div class="binding">${g.coverImage?`<img class="pb-mini-cover" loading="lazy" src="${escapeHtml(g.coverImage)}" alt="">`:""}<span>${escapeHtml(g.title)}</span><button class="tab" ${g.playable ? "data-play" : "data-game-details"}="${escapeHtml(g.slug)}">${g.playable ? "Play" : "Details"}</button></div>`)
+    .map((g) => `<div class="binding">
+      <div class="pb-mini-cover" aria-hidden="true" data-cover="${escapeHtml(g.slug)}">${escapeHtml(g.title?.[0] || "?")}</div>
+      <span>${escapeHtml(g.title)}</span>
+      <button class="tab" ${g.playable ? "data-play" : "data-game-details"}="${escapeHtml(g.slug)}">${g.playable ? "Play" : "Details"}</button>
+    </div>`)
     .join("");
 }
 
@@ -971,7 +982,26 @@ async function launchFromOverlay(slug) {
   }
 }
 
+async function paintLibraryArt() {
+  const thumbs = root.querySelectorAll("#pick-library [data-cover]");
+  if (!thumbs.length) return;
+  const games = Array.from(thumbs, thumb => picker.libraryBySlug.get(thumb.dataset.cover));
+  const { recentArt, resetCoverLoader } = await import("./libraryArt.js");
+  const paint = await recentArt(games);
+  if (!thumbs[0].isConnected) return; // The search or active tab changed.
+  resetCoverLoader();
+  thumbs.forEach((thumb, index) => paint(thumb, games[index], picker.catalogBySlug.get(thumb.dataset.cover)));
+}
+
+function refreshLibraryRows() {
+  const list = document.getElementById("pick-library");
+  if (!list) return;
+  list.innerHTML = libraryHtml();
+  wirePlayButtons();
+}
+
 function wirePlayButtons() {
+  void paintLibraryArt().catch(error => console.warn("Library artwork unavailable", error));
   root.querySelectorAll("[data-game-details]").forEach(btn => {
     btn.addEventListener("click", async () => {
       await window.playbound.showMainWindow({ navigate: { view: "gameDetail", slug: btn.dataset.gameDetails } });
@@ -1015,8 +1045,7 @@ function wireGamePicker() {
   wirePicker("game", chooseGame);
   document.getElementById("library-search")?.addEventListener("input", event => {
     picker.libraryQuery = event.target.value;
-    const list = document.getElementById("pick-library");
-    if (list) { list.innerHTML = libraryHtml(); wirePlayButtons(); }
+    refreshLibraryRows();
   });
   wirePlayButtons();
   document.getElementById("pick-clear")?.addEventListener("click", () => {

@@ -273,9 +273,11 @@ dialog:has(.workspace-manager-tabs), dialog:has([data-world-tools]) { background
   .site-event-row { grid-template-columns:minmax(0,1fr); }
   .site-event-attendance { grid-column:1; flex-direction:row; flex-wrap:wrap; }
 }
-.site-friend-view img { display:block; width:100%; height:auto; margin:10px 0; border-radius:10px; }
-
-.site-friend-view .site-eyebrow { display:flex; align-items:center; gap:8px; }
+.site-friend-view { align-self:start; width:100%; min-width:0; }
+.site-friend-view h2 { display:flex; align-items:center; gap:8px; }
+.site-friend-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.site-friend-view small { color:var(--text-muted); }
+.site-friend-view kbd { white-space:nowrap; }
 #friend-size-toggle {
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
   padding:7px 12px; min-height:38px; flex:none; white-space:nowrap;

@@ -276,11 +276,8 @@ html[data-warm-preview] .new-friends-promo > ul > li > p:last-child { font-size:
   .home-play-dialog label { min-height:44px; }
 }
 
-.friend-view-cta { display:grid; gap:10px; }
-.friend-view-cta > * { margin:0; }
+.friend-view-cta h2 { display:flex; align-items:center; gap:8px; }
 .friend-view-eyebrow { color:var(--primary); font-size:.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
-.friend-view-cta img { width:100%; height:auto; border-radius:10px; }
-.friend-view-cta small { text-align:center; opacity:.75; }
 .home-play-dialog { background:var(--card); box-shadow:0 20px 70px #0008; overflow-y:auto; overscroll-behavior:contain; }
 .home-play-dialog legend { font-size:1.2rem; font-weight:700; margin-bottom:.75rem; }
 .party-plan p { margin:.75rem 0; }

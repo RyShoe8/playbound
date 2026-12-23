@@ -28,6 +28,11 @@ for (const signedOut of [false,true]) {
             if(view==='settings' && await summary.isVisible()) await summary.click();
           }
           await expect(page.locator(`#view-${view}`)).toHaveClass(/active/);
+          if (view === 'home') {
+            const card = page.locator('#view-home .site-friend-view');
+            await expect(card.locator('#home-friend-size')).toBeVisible();
+            expect(await card.evaluate(el => el.offsetHeight), `Friend View at ${width}px`).toBeLessThan(260);
+          }
           if (view === 'multiplayer') {
             await expect(page.locator('#view-multiplayer .server-table tbody tr')).toHaveCount(1);
             const bounds = await page.evaluate(() => {
@@ -65,9 +70,9 @@ for (const signedOut of [false,true]) {
   });
 }
 
-test('Friend Size switches on drag, opens friends, and restores a full launcher', async () => {
+test('Friend Size switches on drag, opens friends, and restores a full launcher', async ({}, testInfo) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'playbound-friend-size-'));
-  const env = { ...process.env, PLAYBOUND_SMOKE_ROOT: root };
+  const env = { ...process.env, PLAYBOUND_SMOKE_ROOT: root, PLAYBOUND_SMOKE_FRIEND_VIEW: '1', PLAYBOUND_SMOKE_PICTURES: '1' };
   delete env.ELECTRON_RUN_AS_NODE;
   let app;
   try {
@@ -108,8 +113,43 @@ test('Friend Size switches on drag, opens friends, and restores a full launcher'
     await companion.locator('[data-tab="game"]').click();
     await expect(companion.locator('[data-tab="game"]')).toHaveClass(/active/);
     const gamePicker = companion.locator('.premium-select[data-for="game-pick"]');
+    const panel = companion.locator('.overlay');
+    const closedHeight = await panel.evaluate(el => el.offsetHeight);
     await gamePicker.getByRole('button').click();
-    await expect(gamePicker.getByRole('listbox')).toBeVisible();
+    const menu = gamePicker.getByRole('listbox');
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('option')).toHaveCount(41);
+    await expect.poll(() => panel.evaluate(el => el.offsetHeight)).toBeGreaterThan(closedHeight);
+    const fits = () => menu.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const panelBody = el.closest('.body');
+      const body = panelBody.getBoundingClientRect();
+      return box.top >= body.top && box.bottom <= Math.min(body.bottom, window.innerHeight) + 1 &&
+        box.right <= body.right + 1 && el.scrollHeight > el.clientHeight &&
+        panelBody.scrollHeight <= panelBody.clientHeight + 1;
+    });
+    await expect.poll(fits).toBe(true);
+    const original = await companion.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+    await companion.setViewportSize({ width: original.width, height: 480 });
+    await expect.poll(fits).toBe(true);
+    await companion.screenshot({ path: testInfo.outputPath('open-picker.png') });
+    await menu.getByRole('option').last().click();
+    await companion.setViewportSize(original);
+    await expect(gamePicker.getByRole('button')).toContainText('Picker game 39');
+    await expect(menu).toBeHidden();
+    await companion.locator('[data-tab="library"]').click();
+    for (const [id, art] of [[0, 'arcade'], [1, 'alien']]) {
+      const img = companion.locator(`[data-cover="picker-${id}"] img`);
+      await expect(img).toBeVisible();
+      await expect.poll(() => img.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+      await expect(img).toHaveAttribute('src', `https://playbound.test/avatars/${art}.svg`);
+    }
+    await expect(companion.locator('[data-play="picker-0"]')).toBeVisible();
+    await expect(companion.locator('[data-game-details="picker-1"]')).toBeVisible();
+    await companion.screenshot({ path: testInfo.outputPath('friend-library.png') });
+    await companion.locator('#library-search').fill('game 1');
+    await expect(companion.locator('#pick-library img')).toHaveCount(1);
+    await expect.poll(() => companion.locator('#pick-library img').evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
     await companion.locator('[data-tab="friends"]').click();
 
     // The same panel as the website's homepage, working inside Friend View.
