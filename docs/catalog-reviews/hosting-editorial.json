@@ -1,96 +1,11 @@
 {
   "hosting": [
     {
-      "slug": "7-days-to-die",
-      "platforms": [
-        "Windows",
-        "macOS",
-        "Linux"
-      ],
-      "hasControllerSupport": null,
-      "steamAppId": "251570",
-      "controls": {
-        "schemes": [
-          {
-            "scheme": "keyboard",
-            "supported": true,
-            "bindings": [
-              {
-                "action": "Move",
-                "input": "W / A / S / D"
-              },
-              {
-                "action": "Look",
-                "input": "Mouse"
-              },
-              {
-                "action": "Jump",
-                "input": "Space"
-              },
-              {
-                "action": "Interact",
-                "input": "E"
-              },
-              {
-                "action": "Toggle crouch",
-                "input": "Left Ctrl"
-              }
-            ],
-            "notes": "Default on-foot controls with Xbox button labels.",
-            "sourceUrl": "https://www.holy.gg/en/post/7-days-to-die-controls-pc-keyboard-mouse-xbox-playstation-controller"
-          },
-          {
-            "scheme": "controller",
-            "supported": true,
-            "bindings": [
-              {
-                "action": "Move",
-                "input": "Left stick"
-              },
-              {
-                "action": "Look",
-                "input": "Right stick"
-              },
-              {
-                "action": "Jump",
-                "input": "A"
-              },
-              {
-                "action": "Interact",
-                "input": "Y"
-              }
-            ],
-            "notes": "Default on-foot controls with Xbox button labels.",
-            "sourceUrl": "https://www.holy.gg/en/post/7-days-to-die-controls-pc-keyboard-mouse-xbox-playstation-controller"
-          }
-        ]
-      },
-      "launcherInstall": {
-        "enabled": true,
-        "kind": "external",
-        "steamAppId": null
-      },
-      "longDescription": "A promising house can be a terrible fortress. Every doorway and staircase becomes part of the defense when the horde arrives, and replacing a failed wall under pressure is much harder than arguing over its placement in daylight. Between attacks, players can split up for trader jobs, salvage and construction. Server settings let a group choose how quickly its next deadline arrives.",
-      "whyWePickedIt": "The recurring siege gives every supply run a purpose and every teammate a job. Next morning the damage shows exactly what the group should change.",
-      "installSteps": [
-        {
-          "platform": "all",
-          "text": "Install 7 Days to Die from your Steam library on a supported platform. Use the account that owns the game.",
-          "command": "steam://install/251570"
-        }
-      ],
-      "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
-      "status": "testing"
-    },
-    {
       "slug": "ark-survival-ascended",
       "platforms": [
         "Windows"
       ],
-      "hasControllerSupport": null,
+      "hasControllerSupport": true,
       "steamAppId": "2399830",
       "controls": {
         "schemes": [
@@ -139,21 +54,45 @@
       "launcherInstall": {
         "enabled": true,
         "kind": "external",
-        "steamAppId": null
+        "steamAppId": "2399830"
       },
-      "longDescription": "This is a separate purchase and a separate multiplayer population from Survival Evolved. Friends choosing a server should agree on the edition first. Once on the island, scouting a good tame is the easy part. Keeping the area clear, getting supplies to the site and bringing the animal back through dangerous territory turns a single capture into a group operation.",
-      "whyWePickedIt": "The draw is the way an individual creature changes the group’s possibilities. A new mount opens routes, hauling capacity and building sites that were previously out of reach.",
+      "longDescription": "Somewhere in the ferns on The Island is a very small dinosaur with a very large parent. You have enough berries for one of them. Your friend has already picked out two names. That little family is one of the joys of ARK Survival Ascended, Studio Wildcard’s Unreal Engine 5 rebuild of its dinosaur survival game. Wild babies follow adults around the landscape, turning a routine walk along the river into a serious discussion about whether the tribe has room for another mouth to feed.\n\nStart on a southern beach and give everyone a landmark to walk toward. Two people can pick the same spawn region and still spend the first ten minutes describing identical palm trees to each other. Open the map, compare coordinates and agree on a stretch of shoreline. Once you meet, get close enough to send and accept a tribe invitation. Put down a few foundations, a storage box and a simple bed. Congratulations, you now have an address to give the person who went looking for you inland.\n\nSpend a minute looking up through the canopy. Light catches the leaves, a tail parts the undergrowth and the shallows ripple around a creature wading out to sea. That dense greenery can hide quite a lot of teeth. Try a short run through the forest before settling on graphics settings, especially if the beach felt a little sluggish. The person scouting ahead will appreciate a smooth turn of the camera when the bushes start making decisions.\n\nA Parasaur makes a fine early project. Gather mejoberries, prepare a bola and find a patch of open ground well away from the water. Once the animal is immobilized, work together to knock it unconscious. Stop as soon as it drops. Further damage can cost taming effectiveness, which affects the bonus levels it earns. Put the berries in its inventory and let it eat on its own while somebody watches the torpor bar. A second player can gather more narcoberries nearby in case it starts waking up.\n\nNow you have a pack animal that can help detect nearby threats. Open the tracking menu and practice finding your new companion while you can still see it. Later, when a frightened mount has taken off downhill through three acres of greenery, everyone will be glad somebody learned the buttons. Tracking also makes it easier to check on a tame in progress while you work nearby. Leave a lookout within sight of the animal. A marker offers remarkably little protection from hungry neighbors.\n\nIf you tame an adult with a claimable baby trailing behind, approach the youngster and look for the imprint prompt. Have suitable food ready to put straight into its inventory. Babies have tiny stomachs and need individual attention until they reach the juvenile stage, when they can eat from a nearby feeding trough. Check your world’s maturation settings before taking this on near bedtime. A baby Triceratops has surprisingly strong opinions about when the evening ends.\n\nBack home, a useful test of a house design is whether two riders coming in from the rain can get through the gate without holding a meeting. Ascended gives builders plenty of freedom to play with shapes, with several structure variants available from a single building piece. Lay out the yard first. Walk your biggest animal around the proposed workshop, leave a clear path to the trough and put a box for incoming materials just inside the entrance.\n\nWater and power make a lovely excuse for a second building spree. An intake supplies water within a radius, and water tanks can extend your reach up the bank. Check coverage before laying out an ambitious hillside greenhouse. A fueled generator likewise supplies nearby electrical equipment within range. Put the refrigerator somewhere the cook can reach from the garden, then save a corner of the workshop for the equipment you’ll want once the tribe starts hatching eggs in earnest.\n\nThe first trip into the mountains changes the scale of your plans. An Argentavis can carry an Ankylosaurus, and the little miner gets a generous weight reduction on raw metal. With creature carrying enabled, one friend can fly while a second rides the Anky and swings at rich rocks. Practice picking each other up close to home. Choose a safe ledge for stamina breaks on the way back and keep an eye on the bird’s load as the ore piles up.\n\nEventually somebody will ask what those enormous floating obelisks are for. On The Island, gathering artifacts from caves and bringing the required tributes to a terminal opens the way to boss encounters. The hunt for the Artifact of the Hunter in the Lower South Cave is a good introduction to underground travel. Bring spare armor, medical brews and a plan for getting back out. Leave a bed and supplies outside so a single bad corner can become a rescue mission the whole tribe gets to join.\n\nChoose your world with those longer projects in mind. A non-dedicated session works well for friends who stick close to the host and play at the same time. A dedicated server gives the early riser freedom to tend the garden while the night owl explores a distant coast. For a group split across platforms, confirm that the server accepts everyone’s systems and that each required mod supports them. Allow time for downloads through the in-game mod browser before the first gathering.\n\nTake a group picture in Photo Mode before you move away from that original beach. Get the crooked roof in the frame, along with the Parasaur and whichever enormous herbivore now occupies most of the yard. Much later, when everyone has a favorite flying mount and the workshop hums through the night, you can fly over that bend in the river and remember exactly how far away the opposite bank once seemed.",
+      "whyWePickedIt": "Ascended gives a group dozens of small reasons to look out for each other. One player spots a baby in the brush, another remembers where the berries grow and a third starts measuring the gate. We especially like how the tracking tools and flexible building pieces help friends follow through on those spur-of-the-moment plans. The Island also gives ambitious tribes a clear destination once they feel ready to take their animals into a boss arena.",
       "installSteps": [
         {
           "platform": "all",
           "text": "Install ARK: Survival Ascended from your Steam library on a supported platform. Use the account that owns the game.",
           "command": "steam://install/2399830"
+        },
+        {
+          "platform": "all",
+          "text": "Check that the SSD has space for the base game and the server’s map and mods. Start Survival Ascended and allow the first launch to finish.",
+          "command": null
         }
       ],
       "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
+      "multiplayerGamingSteps": [
+        {
+          "platform": "all",
+          "text": "Open Join Game, select the Unofficial server list and search for your group’s server name. Confirm the map and install any required mods when prompted.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Join the server, enter its password if needed and create a survivor. Choose the same spawn region, compare map coordinates and use the interaction menu to form a tribe.",
+          "command": null
+        }
+      ],
+      "bestFor": [
+        "Mixed-platform tribes on compatible servers",
+        "Builders planning farms and dinosaur yards",
+        "Friends tackling caves and bosses together"
+      ],
+      "notFor": [
+        "PCs below the demanding graphics requirements",
+        "Players who dislike caring for young animals",
+        "Groups expecting to join Survival Evolved worlds"
+      ],
       "status": "testing"
     },
     {
@@ -162,7 +101,7 @@
         "Windows",
         "macOS"
       ],
-      "hasControllerSupport": null,
+      "hasControllerSupport": true,
       "steamAppId": "346110",
       "controls": {
         "schemes": [
@@ -201,27 +140,83 @@
             ],
             "notes": "Survival Evolved. Hold the use key while looking at a tame to open its radial menu.",
             "sourceUrl": "https://ark.wiki.gg/wiki/Hotkeys"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "sourceUrl": "https://ark.wiki.gg/wiki/Controls",
+            "notes": "Default Xbox-style layout on foot.",
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick"
+              },
+              {
+                "action": "Look",
+                "input": "Right stick"
+              },
+              {
+                "action": "Jump",
+                "input": "A"
+              },
+              {
+                "action": "Use or mount",
+                "input": "Y"
+              },
+              {
+                "action": "Interaction wheel",
+                "input": "Hold Y"
+              },
+              {
+                "action": "Inventory",
+                "input": "B"
+              }
+            ]
           }
         ]
       },
       "launcherInstall": {
         "enabled": true,
         "kind": "external",
-        "steamAppId": null
+        "steamAppId": "346110"
       },
-      "longDescription": "The first tame changes your whole relationship with the map. A trip that was too dangerous on foot becomes a supply route, and a creature that gathers materials efficiently can change the scale of your building projects. Breeding and raising creatures stretch those plans across several sessions. Discuss server rates up front because they determine whether a group project lasts an evening or a week.",
-      "whyWePickedIt": "A tribe can specialize in scouting, taming, breeding or building and still work toward the same expedition. Long-running worlds give those investments a history.",
+      "longDescription": "Give a few friends a wooden raft in ARK Survival Evolved and watch how quickly a beach holiday turns into a moving day. Someone puts a bed on deck. Someone else adds a forge. By the time the last passenger arrives carrying a Dodo, the captain has lost sight of the horizon behind a wall of storage boxes. You can spend a wonderful evening taking that ridiculous little house around the coast of The Island, picking out a place to live.\n\nFirst you have to earn the boat. You wake up on the sand with an implant in your arm and a very short list of things you know how to make. Picking up stones, stripping bushes and punching a tree gets you moving toward a stone pick. Use it on rocks for flint, then make a hatchet. Try both tools on the same kind of tree. The pick favors thatch and the hatchet brings in more wood, a distinction that becomes personal around the fourth wall of your first cabin.\n\nLeveling gives you points to spend on your survivor’s attributes and on crafting recipes called engrams. A little extra weight capacity goes a long way for the person hauling timber. Friends can stretch their engram points by dividing up the recipes for saddles, construction and cooking. Give everyone the basics for a solo recovery trip. It’s a long walk home in your underwear when the only person who knows how to make shoes has gone to dinner.\n\nForm a tribe early and check its ownership settings together before anyone gets attached to a particular dinosaur. Shared access lets one player ride out to collect hide while another uses yesterday’s haul to make beds. Put a spare kit beside the beds and leave room in the box for a few waterskins. Beds have a cooldown after use, so a second one is worth the hide when the whole expedition comes home by way of the respawn screen.\n\nAt level 16 the wooden raft engram gives all that early gathering a purpose. You’ll need wood, fiber and a fair pile of hide. Build modestly on deck and take a test sail with a friend standing at the bow. Hug the shallows where the coastline allows it. Out in deeper water lives Leedsichthys, an enormous fish with a particular enthusiasm for dismantling rafts. The first sign of trouble may be a great pale shape gliding up under the floorboards.\n\nOne tempting destination lies off the southeast coast. Players call it Herbivore Island, and the appeal becomes obvious as you watch peaceful plant eaters wander between rocks rich in metal. Getting there involves a stretch of open sea, so stash valuables on the mainland before setting out. Once ashore, give the big animals plenty of space while gathering. A careless swing near a Brontosaurus can introduce the whole party to the far end of its tail.\n\nAn Ankylosaurus is a good reason to stay awhile. Its clubbed tail makes short work of metal deposits once you have a saddle. For the tame, find room to keep your distance and have a friend watch for other animals wandering into the way. Once it’s unconscious, feed it berries through its inventory and keep an eye on torpor. Nobody needs to stand perfectly still staring at a dinosaur for the entire process. Somebody should probably check where the raft went.\n\nSmelt your ore in a refining forge and take the ingots to a smithy. A metal pick makes the next mining trip noticeably more productive. A sickle brings in fiber by the armful. Then you discover the price of a decent set of flak armor for four people and begin to understand why the friend who wanted a second forge was so insistent. Each improvement changes what counts as a reasonable evening’s ambition.\n\nFor a change of pace, head inland and look for the scattered explorer notes. Reading one gives you a temporary experience boost, and finding one while mounted lets your ride benefit too. Save some crafting for the minutes after a discovery. The journals gradually put names and voices to the people who came through this strange place before you. Try reading a few aloud around the fire while the metal cooks. Helena’s observations make particularly good company for anyone keeping a field guide of their own.\n\nThere’s a much bigger journey waiting beyond the beach. On The Island you can collect cave artifacts, challenge the Broodmother, Megapithecus and Dragon, then work toward the Tek Cave in the volcano. Each outing asks something different of the tribe. A Baryonyx feels wonderfully at home in caves with deep pools, while a cold expedition calls for warm clothing and careful packing. Check the entrance dimensions before promising a favorite mount a place on the team.\n\nFor PC friends returning after years away, the original official PC server network closed in 2023. Unofficial servers and privately run sessions are good places to start a new tribe. Ask about wipe schedules, taming speed and breeding rates before committing to a home. Steam players also have a deep Workshop catalog to explore together. Share the mod list in advance and let everyone finish the downloads before troubleshooting a missing server over voice chat.\n\nA small ritual worth borrowing for any long campaign is to name places after things that happened there. Put up a sign at the inlet where the captain wedged the raft between two rocks. Mark the bluff where everyone finally saw snow. A month later somebody will say to meet at Dodo Point with an empty pack and a spare saddle, and everyone will know exactly where to go. That’s a lovely thing for a map full of strangers’ journal entries to become.",
+      "whyWePickedIt": "Survival Evolved earns its place for the sheer range of adventures a tribe can put together with simple tools. A raft, a bed and a few storage boxes are enough to take the whole gang exploring. There’s real pleasure in learning the habits of individual creatures and figuring out how to bring them along. The Steam Workshop adds plenty of room for returning groups to try a new map or give an old favorite a fresh set of rules.",
       "installSteps": [
         {
           "platform": "all",
           "text": "Install ARK: Survival Evolved from your Steam library on a supported platform. Use the account that owns the game.",
           "command": "steam://install/346110"
+        },
+        {
+          "platform": "all",
+          "text": "Install the map your friends use through the DLC manager. If the server uses Workshop mods, subscribe to its collection and let Steam finish downloading it.",
+          "command": null
         }
       ],
       "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
+      "multiplayerGamingSteps": [
+        {
+          "platform": "all",
+          "text": "Launch the game, open Join ARK and set the session filter to Unofficial. Search for the server name and enable password-protected results if needed.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Select Join, enter any password and create a survivor. Pick a common spawn region and meet at a landmark to exchange a tribe invitation.",
+          "command": null
+        }
+      ],
+      "bestFor": [
+        "Steam groups exploring Workshop maps",
+        "Coastal explorers building floating homes",
+        "Tribes planning a full Island boss run"
+      ],
+      "notFor": [
+        "Returning players seeking the original official PC network",
+        "Groups mixing Evolved and Ascended clients",
+        "Friends who dread recovering dropped gear"
+      ],
       "status": "testing"
     },
     {
@@ -229,7 +224,7 @@
       "platforms": [
         "Windows"
       ],
-      "hasControllerSupport": null,
+      "hasControllerSupport": false,
       "steamAppId": "221100",
       "controls": {
         "schemes": [
@@ -261,26 +256,52 @@
             "notes": "Default PC bindings.",
             "sourceUrl": "https://dayz.wiki.gg/wiki/Game_Controls"
           }
-        ]
+        ],
+        "unlistedControllerSource": "https://store.steampowered.com/app/221100/",
+        "notes": "The PC store page does not list native gamepad support. A Steam Input layout can map keyboard and mouse actions. Keep a keyboard nearby for text entry."
       },
       "launcherInstall": {
         "enabled": true,
         "kind": "external",
-        "steamAppId": null
+        "steamAppId": "221100"
       },
-      "longDescription": "The map does not owe you a fair fight. A loaded rifle is little comfort when your hands are bloody, your bandages are gone and the rain has soaked your clothes. Meeting a friend can take longer than either of you expected. That journey gives a familiar landmark or the first glimpse of their jacket real weight.",
-      "whyWePickedIt": "For groups that enjoy finding their own objectives, simply getting two people and their supplies back to camp can carry a whole evening.",
+      "longDescription": "“I can see a church” is a perfectly reasonable thing to say when you're trying to find a friend in DayZ. It will take a few more questions to establish that you're looking at two different churches, in two different towns, with several miles of wet countryside between you. By the time you finally see a familiar figure jogging up the road in a motorcycle helmet and a pair of cropped trousers, you may be genuinely delighted to see another human being.\n\nThat first reunion captures much of what's special about DayZ. You wake up with very little, somewhere in a landscape full of abandoned homes, roaming infected and other people trying to make it through the day. On Chernarus, the broad sweep of coastline gives new arrivals a useful bearing. Inland lie forests, farms, apartment blocks and quiet villages where the sound of a chicken can send two hungry travelers scrambling over garden fences.\n\nGive yourselves the best chance of meeting by joining the same server together and starting fresh characters around the same time. The spawn system can put new arrivals in the same general area. You'll still have to find each other. On a standard server there's no floating teammate marker to guide you, so take a minute to collect clues. Which side is the sea on as you walk? Does the railway run between the road and the water? Can you see a harbor crane?\n\nLook for a white town sign beside the road and send a friend a screenshot. Matching Cyrillic letters by shape is often easier than trying to pronounce a place name down a crackly microphone. Once you've worked out where you are, pick a meeting spot with a very particular description. The greenhouse behind the police station is good. The green house is an invitation to spend another twenty minutes discussing shades of paint.\n\nWhile you're waiting, take care of the basics. Find the town water pump and drink with clean hands. Empty any bottle you picked up before refilling it with water from a trusted source. Save clean bandages for cuts, check the condition of your shoes and keep an eye out for something sharp. A knife earns its place in a pocket many times over, especially once you start making your own meals.\n\nFishing makes a lovely first project for two. Combine a long stick with rope to make a simple rod. You can fashion a hook from a short stick, dig up a worm for bait and try your luck at the water's edge. If rope proves elusive, gather spare clothes to cut into rags. Two full stacks of six rags will do the job. Somewhere along the way you'll realize you've spent a surprising amount of time thinking about the potential of a discarded skirt.\n\nHave one person gather kindling and sticks while the other prepares the catch. Bark and a short stick can be crafted into a hand drill kit to light a fire when nobody has matches. A sharpened long stick lets you roast a fillet over the flames. If you've got blood on your hands from preparing food, wash up before eating. Put a little distance between dinner and the next departure so you can warm up and dry out.\n\nA campfire also announces that somebody lives here, at least for the moment. Picture a rainy evening in a cottage with smoke curling out of the chimney. A voice from the garden asks if there's room for one more. Your friend has just gone out to check the shed and gone very quiet. The fish is still cooking. In the few seconds it takes to answer, the evening has acquired a plot.\n\nVoice carries locally in the game, and being able to say hello makes a real difference. Test your microphone before setting out. Agree on a quick way to identify each other after splitting up, too. Call out a change of jacket or backpack, especially in town. A teammate who left in a red tracksuit and returns wearing camouflage has some explaining to do. Matching armbands can help once you've found material for them.\n\nMoving through a settlement takes patience. The infected respond to noise, and a hurried dash across a yard can leave you with quite a following. Watch their movements from a window, crouch when you need to pass quietly and leave yourself a way back out of each building. A closed door can buy time to catch your breath. Tell your companion which door you're about to close. This is a small kindness that tends to come up later in conversation.\n\nOnce you head inland, make a habit of stopping at trail junctions to check your bearings. Hiking markers and tourist boards can turn a confusing stretch of woodland into a route you can describe to someone else. Keep a little food and water on each person and divide up the heavier supplies. The more weight you carry, the less stamina you have to spare when a fence suddenly needs climbing.\n\nDeath ends that survivor's journey. A fresh character may have a very long walk ahead, and the friend who made it out has a choice to make. Carry what they can back toward the coast, find somewhere to leave supplies or simply meet up empty handed and go fishing again. Give whoever just lost a character a say in the plan. A second expedition to recover a favorite coat can easily take the rest of the evening.\n\nFor a first trip, a pair of friends and a fairly quiet server leave plenty of room to learn. Save the server as a favorite and agree on a landmark for your next login. After a few outings, you'll know which path leads to the pump, where the orchard starts and exactly which church your friend meant. That gradual feeling of being at home in a place that once seemed impossibly large is a powerful reason to go back.",
+      "whyWePickedIt": "Few games make a reunion feel as good as DayZ does. We love how much useful knowledge passes between friends on a single walk. One person learns to recognize a trail junction, the other figures out how to get dinner out of a pond, and suddenly you're capable of traveling twice as far together. Add a stranger with a working microphone and even a quiet stop to dry your clothes can become the story everyone tells afterward.",
       "installSteps": [
         {
           "platform": "all",
           "text": "Install DayZ from your Steam library on a supported platform. Use the account that owns the game.",
           "command": "steam://install/221100"
+        },
+        {
+          "platform": "all",
+          "text": "Open the DayZ launcher and let it find the installation. Choose an official server for an unmodded start or review the community server’s required Workshop items.",
+          "command": null
         }
       ],
       "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
+      "multiplayerGamingSteps": [
+        {
+          "platform": "all",
+          "text": "Launch DayZ from Steam, open Servers and choose the same official Chernarus server. Add it to your favorites and join.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Start together, compare town signs and coastal landmarks in voice chat and agree on a specific meeting spot.",
+          "command": null
+        }
+      ],
+      "bestFor": [
+        "Patient duos who like navigating by landmarks",
+        "Survival fans who enjoy improvised camping",
+        "Players curious about unscripted encounters with strangers"
+      ],
+      "notFor": [
+        "Friends expecting instant party spawns",
+        "Players who want to keep gear after death",
+        "Groups mixing Steam and PC Game Pass editions"
+      ],
       "status": "testing"
     },
     {
@@ -288,7 +309,7 @@
       "platforms": [
         "Windows"
       ],
-      "hasControllerSupport": null,
+      "hasControllerSupport": true,
       "steamAppId": "1203620",
       "controls": {
         "schemes": [
@@ -353,49 +374,45 @@
       "launcherInstall": {
         "enabled": true,
         "kind": "external",
-        "steamAppId": null
+        "steamAppId": "1203620"
       },
-      "longDescription": "The base and the expedition feed each other. Rescue a craftsperson and suddenly the empty workshop has a purpose. Head into the Shroud for supplies and the clock puts a price on every detour. Back in the clear, the group can spend an entire night turning a rough shelter into a village cut directly into the landscape.",
-      "whyWePickedIt": "It gives exploration-minded players and detail-obsessed builders something useful to bring back to the same settlement after every outing.",
+      "longDescription": "There's a church tower sticking out of the fog, and from up here you can see straight into the belfry. Your friend reckons you can make it in one glide. Down by the road, a third member of the party has found a perfectly respectable front door. In Enshrouded, all three of you have a case. Give it a minute and there's a fair chance somebody will have dug a fourth entrance through the cellar wall.\n\nEmbervale is a fallen kingdom with an unusual sense of scale. From the high ground it looks like a series of islands, with the blue haze of the Shroud filling the valleys between them. Get down into that stuff and you'll find whole streets, farms and mine workings. You have a limited time to breathe it. Suddenly a staircase leading up the outside of a house is about the most interesting piece of architecture you've ever seen.\n\nThat clock gives a group something wonderfully simple to talk about. How long has everyone got left? Characters can have different amounts of time available, and the person who went down first has already spent a fair chunk of theirs finding the way in. Call out the lowest number, pick an exit while you can still see one and give yourselves a generous allowance for the journey back. Somebody will absolutely want to open that chest.\n\nThe best investment you can make early on is a little altitude. Work towards a glider and a grappling hook for each member of the party, then tackle an Ancient Spire together. The climb is a lovely introduction to the game's fondness for switches, traps and suspicious gaps in the floor. Once you've unlocked the fast-travel point up top, you can launch yourselves towards all sorts of places that looked like a long walk from home.\n\nTry letting the last person up the tower choose the next destination. It's surprisingly easy for a confident explorer to spend the whole evening a valley ahead of everyone else. A minute on the parapet gives the others time to get their bearings, mark a landing spot and appreciate just how far they've come. It also gives the first volunteer a captive audience for the flight directly into a pine tree.\n\nBack on solid ground, you've got an extraordinary amount of say over what home looks like. Put down a Flame Altar at a promising site and you can work on the landscape itself, cutting a snug little pantry into a hill or laying out terraces for a hillside village. Building pieces blend together at the edges. Knock a few individual blocks out of a large section of stonework and you can give a brand-new gatehouse several centuries of convincing wear.\n\nFor a particularly satisfying group project, find a ruined hamlet you can claim and try to put it back together. Follow the old foundations, keep the crooked lane and let each player adopt one building. A half-collapsed roof gives you a surprisingly good starting point for a design. By the time you've patched the holes and figured out where the stairs used to go, you'll have opinions about the original owner's taste in windows.\n\nThere's good reason to leave room for neighbours. Some of the people you rescue around Embervale are craftspeople who bring new recipes and requests back to the settlement. Getting the Blacksmith established is a good early goal. Later, the Farmer can keep a keen gardener busy for hours. Give the workshops a common yard and put magic chests nearby once you can make them. Their contents are available for crafting around the base, a small miracle for anyone sharing storage with a compulsive sorter.\n\nIt's worth putting some thought into the bedrooms too. Shelter, warmth and comfortable furnishings help you get a good long Rested buff, which makes a difference to your stamina on the road. A table and a decent bed can earn their keep on the next expedition. This is excellent news for the friend who's been trying to get the party to take interior decorating seriously since the first night.\n\nOut in the wild, the skill tree lets friends develop quite different habits. A player with Double Jump starts seeing shortcuts everywhere. Someone who invests in Water Aura becomes a very popular person to stand beside when the party needs healing. You can reset skill points at a Flame Altar for runes, so give yourself permission to experiment. If everybody fancies trying the same trick, an evening spent finding out where four double jumps can take you sounds pretty good.\n\nSave a trip into the Hollow Halls for a night when everyone has time to settle in. These sprawling dungeons have a real appetite for supplies and a habit of filling the room with skeletons. Pack food, clear some space in your bags and stick together at junctions. Give whoever likes puzzling out a route a chance to look around before the rest of the party disappears down a shaft. Sound travels beautifully over voice chat. Directions travel considerably worse.\n\nThen there's the walk around town when you log back in a few days later. The garden has crept up another terrace. Someone has finished the inn and put a little reading room under the eaves. At the end of the lane there's a new viewing platform, just wide enough for the whole gang to line up with their gliders out. Across the valley, through a break in the trees, you can see another church tower.",
+      "whyWePickedIt": "Enshrouded gets a lovely rhythm going between a night out exploring and a quiet evening working on the village. A trip through the fog can bring home a new craftsperson, a building material or an idea for a ridiculously ambitious roof. We especially like how much the view changes as you unlock the spires. A patch of countryside you've crossed a dozen times can still hide a courtyard you'll only spot from the air.",
       "installSteps": [
         {
           "platform": "all",
           "text": "Install Enshrouded from your Steam library on a supported platform. Use the account that owns the game.",
           "command": "steam://install/1203620"
-        }
-      ],
-      "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
-      "status": "testing"
-    },
-    {
-      "slug": "grand-theft-auto-v-legacy",
-      "platforms": [
-        "Windows"
-      ],
-      "hasControllerSupport": null,
-      "steamAppId": "271590",
-      "controls": null,
-      "launcherInstall": {
-        "enabled": true,
-        "kind": "external",
-        "steamAppId": null
-      },
-      "longDescription": "In the original campaign, three protagonists see the same city from radically different angles. The freeways, hillside estates and service alleys become familiar enough that a shortcut can matter more than the car you stole. FiveM gives that geography another life. A community can build racing, roleplay or freeroam around the same streets and decide what players are expected to do there. Read the rules before joining a roleplay server, and check its client requirements before choosing a PC build.",
-      "whyWePickedIt": "FiveM lets communities turn a familiar city into their own multiplayer setting. Separate its server browser and community rules from Rockstar’s GTA Online when choosing where to play.",
-      "installSteps": [
+        },
         {
           "platform": "all",
-          "text": "Install Grand Theft Auto V Legacy from your Steam library on a supported platform. Use the account that owns the game.",
-          "command": "steam://install/271590"
+          "text": "Launch the game and create your character. If you are joining friends, ask for the world name and a password for the right role.",
+          "command": null
         }
       ],
       "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
+      "multiplayerGamingSteps": [
+        {
+          "platform": "all",
+          "text": "Have one player choose Play, then Host, select or create a world and set a password for the Friend role in Host Settings.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Share the world name and Friend password privately. Everyone else can choose Play, then Join, find the host and enter the password.",
+          "command": null
+        }
+      ],
+      "bestFor": [
+        "Friends who love scouting ruins from above",
+        "Builders restoring a village one house at a time",
+        "RPG parties keen to experiment with shared healing and movement skills"
+      ],
+      "notFor": [
+        "Explorers who dislike timed excursions",
+        "Groups looking for competitive raids on player bases",
+        "Dungeon parties with only fifteen minutes to spare"
+      ],
       "status": "testing"
     },
     {
@@ -405,27 +422,139 @@
         "macOS",
         "Linux"
       ],
-      "hasControllerSupport": null,
+      "hasControllerSupport": true,
       "steamAppId": null,
-      "controls": null,
+      "controls": {
+        "schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "sourceUrl": "https://www.minecraft.net/en-us/article/minecraft-controls",
+            "notes": "Java and Bedrock on PC.",
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "W / A / S / D"
+              },
+              {
+                "action": "Look",
+                "input": "Mouse"
+              },
+              {
+                "action": "Jump",
+                "input": "Space"
+              },
+              {
+                "action": "Inventory",
+                "input": "E"
+              },
+              {
+                "action": "Mine",
+                "input": "Left mouse"
+              },
+              {
+                "action": "Use or place",
+                "input": "Right mouse"
+              },
+              {
+                "action": "Select hotbar slot",
+                "input": "1–9"
+              },
+              {
+                "action": "Drop item",
+                "input": "Q"
+              },
+              {
+                "action": "Chat",
+                "input": "T"
+              }
+            ]
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "sourceUrl": "https://www.minecraft.net/en-us/article/minecraft-controls",
+            "notes": "Minecraft for Windows (Bedrock) only. Java Edition needs a separate input mapping or a compatible mod.",
+            "bindings": [
+              {
+                "action": "Move",
+                "input": "Left stick"
+              },
+              {
+                "action": "Look",
+                "input": "Right stick"
+              },
+              {
+                "action": "Jump",
+                "input": "A / Cross"
+              },
+              {
+                "action": "Inventory",
+                "input": "Y / Triangle"
+              },
+              {
+                "action": "Craft",
+                "input": "X / Square"
+              },
+              {
+                "action": "Mine",
+                "input": "RT / R2"
+              },
+              {
+                "action": "Use or place",
+                "input": "LT / L2"
+              },
+              {
+                "action": "Change hotbar slot",
+                "input": "LB or RB / L1 or R1"
+              }
+            ]
+          }
+        ],
+        "notes": "Bedrock supports a controller on Windows. Vanilla Java uses keyboard and mouse."
+      },
       "launcherInstall": {
         "enabled": true,
         "kind": "external",
         "steamAppId": null
       },
-      "longDescription": "Spend your first sunset punching a tree and the next one arguing about where the front door goes. Minecraft gets a lot of mileage out of letting players choose what counts as progress. One person wants diamonds. Another needs a hillside full of sheep. The third is laying rail between settlements that do not exist yet. A persistent world lets all three plans run into each other.\n\nChoose the edition before inviting friends. Java runs on Windows, macOS and Linux and has its own dedicated server and mod ecosystem. Bedrock uses different world files and a different server program. On PC, Bedrock runs on Windows. Agree on the edition and version before anyone spends an evening building the wrong world.",
-      "whyWePickedIt": "Few games support a group with wildly different schedules this well. A returning player can walk through the world and see what everyone else has been doing.",
+      "longDescription": "The first public works project in a Minecraft world is usually a staircase. Somebody digs into a hillside for coal, breaks through the ceiling of an enormous cave and spends the next ten minutes asking if anyone has a bucket. By the time the rest of you get there, a rough set of steps leads down to a ledge full of iron. Put a roof over the entrance, hang a lantern from a fence post and give the place a name. Six months from now, that little doorway could be in the middle of downtown.\n\nMinecraft gives a group a lovely way to spend time together even when everyone has a different idea of a good evening. In Survival, nearly everything you pull out of the ground can go back into the world somewhere else. The stone from that staircase becomes the footing for a bridge. The bridge puts a spruce forest within easy reach of the person building a bakery. A stack of leftover spruce slabs gives the caving party enough material to put a floor across a particularly unwelcoming hole.\n\nBefore anyone gets attached to a patch of coastline, find out which edition your friends play. The Windows PC bundle includes both Java Edition and Bedrock Edition, which appears in the launcher as Minecraft for Windows. Java players on Windows, Mac and Linux can share a world. Bedrock brings Windows players together with friends on supported consoles and mobile devices. The two editions have separate multiplayer networks, so pick one together before you buy a Realm or start sending out directions.\n\nFor a casual Bedrock evening, one player can open a multiplayer world and invite friends through their Microsoft accounts. That world closes to visitors when its owner leaves. A Realm gives invited friends a place they can visit on their own schedules in either edition, provided everyone uses the edition the Realm belongs to. Java groups can also join a community server by address. If you're bringing mods, share the exact game version, loader and modpack release in one message. Future arrivals will thank you.\n\nOn your first afternoon, leave a little welcome station near world spawn. A chest with food, spare tools and a sign pointing home makes a world feel inhabited to the friend who gets off work two hours later. Write down the base coordinates as well. Java shows them on the debug screen with F3 under normal settings. In Bedrock the world owner can turn on Show Coordinates. A screenshot of a beautiful sunset over three nearly identical hills has limited value as a map.\n\nOnce you've got beds and a food supply, try a trip with one modest objective. Find a village, bring back bamboo or follow a river until it reaches the sea. Two players fit in a regular boat, which gives the passenger an excellent opportunity to check the map and offer increasingly confident opinions about which fork you took earlier. Bring a second boat if you hope to give a stray animal a lift home. Leave room in your inventory for the things you find along the way.\n\nThe trip home gets especially interesting after a death. Under the usual Survival rules, dropped items have about five minutes before they disappear while their chunk is ticking. A distant pile of gear can sit safely out of simulation range until somebody gets close. If a friend is standing beside it, have them scoop up the valuables or put everything in a chest while you work out how to get back. A spare shield and a meal by your bed can save a second rescue party.\n\nEventually the distances start to suggest a bigger project. One block of horizontal travel in the Nether covers eight in the Overworld. A friend who settled 2,400 blocks east of town could be a 300-block tunnel ride away. Divide the Overworld X and Z coordinates by eight to plan the far portal, check where it actually connects in both directions and enclose the route as you go. Give each branch its own color. There are few sights more comforting on a long walk through the Nether than a stripe of familiar blue wool.\n\nRedstone gives the resident tinkerer plenty to do closer to home. Start with a hopper feeding a chest beneath a furnace and watch how quickly the wish list grows. Soon someone wants a place to drop off raw ore, a separate fuel supply and a lamp that tells the street when the workshop is busy. Check the edition on any tutorial you follow, especially for piston contraptions. A machine that works beautifully in a Java video can have a very different sense of timing on Bedrock.\n\nCreative mode deserves an evening of its own. Give everybody the same narrow plot along a road and an hour to build a shop. Unlimited materials and flight make it easy to try three roof shapes, tear out an entire floor and spend a frankly unreasonable amount of time choosing a door. You can also copy a Survival world and try out a town square in Creative before committing several evenings of gathering to the design.\n\nLeave a little history standing when the town grows. Build the grand station around the original mine entrance. Put the first wooden pickaxe in an item frame, sign a book with the coordinates of favorite places and keep a bed upstairs at the bakery for travelers. The next time somebody new arrives, let them choose where the road goes. By then you'll have a good story about why the town has such an impressive staircase.",
+      "whyWePickedIt": "A Minecraft world keeps a record of every little kindness between friends. You log in after a week away to find a bridge across the ravine you kept falling into and a chest of glass for your greenhouse. We love how easily the game makes room for people with wildly different schedules and ambitions. Someone can spend a month designing a railway, and a friend with twenty minutes to spare can give the station a name.",
       "installSteps": [
         {
           "platform": "all",
           "text": "Download the official Minecraft Launcher from minecraft.net/download, sign in with the Microsoft account that owns the game, then install Java Edition or Minecraft for Windows (Bedrock).",
           "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Choose Java Edition on Windows, macOS or Linux, or Minecraft for Windows for Bedrock. Sign in with the account that owns the game and let the chosen edition finish its first download.",
+          "command": null
         }
       ],
       "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
+      "multiplayerGamingSteps": [
+        {
+          "platform": "all",
+          "text": "Agree on an edition and game version with your friends. Get the Java server address or add your Bedrock host by gamertag.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "In Java, open Multiplayer, select Add Server, enter the address and join. In Bedrock, have the host open their multiplayer world and accept their invitation.",
+          "command": null
+        }
+      ],
+      "bestFor": [
+        "Mixed console and PC groups using Bedrock",
+        "Java modpack explorers",
+        "Builders sharing a long-term Survival town"
+      ],
+      "notFor": [
+        "Groups split across incompatible editions",
+        "Players who need a guided campaign",
+        "Friends seeking local split-screen on PC"
+      ],
       "status": "testing"
     },
     {
@@ -433,7 +562,7 @@
       "platforms": [
         "Windows"
       ],
-      "hasControllerSupport": null,
+      "hasControllerSupport": true,
       "steamAppId": "1623730",
       "controls": {
         "schemes": [
@@ -538,21 +667,45 @@
       "launcherInstall": {
         "enabled": true,
         "kind": "external",
-        "steamAppId": null
+        "steamAppId": "1623730"
       },
-      "longDescription": "A good Pal pulls double duty. Out in the world its attacks and partner skill change how you travel and fight. Back at base its work suitability determines whether your carefully assembled production line actually produces anything. A room full of hungry workers is a very effective argument for farming before building another assembly line.",
-      "whyWePickedIt": "There is room for the friend who optimizes the base and the one who comes home with a ridiculous new mount. Both move the group forward.",
+      "longDescription": "The first time somebody suggests baking a cake in Palworld, ask who’s going to find the cow. This perfectly reasonable question can send half your friends across the islands in search of a round, black and white creature called Mozzarina. Back home, a penguin is watering the wheat and an extremely busy little fox has a queue of cooking jobs stretching well into tomorrow. By the time the cake is ready, you’ll have a pretty good idea of what makes this creature collecting adventure tick.\n\nYou start small on the Palpagos Islands. Pick up some wood and stone, look for blue shards of Paldium and put together a primitive workbench. Craft a handful of Pal Spheres and head out with a friend. Whittle down a wild Pal’s health, then let one person handle the catch while the other calls off their companion. An enthusiastic helper can finish a fight a second before the sphere arrives. Crouching around behind your target can give you a welcome capture bonus.\n\nTake a look at the work suitability icons on your first few catches. A Lamball can lend a hand at the bench and carry things around camp. A Cattiva can mine, and keeping one in your traveling party increases your carrying capacity. A Foxparks brings Kindling to the kitchen and furnace. Catching another member of the same species gives you a chance to find different passive traits, so take a moment to read the fine print before deciding who gets the day shift.\n\nBefore placing a Palbox, get everyone into the same guild. Meet in person in the world, send a join request and have the guild leader accept it. You’ll share bases and the Pals deployed to work there. Keep a favorite traveling companion in your party or personal Palbox storage when you sign off. A quick conversation about which workers can go adventuring saves the cook from discovering that the entire kitchen staff just left on a sightseeing trip.\n\nFind a generous patch of flat ground with ore nearby and walk around the proposed base boundary together. Leave broad lanes between buildings and room for some surprisingly large employees. Place a chest beside the logging site to shorten hauling trips. Give each worker a bed, stock the feed box and make space for a hot spring where tired Pals can recover sanity. If supplies stop arriving, follow a worker for a minute. You might learn something important about your staircase.\n\nA berry plantation is a lovely first lesson in teamwork. Someone has to plant, someone has to water and someone has to gather the ripe berries. A Tanzee can cover several of those jobs, and a Pengullet can supply the water. Watch a full harvest through to the feed box. When everyone is hungry despite a field full of food, you’ll know to look for a missing transporter or a worker who keeps getting pulled away to another task.\n\nOnce camp can feed itself, pick a direction and go exploring. Unlock the appropriate Pal Gear and a Rushoar can carry you over the hills while a Celaray can help you glide down from them. Have each friend activate the fast travel statues you pass. If somebody spots an egg on a ledge, give them a moment to work out a route. Watching a friend calculate whether they have enough climbing stamina left is practically a spectator sport.\n\nThat enormous Mammorest wandering near the starting area gives the group something to come back for. Check its level before making introductions. Smaller Alpha Pals marked on the map offer more manageable early outings, and fighting them can earn Ancient Civilization Parts for special equipment. Bring spare spheres if you’re hoping to take one home. Decide whose collection gets the first catch and mark the spot for a return visit so everyone gets a turn.\n\nWhich brings us back to the cake. Once you unlock the Breeding Farm, each egg produced there costs one cake. A single batch calls for five flour, eight red berries, seven milk, eight eggs and two honey. Set up a wheat plantation and get a Pal with Watering to run the mill. Over at the ranch, Chikipi supplies eggs, Mozzarina supplies milk and Beegarde supplies honey. Keep an eye on how much of tomorrow’s baking ends up in today’s lunch.\n\nGive the cooking pot a capable helper with Kindling and go do something fun while the cake cooks. When it’s ready, tuck it into the chest attached to the Breeding Farm, where it stays fresh. Assign a male and a female Pal to the farm and take the resulting egg to an incubator. Different pairings can produce unexpected species, and offspring can inherit passive traits from their parents. A group trying to raise a particularly speedy mount can get quite invested in the family tree.\n\nFor a regular gathering of up to four friends, one player can open a multiplayer world and share an invite code. Pick a host who can reliably make game night, since everyone depends on that save being open. A dedicated server suits friends who drop in at different hours. Agree on the world settings together, especially egg incubation time and what you drop on death. Those two decisions have a lot to do with how much ground you can cover on a weeknight.\n\nTry ending each session with a little show and tell at the Palbox. Bring out the oddest thing you caught, hatch the egg someone hauled down a mountain and pick a destination for next time. You may have a tower boss waiting or a whole snowy region left to explore. There’s also a very good chance that somebody has spent the evening breeding a faster chicken and would like everyone to clear a lane.",
+      "whyWePickedIt": "Palworld makes it easy for friends with wildly different ideas of a good evening to help each other out. The explorer brings home a new Pal that solves a problem at the mill. The friend who stayed home sends everyone off with a proper meal. We like how much character comes through in the little details of a working base, especially when a creature several times the size of the workshop squeezes in to help.",
       "installSteps": [
         {
           "platform": "all",
           "text": "Install Palworld from your Steam library on a supported platform. Use the account that owns the game.",
           "command": "steam://install/1623730"
+        },
+        {
+          "platform": "all",
+          "text": "Start the game online and finish the first launch prompts. Compare the build number on the title screen with the host before joining.",
+          "command": null
         }
       ],
       "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
+      "multiplayerGamingSteps": [
+        {
+          "platform": "all",
+          "text": "Have the host select Start Game, create a world with multiplayer enabled and share the current invite code from the in-game options menu privately.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Friends select Join Multiplayer Game (Invite Code) and enter the code. Meet in the world and request to join the host’s guild before building a shared base.",
+          "command": null
+        }
+      ],
+      "bestFor": [
+        "Four friends sharing a regular co-op night",
+        "Collectors breeding for favorite traits",
+        "Base builders who enjoy organizing farm work"
+      ],
+      "notFor": [
+        "Players uncomfortable with creature combat or labor",
+        "Invite-code groups needing independent access",
+        "Explorers who dislike managing food and worker health"
+      ],
       "status": "testing"
     },
     {
@@ -562,7 +715,7 @@
         "macOS",
         "Linux"
       ],
-      "hasControllerSupport": null,
+      "hasControllerSupport": true,
       "steamAppId": "108600",
       "controls": {
         "schemes": [
@@ -615,21 +768,45 @@
       "launcherInstall": {
         "enabled": true,
         "kind": "external",
-        "steamAppId": null
+        "steamAppId": "108600"
       },
-      "longDescription": "One player watches the intersection while another climbs through a kitchen window. Nobody remembered to clear the broken glass. That is the scale at which Zomboid gets interesting. Long-term survival depends on mundane decisions about clean water, food, medicine and how much noise a trip is worth. A shared safehouse gives the carpenter and the scavenger something to lose together.",
-      "whyWePickedIt": "Groups can divide the work in ways that really change the outcome. The boring job today is often the reason everyone survives tomorrow.",
+      "longDescription": "The best thing you can find in a kitchen in Project Zomboid might be a can opener. You've got three tins of soup back at the house, two very hungry friends and a shared understanding that nobody is going back to the supermarket until the crowd outside loses interest. Slip that little treasure into your bag and suddenly the walk home matters an awful lot.\n\nProject Zomboid drops you into Kentucky in 1993 with a population of hungry former neighbors and an astonishing number of ways to make an ordinary errand complicated. You choose an occupation and traits, pick a starting town and take stock of whatever happens to be in the cupboards. Somewhere nearby a television might be playing a cooking show. Across the street, a figure has been standing perfectly still beside a mailbox for long enough to make you nervous.\n\nGet a group together and the first adventure is often finding each other. Picking the same spawn town can still leave you several streets apart. Rosewood has a useful pair of landmarks in its fire and police stations. Agree on a meeting point nearby and a quieter fallback in case half the town turns up. Describe the buildings around you, check street shapes on the map and resist the temptation to shout for directions in the game. The locals are excellent listeners.\n\nTake a moment to learn how much you can see. The isometric view gives you a generous look down the street, yet a zombie can disappear from view when you turn your back. A row of trees can hide a surprising amount of trouble. When one person is nose deep in a bedroom wardrobe, the friend watching the landing has a real job. Say which door you're watching. Two people staring intently at the same staircase make a lovely audience for whoever comes through the kitchen.\n\nA good supply run starts with a short shopping list and an agreement about when to leave. Check the little status icons, called moodles, before you set out. Exertion creeps up as you run and fight, and the heavier your load gets, the harder the trip back becomes. Walk when you have space. Sit down somewhere secure to catch your breath. Plenty of promising survivors have come to grief over a perfectly good microwave they could have collected tomorrow.\n\nSooner or later you'll try a window. Check whether it opens before you commit to breaking anything, and clear the broken glass from the frame with a suitable tool before climbing through. Even a routine scratch can leave you rummaging through bathroom cabinets for bandages. A house alarm turns the whole outing into a very different sort of neighborhood gathering. Leave the area and meet at the fallback point. Give whoever has the car keys a moment to confirm which side of the block they're on.\n\nA working car changes your mental map of the county. A farm that felt impossibly remote becomes a reasonable place to live, and a hardware store two towns over starts to look tempting. Check the glove box for keys, look at the fuel gauge once you have power and inspect the vehicle's condition under the hood. Leave an empty seat for every passenger. Loading the back seat with planks makes for a very awkward conversation when your lookout comes running.\n\nBack home, give the kitchen a little attention. Electricity and running water can cut out as the days pass, with timing governed by the world settings. Eat perishables early, fill containers while the taps work and set aside clean drinking water. Rain collectors help once you have the materials and carpentry skill to build them. Water straight from the barrel is tainted, so boil it in a suitable container before drinking. Label your storage with signs or a system everyone understands. Put the can opener somewhere obvious.\n\nEarly on, the Life and Living television channel can teach useful skills through scheduled programs. Catch a woodworking episode together if the power is still on and the station is broadcasting. Skill books give an experience multiplier for the relevant levels, so the person hunting through bookshelves has a good reason to bring back beginner volumes. On a busy multiplayer world, a shared library with a crate for returns can save a lot of duplicate trips. Expect overdue books to become a surprisingly emotional subject.\n\nThen comes the day somebody gets bitten. Under the default infection rules, a zombie bite means the end for that character. A clean bandage can tend the wound, and the Knox infection will still run its course. Decide together how you want to handle those last hours. There's time for a quiet meal, a handover of the car keys and a final attempt to explain where the spare generator went. A new survivor can join the same ongoing world and find the home their predecessor helped build.\n\nFor a first group save, spend a few minutes in the sandbox settings together. Longer days give beginners breathing room to read menus and learn the neighborhood. Lower the zombie population if you want more time for building and exploration. Agree on when the world will run, especially if people have different work schedules. A friend who misses one evening might come back to find the power out and the entire household living on a farm.\n\nKeep a notebook in the house and write down the next day's plans before everyone signs off. Record the road blocked by wrecks, the car with a decent engine and the house where you heard an alarm. Leave a line for the names of the people who got you this far. Eventually that notebook will tell a better story about your little corner of Kentucky than any tally of days survived.",
+      "whyWePickedIt": "Project Zomboid makes a hero of the friend who remembered to pack lunch. Every trip beyond the curtains draws on a dozen small decisions about food, transport, fatigue and how well you know the streets. We especially like what happens after a character dies. Their carpentry still keeps the windows boarded up, their notes still point the way to supplies and somebody else has to learn how to keep that poor old station wagon running.",
       "installSteps": [
         {
           "platform": "all",
           "text": "Install Project Zomboid from your Steam library on a supported platform. Use the account that owns the game.",
           "command": "steam://install/108600"
+        },
+        {
+          "platform": "all",
+          "text": "Agree on a build with the host. Check Steam Properties for the game’s selected branch and wait for any updates to finish.",
+          "command": null
         }
       ],
       "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
+      "multiplayerGamingSteps": [
+        {
+          "platform": "all",
+          "text": "Have one player select Host, create server settings and start the world. Leave mods off for a simple first session.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Once in the world, the host can press Esc and choose Invite Friends. Accept the Steam invitation, pick the same town and agree on a landmark to meet at.",
+          "command": null
+        }
+      ],
+      "bestFor": [
+        "Patient scavengers who plan routes together",
+        "Groups building a self-sufficient homestead",
+        "Survival fans who enjoy tuning sandbox rules"
+      ],
+      "notFor": [
+        "Players attached to permanent character progress",
+        "Groups seeking quick mission matchmaking",
+        "Friends who dislike inventory management"
+      ],
       "status": "testing"
     },
     {
@@ -638,7 +815,7 @@
         "Windows",
         "macOS"
       ],
-      "hasControllerSupport": null,
+      "hasControllerSupport": true,
       "steamAppId": "252490",
       "controls": {
         "schemes": [
@@ -673,218 +850,129 @@
             ],
             "notes": "Default PC bindings.",
             "sourceUrl": "https://rust.fandom.com/wiki/Controls"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "sourceUrl": "https://rust.facepunch.com/news/printed_and_polished",
+            "bindings": [
+              {
+                "action": "Navigate inventory and crafting",
+                "input": "Stick cursor"
+              },
+              {
+                "action": "Navigate menus with directional buttons",
+                "input": "D-pad (enable in Gamepad options)"
+              }
+            ],
+            "notes": "Enable Steam Input for Rust and select the official layout. Check Steam's controller layout for your current bindings."
           }
-        ]
+        ],
+        "notes": "Use Facepunch's Steam Input layout for core gameplay. Keep a keyboard nearby for text and actions without gamepad bindings."
       },
       "launcherInstall": {
         "enabled": true,
         "kind": "external",
-        "steamAppId": null
+        "steamAppId": "252490"
       },
-      "longDescription": "The first bag of scrap feels like a fortune because you still have to get it home. A shotgun trap, an unlocked airlock, or a stranger waiting outside your front door can undo a beautifully planned monument run. Server choice matters enormously here. A short wipe and a small team cap create a different rhythm from a long-running map full of clans.",
-      "whyWePickedIt": "Few survival games give a group so much to argue about on the walk home. Pick the wipe schedule and group size before committing to a base.",
+      "longDescription": "Somewhere between the beach and your front door, the humble hemp plant becomes the most exciting sight in Rust. Three decent plants can give you enough cloth for a sleeping bag. That bag can bring a friend across the island in the time it takes them to respawn. Ten minutes ago you were both describing remarkably similar stretches of coastline over voice chat. Now you're standing on the same hill, looking down at a lovely flat patch of grass and wondering who owns the enormous compound next door.\n\nRust drops you into a shared world with a rock, a torch and a great deal of work to do. Trees supply wood, scattered nodes yield stone and ore, and the little red mark on a tree gives you something satisfying to aim for as you chop. Follow a road and you'll find barrels, crates and the occasional stranger willing to discuss local politics. By dinner you'll have an opinion on where the border between two people's gardens ought to be.\n\nYour choice of server has a huge influence on how that first evening goes. Read the description together. Look for the last map wipe, the next scheduled reset, the group limit and any rules about alliances. A trio server can be a good home for three regulars. If a fourth friend often drops in on weekends, give yourselves room to grow. Check the population around the hour you usually play. A quiet morning browse can be quite misleading come Friday night.\n\nOnce you've picked a world, open the map and agree on a grid square with a recognizable feature. A bend in a river works nicely. Whoever gets there first can place a sleeping bag and assign it to a friend through the interaction menu. Make another for yourself. Bags have a cooldown, and ones placed close together can share it. Name each one for the view you'll wake up to. A choice between “river bend” and “north woods” is surprisingly comforting after a bad trip home.\n\nGive the site a little thought before laying foundations. A nearby road makes short supply runs easy. A river offers fresh water and crops along the banks. A busy monument within sight of the front door gives passing groups a lovely view of your daily routine. Walk downhill, turn around and look at the skyline. Sometimes moving fifty yards into a fold in the ground buys a remarkable amount of privacy.\n\nA small starter house teaches most of the important building lessons in an evening. Lay out the footprint with a building plan, upgrade the fragile twig pieces with a hammer and leave space for a second door. The little chamber between those doors is your airlock. Get in the habit of shutting one before opening the other. Someone will eventually come running home with half the neighborhood in tow, and the person quietly sorting mushrooms inside will appreciate the courtesy.\n\nPut a tool cupboard somewhere protected, have each builder authorize on it and check the upkeep display. The building consumes resources over time, and every ambitious extension adds to the bill. Agree on a private code for your code locks and make sure everyone can get through both doors. Team membership, cupboard authorization and door access are separate arrangements. Discovering this in daylight saves a long conversation through a wall at midnight.\n\nWith a roof overhead, a trip to a recycler becomes a proper little expedition. Take the components you've collected along the road, decide which ones you'll need for upcoming recipes and feed the rest through the machine. Listen to how far that clatter carries. A friend keeping an eye on the approaches can call time on the outing while there's still a clear route home. Empty the output regularly. The machine has very little interest in who brought the ingredients.\n\nBack at home, workbenches open up deeper crafting options. Blueprint fragments, pages and books pay for progress through the different tiers of the tech tree. Pick something the group could use tonight and work back through its prerequisites. Since the knowledge belongs to the player who learns it, think about who's likely to be around tomorrow. Giving every useful recipe to the friend about to leave on a two week holiday is a fine way to learn about supply chains.\n\nThen there's the glorious scope for getting distracted. Run a hose from a water source, set up sprinklers over planter boxes and suddenly somebody has opinions about the genetics of a pumpkin. Put a vending machine by the road and you have a reason to learn what the neighbors need. String electrical lights along the ceiling and the place finally looks like a home, right down to the one corner where a friend has been promising to tidy up the wiring.\n\nImagine coming back from a run to find a stranger playing music on the doorstep. Somebody recognizes the voice from an argument at the supermarket. Somebody else has already offered them a pumpkin. For the next few minutes you've got a small diplomatic incident going on in the airlock. Proximity chat gives Rust room for these strange little friendships, and a familiar voice on the road can change the entire mood of a journey.\n\nOf course, your character sleeps in the world when you log off. Other players can break into your house while you're away, and a map wipe eventually clears the landscape. Talk about that before everyone commits a weekend. Give each session a finish line you can enjoy together, whether it's opening the roadside shop or getting the lights to come on at dusk. Come wipe day, you might remember very little about the contents of your boxes. You'll probably remember exactly what the musician charged for a second song.",
+      "whyWePickedIt": "Rust gives a group wonderfully different reasons to care about the same tiny patch of land. A builder sees room for another floor, a gardener wants better light and the friend who does most of the trading would love a window facing the road. We picked it for the way those private projects spill into public life. Even a modest vegetable stall can introduce you to half the island and give you a stake in the neighborhood.",
       "installSteps": [
         {
           "platform": "all",
           "text": "Install Rust from your Steam library on a supported platform. Use the account that owns the game.",
           "command": "steam://install/252490"
-        }
-      ],
-      "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
-      "status": "testing"
-    },
-    {
-      "slug": "satisfactory",
-      "platforms": [
-        "Windows"
-      ],
-      "hasControllerSupport": null,
-      "steamAppId": "526870",
-      "controls": {
-        "schemes": [
-          {
-            "scheme": "keyboard",
-            "supported": true,
-            "bindings": [
-              {
-                "action": "Move",
-                "input": "W / A / S / D"
-              },
-              {
-                "action": "Interact",
-                "input": "E"
-              },
-              {
-                "action": "Jump",
-                "input": "Space"
-              },
-              {
-                "action": "Dismantle mode",
-                "input": "F"
-              }
-            ],
-            "notes": "On foot in the default PC layout.",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Controls"
-          },
-          {
-            "scheme": "controller",
-            "supported": true,
-            "bindings": [
-              {
-                "action": "Move",
-                "input": "Left stick"
-              },
-              {
-                "action": "Look",
-                "input": "Right stick"
-              }
-            ],
-            "notes": "Choose Controller under Options → Controls → General, then apply. The game displays separate layouts for building, dismantling and driving.",
-            "sourceUrl": "https://satisfactory.wiki.gg/wiki/Controller"
-          }
-        ]
-      },
-      "launcherInstall": {
-        "enabled": true,
-        "kind": "external",
-        "steamAppId": null
-      },
-      "longDescription": "Someone will eventually ask why the heavy modular frames stopped. Walk the line and the answer may be halfway across the map, where a refinery has filled its output buffer. The fun is that you can see the problem. Belts, lifts, pipes and trains make both the failure and the solution physical. Multiplayer lets one builder expand the power grid while another redesigns the production floor.",
-      "whyWePickedIt": "Factory building becomes a shared place you can walk through. Everyone has a project, and the minute the power trips every project becomes the same project.",
-      "installSteps": [
+        },
         {
           "platform": "all",
-          "text": "Install Satisfactory from your Steam library on a supported platform. Use the account that owns the game.",
-          "command": "steam://install/526870"
+          "text": "Select the regular Rust client in your library. Let Steam complete the required anti-cheat setup and launch to the main menu.",
+          "command": null
         }
       ],
       "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
-      "status": "testing"
-    },
-    {
-      "slug": "valheim",
-      "platforms": [
-        "Windows",
-        "macOS",
-        "Linux"
-      ],
-      "hasControllerSupport": null,
-      "steamAppId": "892970",
-      "controls": {
-        "schemes": [
-          {
-            "scheme": "keyboard",
-            "supported": true,
-            "bindings": [
-              {
-                "action": "Move",
-                "input": "W / A / S / D"
-              },
-              {
-                "action": "Jump",
-                "input": "Space"
-              },
-              {
-                "action": "Interact or pick up",
-                "input": "E"
-              },
-              {
-                "action": "Attack",
-                "input": "Left mouse"
-              },
-              {
-                "action": "Block",
-                "input": "Right mouse"
-              }
-            ],
-            "notes": "Default PC bindings.",
-            "sourceUrl": "https://valheim.gamecore.wiki/en/tutorials/controls/"
-          },
-          {
-            "scheme": "controller",
-            "supported": true,
-            "bindings": [
-              {
-                "action": "Move",
-                "input": "Left stick"
-              },
-              {
-                "action": "Look",
-                "input": "Right stick"
-              },
-              {
-                "action": "Jump",
-                "input": "B"
-              },
-              {
-                "action": "Interact or pick up",
-                "input": "A"
-              }
-            ],
-            "notes": "Classic PC layout with Xbox button labels. Other in-game layouts move jump and interact.",
-            "sourceUrl": "https://valheim.gamecore.wiki/en/tutorials/controls/"
-          }
-        ]
-      },
-      "launcherInstall": {
-        "enabled": true,
-        "kind": "external",
-        "steamAppId": null
-      },
-      "longDescription": "A beehive outside the kitchen, a chimney that actually draws smoke, a dock long enough for the next boat. Little improvements turn a Valheim clearing into somewhere you want to come back to. Then the map gives you a reason to leave. The good ore is across the water. Someone needs to chop timber, someone needs to cook, and whoever packed the boat forgot to bring portal materials. The expedition starts before a single monster shows up.\n\nFood shapes how the group fights. A shield user can lean into health while the person drawing a bow wants the stamina to keep moving. When a troll comes through the trees, those choices suddenly matter. The bosses open the way to new tools and biomes, but your crew decides how long to stay and what to build along the way. A persistent world makes room for both the weekend expedition and the friend who logs in on Tuesday just to put a roof on the docks.",
-      "whyWePickedIt": "A shared settlement gives builders, explorers, cooks and boss hunters a reason to keep the same world going even when their schedules barely overlap.",
-      "installSteps": [
+      "multiplayerGamingSteps": [
         {
           "platform": "all",
-          "text": "Install Valheim from your Steam library on a supported platform. Use the account that owns the game.",
-          "command": "steam://install/892970"
+          "text": "Open Play Game, search for the same server and check its wipe schedule and team limit before joining.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Meet at a map grid landmark, create a team from the inventory screen and invite nearby friends. Place a sleeping bag for each player.",
+          "command": null
         }
       ],
-      "firstPlaySteps": [],
-      "multiplayerGamingSteps": [],
-      "bestFor": [],
-      "notFor": [],
+      "bestFor": [
+        "Small crews who enjoy high-stakes PvP",
+        "Builders keen on plumbing, farming and electricity",
+        "Friends who enjoy bargaining over proximity chat"
+      ],
+      "notFor": [
+        "Groups who need their base safe while offline",
+        "Players attached to permanent worlds",
+        "Friends with little patience for early setbacks"
+      ],
       "status": "testing"
     }
   ],
   "variants": [
-    {
-      "gameSlug": "grand-theft-auto-v-legacy",
-      "slug": "fivem",
-      "status": "active",
-      "isStandalone": false,
-      "installMethod": "manual",
-      "platforms": [],
-      "hasControllerSupport": null,
-      "developerName": "",
-      "longDescription": "",
-      "whyWePickedIt": "",
-      "bestFor": [],
-      "notFor": [],
-      "firstPlaySteps": [],
-      "multiplayerGamingSteps": []
-    },
     {
       "gameSlug": "minecraft",
       "slug": "bedrock",
       "status": "active",
       "isStandalone": false,
       "installMethod": "external_installer",
-      "platforms": [],
-      "hasControllerSupport": null,
-      "developerName": "",
-      "longDescription": "",
-      "whyWePickedIt": "",
-      "bestFor": [],
-      "notFor": [],
-      "firstPlaySteps": [],
-      "multiplayerGamingSteps": []
+      "platforms": [
+        "Windows"
+      ],
+      "hasControllerSupport": true,
+      "developerName": "Mojang Studios",
+      "longDescription": "The hardest part of a family Minecraft night can be working out what everyone means by “I have Minecraft.” There's a copy on the living room console, another on a tablet with a spectacular crack down one corner and two choices in the launcher on your PC. If you want all three people standing on the same beach wondering who just punched a bee, the Windows player should pick Minecraft for Windows. That's Bedrock.\n\nCrossplay gets top billing for good reason. Bedrock lets friends on supported consoles, phones, tablets and Windows PCs visit each other's worlds. What makes that arrangement worth keeping is how well Minecraft accommodates different amounts of attention. Someone with ten minutes on a tablet can feed the sheep and replace a stretch of fence. Someone with a free afternoon on PC can dig a canal to the ocean. Both get to watch the sheep sail away.\n\nThere's a particular knack to planning a good evening across that many screens. Try asking everyone to turn a small island into a holiday resort. Give each person a plot facing the water and put a shared barrel of supplies on the pier. A first-time builder can put up a beach hut within sight of the others. Your resident perfectionist can spend an hour getting the curve of a swimming pool right. At sunset, take a boat around the island and admire the results.\n\nOn Windows you can play with a mouse and keyboard or settle back with a controller. The distinction matters when you're setting up for two people on the couch. Local split-screen belongs to the console versions. Plugging a second controller into the PC still leaves you with one view of the beach. Plan on a second device with access to Bedrock and a separate account for the other player.\n\nDo the introductions while everyone still has both hands free. Sign in with Microsoft accounts, exchange gamertags and add one another as friends. A console nickname can differ from the gamertag Minecraft expects. For a child account, have the family organizer check multiplayer and cross-network permissions ahead of time. Console players may also need their platform's online subscription. Getting a password reset out of the way before dinner is a small kindness to the person making dinner.\n\nFor an occasional get-together, one player can open a regular world with multiplayer enabled and invite friends from inside the game. Check who has permission to join, particularly if younger players are involved. The owner keeps the save on their device and everyone else's visit ends when that player closes the world. This arrangement works beautifully for a standing Saturday date. By next Saturday, the mystery at the bottom of the ravine will be exactly where you left it.\n\nThe case for a paid Bedrock Realm usually arrives as a message asking if you can log in for five minutes so someone can finish their aquarium. A Realm lets invited members come and go independently of the owner. Only the owner needs the Realm subscription. Check the simultaneous player limit against the size of your busiest gathering, including the cousins who appear as soon as somebody mentions a trip to the Nether. A Java Realm belongs to a separate edition, even if the same person pays for it.\n\nOnce people start visiting independently, make the world easy to read on a small screen. A line of yellow lamps leading home from the docks does wonders in the rain. Put a sample block in an item frame above each supply chest. Turn on Show Coordinates in the world settings and share the three numbers for home. A screenshot of the front door with those numbers visible makes a surprisingly effective postcard for a friend who missed opening night.\n\nMixed controls also change which adventures travel well. A narrow jumping course over lava is an excellent way to find out how everybody feels about touch controls. For a more sociable challenge, hide a few named prizes around the resort and hand out clues based on landmarks. A player who knows where the lighthouse casts its glow has as much of a head start as anyone with a gaming mouse. Put the final clue somewhere everyone can reach in daylight.\n\nWhen the group wants a complete change of scenery, the Marketplace offers worlds built around particular adventures, along with textures, skins and add-ons. Read the listing closely before spending anything. A world template starts a separate outing. An add-on designed for existing worlds can change what happens back at the resort. Make a copy of a favorite local save before experimenting and give guests time to download required packs. Check how the busiest area runs on the oldest device in the group.\n\nBedrock has a couple of awkward edges for friends used to organizing games on PC. Windows players can enter an external server address, while console players generally have a more limited set of server options in the game menus. Check that everyone can reach a proposed destination before getting attached to it. Updates can also arrive at different times across storefronts. If a familiar world suddenly refuses visitors, compare the version numbers and check each device for a pending update.\n\nWe'd pick a plain shared world for the first few visits. You'll learn a great deal about what the group wants by seeing what people do once the beach huts are finished. Maybe everybody piles into boats to look for a coral reef. Maybe one person quietly starts fitting out a little shop and the others immediately demand a shopping street. That's the lovely thing about having a place nearly everyone can get to. Even the person who only dropped in to feed the sheep gets a say in what the town becomes.",
+      "whyWePickedIt": "Bedrock gets our vote for the moment a friend asks if they can join from a tablet. The Windows edition makes room for a wonderfully uneven mix of devices, schedules and building ambitions. A single invitation can get a family started in a private world, and a Realm gives the regulars a way back in between gatherings. We like a game where the smallest screen in the house can belong to the town's chief architect.",
+      "bestFor": [
+        "Windows, console and mobile groups",
+        "Families building together",
+        "PC players who prefer controllers"
+      ],
+      "notFor": [
+        "Two players sharing one PC screen",
+        "Friends on Java servers",
+        "Groups built around Java modpacks"
+      ],
+      "firstPlaySteps": [
+        {
+          "platform": "all",
+          "text": "Install the Minecraft Launcher on Windows and sign in with the Microsoft account that has access to the game.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Choose Minecraft for Windows in the launcher and install the standard release.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Launch the game, confirm your gamertag and check that your account permits online multiplayer.",
+          "command": null
+        }
+      ],
+      "multiplayerGamingSteps": [
+        {
+          "platform": "all",
+          "text": "Add each other by Microsoft gamertag and check that everyone is running compatible Bedrock versions.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Have the owner enable multiplayer in the world settings, restrict access to invited players and open the world.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Open the pause menu, select Invite to Game and send invitations. Have guests accept while the owner stays in the world.",
+          "command": null
+        }
+      ]
     },
     {
       "gameSlug": "minecraft",
@@ -892,15 +980,59 @@
       "status": "active",
       "isStandalone": false,
       "installMethod": "external_installer",
-      "platforms": [],
-      "hasControllerSupport": null,
-      "developerName": "",
-      "longDescription": "",
-      "whyWePickedIt": "",
-      "bestFor": [],
-      "notFor": [],
-      "firstPlaySteps": [],
-      "multiplayerGamingSteps": []
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "hasControllerSupport": false,
+      "developerName": "Mojang Studios",
+      "longDescription": "Somewhere around the third trip up a mountain with an inventory full of stone, someone will suggest a railway. Two evenings later there's a station with a glazed canopy, a ticket office and a surprisingly firm policy on which side of the tracks gets the flower beds. The house at the top of the mountain still needs a roof. Minecraft Java Edition is exceptionally good at letting a group discover which part of a project it actually enjoys.\n\nJava earns its place on a PC game night through the amount of say you get over that railway. You can lay powered rails in ordinary survival, write a timetable nobody will observe and call it a day. You can also pick a modpack with working train schedules, build a freight network and spend a Sunday diagnosing a junction. These are quite different invitations to send your friends. It helps to know which one you're accepting before you volunteer to bring the snacks.\n\nThe easiest decision comes down to who's playing. Java players on Windows, macOS and Linux can share a server. A friend launching Minecraft for Windows from the same launcher is playing Bedrock, which has its own multiplayer network. Check the edition printed on everyone's title screen early. If the person most invested in the station roof plays exclusively on a Switch, we'd steer the whole group toward Bedrock.\n\nFor a first evening with everyone in the same house, open a single-player save, pause and choose Open to LAN. The others can look for it under Multiplayer on the same local network. Whoever opens the save needs to keep it running. Give that job to the person who usually stays up latest. A host who signs off at nine can bring a very promising expedition to a remarkably punctual conclusion.\n\nFor friends spread across town, the bigger question is who gets to putter around on Tuesday morning. A Java Realm is a paid private world that invited players can visit while the owner is offline. It's a good fit for a small survival group that wants someone else handling the server upkeep. A separate Java server gives its operator more room to choose software, manage access and install compatible plugins or mods. Someone has to look after those choices through updates.\n\nYou can feel the difference an independent schedule makes within a week. Come back from a few days away and a neighbor has run a path out to your cottage. Follow it and you'll find a whole district you missed. There's a downside if you were looking forward to tackling the End together. Pick a few milestones everyone wants to see and put dates on them. Let people spend the intervening evenings breeding absurdly fast horses in peace.\n\nIf the appeal is technical building, Java rewards a little homework. Look up a piston door designed for your edition and game version. Redstone behavior differs enough between editions that a beautiful tutorial can leave you staring at a solid wall with an unusually expensive button. Build a test copy in Creative first. One player can work the switch while another watches the wiring from behind, a luxury you'll appreciate the first time a block ends up in the ceiling.\n\nThat little test world is also a good place to settle architectural disputes. Give three people the same footprint and twenty minutes to build a station entrance. Borrow the arch from one, the lighting from another and the deeply unnecessary clock tower from the third. Going back to survival with a shopping list gives the explorer a reason to hunt down a particular tree and the miner a decent estimate of how much copper the committee has just cost them.\n\nMods change the preparation considerably. Ask the organizer for the pack name, exact release, required mod loader and any separate installation instructions. A server running plugins may happily accept an ordinary Java client. A pack that introduces new machines and materials will often need matching files on every PC. Have everyone reach the world once before the big night. Finding out that a friend's laptop struggles with the pack while you're choosing a seed leaves time to pick something lighter.\n\nKeep a clean installation handy for ordinary play. The launcher's Installations tab lets you save a particular Java release under a useful name, so switching back to an older community server takes a few clicks. Give experimental installations separate game directories to keep their saves apart. Back up a valued world before changing versions or removing mods. Loading a town after removing the pack that supplied half its building materials is a bold approach to urban renewal.\n\nJoining an established community brings a different pleasure. You can step off a spawn platform and walk through years of other people's decisions. Read the building and land claim rules before settling beside an apparently vacant waterfront. Ask where newcomers can connect to the transport network. On a good survival server, that question can introduce you to the person responsible for a spectacular viaduct and get you recruited to finish the other half.\n\nThere's real work in keeping a Java group together if everyone has a different appetite for tinkering. The friend who likes adjusting settings can easily become permanent tech support. Agree on a stretch of time to leave a working setup alone, keep the connection details somewhere everyone can find them and give the organizer a chance to actually play.\n\nOur favorite pitch for a first Java world is a railway with two stops. Each pair picks a place worth visiting and builds toward the other. By the time the tracks meet, you'll have a reason to ride the line in both directions. Somebody might even have finished that roof.",
+      "whyWePickedIt": "We picked Java for the groups that keep asking how far they can take one good idea. A shared survival save gives everyone a stake in the landscape, and a carefully chosen modpack can turn a passing interest in trains or machinery into a winter project. We especially like how much room there is for different kinds of expertise. The friend who understands piston timing still needs someone with an eye for a handsome station.",
+      "bestFor": [
+        "PC groups across Windows, macOS and Linux",
+        "Modpack enthusiasts",
+        "Long-running survival towns"
+      ],
+      "notFor": [
+        "Console and mobile friends",
+        "Groups wanting automatic mod setup",
+        "Players expecting Bedrock Realms access"
+      ],
+      "firstPlaySteps": [
+        {
+          "platform": "all",
+          "text": "Install the Minecraft Launcher on your PC and sign in with the Microsoft account that owns Java Edition.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Select Minecraft Java Edition and choose the release your group uses under Installations.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Launch the saved installation and check the version on the title screen.",
+          "command": null
+        }
+      ],
+      "multiplayerGamingSteps": [
+        {
+          "platform": "all",
+          "text": "Get the Java server address and any required pack details from the organizer. Ask them to add your Java username if access is restricted.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Launch the matching setup, open Multiplayer and select Add Server.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Enter a name and the supplied address, select Done, then choose the saved entry and click Join Server.",
+          "command": null
+        }
+      ]
     }
   ]
 }

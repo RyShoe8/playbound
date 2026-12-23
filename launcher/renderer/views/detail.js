@@ -12,6 +12,7 @@ import { bindGamePartyButton } from "../gamePartyAction.js";
 import { bindAddToLibraryButton, libraryButtonHtml } from "../libraryButton.js";
 import { inLibrary, refreshLibraryMembership } from "../libraryMembership.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
+import { mountGamePage } from "../gamePage.js";
 import { mountHeroMedia } from "../heroMedia.js";
 import { discardTrailers, isHlsUrl, upgradeHlsVideos } from "../hlsVideo.js";
 import { bindSoundtrack, soundtrackHtml } from "../soundtrack.js";
@@ -969,12 +970,8 @@ async function renderGameDetailView(slug, opts = {}) {
   const thatOneThingHtml = detail.thatOneThing
     ? `<section class="detail-section">
         <div class="detail-one-thing-card">
-          <div class="detail-one-thing-mark" aria-hidden="true">${uiIcon("sparkles")}</div>
-          <div>
-            <div class="detail-one-thing-kicker">That One Thing</div>
-            <h2>Why ${escapeHtml(detail.title)} sticks with us</h2>
-            <p>${escapeHtml(detail.thatOneThing)}</p>
-          </div>
+          <h2 class="game-kicker">That One Thing</h2>
+          <p>${escapeHtml(detail.thatOneThing)}</p>
         </div>
       </section>`
     : "";
@@ -1020,14 +1017,13 @@ async function renderGameDetailView(slug, opts = {}) {
     owned: Boolean(detail.installed || detail.pendingInstaller) || inLibrary(slug),
   });
   const reqGridHtml = requirementsHtml(detail.systemRequirements);
-  const featureItems = (detail.features || [])
-    .map(
-      (f) => `<li class="edition-feature-card">
-        <span class="edition-feature-icon" aria-hidden="true">${getFeatureIcon(f)}</span>
-        <span class="edition-feature-text">${escapeHtml(f)}</span>
-      </li>`
-    )
+  const featureChips = (detail.features || [])
+    .map((f) => `<li><span aria-hidden="true">${getFeatureIcon(f)}</span>${escapeHtml(f)}</li>`)
     .join("");
+  // The short description introduces the game when there is a longer read to follow it.
+  const longRead = detail.longDescription?.trim();
+  const shortRead = detail.description?.trim();
+  const intro = longRead && shortRead !== longRead && shortRead !== detail.blurb?.trim() ? shortRead : "";
 
   // A newer render started while this one was fetching — let it win rather
   // than painting stale state over it.
@@ -1037,28 +1033,17 @@ async function renderGameDetailView(slug, opts = {}) {
   container.innerHTML = `
 
     <!--
-      Mirrors the website's game hero: the art fills the band, a scrim keeps
-      the type readable over it, and the copy sits bottom-left with the
-      actions bottom-right. Kept structurally identical to the web page so
-      the two can be changed together rather than drifting apart.
+      The same framed page as the website: title and tabs on top, then media
+      beside a summary card. Change the two together (platform/src/app/game-page.css).
     -->
-    <section class="detail-hero" style="${
-      coverUrl ? `background-image:url('${escapeHtml(coverUrl)}')` : `background:${bgGrad}`
-    }">
-      <div class="detail-hero-scrim"></div>
-      <div class="detail-hero-inner">
-        <div class="detail-hero-copy">
-          <div class="chip-row">${genreChips}${(detail.isMultiplayer ?? detail.multiplayer) ? '<span class="chip chip-accent">Multiplayer</span>' : ""}${detail.testing ? '<span class="chip chip-accent">Testing</span>' : ""}${playingChip}<span id="detail-ratings-chip"></span></div>
-          <h1 class="detail-hero-title">${escapeHtml(detail.title)}</h1>
-          <p class="detail-hero-sub">${escapeHtml(detail.blurb || "")}${
-            detail.approxSize
-              ? ` <span class="detail-hero-size">${escapeHtml(detail.approxSize)}</span>`
-              : ""
-          }</p>
-        </div>
-        <div class="detail-hero-actions" id="detail-actions"></div>
+    <div class="game-studio">
+    <header class="game-heading">
+      <div>
+        <p class="game-kicker">${["Games", ...(detail.genres || []).slice(0, 1)].map(escapeHtml).join(" / ")}</p>
+        <h1 class="detail-hero-title">${escapeHtml(detail.title)}</h1>
       </div>
-    </section>
+      <div class="game-heading-tools"><button class="btn-secondary" type="button" id="detail-browse-games">Browse games</button></div>
+    </header>
 
     <nav class="detail-tabs" id="detail-tabs">
       <button type="button" class="detail-tab ${state.detailActiveTab === "overview" ? "active" : ""}" data-tab="overview">Overview</button>
@@ -1074,6 +1059,17 @@ async function renderGameDetailView(slug, opts = {}) {
       <button type="button" class="detail-tab ${state.detailActiveTab === "news" ? "active" : ""}" data-tab="news">News</button>
       <button type="button" class="detail-tab ${state.detailActiveTab === "discussion" ? "active" : ""}" data-tab="discussion">Discussion</button>
     </nav>
+
+    <section class="detail-hero" style="${
+      coverUrl ? `background-image:url('${escapeHtml(coverUrl)}')` : `background:${bgGrad}`
+    }">
+      <div class="detail-hero-inner">
+        <p class="game-kicker">${[detail.developer || detail.developerName, detail.releaseYear].filter(Boolean).map((v) => escapeHtml(String(v))).join(" / ")}</p>
+        <p class="detail-hero-sub">${escapeHtml(detail.blurb || "")}</p>
+        <div class="chip-row">${genreChips}${(detail.isMultiplayer ?? detail.multiplayer) ? '<span class="chip chip-accent">Multiplayer</span>' : ""}${detail.testing ? '<span class="chip chip-accent">Testing</span>' : ""}${detail.approxSize ? `<span class="chip">${escapeHtml(detail.approxSize)}</span>` : ""}${playingChip}<span id="detail-ratings-chip"></span></div>
+        <div class="detail-hero-actions" id="detail-actions"></div>
+      </div>
+    </section>
 
     <div class="detail-tab-panels">
       <!-- ── Overview Tab ────────────────────────────────────── -->
@@ -1092,8 +1088,17 @@ async function renderGameDetailView(slug, opts = {}) {
                 : ""
             }
 
+            ${intro || featureChips ? `<section class="detail-section detail-about-card">
+              <h2 class="detail-section-title">${intro ? "About the game" : "Features"}</h2>
+              ${intro ? `<p class="detail-prose">${escapeHtml(intro)}</p>` : ""}
+              ${featureChips ? `<ul class="game-features">${featureChips}</ul>` : ""}
+            </section>` : ""}
+
+            ${whyHtml}
+            ${fitHtml}
+
             <section class="detail-section detail-about-card">
-              <h2 class="detail-section-title">About ${escapeHtml(detail.title)}</h2>
+              <h2 class="detail-section-title">${intro ? "The long read" : `About ${escapeHtml(detail.title)}`}</h2>
               ${(() => {
                 const about =
                   detail.longDescription || detail.description || detail.blurb || "";
@@ -1110,15 +1115,6 @@ async function renderGameDetailView(slug, opts = {}) {
                   .join("");
               })()}
             </section>
-
-            ${whyHtml}
-            ${fitHtml}
-
-            ${
-              featureItems
-                ? `<section class="detail-section detail-about-card detail-features-section"><div class="detail-section-heading"><div><h2 class="detail-section-title">Key Features</h2><p>What makes ${escapeHtml(detail.title)} worth playing.</p></div><span class="detail-section-count">${detail.features.length}</span></div><ul class="feature-list">${featureItems}</ul></section>`
-                : ""
-            }
 
             ${soundtrackHtml(detail.title, detail.soundtrack)}
 
@@ -1228,6 +1224,8 @@ async function renderGameDetailView(slug, opts = {}) {
       <div class="detail-tab-panel ${state.detailActiveTab === "media" ? "active" : ""}" data-panel="media" id="detail-media-sec"></div>
     </div>
 
+    </div>
+
     ${
       installChoices.length > 1
         ? `<!--
@@ -1279,6 +1277,8 @@ async function renderGameDetailView(slug, opts = {}) {
 
   const editionsList = document.getElementById("detail-editions-list");
   mountHeroMedia(container, detail, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
+  mountGamePage(container);
+  document.getElementById("detail-browse-games")?.addEventListener("click", () => api.navigateTo("games"));
   if (editionsList && editions.length > 0) {
     for (const ed of editions) {
       const card = document.createElement("div");
@@ -2829,12 +2829,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   const thatOneThingHtml = gameDetail?.thatOneThing
     ? `<section class="detail-section">
         <div class="detail-one-thing-card">
-          <div class="detail-one-thing-mark" aria-hidden="true">${uiIcon("sparkles")}</div>
-          <div>
-            <div class="detail-one-thing-kicker">That One Thing</div>
-            <h2>Why ${escapeHtml(edition.editionName || gameDetail?.title || "")} sticks with us</h2>
-            <p>${escapeHtml(gameDetail.thatOneThing)}</p>
-          </div>
+          <h2 class="game-kicker">That One Thing</h2>
+          <p>${escapeHtml(gameDetail.thatOneThing)}</p>
         </div>
       </section>`
     : "";
@@ -2844,36 +2840,48 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
   discardTrailers(container);
   container.innerHTML = `
-    <!-- ── Hero ─────────────────────────────────────────────── -->
+    <div class="game-studio">
+    <header class="game-heading">
+      <div>
+        <p class="game-kicker">${["Games", gameDetail?.title || edition.gameTitle].filter(Boolean).map(escapeHtml).join(" / ")}</p>
+        <h1 class="detail-hero-title">${escapeHtml(edition.editionName)}</h1>
+      </div>
+      <div class="game-heading-tools"><button class="btn-secondary" type="button" id="edition-back-game">Back to ${escapeHtml(gameDetail?.title || "game")}</button></div>
+    </header>
+
+    <nav class="detail-tabs" id="edition-detail-tabs">
+      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "overview" ? "active" : ""}" data-tab="overview">Overview</button>
+      ${hasMods ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "mods" ? "active" : ""}" data-tab="mods">${modsLabel(gameSlug)}</button>` : ""}
+      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "media" ? "active" : ""}" data-tab="media">Media</button>
+      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "install" ? "active" : ""}" data-tab="install">Install</button>
+      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "reviews" ? "active" : ""}" data-tab="reviews">Reviews</button>
+      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "achievements" ? "active" : ""}" data-tab="achievements">Achievements</button>
+      ${hasMultiplayer ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "servers" ? "active" : ""}" data-tab="servers">Servers</button>` : ""}
+      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "guides" ? "active" : ""}" data-tab="guides">Guides</button>
+      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "news" ? "active" : ""}" data-tab="news">News</button>
+      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "discussion" ? "active" : ""}" data-tab="discussion">Discussion</button>
+    </nav>
+
     <section class="detail-hero" style="${
       coverUrl ? `background-image:url('${escapeHtml(coverUrl)}')` : `background:${bgGrad}`
     }">
-      <div class="detail-hero-scrim"></div>
       <div class="detail-hero-inner">
-        <div class="detail-hero-copy">
-          <a href="#" class="detail-back-link" id="edition-back-game" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);margin-bottom:8px;text-decoration:none;cursor:pointer;">
-            ← Back to ${escapeHtml(gameDetail?.title || "Game")}
-          </a>
-          <div class="chip-row">
-            <span class="chip">${escapeHtml(edition.editionType || "edition")}</span>
-            ${
-              edition.verificationLevel
-                ? `<span class="chip chip-accent">${escapeHtml(edition.verificationLevel.replace(/_/g, " "))}</span>`
-                : ""
-            }
-            ${
-              liveStats
-                ? `<span class="playing-now-chip" id="edition-playing-chip">${formatStatNumber(liveStats.playingNow)} playing now</span>`
-                : `<span class="playing-now-chip" id="edition-playing-chip" hidden></span>`
-            }
-            <span id="edition-ratings-chip"></span>
-          </div>
-          <h1 class="detail-hero-title">${escapeHtml(edition.editionName)}</h1>
-          <p class="detail-hero-sub">${escapeHtml(edition.shortDescription || "")}${
-            sizeText && sizeText !== "—"
-              ? ` <span class="detail-hero-size">${escapeHtml(sizeText)}</span>`
+        <p class="game-kicker">${[edition.developerName, edition.releaseYear || gameDetail?.releaseYear].filter(Boolean).map((v) => escapeHtml(String(v))).join(" / ")}</p>
+        <p class="detail-hero-sub">${escapeHtml(edition.shortDescription || "")}</p>
+        <div class="chip-row">
+          <span class="chip">${escapeHtml(edition.editionType || "edition")}</span>
+          ${
+            edition.verificationLevel
+              ? `<span class="chip chip-accent">${escapeHtml(edition.verificationLevel.replace(/_/g, " "))}</span>`
               : ""
-          }</p>
+          }
+          ${
+            liveStats
+              ? `<span class="playing-now-chip" id="edition-playing-chip">${formatStatNumber(liveStats.playingNow)} playing now</span>`
+              : `<span class="playing-now-chip" id="edition-playing-chip" hidden></span>`
+          }
+          ${sizeText !== "—" ? `<span class="chip">${escapeHtml(sizeText)}</span>` : ""}
+          <span id="edition-ratings-chip"></span>
         </div>
         <div class="detail-hero-actions">
           ${
@@ -2887,20 +2895,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
         </div>
       </div>
     </section>
-
-    <!-- ── Sticky Tabs ──────────────────────────────────────── -->
-    <nav class="detail-tabs" id="edition-detail-tabs">
-      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "overview" ? "active" : ""}" data-tab="overview">Overview</button>
-      ${hasMods ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "mods" ? "active" : ""}" data-tab="mods">${modsLabel(gameSlug)}</button>` : ""}
-      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "media" ? "active" : ""}" data-tab="media">Media</button>
-      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "install" ? "active" : ""}" data-tab="install">Install</button>
-      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "reviews" ? "active" : ""}" data-tab="reviews">Reviews</button>
-      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "achievements" ? "active" : ""}" data-tab="achievements">Achievements</button>
-      ${hasMultiplayer ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "servers" ? "active" : ""}" data-tab="servers">Servers</button>` : ""}
-      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "guides" ? "active" : ""}" data-tab="guides">Guides</button>
-      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "news" ? "active" : ""}" data-tab="news">News</button>
-      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "discussion" ? "active" : ""}" data-tab="discussion">Discussion</button>
-    </nav>
 
     <!-- ── Tab Panels ───────────────────────────────────────── -->
     <div class="detail-tab-panels">
@@ -3144,11 +3138,20 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
         ${shots ? `<div class="shot-row" style="margin-top:16px;">${shots}</div>` : `<p class="view-sub">No media uploaded yet.</p>`}
       </div>
     </div>
+    </div>
   `;
 
   // ── Tab Switching ────────────────────────────────────────────────────────
   void mountGameActivity(container, gameSlug, edition.gameTitle);
-  mountHeroMedia(container, { ...edition, title: edition.editionName }, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
+  mountHeroMedia(container, {
+    ...edition,
+    title: edition.editionName,
+    // Same fallback as the website: the edition's own media, the game's otherwise.
+    videos: edition.videos?.length ? edition.videos : gameDetail?.videos,
+    screenshots: edition.screenshots?.length ? edition.screenshots : gameDetail?.screenshots,
+    coverImage: coverUrl,
+  }, classifyMediaUrl, isPlayableVideo, src => resizedImageUrl(src, 128));
+  mountGamePage(container);
   document.getElementById("edition-detail-tabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest(".detail-tab");
     if (!btn) return;

@@ -29,13 +29,21 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(page.locator('#view-games .view-title')).toHaveText('Games');
   await expect(page.locator('#view-games .card-title-text')).toHaveText(['Smoke Fixture Game']);
   await page.locator('#view-games .card-title-text').click();
+  // Overview shows the media and summary; other tabs keep the actions beside the title.
+  const gamePage = page.locator('#view-game-detail');
+  await expect(gamePage.locator('.detail-hero #detail-actions')).toBeVisible();
+  await gamePage.locator('.game-tab-more').click();
   for (const [tab,body] of [['guides','Full guide <text>'],['discussion','Full topic text']]) {
     await page.locator('#view-game-detail [data-tab="'+tab+'"]:visible').first().click();
+    await expect(gamePage.locator('.detail-hero')).toBeHidden();
+    await expect(gamePage.locator('.game-heading #detail-actions')).toBeVisible();
     const panel = page.locator('#detail-'+tab+'-sec');
     await panel.locator('summary').click();
     await expect(panel.locator('.community-body')).toBeVisible();
     await expect(panel.locator('.community-body')).toHaveText(body);
   }
+  await gamePage.locator('[data-tab="overview"]').click();
+  await expect(gamePage.locator('.detail-hero #detail-actions')).toBeVisible();
   await expect(page.locator('[id$="-open-site"],[id^="btn-open-"][id$="web"],[data-home-web],#sidebar-link-playbound')).toHaveCount(0);
  } finally {if(app)await app.close(); fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
 });

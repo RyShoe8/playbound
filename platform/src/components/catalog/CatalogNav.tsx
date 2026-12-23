@@ -95,7 +95,7 @@ export function CatalogNav({ surface, active, items, grouped = true }: {
   }
 
   const tabs = inPreview("catalog")
-    ? ["overview", "editions", "mods", "media", "controls"]
+    ? ["overview", "editions", "mods", "media", "controls", "achievements", "servers"]
     : primary;
   const main = surface === "Edition" ? [...tabs, "install"] : tabs;
   const direct = (grouped || inPreview("catalog")) ? main.flatMap(key => items.filter(item => item.key === key)) : items;

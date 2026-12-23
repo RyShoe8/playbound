@@ -13,10 +13,12 @@ try {
     { status: { $exists: false }, published: true },
   ] }, { projection: { _id: 0, slug: 1, title: 1, status: 1, published: 1,
     description: 1, longDescription: 1, website: 1, githubRepo: 1,
-    thatOneThing: 1, whyWePickedIt: 1, bestFor: 1, notFor: 1 } }).sort({ slug: 1 }).toArray();
+    thatOneThing: 1, whyWePickedIt: 1, bestFor: 1, notFor: 1,
+    tagline: 1, genres: 1, tags: 1, features: 1, multiplayer: 1, maxPlayers: 1, releaseYear: 1 } }).sort({ slug: 1 }).toArray();
   const editions = await db.collection('editions').find({ gameSlug: { $in: games.map(g => g.slug) } },
     { projection: { _id: 0, slug: 1, gameSlug: 1, name: 1, title: 1, status: 1, visibility: 1,
-      type: 1, description: 1, longDescription: 1, links: 1, sourceUrl: 1 } }).sort({ gameSlug: 1, slug: 1 }).toArray();
+      type: 1, description: 1, longDescription: 1, links: 1, sourceUrl: 1,
+      shortDescription: 1, whyWePickedIt: 1, bestFor: 1, notFor: 1, features: 1, isDefault: 1, installMethod: 1, releaseYear: 1 } }).sort({ gameSlug: 1, slug: 1 }).toArray();
   await mkdir('../docs/catalog-reviews', { recursive: true });
   // Capture public-facing fields for the hosting wave's compare-and-set guards.
   const slugs = 'minecraft palworld valheim rust ark-survival-evolved ark-survival-ascended project-zomboid dayz enshrouded 7-days-to-die grand-theft-auto-v-legacy satisfactory'.split(' ');

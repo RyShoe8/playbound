@@ -20,11 +20,9 @@ const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
 
     for (const [kind, host, link] of [['youtube', 'https://www.youtube-nocookie.com/embed/123', 'YouTube'], ['vimeo', 'https://player.vimeo.com/video/123', 'Vimeo']]) {
       await page.evaluate(items => window.renderHero(items), [{ type: 'embed', kind, src: `https://${kind}.com/123`, embedUrl: host, poster: null }, { type: 'image', src: pixel }]);
-      await button('Play video').waitFor();
-      assert.equal(await page.locator('iframe').count(), 0, 'nothing loads before Play');
-      await button('Play video').click();
       const src = new URL(await page.locator('iframe').getAttribute('src'));
       assert.equal(src.searchParams.get('autoplay'), '1');
+      assert.equal(src.searchParams.get(kind === 'youtube' ? 'mute' : 'muted'), '1');
       await page.locator('iframe[data-ready="true"]').waitFor();
       await page.getByRole('link', { name: new RegExp(link) }).waitFor();
       await button('Next media').click();
@@ -32,7 +30,7 @@ const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
       assert.equal(await page.locator('.game-media-count').textContent(), 'Screenshot 1 / 1');
     }
 
-    // A clip recorded here, so real decoding, sound and ending are exercised offline.
+    // A clip recorded here, so real decoding and sound are exercised offline.
     const clip = await page.evaluate(async () => {
       const canvas = document.createElement('canvas'); canvas.width = 320; canvas.height = 180;
       const context = canvas.getContext('2d');
@@ -46,20 +44,16 @@ const pixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
       return URL.createObjectURL(new Blob(parts, { type: 'video/webm' }));
     });
     await page.evaluate(src => window.renderHero([{ type: 'video', kind: 'direct', src }]), clip);
-    await button('Play video').click();
     await page.waitForFunction(() => { const v = document.querySelector('.game-media video'); return v && !v.paused && v.currentTime > 0.2; });
-    assert.equal(await page.locator('video').evaluate(v => v.muted), false, 'Play starts with sound');
-    await button('Turn video sound off').click();
-    assert.equal(await page.locator('video').evaluate(v => v.muted), true);
-    await button('Turn video sound on').waitFor();
-    await button('Play video').waitFor(); // the clip ends and the still returns
-    assert.equal(await page.locator('video').count(), 0);
+    assert.equal(await page.locator('video').evaluate(v => v.muted && v.loop), true, 'starts by itself, muted, and loops');
+    await button('Turn video sound on').click();
+    assert.equal(await page.locator('video').evaluate(v => v.muted), false);
+    await button('Turn video sound off').waitFor();
 
     await page.evaluate(() => window.renderHero([{ type: 'video', kind: 'direct', src: 'https://example.com/broken.mp4' }]));
-    await button('Play video').click();
     await page.getByRole('alert').waitFor();
     await button('Try again').waitFor();
     assert.deepEqual(errors, []);
-    console.log('PASS: click to play, provider embeds, sound, ending, failure and cleanup.');
+    console.log('PASS: muted autoplay, provider embeds, sound, failure and cleanup.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

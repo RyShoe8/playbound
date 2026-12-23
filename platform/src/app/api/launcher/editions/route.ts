@@ -120,6 +120,11 @@ export async function GET(req: Request) {
             edition.branding.heroImage ?? game.coverImage ?? null,
             origin
           ),
+          // The edition's own media only; the launcher already holds the game's to fall back on.
+          ...(edition.branding.screenshots?.length
+            ? { screenshots: edition.branding.screenshots.map((src) => absoluteMediaUrl(src, origin)).filter(Boolean) }
+            : {}),
+          ...(edition.branding.videos?.length ? { videos: edition.branding.videos.filter(Boolean) } : {}),
           sizeMB: edition.installConfig.playbound_installer?.sizeMB ?? edition.installConfig.official_download?.sizeMB ?? game.sizeMB,
 
           installMethod: edition.installMethod,
