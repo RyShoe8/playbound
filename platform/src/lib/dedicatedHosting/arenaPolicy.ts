@@ -27,6 +27,10 @@ export function includesPlan(row: Selection, tier: HostingTierKey) {
     row.minimum !== null && plans.indexOf(row.minimum) <= plans.indexOf(tier)
   );
 }
+export function availableForNewServer(row: Selection, tier: HostingTierKey, eligible: boolean) {
+  return eligible && row.availability === "available" && includesPlan(row, tier);
+}
+
 export function inferRules(tiers: HostingTier[]) {
   const rows = new Map<string, Rule>();
   const conflicts: string[] = [];
@@ -109,7 +113,7 @@ export function projectGames(
       enabled,
       existingServerStartEnabled: enabled,
       newServerCreationEnabled:
-        enabled && r.availability === "available" && ready.has(r.key),
+        availableForNewServer(r, plan, ready.has(r.key)),
     };
   });
 }

@@ -3,7 +3,7 @@ import { rentalPlayerLimit } from "@/lib/gameHost/playerLimits";
 import { planIncludes } from "./planFit";
 import { cacheLife, cacheTag } from "next/cache";
 import dbConnect from "@/lib/db";
-import { offeredGames } from "./servers";
+import { regionalOffers } from "./regionalOffers";
 import { HOSTING_TIER_TAG, loadPublicTier, publicGames, type PublicHostingGame } from "./publicTier";
 import { HOSTING_TIER_KEYS, type HostingTier } from "./tier";
 import { hostingChoices } from "./publicLineup";
@@ -13,7 +13,7 @@ import { hostingChoices } from "./publicLineup";
 export async function packageLineup(tier: HostingTier, live: boolean): Promise<PublicHostingGame[]> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(HOSTING_TIER_TAG, "hosting-inventory", "games", "editions");
+  cacheTag(HOSTING_TIER_TAG, "hosting-inventory", "catalog", "games", "editions");
   const region = tier.regions.find(r => r.salesEnabled);
   const largest = Math.max(0, ...tier.packages.filter(p => p.enabled !== false).map(p => p.slots));
   // A closed plan previews its hardware grouping. Do not withdraw games
@@ -32,7 +32,7 @@ export async function packageLineup(tier: HostingTier, live: boolean): Promise<P
       max:Math.min(tier.maxSlotsSold,rentalPlayerLimit(game.gameSlug+":"+(o.slug||"base")))}))}));
   }
   await dbConnect();
-  const offers = (await Promise.all(tier.regions.filter(r=>r.salesEnabled).map(r=>offeredGames(tier,r.key,largest)))).flat();
+  const offers = (await regionalOffers(tier)).flatMap(r => r.offers);
   const grouped = new Map<string, PublicHostingGame>();
   for (const offer of offers) {
     const { gameSlug, gameTitle, sizes } = offer;

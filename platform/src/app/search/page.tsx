@@ -1,3 +1,4 @@
+import { countGames } from "@/lib/catalogCounts";
 import {MoreMatches} from "@/components/MoreMatches";
 import {InstalledMatches} from "@/components/InstalledMatches";
 import { Suspense } from "react";
@@ -112,7 +113,7 @@ export default async function SearchPage({
   );
 
   const total =
-    games.length + developerResults.length + collectionResults.length + editionResults.length;
+    countGames(games) + developerResults.length + collectionResults.length + editionResults.length;
 
   return (
     <div className="space-y-4 px-4 pt-2 pb-6 sm:px-6 lg:px-8">

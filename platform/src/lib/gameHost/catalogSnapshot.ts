@@ -4,6 +4,7 @@ import CatalogGame from "@/lib/models/CatalogGame";
 import Edition from "@/lib/models/Edition";
 import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
 import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
+import { serverEditionIndex, publicServerEdition } from "./serverEditions";
 import { editions as fallback } from "@/lib/data/editions";
 import { isNonDedicatedCatalogGame } from "./nonDedicatedCatalog";
 import { normalizeStatus } from "@/lib/catalogStatus";
@@ -76,9 +77,7 @@ export async function catalogSnapshot() {
   );
   const gamesBySlug = new Map(games.map((g) => [g.slug, g]));
   const byKey = new Map(profiles.map((p) => [p.key, p]));
-  const editionMap = new Map(
-    [...fallback, ...editions].map((e) => [e.gameSlug + ":" + e.slug, e]),
-  );
+  const editionMap = serverEditionIndex(editions);
   const keys = new Set([
     ...inventory.keys(),
     ...games
@@ -118,14 +117,7 @@ export async function catalogSnapshot() {
     const recipe = trial?.slug || entry?.recipeSlug || runtimeRecipe;
     const state = inspectRecipe(probe.health, recipe, probe.stale);
     const publication = game ? normalizeStatus(game) : "missing";
-    const visible =
-      !edition ||
-      Boolean(
-        ed &&
-          ed.status === "active" &&
-          ed.visibility === "public" &&
-          !("suppressesSeed" in ed && ed.suppressesSeed),
-      );
+    const visible = !edition || publicServerEdition(ed);
     const ports = Object.hasOwn(boundaries, recipe)
       ? boundaries[recipe as keyof typeof boundaries]
       : null;

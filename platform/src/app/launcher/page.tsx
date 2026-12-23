@@ -18,11 +18,9 @@ import {
   Wrench,
 } from "lucide-react";
 import { listGames } from "@/lib/catalog";
-import { listEditionsForGames } from "@/lib/editions";
-import { summarizeCatalogEnhancements } from "@/lib/launcherEnhancements";
-import { activatableControlProfileCoverage } from "@/lib/controlProfiles/service";
+import { catalogFeatures } from "@/lib/catalogFeatures";
 import { ENHANCEMENT_ICONS } from "@/components/GameEnhancements";
-import { isLauncherInstallable, launcherInstallUrl } from "@/lib/launcher";
+import { launcherInstallUrl } from "@/lib/launcher";
 import { LauncherHeroDownload } from "@/components/LauncherHeroDownload";
 import { GameArt } from "@/components/GameArt";
 import { Badge, SectionHeader } from "@/components/ui/bits";
@@ -145,16 +143,7 @@ export default async function LauncherPage() {
    * kept this marketing page from ever being prerendered.
    */
   const games = await listGames();
-  const installable = games.filter((g) => isLauncherInstallable(g));
-  /*
-   * Counted from the same per-game data the game pages use, so "39 games"
-   * here and the badge on each of those 39 pages are the same claim.
-   */
-  const [editionsByGame, controlCoverage] = await Promise.all([
-    listEditionsForGames(games),
-    activatableControlProfileCoverage().catch(() => ({})),
-  ]);
-  const enhancements = summarizeCatalogEnhancements(games, editionsByGame, controlCoverage);
+  const { installable, installableCount, enhancements } = await catalogFeatures(games);
 
   return (
     <div className="space-y-14 px-4 py-6 sm:px-6 lg:px-8">
@@ -188,10 +177,10 @@ export default async function LauncherPage() {
           You can install games without a PlayBound account.
         </p>
         <LauncherHeroDownload />
-        {installable.length > 0 && (
+        {installableCount > 0 && (
           <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
             <ShieldCheck className="size-4 shrink-0 text-play" aria-hidden />
-            {installable.length} games available to install
+            {installableCount} games available to install
           </p>
         )}
       </FeatureStory>

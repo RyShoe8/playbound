@@ -1,3 +1,4 @@
+import { countGames } from "@/lib/catalogCounts";
 import Link from "next/link";
 import { auditHosting } from "@/lib/dedicatedHosting/coverage";
 import { plannerData } from "@/lib/dedicatedHosting/plannerData";
@@ -29,7 +30,7 @@ export async function HostingCoverage({
   return (
     <details className="rounded-xl border border-border bg-card px-4 py-3">
       <summary className="cursor-pointer font-semibold">
-        Hosting · {audit.games} games · {audit.measured} of {audit.profiles}{" "}
+        Hosting · {audit.games} expected public games · {audit.measured} of {audit.profiles}{" "}
         options measured · {audit.issues.length} games to review
       </summary>
       <p className="my-3 text-sm text-muted-foreground">
@@ -42,9 +43,9 @@ export async function HostingCoverage({
       </div>
       <details className="mb-4">
         <summary className="cursor-pointer font-semibold">
-          Game and edition support · Ubuntu{" "}
-          {audit.machines.filter((g) => g.ubuntu).length} · Windows{" "}
-          {audit.machines.filter((g) => g.windows).length}
+          Public guides · Ubuntu{" "}
+          {countGames(audit.machines.filter((g) => g.ubuntu))} games · Windows{" "}
+          {countGames(audit.machines.filter((g) => g.windows))} games
         </summary>
         <p className="my-2 text-sm text-muted-foreground">
           Arena shows priced packages. Ubuntu and Windows totals count standard

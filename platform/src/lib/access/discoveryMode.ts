@@ -1,3 +1,4 @@
+import { countGames } from "@/lib/catalogCounts";
 /**
  * The viewer's discovery mode: FREE or ALL.
  *
@@ -167,7 +168,7 @@ export function scopeCatalogLiveStats<T extends CatalogLiveStatsSlice>(
   return {
     ...live,
     byGame,
-    gameCount: byGame.length,
+    gameCount: countGames(byGame),
     editionCount,
     modCount,
     playingNow,
@@ -197,8 +198,7 @@ const PRICE_FILTERS = ["any", "free", "under5", "under10", "under15"] as const;
 export type PriceFilter = (typeof PRICE_FILTERS)[number];
 
 export function parsePriceFilter(raw: string | null | undefined): PriceFilter {
-  if (raw === "free" || raw === "under5" || raw === "under10" || raw === "under15") return raw;
-  return "any";
+  return PRICE_FILTERS.find((value) => raw === value) ?? "any";
 }
 
 const PRICE_CAPS: Record<Exclude<PriceFilter, "any" | "free">, number> = {

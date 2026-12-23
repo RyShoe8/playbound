@@ -1,3 +1,4 @@
+import { countGames } from "@/lib/catalogCounts";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { listGames } from "@/lib/catalog";
@@ -34,7 +35,7 @@ export default async function DiscoverPage() {
             "@type": "ItemList",
             name: "PlayBound Games",
             url: absoluteUrl("/discover"),
-            numberOfItems: games.length,
+            numberOfItems: countGames(games),
             itemListElement: games.map((game, index) => ({
               "@type": "ListItem",
               position: index + 1,
