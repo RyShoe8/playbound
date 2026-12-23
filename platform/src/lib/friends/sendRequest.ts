@@ -17,7 +17,7 @@ export type SendFriendRequestResult =
 export async function sendFriendRequestBetween(
   requesterId: string,
   targetUserId: string,
-  opts?: { skipTelemetry?: boolean }
+  opts?: { skipTelemetry?: boolean; shareStats?: boolean }
 ): Promise<SendFriendRequestResult> {
   if (requesterId === targetUserId) {
     return { ok: false, error: "Cannot send a friend request to yourself", status: 400 };
@@ -38,6 +38,12 @@ export async function sendFriendRequestBetween(
   const fromUsername =
     (await User.findById(requesterId).select("username").lean())?.username || "Someone";
 
+  async function snapshot() {
+    if (!opts?.shareStats) return null;
+    const { makeRequestCard } = await import("./requestCard");
+    return makeRequestCard(requesterId, targetUserId);
+  }
+
   if (existing) {
     if (existing.status === "blocked") {
       return { ok: false, error: "Cannot send request", status: 403 };
@@ -51,6 +57,7 @@ export async function sendFriendRequestBetween(
         existing.recipientId.toString() === requesterId
       ) {
         existing.status = "accepted";
+        existing.requestCard = null;
         existing.acceptedAt = new Date();
         await existing.save();
         void createFriendAcceptedNotification({
@@ -76,6 +83,7 @@ export async function sendFriendRequestBetween(
         recipientId: targetUserId,
         status: "pending",
         acceptedAt: null,
+        requestCard: await snapshot(),
       });
       await existing.save();
       void createFriendRequestNotification({
@@ -104,6 +112,7 @@ export async function sendFriendRequestBetween(
     requesterId,
     recipientId: targetUserId,
     status: "pending",
+    requestCard: await snapshot(),
   });
 
   void createFriendRequestNotification({

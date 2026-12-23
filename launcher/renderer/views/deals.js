@@ -318,8 +318,7 @@ async function renderDealsView() {
       <div class="gear-header-copy">
         <h1 class="view-title">Game Deals</h1>
         <p class="view-sub">
-          Everything worth playing that costs little or nothing right now — live store
-          giveaways alongside store discounts of 75% or deeper.
+          Free giveaways and games at least 75% off.
         </p>
       </div>
     </div>
@@ -352,15 +351,20 @@ async function renderDealsView() {
       <div class="section-header"><span>🎁 Free right now</span></div>
       <div id="deals-free-grid" class="game-grid"></div>
     </section>
+    <section class="site-panel site-pad" style="margin-top:24px">
+      <h2>How we find deals</h2>
+      <p class="view-sub" style="max-width:75ch;line-height:1.6">We check the stores for free giveaways and games that are at least 75% off. Some days the list is short. A game can land here before anyone at PlayBound has tried it, so check the reviews before you grab a game.</p>
+      <button class="btn-secondary" id="deals-standards">How we choose games to recommend</button>
+    </section>
   `;
-
+  container.querySelector("#deals-standards").onclick = () => window.playbound.openExternal("https://playbound.club/standards");
 
   if (enabled("catalog")) {
     const [bar,extra]=container.querySelectorAll(".games-filter-card");
     bar.append(...extra.children);
     extra.remove();
     bar.classList.add("pb-deal-filters");
-    container.querySelector(".view-sub").textContent="Free offers and discounts of 75% or more.";
+
   }
   markViewReady(container);
 

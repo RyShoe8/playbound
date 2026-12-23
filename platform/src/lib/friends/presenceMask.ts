@@ -82,6 +82,7 @@ export function maskPresenceForOthers<
     lookingForPlayersGameId: null,
     lookingForPlayersGameTitle: null,
     lookingForPlayersUntil: null,
+    currentPartyId: null,
     // Keep online/away/playing → soften playing to online without game details
     status: presence.status === "playing" ? "online" : presence.status,
   };

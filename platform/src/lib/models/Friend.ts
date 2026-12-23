@@ -10,6 +10,13 @@ const FriendSchema = new Schema(
       required: true,
       index: true,
     },
+    requestCard: {
+      type: new Schema({
+        minutes: Number, sharedGames: [String],
+        rank: { percentile: Number, game: String },
+      }, { _id: false }),
+      select: false,
+    },
     acceptedAt: { type: Date, default: null },
   },
   { timestamps: true }

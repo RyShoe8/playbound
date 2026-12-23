@@ -45,6 +45,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
       const prefix=document.createElement("small");
       prefix.textContent=story.name+" · "+String(mission.chapter).padStart(2,"0")+" / "+String(story.chapters.length).padStart(2,"0");
       title.prepend(prefix);
+      if (preview) item(heading,"p",data.event.description);
     }else item(heading,"p",data.event.description);
     const panel = item(host,"div",null,"pb-dispatch");
     const next = story.chapters[story.next];
@@ -67,12 +68,12 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         const roles=item(panel,"div",null,"pb-squad-picker");
         roles.setAttribute("role","group");
         roles.setAttribute("aria-label","Squad");
-        next.sides.forEach((side,i)=>choice(roles,side.orders[0].team,i===squad,()=>{squad=i}));
+        next.sides.forEach((side,i)=>choice(roles,side.orders[0].team+" · "+side.orders[0].role.split(" · ").at(-1),i===squad,()=>{squad=i}));
       }
     }else{
     const progress=item(panel,"div",null,"pb-map-status");
     item(progress,"strong",next ? story.template.next : "Campaign complete");
-    item(progress,"span",story.next+" of "+story.chapters.length+" maps complete");
+    item(progress,"span",story.next+" of "+story.chapters.length+" chapters complete");
     const track=item(panel,"div",null,"pb-map-track");
     track.setAttribute("aria-hidden","true");
     story.chapters.forEach((chapter,i)=>item(track,"span",null,chapter.complete?"won":i===story.next?"current":"pending"));
@@ -87,7 +88,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         const address=item(wire,"p",mission.sender+" → ","pb-call");
         item(address,"strong",mission.recipient);
         if(mission.lead)item(wire,"p",mission.lead);
-        item(wire,"p",mission.story);
+        for (const paragraph of mission.story.split(/\n\n+/)) item(wire,"p",paragraph);
         if(mission.note)item(wire,"p","Host’s note · "+mission.note,"pb-note");
         const targets=item(orders,"div",null,"pb-objectives");
         for(const order of mission.orders){
@@ -95,7 +96,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
           item(card,"p",order.team+" · "+order.role,"pb-call");
           item(card,"h3",order.goal);
           const guide=item(card,"details");
-          item(guide,"summary","How to play this map");
+          item(guide,"summary","How to play this chapter");
           const steps=item(guide,"ol");
           for(const step of order.steps)item(steps,"li",step);
           const tip=item(guide,"p",null,"pb-note");
@@ -237,59 +238,24 @@ export function showCampaign(host, data, changed, openGame, refresh) {
 
 export async function showMissionDesk(host,open,enhance,viewGame,username){
   if(!host)return;
-  const missions=[
-  {
-    "slug": "wolfenstein-enemy-territory",
-    "key": "dead-letter",
-    "title": "Dead Letter",
-    "game": "Wolfenstein: Enemy Territory",
-    "label": "ET: Legacy · 2–6 players",
-    "story": "Breach the defences and get the intelligence out. Two squads of three fight over five objectives. Bots fill the empty spots."
-  },
-  {
-    "slug": "openra",
-    "key": "northline",
-    "title": "Northline",
-    "game": "OpenRA",
-    "label": "Red Alert · 1v1",
-    "story": "Scout the route, protect your harvesters and push north. The same two commanders face off across five maps."
-  },
-  {
-    "slug": "mindustry",
-    "key": "series-mindustry",
-    "title": "Keep the core alive",
-    "game": "Mindustry",
-    "label": "Co-op · 2–6 players",
-    "story": "Hold Fork, Maze and Fortress for 5, 10 and 15 waves. Use your private /pb code in game to claim your seat."
-  },
-  {
-    "slug": "factorio",
-    "key": "series-factorio",
-    "title": "Launch window",
-    "game": "Factorio",
-    "label": "Co-op · 2–6 players",
-    "story": "Build three fresh factories together. Ship green circuits, red science and steel. Bring your Factorio username."
-  },
-  {
-    "slug": "valorant",
-    "key": "series-valorant",
-    "title": "After the buy round",
-    "game": "VALORANT",
-    "label": "5v5 · Custom games",
-    "story": "Play Ascent, Bind and Haven with the same two teams. All ten players must link their Riot accounts before starting."
-  }
-];
+  const {missions, watchSample} = await import("./library-owned/campaignSamples.mjs")
+    .catch(() => import("../../platform/public/library-owned/campaignSamples.mjs"));
+  if (!host.isConnected) return;
   host.className="pb-campaign-desk pb-campaign-catalog";
   host.innerHTML=`<div class="pb-mission-intro"><div><p class="site-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
     <p>Keep your teams and return for the next chapter. Each result becomes part of your campaign story.</p></div>
-    <label hidden>First map today · next map<select><option value="1">Every day</option><option value="7">Every week</option></select></label></div>
+    <label hidden>First chapter today · next chapter<select><option value="1">Every day</option><option value="7">Every week</option></select></label></div>
     <div class="pb-mission-saved"></div>
     <div class="pb-mission-list">${missions.map(m=>`<article data-operation="${m.key}">
-      <small>${m.game}</small><h3>${m.title}</h3><strong>${m.label}</strong><p>${m.story}</p>
+      <small>${m.game}</small><h3>${m.title}</h3><strong>${m.label} · ${m.chapters} chapters</strong><p>${m.story}</p>
       <div><button type="button" hidden data-slug="${m.slug}">Start ${m.title}</button>
       <button type="button" data-game="${m.slug}">View game</button>
-      <button type="button" data-preview="${m.key}">View campaign</button></div></article>`).join("")}</div>
+      <button type="button" data-preview="${m.key}">View campaign</button>
+      <button type="button" data-sample="${m.key}">Watch sample recap</button></div></article>`).join("")}</div>
     <p role="status">Checking campaign availability…</p>`;
+  for(const button of host.querySelectorAll("[data-sample]")){
+    button.onclick=()=>watchSample(missions.find(m=>m.key===button.dataset.sample),button);
+  }
   for(const button of host.querySelectorAll("[data-game]"))button.onclick=()=>viewGame(button.dataset.game);
   for(const button of host.querySelectorAll("[data-preview]"))button.onclick=async()=>{
     const card=missions.find(m=>m.key===button.dataset.preview);
@@ -305,11 +271,16 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
       region.className="pb-launcher-scenario";
       region.innerHTML='<button class="btn-secondary" type="button">← Campaigns</button><span>Campaign preview</span><article class="pb-campaign"></article>';
       const close=region.querySelector("button");
+      const sample=document.createElement("button");
+      sample.type="button";
+      sample.textContent="Watch sample recap";
+      sample.onclick=()=>watchSample(card,sample);
+      region.querySelector("article").before(sample);
       close.onclick=()=>{region.remove();button.focus()};
       region.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close.click()}};
       host.append(region);
       showCampaign(region.querySelector("article"),{
-        preview:true,username,game:{title:card.game},event:{gameSlug:card.slug},
+        preview:true,username,game:{title:card.game},event:{gameSlug:card.slug,description:card.story},
         campaign:{name:card.title,next:0,chapters:preview.chapters,achievements:preview.achievements,
           template:{section:card.label,theme:preview.theme,key:card.key}},
       },null,()=>viewGame(card.slug));
@@ -340,7 +311,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
   }
   for(const row of data?.items||[]){
     const btn=document.createElement("button");
-    btn.textContent=row.name+" · "+row.next+"/"+(row.total||5)+" →";
+    btn.textContent=row.name+" · "+row.next+(row.total ? "/"+row.total : " complete")+" →";
     btn.onclick=()=>open(row.id);
     host.querySelector(".pb-mission-saved").append(btn);
   }

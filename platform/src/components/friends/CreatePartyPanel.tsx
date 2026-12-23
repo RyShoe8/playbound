@@ -27,12 +27,16 @@ export function CreatePartyPanel({
   gameSlug,
   editionSlug,
   initialName,
+  initialFriends = [],
+  playerLimit = 8,
   importedSlug,
   onCreated,
 }: {
   gameSlug?: string;
   editionSlug?: string;
   initialName?: string;
+  initialFriends?: string[];
+  playerLimit?: number;
   importedSlug?: string;
   onCreated?: (id: string) => void;
 }) {
@@ -47,7 +51,7 @@ export function CreatePartyPanel({
   const [name, setName] = useState(initialName?.slice(0, 60) || "");
   const [password, setPassword] = useState("");
   const [wantVoice, setWantVoice] = useState(true);
-  const [selectedFriends, setSelectedFriends] = useState<Set<string>>(new Set());
+  const [selectedFriends, setSelectedFriends] = useState<Set<string>>(() => new Set(initialFriends));
   const partyEditionSlug = gameSlug === "stalker-anomaly" ? requiredPartyEditionSlug(gameSlug) : editionSlug || requiredPartyEditionSlug(gameSlug);
 
   /*
@@ -62,6 +66,15 @@ export function CreatePartyPanel({
 
   async function handleCreate() {
     if (creatingRef.current) return;
+    if (selectedFriends.size >= playerLimit) {
+      setError(`This party fits ${playerLimit} players including you.`);
+      return;
+    }
+    if ([...selectedFriends].some(id => !friends.some(f=>f.id===id))) {
+      setSelectedFriends(new Set(friends.filter(f=>selectedFriends.has(f.id)).map(f=>f.id)));
+      setError("Your friends list changed. Review the remaining invitations.");
+      return;
+    }
     if (visibility === "password" && password.trim().length < 4) {
       setError("Password must be at least 4 characters.");
       return;
