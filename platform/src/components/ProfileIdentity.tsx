@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { openPicturePicker } from "../../public/library-owned/picturePicker.mjs";
+import { pictureForm } from "@/lib/pictureForm";
 import { MultiPassBadge } from "./MultiPassBadge";
 import { SignOutButton } from "./SignOutButton";
 import { Avatar } from "./ui/bits";
@@ -19,7 +20,7 @@ export function ProfileIdentity({ username, image, role, tester }: Identity & { 
   const router = useRouter();
   const params = useSearchParams();
   const { update } = useSession();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLElement>(null);
   const [editingHere, setEditing] = useState(false);
   const editing = editingHere || params.get("edit") === "1";
   const [name, setName] = useState(username);
@@ -28,7 +29,7 @@ export function ProfileIdentity({ username, image, role, tester }: Identity & { 
   const [saved, setSaved] = useState(false);
   const changed = name.trim() !== username;
 
-  useEffect(() => () => dialog.current?.close(), []);
+  useEffect(() => () => dialog.current?.remove(), []);
 
   async function send(body: FormData): Promise<{ error?: string }> {
     const response = await fetch("/api/auth/profile", { method: "PATCH", body });
@@ -44,16 +45,7 @@ export function ProfileIdentity({ username, image, role, tester }: Identity & { 
     setSaved(false);
     dialog.current = openPicturePicker({
       username, current: image,
-      save: (change) => {
-        const body = new FormData();
-        if ("preset" in change) body.set("preset", change.preset);
-        else if ("remove" in change) body.set("removePicture", "1");
-        else {
-          body.set("picture", change.file);
-          body.set("position", String(change.position));
-        }
-        return send(body);
-      },
+      save: (change) => send(pictureForm(change)),
     });
   }
 

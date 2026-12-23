@@ -11,6 +11,8 @@ import { DELETE as remove } from "@/app/api/admin/users/[id]/avatar/route";
 import { GET as account } from "@/app/api/library/token/route";
 import LauncherCredential from "@/lib/models/LauncherCredential";
 import { hashLauncherToken } from "@/lib/library";
+import { POST as verify } from "@/app/api/auth/verify/route";
+import { issuePictureTicket } from "@/lib/pictureTicket";
 import { PATCH } from "./route";
 
 const login = vi.hoisted(() => ({ id: "" }));
@@ -188,4 +190,36 @@ it("cannot restore a picture removed during an in-flight scan", async () => {
   expect((await publicImage(path)).status).toBe(404);
   expect(await User.findById(owner).lean()).toMatchObject({ username: "Player" });
   expect(await Notification.countDocuments({ userId: owner })).toBe(1);
+});
+
+it("lets a newly confirmed account choose one picture before signing in", async () => {
+  vi.stubEnv("NEXTAUTH_SECRET", "secret");
+  const token = "confirm";
+  const fields = {
+    emailVerified: false, verificationTokenHash: createHash("sha256").update(token).digest("hex"),
+    verificationTokenExpires: new Date(Date.now() + 60_000),
+  };
+  await User.updateOne({ _id: owner }, fields);
+  const confirm = async () => (await verify(new Request("https://playbound.test/api/auth/verify", {
+    method: "POST", body: JSON.stringify({ token, email: "player@example.invalid" }),
+  }))).json();
+  const { pictureTicket, username } = await confirm();
+  expect(username).toBe("Player");
+  expect(await confirm()).toEqual({ success: true, alreadyVerified: true });
+
+  // Someone else is signed in on this browser; their account must not change.
+  login.id = admin;
+  const send = (set: Record<string, string>, ticket = pictureTicket) => {
+    const body = new FormData();
+    for (const [key, value] of Object.entries(set)) body.set(key, value);
+    return PATCH(new Request(url, { method: "PATCH", body, headers: { "x-picture-ticket": ticket } }));
+  };
+  expect((await send({ preset: "fox" }, pictureTicket.replace(owner, admin))).status).toBe(401);
+  expect((await send({ preset: "fox" }, issuePictureTicket(owner, Date.now() - 2 * 60 * 60 * 1000)!)).status).toBe(401);
+  expect((await send({ username: "Racer", preset: "fox" })).status).toBe(403);
+  expect((await send({ username: "Racer" })).status).toBe(403);
+  expect((await send({ preset: "fox" })).status).toBe(200);
+  expect((await send({ preset: "cat" })).status).toBe(403);
+  expect(await User.findById(owner).lean()).toMatchObject({ username: "Player", image: "/avatars/fox.svg" });
+  expect((await User.findById(admin).lean())?.image).toBeNull();
 });

@@ -9,4 +9,10 @@ export function openPicturePicker(options: {
   /** Where the artwork is served from. Empty on the site itself. */
   base?: string;
   save: (change: PictureChange) => Promise<{ error?: string } | void>;
-}): HTMLDialogElement;
+  /** The id of a crafted picture to start on, ready to save. */
+  suggest?: string;
+  closeLabel?: string;
+  onClose?: (saved: boolean) => void;
+  /** Put the chooser in this element instead of opening a dialog. */
+  into?: Element;
+}): HTMLElement;
