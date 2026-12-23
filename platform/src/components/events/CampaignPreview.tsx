@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import type { CampaignPreviewData } from "@/lib/events/campaignPreview";
 import { CampaignAchievements } from "../GamingProfile";
-import { watchSample } from "../../../public/library-owned/campaignSamples.mjs";
+import { missionMap, recapSample } from "../../../public/library-owned/campaignSamples.mjs";
 import { MissionOrders } from "./MissionOrders";
 
 export function CampaignPreview({data}: {data:CampaignPreviewData}) {
@@ -13,6 +13,9 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
   const [side, switchSide] = useState(0);
   const {data: session} = useSession();
   const {card, chapters, theme} = data;
+  const map = missionMap(card, chapters);
+  const sample = recapSample(card);
+  const [failed, setFailed] = useState(false);
   const chapter = chapters[index];
   const mission = chapter.sides[side];
   const username = session?.user?.username;
@@ -20,7 +23,6 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
   return <div className="pb-scenario">
     <div className="scenario-links">
       <Link href="/events?filter=campaign"><ChevronLeft size={16}/> Campaigns</Link>
-      <button type="button" className="new-button" onClick={e=>watchSample(card,e.currentTarget)}>Watch sample recap</button>
       <Link href={"/games/"+card.slug}>View game <ChevronRight size={16}/></Link>
     </div>
     <article data-campaign={theme} className="pb-campaign">
@@ -31,6 +33,24 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
           <p>{card.story}</p>
         </div>
       </header>
+      <div className="pb-mission-media">
+        {map && <figure>
+          <figcaption>Mission map<span> · {chapter.name}</span></figcaption>
+          <nav className="pb-route" data-route={card.key} aria-label="Select a mission on the map">
+            {map.stops.map(({name,x,y},i) => <button type="button" key={name} style={{left:x+"%",top:y+"%"}}
+              aria-label={`Mission ${i+1}: ${name}`} aria-pressed={index===i} onClick={()=>select(i)}>
+              <b>{i+1}</b><span>{name}</span>
+            </button>)}
+          </nav>
+          <small>{map.caption}</small>
+        </figure>}
+        <figure>
+          <figcaption>Sample recap · {card.sample}</figcaption>
+          <video controls playsInline preload="metadata" src={sample.path} aria-label={sample.label+" sample recap"}
+            onError={()=>setFailed(true)} onLoadedMetadata={()=>setFailed(false)}/>
+          <small role="status">{failed ? <a href={sample.path}>Can’t play here? Open video</a> : sample.note}</small>
+        </figure>
+      </div>
       <div className="scenario-body">
         <nav aria-label="Preview a chapter" className="scenario-chapters">
           {chapters.map((ch, i) => <button type="button" key={ch.name} aria-pressed={i===index} onClick={()=>select(i)}>

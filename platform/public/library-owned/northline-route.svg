@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <pattern id="pines" width="32" height="30" patternUnits="userSpaceOnUse">
+      <path d="M2 17l6-13 6 13H9v4H7v-4zM18 25l6-13 6 13h-5v4h-2v-4z" fill="#345348"/>
+    </pattern>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 48V0H48" fill="none" stroke="#98ccb0" opacity=".26"/></pattern>
+    <path id="line" d="M-10 267L41 216H77L192 76H218L301 216H326L416 76H446L550 216H594L650 160"/>
+    <path id="river" d="M333-10l-12 65 29 44-18 41 28 53-34 51 12 36-49 92"/>
+    <g id="peak" fill="#3d584d" stroke="#6f9183" stroke-width="1.5"><path d="M0 40L32 0 65 40M14 23l15-7 9 7 3-11"/></g>
+  </defs>
+  <rect width="640" height="360" fill="#1c322f"/>
+  <path fill="url(#pines)" d="M0 0H149L75 130 0 179ZM500 0H640V135L558 111ZM374 360L430 230 499 338 610 263 640 360ZM110 360L178 183 231 282 220 360Z"/>
+  <use href="#peak" x="6" y="42"/><use href="#peak" x="49" y="26"/><use href="#peak" x="78" y="51"/>
+  <use href="#peak" x="416" y="276"/><use href="#peak" x="454" y="292"/><use href="#peak" x="512" y="31"/>
+  <use href="#river" stroke="#5c9da7" stroke-width="17" fill="none"/><use href="#river" stroke="#24566a" stroke-width="13" fill="none"/>
+  <rect width="640" height="360" fill="url(#grid)"/>
+  <path d="M28 216L244 0M353 360L487 226H640M479 120L592 7" stroke="#8ca79a" fill="none" stroke-dasharray="4 6"/>
+  <g fill="none" stroke="#e6bd7b"><use href="#line" stroke-width="12" stroke-dasharray="3 6"/><use href="#line" stroke-width="6"/><use href="#line" stroke="#312e25" stroke-width="3"/></g>
+</svg>

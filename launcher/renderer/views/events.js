@@ -19,6 +19,36 @@ import {
   views,
 } from "../shared.js";
 
+async function showTournamentDesk(host,create) {
+  const {mountBracketDemo,tournamentGuide} = await import("../library-owned/tournamentPreview.mjs")
+    .catch(()=>import("../../../platform/public/library-owned/tournamentPreview.mjs"));
+  if (!host.isConnected) return;
+  host.innerHTML=`<div class="pb-tourney-stage">
+    <div class="pb-tourney-pitch">
+      <strong>Single elimination</strong>
+      <h2>${escapeHtml(tournamentGuide.title)}</h2>
+      <p>${escapeHtml(tournamentGuide.intro)}</p>
+      <div class="pb-tourney-sizes" role="group" aria-label="Team size">
+        ${tournamentGuide.sizes.map(n=>`<button type="button" data-size="${n}" aria-pressed="${n===1}">${n}v${n}</button>`).join("")}
+      </div>
+      <button type="button" class="pb-tourney-create">Create 1v1 tournament →</button>
+    </div>
+    <div class="pb-demo"></div>
+  </div>
+  <ol>${tournamentGuide.steps.map(([title,body])=>`<li><h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p></li>`).join("")}</ol>`;
+  const update=mountBracketDemo(host.querySelector(".pb-demo"));
+  const action=host.querySelector(".pb-tourney-create");
+  const sizes=host.querySelectorAll("[data-size]");
+  let size=1;
+  for(const choice of sizes)choice.onclick=()=>{
+    size=Number(choice.dataset.size);
+    for(const button of sizes)button.setAttribute("aria-pressed",String(button===choice));
+    update(size);
+    action.textContent=`Create ${size}v${size} tournament →`;
+  };
+  action.onclick=()=>create(size);
+}
+
 function formatEventDate(isoStr) {
   if (!isoStr) return "";
   try {
@@ -81,6 +111,7 @@ async function renderEventsView() {
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <button class="btn-primary btn-sm" id="btn-create-event" type="button">+ Create Event</button>
+        <button class="btn-secondary btn-sm" id="btn-tournament-schedule" type="button" hidden>View schedule ↓</button>
       </div>
     </div>
 
@@ -92,7 +123,9 @@ async function renderEventsView() {
     -->
     <div class="site-events-layout"><section aria-label="Event schedule"><div class="site-events-filters" role="group" aria-label="Filter events">
       <button type="button" data-event-filter="all" aria-pressed="true">All events</button><button type="button" data-event-filter="tournament" aria-pressed="false">Tournaments</button>
-    </div><div id="events-sections" class="site-panel"></div></section>
+    </div><section class="pb-tourney" aria-label="Tournament guide" hidden></section>
+    <h2 class="pb-tourney-schedule" hidden>Tournament schedule</h2>
+    <div id="events-sections" class="site-panel"></div></section>
     <aside class="site-events-rail"><div id="campaign-desk" hidden></div><section class="site-panel site-pad"><p class="site-eyebrow">Your week</p><h2>Your calendar</h2><p>Times are shown in your local timezone. Open an event to see its edition, RSVP, and available Join options.</p><button class="btn-primary" id="events-play-now">Play now</button></section><section class="site-panel site-pad"><h2>Play with friends</h2><p>Pick up your party or invite your people.</p><button class="btn-secondary" id="events-friends">Friends →</button></section></aside></div>
 
     <!-- Create Event Modal -->
@@ -304,6 +337,20 @@ async function renderEventsView() {
 
   const requested = state.currentViewParams?.filter;
   let selected = enabled("party") && ["party","campaign","tournament"].includes(requested) ? requested : "all";
+  const tourney=container.querySelector(".pb-tourney");
+  const schedule=container.querySelector(".pb-tourney-schedule");
+  const jump=container.querySelector("#btn-tournament-schedule");
+  jump.onclick=()=>schedule.scrollIntoView({block:"start"});
+  let guide;
+  function createTournament(size) {
+    const field=document.getElementById("event-team-size");
+    const format=document.getElementById("event-tournament-format");
+    field.value=String(size);
+    format.value="single_elim";
+    field._syncCustomSelect?.();
+    format._syncCustomSelect?.();
+    openModal();
+  }
   let sorted;
   const paintSchedule = filter => {
     const scheduled=filter==="party";
@@ -314,13 +361,23 @@ async function renderEventsView() {
     const layout=container.querySelector(".site-events-layout");
     if(enabled("party")){
       layout.classList.add("pb-event-index");
+      tourney.hidden=schedule.hidden=!tournaments;
       layout.querySelector(".site-events-rail").hidden=true;
       layout.querySelector(".site-events-filters").hidden=scheduled;
       container.querySelector(".view-title").textContent=scheduled?"Scheduled parties":tournaments?"Tournaments":campaigns?"Campaigns":"Events";
-      openBtn.hidden=campaigns;
+      jump.hidden=!tournaments || !sorted?.some(event=>event.eventType==="tournament");
+      if(tournaments && !guide) {
+        guide=showTournamentDesk(tourney,createTournament).then(()=>{
+          if(selected==="tournament")openBtn.hidden=true;
+        }).catch(()=>{
+          guide=null;
+          if(selected==="tournament")openBtn.hidden=false;
+        });
+      }
+      openBtn.hidden=campaigns || (tournaments && !!guide);
       openBtn.textContent=tournaments?"+ Create tournament":"+ Create Event";
       container.querySelector(".events-header-row .view-sub").textContent=scheduled?"Your next chance to play together.":
-        tournaments?"Find a bracket or organize your own tournament.":campaigns?"Choose a campaign to explore its chapters and see your orders.":
+        tournaments?"Enter a tournament or host one for your community.":campaigns?"Choose a campaign to explore its chapters and see your orders.":
         "Want to settle a rivalry tonight? Enter a tournament. For a longer run, bring your team back for each campaign mission and see how the story ends.";
     }
     container.querySelectorAll('[data-event-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.eventFilter === filter)));
@@ -355,21 +412,6 @@ async function renderEventsView() {
   }));
   paintSchedule(selected);
 
-  // Populate games dropdown
-  try {
-    const catalog = filterRelatedByDiscovery(await window.playbound.getCatalog() || []);
-    if (!sectionsHost.isConnected) return;
-    (catalog || []).forEach((g) => {
-      gameCatalogMap.set(g.slug, g);
-      const opt = document.createElement("option");
-      opt.value = g.slug;
-      opt.textContent = g.title;
-      gameSelect.appendChild(opt);
-    });
-    enhanceSelect(gameSelect);
-    gameSelect._syncCustomSelect?.();
-  } catch {}
-
   enhanceSelect(typeSelect);
   enhanceSelect(document.getElementById("event-tournament-format"));
   enhanceSelect(document.getElementById("event-team-size"));
@@ -383,7 +425,7 @@ async function renderEventsView() {
     if (errorMsg) errorMsg.style.display = "none";
   };
 
-  openBtn?.addEventListener("click", () => {
+  function openModal() {
     if (selected === "tournament" || selected === "party") {
       typeSelect.value = selected;
       typeSelect.dispatchEvent(new Event("change"));
@@ -398,7 +440,8 @@ async function renderEventsView() {
     if (startsInput && !startsInput.value) startsInput.value = localIso;
     updateCoverPreview();
     modal.classList.add("open");
-  });
+  }
+  openBtn?.addEventListener("click",openModal);
 
   closeBtn?.addEventListener("click", closeModal);
   cancelBtn?.addEventListener("click", closeModal);
@@ -477,6 +520,21 @@ async function renderEventsView() {
       }
     }
   });
+
+  // Bind creation and cancellation before the catalog request can yield.
+  try {
+    const catalog = filterRelatedByDiscovery(await window.playbound.getCatalog() || []);
+    if (!sectionsHost.isConnected) return;
+    (catalog || []).forEach((g) => {
+      gameCatalogMap.set(g.slug, g);
+      const opt = document.createElement("option");
+      opt.value = g.slug;
+      opt.textContent = g.title;
+      gameSelect.appendChild(opt);
+    });
+    enhanceSelect(gameSelect);
+    gameSelect._syncCustomSelect?.();
+  } catch {}
 
   const res =
     (await cacheInvoke("events", CACHE_TTL.events, () => window.playbound.getEvents?.())) || {

@@ -53,11 +53,56 @@ export const missions = [
   }
 ];
 
+// Pin centres in % of the 16:9 artwork. Match by map name so reordered
+// chapters still open the right orders. Unknown routes keep the text picker.
+const maps = {
+  "dead-letter": {
+    caption: "North Africa & Europe · Approximate positions",
+    pins: { Oasis:[84,69], Battery:[31,69], "Gold Rush":[59,56], Radar:[28,20], "Fuel Dump":[66,19] },
+  },
+  northline: {
+    caption: "Northline railway · Route schematic",
+    pins: { Blitz:[12,60], Sidestep:[30,21], "Ore Lord":[47,60], "Behind the Veil":[65,21], Pitfight:[86,60] },
+  },
+  "series-mindustry": {
+    caption: "Underground cable · Sector schematic",
+    pins: { Fork:[17,60], Maze:[48,23], Fortress:[82,55] },
+  },
+  "series-factorio": {
+    caption: "Factory rail network · Site schematic",
+    pins: { "Copper line":[18,28], "Night shift":[50,63], Foundry:[81,26] },
+  },
+  "series-valorant": {
+    caption: "Venice, Rabat & Thimphu · Map locations",
+    pins: { Ascent:[29,24], Bind:[13,61], Haven:[84,59] },
+  },
+};
+
+export function missionMap(card, chapters) {
+  const map = maps[card.key];
+  if (!map || !chapters.every(c => Object.hasOwn(map.pins, c.name))) return null;
+  return {
+    caption: map.caption,
+    stops: chapters.map(({name}) => {
+      const [x,y] = map.pins[name];
+      return {name,x,y};
+    }),
+  };
+}
+
 // Both clients stream the same public samples on demand. Never load a player recording.
+export function recapSample(card) {
+  return {
+    path: "/library-owned/recaps/" + card.key + ".mp4",
+    label: card.title + " · " + card.sample,
+    note: card.gameplay ? "Gameplay sample · Bot exhibition" : "Illustrated sample · Fictional match",
+  };
+}
+
 export function watchSample(card, trigger) {
   const dialog = document.createElement("dialog");
   dialog.className = "pb-recap-player";
-  const label = card.title + " · " + card.sample;
+  const {label, path, note:description} = recapSample(card);
   dialog.setAttribute("aria-label", "Sample recap for " + label);
   const header = document.createElement("header");
   const title = document.createElement("strong");
@@ -73,12 +118,12 @@ export function watchSample(card, trigger) {
   video.setAttribute("aria-label", label + " sample recap");
   const note = document.createElement("p");
   note.setAttribute("role","status");
-  note.textContent = card.gameplay ? "Gameplay sample · Bot exhibition" : "Illustrated sample · Fictional match";
+  note.textContent = description;
   video.onerror = () => {
     note.textContent = "This sample couldn’t play. Close the player and try again.";
   };
   const origin = location.protocol === "file:" ? "https://playbound.club" : location.origin;
-  video.src = origin + "/library-owned/recaps/" + card.key + ".mp4";
+  video.src = origin + path;
   dialog.append(header, video, note);
   document.body.append(dialog);
   const observer = new MutationObserver(() => {

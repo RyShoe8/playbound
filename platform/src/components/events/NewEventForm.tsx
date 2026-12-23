@@ -11,9 +11,11 @@ import { Upload, X, Image as ImageIcon } from "@/components/icons";
 export function NewEventForm({
   choices,gameOptions,
   initialGameSlug = "",
+  initialTeamSize = 1,
   community = false,
 }: {
   initialGameSlug?: string;
+  initialTeamSize?: number;
   community?: boolean;
   choices?:EventOption[];
   gameOptions: { slug: string; title: string; coverImage?: string | null }[];
@@ -33,7 +35,7 @@ export function NewEventForm({
   const [maxParticipants, setMaxParticipants] = useState("");
   const [discordInviteUrl, setDiscordInviteUrl] = useState("");
   const [tournamentFormat, setTournamentFormat] = useState("single_elim");
-  const [teamSize, setTeamSize] = useState("1");
+  const [teamSize, setTeamSize] = useState(String(initialTeamSize));
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   const [message, setMessage] = useState("");
 

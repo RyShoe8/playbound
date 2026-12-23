@@ -2,6 +2,7 @@
 
 import { inPreview } from "@/lib/preview";
 import { CampaignDesk } from "@/components/events/CampaignDesk";
+import { TournamentDesk } from "@/components/events/TournamentDesk";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CalendarDays, Plus } from "@/components/icons";
@@ -31,12 +32,12 @@ export function NewEventsSchedule({ events, titles }: {
     <header className="new-page-heading">
       <div><p className="new-eyebrow">Competition</p>
         <h1>{tournaments ? "Tournaments" : campaigns ? "Campaigns" : "Events"}</h1>
-        <p>{tournaments ? "Find a bracket or organize your own tournament." : campaigns
+        <p>{tournaments ? "Enter a tournament or host one for your community." : campaigns
           ? "Choose a campaign to explore its chapters and see your orders."
           : "Want to settle a rivalry tonight? Enter a tournament. For a longer run, bring your team back for each campaign mission and see how the story ends."}</p>
       </div>
-      {!campaigns && <Link href="/events/create" className="new-button primary"><Plus className="size-4" />
-        {tournaments ? "Create tournament" : "Create event"}</Link>}
+      {tournaments && visible.length>0 && <a className="new-button" href="#tournament-schedule">View schedule ↓</a>}
+      {filter==="all" && <Link href="/events/create" className="new-button primary"><Plus className="size-4" />Create event</Link>}
     </header>
     <section className="pb-event-index" aria-label="Event schedule">
       <div className="new-events-filters" role="group" aria-label="Filter events">
@@ -44,7 +45,8 @@ export function NewEventsSchedule({ events, titles }: {
           <button key={value} type="button" data-event-filter={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
         )}
       </div>
-      {!tournaments && <CampaignDesk showControls={preview} />}
+      {tournaments ? <TournamentDesk/> : <CampaignDesk showControls={preview} />}
+      {tournaments && <h2 id="tournament-schedule" className="pb-tourney-schedule">Tournament schedule</h2>}
       {(!campaigns || visible.length > 0) && <div className="new-panel new-event-schedule" aria-live="polite">
         {visible.length ? visible.map(event => <Link className="new-event-row" href={`/events/${event.id}`} key={event.id}>
           <div className="new-event-time"><EventLocalWhen startsAt={event.startsAt} endsAt={event.endsAt} /></div>
@@ -55,7 +57,7 @@ export function NewEventsSchedule({ events, titles }: {
             <p>{event.gameSlug ? titles[event.gameSlug] || event.gameSlug : "PlayBound community"}</p>
             {event.description && <p className="new-event-description">{event.description}</p>}
           </div>
-          <div className="new-event-attendance"><span>{event.counts?.going ?? 0} going{event.maxParticipants ? ` / ${event.maxParticipants}` : ""}</span><strong>View event →</strong></div>
+          <div className="new-event-attendance"><span>{event.counts?.going ?? 0} going{event.maxParticipants ? ` / ${event.maxParticipants}` : ""}</span><strong>{tournaments ? "View tournament →" : "View event →"}</strong></div>
         </Link>) : <div className="new-pad"><h2>{tournaments ? "No tournaments scheduled yet" : "No events scheduled yet"}</h2>
           <p>{tournaments ? "Create a tournament to get the first bracket started." : "Create an event or explore the campaigns above."}</p></div>}
       </div>}

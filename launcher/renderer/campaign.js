@@ -15,6 +15,47 @@ export function showCampaign(host, data, changed, openGame, refresh) {
     dateStyle:"medium",timeStyle:"short"
   });
   host.setAttribute("aria-label","Campaign progress");
+  // Keep the player mounted through chapter and squad changes.
+  let media;
+  function previewMedia() {
+    const {map,sample}=data;
+    const row=item(host,"div",null,"pb-mission-media");
+    if(map){
+      const chart=item(row,"figure");
+      item(item(chart,"figcaption","Mission map"),"span");
+      const route=item(chart,"nav",null,"pb-route");
+      route.dataset.route=story.template.key;
+      route.setAttribute("aria-label","Select a mission on the map");
+      map.stops.forEach(({name,x,y},i)=>{
+        const pin=item(route,"button");
+        pin.type="button";
+        pin.setAttribute("aria-label","Mission "+(i+1)+": "+name);
+        pin.style.left=x+"%";
+        pin.style.top=y+"%";
+        item(pin,"b",i+1);
+        item(pin,"span",name);
+        pin.onclick=()=>{story.next=i;render()};
+      });
+      item(chart,"small",map.caption);
+    }
+    const recap=item(row,"figure");
+    item(recap,"figcaption","Sample recap · "+data.card.sample);
+    const video=item(recap,"video");
+    video.controls=true;
+    video.playsInline=true;
+    video.preload="metadata";
+    video.setAttribute("aria-label",sample.label+" sample recap");
+    const note=item(recap,"small",sample.note);
+    note.setAttribute("role","status");
+    video.onerror=()=>{
+      note.textContent="Can’t play here? ";
+      const retry=item(note,"button","Retry video");
+      retry.type="button";
+      retry.onclick=()=>{note.textContent=sample.note;video.load()};
+    };
+    video.src="https://playbound.club"+sample.path;
+    return row;
+  }
   function render(focusChapter) {
     if(preview){
       const mission=story.chapters[story.next].sides[squad];
@@ -22,7 +63,10 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         (story.template.key==="northline" ? "Commander "+data.username : data.username) : mission.recipient};
       host.setAttribute("aria-label","Campaign preview");
     }
-    host.replaceChildren();
+    if (media) {
+      host.querySelector(".pb-briefing").remove();
+      host.querySelector(".pb-dispatch").remove();
+    } else host.replaceChildren();
     host.dataset.campaign = story.template.theme;
     const art = [data.campaignArt,data.event.coverImage,data.game?.coverImage]
       .find(url => typeof url === "string" && /^https:\/\//i.test(url));
@@ -47,6 +91,15 @@ export function showCampaign(host, data, changed, openGame, refresh) {
       title.prepend(prefix);
       if (preview) item(heading,"p",data.event.description);
     }else item(heading,"p",data.event.description);
+    if (preview) {
+      if (!media) media=previewMedia();
+      else host.prepend(banner);
+      const selected=media.querySelector("figcaption span");
+      if(selected) selected.textContent=" · "+story.chapters[story.next].name;
+      media.querySelectorAll(".pb-route button").forEach((button,i)=>{
+        button.setAttribute("aria-pressed",String(i===story.next));
+      });
+    }
     const panel = item(host,"div",null,"pb-dispatch");
     const next = story.chapters[story.next];
     if(preview){
@@ -238,7 +291,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
 
 export async function showMissionDesk(host,open,enhance,viewGame,username){
   if(!host)return;
-  const {missions, watchSample} = await import("./library-owned/campaignSamples.mjs")
+  const {missions, watchSample, missionMap, recapSample} = await import("./library-owned/campaignSamples.mjs")
     .catch(() => import("../../platform/public/library-owned/campaignSamples.mjs"));
   if (!host.isConnected) return;
   host.className="pb-campaign-desk pb-campaign-catalog";
@@ -271,16 +324,12 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
       region.className="pb-launcher-scenario";
       region.innerHTML='<button class="btn-secondary" type="button">← Campaigns</button><span>Campaign preview</span><article class="pb-campaign"></article>';
       const close=region.querySelector("button");
-      const sample=document.createElement("button");
-      sample.type="button";
-      sample.textContent="Watch sample recap";
-      sample.onclick=()=>watchSample(card,sample);
-      region.querySelector("article").before(sample);
       close.onclick=()=>{region.remove();button.focus()};
       region.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close.click()}};
       host.append(region);
       showCampaign(region.querySelector("article"),{
-        preview:true,username,game:{title:card.game},event:{gameSlug:card.slug,description:card.story},
+        preview:true,username,card,map:missionMap(card,preview.chapters),sample:recapSample(card),
+        game:{title:card.game},event:{gameSlug:card.slug,description:card.story},
         campaign:{name:card.title,next:0,chapters:preview.chapters,achievements:preview.achievements,
           template:{section:card.label,theme:preview.theme,key:card.key}},
       },null,()=>viewGame(card.slug));

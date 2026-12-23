@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <pattern id="tile" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" stroke="#a6b1ca" opacity=".22" fill="none"/></pattern>
+    <pattern id="ore" width="28" height="24" patternUnits="userSpaceOnUse"><path d="M4 6l8-3 4 9-9 3zM19 14l6 4-6 5-3-4z" fill="#c98a61" opacity=".64"/></pattern>
+    <path id="cable" d="M0 244H65V216H109V129H197V83H307H386V148H356V220H410V179H456V258H498V198H525H640"/>
+  </defs>
+  <rect width="640" height="360" fill="#191e29"/>
+  <path d="M0 100H69V60H123V20H204V0M0 293H176V235H210V179H252V210H300V276H377V360M410 0V47H487V94H552V130H640" fill="#343849" stroke="#52566e" stroke-width="7"/>
+  <path fill="url(#ore)" d="M0 0H166L55 78H0ZM190 340V288L275 204V340ZM471 13H640V99H554Z"/>
+  <rect width="640" height="360" fill="url(#tile)"/>
+  <path d="M109 216L146 179H225V128M109 216L56 163H0M482 198V138H578V198M463 198V119H597V198" fill="none" stroke="#6093a5" stroke-width="6"/>
+  <use href="#cable" stroke="#0d1117" stroke-width="16" fill="none"/>
+  <use href="#cable" stroke="#e59965" stroke-width="7" fill="none"/>
+  <use href="#cable" stroke="#ffe3a8" stroke-width="3" stroke-dasharray="7 13" fill="none"/>
+  <path d="M189 121h16v16h-16zM378 75h16v16h-16zM348 212h16v16h-16zM448 171h16v16h-16zM490 250h16v16h-16z" fill="#fed49b" stroke="#5f452f" stroke-width="4"/>
+</svg>

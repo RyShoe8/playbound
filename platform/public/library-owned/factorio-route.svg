@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" stroke="#c1bea3" opacity=".18" fill="none"/></pattern>
+    <pattern id="plant" width="48" height="48" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="41" height="41" fill="#444640" stroke="#97917a"/><circle cx="23" cy="23" r="13" stroke="#ac9c79" stroke-width="4" stroke-dasharray="6 4" fill="#242d2e"/></pattern>
+    <path id="belt" d="M-12 101H170L239 170V227H390V162L458 94H652"/>
+    <path id="track" d="M-16 293H130L234 189H399L479 269H656"/>
+  </defs>
+  <rect width="640" height="360" fill="#292f30"/>
+  <rect width="640" height="360" fill="url(#grid)"/>
+  <path fill="url(#plant)" d="M0 144H144V240H0ZM240 0H384V96H240ZM480 192H624V240H480Z"/>
+  <g fill="none">
+    <path d="M-5 37H163L237 111H400L475 36H653M-5 327H154L212 269H234M403 244L479 320H652" stroke="#c78959" stroke-width="6"/>
+    <use href="#track" stroke="#867c65" stroke-width="18" stroke-dasharray="5 6"/><use href="#track" stroke="#b1ac97" stroke-width="10"/><use href="#track" stroke="#232627" stroke-width="6"/>
+    <use href="#belt" stroke="#121619" stroke-width="23"/><use href="#belt" stroke="#ce9154" stroke-width="16"/><use href="#belt" stroke="#58442e" stroke-width="12"/><use href="#belt" stroke="#edb260" stroke-width="8" stroke-dasharray="3 10"/>
+  </g>
+</svg>

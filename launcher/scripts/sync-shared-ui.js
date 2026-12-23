@@ -7,12 +7,15 @@ const path = require("node:path");
 // the same files before Playwright and packaging so a prior build can't win.
 const files = [
   "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
+  "tournamentPreview.mjs",
   "owned.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs",
   "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs",
   "retroProfile.mjs", "worldTools.mjs", "competition.mjs", "gamingProfile.mjs",
   "profilePictures.mjs", "picturePicker.mjs",
   "profile.css", "preview.css", "dead-letter.webp", "northline.webp",
   "mindustry.svg", "factorio.svg", "valorant.svg",
+  "dead-letter-route.svg", "northline-route.svg", "mindustry-route.svg",
+  "factorio-route.svg", "valorant-route.svg",
 ];
 
 module.exports = async function syncSharedUI() {

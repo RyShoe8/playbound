@@ -393,3 +393,114 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-recap-player video {display:block;width:100%;max-height:68dvh;aspect-ratio:16/9;background:#050a11}
 .pb-recap-player p {font-size:14px;color:#b8cbee;padding:12px 16px;margin:0}
 .pb-campaign-desk .pb-mission-list button[data-sample] {background:#101926;color:var(--tone);border-color:currentColor}
+
+/* Preview tools stay outside the live campaign controls. */
+.pb-mission-media {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2cqi,28px);
+  padding:clamp(12px,2cqi,25px) clamp(12px,2cqi,25px) 0;background:#101a25;
+}
+.pb-mission-media figure {margin:0;min-width:0;container-type:inline-size}
+.pb-mission-media figcaption span {display:none;color:var(--campaign-tone)}
+.pb-mission-media figure:only-child {grid-column:1/-1;width:min(100%,720px);justify-self:center}
+.pb-mission-media figcaption {color:#f3f6fa;font:700 16px/1.4 system-ui,sans-serif;margin-bottom:9px}
+.pb-mission-media small {display:block;color:#becdda;font:500 13px/1.5 system-ui,sans-serif;margin-top:7px}
+.pb-mission-media small a {text-decoration:underline;color:var(--campaign-tone)}
+.pb-mission-media :is(.pb-route,video) {
+  display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background-color:#060c12;
+  outline:1px solid #ffffff26;outline-offset:-1px;
+}
+.pb-route {position:relative;container-type:inline-size;background-size:100% 100%;isolation:isolate}
+.pb-route[data-route="dead-letter"] {background-image:url("./dead-letter-route.svg")}
+.pb-route[data-route="northline"] {background-image:url("./northline-route.svg")}
+.pb-route[data-route="series-mindustry"] {background-image:url("./mindustry-route.svg")}
+.pb-route[data-route="series-factorio"] {background-image:url("./factorio-route.svg")}
+.pb-route[data-route="series-valorant"] {background-image:url("./valorant-route.svg")}
+.pb-campaign .pb-mission-media .pb-route button {
+  padding:0;margin:0;position:absolute;translate:-50% -50%;width:44px;height:44px;
+  display:grid;place-items:center;background:transparent;border:0;cursor:pointer;
+  font:700 clamp(12px,2.6cqi,15px)/1.2 system-ui,sans-serif;color:#fff;
+}
+.pb-route button b {
+  display:grid;place-items:center;width:clamp(26px,6cqi,38px);aspect-ratio:1;border-radius:50%;
+  background:#0a1520;border:2px solid #f9f2db;box-shadow:0 2px 6px #0009;
+}
+.pb-campaign .pb-route button span {
+  position:absolute;top:calc(50% + clamp(14px,3.2cqi,21px));white-space:nowrap;
+  padding:2px 5px;border-radius:4px;background:#050d16ed;color:white;font:inherit;
+}
+.pb-route button[aria-pressed=true] b,.pb-campaign .pb-route button[aria-pressed=true] span {
+  color:#101823;background:var(--campaign-tone);border-color:#fff;
+}
+.pb-route button[aria-pressed=true] b {box-shadow:0 0 0 5px #ffffff40,0 2px 10px #0009}
+.pb-route button:is(:focus-visible,:hover) b {outline:3px solid #fff;outline-offset:3px}
+@container campaign (max-width:760px) {
+  .pb-mission-media {grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:310px) {
+  .pb-campaign .pb-route button span {display:none}
+  .pb-mission-media figcaption span {display:inline}
+}
+
+/* Shared tournament preview. The sample has no event controls. */
+.pb-tourney {container:tourney / inline-size;margin:20px 0 28px;color:#f0f6ff}
+.pb-tourney-stage {
+  display:grid;grid-template-columns:minmax(0, .88fr) minmax(0,1.12fr);gap:clamp(20px,4cqi,72px);
+  align-items:center;border:1px solid #35465a;border-radius:18px;padding:clamp(16px,3.3cqi,52px);
+  background:radial-gradient(ellipse at 86% 0,#173f5c93,transparent 58%),#101a26;
+}
+.pb-tourney p {margin:0;color:#c0cedd;line-height:1.55;font-size:15px}
+.pb-tourney-pitch>strong,.pb-demo-match h4 {
+  color:#82d8ff;font:700 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;margin:0;
+}
+.pb-tourney-pitch h2 {margin:10px 0 14px;color:white;font-size:clamp(30px,4.3cqi,60px);letter-spacing:-.045em;line-height:1.03;font-weight:850;text-wrap:balance}
+.pb-tourney-pitch p {max-width:50ch}
+.pb-tourney button,.pb-tourney .pb-tourney-create {cursor:pointer;font:inherit;line-height:1.25;margin:0;color:inherit;background:none;border:0;padding:0}
+.pb-tourney button:disabled {cursor:default}
+.pb-tourney-sizes {display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 14px}
+.pb-tourney-sizes button {font-size:15px;font-weight:700;background:#162432;border:1px solid #394d61;color:#cfdbed;border-radius:9px;min-width:clamp(45px,5.6cqi,70px);min-height:44px}
+.pb-tourney-sizes button[aria-pressed=true]{color:#94e1ff;background:#163752;border-color:#6ed1ff}
+.pb-tourney .pb-tourney-create {display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:#6ad2ff;color:#061621;font-size:15px;font-weight:750;padding:12px 18px;min-height:46px;text-decoration:none}
+.pb-tourney .pb-tourney-create:hover {background:#a6e6ff}
+.pb-demo {position:relative;min-width:0;padding:clamp(12px,2cqi,26px);border-radius:14px;border:1px solid #364f66;background:radial-gradient(#354d6399 .8px,transparent 1px) 0 0/15px 15px,#09131f}
+.pb-demo-title {display:flex;justify-content:space-between;gap:6px;align-items:center}
+.pb-demo-title h3,.pb-tourney li h3 {font-weight:780;font-size:18px;letter-spacing:-.02em;line-height:1.25;color:#f5f8ff;margin:0}
+.pb-demo-title button {font-size:14px;color:#9cdfff;min-height:40px;padding:0 4px}
+.pb-demo-title button:disabled {color:#96a7bc}
+.pb-demo-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10%;align-items:center;margin:10px 0 17px}
+.pb-semis,.pb-final {position:relative}
+.pb-semis {display:grid;gap:17px}
+.pb-semis::after,.pb-final::before {content:"";position:absolute;pointer-events:none;border:solid #547691}
+.pb-semis::after {width:11%;height:54%;left:100%;top:calc(23% + 11px);border-width:2px 2px 2px 0;border-radius:0 7px 7px 0}
+.pb-final::before {width:12%;right:100%;top:calc(50% + 11px);border-width:2px 0 0}
+.pb-demo-match h4 {margin-bottom:6px}
+.pb-demo-match button {
+  width:100%;display:flex;gap:8px;align-items:center;background:#182737;border:1px solid #34485e;
+  border-radius:8px;text-align:left;min-height:44px;padding:7px;font-size:14px;font-weight:660;
+}
+.pb-demo-match button+button {margin-top:4px}
+.pb-demo-match img {width:26px;height:26px;border-radius:6px}
+.pb-demo-match b {font:600 12px ui-monospace,monospace;margin-left:auto;color:#a1b8cb}
+.pb-demo-match button:disabled {color:#aab7cf;background:#101d2a;border-style:dashed}
+.pb-tourney :is(.pb-demo-match,.pb-tourney-sizes) button:enabled:hover {border-color:#91deff;background:#1c3850}
+.pb-demo-match button[aria-pressed=true] {background:#0e3837;border-color:#4bc8aa;color:#b6ffe7}
+.pb-demo-match button[aria-pressed=true] b,.pb-demo.pb-crowned p {color:#82ffcd}
+.pb-demo p {font-size:14px;color:#c6d6ea}
+.pb-tourney ol {padding:0;list-style:none;counter-reset:stage;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:24px 0}
+.pb-tourney li {counter-increment:stage}
+.pb-tourney li h3::before {content:"0"counter(stage);margin-right:9px;font:700 14px ui-monospace,monospace;color:#82d8ff}
+.pb-tourney li p {margin-top:6px}
+.pb-tourney-schedule {scroll-margin-top:100px;margin:24px 0 12px;font-size:24px;font-weight:800;letter-spacing:-.035em}
+@container tourney (max-width:890px) {
+  .pb-tourney-stage,.pb-tourney ol {grid-template-columns:1fr}
+  .pb-tourney ol {gap:16px}
+  .pb-tourney-pitch p {max-width:unset}
+}
+@container tourney (max-width:490px) {
+  .pb-tourney-stage {padding:14px}
+  .pb-tourney-sizes button {flex:1}
+  .pb-tourney .pb-tourney-create {width:100%;padding-inline:5px}
+  .pb-demo-grid {grid-template-columns:1fr;gap:17px}
+  .pb-semis::after,.pb-final::before {display:none}
+  .pb-demo-title h3 {font-size:16px}
+  .pb-demo-match button {min-height:44px}
+}
