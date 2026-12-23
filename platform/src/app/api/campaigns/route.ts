@@ -12,6 +12,7 @@ import {campaignTemplate} from "@/lib/events/campaignTemplates";
 import {newRunner} from "@/lib/events/campaignAutomation";
 import {syncMission} from "@/lib/events/campaignSession";
 
+import {siteRoomsEnabled, startableGames} from "@/lib/events/campaignAvailability.server";
 import {linkedRoster,planValorant,riotConfigured,shard} from "@/lib/events/valorant.server";
 import {factoryName} from "@/lib/events/campaignCoop";
 const game=z.enum(["wolfenstein-enemy-territory","openra","factorio","mindustry","valorant"]);
@@ -22,7 +23,6 @@ const command=z.union([
 function respond(data:unknown,status=200){
   return Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
 }
-const enabled=()=>inPreview("party")&&process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1";
 export async function GET(req:Request){
   const key=new URL(req.url).searchParams.get("preview");
   if(key!==null){
@@ -35,10 +35,11 @@ export async function GET(req:Request){
   const table=await campaignTable();
   const rows=await table.find({"campaign.players.id":id,$or:[{"runner.party":{$exists:true}},{"campaign.source":"local-demo"}]},
     {projection:{"campaign.name":1,"campaign.next":1,"campaign.template.key":1,"campaign.chapters.mapId":1}}).sort({_id:-1}).limit(30).toArray();
-  return respond({enabled:enabled(),valorant:enabled()&&riotConfigured(),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next}))});
+  const startable=await startableGames();
+  return respond({enabled:startable.length>0,startable,valorant:startable.includes("valorant"),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next}))});
 }
 export async function POST(req:Request){
-  if(!enabled())return respond({error:"Campaign rooms are offline."},404);
+  if(!siteRoomsEnabled())return respond({error:"Campaign rooms are offline."},404);
   if(!req.headers.get("content-type")?.includes("application/json"))return respond({},415);
   const id=await getFriendsUserId(req);
   if(!id)return respond({error:"Sign in to join a campaign."},401);
@@ -60,6 +61,8 @@ export async function POST(req:Request){
         "Each commander needs their own OpenRA profile number.":"Campaign changed. Refreshing…"},409);
     }
   }
+  if(!(await startableGames()).includes(input.game))
+    return respond({error:"This campaign isn’t accepting new groups right now."},409);
   const val=input.game==="valorant";
   if(val&&(!riotConfigured()||!input.region))return respond({error:"VALORANT linking or region unavailable."},409);
   const party=await Party.findOne({leaderId:id,gameSlug:input.game,status:{$in:["forming","ready"]}}).select("members.userId editionSlug openRaMod").lean();

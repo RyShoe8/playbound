@@ -1,0 +1,61 @@
+import mongoose from "mongoose";
+import dbConnect from "@/lib/db";
+import { fetchGameHostHealth, getGameHostPublicIp, type GameHostHealth } from "@/lib/gameHost/client";
+import { inspectRecipe } from "@/lib/gameHost/readiness";
+import { inPreview } from "@/lib/preview";
+import { missions } from "../../../public/library-owned/campaignSamples.mjs";
+import { manifest } from "./campaignMissions";
+import { riotConfigured } from "./valorant.server";
+
+type Setting = { _id: string; active: boolean; updatedBy: string; updatedAt: Date };
+const initial = new Set(["dead-letter", "northline"]);
+
+async function settings() {
+  await dbConnect();
+  const db = mongoose.connection.db;
+  if (!db) throw Error("Campaign settings unavailable");
+  return db.collection<Setting>("campaign_settings");
+}
+
+export async function setCampaignActive(key: string, active: boolean, actor: string) {
+  if (!missions.some(m => m.key === key)) throw Error("Unknown campaign");
+  await (await settings()).updateOne({ _id: key }, {
+    $set: { active, updatedBy: actor, updatedAt: new Date() },
+  }, { upsert: true });
+}
+
+export function siteRoomsEnabled() {
+  return inPreview("party") && process.env.PLAYBOUND_CAMPAIGN_ROOMS === "1";
+}
+
+function roomIssue(slug: string, health?: GameHostHealth) {
+  if (slug === "valorant") return riotConfigured() ? null : "Riot linking is unavailable";
+  if (!health?.ok) return "Game host unavailable";
+  if (!health.campaignRooms) return "Rooms are off on the game host";
+  if (!health.publicIp && !getGameHostPublicIp()) return "Missing game server address";
+  const state = inspectRecipe(health, slug);
+  if (!state.ready) return state.reason;
+  const { build } = manifest(slug);
+  if (state.version !== build) return "Requires build " + build;
+  return state.verified ? null : "Startup test needed";
+}
+
+// Only new starts use this list. Keep progress, reconnects and result collection independent.
+export async function campaignAvailability() {
+  const site = siteRoomsEnabled();
+  const [overrides, host] = await Promise.all([
+    settings().then(table => table.find({}, { projection: { active: 1 } }).toArray()),
+    site ? fetchGameHostHealth() : null,
+  ]);
+  return missions.map(({ key, slug, title, game }) => {
+    const active = overrides.find(row => row._id === key)?.active ?? initial.has(key);
+    const issue = site ? roomIssue(slug, host?.configured ? host.health : undefined) : "Rooms are off on the site";
+    return { key, slug, title, game, active, issue };
+  });
+}
+
+export async function startableGames() {
+  if (!siteRoomsEnabled()) return [];
+  const rows = await campaignAvailability();
+  return rows.filter(row => row.active && !row.issue).map(row => row.slug);
+}
