@@ -8,6 +8,7 @@ import "./warm-preview.css";
 import "../../public/library-owned/profile.css";
 import "./achievements.css";
 import "./game-media.css";
+import "./soundtrack.css";
 import { previewAreas } from "@/lib/preview";
 import { SiteChrome } from "@/components/SiteChrome";
 import { MobileNav } from "@/components/shell/MobileNav";

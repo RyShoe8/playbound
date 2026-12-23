@@ -14,6 +14,7 @@ import { inLibrary, refreshLibraryMembership } from "../libraryMembership.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
 import { mountHeroMedia } from "../heroMedia.js";
 import { discardTrailers, isHlsUrl, upgradeHlsVideos } from "../hlsVideo.js";
+import { bindSoundtrack, soundtrackHtml } from "../soundtrack.js";
 import { bindRatingsPanel, ratingChipsHtml, ratingsPanelHtml } from "../ratings.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
 import {
@@ -1119,6 +1120,8 @@ async function renderGameDetailView(slug, opts = {}) {
                 : ""
             }
 
+            ${soundtrackHtml(detail.title, detail.soundtrack)}
+
             <section class="detail-section detail-about-card" id="detail-graphics" hidden></section>
             <section class="detail-section detail-about-card" id="detail-tuning" hidden></section>
             <section class="detail-section detail-about-card" id="detail-launch-options" hidden></section>
@@ -1819,6 +1822,7 @@ async function renderGameDetailView(slug, opts = {}) {
   void mountGraphicsEnhancement(document.getElementById("detail-graphics"), slug);
   void mountHardwareDefaults(document.getElementById("detail-tuning"), slug);
   void mountLaunchOptions(document.getElementById("detail-launch-options"), slug);
+  bindSoundtrack(container, window.playbound.openExternal, { campaign: "launcher_soundtrack", content: slug });
   container.querySelectorAll("a.shot-thumb").forEach((a) => {
     a.addEventListener("click", (e) => {
       e.preventDefault();
@@ -2930,6 +2934,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 .join("")}
             </section>
 
+            ${soundtrackHtml(edition.editionName, edition.soundtrack)}
+
             ${
               playStepsHtml
                 ? `<section class="detail-section"><h2 class="detail-section-title">How to get playing</h2>${playStepsHtml}${
@@ -3320,6 +3326,10 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
         content: `${gameSlug}:${editionSlug}`,
       })
     );
+  });
+  bindSoundtrack(container, window.playbound.openExternal, {
+    campaign: "launcher_soundtrack",
+    content: `${gameSlug}:${editionSlug}`,
   });
 
   // ── Lazy Load Tabs (Guides, News, Discussions, Reviews) ──────────────────

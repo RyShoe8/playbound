@@ -22,6 +22,17 @@ describe("soundtrackSchema", () => {
     });
   });
 
+  it("keeps credit links only for people still credited", () => {
+    const url = "https://example.com/";
+    expect(soundtrackSchema.parse({
+      composers: ["Lena Raine", "Paul Mogg"],
+      composerLinks: [{ composer: "Lena Raine", url }, { composer: "Removed", url }, { composer: "Paul Mogg", url: "" }],
+    })?.composerLinks).toEqual([{ composer: "Lena Raine", url }]);
+    expect(soundtrackSchema.safeParse({
+      composers: ["A"], composerLinks: [{ composer: "A", url: "javascript:alert(1)" }],
+    }).success).toBe(false);
+  });
+
   it("rejects non-http links", () => {
     expect(() => soundtrackSchema.parse({ links: [{ kind: "free", label: "x", url: "javascript:alert(1)" }] })).toThrow();
   });

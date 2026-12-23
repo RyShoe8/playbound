@@ -522,6 +522,11 @@ export const soundtrackLinkSchema = z.object({
     .transform((v) => (!v ? null : v)),
 });
 
+export const soundtrackComposerLinkSchema = z.object({
+  composer: z.string().trim().min(1).max(120),
+  url: z.string().trim().max(500).refine(isHttpUrl, "Credit links must be http(s) URLs"),
+});
+
 /** Blank soundtrack blocks collapse to null so the page never shows an empty section. */
 export const soundtrackSchema = z
   .object({
@@ -540,20 +545,29 @@ export const soundtrackSchema = z
         ? v.filter((l) => l && typeof l === "object" &&
           (String((l as { url?: unknown }).url ?? "").trim() || String((l as { label?: unknown }).label ?? "").trim()))
         : v,
-      z.array(soundtrackLinkSchema).max(12).default([])
+      z.array(soundtrackLinkSchema).max(24).default([])
     ),
     composers: z.preprocess(
       (v) => Array.isArray(v) ? v.filter((c) => typeof c === "string" && c.trim()) : v,
       z.array(z.string().trim().min(1).max(120)).max(32).default([])
+    ),
+    composerLinks: z.preprocess(
+      (v) => Array.isArray(v)
+        ? v.filter((l) => l && typeof l === "object" && String((l as { url?: unknown }).url ?? "").trim())
+        : v,
+      z.array(soundtrackComposerLinkSchema).max(32).optional()
     ),
   })
   .nullable()
   .optional()
   .transform((v) => {
     if (!v) return null;
+    // A link is only reachable through its credit, so it goes when the name does.
+    const { composerLinks: rawLinks, ...rest } = v;
+    const composerLinks = (rawLinks ?? []).filter((l) => v.composers.includes(l.composer));
     const empty = v.composers.length === 0 && !v.summary && v.includedWithGame === null &&
       !v.includedNote && v.links.length === 0;
-    return empty ? null : v;
+    return empty ? null : { ...rest, ...(composerLinks.length ? { composerLinks } : {}) };
   });
 
 export const gamePayloadSchema = z.object({
