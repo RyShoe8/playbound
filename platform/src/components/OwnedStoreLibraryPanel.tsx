@@ -60,6 +60,6 @@ function OwnedStoreImportPanel({ onChange }: { onChange: () => void }) {
   }, []);
   return <><div className="mb-4 space-y-2 pr-7 text-sm text-muted-foreground">
     <h2 className="text-lg font-bold text-foreground">Connected accounts</h2>
-    <p>Link once to use your games on every device. Only you can see your store activity.</p>
+    <p>Link once to use your games on every device. Your library stays private. Choose who sees playtime and achievements in My profile.</p>
   </div><link rel="stylesheet" href="/library-owned/owned.css"/><div ref={ref} className="pb-owned" aria-label="Import store libraries">Loading…</div></>;
 }

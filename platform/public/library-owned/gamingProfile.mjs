@@ -66,7 +66,7 @@ function overview(root,stats,options) {
   const headline=add(summary,"div",null,"gp-headline");
   add(headline,"small","PlayBound · Time played");
   add(headline,"strong",time(stats.total));
-  add(headline,"p",first ? "Most played · "+first.title : "Play a game in the launcher to start your record.");
+  add(headline,"p",first ? "Most played · "+first.title : options.shared ? "No PlayBound sessions yet." : "Play a game in the launcher to start your record.");
   if(!options.shared)control(headline,"Connected accounts ↓",()=>{
     const panel=root.querySelector(".gp-external");
     panel?.scrollIntoView({block:"start"});
@@ -119,7 +119,7 @@ function overview(root,stats,options) {
       add(bar,"i",null).style.width=100*g.minutes/(rows[0].minutes||1)+"%";
       add(item,"b",time(g.minutes*60000));
     });
-    if(!rows.length)add(playList,"p","Steam is hiding your playtime. Make Game details public in Steam’s privacy settings, then refresh.","gp-hint");
+    if(!rows.length)add(playList,"p",options.shared ? "No Steam playtime to show." : "No playtime to show. Check Game details in Steam’s privacy settings, then refresh.","gp-hint");
     if(rows.length>5)control(playList,expanded?"Show fewer":"Top "+rows.length+" games",()=>{expanded=!expanded;paintGames()});
   }
   function paintGames(next=view){
@@ -156,7 +156,7 @@ function overview(root,stats,options) {
     steamTab.hidden=steamLine.hidden=!steam;
     steamLine.replaceChildren();
     if(steam){
-      add(steamLine,"small","Steam · Only you");
+      add(steamLine,"small","Steam");
       const cells=add(steamLine,"dl",null,"gp-metrics");
       const hours=n=>typeof n==="number"?time(n*60000):"Hidden";
       const facts=[["Time played",hours(steam.minutes)],["Games",number(steam.games)]];
@@ -170,7 +170,7 @@ function overview(root,stats,options) {
     paintGames(steam && open ? "steam" : !steam && view==="steam" ? "top" : view);
     if(steam && open)wall.scrollIntoView({block:"center"});
   }
-  showSteam(options.shared?null:options.steam);
+  showSteam(options.steam);
   const cabinet=add(sections,"section",null,"gp-panel");
   const medalHead=add(cabinet,"div",null,"gp-heading");
   add(medalHead,"h3","Trophy case");
@@ -183,7 +183,7 @@ function overview(root,stats,options) {
     const rows=onlyCampaigns?sorted.filter(b=>b.campaign):sorted;
     rows.slice(0,limit).forEach(b=>medal(shelf,icons,b));
     if(!rows.length){
-      add(shelf,"p",onlyCampaigns?"Finish your first campaign map to earn a medal.":"Launch a game to earn your first achievement.","gp-hint");
+      add(shelf,"p",options.shared ? "No medals here yet." : onlyCampaigns?"Finish your first campaign map to earn a medal.":"Launch a game to earn your first achievement.","gp-hint");
       if(onlyCampaigns)control(shelf,"Explore campaigns",openCampaign);
     }
     if(rows.length>limit)control(shelf,"Show more · "+(rows.length-limit)+" left",()=>paintMedals(onlyCampaigns,limit+12));
@@ -275,7 +275,7 @@ function platformImports(root,initial,options,importHost) {
     if(!data)return;
     const total=data.games.reduce((n,g)=>n+g.earned,0);
     control(jump,number(total)+" imported unlocks ↓",()=>view.scrollIntoView({block:"center"}),"gp-import");
-    add(view,"small","Imported "+new Date(data.updated).toLocaleDateString()+" · Only you");
+    add(view,"small","Imported "+new Date(data.updated).toLocaleDateString());
     const byStore=new Map();
     for(const game of data.games){
       if(!byStore.has(game.store))byStore.set(game.store,[]);
@@ -495,8 +495,8 @@ function connections(root,data,options,steamChanged){
   settings.tabIndex=-1;
   settings.setAttribute("aria-label","Connected accounts");
   const header=add(settings,"div",null,"gp-heading");
-  add(header,"h3","Connected accounts");add(header,"small","Only you");
-  add(settings,"p","Stats from linked accounts stay separate from your PlayBound totals.","gp-hint");
+  add(header,"h3","Connected accounts");add(header,"small","Private settings");
+  add(settings,"p","Your profile visibility applies to Steam playtime and imported achievement counts. Only you can manage these accounts or browse your full imports.","gp-hint");
   const css=add(settings,"link",null);
   css.rel="stylesheet";
   css.href=window.playbound ? new URL("./owned.css",import.meta.url).href : "/library-owned/owned.css";
@@ -543,35 +543,76 @@ function connections(root,data,options,steamChanged){
   });
 }
 
+function visibility(root,data,options){
+  const panel=add(root,"div",null,"gp-visibility");
+  const copy=add(panel,"div",null);
+  add(copy,"strong","Who can see my gaming stats?");
+  add(copy,"p","Includes PlayBound stats, Steam playtime, top games and achievement progress.","gp-hint");
+  const buttons=add(panel,"div",null,"gp-pick");
+  buttons.setAttribute("role","group");
+  buttons.setAttribute("aria-label","Gaming stats visibility");
+  const note=add(panel,"small",null);
+  note.setAttribute("role","status");
+  const choices=[
+    ["public","Public","Anyone who visits your profile can see your stats."],
+    ["friends","Friends only","Only your PlayBound friends can see your stats."],
+    ["private","Private","Only you can see your stats."],
+  ];
+  function paint(){
+    const selection=choices.find(([key])=>key===data.sharing) ?? choices[2];
+    for(const button of buttons.children)button.setAttribute("aria-pressed",String(button.dataset.scope===selection[0]));
+    note.textContent=selection[2]+(selection[0]==="private"?"":" Appearing offline or hiding activity keeps them private.");
+  }
+  for(const [key,label] of choices){
+    control(buttons,label,async()=>{
+      if(data.sharing===key)return;
+      for(const button of buttons.children)button.disabled=true;
+      note.textContent="Saving…";
+      try{
+        const saved=await options.request({action:"sharing",sharing:key});
+        if(saved?.sharing!==key || saved.error)throw Error();
+        data.sharing=key;
+        paint();
+      }catch{
+        note.textContent="Couldn’t confirm that change. Refresh your profile and try again.";
+      }finally{
+        for(const button of buttons.children)button.disabled=false;
+      }
+    }).dataset.scope=key;
+  }
+  paint();
+}
+
+function sharedAchievements(root,providers){
+  if(!providers?.length)return;
+  const section=add(root,"section",null,"gp-panel gp-platforms gp-shared-awards");
+  add(section,"h3","Platform achievements");
+  for(const {store,earned,count,top} of providers){
+    const group=add(section,"details",null,"gp-provider");
+    add(group,"summary",store+" · "+number(earned)+" unlocked across "+number(count)+(count===1?" game":" games"));
+    if(count>top.length)add(group,"small","Top "+top.length+" games by unlocks");
+    for(const game of top){
+      const row=add(group,"div",null,"gp-external-row");
+      add(row,"span",game.title);
+      add(row,"b",number(game.earned)+" / "+number(game.total));
+    }
+  }
+}
+
 export async function mountGamingProfile(root,options){
   root.classList.add("gp-profile");
   root.replaceChildren();
   const status=add(root,"p","Loading gaming stats…","gp-hint");
   status.setAttribute("role","status");
   try{
-    const data=options.shared ? {stats:options.shared} : await options.request();
+    const data=options.shared ?? await options.request();
     if(data.error || !data.stats)throw Error("Stats unavailable");
     if(!root.contains(status))return;
     status.remove();
+    if(!options.shared)visibility(root,data,options);
     const steamChanged=overview(root,data.stats,{...options,steam:data.steam});
-    if(!options.shared){
-      const scope=add(root,"div",null,"gp-visibility");
-      const label=add(scope,"label",null);
-      const share=add(label,"input",null);
-      share.type="checkbox";share.checked=data.sharing==="friends";
-      label.append(" Share PlayBound stats with friends");
-      const note=add(scope,"small","Friends won’t see your stats while you appear offline or hide activity.");
-      share.onchange=async()=>{
-        share.disabled=true;
-        try{
-          const saved=await options.request({action:"sharing",sharing:share.checked?"friends":"private"});
-          if(saved.error || !saved.sharing)throw Error();
-          note.textContent=share.checked?"Shared with friends when your activity is visible.":"Your stats are private.";
-        }catch{share.checked=!share.checked;note.textContent="Couldn’t save. Try again."}
-        finally{share.disabled=false}
-      };
-      connections(root,data,options,steamChanged);
-    }
+    if(options.shared)sharedAchievements(root,data.achievements);
+    else connections(root,data,options,steamChanged);
   }catch{
     if(!root.contains(status))return;
     status.textContent="Couldn't load gaming stats.";

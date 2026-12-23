@@ -56,8 +56,19 @@ export function buildProfile(games: ProfileGame[], plays: ProfileEvent[], shared
 }
 export type GamingProfile = ReturnType<typeof buildProfile>;
 
+export const profileAudiences = ["public", "friends", "private"] as const;
+export type ProfileAudience = typeof profileAudiences[number];
+
+// Missing means the player hasn't chosen yet. Never widen an invalid saved setting.
+export function profileAudience(value: unknown): ProfileAudience {
+  if (value === undefined || value === "public") return "public";
+  return value === "friends" ? "friends" : "private";
+}
+
 export function canShareProfile(scope:unknown, friendship:string, prefs?:{
   appearOffline?:boolean; hideActivityFromFriends?:boolean;
 }) {
-  return scope === "friends" && friendship === "friends" && !prefs?.appearOffline && !prefs?.hideActivityFromFriends;
+  if (friendship === "blocked" || prefs?.appearOffline || prefs?.hideActivityFromFriends) return false;
+  const audience = profileAudience(scope);
+  return audience === "public" || (audience === "friends" && friendship === "friends");
 }

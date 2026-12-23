@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="text-sm text-muted-foreground">
-          Last updated: August 14, 2026 · Operates globally
+          Last updated December 23, 2026 · Operates globally
         </p>
         <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
           PlayBound is operated by{" "}
@@ -100,7 +100,15 @@ export default function PrivacyPage() {
             <strong className="text-foreground">Library &amp; Activity:</strong> Games you favorite, collections
             you curate, and installation tokens generated to synchronize your desktop launcher.
             Optional platform achievement imports contain game and store names, local game IDs and
-            locked and unlocked achievement names. Only you can see these imports. Remove them from My profile.
+            locked and unlocked achievement names. Only you can access the full import or manage connected
+            accounts. You can remove imports in My profile.
+          </li>
+          <li>
+            <strong className="text-foreground">Gaming stats.</strong> Your stats are public unless you’ve
+            chosen a smaller audience. This includes PlayBound medals, Steam playtime, top games and
+            imported achievement counts by platform and game. In <Link href="/profile" className="underline">My profile</Link>,
+            choose Public, Friends only or Private.
+            Appearing offline or hiding activity also hides these stats from other players.
           </li>
         </ul>
       </section>
@@ -128,7 +136,7 @@ export default function PrivacyPage() {
             <strong className="text-foreground">Game activity:</strong> We record launches, session identifiers,
             local time offsets, elapsed runtime (including idle time), exit status, party participation and save
             backup outcomes. We use these records for play statistics and game achievements. Signed-in activity
-            is linked to your account. Your detailed history and achievement progress are private. Community
+            is linked to your account. Individual session records stay private. Community
             statistics include anonymous installations and top player lists can show account names.
           </li>
           <li>

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
 import { profileSettings, readGamingProfile } from "@/lib/gameActivity/readProfile";
+import { profileAudience, profileAudiences } from "@/lib/gameActivity/profile";
 import { steamIdentity, SteamProfileHidden } from "@/lib/gameActivity/steamProfile";
 import { storeSnapshot, storeRows, storeCounts, changeConnection, linkSteam, syncSteam } from "@/lib/library/ownedSources";
 import { importProgress, platformProgress, platformGameId } from "@/lib/gameActivity/platformAchievements";
@@ -22,7 +23,7 @@ export async function GET(req:Request) {
     readGamingProfile(userId,offset),table.findOne({_id:userId},{projection:{sharing:1,platformSummary:1}}),storeSnapshot(userId)
   ]);
   const imports=storeCounts(snapshot.libraries);
-  return reply({stats,imports,sharing:settings?.sharing ?? "private",steam:snapshot.steam,accounts:snapshot.accounts,linkedProgress:snapshot.linkedProgress,platformSummary:settings?.platformSummary ?? null});
+  return reply({stats,imports,sharing:profileAudience(settings?.sharing),steam:snapshot.steam,accounts:snapshot.accounts,linkedProgress:snapshot.linkedProgress,platformSummary:settings?.platformSummary ?? null});
 }
 
 const change=z.discriminatedUnion("action",[
@@ -31,7 +32,7 @@ const change=z.discriminatedUnion("action",[
     operation:z.enum(["refresh","select","disconnect","library","achievements","stopSync"]),enabled:z.boolean().optional()}).strict(),
   z.object({action:z.literal("clearAchievements")}).strict(),
   z.object({action:z.literal("platformGame"),id:platformGameId,connectionId:z.string().regex(/^[a-f0-9]{24}$/).optional()}).strict(),
-  z.object({action:z.literal("sharing"),sharing:z.enum(["friends","private"])}).strict(),
+  z.object({action:z.literal("sharing"),sharing:z.enum(profileAudiences)}).strict(),
   z.object({action:z.literal("steam"),profile:z.string().trim().min(1).max(256)}).strict(),
   z.object({action:z.literal("refreshSteam")}).strict(),
   z.object({action:z.literal("disconnectSteam")}).strict(),

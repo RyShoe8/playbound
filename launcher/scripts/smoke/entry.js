@@ -421,13 +421,13 @@ if(process.env.PLAYBOUND_SMOKE_HERO==="1"){
       }))
     }))};
   };
-  let steam=null;
+  let steam=null, sharing="public";
   handlers["gaming-profile"]=(_event,action)=>action?.action==="steam"
     ? {steam:steam={steamId:"76561190000000001",games:17,minutes:80,updated:Date.now(),top:[{title:"Fixture",minutes:80}]}}
     : action?.action==="connection" && action.operation==="disconnect" ? {steam:steam=null}
     : action?.action==="sharing"
-    ? {sharing:action.sharing}
-    : {steam,accounts:steam?[{id:"fixture",revision:0,source:"steam",steamId:steam.steamId,count:17,library:true}]:[],sharing:"private",imports:[{store:"steam",count:17}],stats:{
+    ? {sharing:sharing=action.sharing}
+    : {steam,accounts:steam?[{id:"fixture",revision:0,source:"steam",steamId:steam.steamId,count:17,library:true}]:[],sharing,imports:[{store:"steam",count:17}],stats:{
       games:1,total:3600000,sessions:2,parties:1,best:1,tiers:{platinum:0,gold:0,silver:1,bronze:0},
       library:[{slug:"xonotic",title:"Xonotic",total:3600000,sessions:2,last:1,earned:1}],
       medals:[{tier:"silver",glyph:"fire",name:"Back on track",description:"Win a duel after a loss.",label:"Northline",campaign:true}]

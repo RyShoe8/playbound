@@ -217,7 +217,7 @@ function SteamProgress({ appId }: { appId:string }) {
   return <section className="my-5 space-y-3 rounded-2xl border border-border bg-card p-5">
     <h2 className="font-semibold">Steam achievements</h2>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-sm text-muted-foreground">{busy?"Checking Steam…":"Only you can see these. PlayBound medals are tracked separately."}</p>
+      <p className="text-sm text-muted-foreground">{busy?"Checking Steam…":"Your profile can show Steam unlock counts. PlayBound medals are tracked separately."}</p>
       <OwnedStoreImportButton/>
     </div>
     {error&&<p role="alert" className="text-sm text-amber-500">{error}</p>}

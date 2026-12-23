@@ -1,8 +1,8 @@
-import type { GamingProfile } from "../../src/lib/gameActivity/profile";
+import type { SharedGamingProfile } from "../../src/lib/gameActivity/sharedProfile";
 import type { CampaignHonor } from "../../src/lib/events/campaignHonors";
 export function mountGamingProfile(root:HTMLElement, options:{
   recaps?:(action:Record<string,unknown>)=>Promise<unknown>;
-  icons:Record<string,string>; shared?:GamingProfile; openGame:(slug:string)=>void;
+  icons:Record<string,string>; shared?:SharedGamingProfile; openGame:(slug:string)=>void;
   openCampaign:()=>void; openStores:()=>void; retro:(host:HTMLElement,onUser?:(user:string|null)=>void)=>void;
   downloadExtension:()=>void;
   request:(action?:Record<string,unknown>)=>Promise<unknown>;

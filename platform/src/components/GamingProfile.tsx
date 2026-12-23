@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { mountGamingProfile, mountMissionRecaps, campaignAwards } from "../../public/library-owned/gamingProfile.mjs";
 import { mountRetro } from "../../public/library-owned/retroProfile.mjs";
 import { ACHIEVEMENT_ICONS } from "@/lib/gameActivity/achievementIcons";
-import type { GamingProfile as Stats } from "@/lib/gameActivity/profile";
+import type { SharedGamingProfile } from "@/lib/gameActivity/sharedProfile";
 import type { CampaignHonor } from "@/lib/events/campaignHonors";
 
 async function request(url:string, body?:Record<string,unknown>) {
@@ -15,7 +15,7 @@ async function request(url:string, body?:Record<string,unknown>) {
   return response.json();
 }
 
-export function GamingProfile({shared}:{shared?:Stats}) {
+export function GamingProfile({shared}:{shared?:SharedGamingProfile}) {
   const root=useRef<HTMLDivElement>(null);
   const router=useRouter();
   useEffect(()=>{

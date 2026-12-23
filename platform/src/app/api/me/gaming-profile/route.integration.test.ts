@@ -4,6 +4,7 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import { GET, POST } from "./route";
 import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
 import { ownedSources } from "@/lib/library/ownedSources";
+import { readSharedProfile } from "@/lib/gameActivity/sharedProfile";
 
 const auth = vi.hoisted(() => ({ id: null as string | null }));
 vi.mock("@/lib/friendsAuth", () => ({ getFriendsUserId: () => auth.id }));
@@ -44,7 +45,61 @@ it("protects the account and saves browser preferences through a rewritten origi
   expect(read.headers.get("Cache-Control")).toContain("no-store");
   expect(await read.json()).toMatchObject({ sharing:"friends", steam:null, imports:[] });
   auth.id = new mongoose.Types.ObjectId().toString();
-  expect(await (await GET(new Request(url))).json()).toMatchObject({ sharing:"private" });
+  expect(await (await GET(new Request(url))).json()).toMatchObject({ sharing:"public" });
+  for (const sharing of ["private","public"]) {
+    expect((await submit({action:"sharing",sharing})).status).toBe(200);
+    expect(await (await GET(new Request(url))).json()).toMatchObject({sharing});
+  }
+  expect((await submit({action:"sharing",sharing:"all"})).status).toBe(400);
+});
+
+it("shares summaries by audience without disclosing linked accounts, raw imports or session details", async () => {
+  const userId = auth.id = String(new mongoose.Types.ObjectId());
+  const steamId = "76561190000000001";
+  const steam = {steamId,updated:100,minutes:352391,games:5,played:1,recent:12,
+    top:[{id:456,title:"Fixture",minutes:352391,secret:"private-field"}]};
+  const row = await OwnedStoreLibrary.create({userId,source:"steam-linked",steamId,steam,achievements:true,
+    games:[{title:"Private library",id:"789",store:"Steam"}],revision:1});
+  const connectionId = String(row._id);
+  await mongoose.connection.collection<{_id:string;[key:string]:unknown}>("storeawardcache").insertOne({
+    _id:connectionId+":1:456",connectionId,revision:1,userId,appId:"456",
+    awards:[{earned:true,name:"Private name",time:100},{earned:false,name:"Secret"}],
+  });
+  await OwnedStoreLibrary.create({userId,source:"galaxy-linked",achievements:true,accountRef:"Private account",
+    progressSummary:{games:[{store:"GOG",id:"gog:98",title:"Galaxy game",earned:4,total:7}]}});
+  await mongoose.connection.collection<{_id:string;[key:string]:unknown}>("retroachievementprofiles").insertOne({
+    _id:userId,user:"Private name",games:[{Title:"Retro",ConsoleName:"SNES",NumAwarded:3,MaxPossible:6}],
+  });
+  const id="50a91c5d-e64c-4c45-b251-93f06b9381ba";
+  expect((await submit({action:"importAchievements",source:"successstory",games:[
+    {id,store:"Epic",title:"Example",earned:["Private name"],locked:["Secret"]},
+  ]})).status).toBe(200);
+  const external = vi.fn();
+  vi.stubGlobal("fetch",external);
+  const guest=await readSharedProfile(userId,"none");
+  expect(guest?.steam).toEqual({minutes:352391,games:5,played:1,recent:12,top:[{id:456,title:"Fixture",minutes:352391}]});
+  expect(guest?.achievements).toEqual(expect.arrayContaining([
+    {store:"Steam",earned:1,count:1,top:[{title:"Fixture",earned:1,total:2}]},
+    {store:"GOG",earned:4,count:1,top:[{title:"Galaxy game",earned:4,total:7}]},
+    {store:"Epic Games",earned:1,count:1,top:[{title:"Example",earned:1,total:2}]},
+    {store:"RetroAchievements",earned:3,count:1,top:[{title:"Retro (SNES)",earned:3,total:6}]},
+  ]));
+  for(const secret of [steamId,userId,connectionId,id,"gog:98","Private","Secret","private-field","updated","accounts","locked"])
+    expect(JSON.stringify(guest)).not.toContain(secret);
+  expect(external).not.toHaveBeenCalled();
+  expect(await readSharedProfile(userId,"blocked")).toBeNull();
+  expect(await readSharedProfile(userId,"none",{appearOffline:true})).toBeNull();
+  await submit({action:"sharing",sharing:"friends"});
+  expect(await readSharedProfile(userId,"none")).toBeNull();
+  expect(await readSharedProfile(userId,"incoming_request")).toBeNull();
+  expect(await readSharedProfile(userId,"friends")).toEqual(guest);
+  await submit({action:"sharing",sharing:"private"});
+  expect(await readSharedProfile(userId,"friends")).toBeNull();
+  await submit({action:"sharing",sharing:"public"});
+  await OwnedStoreLibrary.updateOne({_id:row._id},{$set:{revision:2}});
+  expect((await readSharedProfile(userId,"none"))?.achievements.some(a=>a.store==="Steam")).toBe(false);
+  await OwnedStoreLibrary.updateOne({_id:row._id},{$set:{libraryOff:true}});
+  expect((await readSharedProfile(userId,"none"))?.steam).toBeNull();
 });
 
 it("imports a public Steam summary, preserves it on failed refresh and disconnects without removing owned games", async () => {
@@ -79,7 +134,7 @@ it("imports a public Steam summary, preserves it on failed refresh and disconnec
   });
 });
 
-it("keeps cross-store unlocks private, replaces atomically and never grants medals", async () => {
+it("keeps detailed cross-store unlocks private, replaces atomically and never grants medals", async () => {
   const {platformGamesForTitle}=await import("@/lib/gameActivity/readProfile");
   const id=auth.id=String(new mongoose.Types.ObjectId());
   const games=["GOG Galaxy","Epic Games Store","Microsoft Store","Origin","Battle.net","PlayStation"].map(store=>({

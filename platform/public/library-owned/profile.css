@@ -74,8 +74,21 @@ button.gp-game:hover strong{color:#72d8ff}
 .gp-medal[data-locked=true] .gp-emblem{opacity:.62}
 .gp-medal[data-locked=true] .gp-earned{color:#c0cee1}
 .gp-visibility{background:#101923;font-weight:500}
-.gp-visibility label{display:flex;align-items:center;gap:9px;min-height:29px;cursor:pointer}
-.gp-visibility input{width:17px;height:17px;accent-color:#52c9ff}
+.gp-visibility>div:first-child{flex:1 1 310px;min-width:0}
+.gp-visibility strong{font-size:15px}
+.gp-visibility>small{flex:1 0 100%;min-width:0}
+.gp-visibility .gp-pick{flex-wrap:wrap;max-width:100%}
+.gp-visibility .gp-button{min-height:40px;flex:1 0 auto}
+.gp-visibility .gp-button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #49bfff}
+.gp-visibility .gp-button:disabled{cursor:wait}
+.gp-profile .gp-shared-awards{margin:0;overflow-wrap:anywhere}
+.gp-shared-awards .gp-external-row{padding:6px 0}
+.gp-shared-awards h3{font-weight:740;font-size:20px}
+@container (max-width:500px){
+  .gp-visibility .gp-pick{width:100%;gap:2px}
+  .gp-visibility .gp-button{padding-inline:5px;min-height:44px}
+  .gp-steam .gp-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .gp-connections{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0}
 .gp-service{border-radius:12px;background:#0c141f;border:1px solid #27394d;padding:15px;min-width:0;overflow-wrap:anywhere}
 .gp-service .pb-retro{margin:0;border:none;padding:0;background:transparent}

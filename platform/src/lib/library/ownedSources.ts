@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import dbConnect from "../db";
 import Library from "../models/OwnedStoreLibrary";
 import type { PlatformGame, PlatformSummary } from "../gameActivity/platformAchievements";
+import type { ProfileAudience } from "../gameActivity/profile";
 import { ownedStoreKey, type OwnedStoreGame } from "../ownedStoreGames";
 import { importSteamProfile, SteamProfileHidden, steamIdentity, type SteamSummary } from "../gameActivity/steamProfile";
 
@@ -11,7 +12,7 @@ export const STEAM_SYNC_INTERVAL = 12 * 60 * 60 * 1000;
 const RETRY_DELAY = 15 * 60 * 1000;
 type ProfileSettings = {
   _id: string;
-  sharing?: "friends" | "private";
+  sharing?: ProfileAudience;
   steam?: SteamSummary;
   platformSummary?: PlatformSummary;
   platformGames?: PlatformGame[];

@@ -63,13 +63,19 @@ test("Jump back in holds its position for long, short and missing descriptions",
     await expect(steam).toContainText("1h 20m");
     await expect(page.locator(".gp-headline")).toContainText("1h");
     await expect(page.locator(".gp-steam")).toContainText("1h 20m");
+    await expect(page.locator(".gp-steam")).not.toContainText("Only you");
     await expect(page.locator(".gp-game")).toContainText("Fixture");
     await steam.getByRole("button",{name:"Disconnect"}).click();
     await steam.getByRole("button",{name:"Remove connection"}).click();
     await expect(profileLink).toBeVisible();
     await expect(page.locator(".gp-steam")).toBeHidden();
-    await page.locator(".gp-visibility input").check();
-    await expect(page.locator(".gp-visibility")).toContainText("Shared with friends");
+    const audience=page.getByRole("group",{name:"Gaming stats visibility"});
+    await expect(audience.getByRole("button",{name:"Public"})).toHaveAttribute("aria-pressed","true");
+    for(const name of ["Friends only","Private","Public"]){
+      const option=audience.getByRole("button",{name});
+      await option.click();
+      await expect(option).toHaveAttribute("aria-pressed","true");
+    }
     await page.locator(".pb-hub-tabs [data-section=play]").click();
     await expect(page.locator(".gp-profile")).toBeHidden();
     await page.locator(".pb-hub-tabs [data-section=gaming]").click();

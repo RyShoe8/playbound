@@ -1,6 +1,5 @@
 import { GamingProfile, PublicMissionRecaps } from "@/components/GamingProfile";
-import { profileSettings, readGamingProfile } from "@/lib/gameActivity/readProfile";
-import { canShareProfile } from "@/lib/gameActivity/profile";
+import { readSharedProfile } from "@/lib/gameActivity/sharedProfile";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -104,11 +103,7 @@ export default async function PublicUserProfilePage({ params }: Props) {
     }
   }
 
-  const access = friendshipStatus === "friends" ? await (await profileSettings()).findOne(
-    {_id:userId}, {projection:{sharing:1}}
-  ) : null;
-  const shared = !isSelf && canShareProfile(access?.sharing,friendshipStatus,user.preferences)
-    ? await readGamingProfile(userId).catch(()=>null) : null;
+  const shared = isSelf ? null : await readSharedProfile(userId,friendshipStatus,user.preferences).catch(()=>null);
   const activity =
     presence.status === "playing" && presence.currentGameId ? (
       <p className="mt-2 flex items-center gap-2 text-sm text-primary">

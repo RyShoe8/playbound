@@ -17,10 +17,16 @@ it("groups known games and counts each confirmed party once",()=>{
   expect(stats.medals.filter(b=>b.name==="Partier")).toHaveLength(1);
   expect(Object.values(stats.tiers).reduce((a,b)=>a+b,0)).toBe(stats.medals.length);
 });
-it("shares only with accepted friends on explicit opt-in and respects presence privacy",()=>{
+it("defaults to public, respects saved choices, blocks and presence privacy",()=>{
+  for (const scope of [undefined, "public"]) {
+    for (const rel of ["none","friends","outgoing_request","incoming_request"]) expect(canShareProfile(scope,rel)).toBe(true);
+    expect(canShareProfile(scope,"blocked")).toBe(false);
+    expect(canShareProfile(scope,"none",{appearOffline:true})).toBe(false);
+    expect(canShareProfile(scope,"friends",{hideActivityFromFriends:true})).toBe(false);
+  }
   expect(canShareProfile("friends","friends",{})).toBe(true);
   for(const rel of ["none","blocked","outgoing_request","incoming_request"])expect(canShareProfile("friends",rel,{})).toBe(false);
-  for(const scope of ["private",null,undefined])expect(canShareProfile(scope,"friends",{})).toBe(false);
+  for(const scope of ["private",null,"invalid"])expect(canShareProfile(scope,"friends",{})).toBe(false);
   expect(canShareProfile("friends","friends",{appearOffline:true})).toBe(false);
   expect(canShareProfile("friends","friends",{hideActivityFromFriends:true})).toBe(false);
 });
