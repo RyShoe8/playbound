@@ -34,8 +34,13 @@ const UserSchema = new Schema({
   authProviders: { type: [String], default: [] },
   /** Original registration path; linking another sign-in method never changes it. */
   signupMethod: { type: String, enum: ["google", "standard"], default: undefined },
-  /** Avatar URL from the OAuth provider, when there is one. */
+  /** OAuth URL or the public route for an approved picture. */
   image: { type: String, default: null },
+  avatarBytes: { type: Buffer, select: false },
+  avatarCandidate: { type: Buffer, select: false },
+  avatarRevision: { type: String, select: false },
+  avatarSubmittedAt: { type: Date, select: false, sparse: true, index: true },
+  avatarRejected: { type: Boolean, select: false },
   /**
    * True between an OAuth signup and the user choosing a PlayBound username.
    * Middleware holds them on /welcome until this clears, so no user can post

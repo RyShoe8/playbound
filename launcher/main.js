@@ -15085,8 +15085,8 @@ function prefetchCatalogLiveStats() {
 ipcMain.handle("gaming-profile", async (event, change) => {
   requireTrustedIpc(event);
   if (!loadSettings().launcherToken) throw new Error("Sign in to view your gaming profile.");
-  if (change != null && (!["steam", "refreshSteam", "disconnectSteam", "sharing"].includes(change.action)
-      || JSON.stringify(change).length > 1024)) throw new Error("Invalid profile action.");
+  if (change != null && (!["steam", "refreshSteam", "disconnectSteam", "sharing", "importAchievements", "platformGame", "clearAchievements"].includes(change.action)
+      || Buffer.byteLength(JSON.stringify(change)) > (change.action === "importAchievements" ? 4000000 : 1024))) throw new Error("Invalid profile action.");
   const path = "/api/me/gaming-profile?offset=" + (-new Date().getTimezoneOffset());
   const profile = await launcherJson(path, change == null ? { timeoutMs:15000 } : { method:"POST", body:change, timeoutMs:18000 })
     .catch(() => ({ error: change?.action === "steam" ? "Check your public Steam profile link and Game details visibility." : "Couldn’t update your profile. Try again." }));

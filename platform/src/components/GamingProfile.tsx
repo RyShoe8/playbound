@@ -27,6 +27,12 @@ export function GamingProfile({shared}:{shared?:Stats}) {
       openGame:slug=>router.push("/games/"+encodeURIComponent(slug)+"?tab=achievements"),
       openCampaign:()=>router.push("/events"),
       openStores:()=>router.push("/library?view=owned"),
+      downloadExtension:()=>{
+        const link=document.createElement("a");
+        link.href="/library-owned/PlayBoundLibrary.pext";
+        link.download="PlayBoundLibrary.pext";
+        link.click();
+      },
     });
     return ()=>host.replaceChildren();
   },[router,shared]);

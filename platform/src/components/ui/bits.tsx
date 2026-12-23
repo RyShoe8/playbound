@@ -33,12 +33,14 @@ export function Badge({
 
 export function Avatar({
   name,
+  image,
   hue,
   size = "md",
   className,
 }: {
   name: string;
-    hue?: number;
+  image?: string | null;
+  hue?: number;
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }) {
@@ -57,7 +59,9 @@ export function Avatar({
         color: hue == null ? "#082f49" : undefined,
       }}
     >
-      {name.charAt(0).toUpperCase()}
+      {image && /^\/api\/avatars\/[a-f0-9]{24}\?v=[a-f0-9-]{36}$/.test(image)
+        ? <img src={image} alt="" className="size-full rounded-full object-cover"/>
+        : name.charAt(0).toUpperCase()}
     </span>
   );
 }

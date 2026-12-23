@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { SignOutButton } from "@/components/SignOutButton";
+import { ProfilePicture } from "./ProfilePicture";
 import { HardwareProfileCard } from "@/components/hardware/HardwareProfileCard";
 
 type Props = {
   initialUsername: string;
+  picture: {image:string|null;pending:boolean;rejected:boolean};
   email: string;
   canDownloadUnsigned?: boolean;
   unsignedLauncherUrl?: string;
@@ -14,6 +16,7 @@ type Props = {
 
 export function ProfileSettings({
   initialUsername,
+  picture,
   email,
   canDownloadUnsigned = false,
   unsignedLauncherUrl,
@@ -98,6 +101,7 @@ export function ProfileSettings({
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <h2 className="text-lg font-extrabold tracking-tight">Account</h2>
         <p className="mt-1 text-sm text-muted-foreground">Update how you appear on PlayBound.</p>
+        <ProfilePicture name={username} {...picture} />
         <form onSubmit={saveProfile} className="mt-4 max-w-md space-y-3">
           <div>
             <label className="text-xs font-semibold text-muted-foreground">Email</label>

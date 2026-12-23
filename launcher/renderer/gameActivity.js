@@ -148,6 +148,19 @@ export async function mountGameActivity(container, slug, title) {
     slot.querySelector("button").onclick = () =>
       container.querySelector('[data-tab="achievements"]')?.click();
     awards.innerHTML = achievementsHtml(data);
+    if(data.platformGames?.length){
+      const {platformAwards}=await import("./library-owned/gamingProfile.mjs").catch(()=>import("../../platform/public/library-owned/gamingProfile.mjs"));
+      if(slot.activityRequest!==request || !awards.isConnected)return;
+      for(const game of data.platformGames){
+        const panel=document.createElement("section");
+        panel.className="gp-service";
+        const heading=document.createElement("h3");
+        heading.textContent=game.store+" · "+game.earned.length+" / "+(game.earned.length+game.locked.length)+" unlocked · Imported";
+        panel.append(heading);
+        platformAwards(panel,game);
+        awards.append(panel);
+      }
+    }
   } catch {
     if (slot.activityRequest !== request) return;
     awards.textContent = "Achievements are temporarily unavailable. Reopen this game to retry.";

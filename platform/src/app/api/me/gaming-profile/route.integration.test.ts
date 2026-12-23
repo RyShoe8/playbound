@@ -74,3 +74,58 @@ it("imports a public Steam summary, preserves it on failed refresh and disconnec
     steam:null, imports:[{store:"steam",count:1}], stats:{total:0,medals:[]},
   });
 });
+
+it("keeps cross-store unlocks private, replaces atomically and never grants medals", async () => {
+  const {platformGamesForTitle}=await import("@/lib/gameActivity/readProfile");
+  const id=auth.id=String(new mongoose.Types.ObjectId());
+  const games=["GOG Galaxy","Epic Games Store","Microsoft Store","Origin","Battle.net","PlayStation"].map(store=>({
+    id:crypto.randomUUID(),store,title:"Test",earned:["First"],locked:["Next","Hidden achievement"],
+  }));
+  const change={action:"importAchievements",source:"successstory",games};
+  const saved=await submit(change);
+  expect(saved.status).toBe(200);
+  const {platformSummary}=await saved.json();
+  expect(platformSummary.games.map((g:{store:string})=>g.store)).toEqual(["GOG","Epic Games","Xbox","EA","Battle.net","PlayStation"]);
+  expect(platformSummary.games[0]).toMatchObject({earned:1,total:3});
+  const read={action:"platformGame",id:games[0].id};
+  expect((await submit({...change,games:[games[0],games[0]]})).status).toBe(400);
+  expect((await submit({...change,games:[{...games[0],token:"private"}]})).status).toBe(400);
+  expect((await submit(change,{"content-length":"4000001"})).status).toBe(413);
+  expect(await (await submit(read)).json()).toMatchObject({game:{earned:["First"],locked:["Next","Hidden achievement"]}});
+  expect(await platformGamesForTitle(id,"Test")).toHaveLength(6);
+  expect(await platformGamesForTitle(id,"Tests")).toEqual([]);
+  expect(await (await GET(new Request(url))).json()).toMatchObject({stats:{medals:[]},platformSummary});
+  auth.id=String(new mongoose.Types.ObjectId());
+  expect((await submit(read)).status).toBe(404);
+  expect(await platformGamesForTitle(auth.id,"Test")).toEqual([]);
+  auth.id=id;
+  await submit({...change,games:[games[0],{...games[0],id:crypto.randomUUID()}]});
+  const unambiguous=await platformGamesForTitle(id,"Test");
+  expect(unambiguous).toHaveLength(5);
+  expect(unambiguous.some(g=>g.store==="GOG")).toBe(false);
+  await submit({action:"clearAchievements"});
+  expect((await submit(read)).status).toBe(404);
+  expect(await (await GET(new Request(url))).json()).toMatchObject({platformSummary:null});
+});
+
+it("joins Heroic GOG caches by product ID locally and preserves other stores",async()=>{
+  const {heroicGogProgress}=await import("../../../../../public/library-owned/gamingProfile.mjs");
+  auth.id=String(new mongoose.Types.ObjectId());
+  const epic={store:"Epic",id:crypto.randomUUID(),title:"Castle",earned:["Joined"],locked:[]};
+  await submit({action:"importAchievements",source:"successstory",games:[epic]});
+  const progress=heroicGogProgress({games:[{app_name:"123",title:"Tower",extra:"private"}]},{
+    "123":{locale:"en-US",achievements:[
+      {id:1,name:"Hidden text",date_unlocked:null,visible:false},
+      {id:2,name:"Reached",date_unlocked:"2024-01-01T00:00:00Z",image_url_locked:"private"},
+      {id:2,name:"Duplicate",date_unlocked:null},
+    ]},
+    "555":[{id:1,name:"Unknown",date_unlocked:null}],
+  });
+  expect(progress.games).toEqual([{store:"GOG",title:"Tower",id:"gog:123",earned:["Reached"],locked:["Hidden achievement"]}]);
+  for(let i=0;i<2;i++){
+    const result=await submit({action:"importAchievements",...progress});
+    expect((await result.json()).platformSummary.games).toHaveLength(2);
+  }
+  expect((await submit({action:"platformGame",id:epic.id})).status).toBe(200);
+  expect((await submit({action:"platformGame",id:"gog:123"})).status).toBe(200);
+});

@@ -91,10 +91,14 @@ export default function PrivacyPage() {
           <li>
             <strong className="text-foreground">Profile Details:</strong> Optional avatar, bio, and linked
             social identifiers (e.g. Discord username or ID if connected for party matchmaking).
+            Profile picture uploads are resized and privately reviewed by admins. Approved pictures
+            are public. Rejected pictures are discarded. You can cancel a submission or remove your picture under Account.
           </li>
           <li>
             <strong className="text-foreground">Library &amp; Activity:</strong> Games you favorite, collections
             you curate, and installation tokens generated to synchronize your desktop launcher.
+            Optional platform achievement imports contain game and store names, local game IDs and
+            locked and unlocked achievement names. Only you can see these imports. Remove them from My profile.
           </li>
         </ul>
       </section>

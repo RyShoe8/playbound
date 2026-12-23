@@ -58,6 +58,7 @@ export default async function ProfilePage() {
   let posts: { gameSlug: string; title: string; slug: string; createdAt: Date }[] = [];
   let community = { topicCount: 0, replyCount: 0, helpfulCount: 0 };
   let googleConnected = false;
+  let picture:{image:string|null;pending:boolean;rejected:boolean}={image:null,pending:false,rejected:false};
 
   try {
     await dbConnect();
@@ -68,9 +69,10 @@ export default async function ProfilePage() {
         .sort({ createdAt: -1 })
         .limit(10)
         .lean(),
-      User.findById(userId).select("community connectedAccounts authProviders preferences").lean(),
+      User.findById(userId).select("community connectedAccounts authProviders preferences image avatarSubmittedAt avatarRejected").lean(),
     ]);
     reviews = r;
+    picture={image:user?.image?.startsWith("/api/avatars/")?user.image:null,pending:!!user?.avatarSubmittedAt,rejected:!!user?.avatarRejected};
     guides = g;
     posts = p.map((t) => ({
       gameSlug: t.gameSlug,
@@ -97,7 +99,7 @@ export default async function ProfilePage() {
       <section className="gp-identity">
         <div>
           <div className="pb-profile-identity flex flex-wrap items-center gap-4">
-            <Avatar name={session.user.username} hue={265} size="xl" className="ring-4 ring-card" />
+            <Avatar name={session.user.username} image={picture.image} hue={265} size="xl" className="ring-4 ring-card" />
             <div className="min-w-0 flex-[1_1_12rem] [overflow-wrap:anywhere]">
               <h1 className="text-2xl font-extrabold tracking-tight">{session.user.username}<MultiPassBadge name={session.user.username}/></h1>
               <Link href={"/users/"+encodeURIComponent(session.user.username)} className="text-sm text-primary">View player page →</Link>
@@ -119,6 +121,7 @@ export default async function ProfilePage() {
         gaming={<GamingProfile/>}
         account={<>
       <ProfileSettings
+        picture={picture}
         initialUsername={session.user.username}
         email={session.user.email ?? ""}
         canDownloadUnsigned={canAccessTesting(session.user)}
