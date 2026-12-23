@@ -26,7 +26,11 @@ test("Jump back in holds its position for long, short and missing descriptions",
         await recent.nth(index).hover();
         await expect(recent.nth(index)).toHaveAttribute("aria-pressed","true");
         await page.waitForTimeout(150);
-        const position=await page.locator("#home-feature").evaluate(hero=>{
+        // A catalog refresh can repaint the feature between hover and measurement.
+        // Resolve the current game and its actions together before reading layout.
+        const hero = page.locator("#home-feature:has(.pb-shortcuts)");
+        await expect(hero.locator(".pb-shortcuts")).toBeVisible();
+        const position=await hero.evaluate(hero=>{
           const bounds=node=>node.getBoundingClientRect();
           const rail=document.querySelector("#pb-recent");
           const actions=hero.querySelector(".pb-shortcuts");

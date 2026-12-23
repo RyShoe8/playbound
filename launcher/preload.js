@@ -105,6 +105,7 @@ contextBridge.exposeInMainWorld("playbound", {
   openCouchGameView: (url) => ipcRenderer.invoke("open-couch-game-view", url),
   remotePlayRequest: (opts) => ipcRenderer.invoke("remote-play-request", opts),
   linkedAccessories: (change) => ipcRenderer.invoke("linked-accessories",change),
+  remotePlayRenameDevice: (deviceId, name) => ipcRenderer.invoke("remote-play-rename-device", deviceId, name),
   remotePlayListDevices: () => ipcRenderer.invoke("remote-play-list-devices"),
   openDeepLink: (url) => ipcRenderer.invoke("open-deep-link", url),
   closeWindow: () => ipcRenderer.invoke("close-window"),

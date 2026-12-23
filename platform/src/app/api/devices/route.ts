@@ -3,7 +3,7 @@ import { z } from "zod";
 import dbConnect from "@/lib/db";
 import Device from "@/lib/models/Device";
 import { getFriendsUserId } from "@/lib/friendsAuth";
-import { registerDeviceSchema, streamingPermissionSchema } from "@/lib/devices/schema";
+import { registerDeviceSchema, renameDeviceSchema, streamingPermissionSchema } from "@/lib/devices/schema";
 import { streamingState } from "@/lib/devices/streaming";
 import RemotePlaySession from "@/lib/models/RemotePlaySession";
 
@@ -19,12 +19,12 @@ export async function GET(req: Request) {
   }
   await dbConnect();
   const docs = await Device.find({ userId })
-    .select("deviceId name platform lastSeenAt streamingAllowed capabilities lanAddresses hostPort")
+    .select("deviceId name customName platform lastSeenAt streamingAllowed capabilities lanAddresses hostPort")
     .lean();
   return NextResponse.json({
     devices: docs.map((d) => ({
       deviceId: d.deviceId,
-      name: d.name,
+      name: d.customName || d.name,
       platform: d.platform,
       lastSeenAt: d.lastSeenAt?.toISOString?.() ?? null,
       ...streamingState(d),
@@ -34,11 +34,29 @@ export async function GET(req: Request) {
   });
 }
 
-/** Changing account permission must never register a PC or refresh its heartbeat. */
+/** Name any computer on this account, online or not. */
+async function renameDevice(userId: string, body: unknown) {
+  const parsed = renameDeviceSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid name" }, { status: 400 });
+  }
+  const { deviceId, name } = parsed.data;
+  await dbConnect();
+  const result = await Device.updateOne({ userId, deviceId }, { $set: { customName: name } });
+  if (!result.matchedCount) return NextResponse.json({ error: "Computer not found" }, { status: 404 });
+  return NextResponse.json({ deviceId, name });
+}
+
+/**
+ * PATCH /api/devices — `{deviceId, name}` renames a PC, `{deviceId, streamingAllowed}`
+ * changes its account permission. Neither may register a PC or refresh its heartbeat.
+ */
 export async function PATCH(req: Request) {
   const userId = await getFriendsUserId(req);
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const parsed = streamingPermissionSchema.safeParse(await req.json().catch(() => null));
+  const body = await req.json().catch(() => null);
+  if (body && typeof body === "object" && "name" in body) return renameDevice(userId, body);
+  const parsed = streamingPermissionSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid streaming setting" }, { status: 400 });
 
   const { deviceId, streamingAllowed } = parsed.data;
@@ -65,6 +83,9 @@ export async function PATCH(req: Request) {
  * is enabled/disabled or a capability changes (e.g. hardware-encoder probe
  * result). Upsert, keyed `{userId, deviceId}` — never creates a second row
  * for the same physical PC.
+ *
+ * The reply carries the name the account shows for this PC, so a launcher
+ * renamed from elsewhere can adopt it.
  */
 export async function POST(req: Request) {
   try {
@@ -75,6 +96,12 @@ export async function POST(req: Request) {
     const body = registerDeviceSchema.parse(await req.json());
     await dbConnect();
 
+    // The latest rename wins: a PC reporting a new name was renamed on that PC,
+    // so drop the name it was given elsewhere. An unchanged report keeps it.
+    await Device.updateOne(
+      { userId, deviceId: body.deviceId, name: { $ne: body.name } },
+      { $set: { name: body.name }, $unset: { customName: 1 } }
+    );
     const doc = await Device.findOneAndUpdate(
       { userId, deviceId: body.deviceId },
       {
@@ -90,7 +117,7 @@ export async function POST(req: Request) {
       { upsert: true, returnDocument: "after" }
     );
 
-    return NextResponse.json({ success: true, deviceId: doc.deviceId });
+    return NextResponse.json({ success: true, deviceId: doc.deviceId, name: doc.customName || doc.name });
   } catch (err) {
     if (err instanceof z.ZodError) {
       return NextResponse.json({ error: err.issues[0]?.message ?? "Invalid device" }, { status: 400 });

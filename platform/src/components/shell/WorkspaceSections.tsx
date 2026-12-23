@@ -6,7 +6,7 @@ import {useEffect, useState, useRef} from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CalendarDays, Gamepad2, Globe2, LockKeyhole, Monitor, ShieldCheck, Trophy, Users, UserRound } from "@/components/icons";
-import type { ReactNode } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { inPreview } from "@/lib/preview";
 
 const choices = {
@@ -60,10 +60,43 @@ type StreamPc = {
   launcherHosting: boolean;
 };
 
+function RenameComputer({deviceId, name, onDone}: {deviceId: string; name: string; onDone: (name?: string) => void}) {
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const next = String(new FormData(event.currentTarget).get("name") || "").trim();
+    if (!next) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      const response = await fetch("/api/devices", {
+        method: "PATCH",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({deviceId, name: next}),
+        signal: AbortSignal.timeout(9000),
+      });
+      if (!response.ok) throw Error();
+      onDone(next);
+    } catch {
+      setFailed(true);
+      setSaving(false);
+    }
+  }
+  return <form className="flex flex-wrap items-center gap-2.5" onSubmit={save} onKeyDown={e => {if (e.key === "Escape" && !saving) onDone();}}>
+    <input name="name" aria-label={`New name for ${name}`} defaultValue={name} maxLength={120} required autoFocus />
+    <button disabled={saving}>{saving ? "Saving…" : "Save name"}</button>
+    <button type="button" disabled={saving} onClick={() => onDone()}>Cancel</button>
+    {failed && <p role="alert">Couldn’t save the name. Try again.</p>}
+  </form>;
+}
+
 function StreamingComputer({pc}: {pc: StreamPc & {online: boolean}}) {
   const [{streamingAllowed, launcherHosting}, setPermission] = useState({
     streamingAllowed: pc.streamingAllowed, launcherHosting: pc.launcherHosting,
   });
+  const [name, setName] = useState(pc.name);
+  const [renaming, setRenaming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   async function toggle() {
@@ -87,12 +120,16 @@ function StreamingComputer({pc}: {pc: StreamPc & {online: boolean}}) {
   }
   return <div className="pb-input-row">
     <div>
-      <strong>{pc.name}</strong>
+      {renaming ? <RenameComputer deviceId={pc.deviceId} name={name} onDone={next => {
+        if (next) setName(next);
+        setRenaming(false);
+      }} /> : <strong>{name}</strong>}
       <p role="status">{pc.online ? "Online" : "Offline"} · {!streamingAllowed ? "Streaming off" : launcherHosting ? "Streaming on" : "Off in launcher"}</p>
       {streamingAllowed && !launcherHosting && <p>To host games, turn on Streaming under Devices in this PC’s launcher.</p>}
       {failed && <p role="alert">Couldn’t confirm the change. Refresh Devices or try again.</p>}
     </div>
-    <button type="button" role="switch" aria-label={`Allow streaming from ${pc.name}`}
+    {!renaming && <button type="button" aria-label={`Rename ${name}`} onClick={() => setRenaming(true)}>Rename</button>}
+    <button type="button" role="switch" aria-label={`Allow streaming from ${name}`}
       aria-checked={streamingAllowed} disabled={saving} onClick={toggle}>
       <span aria-hidden className={`flex h-6 w-10 shrink-0 items-center rounded-full p-1 ${streamingAllowed ? "justify-end bg-emerald-300" : "bg-slate-500"}`}>
         <span className={`size-4 rounded-full ${streamingAllowed ? "bg-slate-900" : "bg-white"}`} />

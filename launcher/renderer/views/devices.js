@@ -51,6 +51,44 @@ export function mountDeviceHub(root) {
     info.textContent=(input.defaultValue || "This computer")+(on ? " has hosting enabled locally. Leave PlayBound open to stream." : " can receive streams. Turn on hosting to play its games elsewhere.");
     toggle.disabled=false;
   }
+  function renameComputer(pc,row) {
+    const before=[...row.childNodes];
+    const form=document.createElement("form");
+    form.className="pb-kit-line";
+    const field=document.createElement("input");
+    field.maxLength=120;
+    field.required=true;
+    field.value=pc.name || "";
+    field.setAttribute("aria-label","New name for "+(pc.name || "this computer"));
+    const save=document.createElement("button");
+    save.textContent="Save name";
+    const cancel=document.createElement("button");
+    cancel.type="button";
+    cancel.textContent="Cancel";
+    const note=document.createElement("span");
+    note.setAttribute("role","status");
+    form.append(field,save,cancel,note);
+    const close=()=>{row.replaceChildren(...before);row.querySelector(".pb-pc-actions")?.lastElementChild?.focus();};
+    cancel.onclick=close;
+    form.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close();}};
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const name=field.value.trim();
+      if(!name) return field.focus();
+      save.disabled=cancel.disabled=true;
+      note.textContent="Saving…";
+      try {
+        const result=await pb.remotePlayRenameDevice(pc.deviceId,name);
+        if(!result?.ok) throw Error();
+        if(active) void computers();
+      } catch {
+        note.textContent="Couldn’t save the name. Try again.";
+        save.disabled=cancel.disabled=false;
+      }
+    };
+    row.replaceChildren(form);
+    field.select();
+  }
   async function computers() {
     if (!account?.connected) {list.textContent="Sign in to link computers.";refreshButton.hidden=true;return;}
     refreshButton.disabled=true;
@@ -74,6 +112,8 @@ export function mountDeviceHub(root) {
         const available=pc.capabilities?.remotePlayHost!==false && fresh;
         info.textContent=[pc.platform,!fresh?"Offline":available?"Streaming on":"Streaming off"].filter(Boolean).join(" · ");
         row.append(name,info);
+        const actions=document.createElement("div");
+        actions.className="pb-kit-line pb-pc-actions";
         const selected=localStorage.getItem(preference)===pc.deviceId;
         if(available || selected) {
           const btn=document.createElement("button");
@@ -84,8 +124,14 @@ export function mountDeviceHub(root) {
             else localStorage.setItem(preference,pc.deviceId);
             void computers();
           };
-          row.append(btn);
+          actions.append(btn);
         }
+        const rename=document.createElement("button");
+        rename.textContent="Rename";
+        rename.setAttribute("aria-label","Rename "+name.textContent);
+        rename.onclick=()=>renameComputer(pc,row);
+        actions.append(rename);
+        row.append(actions);
         list.append(row);
       }
       if(data.devices.length) {

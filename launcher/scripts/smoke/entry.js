@@ -269,7 +269,15 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
      if(change?.action==="unlink")inputLinks=inputLinks.filter(link=>link.key!==change.key);
      return inputLinks;
    };
-   handlers["remote-play-list-devices"]=()=>({ok:true,devices:[{deviceId:"studio-12345",name:"Studio laptop",platform:"Windows",lastSeenAt:new Date().toISOString(),capabilities:{remotePlayHost:true}}]});
+   const linkedPcs=[{deviceId:"studio-12345",name:"Studio laptop",platform:"Windows",lastSeenAt:new Date().toISOString(),capabilities:{remotePlayHost:true}},
+     {deviceId:"offline-12345",name:"DESKTOP-EXAMPLE",platform:"windows",lastSeenAt:new Date(Date.now()-86400000).toISOString(),capabilities:{remotePlayHost:true}}];
+   handlers["remote-play-list-devices"]=()=>({ok:true,devices:linkedPcs});
+   handlers["remote-play-rename-device"]=(_e,deviceId,name)=>{
+     const pc=linkedPcs.find(row=>row.deviceId===deviceId);
+     if(!pc||name==="fail")return {ok:false,error:"fixture"};
+     pc.name=name;
+     return {ok:true,name};
+   };
    handlers["couch-state"]=()=>({active:false});
    games[0].covers=[games[0].coverImage];
    games[0].coverImage=null;

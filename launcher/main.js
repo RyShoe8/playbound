@@ -36,6 +36,7 @@ const { localCoopPlayerCapacity } = require("./services/couch/localCoop");
 const { createTelemetry } = require("./telemetry");
 const { checkWithHandledDownload, safeUpdateError, isUpdateNetworkError } = require("./services/main/updateDownload");
 const { createRemotePlayHealth, confirmRemotePlaySession } = require("./services/main/remotePlayHealth");
+const { cleanDeviceName, adoptedDeviceName } = require("./services/deviceName");
 const { resolveGmdxDownload, verifyGmdxInstaller } = require("./services/gmdxInstaller");
 const Platform = require("./platform");
 const GameLauncher = require("./services/GameLauncher");
@@ -13351,13 +13352,14 @@ async function registerRemotePlayDevice() {
   const settings = loadSettings();
   if (!settings.launcherToken || remotePlayRegisterInFlight || !remotePlayHealth.ready("registration")) return;
   remotePlayRegisterInFlight = true;
+  const reportedName = getRemoteDeviceName();
   try {
     const res = await apiFetch(`${getApiBase()}/api/devices`, {
       method: "POST",
       headers: launcherApiHeaders({ "content-type": "application/json" }),
       body: JSON.stringify({
         deviceId: getRemoteDeviceId(),
-        name: getRemoteDeviceName(),
+        name: reportedName,
         platform: process.platform === "darwin" ? "macos" : process.platform === "linux" ? "linux" : "windows",
         capabilities: { remotePlayHost: settings.remotePlayHost !== false, remotePlayClient: true },
       }),
@@ -13370,7 +13372,14 @@ async function registerRemotePlayDevice() {
       }
     }
     if (!res.ok) remotePlayHealth.failed("registration", `HTTP ${res.status}`);
-    else remotePlayHealth.recovered("registration");
+    else {
+      remotePlayHealth.recovered("registration");
+      // Renamed from another computer or the website: use that name here too,
+      // unless this PC was renamed or signed out while the request was in flight.
+      const name = adoptedDeviceName((await res.json().catch(() => null))?.name, reportedName, getRemoteDeviceName());
+      const latest = loadSettings();
+      if (name && latest.launcherToken === settings.launcherToken) saveSettings({ ...latest, remoteDeviceName: name });
+    }
   } catch (err) {
     console.warn("[remote-play] device registration failed:", err?.message || err);
     remotePlayHealth.failed("registration", err?.message || "Device registration connection failed");
@@ -13674,6 +13683,24 @@ ipcMain.handle("linked-accessories", async (_event, change) => {
   });
   if (!response.ok) return null;
   return (await response.json()).devices;
+});
+
+ipcMain.handle("remote-play-rename-device", async (_event, deviceId, rawName) => {
+  if (!loadSettings().launcherToken) return { ok: false, error: "Not signed in" };
+  const name = cleanDeviceName(rawName);
+  if (!name) return { ok: false, error: "Enter a computer name up to 120 characters." };
+  try {
+    const res = await apiFetch(`${getApiBase()}/api/devices`, {
+      method: "PATCH",
+      headers: launcherApiHeaders({ "content-type": "application/json" }),
+      body: JSON.stringify({ deviceId: String(deviceId || ""), name }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) return { ok: false, error: data?.error || "Could not save the name" };
+    return { ok: true, name: data?.name || name };
+  } catch (err) {
+    return { ok: false, error: err?.message || String(err) };
+  }
 });
 
 ipcMain.handle("remote-play-list-devices", async () => {
@@ -15007,8 +15034,8 @@ ipcMain.handle("save-settings", (_event, patch) => {
   }
   const deviceChange = typeof patch.remoteDeviceName === "string" || typeof patch.remotePlayHost === "boolean";
   if (typeof patch.remoteDeviceName === "string") {
-    const name=patch.remoteDeviceName.trim();
-    if (!name || name.length>120 || /[\x00-\x1f\x7f]/.test(name)) throw Error("Enter a computer name up to 120 characters.");
+    const name=cleanDeviceName(patch.remoteDeviceName);
+    if (!name) throw Error("Enter a computer name up to 120 characters.");
     settings.remoteDeviceName=name;
   }
   if (typeof patch.remotePlayHost === "boolean") settings.remotePlayHost=patch.remotePlayHost;
