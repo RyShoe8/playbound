@@ -22,7 +22,7 @@ import net from "node:net";
 import dgram from "node:dgram";
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
-import {managedTestOptions} from "./managedRooms.js";
+import {managedTestOptions, spacemenTestToken} from "./managedRooms.js";
 import path from "node:path";
 import {mindustryInput} from "./campaignCoop.js";
 import {campaignEndpoint,prepareMission} from "./campaignRooms.js";
@@ -1568,6 +1568,17 @@ async function stopTestRoom(room) {
 async function testGameLifecycle(gameSlug) {
   const started = Date.now();
   const partyId = testPartyId(gameSlug);
+  // A Steam login token cannot be used by two simultaneous servers.
+  let steamToken = null;
+  if (gameSlug === "unfortunate-spacemen") {
+    if ([...rooms.values()].some(r => r.gameSlug === gameSlug)) {
+      return {ok:false, skipped:true, error:"Spacemen is already running. Retry when it stops.", durationMs:0};
+    }
+    steamToken = spacemenTestToken();
+    if (!steamToken) {
+      return {ok:false, skipped:true, error:"Configure a dedicated Steam login token for the Spacemen startup test.", durationMs:0};
+    }
+  }
   // Skip resource and credential conflicts before any automatic archive restore.
   const unavailable = worldMemoryError(gameSlug, rooms.values(), pendingWorldMiB);
   if (unavailable) return {ok:false, skipped:true, error:unavailable, durationMs:0};
@@ -1598,7 +1609,7 @@ async function testGameLifecycle(gameSlug) {
   }
 
   const audit = managedTestOptions(gameSlug, crypto.randomBytes(12).toString("hex"),
-    () => fs.readFileSync(path.join(GAMES_ROOT, "openrct2", "park.sv6")));
+    () => fs.readFileSync(path.join(GAMES_ROOT, "openrct2", "park.sv6")), steamToken);
   if (audit.communityServerId && byManaged.has(audit.communityServerId)) throw Error("Startup test identity collision");
   const result = await startRoom({
     gameSlug,

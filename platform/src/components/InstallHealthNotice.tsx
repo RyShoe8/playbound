@@ -17,7 +17,7 @@ export function InstallHealthNotice({ game }: { game: Game }) {
         <div className="min-w-0">
           <p className="font-medium text-amber-200">One-click install is temporarily unavailable</p>
           <p className="text-amber-200/80">
-            The last automated source check failed. Check the publisher’s site for current download options.
+            We couldn’t reach the download. Check the publisher’s site for another way to install.
           </p>
         </div>
       </div>
@@ -30,7 +30,7 @@ export function InstallHealthNotice({ game }: { game: Game }) {
   return (
     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
       <ShieldCheck className="size-3.5 text-emerald-500" aria-hidden />
-      Release source checked <time dateTime={date}>{date}</time>
+      We checked the download link on <time dateTime={date}>{date}</time>
     </p>
   );
 }

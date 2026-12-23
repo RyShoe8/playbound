@@ -453,7 +453,7 @@ def verify_scope(resources, server_id, pid, identity, cpu, memory):
     scope = scope_path(server_id, pid)
     if (Path('/proc') / str(pid) / 'cgroup').read_text().strip() != '0::/system.slice/' + scope.name: raise ValueError('Gate is not placed')
     quota, period = (scope / 'cpu.max').read_text().split()
-    if quota == 'max' or int(quota) * 1000 != cpu * int(period) or (scope / 'memory.max').read_text().strip() != str(memory * 1024 ** 2) or (scope / 'memory.swap.max').read_text().strip() != '0' or (scope / 'pids.max').read_text().strip() != ('256' if GAME in WORLD_ROOMS or GAME in ('firestorm','goldeneye-source','deus-ex-goty-edition') else '128') or (scope / 'memory.oom.group').read_text().strip() != '1': raise ValueError('Runtime allocation differs')
+    if quota == 'max' or int(quota) * 1000 != cpu * int(period) or (scope / 'memory.max').read_text().strip() != str(memory * 1024 ** 2) or (scope / 'memory.swap.max').read_text().strip() != '0' or (scope / 'pids.max').read_text().strip() != str(resources.allocation(GAME, (cpu, memory))[2]) or (scope / 'memory.oom.group').read_text().strip() != '1': raise ValueError('Runtime allocation differs')
     return scope
 
 
@@ -496,6 +496,35 @@ WORLD_OVERLAYS = {
     'ark-survival-ascended': "ShooterGame/Binaries/Win64/ArkAscendedServer.exe",
     'enshrouded': "enshrouded_server.exe",
 }
+
+def world_mounts(game, asset_directory):
+    if game not in WORLD_OVERLAYS:
+        return []
+    source = '/proc/self/fd/' + str(asset_directory) + '/'
+    # AppArmor permits execution only in trusted mounts. Keep config overlays
+    # and per-room saves separate from the read-only binaries.
+    if game == 'ark-survival-evolved':
+        binary = 'ShooterGame/Binaries'
+        links = ('Engine', 'linux64', 'steamclient.so', 'libsteamwebrtc.so', 'PackageInfo.bin',
+                 'ShooterGame/Config', 'ShooterGame/Content', 'ShooterGame/AssetRegistry.bin',
+                 'ShooterGame/ShooterGame.uproject', 'ShooterGame/Saved')
+    elif game == 'palworld':
+        binary = WORLD_OVERLAYS[game]
+        links = ('Engine', 'linux64', 'steamclient.so', 'libsteamwebrtc.so',
+                 'DefaultPalWorldSettings.ini', 'Pal/Plugins', 'Pal/Content', 'Pal/Saved',
+                 'Pal/Binaries/Linux/steamclient.so')
+    elif game == 'rust':
+        binary = WORLD_OVERLAYS[game]
+        links = ('RustDedicated_Data', 'UnityPlayer.so', 'steam_appid.txt', 'libsteam_api.so',
+                 'steamclient.so', 'Bundles', 'cfg', 'server', 'profile.json', 'libdecor-0.so.0',
+                 'libdecor-cairo.so')
+    else:
+        return ['--ro-bind', source + WORLD_OVERLAYS[game], '/tmp/runtime/' + WORLD_OVERLAYS[game]]
+    mounts = ['--ro-bind', source + binary, '/runtime/' + binary]
+    for item in links:
+        mounts.extend(['--symlink', '/tmp/runtime/' + item, '/runtime/' + item])
+    return mounts
+
 
 def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccomp_fd=None, dns_fd=None, assets=(), asset_directory=None, identity_fd=None, python_directory=None, dependency_directory=None, identity_files=()):
     if GAME == 'arma-cold-war-assault-remastered' and asset_directory is None:
@@ -573,9 +602,9 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
     if GAME == 'battle-for-wesnoth': game_args = ['-c','/server/server.cfg','-p',str(port)]
     if GAME == 'openttd': game_args = ['-D','0.0.0.0:'+str(port),'-c','/server/server.cfg']
     if GAME == 'luanti': game_args = ['--port',str(port),'--world','/server/world','--gameid','minetest','--config','/server/server.cfg','--logfile','/server/minetest.log']
-    # ARMA's mapped content and network-thread stacks exceed 2 GiB of virtual
-    # space with FDF. This does not raise the independently enforced RAM cap.
-    return ['/usr/bin/prlimit', '--as=' + str(max(256 * 1024 ** 3 if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm') else 16 * 1024 ** 3 if GAME in ('arma-3','core-keeper') else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=8192' if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm') else '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
+    # Wine and some native engines reserve more address space than their
+    # working sets. Physical RAM is still capped by each room’s cgroup.
+    return ['/usr/bin/prlimit', '--as=' + str(max(256 * 1024 ** 3 if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm','unfortunate-spacemen') else 16 * 1024 ** 3 if GAME in ('arma-3','core-keeper','alien-swarm-reactive-drop') else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=8192' if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm') else '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
             *(['--seccomp', str(seccomp_fd)] if seccomp_fd is not None else []),
             '--unshare-user', '--unshare-pid', '--unshare-ipc', '--unshare-uts', '--unshare-cgroup', '--disable-userns', '--cap-drop', 'ALL', '--die-with-parent',
             *([arg for item in ('/usr/bin','/usr/lib','/usr/lib64','/usr/share') for arg in ('--ro-bind',item,item)]
@@ -606,8 +635,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *[part for descriptor, name in identity_files for part in ('--bind','/proc/self/fd/'+str(descriptor),'/game-data/'+name)],
             *(['--ro-bind','/usr/local/libexec/playbound-customer-rvgl','/rvgl-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-display','/display-helper.py'] if GAME=='re-volt-rvgl' else []),
             '--proc', '/proc', '--dev', '/dev', '--size', '2684354560' if GAME in ('unfortunate-spacemen','renegade-x','firestorm') else '1610612736' if GAME=='alien-swarm-reactive-drop' else '1073741824' if GAME in ('ark-survival-ascended','enshrouded') or GAME in ('openra','openhv','earth-2140-trilogy') and settings['family']!='openra' else '268435456' if GAME in ('hypersomnia','rimworld-together') else '67108864', '--tmpfs', '/tmp', '--bind', str(data), '/server', '--ro-bind-data', str(fd), '/server/base/private.cfg' if GAME=='star-wars-jedi-knight-ii' else '/server/baseoa/playbound.cfg' if GAME == 'openarena' else '/server/data/server.cfg' if GAME == 'xonotic' else '/server/servinit.cfg' if GAME == 'red-eclipse' else '/server/legacy/playbound.cfg' if GAME == 'wolfenstein-enemy-territory' else '/server/main/playbound.cfg' if GAME=='medal-of-honor-allied-assault' else '/server/autohost/playbound.json' if GAME=='warzone-2100' else '/server/user/conf.d/50-playbound.json' if GAME=='hypersomnia' else '/server/server.cfg',
-            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/'+WORLD_OVERLAYS[GAME],
-               '/tmp/runtime/'+WORLD_OVERLAYS[GAME]] if GAME in WORLD_OVERLAYS else []),
+            *world_mounts(GAME, asset_directory),
             *([*barotrauma_binds(asset_directory,data),'--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='barotrauma' else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/runtime','--bind',str(data/'private-cfg'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/cfg','--bind',str(data/'private-logs'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/logs'] if GAME in ('team-fortress-2','counter-strike-2','counter-strike-source') else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME in ('tf2-classified','team-fortress-2') else []),
@@ -659,13 +687,20 @@ def verify_supervisor_scope(scope):
 # the enforced per-UID AppArmor profile, which keeps Unix sockets to same-label peers.
 GUARDED_X86_GAMES = ('renegade-x','firestorm','unfortunate-spacemen','alien-swarm-reactive-drop','unreal-tournament','no-more-room-in-hell','counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
 # Games that use the private-display profile. It admits AF_UNIX stream sockets and
-# datagram pairs inside the enforced per-UID AppArmor profile. Valheim opens no
-# display: its Steam networking needs a datagram pair, and it exits when that fails.
-PRIVATE_DISPLAY_GAMES = ('core-keeper','re-volt-rvgl','valheim')
+# datagram pairs inside the enforced per-UID AppArmor profile. Valheim, ARK,
+# Rust and Palworld need the pairs for Steam networking without a display.
+PRIVATE_DISPLAY_GAMES = ('core-keeper','re-volt-rvgl','valheim','ark-survival-evolved','rust','palworld')
 # Native engines that need AF_UNIX stream sockets (Daemon's singleton socket), admitted
 # only inside the same enforced per-UID AppArmor profile. The 64-bit Wine worlds need
 # them too: wine64 reaches its own wineserver over a stream socket and exits without it.
 GUARDED_STREAM_GAMES = ('unvanquished','enshrouded','ark-survival-ascended')
+
+
+def self_test_port(game, port):
+    # Project Zomboid probes both DefaultPort and UDPPort during RakNet startup.
+    if game == 'project-zomboid':
+        return (port, port + 1)
+    return port if game in ('morrowind', 'arma-cold-war-assault-remastered', 'rust') else None
 
 
 def private_display_handoff(arguments, uid, entry_fd, source_fd, guarded_x86=False, guarded_streams=False):
@@ -1087,7 +1122,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             migration = trusted_module('pb_migration', 'playbound-customer-data-migration')
             migration.quiescent(account['uid'])
             host_guard = trusted_module('pb_host_guard', 'playbound-customer-host-network')
-            host_guard.install(account['uid'], self_udp=port if GAME in ('morrowind','arma-cold-war-assault-remastered') else None)
+            host_guard.install(account['uid'], self_udp=self_test_port(GAME, port))
             guard_installed = True
             binder = trusted_module('pb_bind', 'playbound-customer-bind-policy')
             bind_programs = binder.apply_current(port,stk_discovery=True) if GAME == 'supertuxkart' else binder.apply_current(port,flightgear_status=True) if GAME == 'flightgear' else binder.apply_current(port,assaultcube_query=True) if GAME == 'assaultcube' else binder.apply_current(port,auxiliary_profile=GAME) if (GAME in MANAGED_ROOMS and GAME != 'sonic-robo-blast-2-kart') or GAME in ('veloren','barotrauma','dont-starve-together','team-fortress-2','trackmania','unturned','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','core-keeper','arma-cold-war-assault-remastered','arma-3','red-eclipse') else binder.apply_current(port)

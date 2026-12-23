@@ -8,6 +8,7 @@ import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { Checkbox } from "@/components/ui/Checkbox";
 import type { Genre } from "@/lib/data/types";
 import type { DiscoverListingGame } from "@/lib/discoverListing";
+import { forComputer } from "@/lib/hardware/display";
 import { evaluateCompatibility } from "@/lib/hardware/compatibility";
 import { useTelemetry } from "@/lib/telemetry";
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
@@ -124,6 +125,8 @@ export function DiscoverFilters({
     cpuTier?: string;
     gpuTier?: string;
     ramMB?: number | null;
+    vramMB?: number | null;
+    storageMB?: number | null;
     osFamily?: string;
     arch?: string;
     cpuDisplay?: string | null;
@@ -165,6 +168,8 @@ export function DiscoverFilters({
           cpuTier: p.cpu?.tier,
           gpuTier: gpu?.tier || "unknown",
           ramMB: p.memory?.totalMB,
+          vramMB: gpu?.vramMB,
+          storageMB: p.storage?.installDrive?.freeMB,
           osFamily: p.os?.family,
           arch: p.os?.arch,
           cpuDisplay: p.cpu?.displayName,
@@ -227,12 +232,14 @@ export function DiscoverFilters({
             cpuTier: userHw.cpuTier as never,
             gpuTier: userHw.gpuTier as never,
             ramMB: userHw.ramMB ?? null,
+            vramMB: userHw.vramMB,
+            storageMB: userHw.storageMB,
             osFamily: userHw.osFamily,
             arch: userHw.arch,
             cpuDisplay: userHw.cpuDisplay,
             gpuDisplay: userHw.gpuDisplay,
           },
-          g.hardwareRequirements
+          forComputer(g.hardwareRequirements ?? null, g.platformRequirements, userHw.osFamily)
         );
         if (activeHwFilter === "great") return r.verdict === "excellent" || r.verdict === "good";
         return r.verdict === "excellent" || r.verdict === "good" || r.verdict === "playable";

@@ -8,6 +8,26 @@ const managed = (slug, limit = 12) => ({
   settings: acceptedSettingsFor(slug, { maxPlayers: limit }),
 });
 
+test("dedicated slot limits above normal match sizes reach each server", () => {
+  for (const [slug,flag,size] of [
+    ["counter-strike-2","-maxplayers",64],
+    ["counter-strike-source","-maxplayers",64],
+    ["openarena","sv_maxclients",64],
+    ["medal-of-honor-allied-assault","sv_maxclients",64],
+    ["unvanquished","sv_maxclients",64],
+    ["xonotic","+maxplayers",64],
+    ["team-fortress-2","+maxplayers",32],
+    ["goldeneye-source","-maxplayers",32],
+    ["wolfenstein-enemy-territory","sv_maxclients",64],
+  ]) {
+    const args=recipes[slug].args(27030,managed(slug,size));
+    const flagIndex=args.indexOf(flag);
+    assert.notEqual(flagIndex,-1,slug);
+    assert.equal(args[flagIndex+1],String(size),slug);
+  }
+  assert.match(recipes.mindustry.stdin(6567,managed("mindustry",64)), /playerlimit 64\nhost/);
+});
+
 test("managed CS2 uses the configured startup slot limit", () => {
   const settings = acceptedSettingsFor("counter-strike-2", { maxPlayers: 12, unrelated: 99 });
   assert.deepEqual(settings, { maxPlayers: 12 });

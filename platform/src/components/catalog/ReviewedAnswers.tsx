@@ -13,17 +13,17 @@ export function Answer({ item, full = false }: { item: PublicEvidence; full?: bo
   return <div className="space-y-3 text-sm leading-relaxed [overflow-wrap:anywhere]">
     {item.audience && <p className="font-bold">Best for {item.audience}</p>}
     <p className="font-medium">{item.answer}</p>
-    {item.baseVersion && <p>Required base build · {item.baseVersion}</p>}
+    {item.baseVersion && <p>You’ll need version {item.baseVersion} of the original game.</p>}
     {!!item.requires?.length && <div><strong>Load before this mod, in order</strong>
       <ol className="list-decimal pl-5">{item.requires.map(slug => <li key={slug}>
         <Link data-fact="dependency" className="underline" href={"/mods/" + slug}>{slug}</Link></li>)}</ol></div>}
     {!!item.conflicts?.length && <div><strong>Do not combine with</strong>
       {item.conflicts.map(slug => <Link key={slug} data-fact="conflict" className="ml-2 underline" href={"/mods/" + slug}>{slug}</Link>)}</div>}
     {item.removal && <p><strong>Before removing</strong> · {item.removal}</p>}
-    {item.restore && <div><p>Excluded · {item.restore.excluded}</p><p>Restore test · {item.restore.result}</p></div>}
+    {item.restore && <div><p>What the backup leaves out · {item.restore.excluded}</p><p>What happened when we restored it · {item.restore.result}</p></div>}
     {item.archive && <div className="rounded-md bg-muted p-3">
       <p>{item.archive.name} · SHA-256</p><code className="break-all text-xs">{item.archive.sha256}</code>
-      <p>Compare this value only with the named file for {scope.platform} build {item.version}.</p>
+      <p>Use this code to check that you downloaded the right file for {scope.platform}, version {item.version}.</p>
     </div>}
     {!!history.length && <div><ul>{history.map(r => <li key={r.version}>
       <time dateTime={r.date}>{r.date}</time> · <a data-fact="release" className="underline" href={r.source}>{r.version}</a></li>)}</ul>
@@ -33,7 +33,7 @@ export function Answer({ item, full = false }: { item: PublicEvidence; full?: bo
       <Link data-fact="guide" href={`/games/${scope.game}/${scope.topic}`} className="font-semibold text-primary underline">Read the full guide</Link>
       : details.length > 0 && <details><summary data-fact={scope.topic} className="cursor-pointer py-2">Details</summary>{steps}</details>}
     <footer className="text-xs leading-6 text-muted-foreground">
-      {kinds[item.kind]} · {scope.platform}{item.version && ` · Build ${item.version}`} · Observed {item.observed} · Reviewed by PlayBound {item.published.slice(0,10)}<br />
+      {kinds[item.kind]} · {scope.platform}{item.version && ` · Build ${item.version}`} · Checked {item.observed}<br />
       <a data-fact="source" href={item.source} className="underline">{item.sourceLabel}</a> · <Link href="/report-bug" className="underline">Report a correction</Link>
     </footer>
   </div>;
@@ -44,7 +44,7 @@ export async function ReviewedAnswers(subject: Subject) {
   if (!items.length) return null;
   const { game, mod, edition, editions } = subject;
   return <FactInteractions section="answers" gameSlug={game.slug} surface={items[0].scope.entity} entitySlug={mod?.slug ?? edition?.slug}>
-    <section aria-label="Reviewed answers" className="divide-y divide-border rounded-2xl border border-border bg-card px-5">
+    <section aria-label="Questions about the game" className="divide-y divide-border rounded-2xl border border-border bg-card px-5">
       {items.sort((a,b) => Number(!!b.recommendedEdition) - Number(!!a.recommendedEdition)).map(item => {
         const { platform, topic } = item.scope;
         const id = `answer-${topic}-${platform.toLowerCase()}`;

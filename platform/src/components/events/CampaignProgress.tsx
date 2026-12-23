@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CampaignAchievements } from "../GamingProfile";
 import { MissionOrders } from "./MissionOrders";
 import { MissionReady } from "./CampaignDesk";
+import { CampaignHighlights } from "./CampaignHighlights";
 import { useState,useCallback } from "react";
 import { CheckCircle2, Flag, Pencil, Trophy } from "lucide-react";
 import type { campaignSummary } from "@/lib/events/campaign";
@@ -64,7 +65,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
       <div className="space-y-4 bg-gradient-to-br from-primary/10 to-transparent p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
           <span className="flex items-center gap-2 uppercase tracking-wider text-primary"><Flag size={15}/> {next?story.template.next:"Campaign complete"}</span>
-          <span>{story.next} of {story.chapters.length} maps complete</span>
+          <span>{story.next} of {story.chapters.length} chapters complete</span>
         </div>
         <div className="flex gap-1.5" aria-hidden="true">{story.chapters.map((chapter,i)=>
           <span key={i} className={"h-1.5 flex-1 rounded-full "+(chapter.complete?"bg-emerald-400":i===story.next?"bg-primary":"bg-muted")}/>
@@ -107,7 +108,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
           <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 text-sm">
             {ch.complete?<CheckCircle2 size={17} className="shrink-0 text-emerald-400"/>:<span className="w-4 shrink-0 text-center text-muted-foreground">{i+1}</span>}
             <strong className="min-w-0 flex-1 [overflow-wrap:anywhere]">{ch.name}</strong>
-            <span className="max-w-[42%] text-right text-xs text-muted-foreground [overflow-wrap:anywhere]">{ch.complete?(ch.winner?ch.winner+" won":"Draw"):i===story.next?"Next map":"Scheduled"}</span>
+            <span className="max-w-[42%] text-right text-xs text-muted-foreground [overflow-wrap:anywhere]">{ch.complete?(ch.winner?ch.winner+" won":"Draw"):i===story.next?"Next chapter":"Scheduled"}</span>
             <span aria-hidden="true" className="text-lg group-open:rotate-45">+</span>
           </summary>
           <div className="space-y-3 pb-4">
@@ -115,6 +116,8 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
             {ch.briefing && <p data-kind="briefing" className={copy}>{ch.briefing}</p>}
             {ch.mapScore && <p className="text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">Campaign after this map · {ch.mapScore.map(t=>t.team+" "+t.wins).join(" – ")}</p>}
             {ch.complete && <p className={copy}>{ch.recap}</p>}
+            {ch.complete && !sample && story.template.key==="northline-duel" && story.teams.some(t=>t.mine) &&
+              <CampaignHighlights id={eventId} index={i}/>}
             {ch.edited && <details className="text-sm"><summary className="cursor-pointer font-medium text-muted-foreground">Original match report</summary><p className={copy}>{ch.generated}</p></details>}
             {!!ch.stats.length && <details>
               <summary className="cursor-pointer text-sm font-semibold text-primary">{story.template.stats}</summary>

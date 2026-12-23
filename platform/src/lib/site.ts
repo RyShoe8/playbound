@@ -94,25 +94,25 @@ export const QUALITY_BAR = [
     key: "genuinelyFree" as const,
     title: "Worth the cost",
     description:
-      "Free, or returning far more than it asks for. A great game at a deep discount, a rich mod scene, a total conversion, or an active multiplayer community can all make a small purchase go a long way. We judge the game and its lasting value, not a fixed price ceiling. Optional extras are welcome; paid competitive advantages, disguised trials, and paywalls on the core experience are not.",
+      "Would we buy it again? A $10 game with a dozen great mods can keep us busy for years. A free download that stops right when things get good is a tough sell. Optional extras are fine. Paying for an advantage isn’t.",
   },
   {
     key: "finished" as const,
     title: "Ready to play",
     description:
-      "Playable and satisfying today. It can be unfinished; it cannot be unfun. We love supporting indie developers, but prototypes, broken releases, and promises of a future game do not make the cut.",
+      "If the developers stopped working on it tomorrow, would we still play it tonight? We want a good game today, even if there’s more on the way.",
   },
   {
     key: "activelyMaintained" as const,
     title: "Tested by PlayBound",
     description:
-      "We install it, launch it, and play it ourselves. We've spent hours building definitive editions and making multiplayer work, because a store-page claim is not the same as a game we can confidently put in front of you.",
+      "We install it and play it. If we’re telling you to bring three friends, we want to know how to get all four of you into the same game.",
   },
   {
     key: "highQuality" as const,
     title: "That One Thing",
     description:
-      "Every game needs that one thing we'd excitedly tell our friends about. It might be the mechanics, story, art, soundtrack, controls, community, or the way it brings people together. If it doesn't have one, it doesn't make the catalog.",
+      "Every game here has something we can’t wait to tell a friend about. A ridiculous weapon. A soundtrack we listen to at work. A co-op mode that nearly ended a friendship. You know the one.",
   },
 ];
 

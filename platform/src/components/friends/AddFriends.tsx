@@ -2,8 +2,9 @@
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
-import { useState } from "react";
-import { Check, Clock, Gamepad2, Mail, Search, UserPlus } from "lucide-react";
+import { mountUsername } from "../../../public/library-owned/friendDirectory.mjs";
+import { useState, useEffect, useRef } from "react";
+import { Check, Clock, Gamepad2, Mail, UserPlus } from "lucide-react";
 import { useFriendsStore } from "@/stores/friendsStore";
 
 type Result = {
@@ -29,7 +30,26 @@ export function AddFriends({
 }) {
   const sendFriendRequest = useFriendsStore((s) => s.sendRequest);
   const [mode, setMode] = useState<Mode>("username");
-  const [username, setUsername] = useState("");
+  const search = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (mode !== "username" || !search.current) return;
+    return mountUsername(search.current, {
+      search: async (q, signal) => {
+        const response = await fetch(`/api/friends/search?q=${encodeURIComponent(q)}`, { signal });
+        if (!response.ok) throw Error("Couldn’t search players.");
+        return response.json();
+      },
+      send: sendFriendRequest,
+      accept: async id => ({ success: await useFriendsStore.getState().respond("accept", id) }),
+      profile: name => window.open("/users/" + encodeURIComponent(name), "_blank", "noopener"),
+      requests: () => {
+        search.current?.closest("dialog")?.close();
+        const url = new URL(location.href);
+        url.searchParams.set("section", "requests");
+        history.pushState(null, "", url);
+      },
+    });
+  }, [mode, sendFriendRequest]);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteMsg, setInviteMsg] = useState("");
   const [game, setGame] = useState("");
@@ -57,17 +77,6 @@ export function AddFriends({
     } finally {
       setBusy(false);
     }
-  }
-
-  function searchByUsername(e: React.FormEvent) {
-    e.preventDefault();
-    const q = username.trim();
-    if (q.length < 3) {
-      setError("Enter at least 3 characters.");
-      setResults(null);
-      return;
-    }
-    void run(`/api/friends/search?q=${encodeURIComponent(q)}`);
   }
 
   function findPlayers(e: React.FormEvent) {
@@ -166,22 +175,7 @@ export function AddFriends({
       </div>
 
       {mode === "username" ? (
-        <form onSubmit={searchByUsername} className="mt-3 flex gap-2">
-          <input
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Username"
-            aria-label="Username"
-            className={field}
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-60"
-          >
-            <Search className="size-4" /> Search
-          </button>
-        </form>
+        <div className="fd-search" ref={search} />
       ) : mode === "players" ? (
         <form onSubmit={findPlayers} className="mt-3 space-y-2">
           <p className="text-xs text-muted-foreground">
@@ -259,19 +253,17 @@ export function AddFriends({
 
       {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
 
-      {busy && mode !== "email" && (
+      {busy && mode === "players" && (
         <p className="mt-3 text-sm text-muted-foreground">Searching…</p>
       )}
 
-      {!busy && results?.length === 0 && mode !== "email" && (
+      {!busy && results?.length === 0 && mode === "players" && (
         <p className="mt-3 text-sm text-muted-foreground">
-          {mode === "username"
-            ? "Nobody matched that."
-            : "Nobody else has that in their library yet."}
+          Nobody else has that in their library yet.
         </p>
       )}
 
-      {!busy && results && results.length > 0 && mode !== "email" && (
+      {!busy && results && results.length > 0 && mode === "players" && (
         <ul className="mt-3 space-y-2">
           {results.map((u) => (
             <li

@@ -206,7 +206,7 @@ export function HardwareProfileCard() {
           onClick={() => void removeProfile()}
           className={`${profileAction} text-destructive hover:bg-destructive/10`}
         >
-          {busy ? "Removing…" : "Delete profile"}
+          {busy ? "Removing…" : "Remove PC details"}
         </button>
       </div>
       {msg ? <p className="mt-2 text-xs text-muted-foreground">{msg}</p> : null}

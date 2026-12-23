@@ -6,6 +6,7 @@ import { getGame } from "@/lib/catalog";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import dbConnect from "@/lib/db";
 import { readActivity } from "@/lib/gameActivity/read";
+import { platformGamesForTitle } from "@/lib/gameActivity/readProfile";
 
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
@@ -25,8 +26,12 @@ export async function GET(req: Request) {
   const user = req.headers.has("authorization")
     ? (await userFromLauncherBearer(req))?._id
     : (await getServerSession(authOptions))?.user?.id;
+  const [activity,platformGames]=await Promise.all([
+    readActivity(game.slug, user ? String(user) : null, zone, offset),
+    user ? platformGamesForTitle(String(user),game.title) : [],
+  ]);
   return Response.json(
-    display(await readActivity(game.slug, user ? String(user) : null, zone, offset), zone),
+    {...display(activity, zone),platformGames},
     {
       headers: { "Cache-Control": "private, no-store", Vary: "Cookie, Authorization" },
     },

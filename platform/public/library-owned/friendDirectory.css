@@ -1,0 +1,117 @@
+/* Friends surfaces share the same controls and breakpoints in the app and on the web. */
+:where(.fd-page,.fd-modal,.fd-requests,.pb-directory,#view-friends,.play-availability-panel) {
+  --fd-line:#2a3b4e; --fd-panel:#131e2b; --fd-faint:#b2c1d1; --fd-sky:#59caff;
+  color:#f3f7fb; font-size:14px; line-height:1.5; overflow-wrap:anywhere;
+}
+.fd-page {display:flex; flex-direction:column; gap:18px}
+.fd-page > *, .fd-columns > *, .fd-line > *, .fd-person > *, .fd-editor label {min-width:0}
+.fd-page [hidden],#view-friends [hidden] {display:none!important}
+.fd-line,.fd-actions,.fd-lead,.fd-person,.fd-person-row,.fd-games {display:flex; align-items:center; gap:12px}
+.fd-actions,.fd-line,.fd-lead,.fd-games {flex-wrap:wrap}
+.fd-line,.fd-lead {justify-content:space-between}
+.fd-actions,.fd-games {gap:8px}
+.fd-line small,.fd-window small,.fd-muted,.fd-name small,.fd-stats small,.fd-modal small {display:block;color:var(--fd-faint);font-size:13px;font-weight:400}
+.fd-primary,.fd-button,.fd-input,.fd-close,.fd-more summary {display:inline-flex; align-items:center; justify-content:center; min-height:44px; border:1px solid var(--fd-line); border-radius:10px; background:#1b2a3c; color:#f4f8fd; font-weight:650; font-size:14px; line-height:1.3; padding:9px 14px; cursor:pointer; text-decoration:none}
+.fd-primary {background:var(--fd-sky);color:#071929;border-color:transparent}
+.fd-primary:hover,.fd-button:hover,.fd-window:hover,.fd-close:hover {filter:brightness(1.12)}
+.fd-input {display:block;width:100%;color-scheme:dark;background:#0c1520;cursor:text;font-size:16px;font-weight:400}
+.fd-input:focus {outline:2px solid #59caff;outline-offset:1px}
+.fd-lead,.fd-card,.fd-selection,.fd-person-row {background:var(--fd-panel);border:1px solid var(--fd-line);border-radius:16px;padding:20px}
+.fd-lead {background:radial-gradient(ellipse at 85% -100%,#206480,transparent 74%),linear-gradient(110deg,#142f46,#101c2c);padding:24px}
+.fd-lead h2,.fd-requests h2,.fd-modal h2 {font-size:22px;line-height:1.2;font-weight:750;letter-spacing:-.025em;margin:4px 0 8px}
+.fd-lead p {color:var(--fd-faint);margin:0}
+.fd-lead small {letter-spacing:1.6px;color:#88dbff;font-weight:bold;font-size:11px}
+.fd-columns {display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,30%);gap:18px}
+.fd-columns h3,.fd-group h3 {font-size:17px;font-weight:700}
+.fd-group {margin-top:18px;display:grid;gap:8px}
+.fd-selection {position:sticky;top:70px;z-index:3;background:#112a40;border-color:#2a7596;display:grid;gap:8px;margin-top:12px;padding:12px}
+.fd-window {display:block;text-align:left;background:none;color:inherit;font-weight:650;cursor:pointer}
+.fd-window:hover,.fd-name button:hover,.fd-name a:hover {color:var(--fd-sky)}
+.fd-person-row {padding:12px 14px;border-radius:12px}
+.fd-person-row:has(input:checked) {background:#123147;border-color:#4badda}
+.fd-person-row input,.fd-modal input[type=checkbox] {accent-color:#59caff;flex:none;width:17px;height:17px;cursor:pointer}
+.fd-name,.fd-person {flex:1;min-width:0}
+.fd-name button,.fd-name a {background:none;border:0;padding:0;color:inherit;font-weight:700;text-align:left;font-size:16px;cursor:pointer}
+.fd-face {position:relative;display:grid;place-items:center;flex:none;background:linear-gradient(140deg,#306a8f,#2b385b);width:44px;height:44px;border-radius:50%;font-size:18px;font-weight:750;overflow:hidden}
+.fd-face img,.pb-friend-avatar img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.fd-more {position:relative}
+.fd-more summary {list-style:none;padding:6px;width:44px}
+.fd-more div {position:absolute;right:0;top:100%;width:170px;z-index:4;display:grid;padding:6px;background:#172737;border:1px solid var(--fd-line);border-radius:12px;box-shadow:0 12px 32px #0007}
+.fd-more div>* {display:block;text-align:left;padding:10px;cursor:pointer}
+.fd-more div>*:hover {background:#223951}
+.fd-requests h2 {margin:18px 0 14px}
+.fd-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.fd-card {display:grid;gap:16px;min-width:0}
+.fd-requests .fd-card {background:radial-gradient(circle at 0 0,#1e3549,transparent 52%),var(--fd-panel)}
+.fd-card .fd-name button {font-size:20px}
+.fd-card .fd-face {height:60px;width:60px}
+.fd-stats {display:flex;border-block:1px solid var(--fd-line);padding-block:15px}
+.fd-stats>div {flex:1;min-width:0}
+.fd-stats strong {font-size:21px}
+.fd-rank {border-left:1px solid var(--fd-line);padding-left:14px;color:#ffd58a}
+.fd-games strong {width:100%}
+.fd-games span {background:#203349;padding:5px 10px;border-radius:7px;font-size:13px}
+.fd-card .fd-actions button:last-child,.fd-search>.fd-button {color:#8adaff;background:transparent;border:none;padding-inline:2px}
+dialog.fd-modal {position:fixed;margin:auto;inset:0;width:min(500px,calc(100% - 22px));max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:#131e2b;color:#f4f8fd;border:1px solid #34475b;box-shadow:0 20px 90px #0008;border-radius:18px;padding:20px}
+dialog.fd-modal::backdrop {background:#020912da}
+.fd-modal>section {background:none;border:none;padding:0}
+.fd-modal h2 {width:100%;padding-right:40px}
+.fd-close {position:absolute;top:10px;right:12px;background:none;border:none;font-size:24px}
+.fd-search,.fd-editor {display:grid;gap:12px}
+.fd-editor .fd-line label {flex:1}
+.fd-editor label {font-weight:600}
+.fd-editor input {margin-top:5px}
+.fd-search {margin-top:16px}
+.fd-match {padding:14px 0;border-bottom:1px solid var(--fd-line)}
+.fd-consent {display:flex;gap:9px;margin-top:10px;color:var(--fd-faint);font-size:12px;align-items:center;cursor:pointer}
+.fd-done {font-size:13px;color:#8de1c4}
+.fd-modal .fd-error,.fd-error {color:#ffb4a9}
+.fd-error:empty {display:none}
+.fd-page .play-availability-panel :is(button,input,select):not([type=checkbox]) {min-height:44px;min-width:0;max-width:100%}
+.fd-page .play-availability-panel label {min-width:0;max-width:100%}
+#view-friends .pb-directory {margin:14px 0}
+#view-friends .pb-friend-avatar {position:relative}
+#view-friends .pb-friend-card-bottom {display:none}
+#view-friends .pb-friend-name button {font:inherit;color:inherit;padding:0;border:none;background:none;cursor:pointer}
+#view-friends .pb-friend-name button:hover {text-decoration:underline}
+#view-friends .pb-friend-card-top {flex-wrap:wrap}
+#view-friends .pb-selection {position:sticky;top:0;z-index:2;background:#142637;padding:10px;border-radius:10px}
+#view-friends .pb-tablist {flex-wrap:wrap}
+#view-friends #friends-content-area {margin-top:12px!important}
+@media(max-width:900px){.fd-columns{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:570px){
+  .fd-page,.fd-actions,.fd-person-row,.fd-line {gap:8px}
+  .fd-line.fd-line> .fd-actions {flex-wrap:wrap}
+  .fd-primary,.fd-button {padding-inline:9px;font-size:13px}
+  .fd-person-row,.fd-card,.fd-lead,dialog.fd-modal {padding:13px}
+  .fd-person-row {display:grid;grid-template-columns:18px 34px minmax(0,1fr) 44px}
+  .fd-person-row .fd-face {width:34px;height:34px}
+  .fd-more {grid-column:4;grid-row:1}
+  .fd-person-row>.fd-button,.fd-person-row>.fd-primary {grid-column:3/-1;grid-row:2}
+  .fd-editor .fd-line {display:grid;grid-template-columns:minmax(0,1fr)}
+  .fd-modal .fd-line {flex-wrap:nowrap}
+  .fd-requests h2,.fd-modal h2 {font-size:20px}
+  .fd-done {max-width:78px}
+  .fd-page .play-availability-panel {padding:12px}
+}
+.fd-tools {display:grid;gap:16px;margin-top:16px}
+#view-friends .pb-directory {margin:0}
+#view-friends .pb-tablist button,#view-friends .friends-action-btn {min-height:44px}
+#view-friends .pb-common button,#view-friends .pb-selection button {min-height:44px;padding:8px 12px;border-radius:10px;background:#1e364b;color:#bde8ff;font-weight:650;cursor:pointer}
+#view-friends .pb-common button:hover,#view-friends .pb-selection button:hover {background:#275579}
+.fd-secondary {display:flex;flex-wrap:wrap;gap:8px}
+.fd-menu {display:none}
+@media(max-width:740px){
+  .fd-menu {display:inline-flex}
+  .fd-secondary {order:4;width:100%}
+  .fd-secondary[data-open=false] {display:none}
+  .fd-page>header .fd-actions {flex:1;justify-content:flex-end}
+  .fd-page>header .fd-button,.fd-page>header .fd-primary {font-size:12px;padding-inline:8px;white-space:nowrap}
+  html .fd-page .pb-section-nav {display:flex;flex-wrap:nowrap;gap:2px;padding-inline:2px}
+  html[data-pb] .fd-page .pb-section-nav button {flex:1 0 auto;font-size:12px;padding-inline:3px;justify-content:center}
+  .fd-page .pb-section-nav button svg {display:none}
+}
+@media(max-width:375px){
+  .fd-page>header .fd-actions {flex-basis:100%;justify-content:flex-start}
+  html[data-pb] .fd-page .pb-section-nav button {font-size:11px}
+}

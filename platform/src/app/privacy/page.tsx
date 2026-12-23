@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Shield, Lock, Eye, Cpu, Users, Server, Mail, Trash2, ArrowLeft } from "lucide-react";
+import { Shield, Lock, Eye, Cpu, Trash2, ArrowLeft } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { withOutboundUtm } from "@/lib/utm";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
@@ -91,10 +91,16 @@ export default function PrivacyPage() {
           <li>
             <strong className="text-foreground">Profile Details:</strong> Optional avatar, bio, and linked
             social identifiers (e.g. Discord username or ID if connected for party matchmaking).
+            We crop profile pictures, remove metadata, and send the resized picture through Nucleas
+            to Rogly for an automated safety check. Pictures that pass are public. We discard rejected
+            uploads. You can remove your picture in Edit profile. Admins can remove inappropriate
+            pictures and you’ll receive a notification if they do.
           </li>
           <li>
             <strong className="text-foreground">Library &amp; Activity:</strong> Games you favorite, collections
             you curate, and installation tokens generated to synchronize your desktop launcher.
+            Optional platform achievement imports contain game and store names, local game IDs and
+            locked and unlocked achievement names. Only you can see these imports. Remove them from My profile.
           </li>
         </ul>
       </section>
@@ -204,8 +210,10 @@ export default function PrivacyPage() {
             personal data associated with your account.
           </li>
           <li>
-            <strong className="text-foreground">Right to Deletion:</strong> Permanently delete your account,
-            reviews, hardware profiles, and library entries from our servers.
+            <strong className="text-foreground">Delete your account.</strong> Open{" "}
+            <Link className="font-semibold text-primary hover:underline" href="/profile?section=profile#delete-account">Account settings</Link>{" "}
+            and choose Delete my account. We’ll send a code to your email before removing your account, reviews, library, hardware profiles and cloud saves.
+            Shared game history can remain without your account. Contact us if you can’t sign in.
           </li>
           <li>
             <strong className="text-foreground">Right to Rectification:</strong> Update or modify your email,

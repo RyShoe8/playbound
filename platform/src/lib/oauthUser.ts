@@ -25,6 +25,7 @@ export type OAuthResolution =
   | {
       ok: true;
       userId: string;
+      image?: string | null;
       username: string;
       role: "user" | "admin";
       tester: boolean;
@@ -97,6 +98,7 @@ export async function resolveOAuthUser(
       ok: true,
       userId: existing._id.toString(),
       username: existing.username,
+      image: existing.image,
       role: existing.role,
       tester: Boolean(existing.tester),
       needsUsername: Boolean(existing.needsUsername),

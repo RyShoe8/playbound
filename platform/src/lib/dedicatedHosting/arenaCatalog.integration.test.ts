@@ -53,17 +53,21 @@ beforeAll(async () => {
   db = await MongoMemoryServer.create();
   await mongoose.connect(db.getUri());
   await CatalogGame.collection.insertMany(
-    ["openra", "battlefield-1943"].map((slug) => ({
+    ["openra", "battlefield-1943", "grand-theft-auto-v", "dayz", "swat-4-gold-edition", "mechwarrior-living-legends", "minecraft", "arma-3"].map((slug) => ({
       slug,
       title: slug,
       status: slug === "openra" ? "published" : "testing",
       published: slug === "openra",
       multiplayer: true,
-      features: ["Multiplayer", "Dedicated Servers"],
+      features: ["openra", "battlefield-1943", "grand-theft-auto-v", "minecraft"].includes(slug) ? ["Multiplayer", "Dedicated Servers"] : ["Multiplayer"],
     })),
   );
   await Edition.collection.insertMany(
     [
+      ["grand-theft-auto-v", "fivem"],
+      ["minecraft", "java"],
+      ["minecraft", "bedrock"],
+      ["arma-3", "cold-war-rearmed-iii"],
       ["battlefield-1943", "reborn"],
       ["openra", "ra2"],
       ["openra", "combined-arms"],
@@ -72,7 +76,7 @@ beforeAll(async () => {
       slug,
       name: slug,
       status: "active",
-      visibility: slug === "ra2" ? "hidden" : "public",
+      visibility: slug === "ra2" || slug === "fivem" ? "hidden" : "public",
     })),
   );
   await DedicatedHostingTier.create({
@@ -108,6 +112,18 @@ beforeAll(async () => {
     recipeSlug: "openra",
   });
 }, 60000);
+it("keeps pending servers visible for review without offering rentals or events", async () => {
+  const { rows } = await catalogSnapshot();
+  for (const key of ["dayz:base", "swat-4-gold-edition:base", "mechwarrior-living-legends:base",
+    "minecraft:java", "minecraft:bedrock", "arma-3:cold-war-rearmed-iii", "grand-theft-auto-v:fivem"]) {
+    const row = rows.find(r => r.key === key);
+    expect(row, key).toMatchObject({ ready: false, verified: false, rental: false, eligible: false, eventHosting: false });
+    expect(row?.reason.length).toBeGreaterThan(30);
+  }
+  expect(rows.find(r => r.key === "grand-theft-auto-v:fivem")?.visible).toBe(false);
+  expect(rows.some(r => r.key === "grand-theft-auto-v:base" || r.key === "minecraft:base")).toBe(false);
+});
+
 afterAll(async () => {
   await mongoose.disconnect();
   await db?.stop();

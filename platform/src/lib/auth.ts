@@ -1,3 +1,4 @@
+import { avatarUrl } from "@/lib/avatarUrl";
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
@@ -103,6 +104,7 @@ export const authOptions: NextAuthOptions = {
             id: user._id.toString(),
             email: user.email,
             name: user.username,
+            image: avatarUrl(user.image, String(user._id)),
             role: user.role,
             tester: Boolean(user.tester),
           };
@@ -214,13 +216,15 @@ export const authOptions: NextAuthOptions = {
       user.role = resolved.role;
       user.tester = resolved.tester;
       user.name = resolved.username;
+      user.image = resolved.image ?? null;
       user.needsUsername = resolved.needsUsername;
       return true;
     },
 
-    async jwt({ token, user, trigger, session }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
         token.id = user.id;
+        token.picture = avatarUrl(user.image, user.id);
         token.username = user.name ?? undefined;
         token.role = user.role;
         token.tester = Boolean(user.tester);
@@ -229,21 +233,19 @@ export const authOptions: NextAuthOptions = {
       } else if (token.id) {
         // Re-read role/tester from Mongo so promotions appear without re-login.
         const last = typeof token.roleCheckedAt === "number" ? token.roleCheckedAt : 0;
-        if (Date.now() - last > 60_000) {
+        if (trigger === "update" || Date.now() - last > 60_000) {
           await dbConnect();
-          const dbUser = await User.findById(token.id).select("role tester disabled").lean();
+          const dbUser = await User.findById(token.id).select("role tester disabled username image needsUsername").lean();
           if (!dbUser || dbUser.disabled) {
             return {};
           }
           token.role = dbUser.role;
+          token.username = token.name = dbUser.username;
+          token.picture = avatarUrl(dbUser.image, String(token.id));
+          token.needsUsername = Boolean(dbUser.needsUsername);
           token.tester = Boolean(dbUser.tester);
           token.roleCheckedAt = Date.now();
         }
-      }
-      if (trigger === "update" && session?.username) {
-        token.username = session.username as string;
-        // Choosing a username on /welcome is what clears the gate.
-        token.needsUsername = false;
       }
       return token;
     },

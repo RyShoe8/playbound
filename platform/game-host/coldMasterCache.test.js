@@ -4,7 +4,52 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { restoreMasterFile } from "./coldMasterCache.js";
+import { installationRevision } from "./recipes.js";
+import { coldLayout, restoreMasterFile } from "./coldMasterCache.js";
+
+test("Rogly status resolves the same game folders as on-demand restore", t => {
+  const root = "/opt/playbound-host/games";
+  const receipts = new Map(["deus-ex", "openmohaa"].map(key =>
+    [path.join(root, key, ".pb-rogly-layout.json"), JSON.stringify({build: key})]));
+  t.mock.method(fs, "readlinkSync", () => { throw Error("not linked"); });
+  t.mock.method(fs, "readFileSync", file => receipts.get(file));
+  for (const [slug,key] of [["deus-ex-goty-edition","deus-ex"],["medal-of-honor-allied-assault","openmohaa"]]) {
+    assert.deepEqual(coldLayout(root, slug), {build:key});
+    assert.deepEqual(coldLayout(root, key), {build:key});
+    assert.equal(coldLayout("/other", slug), null);
+    receipts.delete(path.join(root, key, ".pb-rogly-layout.json"));
+    assert.equal(coldLayout(root, slug), null);
+  }
+});
+
+test("archive rotation tracks the game's JAR or ELF instead of its launcher", t => {
+  const sha256 = "c".repeat(64);
+  let record, saved, present = true;
+  const current = {ino:4, size:200, mtimeMs:100, ctimeMs:101};
+  t.mock.method(fs,"lstatSync", file => file.endsWith(".json")
+    ? {isFile:()=>true,uid:0,mode:0o600,size:512} : present ? current : undefined);
+  t.mock.method(fs,"realpathSync", file => file);
+  t.mock.method(fs,"statSync", file => file.endsWith(path.normalize(record.relative))
+    ? current : {ino:1, size:1, mtimeMs:1});
+  t.mock.method(fs,"readFileSync", file => JSON.stringify(file.endsWith(".revision") ? saved : record));
+  for (const [slug,relative] of [["ysoccer","ysoccer-server.jar"],["triplea","bin/game-headless.jar"],["morrowind","tes3mp-server.x86_64"]]) {
+    present = true;
+    record = {slug,relative,sha256,build:"A",verified:true,bytes:200,
+      key:["artifacts/server-masters/v1",slug,sha256,relative].join("/")};
+    const jar = relative.endsWith(".jar");
+    const binary = jar ? "/usr/bin/java" : path.join(process.env.GAME_HOST_GAMES_DIR || "/opt/playbound-host/games",slug,relative);
+    saved = {sha256,build:"A",original:"3-200-100",current:"4-200-100",ctime:101};
+    assert.equal(installationRevision(binary,slug),saved.original);
+    saved.ctime++;
+    assert.equal(installationRevision(binary,slug),"4-200-100");
+    present = false;
+    saved.current = null;
+    const fallback = jar ? null : "/wrapper/tes3mp-server";
+    assert.equal(installationRevision(fallback,slug),saved.original);
+    saved.build = "B";
+    assert.equal(installationRevision(fallback,slug),null);
+  }
+});
 
 function fixture(t) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(),"pb-master-test-"));

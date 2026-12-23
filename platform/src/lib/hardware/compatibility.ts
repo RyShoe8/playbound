@@ -1,3 +1,4 @@
+import { capacity } from "./display";
 import { hasStructuredRequirements } from "./mergeRequirements";
 import { tierMeets, tierRank } from "./tiers";
 import type {
@@ -37,9 +38,7 @@ function meetsNumber(user: number | null | undefined, required: number | null | 
 }
 
 function formatMem(mb: number | null | undefined): string {
-  if (mb == null) return "?";
-  if (mb >= 1024) return `${Math.round(mb / 1024)} GB`;
-  return `${mb} MB`;
+  return mb == null ? "unknown" : capacity(mb);
 }
 
 const PLAYABLE_SUMMARY =
@@ -75,7 +74,7 @@ function evaluateSpec(
     const fam = (user.osFamily || "").toLowerCase();
     if (!fam || fam === "unknown") {
       unknown = true;
-      reasons.push(reason("os_unknown", "warn", `PlayBound doesn’t know your OS to check ${label} OS support.`));
+      reasons.push(reason("os_unknown", "warn", `We couldn’t check your operating system.`));
     } else if (!spec.os.includes(fam as never)) {
       hardFail = true;
       failures += 1;
@@ -101,7 +100,7 @@ function evaluateSpec(
         reason(
           "arch_unsupported",
           "error",
-          `Requires ${spec.arch.join("/")} architecture; your PC reports ${arch}.`
+          `This game needs ${spec.arch.join("/")} support. Your PC uses ${arch}.`
         )
       );
     }
@@ -113,7 +112,7 @@ function evaluateSpec(
     if (m === null) {
       unknown = true;
       reasons.push(
-        reason("cpu_unknown", "warn", `CPU tier unknown; can’t verify the ${label} CPU requirement.`)
+        reason("cpu_unknown", "warn", `We couldn’t compare your processor. Check the models listed below.`)
       );
     } else if (!m) {
       failures += 1;
@@ -121,7 +120,7 @@ function evaluateSpec(
         reason(
           "cpu_below",
           "warn",
-          `Your CPU (${user.cpuDisplay || "unknown"}) is below the ${label} CPU tier (${spec.cpuTier}${spec.cpuText ? `: ${spec.cpuText}` : ""}).`
+          `Your processor falls short of the ${label} requirement${spec.cpuText ? ` (${spec.cpuText})` : ""}.`
         )
       );
     } else {
@@ -141,7 +140,7 @@ function evaluateSpec(
     if (m === null) {
       unknown = true;
       reasons.push(
-        reason("gpu_unknown", "warn", `GPU tier unknown; can’t verify the ${label} GPU requirement.`)
+        reason("gpu_unknown", "warn", `We couldn’t compare your graphics card. Check the models listed below.`)
       );
     } else if (!m) {
       failures += 1;
@@ -149,7 +148,7 @@ function evaluateSpec(
         reason(
           "gpu_below",
           "warn",
-          `Your GPU (${user.gpuDisplay || "unknown"}) is below the ${label} GPU tier (${spec.gpuTier}${spec.gpuText ? `: ${spec.gpuText}` : ""}).`
+          `Your graphics card falls short of the ${label} requirement${spec.gpuText ? ` (${spec.gpuText})` : ""}.`
         )
       );
     } else {
@@ -174,7 +173,7 @@ function evaluateSpec(
         reason(
           "ram_below",
           "warn",
-          `Your system has ${formatMem(user.ramMB)} RAM; ${label} asks for ${formatMem(spec.ramMB)}.`
+          `Your PC has ${formatMem(user.ramMB)} of memory. The ${label} is ${formatMem(spec.ramMB)}.`
         )
       );
     } else {
@@ -199,7 +198,7 @@ function evaluateSpec(
         reason(
           "storage_below",
           "warn",
-          `Your install drive has ${formatMem(user.storageMB)} free; ${label} asks for ${formatMem(spec.storageMB)}.`
+          `Your install drive has ${formatMem(user.storageMB)} free. The ${label} is ${formatMem(spec.storageMB)}.`
         )
       );
     } else {
@@ -224,7 +223,7 @@ function evaluateSpec(
         reason(
           "vram_below",
           "warn",
-          `Your GPU has ${formatMem(user.vramMB)} VRAM; ${label} asks for ${formatMem(spec.vramMB)}.`
+          `Your graphics card has ${formatMem(user.vramMB)} of video memory. The ${label} is ${formatMem(spec.vramMB)}.`
         )
       );
     }
@@ -242,7 +241,7 @@ function evaluateSpec(
         hardFail = true;
         failures += 1;
         reasons.push(
-          reason("api_unsupported", "error", `Missing required graphics API: ${missing.join(", ")}.`)
+          reason("api_unsupported", "error", `We couldn’t find ${missing.join(", ")} support on your PC.`)
         );
       }
     }
@@ -288,6 +287,8 @@ export function evaluateCompatibility(
       gpu: user?.gpuDisplay ?? null,
       gpuTier: user?.gpuTier ?? null,
       ramMB: user?.ramMB ?? null,
+      storageMB: user?.storageMB ?? null,
+      vramMB: user?.vramMB ?? null,
       os: user?.osFamily ?? null,
     },
     required: {
@@ -313,10 +314,10 @@ export function evaluateCompatibility(
         reason(
           "no_requirements",
           "info",
-          "PlayBound doesn’t have structured requirements for this title yet."
+          "We don’t have enough information to check this game yet."
         ),
       ],
-      summary: "PlayBound doesn’t have structured requirements for this title yet.",
+      summary: "We don’t have enough information to check this game yet.",
       compared,
     };
   }
@@ -345,7 +346,7 @@ export function evaluateCompatibility(
 
   // Prefer recommended path when present
   if (rec && recEval) {
-    if (recEval.ok) {
+    if (recEval.ok && !minEval?.reasons.some(r => r.code.endsWith("_below"))) {
       const cpuBoost =
         rec.cpuTier && user.cpuTier && user.cpuTier !== "unknown"
           ? tierRank(user.cpuTier) >= tierRank(rec.cpuTier) + 1

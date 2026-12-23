@@ -279,7 +279,7 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
         links(root,runtime,('server','RustDedicated'))
         (home/'server/playbound').mkdir(parents=True,exist_ok=True)
         (runtime/'server').symlink_to(home/'server')
-        return runtime,[str(runtime/'RustDedicated'),'-batchmode','-nographics',
+        return runtime,['/runtime/RustDedicated','-batchmode','-nographics',
                         '+server.ip','0.0.0.0','+server.port',str(port),'+server.queryport',str(port+1),
                         '+rcon.port','0','+app.port','1-','+server.identity','playbound',
                         '+server.hostname',name,'+server.maxplayers',str(slots),
@@ -325,6 +325,8 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
     saved = home/project/'Saved'
     saved.mkdir(parents=True,exist_ok=True)
     (runtime/project/'Saved').symlink_to(saved)
+    if game == 'ark-survival-evolved':
+        runtime = Path('/runtime')
     binary = str(runtime/folder/engine)
     if pal:
         steam = runtime/folder/'steamclient.so'
@@ -335,7 +337,7 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
         (cfg/'PalWorldSettings.ini').write_text('[/Script/Pal.PalGameWorldSettings]\n'
             f'OptionSettings=(ServerName="{name}",ServerPlayerMaxNum={slots},ServerPassword="{password}",'
             f'PublicPort={port},RESTAPIEnabled=False,RCONEnabled=False)\n')
-        return runtime,[binary,'Pal','-useperfthreads',f'-port={port}',f'-queryport={port+2}'],env
+        return runtime,[str(Path('/runtime')/folder/engine),'Pal','-useperfthreads',f'-port={port}',f'-queryport={port+2}'],env
     level = 'TheIsland_WP' if wine else 'TheIsland'
     cfg = saved/'Config'/('WindowsServer' if wine else 'LinuxServer')
     cfg.mkdir(parents=True,exist_ok=True)

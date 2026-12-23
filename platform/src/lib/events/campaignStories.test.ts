@@ -15,7 +15,10 @@ it.each(["mindustry","factorio","valorant"])("delivers three distinct personaliz
   const sheets=readFileSync("public/library-owned/"+game+".svg","utf8");
   expect(sheets.match(/<svg /g)).toHaveLength(4);
   expect(readFileSync("public/library-owned/preview.css","utf8")).toContain(game+".svg");
-  expect(readFileSync("../launcher/electron-builder.js","utf8")).toContain(game+".svg");
+  const packager=readFileSync("../launcher/electron-builder.js","utf8");
+  expect(packager).toContain('require("./scripts/sync-shared-ui")');
+  expect(packager).toContain("beforePack: syncSharedUI");
+  expect(readFileSync("../launcher/scripts/sync-shared-ui.js","utf8")).toContain(game+".svg");
   for(const [i,ch] of c.chapters.entries()){
     c.next=i;
     const mission=missionBriefing(c,"0")!;

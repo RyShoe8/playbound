@@ -7,14 +7,14 @@ export function MissionOrders({mission}:{mission:Orders}){
     <div className="pb-wire">
       <p className="pb-call">{mission.sender} <span aria-hidden="true">→</span> <strong>{mission.recipient}</strong></p>
       {mission.lead&&<p>{mission.lead}</p>}
-      <p>{mission.story}</p>
+      {mission.story.split(/\n\n+/).map((paragraph,i)=><p key={i}>{paragraph}</p>)}
       {mission.note&&<p className="pb-note"><strong>Host’s note</strong> {mission.note}</p>}
     </div>
     <div className="pb-objectives">
       {mission.orders.map(o=><div key={o.team} className="pb-objective">
         <p className="pb-call">{o.team} · {o.role}</p>
         <h3>{o.goal}</h3>
-        <details><summary>How to play this map</summary>
+        <details><summary>How to play this chapter</summary>
           <ol>{o.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>
           <p className="pb-note"><strong>{mission.voice?mission.voice+" on the radio":"Field tip"}</strong> {o.tip}</p>
         </details>

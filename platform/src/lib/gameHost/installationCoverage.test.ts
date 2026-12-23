@@ -97,7 +97,7 @@ it("keeps separate edition updates pending instead of inheriting base-depot supp
 
 it("shows pending server editions without exposing install or rollback actions", () => {
   const rows = buildInstallationCoverage({ targets: [], jobs: [] });
-  for (const id of ["minecraft:java", "minecraft:bedrock", "grand-theft-auto-v-legacy:fivem", "enshrouded", "ark-survival-ascended"]) {
+  for (const id of ["minecraft:java", "minecraft:bedrock", "grand-theft-auto-v:fivem", "enshrouded", "ark-survival-ascended"]) {
     const matches = rows.filter((row) => row.id === id);
     expect(matches).toHaveLength(1);
     expect(matches[0].category).toBe("review");

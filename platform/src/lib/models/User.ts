@@ -34,8 +34,9 @@ const UserSchema = new Schema({
   authProviders: { type: [String], default: [] },
   /** Original registration path; linking another sign-in method never changes it. */
   signupMethod: { type: String, enum: ["google", "standard"], default: undefined },
-  /** Avatar URL from the OAuth provider, when there is one. */
+  /** OAuth URL or the public route for an approved picture. */
   image: { type: String, default: null },
+  avatarBytes: { type: Buffer, select: false },
   /**
    * True between an OAuth signup and the user choosing a PlayBound username.
    * Middleware holds them on /welcome until this clears, so no user can post
@@ -46,6 +47,12 @@ const UserSchema = new Schema({
   /** Unsigned launcher channel + testing catalog; independent of admin CMS access. */
   tester: { type: Boolean, default: false, index: true },
   disabled: { type: Boolean, default: false, index: true },
+  deletionRequestedAt: { type: Date, select: false },
+  deletionDueAt: { type: Date, select: false, index: true, sparse: true },
+  deletionCodeHash: { type: String, select: false },
+  deletionCodeExpires: { type: Date, select: false },
+  deletionCodeEmail: { type: String, select: false },
+  deletionCodeAttempts: { type: Number, select: false },
   emailVerified: { type: Boolean, default: false },
   verificationTokenHash: { type: String, select: false },
   verificationTokenExpires: { type: Date, select: false },

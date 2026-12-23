@@ -1,0 +1,24 @@
+"use strict";
+
+const fs = require("node:fs/promises");
+const path = require("node:path");
+
+// The renderer loads the local copy first, even in a source checkout. Refresh
+// the same files before Playwright and packaging so a prior build can't win.
+const files = [
+  "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
+  "owned.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs",
+  "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs",
+  "retroProfile.mjs", "worldTools.mjs", "competition.mjs", "gamingProfile.mjs",
+  "profile.css", "preview.css", "dead-letter.webp", "northline.webp",
+  "mindustry.svg", "factorio.svg", "valorant.svg",
+];
+
+module.exports = async function syncSharedUI() {
+  const source = path.resolve(__dirname, "../../platform/public/library-owned");
+  const destination = path.resolve(__dirname, "../renderer/library-owned");
+  await fs.mkdir(destination, { recursive: true });
+  for (const file of files) {
+    await fs.copyFile(path.join(source, file), path.join(destination, file));
+  }
+};

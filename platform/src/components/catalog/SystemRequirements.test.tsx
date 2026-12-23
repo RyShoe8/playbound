@@ -20,7 +20,7 @@ it("keeps a single set of specs with one device check and source disclosure", ()
   expect(html.match(/data-device=/g)).toHaveLength(1);
   expect(html).toContain("2 GB RAM · 1 GB storage · OpenGL");
   expect(html).not.toMatch(/2048 MB|1024 MB/);
-  expect(html).toContain("Sources and assumptions");
+  expect(html).toContain("Where these numbers come from");
 });
 
 it("uses edition text first and credits inherited values individually", () => {
@@ -29,7 +29,7 @@ it("uses edition text first and credits inherited values individually", () => {
   expect(html).toContain("3 GB RAM");
   expect(html).toContain("4 GB RAM");
   expect(html).not.toContain("2 GB RAM");
-  expect(html.match(/Base listing from Example/g)).toHaveLength(1);
+  expect(html.match(/Base game requirements from Example/g)).toHaveLength(1);
   expect(html).toContain('data-device="modded"');
 });
 

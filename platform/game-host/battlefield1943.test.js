@@ -40,6 +40,12 @@ test("Reborn isolates rooms, preserves exact slot limits and rejects unsupported
   assert.equal(live.backend,"192.0.2.9");
   assert.equal(live.servers[0].listed,true);
   assert.equal(live.servers[0].bots,6);
+  for(const size of [24,32,64]){
+    await recipe.prepareSpawn(18301,{...listed,settings:{maxPlayers:size,botFill:size/2}});
+    const server = JSON.parse(fs.readFileSync(path.join(recipe.cwd(18301,listed),"server.json"))).servers[0];
+    assert.equal(server.max_players,size);
+    assert.equal(server.bots,size/2);
+  }
   assert.equal(cfg.servers[0].bots,0);
   for (const [botFill,expected] of [[99,11],[-1,0],[0,0],["6",0]]) {
     await recipe.prepareSpawn(18301,{...listed,settings:{maxPlayers:12,botFill}});

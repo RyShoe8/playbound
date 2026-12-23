@@ -5,6 +5,8 @@ import { authOptions } from "@/lib/auth";
 import { userFromLauncherBearer } from "@/lib/library";
 import dbConnect from "@/lib/db";
 import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
+import { ownedSources, profileSettings, STEAM_SYNC_INTERVAL } from "@/lib/library/ownedSources";
+import { importSteamProfile, steamIdentity, SteamProfileHidden } from "@/lib/gameActivity/steamProfile";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
 
 // Keep only stable public store artwork. Local paths, signed links and user-provided hosts are discarded.
@@ -29,7 +31,7 @@ const file = z.object({
   source: z.enum(["playnite", "galaxy", "heroic-gog", "heroic-epic", "heroic-amazon", "file"]),
   games: z.array(game).min(1).max(10000),
 }).strict();
-const steam = z.object({ steamId: z.string().regex(/^7656119\d{10}$/) }).strict();
+const steam = z.object({ steamId: z.string().trim().max(256).refine(value => !!steamIdentity(value)) }).strict();
 async function account(req: Request) {
   if (req.headers.get("authorization")?.startsWith("Bearer ")) return (await userFromLauncherBearer(req))?._id;
   return (await getServerSession(authOptions))?.user?.id;
@@ -39,8 +41,8 @@ export async function GET(req: Request) {
   const userId = await account(req);
   if (!userId) return failure("Sign in to manage your owned games.", 401);
   await dbConnect();
-  const libraries = await OwnedStoreLibrary.find({ userId }).select("source games updatedAt -_id").lean();
-  return NextResponse.json({ libraries }, { headers: { "Cache-Control": "private, no-store" } });
+  const result = await ownedSources(String(userId));
+  return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } });
 }
 export async function POST(req: Request) {
   const userId = await account(req);
@@ -51,25 +53,33 @@ export async function POST(req: Request) {
   const limit = await checkRateLimit("owned-library:" + userId, { max: 20, windowMs: 3600000 });
   if (!limit.ok) return failure("Too many imports. Please try again later.", 429);
   const input = await req.json().catch(() => null);
-  const remove = z.object({ remove: z.enum(["steam", "playnite", "galaxy", "heroic-gog", "heroic-epic", "heroic-amazon", "file"]) }).strict().safeParse(input);
+  const remove = z.object({ remove: z.enum(["steam-profile", "steam", "playnite", "galaxy", "heroic-gog", "heroic-epic", "heroic-amazon", "file"]) }).strict().safeParse(input);
   if (remove.success) {
-    await OwnedStoreLibrary.deleteOne({ userId, source: remove.data.remove });
+    if (remove.data.remove === "steam-profile") {
+      await (await profileSettings()).updateOne({ _id: String(userId), "steam.steamId": { $exists: true } },
+        { $unset: { steamLibrary: "", steamSyncAfter: "", steamSyncIssue: "" }, $set: { steamLibraryHidden: true } });
+    } else {
+      await OwnedStoreLibrary.deleteOne({ userId, source: remove.data.remove });
+    }
     return NextResponse.json({ removed: true });
   }
   const lookup = steam.safeParse(input);
   let source: string;
+  let steamId: string | undefined;
   let games: z.infer<typeof game>[];
   if (lookup.success) {
     const key = process.env.STEAM_WEB_API_KEY;
     if (!key) return failure("Steam import is unavailable on this server. You can import a library file.", 503);
-    const url = new URL("https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/");
-    url.search = new URLSearchParams({ key, steamid: lookup.data.steamId, include_appinfo: "1", include_played_free_games: "0" }).toString();
-    const result = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(12000) }).catch(() => null);
-    if (!result?.ok) return failure("Steam could not return the library. Try again later.", 502);
-    const data = (await result.json())?.response;
-    if (!Array.isArray(data?.games) || !data.games.length) return failure("Steam returned no visible games. Check the SteamID and game-details privacy.", 422);
-    games = data.games.filter((item: {appid: number; name: string}) => Number.isSafeInteger(item.appid) && item.appid > 0 && typeof item.name === "string" && item.name.trim()).map((item: {appid: number; name: string}) => ({ store: "Steam", id: String(item.appid), title: item.name.trim().slice(0,256) }));
-    source = "steam";
+    try {
+      const result = await importSteamProfile(lookup.data.steamId, key);
+      steamId = result.steam.steamId;
+      games = result.games;
+      source = "steam";
+    } catch (error) {
+      return error instanceof SteamProfileHidden
+        ? failure("Steam returned no visible games. Check your profile and game-details privacy.", 422)
+        : failure("Steam could not return the library. Try again later.", 502);
+    }
   } else {
     const parsed = file.safeParse(input);
     if (!parsed.success) return failure("Invalid library file. Each game needs a store, ID and title.", 400);
@@ -78,10 +88,11 @@ export async function POST(req: Request) {
   if (!games.length || games.length > 10000) return failure("A library import supports 1–10,000 games.", 422);
   games = [...new Map(games.map(row => [JSON.stringify([row.store.toLowerCase(), row.id]), row])).values()];
   const scope = { userId, source };
-  try { await OwnedStoreLibrary.updateOne(scope, { $set: { games } }, { upsert: true }); }
+  const fields = steamId ? { games, steamId, syncAfter: Date.now() + STEAM_SYNC_INTERVAL, syncIssue: false } : { games };
+  try { await OwnedStoreLibrary.updateOne(scope, { $set: fields }, { upsert: true }); }
   catch (err) {
     if ((err as {code?: number}).code !== 11000) throw err;
-    await OwnedStoreLibrary.updateOne(scope, { $set: { games } });
+    await OwnedStoreLibrary.updateOne(scope, { $set: fields });
   }
   return NextResponse.json({ count: games.length });
 }

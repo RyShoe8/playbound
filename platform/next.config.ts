@@ -64,6 +64,7 @@ const securityHeaders = [
  * that actually decode an image.
  */
 const SHARP_ROUTES = [
+  "/api/auth/profile",
   "/api/admin/games/upload",
   "/api/admin/games/capture",
   "/api/admin/newsletter/media-download",
