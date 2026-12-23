@@ -14112,6 +14112,9 @@ ipcMain.handle("request-friend-party", async (_event, recipientId, gameSlug) => 
 });
 ipcMain.handle("campaign-mission",async (_event,input)=>{
   if(!input)return launcherJson("/api/campaigns");
+  if(input.action==="highlights" && /^[a-f0-9]{24}$/.test(input.id) && Number.isInteger(input.index)
+    && input.index>=0 && input.index<5 && ["status","watch","remove"].includes(input.operation))
+    return launcherJson("/api/campaigns/highlights",{method:"POST",body:{id:input.id,index:input.index,action:input.operation}});
   if(input.action==="preview" && ["dead-letter","northline","series-mindustry","series-factorio","series-valorant"].includes(input.key))
     return launcherJson("/api/campaigns?preview="+input.key);
   if(!["create","ready","join","progress"].includes(input.action) ||

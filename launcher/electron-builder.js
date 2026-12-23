@@ -35,8 +35,7 @@
 
 "use strict";
 
-const fs = require("fs");
-const path = require("path");
+const syncSharedUI = require("./scripts/sync-shared-ui");
 
 const {
   EXTRA_SIGN_EXTS,
@@ -76,13 +75,7 @@ module.exports = {
   // icon for every platform. Lives in assets/, not the conventional build/,
   // because the repo's root .gitignore excludes any "build" directory.
   icon: "assets/icon.png",
-  beforePack: async () => {
-    const destination = path.join(__dirname, "renderer", "library-owned");
-    await fs.promises.mkdir(destination, { recursive: true });
-    for (const file of ["owned.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs", "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs", "retroProfile.mjs", "worldTools.mjs", "competition.mjs", "gamingProfile.mjs", "profile.css", "preview.css", "dead-letter.webp", "northline.webp", "mindustry.svg", "factorio.svg", "valorant.svg"]) {
-      await fs.promises.copyFile(path.join(__dirname, "../platform/public/library-owned", file), path.join(destination, file));
-    }
-  },
+  beforePack: syncSharedUI,
   files: [
     "main.js",
     "bootstrap.js",

@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { GET, POST } from "./route";
 import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
+import { ownedSources } from "@/lib/library/ownedSources";
 import { profileSettings } from "@/lib/gameActivity/readProfile";
 
 const auth = vi.hoisted(() => ({ id: null as string | null }));
@@ -65,11 +66,15 @@ it("imports a public Steam summary, preserves it on failed refresh and disconnec
   const saved = await submit({action:"steam",profile:"steamcommunity.com/id/fixture"});
   expect(await saved.json()).toMatchObject({steam:{steamId,minutes:125,games:1}});
   expect(mock.mock.calls[1][0].searchParams.get("steamid")).toBe(steamId);
+  const snapshot=await ownedSources(_id);
+  expect(snapshot.libraries.find(row=>row.source==="steam-profile")?.games).toEqual([{store:"Steam",id:"456",title:"Fixture"}]);
+  expect(mock).toHaveBeenCalledTimes(2);
   expect((await submit({action:"refreshSteam"})).status).toBe(422);
   mock.mockResolvedValueOnce(new Response("",{status:503}));
   expect((await submit({action:"refreshSteam"})).status).toBe(502);
   expect((await (await profileSettings()).findOne({_id}))?.steam?.minutes).toBe(125);
   expect((await submit({action:"disconnectSteam"})).status).toBe(200);
+  expect((await ownedSources(_id)).libraries.map(row=>row.source).sort()).toEqual(["laptop","pc"]);
   expect(await (await GET(new Request(url))).json()).toMatchObject({
     steam:null, imports:[{store:"steam",count:1}], stats:{total:0,medals:[]},
   });
@@ -128,4 +133,19 @@ it("joins Heroic GOG caches by product ID locally and preserves other stores",as
   }
   expect((await submit({action:"platformGame",id:epic.id})).status).toBe(200);
   expect((await submit({action:"platformGame",id:"gog:123"})).status).toBe(200);
+});
+
+it("saves unplayed titles and titles beyond the profile ranking without exposing the private library",async()=>{
+  auth.id=new mongoose.Types.ObjectId().toString();
+  const profile="76561190000000002";
+  const games=Array.from({length:61},(_,i)=>({appid:i+1,name:"Game "+i,playtime_forever:i}));
+  vi.stubEnv("STEAM_WEB_API_KEY","fixture");
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValueOnce(Response.json({response:{games}})));
+  const response=await (await submit({action:"steam",profile})).json();
+  expect(response.steam.top).toHaveLength(50);
+  expect(response).not.toHaveProperty("steamLibrary");
+  const snapshot=await ownedSources(auth.id);
+  expect(snapshot.libraries[0].games).toHaveLength(61);
+  expect(snapshot.libraries[0].games[0]).toEqual({store:"Steam",id:"1",title:"Game 0"});
+  expect((await (await GET(new Request(url))).json()).imports).toEqual([{store:"steam",count:61}]);
 });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CampaignAchievements } from "../GamingProfile";
 import { MissionOrders } from "./MissionOrders";
 import { MissionReady } from "./CampaignDesk";
+import { CampaignHighlights } from "./CampaignHighlights";
 import { useState,useCallback } from "react";
 import { CheckCircle2, Flag, Pencil, Trophy } from "lucide-react";
 import type { campaignSummary } from "@/lib/events/campaign";
@@ -115,6 +116,8 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
             {ch.briefing && <p data-kind="briefing" className={copy}>{ch.briefing}</p>}
             {ch.mapScore && <p className="text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">Campaign after this map · {ch.mapScore.map(t=>t.team+" "+t.wins).join(" – ")}</p>}
             {ch.complete && <p className={copy}>{ch.recap}</p>}
+            {ch.complete && !sample && story.template.key==="northline-duel" && story.teams.some(t=>t.mine) &&
+              <CampaignHighlights id={eventId} index={i}/>}
             {ch.edited && <details className="text-sm"><summary className="cursor-pointer font-medium text-muted-foreground">Original match report</summary><p className={copy}>{ch.generated}</p></details>}
             {!!ch.stats.length && <details>
               <summary className="cursor-pointer text-sm font-semibold text-primary">{story.template.stats}</summary>

@@ -69,7 +69,7 @@ export function storeActions(game) {
  */
 export async function mountOwned(root, request, openLink, localLibraries, { importOnly = false, onChange } = {}) {
   root.innerHTML = `<div class="pb-owned-import"><details${importOnly ? " open" : ""}><summary>Import store libraries</summary>
-    <form><label>Public Steam library <input name="steamId" inputmode="numeric" pattern="7656119[0-9]{10}" placeholder="17-digit SteamID" required></label><button>Import Steam games</button></form>
+    <form><label>Steam profile link or SteamID64 <input name="steamId" maxlength="256" placeholder="steamcommunity.com/id/…" required></label><button>Import Steam games</button></form>
     <p>For other stores, <a href="https://playbound.club/library-owned/PlayBoundLibrary.pext">download the Playnite exporter</a>. Open it in Playnite, then choose Extensions → PlayBound → Export library for PlayBound.</p>
     <label>Import exported games <input type="file" accept=".json,application/json"></label>
     <p>Also accepts Heroic’s GOG, Epic and Amazon library JSON files. Importing replaces the previous list from that source.</p>
@@ -119,14 +119,18 @@ export async function mountOwned(root, request, openLink, localLibraries, { impo
     const result = await request();
     const sources = root.querySelector("[data-sources]");
     sources.replaceChildren();
-    for (const lib of result.libraries) sources.append(button("Remove " + lib.source + " import", async () => {
-      if (!window.confirm("Remove this imported list from your PlayBound account? Games on your device will stay installed.")) return;
+    const names = { "steam-profile": "linked Steam games", steam: "Steam import", galaxy: "Galaxy import", playnite: "Playnite import", "heroic-gog": "Heroic GOG import", "heroic-epic": "Heroic Epic import", "heroic-amazon": "Heroic Amazon import", file: "file import" };
+    for (const lib of result.libraries) sources.append(button("Remove " + (names[lib.source] || "import"), async () => {
+      const prompt = lib.source === "steam-profile"
+        ? "Stop syncing these games to Owned? Your Steam stats and installed games will stay. Link your profile again to restart the sync."
+        : "Remove this imported list from your PlayBound account? Games on your device will stay installed.";
+      if (!window.confirm(prompt)) return;
       try { await request({remove: lib.source}); await refresh(); status.textContent = "Removed imported list."; }
       catch (e) { status.textContent = e.message; }
     }));
     games = uniqueStoreGames(result.libraries);
     if (changed) onChange?.(games);
-    if (importOnly) { status.textContent ||= games.length ? games.length + " store games imported." : ""; return; }
+    if (importOnly) { status.textContent = result.warning || (games.length ? games.length + " store entries imported." : ""); return; }
     stores.replaceChildren(new window.Option("All stores",""), ...[...new Set(games.map(g => g.store))].sort().map(s => new window.Option(s,s)));
     paint();
   }

@@ -5,17 +5,8 @@ import { PLAY_START_MATCH } from "../admin/gameplayEvents";
 import { fields, playerScope, validEnd } from "./read";
 import { buildProfile, type ProfileEvent, type ProfileGame, type PartyPair } from "./profile";
 import { campaignTable } from "../events/campaignStore";
-import type { SteamSummary } from "./steamProfile";
-import type { PlatformSummary, PlatformGame } from "./platformAchievements";
-
-type ProfileSettings = {
-  _id:string; sharing?:"friends"|"private"; steam?:SteamSummary;
-  platformSummary?:PlatformSummary; platformGames?:PlatformGame[];
-};
-export async function profileSettings() {
-  const db = await dbConnect();
-  return db.connection.collection<ProfileSettings>("gamingprofiles");
-}
+import { profileSettings } from "../library/ownedSources";
+export { profileSettings };
 
 // Only match exact names, and skip ambiguous editions within a store.
 export async function platformGamesForTitle(userId:string, title:string) {

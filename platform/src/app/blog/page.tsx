@@ -17,7 +17,7 @@ export default async function BlogPage() {
       <header className="max-w-3xl space-y-3">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">From PlayBound</p>
         <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">The Blog</h1>
-        <p className="text-lg leading-relaxed text-muted-foreground">Games worth your time, the people who make them better, and what we are building to make playing together easier.</p>
+        <p className="text-lg leading-relaxed text-muted-foreground">Here’s what we’ve been playing, the mods that pulled us back into old favorites and the things we’re fixing in PlayBound before our next match.</p>
       </header>
       {posts.length === 0 ? (
         <p className="rounded-xl border border-border bg-card p-8 text-muted-foreground">Our first post is on its way.</p>

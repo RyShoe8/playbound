@@ -1,5 +1,6 @@
 const { defineConfig } = require('@playwright/test');
 module.exports = defineConfig({
+  globalSetup: require.resolve('./scripts/sync-shared-ui'),
   testDir: './scripts/smoke',
   timeout: 60000,
   expect: { timeout: 15000 },

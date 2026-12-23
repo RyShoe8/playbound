@@ -1,7 +1,8 @@
 import type { mongo } from "mongoose";
+import type { RecapTicket } from "./recapPolicy";
 import { applyFinal, beginChapter, planFromTemplate, type Campaign, type ResultReader } from "./campaign";
 
-export type CampaignDocument = { _id:string; campaign:Campaign; series?:{linkedAt?:number;verifiedAttempts?:string[];goals:(import("./campaignFormats").Goal|null)[];reservation?:import("./campaignSeries.server").Reservation}; runner?:import("./campaignAutomation").Runner };
+export type CampaignDocument = { _id:string; campaign:Campaign; videoRequests?:Record<string,RecapTicket>; series?:{linkedAt?:number;verifiedAttempts?:string[];goals:(import("./campaignFormats").Goal|null)[];reservation?:import("./campaignSeries.server").Reservation}; runner?:import("./campaignAutomation").Runner };
 
 // Only the server running the match supplies a reader, never the event editor.
 // Keep the attempt id across process restarts so a replay can resume from disk.

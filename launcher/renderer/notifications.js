@@ -313,7 +313,10 @@ async function openHref(href, meta = {}) {
   }
   const eventMatch = path.match(/^\/events\/([^/]+)/);
   if (eventMatch) {
-    await api.openEventDetail?.(decodeURIComponent(eventMatch[1]), "events");
+    const id=decodeURIComponent(eventMatch[1]);
+    const chapter=/^#highlights-([0-4])$/.exec(url.hash);
+    if(chapter && /^[a-f0-9]{24}$/.test(id))sessionStorage.setItem("pb:highlight:"+id,chapter[1]);
+    await api.openEventDetail?.(id, "events");
     return;
   }
   const partyMatch = href?.match(/[?&]party=([^&]+)/) || href?.match(/\/party\/([^/?]+)/);

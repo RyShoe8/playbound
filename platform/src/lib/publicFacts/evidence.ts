@@ -7,16 +7,16 @@ export const topics = {
   saves: "Save locations and recovery",
   requirements: "System requirements and performance",
   mods: "Mod compatibility and setup",
-  dependencies: "Required dependencies and load order",
+  dependencies: "What do I need to install first?",
   conflicts: "Conflicts and safe removal",
   multiplayer: "Playing together",
-  ownership: "Ownership and original files",
+  ownership: "Do I need to own the original game?",
   release: "Release history",
   controls: "Controls and controller setup",
 } as const;
 export const kinds = {
-  tested: "PlayBound tested", documented: "Developer documented",
-  reported: "Community reported", configured: "Launcher configuration", editorial: "Editorial assessment",
+  tested: "We tried it", documented: "From the developer",
+  reported: "Reported by players", configured: "From the launcher settings", editorial: "Our take",
 } as const;
 export const guideTopics = ["editions", "fixes", "saves", "requirements", "mods"] as const;
 export type Topic = keyof typeof topics;

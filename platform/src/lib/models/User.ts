@@ -47,6 +47,12 @@ const UserSchema = new Schema({
   /** Unsigned launcher channel + testing catalog; independent of admin CMS access. */
   tester: { type: Boolean, default: false, index: true },
   disabled: { type: Boolean, default: false, index: true },
+  deletionRequestedAt: { type: Date, select: false },
+  deletionDueAt: { type: Date, select: false, index: true, sparse: true },
+  deletionCodeHash: { type: String, select: false },
+  deletionCodeExpires: { type: Date, select: false },
+  deletionCodeEmail: { type: String, select: false },
+  deletionCodeAttempts: { type: Number, select: false },
   emailVerified: { type: Boolean, default: false },
   verificationTokenHash: { type: String, select: false },
   verificationTokenExpires: { type: Date, select: false },

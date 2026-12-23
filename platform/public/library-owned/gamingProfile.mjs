@@ -346,6 +346,7 @@ function connections(root,data,options,steamChanged){
     if(info){
       add(form,"p",number(info.games)+" games"+(info.minutes===null?" · Playtime hidden":" · "+time(info.minutes*60000)));
       add(form,"small","SteamID "+info.steamId);
+      control(form,"View owned games",options.openStores);
       for(const game of info.top.slice(0,5)){
         const row=add(form,"div",null,"gp-external-row");
         add(row,"span",game.title);add(row,"b",time(game.minutes*60000));
@@ -355,6 +356,7 @@ function connections(root,data,options,steamChanged){
       control(actions,"Refresh",()=>run({action:"refreshSteam"}));
       control(actions,"Disconnect",()=>run({action:"disconnectSteam"}));
     }else{
+      add(form,"small","Your public Steam games will also appear in Owned, even if you’ve never installed them.");
       const label=add(form,"label","Public Steam profile link or SteamID64");
       const input=add(label,"input",null);
       input.placeholder="steamcommunity.com/id/…";input.required=true;input.maxLength=256;input.autocomplete="off";

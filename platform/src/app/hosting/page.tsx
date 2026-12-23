@@ -91,8 +91,8 @@ export default async function HostingPage() {
       </div>
       <div className="relative max-w-3xl space-y-6 p-8 sm:p-12 lg:py-20">
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">PlayBound Hosting</p>
-        <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">What do you want to play?</h1>
-        <p className="text-lg text-muted-foreground">Pick your games and tell us how many friends are joining. Compare PlayBound hosting with running a server on your own hardware or cloud account.</p>
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">Who gets to keep playing when the host logs off?</h1>
+        <p className="text-lg text-muted-foreground">Everyone, if you have a dedicated server. Pick your games and group size to compare renting one from PlayBound, using your own computer or running one in your cloud account.</p>
         <dl className="grid max-w-xl grid-cols-2 gap-4 sm:grid-cols-4">
           <Stat value={games.length} label="games to host" />
           <Stat value={marketing.partyGameCount} label="party games" />
@@ -131,7 +131,7 @@ export default async function HostingPage() {
         <div>
           <Server className="mb-4 text-primary" aria-hidden />
           <h3 className="text-2xl font-bold">Basic</h3>
-          <p className="mt-2 text-sm text-muted-foreground">Flexible game hosting for your group or community.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Split your slots between games and change what you host as your group moves on.</p>
           <ul className="mt-5 space-y-2 text-sm">{[...BASIC_FEATURES, ...(boost.enabled ? [`Party Boost: +${boost.seats} slots in any party you join`] : [])].map((feature) => <li key={feature} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{feature}</li>)}</ul>
         </div>
         <div className="space-y-4">

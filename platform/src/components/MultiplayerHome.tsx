@@ -221,7 +221,7 @@ export function MultiplayerHome({
               {redesign?"Play together":"Multiplayer"}
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              Join open parties, jump into live community game servers, or raise your hand with Looking to Party to get matched.
+              Got a group? Start a party and send everyone the link. Flying solo? Join an open party, find a busy server or let people know when you’re free.
             </p>
           </div>
 

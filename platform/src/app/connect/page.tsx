@@ -19,7 +19,7 @@ import { listVirtualLanGames } from "@/lib/multiplayer/adapters";
 import { Badge } from "@/components/ui/bits";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Connect — Click Join, Land in the Same Game",
+  title: "PlayBound Connect — Play together from home",
   description:
     "PlayBound Connect hosts the room for games that need a server, and puts your party on one shared network for games that only find friends over LAN. No port forwarding either way.",
   path: "/connect",
@@ -57,8 +57,7 @@ export default function ConnectPage() {
           Get everyone into the same game.
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
-          Start a party and pick a game. Connect can host a match, link friends on a private LAN
-          or let a friend join a local co-op game from home. The game determines how you connect.
+          Remember hauling your computer to a friend’s house just to play one game? Leave it where it is. Start a party and pick your game. Connect shows you how to get everyone into the same match, even when the game expects you in the same room.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
@@ -81,12 +80,12 @@ export default function ConnectPage() {
           {
             icon: Server,
             title: "Private matches",
-            text: "Start a party, pick a supported game, hit Join Game. Connect starts the dedicated server and drops everyone in.",
+            text: "Want a match just for your group? Pick a game we host and choose a PlayBound server. We’ll get the room ready.",
           },
           {
             icon: Network,
-            title: "Virtual LAN",
-            text: "For LAN-only games. Your party shares one private network, and the game's own discovery finds everyone on it.",
+            title: "Play over a home network",
+            text: "Connect makes your computers look like they’re in the same house. Open the game’s LAN menu to find your friends.",
           },
           {
             icon: Users,
@@ -96,11 +95,11 @@ export default function ConnectPage() {
           {
             icon: Gamepad2,
             title: "Remote couch co-op",
-            text: "One player runs the game. Friends see the shared screen and use their own controllers to take local player slots.",
+            text: "One person runs the game and shares the screen. Everyone else grabs a controller and joins from their own couch.",
           },
           {
             icon: Shield,
-            title: "Official games",
+            title: "In-game invites",
             text: "Get everyone ready in PlayBound, then use the game’s own lobby or matchmaking to meet up.",
           },
         ].map(({ icon: Icon, title, text }) => (
@@ -115,9 +114,7 @@ export default function ConnectPage() {
       <section className="rounded-xl border border-border bg-card p-6">
         <h2 className="text-lg font-extrabold">Games we host for parties</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          These titles get a PlayBound dedicated room when your party clicks Join Game. A couple
-          still need an in-game join step — Hedgewars takes the address from its own menu. Everyone
-          else is launched straight into the room.
+          Pick a game below and choose a PlayBound server in your party. Some games take you straight in. Others ask you to pick the room or enter its address. Check the party for the last step.
         </p>
         <ul className="mt-4 flex flex-wrap gap-2">
           {hostedTitles.map((title) => (
@@ -135,10 +132,7 @@ export default function ConnectPage() {
         <section className="rounded-xl border border-border bg-card p-6">
           <h2 className="text-lg font-extrabold">Games that play over a virtual LAN</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            These games have no server to host and no address to type. They find friends by looking
-            around the local network, which normally means everyone has to be in the same building.
-            Connect gives your party a private network of its own, so &quot;the same building&quot; can be
-            four different houses.
+            If you’ve ever opened the LAN menu and found an empty list, this is for you. Connect gives your party a private network. One of you starts the game and the others look for it in that same LAN menu.
           </p>
           <div className="mt-4 space-y-4">
             {lanGames.map((game) => (
@@ -163,8 +157,7 @@ export default function ConnectPage() {
             ))}
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            The launcher sets the network up and points the game at it. The steps above are the part
-            that happens inside the game, where we cannot click for you.
+            The launcher connects your computers. Follow your game’s steps above to meet up in the match.
           </p>
         </section>
       )}

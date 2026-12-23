@@ -1020,7 +1020,7 @@ export async function deleteArchivedArtifactOnHost(relativePath: string): Promis
 
 /** Server-to-agent only. Never proxy a caller-supplied payload to this route. */
 export async function campaignHost(command: {
-  action:"start"|"progress"|"stop";attempt:string;gameSlug:string;map:string;build:string;seats:(number|string|null)[];
+  action:"start"|"progress"|"stop";attempt:string;gameSlug:string;map:string;build:string;seats:(number|string|null)[];recapEvent?:string;
 }){
   const res=await hostFetch("/campaign-rooms",{method:"POST",body:JSON.stringify(command)},command.action==="start"?CREATE_ROOM_TIMEOUT_MS:TIMEOUT_MS);
   if(!res?.ok)throw Error("Campaign host unavailable");

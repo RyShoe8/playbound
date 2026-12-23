@@ -1,3 +1,4 @@
+import { forComputer, checkDisplay } from "@/lib/hardware/display";
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import { findHardwareProfileForUser } from "@/lib/models/UserHardwareProfile";
@@ -46,11 +47,13 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Game not found" }, { status: 404 });
   }
 
+  let editionText: Parameters<typeof forComputer>[1];
   let editionBlock: HardwareRequirementsBlock | null = null;
   if (editionSlug) {
     try {
       const editions = await listPublicEditionsForGame(game);
       const ed = editions.find((e) => e.slug === editionSlug);
+      editionText = ed?.requirements;
       if (ed?.hardwareRequirements) {
         editionBlock = ed.hardwareRequirements as HardwareRequirementsBlock;
       } else if (ed?.requirements) {
@@ -66,6 +69,7 @@ export async function GET(req: Request) {
          * has already named this edition, so answering for it is the point.
          */
         const bySlug = await getEditionBySlug(game, editionSlug, { includeHidden: true });
+        editionText = bySlug?.requirements;
         if (bySlug?.hardwareRequirements) {
           editionBlock = bySlug.hardwareRequirements as HardwareRequirementsBlock;
         } else if (bySlug?.requirements) {
@@ -73,6 +77,7 @@ export async function GET(req: Request) {
         } else {
           const byId = await getEditionById(editionSlug);
           if (byId?.gameSlug === gameSlug) {
+            editionText = byId.requirements;
             if (byId.hardwareRequirements) {
               editionBlock = byId.hardwareRequirements as HardwareRequirementsBlock;
             } else if (byId.requirements) {
@@ -97,12 +102,6 @@ export async function GET(req: Request) {
   const gameHardwareBlock =
     (game.hardwareRequirements as HardwareRequirementsBlock | null | undefined) ||
     parseFreeTextRequirementsBlock(game.systemRequirements);
-
-  const requirements = effectiveHardwareRequirements(
-    gameHardwareBlock,
-    editionBlock,
-    modBlocks
-  );
 
   let userCompat: UserHardwareForCompat | null = null;
   let hasProfile = false;
@@ -134,6 +133,11 @@ export async function GET(req: Request) {
     }
   }
 
+  const requirements = effectiveHardwareRequirements(
+    forComputer(gameHardwareBlock, game.systemRequirements, userCompat?.osFamily),
+    forComputer(editionBlock, editionText, userCompat?.osFamily),
+    modBlocks
+  );
   const result = evaluateCompatibility(userCompat, requirements);
 
   if (userId) {
@@ -152,6 +156,6 @@ export async function GET(req: Request) {
   return NextResponse.json({
     hasProfile,
     requirements,
-    result,
+    result: { ...result, display: checkDisplay(result) },
   });
 }

@@ -247,6 +247,13 @@ html[data-pb~="catalog"] #search-games-grid .game-card {
 .pb-campaign-desk a{color:#79d6ff;font-weight:600}
 .pb-mission-actions {padding:12px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
 .pb-mission-actions label{flex:1 1 176px;min-width:0}
+.pb-mission-actions .pb-recap-consent:not([hidden]){display:flex;gap:12px;align-items:center;min-height:44px;flex:1 0 100%;cursor:pointer;line-height:1.5;font-size:14px}
+.pb-mission-actions .pb-recap-consent input[type=checkbox]{margin:0;padding:0;flex:0 0 20px;width:20px;height:20px;min-height:20px;accent-color:var(--campaign-tone,#52caff)}
+.pb-recap:not(:empty){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;max-width:650px;margin-block:12px;padding:12px;border:1px solid var(--border,#354151);border-radius:12px}
+.pb-recap video,.pb-recap .pb-recap-watch{width:100%;aspect-ratio:16/9;object-fit:contain;background:#07131d;border-radius:8px}
+.pb-recap .pb-recap-watch{display:grid;place-items:center;padding:0 0 12px;overflow:hidden;gap:8px;cursor:pointer;color:#fff;font-weight:700}
+.pb-recap .pb-recap-watch img{width:100%;min-height:0;object-fit:cover}
+.pb-recap button{min-height:44px;cursor:pointer}
 .pb-mission-actions small{flex:1 0 100%;overflow-wrap:anywhere;line-height:1.5}
 .pb-mission-actions :is(input,button,a){max-width:100%;box-sizing:border-box;min-height:44px}
 .pb-mission-actions input{font-size:16px;color:inherit;border:1px solid #516174;border-radius:8px;padding:8px 10px;background:#111b29}

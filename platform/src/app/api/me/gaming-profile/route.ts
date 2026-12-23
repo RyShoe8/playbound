@@ -4,6 +4,7 @@ import { checkRateLimit } from "@/lib/discussion/rateLimit";
 import { profileSettings, readGamingProfile } from "@/lib/gameActivity/readProfile";
 import { importSteamProfile, steamIdentity, SteamProfileHidden } from "@/lib/gameActivity/steamProfile";
 import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
+import { STEAM_SYNC_INTERVAL } from "@/lib/library/ownedSources";
 import { ownedStoreKey } from "@/lib/ownedStoreGames";
 import mongoose from "mongoose";
 import { importProgress, platformProgress, platformGameId } from "@/lib/gameActivity/platformAchievements";
@@ -12,7 +13,7 @@ import { readLimited, sameSiteChange } from "@/lib/profileUpload";
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store",Vary:"Cookie, Authorization"}});
 const message=(error:string,status:number)=>reply({error},status);
 
-async function stores(userId:string) {
+async function stores(userId:string, linked:{id:string}[] = []) {
   const rows=await OwnedStoreLibrary.aggregate<{_id:string; ids:string[]}>([
     {$match:{userId:new mongoose.Types.ObjectId(userId)}}, {$unwind:"$games"},
     {$group:{_id:"$games.store",ids:{$addToSet:"$games.id"}}},
@@ -25,6 +26,11 @@ async function stores(userId:string) {
     for(const id of row.ids)if(id)games.add(id);
     counts.set(store,games);
   }
+  if(linked.length){
+    const ids=counts.get("steam") ?? new Set<string>();
+    for(const game of linked) ids.add(game.id);
+    counts.set("steam",ids);
+  }
   return Array.from(counts,([store,ids])=>({store,count:ids.size})).sort((a,b)=>b.count-a.count);
 }
 
@@ -34,9 +40,10 @@ export async function GET(req:Request) {
   const offset=Number(new URL(req.url).searchParams.get("offset") || 0);
   if(!Number.isInteger(offset)||Math.abs(offset)>840)return message("Invalid time zone.",400);
   const table=await profileSettings();
-  const [stats,settings,imports]=await Promise.all([
-    readGamingProfile(userId,offset),table.findOne({_id:userId},{projection:{platformGames:0}}),stores(userId)
+  const [stats,settings]=await Promise.all([
+    readGamingProfile(userId,offset),table.findOne({_id:userId},{projection:{sharing:1,steam:1,platformSummary:1,'steamLibrary.id':1}})
   ]);
+  const imports=await stores(userId,settings?.steamLibrary);
   return reply({stats,imports,sharing:settings?.sharing ?? "private",steam:settings?.steam ?? null,platformSummary:settings?.platformSummary ?? null});
 }
 
@@ -100,21 +107,26 @@ export async function POST(req:Request) {
     return reply({sharing:input.sharing});
   }
   if(input.action==="disconnectSteam"){
-    await table.updateOne({_id:userId},{$unset:{steam:""}});
+    await table.updateOne({_id:userId},{$unset:{steam:"",steamLibrary:"",steamSyncAfter:"",steamSyncIssue:"",steamLibraryHidden:""}});
     return reply({steam:null});
   }
-  const profile=input.action==="steam" ? input.profile : (await table.findOne({_id:userId},{projection:{steam:1}}))?.steam?.steamId;
+  const profile=input.action==="steam" ? input.profile : (await table.findOne({_id:userId},{projection:{"steam.steamId":1}}))?.steam?.steamId;
   if(!profile || !steamIdentity(profile))return message("Paste a Steam Community profile link or SteamID64.",400);
   const key=process.env.STEAM_WEB_API_KEY?.trim();
   if(!key)return message("Steam import is unavailable right now.",503);
   if(!(await checkRateLimit("profile-steam:"+userId,{max:10,windowMs:3600000})).ok)return message("Try again later.",429);
   try {
-    const steam=await importSteamProfile(profile,key);
+    const {steam,games}=await importSteamProfile(profile,key);
+    const fields={steam,steamLibrary:games,steamSyncAfter:steam.updated+STEAM_SYNC_INTERVAL,steamSyncIssue:false};
     if(input.action==="refreshSteam"){
-      const saved=await table.updateOne({_id:userId,"steam.steamId":profile},{$set:{steam}});
+      const saved=await table.updateOne({_id:userId,"steam.steamId":profile,steamLibraryHidden:{$ne:true}},{$set:fields});
+      if(!saved.matchedCount){
+        const hidden=await table.updateOne({_id:userId,"steam.steamId":profile,steamLibraryHidden:true},{$set:{steam}});
+        if(hidden.matchedCount)return reply({steam});
+      }
       if(!saved.matchedCount)return message("This Steam profile was disconnected.",409);
     } else {
-      await table.updateOne({_id:userId},{$set:{steam}},{upsert:true});
+      await table.updateOne({_id:userId},{$set:{...fields,steamLibraryHidden:false}},{upsert:true});
     }
     return reply({steam});
   }catch(error){

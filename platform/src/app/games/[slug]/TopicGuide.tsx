@@ -40,6 +40,6 @@ export async function TopicGuide({ params, topic }: Props & { topic: GuideTopic 
     <h1 className="text-3xl font-bold">{title}</h1>
     <FactInteractions section={topic} surface="game" gameSlug={game.slug}><Answer item={item} full /></FactInteractions>
     {(topic === "editions" || topic === "mods") && <Link className="underline" href={parent + "?tab=" + topic}>Browse {topic}</Link>}
-    <Link href="/standards#catalog-evidence" className="block text-sm underline">How we check evidence</Link>
+    <Link href="/standards#catalog-evidence" className="block text-sm underline">How we check game details</Link>
   </article>;
 }

@@ -6,7 +6,7 @@ import { guideHref, guidePublished } from "@/lib/publicFacts/guides";
 import { gameAccessTiers } from "@/lib/access/tiers";
 import { listPublicEditionsForGame } from "@/lib/editions";
 import { gameOptions } from "@/lib/publicFacts/readiness";
-import { factsEnabled, technicalFacts } from "@/lib/publicFacts";
+import { factsEnabled, saveDirections, saveContents, technicalFacts } from "@/lib/publicFacts";
 import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { getGame } from "@/lib/catalog";
 import { getDeveloper } from "@/lib/developers";
@@ -96,7 +96,7 @@ export async function GET(
     const { rows, matrix, ownership } = gameOptions(game, editions);
     if (ownership) out.push(ownership, "");
     for (const [key, value] of rows) {
-      if (key !== "Listed platforms" && key !== "Listed download") out.push(`- ${key}: ${value}`);
+      if (key !== "Available on" && key !== "Download size") out.push(`- ${key}: ${value}`);
     }
     const hardware = hardwareFacts({game});
     if (hardware.length) out.push("## Hardware requirements and sources", "", ...hardware.map(([k,v]) => "- " + k + ": " + v), "");
@@ -121,12 +121,12 @@ export async function GET(
     }
     const { saves, setup } = technicalFacts(game);
     if (saves.length) {
-      out.push("## Save locations and selection", "");
+      out.push("## Where to find your saves", "");
       for (const save of saves) {
-        out.push(`- ${save.system}: ${save.selection ?? save.paths.join(" or ")}${save.filtered ? " (selected files only)" : ""}`);
-        if (save.included) out.push("  - Included patterns: " + save.included.join(", "));
+        out.push(`- ${save.system}: ${[save.selection, ...save.paths.map(saveDirections)].filter(Boolean).join(" ")}`);
+        if (save.filtered) out.push("  - " + saveContents(save.included));
       }
-      out.push("", "Folder locations do not establish save compatibility between versions.", "");
+      out.push("", "Close the game before copying saves. Keep a backup in case a different edition can’t read them.", "");
     }
     if (setup.length) {
       out.push("## Launcher configuration", "", ...setup.map(s => `- ${s.system}: ${s.detail}`), "");
@@ -134,7 +134,7 @@ export async function GET(
     if (Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug)) {
       out.push(`Play with friends: ${SITE_URL}/play-with-friends/${game.slug}`, "");
     }
-    out.push(`Evidence and limitations: ${SITE_URL}/standards#catalog-evidence`, "");
+    out.push(`How we check game details: ${SITE_URL}/standards#catalog-evidence`, "");
   }
 
   const verdict = game.qualityBar?.verdict?.trim();
