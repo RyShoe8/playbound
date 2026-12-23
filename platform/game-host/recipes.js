@@ -2207,7 +2207,9 @@ export function listGameHostStatus() {
   const onDemand = inventoryProbe();
   for (const slug of Object.keys(recipes)) {
     if (onDemand(recipes[slug].binaries)) {
-      out[slug] = { installed: false, revision: volumeRevision(slug, recipes[slug].binaries, onDemand), ready: !recipes[slug].privateTrial && Boolean(provisionableMaster(slug)), storage: "rogly" };
+      // A verified receipt is enough: the volume restores itself on first use.
+      const revision = volumeRevision(slug, recipes[slug].binaries, onDemand);
+      out[slug] = { installed: false, revision, ready: !recipes[slug].privateTrial && Boolean(revision || provisionableMaster(slug)), storage: "rogly" };
       continue;
     }
     const { binary } = resolveRecipe(slug);

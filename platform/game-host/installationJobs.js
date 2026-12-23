@@ -10,6 +10,7 @@ import { INSTALLATION_TARGETS, installationDependencies, verifyInstallation } fr
 import { coldMaster, coldLayout, releaseLayout, masterReceipt, rememberEviction, remainingBytes, restoreMaster, restoreMasterFile } from "./coldMasterCache.js";
 import { releaseSteamAssets, restoreSteamAssets } from "./steamMasterCache.js";
 import { archivedSteamBuild } from "./provisionPrivateMaster.js";
+import { linkedVolume } from "./volumeLinks.js";
 import { hostingReadiness } from "./hostingReadiness.js";
 import { isSameProcess, processIdentity } from "./managedRegistry.js";
 
@@ -40,6 +41,8 @@ export function createInstallationStore(stateDir) {
     },
   };
 }
+
+const PUBLISHED = "This game runs from its published server files. It is updated by publishing a new package.";
 
 // Root-owned read-only helper sees unmanaged processes too. No argv or secrets are returned.
 export async function scanInstallation(key, gamesRoot = "/opt/playbound-host/games") {
@@ -140,6 +143,7 @@ export function createInstallationCoordinator({ prepare = prepareMasters, stateD
     if(cooling.has(key))throw Error("Installation cache maintenance in progress");
     if (!INSTALLATION_TARGETS[key] || !["update", "rollback"].includes(action)) throw new Error("Unsupported installation action");
     if (INSTALLATION_TARGETS[key].blockedReason) throw new Error(INSTALLATION_TARGETS[key].blockedReason);
+    if (linkedVolume(gamesRoot, key)) throw new Error(PUBLISHED);
     const existing = active(key);
     if (existing) return existing; // Duplicate requests never dispatch a second worker.
     if (store.all().length >= 500) throw new Error("Update history needs operator archival before adding more jobs");
@@ -230,15 +234,18 @@ export function createInstallationCoordinator({ prepare = prepareMasters, stateD
       targets: Object.entries(INSTALLATION_TARGETS).map(([key, target]) => {
         let installed, blocked = target.blockedReason;
         const archived = coldMaster(gamesRoot,key) || coldLayout(gamesRoot,key);
-        try { installed = archived ? {buildId:archived.build} : verifyInstallation(path.join(gamesRoot, key), key, { metadataOnly: true }); } catch {
+        // Reading through a link to a published volume could download the whole game.
+        const linked = Boolean(linkedVolume(gamesRoot,key));
+        if (linked) blocked = PUBLISHED;
+        else try { installed = archived ? {buildId:archived.build} : verifyInstallation(path.join(gamesRoot, key), key, { metadataOnly: true }); } catch {
           if (key === "factorio") blocked = "Factorio requires an official-package integrity baseline and a compatible headless runtime before updates. Custom files require operator review.";
           if (["paired-runtime", "coordinated-open-fortress"].includes(target.strategy)) blocked = "This installation needs its reviewed package and a current full-verification record before maintenance. Existing servers remain online.";
         }
         const rollback = jobs.find((job) => job.key === key && job.status === "completed" && job.action === "update" && !job.rollbackConsumed && fs.existsSync(path.join(gamesRoot, `.pb-rollback-${key}-${job.id}`)));
         // Never hide a partial installation behind a good archived copy.
-        const archivedBuild = !installed && !blocked && target.appId && !fs.existsSync(path.join(gamesRoot, key))
+        const archivedBuild = !installed && !blocked && target.appId && !linked && !fs.existsSync(path.join(gamesRoot, key))
           ? archivedSteamBuild(key, target.appId) : undefined;
-        return { archivedBuild, hostingReadiness:hostingReadiness(key), updateLimitation: Object.hasOwn(MANUAL_UPDATES,key) ? MANUAL_UPDATES[key] : undefined, key, name: target.name, installed: Boolean(installed || archived), cold: Boolean(archived), buildId: installed?.buildId ?? archived?.build, branch: installed?.branch, rollbackAvailable: Boolean(rollback), blockedReason: blocked };
+        return { archivedBuild, hostingReadiness:hostingReadiness(key), updateLimitation: Object.hasOwn(MANUAL_UPDATES,key) ? MANUAL_UPDATES[key] : undefined, key, name: target.name, installed: Boolean(installed || archived || linked), cold: Boolean(archived), buildId: installed?.buildId ?? archived?.build, branch: installed?.branch, rollbackAvailable: Boolean(rollback), blockedReason: blocked };
       }),
       jobs: [...jobs.filter((job) => !TERMINAL.has(job.status)), ...jobs.filter((job) => TERMINAL.has(job.status)).slice(0, 30)]
         .map(({ pid: _pid, identity: _identity, ...job }) => {

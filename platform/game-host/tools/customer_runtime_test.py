@@ -244,6 +244,7 @@ class RuntimeBoundaries(unittest.TestCase):
             self.assertIn('counter-strike-source', module.GUARDED_X86_GAMES)
             streams = module.private_display_handoff(args, 40000, 20, 21, guarded_streams=True)
             self.assertEqual(streams[7:13], ['/usr/bin/python3', '-I', '/proc/self/fd/20', '21', '--guarded-streams', '--unshare-user'])
+            self.assertEqual(module.PRIVATE_DISPLAY_GAMES, ('core-keeper', 're-volt-rvgl', 'valheim'))
             self.assertEqual(module.GUARDED_STREAM_GAMES, ('unvanquished', 'enshrouded', 'ark-survival-ascended'))
             with self.assertRaises(ValueError):
                 module.private_display_handoff(['/usr/bin/bwrap', '--seccomp', '22', '--', '/fixed'], 40000, 20, 21)

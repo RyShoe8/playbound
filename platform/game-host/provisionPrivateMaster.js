@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { binaryVolume } from "./volumeLinks.js";
 
 const run=promisify(execFile);
 const pending=new Map();
@@ -52,10 +53,10 @@ export async function restorePrivateMedia(game,file) {
 }
 // A published world uses the private volume directly. Do not download a second
 // Steam installation or stat a sleeping volume during a health request.
-export function volumeRevision(slug, binaries, mounted = inventoryProbe(), read = file => fs.readFileSync(file, "utf8")) {
+export function volumeRevision(slug, binaries, mounted = inventoryProbe(), read = file => fs.readFileSync(file, "utf8"), volumeOf = binaryVolume) {
   if (!/^[a-z0-9-]+$/.test(slug) || binaries?.length !== 1) return null;
   const directory = "playbound-isolated-" + slug + "-data-v1";
-  if (!binaries[0]?.startsWith("/usr/local/libexec/" + directory + "/") || !mounted(binaries)) return null;
+  if (volumeOf(binaries[0]) !== directory || !mounted(binaries)) return null;
   try {
     const receipt = JSON.parse(read("/var/lib/playbound-master-receipts/" + directory + ".json"));
     return receipt.directory === directory && /^[0-9a-f]{64}$/.test(receipt.sha256) && receipt.verifiedAt
@@ -65,10 +66,11 @@ export function volumeRevision(slug, binaries, mounted = inventoryProbe(), read 
 
 // Opening a sleeping automount can take minutes. Use async I/O before
 // handing off to synchronous recipe resolution so the health API stays live.
-export async function prepareVolume(slug, binaries, probe = inventoryProbe(), stat = fs.promises.stat, read) {
+export async function prepareVolume(slug, binaries, probe = inventoryProbe(), stat = fs.promises.stat, read, open = openRentalVolume, volumeOf = binaryVolume) {
   if (!probe(binaries)) return null;
-  const revision = volumeRevision(slug, binaries, probe, read);
+  const revision = volumeRevision(slug, binaries, probe, read, volumeOf);
   if (!revision) throw Error("Missing verified server volume receipt");
+  await open(volumeOf(binaries[0]));
   const info = await stat(binaries[0]);
   if (!info.isFile()) throw Error("Missing server volume executable");
   return revision;
@@ -104,7 +106,7 @@ export async function openRentalVolume(name, open = run) {
 
 /** Whether a published volume would have to be downloaded. Never looks inside the volume. */
 export function volumeIsCold(binaries, probe = inventoryProbe(), cache = "/var/cache/playbound-master-volumes") {
-  return Boolean(probe(binaries)) && !fs.existsSync(path.join(cache, binaries[0].split("/")[4]));
+  return Boolean(probe(binaries)) && binaries.some(file => { const name = binaryVolume(file); return name && !fs.existsSync(path.join(cache, name)); });
 }
 
 export async function provisionPrivateMaster(gamesRoot,slug) {
@@ -112,7 +114,7 @@ export async function provisionPrivateMaster(gamesRoot,slug) {
   if(!record)return false;
   const dir=path.join(gamesRoot,slug);
   if(pending.has(dir))return pending.get(dir);
-  if(fs.existsSync(dir))return false;
+  if(fs.lstatSync(dir,{throwIfNoEntry:false}))return false;
   if(fs.realpathSync(gamesRoot)!==gamesRoot)throw Error("Game install directory changed");
   const task=(async()=>{
     const isSteam=record.provider==="steam";
@@ -129,18 +131,16 @@ export async function provisionPrivateMaster(gamesRoot,slug) {
 }
 
 // Reading file metadata inside an automount restores the entire server.
-export function inventoryProbe(readMounts = () => fs.readFileSync("/proc/self/mountinfo","utf8")) {
+export function inventoryProbe(readMounts = () => fs.readFileSync("/proc/self/mountinfo","utf8"), volumeOf = binaryVolume) {
   const roots = new Set();
   try {
     for (const line of readMounts().split("\n")) {
       if (line.includes(" - autofs systemd-1 ")) roots.add(line.split(" ",6)[4]);
     }
   } catch {
-    if (process.platform === "linux") return binaries => binaries?.some(isPrivateBinary) ?? false;
+    if (process.platform === "linux") return binaries => binaries?.some(file => Boolean(volumeOf(file))) ?? false;
   }
-  return binaries => binaries?.some(file => isPrivateBinary(file) && roots.has(file.split("/",5).join("/"))) ?? false;
-}
-
-function isPrivateBinary(file) {
-  return typeof file === "string" && /^\/usr\/local\/libexec\/playbound-isolated-[a-z0-9-]+\//.test(file);
+  // Without any on-demand folder there is no link worth reading.
+  if (!roots.size) return () => false;
+  return binaries => binaries?.some(file => roots.has("/usr/local/libexec/" + volumeOf(file))) ?? false;
 }

@@ -658,6 +658,10 @@ def verify_supervisor_scope(scope):
 # 32-bit engines that open sockets through the socketcall multiplexer. They run inside
 # the enforced per-UID AppArmor profile, which keeps Unix sockets to same-label peers.
 GUARDED_X86_GAMES = ('renegade-x','firestorm','unfortunate-spacemen','alien-swarm-reactive-drop','unreal-tournament','no-more-room-in-hell','counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
+# Games that use the private-display profile. It admits AF_UNIX stream sockets and
+# datagram pairs inside the enforced per-UID AppArmor profile. Valheim opens no
+# display: its Steam networking needs a datagram pair, and it exits when that fails.
+PRIVATE_DISPLAY_GAMES = ('core-keeper','re-volt-rvgl','valheim')
 # Native engines that need AF_UNIX stream sockets (Daemon's singleton socket), admitted
 # only inside the same enforced per-UID AppArmor profile. The 64-bit Wine worlds need
 # them too: wine64 reaches its own wineserver over a stream socket and exits without it.
@@ -1103,7 +1107,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             if GAME=='bombsquad':python_directory=trusted_module('pb_assets','playbound-customer-xonotic-assets').open_assets(game='bombsquad-python')
             if GAME in ('hurry-curry','assaultcube','freedoom'): assets = trusted_module('pb_assets','playbound-customer-game-assets').seal_assets(game=GAME)
             syscalls = trusted_module('pb_syscalls', 'playbound-customer-seccomp')
-            if GAME in ('core-keeper','re-volt-rvgl') or GAME in GUARDED_X86_GAMES or GAME in GUARDED_STREAM_GAMES:
+            if GAME in PRIVATE_DISPLAY_GAMES or GAME in GUARDED_X86_GAMES or GAME in GUARDED_STREAM_GAMES:
                 display_entry_fd = os.open('/usr/local/libexec/playbound-customer-display-entry', os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
                 display_source_fd = os.open('/usr/local/libexec/playbound-customer-seccomp', os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
             else:
@@ -1118,7 +1122,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             arguments = command(root / 'data', fd, port, memory, engine_fd, json.loads(text) if GAME != 'teeworlds' else None, seccomp_fd, dns_fd, assets, asset_directory, identity_fd, python_directory, dependency_directory, identity_files)
             delimiter = arguments.index('--',arguments.index('/usr/bin/bwrap'))
             expected_command = arguments[delimiter+1:]
-            if GAME in ('core-keeper','re-volt-rvgl') or GAME in GUARDED_X86_GAMES or GAME in GUARDED_STREAM_GAMES:
+            if GAME in PRIVATE_DISPLAY_GAMES or GAME in GUARDED_X86_GAMES or GAME in GUARDED_STREAM_GAMES:
                 arguments = private_display_handoff(arguments, account['uid'], display_entry_fd, display_source_fd, guarded_x86=GAME in GUARDED_X86_GAMES, guarded_streams=GAME in GUARDED_STREAM_GAMES)
             child = subprocess.Popen(arguments, user=account['uid'], group=account['gid'], extra_groups=[], env=ENV, cwd='/', stdin=subprocess.PIPE if GAME in ('terraria','rimworld-together') else subprocess.DEVNULL, pass_fds=inherited)
             wrapper_identity = game_identity(child.pid)

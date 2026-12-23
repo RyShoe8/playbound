@@ -80,6 +80,7 @@ jobs:
           python3 -B tools/test_forge_package.py
       - run: cd network && python3 -B -m unittest test_leases test_protection test_dispatch
       - run: python3 tools/rogly_master_cache_test.py
+      - run: python3 tools/steam_master_inventory_test.py
       - run: python3 tools/customer_resources_test.py
       - run: python3 tools/customer_identities_test.py
       - run: sudo python3 tools/customer_runtime_test.py

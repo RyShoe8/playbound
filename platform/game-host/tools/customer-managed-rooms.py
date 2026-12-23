@@ -310,7 +310,15 @@ def world_command(game, port, name, slots, root, work, home, env, password, rule
     platform = 'Win64' if wine else 'Linux'
     engine = 'PalServer-Linux-Shipping' if pal else 'ArkAscendedServer.exe' if wine else 'ShooterGameServer'
     folder = Path(project)/'Binaries'/platform
-    links(root,runtime,(project,))
+    links(root,runtime,(project,'Engine') if game=='ark-survival-evolved' else (project,))
+    if game=='ark-survival-evolved':
+        # The engine stops with signal 11 without these two config files. Steam ships
+        # them empty, and packages made from its depot lists left empty files out.
+        links(root/'Engine',runtime/'Engine',('Config',))
+        links(root/'Engine/Config',runtime/'Engine/Config',())
+        for base in ('Base.ini','BaseEditorLayout.ini'):
+            if not (runtime/'Engine/Config'/base).exists():
+                (runtime/'Engine/Config'/base).touch(mode=0o600)
     links(root/project,runtime/project,('Saved','Binaries'))
     links(root/folder.parent,runtime/folder.parent,(platform,))
     links(root/folder,runtime/folder,(engine,))

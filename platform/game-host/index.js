@@ -44,6 +44,7 @@ import {
   recipes,
 } from "./recipes.js";
 import { INSTALLATION_TARGETS, installationDependencies } from "./installationTargets.js";
+import { binaryVolume } from "./volumeLinks.js";
 import { archivedBytes, remainingBytes, restoreMaster } from "./coldMasterCache.js";
 import { canEnsure, ensureGame, ensureMissingGames, listEnsureableSlugs } from "./ensureGame.js";
 import { ET_SLUG, verifyEtLegacyReady } from "./etLegacyInstall.js";
@@ -142,7 +143,7 @@ const preloader = createPreloader({
 /** Bytes to fetch from the private archive before this shared installation can run. */
 function installationDownload(gameSlug) {
   const local = installationDependencies(gameSlug).reduce((sum, key) => sum + archivedBytes(GAMES_ROOT, key), 0);
-  const master = !Object.hasOwn(worldRooms, gameSlug) && !fs.existsSync(path.join(GAMES_ROOT, gameSlug)) && provisionableMaster(gameSlug);
+  const master = !inventoryProbe()(recipes[gameSlug]?.binaries) && !fs.lstatSync(path.join(GAMES_ROOT, gameSlug), { throwIfNoEntry: false }) && provisionableMaster(gameSlug);
   return local + (master ? master.bytes || 1 : 0);
 }
 
@@ -162,7 +163,7 @@ async function prepareInstallation(gameSlug) {
     free: () => { const disk = fs.statfsSync(GAMES_ROOT); return disk.bavail * disk.bsize; },
   });
   for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT, dependency);
-  const volume = Object.hasOwn(worldRooms, gameSlug) && await prepareVolume(gameSlug, recipes[gameSlug]?.binaries);
+  const volume = await prepareVolume(gameSlug, recipes[gameSlug]?.binaries);
   if (!volume) await provisionPrivateMaster(GAMES_ROOT, gameSlug);
   return volume;
 }
@@ -174,7 +175,7 @@ function trackInstall(id, gameSlug, volumes) {
 }
 function beginInstall(id, gameSlug, volumes) {
   const keys = installationDependencies(gameSlug);
-  const shared = volumeIsCold(recipes[gameSlug]?.binaries) ? [recipes[gameSlug].binaries[0].split("/")[4]] : [];
+  const shared = volumeIsCold(recipes[gameSlug]?.binaries) ? [binaryVolume(recipes[gameSlug].binaries[0])].filter(Boolean) : [];
   const folder = path.join(GAMES_ROOT, gameSlug);
   const total = forgeMode ? 0 : installationDownload(gameSlug);
   const files = keys.reduce((sum, key) => sum + archivedBytes(GAMES_ROOT, key), 0);
@@ -182,7 +183,7 @@ function beginInstall(id, gameSlug, volumes) {
     gameSlug,
     local: {
       total,
-      remaining: () => keys.reduce((sum, key) => sum + remainingBytes(GAMES_ROOT, key), 0) + (fs.existsSync(folder) ? 0 : total - files),
+      remaining: () => keys.reduce((sum, key) => sum + remainingBytes(GAMES_ROOT, key), 0) + (fs.lstatSync(folder, { throwIfNoEntry: false }) ? 0 : total - files),
     },
     volumes: forgeMode ? [] : [...new Set([...shared, ...volumes.filter((name) => rentalVolumeIsCold(name))])],
   });
