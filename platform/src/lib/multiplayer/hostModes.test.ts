@@ -149,7 +149,7 @@ describe("host mode configuration", () => {
     expect(canUseDedicated("marathon-2")).toBe(false);
 
     // AssaultCube: peer host in Multiplayer, plus VPS dedicated ac_server.
-    expect(hostModesFor("assaultcube")).toEqual(["self", "dedicated"]);
+    expect(hostModesFor("assaultcube")).toEqual(["self", "dedicated", "public"]);
     expect(canSelfHost("assaultcube")).toBe(true);
     expect(canUseDedicated("assaultcube")).toBe(true);
     // Teeworlds: live server list, in-game listen host, plus automated VPS server.
@@ -161,7 +161,8 @@ describe("host mode configuration", () => {
 
   it("keeps YSoccer dedicated by default and offers local streaming separately", () => {
     // YSoccer runs a KryoNet dedicated server and its client only connects.
-    expect(hostModesFor("ysoccer")).toEqual(["couch", "dedicated"]);
+    expect(hostModesFor("ysoccer")).toEqual(["couch", "dedicated", "public"]);
+    expect(defaultHostMode("ysoccer")).toBe("dedicated");
     expect(canSelfHost("ysoccer")).toBe(false);
   });
 
@@ -195,7 +196,7 @@ describe("host mode configuration", () => {
   it("only offers a picker when there is a real choice", () => {
     // One option is not a choice; the UI hides the control in that case.
     expect(hostModeOptions("streets-of-rage-remake").length).toBe(1);
-    expect(hostModeOptions("ysoccer").length).toBe(2);
+    expect(hostModeOptions("ysoccer").length).toBe(3);
     expect(hostModeOptions("warzone-2100").length).toBe(3);
   });
 
@@ -265,7 +266,7 @@ describe("host mode configuration", () => {
     expect(getMultiplayerAdapter("assaultcube").adapterType).toBe("managed-server");
     expect(getConnectArgsTemplate("assaultcube")).toEqual(["assaultcube://{host}:{port}"]);
     expect(getDefaultGamePort("assaultcube")).toBe(28763);
-    expect(hostModesFor("assaultcube")).toEqual(["self", "dedicated"]);
+    expect(hostModesFor("assaultcube")).toEqual(["self", "dedicated", "public"]);
     expect(defaultHostMode("assaultcube")).toBe("dedicated");
   });
 

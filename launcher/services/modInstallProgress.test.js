@@ -24,6 +24,43 @@ function extract(name) {
   return source.slice(start, source.indexOf("\n}", start) + 2);
 }
 
+test("finishing a base install keeps newer Pulse and speed settings", () => {
+  let saved = {pendingModSlug:"first",playExperience:{pulse:false,rate:5}};
+  const context={loadSettings:()=>structuredClone(saved),saveSettings:value=>{saved=value;}};
+  vm.runInNewContext(extract("clearPendingMod"),context);
+  context.clearPendingMod("previous");
+  assert.equal(saved.pendingModSlug,"first");
+  context.clearPendingMod("first");
+  assert.deepEqual(saved,{playExperience:{pulse:false,rate:5}});
+});
+
+test("only a matching active archive gets Pulse, and background jobs still wait without it", async () => {
+  const abortController = new AbortController();
+  const task = {slug:"mod", baseGameSlug:"base", pulseEligible:true, abortController};
+  const playing = new Set(["other"]);
+  const calls = [];
+  const context = {
+    activeInstallTask:task, activeLaunches:new Map(), backgroundInstallActive:false,
+    experience:{
+      running:slug=>playing.has(slug), playing:()=>playing.size>0,
+      transfer:{gate:async (_bytes,_signal,eligible)=>calls.push(eligible)}
+    },
+    setTimeout(resolve,ms){assert.equal(ms,500);calls.push("wait");playing.clear();resolve();}
+  };
+  vm.runInNewContext(extract("backgroundDownloadGate"),context);
+  const gate = slug=>context.backgroundDownloadGate(1024,abortController.signal,slug);
+  await gate("mod");
+  await gate(); // launch prerequisite sharing the downloader
+  await gate("different");
+  await context.backgroundDownloadGate(1024,new AbortController().signal,"mod");
+  playing.add("base");await gate("mod");playing.delete("base");
+  playing.add("mod");await gate("mod");playing.delete("mod");
+  task.pulseEligible=false;await gate("mod");
+  context.backgroundInstallActive=true;
+  await gate("mod");
+  assert.deepEqual(calls,[true,false,false,false,false,false,false,"wait",false]);
+});
+
 function queueContext(inner) {
   const progress = [];
   const context = {

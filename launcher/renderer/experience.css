@@ -1,3 +1,5 @@
+.pulse-quiet .card-playing-dot::before,.pulse-quiet .stat-skeleton,.pulse-quiet .hardware-compat-loading,
+.pulse-quiet #statusbar-bar.indeterminate,.pulse-quiet .ui-icon.pb-spin,.pulse-quiet .xp-curtain img{animation-play-state:paused!important}
 .xp,.xp-curtain{--ice:#51dafa;color:#f3f8ff;line-height:1.5;font-size:15px;text-align:left}
 .xp{background:linear-gradient(150deg,#142637,#0a121d 50%);border:1px solid #345168;border-radius:20px;padding:clamp(14px,3vw,30px);width:min(620px,94vw);max-height:90vh;box-sizing:border-box;box-shadow:0 22px 95px #0009;overflow:auto}
 .xp::backdrop{background:#030712bd;backdrop-filter:blur(6px)}

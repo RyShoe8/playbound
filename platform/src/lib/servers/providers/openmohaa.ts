@@ -28,6 +28,8 @@ type NetworksRow = {
   country?: unknown;
   gamename?: unknown;
   gamever?: unknown;
+  password?: unknown;
+  private?: unknown;
 };
 
 type NetworksMeta = {
@@ -128,7 +130,7 @@ export function parse333networksMohaaList(payload: unknown): OpenMohaaListResult
       map,
       gameType,
       location: locationFromCountryCode(raw.country),
-      protected: false,
+      protected: [raw.password, raw.private].some(value => /^(?:1|true|yes)$/i.test(String(value))),
     });
   }
 

@@ -11,6 +11,11 @@ const PARTY_COMPONENTS = {
 };
 const isMac = window.playbound?.platform?.getOS?.() === "macos";
 import { partyStore } from "../partyStore.js";
+import { partyPulseClient, publicIPv4 } from "../partyPulse.mjs";
+const partyPulse = partyPulseClient(window.playbound, () => partyStore.current, currentUserId);
+window.addEventListener("offline", partyPulse.cancel);
+window.addEventListener("online", partyPulse.cancel);
+window.navigator?.connection?.addEventListener("change", partyPulse.cancel);
 import { createFreeOfferCard, createGameCard } from "../cards.js";
 import { CADENCE } from "../cadence.js";
 import { pollSuspended } from "../pollGate.js";
@@ -179,6 +184,7 @@ async function checkPartyVersion() {
   try {
     const res = await window.playbound.getPartyVersion(partyId);
     if (partyId !== partyVersionFor) return;
+    if (res?.pulse && !localPlaying) void partyPulse.respond(res.pulse).catch(() => {});
     const v = typeof res?.v === "number" ? res.v : null;
     const working = v !== null;
     if (working !== partyVersionsWorking) {
@@ -2544,7 +2550,7 @@ function buildPartyViewHtml(party) {
                   ? `<p class="party-inline-note party-hosted-error"><span>${escapeHtml(
                       n.text
                     )}</span>${copyErrorBadge(n.text)}</p>`
-                  : `<p class="view-sub party-inline-note">${escapeHtml(n.text)}</p>`
+                  : `<p class="view-sub party-inline-note"${party.pulseAvailable && isLeader && !n.install ? ' data-public-pick-note' : ''}>${escapeHtml(n.text)}</p>`
               )
               .join("")}
             ${serverControlNoteHtml}
@@ -3048,7 +3054,7 @@ function partyServerPingBadge(ping) {
   if (ping == null) return `<span class="party-server-ping ping-unknown" title="Waiting for a response or host does not answer">Ping unavailable</span>`;
   const pingNum = Number(ping);
   const cls = pingNum < 65 ? "ping-fast" : pingNum < 140 ? "ping-medium" : "ping-slow";
-  return `<span class="party-server-ping ${cls}" title="${pingNum}ms latency">${pingNum} ms</span>`;
+  return `<span class="party-server-ping ${cls}" title="Estimated host latency">${pingNum} ms</span>`;
 }
 
 function partyServerRowHtml(server, { canPick, selectedId, selectedHost, selectedPort }) {
@@ -3204,6 +3210,8 @@ async function fillPartyPublicServerPicker(slot, force = false) {
     }
 
     if (listEl && window.playbound?.pingHosts && sorted.length) {
+      const listed = new Set(sorted.filter(s => publicIPv4(s.host) && !s.protected &&
+        Number.isInteger(s.port) && s.port > 0 && s.port <= 65535).map(s => s.host + ":" + s.port));
       // Measure visible hosts in bounded batches, including rows reached by scrolling.
       // Updating only the badge keeps keyboard focus, selection and scroll position.
       const generation=String((Number(listEl.dataset.batch)||0)+1);
@@ -3218,7 +3226,7 @@ async function fillPartyPublicServerPicker(slot, force = false) {
           if(rect.bottom<bounds.top-100)continue;
           const host=row.dataset.host;
           if(Date.now()-(partyServerPings.get(host)?.time||0)<60000)continue;
-          if(!host || !/^[a-z0-9][a-z0-9.:-]*$/i.test(host))continue;
+          if(!listed.has(host + ":" + row.dataset.port))continue;
           batch.set(host,{host,id:host,port:Number(row.dataset.port)});
           if(batch.size===12)break;
         }
@@ -3247,6 +3255,15 @@ async function fillPartyPublicServerPicker(slot, force = false) {
 
 function wirePartyPublicServerPicker(el, slot) {
   const partyId = el.dataset.partyId;
+  if (el.dataset.canPick === "1" && partyStore.current?.pulseAvailable) {
+    void partyPulse.enabled().then(on => {
+      const note = el.querySelector(".party-public-server-head > div:first-child .party-member-sub");
+      if (!on || !note || !el.isConnected) return;
+      note.textContent = "Start Game looks for a server with room for everyone. You can also pick one below.";
+      const prompt = slot.querySelector("[data-public-pick-note]");
+      if (prompt) prompt.hidden = true;
+    }).catch(() => {});
+  }
 
   el.querySelector(".party-public-server-refresh")?.addEventListener("click", () => {
     void fillPartyPublicServerPicker(slot, true);
@@ -3258,6 +3275,7 @@ function wirePartyPublicServerPicker(el, slot) {
     const btn = event.target.closest(".party-public-server-row");
     if (!btn || btn.disabled) return;
     if (el.dataset.canPick !== "1" || !window.playbound.setPartyPublicServer) return;
+    partyPulse.cancel();
     btn.disabled = true;
     try {
       const ok = await runPartyAction(partyId,
@@ -3289,6 +3307,7 @@ function partyAreaSignature(active, discoverable) {
     active && {
       id: active.id,
       selection: active.selection,
+      pulseAvailable: active.pulseAvailable,
       name: active.name,
       status: active.status,
       visibility: active.visibility,
@@ -3755,6 +3774,10 @@ function wirePartyView(slot, party) {
         "Couldn't update your ready state."
       );
       if (!ok) readyBtn.disabled = false;
+      else if (myId === String(party.leaderId)) {
+        if (next && partyStore.current?.id === partyId) void partyPulse.prepare();
+        else partyPulse.cancel();
+      }
     });
   }
 
@@ -3904,7 +3927,16 @@ function wirePartyView(slot, party) {
       joinInFlight = true;
       joinGameBtn.disabled = true;
       try {
-        const res = await window.playbound.partyJoinGame(partyId,party.selection);
+        // Only the host's existing Start Game click can fill an empty public
+        // target. Follow the revision the server actually locked for the party.
+        let selection = party.selection;
+        if (isLeader && party.pulseAvailable && !party.publicServer && !consentKey &&
+            !partyStore.pending && partyStore.current?.selection === selection) {
+          const pick = await partyPulse.choose().catch(() => null);
+          if (partyStore.pending || partyStore.current?.id !== partyId) return;
+          if (pick?.ok && pick.selection) selection = pick.selection;
+        }
+        const res = await window.playbound.partyJoinGame(partyId, selection);
         if (res?.error) {
           pendingJoin = null;
           setStatus(res.error, true);

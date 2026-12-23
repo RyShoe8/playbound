@@ -85,6 +85,7 @@ async function pagesSection(): Promise<Entries> {
     { url: `${SITE_URL}/guides/lan-over-internet`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/guides/phone-as-controller`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/launcher`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/pulse`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/open-platform`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/developers`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/community`, changeFrequency: "weekly", priority: 0.5 },

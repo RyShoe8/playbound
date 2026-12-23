@@ -1,7 +1,9 @@
-import { openRaModFor } from "@/lib/multiplayer/openRaMod";
+import { pulseSource } from "@/lib/servers/pulseSource";
 import { NextResponse } from "next/server";
 import { listServersForGame } from "@/lib/servers/registry";
 import { pickBestServer, type ViewerLocation } from "@/lib/servers/pickBestServer";
+import { eligiblePulseServers, publicChoice, pulseShortlist } from "@/lib/servers/pulseCandidates";
+import { pulseEditionsFor, supportsPulseSelection } from "@/lib/servers/pulseCoverage";
 import { listEditionsForGame } from "@/lib/editions";
 import { getGame } from "@/lib/catalog";
 
@@ -44,12 +46,13 @@ function viewerFrom(req: Request): ViewerLocation {
  * the web hides a button it is unsure about rather than promising a join it
  * cannot deliver.
  */
-async function catalogDescribesDirectJoin(slug: string): Promise<boolean> {
+async function catalogDescribesDirectJoin(slug: string, selected: string | null): Promise<boolean> {
   try {
     const game = await getGame(slug, { includeTesting: true });
     if (!game) return false;
     const editions = await listEditionsForGame(game);
     return editions.some((edition) => {
+      if (selected ? edition.slug !== selected : !edition.isDefault && edition.slug !== "official") return false;
       const config = (
         edition.installConfig as { playbound_installer?: { connectArgs?: unknown } } | undefined
       )?.playbound_installer;
@@ -69,28 +72,46 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   }
 
   try {
+    const query = new URL(req.url).searchParams;
+    const edition = query.get("edition");
+    if (edition && !/^[a-z0-9][a-z0-9-]*$/.test(edition)) {
+      return NextResponse.json({ error: "Invalid edition" }, { status: 400 });
+    }
+    const version = query.get("version") || "";
+    const automatic = supportsPulseSelection(slug, edition);
+    if (!automatic && pulseEditionsFor(slug).length) {
+      return NextResponse.json({ server: null, canDirectJoin: false, reason: "unsupported" });
+    }
     const [result, canDirectJoin] = await Promise.all([
-      listServersForGame(slug),
-      catalogDescribesDirectJoin(slug),
+      automatic ? pulseSource(slug, edition) : listServersForGame(slug),
+      // Reviewed Pulse adapters also have built-in launcher join arguments.
+      automatic ? true : catalogDescribesDirectJoin(slug, edition),
     ]);
-
     if (!result.supported) {
       return NextResponse.json({ server: null, canDirectJoin, reason: "unsupported" });
     }
-
-    // OpenRA's editions are separate games: a client can only join its own mod.
-    const edition = new URL(req.url).searchParams.get("edition");
-    const servers =
-      slug === "openra" && edition
-        ? (result.servers ?? []).filter((s) => s.mod === openRaModFor(edition))
-        : result.servers ?? [];
-
-    const best = pickBestServer(servers, viewerFrom(req));
+    // Filter the legacy fallback too. A timeout must never send someone to
+    // an in-progress OpenRA match or an ET placeholder.
+    const servers = automatic
+      ? eligiblePulseServers(slug, edition, result, Date.now(), /^release-\d{8}$/.test(version) ? version : undefined)
+      : result.servers;
+    const viewer = viewerFrom(req);
+    const best = pickBestServer(servers, viewer);
+    const extra = automatic && query.get("pulse") === "1"
+      ? { candidates: pulseShortlist(servers, viewer, best?.server.id) }
+      : {};
     if (!best) {
+      // A hosted room may have a region but no coordinates. Let the actual
+      // gaming device time eligible hosts without guessing an address here.
+      if (automatic && servers.length && query.get("handoff") === "launcher") {
+        const target = new URLSearchParams({ autoPick: "1" });
+        if (edition) target.set("edition", edition);
+        return NextResponse.json({ canDirectJoin, server: null, joinUrl: `playbound://join/${slug}?${target}` });
+      }
       // Distinguish "nobody is playing" from "we could not judge the servers",
       // because the two need different words in the UI.
       const reason = servers.length === 0 ? "no-servers" : "none-suitable";
-      return NextResponse.json({ server: null, canDirectJoin, reason });
+      return NextResponse.json({ server: null, canDirectJoin, reason, ...extra });
     }
 
     const { server } = best;
@@ -98,23 +119,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
       `playbound://join/${encodeURIComponent(slug)}` +
       `?host=${encodeURIComponent(server.host)}` +
       `&port=${encodeURIComponent(String(server.port))}` +
-      `&name=${encodeURIComponent(server.name || "")}`;
+      `&name=${encodeURIComponent(server.name || "")}` +
+      (edition ? `&edition=${encodeURIComponent(edition)}` : "") +
+      (automatic && server.mod ? `&gameMod=${encodeURIComponent(server.mod)}` : "") +
+      (automatic ? "&autoPick=1" : "");
 
     return NextResponse.json({
       canDirectJoin,
-      server: {
-        id: server.id,
-        name: server.name,
-        host: server.host,
-        port: server.port,
-        players: best.players,
-        maxPlayers: best.maxPlayers,
-        map: server.map,
-        gameType: server.gameType,
-        mod: server.mod ?? null,
-        country: server.location?.countryCode ?? null,
-        latencyMs: best.latencyMs,
-      },
+      server: publicChoice(server, best.latencyMs),
+      ...extra,
       joinUrl,
     });
   } catch (err) {

@@ -17,6 +17,7 @@ import { resolvedHostMode } from "@/lib/multiplayer/hostModes";
 import { applyPresenceFreshness } from "@/lib/friends/presenceMask";
 import { canLaunch, derivePartyStatus, readySummary } from "@/lib/playTogether/partyRules";
 import { ensurePartyConnectReady } from "./connect";
+import { recheckPulseChoice } from "./pulseServers";
 import { releasePartyMemberships, toRuleParty } from "./people";
 import { partyPayloadForDoc } from "./serialize";
 import { PartyDoc } from "./types";
@@ -42,11 +43,16 @@ async function beginSession(doc:NonNullable<Awaited<ReturnType<typeof loadSessio
     const connect=await ensurePartyConnectReady(doc as unknown as PartyDoc);
     if("error" in connect)return {error:connect.error,status:400};
     const hostMode=resolvedHostMode(String(doc.gameSlug),doc.hostMode,doc.hosted,doc.editionSlug);
+    const checked = hostMode === "public" && doc.publicServer?.pulse
+      ? await recheckPulseChoice(doc.toObject()) : undefined;
+    if (checked?.error) return {error:checked.error,status:400};
     const current=await Party.findOneAndUpdate({...guard,launchTicket:attempt,launchUntil:{$gt:new Date()}},{
       $set:{status:hostMode==="self" && !isVirtualLanGame(String(doc.gameSlug))?"launching":"playing",
         launchAttempt:attempt,lastActivity:new Date(),
+        ...(checked?.publicServer ? { publicServer: checked.publicServer } : {}),
         ...(hostMode==="self"?{selfHostReady:false,selfHostReadyAt:null}:{})},
-      $unset:{launchTicket:1,launchUntil:1}
+      $unset:{launchTicket:1,launchUntil:1,
+        ...(doc.publicServer?.pulse && !checked ? {"publicServer.pulse":1} : {})}
     },{returnDocument:"after"});
     if(!current)return {error:"Party changed while preparing. Refresh and ready up again.",status:400};
     committed=true;

@@ -1238,9 +1238,10 @@ async function startupLibrarySync() {
 
 function scheduleLibrarySync() {
   if (librarySyncTimer) return;
-  librarySyncTimer = setInterval(() => {
-    void syncLibraryNow({ quiet: true });
-  }, LIBRARY_SYNC_INTERVAL_MS);
+  const sync = () => {
+    if (!isAppQuitting && !experience.deferDuringPlay(sync)) void syncLibraryNow({ quiet: true });
+  };
+  librarySyncTimer = setInterval(sync, LIBRARY_SYNC_INTERVAL_MS);
 }
 
 function clearAuthWindowSecrets() {
@@ -1471,7 +1472,7 @@ function handleDeepLink(parsed) {
 }
 
 async function setContext(parsed) {
-  if (parsed?.action === "join" && parsed.slug === "arma-cold-war-assault-remastered") {
+  if (parsed?.action === "join" && parsed.slug === "arma-cold-war-assault-remastered" && !parsed.autoPick) {
     try {
       const selected = require('./services/armaCwr').serverSelection(parsed.gameMod || '');
       parsed = { ...parsed, editionSlug: selected.edition, modSlugs: selected.modSlugs };
@@ -1857,6 +1858,10 @@ function mapCatalogList(entries = catalog) {
     ...e,
     addons: require("./services/installAddons").availableAddons(e),
     canCommandLineJoin: Boolean(e.hasServerBrowser && hasClientConnectArgs(e.slug) && !joinsFromInGameMenu(e.slug)),
+    // A newer catalog can advertise a route before this client understands it.
+    ...(Array.isArray(e.pulseEditions) ? {
+      pulseEditions: e.pulseEditions.filter(ed => clientConnectArgs(e.slug, ed)?.length),
+    } : {}),
     approxSize: e.approxSize || "",
     coverImage: resolveMediaUrl(e.coverImage) || null,
     genres: Array.isArray(e.genres) ? e.genres : [],
@@ -2041,12 +2046,17 @@ let autoUpdateRunning = false;
 let backgroundInstallActive = false;
 
 /** Background downloads wait out any running game. */
-async function backgroundDownloadGate(bytes, signal) {
+async function backgroundDownloadGate(bytes, signal, archiveSlug) {
   while (backgroundInstallActive && (activeLaunches.size > 0 || experience.playing())) {
     signal?.throwIfAborted();
     await new Promise(resolve=>setTimeout(resolve,500));
   }
-  await experience.transfer.gate(bytes,signal);
+  // Only an ordinary queue archive opts in. Launch fixes, runtimes and base
+  // dependencies also use downloadTo, sometimes while this queue is busy.
+  const eligible = Boolean(archiveSlug && signal && activeInstallTask?.pulseEligible &&
+    activeInstallTask.abortController.signal === signal && activeInstallTask.slug === archiveSlug &&
+    !experience.running(archiveSlug) && !experience.running(activeInstallTask.baseGameSlug));
+  await experience.transfer.gate(bytes,signal,eligible);
 }
 
 function notifyUpdated(message) {
@@ -2233,6 +2243,7 @@ async function autoUpdateInstalledEditions() {
     if (slug.startsWith("__") || !raw || typeof raw !== "object") continue;
     const game = ensureGameInstallRecord(raw);
     for (const [editionSlug, installed] of Object.entries(game.editions || {})) {
+      if (experience.deferDuringPlay(runAutoUpdates)) return;
       if (activeLaunches.has(slug) || !exeOnDisk(installed) || !isPlayBoundManagedInstallDir(slug, installed.dir)) continue;
       // Don't replace an untested build's only recovery copy with another update.
       if (installed.rollback?.dir && fs.existsSync(installed.rollback.dir)) continue;
@@ -2261,7 +2272,7 @@ async function autoUpdateInstalledEditions() {
         continue;
       }
 
-      if(!experience.transfer.canUpdate())return;
+      if(experience.deferDuringPlay(runAutoUpdates) || !experience.transfer.canUpdate())return;
       const fresh = loadState();
       const record = fresh[slug]?.editions?.[editionSlug];
       if (record) {
@@ -2322,6 +2333,7 @@ async function autoUpdateInstalledMods() {
   const mods = loadState().__mods__;
   if (!mods || typeof mods !== "object") return;
   for (const [slug, record] of Object.entries(mods)) {
+    if (experience.deferDuringPlay(runAutoUpdates)) return;
     if (record?.rollback && (!record.rollback.accepted || record.rollback.needsReview)) continue;
     if (activeLaunches.has(record?.baseGameSlug) || activeLaunches.has(slug)) continue;
     let install;
@@ -2351,7 +2363,7 @@ async function autoUpdateInstalledMods() {
       }
     }
     if (!(await remoteAutoUpdatesAllowed())) return;
-    if(!experience.transfer.canUpdate())return;
+    if(experience.deferDuringPlay(runAutoUpdates) || !experience.transfer.canUpdate())return;
     remember({ autoUpdateTriedTo: latest });
     backgroundInstallActive = true;
     try {
@@ -2383,6 +2395,7 @@ async function remoteAutoUpdatesAllowed() {
 }
 
 async function runAutoUpdates() {
+  if (isAppQuitting || experience.deferDuringPlay(runAutoUpdates)) return;
   if (!experience.transfer.canUpdate() || autoUpdateRunning || loadSettings().autoUpdates === false) return;
   autoUpdateRunning = true;
   try {
@@ -2563,6 +2576,7 @@ function buildContextPayload() {
           port: context.port || 0,
           name: context.name || "",
           gameMod: context.gameMod || null,
+          autoPick: context.autoPick === true,
         }
       : null,
   };
@@ -2643,7 +2657,7 @@ function sendProgress(payload) {
  * fills for real; it holds just short of full if the estimate was low, and
  * the final event reports the true size.
  */
-async function downloadTo(url, dest, attempts = 3, extraHeaders = null, expectedBytes = 0) {
+async function downloadTo(url, dest, attempts = 3, extraHeaders = null, expectedBytes = 0, archiveSlug = null) {
   let lastErr;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
@@ -2711,7 +2725,7 @@ async function downloadTo(url, dest, attempts = 3, extraHeaders = null, expected
       const signal=activeDownloadSignal||undefined;
       await writeDownloadBody(res.body, file, {
         signal,
-        gate: bytes=>backgroundDownloadGate(bytes,signal),
+        gate: bytes=>backgroundDownloadGate(bytes,signal,archiveSlug),
         onChunk(bytes) {
           received += bytes;
           const now = Date.now();
@@ -2910,7 +2924,7 @@ function publisherFallbackUrls(entry, dl) {
   return [url];
 }
 
-async function downloadResilientArtifact({ slug, artifactId: requestedArtifactId, version, directUrl, fallbackUrls = [], dest, expectedSha256 }) {
+async function downloadResilientArtifact({ slug, artifactId: requestedArtifactId, version, directUrl, fallbackUrls = [], dest, expectedSha256, archiveSlug }) {
   const base = getApiBase();
   let resolved = null;
 
@@ -2957,7 +2971,7 @@ async function downloadResilientArtifact({ slug, artifactId: requestedArtifactId
     let bytesReceived = 0;
     try {
       console.log(`[Mirror Resilience] Trying source: ${source.type} (${source.sourceId || source.url})`);
-      await downloadTo(source.url, dest);
+      await downloadTo(source.url, dest, 3, null, 0, archiveSlug);
 
       // Verify checksum
       if (sha256) {
@@ -4619,7 +4633,7 @@ function periodicWindowsInstallScan() {
 // The cached catalog and its network refresh can both request a pass.
 // Serialize them and skip the second pass if the first saw the new catalog.
 let activeInstallScan;
-function scanKnownInstalls() {
+function scanKnownInstalls(defer) {
   if (!activeInstallScan) {
     activeInstallScan = (async () => {
       const scan = await periodicWindowsInstallScan();
@@ -4629,7 +4643,7 @@ function scanKnownInstalls() {
       let snapshot;
       do {
         snapshot = catalog;
-        await scanCatalogInstalls(snapshot, scan, folders, registry);
+        await scanCatalogInstalls(snapshot, scan, folders, registry, defer);
       } while (snapshot !== catalog);
     })().catch(err => console.warn("[install-scan]", err.message))
       .finally(() => { activeInstallScan = null; });
@@ -4637,7 +4651,9 @@ function scanKnownInstalls() {
   return activeInstallScan;
 }
 
-async function scanCatalogInstalls(entries, scan, folders, registry) {
+async function scanCatalogInstalls(entries, scan, folders, registry, defer) {
+  // The Windows discovery pass can return after a game has already started.
+  if (defer?.()) return 0;
   const state = loadState();
   const gamesDir = loadSettings().gamesDir || DEFAULT_GAMES_DIR;
   let found = 0;
@@ -4646,6 +4662,7 @@ async function scanCatalogInstalls(entries, scan, folders, registry) {
   for (const entry of entries) {
     if (performance.now() >= deadline) {
       await new Promise(resolve => setImmediate(resolve));
+      if (defer?.()) break;
       deadline = performance.now() + 7;
     }
     if (catalog !== entries) break;
@@ -4685,6 +4702,15 @@ async function scanCatalogInstalls(entries, scan, folders, registry) {
   return found;
 }
 
+// Base installation can take hours. Never write its old settings snapshot
+// over a player's newer transfer preferences or another pending mod.
+function clearPendingMod(slug) {
+  const current = loadSettings();
+  if (current.pendingModSlug !== slug) return;
+  delete current.pendingModSlug;
+  saveSettings(current);
+}
+
 async function maybeResumePendingMod(justInstalledBaseSlug) {
   const settings = loadSettings();
   const pending = settings.pendingModSlug;
@@ -4698,8 +4724,7 @@ async function maybeResumePendingMod(justInstalledBaseSlug) {
     ) {
       return;
     }
-    delete settings.pendingModSlug;
-    saveSettings(settings);
+    clearPendingMod(pending);
     context = { action: "install-mod", slug: pending, mod: install };
     pushContext();
     const result = await placeModFiles(pending, install, null);
@@ -5684,7 +5709,7 @@ function assertEditionBase(edition, slug) {
   editionGate.assertReady(edition, installedEditionsPayload(slug));
 }
 
-async function installGame(slug, targetDir, editionSlug, selectedAddons) {
+async function installGame(slug, targetDir, editionSlug, selectedAddons, opts) {
   if (["crimson-skies","mechwarrior-3"].includes(slug) && (!editionSlug || ["official","base","default"].includes(editionSlug))) {
     throw new Error("Original PC disc required. Install from the disc, then choose Add to Library to locate your copy.");
   }
@@ -5741,6 +5766,7 @@ async function installGame(slug, targetDir, editionSlug, selectedAddons) {
   const task = {
     id: key,
     slug,
+    pulseEligible: opts?.pulseEligible === true,
     editionSlug: editionSlug || null,
     title,
     coverImage,
@@ -6596,6 +6622,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
   try {
     await downloadResilientArtifact({
       slug: entry.slug,
+      archiveSlug: slug,
       artifactId,
       version: dl.version,
       directUrl: dl.url,
@@ -8403,6 +8430,8 @@ function placeModFiles(slug, install, baseDirOverride) {
   const task = {
     id: `mod:${key}`,
     slug: key,
+    pulseEligible: true,
+    baseGameSlug: install.baseGameSlug,
     editionSlug: null,
     title,
     coverImage: install?.coverImage || null,
@@ -8518,7 +8547,7 @@ async function placeModFilesInner(slug, install, baseDirOverride) {
   // A MediaFire source page resolves to a short-lived, checksum-pinned CDN
   // URL. Register only that validated archive host before downloading.
   registerDownloadHostFromUrl(dl.url);
-  await downloadTo(dl.url, downloadPath, 3, dl.headers || null, dl.size || install.approxBytes || 0);
+  await downloadTo(dl.url, downloadPath, 3, dl.headers || null, dl.size || install.approxBytes || 0, slug);
   // ModDB publishes an MD5 for every file; refuse a download that doesn't match.
   if (dl.md5) await verifyChecksumMd5(downloadPath, dl.md5);
   if (install.archiveSha256 && !install.installerFile) {
@@ -8776,8 +8805,7 @@ async function installModInner(slug, baseDirOverride) {
     sendProgress({ phase: "installing-base" });
     const baseResult = await installGame(install.baseGameSlug);
     if (baseResult.status === "installed") {
-      delete settings.pendingModSlug;
-      saveSettings(settings);
+      clearPendingMod(slug);
       return placeModFiles(slug, install, null);
     }
     if (baseResult.status === "installer-opened") {
@@ -9340,6 +9368,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   const viaLutris = process.platform === "linux" && slug === "starcraft" && info.version === "lutris";
   if (epicLaunchUrl && !experience.quiet(slug,edSlug)) epicLaunchUrl=epicLaunchUrl.replace("&silent=true","");
   if (viaLutris || ((steamLaunchId || epicLaunchUrl || eaLaunchUrl) && !opts?.modLaunch)) {
+    let sentJoin = false;
     experience.send({phase:"stage",slug,message:"Waiting for "+(viaLutris?"Lutris":epicLaunchUrl?"Epic Games":eaLaunchUrl?"EA":"Steam")+"…"});
     if (viaLutris) {
       if (opts?.modLaunch) throw new Error("This Lutris installation only launches the base game.");
@@ -9350,7 +9379,16 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       await shell.openExternal(epicLaunchUrl || eaLaunchUrl);
     } else {
       await ensureSteamRunning(experience.quiet(slug, editionSlug || game.editionSlug));
-      await safeOpenExternal(`steam://rungameid/${steamLaunchId}`, { skipUtm: true });
+      const steam = require("./services/main/steam");
+      const command = process.platform === "linux" && join?.host &&
+        steam.linuxSteamJoin(steamLaunchId, slug, info.editionSlug || edSlug, join, steamBaseDir());
+      if (command) {
+        try {
+          await steam.launchSteamJoin(command);
+          sentJoin = true;
+        } catch { /* No CLI on PATH. Keep the normal store launch and manual address. */ }
+      }
+      if (!sentJoin) await safeOpenExternal(`steam://rungameid/${steamLaunchId}`, { skipUtm: true });
     }
     // Opening a store protocol only confirms a handoff. Wait until its
     // executable is seen before awarding a launch or opening a play interval.
@@ -9387,7 +9425,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     saveSettings(settings);
     return { status: "launched", slug, inputMode: opts?.inputMode, title: entry?.title || slug,
       controls: resolveControlsForGame(slug, entry, info.editionSlug || edSlug), howToQuit: resolveQuitHint(slug),
-      launchCount, connect: null, manualConnect: Boolean(join?.host), editionSlug: info.editionSlug || edSlug };
+      launchCount, connect: sentJoin ? join : null, manualConnect: Boolean(join?.host && !sentJoin), editionSlug: info.editionSlug || edSlug };
   }
   const refreshedFixes = await require("./services/launchFixes/refresh").refreshEditionFixes({
     gameFixes: entry?.fixes,
@@ -12488,7 +12526,7 @@ ipcMain.handle("choose-directory", async (_event, defaultPath) => {
 
   ipcMain.handle("install", (event, slug, targetDir, editionSlug, addons) => {
     requireTrustedIpc(event);
-    return installGame(slug, targetDir, editionSlug || null, addons);
+    return installGame(slug, targetDir, editionSlug || null, addons, { pulseEligible: true });
   });
 ipcMain.handle("get-install-queue", () => getInstallQueueSnapshot());
 ipcMain.handle("cancel-install-queue-item", (_event, slug, editionSlug) =>
@@ -12638,25 +12676,38 @@ ipcMain.handle("search-site", async (_event, query) => {
     return null;
   }
 });
-ipcMain.handle("find-best-server", async (_event, slug, editionSlug) => {
+const { createPulse, icmpPingMs } = require("./services/pulse");
+const pulseService = createPulse({ enabled: () => experience.pulseEnabled() });
+ipcMain.handle("pulse-pings", (_event, candidates, budget) => pulseService.partyPings(candidates, budget));
+ipcMain.handle("find-best-server", async (_event, slug, editionSlug, options) => {
   const clean = String(slug || "").trim();
   if (!/^[a-z0-9][a-z0-9-]*$/.test(clean)) return { server: null, reason: "unsupported" };
   const edition = String(editionSlug || "").trim();
-  const query = /^[a-z0-9][a-z0-9-]*$/.test(edition) ? `?edition=${encodeURIComponent(edition)}` : "";
+  const query = new URLSearchParams();
+  if (/^[a-z0-9][a-z0-9-]*$/.test(edition)) query.set("edition", edition);
   try {
+    const enabled = experience.pulseEnabled();
+    // A web auto-pick already carries the browser's fallback. An explicit
+    // invitation never enters this handler.
+    if (options?.webFallback && !enabled) return null;
+    if (enabled) query.set("pulse", "1");
+    const installed = listEditionEntries(loadState()[clean]).find(entry =>
+      (entry.editionSlug || DEFAULT_EDITION_SLUG) === (edition || DEFAULT_EDITION_SLUG));
+    if (/^release-\d{8}$/.test(installed?.version)) query.set("version", installed.version);
     const res = await apiFetch(
-      `${getApiBase()}/api/games/${encodeURIComponent(clean)}/best-server${query}`,
+      `${getApiBase()}/api/games/${encodeURIComponent(clean)}/best-server?${query}`,
       {
         headers: launcherApiHeaders({ accept: "application/json" }),
         cache: "no-store",
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(options?.webFallback ? 1500 : 12000),
       }
     );
-    if (!res.ok) return { server: null, reason: "unsupported" };
-    return await res.json();
+    if (!res.ok) return options?.webFallback ? null : { server: null, reason: "unsupported" };
+    const result = await res.json();
+    return enabled ? await pulseService.select(result) : result;
   } catch (err) {
     console.warn("[join] best-server lookup failed:", err?.message || err);
-    return { server: null, reason: "none-suitable" };
+    return options?.webFallback ? null : { server: null, reason: "none-suitable" };
   }
 });
 ipcMain.handle("post-telemetry", async (_event, payload) => {
@@ -14523,15 +14574,6 @@ ipcMain.handle("ping-hosts", async (_event, hosts) => {
     return true;
   }
 
-  function parsePingMs(stdout) {
-    const text = String(stdout || "");
-    const reply = text.match(/\b(?:time|zeit|temps|tiempo)[=<]\s*([\d.]+)\s*ms/i);
-    if (reply) return Math.round(Number(reply[1]));
-    const avg = text.match(/(?:Average|Mittelwert|Moyenne|Media)\s*=\s*([\d.]+)\s*ms/i);
-    if (avg) return Math.round(Number(avg[1]));
-    return null;
-  }
-
   function tcpConnectMs(host, port, timeoutMs) {
     return new Promise((resolve) => {
       const start = Date.now();
@@ -14556,44 +14598,6 @@ ipcMain.handle("ping-hosts", async (_event, hosts) => {
       } catch {
         finish(null);
       }
-    });
-  }
-
-  function icmpPingMs(host) {
-    return new Promise((resolve) => {
-      let settled = false;
-      let child;
-      const finish = (ms) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        try {
-          if (child && !child.killed) child.kill();
-        } catch {
-          /* ignore */
-        }
-        resolve(ms);
-      };
-      const timer = setTimeout(() => finish(null), TIMEOUT_MS + 500);
-      const isWin = process.platform === "win32";
-      const args = isWin
-        ? ["-n", "1", "-4", "-w", String(TIMEOUT_MS), host]
-        : ["-c", "1", "-4", "-W", String(Math.ceil(TIMEOUT_MS / 1000)), host];
-      try {
-        child = spawn("ping", args, { windowsHide: true });
-      } catch {
-        finish(null);
-        return;
-      }
-      let stdout = "";
-      child.stdout?.on("data", (buf) => {
-        stdout += String(buf);
-      });
-      child.stderr?.on("data", (buf) => {
-        stdout += String(buf);
-      });
-      child.on("error", () => finish(null));
-      child.on("close", () => finish(parsePingMs(stdout)));
     });
   }
 
@@ -15810,7 +15814,19 @@ ipcMain.handle("end-party", async (_event, partyId) => {
 /** The party's change stamp: `{ v }`, a number, or null when unavailable. */
 ipcMain.handle("get-party-version", async (_event, partyId) => {
   try {
-    return await launcherJson(`/api/parties/${encodeURIComponent(partyId)}/version`);
+    if (!/^[a-f0-9]{24}$/i.test(partyId)) return { error: "Invalid party" };
+    return pulseService.rememberRound(await launcherJson(`/api/parties/${encodeURIComponent(partyId)}/version`));
+  } catch (err) {
+    return { error: err.message };
+  }
+});
+
+ipcMain.handle("party-pulse", async (_event, partyId, body) => {
+  try {
+    if (!/^[a-f0-9]{24}$/i.test(partyId)) return { error: "Invalid party" };
+    return pulseService.rememberRound(await launcherJson(`/api/parties/${encodeURIComponent(partyId)}/pulse`, {
+      method: "POST", body,
+    }));
   } catch (err) {
     return { error: err.message };
   }
@@ -18150,8 +18166,16 @@ function createWindow() {
   win.loadFile(path.join(__dirname, "renderer", "index.html"));
   watchForFriendViewDrag(win);
   let hiddenOnce = false;
-  win.on("hide", () => { hiddenOnce = true; });
-  win.on("show", () => { if (hiddenOnce) void openingUpdater?.reopen(); });
+  // backgroundThrottling stays off for streaming and input. Chromium can
+  // still report a visible document after this window goes to the tray.
+  win.on("hide", () => {
+    hiddenOnce = true;
+    experience.send({ type: "launcher-visibility", hidden: true });
+  });
+  win.on("show", () => {
+    experience.send({ type: "launcher-visibility", hidden: false });
+    if (hiddenOnce) void openingUpdater?.reopen();
+  });
   win.on("minimize", (e) => {
     e.preventDefault();
     win.hide();
@@ -18488,8 +18512,11 @@ if (gotLock) {
     // Isolated tasks run after first paint. Only enrolled launchers poll for requests.
     setInterval(()=>void storeHandoffs.check().catch(()=>{}),60000).unref();
     setInterval(()=>void storeController.poll().catch(()=>{}),30000).unref();
-    setTimeout(()=>void storeController.sync().catch(()=>{}),45000).unref();
-    setInterval(()=>void storeController.sync().catch(()=>{}),60*60_000).unref();
+    const syncStores = () => {
+      if (!isAppQuitting && !experience.deferDuringPlay(syncStores)) void storeController.sync().catch(()=>{});
+    };
+    setTimeout(syncStores,45000).unref();
+    setInterval(syncStores,60*60_000).unref();
     void telemetry.launcherInstalled();
     void telemetry.flushQueue();
     void retryModInstallTelemetry();
@@ -18517,9 +18544,14 @@ if (gotLock) {
     // detect local installs, then rescan only if the catalog actually changed.
     let scannedCatalog;
     const scanOnOpen = () => {
-      if (scannedCatalog === catalog || isAppQuitting) return;
+      if (scannedCatalog === catalog || isAppQuitting || experience.deferDuringPlay(scanOnOpen)) return;
       scannedCatalog = catalog;
-      void scanKnownInstalls();
+      void scanKnownInstalls(() => {
+        if (!experience.deferDuringPlay(scanOnOpen)) return false;
+        // Restart from fresh installed state, even if the catalog is unchanged.
+        scannedCatalog = undefined;
+        return true;
+      });
     };
     const localScan = setTimeout(scanOnOpen, 3500);
     // Flight-device profiles: this PC's calibrations and the site's shared list.
@@ -18534,10 +18566,12 @@ if (gotLock) {
       clearTimeout(localScan);
       scanOnOpen();
       await runAutoUpdates();
-      setInterval(async () => {
+      const refreshForUpdates = async () => {
+        if (isAppQuitting || experience.deferDuringPlay(refreshForUpdates)) return;
         await refreshRemoteCatalog().catch(() => {});
         await runAutoUpdates().catch((err) => console.warn("[game-update]", err?.message || err));
-      }, AUTO_UPDATE_EVERY_MS);
+      };
+      setInterval(refreshForUpdates, AUTO_UPDATE_EVERY_MS);
       for (const entry of catalog) {
         if (
           (entry.kind === "github-installer" || entry.kind === "direct-installer") &&

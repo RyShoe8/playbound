@@ -188,4 +188,29 @@ function steamAppIdFor(entry) {
   return null;
 }
 
-module.exports = { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamBaseDir, steamAppIdFor };
+// A plain rungameid URL drops the selected server. Use only the launcher's
+// built-in connect templates for Steam-managed Linux / Proton copies.
+function linuxSteamJoin(appId, slug, edition, join, steamDir) {
+  if (!/^\d+$/.test(String(appId)) || !join?.host || typeof join.host !== "string" ||
+      !/^[a-z0-9][a-z0-9.-]{0,252}$/i.test(join.host) ||
+      !Number.isInteger(join.port) || join.port < 1 || join.port > 65535) return null;
+  const { clientConnectArgs, applyConnectTemplates } = require("../connectArgs");
+  const template = clientConnectArgs(slug, edition);
+  // Explicitly avoid forwarding mod arguments, names or raw user flags.
+  if (!template?.length || template.some(token => /\{(?!host\}|port\})/.test(token))) return null;
+  const args = ["-applaunch", String(appId), ...applyConnectTemplates(template, join, edition)];
+  return steamDir?.includes("/com.valvesoftware.Steam/")
+    ? { file: "flatpak", args: ["run", "com.valvesoftware.Steam", ...args] }
+    : { file: "steam", args };
+}
+
+async function launchSteamJoin(command) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command.file, command.args, { shell:false, detached:true, stdio:"ignore" });
+    child.once("error", reject);
+    child.once("spawn", () => { child.unref(); resolve(); });
+  });
+}
+
+module.exports = { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamBaseDir, steamAppIdFor,
+  linuxSteamJoin, launchSteamJoin };

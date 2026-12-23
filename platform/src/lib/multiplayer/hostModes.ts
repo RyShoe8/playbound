@@ -30,6 +30,7 @@ import { forgeGames, hostGames } from "../dedicatedHosting/hostGames";
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { HOSTABLE_GAMES, getPartyHostableGame, isHostableGame } from "@/lib/gameHost/catalog";
 import { hasServerBrowser } from "@/lib/servers/browserGames";
+import { supportsPulseSelection } from "@/lib/servers/pulseCoverage";
 import {
   getMultiplayerAdapter,
   MULTIPLAYER_ADAPTERS,
@@ -275,6 +276,9 @@ export function hostModesFor(gameSlug: string, editionSlug?: string | null): Par
   if (canSelfHost(gameSlug)) modes.push("self");
   if (canUseCouch(gameSlug)) modes.push("couch");
   if (canUseDedicated(gameSlug, editionSlug)) modes.push("dedicated");
+  // Public PlayBound rooms can be joined without a third-party directory.
+  // Preserve the default for existing parties and hosted worlds.
+  if (!modes.includes("public") && supportsPulseSelection(gameSlug, editionSlug)) modes.push("public");
   return modes;
 }
 
@@ -289,7 +293,7 @@ export function defaultHostMode(gameSlug: string, editionSlug?: string | null): 
   // A party with no hosting override uses the game's own online multiplayer.
   if (["double-dragon-trilogy", "ballisticng", "blastlane-racers"].includes(gameSlug)) return null;
   const modes = hostModesFor(gameSlug, editionSlug);
-  if (modes.includes("public")) return "public";
+  if (modes.includes("public") && canUsePublicServer(gameSlug)) return "public";
   if (modes.includes("dedicated")) return "dedicated";
   const adapter = getMultiplayerAdapter(gameSlug);
   if (adapter.adapterType === "official" && adapter.virtualLan?.inGameSteps?.length) return null;

@@ -20,6 +20,8 @@ import {
 
 const PartyPublicServerSchema = new Schema(
   {
+    // Only set by the party picker. No player measurements are persisted.
+    pulse: { type: new Schema({ choice: String, backup: String, context: String }, { _id: false }), default: undefined },
     orbitMachine: String,
     accessId: String,
     id: { type: String, default: null },
@@ -482,6 +484,7 @@ export type PartyDoc = {
     protocol?: "udp" | "tcp" | "both";
   } | null;
   publicServer?: {
+    pulse?: { choice: string; backup?: string; context: string };
     orbitMachine?: string;
     accessId?: string;
     id?: string | null;
@@ -557,8 +560,13 @@ export type PartyDoc = {
 PartySchema.post("save", function (doc: { _id?: unknown }) {
   bumpPartyVersion(doc?._id);
 });
-PartySchema.post(["updateOne", "findOneAndUpdate"], function (this: { getFilter(): Record<string, unknown> }) {
-  bumpPartyVersion(this.getFilter()?._id);
+PartySchema.post(["updateOne", "findOneAndUpdate"], function (this: {
+  getFilter(): Record<string, unknown>; getUpdate(): unknown;
+}) {
+  // Ready changes use an aggregation pipeline and do not change the choice.
+  const filter = this.getFilter();
+  bumpPartyVersion(filter?._id, Array.isArray(this.getUpdate()) && filter.hostMode === "public" &&
+    filter["publicServer.host"] === null);
 });
 
 const Party = models.Party || model("Party", PartySchema);

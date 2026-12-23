@@ -44,6 +44,19 @@ test("concurrent passive discovery shares its registry lookup, folder cache and 
   assert.deepEqual(calls.installs, ["first"]);
 });
 
+test("a match starting during Windows discovery can defer the catalog pass", async () => {
+  let playing = false;
+  const {context,calls} = sample({
+    async periodicWindowsInstallScan() { playing = true; return {rows:[],roots:["GOG"]}; },
+  });
+  await context.scanKnownInstalls(() => playing);
+  assert.equal(calls.settings, 0);
+  assert.equal(calls.registry, 0);
+  assert.deepEqual(calls.installs, []);
+  await context.scanKnownInstalls(() => false);
+  assert.deepEqual(calls.installs, ["first"]);
+});
+
 test("a refreshed catalog supersedes an in-flight discovery without claiming a stale install", async () => {
   const {context,calls} = sample({
     async listUninstallRegistryDump() {

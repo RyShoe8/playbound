@@ -7,6 +7,10 @@ type OpenRaRow = {
   name?: string;
   address?: string;
   players?: number;
+  state?: number;
+  version?: string;
+  authentication?: boolean;
+  bots?: number;
   maxplayers?: number;
   map?: string;
   mod?: string;
@@ -119,6 +123,11 @@ export async function fetchOpenRaServers(): Promise<GameServer[]> {
       host: parsed.host,
       port: parsed.port,
       players: Number(row.players) || 0,
+      // OpenRA's Players and MaxPlayers both exclude bots. Only state 1
+      // accepts players, and forum authentication needs a manual join.
+      acceptingPlayers: Number(row.state) === 1 && !Number(row.authentication),
+      gameVersion: row.version,
+      bots: Number(row.bots) || 0,
       maxPlayers: row.maxplayers != null ? Number(row.maxplayers) : null,
       map: row.map || null,
       gameType: row.modtitle || row.mod || null,

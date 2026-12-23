@@ -10,6 +10,7 @@ import { mountDeviceHub } from "./devices.js";
 import { CADENCE } from "../cadence.js";
 import { ensureHostDisplayStream, stopHostDisplayStream, setCropRect, markStreamStale, getRawDisplayTrack } from "../hostDisplayStream.js";
 import { disableGamepadBridge } from "../gamepadBridge.js";
+import { COUCH_STATS_MS, createCouchVideo } from "./couchVideo.mjs";
 
 let wired = false;
 let phoneSetupPending = false;
@@ -19,6 +20,8 @@ const seenSignalIds = new Set();
 let pollTimer = null;
 /** @type {Map<string, RTCPeerConnection>} */
 const peers = new Map();
+const peerVideo = new WeakMap();
+let pulseEnabled;
 /** @type {Map<string, RTCDataChannel>} */
 const channels = new Map();
 /** @type {Map<string, Array<{ candidate: RTCIceCandidateInit | null, complete: boolean }>>} */
@@ -68,6 +71,17 @@ let pendingCaptureRefresh = false;
 
 function pb() {
   return window.playbound;
+}
+
+async function readPulsePreference() {
+  if (pulseEnabled !== undefined) return;
+  try {
+    const enabled = await pb().experience("pulse-enabled");
+    // A newer preference event wins over a late reply.
+    pulseEnabled ??= enabled === true;
+  } catch {
+    // No adaptation until the host confirms the setting.
+  }
 }
 
 function couchViewVisible() {
@@ -164,6 +178,14 @@ export async function startCouchSessionQuiet(opts = {}) {
 function ensureWired() {
   if (wired) return;
   wired = true;
+
+  pb().onExperience?.((event) => {
+    if (event?.type !== "pulse-preference" || typeof event.enabled !== "boolean") return;
+    pulseEnabled = event.enabled;
+    if (!pulseEnabled) {
+      for (const pc of peers.values()) void peerVideo.get(pc)?.reset();
+    }
+  });
 
   pb().onCouchState?.((state) => {
     stateRevision += 1;
@@ -471,24 +493,15 @@ async function attachDisplayTracks(pc) {
  */
 function applyVideoEncodePrefs(pc) {
   if (!pc?.getSenders) return;
-  for (const sender of pc.getSenders()) {
-    if (!sender.track || sender.track.kind !== "video") continue;
-    try {
-      const params = sender.getParameters();
-      if (!params.encodings || params.encodings.length === 0) {
-        params.encodings = [{}];
-      }
-      for (const enc of params.encodings) {
-        enc.maxBitrate = 6_000_000;
-        enc.maxFramerate = 60;
-        delete enc.scaleResolutionDownBy;
-      }
-      params.degradationPreference = "maintain-framerate";
-      void sender.setParameters(params).catch(() => {});
-    } catch {
-      /* setParameters is best-effort across Chromium builds */
-    }
+  const senders = pc.getSenders().filter((s) => s.track?.kind === "video");
+  const current = peerVideo.get(pc);
+  void current?.reset();
+  if (senders.length !== 1) {
+    peerVideo.delete(pc);
+    return;
   }
+  if (current?.sender === senders[0]) return;
+  peerVideo.set(pc, createCouchVideo(senders[0]));
 }
 
 /**
@@ -552,6 +565,8 @@ export async function pushHostDisplayToPeers() {
 async function answerOffer(controllerId, remoteSdp, session) {
   let pc = peers.get(controllerId);
   if (pc) {
+    void peerVideo.get(pc)?.reset();
+    peerVideo.delete(pc);
     try {
       pc.close();
     } catch {
@@ -591,6 +606,7 @@ async function answerOffer(controllerId, remoteSdp, session) {
     console.warn(`[couch] ICE candidate error ${ev.errorCode || ""} ${ev.url || ""} ${ev.errorText || ""}`);
   };
   pc.onconnectionstatechange = () => {
+    if (pc.connectionState !== "connected") void peerVideo.get(pc)?.reset();
     if (pc.connectionState === "connected") reportOps("connected", { phase: "webrtc", code: "PEER_CONNECTED", transport: "webrtc", connectionState: "connected" });
     if (pc.connectionState === "failed") reportOps("failed", { phase: "webrtc", code: "PEER_CONNECTION_FAILED", message: "Host peer connection failed", transport: "webrtc", connectionState: "failed", iceState: pc.iceConnectionState });
   };
@@ -812,15 +828,27 @@ function startFrameWatchdog(pc, controllerId) {
  * connection is no longer live.
  */
 function startStatsLogging(pc, controllerId) {
+  void readPulsePreference();
   let lastBytesSent = null;
   let lastTs = null;
+  let reading = false;
   const timer = window.setInterval(async () => {
-    if (!pc || ["closed", "failed", "disconnected"].includes(pc.connectionState)) {
+    if (peers.get(controllerId) !== pc || ["closed", "failed", "disconnected"].includes(pc.connectionState)) {
       window.clearInterval(timer);
       return;
     }
+    if (reading) return;
+    reading = true;
     try {
-      const stats = await pc.getStats();
+      const video = peerVideo.get(pc);
+      const stats = await pc.getStats().catch(() => null);
+      if (peers.get(controllerId) !== pc || pc.connectionState !== "connected") return;
+      if (video && video === peerVideo.get(pc)) {
+        const metrics = lastState?.metrics?.find((m) => m.controllerId === controllerId);
+        const autoQuality = pulseEnabled === true && lastState?.active && lastState.session?.autoQuality !== false;
+        void video.observe(stats, metrics, autoQuality);
+      }
+      if (!stats) return;
       stats.forEach((report) => {
         if (report.type !== "outbound-rtp" || report.kind !== "video") return;
         let bitrateKbps = null;
@@ -845,8 +873,10 @@ function startStatsLogging(pc, controllerId) {
       });
     } catch {
       /* best-effort diagnostic */
+    } finally {
+      reading = false;
     }
-  }, 4000);
+  }, COUCH_STATS_MS);
 }
 
 function paint(state) {
@@ -1002,6 +1032,8 @@ function cleanupPeerState() {
   stopHostDisplayStream();
   pendingCaptureRefresh = false;
   for (const pc of peers.values()) {
+    void peerVideo.get(pc)?.reset();
+    peerVideo.delete(pc);
     try {
       pc.close();
     } catch {

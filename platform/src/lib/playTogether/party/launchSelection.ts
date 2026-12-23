@@ -11,6 +11,7 @@ export function launchSelection(doc:Record<string,unknown>) {
     server?.accessId, server?.orbitMachine, server?.mod, !!server?.protected,
     ["playing","launching"].includes(String(doc.status)) ? doc.launchAttempt : null
   ];
+  if (server?.pulse) selected.push(server.pulse);
   return createHash("sha256").update(JSON.stringify(selected)).digest("hex");
 }
 
@@ -38,7 +39,7 @@ export function selectionFilter(doc:{
   hostMode?:string|null;savedWorldId?:unknown;modSlugs?:string[];importedSlug?:string|null;
   keepWorld?:boolean;subscriptionId?:unknown;hostingSource?:string;
   publicServer?:{host?:string|null;port?:number|null;id?:string|null;mod?:string|null;
-    protected?:boolean;accessId?:string|null;orbitMachine?:string|null}|null;
+    protected?:boolean;accessId?:string|null;orbitMachine?:string|null;pulse?:{choice:string}}|null;
 }){
   return {
     _id:doc._id, leaderId:doc.leaderId, gameSlug:doc.gameSlug,
@@ -48,6 +49,7 @@ export function selectionFilter(doc:{
     "publicServer.id":doc.publicServer?.id ?? null,
     "publicServer.accessId":doc.publicServer?.accessId ?? null,
     "publicServer.orbitMachine":doc.publicServer?.orbitMachine ?? null,
+    "publicServer.pulse.choice":doc.publicServer?.pulse?.choice ?? null,
     "publicServer.mod":doc.publicServer?.mod ?? null,
     "publicServer.protected":doc.publicServer?.protected ? true : {$ne:true},
     importedSlug:doc.importedSlug ?? null,subscriptionId:doc.subscriptionId ?? null,

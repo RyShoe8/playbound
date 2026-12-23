@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayBound Pulse — Product and engineering plan</title>
+<style>
+:root{color-scheme:dark;--bg:#080f19;--surface:#101d2c;--line:#2a3b51;--muted:#adbed1;--text:#f3f7ff;--blue:#50cdff;--mint:#67e2b9;--gold:#ffcf83}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:26px clamp(17px,4vw,48px) 72px}
+header,nav,.split{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid var(--line)}
+.wordmark{font-size:21px;font-weight:800;letter-spacing:-1px;display:flex;align-items:center;gap:9px}
+svg{color:var(--blue)}
+a{color:var(--blue);text-underline-offset:4px}
+nav{justify-content:flex-start;gap:8px 19px;font-size:14px}
+nav a{text-decoration:none;color:var(--muted)}
+a:hover{color:var(--text)}
+section{padding:37px 0 12px}
+small,.label{font:700 12px/1.5 "Segoe UI",sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--blue)}
+h1,h2,h3{margin:0;letter-spacing:-.035em;line-height:1.16;text-wrap:balance}
+h1{font-size:clamp(44px,8vw,85px);margin:9px 0 14px;letter-spacing:-.06em}
+h2{font-size:clamp(26px,4vw,37px);margin:7px 0 16px}
+h3{font-size:20px;margin:4px 0 10px}
+p,li{color:var(--muted);margin:8px 0 14px}
+strong{color:var(--text)}
+.lead{font-size:clamp(19px,2.3vw,24px);max-width:800px;line-height:1.45}
+.accent{color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.card,.sim{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px);min-width:0}
+.card :last-child,.sim :last-child{margin-bottom:0}
+.sim{background:linear-gradient(140deg,#10253b,#101a2a 75%);margin:24px 0 12px}
+.switch{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 24px}
+button{font:600 14px/1.2 inherit;font-family:inherit;font-weight:650;min-height:42px;padding:11px 15px;border:1px solid #39506a;border-radius:10px;color:var(--text);background:#101a29;cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);color:#001b2b;border-color:var(--blue)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+button:hover{border-color:var(--blue)}
+#decision{color:var(--mint);font-size:clamp(23px,3vw,31px)}
+#reason{max-width:770px}
+#chart{margin-top:20px;display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:155px 1fr 72px;align-items:center;gap:14px;font-size:15px;font-weight:600}
+.track{background:#26384c;border-radius:6px;height:12px;overflow:hidden}
+.fill{height:100%;background:#8099b5;border-radius:6px}
+.win .fill{background:var(--mint)}
+.win{color:var(--mint)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+hr{border:0;border-bottom:1px solid var(--line);margin:22px 0}
+.note,.note p{font-size:14px;color:var(--muted)}
+.callout{border-left:3px solid var(--blue);padding:2px 0 2px 17px;margin:21px 0}
+.row{display:grid;grid-template-columns:190px 1fr;gap:8px 22px;padding:17px 0;border-top:1px solid var(--line)}
+.row p,.row h3{margin:0}
+.row h3{font-size:18px;line-height:1.45}
+.step{border-left:1px solid #385670;margin-left:15px;padding:0 0 24px 32px;position:relative}
+.step:before{content:attr(data-n);position:absolute;left:-16px;top:-2px;border-radius:50%;width:31px;height:31px;display:grid;place-items:center;background:#153551;color:var(--blue);font-size:14px;font-weight:700}
+.step:last-child{border-color:transparent}
+.step p{margin-bottom:5px}
+.gate{color:var(--mint);font-weight:600}
+code{font-size:14px;overflow-wrap:anywhere;color:var(--text)}
+ul,ol{padding-left:22px}
+li{padding-left:3px}
+footer{border-top:1px solid var(--line);margin-top:35px;padding-top:16px}
+@media(max-width:680px){.grid,.row{grid-template-columns:1fr}.bar{grid-template-columns:1fr auto;gap:5px}.track{grid-row:2;grid-column:1/-1}.switch button{flex:1 1 40%}.step{padding-left:24px}section{padding-top:28px}}
+@media print{html{color-scheme:light}body,main,.card,.sim{color:#111;background:white}h1,h2,h3,p,li,strong,span,a,code,.note,.gate,#decision,small{color:#111!important}main{padding:0}nav,.switch{display:none}.step,.row,.card,.sim{break-inside:avoid}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="wordmark"><svg width="40" height="28" viewBox="0 0 40 28" fill="none" aria-hidden="true"><path d="M1 15H10L15 4L21 24L27 10L31 15H39" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>PlayBound</div>
+<nav aria-label="Plan"><a href="#try">Try the idea</a><a href="#experience">Experience</a><a href="#build">Rollout</a><a href="#proof">Success criteria</a><a href="#review">Code review</a></nav></header>
+<section id="try">
+<small>Launcher enhancements &nbsp; / &nbsp; Free feature &nbsp; / &nbsp; Implementation &amp; validation</small>
+<h1>PlayBound <span class="accent">Pulse</span></h1>
+<p class="lead">Play on a server that works for the whole party. Once the match starts, PlayBound keeps its own downloads and background work out of your way.</p>
+<p>Use the same Play Online and Start Game buttons. Pulse works on your gaming device with the servers PlayBound already has. No subscription, new servers or paid network services. Your game keeps its normal connection.</p>
+<div class="sim">
+<div class="split"><small>Behind the scenes · Plan preview only</small><span class="note">Illustrative data only · No network tests</span></div>
+<div class="switch" role="group" aria-label="Example situation">
+<button data-case="0" aria-pressed="true">Playing solo</button><button data-case="1" aria-pressed="false">Party of three</button><button data-case="2" aria-pressed="false">Busy download</button><button data-case="3" aria-pressed="false">Friend’s invite</button>
+</div>
+<div aria-live="polite"><h3 id="decision"></h3><p id="reason"></p><div id="chart"></div><hr><p class="note" id="metric"></p></div>
+</div>
+<noscript><p>The party example favors a server that keeps everyone under 70 ms. Other examples show a temporary download limit and an invitation that stays with the selected server.</p></noscript>
+<p class="note">These examples explain the decisions for this design review. Players use the usual controls and never see this comparison screen.</p>
+</section>
+<section id="experience">
+<small>01 &nbsp; / &nbsp; Player experience</small>
+<h2>Press Play. Pulse handles the rest.</h2>
+<div class="grid">
+<article class="card"><h3>Joining a game</h3><p>Choose Play Online or Start Game as usual. Pulse checks eligible servers in the background. A specific invite, selected server, saved world or campaign assignment always wins.</p></article>
+<article class="card"><h3>While playing</h3><p>Pulse quietly reduces competing PlayBound activity where it can help. No prompts, pop-ups or extra overlay panels. Manual changes always take priority.</p></article>
+<article class="card"><h3>When you quit</h3><p>Go straight back to your party or library. Temporary limits expire automatically when the last game closes. Downloads you paused yourself stay paused. No recap, notification or rating request.</p></article>
+<article class="card"><h3>On the website and phone</h3><p>Join the party as usual. Your gaming device handles the connection checks. Guest access, voice, chat and copying a server address work as before.</p></article>
+</div>
+<div class="callout"><strong>Placement</strong><p>List Pulse under “Better with the PlayBound launcher” on supported games and editions and on the launcher marketing page. Keep a single on/off switch in launcher settings. No setup wizard, extra party controls or new navigation.</p></div>
+<p>Include Pulse free for everyone. Automatic improvements are on by default in the new launcher. If there’s too little evidence, leave things alone. Turning Pulse off releases temporary limits. Existing subscriptions, room limits and guest access stay the same.</p>
+</section>
+<section>
+<small>02 &nbsp; / &nbsp; Coverage</small>
+<h2>Where Pulse can help</h2>
+<div class="row"><h3>OpenArena</h3><p>First public-server pilot. The project has a server source and direct join arguments. Confirm real human counts, build compatibility and query behavior, then compare the current choice with Pulse.</p></div>
+<div class="row"><h3>Wolfenstein: ET</h3><p>First party pilot on a PlayBound room. Use actual room status and distinguish bots from humans. The external provider returns a fixed list with hard-coded player counts and maps. Refresh those entries with live evidence before allowing automatic public joins. Keep campaign assignments fixed.</p></div>
+<div class="row"><h3>OpenRA</h3><p>First strategy pilot. Verify the mod, build, map, joinable lobby state and available human slots. A low ping cannot make an incompatible edition playable. Prioritize the slowest connection in the group and use simulation timing internally only when the game provides it.</p></div>
+<div class="row"><h3>Host on my PC</h3><p>Keep the existing host and save owner. PlayBound ties the game setup to the party leader and has no list of volunteers. Reduce background load on that PC and the joining devices. Never assign a friend’s machine to host or move a save automatically.</p></div>
+<div class="row"><h3>Couch streaming</h3><p>Use existing WebRTC statistics on the default video profile. After sustained bandwidth pressure, temporarily lower video bitrate and recover gradually as conditions improve. Preserve manual settings, voice, controller input and the original connection.</p></div>
+<div class="row"><h3>Publisher matchmaking</h3><p>The game still chooses its own matches. Pulse can reduce PlayBound’s background work without interrupting matchmaking. Leave other applications, game processes, anti-cheat, router settings and operating system networking untouched.</p></div>
+<div class="row"><h3>Xonotic</h3><p>Use the existing master adapter snapshot and command-line join. Skip a failed or stale provider and keep explicit destinations unchanged.</p></div>
+<div class="row"><h3>Beyond the first four</h3><p>The <a href="../platform/src/lib/servers/pulseCoverage.ts">coverage list</a> drives the game pages, library actions, party checks and Pulse page. Test each supported edition against the actual desktop join template. Keep private rooms, publisher matchmaking, invite codes, missing player counts and incompatible builds out of automatic selection. Some games qualify only on public PlayBound servers.</p></div>
+<p class="note">Actual performance gains and multiplayer compatibility still need live play on different devices and connections.</p>
+</section>
+<section id="build">
+<small>03 &nbsp; / &nbsp; Engineering sequence</small>
+<h2>Make each release useful on its own.</h2>
+<div class="step" data-n="1"><h3>Establish a trustworthy baseline</h3>
+<p>Use a shared list of supported public server adapters and editions for game pages, catalog reviews and the party service. Keep the quieter launcher available for other desktop games. Recheck support when an adapter changes.</p>
+<p>Add source, observed time and confidence to each reading. Distinguish estimated distance, host ping, game response, existing room health check, actual game stats and streaming stats. A timeout is unknown. A failed web connection says little about a game’s UDP service.</p>
+<p class="gate">Exit check — Fixtures cover stale, static, missing, private, bot-only and edition-mismatched entries. No synthetic population makes it into an automatic pick.</p></div>
+<div class="step" data-n="2"><h3>Measure the shortlist on the gaming PC</h3>
+<p>Extend the existing best-server service with an optional candidate response. Keep its original single result and deep link for older clients. Filter by compatibility, access, live status, seats and game rules before scoring. Preserve the existing preference for populated rooms. Allow eligible servers with missing geographic data to be measured.</p>
+<p>Check up to four public IPv4 hosts in parallel on demand. Resolve a directory hostname only if it gives one unambiguous public address. Reuse the launcher’s system ping, one echo per host. Bound the measurement window to 1.2 seconds and reuse recent results for 30 seconds on the same active network interfaces. No catalog-wide polling. Do not use web-port timings as game response times.</p>
+<p>Favor a quick response among rooms with players and space. Respect the current population preference and 100 ms limit. A single ping is only a rough comparison. Keep the ordinary valid choice if no measurements arrive. Recheck automatic party destinations before launch.</p>
+<p class="gate">Exit check — Compare choices silently before changing joins. Confirm no added launcher startup work, duplicate launches or lost edition parameters on Windows, Linux and macOS.</p></div>
+<div class="step" data-n="3"><h3>Give the party one shared choice</h3>
+<p>For public-server parties of two to eight, start comparing rooms when the leader marks Ready. Reuse the existing party updates. The server accepts launcher timings against up to four candidate IDs for 2.4 seconds and expires the round after 25 seconds. Start Game uses the prepared result if it is still fresh. Discard results when the roster, leader, game, edition or mode changes.</p>
+<p>Compare the same responding players on every candidate. Prefer the lowest worst-player delay, then the group median and population. A guest or older launcher can join without sending a timing. Reserve enough space in the calculation for everyone. If nobody responds or the shared cache is unavailable, leave the ordinary server picker in place. If the selected room fills, recheck a backup for the whole party before launching. Preserve manual choices.</p>
+<p>Use the existing public-server Start Game action. Leave managed, private and self-hosted room assignments unchanged. Keep the current Ready and launch logic authoritative. Pulse never carries game traffic or changes how the network connects players.</p>
+<p class="gate">Exit check — Two to eight clients, partial data, a guest, an older launcher, a late joiner and a host change all resolve to one room or a clear recovery action.</p></div>
+<div class="step" data-n="4"><h3>Keep PlayBound out of the way during the match</h3>
+<p>Retain the background installer’s existing wait gate. Limit eligible competing PlayBound archive transfers to 2 MiB/s while playing, preserving lower limits and manual changes. Never restart a manually paused transfer. Keep required files, save protection and game setup running.</p>
+<p>When the launcher is hidden, suspend unused video previews, animations and polling. Let optional library scans, artwork downloads and cache work wait. Keep voice, invitations, controllers, party updates, streaming and overlay controls responsive. Refresh visible information once on return instead of replaying every missed update.</p>
+<p class="gate">Exit check — Verify restoration after quit, forced close, sleep, a cancelled launch, concurrent games and manual changes. Compare launcher CPU, memory, disk activity and frame times under the same workload with Pulse on and off.</p></div>
+<div class="step" data-n="5"><h3>Keep diagnostics internal and cleanup automatic</h3>
+<p>Use temporary timing samples only for the current decision. Keep server ping separate from stream statistics. Never treat a missing ping reply as confirmed gameplay packet loss. Expire measurements automatically.</p>
+<p>Apply only supported, reversible adjustments. If the evidence is uncertain or the problem is outside PlayBound’s control, leave the session alone. Never move players to a different server mid-match.</p>
+<p>On exit, release only the limits Pulse applied. Honor manual changes and other running games. Return through the existing launcher flow without a Pulse screen, inbox item, activity entry or saved match summary. Keep normal game stats, achievements and campaign recaps unchanged.</p>
+<p class="gate">Exit check — Verify automatic cleanup after normal exit, crashes and cancelled launches. Confirm that no Pulse UI interrupts play or appears afterward on any device.</p></div>
+</section>
+<section id="proof">
+<small>04 &nbsp; / &nbsp; Decision criteria</small>
+<h2>What would convince us it works?</h2>
+<p>These are proposed tests. Compare Pulse with current PlayBound behavior using the same device, game, map and workload. Start with local fixtures and existing test rooms, then run internal multiplayer sessions. Compare whole parties, including failed launches and abandoned joins. Collect diagnostics only through the internal test harness. No new analytics service.</p>
+<div class="grid">
+<div class="card"><h3>Better match selection</h3><p>Compare time to join, successful joins, worst member ping, slowest 5% of responses, and early departures. Track whether the room had enough people and the right mode. An empty server with great ping is a failed recommendation.</p><p>Target under 1.2 seconds added at the 95th percentile. Pause rollout if failed joins rise by more than one percentage point or a party splits.</p></div>
+<div class="card"><h3>Smoother play</h3><p>Repeat a match with the same competing download, then with the temporary limit applied. Compare slow responses, interruptions and time above the game’s normal delay. Separately measure whether reduced launcher work helps frame times on a lower-end PC.</p><p>For streaming, verify video freezes fall without hurting voice or controller response. Revert changes that don’t help. Report inconclusive results honestly.</p></div>
+<div class="card"><h3>Stay within existing resources</h3><p>No added servers, paid APIs or recurring synthetic traffic. Reuse existing server snapshots and party messages. Run device checks only on demand, cap attempts, and avoid duplicate queries when several screens are open.</p><p>Measure bytes, request volume and CPU against the current launcher. If the pilot needs more infrastructure, reduce the feature’s workload or leave it off.</p></div>
+<div class="card"><h3>Protect the way people play</h3><p>A private invite, selected campaign, saved world or explicit server choice always wins. A failed check must never block launch. Keep detailed samples in memory only. Share only short-lived connection summaries needed for the current party, with no device details shown to other players.</p><p>Provide per-game and per-platform switches so a regression can be disabled without taking down multiplayer.</p></div>
+</div>
+<div class="callout"><strong>Release checks</strong><p>Validate the game and edition filters, device measurements, group coordination, download settings and adaptive video in automated tests. Before claiming performance gains, compare equivalent sessions on real devices. Measure how often Pulse helps, has no effect or hurts.</p></div>
+</section>
+<section id="review">
+<small>05 &nbsp; / &nbsp; Repository review</small>
+<h2>What’s already in PlayBound</h2>
+<p>Reviewed against <a href="https://github.com/RyShoe8/playbound/tree/63b5ddfe">main at 63b5ddfe</a>. The linked files show the baseline before local implementation. No live multiplayer tests or production changes were made.</p>
+<div class="row"><h3>Product coverage</h3><p><a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/lib/launcherEnhancements.ts">Enhancement rules</a> already derive support per game and edition. Extend these rules and the <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/components/GameEnhancements.tsx">game page</a>, <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/app/launcher/page.tsx">launcher page</a> and <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/components/admin/integrations/GameIntegrationStatus.tsx">integration report</a> from the same evidence.</p></div>
+<div class="row"><h3>One-click selection</h3><p>The <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/app/api/games/%5Bslug%5D/best-server/route.ts">best-server API</a> returns one choice. Its <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/lib/servers/pickBestServer.ts">ranking</a> prefers at least 25% occupancy, aims near 75%, and drops unknown or over-100 ms geographic estimates. The <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/launcher/renderer/views/library.js">library</a> uses this on click. A real measurement can change that decision.</p></div>
+<div class="row"><h3>Server data</h3><p>The <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/lib/servers/registry.ts">registry</a> merges hosted rooms with provider snapshots. Check freshness per source. The <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/lib/servers/providers/wolfenstein-enemy-territory.ts">ET external provider</a> returns constants. <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/lib/servers/providers/openarena.ts">OpenArena</a> parses a remote list. <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/lib/servers/providers/openra.ts">OpenRA</a> preserves the mod key.</p></div>
+<div class="row"><h3>Device measurements</h3><p>The launcher’s <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/launcher/main.js">ping-hosts handler</a> tries one ICMP ping, then TCP on 443 and 80, and groups results by host. The <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/launcher/renderer/views/friends.js">party browser</a> already updates visible rows. Label host estimates separately from game responses. A host can run several different games.</p></div>
+<div class="row"><h3>Party and session</h3><p>Keep <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/lib/playTogether/partyReadiness.ts">party readiness</a>, <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/platform/src/app/api/parties/%5Bid%5D/launch/route.ts">launch</a> and <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/launcher/services/connectArgs.js">game-specific arguments</a> in charge. Reuse <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/launcher/services/virtualLan.js">virtual LAN status</a>, <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/launcher/renderer/views/couch.js">streaming stats</a> and <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/launcher/services/couch/metrics.js">controller metrics</a> without conflating them.</p></div>
+<div class="row"><h3>Downloads</h3><p>The <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/launcher/main.js#L2043">background download gate</a> already waits during gameplay for flagged jobs. The <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/launcher/renderer/experience.js">existing setting</a> lets the active transfer finish and waits between installs. The <a href="https://github.com/RyShoe8/playbound/blob/63b5ddfe/launcher/services/transferPolicy.js">transfer policy</a> already has pause and speed controls. Extend it for temporary limits and leave the user’s saved settings intact.</p></div>
+</section>
+<footer class="note">
+<h3>Evidence and limits</h3>
+<p>Pulse can manage PlayBound’s own work and choose among available servers. It cannot repair an ISP outage, create capacity on a busy game server or promise a lower ping for every player.</p>
+<p>Use the <a href="https://www.w3.org/TR/webrtc-stats/">W3C WebRTC statistics specification</a> for streaming measurements. Validate fields on the actual bundled versions before display.</p>
+</footer></main>
+<script>
+const cases=[
+["Join Virginia","You’re playing alone. Both games have players, compatible maps and room to join. Virginia responds faster.","Typical response time • Lower is better",["Virginia",26],["Chicago",49],0],
+["Take the party to Chicago","Virginia would be great for you at 26 ms, but one friend would be at 148 ms. Chicago puts the three of you at 49, 55 and 65 ms.","Slowest player in each room • Three launchers checked",["Virginia",148],["Chicago",65],1],
+["Slow the download for this match","A PlayBound download is still running. In this example the slower responses fell from 112 to 55 ms after a temporary limit. Pulse removes the temporary limit automatically on exit.","95th percentile response time • Same server before and after a temporary limit",["Full speed",112],["Limited",55],1],
+["Keep the invitation","The invited match is in Chicago. Pulse respects that choice even if Virginia would have responded faster. No friends get split up.","Example host response times • Explicit game invitations stay fixed",["Virginia",26],["Chicago",49],1]
+];
+function render(n){
+const [title,reason,metric,a,b,winner]=cases[n];
+for(const [k,v] of Object.entries({decision:title,reason,metric}))document.getElementById(k).textContent=v;
+const chart=document.getElementById('chart');chart.replaceChildren();
+[a,b].forEach(([name,ms],i)=>{
+const row=document.createElement('div');row.className='bar'+(i===winner?' win':'');
+const caption=document.createElement('span');caption.textContent=name;
+const track=document.createElement('div');track.className='track';
+const bar=document.createElement('div');bar.className='fill';bar.style.width=(ms/160*100)+'%';track.append(bar);
+const value=document.createElement('span');value.className='num';value.textContent=ms+' ms';row.append(caption,track,value);chart.append(row)
+});
+document.querySelectorAll('[data-case]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.case)===n)))
+}
+for(const el of document.querySelectorAll('[data-case]'))el.onclick=()=>render(Number(el.dataset.case));
+render(0);
+</script></body></html>

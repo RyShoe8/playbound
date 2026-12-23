@@ -650,7 +650,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
   unturned: {
     gameSlug: "unturned", title: "Unturned", tier: "tier1_improved",
     adapterType: "virtual-lan", protocol: "udp",
-    client: { inGameJoinPrompt: true, inGameSteps: ["Use Unturned's server browser or direct connect to the PlayBound server address after its Steam game-server token has been configured"] },
+    client: { launchArguments: ["+connect", "{host}:{port}"], inGameSteps: ["If Unturned asks for an address, use the party server address in Connect."] },
     virtualLan: { inGameSteps: ["Host: start a LAN server", "Friends: find it in Unturned's LAN server list"] },
   },
   "rimworld-together": {
@@ -2997,7 +2997,7 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     adapterType: "direct-ip",
     protocol: "udp",
     client: {
-      launchArguments: ["+connect", "{host}:{port}"],
+      launchArguments: ["{host}:{port}"],
     },
     selfHost: {
       port: 7777,

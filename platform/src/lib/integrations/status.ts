@@ -86,9 +86,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const multiplayer = supportsMultiplayer({ slug, features: game.features, tags: game.tags, launchMethods: game.launchMethods });
   const desktop = isDesktopInstallGame(game);
   const adapter = reg.adapter(slug);
-  const enhancementKeys = new Set(
-    deriveGameEnhancements({ game, editions, controlProfiles: input.controlProfiles }).map((x) => x.key)
-  );
+  const enhancements = deriveGameEnhancements({ game, editions, controlProfiles: input.controlProfiles });
+  const enhancementKeys = new Set(enhancements.map((x) => x.key));
   const systems = {} as Record<IntegrationSystem, IntegrationEntry>;
 
   // Basics
@@ -494,6 +493,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       store: Boolean(game.steamAppId||recipe?.steamAppId||review.steam||review.epic), client: Boolean(verifiedClient),
       hasArt: Boolean(game.coverImage || game.screenshots?.some(Boolean)),
       options: enhancementKeys.has("hardware_defaults") || enhancementKeys.has("graphics_wrapper") || enhancementKeys.has("game_options"),
+      pulse: enhancements.find(item => item.key === "pulse"),
       editionGaps: review.gaps,
     }),
     installPlatforms,

@@ -24,7 +24,7 @@ export type { ConfigSyncMember, ConfigSyncResult } from "@/lib/playTogether/type
 ;
 
 export type ConfigSyncOutcome =
-  | { sync: ConfigSyncResult; status: 200 }
+  | { sync: ConfigSyncResult; status: 200; hostEditionVersion?: string | null }
   | { error: string; status: 404 };
 
 /*
@@ -381,6 +381,7 @@ async function checkConfigSyncUncached(
   );
 
   return {
+    hostEditionVersion,
     sync: {
       gameSlug: String(doc.gameSlug),
       editionSlug,

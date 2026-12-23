@@ -67,6 +67,7 @@ function parseFreecivMetaserverHtml(html: string): GameServer[] {
       players: players ?? 0,
       maxPlayers: parseIntSafe(cells[7], null) ?? parseIntSafe(cells[6], null),
       map: state,
+      acceptingPlayers: /^(?:pre-?game|preparing|waiting|initial)$/i.test(state || ""),
       gameType: cells[2] || "Freeciv",
       location: null,
       protected: false,

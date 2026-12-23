@@ -87,7 +87,8 @@ function parseDeathmaskOpenArenaXml(xml: string): GameServer[] {
       map,
       gameType,
       location: null,
-      protected: false,
+      protected: /^(1|true|yes)$/i.test(ruleValue(body, "g_needpass") || tagText(body, "password")) ||
+        /^(1|true|yes)$/i.test(ruleValue(body, "needpass") || ""),
     });
   }
 

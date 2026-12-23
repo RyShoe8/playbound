@@ -352,6 +352,7 @@ export type PartyPayload = {
   selfHostPort: { port: number; protocol: "udp" | "tcp" | "both" } | null;
   /** True only after the leader launcher observes the self-hosted server port listening. */
   selection?: string;
+  pulseAvailable?: boolean;
   launchAttempt?: string;
   selfHostReady: boolean;
   eventId: string | null;

@@ -1,5 +1,6 @@
 "use strict";
 const {setTimeout:delay}=require("node:timers/promises");
+const PULSE_RATE = 2; // MiB/s, only for the active queue archive.
 
 function limits(value={}){
   return {
@@ -18,18 +19,35 @@ function updateAllowed(period,hour=new Date().getHours()){
 function transfers(read,now=Date.now,wait=delay){
   let prefs,paused=false,next=0;
   const get=()=>prefs??=limits(read());
-  function configure(value){
-    prefs=limits(value);next=0;
+  let playing=false,enabled=true,manualRate=false;
+  const pulseActive=()=>playing && enabled;
+  function setPlaying(value,pulse){
+    playing=value;
+    enabled=pulse!==false;
+    if(!playing)manualRate=false;
   }
-  async function gate(bytes,signal){
+  function configure(value,rateSelected=false){
+    const updated=limits(value);
+    if(updated.rate!==get().rate)next=0;
+    prefs=updated;
+    enabled=value.pulse!==false;
+    if(playing && rateSelected)manualRate=true;
+  }
+  async function gate(bytes,signal,eligible=false){
+    signal?.throwIfAborted();
     const rate=get().rate;
     if(rate)next=Math.max(now(),next)+1000*bytes/(rate*1024**2);
-    while(paused||next>now()){
+    // Keep Pulse debt local to this chunk. It must never delay a concurrent
+    // prerequisite, reset a user's cap or outlive the last game.
+    const until=eligible && pulseActive() && !manualRate ? now()+1000*bytes/(PULSE_RATE*1024**2) : 0;
+    while(true){
+      const remaining=Math.max(next,pulseActive()&&!manualRate?until:0)-now();
+      if(!paused && remaining<=0)return;
       signal?.throwIfAborted();
-      await wait(paused?300:Math.min(250,Math.ceil(next-now())),undefined,{signal});
+      await wait(paused?300:Math.min(250,Math.ceil(remaining)),undefined,{signal});
     }
   }
-  return {gate,configure,paused:()=>paused,pause:value=>{paused=value===true;next=0;},
+  return {gate,configure,setPlaying,pulseActive,paused:()=>paused,pause:value=>{paused=value===true;next=0;},
     canUpdate:()=>!paused&&updateAllowed(get().updates)};
 }
 module.exports={transfers,limits,updateAllowed};

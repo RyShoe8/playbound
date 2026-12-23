@@ -23,6 +23,10 @@ export type GameServer = {
   players: number | null;
   maxPlayers: number | null;
   bots?: number | null;
+  /** Facts supplied by a live directory or room, never inferred from the display name. */
+  acceptingPlayers?: boolean;
+  gameVersion?: string;
+  populationCheckedAt?: string;
   map: string | null;
   gameType: string | null;
   /**
