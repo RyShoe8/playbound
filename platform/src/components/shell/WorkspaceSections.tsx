@@ -6,7 +6,7 @@ import {useEffect, useState, useRef} from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CalendarDays, Gamepad2, Globe2, LockKeyhole, Monitor, ShieldCheck, Trophy, Users, UserRound } from "lucide-react";
-import type { ReactNode } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { inPreview } from "@/lib/preview";
 
 const choices = {
@@ -57,6 +57,39 @@ export function ConnectedDevices({standalone=false}:{standalone?:boolean}) {
   const {data,status}=useSession();
   const owner=data?.user?.id;
   return <DeviceList key={owner || "guest"} owner={owner} standalone={standalone} status={status}/>;
+}
+function StreamPcRow({pc,onRenamed}:{pc:StreamPc & {online:boolean};onRenamed:(name:string)=>void}) {
+  const [editing,setEditing]=useState(false);
+  const [saving,setSaving]=useState(false);
+  const [failed,setFailed]=useState(false);
+  if(!editing) return <div className="pb-input-row">
+    <strong>{pc.name}</strong>
+    <span>{pc.capabilities?.remotePlayHost===false?"Streaming off":pc.online?"Online · Streaming on":"Offline"}</span>
+    <button type="button" aria-label={"Rename "+pc.name} onClick={()=>{setFailed(false);setEditing(true);}}>Rename</button>
+  </div>;
+  async function save(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name=String(new FormData(event.currentTarget).get("name") || "").trim();
+    if(!name) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      const res=await fetch("/api/devices",{method:"PATCH",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({deviceId:pc.deviceId,name}),signal:AbortSignal.timeout(9000)});
+      if(!res.ok) throw Error();
+      onRenamed(name);
+      setEditing(false);
+    } catch {setFailed(true);}
+    finally {setSaving(false);}
+  }
+  return <div className="pb-input-row">
+    <form className="pb-kit-line" onSubmit={save} onKeyDown={e=>{if(e.key==="Escape" && !saving)setEditing(false);}}>
+      <input name="name" aria-label={"New name for "+pc.name} defaultValue={pc.name} maxLength={120} required autoFocus/>
+      <button disabled={saving}>Save name</button>
+      <button type="button" disabled={saving} onClick={()=>setEditing(false)}>Cancel</button>
+      <span role="status">{saving?"Saving…":failed?"Couldn’t save the name. Try again.":""}</span>
+    </form>
+  </div>;
 }
 function DeviceList({owner,status,standalone}:{owner?:string;status:string;standalone:boolean}) {
   const [hosts,setHosts]=useState<(StreamPc & {online:boolean})[]>();
@@ -130,10 +163,8 @@ function DeviceList({owner,status,standalone}:{owner?:string;status:string;stand
       <h2>Streaming computers</h2>
       <p>On the computer with your games, open Devices in the launcher and turn on streaming. On another computer, open a game and choose Play Remotely.</p>
       <p role="status">{hostError ? "Couldn’t load your streaming computers. Try refreshing." : !hosts ? "Checking streaming…" : hosts.length ? null : "No linked computers yet."}</p>
-      {hosts?.map(pc=><div key={pc.deviceId} className="pb-input-row">
-        <strong>{pc.name}</strong>
-        <span>{pc.capabilities?.remotePlayHost===false?"Streaming off":pc.online?"Online · Streaming on":"Offline"}</span>
-      </div>)}
+      {hosts?.map(pc=><StreamPcRow key={pc.deviceId} pc={pc} onRenamed={name=>
+        setHosts(all=>all?.map(other=>other.deviceId===pc.deviceId?{...other,name}:other))}/>)}
     </div>
     <div className="pb-kit-panel"><h2>Send to PC</h2>
     <p role="status" className="text-sm text-muted-foreground">{failed ? "Couldn’t check for computers. Refresh to try again." : !list ? "Checking for computers…" : list.length ?

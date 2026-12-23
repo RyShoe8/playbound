@@ -24,4 +24,13 @@ export const registerDeviceSchema = z.object({
     .optional(),
 });
 
+/** PATCH /api/devices — naming any computer on this account, even while it is offline. */
+export const renameDeviceSchema = z
+  .object({
+    deviceId: z.string().trim().min(10).max(80),
+    // Same rule the launcher applies to its own name, which it may adopt from here.
+    name: z.string().trim().min(1, "Enter a computer name.").max(120).regex(/^[^\x00-\x1f\x7f]+$/, "Enter a valid computer name."),
+  })
+  .strict();
+
 export type RegisterDeviceInput = z.infer<typeof registerDeviceSchema>;
