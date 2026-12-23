@@ -5,6 +5,13 @@ import { resourceScope, runCustomerGate, stopIdentityRuntime } from "./customerR
 import { customerResourceLimits } from "./customerResourceLimits.js";
 
 const id = "0123456789abcdef01234567";
+test("Spacemen startup uses its Wine memory budget and respects explicit allocations", () => {
+  assert.deepEqual(customerResourceLimits("unfortunate-spacemen"), {cpuMillis: 1000, memoryMiB: 3072});
+  const explicit = {cpuMillis: 1000, memoryMiB: 2048};
+  assert.deepEqual(customerResourceLimits("unfortunate-spacemen", explicit), explicit);
+  assert.deepEqual(customerResourceLimits("alien-swarm-reactive-drop"), {cpuMillis: 1000, memoryMiB: 1024});
+});
+
 test("Core Keeper stop waits beyond the root display cleanup deadline", async () => {
   const room = {communityServerId:id,pid:42,processIdentity:"01234567-0123-0123-0123-0123456789ab:100",identityProfile:"core-keeper-unix-v1"};
   const calls = [];

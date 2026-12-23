@@ -82,6 +82,25 @@ class SelfUdpTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 module.policy(40000, False, value)
 
+    def test_zomboid_pairs_are_exact_and_reattachable(self):
+        import json
+        from unittest.mock import patch
+        for pair in ((32801, 32802), (32819, 32820)):
+            doc = with_self_udp(pair[0])
+            doc['nftables'].insert(4, with_self_udp(pair[1])['nftables'][3])
+            self.assertTrue(module.verify_document(doc, 40000))
+            with patch.object(module, 'execute', return_value=json.dumps(doc)):
+                self.assertEqual(module.self_udp_port(40000), pair)
+            self.assertEqual(module.policy(40000, False, pair).count('pb-self-udp-v1'), 2)
+        for pair in ((32800, 32801), (32801, 32803), (32802, 32803),
+                     (32819, 32819), (32821, 32822), (25580, 25581)):
+            with self.assertRaises(ValueError):
+                module.policy(40000, False, pair)
+            doc = with_self_udp(pair[0])
+            doc['nftables'].insert(4, with_self_udp(pair[1])['nftables'][3])
+            with self.assertRaises(ValueError):
+                module.verify_document(doc, 40000)
+
     def test_exact_self_udp_document_verifies_and_mutations_do_not(self):
         self.assertTrue(module.verify_document(with_self_udp(), 40000))
         mutations = [lambda rows: rows[3]['rule']['expr'][1]['match'].update(right=80),

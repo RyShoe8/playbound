@@ -19,7 +19,10 @@ const components = Object.freeze({
 const directory="/etc/playbound-server-masters";
 const inFlight = new Map();
 const worker=promisify(execFile);
-export function coldLayout(root,slug) {
+export function coldLayout(root,recipe) {
+  // The restore worker uses installation keys even when the status page
+  // asks about a catalog slug (Deus Ex HX and OpenMoHAA, for example).
+  const slug = installationKey(recipe) ?? recipe;
   if (root!=="/opt/playbound-host/games" || !/^[a-z0-9-]+$/.test(slug) || linkedVolume(root,slug))return null;
   try {
     const record=JSON.parse(fs.readFileSync(path.join(root,slug,".pb-rogly-layout.json"),"utf8"));

@@ -3,10 +3,13 @@ const assert=require("node:assert/strict");
 const {limits,transfers,updateAllowed}=require("./transferPolicy");
 test("update windows use local hour and exclude upper bound",()=>{
   for(let h=0;h<24;h++){
-    assert.equal(updateAllowed("night",h),h<6);
-    assert.equal(updateAllowed("day",h),h>=6&&h<18);
+    assert.equal(updateAllowed("night",h),h>=2&&h<8);
+    assert.equal(updateAllowed("day",h),h>=8&&h<18);
+    assert.equal(updateAllowed("evening",h),h>=18||h<2);
+    assert.equal(["night","day","evening"].filter(p=>updateAllowed(p,h)).length,1);
     assert.equal(updateAllowed("any",h),true);
   }
+  for(const updates of ["any","night","day","evening"])assert.equal(limits({updates}).updates,updates);
   assert.deepEqual(limits({rate:-1,updates:"invalid"}),{rate:0,updates:"any"});
 });
 test("backpressure limits throughput and never banks idle time",async()=>{

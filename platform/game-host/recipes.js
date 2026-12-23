@@ -2193,9 +2193,14 @@ export function listInstalled() {
 /** Binary presence plus verified-ready state (ET needs pak0 in etmain). */
 export function installationRevision(binary, slug) {
   const record = slug && masterReceipt(slug);
-  if (record && !binary && coldMaster(GAMES_ROOT, slug)) return verifiedRevision(record, null);
-  if (record && binary === path.join(GAMES_ROOT, record.slug, record.relative)) {
-    const stat = fs.statSync(binary, {throwIfNoEntry:false});
+  // A launcher (Java or a shell wrapper) may remain when Rogly evicts the
+  // game. Compare the same receipt-backed component on both sides of a restore.
+  if (record && (!binary || record.slug === "morrowind") && coldMaster(GAMES_ROOT, slug)) {
+    return verifiedRevision(record, null);
+  }
+  const component = record && path.join(GAMES_ROOT, record.slug, record.relative);
+  if (record && binary && (binary === component || record.relative.endsWith(".jar"))) {
+    const stat = fs.statSync(component, {throwIfNoEntry:false});
     return stat ? verifiedRevision(record, stat) ?? statRevision(stat) : null;
   }
   if (!binary) return null;

@@ -21,13 +21,24 @@ def table_name(uid, probe=False):
     return ('pb_customer_probe_' if probe else 'pb_customer_guard_') + str(uid)
 
 
+def self_ports(value):
+    if value is None:
+        return ()
+    if type(value) is int and 1024 <= value <= 65535:
+        return (value,)
+    # Only Project Zomboid self-probes two listeners. Its reserved room
+    # blocks start at odd ports from 32801 through 32819, stride two.
+    if (type(value) is tuple and len(value) == 2 and all(type(p) is int for p in value)
+            and value[0] in range(32801, 32820, 2) and value[1] == value[0] + 1):
+        return value
+    raise ValueError('Invalid self-addressed UDP allocation')
+
+
 def policy(uid, probe=False, self_udp_port=None):
     table = table_name(uid, probe)
-    if self_udp_port is not None and (type(self_udp_port) is not int or not 1024 <= self_udp_port <= 65535):
-        raise ValueError('Invalid self-addressed UDP allocation')
-    # TES3MP/RakNet self-tests by sending to its own bound UDP port. Only that
-    # exact allocated port may reach a local address; everything else stays dropped.
-    exception = '' if self_udp_port is None else f'  meta skuid {uid} udp dport {self_udp_port} fib daddr type local counter accept comment "pb-self-udp-v1"\n'
+    exception = ''.join(
+        f'  meta skuid {uid} udp dport {port} fib daddr type local counter accept comment "pb-self-udp-v1"\n'
+        for port in self_ports(self_udp_port))
     return ('table inet ' + table + ' {\n'
             ' chain output {\n'
             '  type filter hook output priority 50; policy accept;\n'
@@ -52,9 +63,11 @@ def verify_document(document, uid, probe=False):
     if any(not isinstance(row,dict) or len(row) != 1 for row in raw): raise ValueError('Unknown network table document')
     rows = [row for row in raw if 'metainfo' not in row]
     match = lambda left,right: {'match':{'op':'==','left':left,'right':right}}
-    if len(rows) == 7:
-        # Reviewed optional rule: own allocated UDP port to a local address, directly after the reply rule.
-        rule = rows[3].get('rule',{})
+    ports = []
+    if len(rows) not in (6, 7, 8):
+        raise ValueError('Unexpected rule count')
+    for row in rows[3:len(rows)-3]:
+        rule = row.get('rule',{})
         expr = rule.get('expr',[])
         if set(rule) != {'family','table','chain','handle','comment','expr'} or rule['family'] != 'inet' or rule['table'] != table or rule['chain'] != 'output' or rule['comment'] != 'pb-self-udp-v1' or len(expr) != 5:
             raise ValueError('Self-addressed UDP rule changed')
@@ -64,7 +77,10 @@ def verify_document(document, uid, probe=False):
            expr[2] != match({'fib':{'result':'type','flags':['daddr']}},'local') or \
            set(expr[3]) != {'counter'} or set(expr[3]['counter']) != {'packets','bytes'} or expr[4] != {'accept':None}:
             raise ValueError('Self-addressed UDP selector changed')
-        rows = rows[:3] + rows[4:]
+        ports.append(port)
+    if len(ports) == 2:
+        self_ports(tuple(ports))
+    rows = rows[:3] + rows[3+len(ports):]
     if len(rows) != 6 or set(rows[0].get('table',{})) != {'family','name','handle'} or rows[0]['table']['family'] != 'inet' or rows[0]['table']['name'] != table:
         raise ValueError('Customer network table changed')
     chain = rows[1].get('chain',{})
@@ -110,10 +126,11 @@ def verify(uid, probe=False):
 def self_udp_port(uid, probe=False):
     document = json.loads(execute(['--json','list','table','inet',table_name(uid,probe)]))
     verify_document(document, uid, probe)
-    for row in document['nftables']:
-        rule = row.get('rule',{})
-        if rule.get('comment') == 'pb-self-udp-v1': return rule['expr'][1]['match']['right']
-    return None
+    ports = tuple(row['rule']['expr'][1]['match']['right'] for row in document['nftables']
+                  if row.get('rule', {}).get('comment') == 'pb-self-udp-v1')
+    if len(ports) == 2:
+        return ports
+    return ports[0] if ports else None
 
 
 def install(uid, probe=False, self_udp=None):

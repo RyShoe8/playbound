@@ -54,7 +54,9 @@ export async function eventInventory() {
               : !hosted
                 ? "Event hosting not enabled"
                 : "Dedicated ready";
-      const slots = hosted && row?.recipe ? managedRoomSettings(row.recipe, config ?? {}, profilesByKey.get(key)) : undefined;
+      const slots = hosted && row?.recipe ? managedRoomSettings(row.recipe, config ?? {}, {
+        maxPlayersOverride: profilesByKey.get(key)?.maxPlayersOverride, gameMaxPlayers: game.maxPlayers,
+      }) : undefined;
       choices.push({
         key,
         slug: game.slug,
@@ -64,8 +66,8 @@ export async function eventInventory() {
         hosted,
         reason,
         region,
-        max: Math.min(
-          slots?.maxPlayers ?? config?.maxPlayersPerServer ?? 16,
+        max: slots?.maxPlayers ?? Math.min(
+          config?.maxPlayersPerServer ?? 16,
           rentalPlayerLimit(key, game.maxPlayers),
         ),
       });

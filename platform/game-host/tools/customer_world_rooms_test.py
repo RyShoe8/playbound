@@ -67,7 +67,11 @@ class WorldTests(unittest.TestCase):
                 cwd,args,env = rooms['world_command'](slug,port,'My World',slots,root,work,home,{},secret)
                 self.assertNotIn(secret,repr((args,env)))
                 self.assertEqual(env['HOME'],str(home))
-                self.assertTrue(cwd.is_dir())
+                if slug == 'ark-survival-evolved':
+                    self.assertEqual(cwd,Path('/runtime/ShooterGame/Binaries/Linux'))
+                    self.assertEqual(args[0],str(cwd/engine.name))
+                else:
+                    self.assertTrue(cwd.is_dir())
                 self.assertIn(engine.name,repr(args))
                 if slug == 'project-zomboid':
                     self.assertIn('UDPPort='+str(port+1),(home/'Server/PlayBound.ini').read_text())
@@ -78,6 +82,9 @@ class WorldTests(unittest.TestCase):
                 elif slug == 'enshrouded':
                     self.assertEqual(json.loads((work/'runtime/enshrouded_server.json').read_text())['queryPort'],port)
                 elif slug == 'palworld' or slug.startswith('ark-'):
+                    if slug == 'palworld':
+                        self.assertEqual(args[0], '/runtime/Pal/Binaries/Linux/PalServer-Linux-Shipping')
+                        self.assertTrue((work/'runtime/Pal/Binaries/Linux/steamclient.so').is_symlink())
                     project = 'Pal' if slug == 'palworld' else 'ShooterGame'
                     self.assertEqual((work/'runtime'/project/'Saved').resolve(),home/project/'Saved')
                     if slug == 'ark-survival-evolved':
@@ -87,6 +94,7 @@ class WorldTests(unittest.TestCase):
                         self.assertEqual((settings/'BaseEngine.ini').read_text(),'packaged')
                         self.assertFalse((root/'Engine/Config/Base.ini').exists())
                 elif slug == 'rust':
+                    self.assertEqual(args[0], '/runtime/RustDedicated')
                     self.assertEqual((work/'runtime/server').resolve(),home/'server')
                 else:
                     self.assertIn('-ReliablePort='+str(port+1),args)

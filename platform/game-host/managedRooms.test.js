@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { managedTestOptions, managedRecipes, managedConfig } from "./managedRooms.js";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { spacemenTestToken, managedTestOptions, managedRecipes, managedConfig } from "./managedRooms.js";
 import { CUSTOMER_IDENTITY_PORTS } from "./customerIdentityProfiles.js";
 
 for (const [slug,recipe] of Object.entries(managedRecipes("/opt/playbound-host/games"))) {
@@ -43,6 +46,22 @@ test("private tests use disposable room identities with the expected edition",()
   assert.throws(()=>recipe.args(recipe.portStart,{...ctx,customerOwned:false}));
   assert.throws(()=>recipe.args(recipe.portStart,{...ctx,identityProfile:null}));
   assert.equal(managedTestOptions("openrct2",id,()=>Buffer.from("example")).startingPark,"sv6.ZXhhbXBsZQ==");
+});
+
+test("Spacemen seals only an operator test token for a disposable identity", t => {
+  const dir = mkdtempSync(path.join(tmpdir(), "pb-credential-"));
+  t.after(() => rmSync(dir, {recursive:true,force:true}));
+  const file = path.join(dir, "spacemen-test.env");
+  const token = "f".repeat(32), id = "1".repeat(24);
+  assert.equal(spacemenTestToken(dir), null);
+  writeFileSync(file, "SPACEMEN_GSLT_1=invalid");
+  assert.equal(spacemenTestToken(dir), null);
+  writeFileSync(file, "SPACEMEN_GSLT_1=" + token + "\n");
+  const opts = managedTestOptions("unfortunate-spacemen", id, null, spacemenTestToken(dir));
+  assert.equal(Buffer.from(opts.sealedToken, "base64").length, 444);
+  assert.ok(!JSON.stringify(opts).includes(token));
+  assert.equal(managedTestOptions("alien-swarm-reactive-drop", id, null, token).sealedToken, undefined);
+  assert.equal(managedTestOptions("unfortunate-spacemen", id, null, "bad").sealedToken, undefined);
 });
 
 test("only disposable password worlds get an encrypted test password", () => {

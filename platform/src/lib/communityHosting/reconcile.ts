@@ -1,5 +1,6 @@
 import communityBots from "../../../game-host/communityBots.json";
-import { recipePlayerLimit } from "@/lib/gameHost/playerLimits";
+import { serverCapacity } from "@/lib/gameHost/serverCapacity";
+import { knownRecipePlayerLimit, recipePlayerLimit } from "@/lib/gameHost/playerLimits";
 import { randomUUID } from "node:crypto";
 import dbConnect from "@/lib/db";
 import CommunityHostingConfig from "@/lib/models/CommunityHostingConfig";
@@ -65,20 +66,44 @@ export function botFillFor(maxPlayers: number, percent: number | undefined) {
   return Math.min(maxPlayers - 1, Math.round((pct / 100) * maxPlayers));
 }
 
-export function communitySlotCap(recipeSlug: string) {
-  return PLAYER_LIMIT_RECIPES.has(recipeSlug) ? Math.min(64, recipePlayerLimit(recipeSlug)) : null;
+function supportedSize(recipe: string, requested: number) {
+  // The stock Valheim server has no adjustable slot setting.
+  if (recipe === "valheim") return knownRecipePlayerLimit(recipe)!;
+  // Reborn rounds gaps UP. Never exceed the selected community default.
+  if (recipe === "battlefield-1943-reborn" && requested > 24 && requested < 64) {
+    return requested >= 32 ? 32 : 24;
+  }
+  return requested;
+}
+
+export function communitySlotOptions(recipe: string, cap: number | null) {
+  if (cap == null) return [];
+  return Array.from({ length: cap - 1 }, (_, index) => index + 2)
+    .filter(size => supportedSize(recipe, size) === size);
+}
+
+export function communitySlotCap(recipeSlug: string, gameMaxPlayers?: number | null) {
+  if (!PLAYER_LIMIT_RECIPES.has(recipeSlug)) return null;
+  const reviewed = serverCapacity(recipeSlug);
+  if (reviewed) return reviewed.communityMax;
+  const recipeCap = knownRecipePlayerLimit(recipeSlug);
+  const gameCap = gameMaxPlayers != null && Number.isSafeInteger(gameMaxPlayers) && gameMaxPlayers >= 2
+    ? gameMaxPlayers : null;
+  if (gameCap === null && recipeCap === null) return null;
+  return Math.min(64, gameCap ?? Infinity, recipeCap ?? Infinity);
 }
 
 export function managedRoomSettings(
   recipeSlug: string,
   config: { maxPlayersPerServer?: number; botFillPercent?: number },
-  profile?: { maxPlayersOverride?: number | null } | null
+  profile?: { maxPlayersOverride?: number | null; gameMaxPlayers?: number | null } | null
 ): { maxPlayers: number; botFill?: number } | undefined {
-  const cap = communitySlotCap(recipeSlug);
-  if (cap == null) return undefined;
+  if (!PLAYER_LIMIT_RECIPES.has(recipeSlug)) return undefined;
+  // Keep unverified games on the global default until their maximum is known.
+  const cap = communitySlotCap(recipeSlug, profile?.gameMaxPlayers);
   const override = profile?.maxPlayersOverride;
-  const maxPlayers = Math.min(cap, override != null && Number.isInteger(override) && override >= 2
-    ? override : config.maxPlayersPerServer ?? 16);
+  const maxPlayers = supportedSize(recipeSlug, Math.min(cap ?? 64, cap !== null && override != null && Number.isInteger(override) && override >= 2
+    ? override : config.maxPlayersPerServer ?? 16));
   const botPercent = config.botFillPercent !== undefined ? config.botFillPercent : 50;
   return BOT_FILL_RECIPES.has(recipeSlug)
     ? { maxPlayers, botFill: botFillFor(maxPlayers, botPercent) }
@@ -402,7 +427,7 @@ export async function reconcileCommunityHosting(now = new Date()): Promise<{ act
     const eligible = await loadRotationCatalog(rawProfiles, readySlugs);
     const profiles = rawProfiles.flatMap(profile => {
       const choice = eligible.get(profile.key);
-      return choice?.ready ? [{ ...profile, recipeSlug: choice.recipeSlug }] : [];
+      return choice?.ready ? [{ ...profile, recipeSlug: choice.recipeSlug, gameMaxPlayers: choice.gameMaxPlayers }] : [];
     });
     const profileByKey = new Map(profiles.map((p) => [p.key, p]));
     await syncReservations(now, config.node.regionKey, profiles);
