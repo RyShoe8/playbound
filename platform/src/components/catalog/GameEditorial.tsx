@@ -7,7 +7,7 @@ type Props = {
   game: Pick<Game, "title" | "thatOneThing" | "qualityBar" | "verdictHighlight" | "whyWePickedIt">;
   edition?: Pick<Edition, "whyWePickedIt">;
   weeklyLink?: ReactNode;
-  /** Shown between That One Thing and the verdict. */
+  /** The long description. The verdict comes after it (Ryan, Dec 23 2026). */
   children?: ReactNode;
 };
 
@@ -30,6 +30,13 @@ export function GameEditorial({ game, edition, weeklyLink, children }: Props) {
           <p>{highlight}</p>
         </section>
       )}
+      {reason && reason !== verdict && reason !== payoff && reason !== highlight ? (
+        <section id="why-we-picked-it" className="game-panel">
+          <h2>Why we picked it</h2>
+          <p>{reason}</p>
+          {weeklyLink}
+        </section>
+      ) : reason && weeklyLink ? <div className="px-5">{weeklyLink}</div> : null}
       {children}
       {(verdict || payoff) && (
         <section id="our-verdict" className="game-panel">
@@ -44,13 +51,6 @@ export function GameEditorial({ game, edition, weeklyLink, children }: Props) {
           </details>}
         </section>
       )}
-      {reason && reason !== verdict && reason !== payoff && reason !== highlight ? (
-        <section id="why-we-picked-it" className="game-panel">
-          <h2>Why we picked it</h2>
-          <p>{reason}</p>
-          {weeklyLink}
-        </section>
-      ) : reason && weeklyLink ? <div className="px-5">{weeklyLink}</div> : null}
     </>
   );
 }

@@ -942,6 +942,17 @@ async function renderGameDetailView(slug, opts = {}) {
       </section>`
     : "";
 
+  // The website shows the same notes, each once (platform GameEditorial.tsx).
+  const verdict = [detail.qualityBar?.verdict, detail.verdictHighlight]
+    .map((text) => (text || "").trim())
+    .filter((text, i, all) => text && all.indexOf(text) === i && ![detail.whyWePickedIt, detail.thatOneThing].some((note) => note?.trim() === text));
+  const verdictHtml = verdict.length
+    ? `<section class="detail-section detail-about-card" id="detail-verdict">
+        <h2 class="detail-section-title">Our Verdict</h2>
+        ${verdict.map((text) => `<p class="detail-prose">${escapeHtml(text)}</p>`).join("")}
+      </section>`
+    : "";
+
   const thatOneThingHtml = detail.thatOneThing
     ? `<section class="detail-section">
         <div class="detail-one-thing-card">
@@ -1065,6 +1076,8 @@ async function renderGameDetailView(slug, opts = {}) {
               <h2 class="detail-section-title">The long read</h2>
               ${longRead.split(/\r?\n\s*\r?\n/).map(p => `<p class="detail-prose">${escapeHtml(p.trim())}</p>`).join("")}
             </section>` : ""}
+
+            ${verdictHtml}
 
             ${soundtrackHtml(detail.title, detail.soundtrack)}
 
