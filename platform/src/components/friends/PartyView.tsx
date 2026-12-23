@@ -300,7 +300,7 @@ export function PartyView({
         party.hosted.port!,
         party.hosted.name || party.gameTitle || undefined,
         party.gameSlug === "arma-cold-war-assault-remastered" ? armaCwrJoinContent(party.editionSlug, party.modSlugs) : party.publicServer?.mod,
-        party.editionSlug
+        party.editionSlug, party.id
       )
     : null;
   const browserHref =
@@ -320,7 +320,7 @@ export function PartyView({
     browserHref ||
     // Hosted titles must not fall back to playbound://play — that launches a
     // local client with no server, so both players sit in single-player.
-    (party.hosted?.enabled ? undefined : launcherPlayUrl(party.gameSlug,party.editionSlug));
+    (party.hosted?.enabled ? undefined : launcherPlayUrl(party.gameSlug,party.editionSlug,party.id));
   const joinOpensBrowser = Boolean(browserHref && !joinUrl);
   /*
    * When Connect will provision a room, do not navigate via href until we have
@@ -415,8 +415,8 @@ export function PartyView({
           next.hosted.name || next.gameTitle || undefined,
           next.gameSlug === "arma-cold-war-assault-remastered"
             ? armaCwrJoinContent(next.editionSlug, next.modSlugs) : next.publicServer?.mod,
-          next.editionSlug) : !next.hosted?.enabled && !next.lan?.enabled ?
-            launcherPlayUrl(next.gameSlug,next.editionSlug) : null;
+          next.editionSlug,next.id) : !next.hosted?.enabled && !next.lan?.enabled ?
+            launcherPlayUrl(next.gameSlug,next.editionSlug,next.id) : null;
         if (url) openPlayboundDeepLink(url, {
           autoDownload:false, downloadUrl:launcherDownloadUrlForOs(detectLauncherOs()),
         });

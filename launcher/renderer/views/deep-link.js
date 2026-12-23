@@ -251,7 +251,8 @@ function renderDeepLinkView(ctx) {
       try {
         const detail = ctx.entry || { title };
         const launched = await maybeOfferPhoneControllerThenPlay(detail, async (launchOpts) => {
-          const res = await window.playbound.play(ctx.slug, ctx.join, ctx.editionSlug || null, launchOpts);
+          const res = await window.playbound.play(ctx.slug, ctx.join, ctx.editionSlug || null,
+            { ...launchOpts, receiptPartyId: ctx.receiptPartyId });
           try {
             await window.playbound.clearContext();
           } catch {
@@ -326,7 +327,7 @@ function renderDeepLinkView(ctx) {
             ctx.slug,
             { host, port, name: destination?.name || "", mod: destination?.mod || destination?.gameMod || undefined },
             ctx.editionSlug || null,
-            launchOpts
+            { ...launchOpts, receiptPartyId: ctx.receiptPartyId }
           );
           try {
             await window.playbound.clearContext();

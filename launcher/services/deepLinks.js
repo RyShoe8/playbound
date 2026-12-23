@@ -121,8 +121,12 @@ function createDeepLinks(protocol) {
        */
       if (slug.includes("/")) return null;
 
-      /** @type {{ action: string, slug: string, host?: string, port?: number, name?: string, gameMod?: string, autoPick?: boolean, editionSlug?: string, modSlugs?: string[] }} */
+      /** @type {{ action: string, slug: string, host?: string, port?: number, name?: string, gameMod?: string, autoPick?: boolean, editionSlug?: string, modSlugs?: string[], receiptPartyId?: string }} */
       const parsed = { action, slug };
+      // Only label a successful launch. A link never grants access to a party.
+      const partyId = u.searchParams.get("partyId");
+      if ((action === "play" || action === "join") && partyId && /^[a-f0-9]{24}$/.test(partyId))
+        parsed.receiptPartyId = partyId;
       if (action === "join") {
         parsed.host = u.searchParams.get("host") || "";
         // Number("abc") is NaN, which used to reach the join path as a port.

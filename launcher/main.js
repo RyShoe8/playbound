@@ -2558,6 +2558,7 @@ function buildContextPayload() {
     action: context.action,
     slug: entry.slug,
     entry,
+    receiptPartyId: context.receiptPartyId,
     editionSlug: context.editionSlug || null,
     /*
      * Mods the link asked for alongside the game — the site's party
@@ -9393,7 +9394,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     // Opening a store protocol only confirms a handoff. Wait until its
     // executable is seen before awarding a launch or opening a play interval.
     const storeInfo = editionInfoFor(slug, {
-      partyId: join?.partyId || opts?.partyId, version: info.version,
+      partyId: join?.partyId || opts?.partyId || opts?.receiptPartyId, version: info.version,
       editionSlug: info.editionSlug || edSlug,
     });
     const targets = process.platform === "win32" && !info.custom ? clientTargets(slug, entry?.gameplayClients) : undefined;
@@ -10324,7 +10325,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
           // Fall through to success path below via jumping past failure
           void telemetry.editionLaunched(
             editionInfoFor(slug, {
-              partyId: join?.partyId || opts?.partyId,
+              partyId: join?.partyId || opts?.partyId || opts?.receiptPartyId,
               version: info.version,
               editionSlug: info.editionSlug || edSlug,
             })
@@ -10450,7 +10451,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
 
   void telemetry.editionLaunched(
     editionInfoFor(slug, {
-      partyId: join?.partyId || opts?.partyId,
+      partyId: join?.partyId || opts?.partyId || opts?.receiptPartyId,
       version: info.version,
       editionSlug: info.editionSlug || edSlug,
     })

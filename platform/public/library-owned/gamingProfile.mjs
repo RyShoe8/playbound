@@ -76,6 +76,7 @@ function overview(root,stats,options) {
   for(const [label,value] of [["Games",stats.games],["Sessions",stats.sessions],["Parties",stats.parties],["Best streak",stats.best+"d"]]){
     const cell=add(scores,"div",null);
     add(cell,"dt",label);add(cell,"dd",number(value));
+    if(label==="Parties")cell.title="Each party counts once when you and another signed-in player launch the same game together.";
   }
   // Filled in when Steam is linked, including right after an import on this page.
   const steamLine=add(summary,"div",null,"gp-steam");

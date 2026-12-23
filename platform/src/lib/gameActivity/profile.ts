@@ -18,19 +18,19 @@ export function buildProfile(games: ProfileGame[], plays: ProfileEvent[], shared
     else group.starts.push(row);
     grouped.set(row.slug, group);
   }
-  const confirmed = new Set(shared.map(({slug, party}) => slug + "/" + party));
-  const parties = new Set<string>();
+  // Count a confirmed party once overall, even when it plays multiple games.
+  const parties = new Set(shared.map(pair => pair.party));
+  const byGame = new Map<string, Set<string>>();
+  for (const {slug, party} of shared) {
+    const ids = byGame.get(slug) ?? new Set<string>();
+    ids.add(party);
+    byGame.set(slug, ids);
+  }
   const today = Math.floor((now + offset*60000) / DAY);
   const library = Array.from(grouped, ([slug, group]) => {
     const game = catalog.get(slug)!;
     const p = personal(group.starts, group.ends, today, offset);
-    const together = new Set<string>();
-    for (const {party} of group.starts) {
-      if (party && confirmed.has(slug + "/" + party)) {
-        parties.add(party);
-        together.add(party);
-      }
-    }
+    const together = byGame.get(slug) ?? new Set<string>();
     return { slug, title: game.title, cover: game.coverImage || null, total:p.total, best:p.best,
       sessions:p.sessions, parties:together.size, last:p.last,
       badges: awards(p,together.size,group.saved).filter(b => b.unlocked).map(b => ({
