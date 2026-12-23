@@ -12,6 +12,7 @@ import {
 } from "@/components/compatibility/useFilteredGames";
 import { cn } from "@/lib/utils";
 import { useProgressiveList } from "@/hooks/useProgressiveList";
+import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 
 export function CompatibleGameCardGrid({
   games,
@@ -74,7 +75,8 @@ export function CompatibleMoreLikeThis({
   playingNowBySlug?: Record<string, number>;
 }) {
   const hydrated = useHydratedDevice();
-  const filtered = useFilteredGames(games, { soft: true, limit: 6, ratio: 0.9 });
+  const { mode } = useCompatibilityFilter();
+  const filtered = useFilteredGames(games, { soft: mode === "compatible", limit: 6, ratio: 0.9 });
   const ordered = hydrated ? filtered : games.slice(0, 6);
   if (!ordered.length) return null;
   return (
