@@ -233,6 +233,9 @@ const nextConfig: NextConfig = {
       { source: "/apple-icon", destination: "/apple-icon.png", permanent: false },
       { source: "/favicon.png", destination: "/brand/playbound-arcade-avatar-1024.png", permanent: false },
       { source: "/parties", destination: "/events", permanent: true },
+      // Written multiplayer directions, removed because a party handles the steps.
+      { source: "/play-with-friends", destination: "/multiplayer", permanent: true },
+      { source: "/play-with-friends/:slug", destination: "/games/:slug", permanent: true },
       /*
        * /download was linked from the homepage hero and never existed, so it
        * has been handed out to anyone who copied that link. The page it always

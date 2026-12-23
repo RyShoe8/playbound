@@ -28,7 +28,7 @@ async function main() {
   assert.match(markdown, /## Edition differences/);
   assert.ok(markdown.includes("/games/openra/editions/combined-arms"));
   console.log("PASS /games/openra.md");
-  const guides = ["/play-with-friends/openra"];
+  const guides = [];
   if (game.includes('href="/games/openra/install"')) guides.push("/games/openra/install");
   for (const path of guides) {
     const html = await check(path, ['id="step-1"']);

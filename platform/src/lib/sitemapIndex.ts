@@ -9,7 +9,7 @@ export function isSitemapSection(value: string): value is SitemapSection {
 }
 
 const SECTION_OF_PATH: [RegExp, SitemapSection][] = [
-  [/^\/games\/[^/]+\/editions\/|^\/play-with-friends\/./, "editions"],
+  [/^\/games\/[^/]+\/editions\//, "editions"],
   [/^\/games\//, "games"],
   [/^\/(mods|mod-authors)\/./, "mods"],
   [/^\/gear\/./, "gear"],
