@@ -1,3 +1,4 @@
+import { avatarUrl } from "@/lib/avatarUrl";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -18,13 +19,14 @@ export default async function AdminUsersPage() {
   const session = await getServerSession(authOptions);
   await dbConnect();
   const users = await User.find()
-    .select("username email role tester emailVerified disabled createdAt authProviders signupMethod +password")
+    .select("username image email role tester emailVerified disabled createdAt authProviders signupMethod +password")
     .sort({ createdAt: -1 })
     .lean();
 
   const rows: AdminUserRow[] = users.map((u) => ({
     id: String(u._id),
     username: u.username,
+    image: avatarUrl(u.image, String(u._id)),
     email: u.email,
     role: u.role as AdminUserRow["role"],
     tester: Boolean(u.tester),
@@ -35,7 +37,7 @@ export default async function AdminUsersPage() {
       hasPassword: Boolean(u.password),
     }),
     disabled: Boolean(u.disabled),
-    createdAt: new Date(u.createdAt).toISOString(),
+    createdAt: u.createdAt?.toISOString() ?? null,
   }));
 
   return (
@@ -66,6 +68,12 @@ export default async function AdminUsersPage() {
             {rows.map((u) => (
               <tr key={u.id} className="border-b border-border bg-card last:border-0 align-top">
                 <td className="px-4 py-2.5">
+                  {u.image && !u.disabled && (
+                    <a href={u.image} target="_blank" rel="noopener noreferrer" className="float-left mr-2" aria-label={`View ${u.username}’s picture`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={u.image} alt={`Profile picture of ${u.username}`} width={40} height={40} loading="lazy" className="rounded-full" />
+                    </a>
+                  )}
                   <p className="font-semibold">{u.username}<MultiPassBadge name={u.username}/></p>
                   <p className="text-xs text-muted-foreground">{u.email}</p>
                 </td>
@@ -80,7 +88,7 @@ export default async function AdminUsersPage() {
                 <td className="px-4 py-2.5 text-muted-foreground">
                   <LocalTime
                     mode="date"
-                    value={u.createdAt ? new Date(u.createdAt).toISOString() : null}
+                    value={u.createdAt}
                   />
                 </td>
                 <td className="px-4 py-2.5">

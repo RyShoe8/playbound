@@ -412,25 +412,25 @@ export function hostModeOptions(gameSlug: string, editionSlug?: string | null): 
       mode: "public" as const,
       available: availableModes.has("public"),
       label: "Public server",
-      hint: "Join a community dedicated server from the live list. You will play with whoever is already there — not a private room.",
+      hint: "Pick a server from the list. You’ll play alongside the people already there.",
     },
     {
       mode: "self" as const,
       available: availableModes.has("self"),
       label: "My computer",
-      hint: "Your PC runs the game. Lowest latency, and your party reaches it over the PlayBound network — no port forwarding. The room ends when you quit.",
+      hint: "Your computer hosts the game. Friends join through PlayBound Connect. When you quit, the room closes.",
     },
     {
       mode: "couch" as const,
       available: availableModes.has("couch"),
       label: "Stream local play",
-      hint: couchHint[gameSlug] || "Connect online multiplayer for local co-op games: the game runs on your PC; friends join with the link (keyboard & mouse by default, pads optional) ± game view.",
+      hint: couchHint[gameSlug] || "Run the game on your computer and share the link. Friends see your screen and can play with a keyboard and mouse or a controller.",
     },
     {
       mode: "dedicated" as const,
       available: availableModes.has("dedicated"),
       label: "PlayBound server",
-      hint: credentialHint[gameSlug] || "We host the room on our server. It stays up even if you leave, and anyone can join without being in your party.",
+      hint: credentialHint[gameSlug] || "We run the game for you. Nobody needs to leave their computer on to host.",
     },
   ].filter((option) => option.available);
 }

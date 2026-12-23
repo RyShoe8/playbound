@@ -314,13 +314,17 @@ async function openHref(href, meta = {}) {
   }
   const eventMatch = path.match(/^\/events\/([^/]+)/);
   if (eventMatch) {
-    await api.openEventDetail?.(decodeURIComponent(eventMatch[1]), "events");
+    const id=decodeURIComponent(eventMatch[1]);
+    const chapter=/^#highlights-([0-4])$/.exec(url.hash);
+    if(chapter && /^[a-f0-9]{24}$/.test(id))sessionStorage.setItem("pb:highlight:"+id,chapter[1]);
+    await api.openEventDetail?.(id, "events");
     return;
   }
   const partyMatch = href?.match(/[?&]party=([^&]+)/) || href?.match(/\/party\/([^/?]+)/);
   const partyId = meta?.partyId || (partyMatch ? decodeURIComponent(partyMatch[1]) : null);
   if (path.startsWith("/friends") || path.startsWith("/party") || partyId) {
     await api.navigateTo?.("friends");
+    if (url.searchParams.get("section") === "requests") document.querySelector('#view-friends [data-pane="requests"]')?.click();
     if (api.refreshFriendsData) void api.refreshFriendsData();
     return;
   }

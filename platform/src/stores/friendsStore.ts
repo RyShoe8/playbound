@@ -27,7 +27,7 @@ export type FriendUser = {
     href: string | null;
     reason?: string;
   };
-  sharedGames?: { slug: string; title: string }[];
+  sharedGames?: { slug: string; title: string; editionSlug?: string }[];
 };
 
 export type FriendRequestUser = {
@@ -41,6 +41,7 @@ export type FriendRequest = {
   id: string;
   user: FriendRequestUser;
   createdAt: Date;
+  card?: { minutes: number; sharedGames: string[]; rank?: { percentile: number; game: string } };
 };
 
 type FriendsState = {
@@ -55,6 +56,7 @@ type FriendsState = {
   outgoingRequests: FriendRequest[];
   blockedUsers: FriendUser[]; // If we decide to fetch blocks
   loading: boolean;
+  refreshError: boolean;
   selectedFriend: FriendUser | null;
   
   fetchFriends: () => Promise<void>;
@@ -68,7 +70,8 @@ type FriendsState = {
     incoming?: FriendRequest[];
     outgoing?: FriendRequest[];
   }) => void;
-  sendRequest: (targetUserId: string) => Promise<{ success: boolean; error?: string }>;
+  sendRequest: (targetUserId: string, shareStats?: boolean) => Promise<{ success: boolean; error?: string; autoAccepted?: boolean }>;
+  respond: (action: "accept" | "decline" | "cancel", requestId: string) => Promise<boolean>;
   acceptRequest: (requestId: string) => Promise<void>;
   declineRequest: (requestId: string) => Promise<void>;
   cancelRequest: (requestId: string) => Promise<void>;
@@ -167,12 +170,13 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
   outgoingRequests: [],
   blockedUsers: [],
   loading: false,
+  refreshError: false,
   selectedFriend: null,
 
   applyPartySync: (data) => {
     const patch: Partial<FriendsState> = {};
     if (Array.isArray(data.friends)) {
-      Object.assign(patch, groupFriends(data.friends));
+      Object.assign(patch, groupFriends(data.friends), { refreshError:false });
     }
     if (Array.isArray(data.incoming)) patch.incomingRequests = data.incoming;
     if (Array.isArray(data.outgoing)) patch.outgoingRequests = data.outgoing;
@@ -185,9 +189,10 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
       if (res.ok) {
         const data = await res.json();
         const friends: FriendUser[] = data.friends || [];
-        set(groupFriends(friends));
-      }
+        set({ ...groupFriends(friends), refreshError:false });
+      } else set({refreshError:true});
     } catch (err) {
+      set({refreshError:true});
       console.error("Failed to fetch friends", err);
     }
   },
@@ -207,67 +212,44 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
     }
   },
 
-  sendRequest: async (targetUserId: string) => {
+  sendRequest: async (targetUserId, shareStats = false) => {
     try {
       const res = await fetch("/api/friends/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetUserId }),
+        body: JSON.stringify({ targetUserId, shareStats }),
       });
       const data = await res.json();
       if (!res.ok) return { success: false, error: data.error };
-      await get().fetchRequests();
-      return { success: true };
+      await Promise.all([get().fetchRequests(), data.autoAccepted && get().fetchFriends()]);
+      return { success: true, autoAccepted: data.autoAccepted };
     } catch (err) {
       console.error("Failed to send request", err);
       return { success: false, error: "Network error" };
     }
   },
 
-  acceptRequest: async (requestId: string) => {
+  respond: async (action, requestId) => {
     try {
-      const res = await fetch("/api/friends/accept", {
+      const res = await fetch(`/api/friends/${action}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ requestId }),
       });
-      if (res.ok) {
-        await Promise.all([get().fetchFriends(), get().fetchRequests()]);
-      }
-    } catch (err) {
-      console.error("Failed to accept request", err);
+      if (!res.ok) return false;
+      set(s => ({
+        incomingRequests: s.incomingRequests.filter(r => r.id !== requestId),
+        outgoingRequests: s.outgoingRequests.filter(r => r.id !== requestId),
+      }));
+      await Promise.all([get().fetchRequests(), action === "accept" && get().fetchFriends()]);
+      return true;
+    } catch {
+      return false;
     }
   },
-
-  declineRequest: async (requestId: string) => {
-    try {
-      const res = await fetch("/api/friends/decline", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestId }),
-      });
-      if (res.ok) {
-        await get().fetchRequests();
-      }
-    } catch (err) {
-      console.error("Failed to decline request", err);
-    }
-  },
-
-  cancelRequest: async (requestId: string) => {
-    try {
-      const res = await fetch("/api/friends/cancel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestId }),
-      });
-      if (res.ok) {
-        await get().fetchRequests();
-      }
-    } catch (err) {
-      console.error("Failed to cancel request", err);
-    }
-  },
+  acceptRequest: async id => { await get().respond("accept", id); },
+  declineRequest: async id => { await get().respond("decline", id); },
+  cancelRequest: async id => { await get().respond("cancel", id); },
 
   removeFriend: async (friendId: string) => {
     try {

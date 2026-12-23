@@ -1,37 +1,46 @@
+import { capacity, systemSections } from "@/lib/hardware/display";
 import { effectiveHardwareRequirements, hasStructuredRequirements } from "@/lib/hardware/mergeRequirements";
 import type { RequirementSpec, RequirementProvenance } from "@/lib/hardware/types";
 import { originalMultiplayer } from "@/lib/launcherEnhancements";
-import { getMultiplayerAdapter, isPlayBoundManagedMultiplayer, MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
+import { getOfficialPartySteps, getMultiplayerAdapter, MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import type { Subject } from "./context";
 import type { PublicEvidence } from "./evidence";
 
 export function adapterTypeLabel(type: string) {
   switch (type) {
-    case "managed-server": return "dedicated server";
-    case "direct-ip": return "direct connect";
-    case "virtual-lan": return "LAN-only (bridged over Connect)";
-    case "playbound-native": return "PlayBound-built multiplayer";
-    default: return "the game's own service";
+    case "managed-server": return "Join the same game server.";
+    case "direct-ip": return "Use the host’s server address to join.";
+    case "virtual-lan": return "PlayBound Connect lets you play as if you were all on the same home network.";
+    case "playbound-native": return "Join the match through PlayBound.";
+    default: return "Start a party in PlayBound and launch the game together. Once it opens, use the game’s own multiplayer menu to join your friends.";
   }
 }
+
 export function multiplayerFacts({ game }: Subject) {
   if (!Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug)) return;
   const original = originalMultiplayer(game.slug);
-  const method = isPlayBoundManagedMultiplayer(game.slug) ? adapterTypeLabel(getMultiplayerAdapter(game.slug).adapterType)
-    : "Party presence and launch only. Multiplayer uses the game’s own service.";
-  return [original && "Original mode · " + ({ local: "Same device", lan: "Local network", online: "Online" }[original]),
-    "Connection · " + method, game.maxPlayers && "Listed player limit · " + game.maxPlayers].filter(Boolean).join(" · ");
+  const type = getMultiplayerAdapter(game.slug).adapterType;
+  const modes = {
+    local: "The original game lets you play together on one device.",
+    lan: "The original game lets you play together on the same network.",
+    online: "The original game supports online play.",
+  };
+  const steps = getOfficialPartySteps(game.slug, null);
+  const join = steps.length ? ["Start a party in PlayBound.", ...steps].join(" ") : adapterTypeLabel(type);
+  return [original && modes[original], join,
+    game.maxPlayers && game.maxPlayers > 1 ? "Up to " + game.maxPlayers + " players can join." : ""].filter(Boolean).join(" ");
 }
 
-const sourceLabels = { unverified: "Unverified", developer: "Developer documented", community: "Community reported",
-  playbound_verified: "PlayBound verified" };
+const sourceLabels = { unverified: "Unverified", developer: "From the developer", community: "Reported by players",
+  playbound_verified: "Checked by PlayBound" };
 function source(data?: RequirementProvenance) {
   return sourceLabels[data?.source ?? "unverified"] ?? "Unverified";
 }
 function spec(s?: RequirementSpec) {
   if (!s) return;
-  return [s.cpuText || (s.cpuTier && "CPU tier " + s.cpuTier), s.gpuText || (s.gpuTier && "GPU tier " + s.gpuTier),
-    s.ramMB && s.ramMB + " MB RAM", s.vramMB && s.vramMB + " MB VRAM", s.storageMB && s.storageMB + " MB storage",
+  if (s.cpuText && systemSections(s.cpuText).length) return s.cpuText;
+  return [s.cpuText || (s.cpuTier && "Processor level " + s.cpuTier), s.gpuText || (s.gpuTier && "Graphics card level " + s.gpuTier),
+    s.ramMB && capacity(s.ramMB) + " RAM", s.vramMB && capacity(s.vramMB) + " of video memory", s.storageMB && capacity(s.storageMB) + " of free space",
     s.apis?.join(", "), s.arch?.join(", ")].filter(Boolean).join(" · ");
 }
 export function hardwareFacts({game, edition, mod}: Subject) {
@@ -55,6 +64,6 @@ export function hardwareFacts({game, edition, mod}: Subject) {
 export function releaseSummary(item: PublicEvidence) {
   const history = [...(item.releases ?? [])].sort((a,b) => b.date.localeCompare(a.date));
   const days = history.length >= 3 ? (Date.parse(history[0].date) - Date.parse(history.at(-1)!.date)) / 86400000 : 0;
-  const cadence = days > 0 ? `Average gap across these ${history.length} documented releases · ${(days/(history.length-1)).toFixed(1)} days` : undefined;
+  const cadence = days > 0 ? `These ${history.length} updates came out about ${(days/(history.length-1)).toFixed(1)} days apart on average.` : undefined;
   return { history, cadence };
 }

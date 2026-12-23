@@ -5,6 +5,7 @@ import Device from "@/lib/models/Device";
 import RemotePlaySession from "@/lib/models/RemotePlaySession";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { createRemotePlayRequestSchema } from "@/lib/remotePlay/schema";
+import { canHost } from "@/lib/devices/streaming";
 
 /**
  * A "requested" row that hasn't been picked up by the host's poll yet must
@@ -30,13 +31,13 @@ export async function POST(req: Request) {
     const body = createRemotePlayRequestSchema.parse(await req.json());
     await dbConnect();
 
-    const host = await Device.findOne({ userId, deviceId: body.hostDeviceId }).select("_id capabilities.remotePlayHost lastSeenAt").lean();
+    const host = await Device.findOne({ userId, deviceId: body.hostDeviceId }).select("streamingAllowed capabilities.remotePlayHost lastSeenAt").lean();
     if (!host) {
       return NextResponse.json({ error: "Host device not registered to this account" }, { status: 404 });
     }
 
-    if (host.capabilities?.remotePlayHost === false || !host.lastSeenAt || Date.now()-host.lastSeenAt.getTime() > 150_000) {
-      return NextResponse.json({error:"This computer is unavailable. Open Devices on it and enable streaming."},{status:409});
+    if (!canHost(host) || !host.lastSeenAt || Date.now()-host.lastSeenAt.getTime() > 150_000) {
+      return NextResponse.json({error:"Check streaming permissions in Devices and keep the host launcher open."},{status:409});
     }
     const doc = await RemotePlaySession.create({
       userId,
@@ -75,10 +76,15 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "forDevice required" }, { status: 400 });
   }
   await dbConnect();
-  const docs = await RemotePlaySession.find({ userId, hostDeviceId: forDevice, status: "requested" })
+  const docs = await RemotePlaySession.find({ userId, hostDeviceId: forDevice, status: "requested", expiresAt: { $gt: new Date() } })
     .select("_id clientDeviceId gameSlug editionSlug startedAt")
     .sort({ startedAt: 1 })
     .lean();
+  // A request may have raced a permission change. Avoid a device lookup on idle polls.
+  if (docs.length) {
+    const host = await Device.findOne({ userId, deviceId: forDevice }).select("streamingAllowed capabilities.remotePlayHost").lean();
+    if (!host || !canHost(host)) return NextResponse.json({ requests: [] });
+  }
   return NextResponse.json({
     requests: docs.map((d) => ({
       id: d._id.toString(),

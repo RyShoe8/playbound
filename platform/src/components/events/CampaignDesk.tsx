@@ -1,12 +1,12 @@
 "use client";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
-import { missions } from "@/lib/events/campaignCards";
+import { missions, watchSample } from "../../../public/library-owned/campaignSamples.mjs";
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
 type List={enabled:boolean;valorant?:boolean;items:{id:string;name:string;total:number;next:number}[]};
-type Progress={needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean};
+type Progress={offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean};
 async function send(body:object) {
   const res=await fetch("/api/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   const data=await res.json();
@@ -39,20 +39,21 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
   return <section className="pb-campaign-desk pb-campaign-catalog" aria-label="Campaigns">
     <div className="pb-mission-intro"><div><p className="new-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
     <p>Keep your teams and return for the next chapter. Each result becomes part of your campaign story.</p></div>
-    {list?.enabled && <label>First map today · next map
+    {list?.enabled && <label>First chapter today · next chapter
       <select value={days} onChange={e=>setDays(Number(e.target.value))}><option value="1">Every day</option><option value="7">Every week</option></select>
     </label>}</div>
-    {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{row.name} · {row.next}/{row.total??5} →</Link>)}
+    {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{row.name} · {row.next}{row.total ? "/"+row.total : " complete"} →</Link>)}
     <div className="pb-mission-list">{missions.filter(m=>m.slug!=="valorant"||list?.valorant).map(m=><article key={m.key} data-operation={m.key}>
-      <small>{m.game}</small><h3>{m.title}</h3><strong>{m.label}</strong><p>{m.story}</p>
+      <small>{m.game}</small><h3>{m.title}</h3><strong>{m.label} · {m.chapters} chapters</strong><p>{m.story}</p>
       {m.slug==="valorant"&&<><Link className="underline" href="/events/riot">Link Riot account</Link>
         <label> Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
           {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></>}
       <div>{list?.enabled&&<button type="button" disabled={pending} onClick={()=>void start(m.slug)}>Start {m.title}</button>}
       <Link href={"/games/"+m.slug}>View game</Link>
-      <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link></div>
+      <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link>
+      <button type="button" data-sample={m.key} onClick={e=>watchSample(m,e.currentTarget)}>Watch sample recap</button></div>
     </article>)}</div>
-    <p>{list?.enabled?"Lead a party in the matching game to start a campaign.":"Preview all five maps and your orders before you play. Live rooms are currently unavailable."}</p>
+    <p>{list?.enabled?"Lead a party in the matching game to start a campaign.":"Explore each chapter and watch a sample recap. Live rooms are currently unavailable."}</p>
     {notice&&<p role="status">{notice}</p>}
   </section>;
 }
@@ -60,6 +61,7 @@ export function MissionReady({id,next,onAdvance}:{id:string;next:number;onAdvanc
   const [progress,update]=useState<Progress>();
   const [factoryName,setFactoryName]=useState("");
   const [profile,choose]=useState("");
+  const [highlights,allow]=useState(false);
   const [notice,message]=useState("");
   const [busy,wait]=useState(false);
   const version=useRef(0);
@@ -99,7 +101,7 @@ export function MissionReady({id,next,onAdvance}:{id:string;next:number;onAdvanc
   async function ready(){
     wait(true);
     version.current++;
-    try{update(await send({id,action:"ready",...(progress?.needsName?{factoryName:factoryName.trim()}:{}),...(profile?{profile:Number(profile)}:{})}));message("");reconnect(false);}
+    try{update(await send({id,action:"ready",...(progress?.offerHighlights?{highlights}:{}),...(progress?.needsName?{factoryName:factoryName.trim()}:{}),...(profile?{profile:Number(profile)}:{})}));message("");reconnect(false);}
     catch(e){message((e as Error).message);}
     finally{version.current++;wait(false);}
   }
@@ -111,6 +113,8 @@ export function MissionReady({id,next,onAdvance}:{id:string;next:number;onAdvanc
       progress.ready?<strong>Waiting for players</strong>:<>
       {progress.needsName&&<label>Factorio username<input autoComplete="off" maxLength={32} value={factoryName} onChange={e=>setFactoryName(e.target.value)}/></label>}
       {progress.needsProfile&&<label>OpenRA profile number<input inputMode="numeric" value={profile} onChange={e=>choose(e.target.value.replace(/\D/g,"").slice(0,10))}/></label>}
+      {progress.offerHighlights&&<label className="pb-recap-consent"><input type="checkbox" checked={highlights}
+        onChange={e=>allow(e.target.checked)}/>Save this replay for highlights if both players agree. Both of you can watch for 30 days. The video shows names and gameplay, with no voice or chat.</label>}
       <button className="new-button primary" type="button" disabled={busy||(progress.needsName&&!factoryName.trim())||(progress.needsProfile&&!profile)} onClick={()=>void ready()}>Ready up</button></>}
     <small role="status">{notice||(reconnecting?"Reconnecting to your mission…":progress.message)||(progress.arrived.length?progress.arrived.join(", ")+" ready":"One player per team can open the room.")}</small>
   </div>;

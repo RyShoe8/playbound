@@ -58,5 +58,14 @@ function OwnedStoreImportPanel({ onChange }: { onChange: () => void }) {
     start().catch(() => { if (active && ref.current) ref.current.textContent = "Could not load store libraries. Refresh to try again."; });
     return () => { active = false; };
   }, []);
-  return <><link rel="stylesheet" href="/library-owned/owned.css"/><div ref={ref} className="pb-owned" aria-label="Import store libraries">Loading…</div></>;
+  return <><div className="mb-4 space-y-2 pr-7 text-sm text-muted-foreground">
+    <h2 className="text-lg font-bold text-foreground">Bring in your whole library</h2>
+    <p><strong className="text-foreground">Steam</strong> updates automatically when you link your public profile. You can also paste your profile link below.</p>
+    <p><strong className="text-foreground">GOG, Epic and other stores</strong> need a library import to include games you haven’t installed.</p>
+    <ol className="list-decimal space-y-1 pl-5">
+      <li>Open GOG Galaxy or Heroic and let it update your library. In Playnite, choose <strong>Extensions → PlayBound → Share library locally with PlayBound</strong>.</li>
+      <li>In the PlayBound launcher, open <strong>Library → Owned → Import libraries</strong>.</li>
+      <li>Choose <strong>Sync libraries on this device</strong>, then refresh this page.</li>
+    </ol>
+  </div><link rel="stylesheet" href="/library-owned/owned.css"/><div ref={ref} className="pb-owned" aria-label="Import store libraries">Loading…</div></>;
 }

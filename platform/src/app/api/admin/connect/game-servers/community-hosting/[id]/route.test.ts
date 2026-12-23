@@ -8,6 +8,9 @@ vi.mock("@/lib/db", () => ({ default: vi.fn() }));
 vi.mock("@/lib/requireAdmin", () => ({ requireAdminSession: async () => ({}) }));
 vi.mock("@/lib/models/CommunityServer", () => ({ default: { findById: mocks.find } }));
 vi.mock("@/lib/models/CommunityHostingConfig", () => ({ default: { findOne: mocks.config } }));
+vi.mock("@/lib/models/CatalogGame", () => ({ default: {
+  findOne: () => ({ select: () => ({ lean: async () => ({ maxPlayers: 24 }) }) }),
+} }));
 vi.mock("@/lib/models/CommunityServerProfile", () => ({ default: {
   findOne: () => ({ lean: async () => ({ gameSlug: "battlefield-1943", editionSlug: "reborn" }) }),
 } }));

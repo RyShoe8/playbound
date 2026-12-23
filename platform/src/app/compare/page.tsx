@@ -48,8 +48,7 @@ export default async function CompareIndexPage() {
         Which free game should you actually play?
       </h1>
       <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-        Similar games, side by side — with a clear verdict and an honest account of
-        where each one falls short.
+        Both games look good. You’ve got time for one. We’ll tell you how each one plays, what gets old and which one we’d pick for tonight.
       </p>
 
       <ul className="mt-10 grid gap-3">

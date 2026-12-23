@@ -3,38 +3,62 @@
 import { inPreview } from "@/lib/preview";
 import { CampaignDesk } from "@/components/events/CampaignDesk";
 import Link from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { CalendarDays, Plus } from "@/components/icons";
 import type { SerializedEvent } from "@/lib/events/serialize";
 import { EventLocalWhen } from "@/components/LocalTime";
 import { eventTypeLabel } from "@/lib/events/types";
-import { CalendarDays } from "@/components/icons";
 
 export function NewEventsSchedule({ events, titles }: {
   events: SerializedEvent[];
   titles: Record<string, string>;
 }) {
-  const [filter, setFilter] = useState("all");
+  const requested = useSearchParams().get("filter");
+  const filter = requested === "tournament" || requested === "campaign" ? requested : "all";
+  const campaigns = filter === "campaign";
+  const tournaments = filter === "tournament";
+  function setFilter(value: string) {
+    if (value === filter) return;
+    const url = new URL(window.location.href);
+    if (value === "all") url.searchParams.delete("filter");
+    else url.searchParams.set("filter", value);
+    window.history.pushState(null, "", url);
+  }
   const preview=inPreview("party");
-  const visible = events.filter(event => filter === "all" || event.eventType === filter);
-  return <section aria-label="Event schedule">
-    <div className="new-events-filters" role="group" aria-label="Filter events">
-      {[["all","All events"],["tournament","Tournaments"],["campaign","Campaigns"]].map(([value,label]) =>
-        <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
-      )}
-    </div>
-    {filter !== "tournament" && <CampaignDesk showControls={preview} />}
-    <div className="new-panel new-event-schedule">
-      {visible.length ? visible.map(event => <Link className="new-event-row" href={`/events/${event.id}`} key={event.id}>
-        <div className="new-event-time"><EventLocalWhen startsAt={event.startsAt} endsAt={event.endsAt} /></div>
-        {event.coverImage ? <img src={event.coverImage} alt={`${event.title} event artwork`} className="new-event-thumb" loading="lazy" /> : <div className="new-event-thumb new-event-placeholder" aria-hidden="true"><CalendarDays size={34} /></div>}
-        <div className="new-event-summary">
-          <p className="new-eyebrow">{event.status === "live" ? "● Live now · " : ""}{eventTypeLabel(String(event.eventType))}{event.featured ? " · Featured" : ""}</p>
-          <h2>{event.title}</h2>
-          <p>{event.gameSlug ? titles[event.gameSlug] || event.gameSlug : "PlayBound community"}</p>
-          {event.description && <p className="new-event-description">{event.description}</p>}
-        </div>
-        <div className="new-event-attendance"><span>{event.counts?.going ?? 0} going{event.maxParticipants ? ` / ${event.maxParticipants}` : ""}</span><strong>View event →</strong></div>
-      </Link>) : <div className="new-pad"><h2>No events scheduled here yet</h2><p>Choose another category or create an event.</p></div>}
-    </div>
-  </section>;
+  const visible = events.filter(event => (event.eventType === "tournament" || event.eventType === "campaign") &&
+    (filter === "all" || event.eventType === filter));
+  return <>
+    <header className="new-page-heading">
+      <div><p className="new-eyebrow">Competition</p>
+        <h1>{tournaments ? "Tournaments" : campaigns ? "Campaigns" : "Events"}</h1>
+        <p>{tournaments ? "Find a bracket or organize your own tournament." : campaigns
+          ? "Choose a campaign to explore its chapters and see your orders."
+          : "Want to settle a rivalry tonight? Enter a tournament. For a longer run, bring your team back for each campaign mission and see how the story ends."}</p>
+      </div>
+      {!campaigns && <Link href="/events/create" className="new-button primary"><Plus className="size-4" />
+        {tournaments ? "Create tournament" : "Create event"}</Link>}
+    </header>
+    <section className="pb-event-index" aria-label="Event schedule">
+      <div className="new-events-filters" role="group" aria-label="Filter events">
+        {[["all","All events"],["tournament","Tournaments"],["campaign","Campaigns"]].map(([value,label]) =>
+          <button key={value} type="button" data-event-filter={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
+        )}
+      </div>
+      {!tournaments && <CampaignDesk showControls={preview} />}
+      {(!campaigns || visible.length > 0) && <div className="new-panel new-event-schedule" aria-live="polite">
+        {visible.length ? visible.map(event => <Link className="new-event-row" href={`/events/${event.id}`} key={event.id}>
+          <div className="new-event-time"><EventLocalWhen startsAt={event.startsAt} endsAt={event.endsAt} /></div>
+          {event.coverImage ? <img src={event.coverImage} alt={`${event.title} event artwork`} className="new-event-thumb" loading="lazy" /> : <div className="new-event-thumb new-event-placeholder" aria-hidden="true"><CalendarDays size={34} /></div>}
+          <div className="new-event-summary">
+            <p className="new-eyebrow">{event.status === "live" ? "● Live now · " : ""}{eventTypeLabel(String(event.eventType))}{event.featured ? " · Featured" : ""}</p>
+            <h2>{event.title}</h2>
+            <p>{event.gameSlug ? titles[event.gameSlug] || event.gameSlug : "PlayBound community"}</p>
+            {event.description && <p className="new-event-description">{event.description}</p>}
+          </div>
+          <div className="new-event-attendance"><span>{event.counts?.going ?? 0} going{event.maxParticipants ? ` / ${event.maxParticipants}` : ""}</span><strong>View event →</strong></div>
+        </Link>) : <div className="new-pad"><h2>{tournaments ? "No tournaments scheduled yet" : "No events scheduled yet"}</h2>
+          <p>{tournaments ? "Create a tournament to get the first bracket started." : "Create an event or explore the campaigns above."}</p></div>}
+      </div>}
+    </section>
+  </>;
 }

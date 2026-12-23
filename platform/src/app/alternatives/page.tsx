@@ -44,11 +44,10 @@ export default function AlternativesIndexPage() {
         <Award className="size-4" /> Free alternatives
       </div>
       <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-        Free alternatives to games you&apos;d otherwise pay for
+        Love a game your friends don’t own?
       </h1>
       <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-        For most paid classics there is a free, open-source equivalent that is
-        genuinely good — not a knock-off. Every recommendation here has cleared{" "}
+        Pick a game you love. We’ll show you free games that scratch the same itch and explain what feels different. Every pick here has cleared{" "}
         <Link href="/standards" className="font-semibold text-primary hover:underline">
           the PlayBound Bar
         </Link>

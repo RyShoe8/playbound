@@ -5,12 +5,22 @@ import { PLAY_START_MATCH } from "../admin/gameplayEvents";
 import { fields, playerScope, validEnd } from "./read";
 import { buildProfile, type ProfileEvent, type ProfileGame, type PartyPair } from "./profile";
 import { campaignTable } from "../events/campaignStore";
-import type { SteamSummary } from "./steamProfile";
+import { profileSettings } from "../library/ownedSources";
+export { profileSettings };
 
-type ProfileSettings = { _id:string; sharing?:"friends"|"private"; steam?:SteamSummary };
-export async function profileSettings() {
-  const db = await dbConnect();
-  return db.connection.collection<ProfileSettings>("gamingprofiles");
+// Only match exact names, and skip ambiguous editions within a store.
+export async function platformGamesForTitle(userId:string, title:string) {
+  const table = await profileSettings();
+  const result = await table.findOne({_id:userId}, {projection:{
+    platformGames: {$filter:{input:"$platformGames",as:"game",cond:{$eq:["$$game.title",{$literal:title}]}}},
+  }});
+  const games = result?.platformGames ?? [];
+  const seen = new Set<string>(), duplicates = new Set<string>();
+  for (const {store} of games) {
+    if (seen.has(store)) duplicates.add(store);
+    seen.add(store);
+  }
+  return games.filter(game => !duplicates.has(game.store));
 }
 
 // A single indexed user history and a batched check for co-players replace

@@ -34,6 +34,7 @@ export async function POST(req: Request) {
         recipientId: targetUserId,
         status: "blocked",
         acceptedAt: null,
+        requestCard: null,
       },
       { upsert: true, returnDocument: "after" }
     );

@@ -27,6 +27,8 @@ const raMaps=[
 const etMaps=["oasis","battery","goldrush","radar","fueldump"];
 const pair=process.argv.includes("--pair");
 const full=process.argv.includes("--all");
+const recap=process.argv.includes("--recap-fixture");
+if(recap)assert.ok(pair&&!full&&process.argv.includes("--et"),"Use --et --pair --recap-fixture for the private Oasis test");
 for (const ra of (process.argv.includes("--et")?[false]:process.argv.includes("--ra")?[true]:[true,false])) {
   const gameSlug=ra?"openra":"wolfenstein-enemy-territory";
   for (const map of (ra?raMaps:etMaps).slice(0,full?5:1)) {
@@ -58,7 +60,8 @@ function et_RunFrame(t)
   if begun and not finishAt then
     finishAt=t
     et.G_Print("PB fixture six seats assigned\\n")
-    issue("timelimit 0.1")
+    issue("timelimit ${recap?"1.5":"0.1"}")
+    ${recap?'issue("demo_record pbmission")':""}
   end
 end
 `);
@@ -81,7 +84,11 @@ end
       await wait(1800);
       const listening=bound();
       console.log(gameSlug,map,"listening",listening,"exit",child.exitCode);
-      if(pair&&!ra) for(let i=0;i<42&&!campaignResult(spec)&&child.exitCode===null;i++)await wait(1000);
+      if(pair&&!ra) for(let i=0;i<(recap?136:42)&&!campaignResult(spec)&&child.exitCode===null;i++)await wait(1000);
+      if(recap&&child.exitCode===null){
+        child.stdin.write("demo_stop\n");
+        for(let i=0;i<30&&!output.includes("Stopped recording server-side demo");i++)await wait(100);
+      }
       const clean=output.replace(/\x1b\[[\d;]*m/g,"");
       const lines=clean.split("\n").filter(s=>ra||/(Lua|PB fixture|pb\.lua|PlayBound missions|Morse|Hawk|Sparrow|Piper|Duke|Flint|Exit:|et_RunFrame)/i.test(s));
       if(!full||!listening)console.log(lines.filter(s=>!s.includes("Userinfo")).slice(-14).map(s=>s.slice(0,142)).join("\n"));
@@ -102,6 +109,16 @@ end
           for(const p of result.players)assert.equal(p.side,p.seat%2===etMaps.indexOf(map)%2?"allies":"axis");
           const raw=fs.readFileSync(path.join(home,"legacy","pb-final.txt"),"utf8");
           console.log("SCOREBOARD",JSON.stringify(raw.slice(33)));
+          if(recap){
+            assert.ok(clean.includes("Stopped recording server-side demo"));
+            const fixture=fs.mkdtempSync(path.join(root,"oasis-"));
+            fs.mkdirSync(path.join(fixture,"legacy","svdemos"),{recursive:true,mode:0o700});
+            for(const file of ["pb-final.txt","svdemos/pbmission.sv_84"])
+              fs.copyFileSync(path.join(home,"legacy",file),path.join(fixture,"legacy",file));
+            const actions=clean.split("\n").filter(line=>/^\s*\d+ (DEMO:|Repair:|Kill:|Dynamite_Plant:|Dynamite_Diffuse:|Objective_Destroyed:|ClientUserinfoChanged:)/.test(line));
+            fs.writeFileSync(path.join(fixture,"log"),actions.join("\n"),{mode:0o600});
+            console.log("Private ET fixture",fixture);
+          }
         }
       } else assert.equal(result,null,"empty server must not score a match");
       if(ra)assert.match(fs.readFileSync(path.join(home,"Logs","dedicated-server.log"),"utf8"),new RegExp("Initial map: "+map));

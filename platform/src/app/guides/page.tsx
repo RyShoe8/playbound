@@ -11,7 +11,7 @@ import {
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "PC Gaming Guides, Networking & Setup Tutorials",
+  title: "PC gaming guides for playing with friends",
   description:
     "Clear, practical guides for PC gaming: playing LAN games over the internet without port forwarding, RetroArch netplay for GOG Neo Geo titles, using your phone as a touchscreen gamepad, and party setup.",
   path: "/guides",
@@ -21,18 +21,18 @@ const featuredGuides = [
   {
     slug: "lan-over-internet",
     title: "How to Play LAN Games Over the Internet",
-    subtitle: "Hamachi & Radmin VPN Alternative (CGNAT-Safe)",
+    subtitle: "Play from different houses",
     description:
-      "A complete guide to bridging local multiplayer games online through CGNAT and router firewalls without port forwarding. Explains how modern virtual networking and PlayBound Connect solve local LAN connectivity automatically.",
+      "Open the game’s LAN menu and find your friend’s match from home. We’ll show you what the host does and what everyone else clicks.",
     icon: Wifi,
     badge: "Multiplayer Networking",
   },
   {
     slug: "retroarch-netplay",
     title: "Play GOG Neo Geo Sports Online",
-    subtitle: "Galaxy Install + RetroArch Netplay over Connect",
+    subtitle: "Set up a two-player match",
     description:
-      "Buy DRM-free Super Sidekicks, Baseball Stars 2, or Soccer Brawl on GOG, one-click install through Galaxy from PlayBound, then host or join with RetroArch/FBNeo over PlayBound Connect.",
+      "Fancy a rematch in Baseball Stars 2? Start with your GOG copy and follow the steps to get a friend into the game through RetroArch.",
     icon: Joystick,
     badge: "RetroArch Netplay",
   },
@@ -86,9 +86,7 @@ export default function GuidesIndexPage() {
           PC Gaming Guides
         </h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Practical, straightforward solutions to common PC gaming friction: bypassing port
-          forwarding hurdles, RetroArch netplay for GOG Neo Geo sports, setting up phone gamepads,
-          and jumping into multiplayer with friends.
+          One friend can’t find the match. Another forgot a controller. We’ve been there. Pick the problem you’re trying to solve and we’ll walk you through it.
         </p>
       </div>
 
@@ -130,7 +128,7 @@ export default function GuidesIndexPage() {
 
       {/* Additional Resource Hubs */}
       <div className="mt-12 rounded-2xl border border-border bg-card p-6">
-        <h2 className="text-xl font-bold tracking-tight">More Gaming & Setup Resources</h2>
+        <h2 className="text-xl font-bold tracking-tight">What do you want to play?</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           Looking for specific game guides, server browser lists, or community recommendations?
         </p>

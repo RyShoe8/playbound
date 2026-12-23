@@ -19,6 +19,7 @@ import { ensureCouchBackground, startCouchSessionQuiet, pushHostDisplayToPeers }
 import { ensureHostDisplayStream } from "../hostDisplayStream.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
 import { browserPartyUrl, catalogGameSupportsParty } from "../partyGameEligibility.js";
+import { friendDirectory } from "../friendDirectory.js";
 import { mountPlayAvailability } from "../playAvailability.js";
 import { buildPartyVersionGapsHtml, updatePartyMods } from "../partyVersionGaps.js";
 import { partyConnectFailed, partyConnectReady } from "../partyConnectState.js";
@@ -436,26 +437,129 @@ const ANON_FRIENDS_BENEFITS = [
   { title: "See who's playing", body: "Add friends, watch what they're in, and jump straight into it." },
 ];
 
-function setupFriendDirectory(container) {
-  const roster=container.querySelector("#friends-content-area");
-  const schedule=container.querySelector("#friends-availability-area");
-  const privacy=container.querySelector("#friends-privacy");
-  const tools=document.createElement("div");
-  tools.className="pb-directory";
-  tools.innerHTML='<div class="pb-tablist"><button data-pane="people">Friends</button><button data-pane="time">Find a time</button><button data-pane="privacy">Activity privacy</button></div><div class="pb-selection" hidden><strong></strong><button data-invite>Invite to party</button><button data-common>Shared games</button><button data-clear>Clear</button></div><div class="pb-common" hidden></div>';
+function openFriendProfile(name) {
+  void window.playbound.openExternal("https://playbound.club/users/" + encodeURIComponent(name));
+}
+
+async function setupFriendDirectory(container) {
+  const directory = await friendDirectory();
+  const roster = container.querySelector("#friends-content-area");
+  if (!roster) return;
+  const schedule = container.querySelector("#friends-availability-area");
+  const privacy = container.querySelector("#friends-privacy");
+  const requests = container.querySelector("#friends-requests");
+  const tools = document.createElement("div");
+  tools.className = "pb-directory";
+  tools.innerHTML = `<nav class="pb-tablist" aria-label="Friends">
+      <button data-pane="people">Friends</button><button data-pane="time">Find a time</button>
+      <button data-pane="requests">Requests</button><button data-pane="privacy">Privacy</button>
+    </nav>
+    <div class="fd-tools">
+      <section class="fd-lead"><div><small>PLAY TOGETHER</small><h2></h2><p></p></div><button class="fd-primary"></button></section>
+      <input class="fd-input" type="search" aria-label="Search friends" placeholder="Search friends">
+      <div class="pb-selection" hidden><strong></strong><button data-invite>Invite to party</button><button data-common>Shared games</button><button data-clear>Clear</button></div>
+      <div class="pb-common" hidden></div>
+    </div>`;
   schedule.before(tools);
-  const picked=new Set();
-  const selection=tools.querySelector(".pb-selection");
-  const common=tools.querySelector(".pb-common");
-  function paint(){
-    const people=lastGoodFriends.filter(f=>picked.has(String(f.id)));
-    for(const id of picked)if(!people.some(f=>String(f.id)===id))picked.delete(id);
-    for(const box of roster.querySelectorAll("[data-pick-friend]"))box.checked=picked.has(box.dataset.pickFriend);
+  tools.after(privacy);
+  const picked = new Set();
+  const selection = tools.querySelector(".pb-selection");
+  const common = tools.querySelector(".pb-common");
+  const lead = tools.querySelector(".fd-lead");
+  const search = tools.querySelector("input");
+  const pane = name => tools.querySelector('[data-pane="'+name+'"]');
+  let times = [];
+  let invite;
+  if (window.playbound.listPlayInvites && document.getElementById("notif-bell-btn")) {
+    directory.watchInvites(window.playbound.listPlayInvites, value => { invite=value;paint(); },tools);
+  }
+  let signature;
+  function filter() {
+    const needle = search.value.trim().toLowerCase();
+    for (const section of roster.querySelectorAll(".friends-section")) {
+      for (const card of section.querySelectorAll(".pb-friend-card")) {
+        card.hidden = !card.querySelector(".pb-friend-name").textContent.toLowerCase().includes(needle);
+      }
+      section.hidden = !section.querySelector(".pb-friend-card:not([hidden])");
+    }
+  }
+  search.oninput = filter;
+  function paint() {
+    const { incoming, outgoing } = lastGoodRequests;
+    pane("requests").textContent = incoming.length ? "Requests · "+incoming.length : "Requests";
+    const nextSig = JSON.stringify(lastGoodRequests);
+    if (signature !== nextSig) {
+      signature = nextSig;
+      directory.requestCards(requests, incoming, outgoing, {
+        profile: openFriendProfile,
+        respond: async (verb,id) => {
+          const method = {accept:"acceptFriendRequest",decline:"declineFriendRequest",cancel:"cancelFriendRequest"}[verb];
+          const result = await window.playbound[method](id);
+          if (!result || result.error) throw Error(result?.error || "Please try again.");
+          lastGoodRequests.incoming = incoming.filter(r=>r.id!==id);
+          lastGoodRequests.outgoing = outgoing.filter(r=>r.id!==id);
+          paint();
+          await api.refreshFriendsData();
+          if (verb==="accept") schedule.querySelector("#pa-refresh")?.click();
+          return result;
+        }
+      });
+    }
+    const free = lastGoodFriends.filter(f=>f.presence?.lookingForPlayers || times.some(w=>w.id===f.id && w.free));
+    const next = times.find(w=>w.match && lastGoodFriends.some(f=>f.id===w.id));
+    const suggestion = directory.leadAction(lastGoodFriends, partyStore.current, lastDiscoverable || [], free, next, incoming.length,
+      invite && {...invite,title:partyGamesCache?.find(g=>g.slug===invite.gameSlug)?.title});
+    lead.querySelector("h2").textContent = suggestion.title;
+    lead.querySelector("p").textContent = suggestion.info;
+    const action = lead.querySelector("button");
+    action.textContent = suggestion.action;
+    action.onclick = () => {
+      switch (suggestion.type) {
+        case "invite": document.getElementById("notif-bell-btn")?.click(); break;
+        case "party": container.querySelector("#friends-party-area").scrollIntoView(); break;
+        case "join": Array.from(roster.querySelectorAll(".btn-join-friend-party")).find(b=>b.dataset.id===suggestion.id)?.click(); break;
+        case "add": void api.toggleAddFriendsPanel(true); break;
+        case "requests": pane("requests").click(); break;
+        case "time": pane("time").click(); if(next) schedule.onplan?.(next.id); break;
+        case "choose":
+          picked.clear();
+          free.slice(0,7).forEach(f=>picked.add(String(f.id)));
+          common.hidden = false;
+          paint();
+          break;
+      }
+    };
+    const people = lastGoodFriends.filter(f=>picked.has(String(f.id)));
+    for(const id of picked) if(!people.some(f=>String(f.id)===id)) picked.delete(id);
+    for(const box of roster.querySelectorAll("[data-pick-friend]")) box.checked=picked.has(box.dataset.pickFriend);
     selection.hidden=!picked.size || roster.hidden;
     selection.querySelector("strong").textContent=picked.size+" selected";
-    common.hidden=true;
-    common.replaceChildren();
+    selection.querySelector("[data-invite]").hidden=!!partyStore.current;
+    if(!picked.size) common.hidden=true;
+    if(!common.hidden) {
+      const games = directory.compatibleGames(people,partyGamesCache || []);
+      common.replaceChildren();
+      if(!games.length) common.textContent="No matching multiplayer installs for this group. Check editions and player limits.";
+      for(const g of games){
+        const btn=document.createElement("button");
+        btn.textContent=[g.title||g.slug,g.editionSlug].filter(Boolean).join(" · ");
+        btn.onclick=async()=>{
+          if (partyStore.current) return api.openGameDetail(g.slug,"friends");
+          await toggleCreatePartyPanel(true,g);
+          const panel=container.querySelector("#create-party-panel");
+          for(const box of panel.querySelectorAll(".create-party-friend"))box.checked=picked.has(box.value);
+          panel.scrollIntoView({block:"start"});
+        };
+        common.append(btn);
+      }
+    }
+    filter();
   }
+  schedule.addEventListener("friendtimes",e=>{
+    times=e.detail;
+    roster.freeIds = new Set(times.filter(w=>w.free).map(w=>w.id));
+    paint();
+  });
   roster.addEventListener("change",e=>{
     const id=e.target.dataset.pickFriend;
     if(id){if(e.target.checked)picked.add(id);else picked.delete(id);paint();}
@@ -463,31 +567,22 @@ function setupFriendDirectory(container) {
   roster.addEventListener("rosterchange",paint);
   tools.querySelector("[data-clear]").onclick=()=>{picked.clear();paint();};
   tools.querySelector("[data-invite]").onclick=async()=>{
+    if (partyStore.current) return;
     await toggleCreatePartyPanel(true);
     const panel=container.querySelector("#create-party-panel");
     for(const box of panel.querySelectorAll(".create-party-friend"))box.checked=picked.has(box.value);
     panel.scrollIntoView({block:"start"});
   };
-  tools.querySelector("[data-common]").onclick=()=>{
-    if(!common.hidden){common.hidden=true;return;}
-    const people=lastGoodFriends.filter(f=>picked.has(String(f.id)));
-    const games=(people[0]?.sharedGames||[]).filter(g=>people.every(f=>f.sharedGames?.some(x=>x.slug===g.slug)));
-    common.replaceChildren();
-    if(!games.length)common.textContent="No shared games reported by everyone selected.";
-    for(const g of games){
-      const button=document.createElement("button");button.textContent=g.title||g.slug;
-      button.onclick=()=>api.openGameDetail(g.slug,"friends");
-      common.append(button);
-    }
-    common.hidden=false;
-  };
+  tools.querySelector("[data-common]").onclick=()=>{common.hidden=!common.hidden; paint();};
   for(const btn of tools.querySelectorAll("[data-pane]"))btn.onclick=()=>{
     for(const tab of tools.querySelectorAll("[data-pane]"))tab.setAttribute("aria-pressed",String(tab===btn));
-    roster.hidden=btn.dataset.pane!=="people";schedule.hidden=btn.dataset.pane!=="time";
+    roster.hidden=tools.querySelector(".fd-tools").hidden=btn.dataset.pane!=="people";
+    schedule.hidden=btn.dataset.pane!=="time";
+    requests.hidden=btn.dataset.pane!=="requests";
     privacy.hidden=btn.dataset.pane!=="privacy";privacy.open=!privacy.hidden;
     paint();
   };
-  tools.querySelector("[data-pane=people]").click();
+  pane("people").click();
 }
 
 async function renderFriendsView({partyId} = {}) {
@@ -550,7 +645,8 @@ async function renderFriendsView({partyId} = {}) {
           <!-- Full-size buttons, not btn-sm: these are the page's primary actions. -->
           <button class="btn-primary friends-action-btn" id="btn-toggle-create-party">Start Party</button>
           <button class="btn-secondary friends-action-btn" id="btn-lfg">Look for party</button>
-          <button class="btn-secondary friends-action-btn" id="btn-toggle-add-friend">Add Friend</button>
+          <button class="btn-secondary friends-action-btn" id="btn-free-now">I’m free now</button>
+          <button class="btn-primary friends-action-btn" id="btn-toggle-add-friend">+ Add friends</button>
           <button class="btn-secondary friends-action-btn" id="btn-friends-size" title="Shrink PlayBound to a small window that stays on top of your game">Friend View</button>
         </div>
       </div>
@@ -592,7 +688,8 @@ async function renderFriendsView({partyId} = {}) {
         </div>
       </div>
 
-      <div id="add-friends-panel" style="display: none; margin-top: 16px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary);">
+      <dialog class="fd-modal" aria-label="Add friends" id="add-friends-panel">
+        <button class="fd-close" aria-label="Close">×</button>
         <div style="display: flex; gap: 8px; margin-bottom: 12px; align-items: center; flex-wrap: wrap;">
           <h2 style="margin: 0; font-size: 16px; font-weight: bold; margin-right: 8px;">Add friends</h2>
           <button class="btn-primary btn-sm" id="add-friends-tab-username" style="border-radius: 16px; padding: 4px 12px;">By username</button>
@@ -600,10 +697,7 @@ async function renderFriendsView({partyId} = {}) {
           <button class="btn-secondary btn-sm" id="add-friends-tab-email" style="border-radius: 16px; padding: 4px 12px; border: none; background: transparent; color: var(--text-muted);">Invite by email</button>
         </div>
 
-        <form id="add-friends-form-username" style="display: flex; gap: 8px;">
-          <input type="text" class="input-text" id="add-friends-username-input" placeholder="Username" style="flex: 1;" />
-          <button type="submit" class="btn-primary" id="btn-search-username" style="border-radius: 16px; padding: 0 16px;">Search</button>
-        </form>
+        <div class="fd-search" id="add-friends-form-username"></div>
 
         <form id="add-friends-form-players" style="display: none; flex-direction: column; gap: 8px;">
           <p class="view-sub" style="font-size: 12px; margin: 0;">Find people with a game in their library, or anyone playing a genre.</p>
@@ -628,7 +722,7 @@ async function renderFriendsView({partyId} = {}) {
 
         <div id="add-friends-message" style="margin-top: 12px; font-size: 14px; color: var(--text-muted); display: none;"></div>
         <div id="add-friends-results" style="margin-top: 12px;"></div>
-      </div>
+      </dialog>
 
       <div id="create-party-panel" class="create-party-card" style="display: none; margin-top: 16px;">
         <div class="create-party-header">
@@ -682,6 +776,8 @@ async function renderFriendsView({partyId} = {}) {
 
       <div id="friends-party-area" style="margin-top: 20px;"></div>
       <div id="friends-availability-area" style="margin-top: 20px;"></div>
+      <div id="friends-requests" class="fd-requests" hidden></div>
+      <div id="friends-refresh-error" role="alert" hidden>Couldn’t refresh your friends. <button class="fd-button">Retry</button></div>
       <div id="friends-content-area" style="margin-top: 20px;">
         <p class="view-sub">Loading friends...</p>
       </div>
@@ -689,7 +785,12 @@ async function renderFriendsView({partyId} = {}) {
 
     document.getElementById("btn-toggle-add-friend").onclick = () => api.toggleAddFriendsPanel();
     document.getElementById("btn-toggle-create-party").onclick = () => toggleCreatePartyPanel();
-    if(previewEnabled("party")) setupFriendDirectory(container);
+    await setupFriendDirectory(container);
+    container.querySelector("#friends-refresh-error button").onclick=()=>api.refreshFriendsData();
+    container.querySelector("#btn-free-now").onclick=()=>{
+      container.querySelector('[data-pane="time"]').click();
+      container.querySelector("#pa-now")?.click();
+    };
     wireActivityPrivacy();
     wireLfgButton();
     mountPlayAvailability(document.getElementById("friends-availability-area"));
@@ -700,8 +801,9 @@ async function renderFriendsView({partyId} = {}) {
     if (window.playbound.syncLibraryNow) void window.playbound.syncLibraryNow({ quiet: true });
   }
 
-  if(previewEnabled("party")){
-    const pane=state.currentViewParams?.availability?"time":"people";
+  {
+    const pane=state.currentViewParams?.availability || state.currentViewParams?.section==="schedule" ? "time" :
+      state.currentViewParams?.section==="requests" ? "requests" : "people";
     const tab=container.querySelector('[data-pane="'+pane+'"]');
     if(tab?.getAttribute("aria-pressed")!=="true") tab?.click();
   }
@@ -1022,6 +1124,8 @@ async function refreshFriendsData({partyId} = {}) {
      * is not an empty friends list. Treating it as one blanked the page to
      * "No friends yet" for a pass whenever a single request failed.
      */
+    const failure = document.getElementById("friends-refresh-error");
+    if (failure) failure.hidden = Array.isArray(friendsData?.friends);
     if (Array.isArray(friendsData?.friends)) lastGoodFriends = friendsData.friends;
     if (Array.isArray(requestsData?.incoming)) lastGoodRequests.incoming = requestsData.incoming;
     if (Array.isArray(requestsData?.outgoing)) lastGoodRequests.outgoing = requestsData.outgoing;
@@ -1080,73 +1184,12 @@ async function refreshFriendsData({partyId} = {}) {
       `;
     }
 
-    if (onlineAll.length > 0) {
-      html += buildFriendsSectionHtml("Online", onlineAll);
-    }
-    if (offline.length > 0) {
-      html += buildFriendsSectionHtml("Offline", offline);
-    }
-
-    if (incomingRequests.length > 0) {
-      html += `
-        <section class="friends-section" style="margin-bottom: 24px">
-          <h3 class="friends-section-title">Incoming Requests - ${incomingRequests.length}</h3>
-          <div class="friends-card-grid">
-            ${incomingRequests
-              .map(
-                (req) => `
-              <div class="pb-request-card">
-                <div class="pb-friend-user-group">
-                  <div class="pb-friend-avatar-wrap">
-                    <div class="pb-friend-avatar">${escapeHtml(req.user.username.charAt(0).toUpperCase())}</div>
-                  </div>
-                  <div class="pb-friend-info">
-                    <div class="pb-friend-name">${escapeHtml(req.user.username)}</div>
-                    <div class="pb-friend-subtitle">Wants to be friends</div>
-                  </div>
-                </div>
-                <div class="pb-friend-actions">
-                  <button class="btn-primary btn-sm btn-accept" data-id="${escapeHtml(req.id)}">Accept</button>
-                  <button class="btn-danger btn-sm btn-decline" data-id="${escapeHtml(req.id)}">Decline</button>
-                </div>
-              </div>
-            `
-              )
-              .join("")}
-          </div>
-        </section>
-      `;
-    }
-
-    if (outgoingRequests.length > 0) {
-      html += `
-        <section class="friends-section" style="margin-bottom: 24px">
-          <h3 class="friends-section-title">Outgoing Requests - ${outgoingRequests.length}</h3>
-          <div class="friends-card-grid">
-            ${outgoingRequests
-              .map(
-                (req) => `
-              <div class="pb-request-card">
-                <div class="pb-friend-user-group">
-                  <div class="pb-friend-avatar-wrap">
-                    <div class="pb-friend-avatar">${escapeHtml(req.user.username.charAt(0).toUpperCase())}</div>
-                  </div>
-                  <div class="pb-friend-info">
-                    <div class="pb-friend-name">${escapeHtml(req.user.username)}</div>
-                    <div class="pb-friend-subtitle">Pending</div>
-                  </div>
-                </div>
-                <div class="pb-friend-actions">
-                  <button class="btn-secondary btn-sm btn-cancel-request" data-id="${escapeHtml(req.id)}">Cancel</button>
-                </div>
-              </div>
-            `
-              )
-              .join("")}
-          </div>
-        </section>
-      `;
-    }
+    const free = friends.filter(f=>f.presence?.lookingForPlayers || content.freeIds?.has(f.id));
+    if (free.length) html += buildFriendsSectionHtml("Free now", free);
+    const others = onlineAll.filter(f=>!free.includes(f));
+    const remaining = offline.filter(f=>!free.includes(f));
+    if (others.length) html += buildFriendsSectionHtml("Online", others);
+    if (remaining.length) html += buildFriendsSectionHtml("Offline", remaining);
 
     const upcomingEvents = Array.isArray(upcomingEventsData?.events) ? upcomingEventsData.events : [];
     if (upcomingEvents.length > 0) {
@@ -1181,60 +1224,28 @@ async function refreshFriendsData({partyId} = {}) {
       `;
     }
 
-    const contentSig = JSON.stringify([
-      onlineAll.map((f) => [
-        f.id,
-        f.username,
-        f.presence?.status,
-        f.presence?.currentGameId,
-        f.presence?.currentPartyId,
-        f.presence?.lookingForPlayers,
-        f.join?.capability,
-        f.discordLinked,
-      ]),
-      offline.map((f) => [f.id, f.username]),
-      incomingRequests.map((r) => [r.id, r.user?.username]),
-      outgoingRequests.map((r) => [r.id, r.user?.username]),
-      upcomingEvents.map((e) => [e.id, e.title, e.friendCount]),
-    ]);
-
-    if (content.dataset.sig !== contentSig) {
-      content.dataset.sig = contentSig;
+    if (content.lastRender !== html) {
+      content.lastRender = html;
       content.innerHTML = html;
-      content.dispatchEvent(new Event("rosterchange"));
 
       document.getElementById("btn-find-friends")?.addEventListener("click", () => {
         void api.toggleAddFriendsPanel(true);
       });
 
       // Attach event listeners
-      content.querySelectorAll(".btn-accept").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          btn.disabled = true;
-          btn.textContent = "Accepting...";
-          await window.playbound.acceptFriendRequest(btn.dataset.id);
-          api.refreshFriendsData();
-        });
+      content.querySelectorAll("[data-profile]").forEach(btn => {
+        btn.onclick = () => openFriendProfile(btn.dataset.profile);
       });
+      content.querySelectorAll(".pb-friend-avatar img").forEach(img=>img.onerror=()=>img.remove());
 
-      content.querySelectorAll(".btn-decline").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          btn.disabled = true;
-          btn.textContent = "Declining...";
-          await window.playbound.declineFriendRequest(btn.dataset.id);
-          api.refreshFriendsData();
-        });
+      content.querySelectorAll("[data-invite-person]").forEach(btn => {
+        btn.onclick = async () => {
+          await toggleCreatePartyPanel(true);
+          const panel = document.getElementById("create-party-panel");
+          for (const box of panel.querySelectorAll(".create-party-friend")) box.checked = box.value===btn.dataset.invitePerson;
+          panel.scrollIntoView({block:"start"});
+        };
       });
-
-      content.querySelectorAll(".btn-cancel-request").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          btn.disabled = true;
-          btn.textContent = "Cancelling...";
-          await window.playbound.cancelFriendRequest(btn.dataset.id);
-          api.refreshFriendsData();
-        });
-      });
-
       content.querySelectorAll(".btn-remove-friend").forEach((btn) => {
         btn.addEventListener("click", async () => {
           if (!confirm("Are you sure you want to remove this friend?")) return;
@@ -1304,6 +1315,7 @@ async function refreshFriendsData({partyId} = {}) {
       });
     }
 
+    content.dispatchEvent(new Event("rosterchange"));
     const onlineCount = onlineAll.length;
     const friendsNav = document.querySelector('.nav-btn[data-view="friends"]');
     if (friendsNav) {
@@ -1315,9 +1327,9 @@ async function refreshFriendsData({partyId} = {}) {
       if (!badge.parentElement) friendsNav.appendChild(badge);
     }
   } catch (err) {
-    content.innerHTML = `<p class="view-sub" style="color: var(--danger)">Failed to load friends: ${escapeHtml(
-      err.message
-    )}</p>`;
+    const error = document.getElementById("friends-refresh-error");
+    if (error) error.hidden = false;
+    if (content.lastRender == null) content.textContent = "Friends unavailable.";
   }
 }
 
@@ -1331,6 +1343,7 @@ function buildFriendCardHtml(f) {
   const isPlaying = presence.status === "playing";
   const isAway = presence.status === "away";
   const isLooking = Boolean(presence.lookingForPlayers);
+  const isFree = document.getElementById("friends-content-area")?.freeIds?.has(f.id);
   const inParty = Boolean(presence.currentPartyId);
   const offline =
     !isPlaying &&
@@ -1357,6 +1370,8 @@ function buildFriendCardHtml(f) {
   } else if (isLooking) {
     const lfgLabel = presence.lookingForPlayersGameTitle || presence.lookingForPlayersGameId || "";
     subtitle = `Looking for players${lfgLabel ? ` · ${escapeHtml(lfgLabel)}` : ""}`;
+  } else if (isFree) {
+    subtitle = "Free now";
   } else if (isAway) {
     subtitle = "Away";
   } else if (offline) {
@@ -1377,7 +1392,9 @@ function buildFriendCardHtml(f) {
     isPlaying && gameSlug && join.href && ["supported", "requiresManualJoin"].includes(join.capability);
 
   let action = "";
-  if (inParty) {
+  const room = lastDiscoverable?.find(r=>r.id===presence.currentPartyId);
+  if (inParty && room && room.memberCount < room.maxSize && !room.hasPassword &&
+    ["public","friends"].includes(room.visibility) && !partyStore.current) {
     action = `<button type="button" class="pb-friend-btn-play btn-join-friend-party" data-id="${escapeHtml(
       presence.currentPartyId
     )}">Join Party</button>`;
@@ -1395,42 +1412,25 @@ function buildFriendCardHtml(f) {
     )}" data-slug="${escapeHtml(lfgSlug)}">Join</button>`;
   }
 
+  if (!action && (isLooking || isFree) && !partyStore.current) {
+    action = `<button class="fd-button" data-invite-person="${escapeHtml(f.id)}">Invite</button>`;
+  }
   const shared = Array.isArray(f.sharedGames) ? f.sharedGames : [];
-  const shownShared = shared.slice(0, 8);
-  const extraShared = shared.length - shownShared.length;
-  const sharedHtml = shownShared.length
-    ? `<div class="pb-friend-chips-wrap">
-        ${shownShared
-          .map(
-            (g) =>
-              `<button type="button" class="pb-friend-game-chip btn-view-game" data-slug="${escapeHtml(
-                g.slug
-              )}">${escapeHtml(g.title || g.slug)}</button>`
-          )
-          .join("")}
-        ${
-          extraShared > 0
-            ? `<span class="pb-friend-game-chip" style="cursor:default; opacity:0.7;">+${extraShared} more</span>`
-            : ""
-        }
-      </div>`
-    : `<p class="view-sub" style="font-size: 12px; margin: 0;">No shared installs yet</p>`;
-
   return `
     <div class="pb-friend-card ${offline ? "offline" : ""}">
       <div class="pb-friend-card-top">
-        ${previewEnabled("party") ? '<label class="pb-pick-person"><input type="checkbox" aria-label="Select '+escapeHtml(f.username)+'" data-pick-friend="'+escapeHtml(f.id)+'"></label>' : ""}
+        ${'<label class="pb-pick-person"><input type="checkbox" aria-label="Select '+escapeHtml(f.username)+'" data-pick-friend="'+escapeHtml(f.id)+'"></label>'}
         <div class="pb-friend-user-group">
           <div class="pb-friend-avatar-wrap">
-            <div class="pb-friend-avatar">${escapeHtml(f.username.charAt(0).toUpperCase())}</div>
+            <div class="pb-friend-avatar">${escapeHtml(f.username.charAt(0).toUpperCase())}${/^https:\/\//i.test(f.image || "") ? `<img alt="" referrerpolicy="no-referrer" src="${escapeHtml(f.image)}">` : ""}</div>
             ${statusDot}
           </div>
           <div class="pb-friend-info">
             <div class="pb-friend-name">
-              <span>${escapeHtml(f.username)}</span>
+              <button type="button" data-profile="${escapeHtml(f.username)}">${escapeHtml(f.username)}</button>
               ${f.discordLinked ? '<span class="pb-friend-discord-pip" title="Discord linked"></span>' : ""}
             </div>
-            <div class="pb-friend-subtitle">${subtitle}</div>
+            <div class="pb-friend-subtitle">${subtitle}${shared.length ? " · "+shared.length+" shared game"+(shared.length===1?"":"s") : ""}</div>
           </div>
         </div>
         <div class="pb-friend-actions">
@@ -1447,7 +1447,7 @@ function buildFriendCardHtml(f) {
           </button>
         </div>
       </div>
-      <div class="pb-friend-card-bottom">${sharedHtml}</div>
+
     </div>
   `;
 }
@@ -1473,21 +1473,21 @@ let createPartyInFlight = false;
 async function toggleAddFriendsPanel(forceShow) {
   const panel = document.getElementById("add-friends-panel");
   if (!panel) return;
-  const isHidden = panel.style.display === "none";
-  if (isHidden || forceShow) {
-    const createPanel = document.getElementById("create-party-panel");
-    if (createPanel) createPanel.style.display = "none";
-    panel.style.display = "block";
-    if (!panel.dataset.initialized) {
-      panel.dataset.initialized = "true";
-      initAddFriendsPanel();
-    }
-  } else {
-    panel.style.display = "none";
+  if (panel.open) {
+    if (!forceShow) panel.close();
+    return;
   }
+  const createPanel = document.getElementById("create-party-panel");
+  if (createPanel) createPanel.style.display = "none";
+  panel.showModal();
+  await initAddFriendsPanel();
 }
 
 async function initAddFriendsPanel() {
+  const directory = await friendDirectory();
+  const panel = document.getElementById("add-friends-panel");
+  if (!panel?.open) return;
+  panel.querySelector(".fd-close").onclick = () => panel.close();
   const tabUser = document.getElementById("add-friends-tab-username");
   const tabPlayers = document.getElementById("add-friends-tab-players");
   const tabEmail = document.getElementById("add-friends-tab-email");
@@ -1510,7 +1510,9 @@ async function initAddFriendsPanel() {
     el.style.border = "";
   };
 
+  let cleanup;
   const setMode = (mode) => {
+    cleanup?.();
     state._addFriendsMode = mode;
     msg.style.display = "none";
     resultsDiv.innerHTML = "";
@@ -1522,7 +1524,22 @@ async function initAddFriendsPanel() {
     formEmail.style.display = "none";
     if (mode === "username") {
       styleActiveTab(tabUser);
-      formUser.style.display = "flex";
+      formUser.style.display = "grid";
+      cleanup = directory.mountUsername(formUser, {
+        search: q => window.playbound.searchUsers(q),
+        send: async (id, share) => {
+          const result = await window.playbound.sendFriendRequest(id, share);
+          if (!result?.error) void api.refreshFriendsData();
+          return result;
+        },
+        accept: async id => {
+          const result = await window.playbound.acceptFriendRequest(id);
+          if (!result?.error) void api.refreshFriendsData();
+          return result;
+        },
+        profile: openFriendProfile,
+        requests: () => { panel.close(); views.friends.querySelector('[data-pane="requests"]').click(); }
+      });
     } else if (mode === "players") {
       styleActiveTab(tabPlayers);
       formPlayers.style.display = "flex";
@@ -1532,6 +1549,8 @@ async function initAddFriendsPanel() {
     }
   };
 
+  panel.onclose = () => cleanup?.();
+  setMode("username");
   tabUser.onclick = () => setMode("username");
   tabPlayers.onclick = () => setMode("players");
   tabEmail.onclick = () => setMode("email");
@@ -1570,7 +1589,7 @@ async function initAddFriendsPanel() {
     
     msg.style.display = "none";
     resultsDiv.innerHTML = users.map(u => {
-      const isSent = state._addFriendsSent[u.id];
+      const isSent = lastGoodRequests.outgoing.some(r=>r.user.id===u.id);
       let btnHtml = "";
       if (u.friendStatus === "friends") {
         btnHtml = `<span style="font-size: 12px; font-weight: bold; color: var(--text-muted);">${uiIcon("check")} Friends</span>`;
@@ -1634,7 +1653,7 @@ async function initAddFriendsPanel() {
     msg.style.color = "var(--text-muted)";
     msg.style.display = "block";
     resultsDiv.innerHTML = "";
-    document.getElementById("btn-search-username").disabled = true;
+
     document.getElementById("btn-search-players").disabled = true;
     
     try {
@@ -1652,19 +1671,6 @@ async function initAddFriendsPanel() {
       if (userButton) userButton.disabled = false;
       if (playerButton) playerButton.disabled = false;
     }
-  };
-
-  formUser.onsubmit = (e) => {
-    e.preventDefault();
-    const q = document.getElementById("add-friends-username-input").value.trim();
-    if (q.length < 3) {
-      msg.textContent = "Enter at least 3 characters.";
-      msg.style.color = "var(--danger)";
-      msg.style.display = "block";
-      resultsDiv.innerHTML = "";
-      return;
-    }
-    void doSearch(() => window.playbound.searchUsers(q));
   };
 
   formPlayers.onsubmit = (e) => {
@@ -1711,7 +1717,7 @@ async function initAddFriendsPanel() {
       btn.disabled = false;
     }
   };
-  void populateGamePickers().catch(() => {});
+  if (!gameSelect.dataset.ready) {gameSelect.dataset.ready="1"; void populateGamePickers().catch(() => {});}
 }
 
 /* Icons matching the ones the website's PartyView uses. */
@@ -5084,21 +5090,23 @@ function wirePartyDiscovery(slot) {
   });
 }
 
-async function toggleCreatePartyPanel(forceShow) {
+async function toggleCreatePartyPanel(forceShow, game) {
   const panel = document.getElementById("create-party-panel");
   const addPanel = document.getElementById("add-friends-panel");
   if (!panel) return;
   const isHidden = panel.style.display === "none";
   if (isHidden || forceShow) {
-    if (addPanel) addPanel.style.display = "none";
+    if (addPanel?.open) addPanel.close();
     panel.style.display = "block";
-    await fillCreatePartyPanel();
+    await fillCreatePartyPanel(game);
   } else {
     panel.style.display = "none";
   }
 }
 
-async function fillCreatePartyPanel() {
+async function fillCreatePartyPanel(game) {
+  document.querySelector("#create-party-panel .create-party-subtitle").textContent = game
+    ? [game.title, game.editionSlug].filter(Boolean).join(" · ") : "Host a lobby, invite friends, then pick a game in the party window.";
   const friendsBox = document.getElementById("create-party-friends");
   const submit = document.getElementById("btn-create-party-submit");
   const msg = document.getElementById("create-party-message");
@@ -5155,6 +5163,12 @@ async function fillCreatePartyPanel() {
     const password = document.getElementById("create-party-password")?.value?.trim() || "";
     const wantVoice = document.getElementById("create-party-voice")?.checked !== false;
     const friendIds = [...friendsBox.querySelectorAll(".create-party-friend:checked")].map((el) => el.value);
+    const limit = Math.min(game?.maxPlayers || 8, 8);
+    if (friendIds.length >= limit) {
+      msg.textContent = "This party fits " + limit + " players including you.";
+      msg.style.display = "block";
+      return;
+    }
     if (visibility === "password" && password.length < 4) {
       if (msg) {
         msg.textContent = "Password must be at least 4 characters.";
@@ -5169,7 +5183,8 @@ async function fillCreatePartyPanel() {
     try {
       const res = await window.playbound.createParty({
         name: name || null,
-        gameSlug: null,
+        gameSlug: game?.slug || null,
+        editionSlug: game?.editionSlug || null,
         visibility,
         maxSize: 8,
         password: visibility === "password" ? password : null,

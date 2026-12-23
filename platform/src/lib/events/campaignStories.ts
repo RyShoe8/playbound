@@ -14,7 +14,7 @@ const dispatches = {
     scenes: [
       {
         title: "Five knocks",
-        story: "Somebody is tapping on the other end of a buried copper line. Five knocks, a pause, then five more. We dug down to the cable at Fork. It runs straight under the core.",
+        story: "Five knocks came up the copper line just before the drills started. We shut everything down and tapped five back. Whoever’s down there answered so fast the whole crew heard it through the floor of the core.\n\nFork has two approaches and just enough time to get copper moving before the first wave. Split the crew. One pair can feed the Duos while the rest cover the exposed bends in the belt. Check the far turret by hand. Its loader has a habit of rattling away on an empty chamber.\n\nKeep the core alive through wave five. Relay 7 will leave the line open between attacks in case our new neighbors have more to say.",
         steps: ["Check both approaches to the core. Split the crew between mining and defense.",
           "Route copper from drills into a pair of Duos. Check that the turrets actually load.",
           "Watch the thinner side after each wave. Patch gaps before you extend the line."],
@@ -22,7 +22,7 @@ const dispatches = {
       },
       {
         title: "The long way round",
-        story: "The line doubles back on itself six times under Maze. At every bend there’s a junction box with a little brass number. The last one has a handle on the inside.",
+        story: "The buried cable doubles back six times under Maze. At every bend there’s a brass junction box with a number scratched into the lid. We cleaned the grit off the last one and found a handle on the inside. Someone down there has been trying to get out.\n\nYou’ve got ten waves to hold. Pick two bends where the turrets can cover each other and run a separate copper feed to the inner line. When the first corner gives way, the crew doing repairs will need somewhere safe to stand.\n\nListen between waves. The knocks are getting louder as we get closer to the core.",
         steps: ["Trace the route to the core before placing turrets. Mark two bends where their ranges can overlap.",
           "Feed the back line independently so a breach at the first corner leaves you somewhere to fight.",
           "Check ammunition at the far end of each belt between waves. Repair the inner line first."],
@@ -30,7 +30,7 @@ const dispatches = {
       },
       {
         title: "Answer the door",
-        story: "Fortress was built over a shelter. The people below wired the door to the nearest working core. They’ve been listening to us dig for three days. This morning they started counting down.",
+        story: "There’s a shelter under Fortress. We got a voice on the wire this morning, very faint, asking if we could keep the lights on for another fifteen waves. The hatch motor draws its power from our core. Every time the current drops, the hatch slides shut again.\n\nPut a fallback line across the shortest approach before you spend the rest of the copper up front. Keep a repair lane beside the belts and give one person the job of watching the last loader on each run. A silent turret is the first warning you’ll get.\n\nSurvive the fifteenth wave with the core intact. I promised the voice on the wire we’d be here when the door opens.",
         steps: ["Find the shortest route to the core. Put a fallback line across it while the rest of the crew sets up drills.",
           "Cover the feed belts with walls and leave room to replace broken sections.",
           "Call out a dry turret as soon as you see one. Keep someone on repairs through the last wave."],
@@ -44,7 +44,7 @@ const dispatches = {
     scenes: [
       {
         title: "Return postage",
-        story: "A supply capsule just punched a hole through the roof of the freight office. Inside was a packing slip for a hundred green circuits and a photograph of this building with the roof still on it.",
+        story: "At 08:12 a supply capsule came through the freight office roof and landed in the outgoing mail. It contained an order for a hundred green circuits and a photograph of this office taken from above. In the photograph we still have a roof.\n\nThe crew starts on a fresh site at Copper line. Get iron and copper smelting side by side, then put the cable machine close enough to hand its output straight to the circuit assembler. Leave space for a chest. We’ve had quite enough deliveries on the floor.\n\nMake 100 electronic circuits between you. Freight will take care of the consignment as soon as we locate the dispatch desk.",
         steps: ["Smelt copper and iron on separate lines. Set aside a few plates for your first machines.",
           "Turn copper plates into cable close to the circuit assembler. Feed iron plates in from the other side.",
           "Give the finished circuits somewhere to go. Check the production count before you tear anything down."],
@@ -52,7 +52,7 @@ const dispatches = {
       },
       {
         title: "The night shift",
-        story: "There’s a light on in the lab across the tracks. The place has been empty for years, but every few minutes a printer spits out a request for another red flask. Somebody’s still doing research.",
+        story: "The abandoned lab across the tracks has switched its lights on. Every few minutes its printer asks for another red flask. I went over to unplug it and found the cable neatly coiled on a shelf. We’ve decided to fill the order.\n\nBuild a fresh line for 100 automation science packs. Someone needs to keep the gears turning while the rest of the crew brings copper plates to the assembler. If the belt stalls, check which machine is helping itself to the iron upstream.\n\nThe office counts each pack as it comes off the line. Send them straight to the lab if you like. We’d quite like to know what we’re funding.",
         steps: ["Start a fresh iron and copper supply. Give the gear machine first pick of the iron.",
           "Feed gears and copper plates to an assembler making automation science packs.",
           "Keep the output clear and check the iron line whenever the gears run out."],
@@ -60,7 +60,7 @@ const dispatches = {
       },
       {
         title: "One roof, express",
-        story: "We found the research proposal. It’s a launch rail that can send a package back three days. The lab wants a hundred and fifty steel plates. We’ve asked them to aim a little to the left this time.",
+        story: "The lab has sent over the plans. It’s a launch rail that can deliver a parcel three days before you post it. At the back of the file is a requisition for 150 steel plates and a diagram of our roof with a dotted line through it.\n\nStart a new foundry and research steel processing. Give the iron furnaces plenty of room. The second row will eat five iron plates for every steel plate it turns out, and both rows need fuel. Split the inspections between the crew before you light the lot.\n\nProduce 150 steel plates together. I’ve moved the aiming mark six feet to the left and sent the correction by regular post.",
         steps: ["Research steel processing and get a steady supply of iron plates moving.",
           "Feed the plates into a second row of furnaces. Keep fuel coming to both rows.",
           "Leave room for output and check steel production. Add iron smelting first if the second row sits idle."],
@@ -74,7 +74,7 @@ const dispatches = {
     scenes: [
       {
         title: "A minute early",
-        story: "The desk got a recording of the opening round on Ascent. You can hear the buys, the footsteps and somebody dropping a rifle. The match hasn’t started yet. Let’s see how much the tape gets right.",
+        story: "The night desk just got a recording of your opening round on Ascent. We can hear the buys, a call for mid and a rifle hitting the tiles. According to the clock on the recorder, you’re still a minute away from loading in.\n\nGet all ten linked players into the Standard custom lobby and check the two lineups. Give one teammate the first call through mid and another the job of catching a late flank. When a door comes down, tell the team whose sightline it cut.\n\nPlay Ascent to the final score. We’ll run the tape back afterward and find out who dropped that rifle.",
         steps: ["Set up a Standard custom game on Ascent. Match the listed teams before starting.",
           "Agree who calls the first move through mid and who watches the route behind you.",
           "Play the match to its final result. Keep the same five players together for the next map."],
@@ -82,7 +82,7 @@ const dispatches = {
       },
       {
         title: "A sound in transit",
-        story: "The next recording is from Bind. A teleporter goes off twice. In the gap between the two sounds, somebody at the night desk can be heard asking for a rewind.",
+        story: "The Bind tape is nine seconds long. A teleporter fires, a voice calls for everyone to rotate, then the teleporter fires again. The voice belongs to our producer. He’s been sitting beside me at the desk all evening.\n\nLoad Bind with the same two fives. Before the first buy, decide who stays on the far site when the noise starts. A single sound cue can pull three defenders across the map while the spike is still sitting outside the first doorway.\n\nCall the last place someone actually saw the spike. Stay with your assigned team until the Standard match is decided. The producer would like his microphone switched off.",
         steps: ["Load Bind in a Standard custom game with the same teams.",
           "Pick a teammate to watch the other site before rotating on a teleporter sound.",
           "Call the last confirmed position of the spike. Finish the match with the assigned roster."],
@@ -90,7 +90,7 @@ const dispatches = {
       },
       {
         title: "Leave the tape running",
-        story: "Three reels turned up at Haven, marked A, B and C. Two are blank. On the third you can hear ten people arguing over who gets to keep the tape. We’ve put a fresh reel in the machine.",
+        story: "Three reels arrived from Haven marked A, B and C. Two are blank. The third has ten voices arguing over who gets to keep the recording. For the first time all night we have no idea how the opening round goes.\n\nHaven gives the defense three sites to cover with five people. Agree on a short call for a lost sightline and decide who can move first without leaving a site empty. On attack, listen for that first rotation before you commit the spike.\n\nKeep the same ten linked accounts in the Standard lobby and play the last map to its conclusion. We’ve put a fresh reel in the machine. This one’s yours.",
         steps: ["Set Haven as the final Standard custom map. Double-check both five-player teams.",
           "Assign the first call at each site. Decide who covers the gap when a teammate rotates.",
           "Keep the comms clear for the spike call and play through the final round."],

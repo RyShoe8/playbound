@@ -1,7 +1,9 @@
 "use client";
 
 import {RetroProfile} from "./RetroProfile";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { platformAwards } from "../../public/library-owned/gamingProfile.mjs";
+import type { PlatformGame } from "@/lib/gameActivity/platformAchievements";
 import Link from "next/link";
 import { Check } from "@/components/icons";
 import type { ActivityPanel } from "@/lib/gameActivity/display";
@@ -229,8 +231,21 @@ function SteamProgress({ appId }: { appId:string }) {
   </section>;
 }
 
+function ImportedAwards({game}:{game:PlatformGame}) {
+  const host=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const node=host.current!;
+    platformAwards(node,game);
+    return ()=>node.replaceChildren();
+  },[game]);
+  return <section className="gp-service my-4">
+    <h3>{game.store} · {game.earned.length} / {game.earned.length+game.locked.length} unlocked · Imported</h3>
+    <div ref={host}/>
+  </section>;
+}
+
 export function GameActivity({ slug, title, achievements = false, steamAppId }: { slug: string; title?:string; achievements?: boolean; steamAppId?: string | null }) {
-  const [result, setResult] = useState<{ slug: string; data: ActivityPanel | null }>();
+  const [result, setResult] = useState<{ slug: string; data: (ActivityPanel & {platformGames?: PlatformGame[]}) | null }>();
   useEffect(() => {
     const controller = new AbortController();
     const query = new URLSearchParams({
@@ -265,7 +280,12 @@ export function GameActivity({ slug, title, achievements = false, steamAppId }: 
       max={badges.length}
     />
   );
-  if (achievements) return <><RetroProfile slug={slug} title={title}/><Achievements data={data} />{personal && steamAppId && /^[1-9]\d{0,9}$/.test(steamAppId) && <SteamProgress key={steamAppId} appId={steamAppId}/>}</>;
+  if (achievements) return <>
+    <RetroProfile slug={slug} title={title}/>
+    {data.platformGames?.map(game=><ImportedAwards key={game.id} game={game}/>)}
+    <Achievements data={data} />
+    {personal && steamAppId && /^[1-9]\d{0,9}$/.test(steamAppId) && <SteamProgress key={steamAppId} appId={steamAppId}/>}
+  </>;
   return (
     <section className="rounded-xl border border-border bg-card p-4">
       <h2 className="text-sm font-bold tracking-wide uppercase">Last 30 days</h2>

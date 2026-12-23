@@ -22,9 +22,13 @@
 .gp-headline>strong,.gp-trophy>strong{font-size:clamp(33px,4.6cqw,56px);line-height:1.12;letter-spacing:-.045em;display:block;font-variant-numeric:tabular-nums;margin:6px 0}
 .gp-headline p{color:#d0e3f9;overflow-wrap:anywhere;font-weight:600;text-shadow:0 1px 5px #000}
 .gp-metrics,.gp-ranks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.gp-summary .gp-metrics{padding-top:15px;margin-top:20px;border-top:1px solid #ffffff29}
+.gp-headline+.gp-metrics{padding-top:15px;margin-top:20px;border-top:1px solid #ffffff29}
 .gp-metrics dt{font-size:12px;color:#b5c7dd}
 .gp-metrics dd{font-weight:750;font-size:22px;letter-spacing:-.02em}
+.gp-steam{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff29}
+.gp-steam[hidden],.gp-pick [hidden]{display:none}
+.gp-steam>small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:#8fe1ff;margin-bottom:6px}
+.gp-steam .gp-metrics{padding:0;margin:0;border:0}
 .gp-trophy{background:radial-gradient(ellipse at 86% 0%,#393369,transparent 73%),#121a2a}
 .gp-trophy:before{background:repeating-linear-gradient(-42deg,transparent 1px 19px,#d6c2ff0a 20px 21px);mask-image:linear-gradient(235deg,black,transparent 60%)}
 .gp-trophy>small{color:#d0bbff}
@@ -47,7 +51,7 @@
 .gp-pick .gp-button{font-size:12px;background:none;color:#b8c8dc;padding:7px 11px;border-radius:8px;border:0}
 .gp-profile .gp-button:hover,.gp-pick .gp-button[aria-pressed=true]{background:#234766;color:#a5e9ff}
 .gp-profile .gp-game{background:none;border:none;display:grid;width:100%;grid-template-columns:74px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;text-align:left}
-.gp-game:hover strong{color:#72d8ff}
+button.gp-game:hover strong{color:#72d8ff}
 .gp-game+.gp-game,.gp-medals>.gp-medal+.gp-medal{border-top:1px solid #263447}
 .gp-cover{position:relative;aspect-ratio:1.45;border-radius:9px;background:linear-gradient(130deg,#214863,#213047);overflow:hidden;display:grid;place-items:center;font-weight:bold;color:#82caff}
 .gp-cover img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
@@ -60,6 +64,7 @@
 .gp-medal .gp-medal-copy small{color:var(--metal);letter-spacing:.065em;font-size:10px}
 .gp-medal-copy strong{display:block;color:#f0f6ff;font-size:15px}
 .gp-medal-copy p,.gp-profile .gp-hint,.gp-service p{font-size:13px;color:#b2c5da;line-height:1.5}
+.gp-profile .gp-hint.gp-error{color:#ffb4a8;font-weight:600}
 .gp-campaign{padding:20px clamp(16px,3vw,32px)}
 .scenario-body .gp-campaign{padding-inline:0}
 .gp-award-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px}
@@ -121,3 +126,13 @@
   .gp-full-tab{display:none}
   .gp-profile .gp-import{min-height:40px}
 }
+
+.gp-platforms{display:grid;gap:10px;margin-block:14px}
+.gp-platforms summary,.gp-unlocks summary{cursor:pointer;font-weight:650;padding-block:7px;color:#92dbff}
+.gp-platforms [hidden],.gp-unlocks [hidden]{display:none!important}
+.gp-platforms select{width:100%;min-width:0;max-width:100%;padding:10px;border-radius:8px;background:#172a3b;color:white;border:1px solid #42607b}
+.gp-provider,.gp-unlocks{min-width:0;border-top:1px solid #34475a}
+.gp-provider progress{display:block;max-width:100%;width:100%;height:7px;accent-color:#69edc8;margin-top:8px}
+.gp-unlocks ul{list-style:disc;padding-left:22px;max-height:18rem;overflow:auto;overflow-wrap:anywhere}
+.gp-unlocks li{padding-block:4px}
+.gp-platforms>*{min-width:0}

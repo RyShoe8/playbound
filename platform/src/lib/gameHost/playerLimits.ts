@@ -14,8 +14,13 @@ const recipeCaps = new Map<string, number>([
 
 for (const trial of stagingGames) recipeCaps.set(trial.slug, trial.cap);
 
+/** An explicit server limit is distinct from the agent's 64-slot safety ceiling. */
+export function knownRecipePlayerLimit(recipe: string) {
+  return recipeCaps.get(recipe) ?? null;
+}
+
 export function recipePlayerLimit(recipe: string) {
-  return recipeCaps.get(recipe) ?? 64;
+  return knownRecipePlayerLimit(recipe) ?? 64;
 }
 
 const editionRecipes = new Map([
@@ -26,11 +31,15 @@ const editionRecipes = new Map([
 
 for (const trial of stagingGames) if (trial.edition) editionRecipes.set(trial.game + ":" + trial.edition, trial.slug);
 
+export function editionRecipeSlug(profileKey: string) {
+  return editionRecipes.get(profileKey);
+}
+
 export function rentalPlayerLimit(profileKey: string, baseGameLimit?: number | null) {
   const [game, edition] = profileKey.split(":");
   const catalogLimit = (!edition || edition === "base") && baseGameLimit && baseGameLimit > 0
     ? baseGameLimit : Infinity;
-  return Math.min(recipePlayerLimit(editionRecipes.get(profileKey) ?? game), catalogLimit);
+  return Math.min(recipePlayerLimit(editionRecipeSlug(profileKey) ?? game), catalogLimit);
 }
 
 export const MIN_RENTAL_PLAYERS = 2;

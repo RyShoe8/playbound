@@ -98,6 +98,7 @@ type OverviewData = {
     slug: string;
     title: string;
     hasRecipe: boolean;
+    requirement?: string | null;
     archived: boolean;
     installed: boolean;
     ready: boolean;
@@ -744,6 +745,7 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
                       <p className="text-xs text-muted-foreground">
                         {!game.hasRecipe ? "Recipe needed" : game.archived ? "Available from Rogly" : game.ready ? "Ready for a start test" : game.installed ? "Binary only" : "Files missing"}
                       </p>
+                      {game.requirement && <p className="text-xs text-muted-foreground">{game.requirement}</p>}
                       {lastTest === game.slug && testStatus && <p role="status" className="text-sm break-words">{testStatus}</p>}
                       {lastTest !== game.slug && spawnEntry && <p className="text-xs">{spawnEntry.ok ? "Test passed" : spawnEntry.error || "Test failed"}</p>}
                       {spawnEntry?.ok && Number.isFinite(spawnEntry.resources?.rssBytes) && (spawnEntry.resources?.rssBytes ?? 0) > 0 &&

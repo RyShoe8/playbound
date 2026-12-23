@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ArrowUpRight, Gamepad2, Users, SlidersHorizontal, ShieldCheck } from "@/components/icons";
 
 export function DeveloperPromo() {
-  return <div className="space-y-10">
-    <section className="relative overflow-hidden rounded-3xl border border-primary/25 bg-card p-8 sm:p-12 lg:p-16">
+  return <div className="w-full min-w-0 space-y-10">
+    <section className="relative overflow-hidden rounded-3xl border border-primary/25 bg-card p-5 sm:p-12 lg:p-16">
       <div className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
       <div className="relative max-w-3xl space-y-6">
         <p className="text-sm font-bold uppercase tracking-widest text-primary">Built for game creators</p>

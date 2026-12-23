@@ -11,13 +11,13 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { targetUserId } = await req.json();
+    const { targetUserId, shareStats } = await req.json();
     if (!targetUserId) {
       return NextResponse.json({ error: "Target user ID is required" }, { status: 400 });
     }
 
     await dbConnect();
-    const result = await sendFriendRequestBetween(userId, String(targetUserId));
+    const result = await sendFriendRequestBetween(userId, String(targetUserId), { shareStats: shareStats === true });
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       request,
-      autoAccepted: Boolean(result.autoAccepted),
+      autoAccepted: Boolean(result.autoAccepted || result.alreadyFriends),
     });
   } catch (error) {
     console.error("Error sending friend request:", error);

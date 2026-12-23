@@ -4,17 +4,8 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useTelemetry } from "@/lib/telemetry";
 import type { CompatibilityResult } from "@/lib/hardware/types";
-import { visibleCompatibilityReasons } from "@/lib/hardware/compatibility";
+import { checkDisplay } from "@/lib/hardware/display";
 import { CheckCompatibilityCta } from "@/components/hardware/CheckCompatibilityCta";
-
-const VERDICT_LABEL: Record<string, string> = {
-  excellent: "Runs Great",
-  good: "Runs Well",
-  playable: "Playable",
-  limited: "Limited",
-  unsupported: "Unsupported",
-  unknown: "Unknown",
-};
 
 const VERDICT_COLOR: Record<string, string> = {
   excellent: "text-play",
@@ -27,12 +18,6 @@ const VERDICT_COLOR: Record<string, string> = {
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 40_000;
-
-function formatRam(mb?: number | null) {
-  if (mb == null) return null;
-  if (mb >= 1024) return `${Math.round(mb / 1024)} GB`;
-  return `${mb} MB`;
-}
 
 async function loadCompatibility(
   gameSlug: string,
@@ -172,36 +157,37 @@ export function GameHardwareCompatibility({
     );
   }
 
-  const label = VERDICT_LABEL[result.verdict] || "Unknown";
-  const color = VERDICT_COLOR[result.verdict] || "text-muted-foreground";
-  const reasons = visibleCompatibilityReasons(result);
+  return <HardwareComparison result={result} />;
+}
 
+export function HardwareComparison({result}: {result: CompatibilityResult}) {
+  const {label, bars, notes, device} = checkDisplay(result);
+  const color = VERDICT_COLOR[result.verdict];
   return (
-    <section className="rounded-xl border border-border bg-card p-4">
-      <h3 className="font-semibold">Will this run on your PC?</h3>
-      <p className={`mt-2 text-base font-extrabold ${color}`}>{label}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{result.summary}</p>
-
-      {reasons.length > 0 ? (
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-          {reasons.map((r) => (
-            <li key={`${r.code}-${r.message.slice(0, 40)}`}>{r.message}</li>
-          ))}
-        </ul>
-      ) : null}
-
-      <div className="mt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Your PC
-          </p>
-          <ul className="mt-1.5 space-y-0.5 text-sm">
-            {result.compared.user.gpu ? <li>{result.compared.user.gpu}</li> : null}
-            {result.compared.user.cpu ? <li>{result.compared.user.cpu}</li> : null}
-            {result.compared.user.ramMB != null ? (
-              <li>{formatRam(result.compared.user.ramMB)} RAM</li>
-            ) : null}
-          </ul>
+    <section className="min-w-0 rounded-xl border border-border bg-card p-4 [overflow-wrap:anywhere] sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-bold">Will this run on your PC?</h3>
+        <strong className={`text-sm ${color}`}>{label}</strong>
       </div>
+      {device.length > 0 && <p className="mt-1 text-sm text-muted-foreground">{device.join(" · ")}</p>}
+      {notes.map(note => <p key={note} className="mt-2 text-sm">{note}</p>)}
+      {bars.map(bar => (
+        <div key={bar.key} className="mt-4 border-t border-border pt-3 text-sm tabular-nums">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <span>{bar.label} <strong className="ml-1">{bar.have}</strong></span>
+            <strong className={bar.state === "short" ? "text-orange-500" : bar.state === "minimum" ? "text-amber-500" : bar.state === "enough" ? "text-play" : "text-muted-foreground"}>{bar.status}</strong>
+          </div>
+          <div aria-hidden="true" className="relative my-2 h-2 overflow-hidden rounded-full bg-foreground/10">
+            <div className={`h-full rounded-full ${bar.state === "short" ? "bg-orange-500" : bar.state === "minimum" ? "bg-amber-500" : "bg-play"}`} style={{width: bar.percent + "%"}} />
+            {bar.mark != null && bar.mark < 100 && <span className="absolute inset-y-0 w-0.5 bg-foreground" style={{left: bar.mark + "%"}}/>}
+          </div>
+          <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
+            {bar.min && <span>Minimum {bar.min}</span>}
+            {bar.rec && <span>Recommended {bar.rec}</span>}
+          </div>
+          {bar.action && <p className="mt-2 font-medium">{bar.action}</p>}
+        </div>
+      ))}
     </section>
   );
 }

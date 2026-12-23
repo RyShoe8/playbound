@@ -15,38 +15,11 @@ export const metadata = pageMetadata({
 });
 
 const FAQ = [
-  {
-    q: "What does PlayBound mean by 'worth the cost'?",
-    a: "The game is free, or it gives you far more than its price suggests. A deep discount, years of mods and total conversions, or a lively multiplayer community can add lasting value. There is no fixed price ceiling. Optional cosmetics and expansions are fine, but paid competitive advantages, disguised trials, and paywalled core content fail the bar. Price alone never makes a game good enough to recommend.",
-  },
-  {
-    q: "How does a game earn a place on PlayBound?",
-    a: "An editor installs the game, plays it and checks all four criteria. Every published game has cleared the bar, including games with an older review format.",
-  },
-  {
-    q: "Do you actually play the games before listing them?",
-    a: "Yes. We install it, launch it, and play it ourselves. We have spent hours building definitive editions and making multiplayer work because a store-page claim is not the same as a game we can confidently put in front of you. If we cannot get a real session going, it does not ship.",
-  },
-  {
-    q: "Does every game need multiplayer?",
-    a: "No. We love great single-player games. But good multiplayer is a major reason we choose a game: a lasting community, a memorable co-op night, or a competitive scene you can actually join makes a game more valuable. When we recommend multiplayer, we test how it works rather than relying on a store badge.",
-  },
-  {
-    q: "Where can I check a review?",
-    a: "Open Our Verdict on a game page. When a detailed assessment is available, expand it to see the criteria and the date we last checked the game.",
-  },
-  {
-    q: "What is 'That One Thing'?",
-    a: "It is the hook we would excitedly tell a friend about: a mechanic, story, art style, soundtrack, control scheme, community, or a special way the game brings people together. Every catalog game needs a specific answer. If we cannot name one, fair pricing alone is not enough.",
-  },
-  {
-    q: "Does a game have to be open-source to be listed?",
-    a: "No. Open source is a nice-to-have when present — permanence and community forks are genuine advantages — but it is not a PlayBound Bar criterion. A game earns a place by clearing the four published standards, whether or not its source is public.",
-  },
-  {
-    q: "Who decides?",
-    a: "PlayBound’s editors make the call. We publish our criteria so you can judge the recommendation for yourself.",
-  },
+  { q: "How much can a game cost?", a: "We don’t have a price limit. If a $5 game gets your group together every Friday, that’s a steal. If a free game makes you pay to compete, we’ll pass." },
+  { q: "Do you play the games yourselves?", a: "Yes. We install them, play them and try the parts we’re excited to tell you about. If the best way to play needs a mod or a different edition, we’ll tell you which one." },
+  { q: "What if I just want to play on my own?", a: "So do we sometimes. A great single-player story earns a spot just as easily as a game we keep coming back to with friends." },
+  { q: "What’s That One Thing?", a: "It’s the first thing we’d tell you about the game over dinner. Maybe it’s a boss fight you barely survived. Maybe it’s the song you’re still humming the next morning. Look for it on the game page." },
+  { q: "Does the game have to be open source?", a: "No. We like seeing what players can do when they’re free to change a game. We also love plenty of games you buy and play just as they came." },
 ];
 
 export default async function StandardsPage() {
@@ -127,15 +100,16 @@ export default async function StandardsPage() {
       </section>
 
       <section id="catalog-evidence" className="mt-12 scroll-mt-24 rounded-2xl border border-border bg-card p-6">
-        <h2 className="text-2xl font-bold">How to read the catalog</h2>
+        <h2 className="text-2xl font-bold">How we check game details</h2>
         <dl className="mt-4 space-y-4 text-sm leading-relaxed">
           {[
-            ["Reviewed answers", "A second administrator reviews each submitted answer, source and limitation. Test results apply to the named build and platform. Community reports describe individual experiences. Editorial recommendations explain a trade-off. We hide answers when their review expires, within 90 days of observation."],
-            ["Observed activity", "We count at most one initial attempt and one completed session per consenting installation in a 30-day UTC window. We omit retries and suppress groups below 50 installations, including small outcome groups. Missing or conflicting outcomes remain unknown. Volunteers and completed sessions may differ from the wider player population."],
-            ["Source checks", "An automated check looks for a release or download at the listed source. The date applies to that check only. It cannot confirm installation or gameplay on your device."],
-            ["Launcher settings", "Save folders and compatibility options come from the configuration for that game or edition. They describe what the launcher looks for or applies. A folder listing alone cannot confirm that saves transfer between versions."],
-            ["Edition comparisons", "We show differences between active public editions. A platform marked as coming from the game listing is inherited. A missing detail means we lack a specific catalog entry."],
-            ["Mod requirements", "Check the named game, edition and version before installing. Hardware figures for a mod are minimum requirements to meet alongside the game’s own requirements."],
+            ["Will it work on my computer?", "We tell you what we tried, which version we played and what we learned from the developer or other players. If your computer or game version is different, your results may be too."],
+            ["How recent is that answer?", "Look for the date beside the answer. We take answers down after 90 days unless we check them again."],
+            ["What does a download check tell me?", "We check whether we can still find the file or the latest release. That date tells you when we checked the link. You’ll find setup help under Installation."],
+            ["Which edition should I get?", "Compare editions to see what changes. If we only know which systems the original game runs on, we say so. A missing detail means we’re still looking for the answer."],
+            ["Can I keep my saves?", "We use the same folder locations as the PlayBound launcher. Before you switch editions, make a copy of your saves in case the new version can’t open them."],
+            ["What do I need for a mod?", "Check the game, edition and version the mod needs. Your computer also has to meet the requirements for the original game."],
+            ["Where do the numbers come from?", "Players choose whether to share their results. Over 30 days we count the first install attempt and the first completed play session for each copy of the launcher. We leave out retries, keep uncertain results separate and hide groups smaller than 50. The numbers can give you an idea of what to expect on your computer."],
           ].map(([term, explanation]) => <div key={term}>
             <dt className="font-semibold">{term}</dt>
             <dd className="mt-1 text-muted-foreground">{explanation}</dd>

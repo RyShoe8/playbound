@@ -26,7 +26,7 @@ function tierSlugs(): string[] {
 
 export type EditionRef = { gameSlug: string; slug: string; name?: string; features?: string[]; isDefault?: boolean };
 export type StoredProfileRef = { key: string; gameSlug: string; editionSlug?: string | null };
-export type CatalogGameRef = { slug: string; title: string; status?: string; published?: boolean };
+export type CatalogGameRef = { maxPlayers?: number | null; slug: string; title: string; status?: string; published?: boolean };
 
 /** The VPS reports recipe readiness. The website's compiled recipe list can lag
  * a newly deployed agent, so it must not narrow this set in admin pickers. */

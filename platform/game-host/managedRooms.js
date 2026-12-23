@@ -4,6 +4,7 @@ import { worldRooms } from "./worldRooms.js";
 import { factoryReady } from "./customerRuntime.js";
 import { setTimeout as delay } from "node:timers/promises";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import { utMaps } from "./ut99.js";
 
 const source = createRequire(import.meta.url)("./sourceRooms.json");
@@ -44,17 +45,30 @@ LSYjpLYpr5grpaF2MPoc2jCU+alvK+kkQ0qP37+VMsUyteI/DSnGiEzWBsouPZ3V
 spDKOhULqIh6MwcP63UyeFUgJyEPo1EFLIyhuzA0AtixXNO5B+kxk5a8NHCoDgvK
 Wz2WYTe6Ljbo74CEQQilvagvT7/atl8NYq/IfNGpJFAZAgMBAAE=
 -----END PUBLIC KEY-----`;
-function sealTestPassword(slug, id) {
+// Only the admin startup test uses this operator credential. Customer rooms
+// must still provide their own sealed token. Never forward the file or its
+// contents through the service environment, request body or test results.
+export function spacemenTestToken(directory = process.env.CREDENTIALS_DIRECTORY) {
+  if (!directory) return null;
+  try {
+    const config = readFileSync(path.join(directory, "spacemen-test.env"), "utf8");
+    return config.match(/^SPACEMEN_GSLT_1=["']?([a-fA-F0-9]{32})["']?\r?$/m)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function sealTestPassword(slug, id, value = randomBytes(12).toString("hex")) {
   const key = randomBytes(32);
   const iv = randomBytes(12);
   const label = Buffer.from(slug + ":" + id);
   const sealed = publicEncrypt({key:auditPublicKey, oaepHash:"sha256", oaepLabel:label}, key);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
   cipher.setAAD(label);
-  const body = cipher.update(randomBytes(12).toString("hex"));
+  const body = cipher.update(value);
   return Buffer.concat([sealed, iv, body, cipher.final(), cipher.getAuthTag()]).toString("base64");
 }
-export function managedTestOptions(slug, id, park) {
+export function managedTestOptions(slug, id, park, steamToken = null) {
   // The supervisor uses the host's registered server account for community checks.
   if (slug === "aneurism-iv") {
     if (!/^[a-f0-9]{24}$/.test(id)) throw Error("Invalid test identity");
@@ -66,6 +80,8 @@ export function managedTestOptions(slug, id, park) {
   return {
     communityServerId: id, partyId: null, customerOwned: true,
     identityProfile: slug+"-unix-v1", editionSlug: spec.edition || null,
+    ...(slug === "unfortunate-spacemen" && typeof steamToken === "string" && /^[a-fA-F0-9]{32}$/.test(steamToken)
+      ? {sealedToken: sealTestPassword(slug, id, steamToken)} : {}),
     ...(slug === "valheim" || (Object.hasOwn(worldRooms, slug) && slug !== "rust")
       ? {sealedToken: sealTestPassword(slug, id)} : {}),
     ...(slug === "openrct2" ? {startingPark: "sv6."+park().toString("base64")} : {}),

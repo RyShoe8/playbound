@@ -10,7 +10,7 @@ import { normalizeStatus } from "@/lib/catalogStatus";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 import { rotationCatalog } from "@/lib/communityHosting/rotationCatalog";
 import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
-import { rentalProfileAllowed } from "@/lib/dedicatedHosting/pendingGames";
+import { pendingEditions, pendingGameRequirement, rentalProfileAllowed, isPendingEditionOnlyGame } from "@/lib/dedicatedHosting/pendingGames";
 import { fetchGameHostHealth, type GameHostHealth } from "./client";
 import { inspectRecipe, readyRecipes } from "./readiness";
 import boundaries from "../../../game-host/network/room-ports.json";
@@ -85,13 +85,19 @@ export async function catalogSnapshot() {
       .filter(
         (g) =>
           !isNonDedicatedCatalogGame(g.slug, g.title) &&
-          g.features?.includes("Dedicated Servers") &&
+          !isPendingEditionOnlyGame(g.slug) &&
+          (g.features?.includes("Dedicated Servers") || pendingGameRequirement(g.slug)) &&
           !inventory.has(g.slug + ":base") &&
           !Array.from(inventory.values()).some((x) => x.gameSlug === g.slug),
       )
       .map((g) => g.slug + ":base"),
     ...games.filter((g) => rentalTrial(g.slug)).map((g) => g.slug + ":base"),
     ...Array.from(editionMap.keys()).filter((k) => rentalTrial(...split(k))),
+    ...Array.from(pendingEditions.keys()).filter((key) => {
+      const ed = editionMap.get(key);
+      return ed && gamesBySlug.has(ed.gameSlug) && ed.status === "active" &&
+        !("suppressesSeed" in ed && ed.suppressesSeed);
+    }),
   ]);
   function split(k: string): [string, string | null] {
     const [g, e] = k.split(":");
@@ -123,19 +129,20 @@ export async function catalogSnapshot() {
     const ports = Object.hasOwn(boundaries, recipe)
       ? boundaries[recipe as keyof typeof boundaries]
       : null;
-    const reason =
-      recipe !== runtimeRecipe ||
+    const prerequisite = pendingEditions.get(key) ?? pendingGameRequirement(slug);
+    const mappingMismatch = recipe !== runtimeRecipe ||
       (profile &&
         (profile.gameSlug !== slug ||
-          (profile.editionSlug || null) !== edition))
+          (profile.editionSlug || null) !== edition));
+    const reason = prerequisite || (mappingMismatch
         ? "Profile mapping mismatch"
         : !entry && !trial
           ? "No supported recipe"
           : !ports ||
               !ports.public.every((port) => Object.hasOwn(ports.limits, port))
             ? "Port protection needed"
-            : state.reason;
-    const ready = reason === "Ready";
+            : state.reason);
+    const ready = !prerequisite && reason === "Ready";
     const verified = ready && state.verified;
     const published =
       publication === "published" &&

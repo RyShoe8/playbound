@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { Plus } from "@/components/icons";
 import { filterDiscoverableBySlug } from "@/lib/access/discover";
 import { getGame } from "@/lib/catalog";
 import { listPublicEvents } from "@/lib/events/service";
@@ -12,7 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   title: "Tournaments and campaigns",
-  description: "Enter a tournament or take a team through a five-map PlayBound campaign.",
+  description: "Enter a tournament or lead your team through a PlayBound campaign.",
   path: "/events",
 });
 
@@ -43,11 +41,6 @@ export default async function EventsPage() {
         { "@type": "CollectionPage", name: "PlayBound Events", url: absoluteUrl("/events"), description: "Tournaments and campaigns on PlayBound." },
         breadcrumbSchema([{ name: "Events", path: "/events" }])
       )} />
-      <header className="new-page-heading"><div><p className="new-eyebrow">Competition</p><h1>Events</h1><p>Enter a tournament or follow a campaign across five maps.</p></div>
-        {<Link href="/events/create" className="new-button primary"><Plus className="size-4" /> Create event</Link>}
-      </header>
-      <div className="pb-event-index">
-        <NewEventsSchedule events={[...events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))} titles={Object.fromEntries(titles)} />
-      </div>
+      <NewEventsSchedule events={[...events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))} titles={Object.fromEntries(titles)} />
     </div>;
 }

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Users, Gamepad2, Wifi } from "@/components/icons";
 import {
   getMultiplayerAdapter,
+  getOfficialPartySteps,
   isPlayBoundManagedMultiplayer,
   MULTIPLAYER_ADAPTERS,
 } from "@/lib/multiplayer/adapters";
@@ -64,10 +65,7 @@ export async function generateMetadata({
   const game = await getGame(slug);
   if (!game || !(slug in MULTIPLAYER_ADAPTERS)) return { title: "Not Found" };
 
-  const managed = isPlayBoundManagedMultiplayer(slug);
-  const description = managed
-    ? `How to play ${game.title} with friends through PlayBound Connect — no port forwarding, self-hosted or on a PlayBound server.`
-    : `How PlayBound gets you and your friends into ${game.title} together. Multiplayer itself runs through ${game.title}'s own service.`;
+  const description = `Playing ${game.title} with friends? Find out who starts the game, which menu to open and how to get everyone into the same match.`;
 
   return pageMetadata({
     title: `How to Play ${game.title} With Friends`,
@@ -103,20 +101,9 @@ export default async function PlayWithFriendsPage({
   const crossPlay = game.features.some((f) => /cross-?play/i.test(f));
   const multiPlatform = game.platforms.length > 1;
 
-  const hasPublic = modes.some((m) => m.mode === "public");
-  const leadAnswer = hasPublic
-    ? modes.length > 1
-      ? `${game.title} can join a public dedicated server from the live list, or you can host a private room on your own PC or a PlayBound server. Joining a public server is the default.`
-      : `${game.title} has a public dedicated-server list. Start a party, pick a server, and Join Game puts everyone on that address.`
-    : managed
-    ? modes.length > 1
-      ? `${game.title} works with PlayBound Connect two ways: host it yourself on your own PC, or run it on a PlayBound server. ${
-          preferred === "self" ? "Self-hosting is the default" : "A PlayBound server is the default"
-        } — your party reaches the host over Connect's overlay network, so nobody forwards a port.`
-      : preferred === "self"
-        ? `${game.title} is host-it-yourself through PlayBound Connect. Your PC runs the game and your party reaches it over Connect's overlay network — no port forwarding.`
-        : `${game.title} runs on a PlayBound-hosted server. Start a party, launch the game, and PlayBound puts everyone in the same room automatically.`
-    : `PlayBound gets you and your friends into ${game.title} together — matching up the party and launching the game for everyone at once. Multiplayer itself, once you're in, runs entirely through ${game.title}'s own service.`;
+  const leadAnswer = managed
+    ? `Start a party, pick ${game.title} and invite your friends. ${modes.length ? "Choose " + modes.map(m=>m.label).join(" or ") + " in the party. " : ""}${adapterTypeLabel(adapter.adapterType)}`
+    : adapterTypeLabel("official");
 
   const faq: { q: string; a: string }[] = [
     {
@@ -137,8 +124,8 @@ export default async function PlayWithFriendsPage({
       q: `Do I need to forward a port to host ${game.title}?`,
       a:
         modes.some((m) => m.mode === "self")
-          ? `No. Party members reach a self-hosted room over PlayBound Connect's overlay network, which needs no port forwarding. A port is only mapped if you make the room publicly joinable to people outside your party.`
-          : `No — PlayBound's server handles hosting, so nothing needs to be opened on your own connection.`,
+          ? "For a private game, leave your router alone. PlayBound Connect lets your party reach your computer. You may need to open a port if you want people outside the party to join."
+          : "You don’t need to change your router settings to join a server.",
     });
   }
 
@@ -153,41 +140,20 @@ export default async function PlayWithFriendsPage({
 
   faq.push({
     q: `Does PlayBound run ${game.title}'s multiplayer servers?`,
-    a: managed
-      ? `Yes, for the modes above. ${game.title} uses ${adapterTypeLabel(adapter.adapterType)} through PlayBound Connect.`
-      : `No. PlayBound handles party presence and launching the game together; the multiplayer connection itself is ${game.title}'s own official service, unmodified.`,
+    a: modes.some(m=>m.mode==="dedicated")
+      ? "Yes, if you choose PlayBound server. If you choose a public server, the person who set it up runs the match."
+      : "Use the join steps below. Starting a party brings the group together, but it doesn’t create a dedicated server.",
   });
 
-  /*
-   * A menu-navigation trail ("Multiplay" -> "Join Game" -> "IP / Direct" ->
-   * "Paste Address"), not standalone actions — each fragment is meaningless
-   * on its own. Rendered as its own compact sub-list below, matching the
-   * precedent in /connect, rather than blended into the numbered steps above
-   * as if it were four more top-level actions.
-   */
-  const inGameMenuSteps = adapter.selfHost?.inGameSteps ?? adapter.client?.inGameSteps ?? [];
-
-  const howToSteps = managed
-    ? [
-        { text: `Open PlayBound and create or join a party.` },
-        { text: `Add ${game.title} as the party's game.` },
-        modes.length > 1
-          ? {
-              text: `Choose how to host: "My computer" for self-hosting, or "PlayBound server" for a room that stays up on its own.`,
-            }
-          : { text: `PlayBound sets up ${adapterTypeLabel(adapter.adapterType)} automatically.` },
-        { text: `Launch. Everyone in the party connects to the same room with no manual setup.` },
-        ...(inGameMenuSteps.length
-          ? [{ text: `In ${game.title} itself: ${inGameMenuSteps.join(" → ")}.` }]
-          : []),
-      ]
-    : [
-        { text: `Open PlayBound and create or join a party.` },
-        { text: `Add ${game.title} as the party's game and launch together.` },
-        {
-          text: `From here, multiplayer runs through ${game.title}'s own service — invite friends, join lobbies, and matchmake the normal way.`,
-        },
-      ];
+  const steps = managed ? adapter.selfHost?.inGameSteps ?? adapter.client?.inGameSteps ?? [] : getOfficialPartySteps(slug, null);
+  const howToSteps = [
+    { text: "Start a party in PlayBound and share the invite link with your friends." },
+    { text: `Choose ${game.title} and check that everyone has the same edition.` },
+    ...(managed && modes.length ? [{text: "Pick " + modes.map(mode=>mode.label).join(" or ") + " in the party."}] : []),
+    { text: "When everyone’s ready, launch the game from the party." },
+    ...(steps.length ? steps.map(text=>({text})) :
+      [{text: managed ? adapterTypeLabel(adapter.adapterType) : "Have one player invite the others in the game, or agree on a server name and join it together."}]),
+  ];
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
@@ -301,9 +267,7 @@ export default async function PlayWithFriendsPage({
                   How PlayBound connects you
                 </th>
                 <td className="px-4 py-3 text-muted-foreground">
-                  {managed
-                    ? adapterTypeLabel(adapter.adapterType)
-                    : "Party presence and launch only — multiplayer is the game's own service"}
+                  {adapterTypeLabel(adapter.adapterType)}
                 </td>
               </tr>
               {managed && lobbyPort && (
@@ -338,15 +302,9 @@ export default async function PlayWithFriendsPage({
 
       {!managed && (
         <section className="mt-12 rounded-xl border border-border bg-card p-5">
-          <h2 className="text-lg font-bold">What PlayBound does and doesn&apos;t do here</h2>
-          {/*
-            One string, not text split across JSX lines around {game.title} —
-            a line break immediately after an expression collapses to no
-            space at all, not the single space plain prose would get, and
-            rendered as "VALORANTtogether" the first time this shipped.
-          */}
+          <h2 className="text-lg font-bold">Can’t see your friends in the game?</h2>
           <p className="mt-2 leading-relaxed text-muted-foreground">
-            {`PlayBound helps you find your friends, form a party, and launch ${game.title} together in one click. It doesn't run ${game.title}'s matchmaking, lobbies, or game servers — that stays exactly as ${game.title} built it, unmodified. If something about multiplayer itself isn't working, that's a ${game.title} question, not a PlayBound one.`}
+            Being in the same PlayBound party doesn’t put you in the same match. Check that everyone picked the same edition and region, then have one person share the room name or send an invite in the game.
           </p>
           <p className="mt-3 text-sm">
             <a
@@ -363,11 +321,9 @@ export default async function PlayWithFriendsPage({
 
       {managed && (
         <section className="mt-12 rounded-xl border border-border bg-card p-5">
-          <h2 className="text-lg font-bold">Why there&apos;s no port forwarding</h2>
+          <h2 className="text-lg font-bold">Who should host?</h2>
           <p className="mt-2 leading-relaxed text-muted-foreground">
-            Most home connections can&apos;t accept inbound traffic, which is normally what breaks
-            self-hosting. PlayBound Connect puts everyone in the party on one private network
-            instead, so the host is directly reachable without opening anything on their router.
+            If you pick My computer, choose a friend who plans to stay until the end. When the host quits, the match ends too. If you join a public server, you can come and go.
           </p>
           <p className="mt-3 text-sm">
             <Link href="/connect" className="font-semibold text-primary hover:underline">

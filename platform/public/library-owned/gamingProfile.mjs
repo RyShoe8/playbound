@@ -76,6 +76,8 @@ function overview(root,stats,options) {
     const cell=add(scores,"div",null);
     add(cell,"dt",label);add(cell,"dd",number(value));
   }
+  // Filled in when Steam is linked, including right after an import on this page.
+  const steamLine=add(summary,"div",null,"gp-steam");
   const trophies=add(wall,"section",null,"gp-trophy");
   add(trophies,"small","Achievements unlocked");
   add(trophies,"strong",number(stats.medals.length));
@@ -92,10 +94,33 @@ function overview(root,stats,options) {
   add(gameHead,"h3","Games");
   const toggle=add(gameHead,"div",null,"gp-pick");
   const playList=add(games,"div",null,"gp-game-list");
-  let expanded=false;
-  function paintGames(recent=false){
+  let expanded=false, view="top", steam=null;
+  function paintSteam(){
+    const rows=steam.top;
+    rows.slice(0,expanded?rows.length:5).forEach((g,i)=>{
+      const item=add(playList,"div",null,"gp-game");
+      const plate=add(item,"span",String(i+1).padStart(2,"0"),"gp-cover");
+      if(Number.isSafeInteger(g.id)){
+        const art=add(plate,"img",null);
+        art.alt="";art.loading="lazy";art.referrerPolicy="no-referrer";art.onerror=()=>art.remove();
+        art.src="https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/"+g.id+"/header.jpg";
+      }
+      const copy=add(item,"div",null);
+      add(copy,"strong",g.title);
+      add(copy,"small","Steam");
+      const bar=add(copy,"div",null,"gp-bar");
+      add(bar,"i",null).style.width=100*g.minutes/(rows[0].minutes||1)+"%";
+      add(item,"b",time(g.minutes*60000));
+    });
+    if(!rows.length)add(playList,"p","Steam is hiding your playtime. Make Game details public in Steam’s privacy settings, then refresh.","gp-hint");
+    if(rows.length>5)control(playList,expanded?"Show fewer":"Top "+rows.length+" games",()=>{expanded=!expanded;paintGames()});
+  }
+  function paintGames(next=view){
+    view=next;
+    const recent=view==="recent";
     playList.replaceChildren();
-    for(const button of toggle.children)button.setAttribute("aria-pressed",String((button===latest)===recent));
+    for(const button of toggle.children)button.setAttribute("aria-pressed",String(button.dataset.view===view));
+    if(view==="steam")return paintSteam();
     const rows=recent?[...stats.library].sort((a,b)=>(b.last||0)-(a.last||0)):stats.library;
     rows.slice(0,expanded?rows.length:5).forEach((g,i)=>{
       const item=control(playList,"",()=>openGame(g.slug),"gp-game");
@@ -113,11 +138,32 @@ function overview(root,stats,options) {
       add(item,"b",time(g.total));
     });
     if(!rows.length)add(playList,"p","Game stats appear after the first session.","gp-hint");
-    if(rows.length>5)control(playList,expanded?"Show fewer":"All "+rows.length+" games",()=>{expanded=!expanded;paintGames(recent)});
+    if(rows.length>5)control(playList,expanded?"Show fewer":"All "+rows.length+" games",()=>{expanded=!expanded;paintGames()});
   }
-  control(toggle,"Most played",()=>paintGames(false));
-  const latest=control(toggle,"Recent",()=>paintGames(true));
-  paintGames();
+  control(toggle,"Most played",()=>paintGames("top")).dataset.view="top";
+  control(toggle,"Recent",()=>paintGames("recent")).dataset.view="recent";
+  const steamTab=control(toggle,"Steam",()=>paintGames("steam"));
+  steamTab.dataset.view="steam";
+  function showSteam(info,open=false){
+    steam=info || null;
+    steamTab.hidden=steamLine.hidden=!steam;
+    steamLine.replaceChildren();
+    if(steam){
+      add(steamLine,"small","Steam · Only you");
+      const cells=add(steamLine,"dl",null,"gp-metrics");
+      const hours=n=>typeof n==="number"?time(n*60000):"Hidden";
+      const facts=[["Time played",hours(steam.minutes)],["Games",number(steam.games)]];
+      if(typeof steam.played==="number" && steam.minutes!==null)facts.push(["Games played",number(steam.played)]);
+      if(typeof steam.recent==="number")facts.push(["Last 2 weeks",hours(steam.recent)]);
+      for(const [label,value] of facts){
+        const cell=add(cells,"div",null);
+        add(cell,"dt",label);add(cell,"dd",value);
+      }
+    }
+    paintGames(steam && open ? "steam" : !steam && view==="steam" ? "top" : view);
+    if(steam && open)wall.scrollIntoView({block:"center"});
+  }
+  showSteam(options.shared?null:options.steam);
   const cabinet=add(sections,"section",null,"gp-panel");
   const medalHead=add(cabinet,"div",null,"gp-heading");
   add(medalHead,"h3","Trophy case");
@@ -139,15 +185,156 @@ function overview(root,stats,options) {
   control(tabs,"All",()=>paintMedals(false));
   const campaigns=control(tabs,"Campaigns",()=>paintMedals(true));
   paintMedals();
+  return showSteam;
 }
 
-function connections(root,data,options){
+// Imported progress never contributes to the PlayBound trophy count.
+export function platformAwards(root, game) {
+  for (const [label,items] of [["Unlocked",game.earned],["Locked",game.locked]]) {
+    if (!items.length) continue;
+    const group=add(root,"details",null,"gp-unlocks");
+    add(group,"summary",label+" · "+number(items.length));
+    const list=add(group,"ul",null);
+    let shown=0;
+    function more(){
+      for (const name of items.slice(shown,shown+50)) add(list,"li",name);
+      shown+=50;
+      next.hidden=shown>=items.length;
+    }
+    const next=control(group,"Show more",more);
+    more();
+  }
+}
+
+// Only send game IDs, titles and progress. Never upload raw Heroic caches.
+export function heroicGogProgress(library,cache) {
+  const games=[];
+  for(const game of library?.games || []) {
+    const id=String(game?.app_name ?? "");
+    if(!/^[1-9]\d{0,15}$/.test(id) || !game.title)continue;
+    const items=cache?.[id]?.achievements ?? cache?.[id];
+    if(!Array.isArray(items) || !items.length)continue;
+    const earned=[],locked=[],seen=new Set();
+    for(const item of items){
+      if(item?.id==null || seen.has(String(item.id)))continue;
+      seen.add(String(item.id));
+      const unlocked=typeof item.date_unlocked==="string" && Number.isFinite(Date.parse(item.date_unlocked));
+      if(!unlocked && item.date_unlocked!==null)throw Error("Invalid GOG unlock date.");
+      const name=!unlocked && !item.visible ? "Hidden achievement" : item.name || "Unnamed achievement";
+      (unlocked ? earned : locked).push(name);
+    }
+    if(earned.length+locked.length)games.push({id:"gog:"+id,store:"GOG",title:game.title,earned,locked});
+  }
+  if(!games.length)throw Error("No matching GOG achievements. Open your games in Heroic and refresh the cache first.");
+  return {source:"heroic-gog",games};
+}
+
+function platformImports(root,initial,options) {
+  const box=add(root,"section",null,"gp-service gp-platforms");
+  add(box,"strong","Platform achievements");
+  add(box,"p","Import GOG, Epic Games, Xbox, EA and other supported games from Playnite, or GOG from Heroic. Progress is private and separate from PlayBound medals.");
+  const help=add(box,"details",null);
+  add(help,"summary","How to export achievements");
+  add(help,"p","Install SuccessStory and the PlayBound Library extension 1.2 or later in Playnite. Refresh SuccessStory, then choose PlayBound → Export achievements for PlayBound. Only games with cached platform achievements are included.");
+  if(options.downloadExtension)control(help,"Get PlayBound Library",options.downloadExtension);
+  add(help,"p","For Heroic, select both gog_library.json and gog_achievements.json in the store_cache folder. Only the matched games and achievement names are sent.");
+  const form=add(box,"form",null,"gp-form");
+  const label=add(form,"label","Achievements JSON · up to 4 MB of progress");
+  const input=add(label,"input",null);
+  input.type="file";input.accept=".json,application/json";input.required=true;input.multiple=true;
+  const actions=add(form,"div",null,"gp-actions");
+  const submit=add(actions,"button","Import achievements","gp-button");submit.type="submit";
+  const clear=control(actions,"Remove import",()=>{
+    if(window.confirm("Remove all imported platform achievements?"))void save(true);
+  });
+  const status=add(box,"p","","gp-hint");status.setAttribute("role","status");
+  const view=add(box,"div",null,"gp-form");
+  const jump=add(root.closest(".gp-profile").querySelector(".gp-trophy"),"div",null);
+  function paint(data){
+    view.replaceChildren();jump.replaceChildren();
+    clear.hidden=!data;
+    if(!data)return;
+    const total=data.games.reduce((n,g)=>n+g.earned,0);
+    control(jump,number(total)+" imported unlocks ↓",()=>view.scrollIntoView({block:"center"}),"gp-import");
+    add(view,"small","Imported "+new Date(data.updated).toLocaleDateString()+" · Only you");
+    const byStore=new Map();
+    for(const game of data.games){
+      if(!byStore.has(game.store))byStore.set(game.store,[]);
+      byStore.get(game.store).push(game);
+    }
+    for (const [store,games] of byStore) {
+      const block=add(view,"details",null,"gp-provider");
+      const earned=games.reduce((n,g)=>n+g.earned,0);
+      const possible=games.reduce((n,g)=>n+g.total,0);
+      const head=add(block,"summary",store+" · "+number(earned)+" / "+number(possible)+" unlocked");
+      const bar=add(head,"progress",null);
+      bar.max=possible;bar.value=earned;bar.setAttribute("aria-label",store+" progress");
+      block.ontoggle=()=>{
+        if(!block.open || block.childElementCount>1)return;
+        const picker=add(block,"label","Game");
+        const select=add(picker,"select",null);
+        for(const g of games.sort((a,b)=>a.title.localeCompare(b.title))){
+          add(select,"option",g.title+" · "+g.earned+" / "+g.total).value=g.id;
+        }
+        const detail=add(block,"div",null);
+        async function load(){
+          const id=select.value;
+          detail.textContent="Loading…";
+          try{
+            const {game}=await options.request({action:"platformGame",id});
+            if(select.value!==id)return;
+            if(game?.id!==id)throw Error();
+            detail.replaceChildren();
+            platformAwards(detail,game);
+          }catch{if(select.value===id){detail.textContent="Couldn’t load achievements. ";control(detail,"Retry",load)}}
+        }
+        select.onchange=load;
+        void load();
+      };
+    }
+  }
+  async function save(remove){
+    form.inert=true;
+    status.textContent=remove?"Removing…":"Checking export…";
+    try{
+      let body={action:"clearAchievements"};
+      if(!remove){
+        const files=Array.from(input.files);
+        const read=async file=>JSON.parse((await file.text()).replace(/^\uFEFF/,""));
+        const library=files.find(f=>f.name==="gog_library.json");
+        const cache=files.find(f=>f.name==="gog_achievements.json");
+        let parsed;
+        if(cache || library){
+          if(!library || !cache || files.length!==2)throw Error("Choose gog_library.json and gog_achievements.json together.");
+          if(files.some(f=>f.size>16000000))throw Error("Each Heroic file must be under 16 MB.");
+          parsed=heroicGogProgress(await read(library),await read(cache));
+        }else{
+          if(files.length!==1 || files[0].size>4000000)throw Error("Choose one PlayBound achievements export under 4 MB.");
+          parsed=await read(files[0]);
+          if(parsed?.source!=="successstory" || !parsed.games?.length)throw Error("Choose a PlayBound achievements export from SuccessStory.");
+        }
+        if(!clear.hidden && !window.confirm("Replace progress for the stores in this export? Other stores will stay unchanged.")){status.textContent="";return}
+        body={action:"importAchievements",source:parsed.source,games:parsed.games};
+      }
+      const result=await options.request(body);
+      if(result.error || !Object.hasOwn(result,"platformSummary"))throw Error(result.error || "Couldn’t save the change.");
+      paint(result.platformSummary);
+      form.reset();
+      status.textContent=remove?"Import removed.":"Achievements imported. Export again to refresh progress.";
+    }catch(error){status.textContent=error instanceof SyntaxError?"Choose a valid JSON export.":error.message || "Couldn’t update achievements."}
+    finally{form.inert=false}
+  }
+  form.onsubmit=e=>{e.preventDefault();void save(false)};
+  paint(initial);
+}
+
+function connections(root,data,options,steamChanged){
   const settings=add(root,"section",null,"gp-panel gp-external");
   settings.tabIndex=-1;
   settings.setAttribute("aria-label","Other platforms");
   const header=add(settings,"div",null,"gp-heading");
   add(header,"h3","Other platforms");add(header,"small","Only you");
-  add(settings,"p","Imported stats stay separate from your PlayBound totals.","gp-hint");
+  add(settings,"p","Imported stats appear at the top of your profile, separate from your PlayBound totals.","gp-hint");
   const grid=add(settings,"div",null,"gp-connections");
   const steam=add(grid,"div",null,"gp-service");
   const retro=add(grid,"div",null,"gp-service");
@@ -159,7 +346,8 @@ function connections(root,data,options){
     if(info){
       add(form,"p",number(info.games)+" games"+(info.minutes===null?" · Playtime hidden":" · "+time(info.minutes*60000)));
       add(form,"small","SteamID "+info.steamId);
-      for(const game of info.top){
+      control(form,"View owned games",options.openStores);
+      for(const game of info.top.slice(0,5)){
         const row=add(form,"div",null,"gp-external-row");
         add(row,"span",game.title);add(row,"b",time(game.minutes*60000));
       }
@@ -168,6 +356,7 @@ function connections(root,data,options){
       control(actions,"Refresh",()=>run({action:"refreshSteam"}));
       control(actions,"Disconnect",()=>run({action:"disconnectSteam"}));
     }else{
+      add(form,"small","Your public Steam games will also appear in Owned, even if you’ve never installed them.");
       const label=add(form,"label","Public Steam profile link or SteamID64");
       const input=add(label,"input",null);
       input.placeholder="steamcommunity.com/id/…";input.required=true;input.maxLength=256;input.autocomplete="off";
@@ -177,15 +366,18 @@ function connections(root,data,options){
     const notice=add(steam,"p","","gp-hint"); notice.setAttribute("role","status");
     async function run(body){
       form.inert=true;
+      notice.classList.remove("gp-error");
       notice.textContent="Updating…";
       try{
         const reply=await options.request(body);
         if(reply.error)throw new Error(reply.error);
         showSteam(reply.steam);
-      }catch(error){notice.textContent=error.message || "Unable to update Steam.";form.inert=false}
+        steamChanged(reply.steam,body.action==="steam");
+      }catch(error){notice.classList.add("gp-error");notice.textContent=error.message || "Unable to update Steam.";form.inert=false}
     }
   }
   showSteam(data.steam);
+  platformImports(settings,data.platformSummary,options);
   const stores=add(settings,"div",null,"gp-actions");
   for(const store of data.imports || []){
     const names={gog:"GOG",xbox:"Xbox",epic:"Epic",steam:"Steam"};
@@ -204,7 +396,7 @@ export async function mountGamingProfile(root,options){
     if(data.error || !data.stats)throw Error("Stats unavailable");
     if(!root.contains(status))return;
     status.remove();
-    overview(root,data.stats,options);
+    const steamChanged=overview(root,data.stats,{...options,steam:data.steam});
     if(!options.shared){
       const scope=add(root,"div",null,"gp-visibility");
       const label=add(scope,"label",null);
@@ -221,7 +413,7 @@ export async function mountGamingProfile(root,options){
         }catch{share.checked=!share.checked;note.textContent="Couldn’t save. Try again."}
         finally{share.disabled=false}
       };
-      connections(root,data,options);
+      connections(root,data,options,steamChanged);
     }
   }catch{
     if(!root.contains(status))return;

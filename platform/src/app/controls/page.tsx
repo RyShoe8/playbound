@@ -13,9 +13,9 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const steps = [
-  { icon: Gamepad2, number: "01", title: "Read your controller", text: "PlayBound reads the connected gamepad's buttons and sticks through a common input layer. The game does not need to recognize the controller itself." },
-  { icon: Layers3, number: "02", title: "Load the game's profile", text: "A profile maps familiar actions such as Move, Confirm and Accelerate to the inputs that particular game expects. Editions can have different profiles when their controls differ." },
-  { icon: Keyboard, number: "03", title: "Send the right input", text: "For a game built around keyboard and mouse, PlayBound sends those commands while you play, then releases them when the game closes. The game files stay untouched." },
+  { icon: Gamepad2, number: "01", title: "Connect your controller", text: "Plug it in or pair it with your computer. PlayBound can read the buttons and sticks even if an older game can’t." },
+  { icon: Layers3, number: "02", title: "Pick a layout", text: "Choose a layout when you press Play. Check your edition, too. A mod can change which button does what." },
+  { icon: Keyboard, number: "03", title: "Start playing", text: "Press a button and PlayBound sends the key or mouse click the game expects. Close the game and your controls go back to normal." },
 ] as const;
 
 export default function ControlsPage() {
@@ -30,7 +30,7 @@ export default function ControlsPage() {
         <Badge tone="brand"><Gamepad2 className="size-3" /> PlayBound Controls</Badge>
         <h1 className="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">A controller for games that never planned for one.</h1>
         <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          A great PC game should not become a desk-only game because it expects a keyboard and mouse. PlayBound Controls gives it a controller layout made for its actual controls. Choose it when you press Play; PlayBound handles the translation while the game runs.
+          You’ve settled into the couch and the game wants you to press a key on the other side of the room. For supported games, pick a controller layout when you hit Play. We’ll handle the keyboard and mouse commands.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link href="/launcher" className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground hover:brightness-110"><MonitorPlay className="size-4" /> Get the launcher</Link>
@@ -40,9 +40,9 @@ export default function ControlsPage() {
 
       <section aria-labelledby="how-controls-work">
         <div className="max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">Under the hood</p>
-          <h2 id="how-controls-work" className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">One input system. A layout for each game.</h2>
-          <p className="mt-3 text-muted-foreground">The controller is only the starting point. The profile in the middle is what makes its buttons mean the right thing to the game.</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">Getting started</p>
+          <h2 id="how-controls-work" className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">How do I use my controller?</h2>
+          <p className="mt-3 text-muted-foreground">The same trigger might fire a rocket in one game and hit the gas in another. Your layout tells PlayBound which one you want.</p>
         </div>
         <div className="mt-6 grid gap-4 lg:grid-cols-3">
           {steps.map(({ icon: Icon, number, title, text }) => (
@@ -63,8 +63,8 @@ export default function ControlsPage() {
         </div>
         <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
           <SlidersHorizontal className="size-6 text-primary" />
-          <h2 className="mt-4 text-xl font-extrabold">A shared overlay while you play</h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Open the PlayBound overlay with Ctrl+P on Windows or ⌘+P on Mac. The Controls tab shows the active layout and its available adjustments; the same overlay holds server tools when you are playing together.</p>
+          <h2 className="mt-4 text-xl font-extrabold">Forgot which button to press?</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Press Ctrl+P on Windows or ⌘+P on Mac and open Controls. You can check your buttons and see what you can change without leaving the game.</p>
         </div>
       </section>
 

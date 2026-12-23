@@ -61,6 +61,38 @@ function fileList(value: unknown): string[] | undefined {
       name.split("/").every(part => /^[a-z0-9_*-][a-z0-9_ .*()-]{0,59}$/i.test(part)))) return value;
 }
 
+// Only describe paths already approved by portablePath. Keep the original
+// templates for the launcher and share the same instructions with text exports.
+export function saveDirections(path: string) {
+  if (!portablePath(path)) return "";
+  const [root, ...folders] = path.split(/[\\/]/);
+  const locations: Record<string, string> = {
+    "{installDir}": "Open the folder where you installed the game.",
+    "{exeDir}": "Open the folder that contains the file you use to start the game.",
+    "%APPDATA%": "Press Windows + R, type %APPDATA% and press Enter.",
+    "%LOCALAPPDATA%": "Press Windows + R, type %LOCALAPPDATA% and press Enter.",
+    "%USERPROFILE%": "Press Windows + R, type %USERPROFILE% and press Enter.",
+    "%DOCUMENTS%": "Open your Documents folder.",
+    "%SAVEDGAMES%": "Open Saved Games in your Windows user folder.",
+    "%HOME%": "Open your home folder.",
+    "%XDG_CONFIG_HOME%": "Open your settings folder (usually .config in your home folder).",
+    "%XDG_DATA_HOME%": "Open your data folder (usually .local/share in your home folder).",
+  };
+  return locations[root] + " Then look for " + folders.join(" → ") + ".";
+}
+
+export function saveContents(files?: string[]) {
+  if (!files?.length) return "PlayBound backs up selected files from this folder.";
+  if (files.length === 1 && files[0] === "**/*") return "PlayBound backs up this folder and its subfolders.";
+  const extensions = files.map(file => /^(?:\*\*\/)?\*(\.[\w.-]+)$/.exec(file)?.[1]);
+  if (extensions.every(Boolean) && files.every(f => f.startsWith("**/") === files[0].startsWith("**/"))) {
+    const endings = new Intl.ListFormat("en", {type:"disjunction"}).format(extensions as string[]);
+    return "PlayBound backs up files ending in " + endings + (files[0].startsWith("**/") ? ", including those in subfolders." : ".");
+  }
+  return "PlayBound backs up " + files.join(", ") + "." +
+    (files.some(file => file.includes("*")) ? " An asterisk (*) matches any part of a name." : "");
+}
+
 export function platformFacts(fixes: LaunchFixes | null | undefined, platforms: string[], edition = "official") {
   const saves: { system: string; paths: string[]; filtered: boolean; included?: string[]; selection?: string }[] = [];
   const setup: { system: string; detail: string }[] = [];
@@ -79,49 +111,49 @@ export function platformFacts(fixes: LaunchFixes | null | undefined, platforms: 
       } else if (directory?.ancestor === "{exeDir}" && typeof directory.child === "string" &&
           (directory.child === "." || portablePath("{exeDir}/" + directory.child))) {
         saves.push({ system, paths: [], filtered: !!files, included: fileList(files),
-          selection: "The launcher finds the installation root from the executable. " +
-            (directory.child === "." ? "Look in that root." : "Look inside " + directory.child + " under that root.") });
+          selection: directory.child === "." ? "Look in the game’s main folder." :
+            "In the folder where you installed the game, look for " + directory.child.split(/[\\/]/).join(" → ") + ". If you can’t find it, search the game folder for “" + directory.child.split(/[\\/]/).at(-1) + "”." });
       } else if (Array.isArray(directory?.preferExisting) && typeof directory.defaultRoot === "string" &&
           typeof directory.child === "string" && directory.preferExisting.every(s => typeof s === "string")) {
         const candidates = [...new Set([...directory.preferExisting, directory.defaultRoot].map(root => root + "/" + directory.child))];
         if (candidates.every(portablePath)) saves.push({ system, paths: candidates, filtered: !!files,
-          included: fileList(files), selection: "The launcher prefers an existing folder. Check which copy the game last updated." });
+          included: fileList(files), selection: "If you find more than one copy, check which one the game saved most recently." });
       } else if (directory?.requires === "picked-world") {
         saves.push({ system, paths: [], filtered: true,
-          selection: "Close the game and use the launcher’s save picker to select the file or folder for your slot or world." });
+          selection: "Close the game. In the launcher’s save picker, choose the file or folder for the world or save slot you want to keep." });
       } else if (directory?.requires === "steam-account-root" || record(directory?.steamAccount)) {
         saves.push({ system, paths: [], filtered: true, included: fileList(files),
-          selection: "The folder depends on the selected Steam account. Check the active account before making a backup." });
+          selection: "Each Steam account has its own saves. Check that you’re signed in to the right one before you back up." });
       } else if (directory?.requires === "effective-retroarch") {
-        saves.push({ system, paths: [], filtered: true, selection: "The emulator chooses save filenames for the launched ROM and core. Use the same ROM and core when recovering progress." });
+        saves.push({ system, paths: [], filtered: true, selection: "RetroArch names saves after your game file and the emulator you picked. To load a save, use the same game file and emulator core." });
       } else if (directory?.requires === "verified-launch-root" || directory?.requires === "luanti-worlds") {
         saves.push({ system, paths: [], filtered: true, included: fileList(files),
-          selection: directory.requires === "verified-launch-root" ? "The launcher locates saves relative to the verified game executable and configuration." :
-            "World data depends on the selected installation. Close the world before creating a backup." });
+          selection: directory.requires === "verified-launch-root" ? "Start the game through PlayBound so the launcher can find the saves for that installation." :
+            "Close your world before you back it up. If you installed the game twice, check which copy you played." });
       }
     }
     const applies = (rule: { platforms?: string[]; editions?: string[]; excludeEditions?: string[] }) =>
       (!rule.platforms?.length || rule.platforms.includes(os)) && (!rule.editions?.length || rule.editions.includes(edition)) &&
       !rule.excludeEditions?.includes(edition);
     const writers = new Set((Array.isArray(fixes?.configs) ? fixes.configs : []).filter(applies).map(c => c.writer));
-    if (writers.has("hardware-defaults")) setup.push({ system, detail: "Unexpected graphics settings on first launch? The launcher selects defaults based on your hardware. Check the in-game graphics menu before changing files." });
-    if (writers.has("seed-file") || writers.has("copy-file")) setup.push({ system, detail: "Missing initial configuration? The launcher includes a file setup step. Back up existing settings before troubleshooting." });
+    if (writers.has("hardware-defaults")) setup.push({ system, detail: "PlayBound picks graphics settings for your computer the first time you play. You can change them in the game’s graphics menu." });
+    if (writers.has("seed-file") || writers.has("copy-file")) setup.push({ system, detail: "PlayBound sets up the files the game needs to start. If you change them yourself, save a copy of your settings first." });
     for (const option of Array.isArray(fixes?.options) ? fixes.options : []) {
       if (!applies(option) || !Array.isArray(option.whenOn) ||
           !option.whenOn.some(rule => applies(rule) && ["json-merge","ini-set"].includes(rule.writer))) continue;
       const label = option.kind === "framerate" ? "Frame rate" : option.kind === "widescreen" ? "Widescreen" : option.kind === "display" ? "Display" : null;
-      if (label) setup.push({ system, detail: label + " issues? Check the optional launcher settings for this edition." +
+      if (label) setup.push({ system, detail: label + " issues? Check this game’s settings in the launcher." +
         (option.onlineSafe === false ? " Leave this option off for online play." : "") });
     }
     const graphics = platformValue(fixes?.graphics, os);
     if (graphics && ["dgvoodoo", "dxvk"].includes(String(graphics.wrapper)) &&
       /^(directdraw|d3d8|d3d9|d3d10|d3d11)$/.test(String(graphics.api))) {
-      setup.push({ system, detail: `${graphics.wrapper === "dxvk" ? "DXVK" : "dgVoodoo"} translates ${graphics.api === "directdraw" ? "DirectDraw" : String(graphics.api).toUpperCase()} graphics calls.` });
+      setup.push({ system, detail: `${graphics.wrapper === "dxvk" ? "DXVK" : "dgVoodoo"} helps your computer display the game’s ${graphics.api === "directdraw" ? "DirectDraw" : String(graphics.api).toUpperCase()} graphics. Start the game through PlayBound to use it.` });
     }
     const runners = platformValue(fixes?.compatibility, os)?.preferredRunners;
     const names = { wine: "Wine", proton: "Proton", crossover: "CrossOver", whisky: "Whisky" };
     if (Array.isArray(runners) && runners.length && runners.every(r => Object.hasOwn(names, r))) {
-      setup.push({ system, detail: "Preferred compatibility software in order: " + runners.map(r => names[r as keyof typeof names]).join(", ") });
+      setup.push({ system, detail: "To run the game, try " + runners.map(r => names[r as keyof typeof names]).join(", then ") + "." });
     }
   }
   return { saves, setup };
@@ -140,8 +172,8 @@ export function technicalFacts(game: Game, edition?: Edition) {
   if (platforms?.includes("Windows")) {
     const major = recipe?.needsDotNetMajor;
     if (major && Number.isInteger(major) && major > 0 && major < 100)
-      facts.setup.push({ system: "Windows", detail: `Missing runtime at startup? This build requires .NET Desktop Runtime ${major}. The launcher can provide a portable copy.` });
-    if (recipe?.needsDirectDrawWrapper) facts.setup.push({ system: "Windows", detail: "DirectDraw initialization failed? This build uses the launcher’s DirectDraw compatibility wrapper. Launch through PlayBound to apply it." });
+      facts.setup.push({ system: "Windows", detail: `This game needs .NET Desktop Runtime ${major}. If it’s missing, PlayBound can supply a copy for the game.` });
+    if (recipe?.needsDirectDrawWrapper) facts.setup.push({ system: "Windows", detail: "Seeing a DirectDraw error? Start the game through PlayBound to use the built-in graphics fix." });
   }
   return facts;
 }
@@ -156,14 +188,14 @@ export function editionFacts(game: Game, edition: Edition) {
     "Less suited to": (edition.virtual ? game.notFor : edition.notFor)?.[0],
     "Installation": INSTALL_METHOD_LABELS[edition.installMethod],
     "Features": edition.features?.slice(0, 5).join(", "),
-    "Base files": edition.installMethod === "playbound_installer" && installer?.requiresBaseDir ? "Existing game folder required" :
-      edition.isStandalone ? "Standalone" : undefined,
+    "Original game": edition.installMethod === "playbound_installer" && installer?.requiresBaseDir ? "Install the original game first." :
+      edition.isStandalone ? "You can play this edition on its own." : undefined,
     "Platforms": edition.platforms?.length ? edition.platforms.join(", ") :
-      game.platforms?.length ? game.platforms.join(", ") + " (game listing)" : undefined,
+      game.platforms?.length ? game.platforms.join(", ") + " (original game only, edition support unconfirmed)" : undefined,
     "Version": edition.version,
-    "Save handling listed": tech.saves.map(s => s.system).join(", "),
+    "Where PlayBound can find saves": tech.saves.map(s => s.system).join(", "),
     "Controller support": edition.hasControllerSupport === undefined ? undefined :
-      edition.hasControllerSupport ? "Listed" : "No",
+      edition.hasControllerSupport ? "Yes" : "No",
     "Languages": edition.languages?.length ? edition.languages.join(", ") : undefined,
   };
   return { name: edition.virtual ? game.title : edition.name, href: editionPagePath(game.slug, edition), facts };
@@ -173,7 +205,7 @@ export function comparison(game: Game, editions: Edition[]) {
   const choices = publicEditions(game, editions).map(e => editionFacts(game, e));
   if (choices.length < 2) return;
   const rows = Object.keys(choices[0].facts).flatMap(label => {
-    const values = choices.map(c => c.facts[label]?.trim() || "Not listed");
+    const values = choices.map(c => c.facts[label]?.trim() || "We don’t know yet");
     return new Set(values).size > 1 ? [{ label, values }] : [];
   });
   return rows.length ? { choices, rows } : undefined;
@@ -191,17 +223,17 @@ export function modFacts(mod: CatalogModPublic, now = Date.now()) {
   const held = modSourceUnavailable(mod);
   const checked = held ? undefined : checkedDate(mod.versionCheckStatus, mod.lastVersionCheckAt, now);
   const fields = {
-    "Compatibility": mod.compatibility?.trim() || "Version compatibility has not been confirmed.",
-    "Listed platforms": mod.platforms?.join(", "),
-    "Detected release": checked ? mod.detectedVersion : undefined,
-    "Source check": held ? "Under review" : mod.versionCheckStatus === "broken" ? "Last check failed" : checked,
-    "Launch method": !held && mod.launchConfig?.kind === "base-game" ? "Through the base game" : undefined,
-    "Mod storage requirement": spec?.storageMB ? `${spec.storageMB} MB` : undefined,
-    "Mod RAM requirement": spec?.ramMB ? `${spec.ramMB} MB` : undefined,
-    "Mod video memory requirement": spec?.vramMB ? `${spec.vramMB} MB` : undefined,
-    "CPU requirement": spec?.cpuText,
-    "Graphics requirement": spec?.gpuText,
-    "Graphics APIs": spec?.apis?.join(", "),
+    "Compatibility": mod.compatibility?.trim() || "We haven’t confirmed which versions of the game work with this mod.",
+    "Available on": mod.platforms?.join(", "),
+    "Latest version found": checked ? mod.detectedVersion : undefined,
+    "Download link": held ? "We’re checking the download." : mod.versionCheckStatus === "broken" ? "We couldn’t reach the download." : checked,
+    "How to start": !held && mod.launchConfig?.kind === "base-game" ? "Open the original game to play this mod." : undefined,
+    "Free space for the mod": spec?.storageMB ? `${spec.storageMB} MB` : undefined,
+    "Memory for the mod": spec?.ramMB ? `${spec.ramMB} MB` : undefined,
+    "Video memory for the mod": spec?.vramMB ? `${spec.vramMB} MB` : undefined,
+    "Processor": spec?.cpuText,
+    "Graphics card": spec?.gpuText,
+    "Graphics software": spec?.apis?.join(", "),
   };
   return Object.entries(fields).filter((entry): entry is [string, string] => Boolean(entry[1]));
 }

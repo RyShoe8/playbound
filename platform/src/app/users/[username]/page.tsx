@@ -133,7 +133,7 @@ export default async function PublicUserProfilePage({ params }: Props) {
     <div className="gp-page mx-auto space-y-5 px-4 py-6">
       <TelemetryOnce event="friend_profile_viewed" properties={{ username: user.username }} />
       <div className="gp-identity flex items-center gap-4">
-        <Avatar name={user.username} hue={265} size="xl" />
+        <Avatar name={user.username} image={user.image} hue={265} size="xl" />
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-extrabold tracking-tight">{user.username}<MultiPassBadge name={user.username}/></h1>
           {activity}
@@ -146,7 +146,7 @@ export default async function PublicUserProfilePage({ params }: Props) {
       {isSelf ? (
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/profile?section=profile"
+            href="/profile?edit=1"
             className="inline-flex h-10 items-center rounded-full border border-border bg-secondary px-5 text-sm font-bold"
           >
             Edit profile

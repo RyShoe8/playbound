@@ -198,7 +198,6 @@ async function renderEventsView() {
     const header=container.querySelector(".events-header-row");
     header.querySelector(".site-eyebrow").remove();
     header.querySelector(".view-title").textContent="Events";
-    header.querySelector(".view-sub").textContent="Enter a tournament or follow a campaign across five maps.";
     const layout=container.querySelector(".site-events-layout");
     const desk=container.querySelector("#campaign-desk");
     layout.querySelector("#events-sections").before(desk);
@@ -301,9 +300,65 @@ async function renderEventsView() {
     updateCoverPreview();
   });
 
+  const sectionsHost = container.querySelector("#events-sections");
+
+  const requested = state.currentViewParams?.filter;
+  let selected = enabled("party") && ["party","campaign","tournament"].includes(requested) ? requested : "all";
+  let sorted;
+  const paintSchedule = filter => {
+    const scheduled=filter==="party";
+    const tournaments=filter==="tournament";
+    const campaigns=filter==="campaign";
+    const desk=container.querySelector("#campaign-desk");
+    desk.hidden=!enabled("party") || scheduled || filter==="tournament";
+    const layout=container.querySelector(".site-events-layout");
+    if(enabled("party")){
+      layout.classList.add("pb-event-index");
+      layout.querySelector(".site-events-rail").hidden=true;
+      layout.querySelector(".site-events-filters").hidden=scheduled;
+      container.querySelector(".view-title").textContent=scheduled?"Scheduled parties":tournaments?"Tournaments":campaigns?"Campaigns":"Events";
+      openBtn.hidden=campaigns;
+      openBtn.textContent=tournaments?"+ Create tournament":"+ Create Event";
+      container.querySelector(".events-header-row .view-sub").textContent=scheduled?"Your next chance to play together.":
+        tournaments?"Find a bracket or organize your own tournament.":campaigns?"Choose a campaign to explore its chapters and see your orders.":
+        "Want to settle a rivalry tonight? Enter a tournament. For a longer run, bring your team back for each campaign mission and see how the story ends.";
+    }
+    container.querySelectorAll('[data-event-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.eventFilter === filter)));
+    if (!sorted) return;
+    const visible = sorted.filter(event => scheduled
+      ? ["party","game_night"].includes(event.eventType)
+      : ["campaign","tournament"].includes(event.eventType) && (filter==="all" || event.eventType===filter));
+    const rows=visible.map(event=>createEventRow(event,gameCatalogMap));
+    if(enabled("party") && rows.length){
+      const i=Math.max(0,visible.findIndex(event=>event.status==="live" || event.eventType==="campaign"));
+      const [lead]=rows.splice(i,1);
+      lead.classList.add("pb-next-event");
+      const game=gameCatalogMap.get(visible[i].gameSlug);
+      const art=visible[i].coverImage||game?.screenshots?.[0]||game?.coverImage;
+      if(art){
+        const image=new Image(); image.alt="";image.className="pb-event-art";image.src=art;
+        image.onerror=()=>image.remove();lead.prepend(image);
+      }
+      rows.unshift(lead);
+    }
+    sectionsHost.replaceChildren(...rows);
+    sectionsHost.hidden = campaigns && !visible.length;
+    if (!visible.length && !campaigns) {
+      const kind = tournaments ? "tournaments" : scheduled ? "parties" : "events";
+      sectionsHost.innerHTML = '<div class="site-pad"><h2>No '+kind+' scheduled yet</h2></div>';
+    }
+  };
+  container.querySelectorAll('[data-event-filter]').forEach(button => button.addEventListener('click', () => {
+    selected = button.dataset.eventFilter;
+    state.currentViewParams = {...state.currentViewParams, filter:selected};
+    paintSchedule(selected);
+  }));
+  paintSchedule(selected);
+
   // Populate games dropdown
   try {
     const catalog = filterRelatedByDiscovery(await window.playbound.getCatalog() || []);
+    if (!sectionsHost.isConnected) return;
     (catalog || []).forEach((g) => {
       gameCatalogMap.set(g.slug, g);
       const opt = document.createElement("option");
@@ -329,6 +384,11 @@ async function renderEventsView() {
   };
 
   openBtn?.addEventListener("click", () => {
+    if (selected === "tournament" || selected === "party") {
+      typeSelect.value = selected;
+      typeSelect.dispatchEvent(new Event("change"));
+      typeSelect._syncCustomSelect?.();
+    }
     const now = new Date();
     now.setHours(now.getHours() + 1, 0, 0, 0);
     const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
@@ -423,45 +483,11 @@ async function renderEventsView() {
       events: [],
     };
   const events = filterRelatedByDiscovery(res.events || [], (ev) => ev.gameSlug);
-  const sectionsHost = document.getElementById("events-sections");
-
-  const sorted = [...events].sort((a,b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
-  const paintSchedule = filter => {
-    const scheduled=filter==="party";
-    const desk=container.querySelector("#campaign-desk");
-    desk.hidden=!enabled("party") || scheduled || filter==="tournament";
-    const layout=container.querySelector(".site-events-layout");
-    if(enabled("party")){
-      layout.classList.add("pb-event-index");
-      layout.querySelector(".site-events-rail").hidden=true;
-      layout.querySelector(".site-events-filters").hidden=scheduled;
-      container.querySelector(".view-title").textContent=scheduled?"Scheduled parties":"Events";
-      container.querySelector(".events-header-row .view-sub").textContent=scheduled?"Your next chance to play together.":"Enter a tournament or follow a campaign across five maps.";
-    }
-    const visible = sorted.filter(event => scheduled
-      ? ["party","game_night"].includes(event.eventType)
-      : ["campaign","tournament"].includes(event.eventType) && (filter==="all" || event.eventType===filter));
-    const rows=visible.map(event=>createEventRow(event,gameCatalogMap));
-    if(enabled("party") && rows.length){
-      const i=Math.max(0,visible.findIndex(event=>event.status==="live" || event.eventType==="campaign"));
-      const [lead]=rows.splice(i,1);
-      lead.classList.add("pb-next-event");
-      const game=gameCatalogMap.get(visible[i].gameSlug);
-      const art=visible[i].coverImage||game?.screenshots?.[0]||game?.coverImage;
-      if(art){
-        const image=new Image(); image.alt="";image.className="pb-event-art";image.src=art;
-        image.onerror=()=>image.remove();lead.prepend(image);
-      }
-      rows.unshift(lead);
-    }
-    sectionsHost.replaceChildren(...rows);
-    if (!visible.length) sectionsHost.innerHTML = '<div class="site-pad"><h2>No events scheduled here yet</h2><p>Try another category, or create an event above.</p></div>';
-    container.querySelectorAll('[data-event-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.eventFilter === filter)));
-  };
-  container.querySelectorAll('[data-event-filter]').forEach(button => button.addEventListener('click', () => paintSchedule(button.dataset.eventFilter)));
+  if (!sectionsHost.isConnected) return;
+  sorted = [...events].sort((a,b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  paintSchedule(selected);
   document.getElementById('events-play-now').addEventListener('click', () => api.navigateTo('multiplayer'));
   document.getElementById('events-friends').addEventListener('click', () => api.navigateTo('friends',{availability:enabled("party")}));
-  paintSchedule(enabled("party") && ["party","campaign","tournament"].includes(state.currentViewParams?.filter) ? state.currentViewParams.filter : "all");
 
   markViewReady(container);
 }
