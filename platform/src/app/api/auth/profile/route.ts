@@ -9,6 +9,8 @@ import dbConnect from "@/lib/db";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
 import { userFromLauncherBearer } from "@/lib/library";
 import User from "@/lib/models/User";
+import { readPictureTicket } from "@/lib/pictureTicket";
+import { PICTURE_TICKET_HEADER } from "@/lib/pictureTicketHeader";
 import { readLimited, sameSiteChange } from "@/lib/profileUpload";
 import { normalizeUsername } from "@/lib/username";
 
@@ -18,8 +20,13 @@ const error = (error: string, status: number) => Response.json({ error }, { stat
 export async function PATCH(req: Request) {
   try {
     if (!sameSiteChange(req)) return error("Invalid origin.", 403);
+    // Someone finishing sign-up holds a ticket for one picture. It wins over a session,
+    // which could belong to someone else using the same browser.
+    const ticket = req.headers.get(PICTURE_TICKET_HEADER);
+    const newcomer = ticket ? readPictureTicket(ticket) : null;
+    if (ticket && !newcomer) return error("This step has expired. Sign in and choose a picture from your profile.", 401);
     // The launcher signs in with its own token, which a browser never sends by itself.
-    const id = (await getServerSession(authOptions))?.user?.id ??
+    const id = newcomer ?? (await getServerSession(authOptions))?.user?.id ??
       String((await userFromLauncherBearer(req, { launcherOnly: true }))?._id ?? "");
     if (!id) return error("Sign in required.", 401);
     const type = req.headers.get("content-type") ?? "";
@@ -58,6 +65,9 @@ export async function PATCH(req: Request) {
     if (!account) return error("Account unavailable.", 403);
     // A picture-only change leaves the name alone.
     const pictureOnly = name === null && (picture !== null || preset !== null || remove);
+    if (newcomer && (!pictureOnly || remove || avatarUrl(account.image, id))) {
+      return error("Sign in to change your profile.", 403);
+    }
     const username = typeof name === "string" ? name.trim() : pictureOnly ? account.username : "";
     const changes: Record<string, unknown> = {};
     if (username !== account.username) {

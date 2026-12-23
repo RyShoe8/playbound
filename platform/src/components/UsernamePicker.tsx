@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { FirstPicture } from "@/components/FirstPicture";
 import { Check, CircleAlert, Loader2, UserPlus } from "@/components/icons";
 
 type Status =
@@ -30,6 +31,7 @@ export function UsernamePicker({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [claimed, setClaimed] = useState("");
   const latest = useRef(0);
 
   // Live availability check, debounced. Advisory only — POST re-checks.
@@ -76,12 +78,30 @@ export function UsernamePicker({
       // Refresh the JWT so needsUsername clears and middleware stops
       // redirecting — without this the next navigation bounces back here.
       await update({ username: data.username });
-      router.push(next);
-      router.refresh();
+      setClaimed(data.username ?? username.trim());
     } catch {
       setError("Couldn't reach the server.");
       setBusy(false);
     }
+  }
+
+  async function finish(saved: boolean) {
+    // Puts the new picture in the header straight away.
+    if (saved) await update({}).catch(() => null);
+    router.push(next);
+    router.refresh();
+  }
+
+  if (claimed) {
+    return (
+      <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center gap-4 px-4 py-10 text-center">
+        <h1 className="text-2xl font-extrabold tracking-tight">Welcome, {claimed}</h1>
+        <p className="text-sm text-muted-foreground">
+          Your account is ready. Pick a picture for it, or upload your own.
+        </p>
+        <FirstPicture username={claimed} onDone={finish} />
+      </div>
+    );
   }
 
   const tooShort = username.trim().length > 0 && username.trim().length < 3;

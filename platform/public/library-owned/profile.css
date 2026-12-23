@@ -140,6 +140,8 @@ button.gp-game:hover strong{color:#72d8ff}
 /* Profile picture chooser */
 dialog.pp-dialog{position:fixed;inset:0;margin:auto;width:min(720px,calc(100% - 22px));max-height:min(760px,92dvh);overflow:hidden;padding:22px;border:1px solid #34475b;border-radius:18px;background:#131e2b;color:#f4f8fd;box-shadow:0 20px 90px #0008;text-align:left;font-size:14px;line-height:1.45}
 dialog.pp-dialog[open]{display:flex;flex-direction:column;gap:14px}
+.pp-inline{display:flex;flex-direction:column;gap:14px;padding:20px;border:1px solid #34475b;border-radius:18px;background:#131e2b;color:#f4f8fd;text-align:left;font-size:14px;line-height:1.45}
+.pp-inline .pp-gallery{max-height:300px}
 .pp-dialog::backdrop{background:#020912da}
 .pp-dialog *{box-sizing:border-box}
 .pp-dialog [hidden]{display:none!important}

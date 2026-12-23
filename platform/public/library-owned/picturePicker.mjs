@@ -1,5 +1,6 @@
 // The profile picture chooser, shared by the site and the launcher. Each shell
-// passes its own save(); nothing here talks to the network.
+// passes its own save(); nothing here talks to the network. It opens as a dialog,
+// or sits in the page when given an `into` element (the last step of signing up).
 import { PROFILE_PICTURES } from "./profilePictures.mjs";
 
 const MAX_BYTES = 4_000_000;
@@ -18,11 +19,11 @@ function button(label, className, action) {
   return node;
 }
 
-export function openPicturePicker({ username, current, base = "", save }) {
+export function openPicturePicker({ username, current, base = "", save, into, suggest = null, closeLabel = "Cancel", onClose }) {
   const url = id => base + "/avatars/" + id + ".svg";
-  const dialog = element("dialog", "pp-dialog");
+  const dialog = element(into ? "section" : "dialog", into ? "pp-dialog pp-inline" : "pp-dialog");
   dialog.setAttribute("aria-label", "Choose a profile picture");
-  let change = null, fileUrl = null, busy = false;
+  let change = null, fileUrl = null, busy = false, saved = false;
 
   // --- what you have picked
   const face = element("div", "pp-face");
@@ -70,7 +71,7 @@ export function openPicturePicker({ username, current, base = "", save }) {
   const error = element("p", "pp-error");
   error.setAttribute("role", "alert");
   const apply = button("Save picture", "pp-button pp-primary", submit);
-  const cancel = button("Cancel", "pp-button", () => dialog.close());
+  const cancel = button(closeLabel, "pp-button", close);
   const footer = element("div", "pp-footer");
   footer.append(error, cancel, apply);
   dialog.append(element("h2", "", "Choose your picture"), side, filters, gallery, footer);
@@ -143,15 +144,30 @@ export function openPicturePicker({ username, current, base = "", save }) {
     }
     lock(false);
     if (failure) error.textContent = failure;
+    else {
+      saved = true;
+      close();
+    }
+  }
+  function closed() {
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+    dialog.remove();
+    onClose?.(saved);
+  }
+  function close() {
+    if (into) closed();
     else dialog.close();
   }
   // Closing midway would hide whether the picture was saved.
   dialog.oncancel = event => { if (busy) event.preventDefault(); };
-  dialog.onclose = () => { if (fileUrl) URL.revokeObjectURL(fileUrl); dialog.remove(); };
+  dialog.onclose = closed;
 
   filter("All");
-  pick(null);
-  document.body.append(dialog);
-  dialog.showModal();
+  pick(suggest ? { preset: suggest } : null);
+  if (into) into.append(dialog);
+  else {
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   return dialog;
 }

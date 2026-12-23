@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import dbConnect from "@/lib/db";
 import User from "@/lib/models/User";
+import { issuePictureTicket } from "@/lib/pictureTicket";
 
 export async function POST(req: Request) {
   try {
@@ -45,7 +46,12 @@ export async function POST(req: Request) {
       (err) => console.error("redeemHostingAdminInvites failed:", err)
     );
 
-    return NextResponse.json({ success: true });
+    // Only the visit that spends the link gets a ticket; opening it again does not.
+    return NextResponse.json({
+      success: true,
+      username: user.username,
+      pictureTicket: issuePictureTicket(String(user._id)),
+    });
   } catch (error) {
     console.error("Verification error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
