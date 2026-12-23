@@ -73,15 +73,11 @@ export function MasterCopyUnlocks({
             ) : null}
 
             {unlocks.editions.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <ul className="edition-list">
                 {unlocks.editions.map(({ game: parent, edition }) => (
-                  <EditionCard
-                    key={`${parent.slug}:${edition.id}`}
-                    game={parent}
-                    edition={edition}
-                  />
+                  <li key={`${parent.slug}:${edition.id}`}><EditionCard game={parent} edition={edition} showGame /></li>
                 ))}
-              </div>
+              </ul>
             ) : null}
 
             {unlocks.mods.length > 0 ? (
@@ -168,15 +164,11 @@ export function MasterCopyUnlocks({
             ) : null}
 
             {standaloneEditions.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <ul className="edition-list">
                 {standaloneEditions.map(({ game: parent, edition }) => (
-                  <EditionCard
-                    key={`${parent.slug}:${edition.id}`}
-                    game={parent}
-                    edition={edition}
-                  />
+                  <li key={`${parent.slug}:${edition.id}`}><EditionCard game={parent} edition={edition} showGame /></li>
                 ))}
-              </div>
+              </ul>
             ) : null}
           </div>
         </section>

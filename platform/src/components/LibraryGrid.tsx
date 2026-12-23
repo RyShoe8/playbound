@@ -1245,7 +1245,6 @@ export function LibraryGrid({
                 {game&&<nav aria-label="Game hub" className="pb-hub-links"><Link href={"/games/"+slug}>Game overview →</Link>
                   {game.controls?.schemes?.length?<Link href={"/games/"+slug+"?tab=controls"}>Controls</Link>:null}
                   {!!modsByBase[slug]?.length&&<Link href={"/games/"+slug+"?tab=mods"}>Mods</Link>}
-                  {(game.screenshots?.length||game.videos?.length)?<Link href={"/games/"+slug+"?tab=media"}>Media</Link>:null}
                   {editions.filter(ed=>ed.href).map(ed=><Link key={ed.slug} href={ed.href!}>{ed.name} →</Link>)}</nav>}
               </>}
             </div>;

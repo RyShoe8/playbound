@@ -26,10 +26,7 @@ import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import {
   BookOpen,
   ChevronDown,
-  Film,
-  Gamepad2,
   Globe,
-  Image as ImageIcon,
   Languages,
   MessagesSquare,
   Newspaper,
@@ -59,7 +56,7 @@ import { editionScopedUgcFilter } from "@/lib/ugcTarget";
 import { canonicalSlugFor, getGame } from "@/lib/catalog";
 import { getEditionBySlug, listEditionsForGame, editionTelemetryProps } from "@/lib/editions";
 import { resolveInstallAction, resolveSecondaryActions } from "@/lib/editionInstall";
-import { INSTALL_METHOD_LABELS, VERIFICATION_DESCRIPTIONS } from "@/lib/editionTypes";
+import { INSTALL_METHOD_LABELS, VERIFICATION_DESCRIPTIONS, isAlternateEdition } from "@/lib/editionTypes";
 import type { Edition } from "@/lib/editionTypes";
 import type { Game } from "@/lib/data/types";
 import { viewerCanSeeTesting } from "@/lib/requestIncludesTesting";
@@ -97,24 +94,21 @@ import { ModCard } from "@/components/ModCard";
 import { LauncherInstallButton } from "@/components/LauncherInstallButton";
 import { launcherPlayModUrl } from "@/lib/launcher";
 import { modsForEdition } from "@/lib/mods";
-import { classifyMediaUrl, heroMediaItems } from "@/lib/mediaEmbed";
+import { heroMediaItems } from "@/lib/mediaEmbed";
 import { GameHeroMedia } from "@/components/GameHeroMedia";
-import { TrailerFrame } from "@/components/TrailerFrame";
-import { HlsVideo } from "@/components/HlsVideo";
 import { SystemRequirements } from "@/components/catalog/SystemRequirements";
 import { editionOptions } from "@/lib/publicFacts/readiness";
 
 type Params = Promise<{ slug: string; editionSlug: string }>;
 
 /**
- * Same fixed order as the game page subnav (Overview, Editions, Mods, Media,
+ * Same fixed order as the game page subnav (Overview, Editions, Mods,
  * Controls, Install, Reviews, Achievements, then the rest), minus the tabs an
  * edition page does not have. Servers is a link, not a tab.
  */
 const EDITION_NAV_ORDER = [
   "overview",
   "mods",
-  "media",
   "install",
   "reviews",
   "achievements",
@@ -337,8 +331,8 @@ export default async function EditionPage({
     { href: edition.links.forum, label: "Forum", icon: MessagesSquare },
   ].filter((l): l is { href: string; label: string; icon: typeof Globe } => Boolean(l.href));
 
-  // As on game pages: media and summary on Overview and Media, content first everywhere else.
-  const showcase = tab === "overview" || tab === "media";
+  // As on game pages: media and summary on Overview, content first everywhere else.
+  const showcase = tab === "overview";
   const actions = (
     <>
       {game.multiPassExclusive && (multiPassPublic ? <Link href="/multi-pass" className="inline-flex items-center gap-2 font-bold"><MultiPassMark/> Included with Multi Pass</Link> : <span className="font-bold">PlayBound Exclusive</span>)}
@@ -439,7 +433,7 @@ export default async function EditionPage({
             { name: edition.name, path: pageBase },
           ]),
           faqSchema(edition.faq ?? []),
-          tab === "media" ? verifiedVideos(edition.branding.videos?.length ? edition.name : game.title, videos) : null,
+          tab === "overview" ? verifiedVideos(edition.branding.videos?.length ? edition.name : game.title, videos) : null,
           {
             // VideoGame, not SoftwareApplication: Google validates the latter as a
             // rich result and requires a rating or review an edition does not have.
@@ -486,15 +480,6 @@ export default async function EditionPage({
             count: count ? <span className="ml-auto text-xs text-muted-foreground">{count}</span> : null,
           };
         })} />
-
-      {/* ── Media and summary ──────────────────────────────────── */}
-      {/* Overview places these two itself, so its columns can run on below them. */}
-      {tab === "media" && (
-        <section className="game-showcase">
-          {media}
-          <div className="game-side">{summary}</div>
-        </section>
-      )}
 
       <div className="game-content">
         {tab === "overview" && (
@@ -597,10 +582,6 @@ export default async function EditionPage({
             </div>
           </section>
         )}
-
-        {tab === "media" && (
-          <MediaTab edition={edition} game={game} screenshots={screenshots} videos={videos} />
-        )}
       </div>
     </div>
   );
@@ -631,6 +612,8 @@ function OverviewTab({
     : "—";
   const capacity = editionServerCapacity(game.slug, edition.slug);
   const panels = factsEnabled(game.slug) && editionOptions(game, edition, siblings).ready;
+  // The base game is still compared against, but it is not another edition.
+  const otherEditions = siblings.filter(isAlternateEdition);
 
   return (
     <div className="new-game-overview grid">
@@ -748,18 +731,18 @@ function OverviewTab({
             </section>
           )}
 
-          {siblings.length > 0 && (
+          {otherEditions.length > 0 && (
             <section>
               <SectionHeader
                 title="Other editions"
                 href={`/games/${game.slug}?tab=editions`}
                 linkLabel="View all editions"
               />
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {siblings.slice(0, 4).map((sibling) => (
-                  <EditionCard key={sibling.id} game={game} edition={sibling} />
+              <ul className="edition-list">
+                {otherEditions.slice(0, 4).map((sibling) => (
+                  <li key={sibling.id}><EditionCard game={game} edition={sibling} /></li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
 
@@ -1198,134 +1181,6 @@ function GuidesTab({
       ) : (
         <EmptyHint>No guides yet — be the first to write one.</EmptyHint>
       )}
-    </div>
-  );
-}
-
-function MediaTab({
-  edition,
-  game,
-  screenshots,
-  videos,
-}: {
-  edition: Edition;
-  game: Game;
-  screenshots: string[];
-  videos: string[];
-}) {
-  const vids = videos.map(classifyMediaUrl);
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-lg font-bold">Media</h2>
-        <nav aria-label="Jump to media" className="flex items-center gap-2 text-xs text-muted-foreground">
-          {vids.length > 0 && (
-            <a href="#media-videos" className="font-medium text-primary hover:underline">
-              {`${vids.length} ${vids.length === 1 ? "video" : "videos"}`}
-            </a>
-          )}
-          {vids.length > 0 && screenshots.length > 0 && <span aria-hidden>·</span>}
-          {screenshots.length > 0 && (
-            <a href="#media-screenshots" className="font-medium text-primary hover:underline">
-              {`${screenshots.length} ${screenshots.length === 1 ? "screenshot" : "screenshots"}`}
-            </a>
-          )}
-        </nav>
-      </div>
-
-      {/*
-        Videos were stored on the edition and never rendered — branding.videos
-        round-trips through the admin editor and the model, but this tab only
-        ever drew screenshots, so anything added here vanished. Same treatment
-        the game page gives them, including the YouTube/Vimeo/HLS split.
-      */}
-      {vids.length > 0 && (
-        <details id="media-videos" open className="group scroll-mt-24 rounded-xl border border-border bg-card/50 overflow-hidden">
-          <summary className="flex cursor-pointer select-none items-center justify-between px-4 py-3 bg-secondary/30 transition-colors hover:bg-secondary/50 font-semibold text-sm">
-            <span className="flex items-center gap-2">
-              <Film className="size-4 text-primary" />
-              <span>Videos</span>
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground font-normal">
-                {vids.length}
-              </span>
-            </span>
-            <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
-          </summary>
-          <div className="p-4 grid grid-cols-1 gap-3">
-            {vids.map((v) => (
-              <div
-                key={v.src}
-                className="relative aspect-video overflow-hidden rounded-lg border border-border bg-black"
-              >
-                {v.kind === "youtube" || v.kind === "vimeo" ? (
-                  <TrailerFrame
-                    src={v.embedUrl}
-                    title={`${edition.name} video`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="h-full w-full"
-                  />
-                ) : (
-                  <HlsVideo
-                    src={v.src}
-                    title={`${edition.name} video`}
-                    poster={edition.branding.heroImage || game.coverImage || undefined}
-                    className="h-full w-full object-contain"
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-        </details>
-      )}
-
-      {screenshots.length > 0 ? (
-        <details id="media-screenshots" open className="group scroll-mt-24 rounded-xl border border-border bg-card/50 overflow-hidden">
-          <summary className="flex cursor-pointer select-none items-center justify-between px-4 py-3 bg-secondary/30 transition-colors hover:bg-secondary/50 font-semibold text-sm">
-            <span className="flex items-center gap-2">
-              <ImageIcon className="size-4 text-primary" />
-              <span>Screenshots</span>
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground font-normal">
-                {screenshots.length}
-              </span>
-            </span>
-            <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
-          </summary>
-          <div className="p-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {screenshots.map((src, i) => (
-              <a
-                key={src}
-                href={src}
-                target="_blank"
-                rel="noreferrer"
-                className="relative aspect-video overflow-hidden rounded-lg border border-border bg-secondary transition-transform hover:scale-[1.01]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={src}
-                  alt={`${edition.name} screenshot ${i + 1} of ${screenshots.length}`}
-                  className="h-full w-full object-cover"
-                />
-              </a>
-            ))}
-          </div>
-        </details>
-      ) : vids.length === 0 ? (
-        /* Only when there is no media at all — cover art under a row of videos
-           is filler, not a fallback. */
-        <div className="space-y-3">
-          <EmptyHint icon={Gamepad2}>
-            No screenshots for {edition.name} yet.
-            {game.coverImage ? " Showing cover art below." : ""}
-          </EmptyHint>
-          {game.coverImage ? (
-            <div className="relative aspect-video overflow-hidden rounded-lg border border-border">
-              <GameArt game={game} showTitle={false} className="absolute inset-0" />
-            </div>
-          ) : null}
-        </div>
-      ) : null}
     </div>
   );
 }

@@ -372,8 +372,6 @@ html[data-warm-preview] .new-game-overview {
 }
 .game-story p, .game-faq p { overflow-wrap: anywhere; }
 .game-story > section > .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
-.new-game-page #editions > .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
-.new-game-page #editions > .grid > div > .flex { padding: clamp(1rem, 1.5cqi, 1.5rem); gap: .875rem; }
 .game-faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .game-faq > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .new-game-page [id] { scroll-margin-top: 5.25rem; }

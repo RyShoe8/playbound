@@ -118,7 +118,7 @@ export function classifyMediaUrl(src: string): ClassifiedMedia {
 }
 
 /**
- * A shape the hero reel can render, from the same URLs the Media tab uses.
+ * A shape the hero reel can render, from the stored trailer and screenshot URLs.
  *
  * Videos come first because a trailer is what a game leads with — the same
  * order Steam puts them in — and screenshots follow in the order they were
@@ -139,7 +139,7 @@ export type HeroMediaItem =
 export function heroMediaItems(
   videos: readonly string[] | undefined,
   screenshots: readonly string[] | undefined,
-  limit = 30
+  limit = 60
 ): HeroMediaItem[] {
   const items: HeroMediaItem[] = [];
 
@@ -172,7 +172,7 @@ export function heroMediaItems(
 
   /*
    * Capped so a game with an enormous gallery does not send hundreds of
-   * thumbnails with its first page — the Media tab is where the full set lives.
+   * thumbnails with its first page. This reel is the only gallery a page has.
    */
   return items.slice(0, limit);
 }

@@ -20,7 +20,7 @@ test("Back restores the games list after opening a game twice",async()=>{
       await card.click();
       await expect(page.locator(".game-media-stage")).toBeVisible();
       await expect.poll(position).toBe(0);
-      await expect(page.locator("#detail-editions-list .detail-edition-card")).toHaveCount(1);
+      await expect(page.locator("#detail-editions-list .edition-card")).toHaveCount(1);
       await expect(page.locator("#detail-editions-list")).toContainText("Community Fixture");
       await expect(page.locator("#detail-editions-list")).not.toContainText("Virtual Official");
       await page.locator("#topbar-back-btn").click();
@@ -43,7 +43,7 @@ for(const slug of ["crimson-skies","mechwarrior-3"])test(slug+" offers the disc 
     await page.locator("#games-grid .card-title-text").filter({hasText:"Smoke Fixture Game"}).first().click();
     await expect(page.locator("#act-get-game")).toHaveText("PC disc on eBay · $14.95");
     await expect(page.locator("#act-install,#install-tab-install,#modal-edition-pick")).toHaveCount(0);
-    await expect(page.locator("#detail-editions-list .detail-edition-card")).toHaveCount(1);
+    await expect(page.locator("#detail-editions-list .edition-card")).toHaveCount(1);
     await expect(page.locator("#detail-editions-list")).toContainText("Community Fixture");
   }finally{await app.close();fs.rmSync(root,{recursive:true,force:true,maxRetries:4})}
 });

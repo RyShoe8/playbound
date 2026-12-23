@@ -6,12 +6,10 @@ import { describe, expect, it } from "vitest";
  * The game page is the page worth ranking, so its body has to carry the
  * content.
  *
- * Only the active tab renders server-side — `{tab === "media" && <MediaTab/>}`
- * — and every ?tab= variant canonicalises to the hub. So anything living only
+ * Only the active tab renders server-side — `{tab === "reviews" && …}` —
+ * and every ?tab= variant canonicalises to the hub. So anything living only
  * behind a tab is in the HTML of a URL that tells Google to look elsewhere,
- * and absent from the URL it points at. Media was in exactly that position:
- * screenshots and trailers that rank on the strength of their host page,
- * hosted nowhere that counted.
+ * and absent from the URL it points at.
  */
 
 const PAGE = readFileSync(
@@ -35,24 +33,35 @@ function overviewTab(): string {
   return PAGE.slice(start, i + 1);
 }
 
-describe("media lives in its own tab, second after Overview", () => {
-  it("the overview does not embed the gallery again", () => {
-    /*
-     * The gallery used to be repeated at the bottom of the overview as well as
-     * behind the Media tab. The hero reel already carries the media on the
-     * overview, so the duplicate block is gone.
-     */
-    expect(overviewTab()).not.toMatch(/<MediaTab game=\{game\} \/>/);
+describe("the hero is the only gallery (Ryan, Dec 23 2026)", () => {
+  const EDITION_PAGE = readFileSync(
+    path.join(process.cwd(), "src", "app", "games", "[slug]", "editions", "[editionSlug]", "page.tsx"),
+    "utf8"
+  );
+
+  it("game and edition pages have no Media tab, and the overview shows the reel", () => {
+    for (const page of [PAGE, EDITION_PAGE]) {
+      expect(page).not.toMatch(/"media"/);
+      expect(page).not.toContain("MediaTab");
+      expect(page).toContain("<GameHeroMedia");
+      // An unknown ?tab= value, such as an old ?tab=media link, opens the overview.
+      expect(page).toMatch(/tabs\.includes\(rawTab as Tab\)[\s\S]{0,60}"overview"/);
+    }
+    expect(overviewTab()).toContain("{media}");
   });
 
-  it("the subnav order is Overview, Editions, Mods, Media, Controls, Install, Reviews, Achievements, then the rest", () => {
+  it("never counts or lists the base game as an edition", () => {
+    expect(PAGE).toContain("editions.filter(isAlternateEdition).length");
+    expect(EDITION_PAGE).toContain("siblings.filter(isAlternateEdition)");
+  });
+
+  it("the subnav order is Overview, Editions, Mods, Controls, Install, Reviews, Achievements, then the rest", () => {
     const list = PAGE.slice(PAGE.indexOf("const GAME_NAV_ORDER = ["), PAGE.indexOf("] as const;", PAGE.indexOf("const GAME_NAV_ORDER")));
     const keys = [...list.matchAll(/"(\w+)"/g)].map((m) => m[1]);
-    expect(keys.slice(0, 8)).toEqual([
+    expect(keys.slice(0, 7)).toEqual([
       "overview",
       "editions",
       "mods",
-      "media",
       "controls",
       "install",
       "reviews",
@@ -69,29 +78,13 @@ describe("media lives in its own tab, second after Overview", () => {
     expect(PAGE).toMatch(/\{tab === "editions" && \(/);
   });
 
-  it("the tab is gated on there being media, so it never opens onto nothing", () => {
-    expect(PAGE).toMatch(/case "media":\s*return hasMedia\(game\);/);
-    expect(PAGE).toMatch(/function hasMedia\(game: Game\): boolean/);
-  });
-
-  it("hasMedia counts both screenshots and videos", () => {
-    const fn = PAGE.slice(PAGE.indexOf("function hasMedia("), PAGE.indexOf("function MediaTab("));
-    expect(fn).toContain("game.screenshots");
-    expect(fn).toContain("game.videos");
-  });
-
-  it("the media tab still exists for people who want only the gallery", () => {
-    // Removing it would break every existing ?tab=media link.
-    expect(PAGE).toMatch(/\{tab === "media" && <MediaTab game=\{game\} \/>\}/);
-  });
-
   it("only the active tab renders, which is why the above matters", () => {
     /*
      * If this ever became "render every tab and hide with CSS", the hub would
      * already contain everything and the promoted routes would become real
      * duplicates of it.
      */
-    for (const tab of ["media", "reviews", "discussion"]) {
+    for (const tab of ["achievements", "reviews", "discussion"]) {
       expect(PAGE, `${tab} is no longer conditionally rendered`).toMatch(
         new RegExp(`\\{tab === "${tab}" &&`)
       );

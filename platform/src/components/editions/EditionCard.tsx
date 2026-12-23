@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MessagesSquare } from "@/components/icons";
+import { MessagesSquare } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import { editionTelemetryProps, type Edition } from "@/lib/editionTypes";
 import { editionNeedsBase } from "@/lib/editionInstalled";
@@ -15,109 +15,86 @@ import {
   VerificationBadge,
 } from "./EditionBadges";
 import { withOutboundUtm } from "@/lib/utm";
-import { CardCategoryTags } from "@/components/CardCategoryTags";
-import { supportsController } from "@/lib/controller/support";
 import { editionPagePath } from "@/lib/editionRedirects";
 
 /**
- * One edition in the game page's Editions list.
+ * One edition in a list: artwork, what it is, and what to do next, in a row
+ * that stacks on narrow screens. Goes inside `.edition-list` (game-page.css).
  *
- * Larger cards with a hero band so players can compare Official vs community
- * forks (e.g. Turtle WoW) at a glance — art, population, and install actions.
+ * It lists only the features the original game does not have. The rest already
+ * stands on the game page around it.
  */
 export function EditionCard({
   game,
   edition,
   playingNow,
+  showGame = false,
+  otherDevice = false,
 }: {
   game: Game;
   edition: Edition;
   playingNow?: number;
+  /** Name the parent game, for lists that mix editions of several games. */
+  showGame?: boolean;
+  otherDevice?: boolean;
 }) {
   const action = resolveInstallAction(edition);
-  const telemetryProps = editionTelemetryProps(game, edition);
   const href = editionPagePath(game.slug, edition);
   const discord = edition.links.discord;
-  const heroSrc =
-    edition.branding.heroImage || edition.branding.logo || game.coverImage || null;
-  const remote = heroSrc ? !canOptimizeImage(heroSrc) : false;
+  const art = edition.branding.heroImage || edition.branding.logo || game.coverImage || null;
+  const about = edition.shortDescription || edition.description;
+  const known = new Set((game.features ?? []).map((feature) => feature.toLowerCase()));
+  const added = (edition.features ?? []).filter((feature) => !known.has(feature.toLowerCase())).slice(0, 4);
+  const needsBase = editionNeedsBase(edition);
+  // Written steps and missing recipes are explained on the edition's own page.
+  const installable = !needsBase && !action.unavailableReason && action.kind !== "instructions";
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.5)]">
-      <div className="relative aspect-video w-full overflow-hidden bg-secondary sm:h-48 sm:aspect-auto">
-        {heroSrc ? (
-          <Image
-            src={heroSrc}
-            alt={`${game.title} — ${edition.name} edition`}
-            fill
-            unoptimized={remote}
-            className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 1024px) 100vw, 50vw"
-          />
+    <article className="edition-card">
+      <Link href={href} className="edition-art" tabIndex={-1} aria-hidden>
+        {art ? (
+          <Image src={art} alt={`${game.title}: ${edition.name} artwork`} fill unoptimized={!canOptimizeImage(art)} sizes="(max-width: 640px) 100vw, 216px" />
         ) : (
           <GameArt game={game} showTitle={false} className="absolute inset-0" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
-      </div>
+      </Link>
 
-      <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href={href}
-              className="text-xl font-extrabold tracking-tight hover:underline sm:text-2xl"
-            >
-              {edition.name}
-            </Link>
-            {edition.isDefault && (
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase text-muted-foreground">
-                Default
-              </span>
-            )}
-          </div>
-          <p className="mt-1 text-sm font-semibold text-muted-foreground [overflow-wrap:anywhere]">{game.title}</p>
-          {edition.shortDescription && (
-            <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {edition.shortDescription}
-            </p>
-          )}
-        </div>
-
-        <CardCategoryTags genres={game.genres} features={edition.features ?? game.features} tags={edition.tags} controller={supportsController(edition) || (edition.hasControllerSupport !== false && supportsController(game))} className="mb-1" />
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="edition-info">
+        <h3><Link href={href}>{edition.name}</Link></h3>
+        {showGame && <p className="edition-game">{game.title}</p>}
+        <div className="edition-facts">
           <EditionTypeBadge edition={edition} />
           <VerificationBadge level={edition.verificationLevel} />
           <EditionStatusBadge edition={edition} />
           <EditionPopulationBadge edition={edition} population={playingNow} />
-          {edition.version && (
-            <span className="min-w-0 max-w-full text-xs text-muted-foreground [overflow-wrap:anywhere]">v{edition.version}</span>
-          )}
+          {edition.version && <span className="min-w-0 [overflow-wrap:anywhere]">Version {edition.version.replace(/^v(?=\d)/i, "")}</span>}
         </div>
-
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-          {editionNeedsBase(edition) ? <span className="text-sm font-semibold text-muted-foreground">Base game required</span> : <EditionInstallButton action={action} telemetryProps={telemetryProps} size="md" />}
-          {discord && (
-            <Link
-              href={withOutboundUtm(discord, {
-                campaign: "edition_page",
-                content: edition.slug,
-              })}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-secondary px-5 text-sm font-bold hover:bg-secondary/80"
-            >
-              <MessagesSquare className="size-4" />
-              Community
-            </Link>
-          )}
-          <Link
-            href={href}
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-secondary px-5 text-sm font-bold hover:bg-secondary/80"
-          >
-            Details <ArrowRight className="size-4" />
-          </Link>
-        </div>
+        {about && <p className="edition-about">{about}</p>}
+        {added.length > 0 && (
+          <ul className="game-features">
+            {added.map((feature) => <li key={feature}>{feature}</li>)}
+          </ul>
+        )}
       </div>
-    </div>
+
+      <div className="edition-actions">
+        {installable && (
+          <EditionInstallButton action={action} telemetryProps={editionTelemetryProps(game, edition)} size="sm" />
+        )}
+        <Link href={href} className={installable ? "game-tool" : "game-tool game-tool-main"}>View edition</Link>
+        {discord && (
+          <a
+            href={withOutboundUtm(discord, { campaign: "edition_page", content: edition.slug })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="game-tool"
+          >
+            <MessagesSquare aria-hidden /> Community
+          </a>
+        )}
+        {needsBase && <p className="edition-note">Needs the original game</p>}
+        {otherDevice && <p className="edition-note">Not made for this device</p>}
+      </div>
+    </article>
   );
 }

@@ -9,7 +9,7 @@ export function HlsVideo({
   className,
   title,
   /*
-   * Defaults describe the Media tab, which is where a trailer is watched: a
+   * Defaults suit a player someone starts by hand: a
    * player with controls that waits to be asked. The hero passes the opposite
    * — a muted, looping backdrop — and nothing else has to change for it.
    */

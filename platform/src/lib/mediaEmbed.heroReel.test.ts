@@ -46,9 +46,8 @@ describe("what the hero reel is given to show", () => {
   });
 
   it("caps the reel rather than paginating a hero", () => {
-    // The strip scrolls, but the Media tab is where an enormous gallery belongs.
-    const shots = Array.from({ length: 40 }, (_, i) => `/s${i}.jpg`);
-    expect(heroMediaItems([], shots)).toHaveLength(30);
+    const shots = Array.from({ length: 80 }, (_, i) => `/s${i}.jpg`);
+    expect(heroMediaItems([], shots)).toHaveLength(60);
     expect(heroMediaItems([], shots, 3)).toHaveLength(3);
   });
 

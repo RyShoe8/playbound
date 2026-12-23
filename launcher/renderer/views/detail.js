@@ -14,7 +14,8 @@ import { inLibrary, refreshLibraryMembership } from "../libraryMembership.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
 import { mountGamePage } from "../gamePage.js";
 import { mountHeroMedia } from "../heroMedia.js";
-import { discardTrailers, isHlsUrl, upgradeHlsVideos } from "../hlsVideo.js";
+import { discardTrailers } from "../hlsVideo.js";
+import { editionCard } from "../editionCard.js";
 import { bindSoundtrack, soundtrackHtml } from "../soundtrack.js";
 import { bindRatingsPanel, ratingChipsHtml, ratingsPanelHtml } from "../ratings.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
@@ -654,36 +655,11 @@ function paintMasterCopyUnlocks(detail) {
 
   function renderEditionsGrid(list) {
     const grid = document.createElement("div");
-    grid.className = "detail-editions-grid unlocks-editions-grid";
+    grid.className = "edition-list";
     grid.style.marginBottom = "18px";
-    for (const ed of list) {
-      const card = document.createElement("div");
-      card.className = "detail-edition-card";
-      const cover = ed.coverImage || "";
-      const banner = cover
-        ? `<img src="${escapeHtml(cover)}" alt="" loading="lazy" />`
-        : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:32px;font-weight:900;color:rgba(255,255,255,0.8)">${escapeHtml((ed.editionName || "?").charAt(0))}</div>`;
-      card.innerHTML = `
-        <div class="detail-edition-card-banner">${banner}</div>
-        <div class="detail-edition-card-body">
-          ${ed.gameTitle || (ed.gameSlug === detail.slug && detail.title) ? `<p class="edition-base-title">${escapeHtml(ed.gameTitle || detail.title)}</p>` : ""}
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span class="detail-edition-card-title">${escapeHtml(ed.editionName)}</span>
-            ${ed.isDefault ? `<span class="chip chip-accent" style="font-size:10px;padding:2px 8px">Default</span>` : ""}
-            ${ed.isStandalone ? `<span class="chip" style="font-size:10px;padding:2px 8px">Standalone</span>` : ""}
-          </div>
-          <div class="detail-edition-card-desc">${escapeHtml(ed.shortDescription || "")}</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px">
-            <span class="chip" style="font-size:11px">${escapeHtml(ed.editionType || "edition")}</span>
-            <button type="button" class="btn-secondary btn-sm">View Edition</button>
-          </div>
-        </div>
-      `;
-      card.addEventListener("click", () => {
-        api.openEditionDetail(ed.gameSlug, ed.editionSlug);
-      });
-      grid.appendChild(card);
-    }
+    grid.append(...list.map(ed => editionCard(
+      ed, { gameTitle: ed.gameTitle || (ed.gameSlug === detail.slug && detail.title) }, () => api.openEditionDetail(ed.gameSlug, ed.editionSlug)
+    )));
     return grid;
   }
 
@@ -909,12 +885,8 @@ async function renderGameDetailView(slug, opts = {}) {
     .map((g) => `<span class="chip">${escapeHtml(g)}</span>`)
     .join("");
   /*
-   * No screenshot strip on the Overview tab.
-   *
-   * The Media tab already shows every screenshot and trailer, at a size worth
-   * looking at, so the eight-thumbnail row under System Requirements was the
-   * same content twice — and it sat at the bottom of the longest tab, where it
-   * read as the end of the page rather than a gallery.
+   * No screenshot strip and no Media tab: the hero holds every trailer and
+   * screenshot, so either one would be the same content twice.
    */
 
   /*
@@ -1045,7 +1017,6 @@ async function renderGameDetailView(slug, opts = {}) {
       <button type="button" class="detail-tab ${state.detailActiveTab === "overview" ? "active" : ""}" data-tab="overview">Overview</button>
       ${editions.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "editions" ? "active" : ""}" data-tab="editions">Editions <span class="pb-tab-count">${editions.length}</span></button>` : ""}
       ${detail.mods && detail.mods.length > 0 ? `<button type="button" class="detail-tab ${state.detailActiveTab === "mods" ? "active" : ""}" data-tab="mods">${modsLabel(detail.slug)} <span class="pb-tab-count">${detail.mods.length}</span></button>` : ""}
-      <button type="button" class="detail-tab ${state.detailActiveTab === "media" ? "active" : ""}" data-tab="media">Media</button>
       ${hasControlBindings(detail) ? `<button type="button" class="detail-tab ${state.detailActiveTab === "controls" ? "active" : ""}" data-tab="controls">Controls</button>` : ""}
       <button type="button" class="detail-tab ${state.detailActiveTab === "install" ? "active" : ""}" data-tab="install">Install</button>
       <button type="button" class="detail-tab ${state.detailActiveTab === "reviews" ? "active" : ""}" data-tab="reviews">Reviews</button>
@@ -1203,9 +1174,9 @@ async function renderGameDetailView(slug, opts = {}) {
       <div class="detail-tab-panel ${state.detailActiveTab === "servers" ? "active" : ""}" data-panel="servers" id="detail-servers-sec"></div>
       ${editions.length > 0 ? `<div class="detail-tab-panel ${state.detailActiveTab === "editions" ? "active" : ""}" data-panel="editions">
         <section class="detail-section" id="detail-editions-sec">
-          <h2 class="detail-section-title">Available Editions</h2>
-          <p class="view-sub" style="margin-top:-6px;margin-bottom:12px">${editions.length} ${editions.length===1?"edition is":"editions are"} available for ${escapeHtml(detail.title)}.</p>
-          <div class="detail-editions-grid" id="detail-editions-list"></div>
+          <h2 class="detail-section-title">Editions</h2>
+          <p class="view-sub">${editions.length === 1 ? "One edition" : `${editions.length} editions`} of ${escapeHtml(detail.title)}. Open ${editions.length === 1 ? "it" : "one"} to see what it changes and how to install it.</p>
+          <div class="edition-list" id="detail-editions-list"></div>
         </section>
       </div>` : ""}
       <div class="detail-tab-panel ${state.detailActiveTab === "mods" ? "active" : ""}" data-panel="mods" id="detail-mods-sec"></div>
@@ -1216,7 +1187,6 @@ async function renderGameDetailView(slug, opts = {}) {
       <div class="detail-tab-panel ${state.detailActiveTab === "news" ? "active" : ""}" data-panel="news" id="detail-news-sec"><p class="view-sub">Loading releases…</p></div>
       <div class="detail-tab-panel ${state.detailActiveTab === "discussion" ? "active" : ""}" data-panel="discussion" id="detail-discussion-sec"><p class="view-sub">Loading discussion…</p></div>
       <div class="detail-tab-panel ${state.detailActiveTab === "reviews" ? "active" : ""}" data-panel="reviews" id="detail-reviews-sec"><p class="view-sub">Loading reviews…</p></div>
-      <div class="detail-tab-panel ${state.detailActiveTab === "media" ? "active" : ""}" data-panel="media" id="detail-media-sec"></div>
     </div>
 
     </div>
@@ -1275,34 +1245,9 @@ async function renderGameDetailView(slug, opts = {}) {
   mountGamePage(container);
   document.getElementById("detail-browse-games")?.addEventListener("click", () => api.navigateTo("games"));
   if (editionsList && editions.length > 0) {
-    for (const ed of editions) {
-      const card = document.createElement("div");
-      card.className = "detail-edition-card";
-      const cover = ed.coverImage || ed.heroImage || detail.coverImage || "";
-      const banner = cover
-        ? `<img src="${escapeHtml(cover)}" alt="" loading="lazy" />`
-        : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:32px;font-weight:900;color:rgba(255,255,255,0.8)">${escapeHtml((ed.editionName || "?").charAt(0))}</div>`;
-      
-      card.innerHTML = `
-        <div class="detail-edition-card-banner">${banner}</div>
-        <div class="detail-edition-card-body">
-          <p class="edition-base-title">${escapeHtml(ed.gameTitle || detail.title)}</p>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span class="detail-edition-card-title">${escapeHtml(ed.editionName)}</span>
-            ${ed.isDefault ? `<span class="chip chip-accent" style="font-size:10px;padding:2px 8px">Default</span>` : ""}
-          </div>
-          <div class="detail-edition-card-desc">${escapeHtml(ed.shortDescription || ed.description || "")}</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px">
-            <span class="chip" style="font-size:11px">${escapeHtml(ed.editionType || "edition")}</span>
-            <button type="button" class="btn-secondary btn-sm">View Edition</button>
-          </div>
-        </div>
-      `;
-      card.addEventListener("click", () => {
-        api.openEditionDetail(slug, ed.editionSlug);
-      });
-      editionsList.appendChild(card);
-    }
+    editionsList.append(...editions.map(ed => editionCard(
+      ed, { game: detail, needsBase: blockedEdition(ed) }, () => api.openEditionDetail(slug, ed.editionSlug)
+    )));
   }
 
   paintMasterCopyUnlocks(detail);
@@ -1473,11 +1418,10 @@ async function renderGameDetailView(slug, opts = {}) {
     if (slot) slot.innerHTML = buildActivityPanelHtml(stats);
   });
 
-  // Guides / news / media / discussion / reviews (lazy fill)
+  // Guides / news / discussion / reviews (lazy fill)
   void (async () => {
     const guidesSec = document.getElementById("detail-guides-sec");
     const newsSec = document.getElementById("detail-news-sec");
-    const mediaSec = document.getElementById("detail-media-sec");
     const discussionSec = document.getElementById("detail-discussion-sec");
     const reviewsSec = document.getElementById("detail-reviews-sec");
     const [guidesRes, releasesRes, discussionsRes, reviewsRes, ratingsRes] = await Promise.all([
@@ -1680,132 +1624,6 @@ async function renderGameDetailView(slug, opts = {}) {
       }
       bindRatingsPanel(reviewsSec, window.playbound.openExternal);
     }
-    if (mediaSec) {
-      const vids = (Array.isArray(detail.videos) ? detail.videos : [])
-        .filter(isPlayableVideo)
-        .map(classifyMediaUrl);
-      const shots = (Array.isArray(detail.screenshots) ? detail.screenshots : []).filter(Boolean);
-
-      const countLinks = [
-        vids.length > 0 ? `<a href="#" class="media-jump" data-jump="media-videos">${vids.length} ${vids.length === 1 ? "video" : "videos"}</a>` : "",
-        shots.length > 0 ? `<a href="#" class="media-jump" data-jump="media-screenshots">${shots.length} ${shots.length === 1 ? "screenshot" : "screenshots"}</a>` : ""
-      ].filter(Boolean).join(" · ");
-
-      let videosHtml = "";
-      if (vids.length > 0) {
-        videosHtml = `
-          <details open class="media-details-group" id="media-videos">
-            <summary class="media-details-summary">
-              <span class="media-details-summary-title">
-                ${uiIcon("film")}
-                <span>Videos</span>
-                <span class="media-details-count-badge">${vids.length}</span>
-              </span>
-              ${uiIcon("chevronDown", "media-details-chevron")}
-            </summary>
-            <div class="media-grid-videos">
-              ${vids
-                .map((v) => {
-                  if (v.kind === "youtube" || v.kind === "vimeo") {
-                    return `
-                      <div class="media-video-frame">
-                        <iframe src="${escapeHtml(v.embedUrl)}" title="${escapeHtml(detail.title || "Game")} video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-                      </div>
-                    `;
-                  }
-                  return `
-                    <div class="media-video-frame">
-                      ${isHlsUrl(v.src)
-                        ? `<video data-hls-src="${escapeHtml(v.src)}" controls preload="metadata" poster="${escapeHtml(detail.coverImage || "")}"></video>`
-                        : `<video src="${escapeHtml(v.src)}" controls preload="metadata" poster="${escapeHtml(detail.coverImage || "")}">
-                        <source src="${escapeHtml(v.src)}" />
-                      </video>`}
-                    </div>
-                  `;
-                })
-                .join("")}
-            </div>
-          </details>
-        `;
-      }
-
-      let screenshotsHtml = "";
-      if (shots.length > 0) {
-        screenshotsHtml = `
-          <details open class="media-details-group" id="media-screenshots">
-            <summary class="media-details-summary">
-              <span class="media-details-summary-title">
-                ${uiIcon("image")}
-                <span>Screenshots</span>
-                <span class="media-details-count-badge">${shots.length}</span>
-              </span>
-              ${uiIcon("chevronDown", "media-details-chevron")}
-            </summary>
-            <div class="media-grid-screenshots">
-              ${shots
-                .map(
-                  (src) =>
-                    `<a class="media-screenshot-card" href="${escapeHtml(src)}" data-ext="${escapeHtml(src)}">
-                      <img src="${escapeHtml(src)}" alt="${escapeHtml(detail.title || "")} screenshot" loading="lazy" />
-                    </a>`
-                )
-                .join("")}
-            </div>
-          </details>
-        `;
-      } else if (vids.length === 0) {
-        screenshotsHtml = `
-          <div class="tab-empty">
-            <div class="tab-empty-icon">${uiIcon("image")}</div>
-            <h3>No media yet</h3>
-            <p>No screenshots or trailers have been uploaded for ${escapeHtml(detail.title || "this game")}.</p>
-          </div>
-        `;
-      }
-
-      const footerHtml = `
-        <p class="view-sub" style="font-size:12px; margin-top:12px">
-          More screenshots and trailers live on ${
-            detail.website
-              ? `<a href="#" id="media-official-link" style="color:var(--accent-light);font-weight:600">the official ${escapeHtml(detail.title || "game")} site</a>`
-              : `the official ${escapeHtml(detail.title || "game")} site`
-          }.
-        </p>
-      `;
-
-      mediaSec.innerHTML = `
-        <div class="tab-panel-header" style="justify-content:flex-start;flex-wrap:wrap;gap:6px 12px">
-          <h2>Media</h2>
-          <span class="tab-panel-meta">${countLinks}</span>
-        </div>
-        ${videosHtml}
-        ${screenshotsHtml}
-        ${footerHtml}
-      `;
-
-      upgradeHlsVideos(mediaSec);
-      mediaSec.querySelectorAll("a.media-jump").forEach((a) => {
-        a.addEventListener("click", (e) => {
-          e.preventDefault();
-          const target = document.getElementById(a.dataset.jump);
-          if (!target) return;
-          target.open = true;
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-      });
-
-      document.getElementById("media-official-link")?.addEventListener("click", (e) => {
-        e.preventDefault();
-        if (detail.website) window.playbound.openExternal(detail.website);
-      });
-
-      mediaSec.querySelectorAll("a.media-screenshot-card").forEach((a) => {
-        a.addEventListener("click", (e) => {
-          e.preventDefault();
-          window.playbound.openExternal(a.dataset.ext);
-        });
-      });
-    }
   })();
 
   void api.fillGameHardwareCompat(slug);
@@ -1813,29 +1631,9 @@ async function renderGameDetailView(slug, opts = {}) {
   void mountHardwareDefaults(document.getElementById("detail-tuning"), slug);
   void mountLaunchOptions(document.getElementById("detail-launch-options"), slug);
   bindSoundtrack(container, window.playbound.openExternal, { campaign: "launcher_soundtrack", content: slug });
-  container.querySelectorAll("a.shot-thumb").forEach((a) => {
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      window.playbound.openExternal(a.dataset.ext);
-    });
-  });
   document.getElementById("detail-tabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-tab]");
     if (!btn) return;
-    if (state.detailActiveTab === "media" && btn.dataset.tab !== "media") {
-      const media = container.querySelector('[data-panel="media"]');
-      media?.querySelectorAll("video").forEach(video => video.pause());
-      // Unload cross-origin embeds and restore their user-initiated players on return.
-      media?.querySelectorAll("iframe[src]").forEach(frame => {
-        frame.dataset.trailerSrc = frame.src;
-        frame.removeAttribute("src");
-      });
-    } else if (btn.dataset.tab === "media") {
-      container.querySelectorAll("iframe[data-trailer-src]").forEach(frame => {
-        frame.src = frame.dataset.trailerSrc;
-        delete frame.dataset.trailerSrc;
-      });
-    }
     state.detailActiveTab = btn.dataset.tab;
     container.querySelectorAll(".detail-tab").forEach((t) => {
       t.classList.toggle("active", t.dataset.tab === state.detailActiveTab);
@@ -2815,18 +2613,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
   const reqGridHtml = requirementsHtml(edition.requirements, gameDetail?.systemRequirements);
 
-  const shots = (Array.isArray(edition.screenshots || gameDetail?.screenshots)
-    ? edition.screenshots || gameDetail?.screenshots
-    : []
-  )
-    .filter(Boolean)
-    .slice(0, 6)
-    .map(
-      (src) =>
-        `<div class="shot-card"><img src="${escapeHtml(src)}" alt="${escapeHtml(edition.editionName)} screenshot" loading="lazy" /></div>`
-    )
-    .join("");
-
   const thatOneThingHtml = gameDetail?.thatOneThing
     ? `<section class="detail-section">
         <div class="detail-one-thing-card">
@@ -2853,7 +2639,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     <nav class="detail-tabs" id="edition-detail-tabs">
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "overview" ? "active" : ""}" data-tab="overview">Overview</button>
       ${hasMods ? `<button type="button" class="detail-tab ${state.editionDetailActiveTab === "mods" ? "active" : ""}" data-tab="mods">${modsLabel(gameSlug)}</button>` : ""}
-      <button type="button" class="detail-tab ${state.editionDetailActiveTab === "media" ? "active" : ""}" data-tab="media">Media</button>
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "install" ? "active" : ""}" data-tab="install">Install</button>
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "reviews" ? "active" : ""}" data-tab="reviews">Reviews</button>
       <button type="button" class="detail-tab ${state.editionDetailActiveTab === "achievements" ? "active" : ""}" data-tab="achievements">Achievements</button>
@@ -3127,11 +2912,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
       <div class="detail-tab-panel ${state.editionDetailActiveTab === "reviews" ? "active" : ""}" data-panel="reviews" id="edition-reviews-sec">
         <p class="view-sub">Loading reviews…</p>
-      </div>
-
-      <div class="detail-tab-panel ${state.editionDetailActiveTab === "media" ? "active" : ""}" data-panel="media" id="edition-media-sec">
-        <div class="tab-panel-header"><h2>Media Gallery</h2></div>
-        ${shots ? `<div class="shot-row" style="margin-top:16px;">${shots}</div>` : `<p class="view-sub">No media uploaded yet.</p>`}
       </div>
     </div>
     </div>

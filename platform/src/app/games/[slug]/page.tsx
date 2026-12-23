@@ -25,7 +25,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import { gamePageSession } from "./session";
 import { GameLiveProvider } from "./GameLive";
-import { ChevronDown, Radio, Film, Gamepad2, Image as ImageIcon, LayoutGrid, Newspaper, Play, Wrench } from "@/components/icons";
+import { Radio, LayoutGrid, Newspaper, Play, Wrench } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
@@ -38,6 +38,7 @@ import { listUnlockedByMaster } from "@/lib/masterCopy";
 import { getDeveloper } from "@/lib/developers";
 import { latestModified, gamePageModified } from "@/lib/pageModified";
 import { listPublicEditionsForGame, hasChoosableEditions } from "@/lib/editions";
+import { isAlternateEdition } from "@/lib/editionTypes";
 import type { Edition } from "@/lib/editionTypes";
 import { isBrowserGame } from "@/lib/gameLaunch";
 import { hasServerBrowser } from "@/lib/servers/registry";
@@ -94,13 +95,11 @@ import { canAccessTesting, viewerCanSeeTesting } from "@/lib/requestIncludesTest
 import { availableComparisonsFeaturing } from "@/lib/comparisonsAvailable";
 import { withAccurateMultiplayerFaq } from "@/lib/multiplayerFaq";
 import { alternativePages } from "@/lib/data/alternatives";
-import { classifyMediaUrl, heroMediaItems } from "@/lib/mediaEmbed";
+import { heroMediaItems } from "@/lib/mediaEmbed";
 import { GameHeroMedia } from "@/components/GameHeroMedia";
 import { LegacyControlsAnchor } from "./ControlTypeSwitcher";
 import { GameControlsContent } from "./GameControlsContent";
 import { GameEnhancementChips, GameEnhancementsSection } from "@/components/GameEnhancements";
-import { TrailerFrame } from "@/components/TrailerFrame";
-import { HlsVideo } from "@/components/HlsVideo";
 import { deriveInstallSteps, deriveFaq } from "@/lib/enrich";
 import {
   GameActivityAside,
@@ -121,8 +120,9 @@ import {
 
 /**
  * The game page subnav, in its one fixed order (Ryan, Dec 17 2026):
- * Overview, Editions, Mods, Media, Controls, Install, Reviews, Achievements,
- * then the rest. The launcher's game page uses the same order
+ * Overview, Editions, Mods, Controls, Install, Reviews, Achievements, then the
+ * rest. There is no Media tab: the hero shows every trailer and screenshot, and
+ * old ?tab=media links open the Overview. The launcher's game page uses the same order
  * (launcher/renderer/views/detail.js). Servers is a link to the filtered
  * server browser, not a tab, but it takes its place in the same row.
  */
@@ -130,7 +130,6 @@ const GAME_NAV_ORDER = [
   "overview",
   "editions",
   "mods",
-  "media",
   "controls",
   "install",
   "reviews",
@@ -213,8 +212,8 @@ export async function GamePageFrame({
   }
 
   const tab: Tab = tabs.includes(rawTab as Tab) ? (rawTab as Tab) : "overview";
-  // Trailers and screenshots for the hero reel — the same URLs the Media tab
-  // renders, ordered videos-first. Empty for a game with no media, which is
+  // Trailers and screenshots for the hero reel — ordered
+  // videos-first. Empty for a game with no media, which is
   // what keeps the generated-art hero for those.
   const heroMedia = heroMediaItems(game.videos, game.screenshots);
 
@@ -255,8 +254,6 @@ export async function GamePageFrame({
         return choosable;
       case "mods":
         return gameMods.length > 0;
-      case "media":
-        return hasMedia(game);
       case "controls":
         // A sourced setup guide can help players even before default bindings are verified.
         return (
@@ -280,7 +277,7 @@ export async function GamePageFrame({
     label: key === "mods" ? modNounFor(game.slug).many
       : key === "install" && isBrowserGame(game) ? "Play" : key,
     count: key === "editions" || key === "mods" ? (
-      <span className="game-tab-count">{key === "editions" ? editions.length : gameMods.length}</span>
+      <span className="game-tab-count">{key === "editions" ? editions.filter(isAlternateEdition).length : gameMods.length}</span>
     ) : (key === "discussion" || key === "reviews") && (
       <Suspense fallback={null}>
         <GameTabCount gameSlug={game.slug} kind={key} />
@@ -295,8 +292,8 @@ export async function GamePageFrame({
     { key: "requirements", href: root + "#system-requirements", label: "System requirements" },
   ] : [];
 
-  // Trailers and the summary belong to Overview and Media; other tabs go straight to their content.
-  const showcase = tab === "overview" || tab === "media";
+  // Trailers and the summary belong to Overview; other tabs go straight to their content.
+  const showcase = tab === "overview";
   const actions = (
     <>
       <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} hasBase={hasBase} />}>
@@ -311,7 +308,7 @@ export async function GamePageFrame({
   );
   // Trailers and screenshots. A game with no media keeps its generated art.
   const media = heroMedia.length > 0 ? (
-    <GameHeroMedia key={`${game.slug}-${tab}`} items={heroMedia} title={game.title} cover={game.coverImage} />
+    <GameHeroMedia key={game.slug} items={heroMedia} title={game.title} cover={game.coverImage} />
   ) : (
     <div className="game-showcase-art"><GameArt game={game} showTitle={false} className="absolute inset-0" /></div>
   );
@@ -418,15 +415,6 @@ export async function GamePageFrame({
       <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
       <CatalogNav surface="Game" active={tab} grouped={grouped} items={[...sections, ...extras]} />
 
-      {/* ── Media and summary ──────────────────────────────────── */}
-      {/* Overview places these two itself, so its columns can run on below them. */}
-      {tab === "media" && (
-        <section className="game-showcase">
-          {media}
-          <div className="game-side">{summary}</div>
-        </section>
-      )}
-
       <div className="game-content">
         {tab === "overview" && (
           <OverviewTab
@@ -526,7 +514,6 @@ export async function GamePageFrame({
             <ReviewsTabAsync gameSlug={game.slug} isSignedIn={signedIn} editions={editions} />
           </Suspense>
         )}
-        {tab === "media" && <MediaTab game={game} />}
         {tab === "editions" && (
           <Suspense fallback={<EditionsSectionFallback game={game} editions={editions} />}>
             <GameEditionsBlock game={game} editions={editions} />
@@ -1189,139 +1176,6 @@ function GuidesTab({ gameSlug, isSignedIn, items }: { gameSlug: string; isSigned
       ) : (
         <EmptyHint>No guides yet — be the first to write one.</EmptyHint>
       )}
-    </div>
-  );
-}
-
-/**
- * Whether there is any media worth a tab.
- *
- * MediaTab renders its heading and counts regardless, so without this every
- * game with no screenshots or trailers would show a Media tab that opens onto
- * an empty gallery. The overview no longer embeds the gallery — the hero reel
- * already carries the media there, and this tab is the one place for the full set.
- */
-function hasMedia(game: Game): boolean {
-  return (game.screenshots?.filter(Boolean).length ?? 0) > 0 || (game.videos?.length ?? 0) > 0;
-}
-
-function MediaTab({ game }: { game: Game }) {
-  const shots = game.screenshots?.filter(Boolean) ?? [];
-  const vids = (game.videos ?? []).map(classifyMediaUrl);
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-lg font-bold">Media</h2>
-        <nav aria-label="Jump to media" className="flex items-center gap-2 text-xs text-muted-foreground">
-          {vids.length > 0 && (
-            <a href="#media-videos" className="font-medium text-primary hover:underline">
-              {`${vids.length} ${vids.length === 1 ? "video" : "videos"}`}
-            </a>
-          )}
-          {vids.length > 0 && shots.length > 0 && <span aria-hidden>·</span>}
-          {shots.length > 0 && (
-            <a href="#media-screenshots" className="font-medium text-primary hover:underline">
-              {`${shots.length} ${shots.length === 1 ? "screenshot" : "screenshots"}`}
-            </a>
-          )}
-        </nav>
-      </div>
-
-      {vids.length > 0 && (
-        <details id="media-videos" open className="group scroll-mt-24 rounded-xl border border-border bg-card/50 overflow-hidden">
-          <summary className="flex cursor-pointer select-none items-center justify-between px-4 py-3 bg-secondary/30 transition-colors hover:bg-secondary/50 font-semibold text-sm">
-            <span className="flex items-center gap-2">
-              <Film className="size-4 text-primary" />
-              <span>Videos</span>
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground font-normal">
-                {vids.length}
-              </span>
-            </span>
-            <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
-          </summary>
-          <div className="p-4 grid grid-cols-1 gap-3">
-            {vids.map((v) => (
-              <div
-                key={v.src}
-                className="relative aspect-video overflow-hidden rounded-lg border border-border bg-black"
-              >
-                {v.kind === "youtube" || v.kind === "vimeo" ? (
-                  <TrailerFrame
-                    src={v.embedUrl}
-                    title={`${game.title} video`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="h-full w-full"
-                  />
-                ) : (
-                  <HlsVideo
-                    src={v.src}
-                    title={`${game.title} video`}
-                    poster={game.coverImage || undefined}
-                    className="h-full w-full object-contain"
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-        </details>
-      )}
-
-      {shots.length > 0 ? (
-        <details id="media-screenshots" open className="group scroll-mt-24 rounded-xl border border-border bg-card/50 overflow-hidden">
-          <summary className="flex cursor-pointer select-none items-center justify-between px-4 py-3 bg-secondary/30 transition-colors hover:bg-secondary/50 font-semibold text-sm">
-            <span className="flex items-center gap-2">
-              <ImageIcon className="size-4 text-primary" />
-              <span>Screenshots</span>
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground font-normal">
-                {shots.length}
-              </span>
-            </span>
-            <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
-          </summary>
-          <div className="p-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {shots.map((src, i) => (
-              <a
-                key={src}
-                href={src}
-                target="_blank"
-                rel="noreferrer"
-                className="relative aspect-video overflow-hidden rounded-lg border border-border bg-secondary transition-transform hover:scale-[1.01]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={`${game.title} screenshot ${i + 1} of ${shots.length}`} className="h-full w-full object-cover" />
-              </a>
-            ))}
-          </div>
-        </details>
-      ) : (
-        vids.length === 0 && (
-          <div className="space-y-3">
-            <EmptyHint icon={Gamepad2}>
-              No screenshots uploaded for {game.title} yet.
-              {game.coverImage ? " Showing cover art below." : ""}
-            </EmptyHint>
-            {game.coverImage ? (
-              <div className="relative aspect-video overflow-hidden rounded-lg border border-border">
-                <GameArt game={game} showTitle={false} className="absolute inset-0" />
-              </div>
-            ) : null}
-          </div>
-        )
-      )}
-      <p className="text-xs text-muted-foreground">
-        More screenshots and trailers live on{" "}
-        <a
-          href={withOutboundUtm(game.website, { campaign: "game_page", content: game.slug })}
-          target="_blank"
-          rel="noreferrer"
-          className="font-semibold text-primary hover:underline"
-        >
-          the official {game.title} site
-        </a>
-        .
-      </p>
     </div>
   );
 }
