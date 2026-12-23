@@ -71,6 +71,29 @@ export async function mountOwned(root, request, openLink, localLibraries, option
   const steam=root.querySelector("[data-steam]");
   const local=root.querySelector("[data-local]");
   const area=root.querySelector(".pb-connections");
+  const devices=root.querySelector("[data-devices]");
+  const web=!desktop&&!options.profileLayout;
+  let connect;
+  if(web){
+    area.classList.add("pb-web-accounts");
+    function drawer(title){
+      const section=add(area,"details","");
+      section.className="pb-account-drawer";
+      add(section,"summary",title);
+      return section;
+    }
+    const files=area.querySelector("details:not([data-steam])");
+    connect=drawer("Connect an account");
+    connect.append(steam,local);
+    form.querySelector("label").firstChild.textContent="Steam profile link or ID";
+    form.querySelector("button").textContent="Connect Steam";
+    steam.querySelector("small").textContent="Set your Steam profile and game details to public to sync games and playtime.";
+    local.querySelector("strong").textContent="Epic, GOG and other stores";
+    const tools=drawer("Devices and file imports");
+    files.querySelector("summary").textContent="Import a game library";
+    tools.append(devices,files);
+    area.insertBefore(status,connect);
+  }
   let busy=false;
   function add(host,tag,text) {
     const el=document.createElement(tag);el.textContent=text;host.append(el);return el;
@@ -86,6 +109,36 @@ export async function mountOwned(root, request, openLink, localLibraries, option
     const el=add(host,"button",text);el.type="button";el.onclick=()=>work(fn);return el;
   }
   const names={"steam-profile":"Steam",steam:"Steam",galaxy:"GOG Galaxy",playnite:"Playnite","heroic-gog":"GOG · Heroic","heroic-epic":"Epic · Heroic","heroic-amazon":"Amazon · Heroic",file:"File",legendary:"Epic · Legendary","epic-reviewed":"Epic · Confirmed by you"};
+  function libraryRow(list,item,name,{accounts},_main,expanded){
+    const box=add(list,"article","");
+    const identity=item.steamId || item.hint;
+    const count=(item.count??0).toLocaleString()+(item.count===1?" game":" games");
+    const head=add(box,"header","");
+    const copy=add(head,"div","");
+    const duplicate=accounts.some(a=>a!==item && (names[a.source]||a.source)===name);
+    add(copy,"strong",name+(duplicate && identity?" · …"+String(identity).slice(-4):""));
+    add(copy,"span",item.library?count:"Hidden from library");
+    if(item.issue) add(copy,"small","Sync failed. Showing your last saved games.").className="pb-sync-error";
+    else if(item.updatedAt){
+      const date=new Date(item.updatedAt);
+      const day=date.toDateString()===new Date().toDateString()?"today":date.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+      add(copy,"small","Synced "+day+" at "+date.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}));
+    }
+    const actions=add(head,"div","");
+    const manage=add(actions,"button","Manage");
+    manage.type="button";
+    manage.setAttribute("aria-label","Manage "+copy.firstChild.textContent);
+    const settings=add(box,"div","");
+    settings.className="pb-account-settings";
+    function expand(open){
+      settings.hidden=!open;
+      manage.setAttribute("aria-expanded",String(open));
+    }
+    expand(expanded);
+    manage.onclick=()=>expand(settings.hidden);
+    if(identity)add(settings,"small",(item.steamId?"Steam ID ":"Account ")+identity);
+    return {body:settings,actions,toggle:manage};
+  }
   function paint(data){
     const {accounts=[]}=data;
     // A refresh rebuilds the list. Preserve open settings and keyboard focus by account ID.
@@ -93,13 +146,18 @@ export async function mountOwned(root, request, openLink, localLibraries, option
     const focused=list.contains(document.activeElement)?document.activeElement.dataset.control:null;
     list.replaceChildren();
     const main=accounts.find(a=>a.steamId);
-    steam.open=!main;
-    steam.querySelector("summary").hidden=!main;
+    if(web){
+      connect.open=!accounts.length;
+      connect.querySelector("summary").textContent=accounts.length?"Connect another account":"Connect an account";
+    }
+    steam.open=web || !main;
+    steam.querySelector("summary").hidden=web || !main;
     const layout=options.profileLayout;
     if(layout&&!main)layout.account(list,null,"Steam").body.append(steam);
     for(const item of accounts){
       const name=names[item.source]||item.source;
-      const row=layout?.account(list,item,name,data,item===main,expanded.has(item.id));
+      const renderRow=web?libraryRow:layout?.account;
+      const row=renderRow?.(list,item,name,data,item===main,expanded.has(item.id));
       if(row)row.toggle.dataset.account=item.id;
       const box=row?.body || add(list,"article","");
       if(!row){
@@ -108,6 +166,7 @@ export async function mountOwned(root, request, openLink, localLibraries, option
           (item.updatedAt?" · Last synced "+new Date(item.updatedAt).toLocaleString():"")+(item.issue?" · Refresh failed. Kept your last sync.":""));
       }
       const controls=add(box,"div","");
+      if(web)controls.className="pb-account-controls";
       function rememberFocus(el,key){
         if(!row)return;
         el.dataset.control=item.id+"-"+key;
@@ -130,9 +189,10 @@ export async function mountOwned(root, request, openLink, localLibraries, option
         add(box,"small","Public Steam profile. Steam checks access when you install.");
         toggle(row?"Show achievements":"Achievements","achievements");
         if(item!==main)button(controls,"Use for stats",()=>change("select"));
-        else if(!row)add(controls,"small","Used for stats");
+        else if(!row || (web && accounts.filter(a=>a.steamId).length>1))add(controls,"small","Used for stats");
         const sync=button(row?.actions||controls,"Sync now",()=>change("refresh"));
         if(row)row.actions.prepend(sync);
+        if(web)sync.dataset.focusKey="sync";
         rememberFocus(sync,"refresh");
       }
       if(item.source==="galaxy"&&item.achievements)button(controls,"Remove linked achievements",()=>change("achievements",false));
@@ -143,7 +203,8 @@ export async function mountOwned(root, request, openLink, localLibraries, option
       const confirmButton=button(confirmBox,"Remove connection",()=>change("disconnect"));
       button(confirmBox,"Keep connected",()=>{confirmBox.hidden=true;disconnect.focus();return "Kept this connection."});
       const disconnect=button(controls,"Disconnect",()=>{confirmBox.hidden=false;confirmButton.focus();return "Confirm removal below."});
-      if(row&&item===main)box.append(steam);
+      if(web)disconnect.className="pb-disconnect";
+      if(layout&&item===main)box.append(steam);
     }
   }
   async function refresh(){
@@ -163,7 +224,7 @@ export async function mountOwned(root, request, openLink, localLibraries, option
   };
   local.querySelector("p").textContent=localLibraries
     ?"Update Galaxy, Heroic or Playnite first. Choose which libraries to share with your PlayBound account."
-    :"Open Connected accounts in the PlayBound launcher to sync from your computer. You can also import a file below.";
+    :web?"Use the PlayBound launcher to sync games from your computer, or import a file under Devices and file imports.":"Open Connected accounts in the PlayBound launcher to sync from your computer. You can also import a file below.";
   if(localLibraries){
     const choices=add(local,"div","");
     const preview=async files=>{
@@ -225,7 +286,6 @@ export async function mountOwned(root, request, openLink, localLibraries, option
     button(local,"Sync libraries on this device",async()=>preview(await localLibraries()));
     if(desktop?.legendaryLibrary)button(local,"Read Epic with Legendary",async()=>preview([await desktop.legendaryLibrary()]));
   }
-  const devices=root.querySelector("[data-devices]");
   const devicePath="/api/library/store-devices";
   async function showDevices(result){
     devices.replaceChildren();

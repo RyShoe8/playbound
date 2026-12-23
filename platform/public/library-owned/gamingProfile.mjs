@@ -347,8 +347,7 @@ async function steamAwards(root,games){
     const label=add(group,"summary",game.title+" · Checking achievements…");
     const body={appId:String(game.id)};
     try{
-      const {awards}=window.playbound?await window.playbound.experience("achievements",body)
-        :await fetch("/api/library/steam-achievements",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json());
+      const {awards}=await window.playbound.experience("achievements",body);
       if(!awards?.length){group.remove();return;}
       const earned=awards.filter(a=>a.earned).map(a=>a.name);
       label.textContent=game.title+" · "+earned.length+" / "+awards.length+" unlocked";
@@ -406,6 +405,32 @@ function accountRow(host,icon,title,description,action,expanded=false){
   return {body,actions,name,note,toggle};
 }
 
+function webSteamAwards(section,games){
+  for(const game of games){
+    const group=add(section,"details",null,"gp-provider");
+    const label=add(group,"summary",game.title);
+    group.ontoggle=async function load(){
+      if(!group.open || group.childElementCount>1)return;
+      const panel=add(group,"div","Loading…");
+      try{
+        const response=await fetch("/api/library/steam-achievements",{
+          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({appId:String(game.id)})
+        });
+        const {awards}=await response.json();
+        if(!response.ok)throw Error();
+        if(!awards?.length){panel.textContent="No achievements available for this game.";return;}
+        const earned=awards.filter(a=>a.earned).map(a=>a.name);
+        label.textContent=game.title+" · "+earned.length+" of "+awards.length+" unlocked";
+        panel.replaceChildren();
+        platformAwards(panel,{earned,locked:awards.filter(a=>!a.earned).map(a=>a.name)});
+      }catch{
+        panel.textContent="Couldn’t load achievements. ";
+        control(panel,"Try again",()=>{panel.remove();void load()});
+      }
+    };
+  }
+}
+
 function webAccounts(settings,initial,options){
   return {
     account(list,item,title,data,main,expanded){
@@ -429,10 +454,7 @@ function webAccounts(settings,initial,options){
       if(games.length){
         const details=add(row.body,"details",null);
         add(details,"summary","Achievements for your most played games");
-        const results=add(details,"div",null);
-        details.ontoggle=()=>{
-          if(details.open&&!results.childElementCount)void steamAwards(results,games);
-        };
+        webSteamAwards(details,games);
       }
       const progress=data.linkedProgress?.find(p=>p.connectionId===item.id);
       if(progress)linkedAwards(row.body,{accounts:[item],linkedProgress:[progress]},options);
