@@ -19,8 +19,66 @@ export function isHlsUrl(src) {
 }
 
 const streams = new WeakMap();
+const suspended = new WeakMap();
+const previews = ".game-media-stage video, .media-video-frame video, .game-media-stage iframe";
+
+// Only catalog trailers. In particular, a Couch or Remote Play video must
+// keep decoding even if its host has sent the launcher to the tray.
+function suspendPreview(player) {
+  if (player.tagName === "IFRAME") {
+    if (player.hasAttribute("src") && !suspended.has(player)) {
+      suspended.set(player, { src: player.src });
+      player.removeAttribute("src");
+    }
+    return;
+  }
+  if (player.srcObject || player === document.pictureInPictureElement) return;
+  const state = suspended.get(player) || {};
+  suspended.set(player, state);
+  const stream = streams.get(player);
+  if (stream?.bufferingEnabled) {
+    state.buffering = true;
+    stream.pauseBuffering();
+  }
+  if (!player.paused && !player.ended) {
+    state.playing = true;
+    player.pause();
+  }
+}
+
+function onPreviewStart({ target }) {
+  if (target.matches?.(previews)) suspendPreview(target);
+}
+
+export function quietTrailers(quiet) {
+  // A page finishing its render in the background can start a new trailer.
+  for (const event of ["play", "load"]) {
+    if (quiet) document.addEventListener(event, onPreviewStart, true);
+    else document.removeEventListener(event, onPreviewStart, true);
+  }
+  for (const player of document.querySelectorAll(previews)) {
+    if (quiet) {
+      suspendPreview(player);
+      continue;
+    }
+    const state = suspended.get(player);
+    if (!state) continue;
+    suspended.delete(player);
+    const hidden = player.closest("[hidden]");
+    if (state.src) {
+      if (player.hasAttribute("src")) continue;
+      // Let the game page restore it if the player switched tabs.
+      if (hidden) player.dataset.heroSrc = state.src;
+      else player.src = state.src;
+    } else {
+      if (state.buffering) streams.get(player)?.resumeBuffering();
+      if (state.playing && !hidden && !player.srcObject) void player.play()?.catch(() => {});
+    }
+  }
+}
 
 export function releaseTrailer(video) {
+  suspended.delete(video);
   streams.get(video)?.destroy();
   streams.delete(video);
   video.pause();
@@ -66,6 +124,7 @@ export async function attachVideoSource(video, src, onFatal) {
     hls.loadSource(src);
     hls.attachMedia(video);
     streams.set(video, hls);
+    if (suspended.has(video)) suspendPreview(video);
   } catch {
     if (video.isConnected) video.src = src;
   }

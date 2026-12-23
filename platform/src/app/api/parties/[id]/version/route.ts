@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
-import { readPartyVersion } from "@/lib/realtime/partyVersion";
+import { partyStampForUser } from "@/lib/playTogether/party/pulseCache";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -17,6 +17,6 @@ export async function GET(req: Request, ctx: RouteContext) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await ctx.params;
-  const v = await readPartyVersion(id);
-  return NextResponse.json({ v }, { headers: { "cache-control": "no-store" } });
+  const stamp = await partyStampForUser(id, userId);
+  return NextResponse.json(stamp, { headers: { "cache-control": "no-store" } });
 }

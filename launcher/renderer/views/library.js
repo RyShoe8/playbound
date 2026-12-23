@@ -2705,9 +2705,11 @@ function buildPlayOnlineButton(game, ed, opts = {}) {
   const hasBrowser = Boolean(
     game.hasServerBrowser ?? opts?.catalogEntry?.hasServerBrowser ?? false
   );
-  if (!hasBrowser) return null;
-  // The main process computes this once when sending the catalog.
-  if (!opts.catalogEntry?.canCommandLineJoin) return null;
+  const entry = opts.catalogEntry;
+  const edition = !ed?.slug || ["base","__base__"].includes(ed.slug) ? entry?.pulseDefault : ed.slug;
+  if (Array.isArray(entry?.pulseEditions)) {
+    if (!entry.pulseEditions.includes(edition)) return null;
+  } else if (!hasBrowser || !entry?.canCommandLineJoin) return null;
 
   const btn = document.createElement("button");
   btn.type = "button";

@@ -82,6 +82,9 @@ export async function listJoinableCommunityServers(slug: string): Promise<GameSe
         host: string;
         port: number;
         playerCount: number | null;
+        playerCountCheckedAt?: Date | null;
+        runtimeState?: string;
+        health?: string;
         maxPlayerCount?: number | null;
         bots?: number | null;
         editionSlug?: string | null;
@@ -111,6 +114,8 @@ export async function listJoinableCommunityServers(slug: string): Promise<GameSe
         host,
         port,
         players: s.playerCount,
+        acceptingPlayers: s.runtimeState === "running" && s.health !== "unhealthy",
+        populationCheckedAt: s.playerCountCheckedAt?.toISOString?.(),
         maxPlayers: s.maxPlayerCount ?? configuredLimit,
         bots: s.bots ?? null,
         map: s.currentMap || null,

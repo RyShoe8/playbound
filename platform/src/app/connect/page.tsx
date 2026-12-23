@@ -172,7 +172,10 @@ export default function ConnectPage() {
         </Link>
       </p>
 
-      <p className="text-center">
+      <p className="flex flex-wrap justify-center gap-x-6 gap-y-3">
+        <Link href="/pulse" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
+          How PlayBound Pulse helps during play <ArrowRight className="size-4" />
+        </Link>
         <Link href="/launcher" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">
           How the launcher fits in <ArrowRight className="size-4" />
         </Link>

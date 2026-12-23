@@ -1,4 +1,5 @@
 import { launchSelection } from "./launchSelection";
+import { canRequestPulse } from "./pulse";
 import {seatMap} from "@/lib/multiPass/store";
 /** Turning Party documents into the payloads clients read. */
 import { createHash } from "crypto";
@@ -123,6 +124,7 @@ function serializeParty(
   return {
     id: String(doc._id),
     selection:launchSelection(doc),
+    ...(hostMode === "public" && canRequestPulse(doc) ? { pulseAvailable: true } : {}),
     capacity: {
       ...capacity,
       source: hostingSource,

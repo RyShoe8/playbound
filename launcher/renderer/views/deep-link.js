@@ -30,7 +30,7 @@ let activeDeepLinkJob = null;
 
 function deepLinkJobKey(ctx) {
   if (!ctx) return "";
-  const join = ctx.join?.host && ctx.join?.port ? `:${ctx.join.host}:${ctx.join.port}` : "";
+  const join = ctx.join ? JSON.stringify([ctx.join.host, ctx.join.port, ctx.join.gameMod, !!ctx.join.autoPick]) : "";
   const mods = Array.isArray(ctx.modSlugs) ? ctx.modSlugs.join(";") : "";
   return `${ctx.action || ""}:${ctx.slug || ""}:${ctx.editionSlug || ""}:${mods}${join}`;
 }
@@ -282,9 +282,9 @@ function renderDeepLinkView(ctx) {
     });
     void startPlay();
   } else if (ctx.action === "join") {
-    const host = ctx.join?.host || "";
-    const port = Number(ctx.join?.port || 0);
-    const canJoin = Boolean(host && port);
+    let host = ctx.join?.host || "";
+    let port = Number(ctx.join?.port || 0);
+    const canJoin = Boolean((host && port) || ctx.join?.autoPick);
     actions.innerHTML = `
       <button class="btn-success" id="dl-act-run" disabled>
         ${canJoin ? "Joining…" : "Join Server"}
@@ -300,13 +300,31 @@ function renderDeepLinkView(ctx) {
       const key = deepLinkJobKey(ctx);
       if (activeDeepLinkJob === key) return;
       activeDeepLinkJob = key;
-      setStatus(`Joining ${host}:${port}…`);
       try {
+        let destination = ctx.join;
+        if (destination?.autoPick) {
+          setStatus("Finding a server…");
+          const selection = await window.playbound.findBestServer(
+            ctx.slug, ctx.editionSlug, { webFallback: true }
+          ).catch(() => null);
+          if (activeDeepLinkJob !== key) return;
+          // A transport timeout falls back to the website's destination.
+          // A fresh directory saying the match closed must take precedence.
+          if (!selection?.server && (selection || !host || !port)) {
+            throw new Error("No suitable server is available right now. Choose a room in Public servers.");
+          }
+          if (selection?.server) {
+            destination = selection.server;
+            host = destination.host;
+            port = destination.port;
+          }
+        }
+        setStatus(`Joining ${host}:${port}…`);
         const detail = ctx.entry || { title };
         const launched = await maybeOfferPhoneControllerThenPlay(detail, async (launchOpts) => {
           const res = await window.playbound.play(
             ctx.slug,
-            { host, port, name: ctx.join?.name || "", mod: ctx.join?.gameMod || undefined },
+            { host, port, name: destination?.name || "", mod: destination?.mod || destination?.gameMod || undefined },
             ctx.editionSlug || null,
             launchOpts
           );

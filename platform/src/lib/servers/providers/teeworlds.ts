@@ -45,7 +45,7 @@ export function parseTeeworldsServers(servers: DdnetServerAddress[]): GameServer
 
     const countryCode = s.location?.split(":")[1]?.toUpperCase() || null;
     const playerCount = Array.isArray(info.clients) ? info.clients.length : 0;
-    const maxPlayers = info.max_players || info.max_clients || 16;
+    const maxPlayers = info.max_players || info.max_clients || null;
     const mapName = info.map?.name || "Standard";
 
     list.push({
@@ -57,6 +57,7 @@ export function parseTeeworldsServers(servers: DdnetServerAddress[]): GameServer
       maxPlayers,
       map: mapName,
       gameType: info.game_type || "dm",
+      gameVersion: addrs[0]?.match(/^tw-0\.[67](?=\+)/)?.[0],
       location: countryCode ? { countryCode } : null,
       protected: Boolean(info.passworded),
     });

@@ -1,5 +1,6 @@
 import type { GameIntegrationReport, IntegrationSystem } from "./types";
 import type { Edition } from "@/lib/editionTypes";
+import type { GameEnhancement } from "@/lib/launcherEnhancements";
 import { desktopRecipeVerdict, toInstallPlatform } from "./installPlatforms";
 
 const validLink = (value?:string|null) => {
@@ -58,6 +59,7 @@ type Inputs = {
   client: boolean;
   hasArt: boolean;
   options: boolean;
+  pulse?: GameEnhancement;
   editionGaps: string[];
   systems: GameIntegrationReport["systems"];
 };
@@ -85,6 +87,8 @@ export function reviewExperience(input: Inputs) {
   add("Session milestones", desktop, tracked, "Verify session tracking separately from store achievements.");
   add("Library details", true, configured("basics","media","editorial"), "Check title, metadata, artwork and editorial.");
   add("Download queue", desktop, installed && !editionGaps.length, "Review every listed install route. External clients own their downloads.");
+  const { pulse } = input;
+  add("PlayBound Pulse", !!pulse, true, [pulse?.editions?.join(", "), pulse?.platforms?.join(", "), pulse?.detail].filter(Boolean).join(" · "));
   add("Game switching", desktop && windows, tracked, "Confirm the tracked process owns a game window. Store handoffs may need the system switcher.");
   add("Compatibility setup", desktop, configured("hardware","launchFixes") && installed, "Check prerequisites and supported graphics fixes.");
   add("Performance options", desktop, options, "Review supported graphics or launch options. Do not add unsupported flags.");

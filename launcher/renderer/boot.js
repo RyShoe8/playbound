@@ -94,6 +94,8 @@ function isSameDeepLinkContext(a, b) {
   if (a.action === "join") {
     return (
       String(a.join?.host || "") === String(b.join?.host || "") &&
+      Boolean(a.join?.autoPick) === Boolean(b.join?.autoPick) &&
+      String(a.join?.gameMod || "") === String(b.join?.gameMod || "") &&
       Number(a.join?.port || 0) === Number(b.join?.port || 0)
     );
   }
@@ -758,12 +760,18 @@ function wireMainEvents() {
     }
   });
 
-  window.playbound.onInstallQueueUpdated?.((data) => {
-    setInstallQueueState(data);
-  });
+  // Progress and queue snapshots arrive together several times a second.
+  // Keep the model current without rebuilding the hidden queue and its art.
+  let quiet = document.body.classList.contains("pulse-quiet");
+  let pendingProgress = null;
+  function receiveQueue(data) {
+    if (quiet) state.installQueue = data;
+    else setInstallQueueState(data);
+  }
+  window.playbound.onInstallQueueUpdated?.(receiveQueue);
 
   window.playbound.getInstallQueue?.().then((data) => {
-    if (data) setInstallQueueState(data);
+    if (data) receiveQueue(data);
   }).catch(() => {});
 
   /*
@@ -793,18 +801,34 @@ function wireMainEvents() {
     stopPhaseTicker();
     const paint = () => render(startedAt ? fmtElapsed(Date.now() - startedAt) : "");
     paint();
-    if (startedAt) phaseTicker = setInterval(paint, 1000);
+    if (startedAt) phaseTicker = setInterval(() => { if (!quiet) paint(); }, 1000);
   }
 
   // Main tells us when the machine has been left alone; pollGate reads it.
   window.playbound.onSystemIdle?.((idle) => setSystemIdle(idle));
 
+  window.addEventListener("pb-pulse-quiet", ({ detail }) => {
+    quiet = detail;
+    if (quiet) return;
+    updateInstallQueueUI();
+    if (pendingProgress) renderProgress(pendingProgress);
+    pendingProgress = null;
+  });
   window.playbound.onProgress((data) => {
+    if (data.queue) receiveQueue(data.queue);
+    pendingProgress = null;
+    if (quiet && (data.phase === "downloading" || data.phase === "extracting")) {
+      stopPhaseTicker();
+      pendingProgress = data;
+      return;
+    }
+    renderProgress(data);
+  });
+  function renderProgress(data) {
     const {
-      phase, received, total, addon, message, title, queue, queueCount,
+      phase, received, total, addon, message, title, queueCount,
       bytesPerSecond, etaMs, phaseStartedAt,
     } = data;
-    if (queue) setInstallQueueState(queue);
 
     const titlePrefix = title ? `${title}: ` : "";
     const queuedText = queueCount && queueCount > 1 ? ` · (+${queueCount - 1} queued)` : "";
@@ -904,7 +928,7 @@ function wireMainEvents() {
       setStatus(message || `${titlePrefix}Install failed.`, true);
       setProgress(null);
     }
-  });
+  }
 
   window.playbound.onInstallDetected(async (data) => {
     setProgress(null);

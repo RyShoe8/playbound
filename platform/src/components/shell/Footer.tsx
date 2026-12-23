@@ -32,6 +32,7 @@ const footerSections: FooterSection[] = [
     links: [
       { href: "/multiplayer", label: "Multiplayer" },
       { href: "/connect", label: "Connect" },
+      { href: "/pulse", label: "PlayBound Pulse" },
       { href: "/play-with-friends", label: "Play Together" },
       { href: "/hosting", label: "Game Server Hosting" },
       { href: "/controls", label: "Controls" },

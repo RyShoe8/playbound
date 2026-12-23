@@ -19,7 +19,8 @@ module.exports = (root, mode) => {
   return {
     ...(mode==='servers'?{
       'get-servers':()=>({supported:true,servers:Array.from({length:60},(_,i)=>({
-        id:'provider-'+i,host:'arena'+Math.floor(i/2)+'.example.invalid',port:26000,players:2,maxPlayers:8,
+        // The picker measures public IPv4 rows only. The ping-hosts stub below handles all timings.
+        id:'provider-'+i,host:'8.8.8.'+(1+Math.floor(i/2)),port:26000,players:2,maxPlayers:8,
         gameType:'Arena',name:'Very long multiplayer game server name for the public server browser '+Math.floor(i/2),map:'Stormkeep'
       }))}),
       'ping-hosts':(_,hosts)=>hosts.map(h=>({id:h.id,ms:34})),

@@ -6,7 +6,7 @@ import { gameOptions, editionOptions } from "@/lib/publicFacts/readiness";
 import { factsEnabled } from "@/lib/publicFacts";
 import Link from "next/link";
 import type { IconType } from "@/components/icons";
-import { Cloud, Cpu, Gamepad2, Globe, Laptop, MonitorCheck, Puzzle, Server, Sparkles, Users, Wrench, Joystick } from "@/components/icons";
+import { Activity, Cloud, Cpu, Gamepad2, Globe, Laptop, MonitorCheck, Puzzle, Server, Sparkles, Users, Wrench, Joystick } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { deriveGameEnhancements, deriveEditionEnhancements, type EnhancementKey, type GameEnhancement } from "@/lib/launcherEnhancements";
@@ -16,6 +16,7 @@ export const ENHANCEMENT_ICONS: Record<EnhancementKey, IconType> = {
   party: Users,
   dedicated_servers: Server,
   multiplayer_connect: Globe,
+  pulse: Activity,
   cloud_saves: Cloud,
   launch_fixes: Wrench,
   graphics_wrapper: MonitorCheck,
@@ -35,6 +36,7 @@ const CHIP_LABELS: Record<EnhancementKey, string> = {
   party: "Party",
   dedicated_servers: "Dedicated servers",
   multiplayer_connect: "Online multiplayer",
+  pulse: "PlayBound Pulse",
   cloud_saves: "Cloud saves",
   launch_fixes: "Launch fixes",
   graphics_wrapper: "Graphics wrapper",
@@ -126,7 +128,12 @@ export async function GameEnhancementsSection({ game, editions = [], edition }: 
               <div>
                 <h3>{e.title}</h3>
                 {note ? <p className="game-perk-note">{note}</p> : null}
-                <p>{e.detail}</p>
+                <p>
+                  {e.detail}
+                  {e.key === "pulse" && (
+                    <> <Link href="/pulse" className="font-semibold text-primary underline underline-offset-2">How Pulse works</Link></>
+                  )}
+                </p>
               </div>
             </li>
           );

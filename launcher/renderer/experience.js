@@ -1,7 +1,26 @@
 // The desktop and companion load this module independently. Never inject into a game.
+import {quietTrailers} from "./hlsVideo.js";
 const pb=window.playbound;
 const overlay=!!document.querySelector("#tabs") && !document.querySelector("#app");
 let panel, curtain, timer, tv=false, padEnabled=true;
+let pulseEnabled=true, playing=false, launcherHidden=false, quiet=false;
+function syncBackground(){
+  if(overlay)return;
+  const next=pulseEnabled && playing && (launcherHidden || document.hidden || !document.hasFocus());
+  if(next===quiet)return;
+  quiet=next;
+  document.body.classList.toggle("pulse-quiet",quiet);
+  window.dispatchEvent(new CustomEvent("pb-pulse-quiet",{detail:quiet}));
+  quietTrailers(quiet);
+  if(!quiet)void panel?.refreshMetrics?.();
+}
+function onExperience(data){
+  if(data.type==="pulse-preference")pulseEnabled=data.enabled;
+  else if(data.type==="pulse-activity")playing=data.playing;
+  else if(data.type==="launcher-visibility")launcherHidden=data.hidden;
+  else return launch(data);
+  syncBackground();
+}
 function element(tag,text,cls){
   const el=document.createElement(tag);
   if(text!=null) el.textContent=text;
@@ -346,7 +365,7 @@ async function center(){
   d.append(metrics,gpu);
   let sensorBusy=false,lastSensor=0;
   const sensors=async()=>{
-    if(sensorBusy||!d.open||document.hidden||Date.now()-lastSensor<6000)return;
+    if(sensorBusy||!d.open||quiet||document.hidden||Date.now()-lastSensor<6000)return;
     sensorBusy=true;lastSensor=Date.now();
     const rows=await pb.experience("gpu").catch(()=>[]);
     sensorBusy=false;
@@ -354,8 +373,8 @@ async function center(){
   };
   void sensors();
   let updating=false;
-  d.poll=setInterval(async()=>{
-    if(!d.open||document.hidden||updating)return;
+  d.refreshMetrics=async()=>{
+    if(!d.open||quiet||document.hidden||updating)return;
     updating=true;void sensors();
     const live=await pb.experience("metrics").catch(()=>null);
     updating=false;
@@ -371,7 +390,8 @@ async function center(){
       node.querySelector("p").textContent=running?duration(Date.now()-Number(node.dataset.sessionStart))+" · "+node.dataset.edition:"Session ended";
       if(!running)node.querySelectorAll("button,.xp-tools,img,.xp-fps").forEach(n=>n.remove());
     }
-  },2500);
+  };
+  d.poll=setInterval(d.refreshMetrics,2500);
   if(data.win)d.append(row("Audio","Adjust game and voice volume or change devices.",button("Volume mixer",()=>pb.experience("audio"))));
   const controllers=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);
   d.append(row("Controllers",controllers.map(c=>c.id).join(", ")||"Press a controller button to connect."));
@@ -555,7 +575,7 @@ if(pb?.experience){
     const d=sheet("Launch profile","PlayBound");d.append(element("p",err.message));
   }));
   document.addEventListener("click",e=>{if(e.target.closest("[data-control-center]"))void center();});
-  if(!overlay)pb.onExperience(launch);
+  if(!overlay)pb.onExperience(onExperience);
   else pb.onOverlayHidden?.(()=>panel?.close());
   window.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&curtain){e.preventDefault();dismiss();}
@@ -564,6 +584,9 @@ if(pb?.experience){
   });
   const init=async()=>{
     const data=await pb.experience("status");padEnabled=data.prefs.pad;
+    pulseEnabled=data.prefs.pulse!==false;
+    playing=!!data.sessions?.length;
+    launcherHidden=!!data.launcherHidden;
     if(data.prefs.tv&&!overlay){
       const ready=()=>{if(document.body.dataset.launchReady==="home"&&!tv)void setTV(true);};
       if(document.body.dataset.launchReady)ready();
@@ -571,6 +594,7 @@ if(pb?.experience){
     }
     let interval;
     function watchFocus(){
+      syncBackground();
       clearInterval(interval);
       if(document.hasFocus()&&!document.hidden)interval=setInterval(poll,70);
       else prev="";
@@ -594,6 +618,7 @@ export async function mountPreferences(d,updates){
     b.className="btn-secondary btn-sm";b.setAttribute("aria-pressed",String(p[key]));b.setAttribute("aria-label",label);
     d.append(row(label,hint,b));
   };
+  toggle("pulse","PlayBound Pulse","Help choose a server in supported games and reduce background activity while you play. Your download speed changes take priority.");
   toggle("quiet","Quiet launch","Use quiet Steam and Epic launches. Minimize supported new store windows once the game has focus.");
   toggle("curtain","Launch artwork","Show game art while preparing to play.");
   toggle("returnTV","Return after play","Bring the full-screen library back when the last tracked game exits.");

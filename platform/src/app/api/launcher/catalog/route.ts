@@ -1,6 +1,7 @@
 import {privateRecipe} from "@/lib/multiPass/recipe";
 import {isAlternateEdition} from "@/lib/editionTypes";
 import { NextResponse } from "next/server";
+import { pulseEditionsFor, pulseEdition } from "@/lib/servers/pulseCoverage";
 import { installerRecipeForClient } from "@/lib/launcherRecipeCompatibility";
 import { unstable_rethrow } from "next/navigation";
 import { listGames } from "@/lib/catalog";
@@ -50,6 +51,8 @@ export async function GET(req: Request) {
          * formatEditionChipNames.
          */
         const editionNames = formatEditionChipNames(gameEditions.map((e) => e.name));
+        const supported = pulseEditionsFor(g.slug);
+        const pulse = supported.length ? { pulseEditions: supported, pulseDefault: pulseEdition(g.slug) } : {};
         const displayEditions = gameEditions.map((e, i) => ({
           slug: e.slug,
           name: editionNames[i],
@@ -95,6 +98,7 @@ export async function GET(req: Request) {
           return entry
             ? {
                 ...entry,
+                ...pulse,
                 searchAliases: g.aliases ?? [],
                 developerSlug: g.developerSlug,
                 /*
@@ -134,6 +138,7 @@ export async function GET(req: Request) {
           searchAliases: g.aliases ?? [],
           developerSlug: g.developerSlug,
           kind: "external" as const,
+          ...pulse,
           url: g.website,
           art: [g.art.from, g.art.to],
           approxSize: sizeLabelFromMB(g.sizeMB) ?? "Browser",

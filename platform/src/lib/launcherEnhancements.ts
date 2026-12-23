@@ -27,17 +27,21 @@ import { uniqueGames } from "./catalogCounts";
  */
 import featureIndex from "@/lib/data/launcherFeatureIndex.json";
 import type { Edition } from "@/lib/editionTypes";
-import type { LauncherInstall } from "@/lib/launcherInstall";
+import { LAUNCHER_INSTALL_KINDS, type LauncherInstall } from "@/lib/launcherInstall";
 import { getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
 import { supportsLauncherParty, supportsOnlineMultiplayer } from "@/lib/multiplayer/support";
 import { canUseCouch, canUseDedicated } from "@/lib/multiplayer/hostModes";
 import { catalogIntegrations } from "@/lib/integrations/overlay";
+import { checkInstallPlatforms } from "@/lib/integrations/installPlatforms";
+import { INSTALL_PLATFORM_LABELS } from "@/lib/integrations/types";
+import { pulseDirectory, supportsPulseSelection } from "@/lib/servers/pulseCoverage";
 import type { Game } from "@/lib/data/types";
 
 export const ENHANCEMENT_KEYS = [
   "party",
   "dedicated_servers",
   "multiplayer_connect",
+  "pulse",
   "cloud_saves",
   "launch_fixes",
   "graphics_wrapper",
@@ -68,6 +72,10 @@ export type GameEnhancement = {
 
 /** Copy for the marketing pages, one line per enhancement type. */
 export const ENHANCEMENT_COPY: Record<EnhancementKey, { title: string; pitch: string }> = {
+  pulse: {
+    title: "PlayBound Pulse",
+    pitch: "Pulse automatically slows competing PlayBound downloads and reduces the launcher’s background work while you play. It’s free.",
+  },
   game_options: { title: "Optional game tweaks", pitch: "Choose game-specific settings from the launcher, with descriptions of what each option changes." },
   graphics_options: { title: "Optional graphics enhancements", pitch: "Enable a game-specific graphics wrapper from its launcher page, with a simple way to turn it off." },
   hardware_defaults: { title: "Settings for your PC", pitch: "Catalog presets choose starting settings for your hardware while preserving settings you already have." },
@@ -122,6 +130,7 @@ const index = featureIndex as { cloudSaves: string[]; controllerAutoConfig: stri
 const CLOUD_SAVES = new Set(index.cloudSaves);
 const CONTROLLER_AUTOCONFIG = new Set(index.controllerAutoConfig);
 const LAUNCH_FIXES = new Set(index.launchFixes);
+const INSTALL_KINDS = new Set<string>(LAUNCHER_INSTALL_KINDS);
 
 export const launcherFeatureIndex = index;
 
@@ -219,7 +228,7 @@ function gameOptions(recipe: Recipe | null | undefined, editionSlug: string, sup
 }
 
 export type EnhancementGameInput = Pick<Game, "slug" | "title"> &
-  Partial<Pick<Game, "features" | "tags" | "launchMethods" | "launcherInstall" | "platforms">> & {
+  Partial<Pick<Game, "features" | "tags" | "launchMethods" | "browserPlayable" | "launcherInstall" | "platforms">> & {
     multiplayer?: boolean;
     isMultiplayer?: boolean;
   };
@@ -304,12 +313,71 @@ function partyDetail(hostable: boolean): string {
     : "Start a party, launch the game together, and automatically join a voice channel with your friends.";
 }
 
-export function deriveGameEnhancements(input: {
+// Check one launch route at a time. A working parent or sibling must not turn
+// a browser link, a bare store handoff or an unavailable build into a session.
+function pulsePlatforms(game: EnhancementGameInput, edition?: EnhancementEditionInput) {
+  if (edition?.status && edition.status !== "active") return [];
+  const platforms = edition?.platforms?.length ? edition.platforms : game.platforms;
+  const ownInstall = edition && !edition.virtual;
+  if (ownInstall) {
+    if (edition.installMethod !== "playbound_installer" && edition.installMethod !== "steam") return [];
+    if (edition.installMethod === "playbound_installer" && !INSTALL_KINDS.has(edition.installConfig?.playbound_installer?.kind ?? "")) return [];
+  } else {
+    if (!game.launcherInstall?.enabled || !INSTALL_KINDS.has(game.launcherInstall.kind)) return [];
+    if ((game.browserPlayable || game.launchMethods) && !game.launchMethods?.includes("install")) return [];
+  }
+  const routes = ownInstall
+    ? checkInstallPlatforms({ platforms }, [edition])
+    : checkInstallPlatforms({ slug: game.slug, platforms, launcherInstall: game.launcherInstall });
+  return routes.flatMap(({ platform, status }) =>
+    status === "live" && (platform === "windows" || platform === "linux" || platform === "macos")
+      ? [INSTALL_PLATFORM_LABELS[platform]] : []);
+}
+
+function pulseEnhancement(
+  game: EnhancementGameInput,
+  primary?: EnhancementEditionInput,
+  alternatives: EnhancementEditionInput[] = [],
+  editionSlug = primary?.slug,
+): GameEnhancement | undefined {
+  const platforms = pulsePlatforms(game, primary);
+  // As with collect(), name editions only if the default lacks the feature.
+  const routes = platforms.length
+    ? [{ slug: editionSlug, platforms, name: game.title }]
+    : alternatives.filter(e => e !== primary).map(e => ({
+        slug: e.slug, platforms: pulsePlatforms(game, e), name: e.name,
+      })).filter(route => route.platforms.length);
+  if (!routes.length) return;
+
+  const selection = routes.filter(route => supportsPulseSelection(game.slug, route.slug));
+  let detail = ENHANCEMENT_COPY.pulse.pitch;
+  if (selection.length) {
+    const servers = selection.some(route => pulseDirectory(game.slug, route.slug)) ? "compatible public servers" : "public rooms hosted by PlayBound";
+    const scope = selection.length < routes.length ? ` in ${selection.map(route => route.name).join(", ")}` : "";
+    detail += ` When you click Play Online${scope}, Pulse can compare response times to choose among ${servers}.`;
+  }
+  return {
+    key: "pulse", title: ENHANCEMENT_COPY.pulse.title, detail,
+    platforms: [...new Set(routes.flatMap(route => route.platforms))],
+    ...(platforms.length ? {} : { editions: routes.map(route => route.name) }),
+  };
+}
+
+type GameEnhancementInput = {
   game: EnhancementGameInput;
   editions?: EnhancementEditionInput[];
   controlProfiles?: ControlProfileCoverage | null;
   editionSlug?: string;
-}): GameEnhancement[] {
+};
+
+export function deriveGameEnhancements(input: GameEnhancementInput): GameEnhancement[] {
+  const { game, editions = [], editionSlug } = input;
+  const primary = editionSlug ? editions.find(e => e.slug === editionSlug)
+    : editions.find(e => e.isDefault && (!e.status || e.status === "active")) ?? editions.find(e => e.virtual);
+  return deriveEnhancements(input, pulseEnhancement(game, primary, editionSlug ? [] : editions, editionSlug));
+}
+
+function deriveEnhancements(input: GameEnhancementInput, pulse?: GameEnhancement): GameEnhancement[] {
   const { game } = input;
   const editions = input.editions ?? [];
   const gameRecipe = (game.launcherInstall as Recipe | undefined) ?? null;
@@ -340,6 +408,8 @@ export function deriveGameEnhancements(input: {
   if (mpDetail && (supportsOnlineMultiplayer(game) || canUseCouch(game.slug))) {
     push(out, "multiplayer_connect", { base: true, editions: [] }, mpDetail);
   }
+
+  if (pulse) out.push(pulse);
 
   const baseOptions = gameOptions(gameRecipe, input.editionSlug ?? "official", game.platforms);
   const editionOptions = editions.filter(e => e.status !== "archived" && e.status !== "deprecated").map(e => ({
@@ -507,7 +577,8 @@ export function deriveEditionEnhancements(input: {
 }): GameEnhancement[] {
   const { game, edition, controlProfiles } = input;
   if (edition.status === "archived" || edition.status === "deprecated") return [];
-  if (!edition.virtual && edition.installMethod !== "playbound_installer") return [];
+  const pulse = pulseEnhancement(game, edition);
+  if (!edition.virtual && edition.installMethod !== "playbound_installer") return pulse ? [pulse] : [];
   const base = game.launcherInstall as Recipe | undefined;
   const selected = edition.virtual ? base : playboundRecipe(edition);
   const fixes = { ...base?.fixes, ...selected?.fixes };
@@ -519,11 +590,11 @@ export function deriveEditionEnhancements(input: {
         && (!Array.isArray(rule?.excludeEditions) || !rule.excludeEditions.includes(edition.slug));
     });
   }
-  const list = deriveGameEnhancements({
+  const list = deriveEnhancements({
     editionSlug: edition.slug,
     game: { ...game, title: edition.name, platforms: edition.platforms?.length ? edition.platforms : game.platforms, launcherInstall: { ...selected, enabled: edition.virtual ? base?.enabled : Boolean(selected), fixes } as LauncherInstall },
     controlProfiles: controlProfiles ? { base: controlProfiles.base || controlProfiles.editionSlugs.includes(edition.slug), editionSlugs: [] } : null,
-  });
+  }, pulse);
   // Parent connect adapters do not prove support for a particular edition.
   const editionPlatforms = edition.platforms?.length ? edition.platforms : game.platforms;
   return list.filter(e => e.key !== "multiplayer_connect").flatMap(e => {

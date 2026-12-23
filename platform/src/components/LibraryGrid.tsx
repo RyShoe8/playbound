@@ -34,6 +34,7 @@ import { isGameCompatible } from "@/lib/compatibility/compatibility";
 import { shouldOfferLauncher, resolveMobileOutbound, parseMobileOs } from "@/lib/mobilePlay";
 import { MobileOutboundCta } from "@/components/MobileOutboundCta";
 import { hasServerBrowser, editionSupportsMultiplayer, gameSupportsParty } from "@/lib/multiplayer/support";
+import { pulseEditionsFor, supportsPulseSelection } from "@/lib/servers/pulseCoverage";
 import { usePartyStore } from "@/stores/partyStore";
 import { cn } from "@/lib/utils";
 
@@ -223,10 +224,12 @@ function RemoveFromLibraryButton({
  */
 function JoinMultiplayerButton({
   slug,
+  editionSlug,
   title,
   className,
 }: {
   slug: string;
+  editionSlug?: string | null;
   title: string;
   className: string;
 }) {
@@ -239,7 +242,9 @@ function JoinMultiplayerButton({
     setState("finding");
     setNote(null);
     try {
-      const res = await fetch(`/api/games/${encodeURIComponent(slug)}/best-server`, {
+      const query = new URLSearchParams({ handoff: "launcher" });
+      if (editionSlug) query.set("edition", editionSlug);
+      const res = await fetch(`/api/games/${encodeURIComponent(slug)}/best-server?${query}`, {
         cache: "no-store",
       });
       if (!res.ok) throw new Error("lookup failed");
@@ -256,7 +261,7 @@ function JoinMultiplayerButton({
         setState("hidden");
         return;
       }
-      if (!data.server || !data.joinUrl) {
+      if (!data.joinUrl) {
         setNote(
           data.reason === "no-servers"
             ? "No servers listed right now"
@@ -282,7 +287,7 @@ function JoinMultiplayerButton({
         className={cn(className, "bg-secondary text-secondary-foreground hover:bg-secondary/70")}
         title={`Find a busy ${title} server and join it`}
       >
-        <Users className="size-3" /> {state === "finding" ? "Finding…" : "Join Multiplayer"}
+        <Users className="size-3" /> {state === "finding" ? "Finding…" : "Play Online"}
       </button>
       {note ? <span className="text-[11px] text-muted-foreground">{note}</span> : null}
     </>
@@ -444,7 +449,7 @@ function DesktopInstalledActions({
     <div className="flex flex-wrap items-center gap-1.5">
       <LibraryLauncherAction href={launcherPlayUrl(slug, editionSlug)} label="Play" className={cn(chip, "bg-play text-play-foreground hover:brightness-110")} />
       {hasServerBrowser ? (
-        <JoinMultiplayerButton slug={slug} title={title} className={chip} />
+        <JoinMultiplayerButton slug={slug} editionSlug={editionSlug} title={title} className={chip} />
       ) : null}
       {canStartParty ? <LibraryStartPartyButton slug={slug} className={chip} /> : null}
       <details className="basis-full"><summary className="cursor-pointer py-2 text-sm font-semibold">Manage installation</summary><div className="flex flex-wrap gap-2">
@@ -818,6 +823,10 @@ function DesktopLibraryRow({
                       {isEdInstalled ? (
                         <>
                           <LibraryLauncherAction href={launcherPlayUrl(game.slug, ed.slug)} label="Play" className="inline-flex min-h-7 items-center gap-1 rounded-full bg-play px-2.5 text-[11px] font-bold text-play-foreground hover:brightness-110" />
+                          {supportsPulseSelection(game.slug, ed.slug) && (
+                            <JoinMultiplayerButton slug={game.slug} editionSlug={ed.slug} title={game.title}
+                              className="inline-flex min-h-7 items-center gap-1 rounded-full bg-secondary px-2.5 text-[11px] font-bold hover:bg-secondary/70" />
+                          )}
                           {/*
                             * Scoped to this edition. A plain link rather than
                             * the watched button below it, because the game
@@ -858,7 +867,13 @@ function DesktopLibraryRow({
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               {installed && !editions.some(ed => ed.slug === primary) && (
-                <LibraryLauncherAction href={launcherPlayUrl(game.slug, primary)} label="Play" className="inline-flex min-h-7 items-center gap-1 rounded-full bg-play px-2.5 text-[11px] font-bold text-play-foreground" />
+                <>
+                  <LibraryLauncherAction href={launcherPlayUrl(game.slug, primary)} label="Play" className="inline-flex min-h-7 items-center gap-1 rounded-full bg-play px-2.5 text-[11px] font-bold text-play-foreground" />
+                  {supportsPulseSelection(game.slug, primary) && (
+                    <JoinMultiplayerButton slug={game.slug} editionSlug={primary} title={game.title}
+                      className="inline-flex min-h-7 items-center gap-1 rounded-full bg-secondary px-2.5 text-[11px] font-bold hover:bg-secondary/70" />
+                  )}
+                </>
               )}
               {canParty ? (
                 <LibraryStartPartyButton
@@ -893,7 +908,8 @@ function DesktopLibraryRow({
                 slug={game.slug}
                 editionSlug={primary}
                 title={game.title}
-                hasServerBrowser={hasServerBrowser(game)}
+                hasServerBrowser={pulseEditionsFor(game.slug).length
+                  ? supportsPulseSelection(game.slug, primary) : hasServerBrowser(game)}
                 canStartParty={canParty}
               />
             ) : ownedElsewhere && showLauncherActions ? (

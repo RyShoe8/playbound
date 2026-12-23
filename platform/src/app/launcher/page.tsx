@@ -177,6 +177,11 @@ export default async function LauncherPage() {
           You can install games without a PlayBound account.
         </p>
         <LauncherHeroDownload />
+        {!enhancements.some(({ key }) => key === "pulse") && (
+          <Link href="/pulse" className="mt-4 inline-block text-sm font-bold text-primary hover:underline">
+            See how PlayBound Pulse works while you play →
+          </Link>
+        )}
         {installableCount > 0 && (
           <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
             <ShieldCheck className="size-4 shrink-0 text-play" aria-hidden />
@@ -233,6 +238,11 @@ export default async function LauncherPage() {
                     ))}
                     {count > examples.length ? " and more" : ""}
                   </p>
+                  {key === "pulse" && (
+                    <Link href="/pulse" className="mt-3 w-fit text-sm font-bold text-primary hover:underline">
+                      See how Pulse works →
+                    </Link>
+                  )}
                 </div>
               );
             })}

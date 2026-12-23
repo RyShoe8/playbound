@@ -73,12 +73,21 @@ describe("computeGameIntegrations", () => {
   });
   it("reviews every launcher feature without awarding a gameplay test", () => {
     const report = computeGameIntegrations({game:game({coverImage:undefined,screenshots:[],steamAppId:"123"}),editions:[],modCount:0},none);
-    expect(report.experience).toHaveLength(14);
+    expect(report.experience).toHaveLength(15);
     expect(report.experience).toContainEqual(expect.objectContaining({label:"Launch artwork",status:"review"}));
     expect(report.experience).toContainEqual(expect.objectContaining({label:"Party launch",status:"na"}));
     expect(report.systems.tested.detail).toContain("No session confirmed");
     const web=computeGameIntegrations({game:game({platforms:["Web"],browserPlayable:true}),editions:[],modCount:0},none);
     expect(web.experience?.filter(x=>x.status!=="na").map(x=>x.label)).toEqual(["Library details"]);
+  });
+  it("reports Pulse coverage without adding a scored system or a review requirement", () => {
+    const report = (over: Partial<Game>) => computeGameIntegrations({ game: game(over), editions: [], modCount: 0 }, none);
+    const pulse = (over: Partial<Game>) => report(over).experience?.find(item => item.label === "PlayBound Pulse");
+    expect(pulse({})).toMatchObject({ status: "configured", detail: expect.stringContaining("Windows") });
+    expect(pulse({})?.detail).not.toContain("Play Online");
+    expect(pulse({ slug: "openarena" })?.detail).toContain("compare response times");
+    expect(pulse({ launchMethods: ["browser"], browserPlayable: true })?.status).toBe("na");
+    expect(report({}).systems).not.toHaveProperty("pulse");
   });
   it.each([["marathon-2","direct-ip"],["beyond-all-reason","official"]] as const)("keeps %s party-only and respects explicit hosting evidence",(slug,adapterType)=>{
     const input={game:game({slug,tags:["Dedicated Servers"]}),editions:[],modCount:0};

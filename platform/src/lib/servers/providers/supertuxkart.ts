@@ -66,6 +66,7 @@ export async function fetchSuperTuxKartServers(): Promise<GameServer[]> {
       players: Number(attr(tag, "current_players") || 0),
       maxPlayers: Number(attr(tag, "max_players") || 0) || null,
       map: trackLabel,
+      acceptingPlayers: gameStarted === "0",
       gameType: (mode && GAME_MODES[mode]) || mode,
       location: country ? { countryCode: country.toUpperCase() } : null,
       protected: attr(tag, "password") === "1",

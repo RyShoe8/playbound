@@ -20,7 +20,7 @@ function cpuPercent(before,after){
 function preferences(value = {}) {
   return {...require("./transferPolicy").limits(value),quiet:value.quiet !== false, curtain:value.curtain !== false,
     tv:value.tv === true, returnTV:value.returnTV !== false, hold:value.hold === true,
-    pad:value.pad !== false};
+    pad:value.pad !== false, pulse:value.pulse !== false};
 }
 function profile(value = {}) {
   return {quiet:["normal","quiet"].includes(value.quiet) ? value.quiet : "default",
@@ -48,8 +48,27 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     if(vendor!=="none"&&quiet(slug,edition))pending.set(slug,{vendor,at:Date.now()});
     else pending.delete(slug);
   }
-  let holdWhilePlaying;
+  let holdWhilePlaying, pulseEnabled;
   const prefs = () => preferences(loadSettings().playExperience);
+  const getPulseEnabled = () => pulseEnabled ??= prefs().pulse;
+  // The same scheduled job may come due many times while a game is open.
+  // Only retain one callback, and let exit/save handling finish its turn first.
+  const deferred = new Set();
+  function deferDuringPlay(job){
+    if(!transfer.pulseActive())return false;
+    deferred.add(job);
+    return true;
+  }
+  function resumeDeferred(){
+    if(!deferred.size || transfer.pulseActive())return;
+    setImmediate(()=>{
+      if(transfer.pulseActive())return;
+      for(const job of deferred){
+        deferred.delete(job);
+        Promise.resolve().then(job).catch(err=>console.warn("[launcher background]",err.message));
+      }
+    });
+  }
   const get = (slug,ed) => { try {return profile(loadSettings().gameExperience?.[key(slug,ed)]);}catch{return profile();} };
   const quiet = (slug,ed) => {
     const choice=get(slug,ed).quiet;
@@ -83,6 +102,11 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     const session={slug,edition,start:Date.now(),store};
     sessions.set(slug,session);
     const settings=loadSettings();
+    if(sessions.size===1){
+      pulseEnabled=settings.playExperience?.pulse!==false;
+      transfer.setPlaying(true,pulseEnabled);
+      send({type:"pulse-activity",playing:true});
+    }
     const id=slug+":"+(edition||"official");
     snapshots.set(slug,{...profile(settings.gameExperience?.[id]),options:settings.launchOptions?.[id]||{},
       graphics:settings.graphicsEnhancements?.[id]});
@@ -96,6 +120,11 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     const session=sessions.get(slug);
     if(!session) return;
     sessions.delete(slug);storePaths.delete(slug);
+    if(!sessions.size){
+      transfer.setPlaying(false);
+      resumeDeferred();
+      send({type:"pulse-activity",playing:false});
+    }
     const snapshot=snapshots.get(slug);snapshots.delete(slug);
     const duration=Math.max(0,Date.now()-session.start);
     if(duration>=30000)try {
@@ -110,6 +139,7 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     if(w && !w.isDestroyed() && !sessions.size && w.isFullScreen() && prefs().returnTV) w.show();
   }
   async function command(action,data={}) {
+    if(action==="pulse-enabled")return getPulseEnabled();
     if(action==="gpu")return require("./gameMetrics").gpu();
     if(action==="fps"){
       const pid=launches().get(data.slug)?.child?.pid;
@@ -133,8 +163,17 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     }
     const s=loadSettings();
     if(action==="preferences"){
-      s.playExperience=preferences({...prefs(),...data});
-      saveSettings(s);transfer.configure(s.playExperience);holdWhilePlaying=s.playExperience.hold;return s.playExperience;
+      const previous=preferences(s.playExperience);
+      s.playExperience=preferences({...previous,...data});
+      saveSettings(s);
+      transfer.configure(s.playExperience,Object.hasOwn(data,"rate"));
+      holdWhilePlaying=s.playExperience.hold;
+      pulseEnabled=s.playExperience.pulse;
+      if(previous.pulse!==pulseEnabled){
+        resumeDeferred();
+        send({type:"pulse-preference",enabled:pulseEnabled});
+      }
+      return s.playExperience;
     }
     if(action==="tv"){
       const w=windowForGame();
@@ -151,7 +190,11 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     if(action==="status"){
       sample=sampleCPU();
       const memory={free:os.freemem(),total:os.totalmem()};
-      return {prefs:prefs(),paused:transfer.paused(),queue:queue(),win:process.platform==="win32",
+      const w=windowForGame();
+      const current=preferences(s.playExperience);
+      pulseEnabled=current.pulse;
+      return {prefs:current,launcherHidden:!!w && !w.isDestroyed() && w.isVisible?.()===false,
+        paused:transfer.paused(),queue:queue(),win:process.platform==="win32",
         memory: Math.round(100*(1-memory.free/memory.total)),cores:os.availableParallelism(),
         sessions:[...sessions.values()].map(x=>({...x,title:entry(x.slug)?.title||installed()[x.slug]?.title||x.slug,
           focus:process.platform==="win32"&&(!x.store||storePaths.has(x.slug))})),history:s.localPlayHistory||{}};
@@ -174,6 +217,8 @@ function createExperience({loadSettings,saveSettings,windowForGame,screen,queue,
     return {profile:get(data.slug,data.edition),previous:!!s.workingExperience?.[k],history:s.localPlayHistory?.[k],
       windows:process.platform==="win32",monitors:screen().getAllDisplays().map(x=>x.label||x.size.width+" × "+x.size.height)};
   }
-  return {running:slug=>sessions.has(slug),prepare,prefs,quiet,start,end,send,command,transfer,playing:()=>sessions.size>0,holding:()=>sessions.size>0 && (holdWhilePlaying ??= prefs().hold)};
+  return {running:slug=>sessions.has(slug),prepare,prefs,quiet,start,end,send,command,transfer,deferDuringPlay,
+    pulseEnabled:getPulseEnabled,
+    playing:()=>sessions.size>0,holding:()=>sessions.size>0 && (holdWhilePlaying ??= prefs().hold)};
 }
 module.exports={vendorFor,sampleCPU,cpuPercent,createExperience,preferences,profile,key};

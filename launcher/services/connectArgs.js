@@ -208,6 +208,10 @@ const CLIENT_CONNECT_ARGS = {
 
   // Source / Valve Engines
   "team-fortress-2": ["+connect", "{host}:{port}"],
+  "goldeneye-source": ["+connect", "{host}:{port}"],
+  // https://docs.smartlydressedgames.com/en/latest/about/launch-options.html
+  unturned: ["+connect", "{host}:{port}"],
+  "renegade-x": ["{host}:{port}"],
   "fistful-of-frags": ["+connect", "{host}:{port}"],
   "no-more-room-in-hell": ["+connect", "{host}:{port}"],
   "counter-strike-2": ["+connect", "{host}:{port}"],

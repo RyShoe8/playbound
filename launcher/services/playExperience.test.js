@@ -29,8 +29,61 @@ test("edition-specific choices, queue hold and last working profile",async t=>{
   await xp.command("profile",{...id,display:"fill"});
   assert.equal((await xp.command("restore",id)).profile.display,"fit");
   assert.equal(s.launchOptions["demo:classic"].wide,true);
-  assert.deepEqual(events.map(x=>x.phase),["running","ended"]);
+  assert.deepEqual(events.map(x=>x.phase||x.type),["pulse-activity","running","pulse-activity","ended"]);
   await assert.rejects(xp.command("profile",{slug:"missing"}));
+});
+test("Pulse emits only preference transitions and keeps the lightweight getter cached",async()=>{
+  let settings={playExperience:{pulse:false}},reads=0;
+  const events=[];
+  const xp=createExperience({
+    loadSettings:()=>{reads++;return structuredClone(settings);}, saveSettings:s=>{settings=s;},
+    windowForGame:()=>({isDestroyed:()=>false,webContents:{send:(_,event)=>events.push(event)}})
+  });
+  for(const pulse of [undefined,true,null,0,"false"])assert.equal(preferences({pulse}).pulse,true);
+  assert.equal(xp.prefs().pulse,false);
+  for(let i=0;i<5;i++)assert.equal(await xp.command("pulse-enabled"),false);
+  assert.equal(reads,2);
+  for(const patch of [{hold:true},{pulse:false},{pulse:true},{rate:10},{pulse:true},{pulse:false}]){
+    const saved=await xp.command("preferences",patch);
+    assert.equal(await xp.command("pulse-enabled"),saved.pulse);
+    assert.equal(xp.pulseEnabled(),saved.pulse);
+  }
+  assert.deepEqual(events,[{type:"pulse-preference",enabled:true},{type:"pulse-preference",enabled:false}]);
+  assert.equal(settings.playExperience.hold,true);
+  assert.equal(settings.playExperience.rate,10);
+});
+
+test("only confirmed gameplay defers optional jobs, coalescing until opt-out or the last exit",async()=>{
+  const settings={playExperience:{hold:true}},events=[];
+  const xp=createExperience({loadSettings:()=>settings,saveSettings:()=>{},launches:()=>new Map(),
+    windowForGame:()=>({isDestroyed:()=>false,isFullScreen:()=>false,webContents:{send:(_,e)=>events.push(e)}})});
+  let scans=0;
+  const scan=()=>scans++;
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  xp.prepare("cancelled");xp.end("cancelled");
+  assert.equal(xp.deferDuringPlay(scan),false);
+  xp.start("local");xp.start("store",null,true);
+  assert.equal(xp.deferDuringPlay(scan),true);
+  assert.equal(xp.deferDuringPlay(scan),true);
+  xp.end("local");xp.end("local");
+  await flush();
+  assert.equal(scans,0);
+  assert.equal(xp.transfer.pulseActive(),true);
+  await xp.command("pause",{paused:true});
+  await xp.command("preferences",{pulse:false});
+  await flush();
+  assert.equal(scans,1);
+  assert.equal(xp.deferDuringPlay(scan),false);
+  assert.equal(xp.holding(),true);
+  await xp.command("preferences",{pulse:true});
+  assert.equal(xp.deferDuringPlay(scan),true);
+  xp.end("store");
+  await flush();
+  assert.equal(scans,2);
+  assert.equal(xp.transfer.paused(),true);
+  assert.equal(xp.transfer.pulseActive(),false);
+  assert.equal(xp.holding(),false);
+  assert.deepEqual(events.filter(e=>e.type==="pulse-activity").map(e=>e.playing),[true,false]);
 });
 test("device metrics use sample deltas, excluding the idle share",()=>{
   const {cpuPercent,sampleCPU}=require("./playExperience");

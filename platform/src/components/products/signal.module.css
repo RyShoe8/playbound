@@ -1,0 +1,20 @@
+.demo{text-align:center;max-width:590px;margin:auto}
+.demo [role=group] {justify-content:center}
+.diagram {display:grid;position:relative;grid-template-columns:1fr 1fr;margin:36px auto 20px}
+.players {grid-column:1/-1;display:flex;justify-content:center;position:relative}
+.players img {width:14%;border-radius:50%;border:3px solid #7ce9ff;box-shadow:0 0 0 7px #55deff19,0 0 44px #66efff58}
+.players img+img {margin-left:-11px}
+.diagram svg{width:100%;height:clamp(68px,8cqi,110px);grid-column:1/-1;overflow:visible}
+.active {filter:drop-shadow(0 0 6px #34ffda)}
+.node {justify-self:center;width:87%;background:#0e1b28;border-radius:16px;box-shadow:0 12px 36px #070f1966;display:grid;gap:4px;padding:14px;border:1px solid #66869b8c;color:#a9bbd1}
+.node[data-picked=true]{border-color:#76f7df;background:linear-gradient(#17414a,#102130);color:#81f2e1;box-shadow:0 0 26px #65f8df22}
+.node strong{font:700 clamp(27px,3cqi,43px)/1.2 var(--font-geist-sans),sans-serif;letter-spacing:-.045em;color:white}
+.node span{font-weight:bold}
+.node small{font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.12em}
+.outcome {min-height:3em;max-width:46ch;margin:auto;line-height:1.5;text-wrap:balance;font-size:16px}
+.note {font-size:12px;color:#acc0d0;margin-top:12px}
+.chart {padding:26px 0}
+.chart svg {display:block;width:100%;height:auto;overflow:visible}
+.chart figcaption {font-size:13px;color:#a9bbd1;text-align:center;margin-top:10px}
+.legend {display:flex;justify-content:space-between;font-weight:700;color:#d5e3ed;font-size:14px}
+.legend span:nth-child(2){color:var(--tone)}

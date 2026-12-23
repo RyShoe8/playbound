@@ -182,7 +182,7 @@ async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-export async function GamePageFrame({
+async function GamePageFrame({
   params,
   searchParams,
 }: GamePageProps) {

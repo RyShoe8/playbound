@@ -29,3 +29,63 @@ test("resume and abort unblock stalled transfers",async()=>{
   const resumed=p.gate(20);p.pause(false);await resumed;
   assert.equal(p.canUpdate(),true);
 });
+
+test("Pulse only limits eligible transfers, preserving stricter caps and mid-game choices",async()=>{
+  let clock=0;
+  const policy=transfers(()=>({rate:10}),()=>clock,async ms=>{clock+=ms;});
+  const duration=async eligible=>{
+    const start=clock;
+    await policy.gate(1024**2,undefined,eligible);
+    return clock-start;
+  };
+  assert.equal(await duration(true),100);
+  policy.setPlaying(true,false);
+  assert.equal(await duration(true),100);
+  policy.configure({pulse:true,rate:10});
+  assert.equal(await duration(),100);
+  assert.equal(await duration(true),500);
+  policy.configure({rate:1},true);
+  assert.equal(await duration(true),1000);
+  policy.setPlaying(false);
+  policy.setPlaying(true);
+  assert.equal(await duration(true),1000);
+  policy.configure({rate:5},true);
+  policy.configure({rate:5,updates:"day"});
+  assert.equal(await duration(true),200);
+  policy.setPlaying(false);
+  assert.equal(await duration(true),200);
+  policy.setPlaying(true);
+  assert.equal(await duration(true),500);
+  policy.configure({rate:0},true);
+  assert.equal(await duration(true),0);
+});
+
+test("opting out releases in-flight Pulse debt only, without blocking unrelated traffic",async()=>{
+  let clock=0,release;
+  const p=transfers(()=>({}),()=>clock,ms=>new Promise(resolve=>{release=()=>{clock+=ms;resolve();};}));
+  p.setPlaying(true);
+  const limited=p.gate(40*1024**2,undefined,true);
+  await p.gate(1024**2);
+  assert.equal(clock,0);
+  p.configure({pulse:false});
+  release();await limited;
+  assert.equal(clock,250);
+  p.configure({pulse:true});
+  const ending=p.gate(40*1024**2,undefined,true);
+  p.setPlaying(false);release();await ending;
+  assert.equal(clock,500);
+});
+
+test("Pulse does not accumulate missed waits after sleep or keep an aborted transfer alive",async()=>{
+  let clock=0;
+  const p=transfers(()=>({}),()=>clock,async()=>{clock+=3600000;});
+  p.setPlaying(true);
+  await p.gate(1024**2,undefined,true);
+  assert.equal(clock,3600000);
+  const live=transfers(()=>({}));
+  live.setPlaying(true);
+  const controller=new AbortController();
+  const pending=live.gate(1024**2,controller.signal,true);
+  controller.abort();
+  await assert.rejects(pending,{name:"AbortError"});
+});

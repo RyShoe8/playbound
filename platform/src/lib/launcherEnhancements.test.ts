@@ -10,6 +10,7 @@ import {
   summarizeCatalogEnhancements,
   launcherFeatureIndex,
   type EnhancementEditionInput,
+  type EnhancementGameInput,
 } from "./launcherEnhancements";
 
 const keys = (list: { key: string }[]) => list.map((e) => e.key);
@@ -106,6 +107,63 @@ function edition(partial: Partial<EnhancementEditionInput> & { slug: string }): 
     ...partial,
   };
 }
+
+describe("PlayBound Pulse", () => {
+  const recipe = { enabled: true, kind: "direct-zip", url: "https://games.test/client.zip" } as const;
+  const game: EnhancementGameInput = {
+    slug: "solo", title: "Solo", platforms: ["Windows", "macOS", "Linux", "Web"],
+    launchMethods: ["install"], launcherInstall: { ...recipe, urlLinux: "https://games.test/linux.zip" },
+  };
+  const pulse = (over: Partial<EnhancementGameInput> = {}, editions: EnhancementEditionInput[] = []) =>
+    deriveGameEnhancements({ game: { ...game, ...over }, editions }).find(e => e.key === "pulse");
+  const selected = edition({
+    slug: "combined-arms", name: "Combined Arms", installConfig: { playbound_installer: recipe },
+  });
+
+  it("offers free, automatic background limits on configured desktop builds, including solo games", () => {
+    expect(pulse()).toMatchObject({ title: "PlayBound Pulse", platforms: ["Windows", "Linux"] });
+    expect(pulse()?.detail).toMatch(/automatically.*downloads.*background work.*free/);
+    expect(pulse({ slug: "terraria", features: ["Multiplayer"] })?.detail).not.toMatch(/server|response times/i);
+    expect(pulse({ slug: "openttd" })?.detail).toContain("public rooms hosted by PlayBound");
+    expect(pulse({ platforms: ["Mac"], launcherInstall: { ...recipe, urlMac: "https://games.test/mac.zip" } })?.platforms).toEqual(["macOS"]);
+    expect(summarizeCatalogEnhancements([game, game], new Map()).find(e => e.key === "pulse")?.count).toBe(1);
+  });
+
+  it("does not infer sessions from a pilot slug, mobile, browser or unconfigured install", () => {
+    expect(pulse({ slug: "openarena", platforms: ["Web", "Android", "iOS"] })).toBeUndefined();
+    expect(pulse({ launchMethods: ["browser"], browserPlayable: true })).toBeUndefined();
+    expect(pulse({ launcherInstall: undefined })).toBeUndefined();
+    expect(pulse({ launcherInstall: { ...recipe, enabled: false } })).toBeUndefined();
+    expect(pulse({ launcherInstall: { enabled: true, kind: "external", url: "https://publisher.test" } })).toBeUndefined();
+  });
+
+  it.each(["openarena", "openra", "xonotic", "wolfenstein-enemy-territory"])("qualifies one-click selection for %s", slug => {
+    const detail = pulse({ slug })?.detail;
+    expect(detail).toContain("Play Online");
+    expect(detail).toContain("compare response times");
+    expect(detail).toContain(slug === "wolfenstein-enemy-territory" ? "public rooms hosted by PlayBound" : "compatible public servers");
+  });
+
+  it("scopes the game page and selected edition to their own installation and join support", () => {
+    const parent = { ...game, slug: "openra", launcherInstall: undefined };
+    const other = edition({ ...selected, slug: "other", name: "Other" });
+    const feature = pulse(parent, [selected, other, { ...selected, name: "Retired", status: "deprecated" }]);
+    expect(feature).toMatchObject({ editions: ["Combined Arms", "Other"], platforms: ["Windows"] });
+    expect(feature?.detail).toContain("Play Online in Combined Arms");
+    const forEdition = (edition: EnhancementEditionInput) =>
+      deriveEditionEnhancements({ game: { ...game, slug: "openra" }, edition }).find(e => e.key === "pulse");
+    expect(forEdition(selected)?.detail).toContain("compare response times");
+    expect(forEdition(selected)?.editions).toBeUndefined();
+    expect(forEdition(other)?.detail).toBe(ENHANCEMENT_COPY.pulse.pitch);
+    expect(pulse({ slug: "openra" }, [{ ...other, isDefault: true }])?.detail).toBe(ENHANCEMENT_COPY.pulse.pitch);
+    expect(forEdition({ ...selected, installConfig: {} })).toBeUndefined();
+    expect(forEdition({ ...selected, installConfig: { playbound_installer: { kind: "unknown" } } })).toBeUndefined();
+    expect(forEdition({ ...selected, platforms: ["Linux"] })).toBeUndefined();
+    expect(forEdition({ ...selected, status: "coming_soon" })).toBeUndefined();
+    expect(forEdition({ ...selected, installMethod: "browser" })).toBeUndefined();
+    expect(forEdition({ ...selected, installMethod: "steam", installConfig: { steam: { appId: "123" } } })?.title).toBe("PlayBound Pulse");
+  });
+});
 
 describe("launcher feature index", () => {
   it("matches the launcher's own registries (run npm run generate:launcher-feature-index)", () => {
