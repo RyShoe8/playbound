@@ -149,10 +149,10 @@ export default function LanOverInternetGuidePage() {
             Get PlayBound Launcher
           </Link>
           <Link
-            href="/play-with-friends"
+            href="/multiplayer"
             className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
           >
-            Browse 50+ supported multiplayer games <ArrowRight className="size-3" />
+            See who is playing now <ArrowRight className="size-3" />
           </Link>
         </div>
       </div>
@@ -250,33 +250,32 @@ export default function LanOverInternetGuidePage() {
       <section className="mt-12 rounded-2xl border border-border bg-card p-6">
         <h2 className="text-xl font-bold">Great LAN Games Ready to Play Tonight</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Explore dedicated step-by-step multiplayer guides for top titles supported by PlayBound
-          Connect:
+          Start a party, pick one of these and play. PlayBound Connect handles the connection.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <Link
-            href="/play-with-friends/openra"
+            href="/games/openra"
             className="flex items-center justify-between rounded-lg border border-border/80 bg-secondary/30 p-3 hover:border-primary/50 transition-colors"
           >
             <span className="font-semibold text-sm">OpenRA (Command & Conquer)</span>
             <ArrowRight className="size-4 text-primary" />
           </Link>
           <Link
-            href="/play-with-friends/xonotic"
+            href="/games/xonotic"
             className="flex items-center justify-between rounded-lg border border-border/80 bg-secondary/30 p-3 hover:border-primary/50 transition-colors"
           >
             <span className="font-semibold text-sm">Xonotic (Arena FPS)</span>
             <ArrowRight className="size-4 text-primary" />
           </Link>
           <Link
-            href="/play-with-friends/supertuxkart"
+            href="/games/supertuxkart"
             className="flex items-center justify-between rounded-lg border border-border/80 bg-secondary/30 p-3 hover:border-primary/50 transition-colors"
           >
             <span className="font-semibold text-sm">SuperTuxKart (Arcade Racing)</span>
             <ArrowRight className="size-4 text-primary" />
           </Link>
           <Link
-            href="/play-with-friends/openttd"
+            href="/games/openttd"
             className="flex items-center justify-between rounded-lg border border-border/80 bg-secondary/30 p-3 hover:border-primary/50 transition-colors"
           >
             <span className="font-semibold text-sm">OpenTTD (Transport Tycoon)</span>
@@ -285,10 +284,10 @@ export default function LanOverInternetGuidePage() {
         </div>
         <div className="mt-4 text-right">
           <Link
-            href="/play-with-friends"
+            href="/multiplayer"
             className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
           >
-            View all 50+ multiplayer guides <ArrowRight className="size-3" />
+            See who is playing now <ArrowRight className="size-3" />
           </Link>
         </div>
       </section>

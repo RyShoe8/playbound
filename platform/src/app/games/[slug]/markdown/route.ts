@@ -7,7 +7,6 @@ import { gameAccessTiers } from "@/lib/access/tiers";
 import { listPublicEditionsForGame } from "@/lib/editions";
 import { gameOptions } from "@/lib/publicFacts/readiness";
 import { factsEnabled, saveDirections, saveContents, technicalFacts } from "@/lib/publicFacts";
-import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { getGame } from "@/lib/catalog";
 import { getDeveloper } from "@/lib/developers";
 import { modsForGame } from "@/lib/mods";
@@ -130,9 +129,6 @@ export async function GET(
     }
     if (setup.length) {
       out.push("## Launcher configuration", "", ...setup.map(s => `- ${s.system}: ${s.detail}`), "");
-    }
-    if (Object.hasOwn(MULTIPLAYER_ADAPTERS, game.slug)) {
-      out.push(`Play with friends: ${SITE_URL}/play-with-friends/${game.slug}`, "");
     }
     out.push(`How we check game details: ${SITE_URL}/standards#catalog-evidence`, "");
   }

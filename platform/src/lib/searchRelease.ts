@@ -6,6 +6,9 @@
  * this list still works for visitors, but carries `noindex, follow` and stays out
  * of the sitemap. New games, editions, mods and guides start out held.
  *
+ * The /play-with-friends pages stay held for good: they are written directions, and
+ * PlayBound's answer is to join a party, pick a game and play.
+ *
  * To open a page, add it here. To take it out of search, remove it. Do not block
  * held pages in robots.ts: a crawler has to fetch a page to see its noindex.
  */

@@ -81,7 +81,7 @@ export function GameDecision({ game, editions }: { game: Game; editions: Edition
           {audience && <a data-fact="audience" className={link} href="#player-fit">Who it’s for</a>}
           {controls && <Link data-fact="controls" className={link} href={guideHref(game, "controls")}>Controls</Link>}
           {game.systemRequirements?.min && <a data-fact="requirements" className={link} href="#system-requirements">System requirements</a>}
-          {online && <Link data-fact="multiplayer" className={link} href={`/play-with-friends/${game.slug}`}>Play with friends</Link>}
+          {online && <Link data-fact="multiplayer" className={link} href={`/friends?game=${encodeURIComponent(game.slug)}`}>Start a party</Link>}
         </div>
       </div>
       {matrix && <details id="edition-comparison" className="scroll-mt-24 border-t border-border">

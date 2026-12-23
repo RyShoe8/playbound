@@ -32,7 +32,7 @@ const footerSections: FooterSection[] = [
     links: [
       { href: "/multiplayer", label: "Multiplayer" },
       { href: "/connect", label: "Connect" },
-      { href: "/play-with-friends", label: "Play Together" },
+      { href: "/multiplayer?startParty=1", label: "Start a Party" },
       { href: "/hosting", label: "Game Server Hosting" },
       { href: "/controls", label: "Controls" },
       { href: "/events", label: "Events" },

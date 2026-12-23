@@ -16,6 +16,7 @@ import { listPublishedBlogPosts } from "@/lib/blog";
 import { listPublishedGear } from "@/lib/gear";
 import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { SITE_URL } from "@/lib/site";
+import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { lastMod, newestUpdate } from "@/lib/sitemapDates";
 import { hostingPageSlugs } from "@/lib/dedicatedHosting/packageLineup";
 import { HOSTING_TIER_TAG } from "@/lib/dedicatedHosting/publicTier";
@@ -75,6 +76,7 @@ async function pagesSection(): Promise<Entries> {
     { url: `${SITE_URL}/multiplayer`, changeFrequency: "hourly", priority: 0.8 },
     { url: `${SITE_URL}/connect`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/hosting`, changeFrequency: "weekly", priority: 0.8 },
+    ...(multiPassPublic ? [{ url: `${SITE_URL}/multi-pass`, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
     ...plans.map(key => ({ url: `${SITE_URL}/hosting/${key}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...hostingGames.map(slug => ({ url: `${SITE_URL}/hosting/${slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
 
