@@ -2,7 +2,9 @@
 
 ## Import achievements
 
-Sign in and open **My profile → Other platforms → Platform achievements** on the website or in the launcher. Steam and RetroAchievements also have their existing direct lookups.
+Sign in and open **My profile → Connected accounts**. On the website, choose **Add games** beside **Epic, GOG and more**, then **Import achievements**. In the launcher, open **Platform achievements** and choose **Import from Playnite or Heroic**.
+
+Steam and RetroAchievements can sync directly. On the website, choose **Connect** beside the service or **Manage** to change an existing connection.
 
 ### Playnite
 
