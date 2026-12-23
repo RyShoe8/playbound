@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Pencil } from "lucide-react";
+import { Camera, Pencil } from "@/components/icons";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";

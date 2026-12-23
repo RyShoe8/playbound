@@ -1,5 +1,6 @@
 import { BrandLogoSvg } from "@/components/brand/BrandLogoSvg";
 import { ImageResponse } from "next/og";
+import { ShareIcon } from "@/components/icons/ShareIcon";
 import { SITE_NAME, SITE_PUBLIC_HOST } from "@/lib/site";
 
 export const alt = `${SITE_NAME} Mods — Curated Game Modifications, Fixes & Overhauls`;
@@ -135,7 +136,8 @@ export default function ModsOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              📦 1-Click Mod Installs
+              <ShareIcon name="box" />
+              1-Click Mod Installs
             </div>
             <div
               style={{
@@ -150,7 +152,8 @@ export default function ModsOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              🖥️ HD & Ultrawide Fixes
+              <ShareIcon name="monitor" />
+              HD & Ultrawide Fixes
             </div>
             <div
               style={{
@@ -165,7 +168,8 @@ export default function ModsOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              🛡️ Compatibility Tested
+              <ShareIcon name="shieldCheck" />
+              Compatibility Tested
             </div>
           </div>
         </div>

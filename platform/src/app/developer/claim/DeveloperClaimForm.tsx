@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { ShieldCheck, Send, CheckCircle2, AlertCircle } from "@/components/icons";
 
 export function DeveloperClaimForm({ userEmail }: { userEmail: string }) {
   const [claimType, setClaimType] = useState<"game" | "developer">("game");

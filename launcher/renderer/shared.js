@@ -1,3 +1,4 @@
+import { uiIcon } from "./uiIcons.js";
 import { partyStore } from "./partyStore.js";
 /** Shared launcher UI state and helpers. Live bindings via the `state` object. */
 
@@ -28,7 +29,7 @@ export {
 };
 
 export const DISCORD_INVITE = "https://discord.gg/yc7WdxATar";
-export const PODIUM_MEDALS = ["🥇", "🥈", "🥉"];
+export const PODIUM_MEDALS = ["medal1", "medal2", "medal3"].map((name) => uiIcon(name));
 export const OPENCIV3_DATA_HINT =
   "OpenCiv3 runs standalone with placeholder art. Optional: install Civilization III Complete (Steam/GOG) for original graphics — it auto-detects common installs.";
 
@@ -1236,7 +1237,7 @@ export function enhanceSelect(selectEl) {
   const icon = document.createElement("span");
   icon.className = "premium-select-icon";
   icon.innerHTML =
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+    uiIcon("chevronDown", "", 18);
   btn.appendChild(icon);
 
   const dropdown = document.createElement("div");
@@ -1283,7 +1284,7 @@ export function enhanceSelect(selectEl) {
         const check = document.createElement("span");
         check.className = "premium-select-check";
         check.innerHTML =
-          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+          uiIcon("check", "", 16);
         item.appendChild(check);
       }
 

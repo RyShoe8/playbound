@@ -4,7 +4,7 @@ import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Gamepad2, LogIn, Users } from "lucide-react";
+import { Gamepad2, LogIn, Users } from "@/components/icons";
 import { Avatar } from "@/components/ui/bits";
 import { CreatePartyPanel } from "@/components/friends/CreatePartyPanel";
 import { useVisiblePolling } from "@/hooks/useVisiblePolling";

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {uniqueServers,serverInfo} from "../../../public/library-owned/serverTools.mjs";
 import {estimateLatencyMs} from "@/lib/servers/latencyEstimate";
-import { Check, Lock, RefreshCw, Users } from "lucide-react";
+import { Check, Lock, RefreshCw, Users } from "@/components/icons";
 import { activityTotals } from "@/lib/servers/populationSummary";
 import type { GameServer } from "@/lib/servers/types";
 import { usePartyStore } from "@/stores/partyStore";

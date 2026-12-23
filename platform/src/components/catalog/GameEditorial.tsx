@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { QualityBarPanel } from "@/components/QualityBarPanel";

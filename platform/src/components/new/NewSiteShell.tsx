@@ -8,7 +8,7 @@ import { primaryLinks } from "../shell/previewLinks";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, Search } from "@/components/icons";
 import { NavIcon } from "@/components/shell/NavIcon";
 import type { NavIconName } from "@/components/shell/navIcons";
 import { canViewAdmin } from "@/lib/adminAccess";

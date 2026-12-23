@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth/next";
-import { KeyRound, LogIn } from "lucide-react";
+import { KeyRound, LogIn } from "@/components/icons";
 import { authOptions } from "@/lib/auth";
 import { LauncherAuthHandoff } from "@/components/LauncherAuthHandoff";
 

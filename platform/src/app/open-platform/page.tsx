@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Terminal,
   Zap,
-} from "lucide-react";
+} from "@/components/icons";
 import { Badge, SectionHeader } from "@/components/ui/bits";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, graph, breadcrumbSchema, ORGANIZATION_ID } from "@/components/JsonLd";

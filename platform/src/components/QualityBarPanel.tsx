@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Check, X, ShieldCheck } from "lucide-react";
+import { Check, X, ShieldCheck } from "@/components/icons";
 import type { QualityBar } from "@/lib/data/types";
 import { QUALITY_BAR } from "@/lib/site";
 

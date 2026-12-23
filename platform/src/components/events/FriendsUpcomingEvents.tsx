@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays } from "@/components/icons";
 import { EventLocalWhen } from "@/components/LocalTime";
 
 type Row = {

@@ -5,7 +5,7 @@ import { plans } from "@/lib/multiPass/plans";
 import { getPlatformLimits } from "@/lib/entitlements/pool";
 import { config } from "@/lib/multiPass/store";
 import { PassAccount } from "./PassAccount";
-import { Gamepad2, Users, EyeOff } from "lucide-react";
+import { Gamepad2, Users, EyeOff } from "@/components/icons";
 import { connection } from "next/server";
 import { Suspense } from "react";
 export const metadata = multiPassPublic ? {

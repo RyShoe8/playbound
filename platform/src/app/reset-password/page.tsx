@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { KeyRound } from "lucide-react";
+import { KeyRound } from "@/components/icons";
 
 function ResetPasswordForm() {
   const params = useSearchParams();

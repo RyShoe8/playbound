@@ -1,3 +1,4 @@
+import { uiIcon } from "../uiIcons.js";
 const LIMIT = 64 * 1024 ** 2;
 const CHUNK = 1024 ** 2;
 function encode(bytes) {
@@ -11,7 +12,7 @@ export async function renderServerFiles(container,{request,base,escapeHtml:e,sto
   let folder = '', entries = [], file = null, history = null, draft = '', busy = false, error = '', notice = '', progress = '', cancelled = false;
   const call = body => request(`${base}/files`,'POST',body);
   const relative = name => folder ? `${folder}/${name}` : name;
-  const button = (label,action,data='',disabled=false) => `<button type="button" class="btn-secondary" data-file-action="${action}" ${data} ${disabled ? 'disabled' : ''}>${e(label)}</button>`;
+  const button = (label,action,data='',disabled=false,icon='') => `<button type="button" class="btn-secondary" data-file-action="${action}" ${data} ${disabled ? 'disabled' : ''}>${icon}${e(label)}</button>`;
   const discard = () => !file || file.text == null || draft === file.text || confirm('Discard your unsaved file edits?');
   const refresh = async () => { entries = (await call({action:'list',path:folder})).entries; };
   async function run(work) {
@@ -24,7 +25,7 @@ export async function renderServerFiles(container,{request,base,escapeHtml:e,sto
     const writable = canWrite && stopped && !busy;
     container.innerHTML = `<h2>Saved files</h2><p>Saved worlds and data only. Scripts, plugins, binaries, and sensitive files are excluded. Transfers: 64 MB per file. Text editing: 256 KB.</p>${!stopped ? '<p>Stop the server before changing files. Live downloads may change while the server writes them.</p>' : ''}${error ? `<p role="alert">${e(error)}</p>` : ''}${notice ? `<p role="status">${e(notice)}</p>` : ''}${progress ? `<p role="status">${e(progress)}</p>${button('Cancel transfer','cancel')}` : ''}
       <p>Saved data / ${e(folder)}</p><div class="workspace-actions">${folder ? button('Up a folder','up','',busy) : ''}${button('Refresh files','refresh','',busy)}${button('File history','history','',busy)}${canWrite ? `<label class="btn-secondary">Upload file<input type="file" data-upload aria-label="Upload saved file" ${!writable ? 'disabled' : ''}></label>${button('New folder','mkdir','',!writable)}` : ''}</div>
-      ${entries.length ? entries.map(entry => `<div class="workspace-manager-row">${button(`${entry.directory ? '📁 ' : ''}${entry.name}`,entry.directory ? 'folder' : 'open',`data-name="${e(entry.name)}"`,busy || (!entry.directory && entry.bytes > LIMIT))}<span>${entry.directory ? 'Folder' : `${(entry.bytes/1024).toFixed(1)} KB${entry.bytes > LIMIT ? ' · above transfer limit' : ''}`}</span></div>`).join('') : '<p>No supported files in this folder.</p>'}
+      ${entries.length ? entries.map(entry => `<div class="workspace-manager-row">${button(entry.name,entry.directory ? 'folder' : 'open',`data-name="${e(entry.name)}"`,busy || (!entry.directory && entry.bytes > LIMIT),entry.directory ? `${uiIcon('folder')} ` : '')}<span>${entry.directory ? 'Folder' : `${(entry.bytes/1024).toFixed(1)} KB${entry.bytes > LIMIT ? ' · above transfer limit' : ''}`}</span></div>`).join('') : '<p>No supported files in this folder.</p>'}
       ${file ? `<h3>${e(file.path)}</h3>${file.text != null ? `<label class="workspace-field">File content<textarea class="input-text" data-editor rows="12" ${!writable ? 'disabled' : ''}>${e(draft)}</textarea></label>` : '<p>Binary or large text file. Download to view.</p>'}<div class="workspace-actions">${button('Download file','download','',busy)}${canWrite && file.text != null ? button('Save file','save','',!writable || draft === file.text) : ''}${canWrite ? button('Delete file','delete','',!writable) : ''}</div>` : ''}
       ${history ? `<h3>File history</h3><p>Up to 50 previous versions are kept, separately from world backups.</p>${history.map(item => `<div class="workspace-manager-row"><span>${e(item.path)}<small>${e(new Date(item.at).toLocaleString())}</small></span>${canWrite ? button('Restore file','restore',`data-revision="${e(item.id)}"`,!writable) : ''}</div>`).join('') || '<p>No revisions yet.</p>'}` : ''}`;
   }

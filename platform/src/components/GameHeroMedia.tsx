@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type TouchEvent } from "react";
-import { ChevronLeft, ChevronRight, ExternalLink, Maximize, Minimize, Play, Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Maximize, Minimize, Play, Volume2, VolumeX } from "@/components/icons";
 import { HlsVideo } from "@/components/HlsVideo";
 import { TrailerFrame } from "@/components/TrailerFrame";
 import { canOptimizeImage } from "@/lib/imageHosts";
@@ -243,7 +243,7 @@ export function GameHeroMedia({
                   `Photo ${i - videoCount + 1}`
                 ) : (
                   <>
-                    <Play fill="currentColor" /> {i + 1}
+                    <Play /> {i + 1}
                   </>
                 )}
               </span>

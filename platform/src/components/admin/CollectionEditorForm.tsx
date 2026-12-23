@@ -3,7 +3,7 @@ import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, X } from "@/components/icons";
 import type { Collection } from "@/lib/data/types";
 
 const label = "block text-xs font-semibold text-muted-foreground";

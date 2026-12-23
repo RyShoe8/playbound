@@ -1,3 +1,4 @@
+import { uiIcon } from "./uiIcons.js";
 import {partyAllowed,watchPartyAccess} from "./passAccess.mjs";
 import { downloadSize } from "./downloadSize.mjs";
 import { bindGamePartyButton } from "./gamePartyAction.js";
@@ -52,8 +53,8 @@ function editionChipsHtml(game, { max = 3 } = {}) {
   </div>`;
 }
 
-const ICON_DOWNLOAD = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`;
-const ICON_MONITOR_PLAY = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7.75a.75.75 0 0 1 1.142-.638l3.664 2.249a.75.75 0 0 1 0 1.278l-3.664 2.25a.75.75 0 0 1-1.142-.64z"/><path d="M12 17v4"/><path d="M8 21h8"/><rect x="2" y="3" width="20" height="14" rx="2"/></svg>`;
+const ICON_DOWNLOAD = uiIcon("download", "", 14);
+const ICON_MONITOR_PLAY = uiIcon("monitorPlay", "", 14);
 
 /**
  * `sizeLabel()` from the website's GameCard. The launcher catalog ships an
@@ -439,7 +440,7 @@ export function createFreeOfferCard(offer) {
     <div class="card-tags">
       ${offer.retailPrice ? `<span class="chip" style="text-decoration: line-through; opacity: 0.6;">${escapeHtml(offer.retailPrice)}</span>` : ""}
       <span class="chip" style="color: var(--color-play, #34d27b); font-weight: 700;">FREE</span>
-      ${expiry ? `<span class="chip">⏱ ${escapeHtml(expiry)}</span>` : ""}
+      ${expiry ? `<span class="chip">${uiIcon("clock")} ${escapeHtml(expiry)}</span>` : ""}
     </div>
     ${regions.length ? `
       <div class="free-offer-key-counts" aria-label="Alienware keys left by region; account tier restrictions may apply">

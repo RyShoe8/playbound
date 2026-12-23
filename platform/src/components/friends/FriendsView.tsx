@@ -12,7 +12,7 @@ import { AddFriends } from "@/components/friends/AddFriends";
 import { FriendInviteClaim } from "@/components/friends/FriendInviteClaim";
 import { FriendsUpcomingEvents } from "@/components/events/FriendsUpcomingEvents";
 
-import { Globe2, LogIn, PartyPopper, Users, X } from "lucide-react";
+import { Globe2, LogIn, PartyPopper, Users, X } from "@/components/icons";
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { telemetry } from "@/lib/telemetry";

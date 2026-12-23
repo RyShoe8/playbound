@@ -6,6 +6,8 @@ command -v nft >/dev/null || apt-get install -y nftables
 python3 -I -B -c "import ast; ast.parse(open('leases.py').read())"
 install -d -o root -g root -m 755 /etc/playbound-network
 install -m 644 dispatch.py protection.py leases.py room-ports.json /etc/playbound-network/
+install -m 644 90-playbound-ports.conf /etc/sysctl.d/
+sysctl -q -p /etc/sysctl.d/90-playbound-ports.conf
 install -m 644 playbound-network-alerts.service playbound-protection.service playbound-network.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable playbound-network

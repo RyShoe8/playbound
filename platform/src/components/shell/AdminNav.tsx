@@ -37,12 +37,12 @@ import {
   Loader2,
   BadgePercent,
   Megaphone,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "@/components/icons";
 
 export type NavChild = {
   label: string;
-  icon: LucideIcon;
+  icon: IconType;
   href: string;
   match: (pathname: string) => boolean;
 };
@@ -50,7 +50,7 @@ export type NavChild = {
 export type NavItem = {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: IconType;
   exact?: boolean;
   /**
    * Route prefixes that belong to this item's section, when its children live
@@ -116,7 +116,7 @@ export function gameSlugFromPath(pathname: string): string | null {
   return slug;
 }
 
-const TAB_ICONS: Record<(typeof GAME_WORKSPACE_TABS)[number]["key"], LucideIcon> = {
+const TAB_ICONS: Record<(typeof GAME_WORKSPACE_TABS)[number]["key"], IconType> = {
   status: ListChecks,
   details: Gamepad2,
   editorial: Newspaper,
@@ -327,7 +327,7 @@ function NavPill({
 }: {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: IconType;
   active: boolean;
   pending?: boolean;
   onClick?: () => void;

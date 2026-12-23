@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
-import {Play, LoaderCircle} from "lucide-react";
+import {Play, LoaderCircle} from "@/components/icons";
 
 type Clip = { state?:"preparing"|"ready"; seconds?:number; poster?:string; url?:string };
 export function CampaignHighlights({id,index}:{id:string;index:number}){

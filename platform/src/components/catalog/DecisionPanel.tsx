@@ -2,7 +2,7 @@ import { getOfficialPartySteps } from "@/lib/multiplayer/adapters";
 import { hardwareFacts } from "@/lib/publicFacts/details";
 import { guideHref } from "@/lib/publicFacts/guides";
 import Link from "next/link";
-import { ArrowUpRight, Layers, Settings2 } from "lucide-react";
+import { ArrowUpRight, Layers, Settings2 } from "@/components/icons";
 import type { ReactNode } from "react";
 import type { Edition } from "@/lib/editionTypes";
 import type { Game } from "@/lib/data/types";

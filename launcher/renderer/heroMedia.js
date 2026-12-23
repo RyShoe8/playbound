@@ -1,20 +1,6 @@
 import { navIconSvg } from "./navIcons.js";
+import { uiIcon } from "./uiIcons.js";
 import { attachVideoSource, releaseTrailer } from './hlsVideo.js';
-
-const ICONS = {
-  external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-  previous: '<path d="m15 18-6-6 6-6"/>',
-  next: '<path d="m9 18 6-6-6-6"/>',
-  play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
-  maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
-  minimize: '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
-  sound: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
-  muted: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
-};
-
-function icon(name, fill = 'none') {
-  return `<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
-}
 
 /** The provider's player URL for someone who just pressed Play. */
 export function playingEmbedUrl(embedUrl) {
@@ -116,8 +102,8 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
   strip.setAttribute('role', 'group');
   strip.setAttribute('aria-label', 'Videos and screenshots');
 
-  const previous = barButton('Previous media', icon('previous'));
-  const next = barButton('Next media', icon('next'));
+  const previous = barButton('Previous media', uiIcon('chevronLeft'));
+  const next = barButton('Next media', uiIcon('chevronRight'));
   const count = document.createElement('span');
   count.className = 'game-media-count';
   count.setAttribute('aria-live', 'polite');
@@ -126,7 +112,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
   // For videos that cannot be embedded, and networks that block the player.
   const provider = barButton('', '');
   provider.addEventListener('click', () => window.playbound?.openExternal(media[current].src));
-  const fullscreen = barButton('Full screen', icon('maximize'));
+  const fullscreen = barButton('Full screen', uiIcon('maximize'));
   bar.append(...(media.length > 1 ? [previous] : []), count, sound, provider, fullscreen, ...(media.length > 1 ? [next] : []));
 
   const clearStage = () => {
@@ -139,7 +125,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
 
   const showSound = () => {
     sound.setAttribute('aria-label', muted ? 'Turn video sound on' : 'Turn video sound off');
-    sound.innerHTML = `${icon(muted ? 'muted' : 'sound')}<span>${muted ? 'Sound off' : 'Sound on'}</span>`;
+    sound.innerHTML = `${uiIcon(muted ? 'volumeOff' : 'volume')}<span>${muted ? 'Sound off' : 'Sound on'}</span>`;
   };
 
   const showStill = () => {
@@ -152,7 +138,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'game-media-play';
-    button.innerHTML = `<span>${icon('play')} Play video</span>`;
+    button.innerHTML = `<span>${uiIcon('play')} Play video</span>`;
     button.addEventListener('click', play);
     stage.append(button);
   };
@@ -190,7 +176,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
       if (item.stills.length) stage.append(still(item.stills, ''));
       stage.append(frame);
       const name = item.kind === 'youtube' ? 'YouTube' : 'Vimeo';
-      provider.innerHTML = `${icon('external')} ${name}`;
+      provider.innerHTML = `${uiIcon('externalLink')} ${name}`;
       provider.setAttribute('aria-label', `Watch on ${name}`);
       provider.hidden = false;
       return;
@@ -251,7 +237,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
     }
     const tag = document.createElement('span');
     tag.setAttribute('aria-hidden', 'true');
-    if (item.type === 'video') tag.innerHTML = icon('play', 'currentColor');
+    if (item.type === 'video') tag.innerHTML = uiIcon('play');
     tag.append(item.tag);
     button.append(tag);
     button.addEventListener('click', () => show(index));
@@ -273,7 +259,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo, 
   panel.addEventListener('fullscreenchange', () => {
     const active = document.fullscreenElement === panel;
     fullscreen.setAttribute('aria-label', active ? 'Exit full screen' : 'Full screen');
-    fullscreen.innerHTML = icon(active ? 'minimize' : 'maximize');
+    fullscreen.innerHTML = uiIcon(active ? 'minimize' : 'maximize');
   });
   panel.addEventListener('keydown', event => {
     // The player's own arrow keys seek; leave them alone.

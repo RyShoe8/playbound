@@ -1,3 +1,4 @@
+import { uiIcon } from "../uiIcons.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { partyStore } from "../partyStore.js";
 import { createSteamCoverLoader } from "../steamCoverLoader.mjs";
@@ -35,6 +36,12 @@ import {
   refreshMultiPass,
 } from "../shared.js";
 import { maybeOfferPhoneControllerThenPlay, playModWithInputChoice } from "../phoneController.js";
+
+const favoriteLabel = (on) => `${uiIcon("favorites", on ? "" : "is-off")} Favorite`;
+function paintTitle(el, starred, title) {
+  el.textContent = title;
+  if (starred) el.insertAdjacentHTML("afterbegin", `${uiIcon("favorites")} `);
+}
 
 let librarySnapshot;
 let libraryRevision = 0;
@@ -115,12 +122,12 @@ function ensureLibraryShell() {
         <h1 class="view-title" style="margin: 0"><span id="library-section-name">Library</span> <small id="library-count" class="library-count"></small></h1>
         </div>
       <details class="pb-add-menu">
-        <summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add games<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <summary>${uiIcon("plus")}Add games${uiIcon("chevronDown")}</summary>
         <div>
-          <button type="button" data-add="scan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6M6 12h12"/></svg>Find installed games</button>
-          <button type="button" data-add="import"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Import store libraries</button>
-          <button type="button" data-add="folder"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 19l3-8h16l-3 9H4z"/></svg>Scan a folder</button>
-          <button type="button" data-add="manual"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-5L16 4a2.83 2.83 0 0 1 4 4L9 19zM14 6l4 4"/></svg>Add manually</button>
+          <button type="button" data-add="scan">${uiIcon("search")}Find installed games</button>
+          <button type="button" data-add="import">${uiIcon("installed")}Import store libraries</button>
+          <button type="button" data-add="folder">${uiIcon("folderSearch")}Scan a folder</button>
+          <button type="button" data-add="manual">${uiIcon("pencil")}Add manually</button>
         </div>
       </details>
     </div>
@@ -528,7 +535,7 @@ function paintLibraryList(list, snapshot) {
     const clear=document.createElement("button");clear.className="btn-secondary";clear.textContent="Clear filters";
     clear.onclick=()=>{for(const id of ["pb-group","pb-name","library-genre","library-source"]){const sel=document.getElementById(id);sel.value="";sel._syncCustomSelect?.();}activeSlug="";paintLibraryList(list,snapshot);};
     if(group||nameFilter||genre||source)message.append(clear);
-    else if(scope==="favorites"||scope==="collections")message.textContent=scope==="favorites"?"Open a game and choose ☆ Favorite to pin it here.":"No games in your saved collections.";
+    else if(scope==="favorites"||scope==="collections")message.textContent=scope==="favorites"?"Open a game and choose Favorite to pin it here.":"No games in your saved collections.";
     list.append(message);
   }
 }
@@ -569,9 +576,9 @@ function shelfSettings(){
         const favorite=cell?.querySelector(".pb-hubbar [aria-pressed]");
         if(favorite){
           const star=!!marks[activeSlug]?.star;
-          favorite.textContent=star?"★ Favorite":"☆ Favorite";favorite.setAttribute("aria-pressed",String(star));
+          favorite.innerHTML=favoriteLabel(star);favorite.setAttribute("aria-pressed",String(star));
           const face=cell.querySelector(".pb-face");
-          face.querySelector("strong").textContent=(star?"★ ":"")+face.title;
+          paintTitle(face.querySelector("strong"),star,face.title);
         }
       }
     }
@@ -648,7 +655,7 @@ function paintShelf(list,rows){
     }
     const title=document.createElement("strong"),status=document.createElement("small");
     const star=marks[row.slug]?.star;
-    title.textContent=(star?"★ ":"")+row.title;face.title=row.title;
+    paintTitle(title,star,row.title);face.title=row.title;
     const editionCount=Number(block.dataset.editionCount || 0);
     status.textContent=block.classList.contains("is-pending") ? "Check installation"
       : editionCount ? editionCount + (editionCount===1 ? " edition" : " editions") : "";
@@ -672,13 +679,13 @@ function paintShelf(list,rows){
       if(scroll)scroll.scrollTop=returnY;
       face.focus({preventScroll:true});face.scrollIntoView({block:"nearest"});
     });
-    const favorite=action(bar,star?"★ Favorite":"☆ Favorite",()=>{
+    const favorite=action(bar,"Favorite",()=>{
       void shelf.edit(row.slug,{star:!marks[row.slug]?.star});
       const on=marks[row.slug]?.star;
-      favorite.textContent=on?"★ Favorite":"☆ Favorite";favorite.setAttribute("aria-pressed",String(on));
-      title.textContent=(on?"★ ":"")+row.title;
+      favorite.innerHTML=favoriteLabel(on);favorite.setAttribute("aria-pressed",String(on));
+      paintTitle(title,on,row.title);
     });
-    favorite.setAttribute("aria-pressed",String(!!star));
+    favorite.innerHTML=favoriteLabel(star);favorite.setAttribute("aria-pressed",String(!!star));
     const art=thumb.querySelector("img");
     if(art){
       const backdrop=art.cloneNode();backdrop.loading='lazy';backdrop.className="pb-backdrop";bindCoverFallback(backdrop, thumb);block.append(backdrop);
@@ -1749,7 +1756,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
         <span class="library-editions-title">Editions (${allEditions.length})</span>
         <span class="library-editions-toggle-right">
           <span class="library-editions-summary">${installedCount} installed</span>
-          <span class="chevron${open ? " open" : ""}">▾</span>
+          <span class="chevron${open ? " open" : ""}">${uiIcon("chevronDown")}</span>
         </span>
       `;
       editionsPanel.appendChild(editionsToggle);
@@ -2744,7 +2751,7 @@ function buildModsDisclosure(gameMods, modTitles) {
   toggle.type = "button";
   toggle.className = "library-mods-toggle";
   toggle.setAttribute("aria-expanded", "false");
-  toggle.innerHTML = `<span>${modsLabel(gameMods[0]?.baseGameSlug)} (${gameMods.length})</span><span class="chevron">▾</span>`;
+  toggle.innerHTML = `<span>${modsLabel(gameMods[0]?.baseGameSlug)} (${gameMods.length})</span><span class="chevron">${uiIcon("chevronDown")}</span>`;
 
   const panel = document.createElement("div");
   panel.className = "library-mods-panel hidden";

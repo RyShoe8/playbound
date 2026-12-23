@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { Bug, CalendarDays, Download, Gamepad2, Inbox, Megaphone, Plus, Shield, Users, SlidersHorizontal } from "lucide-react";
+import { Bug, CalendarDays, Download, Gamepad2, Inbox, Megaphone, Plus, Shield, Users, SlidersHorizontal } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import User from "@/lib/models/User";
 import NewsletterSubscriber from "@/lib/models/NewsletterSubscriber";

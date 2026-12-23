@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Globe, MapPin, Package } from "lucide-react";
+import { Globe, MapPin, Package } from "@/components/icons";
 import { getModAuthor, modsByAuthor, HOST_LABELS } from "@/lib/modAuthors";
 import { modAuthors } from "@/lib/data/modAuthors";
 import { pageMetadata } from "@/lib/seo";

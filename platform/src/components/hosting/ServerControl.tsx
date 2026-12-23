@@ -7,7 +7,7 @@ import { ServerTokenField, serverTokenName } from "./ServerTokenField";
 import Link from "next/link";
 import { pageHref } from "@/lib/designPreview";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Copy, RotateCw, TriangleAlert } from "lucide-react";
+import { Copy, RotateCw, TriangleAlert } from "@/components/icons";
 import { SettingControl } from "@/components/friends/PartyServerSettings";
 import { InstallProgressBar } from "./InstallProgressBar";
 import { ServerFiles } from "./ServerFiles";

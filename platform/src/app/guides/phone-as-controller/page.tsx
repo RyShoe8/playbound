@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Gamepad2, QrCode, Smartphone, ArrowRight, Zap } from "lucide-react";
+import { Gamepad2, QrCode, Smartphone, ArrowRight, Zap } from "@/components/icons";
 import { pageMetadata } from "@/lib/seo";
 import {
   JsonLd,

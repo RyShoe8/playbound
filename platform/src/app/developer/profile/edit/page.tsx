@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { listManageableDevelopers } from "@/lib/developerAccess";
 import { StudioProfileEditor } from "./StudioProfileEditor";
-import { Building2, ArrowLeft } from "lucide-react";
+import { Building2, ArrowLeft } from "@/components/icons";
 
 export default async function EditStudioProfilePage() {
   const session = await getServerSession(authOptions);

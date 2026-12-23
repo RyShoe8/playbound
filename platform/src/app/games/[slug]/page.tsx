@@ -25,7 +25,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import { gamePageSession } from "./session";
 import { GameLiveProvider, GameHeroPlayingNow } from "./GameLive";
-import { ChevronDown, Radio, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Wrench } from "lucide-react";
+import { ChevronDown, Radio, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Wrench } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
@@ -949,7 +949,7 @@ async function ModsTab({ game }: { game: Game }) {
                       href={launcherPlayModUrl(mod.slug)}
                       className="inline-flex items-center gap-1 rounded-full bg-play px-3 py-1.5 text-xs font-bold text-play-foreground hover:brightness-110"
                     >
-                      <Play className="size-3 fill-current" /> Play {game.title}
+                      <Play className="size-3" /> Play {game.title}
                     </a>
                   ) : (
                     <LauncherInstallButton

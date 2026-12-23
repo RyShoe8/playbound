@@ -14,7 +14,7 @@ import {
   RefreshCw,
   Server,
   XCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import { LocalTime } from "@/components/LocalTime";
 
 type Alert = { type: "warning" | "error" | "info"; title: string; message: string };

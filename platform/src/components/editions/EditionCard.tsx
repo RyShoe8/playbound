@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MessagesSquare } from "lucide-react";
+import { ArrowRight, MessagesSquare } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import { editionTelemetryProps, type Edition } from "@/lib/editionTypes";
 import { editionNeedsBase } from "@/lib/editionInstalled";

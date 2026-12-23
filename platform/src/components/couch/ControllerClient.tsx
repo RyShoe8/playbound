@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BUTTON } from "@/lib/couch/protocol";
 import {
   applyKeyboardMouseEvent,
@@ -19,6 +19,7 @@ import {
   isPlayBoundLauncherGameView,
   isPublicHttpsOrigin,
 } from "@/lib/couch/rtcSignal";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Gamepad2, Joystick, Keyboard, Play, Radio, Smartphone, X, Zap } from "@/components/icons";
 
 type InputMode = "keyboard-mouse" | "touch-gamepad" | "standard-gamepad";
 
@@ -1644,13 +1645,7 @@ export function ControllerClient({
             <div className="phone-controller-sheet">
               <div className="phone-controller-header">
                 <div className="phone-controller-badge">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                    <rect x="2" y="6" width="20" height="12" rx="2" />
-                    <line x1="6" y1="12" x2="10" y2="12" />
-                    <line x1="8" y1="10" x2="8" y2="14" />
-                    <circle cx="15" cy="11" r="1" />
-                    <circle cx="18" cy="13" r="1" />
-                  </svg>
+                  <Gamepad2 size={17} />
                   Input Setup
                 </div>
                 <h2 id="phone-controller-title">How do you want to play?</h2>
@@ -1669,16 +1664,7 @@ export function ControllerClient({
                   }}
                 >
                   <div className="phone-controller-choice-icon-wrap icon-keyboard">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="2" y="4" width="20" height="16" rx="2" />
-                      <line x1="6" y1="8" x2="6" y2="8.01" />
-                      <line x1="10" y1="8" x2="10" y2="8.01" />
-                      <line x1="14" y1="8" x2="14" y2="8.01" />
-                      <line x1="18" y1="8" x2="18" y2="8.01" />
-                      <line x1="6" y1="12" x2="6" y2="12.01" />
-                      <line x1="18" y1="12" x2="18" y2="12.01" />
-                      <line x1="8" y1="16" x2="16" y2="16" />
-                    </svg>
+                    <Keyboard size={32} />
                   </div>
                   <div className="phone-controller-choice-text">
                     <div className="phone-controller-choice-header">
@@ -1698,13 +1684,7 @@ export function ControllerClient({
                   }}
                 >
                   <div className="phone-controller-choice-icon-wrap icon-controller">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="2" y="6" width="20" height="12" rx="2" />
-                      <line x1="6" y1="12" x2="10" y2="12" />
-                      <line x1="8" y1="10" x2="8" y2="14" />
-                      <circle cx="15" cy="11" r="1" />
-                      <circle cx="18" cy="13" r="1" />
-                    </svg>
+                    <Gamepad2 size={32} />
                   </div>
                   <div className="phone-controller-choice-text">
                     <div className="phone-controller-choice-header">
@@ -1726,10 +1706,7 @@ export function ControllerClient({
                   }}
                 >
                   <div className="phone-controller-choice-icon-wrap icon-phone">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-                      <line x1="12" y1="18" x2="12.01" y2="18" />
-                    </svg>
+                    <Smartphone size={32} />
                   </div>
                   <div className="phone-controller-choice-text">
                     <div className="phone-controller-choice-header">
@@ -1755,10 +1732,7 @@ export function ControllerClient({
             <div className="phone-controller-sheet phone-controller-pairing-sheet">
               <div className="phone-controller-header">
                 <div className="phone-controller-badge">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-                    <line x1="12" y1="18" x2="12.01" y2="18" />
-                  </svg>
+                  <Smartphone size={17} />
                   Connect Phone
                 </div>
                 <h2 id="phone-controller-title">Scan to connect your controller</h2>
@@ -1826,13 +1800,7 @@ export function ControllerClient({
               >
                 <div>
                   <div className="phone-controller-badge">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                      <rect x="2" y="6" width="20" height="12" rx="2" />
-                      <line x1="6" y1="12" x2="10" y2="12" />
-                      <line x1="8" y1="10" x2="8" y2="14" />
-                      <circle cx="15" cy="11" r="1" />
-                      <circle cx="18" cy="13" r="1" />
-                    </svg>
+                    <Gamepad2 size={17} />
                     Controls Mapping
                   </div>
                   <h2 id="phone-controller-title">
@@ -1856,7 +1824,7 @@ export function ControllerClient({
                   onClick={() => setShowControlsModal(false)}
                   aria-label="Close controls"
                 >
-                  ✕
+                  <X size={18} />
                 </button>
               </div>
 
@@ -2071,7 +2039,7 @@ export function ControllerClient({
 
       {/* Menu / System utility bar docked center-bottom */}
       <div className="pbc-menu">
-        <HoldButton label="◀" bit={BUTTON.BACK} setBit={setBit} title="Back / Select" />
+        <HoldButton label={<ArrowLeft size={18} />} bit={BUTTON.BACK} setBit={setBit} title="Back / Select" />
         
         {/* Layout quick toggle: Action vs Twin Stick */}
         <button
@@ -2082,7 +2050,7 @@ export function ControllerClient({
           title="Toggle Right Analog Stick"
         >
           <span className="pbc-twin-icon" aria-hidden>
-            {twinStick ? "🕹️" : "⚡"}
+            {twinStick ? <Joystick size={18} /> : <Zap size={18} />}
           </span>
           <span className="pbc-twin-text">{twinStick ? "Twin Stick" : "Action"}</span>
         </button>
@@ -2095,7 +2063,7 @@ export function ControllerClient({
           aria-pressed={showLeftStick}
           title="Show or hide the left analog stick"
         >
-          <span className="pbc-twin-icon" aria-hidden>🕹️</span>
+          <span className="pbc-twin-icon" aria-hidden><Joystick size={18} /></span>
           <span className="pbc-twin-text">L stick</span>
         </button>
         <button
@@ -2104,10 +2072,10 @@ export function ControllerClient({
           onClick={connectBluetoothController}
           title="Pair a wireless/Bluetooth controller with your phone"
         >
-          <span className="pbc-twin-icon" aria-hidden>🔵</span>
+          <span className="pbc-twin-icon" aria-hidden><Radio size={18} /></span>
           <span className="pbc-twin-text">Pair BT</span>
         </button>
-        <HoldButton label="▶" bit={BUTTON.START} setBit={setBit} title="Start / Menu" />
+        <HoldButton label={<Play size={18} />} bit={BUTTON.START} setBit={setBit} title="Start / Menu" />
       </div>
 
       {btStatus ? <div className="pbc-bt-toast">{btStatus}</div> : null}
@@ -2129,8 +2097,8 @@ const STANDARD_CONTROLLER_LEGEND: ReadonlyArray<{
   { action: "Y / Special", buttons: ["Y Button (Top)"] },
   { action: "Bumpers", buttons: ["LB", "RB"] },
   { action: "Triggers", buttons: ["LT", "RT"] },
-  { action: "Start / Menu", buttons: ["Start (▶)"] },
-  { action: "Back / Select", buttons: ["Back (◀)"] },
+  { action: "Start / Menu", buttons: ["Start"] },
+  { action: "Back / Select", buttons: ["Back"] },
 ];
 
 function ControlsLegend({
@@ -2364,7 +2332,7 @@ function HoldButton({
   setBit,
   title,
 }: {
-  label: string;
+  label: ReactNode;
   bit: number;
   setBit: (bit: number, down: boolean) => void;
   title?: string;
@@ -2373,8 +2341,8 @@ function HoldButton({
     <button
       type="button"
       className="pbc-bumper"
-      aria-label={title || label}
-      title={title || label}
+      aria-label={title}
+      title={title}
       {...pressProps(
         () => setBit(bit, true),
         () => setBit(bit, false)
@@ -2491,17 +2459,17 @@ function AnalogStick({
 }
 
 const DPAD_KEYS = [
-  { label: "▲", bit: BUTTON.DPAD_UP, area: "u", dir: "up" },
-  { label: "◀", bit: BUTTON.DPAD_LEFT, area: "l", dir: "left" },
-  { label: "▶", bit: BUTTON.DPAD_RIGHT, area: "r", dir: "right" },
-  { label: "▼", bit: BUTTON.DPAD_DOWN, area: "d", dir: "down" },
+  { Icon: ArrowUp, bit: BUTTON.DPAD_UP, area: "u", dir: "up" },
+  { Icon: ArrowLeft, bit: BUTTON.DPAD_LEFT, area: "l", dir: "left" },
+  { Icon: ArrowRight, bit: BUTTON.DPAD_RIGHT, area: "r", dir: "right" },
+  { Icon: ArrowDown, bit: BUTTON.DPAD_DOWN, area: "d", dir: "down" },
 ] as const;
 
 function DPad({ setBit }: { setBit: (bit: number, down: boolean) => void }) {
   return (
     <div className="pbc-dpad">
       <span className="pbc-dpad-hub" aria-hidden />
-      {DPAD_KEYS.map(({ label, bit, area, dir }) => (
+      {DPAD_KEYS.map(({ Icon, bit, area, dir }) => (
         <button
           key={area}
           type="button"
@@ -2513,7 +2481,7 @@ function DPad({ setBit }: { setBit: (bit: number, down: boolean) => void }) {
             () => setBit(bit, false)
           )}
         >
-          {label}
+          <Icon size={22} />
         </button>
       ))}
     </div>

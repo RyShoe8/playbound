@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Puzzle } from "lucide-react";
+import { Puzzle } from "@/components/icons";
 import { listGames } from "@/lib/catalog";
 import { listMods, toModCard } from "@/lib/mods";
 import { viewerCanSeeTesting } from "@/lib/requestIncludesTesting";

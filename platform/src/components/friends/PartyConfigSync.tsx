@@ -3,7 +3,7 @@
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect } from "react";
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, Download, HardDriveDownload } from "lucide-react";
+import { AlertCircle, CheckCircle2, Download, HardDriveDownload } from "@/components/icons";
 import type { ConfigSyncMember } from "@/lib/playTogether/types";
 import { PlayerPicture } from "@/components/ui/PlayerPicture";
 import { usePartyStore } from "@/stores/partyStore";

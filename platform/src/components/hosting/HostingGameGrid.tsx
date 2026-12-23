@@ -3,7 +3,7 @@ import { countGames } from "@/lib/catalogCounts";
 
 import { useMemo, useState } from "react";
 import { hostingChoices } from "@/lib/dedicatedHosting/publicLineup";
-import { Search } from "lucide-react";
+import { Search } from "@/components/icons";
 import { HostingGameTile } from "@/components/hosting/HostingGameTile";
 import type { HostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import type { PublicHostingGame } from "@/lib/dedicatedHosting/publicTier";

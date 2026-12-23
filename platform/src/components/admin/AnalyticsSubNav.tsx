@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, FileText, Gamepad2 } from "lucide-react";
+import { Activity, FileText, Gamepad2 } from "@/components/icons";
 
 const tabs = [
   { href: "/admin/analytics", label: "Overview", icon: Activity, exact: true },

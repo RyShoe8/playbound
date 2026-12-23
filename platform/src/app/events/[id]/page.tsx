@@ -15,7 +15,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Types } from "mongoose";
-import { CalendarDays, Users } from "lucide-react";
+import { CalendarDays, Users } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 import EventRsvp from "@/lib/models/EventRsvp";

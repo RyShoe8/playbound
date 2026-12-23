@@ -7,7 +7,7 @@ import { hostingChoices } from "@/lib/dedicatedHosting/publicLineup";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, Network, Server, Users, Zap } from "lucide-react";
+import { Check, Network, Server, Users, Zap } from "@/components/icons";
 import { GameArt } from "@/components/GameArt";
 import { canUseDedicated } from "@/lib/multiplayer/hostModes";
 import { loadHostingMarketing } from "@/lib/dedicatedHosting/marketing";

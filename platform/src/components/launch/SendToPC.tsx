@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { Check, Laptop, Loader2, Monitor, Send, X } from "lucide-react";
+import { Check, Laptop, Loader2, Monitor, Send, X } from "@/components/icons";
 import { inPreview } from "@/lib/preview";
 
 type Target = { gameSlug: string; editionSlug?: string } | { partyId: string; selection: string };

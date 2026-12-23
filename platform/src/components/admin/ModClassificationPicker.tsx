@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Search, Tag, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Search, Tag, X } from "@/components/icons";
 import type { ModClassificationFlat, ModClassificationNode } from "@/lib/modClassifications";
 
 interface Props {

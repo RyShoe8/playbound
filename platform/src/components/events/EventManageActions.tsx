@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2, Ban } from "lucide-react";
+import { Trash2, Ban } from "@/components/icons";
 
 export function EventManageActions({
   eventId,

@@ -3,7 +3,7 @@ import { PartyServerRuntime } from "./PartyServerRuntime";
 import type { ServerCommandChoice } from "@/lib/serverControl/commandCatalog";
 
 import { useEffect, useState } from "react";
-import { RotateCw, TriangleAlert } from "lucide-react";
+import { RotateCw, TriangleAlert } from "@/components/icons";
 import {
   strongestApplyMode,
   type ServerSettingDefinition,

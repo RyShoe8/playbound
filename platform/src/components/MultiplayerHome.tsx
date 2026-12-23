@@ -14,7 +14,7 @@ import {
   Plus,
   X,
   ArrowRight,
-} from "lucide-react";
+} from "@/components/icons";
 import { usePartyStore } from "@/stores/partyStore";
 import { useRouter } from "next/navigation";
 import { CreatePartyPanel } from "@/components/friends/CreatePartyPanel";

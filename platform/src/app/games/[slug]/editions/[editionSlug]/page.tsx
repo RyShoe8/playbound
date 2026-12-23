@@ -37,7 +37,7 @@ import {
   ScrollText,
   Server,
   Wrench,
-} from "lucide-react";
+} from "@/components/icons";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
@@ -999,7 +999,7 @@ async function ModsTab({
                       href={launcherPlayModUrl(mod.slug)}
                       className="inline-flex items-center gap-1 rounded-full bg-play px-3 py-1.5 text-xs font-bold text-play-foreground hover:brightness-110"
                     >
-                      <Play className="size-3 fill-current" /> Play {game.title}
+                      <Play className="size-3" /> Play {game.title}
                     </a>
                   ) : (
                     <LauncherInstallButton

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState, type ReactNode } from "react";
-import { ChevronDown, Download } from "lucide-react";
+import { ChevronDown, Download } from "@/components/icons";
 import { PreparedGameReport, PackageDetails } from "./PreparedGameReport";
 import type { LocalReport } from "@/lib/selfHosted/localReport";
 import type { MachineReadiness } from "@/lib/selfHosted/machineReadiness";

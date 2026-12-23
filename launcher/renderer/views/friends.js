@@ -1,3 +1,4 @@
+import { uiIcon } from "../uiIcons.js";
 import { enabled as previewEnabled } from "../preview.js";
 import {joinIntent,joinKey} from "../joinIntent.mjs";
 const nextJoin=joinIntent();
@@ -390,7 +391,7 @@ function renderLfgPicker() {
       (slug) =>
         `<button type="button" class="chip lfg-chip-selected" data-remove="${escapeHtml(
           slug
-        )}" title="Remove">${escapeHtml(titleOf(slug))} ✕</button>`
+        )}" title="Remove">${escapeHtml(titleOf(slug))} ${uiIcon("x")}</button>`
     )
     .join("");
 
@@ -731,10 +732,7 @@ async function renderFriendsView({partyId} = {}) {
             <p class="create-party-subtitle">Host a lobby, invite friends, then pick a game in the party window.</p>
           </div>
           <button type="button" class="create-party-close" id="btn-create-party-close" aria-label="Close">
-            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
+            ${uiIcon("x", "", 18)}
           </button>
         </div>
 
@@ -1208,7 +1206,7 @@ async function refreshFriendsData({partyId} = {}) {
                   ${escapeHtml(e.title)}
                 </a>
                 <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-dim);">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  ${uiIcon("events", "", 14)}
                   <span>${escapeHtml(e.startsAt ? new Date(e.startsAt).toLocaleString() : "")}</span>
                 </div>
                 <div style="font-size: 12px; color: var(--text-dim);">
@@ -1365,7 +1363,7 @@ function buildFriendCardHtml(f) {
     }</span>`;
   } else if (isPlaying) {
     subtitle = `<span style="color: var(--primary); font-weight: 600;">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:-2px; margin-right:3px;"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>
+      ${uiIcon("games", "", 15)}
       Playing ${escapeHtml(gameLabel || "a game")}${
       isLooking ? " · Looking for players" : ""
     }</span>`;
@@ -1445,7 +1443,7 @@ function buildFriendCardHtml(f) {
           <button type="button" class="pb-friend-btn-remove btn-remove-friend" data-id="${escapeHtml(
             f.id
           )}" title="Remove friend">
-             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+             ${uiIcon("userMinus", "", 16)}
           </button>
         </div>
       </div>
@@ -1594,11 +1592,11 @@ async function initAddFriendsPanel() {
       const isSent = lastGoodRequests.outgoing.some(r=>r.user.id===u.id);
       let btnHtml = "";
       if (u.friendStatus === "friends") {
-        btnHtml = `<span style="font-size: 12px; font-weight: bold; color: var(--text-muted);">✓ Friends</span>`;
+        btnHtml = `<span style="font-size: 12px; font-weight: bold; color: var(--text-muted);">${uiIcon("check")} Friends</span>`;
       } else if (u.friendStatus === "incoming_request") {
         btnHtml = `<span style="font-size: 12px; font-weight: bold; color: var(--primary);">Wants to be friends</span>`;
       } else if (u.friendStatus === "outgoing_request" || isSent) {
-        btnHtml = `<span style="font-size: 12px; font-weight: bold; color: var(--text-muted);">🕒 Requested</span>`;
+        btnHtml = `<span style="font-size: 12px; font-weight: bold; color: var(--text-muted);">${uiIcon("clock")} Requested</span>`;
       } else {
         btnHtml = `<button type="button" class="btn-primary btn-sm btn-send-request" data-id="${escapeHtml(u.id)}" style="border-radius: 16px; padding: 4px 12px; font-size: 12px;">+ Add</button>`;
       }
@@ -1627,7 +1625,7 @@ async function initAddFriendsPanel() {
         const id = btn.dataset.id;
         state._addFriendsSent[id] = true;
         const wrap = document.getElementById(`request-btn-wrap-${id}`);
-        wrap.innerHTML = `<span style="font-size: 12px; font-weight: bold; color: var(--text-muted);">🕒 Requested</span>`;
+        wrap.innerHTML = `<span style="font-size: 12px; font-weight: bold; color: var(--text-muted);">${uiIcon("clock")} Requested</span>`;
         
         try {
           const res = await window.playbound.sendFriendRequest(id);
@@ -1722,21 +1720,21 @@ async function initAddFriendsPanel() {
   if (!gameSelect.dataset.ready) {gameSelect.dataset.ready="1"; void populateGamePickers().catch(() => {});}
 }
 
-/* Icons matching the lucide set the website's PartyView uses. */
+/* Icons matching the ones the website's PartyView uses. */
 const ICON = {
-  users: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-  crown: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>`,
-  x: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
-  check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
-  phone: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
-  play: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>`,
-  loader: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.22-8.56"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"/></path></svg>`,
-  logout: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>`,
-  download: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`,
-  send: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
-  lock: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
-  refresh: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`,
-  alert: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  users: uiIcon("friends", "", 14),
+  crown: uiIcon("crown", "", 16),
+  x: uiIcon("x", "", 16),
+  check: uiIcon("check", "", 16),
+  phone: uiIcon("phone", "", 15),
+  play: uiIcon("play", "", 16),
+  loader: uiIcon("loader", "pb-spin", 16),
+  logout: uiIcon("logOut", "", 15),
+  download: uiIcon("download", "", 14),
+  send: uiIcon("send", "", 18),
+  lock: uiIcon("lock", "", 14),
+  refresh: uiIcon("refresh", "", 14),
+  alert: uiIcon("circleAlert", "", 16),
 };
 
 let cachedNetBirdStatus = null;
@@ -2261,11 +2259,11 @@ function buildPartyViewHtml(party) {
       let memberReqWarning = "";
       if (isMe) {
         if (reqs.needsNetBird && cachedNetBirdStatus && !cachedNetBirdStatus.installed) {
-          memberReqWarning = ` · <span class="party-member-warn" title="NetBird Virtual LAN required on this PC">⚠️ NetBird needed</span>`;
+          memberReqWarning = ` · <span class="party-member-warn" title="NetBird Virtual LAN required on this PC">${uiIcon("triangleAlert")} NetBird needed</span>`;
         } else if (reqs.needsJava && cachedJavaStatus && !cachedJavaStatus.usable) {
-          memberReqWarning = ` · <span class="party-member-warn" title="Java Runtime required on this PC">⚠️ Java needed</span>`;
+          memberReqWarning = ` · <span class="party-member-warn" title="Java Runtime required on this PC">${uiIcon("triangleAlert")} Java needed</span>`;
         } else if (isLeader && reqs.needsVigem && cachedVigemStatus && !cachedVigemStatus.installed) {
-          memberReqWarning = ` · <span class="party-member-warn" title="ViGEm controller driver required on Host">⚠️ ViGEm needed</span>`;
+          memberReqWarning = ` · <span class="party-member-warn" title="ViGEm controller driver required on Host">${uiIcon("triangleAlert")} ViGEm needed</span>`;
         }
       }
       return `
@@ -2735,7 +2733,7 @@ function buildPartyChatHtml(party) {
     <div class="party-chat" id="party-chat">
       <div class="party-chat-header">
         <h4 class="party-chat-title">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          ${uiIcon("feedback", "", 16)}
           Party Chat
         </h4>
         <span class="party-chat-badge">${hasDiscord ? "Synced with Discord" : "In-App Chat"}</span>
@@ -2746,7 +2744,7 @@ function buildPartyChatHtml(party) {
       <form class="party-chat-form" id="party-chat-form">
         <input type="text" class="party-chat-input" id="party-chat-input" maxlength="500" placeholder="Message the party…" autocomplete="off" />
         <button type="submit" class="party-chat-send" id="party-chat-send" aria-label="Send">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          ${uiIcon("send", "", 16)}
         </button>
       </form>
     </div>
@@ -2852,7 +2850,7 @@ function buildPartyDiscoveryHtml(parties) {
   return `
     <div class="friends-section" style="margin-bottom: 24px">
       <div class="party-discovery-header">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+        ${uiIcon("sparkles", "", 18)}
         <h3>You Could Play Together</h3>
       </div>
       <div class="party-card-grid">${parties.map((p) => buildPartyCardHtml(p)).join("")}</div>

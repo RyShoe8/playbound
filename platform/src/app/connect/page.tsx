@@ -10,7 +10,7 @@ import {
   Shield,
   Users,
   Wifi,
-} from "lucide-react";
+} from "@/components/icons";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd, graph, breadcrumbSchema, ORGANIZATION_ID } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
