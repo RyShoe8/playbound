@@ -1,7 +1,11 @@
 const {companions,mountWorld,mountLogFilters,describeRuleChange}=await import("../library-owned/worldTools.mjs").catch(()=>import("../../../platform/public/library-owned/worldTools.mjs"));
+import {uiIcon} from "../uiIcons.js";
 import {rentalCredential} from "./rentalCredential.js";
 import {renderServerFiles} from './serverFiles.js';
 import {createLogFollower} from './serverLogFollow.mjs';
+
+const TAB_ICONS = {Overview:'monitor',World:'globe',Files:'folder',Settings:'sliders',Bots:'bot',Maps:'map',Players:'user',Console:'terminal',Logs:'scroll',Backups:'archive',Maintenance:'clock',Access:'shieldCheck',Activity:'history',Network:'network'};
+const sentence = text => { const words = String(text ?? '').replaceAll('_',' '); return words.charAt(0).toUpperCase() + words.slice(1); };
 
 /** Native hosting workspace. All writes use the existing server-scoped API. */
 export async function renderServerManager(host, id, { request, escapeHtml: e, back }) {
@@ -20,11 +24,12 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     ({ server, control } = await request(base));
   }
   function tabs() {
-    return ['Overview', !id.startsWith('demo-') && 'Network', control.files && may('read_files') && Object.hasOwn(companions,server.gameSlug) && 'World', may('configure') && 'Settings', control.files && may('read_files') && 'Files', control.maps && 'Maps',
-      may('configure') && control.definitions.some(d => d.feature === 'bots') && 'Bots',
-      control.capabilities.players && 'Players',
+    // Same order as the website's panel. Network only exists here.
+    return ['Overview', control.files && may('read_files') && Object.hasOwn(companions,server.gameSlug) && 'World', control.files && may('read_files') && 'Files',
+      may('configure') && 'Settings', may('configure') && control.definitions.some(d => d.feature === 'bots') && 'Bots', control.maps && 'Maps',
+      control.capabilities.players && 'Players', control.capabilities.console && may('console') && 'Console', may('read_logs') && 'Logs',
       (may('create_backup') || may('restore_backup')) && 'Backups', may('configure') && may('restart') && 'Maintenance',
-      !server.localTest && 'Access', !server.localTest && 'Activity', control.capabilities.console && may('console') && 'Console', may('read_logs') && 'Logs'].filter(Boolean);
+      !server.localTest && 'Access', !server.localTest && 'Activity', !id.startsWith('demo-') && 'Network'].filter(Boolean);
   }
   function message(text, error = false) {
     const node = host.querySelector('[data-message]');
@@ -139,7 +144,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       const fresh = resources?.collectedAt && Date.now() - Date.parse(resources.collectedAt) < 120000;
       return `<div class="workspace-server-grid"><section class="site-panel site-pad"><h2>Connection</h2><p>${server.steamServerId ? 'Steam server ID ' + e(server.steamServerId) : server.host && server.port ? e(`${server.host}:${server.port}`) : 'Address available when online.'}</p>${server.steamServerId ? button('Copy Steam server ID', 'copy') : server.host && server.port ? button('Copy address', 'copy') : ''}<p>${e(server.description || '')}</p><p>${e(server.visibility)} · ${server.slots} player slots</p></section>
         <section class="site-panel site-pad"><h2>Resource usage</h2>${fresh ? `<p>${resources.cpuCores?.toFixed(2) ?? 'Unknown'} CPU cores · ${resources.rssBytes != null ? `${Math.round(resources.rssBytes / 1024 ** 2)} MB memory` : 'Memory unavailable'}</p><p>This server only · ${e(when(resources.collectedAt))}</p>` : '<p>Waiting for a fresh measurement.</p>'}</section></div>
-        <div class="workspace-server-grid">${tabs().filter(t => t !== 'Overview').map(t => `<button class="site-panel site-pad workspace-shortcut" data-tab="${t}">${t}</button>`).join('')}</div>`;
+        <div class="workspace-server-grid">${tabs().filter(t => t !== 'Overview').map(t => `<button class="site-panel site-pad workspace-shortcut" data-tab="${t}">${uiIcon(TAB_ICONS[t],'',30)}${t}</button>`).join('')}</div>`;
     }
     if(tab==="World")return "<div data-world></div>";
     const credential = tab === 'Settings' && control.role === 'owner' && may('configure') && rentalCredential(server.gameSlug);
@@ -180,7 +185,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     disposeLogs();
     const token = ++revision;
     if (!tabs().includes(selected)) selected = 'Overview';
-    host.innerHTML = `${button('← My servers', 'back')}<section class="site-panel site-pad"><h2>${e(server.name)}</h2><p>${e(server.gameTitle)} · ${e(control.status.status)} · ${server.players ?? 'Unknown'} / ${server.slots} players · ${e(control.role)}</p>${control.status.error ? `<p role="alert">${e(control.status.error)}</p>` : ''}<div class="workspace-actions">${server.localTest && server.online ? button('Join game','join-local') : ''}${control.status.status === 'running' ? `${may('restart') ? button('Restart', 'restart') : ''}${may('stop') ? button('Stop', 'stop') : ''}` : may('start') ? button(control.status.status === 'pending' ? 'Starting…' : 'Start', 'start', '', ['pending', 'unknown'].includes(control.status.status)) : ''}${button('Refresh', 'refresh')}</div></section><nav class="workspace-actions workspace-manager-tabs" aria-label="Server management">${tabs().map(t => `<button class="${selected === t ? 'btn-primary' : 'btn-secondary'}" data-tab="${t}" aria-current="${selected === t ? 'page' : 'false'}">${t}</button>`).join('')}</nav><p data-message role="status"></p><section class="site-panel site-pad workspace-manager-content" data-content><p role="status">Loading…</p></section>`;
+    host.innerHTML = `<button type="button" class="btn-secondary workspace-back" data-action="back">${uiIcon('arrowLeft','',18)}My Servers</button><section class="site-panel site-pad workspace-manager-head"><div><h2>${e(server.name)}</h2><p><span class="workspace-state" data-state="${e(control.status.status)}">${e(sentence(control.status.status))}</span> · ${e(server.gameTitle)} · ${server.players ?? 'Unknown'} of ${server.slots} players · ${e(sentence(control.role))}</p>${control.status.error ? `<p role="alert">${e(control.status.error)}</p>` : ''}</div><div class="workspace-actions">${server.localTest && server.online ? button('Join game','join-local') : ''}${control.status.status === 'running' ? `${may('restart') ? button('Restart', 'restart') : ''}${may('stop') ? button('Stop', 'stop') : ''}` : may('start') ? button(control.status.status === 'pending' ? 'Starting…' : 'Start', 'start', '', ['pending', 'unknown'].includes(control.status.status)) : ''}${button('Refresh', 'refresh')}</div></section><nav class="workspace-actions workspace-manager-tabs" aria-label="Server management">${tabs().map(t => `<button class="${selected === t ? 'btn-primary' : 'btn-secondary'}" data-tab="${t}" aria-current="${selected === t ? 'page' : 'false'}">${uiIcon(TAB_ICONS[t],'',20)}${t}</button>`).join('')}</nav><p data-message role="status"></p><section class="site-panel site-pad workspace-manager-content" data-content><p role="status">Loading…</p></section>`;
     try {
       // The header renders before async tabs finish. Keep its buttons visibly
       // disabled until perform() can accept clicks again.

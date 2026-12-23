@@ -6,7 +6,9 @@ import { mountPlanner, mountSoftwareBilling } from "./plannerView.js";
 import { NAV_ICONS } from "../navIcons.js";
 import {mountLocalMachine} from './localMachine.js';
 import {createPanelDemo} from "./serverTools.js";
-import {rentalCredential} from "./rentalCredential.js";
+import { planQuestions } from "./hostingPlan.js";
+import { helpHtml, questionsHtml, showcaseHtml, wireShowcase } from "./panelShowcase.js";
+import { mountServers, mountShared, mountSupport } from "./serversPage.js";
 import {postTelemetry,api, escapeHtml, state, views, setStatus} from '../shared.js';
 import {renderServerManager} from './serverManager.js';
 
@@ -38,59 +40,28 @@ function input(label, name, value = '', type = 'text') {
 
 // Public plan and control panel data are shared with the web hosting page.
 const promoMoney = (cents) => `$${((cents || 0) / 100).toFixed(2)}`;
-const editionLabel = (slug) => String(slug).replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
-/** The games on someone's current plan, or the party games. */
-function promoCatalog(games, party) {
-  const heading = party ? 'Party games' : 'Dedicated servers';
-  const note = party ? 'Every party game is included. Pick a game to see how to play together. Game ownership and player limits still apply.' : 'Your current plan in this hosting region. Stop a server to reuse its slots.';
-  const tiles = games.map(g => {
-    const detail = party ? [g.origin === 'lan' ? 'Virtual LAN' : g.origin === 'couch' ? 'Remote couch co-op' : 'Party play', ...(g.editions || [])]
-      : g.choices || (g.editions?.length ? g.editions.map(editionLabel) : ['Base game']);
-    return `<button type="button" class="hosting-tile" data-game-slug="${escapeHtml(g.slug)}" data-match="${escapeHtml([g.slug, g.title].join(' ').toLowerCase())}">
-      <span class="hosting-tile-art">${g.cover ? `<img src="${escapeHtml(g.cover)}" alt="" loading="lazy">` : ''}</span>
-      <span class="hosting-tile-copy"><strong>${escapeHtml(g.title)}</strong>${(g.options?.length && !party ? g.options : detail.map(name=>({name}))).map(o=>`<small data-key="${escapeHtml([o.name,o.slug].join(" ").toLowerCase())}">${escapeHtml(o.name)}${o.max ? ' · '+(o.min===o.max?Number(o.max):Number(o.min)+'–'+Number(o.max))+' slots' : ''}</small>`).join("")}</span></button>`;
-  }).join('');
-  return `<section class="hosting-section hosting-card" data-catalog="${party?'party':'dedicated'}">
-    <h2>${heading} · <span data-count>${games.length}</span></h2>
-    <p class="view-sub">${note}</p>
-    <input type="search" class="input-text" placeholder="Search ${heading.toLowerCase()} and editions" aria-label="Search ${heading.toLowerCase()}">
-    <div class="hosting-games">${tiles}</div>
-    <p role="status" hidden>No matches. Try another name.</p>
-  </section>`;
-}
-
-function wirePromoCatalog(section) {
-  const search=section.querySelector('input');
-  search.oninput=()=>{
-    const query=search.value.trim().toLowerCase();
-    let count=0;
-    for(const tile of section.querySelectorAll('[data-match]')){
-      tile.hidden=!tile.dataset.match.includes(query)&&![...tile.querySelectorAll('small')].some(o=>o.dataset.key.includes(query));
-      if(!tile.hidden) count++;
-    }
-    section.querySelector('[data-count]').textContent=count;
-    section.querySelector('[role=status]').hidden=count!==0;
-    section.querySelector('.hosting-games').scrollTop=0;
-  };
-}
-
-function panelDemo() {
-  return `<section class="hosting-card hosting-section hosting-demo"><div><p class="site-eyebrow">Practice server</p>
-    <h2>Try the control panel first</h2><p class="view-sub">You get the same panel whichever way you host. Change maps, manage players and restore backups with sample data.</p></div>
-    <div><button class="btn-primary" type="button" data-open-panel>Try the control panel</button></div></section>`;
-}
-
-/** Someone without a plan sees the same buying flow as the website. Setting up
- * your own machine or cloud account follows it while that tab is open. */
-function hostingPromoHtml() {
+/** Someone without a plan sees the same page as the website: the buying flow,
+ * the control panel, questions, help and support. Setting up your own machine
+ * or cloud account follows the flow while that tab is open. */
+function hostingPromoHtml(promo) {
+  const data = promo.planner || {games:[],plans:[]};
+  const names = {arena:'Arena',forge:'Forge',orbit:'Orbit'};
+  const groups = Object.entries(names).map(([option,name]) => ({name, items:planQuestions(option,{data,boost:promo.boost,name})}));
   return `<div class="hosting-promo-page">
     <div data-hosting-flow></div>
     <div data-host-section="orbit" data-orbit-setup hidden></div>
     <div data-host-section="forge" data-forge-setup hidden></div>
-    <div data-hosting-extra>${panelDemo()}</div>
+    <div data-hosting-extra>${showcaseHtml(data,{icon:uiIcon,image:src=>new URL(src,siteUrl()).href,video:{src:siteUrl()+'/hosting/control-panel.mp4',poster:siteUrl()+'/hosting/control-panel.jpg'}})}</div>
+    <div data-hosting-extra>${questionsHtml(groups)}</div>
+    <div>${helpHtml({discord:siteUrl()+'/api/hosting/support/discord'})}</div>
+    <div data-shared-servers></div>
+    <div class="sv" data-support></div>
   </div>`;
 }
+const siteUrl = () => new URL(state.accountState?.apiBase || 'https://playbound.club').origin;
+const openDiscord = () => void window.playbound.openExternal(siteUrl()+'/api/hosting/support/discord',{skipUtm:true});
+const coversOf = promo => Object.fromEntries((promo?.planner?.games || []).filter(g=>g.cover).map(g=>[g.slug,new URL(g.cover,siteUrl()).href]));
 
 const plannerServices = () => ({
   icons: NAV_ICONS,
@@ -100,15 +71,18 @@ const plannerServices = () => ({
 });
 const mountLicense = (node, options) => mountSoftwareBilling(node, body=>request("/api/hosting/software","POST",body), url=>window.playbound.openExternal(url,{skipUtm:true}), options);
 
-/** Swap the page for the real control panel on a practice server. */
-async function openPanelDemo(page) {
-  const demo = document.createElement('section');
-  demo.className = "hosting-card hosting-section";
-  demo.innerHTML = '<p class="site-eyebrow">Practice server · Simulated actions</p><div data-practice></div>';
-  page.after(demo); page.hidden = true;
-  const back = () => { demo.remove(); page.hidden = false; page.querySelector('[data-hosting-flow]').scrollIntoView({block:'start'}); };
-  await renderServerManager(demo.querySelector('[data-practice]'),'demo-local',{request:createPanelDemo('demo-local'),escapeHtml,back});
-  demo.scrollIntoView({block:'start'});
+/** The real control panel on a practice server, opened over the page. */
+async function openPanelDemo() {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'panel-demo';
+  dialog.setAttribute('aria-label','Practice server');
+  dialog.innerHTML = `<header><strong>Practice server · Simulated actions</strong><button class="btn-secondary" type="button" data-close>Close demo</button></header><div data-practice></div>`;
+  document.body.append(dialog);
+  const close = () => dialog.close();
+  dialog.querySelector('[data-close]').onclick = close;
+  dialog.addEventListener('close',() => dialog.remove());
+  dialog.showModal();
+  await renderServerManager(dialog.querySelector('[data-practice]'),'demo-local',{request:createPanelDemo('demo-local'),escapeHtml,back:close});
 }
 
 async function startCheckout({tier, region, slots, price}) {
@@ -128,8 +102,12 @@ async function startCheckout({tier, region, slots, price}) {
 
 function wireHostingPromo(root, promo, account = {}) {
   const page = root.querySelector('.hosting-promo-page');
-  const site = promo.partyImage || 'https://playbound.club';
-  page.querySelector('[data-open-panel]').onclick = () => void openPanelDemo(page);
+  const site = promo.partyImage || siteUrl();
+  wireShowcase(page,{open:()=>void openPanelDemo()});
+  page.querySelector('[data-discord]').onclick = event => { event.preventDefault(); openDiscord(); };
+  const shared = account.shared || [];
+  if (shared.length) mountShared(page.querySelector('[data-shared-servers]'),shared,{openServer:renderServer,covers:coversOf(promo)});
+  if (state.accountState?.connected) mountSupport(page.querySelector('[data-support]'),()=>shared,{request,openDiscord});
   return mountHostingFlow(page.querySelector('[data-hosting-flow]'), promo.planner || {games:[],plans:[],online:false}, {
     ...plannerServices(),
     popular: (promo.plans || [promo]).flatMap(p => (p.games || []).map(g => g.slug)),
@@ -145,7 +123,7 @@ function wireHostingPromo(root, promo, account = {}) {
       return found.region === region ? found.slots : null;
     },
     checkout: startCheckout,
-    tryPanel: () => void openPanelDemo(page),
+    tryPanel: () => void openPanelDemo(),
     ...(account.softwareBilling || account.softwareSandbox ? {license: (node, choice) => mountLicense(node, {product:true, ...choice})} : {}),
     ...(state.accountState?.connected ? {} : {signIn: () => window.playbound.signIn()}),
     onChange: ({option}) => {
@@ -200,7 +178,7 @@ async function joinOrbitGame(slug,host,port){
   },slug);
 }
 async function renderMyServersView() {
-  const host = heading(views.myServers, 'My servers', 'Your saved worlds, players, maps, and server controls.');
+  const host = heading(views.myServers, 'My Servers', 'Your saved worlds, players, maps, and server controls.');
   try {
     await fillMyServers(host);
   } finally {
@@ -215,7 +193,7 @@ async function fillMyServers(host) {
   if (!state.accountState?.connected) {
     const promo = await window.playbound.getHostingPromo?.().catch(()=>null);
     if (!promo?.packages) return signIn(host);
-    host.innerHTML = hostingPromoHtml();
+    host.innerHTML = hostingPromoHtml(promo);
     wireHostingPromo(host, promo);
     return;
   }
@@ -228,14 +206,35 @@ async function fillMyServers(host) {
     if (!runnable) {
       const promo = await window.playbound.getHostingPromo?.();
       if (promo && Array.isArray(promo.packages)) {
-        host.innerHTML = `${hostingPromoHtml()}<div class="workspace-server-grid"></div>`;
+        host.innerHTML = hostingPromoHtml(promo);
         salesPlan = wireHostingPromo(host, promo, data);
       } else {
         host.innerHTML = `<section class="site-panel site-pad"><p class="site-eyebrow">PlayBound Dedicated</p><h2>Your games deserve a place to play.</h2><p>Host the games your people love. Give one game the whole room, or split your plan across several.</p><button class="btn-primary" id="hosting-fallback">Retry loading plans →</button></section><div class="workspace-server-grid"></div>`;
         host.querySelector('#hosting-fallback').onclick = renderMyServersView;
       }
     } else {
-      host.innerHTML = `<section class="site-panel site-pad"><h2>${escapeHtml(data.subscription?.tierName || 'PlayBound Dedicated')}</h2><p>${`${data.subscription.slotCapacity} player slots · Up to ${Math.ceil(data.subscription.slotCapacity/8)} running servers · ${escapeHtml(data.subscription.regionLabel)}`}</p></section><div class="workspace-server-grid"></div>`;
+      host.innerHTML = '<div data-servers></div>';
+      const promo = await window.playbound.getHostingPromo?.().catch(()=>null);
+      const openParty = async id => { await api.navigateTo('friends'); await api.refreshFriendsData({partyId:id}); };
+      mountServers(host.querySelector('[data-servers]'),data,{
+        request, openDiscord, openParty,
+        icon: uiIcon,
+        covers: coversOf(promo),
+        openServer: renderServer,
+        openGame: slug => api.openGameDetail(slug,'myServers'),
+        openParties: () => api.navigateTo('multiplayer'),
+        comparePlans: () => void window.playbound.openExternal(siteUrl()+'/hosting',{skipUtm:true}),
+        createParty: async body => {
+          const result = await window.playbound.createParty(body);
+          if (!result?.party?.id) throw Error(result?.error || 'Could not start the party.');
+          return result.party;
+        },
+        tryPanel: () => void openPanelDemo(),
+        ...(promo?.planner?.online ? {mountPlanner:(node,account,create)=>{
+          const refresh = mountPlanner(node,promo.planner,{...plannerServices(),popular:(promo.games||[]).map(g=>g.slug),account,create});
+          return refresh;
+        }} : {}),
+      });
     }
     if(data.machinePilot){
       if(window.playbound.hostingOrbit)void import("./lightsail.js").then(({mountOrbit})=>mountOrbit(host.querySelector('[data-orbit-setup]')||host,renderMyServersView,salesPlan?.cloudPlan)).catch(()=>{});
@@ -265,96 +264,12 @@ async function fillMyServers(host) {
       mountLicense(license);
     }
     const grid = host.querySelector('.workspace-server-grid');
-    for (const server of runnable ? [...(data.servers || []), ...(data.shared || [])] : (data.shared || [])) {
-      const card = document.createElement('section'); card.className = 'site-panel site-pad';
-      card.innerHTML = `<h2>${escapeHtml(server.name)}</h2><p>${escapeHtml(server.gameTitle)}${server.editionSlug ? ` · ${escapeHtml(server.editionSlug)}` : ''}</p><p>${escapeHtml(server.runtimeState)} · ${server.players ?? 'Unknown'} players / ${server.slots}</p><button class="btn-primary">Manage server</button>`;
-      card.querySelector('button').onclick = () => renderServer(server.id); grid.append(card);
-    }
-    if (!grid.children.length && runnable) grid.innerHTML = '<p class="view-sub">No saved servers yet.</p>';
-    if (runnable && data.games?.length) {
-      const planning=document.createElement("details");
-      planning.className="site-panel site-pad";
-      planning.innerHTML='<summary>Plan another server</summary><div class="pb-planner"></div>';
-      grid.before(planning);
-      planning.ontoggle=async()=>{
-        if(!planning.open || planning.dataset.loaded)return;
-        const container=planning.querySelector(".pb-planner");
-        container.textContent="Checking game options…";
-        const promo=await window.playbound.getHostingPromo?.().catch(()=>null);
-        if(!promo?.planner){container.textContent="Planner unavailable. Reopen to retry.";return}
-        planning.dataset.loaded="1";
-        mountPlanner(container,promo.planner,{...plannerServices(),popular:(promo.games||[]).map(g=>g.slug),account:data,
-          create:(key,size)=>{
-            form.elements.profileKey.value=key;
-            form.elements.profileKey._syncCustomSelect?.();
-            sync();
-            form.elements.slots.value=String(size);
-            form.elements.slots._syncCustomSelect?.();
-            form.elements.name.focus();
-          }});
-      };
-      const form = document.createElement('form'); form.className = 'site-panel site-pad workspace-form';
-      const games = [...data.games].sort((a,b) => `${a.gameTitle} ${a.editionTitle || ''}`.localeCompare(`${b.gameTitle} ${b.editionTitle || ''}`));
-      form.innerHTML = `<h2>Create a saved server</h2>${input('Server name','name')}<label class="workspace-field">Game & edition<select class="input-text" name="profileKey">${games.filter(game => !game.blocked && game.sizes?.length).map(game => `<option value="${escapeHtml(game.profileKey)}">${escapeHtml(game.gameTitle)}${game.editionTitle ? ` · ${escapeHtml(game.editionTitle)}` : ''}</option>`).join('')}</select></label><label class="workspace-field">Player count<select name="slots" class="input-text"></select></label><div data-credential></div><button type="submit" class="btn-primary">Save server</button>`;
-      const sync = () => {
-        const game = games.find(game => game.profileKey === form.elements.profileKey.value);
-        form.elements.slots.innerHTML = (game?.sizes || []).filter(size => size >= 2).map(size => `<option>${size}</option>`).join('');
-        form.elements.slots._syncCustomSelect?.();
-        form.querySelector('[data-credential]').innerHTML = rentalCredential(game?.gameSlug);
-        form.querySelector('button[type="submit"]').disabled = !form.elements.slots.value;
-      };
-      form.elements.profileKey.onchange = sync;
-      sync();
-      form.onsubmit = event => {
-        event.preventDefault();
-        const submit = form.querySelector('button[type="submit"]');
-        if (submit.disabled) return;
-        const {name,profileKey,slots,token} = form.elements;
-        const body = {name:name.value,profileKey:profileKey.value,slots:Number(slots.value)};
-        if (token) body.token = token.value;
-        void action(submit, async () => {
-          await request('/api/hosting/servers','POST',body);
-          if (token) token.value = '';
-          await renderMyServersView();
-        });
-      };
-      host.append(form);
-    }
-    if (runnable) {
-      const included = document.createElement('details');
-      included.className = 'hosting-included';
-      const boost = data.boost;
-      included.innerHTML = '<summary>Games and editions on your plan' + (boost?.enabled ? ' with Party Boost' : '') + '</summary><div class="hosting-promo-page"></div>';
-      const content = included.querySelector('.hosting-promo-page');
-      const games = new Map();
-      for (const g of data.games || []) {
-        const item = games.get(g.gameSlug) || {slug:g.gameSlug,title:g.gameTitle,options:[]};
-        item.options.push({name:g.editionTitle || g.editionSlug || 'Base game',min:g.sizes[0],max:g.sizes.at(-1)});
-        games.set(g.gameSlug,item);
-      }
-      content.innerHTML = promoCatalog([...games.values()],false);
-      wirePromoCatalog(content.querySelector('[data-catalog]'));
-      content.querySelectorAll('[data-game-slug]').forEach(b=>b.onclick=()=>api.openGameDetail(b.dataset.gameSlug,'myServers'));
-      if (boost?.enabled) {
-        const label = document.createElement('p');
-        label.textContent = boost.inUse ? 'Party Boost in use by '+boost.inUse.holderUsername : 'Add up to '+boost.seats+' extra slots to any party you join, even when all your server slots are in use. Game limits and capacity apply.';
-        content.prepend(label);
-      }
-      included.ontoggle = async () => {
-        if (!included.open || content.querySelector('[data-catalog="party"]')) return;
-        const promo = await window.playbound.getHostingPromo?.().catch(()=>null);
-        if (!promo?.partyGames || content.querySelector('[data-catalog="party"]')) return;
-        content.insertAdjacentHTML('beforeend',promoCatalog(promo.partyGames,true));
-        wirePromoCatalog(content.querySelector('[data-catalog="party"]'));
-        content.querySelectorAll('[data-catalog="party"] [data-game-slug]').forEach(b=>b.onclick=()=>api.openGameDetail(b.dataset.gameSlug,'myServers'));
-      };
-      host.append(included);
-    }
+    if (grid && data.shared?.length) mountShared(grid,data.shared,{openServer:renderServer});
   } catch(error) { failure(host,error,renderMyServersView); }
 }
 
 async function renderServer(id) {
-  const host = heading(views.myServers, 'Server management', 'Your server, players, maps, and saved worlds in one place.');
+  const host = heading(views.myServers, 'My Servers', 'Your server, players, maps, and saved worlds in one place.');
   try {
     await renderServerManager(host, id, {request, escapeHtml, back: renderMyServersView});
   } catch(error) { failure(host,error,() => renderServer(id)); }

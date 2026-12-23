@@ -20,6 +20,19 @@ test('My Servers plans Arena by tier, Forge by machine and Orbit by cloud size',
     await expect(flow).toContainText('2 games to choose from');
 for (const [name, games] of [['Arena', /dedicated server games/], ['Forge', /on Windows, \d+ on Ubuntu/], ['Orbit', /Amazon bills you separately/]])
       await expect(tab(name)).toContainText(games);
+    // Below the plans: the control panel, questions and support, as on the website.
+    await page.locator('.ps [data-open-panel]').scrollIntoViewIfNeeded();
+    await expect(page.locator('.ps-features li')).toHaveCount(8);
+    await expect(page.locator('.ps-shelf li:visible')).toHaveCount(2);
+    await page.locator('.ps-filters').getByRole('button',{name:/^Maps/}).click();
+    await expect(page.locator('.ps-shelf li:visible')).toHaveText(/OpenArena/);
+    await page.screenshot({path:testInfo.outputPath('showcase.png')});
+    await expect(page.locator('.ps-questions details')).toHaveCount(3);
+    await expect(page.getByRole('heading',{name:'Hosting support'})).toBeAttached();
+    await page.locator('.ps [data-open-panel]').click();
+    await expect(page.locator('dialog [data-practice]')).toContainText('Friday Night Arena');
+    await page.getByRole('button',{name:'Close demo'}).click();
+    await expect(page.locator('dialog.panel-demo')).toHaveCount(0);
     await flow.getByRole('button',{name:/^Strategy/}).click();
     await expect(flow.locator('.hf-card')).toHaveCount(1);
     await flow.getByRole('button',{name:/^All genres/}).click();

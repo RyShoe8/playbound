@@ -363,7 +363,7 @@ export function mountHostingFlow(root, data, config = {}) {
         split: ["windows", "ubuntu"].map((os) => machineCatalog(data, { os }).list.length + (os === "windows" ? " on Windows" : " on Ubuntu")).join(", "),
         copy: "Turn a spare PC, your gaming PC or a server you rent into a game host. PlayBound installs and runs everything.",
         price: ["From " + own, "a year"],
-        features: ["Use hardware you already have", "Add rooms until your machine is full", "Works on Windows and Ubuntu", "Full control panel for every server"],
+        features: ["Use hardware you already have", "Add rooms until your machine is full", "Works on Windows and Ubuntu", "Manage every server from My Servers"],
         limits: ["Servers are on while the machine is on", "Player room depends on your hardware", machines],
       };
     return {
@@ -371,7 +371,7 @@ export function mountHostingFlow(root, data, config = {}) {
       split: "Run as many as your server fits",
       copy: "PlayBound sets up a server in your own Amazon Lightsail account. It stays on without a PC at home, and you own it.",
       price: ["From " + own, "a year"],
-      features: ["Always on in the cloud", "Choose from " + CLOUD_REGIONS.length + " locations worldwide", "Move to a bigger server as you grow", "Full control panel for every server"],
+      features: ["Always on in the cloud", "Choose from " + CLOUD_REGIONS.length + " locations worldwide", "Move to a bigger server as you grow", "Manage every server from My Servers"],
       limits: ["Amazon bills you separately, from $" + LIGHTSAIL[0].usd + " a month", "Player room depends on the size you rent", machines],
     };
   }
@@ -1048,7 +1048,7 @@ export function mountHostingFlow(root, data, config = {}) {
       { class: "hf-box hf-control" },
       h("div", { class: "hf-control-copy" },
         h("div", { class: "hf-box-title" }, icon("servers"), h("h3", {}, "Run it all from one control panel")),
-        h("p", {}, "Change maps, manage players, make backups and use the console from My Servers. Try it now on a practice server. Nothing you do there is real."),
+        h("p", {}, isArena() ? "Change maps, manage players, make backups and use the console from My Servers. Try it now on a practice server. Nothing you do there is real." : "Start servers, manage players and make backups from My Servers. The practice server shows Arena’s panel, and nothing you do there is real."),
         h("button", { class: "hf-second", onclick: () => config.tryPanel() }, "Try the control panel", arrow()),
       ),
       h("div", { class: "hf-screen-shot", "aria-hidden": "true" },

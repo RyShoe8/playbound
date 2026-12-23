@@ -193,7 +193,7 @@ if (process.env.PLAYBOUND_HOSTING_PROMO) {
     return {subscription:null, shared:[]};
   };
   handlers['get-hosting-promo'] = () => ({
-    planner:{online:true,games:[{key:'a:base',title:'OpenArena',name:'Base game',slug:'openarena',edition:'',genres:['Shooter'],sample:{cores:1,ram:2,players:8,count:12,date:'2026-12-01'}},{key:'b:base',title:'Hedgewars',name:'Base game',slug:'hedgewars',edition:'',genres:['Strategy']}],plans:[{tier:'basic',region:'us-central',label:'Dallas',packages:[{slots:4,price:800},{slots:12,price:2100}],sizes:{'a:base':[2,3,4,5,6,7,8]}},{tier:'pro',region:'us-central',label:'Dallas',packages:[{slots:4,price:1300},{slots:12,price:3500}],sizes:{'a:base':[2,3,4,5,6,7,8],'b:base':[2,3,4,5,6,7,8]}}]},
+    planner:{online:true,games:[{key:'a:base',title:'OpenArena',name:'Base game',slug:'openarena',edition:'',genres:['Shooter'],panel:['maps','players','live','bots','world'],sample:{cores:1,ram:2,players:8,count:12,date:'2026-12-01'}},{key:'b:base',title:'Hedgewars',name:'Base game',slug:'hedgewars',edition:'',genres:['Strategy'],panel:['world']}],plans:[{tier:'basic',region:'us-central',label:'Dallas',packages:[{slots:4,price:800},{slots:12,price:2100}],sizes:{'a:base':[2,3,4,5,6,7,8]}},{tier:'pro',region:'us-central',label:'Dallas',packages:[{slots:4,price:1300},{slots:12,price:3500}],sizes:{'a:base':[2,3,4,5,6,7,8],'b:base':[2,3,4,5,6,7,8]}}]},
     places:[{key:'us-central',label:'US Central',lat:32.8,lon:-96.8,point:{x:379,y:256}}],
     gameCount:15, editionCount:1, available:true, region:'US Central', regionKey:'us-central',
     boost:{enabled:true,seats:4}, packages:[{slots:4,priceCents:800},{slots:12,priceCents:2100}],
