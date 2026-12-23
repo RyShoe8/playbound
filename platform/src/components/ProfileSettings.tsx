@@ -1,65 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { useSession } from "next-auth/react";
 import { SignOutButton } from "@/components/SignOutButton";
-import { ProfilePicture } from "./ProfilePicture";
 import { HardwareProfileCard } from "@/components/hardware/HardwareProfileCard";
 
 type Props = {
-  initialUsername: string;
-  picture: {image:string|null;pending:boolean;rejected:boolean};
   email: string;
   canDownloadUnsigned?: boolean;
   unsignedLauncherUrl?: string;
 };
 
 export function ProfileSettings({
-  initialUsername,
-  picture,
   email,
   canDownloadUnsigned = false,
   unsignedLauncherUrl,
 }: Props) {
-  const { update } = useSession();
-
-  const [username, setUsername] = useState(initialUsername);
-  const [profileMsg, setProfileMsg] = useState("");
-  const [profileErr, setProfileErr] = useState("");
-  const [profileBusy, setProfileBusy] = useState(false);
-
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordMsg, setPasswordMsg] = useState("");
   const [passwordErr, setPasswordErr] = useState("");
   const [passwordBusy, setPasswordBusy] = useState(false);
-
-  async function saveProfile(e: React.FormEvent) {
-    e.preventDefault();
-    setProfileBusy(true);
-    setProfileMsg("");
-    setProfileErr("");
-    try {
-      const res = await fetch("/api/auth/profile", {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ username }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setProfileErr(data?.error ?? "Couldn’t update profile.");
-        return;
-      }
-      await update({ username: data.username });
-      setUsername(data.username);
-      setProfileMsg("Username updated.");
-    } catch {
-      setProfileErr("Couldn’t reach the server.");
-    } finally {
-      setProfileBusy(false);
-    }
-  }
 
   async function savePassword(e: React.FormEvent) {
     e.preventDefault();
@@ -100,35 +61,7 @@ export function ProfileSettings({
     <div className="space-y-8">
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <h2 className="text-lg font-extrabold tracking-tight">Account</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Update how you appear on PlayBound.</p>
-        <ProfilePicture name={username} {...picture} />
-        <form onSubmit={saveProfile} className="mt-4 max-w-md space-y-3">
-          <div>
-            <label className="text-xs font-semibold text-muted-foreground">Email</label>
-            <input type="email" value={email} disabled className={`${inputClass} opacity-70`} />
-          </div>
-          <div>
-            <label className="text-xs font-semibold text-muted-foreground">Username</label>
-            <input
-              type="text"
-              required
-              minLength={3}
-              maxLength={20}
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          {profileErr && <p className="text-xs text-destructive">{profileErr}</p>}
-          {profileMsg && <p className="text-xs text-play">{profileMsg}</p>}
-          <button
-            type="submit"
-            disabled={profileBusy}
-            className="h-10 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground transition-all hover:brightness-110 disabled:opacity-60"
-          >
-            {profileBusy ? "Saving…" : "Save username"}
-          </button>
-        </form>
+        <p className="mt-2 text-sm text-muted-foreground">{email}</p>
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">

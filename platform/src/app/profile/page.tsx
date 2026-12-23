@@ -1,5 +1,5 @@
 import { ProfileSections, ConnectedDevices } from "@/components/shell/WorkspaceSections";
-import {MultiPassBadge} from "@/components/MultiPassBadge";
+import { ProfileIdentity } from "@/components/ProfileIdentity";
 import { GamingProfile } from "@/components/GamingProfile";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -12,10 +12,10 @@ import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import { getGame } from "@/lib/catalog";
-import { Avatar, EmptyHint, SectionHeader, StatTile } from "@/components/ui/bits";
+import { EmptyHint, SectionHeader, StatTile } from "@/components/ui/bits";
 import { ProfileSettings } from "@/components/ProfileSettings";
 import { ConnectedAccounts } from "@/components/ConnectedAccounts";
-import { SignOutButton } from "@/components/SignOutButton";
+import { avatarUrl } from "@/lib/avatarUrl";
 import User from "@/lib/models/User";
 import { canAccessTesting } from "@/lib/requestIncludesTesting";
 import { getAdminLauncherDownloadUrl } from "@/lib/launcherDownload";
@@ -58,7 +58,8 @@ export default async function ProfilePage() {
   let posts: { gameSlug: string; title: string; slug: string; createdAt: Date }[] = [];
   let community = { topicCount: 0, replyCount: 0, helpfulCount: 0 };
   let googleConnected = false;
-  let picture:{image:string|null;pending:boolean;rejected:boolean}={image:null,pending:false,rejected:false};
+  let image: string | null = null;
+  let username = session.user.username;
 
   try {
     await dbConnect();
@@ -69,10 +70,11 @@ export default async function ProfilePage() {
         .sort({ createdAt: -1 })
         .limit(10)
         .lean(),
-      User.findById(userId).select("community connectedAccounts authProviders preferences image avatarSubmittedAt avatarRejected").lean(),
+      User.findById(userId).select("community authProviders image username").lean(),
     ]);
     reviews = r;
-    picture={image:user?.image?.startsWith("/api/avatars/")?user.image:null,pending:!!user?.avatarSubmittedAt,rejected:!!user?.avatarRejected};
+    image = avatarUrl(user?.image, userId);
+    username = user?.username ?? username;
     guides = g;
     posts = p.map((t) => ({
       gameSlug: t.gameSlug,
@@ -96,33 +98,12 @@ export default async function ProfilePage() {
 
   return (
     <div className="gp-page space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-      <section className="gp-identity">
-        <div>
-          <div className="pb-profile-identity flex flex-wrap items-center gap-4">
-            <Avatar name={session.user.username} image={picture.image} hue={265} size="xl" className="ring-4 ring-card" />
-            <div className="min-w-0 flex-[1_1_12rem] [overflow-wrap:anywhere]">
-              <h1 className="text-2xl font-extrabold tracking-tight">{session.user.username}<MultiPassBadge name={session.user.username}/></h1>
-              <Link href={"/users/"+encodeURIComponent(session.user.username)} className="text-sm text-primary">View player page →</Link>
-            </div>
-            {session.user.role === "admin" && (
-              <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">Admin</span>
-            )}
-            {session.user.tester && session.user.role !== "admin" && (
-              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold text-muted-foreground">
-                Tester
-              </span>
-            )}
-            <SignOutButton className="ml-auto rounded-full border border-border bg-secondary px-4 py-1.5 hover:bg-secondary/70" />
-          </div>
-        </div>
-      </section>
+      <ProfileIdentity username={username} image={image} role={session.user.role} tester={session.user.tester} />
 
       <ProfileSections
         gaming={<GamingProfile/>}
         account={<>
       <ProfileSettings
-        picture={picture}
-        initialUsername={session.user.username}
         email={session.user.email ?? ""}
         canDownloadUnsigned={canAccessTesting(session.user)}
         unsignedLauncherUrl={getAdminLauncherDownloadUrl()}

@@ -284,7 +284,7 @@ async function renderSettingsView(requested) {
   document.getElementById("set-btn-signin").addEventListener("click", () => window.playbound.signIn());
   document.getElementById("set-btn-picture")?.addEventListener("click", () => {
     const base = (state.accountState.apiBase || settings.apiBase || "https://playbound.club").replace(/\/$/, "");
-    window.playbound.openExternal(`${base}/profile?section=profile`);
+    window.playbound.openExternal(`${base}/profile?edit=1`);
   });
   document.getElementById("set-btn-forgot")?.addEventListener("click", () => {
     const base = (state.accountState.apiBase || settings.apiBase || "https://playbound.club").replace(/\/$/, "");

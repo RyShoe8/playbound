@@ -37,10 +37,6 @@ const UserSchema = new Schema({
   /** OAuth URL or the public route for an approved picture. */
   image: { type: String, default: null },
   avatarBytes: { type: Buffer, select: false },
-  avatarCandidate: { type: Buffer, select: false },
-  avatarRevision: { type: String, select: false },
-  avatarSubmittedAt: { type: Date, select: false, sparse: true, index: true },
-  avatarRejected: { type: Boolean, select: false },
   /**
    * True between an OAuth signup and the user choosing a PlayBound username.
    * Middleware holds them on /welcome until this clears, so no user can post

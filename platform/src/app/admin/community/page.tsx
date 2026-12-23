@@ -7,8 +7,6 @@ import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import ModeratorAuditLog from "@/lib/models/ModeratorAuditLog";
 import User from "@/lib/models/User";
 import { AdminCommunityClient } from "@/components/admin/AdminCommunityClient";
-import { requireAdminSession } from "@/lib/requireAdmin";
-import { AvatarQueue } from "@/components/admin/AvatarQueue";
 
 export const metadata: Metadata = {
   title: "Admin · Community",
@@ -20,9 +18,6 @@ export default async function AdminCommunityPage() {
   // independently, so the layout's opt-out does not cover this page.
   await connection();
   await dbConnect();
-  const {session}=await requireAdminSession();
-  const pending=session ? await User.find({avatarSubmittedAt:{$exists:true},disabled:{$ne:true}})
-    .select("username avatarRevision").sort({avatarSubmittedAt:1}).limit(24).lean() : [];
   const [openReports, removedTopics, lockedTopics, suspended, audit] = await Promise.all([
     ContentReport.find({ status: "open" }).sort({ createdAt: -1 }).limit(50).lean(),
     DiscussionTopic.find({ status: "removed" }).sort({ updatedAt: -1 }).limit(30).lean(),
@@ -45,7 +40,6 @@ export default async function AdminCommunityPage() {
           </Link>
         </p>
       </div>
-      {session && <AvatarQueue items={pending.map(user=>({userId:String(user._id),revision:user.avatarRevision,name:user.username}))}/>}
       <AdminCommunityClient
         reports={openReports.map((r) => ({
           id: String(r._id),

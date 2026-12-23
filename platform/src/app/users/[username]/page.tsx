@@ -146,7 +146,7 @@ export default async function PublicUserProfilePage({ params }: Props) {
       {isSelf ? (
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/profile?section=profile"
+            href="/profile?edit=1"
             className="inline-flex h-10 items-center rounded-full border border-border bg-secondary px-5 text-sm font-bold"
           >
             Edit profile

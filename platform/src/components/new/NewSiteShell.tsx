@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import { avatarUrl } from "@/lib/avatarUrl";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { MultiPassBadge } from "@/components/MultiPassBadge";
 import { inPreview } from "@/lib/preview";
@@ -34,6 +36,10 @@ export function NewSiteShell() {
  const {data:session}=useSession();
  const name=session?.user?.username || session?.user?.name || "Your account";
  const initials=name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+ const picture = session?.user && avatarUrl(session.user.image, session.user.id);
+ const [missingPicture, setMissingPicture] = useState<string | null>(null);
+ // eslint-disable-next-line @next/next/no-img-element
+ const avatar = picture && picture !== missingPicture ? <img src={picture} onError={() => setMissingPicture(picture)} className="size-full rounded-full object-cover" alt="" /> : initials;
  const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
  const nav=(href:string,label:string,icon:NavIconName,active = href==="/"?pathname==="/":pathname.startsWith(href))=><Link key={href} href={href} aria-current={active?"page":undefined}><NavIcon name={icon} size={21}/><span>{label}</span></Link>;
  const preview = inPreview("navigation");
@@ -51,7 +57,7 @@ export function NewSiteShell() {
  <nav aria-label="Main navigation">{mainLinks}</nav>
  <p className="new-nav-label">Your workspace</p><nav aria-label="Workspace">{extra}{multiPassPublic && nav("/multi-pass","Multi Pass","multiPass")}{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
  <button className="new-discord" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}><NavIcon name="discord" size={20}/>Join Discord ↗</button>
- <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{initials}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>My profile</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile?section=profile">Account settings</Link><SignOutButton/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
+ <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{avatar}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>My profile</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile?section=profile">Account settings</Link><SignOutButton/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
  </aside>
  <header className="new-topbar">
  <details key={pathname + (scope||"")} className="new-mobile-menu">
@@ -68,6 +74,6 @@ export function NewSiteShell() {
    else router.push(pathname === "/" ? "/discover" : "/");
  }}><ArrowLeft size={19} aria-hidden/></button>
  {/* /search has its own box that keeps the filters; two boxes, one empty, was confusing. */}
- {pathname!=="/search"&&<form action="/search" role="search"><Search size={17}/><input name="q" type="search" aria-label="Search all of PlayBound" placeholder={preview?"Search…":"Search all of PlayBound"}/></form>}<CatalogScope/><div className="pb-top-actions">{session?.user?<><NotificationBell/><Link href="/profile" className="new-avatar" aria-label="Your profile">{initials}</Link></>:<><Link href="/login?callbackUrl=/">Sign in</Link><Link href="/signup" className="new-button primary new-signup">Sign up</Link></>}</div></header>
+ {pathname!=="/search"&&<form action="/search" role="search"><Search size={17}/><input name="q" type="search" aria-label="Search all of PlayBound" placeholder={preview?"Search…":"Search all of PlayBound"}/></form>}<CatalogScope/><div className="pb-top-actions">{session?.user?<><NotificationBell/><Link href="/profile" className="new-avatar" aria-label="Your profile">{avatar}</Link></>:<><Link href="/login?callbackUrl=/">Sign in</Link><Link href="/signup" className="new-button primary new-signup">Sign up</Link></>}</div></header>
  </div>;
 }

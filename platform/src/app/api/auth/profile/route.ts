@@ -1,57 +1,89 @@
-import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { unstable_rethrow } from "next/navigation";
 import { getServerSession } from "next-auth/next";
-import { z } from "zod";
 import { authOptions } from "@/lib/auth";
+import { processAvatar } from "@/lib/avatar";
+import { screenAvatar } from "@/lib/avatarScreening";
+import { avatarUrl } from "@/lib/avatarUrl";
 import dbConnect from "@/lib/db";
+import { checkRateLimit } from "@/lib/discussion/rateLimit";
 import User from "@/lib/models/User";
+import { readLimited, sameSiteChange } from "@/lib/profileUpload";
+import { normalizeUsername } from "@/lib/username";
 
-const profileSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .min(3, "Username must be at least 3 characters")
-    .max(20, "Username must be at most 20 characters")
-    .regex(/^[a-zA-Z0-9_]+$/, "Username can only use letters, numbers, and underscores"),
-});
+export const maxDuration = 60;
+const error = (error: string, status: number) => Response.json({ error }, { status });
 
 export async function PATCH(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-    }
+    if (!sameSiteChange(req)) return error("Invalid origin.", 403);
+    const id = (await getServerSession(authOptions))?.user?.id;
+    if (!id) return error("Sign in required.", 401);
+    const type = req.headers.get("content-type") ?? "";
+    const multipart = /^multipart\/form-data;/i.test(type);
+    const raw = await readLimited(req, multipart ? 4_010_000 : 4096);
+    if (!raw) return error("Choose a picture up to 4 MB.", 413);
 
-    const body = await req.json();
-    const { username } = profileSchema.parse(body);
+    let form: FormData;
+    try {
+      if (multipart) {
+        form = await new Response(new Uint8Array(raw), { headers: { "content-type": type } }).formData();
+      } else {
+        // Existing username-only clients send JSON.
+        form = new FormData();
+        const { username } = JSON.parse(raw.toString());
+        if (typeof username === "string") form.set("username", username);
+      }
+    } catch {
+      return error("Invalid profile update.", 400);
+    }
+    const name = form.get("username");
+    const username = typeof name === "string" ? name.trim() : "";
+    const picture = form.get("picture");
+    const remove = form.get("removePicture") === "1";
+    const position = Number(form.get("position") ?? 50);
+    if ((picture !== null && (!(picture instanceof File) || remove)) ||
+        !Number.isInteger(position) || position < 0 || position > 100) return error("Invalid picture.", 400);
 
     await dbConnect();
-
-    const taken = await User.findOne({
-      username: { $regex: new RegExp(`^${username.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") },
-      _id: { $ne: session.user.id },
-    });
-    if (taken) {
-      return NextResponse.json({ error: "That username is already taken" }, { status: 400 });
+    const active = { _id: id, disabled: { $ne: true } };
+    const account = await User.findOne(active).select("username image").lean();
+    if (!account) return error("Account unavailable.", 403);
+    const changes: Record<string, unknown> = {};
+    if (username !== account.username) {
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return error("Use 3–20 letters, numbers or underscores.", 400);
+      const usernameNormalized = normalizeUsername(username);
+      if (/^(pb_[0-9a-f]{12}|admin|playbound|support|api|null|undefined)$/i.test(username) ||
+          await User.exists({ _id: { $ne: id }, $or: [{ usernameNormalized }, { username: new RegExp(`^${username}$`, "i") }] })) {
+        return error("That username isn’t available.", 409);
+      }
+      Object.assign(changes, { username, usernameNormalized });
     }
-
-    const user = await User.findByIdAndUpdate(
-      session.user.id,
-      { username },
+    if (picture instanceof File) {
+      if (picture.size > 4_000_000) return error("Choose a picture up to 4 MB.", 413);
+      if (!(await checkRateLimit("avatar:" + id, { max: 8, windowMs: 3600000 })).ok) {
+        return error("Too many uploads. Try again in an hour.", 429);
+      }
+      const bytes = await processAvatar(Buffer.from(await picture.arrayBuffer()), picture.type, position);
+      if (!bytes) return error("Choose a still JPEG, PNG or WebP, at least 64 pixels on each side and up to 16 megapixels.", 422);
+      const verdict = await screenAvatar(bytes);
+      if (verdict === "BLOCK") return error("This picture didn’t pass the safety check. Choose one suitable for everyone.", 422);
+      if (verdict !== "SAFE") return error("We couldn’t check this picture. Try again shortly or save without it.", 503);
+      changes.avatarBytes = bytes;
+      changes.image = `/api/avatars/${id}?v=${randomUUID()}`;
+    }
+    // One conditional write keeps a rejected picture from partially saving a rename
+    // and prevents an in-flight scan from reversing a moderator's removal.
+    const updated = await User.findOneAndUpdate(
+      { ...active, username: account.username, image: account.image ?? null },
+      { $set: changes, ...(remove && avatarUrl(account.image, id) ? { $unset: { image: 1, avatarBytes: 1 } } : {}) },
       { returnDocument: "after" }
-    );
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    return NextResponse.json({ success: true, username: user.username });
-  } catch (error) {
-    // Let Next's own control-flow errors through — see unstable_rethrow.
-    unstable_rethrow(error);
-    if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: error.issues[0].message }, { status: 400 });
-    }
-    console.error("Profile update error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    ).select("username image").lean();
+    if (!updated) return error("Your profile changed. Refresh and try again.", 409);
+    return Response.json({ success: true, username: updated.username, image: avatarUrl(updated.image, id) });
+  } catch (cause) {
+    unstable_rethrow(cause);
+    if ((cause as { code?: number })?.code === 11000) return error("That username isn’t available.", 409);
+    return error("Couldn’t save your profile. Try again.", 500);
   }
 }

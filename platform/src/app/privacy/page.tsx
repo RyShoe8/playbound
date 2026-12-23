@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Shield, Lock, Eye, Cpu, Users, Server, Mail, Trash2, ArrowLeft } from "lucide-react";
+import { Shield, Lock, Eye, Cpu, Trash2, ArrowLeft } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 import { withOutboundUtm } from "@/lib/utm";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
@@ -91,8 +91,10 @@ export default function PrivacyPage() {
           <li>
             <strong className="text-foreground">Profile Details:</strong> Optional avatar, bio, and linked
             social identifiers (e.g. Discord username or ID if connected for party matchmaking).
-            Profile picture uploads are resized and privately reviewed by admins. Approved pictures
-            are public. Rejected pictures are discarded. You can cancel a submission or remove your picture under Account.
+            We crop profile pictures, remove metadata, and send the resized picture through Nucleas
+            to Rogly for an automated safety check. Pictures that pass are public. We discard rejected
+            uploads. You can remove your picture in Edit profile. Admins can remove inappropriate
+            pictures and you’ll receive a notification if they do.
           </li>
           <li>
             <strong className="text-foreground">Library &amp; Activity:</strong> Games you favorite, collections

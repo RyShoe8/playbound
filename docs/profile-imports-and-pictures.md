@@ -23,10 +23,16 @@ Imports replace progress for the included stores. Other stores stay unchanged. *
 
 Imported progress is self-reported. It cannot award PlayBound medals or establish ownership. Sharing PlayBound stats with friends excludes the imported progress.
 
-## Review profile pictures
+## Customize your profile
 
-Players submit pictures under **Profile → Account**. The launcher's **Account & alerts** section opens the web form. The server accepts still JPEG, PNG and WebP images up to 4 MB, with at least 64 pixels on each side and up to 16 million pixels. It rotates, center crops, strips metadata and encodes a single 320 × 320 WebP. The original upload is discarded.
+Click the camera on **Profile** to pick a picture, or use **Edit profile** to change your name and picture together. The launcher and your public player page link to this editor. Preview the crop, adjust its position for a non-square image, then choose **Save changes**. You can discard the upload to save only the username. **Remove picture** takes effect when you save.
 
-Full admins review the oldest submissions first under **Admin → Community → Profile pictures**. Review the entire image and reject sexual content, graphic violence, hate symbols, harassment and exposed personal information. Approve only pictures suitable for public display. Decisions are recorded in the community audit log. Items remain private until human approval. There is no external image processing service or automatic approval.
+PlayBound accepts still JPEG, PNG and WebP files up to 4 MB, at least 64 pixels on each side and up to 16 megapixels. It limits uploads to eight per hour per account. It rotates the image, crops it, flattens transparency, strips metadata and encodes a single 320 × 320 WebP. Only that WebP goes to Nucleas. The request omits the filename, account details and original image.
 
-A replacement does not affect the currently approved picture until approval. The player can cancel a pending review or remove the picture and submission together. Replacing or canceling an upload invalidates the previous review link. A rejected upload is discarded.
+## Automatic screening and removal
+
+Deploy the Nucleas webhook at `/api/webhooks/playbound-avatar` first. Both deployments use the existing `NUCLEAS_ROUNDUP_SECRET`. Nucleas needs an enabled local_remote credential for `https://llm.rogly.net/v1/chat/completions` and an eligible free vision model. No new provider key or paid fallback is used. The Nucleas handler uses the shared Rogly scheduler and does not store pictures or model responses.
+
+The model checks for sexual content, graphic violence, hate symbols, threats and abuse. Automated decisions can be wrong. Only a complete SAFE response matching the picture digest allows publication. A blocked upload, ambiguous answer, timeout or missing configuration leaves the previous username and picture intact. There is no pending queue.
+
+Full admins can open an uploaded picture in **Admin → Users** and choose **Remove picture**. Confirmation removes only that revision, records the action, and sends the owner an in-app notification linking to the editor. This uses a MongoDB transaction and requires replica set or sharded cluster support. A player removing their own picture receives no warning.
