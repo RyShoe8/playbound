@@ -18,8 +18,12 @@ const cases = [
   ["rimworld-together",25590,"RTServer"],
   ["counter-strike-2",27030,"game/bin/linuxsteamrt64/cs2"],
   ["team-fortress-2",27015,"srcds_linux64"],
+  ["counter-strike-source",27060,"srcds_linux"],
   ["factorio",34197,"bin/x64/factorio"],
   ["terraria",7870,"1458/Linux/TerrariaServer.bin.x86_64"],
+  ["openra",1234,"OpenRA.Server"],
+  ["openhv",1255,"OpenHV.Server"],
+  ["earth-2140-trilogy",1275,"OpenE2140"],
   ["xonotic",26000,"xonotic-linux64-dedicated"],
 ];
 
@@ -29,7 +33,8 @@ for (const [game, port, binary] of cases) {
     t.mock.method(childProcess, "execFileSync", () => { throw Error("No migration journal"); });
     syncBuiltinESMExports();
     t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
-    const root = path.join(home,game+"-servers","pb-"+id);
+    const root = path.join(home,game==="earth-2140-trilogy"?"earth-2140-servers":game+"-servers","pb-"+id);
+    const openRaMod = {openra:"ra",openhv:"hv","earth-2140-trilogy":"e2140"}[game];
     let existing = null;
     t.mock.method(fs,"lstatSync", file => {
       if (file === existing) return {};
@@ -40,7 +45,9 @@ for (const [game, port, binary] of cases) {
       : game === "open-fortress" ? ["-game","open_fortress","-norestart","-strictportbind","-nohltv","-ip","0.0.0.0","-port",String(port),"+clientport",String(port+1000),"+exec","playbound-managed.cfg","+map","dm_2fort","+maxplayers","6","+mp_timelimit","0"]
       : game === "necesse" ? ["-jar","/opt/playbound-host/games/necesse/Server.jar","-nogui","-world","PlayBound","-port",String(port),"-slots","6","-datadir",root,"-pausewhenempty","0"]
       : ["space-station-14","rimworld-together","barotrauma"].includes(game) ? []
+      : openRaMod ? ["--server","Game.Mod="+openRaMod,"Server.Name=Private","Server.ListenPort="+port,"Server.AdvertiseOnline=False","Server.EnableSingleplayer=False","Server.LockBots=False","Server.OrderLatency=5"]
       : game === "team-fortress-2" ? ["-game","tf","-dedicated","-norestart","+ip","0.0.0.0","+map","ctf_2fort","+maxplayers","6","-port",String(port),"+hostname","Private","+rcon_password",password]
+      : game === "counter-strike-source" ? ["-game","cstrike","-strictportbind","+clientport",String(port+1000),"-nohltv","-norestart","+ip","0.0.0.0","-port",String(port),"+map","de_dust2","-maxplayers","6","+mp_timelimit","0","+hostname",'"Private"',"+rcon_password",password]
       : game === "counter-strike-2" ? ["-dedicated","-usercon","+ip","0.0.0.0","+rcon_password",password,"+map","de_dust2","-port",String(port),"-maxplayers","6","+hostname","Private"]
       : game === "factorio" ? ["--config",path.join(root,"config.ini"),"--start-server",path.join(root,"saves","save.zip"),"--server-settings",path.join(root,"server-settings.json"),"--port",String(port),"--bind","0.0.0.0"]
       : game === "terraria" ? ["-port",String(port),"-maxplayers","6","-world",path.join(root,"Worlds","world.wld"),"-autocreate","2","-worldname","Private","-noupnp"]
@@ -59,7 +66,8 @@ for (const [game, port, binary] of cases) {
     }
     const plan = customerIsolationLaunch(input);
     assert.equal(plan.identityProfile,input.identityProfile);
-    assert.equal(JSON.parse(plan.identityRuntime.config)[game === "space-station-14" ? "softMaxPlayers" : "maxPlayers"],6);
+    if (openRaMod) assert.equal(JSON.parse(plan.identityRuntime.config).mod,openRaMod);
+    else assert.equal(JSON.parse(plan.identityRuntime.config)[game === "space-station-14" ? "softMaxPlayers" : "maxPlayers"],6);
     assert.equal(plan.identityRuntime.port,port);
     if (game === "counter-strike-2") assert.deepEqual(plan.resourceLimits,{cpuMillis:2000,memoryMiB:3072});
     assert.throws(()=>customerIsolationLaunch({...input,binary:"/wrong"}));

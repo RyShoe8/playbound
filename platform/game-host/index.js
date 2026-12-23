@@ -169,11 +169,13 @@ async function prepareInstallation(gameSlug) {
 }
 
 /** Follow the downloads and loading of one server start. Reads names and markers only. */
-function trackInstall(id, gameSlug, volumes) {
-  try { return beginInstall(id, gameSlug, volumes); }
+function trackInstall(id, gameSlug, volumes, ownFiles) {
+  try { return beginInstall(id, gameSlug, volumes, ownFiles); }
   catch (error) { console.warn("Install progress is unavailable for this start:", error?.message || error); }
 }
-function beginInstall(id, gameSlug, volumes) {
+function beginInstall(id, gameSlug, volumes, ownFiles) {
+  // A server with its own published files never restores the shared installation.
+  if (ownFiles) return installProgress.begin(id, { gameSlug, volumes: volumes.filter((name) => rentalVolumeIsCold(name)) });
   const keys = installationDependencies(gameSlug);
   const shared = volumeIsCold(recipes[gameSlug]?.binaries) ? [binaryVolume(recipes[gameSlug].binaries[0])].filter(Boolean) : [];
   const folder = path.join(GAMES_ROOT, gameSlug);
@@ -1038,7 +1040,7 @@ async function startRoomUnlocked({ mission, gameSlug, partyId, communityServerId
   const volumes = customerOwned && identityProfile && !forgeMode ? rentalVolumes(gameSlug, volumeGame) : [];
   let install, failure = "The server did not start";
   try {
-    if (!testSpawn) install = trackInstall(ownerId, gameSlug, volumes);
+    if (!testSpawn) install = trackInstall(ownerId, gameSlug, volumes, Boolean(privateSourceBinary(gameSlug, { identityProfile, customerOwned, managed: Boolean(communityServerId) })));
     const result = await startRoomReserved({
       volumes, install,
       mission,

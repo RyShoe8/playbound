@@ -55,12 +55,13 @@ export function privateSourceBinary(game, ctx) {
 }
 
 import { privateArmaSettings } from "./arma3.js";
-const freshGameHomes = new Set([...managedGames, "arma-3", "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic", "team-fortress-2", "counter-strike-2", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress", "hypersomnia", "unvanquished", "red-eclipse", "sonic-robo-blast-2-kart", "triplea", "veloren", "dont-starve-together", "unturned"]);
+const freshGameHomes = new Set([...managedGames, "arma-3", "star-wars-jedi-knight-ii", "terraria", "factorio", "xonotic", "team-fortress-2", "counter-strike-2", "counter-strike-source", "barotrauma", "necesse", "space-station-14", "rimworld-together", "core-keeper", "open-fortress", "hypersomnia", "unvanquished", "red-eclipse", "sonic-robo-blast-2-kart", "triplea", "veloren", "dont-starve-together", "unturned", "openra", "openhv", "earth-2140-trilogy"]);
 
 function freshIdentityCandidate(id, home, game = "re-volt-rvgl") {
   if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host") return false;
   const folder = ["hypersomnia","unvanquished"].includes(game) ? game
     : game === "sonic-robo-blast-2-kart" ? "srb2kart-servers"
+    : game === "earth-2140-trilogy" ? "earth-2140-servers"
     : Object.hasOwn(worldRooms,game) ? worldRooms[game].home
     : freshGameHomes.has(game) ? game+"-servers" : game === CWR_SLUG ? "arma-cwr-servers" : "rvgl-servers";
   const exists = (filename) => { try { fs.lstatSync(filename); return true; } catch (error) { if (error.code === "ENOENT") return false; throw error; } };
@@ -492,7 +493,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   if(["openra","openhv","earth-2140-trilogy"].includes(gameSlug)) {
     const families={openra:["OpenRA.Server",["ra","cnc","d2k"]],openhv:["OpenHV.Server",["hv"]],"combined-arms":["OpenRA.Server",["ca"]],"earth-2140-trilogy":["OpenE2140",["e2140"]],"romanovs-vengeance":["OpenRA.Server",["rv"]],"tiberian-dawn-hd":["OpenRA.Server",["cnc"]],"crystallized-nexus":["OpenRA.Server",["cn"]]};
     const family=Object.keys(families).find(key=>binary===`/opt/playbound-host/games/${key}/${families[key][0]}`);
-    if(!family||(gameSlug!=="openra"&&family!==gameSlug)||identityProfile!==`${gameSlug}-unix-v1`||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile)throw new Error("Unexpected OpenRA identity contract");
+    if(!family||(gameSlug!=="openra"&&family!==gameSlug)||identityProfile!==`${gameSlug}-unix-v1`||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile&&!freshIdentityCandidate(id,home,gameSlug)))throw new Error("Unexpected OpenRA identity contract");
     const input=args[0]==="--server"?args.slice(1):args;
     const values={};
     for(const argument of input){const equal=argument.indexOf("=");const key=argument.slice(0,equal);if(equal<1||!["Game.Mod","Server.Name","Server.ListenPort","Server.AdvertiseOnline","Server.EnableSingleplayer","Server.LockBots","Server.OrderLatency"].includes(key)||Object.hasOwn(values,key))throw new Error("Undeclared OpenRA startup argument");values[key]=argument.slice(equal+1);}

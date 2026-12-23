@@ -108,7 +108,9 @@ def arm(rows, active):
 
 def read_counts():
     result = {}
-    for item in json.loads(nft('-j','list','counters'))['nftables']:
+    # Listing one table skips every rental guard table. 'list counters' loads
+    # them all, even with a table filter, and can outlast the time limit.
+    for item in json.loads(nft('-j','-t','list','table','inet','pb_watch'))['nftables']:
         c = item.get('counter',{})
         if c.get('table')=='pb_watch' and c.get('family')=='inet':
             result[c['name']] = c['packets'], c['bytes']

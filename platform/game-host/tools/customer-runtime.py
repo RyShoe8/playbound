@@ -604,7 +604,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
     if GAME == 'luanti': game_args = ['--port',str(port),'--world','/server/world','--gameid','minetest','--config','/server/server.cfg','--logfile','/server/minetest.log']
     # Wine and some native engines reserve more address space than their
     # working sets. Physical RAM is still capped by each room’s cgroup.
-    return ['/usr/bin/prlimit', '--as=' + str(max(256 * 1024 ** 3 if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm','unfortunate-spacemen') else 16 * 1024 ** 3 if GAME in ('arma-3','core-keeper','alien-swarm-reactive-drop') else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=8192' if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm') else '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
+    return ['/usr/bin/prlimit', '--as=' + str(max(256 * 1024 ** 3 if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm','unfortunate-spacemen') else 16 * 1024 ** 3 if GAME in ('arma-3','core-keeper','alien-swarm-reactive-drop','unturned','factorio') else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=8192' if GAME in WORLD_ROOMS or GAME in ('renegade-x','firestorm') else '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
             *(['--seccomp', str(seccomp_fd)] if seccomp_fd is not None else []),
             '--unshare-user', '--unshare-pid', '--unshare-ipc', '--unshare-uts', '--unshare-cgroup', '--disable-userns', '--cap-drop', 'ALL', '--die-with-parent',
             *([arg for item in ('/usr/bin','/usr/lib','/usr/lib64','/usr/share') for arg in ('--ro-bind',item,item)]
@@ -622,6 +622,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--ro-bind','/usr/local/libexec/playbound-customer-rimworld-bootstrap','/rimworld-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-rimworld','/rimworld-contract.py'] if GAME=='rimworld-together' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-ss14','/ss14-bootstrap.py'] if GAME=='space-station-14' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-dst','/dst-bootstrap.py'] if GAME=='dont-starve-together' else []),
+            *(['--ro-bind','/usr/local/libexec/playbound-cs2-defaults-v1','/cs2-defaults'] if GAME=='counter-strike-2' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-source','/source-bootstrap.py'] if GAME in ('team-fortress-2','counter-strike-2','counter-strike-source','open-fortress') else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-trackmania','/trackmania-bootstrap.py'] if GAME=='trackmania' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-unturned','/unturned-bootstrap.py'] if GAME=='unturned' else []),
@@ -689,7 +690,7 @@ GUARDED_X86_GAMES = ('renegade-x','firestorm','unfortunate-spacemen','alien-swar
 # Games that use the private-display profile. It admits AF_UNIX stream sockets and
 # datagram pairs inside the enforced per-UID AppArmor profile. Valheim, ARK,
 # Rust and Palworld need the pairs for Steam networking without a display.
-PRIVATE_DISPLAY_GAMES = ('core-keeper','re-volt-rvgl','valheim','ark-survival-evolved','rust','palworld')
+PRIVATE_DISPLAY_GAMES = ('core-keeper','re-volt-rvgl','valheim','ark-survival-evolved','rust','palworld','unturned')
 # Native engines that need AF_UNIX stream sockets (Daemon's singleton socket), admitted
 # only inside the same enforced per-UID AppArmor profile. The 64-bit Wine worlds need
 # them too: wine64 reaches its own wineserver over a stream socket and exits without it.
@@ -999,7 +1000,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
         settings = payload[2] if GAME in WORLD_PASSWORDS + ('unfortunate-spacemen',) else payload
         settings['privateToken'] = decode_rental_token(sealed,server_id,GAME)
         config = json.dumps(payload).encode()
-    if GAME in MANAGED_ROOMS or GAME in ('arma-3','star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic', 'counter-strike-2', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'hypersomnia', 'unvanquished', 'red-eclipse', 'triplea', 'veloren', 'dont-starve-together', 'unturned'):
+    if GAME in MANAGED_ROOMS or GAME in ('arma-3','star-wars-jedi-knight-ii', 'factorio', 'terraria', 'xonotic', 'counter-strike-2', 'counter-strike-source', 'team-fortress-2', 'barotrauma', 'necesse', 'space-station-14', 'rimworld-together', 'core-keeper', 'open-fortress', 'hypersomnia', 'unvanquished', 'red-eclipse', 'triplea', 'veloren', 'dont-starve-together', 'unturned', 'openra', 'openhv', 'earth-2140-trilogy'):
         fresh=trusted_module('pb_fresh_cwr','playbound-customer-fresh-cwr')
         if fresh.fresh_candidate(server_id,legacy=LEGACY_ROOT):
             fresh.initialize(server_id,sys.modules[__name__],identities,GAME)
