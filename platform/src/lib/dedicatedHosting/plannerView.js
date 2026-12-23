@@ -463,7 +463,8 @@ export function mountPlanner(root, data, config) {
       .map((game) => ({ game, note: optionSupport(data, game, option) }))
       .filter((r) => r.note);
     catalogTitle.textContent =
-      "Games you can host with " + (forge ? "Forge" : "Orbit") + " · " + all.length;
+      "Games you can host with " + (forge ? "Forge" : "Orbit") + " · " +
+      new Set(all.map((r) => r.game.slug)).size;
     const matches = all.filter(
       ({ game, note }) =>
         displayName(game).toLowerCase().includes(term) &&
