@@ -3,6 +3,9 @@ import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import { readActivity } from "./read";
+import { readGamingProfile } from "./readProfile";
+vi.mock("@/lib/db", () => ({ default: async () => mongoose }));
+vi.mock("@/lib/catalog", () => ({ listGames: async () => [{ slug: "one", title: "One" }] }));
 import { display } from "./display";
 import { HOUR } from "./stats";
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
@@ -50,6 +53,11 @@ it("scopes progress to the account and game and ignores renderer, handoff, incom
       .badges.filter((b) => b.unlocked)
       .map((b) => b.name),
   ).toContain("Partier");
+  const profile = await readGamingProfile("a");
+  expect(profile).toMatchObject({ games: 1, total: HOUR, sessions: 2, parties: 1 });
+  expect(profile.medals.map(m => m.name).sort()).toEqual(
+    display(a, "UTC").badges.filter(b => b.unlocked).map(b => b.name).sort(),
+  );
   expect((await readActivity("one", "b", "UTC", 0)).me?.saved).toBe(true);
   expect(display(await readActivity("one", null, "UTC", 0), "UTC")).toMatchObject({
     personal: null,

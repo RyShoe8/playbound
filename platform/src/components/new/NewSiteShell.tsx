@@ -4,9 +4,9 @@ import { MultiPassBadge } from "@/components/MultiPassBadge";
 import { inPreview } from "@/lib/preview";
 import { primaryLinks } from "../shell/previewLinks";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Search } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 import { NavIcon } from "@/components/shell/NavIcon";
 import type { NavIconName } from "@/components/shell/navIcons";
 import { canViewAdmin } from "@/lib/adminAccess";
@@ -18,7 +18,14 @@ import { openDiscordInvite } from "@/lib/openPlayboundDeepLink";
 import { SITE_DISCORD_INVITE } from "@/lib/site";
 import { NewWordmark } from "./NewWordmark";
 const links = [["/", "Home", "home"], ["/discover", "Games", "games"], ["/mods", "Mods", "mods"], ["/multiplayer", "Multiplayer", "multiplayer"], ["/events", "Events", "events"], ["/friends", "Friends", "friends"], ["/library", "Library", "library"], ["/deals", "Game deals", "deals"], ["/feedback", "Feedback", "feedback"]] as const;
+function CatalogScope() {
+  return <section className="pb-scope" aria-label="Catalog preferences">
+    <DiscoveryModeToggle />
+    <GameCompatibilityToggle />
+  </section>;
+}
 export function NewSiteShell() {
+ const router = useRouter();
  const pathname = usePathname();
  const searchParams=useSearchParams();
  const scope=searchParams.get("view");
@@ -43,9 +50,8 @@ export function NewSiteShell() {
  <NewWordmark />
  <nav aria-label="Main navigation">{mainLinks}</nav>
  <p className="new-nav-label">Your workspace</p><nav aria-label="Workspace">{extra}{multiPassPublic && nav("/multi-pass","Multi Pass","multiPass")}{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
- <details open={preview} className="new-sidebar-preferences"><summary>Discovery & compatibility</summary><DiscoveryModeToggle variant="sidebar"/><GameCompatibilityToggle variant="sidebar"/></details>
  <button className="new-discord" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}><NavIcon name="discord" size={20}/>Join Discord ↗</button>
- <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{initials}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>Account & settings</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile">Account settings</Link><SignOutButton/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
+ <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{initials}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>My profile</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile?section=profile">Account settings</Link><SignOutButton/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
  </aside>
  <header className="new-topbar">
  <details key={pathname + (scope||"")} className="new-mobile-menu">
@@ -53,10 +59,15 @@ export function NewSiteShell() {
  <div className="new-mobile-menu-panel">
  <NewWordmark />
  <nav aria-label="Mobile navigation">{mainLinks}{extra}{multiPassPublic && nav("/multi-pass","Multi Pass","multiPass")}{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
- {session?.user?<><Link href="/profile">Account settings</Link><SignOutButton/></>:<><Link href="/login?callbackUrl=/">Sign in</Link><Link href="/signup">Create a free account</Link></>}
+ <button type="button" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}><NavIcon name="discord" size={20}/>Join Discord ↗</button>
+ {session?.user?<><Link href="/profile">My profile</Link><Link href="/profile?section=profile">Account settings</Link><SignOutButton/></>:<><Link href="/login?callbackUrl=/">Sign in</Link><Link href="/signup">Create a free account</Link></>}
  </div>
  </details>
+ <button type="button" aria-label="Go back" className="pb-global-back" title="Back" onClick={() => {
+   if (window.history.length > 1) router.back();
+   else router.push(pathname === "/" ? "/discover" : "/");
+ }}><ArrowLeft size={19} aria-hidden/></button>
  {/* /search has its own box that keeps the filters; two boxes, one empty, was confusing. */}
- {pathname!=="/search"&&<form action="/search" role="search"><Search size={17}/><input name="q" type="search" aria-label="Search all of PlayBound" placeholder={preview?"Search…":"Search all of PlayBound"}/></form>}<div>{session?.user?<><NotificationBell/><Link href="/profile" className="new-avatar" aria-label="Your profile">{initials}</Link></>:<><Link href="/login?callbackUrl=/">Sign in</Link><Link href="/signup" className="new-button primary new-signup">Sign up</Link></>}</div></header>
+ {pathname!=="/search"&&<form action="/search" role="search"><Search size={17}/><input name="q" type="search" aria-label="Search all of PlayBound" placeholder={preview?"Search…":"Search all of PlayBound"}/></form>}<CatalogScope/><div className="pb-top-actions">{session?.user?<><NotificationBell/><Link href="/profile" className="new-avatar" aria-label="Your profile">{initials}</Link></>:<><Link href="/login?callbackUrl=/">Sign in</Link><Link href="/signup" className="new-button primary new-signup">Sign up</Link></>}</div></header>
  </div>;
 }

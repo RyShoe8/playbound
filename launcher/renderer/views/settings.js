@@ -25,11 +25,25 @@ import {
 let cachedHwHtml = null;
 let currentSection = "play";
 
-function mountHub(container) {
+async function showStats(root) {
+  const [{mountGamingProfile},{ACHIEVEMENT_ICONS},{retroPanel}]=await Promise.all([
+    import("../library-owned/gamingProfile.mjs").catch(()=>import("../../../platform/public/library-owned/gamingProfile.mjs")),
+    import("../achievementIcons.js"), import("../retro.js"),
+  ]);
+  if(!root.isConnected)return;
+  await mountGamingProfile(root,{
+    icons:ACHIEVEMENT_ICONS,
+    request:change=>window.playbound.gamingProfile(change),
+    openGame:slug=>api.openGameDetail?.(slug,"settings"),
+    openCampaign:()=>api.navigateTo("events"),
+    openStores:()=>api.navigateTo("library",{section:"owned",view:"owned",force:true}),
+    retro:slot=>retroPanel(slot),
+  });
+}
+
+function mountHub(container, requested) {
   const heading = container.querySelector(".view-title");
   const description = container.querySelector(".view-sub");
-  heading.textContent="Account & settings";
-  description.textContent="Manage your account and launcher.";
   const menu = document.createElement("nav");
   menu.className="pb-hub-tabs";
   menu.setAttribute("aria-label","Hub sections");
@@ -43,14 +57,26 @@ function mountHub(container) {
   const body=document.createElement("div");
   body.className="pb-hub-grid";
   menu.after(body);
+  const profile=document.createElement("section");
+  profile.dataset.preference="gaming";
+  profile.className="gp-profile";
+  if(state.accountState.connected) body.append(profile);
   const groups=Array.from(container.querySelectorAll("[data-preference]"));
   body.append(...groups);
   function choose(section) {
     currentSection=section;
+    const gaming=section==="gaming";
+    heading.textContent=gaming ? state.accountState.username || "My profile" : "Account & settings";
+    description.textContent=gaming ? "Play history, achievements and linked platforms." : "Manage your account and launcher.";
+    live.hidden=gaming;
+    if(section==="gaming" && !profile.childElementCount) void showStats(profile).catch(()=>{
+      profile.textContent="Couldn't load your profile.";
+    });
     for(const b of menu.children) b.setAttribute("aria-pressed",String(b.dataset.section===section));
     for(const item of groups) item.hidden=item.dataset.preference!==section;
   }
   for(const [id,title,icon] of [
+    ...(state.accountState.connected ? [["gaming","My profile","favorites"]] : []),
     ["play","Gameplay","controllers"],["install","Installs & updates","installed"],
     ["account","Account & alerts","friends"],["device","This PC","servers"],["help","Help","feedback"]
   ]) {
@@ -61,11 +87,12 @@ function mountHub(container) {
     control.onclick=()=>choose(id);
     menu.append(control);
   }
-  choose(currentSection);
+  const initial=requested || currentSection;
+  choose([...menu.children].some(button=>button.dataset.section===initial) ? initial : "play");
 }
 
 
-async function renderSettingsView() {
+async function renderSettingsView(requested) {
   const container = views.settings;
   /*
    * Only re-fetch account from main if we don't already have a populated
@@ -270,7 +297,7 @@ async function renderSettingsView() {
       api.renderSettingsView();
     }
   });
-  if (enabled("navigation")) mountHub(container);
+  if (enabled("navigation")) mountHub(container, requested);
   const gameplay=container.querySelector("#set-gameplay"), transfers=container.querySelector("#set-transfer-prefs");
   void import("../experience.js").then(async m=>{
     await m.mountPreferences(gameplay,transfers);

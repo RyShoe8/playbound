@@ -1,4 +1,6 @@
 import type { Game } from "@/lib/data/types";
+import { editionSupportsPartyPlay } from "./multiplayer/support";
+import { editionNeedsBase, isBaseRelease } from "./editionInstalled";
 import type { Edition } from "@/lib/editionTypes";
 import { toDiscoverListingGame, type DiscoverListingGame } from "./discoverListing";
 import { isBaseGameEditionRow } from "./editionRedirects";
@@ -14,6 +16,8 @@ export function toEditionListing(game: Game, editions: Edition[]): DiscoverListi
     parentGameSlug: game.slug,
     parentGameTitle: game.title,
     editionSlug: e.slug,
+    editionParty: editionSupportsPartyPlay(e),
+    standaloneParty: !!e.isStandalone && !isBaseRelease(e) && !editionNeedsBase(e) && !["steam","gog","epic"].includes(e.installMethod),
     title: e.name,
     coverImage: e.branding.heroImage || game.coverImage,
     platforms: e.platforms?.length ? e.platforms : game.platforms,

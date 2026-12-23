@@ -1,5 +1,17 @@
 import type { GameServer, ServerListResult } from "./types";
 
+/** Carry only tagged occupancy. A game's Steam total never identifies a build. */
+export function editionPopulation(rows: readonly GameServer[]) {
+  const counts: Record<string, number> = Object.create(null);
+  for (const row of rows) {
+    if (row.id?.startsWith("steam-concurrent:") || !Number.isSafeInteger(row.players) || !row.players || row.players < 0) continue;
+    const slug = row.editionSlug || row.gameType;
+    if (!slug || !/^[a-z0-9][a-z0-9_-]{0,95}$/i.test(slug)) continue;
+    counts[slug] = (counts[slug] || 0) + row.players;
+  }
+  return counts;
+}
+
 /** Activity totals allow partial counts. A Steam counter is never a joinable server. */
 export function activityTotals(servers: readonly GameServer[]) {
   let steam = 0, counters = 0, players = 0;

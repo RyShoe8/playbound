@@ -1,3 +1,4 @@
+import {previewCampaign} from "@/lib/events/campaignPreview";
 import {z} from "zod";
 import {inPreview} from "@/lib/preview";
 import {getFriendsUserId} from "@/lib/friendsAuth";
@@ -21,6 +22,11 @@ function respond(data:unknown,status=200){
 }
 const enabled=()=>inPreview("party")&&process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1";
 export async function GET(req:Request){
+  const key=new URL(req.url).searchParams.get("preview");
+  if(key!==null){
+    const preview=previewCampaign(key);
+    return preview ? respond(preview) : respond({error:"Unknown campaign."},404);
+  }
   if(!inPreview("party"))return respond({enabled:false});
   const id=await getFriendsUserId(req);
   if(!id)return respond({enabled:false});

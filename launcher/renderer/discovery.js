@@ -19,7 +19,7 @@ const PRICE_CAPS = {
 };
 
 export function parseDiscoveryMode(raw) {
-  return raw === "FREE" || raw === "PAID" ? raw : DEFAULT_DISCOVERY_MODE;
+  return raw === "FREE" ? raw : DEFAULT_DISCOVERY_MODE;
 }
 
 export function parsePriceFilter(raw) {
@@ -32,7 +32,7 @@ export function accessTierOf(item) {
 }
 
 export function tierVisibleIn(tier, mode) {
-  return mode === "ALL" || tier === (mode === "PAID" ? "VALUE" : "FREE");
+  return mode !== "FREE" || tier === "FREE";
 }
 
 /**

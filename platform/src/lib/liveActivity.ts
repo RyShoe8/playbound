@@ -103,6 +103,7 @@ export type CatalogPopularGame = {
   slug: string;
   title: string;
   playingNow: number;
+  editionPlayers?: Record<string,number>;
   platforms?: string[];
   browserPlayable?: boolean;
   steamDeck?: boolean;
@@ -156,7 +157,7 @@ function propertyMatch(scope: Scope): Record<string, unknown> {
 async function multiplayerForGame(
   slug: string,
   hostedSnapshot?: readonly GameServer[]
-): Promise<{ players: number; servers: number }> {
+): Promise<{ players: number; servers: number; editionPlayers?: Record<string,number> }> {
   try {
     return await getPlayerCountForGame(slug, hostedSnapshot);
   } catch {
@@ -171,7 +172,7 @@ async function multiplayerForEdition(
 ): Promise<{ players: number; servers: number }> {
   try {
     const result = await listServersForGame(gameSlug);
-    const servers = (result.servers ?? []).filter((s) => s.editionSlug === editionSlug || s.gameType === editionSlug);
+    const servers = (result.servers ?? []).filter((s) => !s.id?.startsWith("steam-concurrent:") && (s.editionSlug || s.gameType) === editionSlug);
     return {
       players: servers.reduce((sum, s) => sum + (Number(s.players) || 0), 0),
       servers: servers.length,
@@ -221,25 +222,35 @@ function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T
  * Archived editions are excluded. They were counted before, which pulled the
  * number the other way and hid how far short it fell.
  */
-async function publicEditionCountsByGame(): Promise<Record<string, number>> {
+async function publicEditionCountsByGame(active: Map<string,string[]>): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
   for (const s of seedEditions) {
     if ((s.visibility ?? "public") !== "hidden" && s.status !== "archived") {
       out[s.gameSlug] = (out[s.gameSlug] || 0) + 1;
+      if ((s.visibility ?? "public") === "public" && s.status === "active") {
+        const slugs = active.get(s.gameSlug) ?? [];
+        slugs.push(s.slug);
+        active.set(s.gameSlug, slugs);
+      }
     }
   }
   try {
     await dbConnect();
-    const rows = await EditionModel.aggregate<{ _id: string; count: number }>([
+    const rows = await EditionModel.aggregate<{ _id: string; count: number; editions: (string | null)[] }>([
       {
         $match: {
           visibility: { $ne: "hidden" },
           status: { $ne: "archived" },
         },
       },
-      { $group: { _id: "$gameSlug", count: { $sum: 1 } } },
+      { $group: { _id: "$gameSlug", count: { $sum: 1 }, editions: { $addToSet: {
+        $cond: [{ $and: [{ $eq: ["$visibility","public"] }, { $eq: ["$status","active"] }] }, "$slug", null]
+      } } } },
     ]);
-    for (const row of rows) out[row._id] = row.count;
+    for (const row of rows) {
+      out[row._id] = row.count;
+      active.set(row._id, row.editions.filter((slug): slug is string => !!slug));
+    }
   } catch (err) {
     console.error("[liveActivity] edition counts failed:", err);
   }
@@ -329,11 +340,19 @@ async function countActivePlatformPlayers(scope: Scope = {}): Promise<number> {
 }
 
 /** Active platform players in the window, keyed by properties.gameSlug. */
-export async function countActivePlatformPlayersByGame(): Promise<Map<string, number>> {
+export async function countActivePlatformPlayersByGame(editionSessions?: Map<string,Set<string>>): Promise<Map<string, number>> {
   await dbConnect();
   const since = new Date(Date.now() - ACTIVE_WINDOW_MS);
   const counts = new Map<string, number>();
 
+  const recordEdition = (slug: string, properties: unknown, id: string) => {
+    const edition = (properties as {editionSlug?:unknown})?.editionSlug;
+    if (!editionSessions || typeof edition !== "string" || !edition) return;
+    const key = slug + "/" + edition;
+    const ids = editionSessions.get(key) ?? new Set<string>();
+    ids.add(id);
+    editionSessions.set(key, ids);
+  };
   const bump = (slug: string, n = 1) => {
     counts.set(slug, (counts.get(slug) ?? 0) + n);
   };
@@ -344,7 +363,7 @@ export async function countActivePlatformPlayersByGame(): Promise<Map<string, nu
     sessionId: { $nin: [null, ""] },
     "properties.gameSlug": { $nin: [null, ""] },
   })
-    .select("sessionId createdAt properties.gameSlug")
+    .select("sessionId createdAt properties.gameSlug properties.editionSlug")
     .lean();
 
   if (starts.length) {
@@ -379,6 +398,7 @@ export async function countActivePlatformPlayersByGame(): Promise<Map<string, nu
         activeByGame.set(slug, set);
       }
       set.add(s.sessionId);
+      recordEdition(slug,s.properties,s.sessionId);
     }
     for (const [slug, sessions] of activeByGame) bump(slug, sessions.size);
   }
@@ -390,7 +410,7 @@ export async function countActivePlatformPlayersByGame(): Promise<Map<string, nu
     sessionId: { $in: [null, ""] },
     "properties.gameSlug": { $nin: [null, ""] },
   })
-    .select("userId anonymousId properties.gameSlug")
+    .select("userId anonymousId properties.gameSlug properties.editionSlug")
     .lean();
 
   const candidatesByGame = new Map<string, Set<string>>();
@@ -434,6 +454,11 @@ export async function countActivePlatformPlayersByGame(): Promise<Map<string, nu
       if (c.anonymousId) set.add(c.anonymousId);
     }
 
+    for (const s of looseStarts) {
+      const slug = String((s.properties as { gameSlug?: unknown })?.gameSlug ?? "");
+      const id = s.userId || s.anonymousId;
+      if (slug && id && !closedByGame.get(slug)?.has(id)) recordEdition(slug,s.properties,id);
+    }
     for (const [slug, ids] of candidatesByGame) {
       const closedIds = closedByGame.get(slug);
       if (closedIds) {
@@ -488,6 +513,10 @@ async function computeCatalogLiveStats(): Promise<CatalogLiveStats> {
     (g) => g.launchMethods.includes("server") || hasServerProvider(g.slug) || hasHostedOccupancy(g.slug)
   );
 
+  // Count only identifiable builds, using the same batch reads as the game cards.
+  const activeEditions = new Map<string,string[]>();
+  const editionSessions = new Map<string,Set<string>>();
+  const taggedPlayers = new Map<string,Record<string,number>>();
   const [settled, platformByGame, editionCountBySlug, externalEntries] = await Promise.all([
     hostedSnapshot.then((hosted) => settleWithLimit(
       multiplayer,
@@ -495,11 +524,11 @@ async function computeCatalogLiveStats(): Promise<CatalogLiveStats> {
       (game) => withTimeout(
         multiplayerForGame(game.slug, hosted),
         MULTIPLAYER_FANOUT_MS,
-        { players: 0, servers: 0 }
+        { players: 0, servers: 0, editionPlayers: undefined }
       )
     )),
-    countActivePlatformPlayersByGame(),
-    publicEditionCountsByGame(),
+    countActivePlatformPlayersByGame(editionSessions),
+    publicEditionCountsByGame(activeEditions),
     Promise.all(
       Object.entries(EXTERNAL_CONCURRENT_PROVIDERS).map(async ([slug, fn]) => {
         const count = await withTimeout(fn(), MULTIPLAYER_FANOUT_MS, 0);
@@ -525,6 +554,7 @@ async function computeCatalogLiveStats(): Promise<CatalogLiveStats> {
     const result = settled[i];
     if (result?.status === "fulfilled") {
       mpBySlug.set(g.slug, result.value.players);
+      if (result.value.editionPlayers) taggedPlayers.set(g.slug, result.value.editionPlayers);
       multiplayerPlayers += result.value.players;
     }
   });
@@ -557,6 +587,16 @@ async function computeCatalogLiveStats(): Promise<CatalogLiveStats> {
     }
   }
 
+  function editionActivity(slug: string): Record<string, number> | undefined {
+    const players: Record<string, number> = {};
+    for (const edition of activeEditions.get(slug) ?? []) {
+      const servers = taggedPlayers.get(slug)?.[edition] ?? 0;
+      const sessions = editionSessions.get(slug + "/" + edition)?.size ?? 0;
+      const count = servers + sessions;
+      if (Number.isSafeInteger(count) && count > 0) players[edition] = count;
+    }
+    return Object.keys(players).length ? players : undefined;
+  }
   const byGame: CatalogPopularGame[] = [...games]
     .map((g) => ({
       slug: g.slug,
@@ -564,6 +604,7 @@ async function computeCatalogLiveStats(): Promise<CatalogLiveStats> {
       platforms: g.platforms,
       browserPlayable: g.browserPlayable,
       steamDeck: g.steamDeck,
+      editionPlayers: editionActivity(g.slug),
       playingNow:
         (mpBySlug.get(g.slug) ?? 0) +
         (platformByGame.get(g.slug) ?? 0) +

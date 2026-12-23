@@ -298,6 +298,10 @@ export function GameCard({
   playingNow?: number;
 }) {
   const count = playingNow ?? 0;
+  const partySlug = game.parentGameSlug || game.slug;
+  const canParty = game.editionSlug ? game.editionParty : supportsOnlineMultiplayer(game);
+  const partyQuery = new URLSearchParams({ game: partySlug });
+  if (game.editionSlug) partyQuery.set("edition", game.editionSlug);
   const isBaseGameReq = isBaseGameRequirement(game.access);
   const tier = useGameTier(game.parentGameSlug || game.slug);
   const price = useLibraryPriceLabel(
@@ -411,10 +415,10 @@ export function GameCard({
         ) : null}
       </div>
       </Link>
-      {!game.editionSlug && supportsOnlineMultiplayer(game) && (
-        <PartyAccess game={game} tier={tier}>
+      {canParty && (
+        <PartyAccess game={{...game, slug: partySlug}} tier={tier} standalone={game.standaloneParty}>
         <Link
-          href={`/friends?game=${encodeURIComponent(game.slug)}`}
+          href={`/friends?${partyQuery}`}
           className="m-2.5 mt-0 rounded-lg bg-primary px-3 py-2 text-center text-sm font-bold text-primary-foreground transition hover:opacity-90 md:text-xs"
         >
           Start Party

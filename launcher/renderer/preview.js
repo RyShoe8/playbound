@@ -12,6 +12,14 @@ export function setUpPreview() {
     stylesheet.onerror = null;
     stylesheet.href = new URL("../../platform/public/library-owned/preview.css", import.meta.url).href;
   };
+  const profileStyle = document.createElement("link");
+  profileStyle.rel = "stylesheet";
+  profileStyle.href = new URL("./library-owned/profile.css", import.meta.url).href;
+  profileStyle.onerror = () => {
+    profileStyle.onerror = null;
+    profileStyle.href = new URL("../../platform/public/library-owned/profile.css", import.meta.url).href;
+  };
+  document.head.append(profileStyle);
   const layout = document.createElement("link");
   layout.rel = "stylesheet";
   layout.href = new URL("./release.css", import.meta.url).href;
@@ -35,7 +43,6 @@ export function setUpPreview() {
   if (enabled("catalog")) {
     const options = document.querySelector("#sidebar-discovery .sidebar-compat-options");
     options.prepend(options.lastElementChild);
-    options.insertAdjacentHTML("beforeend", '<label class="sidebar-compat-opt"><input type="radio" name="discovery-filter" value="PAID">Paid</label>');
     document.querySelector('#sidebar-compat input[value="compatible"]').parentNode.lastChild.textContent = "This machine";
   }
   if (!enabled("navigation")) return;
@@ -56,7 +63,7 @@ export function setUpPreview() {
   editions.removeAttribute("aria-hidden");
   // Signed-in users open settings from their profile. Keep the guest menu usable.
   const profile = document.getElementById("site-account");
-  profile.title = "Account & settings";
+  profile.title = "My profile and settings";
   document.querySelector("#statusbar [data-control-center]")?.remove();
   const preferences = document.querySelector(".site-preferences");
   preferences.open = true;

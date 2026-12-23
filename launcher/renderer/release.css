@@ -201,6 +201,34 @@ html[data-pb~="navigation"] :is(.pb-hub-tabs button, .pb-hub-grid button, .pb-hu
   }
 }
 
+/* Selecting a recent game must not move the rail under the pointer. Reserve
+   two title lines, two optional description lines and a single action row. */
+html[data-pb~="catalog"] .pb-home-lead #home-feature:has(.pb-shortcuts) .site-feature-copy {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:18px auto 42px 20px 44px;
+  gap:10px;align-content:center;min-width:0;box-sizing:border-box;
+}
+html[data-pb~="catalog"] #home-feature:has(.pb-shortcuts) .site-feature-copy > :is(h2,p) {margin:0;min-width:0}
+html[data-pb~="catalog"] #home-feature:has(.pb-shortcuts) .site-feature-copy > h2 {
+  grid-row:2;line-height:1.1;height:2.2em;overflow:hidden;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2
+}
+html[data-pb~="catalog"] #home-feature:has(.pb-shortcuts) .site-feature-copy > .pb-last-blurb {
+  grid-row:3;line-height:21px;overflow-wrap:anywhere
+}
+html[data-pb~="catalog"] #home-feature:has(.pb-shortcuts) .site-feature-copy > p:last-of-type {
+  grid-row:4;line-height:20px;color:var(--pb-sub)
+}
+html[data-pb~="catalog"] #home-feature:has(.pb-shortcuts) .site-feature-copy > .pb-shortcuts {
+  grid-row:5;display:grid;grid-template-columns:repeat(3,minmax(0,144px));gap:8px;min-width:0
+}
+html[data-pb~="catalog"] #home-feature .site-feature-copy .pb-shortcuts>button {
+  width:100%;min-width:0;max-width:144px;overflow-wrap:anywhere
+}
+.deal-saving {
+  position:absolute;inset:9px auto auto 9px;z-index:2;padding:6px 10px;border-radius:8px;
+  font-size:16px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;
+  background:#75f2bf;color:#04271d;box-shadow:0 2px 10px #0007
+}
 /* Home shortcuts are reused from Library. Keep one hit area across games. */
 html[data-pb~="catalog"] #home-feature .pb-shortcuts {display:flex;flex-wrap:wrap;gap:9px;align-items:center;width:100%}
 html[data-pb~="catalog"] #home-feature :is(.pb-shortcuts>button,.site-feature-copy>button) {
@@ -259,3 +287,13 @@ html[data-pb~="catalog"] .detail-tab-panel :is(.detail-section,.detail-sidebar-c
  html[data-pb~="navigation"] #content :is(.site-main-stack,.site-home-layout,.workspace-body,.library-body) {min-width:0;width:100%;max-width:none}
  html[data-pb~="catalog"] #content #view-home .game-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
 }
+
+.pb-campaign-desk:has(>.pb-launcher-scenario)>:not(.pb-launcher-scenario){display:none}
+.pb-launcher-scenario{min-width:0;scroll-margin-top:12px}
+.pb-launcher-scenario>span{color:#a2b7cb;font-size:13px;margin-left:14px}
+.pb-launcher-scenario .pb-campaign{margin-top:14px}
+.pb-launcher-scenario .pb-map-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:6px}
+.pb-launcher-scenario .pb-squad-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pb-launcher-scenario .pb-dispatch :is(.pb-map-picker,.pb-squad-picker) button{margin:0;min-height:40px;color:#c7d6e7;font-weight:700;cursor:pointer}
+.pb-launcher-scenario .pb-dispatch :is(.pb-map-picker,.pb-squad-picker) button[aria-pressed=true]{background:var(--campaign-tone,#43c8f6);color:#0a1321}
+.pb-launcher-scenario .pb-dispatch button:hover{border-color:var(--campaign-tone,#43c8f6)}

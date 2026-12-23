@@ -271,7 +271,7 @@ export function MultiplayerHome({
           <div className="rounded-xl border border-border/40 bg-secondary/30 p-3">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-semibold">
               <Server className="size-3.5 text-cyan-400" />
-              <span>Tracked Server Players</span>
+              <span>Players online</span>
             </div>
             <div className="mt-1 text-xl font-black text-foreground">
               {activityData?.games.length ? summary.totalServerPlayers.toLocaleString() : "—"}
@@ -281,7 +281,7 @@ export function MultiplayerHome({
           <div className="rounded-xl border border-border/40 bg-secondary/30 p-3">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-semibold">
               <Users className="size-3.5 text-primary" />
-              <span>Open Parties</span>
+              <span>Open parties</span>
             </div>
             <div className="mt-1 text-xl font-black text-primary">
               {activityData?.games.length ? summary.totalOpenParties : "—"}
@@ -291,7 +291,7 @@ export function MultiplayerHome({
           <div className="rounded-xl border border-border/40 bg-secondary/30 p-3">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-semibold">
               <Radio className="size-3.5 text-amber-400" />
-              <span>Users Looking to Party</span>
+              <span>Looking to party</span>
             </div>
             <div className="mt-1 text-xl font-black text-amber-400">
               <Link href="/looking-to-party" className="hover:underline" aria-label="View users looking to party"><LookingToPartyCount initialCount={activityData?.games.length ? summary.totalUsersLooking : undefined} /></Link>
@@ -301,7 +301,7 @@ export function MultiplayerHome({
           <div className="rounded-xl border border-border/40 bg-secondary/30 p-3">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-semibold">
               <Server className="size-3.5 text-muted-foreground" />
-              <span>Servers Online</span>
+              <span>Servers online</span>
             </div>
             <div className="mt-1 text-xl font-black text-muted-foreground">
               {activityData?.games.length ? summary.totalServersOnline.toLocaleString() : "—"}
@@ -536,39 +536,15 @@ export function MultiplayerHome({
         />
 
         </div>
-        <div hidden={redesign && section!=="servers"} ref={serverBrowserRef} className="new-multiplayer-servers space-y-4 pt-4 border-t border-border/50">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-md bg-cyan-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 border border-cyan-500/30">
-              <Server className="size-3" />
-              Live Server Ecosystem
-            </div>
-            <h2 className="text-lg font-extrabold tracking-tight mt-1 text-foreground">
-              Live Community & Dedicated Servers
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Real-time query data from official master lists and community game servers.
-            </p>
-          </div>
-
-        <div className="new-multiplayer-filter flex items-center">
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-secondary/50 transition-colors">
-            <input
-              type="checkbox"
-              checked={installedOnly}
-              onChange={(e) => setInstalledOnly(e.target.checked)}
-              className="size-3.5 rounded border-border text-primary accent-primary focus:ring-primary/20 cursor-pointer"
-            />
-            <span>Installed only</span>
-          </label>
-        </div>
-
+        <div hidden={redesign && section!=="servers"} ref={serverBrowserRef} className="new-multiplayer-servers">
+          <h2 className="sr-only">Live community and dedicated servers</h2>
           <GlobalServerBrowser
             installedGameSlugs={installedGameSlugs}
             installedModSlugs={installedModSlugs}
             signedIn={signedIn}
             allowedSlugs={allowedSlugs}
-            hideInstalledToggle={true}
             installedOnly={installedOnly}
+            onInstalledOnlyChange={setInstalledOnly}
           />
         </div>
       </div>

@@ -3,19 +3,25 @@ import assert from 'node:assert/strict';
 import { bindGamePartyButton } from './gamePartyAction.js';
 import { createPartyStore } from './partyStore.js';
 
-function harness(createParty) {
+function harness(createParty, editionSlug) {
   const events = {};
   const button = { textContent: '', disabled: false, title: '', addEventListener(name, callback) { events[name] = callback; } };
   const store = createPartyStore();
   const navigations = [];
   const statuses = [];
   const payloads = [];
-  bindGamePartyButton(button, { gameSlug: 'srb2kart', title: 'SRB2Kart',
+  bindGamePartyButton(button, { gameSlug: 'srb2kart', editionSlug, title: 'SRB2Kart',
     bridge: createParty ? { createParty: async (payload) => { payloads.push(payload); return createParty(payload); } } : {},
     store, navigate: (view, params) => navigations.push({ view, params, party: store.current }),
     report: (...status) => statuses.push(status), refresh: () => new Promise(() => {}) });
   return { button, store, navigations, statuses, payloads, click: () => events.click({ stopPropagation() {} }) };
 }
+
+test('an edition party keeps the real game slug and requests the selected build', async () => {
+  const h = harness(() => ({ party: { id: 'p' } }), 'community');
+  await h.click();
+  assert.deepEqual(h.payloads, [{ gameSlug: 'srb2kart', editionSlug: 'community', visibility: 'friends', maxSize: 8 }]);
+});
 
 test('create opens the returned party without waiting for a friends/Discord refresh', async () => {
   const h = harness(() => ({ party: { id: 'new-party', gameSlug: 'srb2kart' }, needsDiscordLink: true }));

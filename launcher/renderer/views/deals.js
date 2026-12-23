@@ -79,9 +79,8 @@ function createDiscountCard(game) {
   const pct = Number(game.percentOff);
   if (Number.isFinite(pct) && pct > 0) {
     const badge = document.createElement("div");
-    badge.className = "card-incompatible-corner";
-    badge.style.background = "rgba(16, 185, 129, 0.9)";
-    badge.textContent = `-${Math.floor(pct)}%`;
+    badge.className = "deal-saving";
+    badge.textContent = `${Math.floor(pct)}% off`;
     art.appendChild(badge);
   }
 

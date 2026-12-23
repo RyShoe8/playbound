@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityTotals, populationSummary } from "./populationSummary";
+import { activityTotals, editionPopulation, populationSummary } from "./populationSummary";
 import type { GameServer, ServerListResult } from "./types";
 
 const row = (id: string, players: number | null) => ({ id, players, name: id } as GameServer);
@@ -8,6 +8,18 @@ const summary = (servers: GameServer[], extra: Partial<ServerListResult> = {}) =
 });
 
 describe("public population summary", () => {
+  it("attributes only counted players to a tagged edition, once per server", () => {
+    expect(editionPopulation([
+      { ...row("one", 6), editionSlug: "red-alert", gameType: "ra" },
+      { ...row("two", 4), gameType: "red-alert" },
+      { ...row("three", 2), editionSlug: "d2k" },
+      { ...row("steam-concurrent:1", 400), editionSlug: "red-alert" },
+      { ...row("unknown", null), editionSlug: "d2k" },
+      { ...row("invalid", -1), gameType: "ra" },
+      row("untagged", 12),
+    ])).toEqual({ "red-alert": 10, d2k: 2 });
+  });
+
   it("uses the same population for cached and uncached stats and counts only real servers", () => {
     expect(activityTotals([row("steam-concurrent:1", 20), row("hosted", 3)])).toEqual({players: 20, servers: 1});
     expect(activityTotals([row("steam-concurrent:2", 0)])).toEqual({players: 0, servers: 0});

@@ -36,6 +36,6 @@ export function mountSiteShell() {
   signOut.addEventListener('click', async () => { signOut.disabled = true; try { await window.playbound.clearLauncherToken(); await refreshAccountStatus(); menu.open = false; api.paintHomeGrids?.(); } finally { signOut.disabled = false; } });
   menu.querySelector('div').append(signOut);
   footer.append(account, menu);
-  account.addEventListener('click', () => state.accountState?.connected ? api.navigateTo?.('settings') : window.playbound.signIn());
+  account.addEventListener('click', () => state.accountState?.connected ? api.navigateTo?.('settings',{section:'gaming',force:true}) : window.playbound.signIn());
   sidebar.querySelector('.site-wordmark').addEventListener('click', () => api.navigateTo?.('home'));
 }

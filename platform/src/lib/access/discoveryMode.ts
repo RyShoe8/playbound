@@ -1,5 +1,5 @@
 /**
- * The viewer's discovery mode: FREE, PAID or ALL.
+ * The viewer's discovery mode: FREE or ALL.
  *
  * One switch governing the whole platform. The contract is deliberately
  * absolute — in FREE mode nothing that costs money appears anywhere, not in
@@ -35,7 +35,7 @@ export const DEFAULT_DISCOVERY_MODE: DiscoveryMode = "ALL";
 
 /** A cookie is untrusted input; anything unrecognised falls back to default. */
 export function parseDiscoveryMode(raw: string | null | undefined): DiscoveryMode {
-  return raw === "FREE" || raw === "PAID" ? raw : DEFAULT_DISCOVERY_MODE;
+  return raw === "FREE" ? raw : DEFAULT_DISCOVERY_MODE;
 }
 
 /** A year — this is a preference, not a session. */

@@ -5,6 +5,7 @@ import { GeistSans as geistSans } from "geist/font/sans";
 import { GeistMono as geistMono } from "geist/font/mono";
 import "./globals.css";
 import "./warm-preview.css";
+import "../../public/library-owned/profile.css";
 import "./achievements.css";
 import { previewAreas } from "@/lib/preview";
 import { SiteChrome } from "@/components/SiteChrome";

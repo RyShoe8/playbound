@@ -2,7 +2,7 @@ import { partyStore } from './partyStore.js';
 
 /** Shared game-page/card action. Treat the creation response as authoritative,
  * so a slower friends poll cannot make the newly-created party disappear. */
-export function bindGamePartyButton(button, { gameSlug, title, bridge, navigate, report,
+export function bindGamePartyButton(button, { gameSlug, editionSlug, title, bridge, navigate, report,
   refresh, store = partyStore } = {}) {
   if (!button) return;
   let busy = false;
@@ -24,7 +24,7 @@ export function bindGamePartyButton(button, { gameSlug, title, bridge, navigate,
     const action = store.beginAction();
     try {
       if (typeof bridge?.createParty !== 'function') throw new Error('Party creation is unavailable. Restart or update PlayBound.');
-      const result = await bridge.createParty({ gameSlug, visibility: 'friends', maxSize: 8 });
+      const result = await bridge.createParty({ gameSlug, ...(editionSlug ? { editionSlug } : {}), visibility: 'friends', maxSize: 8 });
       if (result?.error || !result?.party?.id) throw new Error(result?.error || "Couldn't create party. Please try again.");
       if (!store.finishAction(action, { party: result.party })) {
         throw new Error('Your account or party changed. Open Friends to view your current party.');

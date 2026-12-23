@@ -81,9 +81,10 @@ export function FreeGameCard({
   const keyCounts = offer.store === "alienware_arena"
     ? offer.metadata?.remainingKeysByRegion as Record<string, unknown> | undefined
     : undefined;
-  const hasKeyCounts = keyCounts && ["US", "CA", "GB"].every((region) =>
-    Number.isSafeInteger(keyCounts[region]) && Number(keyCounts[region]) >= 0
-  );
+  const remaining = ([["US","US"],["CA","CA"],["GB","UK"]] as const).flatMap(([region,label]) => {
+    const count = keyCounts?.[region];
+    return typeof count === "number" && Number.isSafeInteger(count) && count >= 0 ? [{label,count}] : [];
+  });
   const incompLabel = useIncompatibilityLabel(offerToGameLike(offer));
 
   return (
@@ -172,16 +173,16 @@ export function FreeGameCard({
               </p>
             )}
           </div>
-          {hasKeyCounts && (
+          {remaining.length > 0 && (
             <div className="mt-2" aria-label="Alienware keys left by region; account tier restrictions may apply">
               <p className="mb-1 text-xs font-semibold text-muted-foreground">Keys left · account tier may apply</p>
               <div className="flex flex-wrap gap-1.5">
-                {([ ["US", "US"], ["CA", "CA"], ["GB", "UK"] ] as const).map(([region, label]) => (
+                {remaining.map(({label, count}) => (
                   <span
-                    key={region}
+                    key={label}
                     className="inline-flex items-center gap-1 rounded-md border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-sm font-bold text-amber-200"
                   >
-                    {label} <span>{Number(keyCounts[region]).toLocaleString()}</span>
+                    {label} <span>{count.toLocaleString()}</span>
                   </span>
                 ))}
               </div>

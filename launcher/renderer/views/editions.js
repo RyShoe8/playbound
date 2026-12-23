@@ -7,6 +7,8 @@ export function editionBrowseEntries(editions = [], catalog = []) {
   return editions.filter(ed => !ed.virtual && !String(ed.editionId || ed.id || "").startsWith("virtual:") &&
     ed.editionType !== "official" && ed.editionSlug !== "official").map(ed => {
     const parent = catalog.find(g => g.slug === ed.gameSlug);
+    const editionParty = ed.editionParty ?? (ed.editionType === "private" ||
+      (ed.features || []).some(f => /multi[-\s]?player/i.test(f)));
     return {
       ...parent,
       ...ed,
@@ -17,8 +19,9 @@ export function editionBrowseEntries(editions = [], catalog = []) {
       blurb: ed.shortDescription,
       coverImage: ed.coverImage || ed.heroImage,
       editions: [],
-      multiplayer: (ed.features || []).some(f => /multiplayer|co.op/i.test(f)),
-      isMultiplayer: (ed.features || []).some(f => /multiplayer|co.op/i.test(f)),
+      editionParty,
+      multiplayer: editionParty,
+      isMultiplayer: editionParty,
       browserPlayable: ed.installMethod === "browser",
       approxSize: downloadSize(ed.sizeMB),
     };

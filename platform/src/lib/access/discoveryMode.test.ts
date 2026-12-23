@@ -46,6 +46,7 @@ describe("parseDiscoveryMode", () => {
   it("accepts FREE and ALL", () => {
     expect(parseDiscoveryMode("FREE")).toBe("FREE");
     expect(parseDiscoveryMode("ALL")).toBe("ALL");
+    expect(parseDiscoveryMode("PAID")).toBe("ALL");
   });
 
   it("falls back to the platform default for anything else", () => {

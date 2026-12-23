@@ -21,6 +21,7 @@ import {
 test("unrecognised discovery mode falls back to ALL", () => {
   assert.equal(parseDiscoveryMode(undefined), "ALL");
   assert.equal(parseDiscoveryMode("nope"), "ALL");
+  assert.equal(parseDiscoveryMode("PAID"), "ALL");
   assert.equal(parseDiscoveryMode("FREE"), "FREE");
 });
 

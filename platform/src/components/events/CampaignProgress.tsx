@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { CampaignAchievements } from "../GamingProfile";
+import { MissionOrders } from "./MissionOrders";
 import { MissionReady } from "./CampaignDesk";
 import { useState,useCallback } from "react";
 import { CheckCircle2, Flag, Pencil, Trophy } from "lucide-react";
@@ -9,28 +11,6 @@ import { EventLocalWhen } from "@/components/LocalTime";
 
 type Summary = ReturnType<typeof campaignSummary>;
 type Draft = { index:number; field:"briefing"|"recap"; text:string };
-
-function MissionOrders({mission}:{mission:NonNullable<Summary["mission"]>}){
-  return <section aria-label="Mission briefing" className="pb-orders">
-    <div className="pb-wire">
-      <p className="pb-call">{mission.sender} <span aria-hidden="true">→</span> <strong>{mission.recipient}</strong></p>
-      {mission.lead&&<p>{mission.lead}</p>}
-      <p>{mission.story}</p>
-      {mission.note&&<p className="pb-note"><strong>Host’s note</strong> {mission.note}</p>}
-    </div>
-    <div className="pb-objectives">
-      {mission.orders.map(o=><div key={o.team} className="pb-objective">
-        <p className="pb-call">{o.team} · {o.role}</p>
-        <h3>{o.goal}</h3>
-        <details><summary>How to play this map</summary>
-          <ol>{o.steps.map((step,i)=><li key={i}>{step}</li>)}</ol>
-          <p className="pb-note"><strong>{mission.voice?mission.voice+" on the radio":"Field tip"}</strong> {o.tip}</p>
-        </details>
-      </div>)}
-      <p className="pb-rule">{mission.rule}</p>
-    </div>
-  </section>;
-}
 
 export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName,gameSlug,description }: {
   art?:string|null;gameName:string;gameSlug:string;description:string;initial:Summary; eventId:string; organizer:boolean; sample:boolean;
@@ -119,6 +99,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
         <summary className="cursor-pointer font-semibold text-primary">Player totals · {story.next} {story.next === 1 ? "map" : "maps"}</summary>
         {story.totals.map((p,i)=><p key={i} className="py-1 text-sm tabular-nums">{p.name} · {p.team} · {p.wins}/{p.played} won{et&&" · "+p.kills+" kills · "+p.deaths+" deaths · "+p.assists+" assists · "+p.xp+" XP"}</p>)}
       </details>}
+      {story.achievements?.length>0 && <CampaignAchievements badges={story.achievements} preview={sample || !story.teams.some(t=>t.mine)}/>}
       <h3 className="px-4 pb-2 font-bold sm:px-6">{story.template.log}</h3>
       {story.chapters.map((ch,i)=>{
         const field=ch.complete?"recap":"briefing";

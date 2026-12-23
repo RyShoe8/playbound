@@ -229,13 +229,14 @@ export function createGameCard(game, playingNow) {
   `;
   card.appendChild(footer);
 
-  if (!game.editionSlug && catalogGameSupportsOnlineParty(game)) {
+  const partyGame = game.editionSlug ? { ...game, slug: priceSlug } : game;
+  if (game.editionSlug ? game.editionParty : catalogGameSupportsOnlineParty(game)) {
     const partyButton = document.createElement("button");
     partyButton.type = "button";
     partyButton.className = "catalog-party-button";
     if (state.accountState?.connected) {
       bindGamePartyButton(partyButton, {
-        gameSlug: game.slug, title: game.title, bridge: window.playbound,
+        gameSlug: priceSlug, editionSlug: game.editionSlug, title: game.title, bridge: window.playbound,
         navigate: (view, params) => api.navigateTo(view, params), report: setStatus,
         refresh: () => api.refreshFriendsData?.(),
       });
@@ -246,7 +247,7 @@ export function createGameCard(game, playingNow) {
         api.navigateTo("friends");
       });
     }
-    watchPartyAccess(partyButton,()=>partyAllowed(game,state.accountState,state._installedGameSlugs?.has(game.slug)));
+    watchPartyAccess(partyButton,()=>partyAllowed(partyGame, state.accountState, state._installedGameSlugs?.has(priceSlug), game.editionSlug ? game : null));
     card.appendChild(partyButton);
   }
 
@@ -399,7 +400,7 @@ export function createFreeOfferCard(offer) {
   const typeLabel = offerTypeBadgeLabel(offer.offerType, offer.store);
   const expiry = formatOfferExpiration(offer.endDate);
   const keyCounts = offer.store === "alienware_arena" ? offer.metadata?.remainingKeysByRegion : null;
-  const hasKeyCounts = keyCounts && ["US", "CA", "GB"].every((region) =>
+  const regions = [["US", "US"], ["CA", "CA"], ["GB", "UK"]].filter(([region]) => keyCounts &&
     Number.isSafeInteger(keyCounts[region]) && keyCounts[region] >= 0
   );
 
@@ -440,11 +441,11 @@ export function createFreeOfferCard(offer) {
       <span class="chip" style="color: var(--color-play, #34d27b); font-weight: 700;">FREE</span>
       ${expiry ? `<span class="chip">⏱ ${escapeHtml(expiry)}</span>` : ""}
     </div>
-    ${hasKeyCounts ? `
+    ${regions.length ? `
       <div class="free-offer-key-counts" aria-label="Alienware keys left by region; account tier restrictions may apply">
         <span class="free-offer-key-label">Keys left · account tier may apply</span>
         <div class="free-offer-key-tags">
-          ${[["US", "US"], ["CA", "CA"], ["GB", "UK"]].map(([region, label]) =>
+          ${regions.map(([region, label]) =>
             `<span class="free-offer-key-tag">${label} <strong>${escapeHtml(keyCounts[region].toLocaleString())}</strong></span>`
           ).join("")}
         </div>

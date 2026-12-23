@@ -1,0 +1,38 @@
+import { expect,it } from "vitest";
+import { buildProfile,canShareProfile } from "./profile";
+import { steamIdentity,summarizeSteam } from "./steamProfile";
+import { HOUR } from "./stats";
+
+it("groups only known games and confirms a second account in the same party and game",()=>{
+  const plays=[
+    {slug:"one",event:"edition_launched",edition:"pack",at:HOUR,party:"m",id:"one"},
+    {slug:"one",event:"game_ended",at:2*HOUR,duration:HOUR,id:"one"},
+    {slug:"two",event:"edition_launched",at:3*HOUR,party:"n"},
+    {slug:"other",event:"edition_launched",at:3*HOUR,party:"n"},
+  ];
+  const stats=buildProfile([{slug:"one",title:"One"},{slug:"two",title:"Two"}],plays,
+    [{slug:"one",party:"m"},{slug:"one",party:"n"}],[],"viewer");
+  expect(stats).toMatchObject({games:2,sessions:2,total:HOUR,parties:1});
+  expect(stats.medals.map(b=>b.name)).toContain("In The Club");
+  expect(stats.medals.filter(b=>b.name==="Partier")).toHaveLength(1);
+  expect(Object.values(stats.tiers).reduce((a,b)=>a+b,0)).toBe(stats.medals.length);
+});
+it("shares only with accepted friends on explicit opt-in and respects presence privacy",()=>{
+  expect(canShareProfile("friends","friends",{})).toBe(true);
+  for(const rel of ["none","blocked","outgoing_request","incoming_request"])expect(canShareProfile("friends",rel,{})).toBe(false);
+  for(const scope of ["private",null,undefined])expect(canShareProfile(scope,"friends",{})).toBe(false);
+  expect(canShareProfile("friends","friends",{appearOffline:true})).toBe(false);
+  expect(canShareProfile("friends","friends",{hideActivityFromFriends:true})).toBe(false);
+});
+it("accepts Steam IDs and public profile URLs without forwarding arbitrary links",()=>{
+  const steamId="76561198000000001";
+  for(const s of [steamId,"https://steamcommunity.com/profiles/"+steamId+"/"])expect(steamIdentity(s)).toEqual({steamId});
+  expect(steamIdentity("https://steamcommunity.com/id/my-player/?l=english")).toEqual({vanity:"my-player"});
+  for(const s of ["https://other.example/id/joe","https://steamcommunity.com.example/id/joe","file:///id/joe"])expect(steamIdentity(s)).toBeNull();
+});
+it("keeps hidden Steam time unknown and never counts an app twice",()=>{
+  const row={appid:3,name:"Test"};
+  expect(summarizeSteam("1",[row]).minutes).toBeNull();
+  expect(summarizeSteam("1",[{...row,playtime_forever:65},{...row,playtime_forever:65},{appid:4,playtime_forever:-1}]))
+    .toMatchObject({games:2,minutes:65,top:[{title:"Test",minutes:65}]});
+});

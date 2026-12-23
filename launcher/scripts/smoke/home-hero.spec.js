@@ -1,0 +1,86 @@
+const {test,expect,_electron}=require("@playwright/test");
+const fs=require("node:fs"),path=require("node:path"),os=require("node:os");
+
+test("Jump back in holds its position for long, short and missing descriptions", async()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-redesign-"));
+  const release=process.env.PLAYBOUND_TEST_ARCHIVE==="1";
+  const env={...process.env, PLAYBOUND_SMOKE_ROOT:root,PLAYBOUND_SMOKE_HERO:"1",PLAYBOUND_SMOKE_SHELF:"1",PLAYBOUND_SMOKE_LARGE:"1",
+    PLAYBOUND_SMOKE_ALL_STORES:"1",PLAYBOUND_PREVIEW:"",PLAYBOUND_REDESIGN:release?"":"1"};
+  delete env.ELECTRON_RUN_AS_NODE;
+  const args=[path.join(__dirname,"entry.js")];
+  if(process.platform==="linux"&&process.env.CI)args.push("--no-sandbox");
+  let app;
+  try{
+    app=await _electron.launch({args,env});
+    const page=await app.firstWindow();
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    await expect(page.locator(".pb-home-lead #home-feature")).toBeVisible();
+    if(release) expect(page.url()).toContain("app.asar/renderer/");
+    for(const width of [1366,900]){
+      await page.setViewportSize({width,height:720});
+      const recent=page.locator("#pb-recent button");
+      await expect(recent.nth(2)).toBeVisible();
+      const positions=[];
+      for(const index of [0,1,2,0]){
+        await recent.nth(index).hover();
+        await expect(recent.nth(index)).toHaveAttribute("aria-pressed","true");
+        await page.waitForTimeout(150);
+        const position=await page.locator("#home-feature").evaluate(hero=>{
+          const bounds=node=>node.getBoundingClientRect();
+          const rail=document.querySelector("#pb-recent");
+          const actions=hero.querySelector(".pb-shortcuts");
+          const buttons=[...actions.querySelectorAll("button")].filter(b=>b.offsetWidth>0);
+          return [bounds(hero).height,bounds(rail).top,bounds(actions).top,
+            buttons.every(b=>bounds(b).right<=bounds(hero).right && bounds(b).bottom<=bounds(hero).bottom)];
+        });
+        expect(position[3]).toBe(true);
+        positions.push(position);
+      }
+      for (const pos of positions) expect(pos).toEqual(positions[0]);
+    }
+    await page.locator("#site-account").click();
+    await expect(page.locator("#view-settings .gp-summary")).toContainText("1h");
+    await expect(page.locator(".gp-medals")).toContainText("Back on track");
+    await expect(page.locator(".gp-external")).toContainText("Steam");
+    await page.locator(".gp-import").click();
+    await page.locator(".gp-form input").fill("steamcommunity.com/id/fixture");
+    await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].webContents.send("account",{connected:true,message:"Library synced"}));
+    await page.waitForTimeout(200);
+    await expect(page.locator(".gp-form input")).toHaveValue("steamcommunity.com/id/fixture");
+    await page.locator(".gp-form button[type=submit]").click();
+    await expect(page.locator(".gp-form")).toContainText("1h 20m");
+    await expect(page.locator(".gp-headline")).toContainText("1h");
+    await page.locator(".gp-form").getByRole("button",{name:"Disconnect"}).click();
+    await expect(page.locator(".gp-form input")).toBeVisible();
+    await page.locator(".gp-visibility input").check();
+    await expect(page.locator(".gp-visibility")).toContainText("Shared with friends");
+    await page.locator(".pb-hub-tabs [data-section=play]").click();
+    await expect(page.locator(".gp-profile")).toBeHidden();
+    await page.locator(".pb-hub-tabs [data-section=gaming]").click();
+    await expect(page.locator(".gp-game")).toContainText("Xonotic");
+    await page.setViewportSize({width:1366,height:850});
+    await page.locator('#sidebar [data-view="events"]').first().click();
+    const operation=page.locator('#campaign-desk [data-preview="dead-letter"]');
+    await operation.click();
+    const preview=page.locator(".pb-launcher-scenario");
+    await expect(preview).toContainText("Protect Oasis");
+    await preview.getByRole("button",{name:"Hawk"}).click();
+    await preview.getByRole("button",{name:"5. Fuel Dump"}).click();
+    await expect(preview).toContainText("Capture Fuel Dump");
+    await expect(preview).toContainText("Mail call");
+    await expect(preview.locator(".pb-mission-actions")).toHaveCount(0);
+    await preview.getByRole("button",{name:"← Campaigns"}).click();
+    await expect(operation).toBeVisible();
+    await page.locator("#site-account").click();
+    await expect(page.locator(".gp-game")).toBeVisible();
+    await page.locator(".site-account-menu summary").click();
+    await page.locator("#site-signout").click();
+    await expect(page.locator(".gp-profile")).toHaveCount(0);
+    await expect(page.locator("#site-account-name")).toHaveText("Sign in to PlayBound");
+    expect(errors).toEqual([]);
+  }finally{
+    await app?.close();
+    fs.rmSync(root,{recursive:true,force:true,maxRetries:4});
+  }
+});

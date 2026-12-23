@@ -396,7 +396,7 @@ async function navigateToView(viewName, params = {}) {
     if (!force && isViewReady(views.gearDetail, params.slug)) return;
     return api.renderGearDetailView?.(params.slug);
   }
-  if (viewName === "settings") return api.renderSettingsView?.();
+  if (viewName === "settings") return api.renderSettingsView?.(params.section);
   if (viewName === "myServers") return api.renderMyServersView?.();
   if (viewName === "developer") return api.renderDeveloperView?.();
   if (viewName === "gameDetail") {
@@ -633,10 +633,15 @@ function wireMainEvents() {
 
   window.playbound.onAccount((data) => {
     if (data?.message) setStatus(data.message, data.connected === false);
-    void refreshAccountStatus().then(() => onNotificationsAccountChanged());
+    // Background library sync also emits account events. Keep a profile
+    // import form intact on those ticks. Owner changes clear it in shared.js.
+    const profileOpen = views.settings?.querySelector(".gp-profile:not([hidden])");
+    void refreshAccountStatus().then(() => {
+      onNotificationsAccountChanged();
+      if (!profileOpen && state.currentView === "settings") api.renderSettingsView?.();
+    });
     if (data?.connected) void loadCompatibilitySetting();
     markViewDirty(views.settings);
-    if (state.currentView === "settings") api.renderSettingsView?.();
     /*
      * Remount Friends only on real auth flips / errors — not every library sync
      * status tick (that remount used to call syncLibraryNow again → loop).

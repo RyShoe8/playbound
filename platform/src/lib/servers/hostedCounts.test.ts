@@ -16,4 +16,7 @@ it("totals only the requested game's public rooms without creating a global prov
   expect(hasServerProvider("assaultcube")).toBe(false);
   expect(await getPlayerCountForGame("assaultcube", rooms)).toEqual({ players: 3, servers: 2 });
   expect(await getPlayerCountForGame("bzflag", [])).toEqual({ players: 0, servers: 0 });
+  expect(await getPlayerCountForGame("assaultcube", [
+    { ...rooms[0], editionSlug: "classic" }, rooms[1], { ...rooms[2], editionSlug: "classic" }
+  ])).toEqual({ players: 3, servers: 2, editionPlayers: { classic: 3 } });
 });

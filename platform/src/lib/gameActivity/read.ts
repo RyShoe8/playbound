@@ -3,8 +3,8 @@ import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import { PLAY_END_MATCH, PLAY_START_MATCH, PLAYER_ID } from "@/lib/admin/gameplayEvents";
 import { awards, community, DAY, personal, popularHour, type Play } from "./stats";
 
-const validEnd = { ...PLAY_END_MATCH, "properties.durationMs": { $gt: 0, $lte: DAY } };
-const fields = {
+export const validEnd = { ...PLAY_END_MATCH, "properties.durationMs": { $gt: 0, $lte: DAY } };
+export const fields = {
   _id: 0,
   at: { $toLong: "$createdAt" },
   duration: "$properties.durationMs",
@@ -19,12 +19,12 @@ const fields = {
 };
 // The browser hook currently measures an outbound tab handoff. It cannot
 // confirm gameplay in the destination, so exclude it from awards and records.
-const scope = (slug: string) => ({
-  "properties.gameSlug": slug,
+export const playerScope = {
   isBot: { $ne: true },
   "properties.platform": { $ne: "browser" },
   "properties.clientTimestampRejected": { $exists: false },
-});
+};
+const scope = (slug: string) => ({ ...playerScope, "properties.gameSlug": slug });
 
 // Cache just the aggregate, never a player's history. Read only completed
 // sessions for this game in the indexed window, independent of Playing Now.

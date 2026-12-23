@@ -23,7 +23,7 @@ import {
 export const getDiscoveryMode = cache(async (): Promise<DiscoveryMode> => {
   const jar = await cookies();
   const fromCookie = jar.get(DISCOVERY_MODE_COOKIE)?.value;
-  if (fromCookie === "FREE" || fromCookie === "PAID" || fromCookie === "ALL") return fromCookie;
+  if (fromCookie === "FREE" || fromCookie === "PAID" || fromCookie === "ALL") return parseDiscoveryMode(fromCookie);
 
   try {
     const session = await getServerSession(authOptions);

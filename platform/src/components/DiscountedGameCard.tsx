@@ -11,7 +11,6 @@ import {
   inferGameGenres,
   formatDetailedTimeLeft,
 } from "@/lib/dealsShared";
-import { Badge } from "@/components/ui/bits";
 import { cn } from "@/lib/utils";
 
 /**
@@ -74,7 +73,7 @@ export function DiscountedGameCard({
           </div>
         )}
         <div className="absolute left-2 top-2">
-          <Badge tone="play">-{game.percentOff}%</Badge>
+          <span className="deal-saving">{game.percentOff}% off</span>
         </div>
       </div>
 

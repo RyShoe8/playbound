@@ -227,6 +227,11 @@ if(process.env.PLAYBOUND_SMOKE_SHELF==="1"){
    features:["Online Multiplayer"],hasServerBrowser:true,lastPlayed:new Date(Date.now()-86400000*i).toISOString(),
    coverImage:require("node:url").pathToFileURL(path.resolve(__dirname,"../../../platform/public/games",slug,"cover.webp")).href
  }));
+ if(process.env.PLAYBOUND_SMOKE_HERO==="1"){
+   Object.assign(games[0],{title:"Xonotic",blurb:"Arena combat."});
+   Object.assign(games[1],{title:"The Very Long Name of a Multiplayer Game and Its Really Long Special Edition",blurb:"A long description with several lines. ".repeat(12)});
+   Object.assign(games[2],{coverImage:null,title:"No art",features:[],blurb:"",isMultiplayer:false});
+ }
  handlers["scan-library-candidates"]=()=>new Promise(resolve=>setTimeout(()=>resolve([]),500));
  handlers["owned-store-library"]=()=>({games:[]});
  handlers["local-store-libraries"]=()=>[];
@@ -371,6 +376,32 @@ if (process.env.PLAYBOUND_SMOKE_ALL_STORES==="1") {
   handlers["local-store-libraries"]=()=>[{name:"legendary_library.json",text:JSON.stringify({
     library:[{title:"Celeste",app_name:"celeste"},{title:"Deus Ex",app_name:"deusex"}]
   })}];
+}
+if(process.env.PLAYBOUND_SMOKE_HERO==="1"){
+  handlers["clear-launcher-token"]=()=>{account.connected=false;delete account.userId;delete account.username;};
+  handlers["campaign-mission"]=(_event,input)=>{
+    if(!input)return {enabled:false};
+    if(input.action!=="preview")throw Error("The preview cannot start a room");
+    return {card:{key:input.key},theme:"signals",achievements:[
+      {name:"Mail call",description:"Finish your first map.",tier:"bronze",glyph:"rocket"}
+    ],chapters:["Oasis","Battery","Gold Rush","Radar","Fuel Dump"].map((name,i)=>({
+      name,sides:["Falcon","Hawk"].map((team,j)=>({
+        art:"dead-letter",chapter:i+1,title:name,sender:"Dispatch",recipient:"Ace",story:"Intercept the convoy.",
+        orders:[{team,role:j?"Attack":"Defend",goal:(j?"Capture ":"Protect ")+name,steps:["Move forward."],tip:"Stay together."}],
+        rule:"One map."
+      }))
+    }))};
+  };
+  handlers["gaming-profile"]=(_event,action)=>action?.action==="steam"
+    ? {steam:{steamId:"76561190000000001",games:17,minutes:80,updated:Date.now(),top:[{title:"Fixture",minutes:80}]}}
+    : action?.action==="disconnectSteam" ? {steam:null}
+    : action?.action==="sharing"
+    ? {sharing:action.sharing}
+    : {sharing:"private",imports:[{store:"steam",count:17}],stats:{
+      games:1,total:3600000,sessions:2,parties:1,best:1,tiers:{platinum:0,gold:0,silver:1,bronze:0},
+      library:[{slug:"xonotic",title:"Xonotic",total:3600000,sessions:2,last:1,earned:1}],
+      medals:[{tier:"silver",glyph:"fire",name:"Back on track",description:"Win a duel after a loss.",label:"Northline",campaign:true}]
+    }};
 }
 const handle = ipcMain.handle.bind(ipcMain);
 if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {

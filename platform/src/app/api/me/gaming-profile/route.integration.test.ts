@@ -1,0 +1,74 @@
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import mongoose from "mongoose";
+import { MongoMemoryServer } from "mongodb-memory-server";
+import { GET, POST } from "./route";
+import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
+import { profileSettings } from "@/lib/gameActivity/readProfile";
+
+const auth = vi.hoisted(() => ({ id: null as string | null }));
+vi.mock("@/lib/friendsAuth", () => ({ getFriendsUserId: () => auth.id }));
+vi.mock("@/lib/db", () => ({ default: async () => mongoose }));
+vi.mock("@/lib/catalog", () => ({ listGames: async () => [] }));
+vi.mock("@/lib/discussion/rateLimit", () => ({ checkRateLimit: async () => ({ ok: true }) }));
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
+
+const url = "http://localhost:3216/api/me/gaming-profile";
+const submit = (input: unknown, headers: Record<string,string> = {}) => POST(new Request(url, {
+  method: "POST", body: JSON.stringify(input), headers: { "content-type": "application/json", ...headers },
+}));
+let server: MongoMemoryServer;
+beforeAll(async () => {
+  server = await MongoMemoryServer.create();
+  await mongoose.connect(server.getUri());
+}, 120000);
+afterEach(() => {
+  auth.id = null;
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+afterAll(async () => {
+  await mongoose.disconnect();
+  await server?.stop();
+});
+
+it("protects the account and saves browser preferences through a rewritten origin", async () => {
+  const change = { action: "sharing", sharing: "friends" };
+  expect((await GET(new Request(url))).status).toBe(401);
+  expect((await submit(change)).status).toBe(401);
+  auth.id = new mongoose.Types.ObjectId().toString();
+  const headers = { origin: "http://127.0.0.1:3216" };
+  expect((await submit(change, headers)).status).toBe(403);
+  expect((await submit(change, { ...headers, "sec-fetch-site": "cross-site" })).status).toBe(403);
+  expect((await submit(change, { ...headers, "sec-fetch-site": "same-origin" })).status).toBe(200);
+  const read = await GET(new Request(url));
+  expect(read.headers.get("Cache-Control")).toContain("no-store");
+  expect(await read.json()).toMatchObject({ sharing:"friends", steam:null, imports:[] });
+  auth.id = new mongoose.Types.ObjectId().toString();
+  expect(await (await GET(new Request(url))).json()).toMatchObject({ sharing:"private" });
+});
+
+it("imports a public Steam summary, preserves it on failed refresh and disconnects without removing owned games", async () => {
+  auth.id = new mongoose.Types.ObjectId().toString();
+  const _id = auth.id;
+  await OwnedStoreLibrary.create(["pc", "laptop"].map(source => ({
+    source, userId:_id, games:[{ store:"steam", id:"456", title:"Fixture" }]
+  })));
+  const steamId = "76561190000000001";
+  vi.stubEnv("STEAM_WEB_API_KEY","fixture");
+  const mock = vi.fn()
+    .mockResolvedValueOnce(Response.json({response:{steamid:steamId}}))
+    .mockResolvedValueOnce(Response.json({response:{games:[{appid:456, name:"Fixture", playtime_forever:125}]}}))
+    .mockResolvedValueOnce(Response.json({response:{}}));
+  vi.stubGlobal("fetch", mock);
+  expect((await submit({action:"steam",profile:"https://invalid.example/id/other"})).status).toBe(400);
+  expect(mock).not.toHaveBeenCalled();
+  const saved = await submit({action:"steam",profile:"steamcommunity.com/id/fixture"});
+  expect(await saved.json()).toMatchObject({steam:{steamId,minutes:125,games:1}});
+  expect(mock.mock.calls[1][0].searchParams.get("steamid")).toBe(steamId);
+  expect((await submit({action:"refreshSteam"})).status).toBe(422);
+  expect((await (await profileSettings()).findOne({_id}))?.steam?.minutes).toBe(125);
+  expect((await submit({action:"disconnectSteam"})).status).toBe(200);
+  expect(await (await GET(new Request(url))).json()).toMatchObject({
+    steam:null, imports:[{store:"steam",count:1}], stats:{total:0,medals:[]},
+  });
+});

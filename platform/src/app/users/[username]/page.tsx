@@ -1,3 +1,6 @@
+import { GamingProfile } from "@/components/GamingProfile";
+import { profileSettings, readGamingProfile } from "@/lib/gameActivity/readProfile";
+import { canShareProfile } from "@/lib/gameActivity/profile";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -81,7 +84,9 @@ export default async function PublicUserProfilePage({ params }: Props) {
 
   const appearOffline = Boolean(user.preferences?.appearOffline);
   // Own profile shows real status; others see masked.
-  const presence = isSelf ? rawPresence : maskPresenceForOthers(rawPresence, appearOffline);
+  const presence = isSelf ? rawPresence : maskPresenceForOthers(
+    rawPresence, appearOffline || rel?.status === "blocked", Boolean(user.preferences?.hideActivityFromFriends),
+  );
 
   let friendshipStatus: "none" | "outgoing_request" | "incoming_request" | "friends" | "blocked" =
     "none";
@@ -99,6 +104,11 @@ export default async function PublicUserProfilePage({ params }: Props) {
     }
   }
 
+  const access = friendshipStatus === "friends" ? await (await profileSettings()).findOne(
+    {_id:userId}, {projection:{sharing:1}}
+  ) : null;
+  const shared = !isSelf && canShareProfile(access?.sharing,friendshipStatus,user.preferences)
+    ? await readGamingProfile(userId).catch(()=>null) : null;
   const activity =
     presence.status === "playing" && presence.currentGameId ? (
       <p className="mt-2 flex items-center gap-2 text-sm text-primary">
@@ -120,9 +130,9 @@ export default async function PublicUserProfilePage({ params }: Props) {
     );
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 px-4 py-10">
+    <div className="gp-page mx-auto space-y-5 px-4 py-6">
       <TelemetryOnce event="friend_profile_viewed" properties={{ username: user.username }} />
-      <div className="flex items-start gap-4">
+      <div className="gp-identity flex items-center gap-4">
         <Avatar name={user.username} hue={265} size="xl" />
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-extrabold tracking-tight">{user.username}<MultiPassBadge name={user.username}/></h1>
@@ -136,7 +146,7 @@ export default async function PublicUserProfilePage({ params }: Props) {
       {isSelf ? (
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/profile"
+            href="/profile?section=profile"
             className="inline-flex h-10 items-center rounded-full border border-border bg-secondary px-5 text-sm font-bold"
           >
             Edit profile
@@ -159,6 +169,8 @@ export default async function PublicUserProfilePage({ params }: Props) {
           viewerHasDiscord={Boolean(viewerDiscord)}
         />
       )}
+      {isSelf ? <GamingProfile /> : shared ? <GamingProfile shared={shared} /> :
+        <p className="gp-panel text-sm text-muted-foreground">This player’s stats are private.</p>}
     </div>
   );
 }

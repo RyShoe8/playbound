@@ -34,6 +34,7 @@ async function localHome(current, catalogReady){
     art(feature,game,entry,true);
     const copy=document.createElement("div");copy.className="site-feature-copy";
     copy.innerHTML='<p class="site-eyebrow">Jump back in</p><h2>'+escapeHtml(game.title||game.slug)+'</h2><p>Last played '+escapeHtml(new Date(game.lastPlayed).toLocaleDateString())+'</p>';
+    copy.querySelector("h2").title=game.title || game.slug;
     if(enabled("catalog") && entry?.blurb){
       const text=document.createElement("p");text.className="pb-last-blurb";text.textContent=entry.blurb;
       copy.querySelector("h2").after(text);

@@ -16,6 +16,21 @@ describe("edition browse listing", () => {
  });
  const game = games[0];
  const edition: Edition = {id:"fixture",gameSlug:game.slug,shortDescription:"",description:"",type:"community",sortOrder:1,isDefault:false,links:{},aliases:[],languages:[],patchNotes:[],faq:[],verified:false,verificationLevel:"playbound_verified",slug:"community",name:"Community Build",status:"active",visibility:"public",virtual:false,branding:{heroImage:"/edition.jpg",screenshots:[],videos:[]},platforms:["Linux"],features:["Co-op"],tags:[],installMethod:"official_download",installConfig:{official_download:{sizeMB:123}}};
+ it("checks multiplayer and installation requirements individually for each edition", () => {
+   const online = { ...edition, features: ["Online Multiplayer"] };
+   const [solo, hosted, addon, standalone, store] = toEditionListing(game, [
+     { ...edition, features: ["Single Player"] },
+     { ...edition, type: "private", features: [] },
+     { ...online, isStandalone: true, installConfig: {playbound_installer:{requiresBaseDir:true}} },
+     { ...online, isStandalone: true },
+     { ...online, isStandalone: true, installMethod: "steam" }
+   ]);
+   expect(solo.editionParty).toBe(false);
+   expect(hosted.editionParty).toBe(true);
+   expect(addon).toMatchObject({editionParty:true, standaloneParty:false});
+   expect(standalone).toMatchObject({editionParty:true, standaloneParty:true});
+   expect(store).toMatchObject({editionParty:true, standaloneParty:false});
+ });
  it("distinguishes the original from other installs", () => {
   const original: Edition = {...edition,type:"official",slug:"classic-dos"};
   expect(editionNeedsBase(original)).toBe(false);

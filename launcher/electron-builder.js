@@ -79,7 +79,7 @@ module.exports = {
   beforePack: async () => {
     const destination = path.join(__dirname, "renderer", "library-owned");
     await fs.promises.mkdir(destination, { recursive: true });
-    for (const file of ["owned.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs", "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs", "retroProfile.mjs", "worldTools.mjs", "competition.mjs", "preview.css", "dead-letter.webp", "northline.webp"]) {
+    for (const file of ["owned.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs", "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs", "retroProfile.mjs", "worldTools.mjs", "competition.mjs", "gamingProfile.mjs", "profile.css", "preview.css", "dead-letter.webp", "northline.webp"]) {
       await fs.promises.copyFile(path.join(__dirname, "../platform/public/library-owned", file), path.join(destination, file));
     }
   },

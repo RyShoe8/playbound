@@ -30,6 +30,7 @@ const ServerListSnapshotSchema = new Schema(
       type: new Schema({ players: Number, servers: Number }, { _id: false }),
       default: null,
     },
+    editionPlayers: { type: Schema.Types.Mixed, default: undefined },
     error: { type: String, default: null },
     fetchedAt: { type: Date, required: true },
     okAt: { type: Date, default: null },

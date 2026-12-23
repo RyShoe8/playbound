@@ -395,7 +395,6 @@ export function GlobalServerBrowser({
         let servers = uniqueServers(raw);
         setFilterNote("");
         if (isCommunity) {
-          setFilterNote("Showing PlayBound community servers.");
           return servers;
         }
         if (mod) {
@@ -403,26 +402,22 @@ export function GlobalServerBrowser({
           setFilterNote(
             filtered.matched
               ? `Showing servers matching ${mod.title}.`
-              : `No gameType match for ${mod.title} — showing all ${slug} servers.`
+              : `No servers identify ${mod.title}. Showing all servers for this game.`
           );
           servers = filtered.matched ? filtered.servers : servers;
         } else if (edition) {
           const needle = edition.toLowerCase();
-          const matched = servers.filter((s) => (s.gameType || "").toLowerCase() === needle);
+          const matched = servers.filter(s => (s.editionSlug || s.gameType || "").toLowerCase() === needle);
           const label = editionLabel || edition;
-          const taggedByEdition = servers.some((s) =>
-            (s.gameType || "").toLowerCase() === needle
-          );
-          if (taggedByEdition) {
+          if (matched.length) {
             setFilterNote(`Showing servers for ${label}.`);
             servers = matched;
           } else {
-            const anyTagged = servers.some((s) => s.gameType);
-            setFilterNote(
-              anyTagged
-                ? `${slug} servers aren't tagged by edition — showing all of them.`
-                : `Showing all ${slug} servers; this game doesn't report editions.`
-            );
+            if (servers.some(s => s.editionSlug)) {
+              servers = [];
+            } else if (servers.length) {
+              setFilterNote(`These servers don’t identify their edition. Showing all servers for this game.`);
+            }
           }
         }
         return servers;
@@ -550,9 +545,8 @@ export function GlobalServerBrowser({
     }
     if (q) {
       list = list.filter((s) => {
-        const editionLabel = s.gameType
-          ? editionNameBySlug.get(s.gameType) || s.gameType
-          : "";
+        const edition = s.editionSlug || s.gameType;
+        const editionLabel = edition ? editionNameBySlug.get(edition) || edition : "";
         return matchesServerSearch(s, q, editionLabel);
       });
     }
@@ -599,11 +593,13 @@ export function GlobalServerBrowser({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-3">
+    <div className="pb-public-browser space-y-4">
+      <div className="server-filters">
+        <div className="server-fields">
         <label className="flex min-w-[160px] flex-1 flex-col gap-1 text-xs font-semibold text-muted-foreground">
           Game
           <PremiumSelect
+            aria-label="Game"
             value={effectiveGameSlug}
             onChange={(e) => selectGame(e.target.value)}
             disabled={!catalogLoaded || visibleGames.length === 0}
@@ -623,6 +619,7 @@ export function GlobalServerBrowser({
           <label className="flex min-w-[160px] flex-1 flex-col gap-1 text-xs font-semibold text-muted-foreground">
             Edition
             <PremiumSelect
+              aria-label="Edition"
               value={effectiveEditionSlug}
               onChange={(e) => {
                 setRecommendedOrder(true);
@@ -640,10 +637,11 @@ export function GlobalServerBrowser({
               ))}
             </PremiumSelect>
           </label>
-        ) : (
+        ) : effectiveGameSlug && visibleMods.length > 0 ? (
           <label className="flex min-w-[160px] flex-1 flex-col gap-1 text-xs font-semibold text-muted-foreground">
             Mod
             <PremiumSelect
+              aria-label="Mod"
               value={effectiveModSlug}
               onChange={(e) => {
                 setRecommendedOrder(true);
@@ -661,7 +659,7 @@ export function GlobalServerBrowser({
               ))}
             </PremiumSelect>
           </label>
-        )}
+        ) : null}
 
         <label className="flex min-w-[180px] flex-[1.2] flex-col gap-1 text-xs font-semibold text-muted-foreground">
           Search
@@ -669,21 +667,16 @@ export function GlobalServerBrowser({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Name, map, players…"
+            placeholder="Server, map or player…"
             className="h-10 rounded-xl border border-border bg-secondary px-3 text-sm font-semibold text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring/40"
           />
         </label>
-        {!hideInstalledToggle && (
-          <div
-            className={cn(
-              "flex h-10 items-center rounded-xl border border-border bg-secondary px-3.5 text-sm font-semibold",
-              !signedIn && "opacity-60"
-            )}
-            title={!signedIn ? "Sign in and sync the launcher to use Installed only" : undefined}
-          >
+        </div>
+        <div className="server-switches">
+        {!hideInstalledToggle && signedIn && (
+          <div className="flex h-10 items-center rounded-xl border border-border bg-secondary px-3.5 text-sm font-semibold">
             <Checkbox
               checked={installedOnly}
-              disabled={!signedIn}
               onCheckedChange={setInstalledOnly}
               label="Installed only"
             />
@@ -700,13 +693,13 @@ export function GlobalServerBrowser({
                 /* ignore */
               }
             }}
-            label="Servers With Players"
+            label="With players"
           />
         </div>
         <button
           type="button"
           onClick={() => {
-            listCache.current.delete(effectiveGameSlug);
+            listCache.current.delete(effectiveGameSlug || "community");
             const mod = effectiveModSlug
               ? mods.find((m) => m.slug === effectiveModSlug) || null
               : null;
@@ -719,31 +712,18 @@ export function GlobalServerBrowser({
         >
           <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
         </button>
+        </div>
       </div>
-
-      {!signedIn && !hideInstalledToggle && (
-        <p className="text-xs text-muted-foreground">
-          <Link href="/login?callbackUrl=/multiplayer" className="font-semibold text-primary hover:underline">
-            Sign in
-          </Link>{" "}
-          and connect the launcher to filter by installed games
-          {editionMode ? "" : " and mods"}.
-        </p>
-      )}
-      {recommendedOrder && <p className="text-xs text-muted-foreground">Populated servers first, then lowest estimated ping. Click a column to change the order.</p>}
       {filterNote && <p className="text-xs text-muted-foreground">{filterNote}</p>}
       {data?.error && (
         <p className="text-xs font-semibold text-destructive">
           Couldn&apos;t refresh live list: {data.error}
         </p>
       )}
-      {data?.supported ? (
-        <p className="text-sm font-semibold text-muted-foreground">
-          {totalPlayers} server player{totalPlayers === 1 ? "" : "s"} · {rows.length} tracked server
-          {rows.length === 1 ? "" : "s"}
-          {!effectiveGameSlug && " · PlayBound Community Servers"}
-        </p>
-      ) : null}
+      {data?.supported && <div className="server-results" role="status">
+        <strong>{rows.length.toLocaleString()} {rows.length === 1 ? "server" : "servers"} · {totalPlayers.toLocaleString()} {totalPlayers === 1 ? "player" : "players"}</strong>
+        {recommendedOrder && rows.length > 1 && <span>Active servers first, then lowest estimated ping</span>}
+      </div>}
       {effectiveGameSlug === "openra" ? (
         <p className="text-xs text-muted-foreground">
           Joining a listed server never needs port forwarding. Hosting from your PC does —
@@ -770,11 +750,13 @@ export function GlobalServerBrowser({
             ? "No servers returned (see error above)."
             : effectiveGameSlug && listedServers.length === 0 && !effectiveEditionSlug && !effectiveModSlug
               ? `No public ${selectedTitle} servers are running right now.`
-            : withPlayersOnly
-              ? "No servers report active players right now. Turn off Servers With Players to see all servers."
-              : effectiveEditionSlug
-                ? `No servers for ${editionNameBySlug.get(effectiveEditionSlug) || effectiveEditionSlug}.`
-                : "No servers match."}
+            : search.trim()
+              ? "No servers match your search."
+            : effectiveEditionSlug && !listedServers.length
+              ? `No servers for ${editionNameBySlug.get(effectiveEditionSlug) || effectiveEditionSlug}.`
+            : withPlayersOnly && listedServers.length
+              ? "No servers report active players. Turn off “With players” to see all servers."
+              : "No servers match."}
         </EmptyHint>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border">

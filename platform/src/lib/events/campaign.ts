@@ -1,3 +1,4 @@
+import { campaignHonors } from "./campaignHonors";
 import {botName,missionBriefing,closingDispatch} from "./missionBriefing";
 import {campaignTemplate} from "./campaignTemplates";
 import { z } from "zod";
@@ -166,7 +167,7 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
       kills:rows.reduce((n,r)=>n+(r.kills??0),0),deaths:rows.reduce((n,r)=>n+(r.losses??0),0),
       assists:rows.reduce((n,r)=>n+(r.assists??0),0),xp:rows.reduce((n,r)=>n+(r.score??0),0)};
   }).filter(p=>p.played>0);
-  return {name:c.name,revision:c.revision,next:c.next,totals,mission:missionBriefing(c,viewer),ending:closingDispatch(c,viewer),
+  return {name:c.name,revision:c.revision,next:c.next,totals,achievements:campaignHonors(c,viewer),mission:missionBriefing(c,viewer),ending:closingDispatch(c,viewer),
     standing:standing(c.chapters.length===c.next,c.next),template:{...c.template,...template.presentation},teams:[...standings].map(([team,wins])=>({team,wins,mine:mine===team,
     record:chapters.slice(0,c.next).map(ch=>!ch.winner?"Draw":ch.winner===team?"Win":"Loss"),
     members:c.players.filter(p=>p.team===team).map(p=>p.bot?botName(c,p.id)+" (bot)":p.name)})).sort((a,b)=>Number(b.mine)-Number(a.mine)),chapters};

@@ -424,7 +424,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
   if (priceGroup) priceGroup.hidden = !showPrice;
   const priceHost = document.getElementById("search-price-chips");
   if (showPrice && priceHost) {
-    priceHost.innerHTML = PRICE_OPTIONS.filter(o => state.discoveryMode !== "PAID" || o.value !== "free").map(
+    priceHost.innerHTML = PRICE_OPTIONS.map(
       (o) =>
         `<button type="button" class="filter-chip ${price === o.value ? "active" : ""}" data-price="${o.value}">${o.label}</button>`
     ).join("");
@@ -536,7 +536,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
       emptyHint.innerHTML = `
         <div class="search-empty-box">
           <p class="search-empty-title">Nothing matched your search</p>
-          <p class="search-empty-sub">${state.discoveryMode === "FREE" ? "Only free games are shown. " : state.discoveryMode === "PAID" ? "Only paid games are shown. " : ""}${state.compatibilityFilter === "compatible" ? "Compatibility filtering is on. " : ""}Try fewer filters or a shorter title.</p>
+          <p class="search-empty-sub">${state.discoveryMode === "FREE" ? "Only free games are shown. " : ""}${state.compatibilityFilter === "compatible" ? "Compatibility filtering is on. " : ""}Try fewer filters or a shorter title.</p>
         </div>
       `;
       emptyHint.classList.remove("hidden");

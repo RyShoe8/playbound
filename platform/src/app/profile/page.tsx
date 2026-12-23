@@ -1,6 +1,6 @@
 import { ProfileSections, ConnectedDevices } from "@/components/shell/WorkspaceSections";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
-import {RetroProfile} from "@/components/RetroProfile";
+import { GamingProfile } from "@/components/GamingProfile";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
@@ -93,15 +93,14 @@ export default async function ProfilePage() {
   }
 
   return (
-    <div className="space-y-10 px-4 py-6 sm:px-6 lg:px-8">
-      <section className="overflow-hidden rounded-2xl border border-border">
-        <div className="h-28 bg-gradient-to-r from-primary/40 via-primary/15 to-transparent sm:h-36" />
-        <div className="bg-card px-6 pb-6">
-          <div className="pb-profile-identity -mt-10 flex flex-wrap items-end gap-4">
+    <div className="gp-page space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+      <section className="gp-identity">
+        <div>
+          <div className="pb-profile-identity flex flex-wrap items-center gap-4">
             <Avatar name={session.user.username} hue={265} size="xl" className="ring-4 ring-card" />
-            <div className="min-w-0 flex-[1_1_12rem] pt-4 [overflow-wrap:anywhere]">
+            <div className="min-w-0 flex-[1_1_12rem] [overflow-wrap:anywhere]">
               <h1 className="text-2xl font-extrabold tracking-tight">{session.user.username}<MultiPassBadge name={session.user.username}/></h1>
-              <p className="text-sm text-muted-foreground">{session.user.email}</p>
+              <Link href={"/users/"+encodeURIComponent(session.user.username)} className="text-sm text-primary">View player page →</Link>
             </div>
             {session.user.role === "admin" && (
               <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary">Admin</span>
@@ -117,6 +116,7 @@ export default async function ProfilePage() {
       </section>
 
       <ProfileSections
+        gaming={<GamingProfile/>}
         account={<>
       <ProfileSettings
         initialUsername={session.user.username}
@@ -126,7 +126,6 @@ export default async function ProfilePage() {
       />
         </>}
         links={<>
-      <RetroProfile/>
       <ConnectedAccounts
         googleConnected={googleConnected}
         discordConfigured={Boolean(process.env.DISCORD_CLIENT_ID)}

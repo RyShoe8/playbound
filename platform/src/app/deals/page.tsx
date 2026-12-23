@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { BadgePercent } from "lucide-react";
 import { listActiveOffers } from "@/lib/freeOffers/service";
 import { listDiscountedGames, DEEP_DISCOUNT_MIN_PERCENT } from "@/lib/deals";
 import { DealsBrowser } from "@/components/DealsBrowser";
-import { Badge } from "@/components/ui/bits";
 import { JsonLd, graph, breadcrumbSchema } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
 
@@ -80,7 +78,7 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
       : null;
 
   return (
-    <div className="w-full space-y-12 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <JsonLd
         data={graph(
           // graph() drops null entries itself, so no spread dance is needed.
@@ -92,16 +90,9 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
         )}
       />
 
-      <header className="max-w-3xl space-y-3">
-        <Badge tone="play" className="w-fit">
-          <BadgePercent className="size-3.5" /> Free and heavily discounted
-        </Badge>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Game Deals</h1>
-        <p className="text-base text-muted-foreground sm:text-lg">
-          A deal finder and a free-game finder, sourced directly from the stores — live
-          giveaways alongside titles currently on sale at 75% off or deeper on GOG,
-          Steam, Epic and GamersGate.
-        </p>
+      <header className="space-y-1">
+        <h1 className="text-3xl font-extrabold tracking-tight">Game Deals</h1>
+        <p className="text-sm text-muted-foreground">Free giveaways and sales of {DEEP_DISCOUNT_MIN_PERCENT}% or more, direct from the stores.</p>
       </header>
 
       <DealsBrowser

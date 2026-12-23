@@ -141,7 +141,11 @@ export function DiscoverFilters({
         if (!stats || controller.signal.aborted || !Array.isArray(stats.byGame)) return;
         const counts: Record<string, number> = {};
         for (const game of stats.byGame) {
-          if (typeof game.slug === "string") counts[game.slug] = Number(game.playingNow) || 0;
+          if (typeof game.slug !== "string") continue;
+          counts[game.slug] = Number(game.playingNow) || 0;
+          for (const [slug, count] of Object.entries(game.editionPlayers || {})) {
+            counts[game.slug + "/editions/" + slug] = Number(count) || 0;
+          }
         }
         setPlayingNowBySlug(counts);
       })
@@ -204,7 +208,7 @@ export function DiscoverFilters({
      * surface it.
      */
     if (multiplayerOnly) {
-      list = list.filter((g) => supportsMultiplayer(g));
+      list = list.filter((g) => g.editionSlug ? g.editionParty : supportsMultiplayer(g));
     }
 
     /*
@@ -588,7 +592,7 @@ export function DiscoverFilters({
 
       {/* ── 1b. Tags and Features, on the same line, opening into the space below ── */}
       {(allTagsWithCounts.length > 0 || allFeaturesWithCounts.length > 0) && (
-        <div className="-mt-2 space-y-2">
+        <div className="pb-secondary-filters space-y-2">
           <div className="flex items-center gap-4">
             {allTagsWithCounts.length > 0 && (
               <button

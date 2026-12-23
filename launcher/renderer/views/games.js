@@ -370,7 +370,7 @@ function syncPriceChips() {
   row.classList.toggle("is-visible", show);
   if (!show) return;
   const current = parsePriceFilter(state.gamesFilters.price);
-  host.innerHTML = PRICE_OPTIONS.filter(o => state.discoveryMode !== "PAID" || o.value !== "free").map(
+  host.innerHTML = PRICE_OPTIONS.map(
     (o) =>
       `<button type="button" class="filter-chip ${current === o.value ? "active" : ""}" data-price="${o.value}">${o.label}</button>`
   ).join("");

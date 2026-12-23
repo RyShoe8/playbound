@@ -12,7 +12,7 @@ import { inPreview } from "@/lib/preview";
 const choices = {
   friends:[["roster","Friends",Users],["schedule","Find a time",CalendarDays],["privacy","Activity privacy",ShieldCheck]],
   play:[["parties","Open parties",Gamepad2],["servers","Public servers",Globe2],["friends","Friends",Users],["schedule","Scheduled",CalendarDays]],
-  hub:[["profile","Account",UserRound],["links","Connections",LockKeyhole],["activity","Activity",Trophy],["devices","Devices",Monitor]],
+  hub:[["gaming","My profile",Gamepad2],["profile","Account",UserRound],["links","Connections",LockKeyhole],["activity","Activity",Trophy],["devices","Devices",Monitor]],
 } as const;
 type Area=keyof typeof choices;
 
@@ -32,17 +32,20 @@ export function WorkspaceSections({area,active}:{area: Area;active:string}) {
         url.searchParams.set("section",id);
         window.history.pushState(null,"",url.pathname+url.search+url.hash);
       }}>
-        <Icon aria-hidden size={18}/>{title}
+        <Icon aria-hidden size={18}/>{area==="hub" && (id==="gaming" || id==="links")
+          ? <><span className="gp-full-tab">{title}</span><span className="gp-short-tab">{id==="gaming"?"Stats":"Links"}</span></>
+          : title}
       </button>)}
     </nav>;
 }
 
-export function ProfileSections({account,links,activity,devices}: Record<"account"|"links"|"activity"|"devices", ReactNode>) {
+export function ProfileSections({gaming,account,links,activity,devices}: Record<"gaming"|"account"|"links"|"activity"|"devices", ReactNode>) {
   const active=useWorkspaceSection("hub");
   const on=inPreview("navigation");
-  if (!on) return <>{account}{links}{activity}</>;
+  if (!on) return <>{gaming}{account}{links}{activity}</>;
   return <>
     <WorkspaceSections area="hub" active={active}/>
+    {active==="gaming" && gaming}
     {([["profile",account],["links",links],["activity",activity],["devices",devices]] as const).map(([key,body])=>
       <div key={key} hidden={on && active!==key} className="pb-profile-group space-y-6">{key!=="devices" || key===active ? body : null}</div>)}
   </>;
@@ -51,11 +54,14 @@ export function ProfileSections({account,links,activity,devices}: Record<"accoun
 type Receiver={device:string;name:string;os:string};
 type StreamPc={deviceId:string;name:string;platform?:string;lastSeenAt?:string;capabilities?:{remotePlayHost?:boolean}};
 export function ConnectedDevices({standalone=false}:{standalone?:boolean}) {
-  const [hosts,setHosts]=useState<StreamPc[]>();
-  const [hostError,setHostError]=useState(false);
-  const inputs=useRef<HTMLDivElement>(null);
   const {data,status}=useSession();
   const owner=data?.user?.id;
+  return <DeviceList key={owner || "guest"} owner={owner} standalone={standalone} status={status}/>;
+}
+function DeviceList({owner,status,standalone}:{owner?:string;status:string;standalone:boolean}) {
+  const [hosts,setHosts]=useState<(StreamPc & {online:boolean})[]>();
+  const [hostError,setHostError]=useState(false);
+  const inputs=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     if(!inputs.current || status==="loading")return;
     return mountInputs(inputs.current,owner || "guest",owner ? async change=>{
@@ -75,16 +81,15 @@ export function ConnectedDevices({standalone=false}:{standalone?:boolean}) {
     const request=new AbortController();
     const timer=setTimeout(()=>request.abort(),8500);
     let alive=true;
-    setFailed(false);
-    setList(undefined);
-    setHosts(undefined);
-    setHostError(false);
     const devicesTimer=setTimeout(()=>request.abort(),9000);
     void fetch("/api/devices",{cache:"no-store",signal:request.signal}).then(async response=>{
       if(!response.ok) throw Error();
       const {devices}=await response.json();
       if(!Array.isArray(devices)) throw Error();
-      if(alive) setHosts(devices);
+      if(alive) {
+        const now=Date.now();
+        setHosts(devices.map((pc:StreamPc)=>({...pc,online:!!pc.lastSeenAt && now-Date.parse(pc.lastSeenAt)<150000})));
+      }
     }).catch(()=>{if(alive)setHostError(true);}).finally(()=>clearTimeout(devicesTimer));
     fetch("/api/launcher/transfer",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({action:"devices"}),signal:request.signal})
@@ -100,7 +105,13 @@ export function ConnectedDevices({standalone=false}:{standalone?:boolean}) {
   return <section className="pb-kit">
     <div className="pb-kit-line">
       <Heading className="text-3xl font-bold tracking-tight">Devices</Heading>
-      {owner && <button className="min-h-11 rounded-xl border border-border bg-secondary px-4 text-sm font-bold" type="button" onClick={()=>refresh(n=>n+1)}>Refresh</button>}
+      {owner && <button className="min-h-11 rounded-xl border border-border bg-secondary px-4 text-sm font-bold" type="button" onClick={()=>{
+        setFailed(false);
+        setList(undefined);
+        setHosts(undefined);
+        setHostError(false);
+        refresh(n=>n+1);
+      }}>Refresh</button>}
     </div>
     <div className="pb-kit-pair pb-add-devices">
       <div className="pb-kit-panel">
@@ -121,7 +132,7 @@ export function ConnectedDevices({standalone=false}:{standalone?:boolean}) {
       <p role="status">{hostError ? "Couldn’t load your streaming computers. Try refreshing." : !hosts ? "Checking streaming…" : hosts.length ? null : "No linked computers yet."}</p>
       {hosts?.map(pc=><div key={pc.deviceId} className="pb-input-row">
         <strong>{pc.name}</strong>
-        <span>{pc.capabilities?.remotePlayHost===false?"Streaming off":pc.lastSeenAt && Date.now()-Date.parse(pc.lastSeenAt)<150000?"Online · Streaming on":"Offline"}</span>
+        <span>{pc.capabilities?.remotePlayHost===false?"Streaming off":pc.online?"Online · Streaming on":"Offline"}</span>
       </div>)}
     </div>
     <div className="pb-kit-panel"><h2>Send to PC</h2>

@@ -33,7 +33,7 @@ export type DiscoveryModeContextValue = {
 const DiscoveryModeContext = createContext<DiscoveryModeContextValue | null>(null);
 
 function isMode(value: string | null | undefined): value is DiscoveryMode {
-  return value === "FREE" || value === "PAID" || value === "ALL";
+  return value === "FREE" || value === "ALL";
 }
 
 function readLocalMode(): DiscoveryMode {
@@ -94,7 +94,8 @@ export function DiscoveryModeProvider({ children }: { children: ReactNode }) {
           syncedUser.current = userId;
           if (localChoice.current === version) {
             const saved = prefs.discoveryMode;
-            if (isMode(saved)) writeLocalMode(saved);
+            if (saved === "PAID") writeLocalMode("ALL");
+            else if (isMode(saved)) writeLocalMode(saved);
             else if (saved === undefined) await persistProfileFilter({discoveryMode:readLocalMode()});
           }
         }

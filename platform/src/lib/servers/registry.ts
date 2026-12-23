@@ -1,5 +1,5 @@
 import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
-import { activityTotals } from "./populationSummary";
+import { activityTotals, editionPopulation } from "./populationSummary";
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 import { fetchSrb2Servers, fetchSrb2PlayerCount, fetchSrb2KartServers, fetchSrb2KartPlayerCount } from "./providers/srb2";
@@ -593,6 +593,7 @@ type SnapshotRow = {
   servers: GameServer[];
   playerCount: Totals | null;
   totals?: Totals | null;
+  editionPlayers?: Record<string,number>;
   error: string | null;
   fetchedAt: Date;
   okAt: Date | null;
@@ -641,7 +642,7 @@ export async function refreshServerListSnapshot(slug: string): Promise<{ slug: s
     const stored = servers.slice(0, MAX_SERVERS * 5);
     await ServerListSnapshot.updateOne(
       { slug },
-      { $set: { servers: stored, playerCount, totals: playerCount ?? activityTotals(servers), error: null, fetchedAt, okAt: fetchedAt } },
+      { $set: { servers: stored, playerCount, editionPlayers: editionPopulation(servers), totals: playerCount ?? activityTotals(servers), error: null, fetchedAt, okAt: fetchedAt } },
       { upsert: true }
     );
     return { slug, ok: true, servers: servers.length };
@@ -731,10 +732,14 @@ export async function listServersForGameLive(
   }
 }
 
+function withEditionPlayers(totals: Totals, editionPlayers?: Record<string, number>) {
+  return editionPlayers && Object.keys(editionPlayers).length ? { ...totals, editionPlayers } : totals;
+}
+
 export async function getPlayerCountForGame(
   slug: string,
   hostedSnapshot?: readonly GameServer[]
-): Promise<{ players: number; servers: number }> {
+): Promise<Totals & {editionPlayers?: Record<string,number>}> {
   await ensureCatalogIntegrations();
   const provider = providerFor(slug);
   if (!provider) {
@@ -742,15 +747,15 @@ export async function getPlayerCountForGame(
     // Discovery applies public visibility and community enablement. Reuse
     // the caller's batch (including an empty batch) without another poll.
     const rooms = await listServersForGame(slug, hostedSnapshot);
-    return activityTotals(rooms.servers);
+    return withEditionPlayers(activityTotals(rooms.servers), editionPopulation(rooms.servers));
   }
   const summary = await loadSummaries().then(rows => rows.get(slug)).catch(() => undefined);
-  if (summary?.playerCount) return summary.playerCount;
+  if (summary?.playerCount) return withEditionPlayers(summary.playerCount, summary.editionPlayers);
   const hosted = hostedSnapshot
     ? hostedSnapshot.filter(server => server.gameSlug === slug)
     : await listJoinableCommunityServers(slug);
-  if (summary?.totals && hosted.length === 0) return summary.totals;
+  if (summary?.totals && hosted.length === 0) return withEditionPlayers(summary.totals, summary.editionPlayers);
   const result = await listServersForGame(slug, hosted);
   const servers = result.servers ?? [];
-  return activityTotals(servers);
+  return withEditionPlayers(activityTotals(servers), editionPopulation(servers));
 }

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { missions } from "@/lib/events/campaignCards";
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
@@ -11,24 +12,7 @@ async function send(body:object) {
   if(!res.ok)throw Object.assign(Error(data.error||"Campaign service unavailable."),{status:res.status});
   return data;
 }
-const missions = [
-  {
-    "slug": "wolfenstein-enemy-territory",
-    "key": "dead-letter",
-    "title": "Dead Letter",
-    "game": "Wolfenstein: Enemy Territory",
-    "label": "ET: Legacy · 2–6 players",
-    "story": "Breach the defences and get the intelligence out. Two squads of three fight over five objectives. Bots fill the empty spots."
-  },
-  {
-    "slug": "openra",
-    "key": "northline",
-    "title": "Northline",
-    "game": "OpenRA",
-    "label": "Red Alert · 1v1",
-    "story": "Scout the route, protect your harvesters and push north. The same two commanders face off across five maps."
-  }
-];
+
 export function CampaignDesk({showControls=true}:{showControls?:boolean}){
   const [list,setList]=useState<List>();
   const [notice,message]=useState("");
@@ -59,9 +43,10 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
     <div className="pb-mission-list">{missions.map(m=><article key={m.key} data-operation={m.key}>
       <small>{m.game}</small><h3>{m.title}</h3><strong>{m.label}</strong><p>{m.story}</p>
       <div>{list?.enabled&&<button type="button" disabled={pending} onClick={()=>void start(m.slug)}>Start {m.title}</button>}
-      <Link href={"/games/"+m.slug}>View game</Link></div>
+      <Link href={"/games/"+m.slug}>View game</Link>
+      <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link></div>
     </article>)}</div>
-    <p>{list?.enabled?"Lead a party in the matching game to start a campaign.":"Campaign rooms are currently unavailable. Explore the games while you wait."}</p>
+    <p>{list?.enabled?"Lead a party in the matching game to start a campaign.":"Preview all five maps and your orders before you play. Live rooms are currently unavailable."}</p>
     {notice&&<p role="status">{notice}</p>}
   </section>;
 }

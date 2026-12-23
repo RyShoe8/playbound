@@ -469,6 +469,9 @@ export function playingNowBySlug(raw) {
   for (const row of Array.isArray(raw?.byGame) ? raw.byGame : []) {
     if (row?.slug && typeof row.playingNow === "number") {
       map.set(row.slug, row.playingNow);
+      for (const [edition, count] of Object.entries(row.editionPlayers || {})) {
+        if (Number.isSafeInteger(count) && count > 0) map.set(row.slug + "/editions/" + edition, count);
+      }
     }
   }
   return map;
@@ -521,7 +524,6 @@ export function syncDiscoveryControls() {
     caption.textContent =
       state.discoveryMode === "FREE"
         ? "Only show me games I can play without spending anything."
-        : state.discoveryMode === "PAID" ? "Only show me games that require a purchase."
         : "Show me every PlayBound-approved game, free and paid.";
   }
 }
@@ -583,11 +585,6 @@ export async function setCompatibilityFilter(mode) {
 
 export async function setDiscoveryMode(mode) {
   const next = parseDiscoveryMode(mode);
-  if (next === "PAID") {
-    for (const filters of [state.gamesFilters, state.searchFilters]) {
-      if (filters?.price === "free") filters.price = "any";
-    }
-  }
   state.discoveryMode = next;
   syncDiscoveryControls();
   repaintFilteredViews();
@@ -1097,7 +1094,7 @@ export async function refreshMultiPass(){
     label.append(icon);
   }
   const description=document.getElementById("site-account-description");
-  if(description)description.textContent=active?"Multi Pass · +"+result.multiPass.additionalPartySlots+" slots":"Account & settings";
+  if(description)description.textContent=active?"Multi Pass · +"+result.multiPass.additionalPartySlots+" slots":"My profile";
   document.dispatchEvent(new Event("pass-access"));
 }
 if(typeof window!=="undefined" && window.addEventListener)window.addEventListener("focus",refreshMultiPass);
@@ -1107,13 +1104,20 @@ export function applyAccountToSidebar(acc) {
   document.dispatchEvent(new Event("pass-access"));
   void refreshMultiPass();
   if(oldAccount!==state.accountState.userId)api.changeShelfOwner?.();
+  if((!state.accountState.connected || oldAccount!==state.accountState.userId)
+      && views.settings?.querySelector(".gp-profile")){
+    // Detach private content immediately, including any pending profile response.
+    views.settings.replaceChildren();
+    markViewDirty(views.settings);
+    if(state.currentView==="settings")void api.renderSettingsView?.();
+  }
   api.syncHomeAccount?.();
   const accountName = document.getElementById("site-account-name");
   const accountAvatar = document.getElementById("site-account-avatar");
   const accountDescription = document.getElementById("site-account-description");
   if (accountName) accountName.textContent = acc?.connected ? acc.username || "Your account" : "Sign in to PlayBound";
   if (accountAvatar) accountAvatar.textContent = acc?.connected ? (acc.username || "PB").slice(0, 2).toUpperCase() : "PB";
-  if (accountDescription) accountDescription.textContent = acc?.connected ? "Account & settings" : "Your account";
+  if (accountDescription) accountDescription.textContent = acc?.connected ? "My profile" : "Your account";
   const guestSettings = document.querySelector(".site-account-menu [data-view=settings]");
   if (guestSettings) guestSettings.hidden = !!acc?.connected;
   const signOut = document.getElementById("site-signout");

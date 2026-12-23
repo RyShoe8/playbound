@@ -3,6 +3,7 @@ import { completionTimes } from "@/lib/completionTimes";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getGame, listGames } from "@/lib/catalog";
+import { editionSupportsPartyPlay } from "@/lib/multiplayer/support";
 import { listEditionsForGames } from "@/lib/editions";
 import { baseReleaseSlugs, editionNeedsBase } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
@@ -64,6 +65,7 @@ export async function GET(req: Request) {
           editionName: edition.name,
           completionTimes: completionTimes(game.slug, edition.virtual ? undefined : edition.slug),
           editionType: edition.type,
+          editionParty: editionSupportsPartyPlay(edition),
           isDefault: edition.isDefault,
           virtual: edition.virtual,
           isStandalone: Boolean(edition.isStandalone),

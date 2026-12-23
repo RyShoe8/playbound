@@ -14107,6 +14107,8 @@ ipcMain.handle("request-friend-party", async (_event, recipientId, gameSlug) => 
 });
 ipcMain.handle("campaign-mission",async (_event,input)=>{
   if(!input)return launcherJson("/api/campaigns");
+  if(input.action==="preview" && ["dead-letter","northline"].includes(input.key))
+    return launcherJson("/api/campaigns?preview="+input.key);
   if(!["create","ready","join","progress"].includes(input.action) ||
     (input.action!=="create"&&!/^[0-9a-f]{24}$/.test(input.id)))throw Error("Invalid mission");
   const data=await launcherJson("/api/campaigns",{method:"POST",body:input});
@@ -15074,6 +15076,20 @@ function getOrRefreshCatalogLiveStats() {
 function prefetchCatalogLiveStats() {
   void getOrRefreshCatalogLiveStats();
 }
+
+ipcMain.handle("gaming-profile", async (event, change) => {
+  requireTrustedIpc(event);
+  if (!loadSettings().launcherToken) throw new Error("Sign in to view your gaming profile.");
+  if (change != null && (!["steam", "refreshSteam", "disconnectSteam", "sharing"].includes(change.action)
+      || JSON.stringify(change).length > 1024)) throw new Error("Invalid profile action.");
+  const path = "/api/me/gaming-profile?offset=" + (-new Date().getTimezoneOffset());
+  const profile = await launcherJson(path, change == null ? { timeoutMs:15000 } : { method:"POST", body:change, timeoutMs:18000 })
+    .catch(() => ({ error: change?.action === "steam" ? "Check your public Steam profile link and Game details visibility." : "Couldn’t update your profile. Try again." }));
+  if (Array.isArray(profile?.stats?.library)) {
+    for (const game of profile.stats.library) game.cover = resolveMediaUrl(game.cover);
+  }
+  return profile;
+});
 
 ipcMain.handle("get-game-activity", async (event, slug) => {
   requireTrustedIpc(event);

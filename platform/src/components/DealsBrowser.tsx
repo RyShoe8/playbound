@@ -4,13 +4,13 @@ import { useProgressiveList } from "@/hooks/useProgressiveList";
 import { useEffect, useMemo, useState } from "react";
 import { Gift, Tag } from "lucide-react";
 import type { FreeOfferRecord } from "@/lib/freeOffers/types";
-import { storeShortName, storeColor } from "@/lib/freeOffers/labels";
+import { storeShortName } from "@/lib/freeOffers/labels";
 import type { DealContentType, DiscountedGame } from "@/lib/dealsShared";
 import { inferGameGenres, cleanDealTitle, dealContentType } from "@/lib/dealsShared";
 import { ActiveOffersGrid } from "@/components/ActiveOffersGrid";
 import { DiscountedGameCard } from "@/components/DiscountedGameCard";
 import { EmptyHint } from "@/components/ui/bits";
-import { cn } from "@/lib/utils";
+import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 /**
  * The filter bar and both result sections for /deals.
@@ -50,7 +50,7 @@ function offerTitle(o: FreeOfferRecord): string {
   return cleanDealTitle(o.unmatchedTitle || (o.metadata?.title as string) || o.gameSlug || "");
 }
 
-type StoreOption = { key: string; label: string; color?: string };
+type StoreOption = { key: string; label: string };
 
 export function DealsBrowser({
   offers,
@@ -108,7 +108,6 @@ export function DealsBrowser({
         seen.set(o.store, {
           key: o.store,
           label: storeShortName(o.store),
-          color: storeColor(o.store),
         });
       }
     }
@@ -195,75 +194,41 @@ export function DealsBrowser({
     (!showDiscounted || visibleDiscounted.length === 0);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ── Filters ─────────────────────────────────────────────── */}
-      <div className="pb-offer-controls space-y-3 rounded-2xl border border-border bg-card p-4">
-        <FilterRow label="Show">
-          <Chip label="All deals" active={kind === "all"} onClick={() => selectKind("all")} />
-          <Chip
-            label={`Free (${visibleOffers.length})`}
-            active={kind === "free"}
-            onClick={() => selectKind("free")}
-          />
-          <Chip
-            label={`${minPercentOff}% off or more (${visibleDiscounted.length})`}
-            active={kind === "discounted"}
-            onClick={() => selectKind("discounted")}
-          />
-        </FilterRow>
-
-        <label className="new-mobile-genre"><span>Type</span><select value={content} onChange={event => selectContent(event.target.value as ContentFilter)}>{CONTENT_OPTIONS.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}</select></label>
-        <div className="new-desktop-genres"><FilterRow label="Type">
-          {CONTENT_OPTIONS.map((o) => (
-            <Chip key={o.key} label={o.label} active={content === o.key} onClick={() => selectContent(o.key)} />
-          ))}
-        </FilterRow></div>
-
-        {storeOptions.length > 1 && (
-          <>
-          <label className="new-mobile-genre"><span>Store</span><select value={store} onChange={event => setStore(event.target.value)}><option value={ALL_STORES}>All stores</option>{storeOptions.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}</select></label>
-          <div className="new-desktop-genres"><FilterRow label="Store">
-            <Chip
-              label="All stores"
-              active={store === ALL_STORES}
-              onClick={() => setStore(ALL_STORES)}
-            />
-            {storeOptions.map((opt) => (
-              <Chip
-                key={opt.key}
-                label={opt.label}
-                active={store === opt.key}
-                color={opt.color}
-                onClick={() => setStore(opt.key)}
-              />
-            ))}
-          </FilterRow></div>
-          </>
-        )}
-
-        {genreOptions.length > 1 && (
-          <>
-          <label className="new-mobile-genre"><span>Genre</span><select value={genre} onChange={event => setGenre(event.target.value)}><option value={ALL_GENRES}>All genres</option>{genreOptions.map(option => <option key={option} value={option}>{option}</option>)}</select></label>
-          <div className="new-desktop-genres"><FilterRow label="Genre">
-            <Chip
-              label="All genres"
-              active={genre === ALL_GENRES}
-              onClick={() => setGenre(ALL_GENRES)}
-            />
-            {genreOptions.map((g) => (
-              <Chip
-                key={g}
-                label={g}
-                active={genre.toLowerCase() === g.toLowerCase()}
-                onClick={() =>
-                  setGenre(genre.toLowerCase() === g.toLowerCase() ? ALL_GENRES : g)
-                }
-              />
-            ))}
-          </FilterRow></div>
-          </>
-        )}
-        {(kind !== "all" || content !== "all" || store !== ALL_STORES || genre !== ALL_GENRES) && <button type="button" className="text-sm font-semibold text-primary hover:underline" onClick={() => {selectKind("all");selectContent("all");setStore(ALL_STORES);setGenre(ALL_GENRES);}}>Clear filters</button>}
+      <div className="deal-filters">
+        <div role="group" aria-label="Show deals" className="deal-tabs">
+          <button type="button" aria-pressed={kind === "all"} onClick={() => selectKind("all")}>All deals</button>
+          <button type="button" aria-pressed={kind === "free"} onClick={() => selectKind("free")}>Free <span>{visibleOffers.length}</span></button>
+          <button type="button" aria-pressed={kind === "discounted"} onClick={() => selectKind("discounted")}>{minPercentOff}%+ off <span>{visibleDiscounted.length}</span></button>
+        </div>
+        <div className="deal-fields">
+          <label>Type
+            <PremiumSelect aria-label="Type" value={content} onChange={e => selectContent(e.target.value as ContentFilter)}>
+              {CONTENT_OPTIONS.map(o => <option key={o.key} value={o.key}>{o.key === "all" ? "All types" : o.label}</option>)}
+            </PremiumSelect>
+          </label>
+          {storeOptions.length > 1 && <label>Store
+            <PremiumSelect aria-label="Store" value={store} onChange={e => setStore(e.target.value)}>
+              <option value={ALL_STORES}>All stores</option>
+              {storeOptions.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
+            </PremiumSelect>
+          </label>}
+          {genreOptions.length > 1 && <label>Genre
+            <PremiumSelect aria-label="Genre" value={genre} onChange={e => setGenre(e.target.value)}>
+              <option value={ALL_GENRES}>All genres</option>
+              {genreOptions.map(o => <option key={o} value={o}>{o}</option>)}
+            </PremiumSelect>
+          </label>}
+        </div>
+        {(kind !== "all" || content !== "all" || store !== ALL_STORES || genre !== ALL_GENRES) &&
+          <button type="button" className="deal-reset" onClick={() => {
+            const url = new URL(window.location.href);
+            url.searchParams.delete("type");
+            url.searchParams.delete("content");
+            window.history.pushState(null, "", url.pathname + url.search + url.hash);
+            setKind("all"); setContent("all"); setStore(ALL_STORES); setGenre(ALL_GENRES);
+          }}>Reset</button>}
       </div>
 
       {nothingAtAll && (
@@ -318,48 +283,5 @@ export function DealsBrowser({
         </section>
       )}
     </div>
-  );
-}
-
-function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="w-12 shrink-0 text-xs font-bold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </span>
-      <div className="flex flex-wrap gap-1.5">{children}</div>
-    </div>
-  );
-}
-
-function Chip({
-  label,
-  active,
-  onClick,
-  color,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-  color?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-        active
-          ? "bg-primary text-primary-foreground"
-          : "bg-secondary text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
-      )}
-      // A store's own colour only reads as "selected" when it is the active
-      // chip; unselected chips stay neutral so the row does not become a
-      // rainbow the eye cannot parse.
-      style={active && color ? { background: color, color: "#fff" } : undefined}
-    >
-      {label}
-    </button>
   );
 }
