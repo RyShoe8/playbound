@@ -114,7 +114,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       await expect(page.getByRole('heading',{name:'Most Popular · Last 14 Days',exact:true})).toBeVisible();
       await page.locator('[data-view="friends"]').click();
       await expect(page.locator('#friends-content-area')).toBeVisible();
-      await expect(page.getByText('Add Friend', { exact: true }).first()).toBeVisible();
+      await expect(page.getByRole('button', { name: '+ Add friends', exact: true })).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath('friends-layout.png') });
       await page.locator('[data-view="events"]').click();
       await expect(page.getByRole('heading', {name:'Events', exact:true})).toBeVisible();
