@@ -18,7 +18,10 @@ import { absoluteUrl } from "@/lib/site";
 import { withOutboundUtm } from "@/lib/utm";
 
 export async function generateStaticParams() {
-  return (await availableComparisons()).map((c) => ({ slug: c.slug }));
+  // Mindustry vs Factorio has its own guide page in ../mindustry-vs-factorio.
+  return (await availableComparisons())
+    .filter((c) => c.slug !== "mindustry-vs-factorio")
+    .map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({

@@ -24,7 +24,8 @@ import { absoluteUrl } from "@/lib/site";
  * this export do what it always looked like it was doing.
  */
 export function generateStaticParams() {
-  return alternativePages.map((p) => ({ slug: p.slug }));
+  // Diablo has its own guide page in ../diablo.
+  return alternativePages.filter((p) => p.slug !== "diablo").map((p) => ({ slug: p.slug }));
 }
 
 /*

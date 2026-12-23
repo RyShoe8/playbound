@@ -317,34 +317,39 @@ export const alternativePages: AlternativePage[] = [
   {
     slug: "diablo",
     commercialGame: "Diablo",
-    aliases: ["Diablo IV", "Path of Exile", "Torchlight"],
+    aliases: ["Diablo IV", "Torchlight"],
     title: "Free Alternatives to Diablo",
     intro:
-      "Loot, levels and the endless descent. Two free games cover the two halves of the Diablo appeal — the open-world action RPG and the tight, brutal dungeon crawl.",
-    topPick: "shattered-pixel-dungeon",
+      "Nobody misses all of Diablo. You miss the fighting, or the loot, or the people you played it with, and each of those has a different free game.",
+    topPick: "path-of-exile",
     picks: [
       {
-        slug: "shattered-pixel-dungeon",
+        slug: "path-of-exile",
         pitch:
-          "Shattered Pixel Dungeon is a superbly balanced traditional roguelike: item identification, permanent death, deep build variety. Endlessly replayable and tiny to install.",
-        differences:
-          "Turn-based rather than real-time action, and pixel-art presentation. Permadeath means runs end for good — no gear carries over.",
+          "Path of Exile turns skills into loot. Skill gems drop on the floor, and the gems you link to them change how they behave. Parties hold up to six.",
+        differences: "Always online, and a badly planned character can hit a wall. Most players keep a guide open.",
+      },
+      {
+        slug: "warframe",
+        pitch:
+          "Warframe is a fast third-person shooter with a very long list of parts, mods and frames to collect, alone or in a squad of four.",
+        differences: "A shooter seen from behind the shoulder, not from above. New gear takes real hours to build.",
       },
       {
         slug: "veloren",
         pitch:
-          "Veloren is a voxel action RPG with real-time combat, procedural world generation and multiplayer — closer to Diablo's moment-to-moment feel.",
-        differences: "Still in active development and the loot economy is less mature. Exploration matters more than itemisation.",
+          "Veloren is an open-world action RPG with timed dodges, caves to clear together and servers your group can own. It runs on Windows, Mac and Linux.",
+        differences: "Still in development, with a lighter loot hunt. Exploring matters more than gear.",
       },
       {
-        slug: "battle-for-wesnoth",
+        slug: "shattered-pixel-dungeon",
         pitch:
-          "For the character progression and campaign structure rather than the loot, Battle for Wesnoth offers hundreds of hours of tactical campaigns with units that level up and persist.",
-        differences: "Turn-based tactics on a hex grid. No loot at all — progression is through unit advancement.",
+          "Shattered Pixel Dungeon keeps the cursed rings, unidentified potions and terrible decisions in a 60 MB roguelike.",
+        differences: "Turn-based and single-player, and death ends the run for good.",
       },
     ],
     verdict:
-      "Shattered Pixel Dungeon is the best free alternative to Diablo for players who want the loot-and-descend loop, and Veloren is the closer match for real-time action RPG combat. Both are free and open-source with no monetisation.",
+      "Path of Exile is the closest free game to Diablo for loot and character building. Warframe is the pick for fast combat, Veloren for a group on different computers, and Shattered Pixel Dungeon for turn-based runs. All four are free to download.",
   },
   {
     slug: "elite-dangerous",
