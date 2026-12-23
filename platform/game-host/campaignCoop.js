@@ -51,7 +51,7 @@ script.on_nth_tick(120,function()
   if #game.connected_players~=#players then return end
   for _,name in ipairs(players) do
     local p=game.get_player(name)
-    if not p or not p.connected or p.force.name~="player" or p.spectator then return end
+    if not p or not p.connected or p.force.name~="player" or p.controller_type==defines.controllers.spectator then return end
   end
   local n=game.forces.player.get_item_production_statistics(game.surfaces[1]).get_input_count(objective)
   if not storage.pb_base then storage.pb_base=n end
@@ -69,7 +69,7 @@ export function mindustryInput(spec,port){
   const stage=coopStage(spec);
   if(spec.gameSlug!=="mindustry"||!Number.isInteger(port)||port<1||port>65535)throw Error("Invalid Mindustry startup");
   const script=`(function(){
-    var codes=${JSON.stringify(spec.seats)},bound=[],done=false,armed=false,started=Date.now();
+    var codes=${JSON.stringify(spec.seats)},bound=[],done=false,armed=false,finalSeen=false,started=Date.now();
     function finish(n){
       if(done)return;
       Core.files.local("pb-final.json").writeString(JSON.stringify({attempt:"${spec.attempt}",map:"${stage.map}",seats:codes,value:n,seconds:Math.max(1,Math.ceil((Date.now()-started)/1000))}));
@@ -85,17 +85,22 @@ export function mindustryInput(spec,port){
       var i=codes.indexOf(String(args[0])),uuid=String(p.uuid());
       if(i<0||p.team()!=Team.sharded||bound[i]&&bound[i]!==uuid||bound.indexOf(uuid)>=0&&bound.indexOf(uuid)!==i){p.sendMessage("Check your PlayBound seat code.");return;}
       bound[i]=uuid;p.sendMessage("Campaign seat connected.");
-      if(full()){armed=true;Vars.state.rules.waveTimer=true;}
+      if(full()&&!armed){armed=true;started=Date.now();Vars.state.rules.waveTimer=true;}
     }}));
     Events.run(Trigger.update,run(function(){
-      if(done||!armed||Vars.state.wave<=${stage.target}||Vars.state.enemies!==0||!full()||String(Vars.state.map.file.nameWithoutExtension()).toLowerCase()!=="${stage.map.toLowerCase()}")return;
+      if(done||!armed||!Vars.state.isGame())return;
+      var ready=full();
+      Vars.state.rules.waveTimer=ready&&Vars.state.wave<=${stage.target};
+      if(Vars.state.wave>${stage.target}&&Vars.state.enemies>0)finalSeen=true;
+      if(!ready||!finalSeen||Vars.spawner.isSpawning()||Vars.state.enemies!==0||
+        String(Vars.state.map.file.nameWithoutExtension()).toLowerCase()!=="${stage.map.toLowerCase()}")return;
       if(Team.sharded.core()!=null)finish(${stage.target});
     }));
     Events.on(GameOverEvent,cons(function(e){if(armed&&full()&&e.winner!=Team.sharded)finish(0);}));
     Core.files.local("pb-ready").writeString("ok");
   })()`.replace(/\s+/g," ");
   return ["config port "+port,"config name PlayBound campaign","config enableVotekick false","config autoPause true",
-    "playerlimit "+spec.seats.length,"js "+script,"host "+stage.map+" survival","js Vars.state.rules.waveTimer=false",""].join("\n");
+    "playerlimit "+spec.seats.length,"js "+script,"host "+stage.map+" survival","js Vars.state.rules.waveSending=false; Vars.state.rules.waveTimer=false",""].join("\n");
 }
 export function coopResult(spec,plainFile){
   const stage=coopStage(spec);
@@ -106,7 +111,7 @@ export function coopResult(spec,plainFile){
   const result=JSON.parse(body);
   if(result.map!==spec.map||result.attempt!==spec.attempt||JSON.stringify(result.seats)!==JSON.stringify(spec.seats)||
     !Number.isSafeInteger(result.seconds)||result.seconds<1||!Number.isSafeInteger(result.value)||result.value<0||
-    (spec.gameSlug==="factorio"&&result.value<stage.target))throw Error("Invalid mission result");
+    (spec.gameSlug==="factorio"?result.value<stage.target:result.value!==0&&result.value!==stage.target))throw Error("Invalid mission result");
   return {...result,build:spec.build};
 }
 export function removeCoop(spec){

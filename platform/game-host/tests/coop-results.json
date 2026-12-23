@@ -1,0 +1,42 @@
+{
+  "factorio": [
+    {
+      "map": "copper-line",
+      "value": 100,
+      "build": "2.1.28",
+      "seconds": 4
+    },
+    {
+      "map": "night-shift",
+      "value": 100,
+      "build": "2.1.28",
+      "seconds": 10
+    },
+    {
+      "map": "foundry",
+      "value": 150,
+      "build": "2.1.28",
+      "seconds": 12
+    }
+  ],
+  "mindustry": [
+    {
+      "map": "Fork",
+      "value": 5,
+      "build": "160.9",
+      "seconds": 11
+    },
+    {
+      "map": "Maze",
+      "value": 10,
+      "build": "160.9",
+      "seconds": 22
+    },
+    {
+      "map": "Fortress",
+      "value": 15,
+      "build": "160.9",
+      "seconds": 36
+    }
+  ]
+}

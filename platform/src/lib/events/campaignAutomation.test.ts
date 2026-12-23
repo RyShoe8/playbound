@@ -29,7 +29,7 @@ function fixture(count=2,slug=game as string){
     if(o.action===flags.fail)throw Error("Unavailable");
     const index=doc.campaign.next;
     return {host:"127.0.0.1",port:27960,running:flags.active,report:o.action!=="progress"||!flags.active?null:{
-      ...(o.gameSlug===game?{}:{seats:o.seats,value:250}),map:o.map,build:o.build,attempt:flags.wrong?"other":o.attempt,seconds:20,winner:"allies",
+      ...(o.gameSlug===game?{}:{seats:o.seats,value:slug==="mindustry"?(index+1)*5:250}),map:o.map,build:o.build,attempt:flags.wrong?"other":o.attempt,seconds:20,winner:"allies",
       players:o.seats.map((s,seat)=>({seat,side:seat%2===index%2?"allies":"axis",bot:!s||seat===flags.missing,
         kills:s?seat+1:200,deaths:2,assists:1,xp:18}))
     }};

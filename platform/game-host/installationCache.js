@@ -146,11 +146,13 @@ export function createInstallationCache({ stateDir, runningSlugs = () => [], now
       games: Object.fromEntries([...keys].map(key => [key, rank(key)])),
       items: items.map(item => {
         const { tier, lastUsedAt } = rank(item.key);
-        // The campaign picker verifies these two builds before a party can
-        // request a restore. Keep their small installed layouts available,
-        // while letting the cleaner release duplicate master volumes.
-        const required = campaignRooms && item.request.action === "evict-layout-assets" &&
-          (item.key === "openra" || item.key === "wolfenstein-enemy-territory");
+        // Campaign readiness checks the installed build before a party can
+        // request a restore. Mindustry is a single cached JAR. The other
+        // games have separate layouts and can still release duplicate masters.
+        const required = campaignRooms && (item.key === "mindustry"
+          ? item.request.action === "evict-cached-master"
+          : item.request.action === "evict-layout-assets" &&
+            ["openra", "wolfenstein-enemy-territory", "factorio"].includes(item.key));
         // Files that arrived before demand was recorded still have an age.
         return { ...item, tier: required ? CACHE_TIER.protected : tier, lastUsedAt: Math.max(lastUsedAt, item.changedAt) };
       }),

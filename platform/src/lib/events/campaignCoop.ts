@@ -27,7 +27,7 @@ export function coopReader(c:Campaign,order:{attempt:string;seats:(number|string
     const stage=p.stages[c.next],m=result.parse(raw);
     if(attempt!==order.attempt||m.attempt!==attempt||m.build!==p.build||m.map!==stage.map||m.seconds*1000>now-began+5000||
        m.seats.length!==c.players.length||new Set(m.seats).size!==m.seats.length||m.seats.some((s,i)=>s!==order.seats[i])||
-       (c.gameSlug==="factorio"&&m.value<stage.target))throw Error("Unrelated objective");
+       (c.gameSlug==="factorio"?m.value<stage.target:m.value!==0&&m.value!==stage.target))throw Error("Unrelated objective");
     const met=m.value>=stage.target;
     return {gameSlug:p.gameSlug,editionSlug:p.editionSlug,build:p.build,source:p.source,matchId:attempt,attempt,
       mapId:m.map,finishedAt:new Date(now).toISOString(),durationSeconds:m.seconds,

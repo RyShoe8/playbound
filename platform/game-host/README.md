@@ -136,6 +136,35 @@ isolated starts.
   The shortened name comes from the last 24 characters of the test party ID.
   Keep this file readable only by the service account. Do not reuse customer credentials.
 
+## Checking the Mindustry and Factorio campaigns
+
+Run from the agent directory on a Linux test host with both game packages
+preloaded. Use a throwaway home, an unprivileged account and an isolated
+network. The test does not contact the PlayBound API or create public events.
+
+```sh
+work=$(mktemp -d /var/tmp/pb-mission-check-XXXXXXXX)
+chmod 751 "$work"
+install -d -m 700 -o playbound -g playbound "$work/runtime"
+unshare --mount --net bash -eu -c '
+  mount -t sysfs sysfs /sys
+  ip link set lo up
+  exec runuser -u playbound -- env -i HOME="$1/runtime" PATH=/usr/bin:/bin LANG=C.UTF-8 node checkCoopServers.js
+' check "$work"
+cat "$work/runtime/coop-results.json"
+```
+
+The Mindustry test sends two synthetic seats through the private command
+handler, then advances waves and clears enemies by script. Factorio uses a
+simulated roster and offline settings only inside the disposable room. Its
+assemblers and furnaces craft the actual items, with accelerated time and
+supplied ingredients. Neither test writes a completion record directly.
+
+The sanitized results in `tests/coop-results.json` exercise disk reads, the
+HTTP client and MongoDB reconnects in `campaignHost.integration.test.ts`.
+Durations reflect the automated run. Check verified account joins, reconnects
+and completion with a signed-in crew separately. These tests produce no video.
+
 ## Games this host covers
 
 Installed by default (must show `true` in `/health` after `install.sh`):

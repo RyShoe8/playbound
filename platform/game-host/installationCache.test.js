@@ -18,15 +18,15 @@ function setup(t, running = []) {
 const item = (key, changedAt = 0) => ({ key, changedAt, request: { action: "evict-depot-assets", key } });
 const tier = (cache, key) => cache.report([item(key)]).items[0].tier;
 
-test("campaign rooms retain only the two required layouts without recording fake starts", t => {
+test("campaign rooms retain the required layouts and Mindustry JAR without recording fake starts", t => {
   const {stateDir} = setup(t);
-  const layouts = ["openra","wolfenstein-enemy-territory","factorio"].map(key =>
+  const layouts = ["openra","wolfenstein-enemy-territory","factorio","unrelated"].map(key =>
     ({key,changedAt:0,request:{action:"evict-layout-assets",key}}));
   for (const campaignRooms of [true,false]) {
     const cache = createInstallationCache({stateDir,campaignRooms});
-    const report = cache.report([...layouts,item("openra")]);
+    const report = cache.report([...layouts,{key:"mindustry",changedAt:0,request:{action:"evict-cached-master",key:"mindustry"}},item("openra")]);
     const expected = campaignRooms ? CACHE_TIER.protected : CACHE_TIER.ordinary;
-    assert.deepEqual(report.items.map(row => row.tier),[expected,expected,CACHE_TIER.ordinary,CACHE_TIER.ordinary]);
+    assert.deepEqual(report.items.map(row => row.tier),[expected,expected,expected,CACHE_TIER.ordinary,expected,CACHE_TIER.ordinary]);
     assert.deepEqual(report.games,{});
   }
 });

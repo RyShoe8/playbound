@@ -1,3 +1,4 @@
+import coOpResults from "../../../game-host/tests/coop-results.json";
 import {scores as etScoreboards,replays as openRaFooters} from "../../../game-host/tests/mission-results.json";
 import {createServer} from "node:http";
 import {mkdtempSync,mkdirSync,realpathSync,rmSync,writeFileSync,existsSync} from "node:fs";
@@ -52,7 +53,8 @@ beforeAll(async()=>{
   handle=agent.campaignEndpoint({
     lookup:(key:string)=>rooms.get(key),
     start:({partyId,mission}:{partyId:string;mission:Order})=>{
-      mkdirSync(join(home,"campaigns",mission.attempt),{recursive:true});
+      if(mission.gameSlug==="openra"||mission.gameSlug===etBuild.gameSlug)
+        mkdirSync(join(home,"campaigns",mission.attempt),{recursive:true});
       rooms.set(partyId,mission);
       return {room:mission};
     },
@@ -111,6 +113,41 @@ function result(order:Order,index:number,when:number,captured:boolean){
   function int(n:number){const b=Buffer.alloc(4);b.writeInt32LE(n);return b;}
   writeFileSync(join(folder,"match.orarep"),Buffer.concat([Buffer.alloc(130000),int(-1),int(1),int(bytes.length),bytes,int(bytes.length+4),int(-2)]));
 }
+
+it.each(["mindustry","factorio"] as const)("saves every %s engine result across reconnects",async game=>{
+  const table=()=>client.db("playbound_missions").collection<CampaignDocument>("event_campaigns");
+  const tick=()=>automation(table(),campaignHost).tick;
+  const people=[{id:"alpha",name:"Alice"},{id:"bravo",name:"Bob"}];
+  const start=Date.parse("2026-05-02T12:00:00Z");
+  const campaign=scheduleMissions(game,game,"alpha",people,new Date(start));
+  await table().insertOne({_id:game,campaign,runner:newRunner("party")});
+  for(const [index,report] of coOpResults[game].entries()){
+    const now=start+index*86400000;
+    for(const {id,name} of people)await tick()(game,now,{id,ready:true,factoryName:name});
+    const order=(await table().findOne({_id:game}))!.runner!.mission!.order;
+    const {attempt,seats,map,build}=order;
+    expect({map,build}).toEqual({map:report.map,build:report.build});
+    expect(rooms.has("campaign-"+attempt)).toBe(true);
+    expect((await tick()(game,now+1,{id:"alpha",join:true})).connect?.gameSlug).toBe(game);
+    const dir=game==="mindustry"?join(home,"mindustry","pb-campaign-"+attempt):
+      join(home,"factorio-servers-rooms","pb-"+attempt.slice(-24));
+    const output=game==="factorio"?join(dir,"script-output"):dir;
+    mkdirSync(output,{recursive:true});
+    writeFileSync(join(dir,"pb-room.json"),JSON.stringify([attempt,map,build,seats]));
+    writeFileSync(join(output,"pb-final.json"),JSON.stringify({...report,attempt,seats}));
+    await client.close();
+    client=await mongo.MongoClient.connect(database.getUri());
+    const finish=Math.max(now+(report.seconds+1)*1000,(await table().findOne({_id:game}))!.runner!.pollAt);
+    await tick()(game,finish);
+    await tick()(game,finish+1000);
+    const saved=(await table().findOne({_id:game}))!;
+    expect(saved.campaign.next,saved.runner?.message).toBe(index+1);
+    expect(saved.campaign.chapters[index].evidence?.objective).toMatchObject({met:true,after:report.value});
+    expect(rooms.has("campaign-"+attempt)).toBe(false);
+    expect(existsSync(dir)).toBe(false);
+  }
+  expect((await table().findOne({_id:game}))!.runner?.ended).toBe(true);
+});
 
 it.each([["openra",true],[etBuild.gameSlug,true],["openra",false],[etBuild.gameSlug,false]] as const)(
   "resumes five %s matches from disk after disconnect and retries cleanup once (engine fixtures %s)",async (game,captured)=>{

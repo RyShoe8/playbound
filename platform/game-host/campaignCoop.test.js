@@ -20,6 +20,7 @@ test("fixed stage and seat validation keeps console commands and Lua out of miss
   assert.throws(()=>factorioControl({...factory,seats:["Amy","malicious\n"]}));
   assert.match(mindustryInput(mine,6567),/host Maze survival/);
   assert.match(factorioControl(factory),/steel-plate/);
+  assert.match(factorioControl(factory),/p.controller_type==defines.controllers.spectator/);
   assert.equal(dupes([mine,factory].map(coopFolder)),false);
   function dupes(list){return new Set(list).size!==list.length;}
 });
@@ -35,9 +36,13 @@ test("closed objective records must match room, stage, attempt and seats before 
       fs.writeFileSync(file,"{");
       assert.equal(coopResult(spec,plain),null);
       const result={attempt:spec.attempt,map:spec.map,seats:spec.seats,seconds:20,value:coopStage(spec).target};
-      for(const invalid of [{attempt:"no"},{map:"wrong"},{seconds:0},{seats:[...spec.seats].reverse()}]){
+      for(const invalid of [{attempt:"no"},{map:"wrong"},{seconds:0},{value:1},{seats:[...spec.seats].reverse()}]){
         fs.writeFileSync(file,JSON.stringify({...result,...invalid}));
         assert.throws(()=>coopResult(spec,plain));
+      }
+      if(spec===mine){
+        fs.writeFileSync(file,JSON.stringify({...result,value:0}));
+        assert.equal(coopResult(spec,plain).value,0);
       }
       fs.writeFileSync(file,JSON.stringify(result));
       assert.deepEqual(coopResult(spec,plain),{...result,build:spec.build});

@@ -8,6 +8,7 @@ import { fetchGameHostHealth } from "@/lib/gameHost/client";
 import Party from "@/lib/models/Party";
 import User from "@/lib/models/User";
 import { startableGames } from "./campaignAvailability.server";
+import { coopPlan } from "./campaignCoop";
 import { etBuild } from "./campaignMissions";
 import { openRaBuild } from "./openraReplay";
 
@@ -26,7 +27,7 @@ vi.mock("@/lib/gameHost/client", () => ({ fetchGameHostHealth: vi.fn(), campaign
 let database: MongoMemoryServer;
 const et = etBuild.gameSlug;
 function health() {
-  const builds = [etBuild, openRaBuild];
+  const builds = [etBuild, openRaBuild, coopPlan("mindustry")!, coopPlan("factorio")!];
   return {
     ok: true, publicIp: "192.0.2.1", campaignRooms: true,
     gameVersions: Object.fromEntries<string>(builds.map(b => [b.gameSlug, b.build])),
@@ -71,6 +72,22 @@ it("checks room switches, startup tests and the exact build independently", asyn
   expect(await startableGames()).toEqual([]);
   vi.stubEnv("PLAYBOUND_CAMPAIGN_ROOMS", "0");
   expect((await POST(request({}))).status).toBe(404);
+});
+
+it("gates each co-op campaign independently on its switch, build and startup check", async () => {
+  const host = health();
+  vi.mocked(fetchGameHostHealth).mockResolvedValue({configured: true, health: host});
+  expect(await startableGames()).toEqual([et, "openra"]);
+  for (const slug of ["mindustry", "factorio"]) {
+    expect((await change("series-"+slug, true)).status).toBe(200);
+    expect(await startableGames()).toContain(slug);
+  }
+  host.gameVersions.mindustry = "unverified";
+  expect(await startableGames()).toEqual([et, "openra", "factorio"]);
+  host.lastSpawnTest.factorio.ok = false;
+  expect(await startableGames()).toEqual([et, "openra"]);
+  host.gameVersions.mindustry = coopPlan("mindustry")!.build;
+  expect(await startableGames()).toEqual([et, "openra", "mindustry"]);
 });
 
 it("requires write access, validates settings and rechecks stale clients on create", async () => {
