@@ -59,6 +59,7 @@ def poly(c,points,color,a=1):
 
 def circle(c,x,y,r,color,width=0,a=1,start=0,end=tau):
     ink(c,color,a)
+    c.new_sub_path()  # Never connect an outlined circle to the previous text cursor.
     c.arc(x,y,r,start,end)
     if width:
         c.set_line_width(width)
@@ -256,7 +257,9 @@ def banner(c, data, accent):
     logo(c,59,43,166)
     line(c,254,47,254,87,MUTED,1,.55)
     word(c,"CAMPAIGNS",282,68,18,MUTED)
-    if all(p["bot"] for p in data["roster"]):
+    if data.get("illustrated"):
+        word(c,"ILLUSTRATED EXHIBITION",1215,68,18,WHITE,align=1)
+    elif all(p["bot"] for p in data["roster"]):
         word(c,"BOT EXHIBITION",1159,68,16,WHITE,align=1)
         for j in range(3):
             x=1179+j*13
@@ -267,36 +270,29 @@ def intro(c,d,t,accent):
     c.set_source_surface(terrain(d["et"]))
     c.paint()
     banner(c,d,accent)
-    emblem(c,d["et"],t,accent)
+    if d.get("illustrated"):
+        d["art"](c,t,accent)
+    else:
+        emblem(c,d["et"],t,accent)
     et=d["et"]
-    c.save()
-    c.rectangle(0,110,670*ramp(t,.05,.5),500)
-    c.clip()
+    fade=ramp(t,0,.3)
     game="WOLFENSTEIN  /  ENEMY TERRITORY" if et else "OPENRA  /  RED ALERT"
-    word(c,game,65,193,21,MUTED)
-    box(c,65,232,5,29,accent)
-    display(c,f'{d["title"].upper()}     /     MISSION  {d["mission"]:02}',87,246,34,accent)
-    c.restore()
-    c.save()
-    c.rectangle(52,277,631,154)
-    c.clip()
-    display(c,d["chapter"].upper(),59,354+155*(1-ramp(t,.26,.48)),182,room=586)
-    c.restore()
-    line(c,65,467,65+550*ramp(t,.49,.47),467,accent,2,.9)
-    c.save()
-    c.rectangle(58,482,610*ramp(t,.65,.54),132)
-    c.clip()
+    word(c,d.get("game",game),65,181,22,MUTED,a=fade)
+    box(c,65,215,6,46,accent,fade)
+    display(c,d["title"].upper(),86,237,55,accent,room=545,a=fade)
+    stage=ramp(t,.14,.42)
+    display(c,d["chapter"].upper(),59,354+18*(1-stage),182,room=586,a=stage)
+    line(c,65,467,615,467,accent,2,.75*stage)
     teams=list(dict.fromkeys(p["team"] for p in d["roster"]))
     for idx,team in enumerate(teams):
         players=[p["name"] for p in d["roster"] if p["team"]==team]
         y=507+idx*52
-        display(c,team.upper(),65,y,27,team_color(team,et,accent),room=100)
-        word(c,"   /   ".join(players),186,y,26 if et else 29,room=461)
-    c.restore()
+        appear=ramp(t,.48+idx*.12,.32)
+        display(c,team.upper(),65,y,27,team_color(team,et,accent),room=100,a=appear)
+        word(c,"   /   ".join(players),186,y,26 if et else 29,room=485,a=appear)
     line(c,65,630,1215,630,WHITE,1,.22)
-    box(c,65,629,1150*ramp(t,0,4),3,accent)
-    word(c,"MISSION HIGHLIGHTS",65,660,16,MUTED)
-    word(c,"3  vs  3     /     OBJECTIVE" if et else "1  vs  1     /     DUEL",1215,660,16,WHITE,align=1)
+    word(c,f'STAGE   {d["mission"]:02}     /     {d.get("stages",5):02}',65,660,20,MUTED)
+    word(c,d.get("mode","3  vs  3     /     OBJECTIVE" if et else "1  vs  1     /     DUEL"),1215,660,20,WHITE,align=1)
 
 
 def team_color(team,et,accent):
@@ -316,8 +312,11 @@ def stats(c,d,t,accent):
         minute,second=divmod(d["seconds"],60)
         word(c,f"MATCH   {minute:02}:{second:02}",1214,137,19,MUTED,align=1)
     display(c,d["winner"],62,206,90,room=753)
+    if et and d["chapter"]=="Oasis":
+        ending = "The convoy breaks through." if d["winner"]=="Allies" else "The convoy stalls at Oasis."
+        word(c,ending,640,211,28,WHITE,room=530,align=.5)
     display(c,"VICTORY",1216,206,64,accent,align=1)
-    line(c,65,272,65+1150*ramp(t,.04,.38),272,accent,2)
+    line(c,65,272,1215,272,accent,2,.8)
     cols=[("KILLS","kills"),("DEATHS","deaths"),("ASSISTS","assists"),("XP","xp")] if et else [
           ("FINAL HITS","hits"),("LOSSES","losses"),("MAPS WON","wins")]
     offset=734 if et else 758
@@ -325,7 +324,7 @@ def stats(c,d,t,accent):
     word(c,"SQUAD" if et else "SIDE",85,307,17,MUTED)
     word(c,"PLAYER" if et else "COMMANDER",246,307,17,MUTED)
     for i,(text,_) in enumerate(cols):
-        word(c,text,offset+dx*i,307,17,MUTED,align=.5)
+        word(c,text,offset+dx*i,307,20,MUTED,align=.5)
     for i,p in enumerate(sorted(d["roster"],key=lambda p:(p["outcome"]!="Won",-p.get("kills",0)))):
         won=p["outcome"]=="Won"
         side=team_color(p["team"],et,accent)
@@ -335,8 +334,9 @@ def stats(c,d,t,accent):
         if not enter:
             continue
         c.save()
-        c.rectangle(62,y,1155*enter,h)
+        c.rectangle(62,y,1155,h)
         c.clip()
+        c.push_group()
         box(c,64,y,1152,h-3,"122536",.98)
         box(c,64,y,1152,h-3,side,.07 if won else .01)
         box(c,64,y,5,h-3,side)
@@ -347,8 +347,10 @@ def stats(c,d,t,accent):
             box(c,597,mid-11,50,22,MUTED,.16)
             word(c,"BOT",622,mid,14,MUTED,align=.5)
         for col,(_,key) in enumerate(cols):
-            display(c,str(p[key]),offset+dx*col,mid,32 if et else 49,
+            display(c,str(p[key]),offset+dx*col,mid,36 if et else 49,
                     side if col==len(cols)-1 else WHITE,align=.5,room=110)
+        c.pop_group_to_source()
+        c.paint_with_alpha(enter)
         c.restore()
     if not et:
         word(c,"Final hits include enemy units and structures.",65,573,20,MUTED)
@@ -365,9 +367,8 @@ def ident(c,t):
         u=ramp(t,i*.09,.87)
         circle(c,640,360,110+390*u,BLUE,2,.22*(1-u))
     c.save()
-    c.rectangle(320,220,640*ramp(t,0,.28),260)
-    c.clip()
-    logo(c,340,267,600)
+    size=round(570+30*ramp(t,0,.55))
+    logo(c,640-size/2,360-size*.155,size)
     c.restore()
 
 
@@ -376,7 +377,7 @@ def stripe(c,d,t,accent):
     shot=next((s for s in d["clips"] if s["start"]<=t<s["end"]),None)
     if not shot:
         return
-    began=max(shot["start"],4-d["lead"]/d["fps"])
+    began=shot["start"]
     span=min(4,shot["end"]-began-.06)
     u=t-began
     amount=ramp(u,0,.18)*(1-ramp(u,span-.24,.24))
@@ -386,8 +387,9 @@ def stripe(c,d,t,accent):
     if p:
         accent=team_color(p["team"],d["et"],accent)
     c.save()
-    c.rectangle(45,546,510*amount,131)
+    c.rectangle(45,546,510,131)
     c.clip()
+    c.push_group()
     poly(c,[(50,557),(541,557),(520,652),(50,652)],INK,.94)
     box(c,50,557,6,95,accent)
     word(c,p["name"] if p else shot["label"],78,590,32,room=353 if p and p["bot"] else 419)
@@ -396,7 +398,8 @@ def stripe(c,d,t,accent):
         word(c,"BOT",481,590,15,align=.5)
     sub=(p["team"]+"    /    "+shot["label"]) if p else d["chapter"]
     display(c,sub.upper(),78,628,23,accent,room=420)
-    box(c,50,650,470*min(1,u/span),2,accent)
+    c.pop_group_to_source()
+    c.paint_with_alpha(amount)
     c.restore()
 
 
@@ -412,8 +415,9 @@ def feed(c,d,time):
         return
     c.save()
     amount=ramp(age,0,.11)*(1-ramp(age,1.95,.2))
-    c.rectangle(1222-500*amount,48,500,58)
+    c.rectangle(722,48,500,58)
     c.clip()
+    c.push_group()
     box(c,722,48,500,58,INK,.9)
     for person,x,align in [(a,941,1),(b,1003,0)]:
         word(c,person["name"],x,77,23,team_color(person["team"],True,"ffb760"),room=200,align=align)
@@ -421,7 +425,51 @@ def feed(c,d,time):
     for i in range(4):
         x,y=cos(i*pi/2),sin(i*pi/2)
         line(c,972+6*x,77+6*y,972+16*x,77+16*y,WHITE,2)
+    c.pop_group_to_source()
+    c.paint_with_alpha(amount)
     c.restore()
+
+
+# The brief establishes the stakes. Match claims below use observed events only.
+ORDERS = {
+    "Blitz": ("The first train leaves at dawn.", "Two commanders race to control the line."),
+    "Sidestep": ("A gap opens in the patrols.", "Who will risk sending armor through?"),
+    "Ore Lord": ("The rail line is hungry.", "Every tank depends on the ore trucks."),
+    "Behind the Veil": ("A column moves beyond the tracks.", "Find it before it finds the rail yard."),
+    "Pitfight": ("One train left. Two commanders.", "The last stretch of track is at stake."),
+    "Oasis": ("Two guns block the convoy.", "The Allies must destroy both. Axis must defend one."),
+}
+
+
+def briefing(c,d,t,accent):
+    c.set_source_surface(terrain(d["et"]))
+    c.paint()
+    a,b = d.get("orders") or ORDERS[d["chapter"]]
+    banner(c,d,accent)
+    word(c,f'STAGE  {d["mission"]:02}     /     {d["chapter"].upper()}',67,231,28,accent)
+    display(c,a,62,338,91,room=1150,a=ramp(t,0,.18))
+    word(c,b,67,444,39,WHITE,room=1140,a=ramp(t,.12,.26))
+
+
+def story_beat(c,d,play,accent):
+    for idx,shot in enumerate(d["clips"]):
+        age=play-shot["start"]
+        hold=min(4.2,shot["end"]-shot["start"])
+        if not 0 <= age < hold or not shot.get("caption"):
+            continue
+        reveal=ramp(age,0,.16)*(1-ramp(age,hold-.23,.23))
+        c.save()
+        c.rectangle(49,41,662,100)
+        c.clip()
+        c.push_group()
+        box(c,50,44,652,90,INK,.92)
+        box(c,50,44,6,90,accent)
+        word(c,f'{idx+1:02}    /    '+shot["label"].upper(),76,68,18,accent,room=595)
+        word(c,shot["caption"],76,105,29,room=599)
+        c.pop_group_to_source()
+        c.paint_with_alpha(reveal)
+        c.restore()
+        break
 
 
 def scene(c,d,frame):
@@ -430,30 +478,37 @@ def scene(c,d,frame):
     play=(frame-d["lead"])/fps
     report=(frame-d["lead"]-d["gameplay"])/fps
     remaining=(d["frames"]-frame)/fps
-    accent="ffb760" if d["et"] else "59e2eb"
-    if t<4:
-        c.save()
-        edge=1510*ramp(t,3.53,.47)
-        polyclip=[(-200+edge,0),(1280,0),(1280,720),(edge,720)]
-        c.move_to(*polyclip[0])
-        for pt in polyclip[1:]:
-            c.line_to(*pt)
-        c.clip()
-        intro(c,d,t,accent)
-        line(c,edge-200,0,edge,720,accent,14)
-        c.restore()
-    elif report<0:
-        stripe(c,d,play,accent)
-        if d["et"]:
-            feed(c,d,play)
-    if report>=0:
-        stats(c,d,report,accent)
-        if remaining<1.16:
-            ident(c,1.16-remaining)
+    accent=d.get("accent","ffb760" if d["et"] else "59e2eb")
+    if t < 1.25:
+        ident(c,t)
+    elif t < 5.6:
+        intro(c,d,t-1.25,accent)
+    elif play < 0:
+        briefing(c,d,t-5.6,accent)
+    elif report < 0:
+        if d.get("illustrated"):
+            d["draw"](c,d,play,accent)
         else:
-            box(c,0,0,1280,720,INK,1-ramp(remaining,1.16,.24))
-    elif report>-.34:
-        box(c,0,0,1280,720,INK,ramp(report,-.34,.34))
+            story_beat(c,d,play,accent)
+            if not d.get("burnedCredits"):
+                stripe(c,d,play,accent)
+                if d["et"]:
+                    feed(c,d,play)
+    elif remaining < 1.65:
+        ident(c,1.65-remaining)
+    else:
+        if d.get("illustrated"):
+            d["closing"](c,d,report,accent)
+        else:
+            stats(c,d,report,accent)
+        box(c,0,0,1280,720,INK,1-ramp(remaining,1.65,.24))
+    # Keep the cut into play on the downbeat. Only the brand fades to dark.
+    if 1.06<t<1.25:
+        box(c,0,0,1280,720,INK,ramp(t,1.06,.19))
+    elif 1.25<=t<1.45:
+        box(c,0,0,1280,720,INK,1-ramp(t,1.25,.2))
+    if -.32<report<0:
+        box(c,0,0,1280,720,INK,ramp(report,-.32,.32))
     if min(t,remaining)<.14:
         box(c,0,0,1280,720,INK,1-ramp(min(t,remaining),0,.14))
 
@@ -464,9 +519,12 @@ def encode(folder,d,width,height):
     compose(folder/"sting.wav",d)
     source=["ffmpeg","-nostdin","-v","error","-xerror","-threads","2","-i","action.mp4",
             "-vf",f"fps={fps}","-an","-pix_fmt","bgra","-f","rawvideo","pipe:1"]
+    if d.get("illustrated"):
+        source=["ffmpeg","-v","error","-f","lavfi","-i",f"color=s={width}x{height}:r={fps}",
+                "-frames:v",str(d["gameplay"]),"-pix_fmt","bgra","-f","rawvideo","pipe:1"]
     sink=["ffmpeg","-nostdin","-v","error","-f","rawvideo","-pix_fmt","bgra","-r",str(fps),
-          "-s",f"{width}x{height}","-i","pipe:0","-i","sting.wav","-c:v","libx264","-crf","19",
-          "-pix_fmt","yuv420p","-threads","4","-preset","veryfast","-c:a","aac","-b:a","160k",
+          "-s",f"{width}x{height}","-i","pipe:0","-i","sting.wav","-c:v","libx264","-crf","17",
+          "-pix_fmt","yuv420p","-threads","4","-preset","fast","-maxrate","7800k","-bufsize","7800k","-c:a","aac","-b:a","224k",
           "-movflags","+faststart","recap.mp4"]
     stride=width*4
     with subprocess.Popen(source,cwd=folder,stdout=subprocess.PIPE) as decoder, \

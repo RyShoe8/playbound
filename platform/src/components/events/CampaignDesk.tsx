@@ -1,7 +1,7 @@
 "use client";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
-import { missions, watchSample } from "../../../public/library-owned/campaignSamples.mjs";
+import { missions, campaignProgress, savedCampaignLabel } from "../../../public/library-owned/campaignSamples.mjs";
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
@@ -38,22 +38,21 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
   }
   return <section className="pb-campaign-desk pb-campaign-catalog" aria-label="Campaigns">
     <div className="pb-mission-intro"><div><p className="new-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
-    <p>Keep your teams and return for the next chapter. Each result becomes part of your campaign story.</p></div>
+    <p>{campaignProgress}</p></div>
     {list?.enabled && <label>First chapter today · next chapter
       <select value={days} onChange={e=>setDays(Number(e.target.value))}><option value="1">Every day</option><option value="7">Every week</option></select>
     </label>}</div>
-    {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{row.name} · {row.next}{row.total ? "/"+row.total : " complete"} →</Link>)}
+    {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{savedCampaignLabel(row)} →</Link>)}
     <div className="pb-mission-list">{missions.filter(m=>m.slug!=="valorant"||list?.valorant).map(m=><article key={m.key} data-operation={m.key}>
-      <small>{m.game}</small><h3>{m.title}</h3><strong>{m.label} · {m.chapters} chapters</strong><p>{m.story}</p>
+      <small>{m.game}</small><h3>{m.title}</h3><strong>{m.chapters} maps · {m.label}</strong><p>{m.story}</p>
       {m.slug==="valorant"&&<><Link className="underline" href="/events/riot">Link Riot account</Link>
         <label> Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
           {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></>}
       <div>{list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m.slug)}>Start {m.title}</button>}
       <Link href={"/games/"+m.slug}>View game</Link>
-      <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link>
-      <button type="button" data-sample={m.key} onClick={e=>watchSample(m,e.currentTarget)}>Watch sample recap</button></div>
+      <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link></div>
     </article>)}</div>
-    <p>{list?.enabled?"Lead a party in the matching game to start a campaign.":"Explore each chapter and watch a sample recap. Live rooms are currently unavailable."}</p>
+    <p>{list?.enabled?"Lead a party in the matching game to start a campaign.":"Select a campaign to explore its chapters. Live rooms are currently unavailable."}</p>
     {notice&&<p role="status">{notice}</p>}
   </section>;
 }

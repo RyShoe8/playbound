@@ -90,3 +90,14 @@ replace("OpenRA.Mods.Common/Traits/Health.cs", "HP = (HP - damage.Value).Clamp(0
                 var value = System.Math.Max(1, (long)cost * (beforeHit - HP) / System.Math.Max(1, MaxHP));
                 Game.BattleLog.WriteLine($"{self.World.WorldTick},{pos.X},{pos.Y},{enemy.X},{enemy.Y},{value},{(HP == 0 ? 1 : 0)},{self.Owner.ClientIndex},{attacker.Owner.ClientIndex}");
             }""")
+
+# Tap only positional world effects from the pinned game content. The replay
+# never supplies PCM, filenames, voice chat, notifications or a music track.
+sound = "OpenRA.Game/Sound/Sound.cs"
+replace(sound, "public bool DummyEngine { get; }", """public bool DummyEngine { get; }
+        internal Action<WPos, float, ISoundFormat> CaptureEffect;""")
+replace(sound, "return soundEngine.Play2D(sounds[name],\n", """
+            if (CaptureEffect != null && type == SoundType.World && !headRelative && !loop && player == null)
+                LoadSound(name, format => { CaptureEffect(pos, volumeModifier, format); return true; });
+
+            return soundEngine.Play2D(sounds[name],\n""")

@@ -17,5 +17,6 @@ COPY --from=build ["/engine/VERSION", "/engine/AUTHORS", "/engine/COPYING", "/en
 COPY --from=brand /warm-fonts /opt/recap/brand/warm-fonts
 COPY --from=brand /playbound-arcade-on-dark-1200.png /opt/recap/brand/
 COPY director.py render.py graphics.py brief.py framing.py soundtrack.py /opt/recap/
+COPY scores/ /opt/recap/scores/
 ENV HOME=/tmp DOTNET_EnableDiagnostics=0
 ENTRYPOINT ["python3","-B","/opt/recap/render.py"]

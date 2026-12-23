@@ -5,14 +5,21 @@ export type MissionCard = {
   game: string;
   label: string;
   story: string;
+  setup: string;
   chapters: number;
   sample: string;
   gameplay?: boolean;
 };
 export const missions: readonly MissionCard[];
-export function recapSample(card: MissionCard): {path:string;label:string;note:string};
+export const campaignProgress: string;
+export function campaignFacts(card: MissionCard): [string,string][];
+export function savedCampaignLabel(row: {name:string;next:number;total:number}): string;
+export function recapSample(card: MissionCard): {path:string;poster:string;label:string;note:string};
 export function missionMap(card: MissionCard, chapters: readonly {name:string}[]): {
   caption: string;
   stops: {name:string;x:number;y:number}[];
 } | null;
-export function watchSample(card: MissionCard, trigger: HTMLElement): void;
+export function campaignScores(players: readonly {name:string;team:string}[], et:boolean, totals:boolean): {
+  labels:string[];
+  rows:{name:string;team:string;values:string[]}[];
+};

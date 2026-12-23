@@ -64,24 +64,24 @@ def direct(rows, last, ms):
         return True
 
     ranked = sorted(clusters, key=lambda c: (-c["value"]*min(2, len(c["sides"])), c["first"]))
-    add(ranked[0], 17, "Main engagement")
-    add(clusters[0], 10, "First contact")
+    add(ranked[0], 13, "Main engagement")
+    add(clusters[0], 8, "First contact")
     for c in reversed(clusters):
         if c["last"] < last-ticks(60):
             break
-        if add(c, 15, "Closing exchange"):
+        if add(c, 11, "Closing exchange"):
             break
     for c in ranked[1:]:
         if len(shots) >= 3:
             break
-        add(c, 15 if len(shots) == 2 else 10, "Front line")
+        add(c, 8, "Front line")
     shots.sort(key=lambda s: s.start)
-    # 12s intro over opening play, up to 42s combat, 6s score over a held frame.
+    # Reserve 9s for the opener and 8s for the report. Allow rounding at non-40ms ticks.
     early = []
     for i, (x, y) in enumerate(list(openings.values())[:2]):
-        start = ticks(1 + 24*i)
-        if start + ticks(24) < shots[0].start:
-            early.append(Shot(start, start+ticks(24), x, y, 175, 4, "Deployment  /  4x"))
+        start = ticks(1 + 20*i)
+        if start + ticks(20) < shots[0].start:
+            early.append(Shot(start, start+ticks(20), x, y, 175, 4, "Deployment  /  4x"))
     return early + shots
 
 

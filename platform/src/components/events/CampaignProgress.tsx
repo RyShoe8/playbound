@@ -1,5 +1,6 @@
 "use client";
 
+import { campaignScores } from "../../../public/library-owned/campaignSamples.mjs";
 import Link from "next/link";
 import { CampaignAchievements } from "../GamingProfile";
 import { MissionOrders } from "./MissionOrders";
@@ -12,6 +13,22 @@ import { EventLocalWhen } from "@/components/LocalTime";
 
 type Summary = ReturnType<typeof campaignSummary>;
 type Draft = { index:number; field:"briefing"|"recap"; text:string };
+
+function Scoreboard({title,players,et,totals=false}:{
+  title:string;players:Summary["totals"] | Summary["chapters"][number]["stats"];et:boolean;totals?:boolean;
+}) {
+  const {labels, rows} = campaignScores(players,et,totals);
+  return <div className="pb-scoreboard">
+    <table>
+      <caption>{title}</caption>
+      <thead><tr><th scope="col">Player</th>{labels.map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <tbody>{rows.map((row,i)=><tr key={i}>
+        <th scope="row">{row.name}<span>{row.team}</span></th>
+        {row.values.map((value,j)=><td key={labels[j]} data-label={labels[j]}>{value}</td>)}
+      </tr>)}</tbody>
+    </table>
+  </div>;
+}
 
 export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName,gameSlug,description }: {
   art?:string|null;gameName:string;gameSlug:string;description:string;initial:Summary; eventId:string; organizer:boolean; sample:boolean;
@@ -96,10 +113,9 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
         </div>
         {sample && <p className="text-xs text-muted-foreground">Local demo with simulated teams and results. Live result tracking is off.</p>}
       </div>
-      {!!story.totals?.length&&<details className="px-4 pb-4 sm:px-6">
-        <summary className="cursor-pointer font-semibold text-primary">Player totals · {story.next} {story.next === 1 ? "map" : "maps"}</summary>
-        {story.totals.map((p,i)=><p key={i} className="py-1 text-sm tabular-nums">{p.name} · {p.team} · {p.wins}/{p.played} won{et&&" · "+p.kills+" kills · "+p.deaths+" deaths · "+p.assists+" assists · "+p.xp+" XP"}</p>)}
-      </details>}
+      {!!story.totals?.length&&<div className="px-4 sm:px-6">
+        <Scoreboard players={story.totals} et={et} totals title={"Player totals · "+story.next+(story.next===1?" map":" maps")}/>
+      </div>}
       {story.achievements?.length>0 && <CampaignAchievements badges={story.achievements} preview={sample || !story.teams.some(t=>t.mine)}/>}
       <h3 className="px-4 pb-2 font-bold sm:px-6">{story.template.log}</h3>
       {story.chapters.map((ch,i)=>{
@@ -119,14 +135,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
             {ch.complete && !sample && story.template.key==="northline-duel" && story.teams.some(t=>t.mine) &&
               <CampaignHighlights id={eventId} index={i}/>}
             {ch.edited && <details className="text-sm"><summary className="cursor-pointer font-medium text-muted-foreground">Original match report</summary><p className={copy}>{ch.generated}</p></details>}
-            {!!ch.stats.length && <details>
-              <summary className="cursor-pointer text-sm font-semibold text-primary">{story.template.stats}</summary>
-              <ul className="mt-2 divide-y divide-border rounded-lg bg-muted/40 px-3 text-sm">{ch.stats.map((player,j)=>
-                <li className="flex flex-wrap justify-between gap-2 py-2 [overflow-wrap:anywhere]" key={j}>
-                  <span>{player.name} · {player.team}</span>
-                  <span className="tabular-nums">{[player.decision,player.kills!=null && player.kills+" kills",player.losses!=null && player.losses+(et?" deaths":" lost"),player.assists!=null && player.assists+" assists",player.score!=null && player.score+(et?" XP":" pts")].filter(Boolean).join(" · ")}</span>
-                </li>)}</ul>
-            </details>}
+            {!!ch.stats.length && <Scoreboard players={ch.stats} et={et} title={story.template.stats}/>}
             {organizer && draft?.index!==i && <button type="button" disabled={!!draft} className={action} onClick={()=>{setNotice("");setDraft({index:i,field,text:ch[field]});}}><Pencil size={14}/>Edit {field}</button>}
             {draft?.index===i && <form className="space-y-2" onSubmit={e=>{e.preventDefault();void save();}}>
               <label className="block text-sm font-semibold">Chapter {i+1} {draft.field}

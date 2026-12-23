@@ -1,11 +1,11 @@
 import struct
 import unittest
-from director import direct
+from director import direct, Shot
 from brief import bind_duel, clean, plan
 from worker import footer, object_url, read_file, ingest
 from unittest.mock import patch
 from urllib.error import HTTPError
-from et_fixture import View, check_motion, commands, direct as direct_et, encode
+from et_fixture import View, check_motion, commands, direct as direct_et, encode, oasis_captions
 import os
 from pathlib import Path
 import tempfile
@@ -20,8 +20,46 @@ class DirectorTest(unittest.TestCase):
         self.assertEqual([s.label for s in shots], ["Deployment  /  4x"]*2+
                          ["First contact","Main engagement","Closing exchange"])
         self.assertTrue(all(a.end <= b.start for a,b in zip(shots,shots[1:])))
-        self.assertEqual(sum(s.frames() for s in shots),1350)
+        self.assertEqual(sum(s.frames() for s in shots),1050)
         self.assertEqual(shots,direct(rows,7100,40))
+
+    def test_duel_story_is_local_to_the_shot(self):
+        players=[dict(seat=0,team="North",name="Alice",outcome="Won"),
+                 dict(seat=1,team="South",name="Bob",outcome="Lost")]
+        metadata=b"Player@0:\n\tClientIndex: 3\n\tOutcome: Won\nPlayer@1:\n\tClientIndex: 9\n\tOutcome: Lost\n"
+        with tempfile.TemporaryDirectory() as tmp, patch("framing.footer",return_value=metadata):
+            root=Path(tmp)
+            (root/"input.orarep").touch()
+            (root/"events.csv").write_text("24,10,10,0,0,1,1,9,3\n"
+                                           "25,21000,0,0,0,1,1,3,9\n"
+                                           "201,0,0,0,0,1,1,3,9\n")
+            cut=plan(root,[Shot(1,201,0,0,190,1,"First contact")],40,
+                     dict(theme="northline",mission=1,chapter="Blitz",roster=players),30)
+            self.assertEqual(cut["lead"],270)
+            self.assertEqual(cut["frames"],(9+8+8)*30)
+            self.assertEqual(cut["clips"][0]["caption"],"North lands the only final hit here.")
+            self.assertEqual(cut["roster"][1]["hits"],2)
+
+    def test_campaign_scores(self):
+        from soundtrack import SCORES, score_edit
+        scores=Path(__file__).with_name("scores")
+        self.assertEqual(set(SCORES),{"dead-letter","northline","series-factorio","series-mindustry","series-valorant"})
+        for key,(length,_) in SCORES.items():
+            self.assertTrue((scores/(key+".flac")).is_file())
+            self.assertEqual(score_edit(key,length),"[0:a]anull[music];")
+        for key in ("dead-letter","northline"):
+            for duration in (25,60):
+                self.assertIn("acrossfade",score_edit(key,duration))
+        with self.assertRaises(KeyError):
+            score_edit("../other",31)
+
+    def test_rejects_misaligned_sound(self):
+        from soundtrack import compose
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"effects.s16").write_bytes(bytes(200))
+            with self.assertRaisesRegex(ValueError,"drifted"):
+                compose(root/"out.wav",dict(score="northline",fps=30,frames=750,lead=270,gameplay=240,et=False))
 
     def test_no_highlights(self):
         self.assertEqual(direct([],1000,40),[])
@@ -68,6 +106,22 @@ class DirectorTest(unittest.TestCase):
                          "44000 DEMO: Stopped recording"])
         self.assertEqual([s.label for s in clips],["Engineers","Duke"])
         self.assertLessEqual(clips[0].end, clips[1].start)
+        self.assertGreaterEqual(clips[0].end,26000+1250+2000)
+
+    def test_oasis_story_uses_only_announcements_inside_the_take(self):
+        shots = [View(10000,15000,1,"Engineers"), View(19000,27000,2,"First person"),
+                 View(30000,35000,3,"First person")]
+        oasis_captions(shots, "\n".join([
+            "  12000 Allies have built the Oasis Water Pump!\x1b[0m",
+            "  15000 Allies capture the Old City!",
+            "  19000 Axis reclaim the Old City!",
+            "  21000 Allies capture the Old City!",
+            "  26000 Axis reclaim the Old City!",
+            "  31000 say: Allies capture the Old City!",
+        ]))
+        self.assertIn("water pump",shots[0].caption)
+        self.assertEqual(shots[1].caption,"The Old City changes hands 3 times.")
+        self.assertIsNone(shots[2].caption)
 
     def test_et_holds_through_hits(self):
         clips=direct_et(["0 ClientUserinfoChanged: 6 n\\Flint\\t\\1",
@@ -105,6 +159,28 @@ class DirectorTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"Dropped"):
                     encode(root,[shot])
 
+    def test_et_rejects_missing_short_or_silent_sound(self):
+        shot=View(42300,49450,5,"Piper")
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            files=root/"home/legacy/videos"
+            files.mkdir(parents=True)
+            (files/"_0000.avi").touch()
+            log=root/"playback.log"
+            video=dict(avg_frame_rate="50/1",nb_frames="358")
+            sound=dict(codec_type="audio",codec_name="pcm_s16le",channels=2,sample_rate="44100",nb_frames="315755")
+            with patch("et_fixture.probe",return_value={"streams":[video,sound]}) as probe:
+                for blocks,reason in [(0,"Missing game audio"),(358,"drifted from camera")]:
+                    log.write_text(f"  42300 videos/_0000.avi\n  49450 Wrote 358:{blocks} (v:a) frames to: videos/_0000.avi\n")
+                    with self.assertRaisesRegex(ValueError,reason):
+                        encode(root,[shot])
+                sound["nb_frames"]="315756"
+                with patch("et_fixture.subprocess.run"),patch("et_fixture.subprocess.check_output",return_value=bytes(64)):
+                    for duration,reason in [("7.12","drifted in edit"),("7.16","Silent")]:
+                        probe.side_effect=[{"streams":[video,sound]},{"streams":[video,dict(duration=duration)]}]
+                        with self.assertRaisesRegex(ValueError,reason):
+                            encode(root,[shot])
+
     def test_et_repeat_guard(self):
         with patch("et_fixture.subprocess.check_output",return_value="frame=20\nframe=495\n") as ff:
             self.assertEqual(check_motion("recap.mp4",500),495)
@@ -132,10 +208,11 @@ class DirectorTest(unittest.TestCase):
         players=[dict(name=f"Player {i}",seat=i,team="Axis" if i%2 else "Allies",
                       outcome="Won" if i%2 else "Lost") for i in range(6)]
         d=plan(None,clips,20,dict(theme="dead-letter",chapter="Oasis",mission=1,roster=players),50)
+        self.assertEqual(d["score"],"dead-letter")
         self.assertEqual(d["clips"][0]["seat"],1)
         self.assertEqual(d["clips"][0]["moments"],[dict(time=6.25,opponent=0),dict(time=9.75,opponent=2)])
         self.assertNotIn("alias",str(d))
-        self.assertEqual(d["lead"],200)
+        self.assertEqual(d["lead"],450)
         self.assertLessEqual(d["frames"],3000)
 
     def test_binding(self):

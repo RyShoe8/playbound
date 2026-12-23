@@ -1,5 +1,10 @@
 // The server selects the game template, calculates standings and writes the recap.
 // This view can edit narration only. A saved game result is never posted from here.
+function campaignUI() {
+  return import("./library-owned/campaignSamples.mjs")
+    .catch(() => import("../../platform/public/library-owned/campaignSamples.mjs"));
+}
+
 export function showCampaign(host, data, changed, openGame, refresh) {
   let story = data.campaign;
   const preview=data.preview;
@@ -11,6 +16,24 @@ export function showCampaign(host, data, changed, openGame, refresh) {
     parent.append(node);
     return node;
   };
+  function scoreboard(parent,title,players,et,totals=false) {
+    const host=item(parent,"div",null,"pb-scoreboard");
+    void campaignUI().then(({campaignScores})=>{
+      const {labels,rows}=campaignScores(players,et,totals);
+      const table=item(host,"table");
+      item(table,"caption",title);
+      const header=item(item(table,"thead"),"tr");
+      for(const label of ["Player",...labels])item(header,"th",label).scope="col";
+      const body=item(table,"tbody");
+      for(const player of rows) {
+        const row=item(body,"tr");
+        const name=item(row,"th",player.name);
+        name.scope="row";
+        item(name,"span",player.team);
+        player.values.forEach((value,i)=>{item(row,"td",value).dataset.label=labels[i];});
+      }
+    });
+  }
   const when = chapter => new Date(chapter.startsAt).toLocaleString(undefined,{
     dateStyle:"medium",timeStyle:"short"
   });
@@ -19,6 +42,12 @@ export function showCampaign(host, data, changed, openGame, refresh) {
   let media;
   function previewMedia() {
     const {map,sample}=data;
+    const facts=item(host,"dl",null,"pb-campaign-facts");
+    for(const [label,text] of data.facts){
+      const group=item(facts,"div");
+      item(group,"dt",label);
+      item(group,"dd",text);
+    }
     const row=item(host,"div",null,"pb-mission-media");
     if(map){
       const chart=item(row,"figure");
@@ -53,6 +82,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
       retry.type="button";
       retry.onclick=()=>{note.textContent=sample.note;video.load()};
     };
+    video.poster="https://playbound.club"+sample.poster;
     video.src="https://playbound.club"+sample.path;
     return row;
   }
@@ -171,11 +201,6 @@ export function showCampaign(host, data, changed, openGame, refresh) {
     }
     if(story.standing)item(panel,"p",story.standing,"pb-standing");
     const et=story.template.key==="dead-letter";
-    if(story.totals?.length){
-      const totals=item(panel,"details");
-      item(totals,"summary","Player totals · "+story.next+(story.next===1?" map":" maps"));
-      for(const p of story.totals)item(totals,"p",p.name+" · "+p.team+" · "+p.wins+"/"+p.played+" won"+(et?" · "+p.kills+" kills · "+p.deaths+" deaths · "+p.assists+" assists · "+p.xp+" XP":""));
-    }
     if(story.achievements?.length){
       const awards=item(panel,"section",null,"gp-campaign");
       void Promise.all([
@@ -208,6 +233,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         });
       }
     }
+    if(story.totals?.length)scoreboard(panel,"Player totals · "+story.next+(story.next===1?" map":" maps"),story.totals,et,true);
     if(data.sampleCampaign)item(panel,"small","Local demo with simulated teams and results.");
     item(panel,"h2",story.template.log);
     let editing = false;
@@ -232,19 +258,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         item(report,"summary","Original match report");
         item(report,"p",chapter.generated);
       }
-      if(chapter.stats.length) {
-        const stats=item(row,"details");
-        item(stats,"summary",story.template.stats);
-        for (const player of chapter.stats) {
-          const measured=[player.name,player.team];
-          if(player.decision) measured.push(player.decision);
-          if(player.kills!=null) measured.push(player.kills+" kills");
-          if(player.losses!=null) measured.push(player.losses+(et?" deaths":" lost"));
-          if(player.assists!=null)measured.push(player.assists+" assists");
-          if(player.score!=null) measured.push(player.score+(et?" XP":" pts"));
-          item(stats,"p",measured.join(" · "));
-        }
-      }
+      if(chapter.stats.length)scoreboard(row,story.template.stats,chapter.stats,et);
       if(!data.canEditStory) return;
       const field=chapter.complete?"recap":"briefing";
       const edit=item(row,"button","Edit "+field);
@@ -291,24 +305,19 @@ export function showCampaign(host, data, changed, openGame, refresh) {
 
 export async function showMissionDesk(host,open,enhance,viewGame,username){
   if(!host)return;
-  const {missions, watchSample, missionMap, recapSample} = await import("./library-owned/campaignSamples.mjs")
-    .catch(() => import("../../platform/public/library-owned/campaignSamples.mjs"));
+  const {missions, missionMap, recapSample, campaignFacts, campaignProgress, savedCampaignLabel} = await campaignUI();
   if (!host.isConnected) return;
   host.className="pb-campaign-desk pb-campaign-catalog";
   host.innerHTML=`<div class="pb-mission-intro"><div><p class="site-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
-    <p>Keep your teams and return for the next chapter. Each result becomes part of your campaign story.</p></div>
+    <p>${campaignProgress}</p></div>
     <label hidden>First chapter today · next chapter<select><option value="1">Every day</option><option value="7">Every week</option></select></label></div>
     <div class="pb-mission-saved"></div>
     <div class="pb-mission-list">${missions.map(m=>`<article data-operation="${m.key}">
-      <small>${m.game}</small><h3>${m.title}</h3><strong>${m.label} · ${m.chapters} chapters</strong><p>${m.story}</p>
+      <small>${m.game}</small><h3>${m.title}</h3><strong>${m.chapters} maps · ${m.label}</strong><p>${m.story}</p>
       <div><button type="button" hidden data-slug="${m.slug}">Start ${m.title}</button>
       <button type="button" data-game="${m.slug}">View game</button>
-      <button type="button" data-preview="${m.key}">View campaign</button>
-      <button type="button" data-sample="${m.key}">Watch sample recap</button></div></article>`).join("")}</div>
+      <button type="button" data-preview="${m.key}">View campaign</button></div></article>`).join("")}</div>
     <p role="status">Checking campaign availability…</p>`;
-  for(const button of host.querySelectorAll("[data-sample]")){
-    button.onclick=()=>watchSample(missions.find(m=>m.key===button.dataset.sample),button);
-  }
   for(const button of host.querySelectorAll("[data-game]"))button.onclick=()=>viewGame(button.dataset.game);
   for(const button of host.querySelectorAll("[data-preview]"))button.onclick=async()=>{
     const card=missions.find(m=>m.key===button.dataset.preview);
@@ -328,7 +337,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
       region.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close.click()}};
       host.append(region);
       showCampaign(region.querySelector("article"),{
-        preview:true,username,card,map:missionMap(card,preview.chapters),sample:recapSample(card),
+        preview:true,username,card,facts:campaignFacts(card),map:missionMap(card,preview.chapters),sample:recapSample(card),
         game:{title:card.game},event:{gameSlug:card.slug,description:card.story},
         campaign:{name:card.title,next:0,chapters:preview.chapters,achievements:preview.achievements,
           template:{section:card.label,theme:preview.theme,key:card.key}},
@@ -360,7 +369,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
   }
   for(const row of data?.items||[]){
     const btn=document.createElement("button");
-    btn.textContent=row.name+" · "+row.next+(row.total ? "/"+row.total : " complete")+" →";
+    btn.textContent=savedCampaignLabel(row)+" →";
     btn.onclick=()=>open(row.id);
     host.querySelector(".pb-mission-saved").append(btn);
   }

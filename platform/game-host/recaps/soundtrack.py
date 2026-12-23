@@ -1,84 +1,76 @@
-"""An original two-note PlayBound signature and a low bed. No player audio."""
-from array import array
-from math import sin, exp, tau
-from random import Random
-import sys
-import wave
+"""Edit the original stereo score to picture. Only mix the isolated game bus."""
+from pathlib import Path
+import subprocess
 
-RATE=24000
+# The mastering lengths include the bumper and report. Names are fixed here,
+# never resolved from a player, a replay filename or free-form title text.
+# Values are (seconds, beats per minute after mastering).
+SCORES = {
+    "dead-letter": (56.48, 132*.89),
+    "northline": (51.8, 144*.95),
+    "series-mindustry": (31, 168*.954),
+    "series-factorio": (31, 112*.957),
+    "series-valorant": (31, 150*.956),
+}
 
 
-def compose(path,d):
-    rng=Random(26)
-    seconds=d["frames"]/d["fps"]
-    samples=array("f",[0])*round(seconds*RATE)
-    base=146.832 if d["et"] else 164.814
+def score_edit(key, duration):
+    length, bpm = SCORES[key]
+    if abs(length-duration) < .001:
+        return "[0:a]anull[music];"
+    # Live games vary in length. Remove or repeat whole bars in the middle,
+    # then adjust tempo slightly to land the original ending on the logo.
+    bar = 240 / bpm
+    skip = round((length-duration)/bar) * bar
+    edited = length - skip
+    tempo = f"atempo={edited/duration:.8f}[music];"
+    if not skip:
+        return "[0:a]" + tempo
+    outgoing = edited/2
+    incoming = outgoing + skip
+    if incoming < 0 or outgoing+.18 > length:
+        raise ValueError("Score too short for edit")
+    return (f"[0:a]asplit=2[a][b];[a]atrim=end={outgoing+.18:.6f}[head];"
+            f"[b]atrim=start={incoming:.6f},asetpts=PTS-STARTPTS[tail];"
+            "[head][tail]acrossfade=d=0.18:c1=tri:c2=tri," + tempo)
 
-    def tone(at,hz,length,volume,sweep=0,attack=.006,decay=4):
-        pos=round(RATE*at)
-        for i in range(min(int(RATE*length),len(samples)-pos)):
-            t=i/RATE
-            u=t/length
-            env=min(1,t/attack,(length-t)/.05)*exp(-decay*u)
-            phase=tau*(hz*t+sweep*.045*(1-exp(-t/.045)))
-            samples[pos+i]+=volume*env*(sin(phase)+.13*sin(phase*2))
 
-    def wash(at,length,volume):
-        pos=round(RATE*at)
-        low=high=0
-        for i in range(min(int(RATE*length),len(samples)-pos)):
-            x=rng.uniform(-1,1)
-            u=i/(RATE*length)
-            low+=.025*(x-low)
-            high+=(.06+.34*u)*(x-high)
-            samples[pos+i]+=volume*(high-low)*sin(u*3.14159)**2
-
-    def chord(at,gain):
-        for i,m in enumerate((1,1.5,2,2.5,3)):
-            tone(at+.054*i,base*m,1.7,gain/(1+i*.32),attack=.017)
-        tone(at,56,.73,.20,105)
-        wash(at,.44,.09)
-
-    report=seconds-d["tail"]/d["fps"]
-    chord(.24,.14)
-    for at in (.04,.14,.24):
-        tone(at,base*7,.06,.036,160)
-    for t in (0,report):
-        tone(t+.52,base*3,.63,.067)
-        tone(t+.72,base*4,.95,.076)
-    wash(3.34,.76,.18)
-    # Soft, syncopated quarter notes under silent gameplay.
-    step=.6 if d["et"] else .52
-    beat=0
-    while 4+beat*step < report-.3:
-        at=4+beat*step
-        if beat%4 in (0,2):
-            tone(at,52,.33,.135,98)
-        if beat%4==2:
-            wash(at,.135,.115)
-        wash(at+step/2,.052,.066)
-        root=base*(1,.841,.749,.891)[beat//8%4]
-        if beat%2==0:
-            tone(at,root/2,.79,.10,attack=.025)
-            tone(at+.022,root*1.5,.84,.041,attack=.056)
-        tone(at+.04,root*(2,3,4,3,2,3,1.5,2)[beat%8],.53,.033,attack=.019)
-        beat+=1
-    for clip in d["clips"][1:]:
-        t=clip["start"]+d["lead"]/d["fps"]
-        wash(t-.16,.3,.10)
-        tone(t,base*4,.12,.049)
-    wash(report-.4,.48,.19)
-    chord(report,.112)
-    tone(report+1,base,.5,.052)
-    for i in range(d["tail"]//d["fps"]-2):
-        tone(report+i+.8,base*(1,1.5,2,1.5)[i%4],1.7,.066,attack=.18)
-    tone(seconds-1.12,base*3,.52,.14)
-    tone(seconds-.95,base*4,.94,.17)
-    tone(seconds-.95,base,.94,.13)
-    scale=27000/max(.63,max(map(abs,samples)))
-    pcm=array("h",(round(s*scale) for s in samples))
-    if sys.byteorder!="little":
-        pcm.byteswap()
-    with wave.open(str(path),"wb") as out:
-        out.setparams((1,2,RATE,len(pcm),"NONE",""))
-        out.writeframes(pcm.tobytes())
+def compose(path, cut):
+    fps = cut["fps"]
+    duration = cut["frames"] / fps
+    lead = cut["lead"] / fps
+    action = cut["gameplay"] / fps
+    if not 11 <= duration <= 60:
+        raise ValueError("Outside score duration")
+    key = cut["score"]
+    graph = score_edit(key, duration)
+    inputs = ["-i", Path(__file__).with_name("scores") / (key+".flac")]
+    if not cut.get("illustrated"):
+        # ET exports sound with its camera takes. OpenRA writes a mono bus
+        # clocked by selected simulation ticks, independent of display speed.
+        raw = path.parent/"effects.s16"
+        if cut["et"] and not raw.exists():
+            inputs += ["-i", path.parent/"action.mp4"]
+        else:
+            if abs(raw.stat().st_size / 44100 - action) > .05:
+                raise ValueError("Effects drifted from picture")
+            inputs += ["-f","s16le","-ar","22050","-ac","1","-i",raw]
+        # Soften hard perspective changes without moving a single sound.
+        # After a repair, duck the next radio call as the camera leaves.
+        transitions = ""
+        if cut["et"]:
+            for clip in cut["clips"][:-1]:
+                end = clip["end"]
+                fade = .85 if clip["label"] == "Field engineer" else .12
+                transitions += (f"volume='if(lt(t,{end}),clip(({end}-t)/{fade},0,1)^2,"
+                                f"clip((t-{end})/0.08,0,1))':eval=frame,")
+        graph += (f"[1:a]atrim=duration={action},asetpts=PTS-STARTPTS,highpass=f=65,"
+                  "aformat=channel_layouts=stereo,loudnorm=I=-26:TP=-9:LRA=8,aresample=48000,"
+                  f"{transitions}afade=in:d=0.04,afade=out:st={action-.15}:d=0.15,adelay={round(lead*1000)}:all=1[game];"
+                  "[music][game]amix=inputs=2:duration=first:normalize=0,")
+    else:
+        graph += "[music]"
+    graph += (f"alimiter=limit=0.84:level=false:latency=true,apad,atrim=duration={duration},"
+              f"afade=out:st={duration-.25}:d=0.25[out]")
+    subprocess.run(["ffmpeg","-nostdin","-v","error",*inputs,"-filter_complex",graph,
+                    "-map","[out]","-ar","48000","-ac","2","-y",path],check=True,timeout=60)

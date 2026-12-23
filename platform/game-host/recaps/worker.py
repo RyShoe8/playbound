@@ -127,7 +127,7 @@ def render():
                             "--tmpfs=/tmp:rw,size=256m","--pids-limit=256","--memory=4g","--cpus=4",
                             "--ulimit=fsize=268435456:268435456",
                             "--timeout=2100","-v",str(folder)+":/job:rw","-v",str(content)+":/job/Content/ra:ro",
-                            "localhost/playbound-recaps:20250330","/job","--height",os.environ.get("RECAP_HEIGHT","720")],
+                            "localhost/playbound-recaps:20250330","/job","--height",os.environ.get("RECAP_HEIGHT","1080")],
                            check=True, timeout=2150)
             verified = json.loads(read_file(folder/"verified.json", 2048))
             video = read_file(folder/"recap.mp4", 64*1024**2)

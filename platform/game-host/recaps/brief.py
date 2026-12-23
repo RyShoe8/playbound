@@ -50,7 +50,7 @@ def battle(folder, roster, shots):
                 hits.append((tick, x, y, attacker))
     for shot in shots:
         if shot.stride > 1:
-            yield openings.get((shot.x, shot.y)), "Deployment   /   4×"
+            yield openings.get((shot.x, shot.y)), "Deployment   /   4×", None
             continue
         # Attribute only nearby lethal hits during this particular camera cut.
         count = {k:0 for k in cast}
@@ -58,10 +58,21 @@ def battle(folder, roster, shots):
             if shot.start <= tick < shot.end and hypot(x-shot.x,y-shot.y) < 6400:
                 count[attacker] += 1
         a, b = sorted(count, key=count.get, reverse=True)
-        if count[a] > count[b]:
-            yield cast[a], shot.label
-        else:
-            yield None, shot.label
+        # Give the exchange a consequence without assigning the whole
+        # battle to one engagement, or counting activity off camera.
+        losses = sum(count.values())
+        caption = None
+        if losses == 1:
+            caption = f'{cast[a]["team"]} lands the only final hit here.'
+        elif count[a] > count[b]:
+            caption = f'{cast[a]["team"]} lands {count[a]} of {losses} final hits here.'
+        elif count[a] == 1:
+            caption = "Each side lands a final hit."
+        elif losses:
+            caption = f'Each side lands {count[a]} final hits.'
+        elif shot.label == "First contact":
+            caption = "The first shots break the silence."
+        yield cast[a] if count[a] > count[b] else None, shot.label, caption
 
 
 def plan(folder, shots, ms, story, fps):
@@ -71,31 +82,44 @@ def plan(folder, shots, ms, story, fps):
         raise ValueError("Unclear roster")
     if et:
         by_seat = {p["seat"]:p for p in players}
-        credits = [(by_seat[s.seat],"Field engineer" if s.label=="Engineers" else s.label)
-                   for s in shots]
+        objectives = {"Engineers":"An engineer moves in for repairs.",
+                      "Charge set":"The charge is in place.",
+                      "Defused":"The defenders stop the countdown.",
+                      "Breach":"The objective falls."}
+        credits = []
+        previous = None
+        for s in shots:
+            player = by_seat[s.seat]
+            action = "Field engineer" if s.label=="Engineers" else s.label
+            caption = s.caption or objectives.get(s.label)
+            if not caption and previous and previous.moments and any(
+                    seat == previous.seat for _,seat in s.moments
+            ) and player["team"] != by_seat[previous.seat]["team"]:
+                action = "Counterattack"
+                caption = f'{player["name"]} answers {by_seat[previous.seat]["name"]}’s attack.'
+            credits.append((player,action,caption))
+            previous = s
     else:
         credits = list(battle(folder, players, shots))
     clips, elapsed = [], 0
-    for shot, (player, action) in zip(shots, credits, strict=True):
+    for shot, (player, action, caption) in zip(shots, credits, strict=True):
         start = elapsed
         elapsed += shot.frames()*ms
         clips.append(dict(tickIn=shot.start,tickOut=shot.end,start=start/1000,end=elapsed/1000,
-                          speed=shot.stride,label=action,seat=player["seat"] if player else None,
+                          speed=shot.stride,label=action,caption=caption,seat=player["seat"] if player else None,
                           moments=[dict(time=(start+offset)/1000,opponent=seat)
                                    for offset,seat in shot.moments] if et else []))
-    # Keep source time separate for the optional editor. An opening over the
-    # first deployment on a full-length duel keeps the one-minute delivery cap.
     frames = round(elapsed*fps/1000)
-    tail = (9 if et else 6)*fps
-    lead = min(4*fps, max(0, 60*fps-frames-tail))
-    if et and frames + tail > 60*fps:
-        raise ValueError("ET gameplay exceeds edit budget")
+    lead = 9*fps
+    tail = (10 if et else 8)*fps
+    if lead + frames + tail > 60*fps:
+        raise ValueError("Gameplay exceeds edit budget")
     title = "Dead Letter" if et else "Northline"
     winners = [p for p in players if p["outcome"] == "Won"]
     if len(winners) != (3 if et else 1) or len({p["team"] for p in winners}) != 1:
         raise ValueError("No single victor")
     result = winners[0]["team"] if et else winners[0]["name"]
-    return dict(et=et, title=title, mission=int(story["mission"]), chapter=clean(story["chapter"]),
+    return dict(et=et, score="dead-letter" if et else "northline", title=title, mission=int(story["mission"]), chapter=clean(story["chapter"]),
                 seconds=story.get("seconds"), roster=players, winner=result,
                 nextMap=clean(story.get("nextMap") or ""), clips=clips, fps=fps,
                 lead=lead, gameplay=frames, tail=tail, frames=lead+frames+tail)

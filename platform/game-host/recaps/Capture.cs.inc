@@ -32,7 +32,50 @@
             BattleLog = log;
             using var pixels = capture ? new System.IO.BufferedStream(
                 new System.IO.FileStream(System.IO.Path.Combine(dir, "frames.bgra"), System.IO.FileMode.Open, System.IO.FileAccess.Write), 1048576) : null;
+            // Work in simulation time. Wall clock audio drifts during software rendering
+            // and would include menu/UI sounds and skipped stretches of the replay.
             var shot = 0;
+            const int rate = 22050;
+            int Sample(int frames) => (int)((long)frames * world.Timestep * rate / 1000);
+            int Frames(int[] cut) => (cut[1] - cut[0] + cut[5] - 1) / cut[5];
+            var mix = new float[Sample(shots.Sum(Frames))];
+            var preceding = 0;
+            if (capture)
+                Sound.CaptureEffect = (pos, gain, format) =>
+                {
+                    var tick = world.WorldTick;
+                    var index = shot;
+                    var first = preceding;
+                    while (index < shots.Length && tick >= shots[index][1])
+                        first += Frames(shots[index++]);
+                    if (index == shots.Length || tick < shots[index][0]) return;
+                    var cut = shots[index];
+                    var distance = (pos - new WPos(cut[2], cut[3], 0)).HorizontalLength;
+                    if (distance >= 15000 || format.Channels != 1 ||
+                        (format.SampleBits != 8 && format.SampleBits != 16)) return;
+                    var start = Sample(first + (tick - cut[0]) / cut[5]);
+                    var stop = Sample(first + Frames(cut));
+                    using var pcm = format.GetPCMInputStream();
+                    using var reader = new System.IO.BinaryReader(pcm);
+                    var weight = gain * (1 - distance / 15000f);
+                    var src = -1;
+                    var value = 0f;
+                    try
+                    {
+                        for (var i = start; i < stop; i++)
+                        {
+                            var target = (i - start) * format.SampleRate / rate;
+                            while (src < target)
+                            {
+                                value = format.SampleBits == 8 ? (reader.ReadByte() - 128) / 128f : reader.ReadInt16() / 32768f;
+                                src++;
+                            }
+                            mix[i] += weight * value * Math.Min(1f, (stop - i) / 500f);
+                        }
+                    }
+                    catch (System.IO.EndOfStreamException) { }
+                };
+
             var previous = -1;
             var idle = 0;
             var army = new HashSet<int>();
@@ -60,7 +103,7 @@
                 if (capture)
                 {
                     while (shot < shots.Length && tick >= shots[shot][1])
-                        shot++;
+                        preceding += Frames(shots[shot++]);
                     if (shot == shots.Length) break;
                     var s = shots[shot];
                     if (tick >= s[0])
@@ -93,6 +136,13 @@
                 (capture && previous < shots[shots.Length - 1][1] - 1))
                 throw new InvalidOperationException("Recording ended early.");
             pixels?.Flush();
+            if (capture)
+            {
+                Sound.CaptureEffect = null;
+                using var audio = new System.IO.BinaryWriter(System.IO.File.Create(System.IO.Path.Combine(dir, "effects.s16")));
+                foreach (var value in mix)
+                    audio.Write((short)(Math.Tanh(value * .55) * 32767));
+            }
             System.IO.File.WriteAllText(System.IO.Path.Combine(dir, capture ? "captured" : "analyzed"),
                 $"{previous},{world.Timestep},{Renderer.NativeResolution.Width},{Renderer.NativeResolution.Height}");
         }

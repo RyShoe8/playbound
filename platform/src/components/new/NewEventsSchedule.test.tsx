@@ -16,7 +16,8 @@ it.each(["all", "campaign", "tournament", "unknown"])("filters the entire schedu
   const html = renderToStaticMarkup(<NewEventsSchedule events={events} titles={{}}/>);
   expect(html.includes("Fixture tournament")).toBe(filter !== "campaign");
   expect(html.includes("Fixture campaign")).toBe(filter !== "tournament");
-  expect(html.includes("Watch sample recap")).toBe(filter !== "tournament");
+  expect(html.includes("View campaign")).toBe(filter !== "tournament");
+  expect(html).not.toMatch(/data-sample|Watch sample recap|<video/);
   expect(html.includes("Tournament guide")).toBe(filter === "tournament");
   expect(html.includes("#tournament-schedule")).toBe(filter === "tournament");
   expect(html).not.toContain("Fixture party");
@@ -32,5 +33,7 @@ it("distinguishes an empty bracket list from available campaign previews", () =>
   expect(empty()).not.toContain("#tournament-schedule");
   query.set("filter", "campaign");
   expect(empty()).not.toContain("No events scheduled");
-  expect(empty()).toContain("3 chapters");
+  expect(empty()).toContain("3 maps");
+  expect(empty()).toContain("5 maps");
+  expect(empty()).toContain("saves your progress automatically after each verified map");
 });

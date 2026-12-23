@@ -62,17 +62,17 @@ def assemble(folder, shots, ms, width, height, story, *, fps=30):
     offset = cut["lead"]/fps
     report = length - cut["tail"]/fps
     names = {p["seat"]:p["name"] for p in cut["roster"]}
-    labels = [(0, 4, f'{cut["title"]} / {cut["chapter"]} / ' + " vs ".join(names.values()))]
+    labels = [(0, offset, f'{cut["title"]} / {cut["chapter"]} / ' + " vs ".join(names.values()))]
     for clip in cut["clips"]:
-        start = max(4, clip["start"]+offset)
+        start = clip["start"]+offset
         stop = min(clip["end"]+offset, start+4)
         if stop > start:
             label = " / ".join(filter(None, (names.get(clip["seat"]), clip["label"])))
             labels.append((start,stop,label))
     labels.append((report,length,cut["winner"]+" / Victory"))
     (folder/"edit.json").write_text(json.dumps(dict(
-        version=2,clips=cut["clips"],labels=labels,source="action.mp4",frameMs=ms,
-        crop="full",audio={"effect":"signal","voice":False},width=width,height=height,
+        version=3,clips=cut["clips"],labels=labels,source="action.mp4",frameMs=ms,
+        crop="full",audio={"score":cut["score"],"gameLUFS":-26,"voice":False},width=width,height=height,
         duration=length,leadSeconds=offset,reportAt=report,roster=cut["roster"],
         theme=story["theme"],mission=cut["mission"],fps=fps),indent=2))
     return length
@@ -83,13 +83,14 @@ def verify(folder, seconds, *, fps=30):
     meta = probe(video)
     v, a = meta["streams"]
     if (v["codec_name"] != "h264" or a["codec_name"] != "aac" or
+            a["channels"] != 2 or int(a["sample_rate"]) != 48000 or
             abs(float(v["duration"])-seconds) > .1 or abs(float(v["duration"])-float(a["duration"])) > .1
             or v["avg_frame_rate"] != f"{fps}/1" or video.stat().st_size > 64*1024**2):
         raise ValueError(f"Invalid delivery format or duration: {v['duration']} video {a['duration']} audio, "
                          f"{v['avg_frame_rate']} fps, {video.stat().st_size} bytes")
     subprocess.run(["ffmpeg", "-nostdin", "-xerror", "-v", "error", "-i", video, "-f", "null", "-"],
                    check=True, timeout=100)
-    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", "2.25", "-i", video,
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", "3.5", "-i", video,
                     "-frames:v", "1", "-vf", "scale=640:360", folder/"poster.jpg"], check=True, timeout=20)
     return hashlib.sha256(video.read_bytes()).hexdigest()
 

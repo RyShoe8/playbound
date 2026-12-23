@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import type { CampaignPreviewData } from "@/lib/events/campaignPreview";
 import { CampaignAchievements } from "../GamingProfile";
-import { missionMap, recapSample } from "../../../public/library-owned/campaignSamples.mjs";
+import { campaignFacts, missionMap, recapSample } from "../../../public/library-owned/campaignSamples.mjs";
 import { MissionOrders } from "./MissionOrders";
 
 export function CampaignPreview({data}: {data:CampaignPreviewData}) {
@@ -33,6 +33,9 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
           <p>{card.story}</p>
         </div>
       </header>
+      <dl className="pb-campaign-facts">
+        {campaignFacts(card).map(([label,text])=><div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}
+      </dl>
       <div className="pb-mission-media">
         {map && <figure>
           <figcaption>Mission map<span> · {chapter.name}</span></figcaption>
@@ -46,7 +49,7 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
         </figure>}
         <figure>
           <figcaption>Sample recap · {card.sample}</figcaption>
-          <video controls playsInline preload="metadata" src={sample.path} aria-label={sample.label+" sample recap"}
+          <video controls playsInline preload="metadata" poster={sample.poster} src={sample.path} aria-label={sample.label+" sample recap"}
             onError={()=>setFailed(true)} onLoadedMetadata={()=>setFailed(false)}/>
           <small role="status">{failed ? <a href={sample.path}>Can’t play here? Open video</a> : sample.note}</small>
         </figure>

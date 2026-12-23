@@ -28,6 +28,7 @@ class View:
     stride: int = 1
     seat: int | None = None
     moments: list = field(default_factory=list)
+    caption: str | None = None
 
     def frames(self):
         return round((self.end-self.start)/STEP_MS)
@@ -73,7 +74,7 @@ def direct(log, slots=None):
         raise ValueError("Need one closed short, active bot demo")
     # Engineers often face a wall throughout construction. Favor a nearby
     # firefight and let the objective set context instead of staring at tools.
-    shots, remaining = [], 47000
+    shots, remaining = [], 41000
     for t, slot, label, objective in events:
         if remaining < 4000:
             break
@@ -82,7 +83,8 @@ def direct(log, slots=None):
         # In the Oasis server demo, client events appear ~1.25s later on the
         # spectator clock. Hold through the hit before switching players.
         start = max(live+6000,t-(1900 if objective else 5000),shots[-1].end if shots else 0)
-        stop = min(end-3500,t+2150,start+remaining)
+        # Leave room for the objective announcement after the spectator delay.
+        stop = min(end-3500,t+(3350 if objective else 2150),start+remaining)
         if t <= start or stop-start < 2750:
             continue
         if shots and shots[-1].slot == slot and shots[-1].label == label and shots[-1].end == start:
@@ -139,7 +141,8 @@ def capture(root, demo, tmp, views):
     for k,v in dict(fs_basepath=root,fs_game="legacy",fs_homepath=home,net_ip="127.0.0.1",net_port=29711,
                     com_hunkMegs=512,com_introplayed=1,cl_autoupdate=0,cl_allowdownload=0,cg_draw2D=0,
                     cg_drawGun=1,sv_pure=0,r_mode=-1,r_customwidth=1280,r_customheight=720,r_fullscreen=0,
-                    s_initsound=0,com_maxfps=100,cl_timeNudge=30,cl_aviFrameRate=FPS,cl_avimotionjpeg=1,
+                    s_initsound=1,s_musicvolume=0,s_volume=0.8,s_useOpenAL=0,
+                    com_maxfps=100,cl_timeNudge=30,cl_aviFrameRate=FPS,cl_avimotionjpeg=1,
                     cl_avidemotype=2).items():
         args+=["+set",k,str(v)]
     log=tmp/"playback.log"
@@ -193,28 +196,46 @@ def encode(tmp,views):
         # its own server timestamps. Never use wall time to retime a camera.
         name=re.escape(b"videos/"+file.name.encode())
         opened=re.search(rb"(?m)^[ \t]*(\d+) "+name,data)
-        closed=re.search(rb"(?m)^[ \t]*(\d+) Wrote (\d+):\d+ \(v:a\) frames to: "+name,data)
+        closed=re.search(rb"(?m)^[ \t]*(\d+) Wrote (\d+):(\d+) \(v:a\) frames to: "+name,data)
         if (not opened or not closed or abs(int(opened[1])-view.start)>100 or
                 abs(int(closed[1])-view.end)>100 or int(closed[2])!=view.frames()):
             raise ValueError("Camera drifted from server time")
-        stream=probe(file)["streams"][0]
+        streams=probe(file)["streams"]
+        stream=streams[0]
         if stream["avg_frame_rate"]!=f"{FPS}/1" or int(stream["nb_frames"])!=view.frames():
             raise ValueError("Dropped engine frames")
+        if int(closed[3])!=view.frames() or len(streams)!=2 or streams[1]["codec_type"]!="audio":
+            raise ValueError("Missing game audio")
+        # ET's AVI muxer counts samples per channel, separately from the
+        # audio blocks in the console log. A partial last block can still count.
+        audio=streams[1]
+        if (audio["codec_name"]!="pcm_s16le" or audio["channels"]!=2 or
+                int(audio["nb_frames"])*FPS!=view.frames()*int(audio["sample_rate"])):
+            raise ValueError("Game audio drifted from camera")
     with (tmp/"takes.txt").open("w") as out:
         for file in files:
             if not re.fullmatch(r"_\d{4}\.avi",file.name):
                 raise ValueError("Unexpected camera filename")
             out.write("file home/legacy/videos/"+file.name+"\n")
     subprocess.run(["ffmpeg","-nostdin","-v","error","-xerror","-f","concat","-safe","1",
-                    "-i",tmp/"takes.txt","-an","-vf","scale=in_range=full:out_range=tv,format=yuv420p",
+                    "-i",tmp/"takes.txt","-c:a","alac","-vf","scale=in_range=full:out_range=tv,format=yuv420p",
                     "-c:v","libx264","-preset","veryfast","-crf","16","-threads","3",tmp/"action.mp4"],
                    check=True,timeout=180)
-    if int(probe(tmp/"action.mp4")["streams"][0]["nb_frames"])!=sum(v.frames() for v in views):
+    video,audio=probe(tmp/"action.mp4")["streams"]
+    frames=sum(v.frames() for v in views)
+    if int(video["nb_frames"])!=frames:
         raise ValueError("Lost video frames in edit")
+    if abs(float(audio["duration"])*FPS-frames)>=1:
+        raise ValueError("Game audio drifted in edit")
+    # Check the complete bus before adding music. An individual shot can be quiet.
+    pcm=subprocess.check_output(["ffmpeg","-nostdin","-v","error","-xerror","-i",tmp/"action.mp4",
+                                 "-map","0:a:0","-f","s16le","-"],timeout=60)
+    if not any(pcm):
+        raise ValueError("Silent game audio")
 
 
 def check_motion(video, frames, lead=0):
-    """Measure gameplay alone. The six-second report intentionally holds a still."""
+    """Measure gameplay alone. Exclude all title and report frames."""
     progress=subprocess.check_output([
         "ffmpeg","-nostdin","-v","error","-xerror","-threads","2","-ss",str(lead/FPS),"-t",str(frames/FPS),"-i",video,
         "-vf","mpdecimate","-an","-fps_mode","passthrough","-progress","pipe:1","-nostats","-f","null","-"
@@ -263,10 +284,35 @@ def fixture_story(folder):
                                   nextMap="Battery",roster=roster)
 
 
+def oasis_captions(views, playback):
+    # Use spectator time, just like the camera takes. Never print raw log text,
+    # player chat or a change of control during an omitted stretch of play.
+    messages = {
+        "Allies have built the Oasis Water Pump!": ("Field engineer", "The Allies bring the water pump online."),
+        "Allies capture the Old City!": ("Control point", "The Allies capture the Old City."),
+        "Axis reclaim the Old City!": ("Control point", "Axis retakes the Old City."),
+    }
+    events = []
+    for raw in playback.splitlines():
+        line = re.sub(r"\x1b\[[\d;]*m", "", raw)
+        match = re.fullmatch(r"\s*(\d+) (.+)", line)
+        if match and match[2] in messages:
+            events.append((int(match[1]), *messages[match[2]]))
+    for shot in views:
+        seen = [(label, text) for tick,label,text in events if shot.start <= tick < shot.end]
+        changes = [text for label,text in seen if label=="Control point"]
+        if len(changes)>1:
+            shot.label = "Control point"
+            shot.caption = f"The Old City changes hands {len(changes)} times."
+        elif seen:
+            shot.label,shot.caption = seen[0]
+
+
 def finish(tmp,views,story):
+    oasis_captions(views,(tmp/"playback.log").read_text(errors="replace"))
     duration=assemble(tmp,views,STEP_MS,1280,720,story,fps=FPS)
     digest=verify(tmp,duration,fps=FPS)
-    check_motion(tmp/"recap.mp4",sum(v.frames() for v in views),lead=4*FPS)
+    check_motion(tmp/"recap.mp4",sum(v.frames() for v in views),lead=9*FPS)
     return digest
 
 

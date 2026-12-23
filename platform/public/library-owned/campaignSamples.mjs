@@ -5,10 +5,11 @@ export const missions = [
     "title": "Dead Letter",
     "game": "Wolfenstein: Enemy Territory",
     "label": "ET: Legacy · 2–6 players",
-    "story": "Follow a trail of forged orders from Oasis to the fuel depot. Two squads switch sides each chapter. Bots fill empty seats.",
+    "story": "Follow the forged orders from Oasis to Fuel Dump. Two squads of three swap attack and defense each map. The squad with the most map wins takes the campaign.",
     "chapters": 5,
     "sample": "Oasis",
-    "gameplay": true
+    "gameplay": true,
+    "setup": "Bots fill empty seats. At least one player from each squad must ready up."
   },
   {
     "slug": "openra",
@@ -16,10 +17,11 @@ export const missions = [
     "title": "Northline",
     "game": "OpenRA",
     "label": "Red Alert · 1v1",
-    "story": "A freight train just left a shuttered railway. Scout the route and protect your ore supply in a series of Red Alert duels.",
+    "story": "Follow a freight train through five Red Alert duels. Build a new base and protect your ore supply on each map. The commander with the most wins takes the line.",
     "chapters": 5,
     "sample": "Blitz",
-    "gameplay": true
+    "gameplay": true,
+    "setup": "Both players need their own OpenRA profile number and must ready up for each duel."
   },
   {
     "slug": "mindustry",
@@ -27,9 +29,10 @@ export const missions = [
     "title": "Keep the core alive",
     "game": "Mindustry",
     "label": "Co-op · 2–6 players",
-    "story": "Hold Fork, Maze and Fortress for 5, 10 and 15 waves. Use your private /pb code in game to claim your seat.",
+    "story": "Defend the core together. Survive 5 waves on Fork, 10 on Maze and 15 on Fortress. Each defense counts as one team objective.",
     "chapters": 3,
-    "sample": "Fork"
+    "sample": "Fork",
+    "setup": "Everyone must ready up. Enter your private /pb code in Mindustry to claim your seat."
   },
   {
     "slug": "factorio",
@@ -37,9 +40,10 @@ export const missions = [
     "title": "Launch window",
     "game": "Factorio",
     "label": "Co-op · 2–6 players",
-    "story": "Build three fresh factories together. Ship green circuits, red science and steel. Bring your Factorio username.",
+    "story": "Start a fresh factory on each map. Make 100 green circuits, then 100 red science packs, then 150 steel plates. Only your campaign results carry over.",
     "chapters": 3,
-    "sample": "Copper line"
+    "sample": "Copper line",
+    "setup": "Everyone must ready up with their own Factorio username. Use the exact name you play with."
   },
   {
     "slug": "valorant",
@@ -47,11 +51,28 @@ export const missions = [
     "title": "After the buy round",
     "game": "VALORANT",
     "label": "5v5 · Custom games",
-    "story": "Play Ascent, Bind and Haven with the same two teams. All ten players must link their Riot accounts before starting.",
+    "story": "Play Standard custom games on Ascent, Bind and Haven with the same two teams. The team with the most map wins takes the series.",
     "chapters": 3,
-    "sample": "Ascent"
+    "sample": "Ascent",
+    "setup": "All ten players must link their Riot accounts before starting and ready up for each match."
   }
 ];
+
+export const campaignProgress = "PlayBound saves your progress automatically after each verified map. Return to Events with your group for the next chapter. Unfinished maps must be replayed.";
+
+export function campaignFacts(card) {
+  return [
+    [card.chapters + " maps", "One map per chapter. Your party leader schedules the first for today and the rest daily or weekly."],
+    ["Before you play", card.setup],
+    ["Saved progress", campaignProgress],
+  ];
+}
+
+export function savedCampaignLabel({name, next, total}) {
+  if (!total) return name + " · " + next + " complete";
+  return name + " · " + next + " of " + total + " complete · " +
+    (next >= total ? "View results" : "Continue to chapter " + (next + 1));
+}
 
 // Pin centres in % of the 16:9 artwork. Match by map name so reordered
 // chapters still open the right orders. Unknown routes keep the text picker.
@@ -94,50 +115,23 @@ export function missionMap(card, chapters) {
 export function recapSample(card) {
   return {
     path: "/library-owned/recaps/" + card.key + ".mp4",
+    poster: "/library-owned/recaps/" + card.key + ".jpg",
     label: card.title + " · " + card.sample,
     note: card.gameplay ? "Gameplay sample · Bot exhibition" : "Illustrated sample · Fictional match",
   };
 }
 
-export function watchSample(card, trigger) {
-  const dialog = document.createElement("dialog");
-  dialog.className = "pb-recap-player";
-  const {label, path, note:description} = recapSample(card);
-  dialog.setAttribute("aria-label", "Sample recap for " + label);
-  const header = document.createElement("header");
-  const title = document.createElement("strong");
-  title.textContent = label;
-  const close = document.createElement("button");
-  close.type = "button";
-  close.textContent = "Close";
-  close.onclick = () => dialog.close();
-  header.append(title, close);
-  const video = document.createElement("video");
-  video.controls = true;
-  video.playsInline = true;
-  video.setAttribute("aria-label", label + " sample recap");
-  const note = document.createElement("p");
-  note.setAttribute("role","status");
-  note.textContent = description;
-  video.onerror = () => {
-    note.textContent = "This sample couldn’t play. Close the player and try again.";
+// A missing measurement and a measured zero mean different things.
+export function campaignScores(players, et, totals) {
+  const fields = totals
+    ? [["wins","Won"],["played","Played"],...(et ? [["kills","Kills"],["deaths","Deaths"],["assists","Assists"],["xp","XP"]] : [])]
+    : [["decision","Result"],["kills","Kills"],["losses",et?"Deaths":"Losses"],["assists","Assists"],["score",et?"XP":"Points"]];
+  const columns = fields.filter(([key]) => players.some(p => p[key] != null));
+  return {
+    labels: columns.map(([,label]) => label),
+    rows: players.map(p => ({
+      name: p.name, team: p.team,
+      values: columns.map(([key]) => typeof p[key] === "number" ? p[key].toLocaleString("en-US") : p[key] ?? "—"),
+    })),
   };
-  const origin = location.protocol === "file:" ? "https://playbound.club" : location.origin;
-  video.src = origin + path;
-  dialog.append(header, video, note);
-  document.body.append(dialog);
-  const observer = new MutationObserver(() => {
-    if (!trigger.isConnected || !trigger.getClientRects().length) dialog.close();
-  });
-  observer.observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:["hidden","class"]});
-  dialog.onclose = () => {
-    observer.disconnect();
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-    dialog.remove();
-    if (trigger.isConnected) trigger.focus({preventScroll:true});
-  };
-  dialog.showModal();
-  video.play().catch(() => { /* Native controls remain available. */ });
 }

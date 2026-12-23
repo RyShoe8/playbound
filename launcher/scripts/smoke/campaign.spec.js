@@ -52,8 +52,11 @@ test("campaign shows the chosen template, persists the host story and preserves 
     await page.locator('[data-event-filter="campaign"]').click();
     await expect(tournament).toBeHidden();
     await expect(desk).toBeVisible();
-    await expect(desk.locator('[data-operation="series-factorio"]')).toContainText("3 chapters");
-    await expect(desk.locator('[data-sample="dead-letter"]')).toBeVisible();
+    await expect(desk.locator('[data-operation="series-factorio"]')).toContainText("3 maps");
+    await expect(desk.locator('[data-operation="dead-letter"]')).toContainText("5 maps");
+    await expect(desk.getByText(/saves your progress automatically after each verified map/)).toBeVisible();
+    await expect(desk.locator('[data-preview="dead-letter"]')).toBeVisible();
+    await expect(desk.locator("[data-sample],video")).toHaveCount(0);
     await expect(page.locator("#btn-create-event")).toBeHidden();
     await expect(card).toBeVisible();
     await page.locator('[data-event-filter="all"]').click();
@@ -85,10 +88,10 @@ test("campaign shows the chosen template, persists the host story and preserves 
     await page.locator("#btn-event-detail-back").click();
     await card.click();
     await expect(campaign).toContainText("Westguard fell back");
-    await campaign.getByText("Battle report").click();
-    await expect(campaign.getByText(full?/16 kills/:/8 kills/)).toBeVisible();
+    const kills=campaign.getByRole("table",{name:"Battle report"}).locator('td[data-label="Kills"]').getByText(full?"16":"8",{exact:true});
+    await expect(kills.first()).toBeVisible();
     if(full){
-      await campaign.getByText(/16 kills/).evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+      await kills.first().evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
       await page.screenshot({path:info.outputPath("results.png")});
       await page.locator("#btn-event-detail-back").click();
       await page.locator(".site-event-row").filter({hasText:"River Cup"}).click();
