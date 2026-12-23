@@ -84,14 +84,14 @@
         }
       ],
       "bestFor": [
-        "Mixed-platform tribes on compatible servers",
-        "Builders planning farms and dinosaur yards",
-        "Friends tackling caves and bosses together"
+        "to tame a creature that was trying to eat you an hour ago",
+        "a richer, wilder ARK island where the jungle itself hides the danger",
+        "tribe projects that grow from thatch huts into dinosaur-powered bases"
       ],
       "notFor": [
-        "PCs below the demanding graphics requirements",
-        "Players who dislike caring for young animals",
-        "Groups expecting to join Survival Evolved worlds"
+        "you do not want to spend an evening guarding a sleeping dinosaur",
+        "losing a favorite creature would sting too much to try again",
+        "you want a guided adventure instead of setting your own goals"
       ],
       "status": "testing"
     },
@@ -208,14 +208,14 @@
         }
       ],
       "bestFor": [
-        "Steam groups exploring Workshop maps",
-        "Coastal explorers building floating homes",
-        "Tribes planning a full Island boss run"
+        "a saddle on the predator that chased you off the beach yesterday",
+        "a tribe where the breeder, builder and scout all have a proper job",
+        "caves and boss arenas that give your dinosaur army something to do"
       ],
       "notFor": [
-        "Returning players seeking the original official PC network",
-        "Groups mixing Evolved and Ascended clients",
-        "Friends who dread recovering dropped gear"
+        "you want quick progress, because taming and breeding take patience",
+        "you dislike starting over on the beach with nothing",
+        "you prefer survival games with small, cozy goals"
       ],
       "status": "testing"
     },
@@ -293,14 +293,14 @@
         }
       ],
       "bestFor": [
-        "Patient duos who like navigating by landmarks",
-        "Survival fans who enjoy improvised camping",
-        "Players curious about unscripted encounters with strangers"
+        "to hear a stranger behind a wall and decide in two seconds whether to say hello",
+        "survival where a can of beans can feel like treasure",
+        "stories you made with real people, for better or much worse"
       ],
       "notFor": [
-        "Friends expecting instant party spawns",
-        "Players who want to keep gear after death",
-        "Groups mixing Steam and PC Game Pass editions"
+        "losing hours of gear to one bullet would make you quit",
+        "you need objectives, since nobody will give you any",
+        "long walks with nothing happening are not tense to you, only long"
       ],
       "status": "testing"
     },
@@ -404,14 +404,14 @@
         }
       ],
       "bestFor": [
-        "Friends who love scouting ruins from above",
-        "Builders restoring a village one house at a time",
-        "RPG parties keen to experiment with shared healing and movement skills"
+        "to tunnel through a hill and come out inside your own great hall",
+        "building detailed enough to spend an evening on one roof",
+        "fog-covered valleys where the clock is as dangerous as the monsters"
       ],
       "notFor": [
-        "Explorers who dislike timed excursions",
-        "Groups looking for competitive raids on player bases",
-        "Dungeon parties with only fifteen minutes to spare"
+        "you want survival where hunger and thirst can really kill you",
+        "you play to fight other players",
+        "collecting crafters and materials for your base sounds like busywork"
       ],
       "status": "testing"
     },
@@ -546,14 +546,14 @@
         }
       ],
       "bestFor": [
-        "Mixed console and PC groups using Bedrock",
-        "Java modpack explorers",
-        "Builders sharing a long-term Survival town"
+        "to dig straight down, against all advice",
+        "a world that starts with one tree and becomes a castle, a railway or a very large chicken",
+        "a shared place your friends can visit whenever they like"
       ],
       "notFor": [
-        "Groups split across incompatible editions",
-        "Players who need a guided campaign",
-        "Friends seeking local split-screen on PC"
+        "you need the game to tell you what to do next",
+        "losing your things in lava would end your evening",
+        "you want deep combat and a detailed story"
       ],
       "status": "testing"
     },
@@ -697,14 +697,14 @@
         }
       ],
       "bestFor": [
-        "Four friends sharing a regular co-op night",
-        "Collectors breeding for favorite traits",
-        "Base builders who enjoy organizing farm work"
+        "to put a fluffy sheep on an assembly line and feel a bit bad",
+        "to catch a giant bird, name it and ride it to work",
+        "survival, monster catching and shooting, all fighting for your attention"
       ],
       "notFor": [
-        "Players uncomfortable with creature combat or labor",
-        "Invite-code groups needing independent access",
-        "Explorers who dislike managing food and worker health"
+        "you like your cute monsters treated with respect",
+        "you want a careful story with memorable trainers",
+        "fixing and feeding a base sounds like babysitting"
       ],
       "status": "testing"
     },
@@ -798,14 +798,14 @@
         }
       ],
       "bestFor": [
-        "Patient scavengers who plan routes together",
-        "Groups building a self-sufficient homestead",
-        "Survival fans who enjoy tuning sandbox rules"
+        "a story that tells you it is about how you died",
+        "to board up the windows and still forget the back door",
+        "to learn cooking, carpentry and panic in one small Kentucky town"
       ],
       "notFor": [
-        "Players attached to permanent character progress",
-        "Groups seeking quick mission matchmaking",
-        "Friends who dislike inventory management"
+        "one scratch ending a long life would break your heart",
+        "you want to fight your way through crowds of zombies",
+        "reading, sorting and planning sound like admin"
       ],
       "status": "testing"
     },
@@ -903,14 +903,14 @@
         }
       ],
       "bestFor": [
-        "Small crews who enjoy high-stakes PvP",
-        "Builders keen on plumbing, farming and electricity",
-        "Friends who enjoy bargaining over proximity chat"
+        "to wake up naked on a beach with a rock and enemies everywhere",
+        "a base that is part home, part trap and part argument",
+        "friendships and betrayals that no writer would dare to invent"
       ],
       "notFor": [
-        "Groups who need their base safe while offline",
-        "Players attached to permanent worlds",
-        "Friends with little patience for early setbacks"
+        "losing everything while you sleep is a deal breaker",
+        "toxic neighbors would ruin it for you",
+        "you want to survive against nature more than people"
       ],
       "status": "testing"
     }
@@ -930,14 +930,14 @@
       "longDescription": "The hardest part of a family Minecraft night can be working out what everyone means by “I have Minecraft.” There's a copy on the living room console, another on a tablet with a spectacular crack down one corner and two choices in the launcher on your PC. If you want all three people standing on the same beach wondering who just punched a bee, the Windows player should pick Minecraft for Windows. That's Bedrock.\n\nCrossplay gets top billing for good reason. Bedrock lets friends on supported consoles, phones, tablets and Windows PCs visit each other's worlds. What makes that arrangement worth keeping is how well Minecraft accommodates different amounts of attention. Someone with ten minutes on a tablet can feed the sheep and replace a stretch of fence. Someone with a free afternoon on PC can dig a canal to the ocean. Both get to watch the sheep sail away.\n\nThere's a particular knack to planning a good evening across that many screens. Try asking everyone to turn a small island into a holiday resort. Give each person a plot facing the water and put a shared barrel of supplies on the pier. A first-time builder can put up a beach hut within sight of the others. Your resident perfectionist can spend an hour getting the curve of a swimming pool right. At sunset, take a boat around the island and admire the results.\n\nOn Windows you can play with a mouse and keyboard or settle back with a controller. The distinction matters when you're setting up for two people on the couch. Local split-screen belongs to the console versions. Plugging a second controller into the PC still leaves you with one view of the beach. Plan on a second device with access to Bedrock and a separate account for the other player.\n\nDo the introductions while everyone still has both hands free. Sign in with Microsoft accounts, exchange gamertags and add one another as friends. A console nickname can differ from the gamertag Minecraft expects. For a child account, have the family organizer check multiplayer and cross-network permissions ahead of time. Console players may also need their platform's online subscription. Getting a password reset out of the way before dinner is a small kindness to the person making dinner.\n\nFor an occasional get-together, one player can open a regular world with multiplayer enabled and invite friends from inside the game. Check who has permission to join, particularly if younger players are involved. The owner keeps the save on their device and everyone else's visit ends when that player closes the world. This arrangement works beautifully for a standing Saturday date. By next Saturday, the mystery at the bottom of the ravine will be exactly where you left it.\n\nThe case for a paid Bedrock Realm usually arrives as a message asking if you can log in for five minutes so someone can finish their aquarium. A Realm lets invited members come and go independently of the owner. Only the owner needs the Realm subscription. Check the simultaneous player limit against the size of your busiest gathering, including the cousins who appear as soon as somebody mentions a trip to the Nether. A Java Realm belongs to a separate edition, even if the same person pays for it.\n\nOnce people start visiting independently, make the world easy to read on a small screen. A line of yellow lamps leading home from the docks does wonders in the rain. Put a sample block in an item frame above each supply chest. Turn on Show Coordinates in the world settings and share the three numbers for home. A screenshot of the front door with those numbers visible makes a surprisingly effective postcard for a friend who missed opening night.\n\nMixed controls also change which adventures travel well. A narrow jumping course over lava is an excellent way to find out how everybody feels about touch controls. For a more sociable challenge, hide a few named prizes around the resort and hand out clues based on landmarks. A player who knows where the lighthouse casts its glow has as much of a head start as anyone with a gaming mouse. Put the final clue somewhere everyone can reach in daylight.\n\nWhen the group wants a complete change of scenery, the Marketplace offers worlds built around particular adventures, along with textures, skins and add-ons. Read the listing closely before spending anything. A world template starts a separate outing. An add-on designed for existing worlds can change what happens back at the resort. Make a copy of a favorite local save before experimenting and give guests time to download required packs. Check how the busiest area runs on the oldest device in the group.\n\nBedrock has a couple of awkward edges for friends used to organizing games on PC. Windows players can enter an external server address, while console players generally have a more limited set of server options in the game menus. Check that everyone can reach a proposed destination before getting attached to it. Updates can also arrive at different times across storefronts. If a familiar world suddenly refuses visitors, compare the version numbers and check each device for a pending update.\n\nWe'd pick a plain shared world for the first few visits. You'll learn a great deal about what the group wants by seeing what people do once the beach huts are finished. Maybe everybody piles into boats to look for a coral reef. Maybe one person quietly starts fitting out a little shop and the others immediately demand a shopping street. That's the lovely thing about having a place nearly everyone can get to. Even the person who only dropped in to feed the sheep gets a say in what the town becomes.",
       "whyWePickedIt": "Bedrock gets our vote for the moment a friend asks if they can join from a tablet. The Windows edition makes room for a wonderfully uneven mix of devices, schedules and building ambitions. A single invitation can get a family started in a private world, and a Realm gives the regulars a way back in between gatherings. We like a game where the smallest screen in the house can belong to the town's chief architect.",
       "bestFor": [
-        "Windows, console and mobile groups",
-        "Families building together",
-        "PC players who prefer controllers"
+        "to play with friends who are on phones, tablets or a console",
+        "the same digging and building, wherever people are",
+        "skins, maps and little adventures made by creators, ready to jump into"
       ],
       "notFor": [
-        "Two players sharing one PC screen",
-        "Friends on Java servers",
-        "Groups built around Java modpacks"
+        "you want the giant library of free mods made for Java",
+        "complex redstone machines you copied from Java will not behave the same",
+        "your friends all play Java, because the two do not mix"
       ],
       "firstPlaySteps": [
         {
@@ -990,14 +990,14 @@
       "longDescription": "Somewhere around the third trip up a mountain with an inventory full of stone, someone will suggest a railway. Two evenings later there's a station with a glazed canopy, a ticket office and a surprisingly firm policy on which side of the tracks gets the flower beds. The house at the top of the mountain still needs a roof. Minecraft Java Edition is exceptionally good at letting a group discover which part of a project it actually enjoys.\n\nJava earns its place on a PC game night through the amount of say you get over that railway. You can lay powered rails in ordinary survival, write a timetable nobody will observe and call it a day. You can also pick a modpack with working train schedules, build a freight network and spend a Sunday diagnosing a junction. These are quite different invitations to send your friends. It helps to know which one you're accepting before you volunteer to bring the snacks.\n\nThe easiest decision comes down to who's playing. Java players on Windows, macOS and Linux can share a server. A friend launching Minecraft for Windows from the same launcher is playing Bedrock, which has its own multiplayer network. Check the edition printed on everyone's title screen early. If the person most invested in the station roof plays exclusively on a Switch, we'd steer the whole group toward Bedrock.\n\nFor a first evening with everyone in the same house, open a single-player save, pause and choose Open to LAN. The others can look for it under Multiplayer on the same local network. Whoever opens the save needs to keep it running. Give that job to the person who usually stays up latest. A host who signs off at nine can bring a very promising expedition to a remarkably punctual conclusion.\n\nFor friends spread across town, the bigger question is who gets to putter around on Tuesday morning. A Java Realm is a paid private world that invited players can visit while the owner is offline. It's a good fit for a small survival group that wants someone else handling the server upkeep. A separate Java server gives its operator more room to choose software, manage access and install compatible plugins or mods. Someone has to look after those choices through updates.\n\nYou can feel the difference an independent schedule makes within a week. Come back from a few days away and a neighbor has run a path out to your cottage. Follow it and you'll find a whole district you missed. There's a downside if you were looking forward to tackling the End together. Pick a few milestones everyone wants to see and put dates on them. Let people spend the intervening evenings breeding absurdly fast horses in peace.\n\nIf the appeal is technical building, Java rewards a little homework. Look up a piston door designed for your edition and game version. Redstone behavior differs enough between editions that a beautiful tutorial can leave you staring at a solid wall with an unusually expensive button. Build a test copy in Creative first. One player can work the switch while another watches the wiring from behind, a luxury you'll appreciate the first time a block ends up in the ceiling.\n\nThat little test world is also a good place to settle architectural disputes. Give three people the same footprint and twenty minutes to build a station entrance. Borrow the arch from one, the lighting from another and the deeply unnecessary clock tower from the third. Going back to survival with a shopping list gives the explorer a reason to hunt down a particular tree and the miner a decent estimate of how much copper the committee has just cost them.\n\nMods change the preparation considerably. Ask the organizer for the pack name, exact release, required mod loader and any separate installation instructions. A server running plugins may happily accept an ordinary Java client. A pack that introduces new machines and materials will often need matching files on every PC. Have everyone reach the world once before the big night. Finding out that a friend's laptop struggles with the pack while you're choosing a seed leaves time to pick something lighter.\n\nKeep a clean installation handy for ordinary play. The launcher's Installations tab lets you save a particular Java release under a useful name, so switching back to an older community server takes a few clicks. Give experimental installations separate game directories to keep their saves apart. Back up a valued world before changing versions or removing mods. Loading a town after removing the pack that supplied half its building materials is a bold approach to urban renewal.\n\nJoining an established community brings a different pleasure. You can step off a spawn platform and walk through years of other people's decisions. Read the building and land claim rules before settling beside an apparently vacant waterfront. Ask where newcomers can connect to the transport network. On a good survival server, that question can introduce you to the person responsible for a spectacular viaduct and get you recruited to finish the other half.\n\nThere's real work in keeping a Java group together if everyone has a different appetite for tinkering. The friend who likes adjusting settings can easily become permanent tech support. Agree on a stretch of time to leave a working setup alone, keep the connection details somewhere everyone can find them and give the organizer a chance to actually play.\n\nOur favorite pitch for a first Java world is a railway with two stops. Each pair picks a place worth visiting and builds toward the other. By the time the tracks meet, you'll have a reason to ride the line in both directions. Somebody might even have finished that roof.",
       "whyWePickedIt": "We picked Java for the groups that keep asking how far they can take one good idea. A shared survival save gives everyone a stake in the landscape, and a carefully chosen modpack can turn a passing interest in trains or machinery into a winter project. We especially like how much room there is for different kinds of expertise. The friend who understands piston timing still needs someone with an eye for a handsome station.",
       "bestFor": [
-        "PC groups across Windows, macOS and Linux",
-        "Modpack enthusiasts",
-        "Long-running survival towns"
+        "the version with the wildest mods and thousands of community servers",
+        "redstone that behaves the way the famous builds expect",
+        "early test versions and old ones, whenever you feel like it"
       ],
       "notFor": [
-        "Console and mobile friends",
-        "Groups wanting automatic mod setup",
-        "Players expecting Bedrock Realms access"
+        "your friends play on phones or consoles, which is Bedrock's home",
+        "choosing mods sounds like a second game",
+        "you only want a quick world to share with the family"
       ],
       "firstPlaySteps": [
         {

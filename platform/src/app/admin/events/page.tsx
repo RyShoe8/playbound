@@ -12,6 +12,8 @@ import CapacityReservation from "@/lib/models/CapacityReservation";
 import CommunityServer from "@/lib/models/CommunityServer";
 import { getRsvpCountsForEvents } from "@/lib/events/rsvpCounts";
 import { serializeEvent } from "@/lib/events/serialize";
+import { CampaignManagement } from "@/components/events/CampaignManagement";
+import { campaignAvailability } from "@/lib/events/campaignAvailability.server";
 import { AdminEventsTable } from "@/components/events/AdminEventsTable";
 
 export default async function AdminEventsPage({
@@ -223,6 +225,7 @@ export default async function AdminEventsPage({
           </Link>
         )}
       </div>
+      <CampaignManagement initial={await campaignAvailability()} canManage={canManage} />
       {next && (
         <div className="flex flex-wrap justify-between gap-2 rounded-xl border border-border bg-card p-4">
           <strong>Next · {next.title}</strong>

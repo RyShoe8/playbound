@@ -105,7 +105,7 @@ export const CONCEPTS: Concept[] = [
   c("Fishing", /\bfishing\b|\bangl(er|ing)\b/g),
   c("Cue sports", /\bbilliards\b|\b8-ball\b|\bsnooker\b/g),
   c("Career mode", /\bcareer mode\b|\bmanage a (team|club)\b/g),
-  c("Social deduction", /\bsocial deduction\b|\bimpostors?\b|\btraitors?\b/g),
+  c("Social deduction", /\bsocial (?:deduction|deception)\b|\bimpost[oe]rs?\b|\btraitors?\b|\bhidden roles?\b|\bsuspicion\b[^.!?\n]{0,60}\bshapeshift/g),
   c("Party games", /\bparty games?\b|\bminigames?\b|\bmini-games?\b/g),
   c("Co-op chaos", /\bovercooked\b|\bco-?op\w*\b.*\bchaos\b/g),
   c("Guessing games", /\bguess(ing)? (the|games?)\b|\bword (game|puzzle)/g),

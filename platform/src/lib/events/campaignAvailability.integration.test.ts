@@ -1,0 +1,128 @@
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { MongoMemoryServer } from "mongodb-memory-server";
+import mongoose, { Types } from "mongoose";
+import { campaignAnalytics } from "@/lib/admin/campaignAnalytics";
+import { GET, POST } from "@/app/api/campaigns/route";
+import { PATCH } from "@/app/api/admin/events/campaigns/route";
+import { fetchGameHostHealth } from "@/lib/gameHost/client";
+import Party from "@/lib/models/Party";
+import User from "@/lib/models/User";
+import { startableGames } from "./campaignAvailability.server";
+import { etBuild } from "./campaignMissions";
+import { openRaBuild } from "./openraReplay";
+
+const leader = new Types.ObjectId();
+const guest = new Types.ObjectId();
+let admin = true;
+vi.mock("@/lib/db", () => ({ default: async () => {
+  if (!mongoose.connection.db) throw Error("Test database disconnected");
+} }));
+vi.mock("@/lib/requireAdmin", () => ({
+  requireAdminSession: async () => admin ? { session: { user: { id: String(leader) } } } : { error: new Response(null, {status: 403}) },
+}));
+vi.mock("@/lib/friendsAuth", () => ({ getFriendsUserId: async () => String(leader) }));
+vi.mock("@/lib/gameHost/client", () => ({ fetchGameHostHealth: vi.fn(), campaignHost: vi.fn() }));
+
+let database: MongoMemoryServer;
+const et = etBuild.gameSlug;
+function health() {
+  const builds = [etBuild, openRaBuild];
+  return {
+    ok: true, publicIp: "192.0.2.1", campaignRooms: true,
+    gameVersions: Object.fromEntries<string>(builds.map(b => [b.gameSlug, b.build])),
+    gameStatus: Object.fromEntries(builds.map(b => [b.gameSlug, { installed: true, ready: true }])),
+    lastSpawnTest: Object.fromEntries(builds.map(b => [b.gameSlug, { ok: true, version: b.build, at: new Date().toISOString() }])),
+  };
+}
+beforeAll(async () => {
+  database = await MongoMemoryServer.create();
+  await mongoose.connect(database.getUri("campaign_admin"));
+}, 60000);
+beforeEach(async () => {
+  admin = true;
+  vi.stubEnv("PLAYBOUND_CAMPAIGN_ROOMS", "1");
+  vi.mocked(fetchGameHostHealth).mockResolvedValue({configured: true, health: health()});
+  await mongoose.connection.db!.collection("campaign_settings").deleteMany({});
+  await mongoose.connection.db!.collection("event_campaigns").deleteMany({});
+});
+afterAll(async () => {
+  await mongoose.disconnect();
+  await database?.stop();
+  vi.unstubAllEnvs();
+});
+
+function request(input: object, method = "POST") {
+  return new Request("https://playbound.club/api/campaigns", {
+    method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
+  });
+}
+const change = (key: string, active: boolean) => PATCH(request({key, active}, "PATCH"));
+
+it("checks room switches, startup tests and the exact build independently", async () => {
+  expect(await startableGames()).toEqual([et, "openra"]);
+  const host = health();
+  vi.mocked(fetchGameHostHealth).mockResolvedValue({configured: true, health: host});
+  host.gameVersions.openra = "wrong";
+  expect(await startableGames()).toEqual([et]);
+  host.lastSpawnTest[et].ok = false;
+  expect(await startableGames()).toEqual([]);
+  host.campaignRooms = false;
+  host.lastSpawnTest[et].ok = true;
+  expect(await startableGames()).toEqual([]);
+  vi.stubEnv("PLAYBOUND_CAMPAIGN_ROOMS", "0");
+  expect((await POST(request({}))).status).toBe(404);
+});
+
+it("requires write access, validates settings and rechecks stale clients on create", async () => {
+  admin = false;
+  expect((await change("northline", false)).status).toBe(403);
+  admin = true;
+  expect((await change("unregistered", true)).status).toBe(400);
+  expect((await PATCH(request({key: "northline", active: "false"}, "PATCH"))).status).toBe(400);
+  expect((await change("northline", false)).status).toBe(200);
+  expect(await (await GET(new Request("https://playbound.club/api/campaigns"))).json()).toMatchObject({startable:[et]});
+  for (const game of ["openra", "mindustry", "factorio", "valorant"]) {
+    expect((await POST(request({action:"create",game,days:1}))).status).toBe(409);
+  }
+  await change("dead-letter", false);
+  await change("northline", true);
+  expect(await startableGames()).toEqual(["openra"]);
+});
+
+it("starts a real party record for each launch game and keeps existing runs accessible after pausing", async () => {
+  await User.collection.insertMany([{_id:leader,username:"Leader",email:"leader@example.test"},{_id:guest,username:"Guest",email:"guest@example.test"}]);
+  const party = new Types.ObjectId();
+  for (const [game,key] of [[et,"dead-letter"],["openra","northline"]]) {
+    const _id = game === et ? party : new Types.ObjectId();
+    await Party.collection.insertOne({_id,leaderId:leader,gameSlug:game,status:"ready",members:[{userId:guest}]});
+    const created = await POST(request({action:"create",game,days:7}));
+    expect(await created.json()).toEqual({id:String(_id)});
+    await change(key, false);
+    const progress = await POST(request({action:"progress",id:String(_id)}));
+    expect(await progress.json()).toMatchObject({next:0,complete:false});
+    await Party.collection.updateOne({_id},{$set:{status:"disbanded"}});
+  }
+  const list = await (await GET(new Request("https://playbound.club/api/campaigns"))).json();
+  expect(list.enabled).toBe(false);
+  expect(list.items).toHaveLength(2);
+});
+
+it("counts runs once, excludes demos, deduplicates humans and separates chapters not yet due", async () => {
+  const now = new Date("2026-12-22T12:00:00Z");
+  const past = "2026-12-20T12:00:00.000Z";
+  const future = "2026-12-27T12:00:00.000Z";
+  const evidence = { players: [{id:"a"},{id:"b",bot:false},{id:"c",bot:true}] };
+  const first = { name:"First", startsAt:past, evidence };
+  const run = { runner:{party:"group"},campaign:{gameSlug:et,source:etBuild.source,next:1,chapters:[first,{name:"Second", startsAt:future}]} };
+  await mongoose.connection.db!.collection("event_campaigns").insertMany([
+    run, { runner:run.runner, campaign:{...run.campaign,source:"local-demo"} },
+    { runner:run.runner, campaign:{...run.campaign,gameSlug:"openra",next:2,chapters:[first,{...first,name:"Second"}]} },
+  ]);
+  const stats = await campaignAnalytics(null,now);
+  expect(stats.players).toBe(2);
+  expect(stats.campaigns.find(c => c.slug === et)).toMatchObject({
+    groups:1, due:0, finished:0, players:2, chapters:[{due:1,finished:1},{due:0,finished:0}],
+  });
+  expect(stats.campaigns.find(c => c.slug === "openra")).toMatchObject({groups:1,due:1,finished:1,players:2});
+  expect((await campaignAnalytics(now,now)).campaigns).toEqual([]);
+});

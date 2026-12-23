@@ -5,7 +5,7 @@ import { missions, watchSample } from "../../../public/library-owned/campaignSam
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
-type List={enabled:boolean;valorant?:boolean;items:{id:string;name:string;total:number;next:number}[]};
+type List={enabled:boolean;startable?:string[];valorant?:boolean;items:{id:string;name:string;total:number;next:number}[]};
 type Progress={offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean};
 async function send(body:object) {
   const res=await fetch("/api/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -48,7 +48,7 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
       {m.slug==="valorant"&&<><Link className="underline" href="/events/riot">Link Riot account</Link>
         <label> Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
           {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></>}
-      <div>{list?.enabled&&<button type="button" disabled={pending} onClick={()=>void start(m.slug)}>Start {m.title}</button>}
+      <div>{list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m.slug)}>Start {m.title}</button>}
       <Link href={"/games/"+m.slug}>View game</Link>
       <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link>
       <button type="button" data-sample={m.key} onClick={e=>watchSample(m,e.currentTarget)}>Watch sample recap</button></div>

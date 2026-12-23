@@ -51,6 +51,16 @@ describe("similar games on the real catalog", () => {
 });
 
 describe("similar games signals", () => {
+  it("recognizes hidden roles without treating every shapeshifting game as social deduction", () => {
+    const table = rankSimilarGames([
+      game("crew", { description: "A social deduction game" }),
+      game("spy", { description: "Suspicion and shapeshifting aboard a ship" }),
+      game("druid", { description: "Shapeshifting in a fantasy forest" }),
+    ]);
+    expect(table.crew[0]).toEqual({ slug: "spy", reason: "Social deduction" });
+    expect(table.crew[1].reason).not.toContain("Social deduction");
+  });
+
   it("links a crowded genre where every game looks the same", () => {
     const games = Array.from({ length: 40 }, (_, i) => game(`g${i}`, { genres: ["FPS"] }));
     const table = rankSimilarGames(games);

@@ -17,6 +17,8 @@ it.each(["all", "campaign", "tournament", "unknown"])("filters the entire schedu
   expect(html.includes("Fixture tournament")).toBe(filter !== "campaign");
   expect(html.includes("Fixture campaign")).toBe(filter !== "tournament");
   expect(html.includes("Watch sample recap")).toBe(filter !== "tournament");
+  expect(html.includes("Tournament guide")).toBe(filter === "tournament");
+  expect(html.includes("#tournament-schedule")).toBe(filter === "tournament");
   expect(html).not.toContain("Fixture party");
   expect(html).not.toContain("across five maps");
 });
@@ -25,6 +27,9 @@ it("distinguishes an empty bracket list from available campaign previews", () =>
   query.set("filter", "tournament");
   const empty = () => renderToStaticMarkup(<NewEventsSchedule events={[]} titles={{}}/>);
   expect(empty()).toContain("No tournaments scheduled yet");
+  expect(empty()).toContain("Single elimination");
+  expect(empty()).toContain("/events/create?teamSize=1");
+  expect(empty()).not.toContain("#tournament-schedule");
   query.set("filter", "campaign");
   expect(empty()).not.toContain("No events scheduled");
   expect(empty()).toContain("3 chapters");
