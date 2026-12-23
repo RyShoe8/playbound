@@ -390,12 +390,16 @@ if (process.env.PLAYBOUND_SMOKE_ALL_STORES==="1") {
   handlers["get-friends"]=()=>({friends});
   handlers["get-party-sync"]=()=>({friends,incoming:[],outgoing:[],myParties:[],discoverable:[]});
   handlers["get-cloud-library"]=()=>({entries:[{gameSlug:'remote-example',title:'Remote Example'}]});
-  handlers["owned-store-library"]=()=>({libraries:[
-    {source:'steam',games:[{title:'Half-Life 2',id:'220',store:'Steam'}, {title:'OpenRA',id:'100',store:'Steam'}]},
-    {source:'galaxy',games:[{title:'Half-Life 2',id:'220',store:'Steam'}, {title:'Deus Ex',id:'400',store:'GOG'}]},
+  handlers["store-devices"]=()=>({devices:[]});
+  handlers["owned-store-library"]=()=>({accounts:[],libraries:[
+    {source:"heroic-epic",games:[{title:"Celeste",store:"Epic",id:"celeste",epicArtifact:"store:item:celeste"},{title:"Deus Ex",store:"Epic",id:"deusex",catalogSlug:"deus-ex"}]},
+    {source:'steam',games:[{title:'Half-Life 2',id:'220',store:'Steam'}, {title:'OpenRA',id:'100',store:'Steam',catalogSlug:'openra'}]},
+    {source:'galaxy',games:[{title:'Half-Life 2',id:'220',store:'Steam'}, {title:'Deus Ex',id:'400',store:'GOG',catalogSlug:'deus-ex'}]},
   ]});
-  // Epic exists only on the device. The grid must still merge Deus Ex with GOG.
-  handlers["local-store-libraries"]=()=>[{name:"legendary_library.json",text:JSON.stringify({
+  // The device may also contain a cache. Opening Owned must not upload it.
+  handlers["local-store-libraries"]=()=>[{name:"epic-reviewed.json",text:JSON.stringify({
+    source:"epic-reviewed",games:[{title:"Unverified title",store:"Epic",id:"sample",epicArtifact:"namespace:product:sample"}]
+  })},{name:"legendary_library.json",text:JSON.stringify({
     library:[{title:"Celeste",app_name:"celeste"},{title:"Deus Ex",app_name:"deusex"}]
   })}];
 }
@@ -414,12 +418,13 @@ if(process.env.PLAYBOUND_SMOKE_HERO==="1"){
       }))
     }))};
   };
+  let steam=null;
   handlers["gaming-profile"]=(_event,action)=>action?.action==="steam"
-    ? {steam:{steamId:"76561190000000001",games:17,minutes:80,updated:Date.now(),top:[{title:"Fixture",minutes:80}]}}
-    : action?.action==="disconnectSteam" ? {steam:null}
+    ? {steam:steam={steamId:"76561190000000001",games:17,minutes:80,updated:Date.now(),top:[{title:"Fixture",minutes:80}]}}
+    : action?.action==="connection" && action.operation==="disconnect" ? {steam:steam=null}
     : action?.action==="sharing"
     ? {sharing:action.sharing}
-    : {sharing:"private",imports:[{store:"steam",count:17}],stats:{
+    : {steam,accounts:steam?[{id:"fixture",revision:0,source:"steam",steamId:steam.steamId,count:17,library:true}]:[],sharing:"private",imports:[{store:"steam",count:17}],stats:{
       games:1,total:3600000,sessions:2,parties:1,best:1,tiers:{platinum:0,gold:0,silver:1,bronze:0},
       library:[{slug:"xonotic",title:"Xonotic",total:3600000,sessions:2,last:1,earned:1}],
       medals:[{tier:"silver",glyph:"fire",name:"Back on track",description:"Win a duel after a loss.",label:"Northline",campaign:true}]

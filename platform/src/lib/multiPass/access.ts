@@ -40,7 +40,7 @@ export async function partyOwned(id: string | null) {
   if (!id) return [];
   await dbConnect();
   const { default: Library } = await import("@/lib/models/LibraryEntry");
-  const { default: Stores } = await import("@/lib/models/OwnedStoreLibrary");
+  const { storeSnapshot } = await import("@/lib/library/ownedSources");
   const { default: Devices } = await import(
     "@/lib/models/ImportedDeviceLibrary"
   );
@@ -54,9 +54,7 @@ export async function partyOwned(id: string | null) {
           installedEditions?: string[];
         }[]
       >(),
-    Stores.find({ userId: id })
-      .select("games.store games.id")
-      .lean<{ games: { store: string; id: string }[] }[]>(),
+    storeSnapshot(id,false).then(s=>s.libraries),
     Devices.find({ userId: id })
       .select("games.slug")
       .lean<{ games: { slug: string }[] }[]>(),

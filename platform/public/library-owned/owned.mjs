@@ -1,44 +1,32 @@
 export { rankGames } from "./gameSearch.mjs";
 import { steamArt } from "./steamArt.mjs";
 export { steamArt };
-export { installedGameOwner, storeCopyIndex } from "./gameIdentity.mjs";
+export { installedGameOwner } from "./gameIdentity.mjs";
 export function parseLibraryFile(text, filename) {
   const value = JSON.parse(text.replace(/^\uFEFF/, ""));
-  if (["playnite", "file", "galaxy"].includes(value?.source) && Array.isArray(value.games)) {
-    return { source: value.source, games: value.games.map(({store,id,title,playniteId,coverUrl}) => ({
+  if (["playnite", "file", "galaxy", "legendary", "epic-reviewed"].includes(value?.source) && Array.isArray(value.games)) {
+    return { source: value.source, ...(value.source==="galaxy" && value.accountRef ? {accountRef:value.accountRef} : {}), games: value.games.map(({store,id,title,playniteId,coverUrl,epicArtifact}) => ({
+      ...(epicArtifact ? {epicArtifact} : {}),
       store, id: String(id ?? ""), title, ...(coverUrl ? {coverUrl} : {}), ...(playniteId ? {playniteId} : {}),
     })) };
   }
   const store = /gog/i.test(filename) ? "GOG" : /nile|amazon/i.test(filename) ? "Amazon" : /legendary|epic/i.test(filename) ? "Epic" : "";
   const list = value?.library ?? value?.games ?? value;
   if (!store || !Array.isArray(list)) throw new Error("Choose a PlayBound export or a Heroic GOG, Epic or Amazon library JSON file.");
-  return { source: "heroic-" + store.toLowerCase(), games: list.map(game => ({
-    store, id: String(game.app_name ?? game.id ?? game.product?.id ?? ""), title: game.title ?? game.product?.title,
-    coverUrl: game.art_cover || game.art_square || game.product?.productDetail?.iconUrl || undefined,
-  })) };
+  const games = list.filter(game=>game && !game.is_dlc && !game.isDlc && !game.metadata?.mainGameItem).map(game=>{
+    const id = String(game.app_name ?? game.id ?? game.product?.id ?? "");
+    const parts = [game.namespace ?? game.metadata?.namespace, game.catalog_item_id ?? game.metadata?.id, id];
+    const artifact = store==="Epic" && parts.every(part=>typeof part==="string" && /^[\w-][\w.-]{0,127}$/.test(part));
+    return {store,id,title:game.title ?? game.app_title ?? game.product?.title ?? game.metadata?.title,
+      ...(artifact ? {epicArtifact:parts.join(":")} : {}),
+      coverUrl:game.art_cover || game.art_square || game.product?.productDetail?.iconUrl || undefined};
+  });
+  return {source:filename==="legendary.json"?"legendary":"heroic-"+store.toLowerCase(),games};
 }
 
-/** Same slug the web Library uses (src/lib/ownedStoreGames.ts), so Sources filters match. */
-export function storeSlug(game) {
-  const store = String(game.store || "");
-  const key = /^steam$/i.test(store) ? "steam" : /^gog(?:\.com| galaxy)?$/i.test(store) ? "gog"
-    : /^epic(?: games(?: store)?)?$/i.test(store) ? "epic"
-    : /^(?:xbox(?: game pass)?|microsoft(?: store)?|windows store)$/i.test(store) ? "xbox"
-    : store.toLowerCase().replace(/[^a-z0-9]+/g, "") || "store";
-  return "custom-" + key + "-" + String(game.id).replace(/[^A-Za-z0-9_.-]+/g, "_");
-}
-
-/** Every imported store game once, A–Z, from the /api/library/owned response. */
-export function uniqueStoreGames(libraries) {
-  const unique = new Map();
-  for (const lib of libraries || []) for (const game of lib.games || []) {
-    if (!game?.store || !game.id || !game.title) continue;
-    const key = JSON.stringify([game.store.toLowerCase(), game.id]);
-    const previous = unique.get(key);
-    unique.set(key, { ...game, playniteId: game.playniteId || previous?.playniteId, coverUrl: game.coverUrl || previous?.coverUrl });
-  }
-  return [...unique.values()].sort((a,b) => a.title.localeCompare(b.title) || a.store.localeCompare(b.store));
-}
+import { ownedStoreSlug as storeSlug, uniqueOwnedStoreGames as uniqueStoreGames, ownedStoreActions as storeActions } from "./storeModel.mjs";
+export { connectedStoreIndex, storeProductIds } from "./storeModel.mjs";
+export { storeSlug, uniqueStoreGames, storeActions };
 
 export function coverSources(game) {
   const origin = location.protocol === "file:" ? "https://playbound.club" : location.origin;
@@ -50,127 +38,205 @@ export function coverSources(game) {
   return [...new Set([game.coverUrl, exact, base + "custom-title-lookup?title=" + encodeURIComponent(game.title)].filter(Boolean))];
 }
 
-export function storeActions(game) {
-  const actions = [];
-  if (/^steam$/i.test(game.store) && /^\d+$/.test(game.id)) {
-    actions.push(["Install via Steam", "steam://install/" + game.id], ["Uninstall via Steam", "steam://uninstall/" + game.id]);
-  } else if (/^gog(?:\.com)?$/i.test(game.store) && /^\d+$/.test(game.id)) {
-    actions.push(["Open in Galaxy", "goggalaxy://openGameView/" + game.id]);
-  }
-  if (/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(game.playniteId || "")) {
-    actions.push(["Install or uninstall via Playnite", "playnite://playbound-library/manage/" + game.playniteId]);
-  }
-  return actions;
+// The same panel is mounted by Profile, Owned and the achievements tab.
+async function api(path,body) {
+  const res=await fetch(path,body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {cache:"no-store"});
+  const result=await res.json();
+  if(!res.ok)throw Error(result.error||"Couldn’t load connected accounts.");
+  return result;
 }
-
-/**
- * importOnly: just the import, sync and remove controls. The Library grid
- * shows the owned games themselves, so the list here is left out.
- */
-export async function mountOwned(root, request, openLink, localLibraries, { importOnly = false, onChange } = {}) {
-  root.innerHTML = `<div class="pb-owned-import"><details${importOnly ? " open" : ""}><summary>Import store libraries</summary>
-    <form><label>Steam profile link or SteamID64 <input name="steamId" maxlength="256" placeholder="steamcommunity.com/id/…" required></label><button>Import Steam games</button></form>
-    <p>For other stores, <a href="https://playbound.club/library-owned/PlayBoundLibrary.pext">download the Playnite exporter</a>. Open it in Playnite, then choose Extensions → PlayBound → Export library for PlayBound.</p>
-    <label>Import exported games <input type="file" accept=".json,application/json"></label>
-    <p>Also accepts Heroic’s GOG, Epic and Amazon library JSON files. Importing replaces the previous list from that source.</p>
-    <div data-sources></div></details></div>
-    <div data-sync></div><p role="status" aria-live="polite"></p>${importOnly ? "" : `<div class="pb-owned-tools"><input type="search" placeholder="Filter by game name" aria-label="Filter by game name"><select aria-label="Filter by store"></select></div>
-    <ul class="pb-owned-list"></ul>`}`;
-  const status = root.querySelector('[role=status]');
-  const list = root.querySelector("ul"), query = root.querySelector('input[type="search"]');
-  const stores = root.querySelector("select");
-  let games = [];
-  function button(title, action) {
-    const el = document.createElement("button");
-    el.type = "button"; el.textContent = title; el.onclick = action; return el;
+export async function mountOwned(root, request, openLink, localLibraries, options={}) {
+  const desktop=window.playbound;
+  const profile=options.profile || desktop?.gamingProfile || (body=>api("/api/me/gaming-profile",body));
+  request ||= desktop?.ownedStoreLibrary || (body=>api("/api/library/owned",body));
+  openLink ||= desktop?.openExternal || (url=>{window.location.href=url});
+  localLibraries ||= desktop?.localStoreLibraries;
+  root.classList.add("pb-owned");
+  root.innerHTML=`<section class="pb-connections">
+    <div data-accounts></div>
+    <details data-steam open><summary>Add another Steam profile</summary>
+    <form><label>Public Steam profile link or SteamID64
+    <input name="steamId" maxlength="256" placeholder="steamcommunity.com/id/…" autocomplete="off" required></label>
+    <button>Import Steam stats</button></form>
+    <small>Steam updates your public games and playtime. Enable achievements separately for each profile.</small></details>
+    <div data-local><strong>Epic, GOG and more</strong><p></p></div>
+    <div data-devices></div>
+    <details><summary>Advanced imports</summary>
+    <p>Choose a Heroic library, a Legendary list or a <a href="https://playbound.club/library-owned/PlayBoundLibrary.pext">Playnite export</a>. A new file replaces the list from the same source.</p>
+    <label>Library JSON <input type="file" accept=".json,application/json"></label></details>
+    <p role="status" aria-live="polite"></p></section>`;
+  const status=root.querySelector("[role=status]");
+  const list=root.querySelector("[data-accounts]");
+  const form=root.querySelector("form");
+  const local=root.querySelector("[data-local]");
+  const area=root.querySelector(".pb-connections");
+  let busy=false;
+  function add(host,tag,text) {
+    const el=document.createElement(tag);el.textContent=text;host.append(el);return el;
   }
-  function paint() {
-    if (importOnly) return;
-    const name = query.value.trim().toLowerCase();
-    const matches = games.filter(game => (!stores.value || game.store === stores.value) && game.title.toLowerCase().includes(name));
+  async function work(fn){
+    if(busy)return;
+    busy=true;area.setAttribute("aria-busy","true");status.textContent="Checking…";
+    try { status.textContent=await fn() || "Saved."; }
+    catch(e){ status.textContent=e.message||"We couldn’t update your account. Try again."; }
+    finally{busy=false;area.removeAttribute("aria-busy")}
+  }
+  function button(host,text,fn){
+    const el=add(host,"button",text);el.type="button";el.onclick=()=>work(fn);return el;
+  }
+  const names={"steam-profile":"Steam",steam:"Steam",galaxy:"GOG Galaxy",playnite:"Playnite","heroic-gog":"GOG · Heroic","heroic-epic":"Epic · Heroic","heroic-amazon":"Amazon · Heroic",file:"File",legendary:"Epic · Legendary","epic-reviewed":"Epic · Confirmed by you"};
+  function paint(accounts){
     list.replaceChildren();
-    for (const game of matches) {
-      const li = document.createElement("li"), name = document.createElement("strong"), badge = document.createElement("small");
-      name.textContent = game.title; badge.textContent = game.store;
-      const tile = document.createElement("span");
-      tile.className = "pb-owned-cover";
-      tile.setAttribute("aria-hidden", "true");
-      tile.textContent = Array.from(game.title)[0] || "";
-      const img = document.createElement("img");
-      img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.referrerPolicy = "no-referrer";
-      const urls = coverSources(game);
-      const nextImage = () => {
-        const url = urls.shift();
-        if (url) img.src = url;
-        else img.remove();
+    const main=accounts.find(a=>a.steamId);
+    const steam=root.querySelector("[data-steam]");
+    steam.open=!main;
+    steam.querySelector("summary").hidden=!main;
+    for(const item of accounts){
+      const box=add(list,"article","");
+      add(box,"strong",(names[item.source]||item.source)+(item.steamId?" · "+item.steamId:item.hint?" · "+item.hint:""));
+      add(box,"small", (item.library?item.count.toLocaleString()+" games":"Hidden from Owned")+
+        (item.updatedAt?" · Last synced "+new Date(item.updatedAt).toLocaleString():"")+(item.issue?" · Refresh failed. Kept your last sync.":""));
+      const controls=add(box,"div","");
+      async function change(operation,enabled){
+        const result=await profile({action:"connection",operation,id:item.id,revision:item.revision,enabled});
+        if(result?.error)throw Error(result.error);
+        await refresh();
+      }
+      const toggle=(name,key)=>{
+        const label=add(controls,"label","");
+        const check=add(label,"input","");check.type="checkbox";check.checked=item[key];
+        check.onchange=()=>{check.checked=item[key];void work(()=>change(key,!item[key]))};
+        label.append(" "+name);
       };
-      img.onerror = nextImage;
-      tile.append(img);
-      nextImage();
-      li.append(tile, name, badge);
-      for (const [title,url] of storeActions(game)) li.append(button(title, async () => {
-        try { await openLink(url); } catch { status.textContent = "Could not open the store client on this device."; }
-      }));
-      list.append(li);
+      toggle("Owned","library");
+      if(item.steamId){
+        add(box,"small","Public Steam profile. Steam checks access when you install.");
+        toggle("Achievements","achievements");
+        if(item!==main)button(controls,"Use for stats",()=>change("select"));
+        else add(controls,"small","Used for stats");
+        button(controls,"Sync now",()=>change("refresh"));
+      }
+      if(item.source==="galaxy"&&item.achievements)button(controls,"Remove linked achievements",()=>change("achievements",false));
+      if(item.auto)button(controls,"Stop auto-sync",()=>change("stopSync"));
+      const confirmBox=add(box,"div","");
+      confirmBox.hidden=true;
+      add(confirmBox,"span","Remove this connection, its library and linked progress? Your installed games, saves and PlayBound history stay in place.");
+      const confirmButton=button(confirmBox,"Remove connection",()=>change("disconnect"));
+      button(confirmBox,"Keep connected",()=>{confirmBox.hidden=true;disconnect.focus();return "Kept this connection."});
+      const disconnect=button(controls,"Disconnect",()=>{confirmBox.hidden=false;confirmButton.focus();return "Confirm removal below."});
     }
-    if (!matches.length) list.textContent = games.length ? "No matching games." : "Import a store library to see games you own, including games you haven’t installed.";
   }
-  async function refresh(changed = true) {
-    const result = await request();
-    const sources = root.querySelector("[data-sources]");
-    sources.replaceChildren();
-    const names = { "steam-profile": "linked Steam games", steam: "Steam import", galaxy: "Galaxy import", playnite: "Playnite import", "heroic-gog": "Heroic GOG import", "heroic-epic": "Heroic Epic import", "heroic-amazon": "Heroic Amazon import", file: "file import" };
-    for (const lib of result.libraries) sources.append(button("Remove " + (names[lib.source] || "import"), async () => {
-      const prompt = lib.source === "steam-profile"
-        ? "Stop syncing these games to Owned? Your Steam stats and installed games will stay. Link your profile again to restart the sync."
-        : "Remove this imported list from your PlayBound account? Games on your device will stay installed.";
-      if (!window.confirm(prompt)) return;
-      try { await request({remove: lib.source}); await refresh(); status.textContent = "Removed imported list."; }
-      catch (e) { status.textContent = e.message; }
-    }));
-    games = uniqueStoreGames(result.libraries);
-    if (changed) onChange?.(games);
-    if (importOnly) { status.textContent = result.warning || (games.length ? games.length + " store entries imported." : ""); return; }
-    stores.replaceChildren(new window.Option("All stores",""), ...[...new Set(games.map(g => g.store))].sort().map(s => new window.Option(s,s)));
-    paint();
+  async function refresh(){
+    document.dispatchEvent(new Event("pb-accounts-changed"));
+    options.onChange?.();
+    const data=options.reload ? await options.reload() : await request();
+    paint(data.accounts||[]);
   }
-  async function save(body) {
-    status.textContent = "Importing library…";
-    const result = await request(body);
-    await refresh();
-    status.textContent = result.count + " store games imported.";
-  }
-  if (localLibraries) {
-    root.querySelector("[data-sync]").append(button("Sync libraries on this device", async () => {
-      try {
-        const files = await localLibraries();
-        if (!files.length) throw new Error("No store libraries were found. In Playnite, choose Extensions → PlayBound → Share library locally, or import a Heroic library file.");
-        let count = 0;
-        for (const file of files) {
-          const result = await request(parseLibraryFile(file.text, file.name));
-          count += result.count;
-        }
-        await refresh(); status.textContent = count + " entries synced from local store libraries.";
-      } catch (e) { status.textContent = e.message; }
-    }));
-  }
-  if (!importOnly) { stores.onchange = paint; query.oninput = paint; }
-  root.querySelector("form").onsubmit = async event => {
-    event.preventDefault();
-    try { await save({steamId: root.querySelector("[name=steamId]").value.trim()}); }
-    catch (e) { status.textContent = e.message; }
+  form.onsubmit=e=>{
+    e.preventDefault();
+    void work(async()=>{
+      const reply=await profile({action:"steam",profile:form.elements.steamId.value.trim()});
+      if(reply.error)throw Error(reply.error);
+      form.reset();await refresh();
+      return "Steam connected. Your public games are in Owned.";
+    });
   };
-  const file = root.querySelector('[type=file]');
-  file.onchange = async () => {
-    try {
-      const chosen = file.files[0];
-      if (!chosen) return;
-      if (chosen.size > 12000000) throw new Error("Choose a library file smaller than 12 MB.");
-      await save(parseLibraryFile(await chosen.text(), chosen.name));
-    } catch (e) { status.textContent = e.message; }
-    finally { file.value = ""; }
-  };
-  const exporter = root.querySelector("a");
-  exporter.onclick = event => { event.preventDefault(); void openLink(exporter.href); };
-  try { await refresh(false); } catch (e) { status.textContent = e.message; }
+  local.querySelector("p").textContent=localLibraries
+    ?"Update Galaxy, Heroic or Playnite first. Choose which libraries to share with your PlayBound account."
+    :"Open Connected accounts in the PlayBound launcher to sync from your computer. You can also import a file below.";
+  if(localLibraries){
+    const choices=add(local,"div","");
+    const preview=async files=>{
+      choices.replaceChildren();
+      let found=0;
+      for(const file of files){
+        if(file.issue){ add(choices,"small",file.issue);continue; }
+        try{
+          const library=parseLibraryFile(file.text,file.name);
+          if(!library.games.length)continue;
+          found++;
+          const line=add(choices,"div","");
+          add(line,"span",(names[library.source]||library.source)+" · "+library.games.length+" games");
+          if(library.source==="epic-reviewed"){
+            const review=add(line,"details","");
+            add(review,"summary","Review Epic games");
+            add(review,"p","This PC’s Epic catalog can include games from other accounts or games you’ve browsed. Select only games you own. Saving replaces your previous Epic selection.");
+            const grid=add(review,"div","");
+            grid.className="pb-epic-choices";
+            const selected=new Map();
+            const save=button(review,"Save selected",async()=>{
+              await request({source:library.source,games:[...selected.values()]});
+              line.remove();await refresh();
+              return selected.size+" Epic games imported.";
+            });
+            save.disabled=true;
+            for(const game of library.games){
+              const label=add(grid,"label","");
+              const check=add(label,"input","");check.type="checkbox";
+              label.append(game.title);
+              check.onchange=()=>{
+                if(check.checked)selected.set(game.id,game);else selected.delete(game.id);
+                save.disabled=!selected.size;save.textContent="Save selected ("+selected.size+")";
+              };
+            }
+            continue;
+          }
+          let awards;
+          if(library.source==="galaxy"&&library.accountRef&&desktop?.galaxyProgress){
+            const label=add(line,"label","");awards=add(label,"input","");awards.type="checkbox";label.append(" Include GOG achievements");
+            add(line,"small","Leaving this off removes previously synced achievement data for this Galaxy account from PlayBound.");
+          }
+          const save=async auto=>{
+            if(awards?.checked){
+              const data=await desktop.galaxyProgress();
+              if(data.accountRef!==library.accountRef)throw Error("Your Galaxy account changed. Read your libraries again.");
+              library.progress=data.progress;
+            }else delete library.progress;
+            const result=await request({...library,...(auto?{auto:true}:{})});
+            line.remove();await refresh();
+            return result.count+" games synced to Owned.";
+          };
+          button(line,"Import once",()=>save(false));
+          if(library.accountRef)button(line,"Keep in sync on this PC",()=>save(true));
+        }catch{add(choices,"small","Couldn’t read "+file.name+". Refresh that store and try again.");}
+      }
+      return found?"Select a library to import.":"No libraries found. Refresh your store or import a file below.";
+    };
+    button(local,"Sync libraries on this device",async()=>preview(await localLibraries()));
+    if(desktop?.legendaryLibrary)button(local,"Read Epic with Legendary",async()=>preview([await desktop.legendaryLibrary()]));
+  }
+  const devices=root.querySelector("[data-devices]");
+  const devicePath="/api/library/store-devices";
+  async function showDevices(result){
+    devices.replaceChildren();
+    if(!result?.devices)return;
+    add(devices,"strong","Install from another device");
+    if(!result.devices.length&&!desktop)add(devices,"p","Open Connected accounts on the computer you want to install on and allow requests there.");
+    for(const pc of result.devices){
+      const line=add(devices,"div","");
+      add(line,"span",pc.name+" · "+(Date.now()-pc.seen<90000?"Online":"Last seen "+new Date(pc.seen).toLocaleString()));
+      button(line,"Stop requests",async()=>{
+        if(!confirm("Stop requests and clear the install queue for "+pc.name+"?"))return "No changes.";
+        if(desktop)await showDevices(await desktop.disableStoreDevice());
+        else {await api(devicePath,{action:"disable",device:pc.id});await showDevices(await api(devicePath));}
+        options.onChange?.();
+      }).hidden=!!desktop && pc.id!==result.local;
+    }
+    if(desktop?.enableStoreDevice && !result.devices.some(d=>d.id===result.local))button(devices,"Allow requests on this computer",async()=>showDevices(await desktop.enableStoreDevice()));
+  }
+  if(!desktop||desktop.storeDevices)void (desktop?desktop.storeDevices():api(devicePath)).then(showDevices).catch(()=>{});
+  const file=root.querySelector("[type=file]");
+  file.onchange=()=>work(async()=>{
+    const selected=file.files[0];file.value="";
+    if(!selected||selected.size>12000000)throw Error("Choose a library file smaller than 12 MB.");
+    const result=await request(parseLibraryFile(await selected.text(),selected.name));
+    await refresh();return result.count+" games imported.";
+  });
+  const exporter=root.querySelector("a");
+  exporter.onclick=e=>{e.preventDefault();void openLink(exporter.href)};
+  try {
+    const data=options.initial || await (options.reload ? options.reload() : request());
+    paint(data.accounts || []);
+    status.textContent=data.warning || "";
+  }catch(e){status.textContent=e.message}
 }

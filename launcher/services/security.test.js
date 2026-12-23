@@ -253,6 +253,11 @@ for (const packaged of [true, false]) {
       return true;
     }
   };
+  const epic="com.epicgames.launcher://apps/namespace%3Aitem%3Aapp?action=installer";
+  check("allows one complete Epic installer",sec.assertOpenExternalUrl(epic)===epic);
+  for(const link of [epic+"&args=test",epic.replace("installer","launch"),epic.replace("apps","other"),epic.replace("item",".."),epic.replace("app?","a%2Fb?")]){
+    check("blocks unsupported Epic actions",throws(()=>sec.assertOpenExternalUrl(link)));
+  }
   check("allows https", Boolean(sec.assertOpenExternalUrl("https://example.com")));
   check("allows mailto", Boolean(sec.assertOpenExternalUrl("mailto:a@b.com")));
   check("allows steam", Boolean(sec.assertOpenExternalUrl("steam://install/1234")));

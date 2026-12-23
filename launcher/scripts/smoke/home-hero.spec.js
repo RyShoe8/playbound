@@ -30,14 +30,19 @@ test("Jump back in holds its position for long, short and missing descriptions",
         // Resolve the current game and its actions together before reading layout.
         const hero = page.locator("#home-feature:has(.pb-shortcuts)");
         await expect(hero.locator(".pb-shortcuts")).toBeVisible();
-        const position=await hero.evaluate(hero=>{
+        const measurement=await page.waitForFunction(()=>{
+          const hero=document.querySelector("#home-feature");
           const bounds=node=>node.getBoundingClientRect();
           const rail=document.querySelector("#pb-recent");
-          const actions=hero.querySelector(".pb-shortcuts");
+          const actions=hero?.querySelector(".pb-shortcuts");
+          if(!rail || !actions?.offsetWidth)return false;
           const buttons=[...actions.querySelectorAll("button")].filter(b=>b.offsetWidth>0);
+          if(!buttons.length)return false;
           return [bounds(hero).height,bounds(rail).top,bounds(actions).top,
             buttons.every(b=>bounds(b).right<=bounds(hero).right && bounds(b).bottom<=bounds(hero).bottom)];
         });
+        const position=await measurement.jsonValue();
+        await measurement.dispose();
         expect(position[3]).toBe(true);
         positions.push(position);
       }
@@ -60,6 +65,7 @@ test("Jump back in holds its position for long, short and missing descriptions",
     await expect(page.locator(".gp-steam")).toContainText("1h 20m");
     await expect(page.locator(".gp-game")).toContainText("Fixture");
     await steam.getByRole("button",{name:"Disconnect"}).click();
+    await steam.getByRole("button",{name:"Remove connection"}).click();
     await expect(profileLink).toBeVisible();
     await expect(page.locator(".gp-steam")).toBeHidden();
     await page.locator(".gp-visibility input").check();

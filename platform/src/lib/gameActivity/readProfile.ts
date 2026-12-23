@@ -1,3 +1,5 @@
+import Library from "../models/OwnedStoreLibrary";
+import type {PlatformGame} from "./platformAchievements";
 import dbConnect from "../db";
 import { listGames } from "../catalog";
 import TelemetryEvent from "../models/TelemetryEvent";
@@ -14,7 +16,10 @@ export async function platformGamesForTitle(userId:string, title:string) {
   const result = await table.findOne({_id:userId}, {projection:{
     platformGames: {$filter:{input:"$platformGames",as:"game",cond:{$eq:["$$game.title",{$literal:title}]}}},
   }});
-  const games = result?.platformGames ?? [];
+  const linked=await Library.find({userId,achievements:true,"progress.title":title},
+    {progress:{$elemMatch:{title}}}).lean<{progress:PlatformGame[]}[]>();
+  const current=linked.flatMap(r=>r.progress??[]);
+  const games = [...current,...(result?.platformGames??[]).filter(g=>!current.some(p=>p.id===g.id))];
   const seen = new Set<string>(), duplicates = new Set<string>();
   for (const {store} of games) {
     if (seen.has(store)) duplicates.add(store);

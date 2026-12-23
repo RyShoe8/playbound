@@ -5,14 +5,14 @@ const path = require("node:path");
 const manifests = new Map();
 
 // Steam manifests distinguish installed copies from games merely owned by the account.
-async function discoverSteamGames(roots) {
+async function discoverSteamGames(roots, wanted) {
   const games = new Map();
   for (const root of roots) {
     const apps = path.join(root, "steamapps");
     const files = await fs.readdir(apps).catch(() => []);
     for (const file of files) {
       const id = /^appmanifest_([1-9]\d*)\.acf$/i.exec(file)?.[1];
-      if (!id || games.has(id)) continue;
+      if (!id || games.has(id) || (wanted && !wanted.has(id))) continue;
       const manifest = path.join(apps, file);
       try {
         const stat = await fs.stat(manifest);
@@ -25,7 +25,7 @@ async function discoverSteamGames(roots) {
           if (manifests.size >= 10000) manifests.delete(manifests.keys().next().value);
           manifests.set(manifest, {signature, fields});
         }
-        if (fields.appid !== id || !(Number(fields.stateflags) & 4) || !fields.name ||
+        if (fields.appid !== id || !(Number(fields.stateflags) & 4) || (wanted && Number(fields.stateflags) !== 4) || !fields.name ||
             !fields.installdir || /[\\/:]/.test(fields.installdir) || /^\.{1,2}$/.test(fields.installdir)) continue;
         if (/^(?:Proton(?: |$)|Steam Linux Runtime|Steamworks Common Redistributables)|\bdedicated server\b/i.test(fields.name)) continue;
         const dir = path.join(apps, "common", fields.installdir);

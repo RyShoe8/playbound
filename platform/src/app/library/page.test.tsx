@@ -41,8 +41,8 @@ const render=async(view:string)=>renderToStaticMarkup(await LibraryPage({searchP
 
 it("counts uninstalled store games once across storefronts, separately from installs and saved links",async()=>{
   sources.mockResolvedValue({libraries:[
-    {source:"steam-profile",games:[{store:"Steam",id:"11",title:"Local game"},{store:"Steam",id:"12",title:"Never played"}]},
-    {source:"galaxy",games:[{store:"GOG",id:"22",title:"Scanned copy"},{store:"GOG",id:"24",title:"Never played"}]},
+    {source:"steam-profile",games:[{store:"Steam",id:"11",title:"Local game"},{store:"Steam",id:"12",title:"Never played",catalogSlug:"never-played"}]},
+    {source:"galaxy",games:[{store:"GOG",id:"22",title:"Scanned copy"},{store:"GOG",id:"24",title:"Never played",catalogSlug:"never-played"}]},
     {source:"heroic-epic",games:[{store:"Epic",id:"33",title:"Epic exclusive"}]},
     {source:"playnite",games:[{store:"Xbox",id:"44",title:"Xbox exclusive"}]},
   ]});
@@ -64,6 +64,8 @@ it("explains why the two totals match when no store has been imported",async()=>
   sources.mockResolvedValue({libraries:[]});
   const page=await render("owned");
   expect(page).toContain("No store libraries synced yet");
+  expect(page).toContain("0 games owned");
+  expect(page).not.toContain("Scanned copy");
   expect(page).toContain("GOG</strong> · 1 installed only");
   expect(page).not.toContain("GOG</strong> · 1 imported");
 });

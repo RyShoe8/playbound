@@ -1,5 +1,6 @@
 "use client";
 
+import {OwnedStoreImportButton} from "./OwnedStoreLibraryPanel";
 import {RetroProfile} from "./RetroProfile";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { platformAwards } from "../../public/library-owned/gamingProfile.mjs";
@@ -187,35 +188,38 @@ type SteamAward = {name:string;earned:boolean;time:number};
 
 function SteamProgress({ appId }: { appId:string }) {
   const [awards,setAwards]=useState<SteamAward[]>();
-  const [busy,setBusy]=useState(false);
+  const [busy,setBusy]=useState(true);
   const [error,setError]=useState("");
   const [limit,setLimit]=useState(12);
   const earned=awards?.filter(a=>a.earned).length??0;
-  return <section className="my-5 space-y-3 rounded-2xl border border-border bg-card p-5">
-    <h2 className="font-semibold">Steam achievements</h2>
-    <p className="text-sm text-muted-foreground">Check a public Steam profile for this game. This lookup stays separate from PlayBound awards.</p>
-    <form className="flex flex-wrap gap-2" onSubmit={async e=>{
-      e.preventDefault();
-      if(busy)return;
-      const steamId=new FormData(e.currentTarget).get("steamId");
+  const [version,reload]=useState(0);
+  useEffect(()=>{
+    const controller=new AbortController();
+    const update=()=>{
+      controller.abort();
       setBusy(true);setAwards(undefined);setError("");setLimit(12);
+      reload(v=>v+1);
+    };
+    document.addEventListener("pb-accounts-changed",update);
+    void (async()=>{
       try {
         const response=await fetch("/api/library/steam-achievements",{
-          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({appId,steamId}),
+          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({appId}),signal:controller.signal,
         });
         const data=await response.json();
         if(!response.ok || !Array.isArray(data.awards))throw Error(data.error||"No progress available.");
-        setAwards((data.awards as SteamAward[]).sort((a,b)=>Number(b.earned)-Number(a.earned)||b.time-a.time));
-      }catch(err){setError(err instanceof Error?err.message:"Steam progress unavailable.");}
-      finally{setBusy(false);}
-    }}>
-      <input type="text" required pattern="[0-9]{17}" inputMode="numeric" name="steamId" autoComplete="off" disabled={busy}
-        aria-label="Public SteamID64" placeholder="17-digit SteamID64" maxLength={17}
-        className="min-w-0 flex-auto rounded-lg border border-border bg-background px-3 py-2 text-sm"/>
-      <button type="submit" disabled={busy} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
-        {busy?"Checking…":"Check progress"}
-      </button>
-    </form>
+        if(!controller.signal.aborted)setAwards((data.awards as SteamAward[]).sort((a,b)=>Number(b.earned)-Number(a.earned)||b.time-a.time));
+      }catch(err){if(!controller.signal.aborted)setError(err instanceof Error?err.message:"Steam progress unavailable.");}
+      finally{if(!controller.signal.aborted)setBusy(false);}
+    })();
+    return ()=>{controller.abort();document.removeEventListener("pb-accounts-changed",update)};
+  },[appId,version]);
+  return <section className="my-5 space-y-3 rounded-2xl border border-border bg-card p-5">
+    <h2 className="font-semibold">Steam achievements</h2>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <p className="text-sm text-muted-foreground">{busy?"Checking Steam…":"Only you can see these. PlayBound medals are tracked separately."}</p>
+      <OwnedStoreImportButton/>
+    </div>
     {error&&<p role="alert" className="text-sm text-amber-500">{error}</p>}
     {awards&&<>
       <p role="status" className="text-sm">{earned} / {awards.length} unlocked</p>

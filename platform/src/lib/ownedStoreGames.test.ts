@@ -21,3 +21,12 @@ describe("owned store games in the library grid", () => {
     expect(ownedStoreActions(games[1]).map(([label]) => label)).toEqual(["Install via Steam", "Open in Playnite"]);
   });
 });
+
+it("combines aliases by product ID and only hands an exact artifact to Epic",()=>{
+  const game={title:"Never launched",id:"one",store:"Epic",epicArtifact:"ns:catalog:one"};
+  const games=uniqueOwnedStoreGames([{games:[game,{...game,store:"Epic Games Store",epicArtifact:undefined},{...game,id:"two"}]}]);
+  expect(games).toHaveLength(2);
+  expect(ownedStoreActions(games.find(g=>g.id==="one")!)).toEqual([["Install via Epic","com.epicgames.launcher://apps/ns%3Acatalog%3Aone?action=installer"]]);
+  expect(ownedStoreActions(games.find(g=>g.id==="two")!)).toEqual([]);
+  expect(ownedStoreActions({...game,epicArtifact:"ns:item:one?action=launch"})).toEqual([]);
+});

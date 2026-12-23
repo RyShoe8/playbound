@@ -1,3 +1,4 @@
+import { ownedSources } from "@/lib/library/ownedSources";
 import { SendToPC } from "@/components/launch/SendToPC";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import {mayPlay} from "@/lib/multiPass/access";
@@ -113,7 +114,7 @@ export async function GameHeroActions({
   choosable: boolean;
   hasBase?: boolean;
 }) {
-  const { initiallyInLibrary } = await resolveInitiallyInLibrary(game.slug);
+  const { initiallyInLibrary,signedIn } = await resolveInitiallyInLibrary(game.slug);
   if(game.multiPassExclusive){
     const included=await mayPlay((await gamePageSession())?.user?.id??null,game.slug);
     return <>
@@ -127,6 +128,11 @@ export async function GameHeroActions({
   const installEmphasis = buy && !isBaseGameReq ? "secondary" : "primary";
   const affiliates = await getStoreAffiliateMap();
   const discOnly=needsPcDisc(game.slug);
+  const connected=signedIn&&!initiallyInLibrary&&!discOnly&&!isBaseGameReq&&isCommercialPurchaseOnly
+    ?await safeQuery(async()=>{
+      const owner=(await gamePageSession())?.user?.id;
+      return !!owner&&(await ownedSources(owner,false)).libraries.some(list=>list.games.some(g=>g.catalogSlug===game.slug));
+    },false):false;
   const offers=discOnly && !initiallyInLibrary ? await physicalCopies(game,affiliates) : [];
   const cheapest=offers.slice().sort((a,b)=>a.priceCents-b.priceCents)[0];
   const discLink=discOnly ? cheapest || ebaySearchLink(game,"pc",affiliates) : null;
@@ -146,7 +152,7 @@ export async function GameHeroActions({
         <PlayCta game={game} size="lg" emphasis={installEmphasis} />
       )}
       {!initiallyInLibrary && !inPreview("catalog") && choosable && hasBase && !isCommercialPurchaseOnly ? <PlayCta game={game} size="lg" emphasis="secondary" /> : null}
-      {!initiallyInLibrary ? (
+      {connected?<Link className="inline-flex h-12 items-center gap-2 rounded-full bg-play px-7 font-bold text-play-foreground" href={"/library?view=owned&game="+encodeURIComponent(game.slug)}>View your store copies</Link>:!initiallyInLibrary ? (
         discLink ? <TelemetryAnchor href={discLink.url} target="_blank"
           rel={discLink.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
           className="inline-flex h-12 items-center gap-2 rounded-full bg-play px-6 font-bold text-play-foreground hover:brightness-110"

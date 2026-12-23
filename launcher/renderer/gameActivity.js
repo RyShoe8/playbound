@@ -113,7 +113,7 @@ export function achievementsHtml(data) {
 
 // Hold the original nodes across the request. Switching games discards them.
 import {retroPanel} from "./retro.js";
-export async function mountGameActivity(container, slug, title) {
+export async function mountGameActivity(container, slug, title, steamAppId) {
   const slot = container.querySelector("[data-play-stats]");
   const awards = container.querySelector("[data-play-awards]");
   if (!awards || !slot) return;
@@ -172,6 +172,9 @@ export async function mountGameActivity(container, slug, title) {
         if(entries.some(entry=>entry.isIntersecting)){
           view.disconnect();
           void retroPanel(awards,slug,title);
+          if(steamAppId)void import("./experience.js").then(({steamPanel})=>{
+            if(slot.activityRequest===request && awards.isConnected)steamPanel(awards,steamAppId);
+          });
         }
       });
       view.observe(awards);

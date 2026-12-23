@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useStoreDevices } from "./StoreDevicePicker";
 import { rankGames } from "../../public/library-owned/gameSearch.mjs";
 import { steamArt } from "../../public/library-owned/steamArt.mjs";
 import {createShelf} from "../../public/library-owned/sync.mjs";
@@ -147,10 +148,10 @@ export type LibraryOrphan = {
 };
 
 /** Store name and its client links, sized like the other card buttons. */
-function StoreOwnedActions({ entry }: { entry: LibraryOrphan }) {
+function StoreOwnedActions({ entry, local = true }: { entry: LibraryOrphan; local?: boolean }) {
   return <>
     <span className="inline-flex min-h-8 items-center rounded-full border border-border px-3 text-xs font-bold text-muted-foreground">{entry.store}</span>
-    {(entry.storeActions || []).map(([label, href]) => (
+    {local && (entry.storeActions || []).map(([label, href]) => (
       <a key={href} href={href} className="inline-flex min-h-8 items-center justify-center rounded-full bg-secondary px-3 text-xs font-bold text-secondary-foreground hover:bg-secondary/70">{label}</a>
     ))}
   </>;
@@ -589,9 +590,11 @@ function ImportedCover({ entry, title, backdrop = false }: { entry: LibraryOrpha
 
 function MobileOrphanRow({
   entry,
+  local,
   mods,
 }: {
   entry: LibraryOrphan;
+  local: boolean;
   mods: LibraryModItem[];
 }) {
   const title = entry.title || entry.gameSlug
@@ -615,7 +618,7 @@ function MobileOrphanRow({
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
-        {entry.store ? <StoreOwnedActions entry={entry} /> : entry.imported ? <LibraryStartPartyButton importedTitle={title} importedSlug={entry.gameSlug} /> : <RemoveFromLibraryButton
+        {entry.store ? <StoreOwnedActions entry={entry} local={local} /> : entry.imported ? <LibraryStartPartyButton importedTitle={title} importedSlug={entry.gameSlug} /> : <RemoveFromLibraryButton
           slug={entry.gameSlug}
           label="Remove from Library"
           className="min-h-9 flex-1 justify-center !text-sm"
@@ -935,7 +938,7 @@ function DesktopLibraryRow({
 }
 
 export function LibraryGrid({
-  owner,scope,linkedGame,accountView=false,ownedInstalls,sourceNames=[],sourceKeys={},
+  owner,scope,linkedGame,accountView=false,ownedInstalls,storeProducts={},storeCopies={},sourceNames=[],sourceKeys={},
   games,
   entries,
   orphans,
@@ -947,6 +950,8 @@ export function LibraryGrid({
   linkedGame?:string;
   accountView?:boolean;
   ownedInstalls?:string[];
+  storeProducts?:Record<string,string[]>;
+  storeCopies?:Record<string,LibraryOrphan>;
   sourceNames?:[string,string][];
   sourceKeys?:Record<string,string[]>;
   scope?:"favorites"|"collections";
@@ -975,7 +980,7 @@ export function LibraryGrid({
   const savedReverse=useSyncExternalStore(subscribeMobileOs,()=>{try{return localStorage.getItem("pb-sort")==="reverse";}catch{return false;}},()=>false);
   const density=layout??savedDensity;
   const reverse=direction??savedReverse;
-  const [group,setGroup]=useState("");
+  const [group,setGroup]=useState(ownedInstalls&&!linkedGame?"uninstalled":"");
   const [playing,setPlaying]=useState(new Map<string,string>());
   const [friendHint,setFriendHint]=useState("");
   useEffect(()=>{
@@ -1056,7 +1061,12 @@ export function LibraryGrid({
     ...games.flatMap(game => game.genres.map(value => value.trim())),
     ...orphans.map(entry => entry.genre?.trim() || ""),
   ].filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const installed = new Set(ownedInstalls);
+  const remote=useStoreDevices(!!ownedInstalls);
+  const localStores=showLauncherActions && !remote.target;
+  const installed = new Set(remote.target?.installed??ownedInstalls);
+  if(remote.target)for(const [slug,products] of Object.entries(storeProducts)){
+    if(products.some(id=>installed.has(id)))installed.add(slug);
+  }
   const storeLabels = new Map(sourceNames);
   for(const store of ["Steam","GOG","Epic","Xbox","Flatpak"]) {
     const key = "custom-"+store.toLowerCase()+"-";
@@ -1091,7 +1101,7 @@ export function LibraryGrid({
           game={game}
           meta={bySlug.get(game.slug)}
           mods={modsByBase[game.slug] || []}
-          showLauncherActions={showLauncherActions}
+          showLauncherActions={localStores}
           editions={editionsByGame[game.slug] || []}
           savedEditions={savedEditionsByGame[game.slug] || []}
         />
@@ -1122,7 +1132,7 @@ export function LibraryGrid({
                 />
               </div>
               <div className="mt-auto pt-3 flex flex-wrap gap-2">
-                {entry.store ? <StoreOwnedActions entry={entry} /> : entry.imported ? <>
+                {entry.store ? <StoreOwnedActions entry={entry} local={localStores && !installed.has(entry.gameSlug)} /> : entry.imported ? <>
                   {showLauncherActions && <a className="inline-flex min-h-8 items-center justify-center rounded-full bg-primary px-3 text-xs font-bold text-primary-foreground" href={`playbound://play/${encodeURIComponent(entry.gameSlug)}`}>Open in launcher</a>}
                   <LibraryStartPartyButton importedTitle={title} importedSlug={entry.gameSlug} />
                 </> : entry.installed && showLauncherActions ? (
@@ -1148,8 +1158,9 @@ export function LibraryGrid({
     <LauncherKnownProvider value={launcherKnown}>
     <div className="space-y-4 pb-shelf">
       <div id="library-results" hidden={selectedIndex>=0} tabIndex={-1} aria-label="Library results" className="pb-tools" style={selectedIndex>=0?{display:"none"}:undefined}>
+        {remote.picker}
         <select aria-label="Show games" value={group} onChange={e=>{setGroup(e.target.value);setFriendHint(e.target.value==="friends"?"Checking friends…":"");setPlaying(new Map());}}>
-          <option value="">All games</option>{ownedInstalls && <option value="uninstalled">Not installed</option>}<option value="party">Play together</option><option value="star">Favorites</option><option value="friends">Friends playing</option><option value="server">Server browser</option><option value="mods">With mods</option><option value="pad">Controller</option><option value="editions">With editions</option>
+          <option value="">{ownedInstalls?"All owned":"All games"}</option>{ownedInstalls && <option value="uninstalled">{remote.target?"Not installed on "+remote.target.name:"Not installed"}</option>}<option value="party">Play together</option><option value="star">Favorites</option><option value="friends">Friends playing</option><option value="server">Server browser</option><option value="mods">With mods</option><option value="pad">Controller</option><option value="editions">With editions</option>
         </select>
         <input className="pb-name" type="search" placeholder="Filter by game name" aria-label="Filter by game name" value={query} onChange={e=>setQuery(e.target.value)} />
         <select aria-label="Library layout" value={density} onChange={e=>{setDensity(e.target.value);try{localStorage.setItem("pb-density",e.target.value);}catch{ /* Session only */ }}}>
@@ -1202,7 +1213,7 @@ export function LibraryGrid({
             const editions=editionsByGame[slug]||[];
             const current=selected===slug;
             const count=editionCountFor(editions);
-            const play=meta?.installed&&showLauncherActions&&(!entry||entry.imported);
+            const play=meta?.installed&&localStores&&(!entry||entry.imported);
             return <div key={slug} className={"pb-cell"+(current?" pb-current":"")} onKeyDown={e=>{
               if(current&&e.key==="Escape"&&!e.defaultPrevented&&!document.querySelector("dialog[open],[role=dialog]"))closeGame();
             }}>
@@ -1226,8 +1237,10 @@ export function LibraryGrid({
                   <button aria-pressed={!!mark?.star} onClick={()=>saveMark(slug,{star:!mark?.star})}><Star className={cn("mr-1 inline-block size-4 align-[-0.15em]",!mark?.star&&"opacity-45 grayscale")} />Favorite</button>
                   <span role="status">{feedback}</span>
                 </div>
+                {remote.controls(storeProducts[slug]||[], title, !showLauncherActions)}
+                {localStores&&storeCopies[slug]&&!installed.has(slug)&&<div className="flex flex-wrap items-center gap-2"><StoreOwnedActions entry={storeCopies[slug]}/></div>}
                 {quickParty&&!inParty&&<CreatePartyPanel importedSlug={entry?.gameSlug&&/^custom-(steam|epic|gog|flatpak|xbox)-/.test(entry.gameSlug)?entry.gameSlug:undefined} initialName={entry?.title} gameSlug={game?.slug} editionSlug={bySlug.get(slug)?.editionSlug||undefined} onCreated={(id) => { setQuickParty(false); partyRouter.push(`/friends?party=${encodeURIComponent(id)}`); }}/>}
-                <div className="sm:hidden">{game?<MobileLibraryRow game={game} meta={bySlug.get(slug)} mods={modsByBase[slug]||[]} editions={editions}/>:entry?<MobileOrphanRow entry={entry} mods={modsByBase[slug]||[]}/>:null}</div>
+                <div className="sm:hidden">{game?<MobileLibraryRow game={game} meta={bySlug.get(slug)} mods={modsByBase[slug]||[]} editions={editions}/>:entry?<MobileOrphanRow entry={entry} local={localStores && !installed.has(slug)} mods={modsByBase[slug]||[]}/>:null}</div>
                 <div className="hidden sm:block">{node}</div>
                 {game&&<nav aria-label="Game hub" className="pb-hub-links"><Link href={"/games/"+slug}>Game overview →</Link>
                   {game.controls?.schemes?.length?<Link href={"/games/"+slug+"?tab=controls"}>Controls</Link>:null}

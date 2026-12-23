@@ -1,56 +1,36 @@
+import Library from "@/lib/models/OwnedStoreLibrary";
+import type {PlatformGame} from "@/lib/gameActivity/platformAchievements";
 import { z } from "zod";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
 import { profileSettings, readGamingProfile } from "@/lib/gameActivity/readProfile";
-import { importSteamProfile, steamIdentity, SteamProfileHidden } from "@/lib/gameActivity/steamProfile";
-import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
-import { STEAM_SYNC_INTERVAL } from "@/lib/library/ownedSources";
-import { ownedStoreKey } from "@/lib/ownedStoreGames";
-import mongoose from "mongoose";
+import { steamIdentity, SteamProfileHidden } from "@/lib/gameActivity/steamProfile";
+import { storeSnapshot, storeRows, storeCounts, changeConnection, linkSteam, syncSteam } from "@/lib/library/ownedSources";
 import { importProgress, platformProgress, platformGameId } from "@/lib/gameActivity/platformAchievements";
 import { readLimited, sameSiteChange } from "@/lib/profileUpload";
 
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store",Vary:"Cookie, Authorization"}});
 const message=(error:string,status:number)=>reply({error},status);
 
-async function stores(userId:string, linked:{id:string}[] = []) {
-  const rows=await OwnedStoreLibrary.aggregate<{_id:string; ids:string[]}>([
-    {$match:{userId:new mongoose.Types.ObjectId(userId)}}, {$unwind:"$games"},
-    {$group:{_id:"$games.store",ids:{$addToSet:"$games.id"}}},
-  ]);
-  const counts=new Map<string,Set<string>>();
-  for(const row of rows){
-    if(!row._id)continue;
-    const store=ownedStoreKey(row._id);
-    const games=counts.get(store) ?? new Set<string>();
-    for(const id of row.ids)if(id)games.add(id);
-    counts.set(store,games);
-  }
-  if(linked.length){
-    const ids=counts.get("steam") ?? new Set<string>();
-    for(const game of linked) ids.add(game.id);
-    counts.set("steam",ids);
-  }
-  return Array.from(counts,([store,ids])=>({store,count:ids.size})).sort((a,b)=>b.count-a.count);
-}
-
 export async function GET(req:Request) {
-  const userId=await getFriendsUserId(req);
+  const userId=await getFriendsUserId(req, { launcherOnly: true });
   if(!userId)return message("Sign in to see your stats.",401);
   const offset=Number(new URL(req.url).searchParams.get("offset") || 0);
   if(!Number.isInteger(offset)||Math.abs(offset)>840)return message("Invalid time zone.",400);
   const table=await profileSettings();
-  const [stats,settings]=await Promise.all([
-    readGamingProfile(userId,offset),table.findOne({_id:userId},{projection:{sharing:1,steam:1,platformSummary:1,'steamLibrary.id':1}})
+  const [stats,settings,snapshot]=await Promise.all([
+    readGamingProfile(userId,offset),table.findOne({_id:userId},{projection:{sharing:1,platformSummary:1}}),storeSnapshot(userId)
   ]);
-  const imports=await stores(userId,settings?.steamLibrary);
-  return reply({stats,imports,sharing:settings?.sharing ?? "private",steam:settings?.steam ?? null,platformSummary:settings?.platformSummary ?? null});
+  const imports=storeCounts(snapshot.libraries);
+  return reply({stats,imports,sharing:settings?.sharing ?? "private",steam:snapshot.steam,accounts:snapshot.accounts,linkedProgress:snapshot.linkedProgress,platformSummary:settings?.platformSummary ?? null});
 }
 
 const change=z.discriminatedUnion("action",[
   importProgress,
+  z.object({action:z.literal("connection"),id:z.string().regex(/^[a-f0-9]{24}$/),revision:z.number().int().nonnegative(),
+    operation:z.enum(["refresh","select","disconnect","library","achievements","stopSync"]),enabled:z.boolean().optional()}).strict(),
   z.object({action:z.literal("clearAchievements")}).strict(),
-  z.object({action:z.literal("platformGame"),id:platformGameId}).strict(),
+  z.object({action:z.literal("platformGame"),id:platformGameId,connectionId:z.string().regex(/^[a-f0-9]{24}$/).optional()}).strict(),
   z.object({action:z.literal("sharing"),sharing:z.enum(["friends","private"])}).strict(),
   z.object({action:z.literal("steam"),profile:z.string().trim().min(1).max(256)}).strict(),
   z.object({action:z.literal("refreshSteam")}).strict(),
@@ -62,7 +42,7 @@ export async function POST(req:Request) {
   // rewrites the host. Native launcher requests have neither browser header.
   if(!sameSiteChange(req)) return message("Invalid origin.",403);
   if(req.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json")return message("Expected JSON.",415);
-  const userId=await getFriendsUserId(req);
+  const userId=await getFriendsUserId(req, { launcherOnly: true });
   if(!userId)return message("Sign in to manage your stats.",401);
   const raw=await readLimited(req,4_000_000);
   if(!raw)return message("Achievement files must be under 4 MB.",413);
@@ -79,9 +59,9 @@ export async function POST(req:Request) {
     const current=await table.findOne({_id:userId},{projection:{platformGames:1,"platformSummary.updated":1}});
     const incoming=platformProgress(input.games);
     if(!incoming)return message("Remove duplicate games or reduce the export to 100,000 achievements.",400);
-    // Refresh only the stores in this export. Heroic and Playnite can be used together.
-    const stores=new Set(incoming.games.map(g=>g.store));
-    const retained=current?.platformGames?.filter(g=>!stores.has(g.store)) ?? [];
+    // A partial export only updates its own game IDs. Keep unrelated games and sources.
+    const keys=new Set(incoming.games.map(g=>g.id));
+    const retained=current?.platformGames?.filter(g=>!keys.has(g.id)) ?? [];
     const progress=platformProgress([...retained,...incoming.games]);
     if(!progress || progress.games.length>10000 || Buffer.byteLength(JSON.stringify(progress.games))>4_000_000)
       return message("Combined imports are too large or contain duplicate games. Remove the previous import first.",400);
@@ -98,6 +78,11 @@ export async function POST(req:Request) {
     return reply({platformSummary:null});
   }
   if(input.action==="platformGame"){
+    if(input.connectionId){
+      const row=await Library.findOne({userId,_id:input.connectionId,achievements:true},{"progress":{$elemMatch:{id:input.id}}}).lean<{progress?:PlatformGame[]}>();
+      const game=row?.progress?.[0];
+      return game?reply({game}):message("Refresh your account to see the latest progress.",404);
+    }
     const saved=await table.findOne({_id:userId},{projection:{platformGames:{$elemMatch:{id:input.id}}}});
     const game=saved?.platformGames?.[0];
     return game ? reply({game}) : message("Refresh your profile to see the latest import.",404);
@@ -106,35 +91,27 @@ export async function POST(req:Request) {
     await table.updateOne({_id:userId},{$set:{sharing:input.sharing}},{upsert:true});
     return reply({sharing:input.sharing});
   }
-  if(input.action==="disconnectSteam"){
-    await table.updateOne({_id:userId},{$unset:{steam:"",steamLibrary:"",steamSyncAfter:"",steamSyncIssue:"",steamLibraryHidden:""}});
-    return reply({steam:null});
-  }
-  const profile=input.action==="steam" ? input.profile : (await table.findOne({_id:userId},{projection:{"steam.steamId":1}}))?.steam?.steamId;
-  if(!profile || !steamIdentity(profile))return message("Paste a Steam Community profile link or SteamID64.",400);
-  const key=process.env.STEAM_WEB_API_KEY?.trim();
-  if(!key)return message("Steam import is unavailable right now.",503);
-  if(!(await checkRateLimit("profile-steam:"+userId,{max:10,windowMs:3600000})).ok)return message("Try again later.",429);
+  if(!(await checkRateLimit("profile-steam:"+userId,{max:30,windowMs:3600000})).ok)return message("Please wait before trying again.",429);
   try {
-    const {steam,games}=await importSteamProfile(profile,key);
-    const fields={steam,steamLibrary:games,steamSyncAfter:steam.updated+STEAM_SYNC_INTERVAL,steamSyncIssue:false};
-    if(input.action==="refreshSteam"){
-      const saved=await table.updateOne({_id:userId,"steam.steamId":profile,steamLibraryHidden:{$ne:true}},{$set:fields});
-      if(!saved.matchedCount){
-        const hidden=await table.updateOne({_id:userId,"steam.steamId":profile,steamLibraryHidden:true},{$set:{steam}});
-        if(hidden.matchedCount)return reply({steam});
-      }
-      if(!saved.matchedCount)return message("This Steam profile was disconnected.",409);
-    } else {
-      await table.updateOne({_id:userId},{$set:{...fields,steamLibraryHidden:false}},{upsert:true});
+    if(input.action==="connection"){
+      const ok=await changeConnection(userId,input.id,input.revision,input.operation,input.enabled);
+      return ok?reply({ok:true}):message("Your connection changed. Refresh to see its current status.",409);
     }
-    return reply({steam});
+    if(input.action==="steam"){
+      if(!steamIdentity(input.profile))return message("Paste a Steam Community profile link or SteamID64.",400);
+      const steam=await linkSteam(userId,input.profile);
+      return steam?reply({steam}):message("Steam sync in progress. Refresh in a moment.",409);
+    }
+    const row=(await storeRows(userId)).find(r=>r.steamId);
+    if(input.action==="disconnectSteam"){
+      if(row)await changeConnection(userId,String(row._id),row.revision??0,"disconnect");
+      return reply({steam:null});
+    }
+    if(!row)return message("Connect Steam first.",400);
+    const result=await syncSteam(userId,row,true);
+    return result?reply({steam:result.steam}):message("Refresh in progress.",409);
   }catch(error){
-    if(!(error instanceof SteamProfileHidden)){
-      // Never log the request: its URL carries the API key.
-      console.warn("[gaming-profile] Steam import failed: "+(error instanceof Error ? error.name : "unknown"));
-      return message("Steam isn’t responding right now. Try again in a few minutes.",502);
-    }
-    return message("Steam returned no visible games. Check your link and Game details privacy, then try again.",422);
+    return error instanceof SteamProfileHidden?message("Steam returned no visible games. Check your profile link and Game details privacy.",422)
+      :message("Steam isn’t responding right now. Try again in a few minutes.",502);
   }
 }

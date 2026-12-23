@@ -8,7 +8,7 @@ const path = require("node:path");
 const files = [
   "friendDirectory.mjs", "friendDirectory.css", "campaignSamples.mjs",
   "tournamentPreview.mjs",
-  "owned.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs",
+  "owned.mjs", "storeModel.mjs", "inputDevices.mjs", "steamArt.mjs", "gameSearch.mjs",
   "owned.css", "shelf.css", "sync.mjs", "gameIdentity.mjs", "serverTools.mjs",
   "retroProfile.mjs", "worldTools.mjs", "competition.mjs", "gamingProfile.mjs",
   "profilePictures.mjs", "picturePicker.mjs",

@@ -68,7 +68,7 @@ export async function cacheInvoke(key, ttlMs, fn) {
     })
     .finally(() => {
       const cur = ipcCache.get(key);
-      if (cur) cur.inflight = null;
+      if (cur?.inflight === inflight) cur.inflight = null;
     });
   ipcCache.set(key, { at: hit?.at || 0, data: hit?.data, inflight });
   if (hit?.data !== undefined) return hit.data;
