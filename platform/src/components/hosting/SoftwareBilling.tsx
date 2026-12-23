@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { mountSoftwareBilling } from "@/lib/dedicatedHosting/plannerView";
 import "./hosting-planner.css";
 
-export function SoftwareBilling() {
+export function SoftwareBilling({ machines = 1, period = "year" }: { machines?: number; period?: string }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = host.current!;
@@ -21,11 +21,12 @@ export function SoftwareBilling() {
         return res.json();
       },
       (url: string) => window.location.assign(url),
+      { machines, period },
     );
     return () => {
       controller.abort();
       root.replaceChildren();
     };
-  }, []);
-  return <div className="pb-planner pb-machines" ref={host} />;
+  }, [machines, period]);
+  return <div id="software-license" className="pb-planner pb-machines scroll-mt-24" ref={host} />;
 }

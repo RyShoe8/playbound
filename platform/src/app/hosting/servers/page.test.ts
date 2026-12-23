@@ -7,13 +7,16 @@ vi.mock("@/lib/dedicatedHosting/servers", () => ({ currentSubscription: mocks.su
 vi.mock("@/lib/dedicatedHosting/entitlement", () => ({ RUNNABLE_STATUSES: ["active", "past_due"] }));
 vi.mock("@/components/hosting/HostingDashboard", () => ({ HostingDashboard: () => "[dashboard]" }));
 vi.mock("@/lib/selfHosted/billing", () => ({ machineAccess: mocks.access }));
-vi.mock("@/components/hosting/SoftwareBilling", () => ({ SoftwareBilling: () => "[billing]" }));
+vi.mock("@/components/hosting/SoftwareBilling", () => ({
+  SoftwareBilling: ({ machines, period }: { machines: number; period: string }) => "[billing " + machines + " " + period + "]",
+}));
 vi.mock("@/components/hosting/ConnectedMachines", () => ({ ConnectedMachines: () => "[machines]" }));
 vi.mock("@/components/hosting/OrbitRecovery", () => ({ OrbitRecovery: () => "[recovery]" }));
 vi.mock("@/lib/dedicatedHosting/plannerData",()=>({plannerData:async()=>({plans:[],games:[],online:true})}));
 vi.mock("../page", () => ({ default: () => "[plans]" }));
 import HostingServersPage from "./page";
-const render = async () => renderToStaticMarkup(await HostingServersPage());
+const render = async (params: Record<string, string> = {}) =>
+  renderToStaticMarkup(await HostingServersPage({ searchParams: Promise.resolve(params) }));
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.access.mockResolvedValue({ machinePilot: false, softwareBilling: false });
@@ -40,5 +43,11 @@ it("shows connected machines above the plans for machine license holders without
   mocks.session.mockResolvedValue({ user: { id: "test" } });
   mocks.subscription.mockResolvedValue(null);
   mocks.access.mockResolvedValue({ machinePilot: true, softwareBilling: true });
-  expect(await render()).toBe("[billing][machines][recovery][plans]");
+  expect(await render()).toBe("[billing 1 year][machines][recovery][plans]");
+});
+it.each(["forge", "orbit"])("carries the %s license selection to billing", async (product) => {
+  mocks.session.mockResolvedValue({ user: { id: "test" } });
+  mocks.access.mockResolvedValue({ softwareBilling: true });
+  expect(await render({ product, machines: "3", period: "month" })).toContain("[billing 3 month]");
+  expect(await render({ product, machines: "42", period: "week" })).toContain("[billing 1 year]");
 });
