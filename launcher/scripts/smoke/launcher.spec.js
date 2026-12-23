@@ -152,9 +152,14 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
           'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640"/>',
         ]}, () => ({}), () => false);
       });
-      const before = await page.locator('#act-install').boundingBox();
+      // Measured in the page, because a small window scrolls to reach the thumbnail.
+      const installPosition = () => page.locator('#act-install').evaluate(button => {
+        const {x, y} = button.getBoundingClientRect();
+        return {x, y: y + document.querySelector('#content').scrollTop};
+      });
+      const before = await installPosition();
       await page.getByRole('button',{name:'Screenshot 2',exact:true}).click();
-      const after = await page.locator('#act-install').boundingBox();
+      const after = await installPosition();
       expect(after.y).toBe(before.y);
       expect(after.x).toBe(before.x);
       await page.screenshot({ path: testInfo.outputPath('game-detail-layout.png') });

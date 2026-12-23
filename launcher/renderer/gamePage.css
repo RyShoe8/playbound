@@ -82,6 +82,7 @@
   }
 
   /* Panels below */
+  :is(.detail-tab-panels, .detail-tab-panel, .detail-overview-grid) { padding-inline: 0 !important; }
   .detail-overview-grid { grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr); gap: 20px; }
   .detail-overview-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
   .detail-overview-main > * { margin-block: 0; }
@@ -105,7 +106,12 @@
   .game-features svg { display: block; width: 18px; height: 18px; }
 }
 @container launcher-content (max-width: 860px) {
-  #app #content .game-studio :is(.detail-hero, .detail-overview-grid) { grid-template-columns: minmax(0, 1fr); }
+  /* Keep the actions beside the media, so Install stays in view in a small window. */
+  #app #content .game-studio .detail-hero { grid-template-columns: minmax(0, 1.3fr) minmax(270px, 1fr); gap: 14px; }
+  #app #content .game-studio .detail-overview-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container launcher-content (max-width: 680px) {
+  #app #content .game-studio .detail-hero { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ── The frame ── */
