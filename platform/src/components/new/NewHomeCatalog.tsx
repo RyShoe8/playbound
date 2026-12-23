@@ -1,6 +1,8 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import { inPreview } from "@/lib/preview";
+import { continueWelcome } from "@/lib/welcomeAnimation";
 import Link from "next/link";
 import type { HomeCardGame } from "@/lib/discoverListing";
 import { useFilteredGames } from "@/components/compatibility/useFilteredGames";
@@ -9,7 +11,9 @@ import { GameArt } from "@/components/GameArt";
 
 export function NewHomeHeading({username}:{username?:string|null}) {
   const greeting="Good to see you, "+(username || "Commander");
-  return <header className="new-page-heading"><div><p className="new-eyebrow">YOUR GAMEROOM</p><h1 className="pb-welcome" aria-label={greeting}>{Array.from(greeting,(letter,i)=><span aria-hidden="true" key={i} style={{animationDelay:Math.min(1600,42*i)+"ms"}}>{letter}</span>)}</h1>{!inPreview("navigation") && <p>Great games, Good Company. One place to play.</p>}</div>{inPreview("navigation") && <nav className="flex flex-wrap gap-2" aria-label="Highlights"><Link className="new-button primary" href="/deals">Game deals</Link><a className="new-button" href="#this-week">This week</a></nav>}</header>;
+  const heading=useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(()=>{if(heading.current)continueWelcome(heading.current)},[]);
+  return <header className="new-page-heading"><div><p className="new-eyebrow">YOUR GAMEROOM</p><h1 ref={heading} className="pb-welcome" aria-label={greeting}>{Array.from(greeting,(letter,i)=><span aria-hidden="true" key={i} style={{animationDelay:Math.min(1600,42*i)+"ms"}}>{letter}</span>)}</h1>{!inPreview("navigation") && <p>Great games, Good Company. One place to play.</p>}</div>{inPreview("navigation") && <nav className="flex flex-wrap gap-2" aria-label="Highlights"><Link className="new-button primary" href="/deals">Game deals</Link><a className="new-button" href="#this-week">This week</a></nav>}</header>;
 }
 
 export function NewHomeFeature({ games }: { games: HomeCardGame[] }) {

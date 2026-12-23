@@ -803,6 +803,8 @@ function notifyAccount(payload = {}) {
 function persistLauncherToken(token, { notify = true } = {}) {
   const settings = loadSettings();
   const trimmed = String(token || "").trim();
+  // The saved name belongs to the previous token until the new one is checked.
+  if (trimmed !== settings.launcherToken) delete settings.cachedUsername;
   if (!trimmed) {
     delete settings.launcherToken;
   } else {
@@ -1952,6 +1954,8 @@ function buildBootstrapAccount() {
   return {
     connected: Boolean(settings.launcherToken),
     apiBase: getApiBase(),
+    // Home greets the player by name at once instead of after the session check.
+    username: (settings.launcherToken && settings.cachedUsername) || null,
     canUseAdminChannel: linkedCanUseAdminChannel,
   };
 }
@@ -13825,7 +13829,8 @@ ipcMain.handle("get-account", async () => {
     apiBase: getApiBase(),
     userId: check.userId || null,
     email: check.email || null,
-    username: check.username || null,
+    // A timed-out check has no name. Keep the known one on screen.
+    username: check.username || loadSettings().cachedUsername || null,
     image: check.image || null,
     canUseAdminChannel: linkedCanUseAdminChannel,
   };
@@ -13848,6 +13853,7 @@ ipcMain.handle("clear-launcher-token", async () => {
     }
   }
   delete settings.launcherToken;
+  delete settings.cachedUsername;
   saveSettings(settings);
   stopLauncherPresenceLoop();
   stopRemotePlayLoop();
