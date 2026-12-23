@@ -59,7 +59,9 @@ AUXILIARY_PROFILES = {
     "7-days-to-die": (32500,32516,4,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(3,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     "project-zomboid": (32801,32819,2,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     "satisfactory": (32777,32795,2,((1,socket.IPPROTO_TCP),(None,socket.IPPROTO_UDP))),
-    "palworld": (33010,33025,3,((2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
+    # No system-picked TCP port: Palworld uses one to connect to itself, the host
+    # guard drops that, and startup then waits about two minutes instead of 17 s.
+    "palworld": (33010,33025,3,((2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     "ark-survival-evolved": (32970,32988,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     "ark-survival-ascended": (33100,33115,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     "enshrouded": (33130,33144,2,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
