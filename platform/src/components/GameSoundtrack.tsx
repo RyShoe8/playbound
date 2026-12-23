@@ -1,79 +1,98 @@
-import { Download, Music, PlayCircle, Radio, ShoppingCart } from "@/components/icons";
+import { ArrowUpRight, CheckCircle2, Download, Headphones, Info, Music, Play, ShoppingCart, type IconType } from "@/components/icons";
 import type { GameSoundtrack as Soundtrack, SoundtrackLinkKind } from "@/lib/data/types";
+import { creditParts, linkParts } from "@/lib/soundtrackDisplay";
 
-const KIND_META: Record<SoundtrackLinkKind, { label: string; Icon: typeof Music }> = {
-  free: { label: "Free download", Icon: Download },
-  paid: { label: "Buy", Icon: ShoppingCart },
-  stream: { label: "Stream", Icon: Radio },
-  video: { label: "Watch", Icon: PlayCircle },
-};
+const GROUPS: { kind: SoundtrackLinkKind; heading: string; action: string; Icon: IconType }[] = [
+  { kind: "free", heading: "Download", action: "Free download", Icon: Download },
+  { kind: "paid", heading: "Buy the album", action: "Buy", Icon: ShoppingCart },
+  { kind: "stream", heading: "Listen", action: "Listen", Icon: Headphones },
+  { kind: "video", heading: "Music videos", action: "Watch", Icon: Play },
+];
 
-const KIND_ORDER: SoundtrackLinkKind[] = ["free", "paid", "stream", "video"];
+const METER = [34, 58, 82, 46, 94, 68, 38, 74, 100, 56, 80, 42, 64, 30];
 
-/** Composer credit, whether the music comes with the game, and official places to hear it. */
+/**
+ * Composer credits, whether the music comes with the game, and official places
+ * to get it. The launcher draws the same panel in launcher/renderer/soundtrack.js.
+ */
 export function GameSoundtrack({ title, soundtrack }: { title: string; soundtrack?: Soundtrack | null }) {
   if (!soundtrack) return null;
-  const links = [...(soundtrack.links ?? [])].sort(
-    (a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)
-  );
+  const groups = GROUPS.map((group) => ({
+    ...group,
+    links: (soundtrack.links ?? []).filter((link) => link.kind === group.kind),
+  })).filter((group) => group.links.length > 0);
   const included = soundtrack.includedWithGame;
 
   return (
-    <section id="soundtrack" className="scroll-mt-24 rounded-xl border border-border bg-card p-5">
-      <h2 className="flex items-center gap-2 text-lg font-bold">
-        <Music className="h-5 w-5 text-primary" aria-hidden />
-        Soundtrack
-      </h2>
-      {soundtrack.composers.length > 0 && (
-        <p className="mt-2 text-sm">
-          <span className="text-muted-foreground">Music by </span>
-          <span className="font-semibold">{soundtrack.composers.join(", ")}</span>
-        </p>
-      )}
-      {soundtrack.summary && (
-        <p className="mt-2 leading-relaxed text-muted-foreground">{soundtrack.summary}</p>
-      )}
-      {(included !== null && included !== undefined) || soundtrack.includedNote ? (
-        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          {included === true && (
-            <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary">
-              Included with the game
-            </span>
-          )}
-          {included === false && (
-            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
-              Available separately
-            </span>
-          )}
-          {soundtrack.includedNote && <span className="text-muted-foreground">{soundtrack.includedNote}</span>}
-        </p>
-      ) : null}
-      {links.length > 0 && (
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-          {links.map((link) => {
-            const { label, Icon } = KIND_META[link.kind] ?? KIND_META.stream;
-            return (
-              <li key={link.url}>
-                <a
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${label} ${title} soundtrack on ${link.label}`}
-                  className="flex items-center gap-3 rounded-lg border border-border px-3 py-2.5 text-sm transition-colors hover:border-primary/50 hover:bg-primary/5"
-                >
-                  <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{link.label}</span>
-                    <span className="block text-xs text-muted-foreground">{label}</span>
-                  </span>
-                  {link.price && (
-                    <span className="shrink-0 text-xs font-semibold text-muted-foreground">{link.price}</span>
-                  )}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+    <section id="soundtrack" className="soundtrack game-panel scroll-mt-24">
+      <div className="soundtrack-top">
+        <div className="soundtrack-meter" aria-hidden>
+          {METER.map((height, i) => <i key={i} style={{ height: `${height}%` }} />)}
+        </div>
+        <div className="soundtrack-head">
+          <span className="soundtrack-mark" aria-hidden><Music /></span>
+          <div>
+            <h2>Soundtrack</h2>
+            {(typeof included === "boolean" || soundtrack.includedNote) && (
+              <p className="soundtrack-included" data-included={included === false ? "no" : undefined}>
+                {included === true && <><CheckCircle2 /><strong>Included with the game</strong></>}
+                {included === false && <><Info /><strong>Available separately</strong></>}
+                {soundtrack.includedNote && <span>{soundtrack.includedNote}</span>}
+              </p>
+            )}
+          </div>
+        </div>
+        {soundtrack.composers.length > 0 && (
+          <div className="soundtrack-credits">
+            <p className="soundtrack-credits-label">Music by</p>
+            <ul className="soundtrack-people">
+              {soundtrack.composers.map((credit, i) => {
+                const { name, detail } = creditParts(credit);
+                const url = soundtrack.composerLinks?.find((l) => l.composer === credit)?.url;
+                const text = <>{name}{detail && <small>{detail}</small>}</>;
+                return (
+                  <li key={`${credit}-${i}`}>
+                    {url ? (
+                      <a className="soundtrack-person" href={url} target="_blank" rel="noopener noreferrer">
+                        {text}<ArrowUpRight />
+                      </a>
+                    ) : <span className="soundtrack-person">{text}</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+        {soundtrack.summary && <p className="soundtrack-summary">{soundtrack.summary}</p>}
+      </div>
+      {groups.length > 0 && (
+        <div className="soundtrack-links">
+          {groups.map(({ kind, heading, action, Icon, links }) => (
+            <div key={kind} className="soundtrack-group" data-kind={kind}>
+              <h3>{heading}</h3>
+              <ul>
+                {links.map((link) => {
+                  const { name, source } = linkParts(link);
+                  return (
+                    <li key={link.url}>
+                      <a
+                        className="soundtrack-link"
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${action}: ${title} soundtrack, ${link.label}${link.price ? `, ${link.price}` : ""}`}
+                      >
+                        <span className="soundtrack-link-icon" aria-hidden><Icon /></span>
+                        <span className="soundtrack-link-text"><b>{name}</b>{source && <small>{source}</small>}</span>
+                        {link.price && <span className="soundtrack-price">{link.price}</span>}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       )}
     </section>
   );

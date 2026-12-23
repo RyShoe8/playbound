@@ -136,6 +136,7 @@ export async function GET(
         notFor: Array.isArray(game.notFor) ? game.notFor : [],
         whyWePickedIt: game.whyWePickedIt || null,
         thatOneThing: game.thatOneThing || null,
+        soundtrack: game.soundtrack ?? null,
         qualityBar: game.qualityBar || null,
         multiplayer: together || game.slug === "unturned" || hasServerBrowser(game),
         hasServerBrowser: together || game.slug === "unturned" || hasServerBrowser(game),

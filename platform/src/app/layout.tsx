@@ -9,6 +9,7 @@ import "../../public/library-owned/profile.css";
 import "./achievements.css";
 import "./game-media.css";
 import "./game-page.css";
+import "./soundtrack.css";
 import { previewAreas } from "@/lib/preview";
 import { WELCOME_START_SCRIPT } from "@/lib/welcomeAnimation";
 import { SiteChrome } from "@/components/SiteChrome";

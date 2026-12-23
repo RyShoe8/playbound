@@ -199,7 +199,10 @@ export async function GET(
     const st = game.soundtrack;
     out.push("## Soundtrack");
     out.push("");
-    if (st.composers.length) out.push(`- Music by: ${st.composers.join(", ")}`);
+    if (st.composers.length) out.push(`- Music by: ${st.composers.map((name) => {
+      const url = st.composerLinks?.find((l) => l.composer === name)?.url;
+      return url ? `[${name}](${url})` : name;
+    }).join(", ")}`);
     if (typeof st.includedWithGame === "boolean") {
       out.push(`- Included with the game: ${st.includedWithGame ? "yes" : "no"}${st.includedNote ? ` (${st.includedNote})` : ""}`);
     } else if (st.includedNote) {

@@ -1,0 +1,99 @@
+/*
+ * The Soundtrack panel on game and edition pages. The launcher uses the same
+ * class names and rules: launcher/renderer/soundtrack.css is a copy, and
+ * launcher/renderer/soundtrack.test.mjs fails if the two drift apart.
+ */
+/* !important here: the launcher's own section styles are forced or id-scoped. */
+section.soundtrack {
+  position: relative;
+  min-width: 0;
+  padding: 0 !important;
+  overflow: hidden;
+  container: soundtrack / inline-size;
+  border: 1px solid #3a4a78 !important;
+  border-radius: 15px;
+  background: linear-gradient(105deg, #162a49, #202241 60%, #2c1f45) !important;
+  box-shadow: inset 0 1px #ffffff0a, 0 5px 15px #0001;
+  color: #c3d0df;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.soundtrack :where(h2, h3, p, ul) { margin: 0; }
+.soundtrack :where(ul) { padding: 0; list-style: none; }
+.soundtrack :where(a) { color: inherit; text-decoration: none; }
+.soundtrack a:focus-visible { outline: 2px solid #8bdaff; outline-offset: 2px; }
+.soundtrack :is(h3, .soundtrack-credits-label) {
+  color: #8bdaff;
+  font-size: .6875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  word-spacing: .25em;
+}
+
+.soundtrack-top { position: relative; display: grid; gap: 1rem; padding: 1.35rem; }
+.soundtrack-head { display: flex; align-items: center; gap: .9rem; }
+.soundtrack-mark {
+  display: grid; flex: none; place-items: center; width: 3.25rem; height: 3.25rem;
+  border: 1px solid #5b5fa8; border-radius: 13px;
+  background: linear-gradient(150deg, #33468a, #4a2f78);
+  box-shadow: inset 0 1px #ffffff1f, 0 6px 16px #0003;
+}
+.soundtrack-mark svg { width: 2rem; height: 2rem; }
+.soundtrack h2 { color: #f1f6fb; font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
+.soundtrack-included { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; margin-top: .2rem; font-size: .8125rem; line-height: 1.45; }
+.soundtrack-included svg { flex: none; width: 1rem; height: 1rem; }
+.soundtrack-included strong { color: #d9fbe9; font-weight: 650; }
+.soundtrack-included[data-included="no"] strong { color: #e4ecf5; }
+
+/* A quiet level meter behind the heading; decoration only. */
+.soundtrack-meter { position: absolute; top: 1.35rem; right: 1.35rem; display: none; align-items: flex-end; gap: 4px; height: 3.25rem; opacity: .5; pointer-events: none; }
+.soundtrack-meter i { display: block; width: 5px; border-radius: 3px; background: linear-gradient(#8bdaff, #a58bff); }
+
+.soundtrack-credits { display: grid; gap: .5rem; }
+.soundtrack-people { display: flex; flex-wrap: wrap; gap: .45rem; }
+.soundtrack-person {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: .1rem .45rem; max-width: 100%; padding: .4rem .75rem;
+  border: 1px solid #3f5280; border-radius: 9px; background: #14203899;
+  color: #f1f6fb; font-size: .9375rem; font-weight: 650; line-height: 1.4;
+}
+.soundtrack-person small { color: #a9b8d0; font-size: .75rem; font-weight: 500; }
+.soundtrack-person svg { flex: none; width: .85rem; height: .85rem; }
+a.soundtrack-person { transition: background-color .15s, border-color .15s; }
+a.soundtrack-person:hover { border-color: #78d9ff; background: #23406a; }
+.soundtrack-summary { max-width: 68ch; color: #dbe5f2; font-size: 1rem; line-height: 1.65; }
+
+.soundtrack-links { display: grid; gap: 1.15rem; padding: 1.2rem 1.35rem 1.35rem; border-top: 1px solid #ffffff14; background: #0b142480; }
+.soundtrack-group { display: grid; gap: .5rem; }
+.soundtrack-group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); gap: .55rem; }
+.soundtrack-link {
+  display: flex; align-items: center; gap: .75rem; height: 100%; min-height: 3.5rem; padding: .55rem .8rem .55rem .55rem;
+  border: 1px solid #2b3948; border-radius: 11px; background: #101b27;
+  transition: background-color .15s, border-color .15s;
+}
+.soundtrack-link:hover { border-color: #4b7294; background: #1a2c40; }
+.soundtrack-link-icon { display: grid; flex: none; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 8px; background: #1d2f45; }
+.soundtrack-link-icon svg { width: 1.45rem; height: 1.45rem; }
+.soundtrack-link-text { display: grid; flex: 1; min-width: 0; line-height: 1.35; }
+.soundtrack-link-text b { color: #f1f6fb; font-size: .875rem; font-weight: 650; }
+.soundtrack-link-text small { color: #9fb0c5; font-size: .75rem; }
+.soundtrack-price { flex: none; padding: .15rem .5rem; border-radius: 7px; background: #ffffff14; color: #f1f6fb; font-size: .75rem; font-weight: 700; }
+
+/* Getting the music comes first, so download and buy stand out. */
+:is([data-kind="free"], [data-kind="paid"]) .soundtrack-link { border-color: #35618a; background: linear-gradient(170deg, #1c3d5c, #17304a); }
+:is([data-kind="free"], [data-kind="paid"]) .soundtrack-link:hover { border-color: #78d9ff; background: linear-gradient(170deg, #24507a, #1d3f61); }
+:is([data-kind="free"], [data-kind="paid"]) .soundtrack-link-icon { background: #0f2438; }
+[data-kind="video"] .soundtrack-link-icon { width: 4rem; background: linear-gradient(135deg, #4a2f78, #7a3560); }
+
+@container soundtrack (min-width: 34rem) {
+  .soundtrack-meter { display: flex; }
+  .soundtrack-head { padding-right: 9rem; }
+}
+@container soundtrack (max-width: 26rem) {
+  .soundtrack-top { padding: 1.1rem; }
+  .soundtrack-links { padding: 1rem 1.1rem 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soundtrack a { transition: none; }
+}

@@ -557,6 +557,7 @@ export function ProseField({
 
 type SoundtrackValue = {
   composers: string[];
+  composerLinks?: { composer: string; url: string }[];
   summary: string | null;
   includedWithGame: boolean | null;
   includedNote: string | null;
@@ -596,8 +597,41 @@ export function SoundtrackEditor({
         title="Composers"
         hint="One person or group per row."
         values={st.composers}
-        onChange={(composers) => update({ composers })}
+        onChange={(composers) => update({
+          composers,
+          // Retyping a name in place keeps its link; removing or reordering rows matches by name.
+          composerLinks: (st.composerLinks ?? []).flatMap((l) => {
+            if (composers.includes(l.composer)) return [l];
+            const i = st.composers.indexOf(l.composer);
+            return composers.length === st.composers.length && composers[i] ? [{ ...l, composer: composers[i] }] : [];
+          }),
+        })}
       />
+      {st.composers.some((name) => name.trim()) && (
+        <div>
+          <p className={label}>Credit links</p>
+          <p className="text-[11px] text-muted-foreground">
+            Each person&apos;s own site or Bandcamp first, otherwise a profile page such as Wikipedia or MobyGames. Blank keeps the name as plain text.
+          </p>
+          <div className="mt-2 space-y-2">
+            {[...new Set(st.composers.filter((name) => name.trim()))].map((name) => (
+              <div key={name} className="grid items-center gap-2 sm:grid-cols-[12rem_1fr]">
+                <span className="truncate text-sm">{name}</span>
+                <input
+                  value={st.composerLinks?.find((l) => l.composer === name)?.url ?? ""}
+                  onChange={(e) => {
+                    const others = (st.composerLinks ?? []).filter((l) => l.composer !== name);
+                    update({ composerLinks: e.target.value ? [...others, { composer: name, url: e.target.value }] : others });
+                  }}
+                  placeholder="https://"
+                  className={`${field} mt-0`}
+                  aria-label={`Link for ${name}`}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       <div>
         <label className={label}>About the music</label>
         <textarea
@@ -650,14 +684,14 @@ export function SoundtrackEditor({
                   aria-label="Link type"
                 >
                   <option value="free">Free download</option>
-                  <option value="paid">Paid</option>
+                  <option value="paid">Buy the album</option>
                   <option value="stream">Streaming</option>
-                  <option value="video">YouTube / video</option>
+                  <option value="video">Music video</option>
                 </select>
                 <input
                   value={link.label}
                   onChange={(e) => setLink({ label: e.target.value })}
-                  placeholder="Bandcamp"
+                  placeholder={link.kind === "video" ? "Song title" : "Bandcamp"}
                   className={`${field} mt-0`}
                   aria-label="Link label"
                 />

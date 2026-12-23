@@ -277,15 +277,24 @@ export type SoundtrackLinkKind = "free" | "paid" | "stream" | "video";
 
 export interface SoundtrackLink {
   kind: SoundtrackLinkKind;
-  /** Where it lives, e.g. "Bandcamp", "Steam soundtrack DLC", "Official YouTube playlist". */
+  /** Where it lives, or the song for a music video, e.g. "Bandcamp" or "Space Madness (official video)". */
   label: string;
   url: string;
   /** Display price such as "$9.99" or "Name your price". */
   price: string | null;
 }
 
+/** Where one credited name leads: their own site or Bandcamp, else a profile page such as Wikipedia. */
+export interface SoundtrackComposerLink {
+  /** Matches an entry in `composers` exactly. */
+  composer: string;
+  url: string;
+}
+
 export interface GameSoundtrack {
   composers: string[];
+  /** Credits without an entry here stay plain text. */
+  composerLinks?: SoundtrackComposerLink[];
   summary: string | null;
   /** true when owning or downloading the game also gets you the soundtrack files. */
   includedWithGame: boolean | null;

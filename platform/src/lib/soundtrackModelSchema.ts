@@ -11,10 +11,20 @@ const SoundtrackLinkSchema = new Schema(
   { _id: false }
 );
 
+/** Points one name in `composers` at that person's site or profile page. */
+const SoundtrackComposerLinkSchema = new Schema(
+  {
+    composer: { type: String, required: true },
+    url: { type: String, required: true },
+  },
+  { _id: false }
+);
+
 /** Who wrote the music and where to get it. Only official or rights-holder sources. */
 export const SoundtrackSchema = new Schema(
   {
     composers: { type: [String], default: [] },
+    composerLinks: { type: [SoundtrackComposerLinkSchema], default: [] },
     summary: { type: String, default: null },
     includedWithGame: { type: Boolean, default: null },
     includedNote: { type: String, default: null },

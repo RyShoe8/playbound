@@ -85,6 +85,7 @@ export async function GET(req: Request) {
           license: edition.license ?? null,
           releaseYear: edition.releaseYear ?? null,
           credits: Array.isArray(edition.credits) ? edition.credits : [],
+          soundtrack: edition.soundtrack ?? null,
           verificationLevel: edition.verificationLevel,
           verified: edition.verified,
           tags: edition.tags || [],
