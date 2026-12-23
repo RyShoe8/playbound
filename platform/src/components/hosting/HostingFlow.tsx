@@ -20,15 +20,15 @@ type PartyGame = { slug: string; title: string; cover?: string; origin?: string 
 type Order = { tier: string; slots: number; price: number; region: string; keys: string[] };
 
 const OPTIONS = ["arena", "forge", "orbit"];
-const STEPS = ["games", "place", "plan", "system"];
-const startStep = (option: string) => option === "forge" ? "place" : option === "orbit" ? "system" : "games";
+const STEPS = ["games", "place", "plan"];
 
 /** The address keeps the open tab and screen, so Back and shared links work. */
 function readHash() {
-  const [option, step = startStep(option)] = location.hash.slice(1).split("-");
-  return OPTIONS.includes(option) && STEPS.includes(step) && (step !== "system" || option === "orbit") ? { option, step } : null;
+  const [option, step = "games"] = location.hash.slice(1).split("-");
+  // Older links used "system" for the first Orbit step.
+  return OPTIONS.includes(option) && [...STEPS, "system"].includes(step) ? { option, step: STEPS.includes(step) ? step : "games" } : null;
 }
-const writeHash = (option: string, step: string) => "#" + option + (step === startStep(option) ? "" : "-" + step);
+const writeHash = (option: string, step: string) => "#" + option + (step === "games" ? "" : "-" + step);
 
 const image = (src: string) =>
   getImageProps({ src, alt: "", width: 256, height: 342, unoptimized: !canOptimizeImage(src) }).props.src;
@@ -91,7 +91,6 @@ export function HostingFlow({
     if (checkout) setReturned(checkout);
     const flow = mountHostingFlow(host, data, {
       icons: NAV_ICONS,
-      compact: !slug,
       statePaths: CONTIGUOUS_US_STATE_PATHS,
       popular,
       places,
