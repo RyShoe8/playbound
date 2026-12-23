@@ -1,3 +1,4 @@
+import { playNavigation } from "../playNavigation.js";
 import { uiIcon } from "../uiIcons.js";
 import { enabled as previewEnabled } from "../preview.js";
 import {joinIntent,joinKey} from "../joinIntent.mjs";
@@ -630,6 +631,7 @@ async function renderFriendsView({partyId} = {}) {
         <p class="view-sub" style="margin: 12px 0 0 0; font-size: 12px;">Free forever. No card required.</p>
       </div>
     `;
+    container.prepend(playNavigation("friends"));
     // Create a party opens signup; Sign in opens the handoff page directly.
     document.getElementById("btn-friends-create-party")?.addEventListener("click", () => {
       void window.playbound.signIn?.("sign-up");
@@ -790,6 +792,7 @@ async function renderFriendsView({partyId} = {}) {
       </div>
     `;
 
+    container.prepend(playNavigation("friends"));
     document.getElementById("btn-toggle-add-friend").onclick = () => api.toggleAddFriendsPanel();
     document.getElementById("btn-toggle-create-party").onclick = () => toggleCreatePartyPanel();
     await setupFriendDirectory(container);
@@ -1323,7 +1326,7 @@ async function refreshFriendsData({partyId} = {}) {
 
     content.dispatchEvent(new Event("rosterchange"));
     const onlineCount = onlineAll.length;
-    const friendsNav = document.querySelector('.nav-btn[data-view="friends"]');
+    const friendsNav = document.querySelector('#view-multiplayer [data-play-view="friends"],.nav-btn[data-view="friends"]');
     if (friendsNav) {
       friendsNav.setAttribute("data-online-count", String(onlineCount));
       const badge = friendsNav.querySelector(".friends-online-badge") || document.createElement("span");
@@ -3578,7 +3581,8 @@ function wirePartyView(slot, party) {
       const installed = await window.playbound.getInstalled();
       if (!installed.some(game => game.slug === party.importedSlug && game.exe)) throw new Error("Import your copy from Library first.");
       await maybeOfferPhoneControllerThenPlay(installed.find(game => game.slug === party.importedSlug),
-        (launchOpts) => window.playbound.play(party.importedSlug, null, null, launchOpts), party.importedSlug);
+        (launchOpts) => window.playbound.play(party.importedSlug, null, null,
+          { ...launchOpts, receiptPartyId: party.id }), party.importedSlug);
     } catch (error) { setStatus(error.message || "Could not launch your installed copy.", true); }
   });
   const gameInput = slot.querySelector("#party-game-input");

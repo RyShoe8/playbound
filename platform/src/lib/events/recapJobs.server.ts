@@ -14,6 +14,7 @@ type Task=RecapTicket&{
   _id:string;status:"uploading"|"queued"|"rendering"|"ready"|"withdrawn";
   source?:Digest;tries:number;lease?:string;until?:number;readyAt?:number;
   seconds?:number;metrics?:Record<string,number>;notified?:boolean;cleaned?:boolean;
+  profileApprovals?:string[];
   nextClean:number;plays?:number;retryNotice?:number;
 };
 export type WorkerMessage={action:string;id?:string;lease?:string;event?:string;match?:string;attempt?:string;
@@ -209,4 +210,58 @@ export async function playerRecap(event:string,member:string,index:number,action
   if(now-t.created<2*3600000&&(!j||j.status==="uploading"||j.status==="queued"||
      (j.status==="rendering"&&(j.tries<2||j.until!>now))))return {state:"preparing"};
   return {};
+}
+
+// Recording a replay never grants permission to publish it. Approvals belong
+// to a particular rendered job, not to the chapter number or the campaign.
+type ProfileAction = {action:"list"} | {action:"watch"|"share"|"hide";clip:string};
+function clipId(job:Task){
+  return createHash("sha256").update(job._id+"|"+job.lease).digest("hex");
+}
+export async function profileRecaps(owner:string,viewer:string|null,input:ProfileAction){
+  const own=viewer===owner;
+  if(!own && (input.action==="share" || input.action==="hide"))return {};
+  const table=await campaignTable();
+  const cutoff=Date.now()-30*DAY;
+  const entries=await table.find({"campaign.players.id":owner,"runner.party":{$exists:true},videoRequests:{$exists:true}},
+    {projection:{campaign:1,videoRequests:1}}).toArray();
+  const byEvent=new Map(entries.map(doc=>[doc._id,doc]));
+  if(!entries.length)return {clips:[]};
+  const media=await jobs();
+  const ready=await media.find({event:{$in:[...byEvent.keys()]},status:"ready",readyAt:{$gt:cutoff}})
+    .sort({readyAt:-1}).toArray();
+  if(!ready.length)return {clips:[]};
+  const events=await PlatformEvent.find({_id:{$in:ready.map(job=>job.event)},eventType:"campaign",status:{$ne:"cancelled"}})
+    .select("_id").lean();
+  const valid=new Set(events.map(e=>String(e._id)));
+  const clips=[];
+  for(const job of ready){
+    const doc=byEvent.get(job.event);
+    const ticket=doc?.videoRequests?.[job.chapter];
+    if(!doc || !ticket || !valid.has(job.event) || identity(ticket)!==job._id ||
+      !job.lease || !job.readyAt || !matches(doc.campaign,job))continue;
+    const players=doc.campaign.players.filter(p=>!p.bot).map(p=>p.id);
+    if(!players.includes(owner))continue;
+    const clip=clipId(job);
+    if(input.action!=="list" && input.clip!==clip)continue;
+    const shared=players.every(p=>job.profileApprovals?.includes(p));
+    if(!own && !shared)continue;
+    const guard={_id:job._id,status:"ready" as const,lease:job.lease,readyAt:job.readyAt};
+    if(input.action==="share" || input.action==="hide"){
+      const result=await media.updateOne(guard,input.action==="share"?
+        {$addToSet:{profileApprovals:owner}}:{$pull:{profileApprovals:owner}});
+      return {ok:!!result.matchedCount};
+    }
+    if(input.action==="watch"){
+      const url=await sign(job,"video");
+      const counted=await media.updateOne({...guard,...(own?{}:{profileApprovals:{$all:players}})},{$inc:{plays:1}});
+      return counted.matchedCount?{url}:{};
+    }
+    clips.push({clip,group:createHash("sha256").update(job.event).digest("hex").slice(0,20),
+      campaign:doc.campaign.name,game:doc.campaign.gameSlug,mission:job.chapter+1,
+      title:doc.campaign.chapters[job.chapter].name,seconds:job.seconds,readyAt:job.readyAt,
+      expires:job.readyAt+30*DAY,shared,...(own?{approved:!!job.profileApprovals?.includes(owner)}:{}),
+      poster:await sign(job,"poster")});
+  }
+  return {clips};
 }

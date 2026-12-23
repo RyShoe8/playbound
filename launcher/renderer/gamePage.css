@@ -105,7 +105,10 @@
   .detail-one-thing-card::before { content: none; }
   .detail-one-thing-card h2 { margin: 0 0 8px; }
   .detail-one-thing-card p { margin: 0; color: #f1f6fb; font-size: clamp(16px, 1.35cqi, 18px); line-height: 1.6; }
-  .game-features { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+  #detail-activity-slot:empty { display: none; }
+  .detail-overview-sidebar .fit-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .detail-overview-sidebar .fit-card { padding: 12px; overflow-wrap: anywhere; }
+  .game-features { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .game-features li {
     display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid #31455b; border-radius: 7px;
     background: #1b2a3b; color: #cfe0f1; font-size: 12px; font-weight: 600;

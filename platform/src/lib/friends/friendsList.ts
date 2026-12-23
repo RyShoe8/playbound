@@ -121,6 +121,7 @@ export async function listFriendsForUser(userId: string) {
       lastHeartbeat: p.lastHeartbeat,
       lastSeen: p.lastHeartbeat,
       lookingForPlayers,
+      lookingForPlayersGameIds: lookingForPlayers ? p.lookingForPlayersGameIds || [] : [],
       lookingForPlayersGameId: lookingForPlayers ? p.lookingForPlayersGameId || slug : null,
       // Resolved here for the same reason currentGameTitle is: the stored
       // value is a slug, and the Looking for Players list was rendering it

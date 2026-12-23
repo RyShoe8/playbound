@@ -118,7 +118,7 @@ function ProfileRow({ profile, label, game, onSaved }: { profile: Profile; label
   );
 }
 
-/** Games as cards with their editions underneath, like the nightly planner. */
+/** Show each game with its editions underneath. */
 function ProfileChecklist({ profiles, titles, editionNames, onSaved }: { profiles: Profile[]; titles: Record<string, string>; editionNames: Record<string, string>; onSaved: () => Promise<void> }) {
   const bySlug = new Map<string, Profile[]>();
   for (const p of profiles) bySlug.set(p.gameSlug, [...(bySlug.get(p.gameSlug) || []), p]);

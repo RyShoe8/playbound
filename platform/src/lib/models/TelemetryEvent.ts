@@ -43,6 +43,9 @@ TelemetryEventSchema.index({ isBot: 1, createdAt: -1 });
 TelemetryEventSchema.index({ event: 1, createdAt: -1 });
 TelemetryEventSchema.index({ event: 1, sessionId: 1, createdAt: -1 });
 TelemetryEventSchema.index({ userId: 1, createdAt: -1 });
+TelemetryEventSchema.index({ "properties.partyId": 1, "properties.gameSlug": 1 }, {
+  partialFilterExpression: { "properties.partyId": { $type: "string" } },
+});
 
 /*
  * Scoped lookups in lib/liveActivity.ts — installs, players this month, active

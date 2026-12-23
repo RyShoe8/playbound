@@ -156,6 +156,10 @@ it("shows the standard and prepared host choices across the full catalog", () =>
       ],
       prepared: ("managed" in spec && !("ubuntuBundle" in spec)) || "requiresData" in spec,
     });
-    expect(packageOptions(data, [{key, players:17, count:1}], true)).toEqual({standard:[], prepared:false});
+    const max = "max" in spec ? spec.max : 16;
+    const windowsMax = "windowsMax" in spec ? spec.windowsMax : max;
+    const overLimit = Math.max(max, windowsMax) + 1;
+    expect(packageOptions(data, [{key, players:overLimit, count:1}], true), key).toEqual({standard:[], prepared:false});
+    expect(agentCapacity({ os:"ubuntu", games:[key] }, data.games[0], max), key).toBeGreaterThan(0);
   }
 });

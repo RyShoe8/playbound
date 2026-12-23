@@ -93,7 +93,7 @@ export async function GET(
         serverCapacity: gameServerCapacity(game.slug, capacityEditions),
         completionTimes: completionTimes(game.slug),
         blurb: game.tagline,
-        description: game.description,
+        description: game.tagline,
         longDescription: game.longDescription || null,
         features: game.features || [],
         genres: game.genres || [],

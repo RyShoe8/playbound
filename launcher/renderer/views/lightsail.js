@@ -1,6 +1,6 @@
 import { machineGames as hostGames } from "./hostGames.js";
 // Keep all credentials and the final paid confirmation outside the renderer.
-export async function mountLightsail(panel, manage, transport = null) {
+export async function mountLightsail(panel, manage, transport = null, cloudPlan = () => null) {
   const call = async (op, fields = {}) => {
     const result = await (transport || window.playbound.localHostRequest)({
       op,
@@ -73,7 +73,7 @@ export async function mountLightsail(panel, manage, transport = null) {
       status.textContent = e.message;
       const result = await call("cloudInfo").catch(() => null);
       if (guided && result && !result.account && account) {
-        await mountLightsail(panel, manage, transport);
+        await mountLightsail(panel, manage, transport, cloudPlan);
         return;
       }
       if (result?.deployment && (!guided || result.account))
@@ -316,6 +316,8 @@ export async function mountLightsail(panel, manage, transport = null) {
         ["Virginia", "Ohio", "Oregon", "London", "Frankfurt", "Sydney"][i],
       ]),
     );
+    const region = cloudPlan()?.region;
+    if (regions.includes(region)) location.value = region;
     const os = select(controls, "System", [
       ["ubuntu", "Ubuntu 24.04"],
       ...(!guided || signedWindows ? [["windows", "Windows Server 2022"]] : []),
@@ -374,10 +376,18 @@ export async function mountLightsail(panel, manage, transport = null) {
             q.zone +
             " / Game access from " +
             q.ip;
+        const needs = os.value === "ubuntu" && cloudPlan();
+        const eligible = needs ? q.plans.filter((p) =>
+          p.ram >= needs.ram && (!needs.cores || p.cpu >= needs.cores) && (!needs.disk || p.ssd >= needs.disk)
+        ) : q.plans;
+        if (!eligible.length) {
+          status.textContent = "No plan here meets the known requirements for your games. Try another region or change your picks.";
+          return;
+        }
         const options = select(
           actions,
           "Server",
-          q.plans.map((p) => [
+          eligible.map((p) => [
             p.id,
             p.ram +
               " GB RAM / " +
@@ -392,6 +402,9 @@ export async function mountLightsail(panel, manage, transport = null) {
         status.textContent = preview
           ? "Try the full setup without creating a server."
           : "Review the cost before confirming. Transfer overages and taxes may apply.";
+        if (needs) status.textContent += needs.exact
+          ? " Showing plans that meet your Orbit estimate."
+          : " Showing plans that meet known requirements. Some measurements are missing or out of date.";
         button(
           actions,
           preview ? "Simulate deployment" : "Review and deploy",
@@ -445,7 +458,7 @@ export async function mountLightsail(panel, manage, transport = null) {
             startUrl: portal.value.trim(),
             homeRegion: region.value.trim(),
           });
-          await mountLightsail(panel, manage, transport);
+          await mountLightsail(panel, manage, transport, cloudPlan);
         },
         true,
       );
@@ -465,7 +478,7 @@ export async function mountLightsail(panel, manage, transport = null) {
   showDeployment(deployment);
 }
 
-export async function mountOrbit(host, refresh) {
+export async function mountOrbit(host, refresh, cloudPlan) {
   const send = (body) => window.playbound.hostingOrbit(body);
   const inventory = await send({ op: "inventory" });
   if (!inventory?.available && !inventory?.entries?.length) return;
@@ -508,7 +521,7 @@ export async function mountOrbit(host, refresh) {
         id: picker.value === "new" ? null : picker.value,
       });
       if (!result.ok) throw Error(result.error);
-      await mountLightsail(panel, refresh, send);
+      await mountLightsail(panel, refresh, send, cloudPlan);
     } catch (error) {
       panel.textContent = error.message;
     } finally {

@@ -156,9 +156,7 @@ export async function GET(
     out.push("");
   }
 
-  out.push("## About");
-  out.push("");
-  out.push(game.longDescription || game.description);
+  if (game.longDescription) out.push("## The long read", "", game.longDescription);
 
   if (game.thatOneThing) {
     out.push("", "## That One Thing", "", game.thatOneThing);

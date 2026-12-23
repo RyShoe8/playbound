@@ -3,7 +3,7 @@ import { buildProfile,canShareProfile } from "./profile";
 import { steamIdentity,summarizeSteam } from "./steamProfile";
 import { HOUR } from "./stats";
 
-it("groups only known games and confirms a second account in the same party and game",()=>{
+it("groups known games and counts each confirmed party once",()=>{
   const plays=[
     {slug:"one",event:"edition_launched",edition:"pack",at:HOUR,party:"m",id:"one"},
     {slug:"one",event:"game_ended",at:2*HOUR,duration:HOUR,id:"one"},
@@ -11,7 +11,7 @@ it("groups only known games and confirms a second account in the same party and 
     {slug:"other",event:"edition_launched",at:3*HOUR,party:"n"},
   ];
   const stats=buildProfile([{slug:"one",title:"One"},{slug:"two",title:"Two"}],plays,
-    [{slug:"one",party:"m"},{slug:"one",party:"n"}],[],"viewer");
+    [{slug:"one",party:"m"},{slug:"one",party:"m"}],[],"viewer");
   expect(stats).toMatchObject({games:2,sessions:2,total:HOUR,parties:1});
   expect(stats.medals.map(b=>b.name)).toContain("In The Club");
   expect(stats.medals.filter(b=>b.name==="Partier")).toHaveLength(1);

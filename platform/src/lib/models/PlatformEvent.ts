@@ -1,5 +1,5 @@
 import { Schema, model, models, type InferSchemaType, type Types } from "mongoose";
-import { EVENT_STATUSES, EVENT_VISIBILITIES, HOST_TYPES, MAX_ADDITIONAL_GAMES } from "@/lib/events/types";
+import { EVENT_TYPES, EVENT_STATUSES, EVENT_VISIBILITIES, HOST_TYPES, MAX_ADDITIONAL_GAMES } from "@/lib/events/types";
 
 const PlatformEventSchema = new Schema(
   {
@@ -11,15 +11,10 @@ const PlatformEventSchema = new Schema(
       type: String,
       default: "party",
       index: true,
-      // Allow future types beyond the initial enum without migration pain.
-      validate: {
-        validator: (v: string) => typeof v === "string" && v.length > 0 && v.length <= 40,
-        message: "Invalid eventType",
-      },
+      enum: EVENT_TYPES,
     },
     gameSlug: { type: String, default: null, index: true },
     hostingMode:{type:String,enum:["hosted","event"],default:null},
-    generatedBy: { type: String, enum: ["game_night_planner"], default: null },
     scheduleKey: { type: String, default: null },
     coverImage: { type: String, default: null, maxlength: 1000 },
     editionSlug: { type: String, default: null },

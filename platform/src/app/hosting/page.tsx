@@ -38,7 +38,6 @@ export default async function HostingPage() {
     sizes:Object.fromEntries(BASIC_DEFAULTS.games.map(({profileKey})=>[profileKey,[4,8]])),
   }]} : available;
   const places = hostingPlaces(tiers, planner.plans);
-  const directory=[...new Map(planner.games.map(g=>[g.slug,g.title]))];
   const faq = (["arena", "forge", "orbit"] as const).map((option) => ({
     name: option[0].toUpperCase() + option.slice(1),
     items: planQuestions(option, { data: planner, boost: marketing.boost, name: option[0].toUpperCase() + option.slice(1) }).map(([q, a]) => ({ q, a })),
@@ -48,8 +47,8 @@ export default async function HostingPage() {
     <JsonLd data={graph(faqSchema(faq.flatMap((group) => group.items)))} />
 
     <header className="space-y-2" data-hosting-extra>
-      <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl">Your own dedicated servers. Always on, even when you’re not.</h1>
-      <p className="text-lg text-muted-foreground">Your friends can keep playing after you log off. Pick your games, choose how many can play, and pick a location.</p>
+      <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl">Where do you want to host your game?</h1>
+      <p className="text-lg text-muted-foreground">Let PlayBound host with Arena, bring your own machine with Forge, or run a server in your Amazon Lightsail account with Orbit.</p>
     </header>
 
     {sample && <p className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm"><strong>Local planner demo.</strong> Arena shows sample games, prices and sizes. No purchases or servers will be created.</p>}
@@ -64,13 +63,6 @@ export default async function HostingPage() {
         <summary className="cursor-pointer text-lg font-bold">About {group.name}</summary>
         <div className="mt-3 divide-y divide-border">{group.items.map((item) => <div key={item.q} className="py-4"><h3 className="font-semibold">{item.q}</h3><p className="mt-1 text-sm text-muted-foreground">{item.a}</p></div>)}</div>
       </details>)}
-      {directory.length > 0 && <details className="rounded-2xl border border-border bg-card p-5">
-        <summary className="cursor-pointer text-lg font-bold">Server guides for {directory.length} games</summary>
-        <p className="my-3 text-muted-foreground">Check supported editions, hardware estimates and which games you can rent today.</p>
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {directory.map(([slug, title]) => <li key={slug}><Link className="block rounded-lg px-3 py-3 hover:bg-secondary hover:underline" prefetch={false} href={`/hosting/${slug}`}>{title}</Link></li>)}
-        </ul>
-      </details>}
     </div>
     <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6"><div><h2 className="text-xl font-bold">Need a hand?</h2><p className="mt-1 text-sm text-muted-foreground">Open a support request in PlayBound or join the hosting support room on Discord.</p></div><div className="flex flex-wrap gap-3"><Link href="/hosting/servers" className="rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:bg-secondary">My Servers and support</Link><a href="/api/hosting/support/discord" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Discord support ↗</a></div></section>
   </div>;

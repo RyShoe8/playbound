@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { WorkspaceSections } from "@/components/shell/WorkspaceSections";
 import { FriendsView } from "@/components/friends/FriendsView";
 import { listGames } from "@/lib/catalog";
 import { listEditionsForGames } from "@/lib/editions";
@@ -32,6 +33,7 @@ export default async function FriendsPage() {
   const editions = await listEditionsForGames(games, { includeInactive: false });
   return (
     <div className="w-full space-y-4 px-4 py-8 sm:px-6 lg:px-8">
+      <WorkspaceSections area="play" active="friends" />
       <FriendsView
         games={games.map((g) => ({
           slug: g.slug,

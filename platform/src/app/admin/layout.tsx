@@ -42,7 +42,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const adminTz = (await cookies()).get(ADMIN_TZ_COOKIE)?.value ?? null;
 
   return (
-    <div>
+    <div className="admin-workspace">
       <AdminTimezoneCookie current={adminTz ? decodeURIComponent(adminTz) : null} />
       <AdminNav />
       {session?.user?.role === "admin_viewer" && (

@@ -1,9 +1,9 @@
 import { unstable_cache } from "next/cache";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
-import { PLAY_END_MATCH, PLAY_START_MATCH, PLAYER_ID } from "@/lib/admin/gameplayEvents";
+import { PLAY_START_MATCH, PLAYER_ID } from "@/lib/admin/gameplayEvents";
 import { awards, community, DAY, personal, popularHour, type Play } from "./stats";
-
-export const validEnd = { ...PLAY_END_MATCH, "properties.durationMs": { $gt: 0, $lte: DAY } };
+import { sharedLaunches, validEnd, playerScope } from "./partyLaunches";
+export { validEnd, playerScope };
 export const fields = {
   _id: 0,
   at: { $toLong: "$createdAt" },
@@ -16,13 +16,6 @@ export const fields = {
   name: "$properties.editionName",
   party: "$properties.partyId",
   player: PLAYER_ID,
-};
-// The browser hook currently measures an outbound tab handoff. It cannot
-// confirm gameplay in the destination, so exclude it from awards and records.
-export const playerScope = {
-  isBot: { $ne: true },
-  "properties.platform": { $ne: "browser" },
-  "properties.clientTimestampRejected": { $exists: false },
 };
 const scope = (slug: string) => ({ ...playerScope, "properties.gameSlug": slug });
 
@@ -72,7 +65,7 @@ export async function playtimeRank(slug: string, total: number, totals?: number[
 
 async function player(slug: string, userId: string, offset: number) {
   const filter = { ...scope(slug), userId };
-  const [starts, ends, backup, totals] = await Promise.all([
+  const [starts, ends, backup, totals, parties] = await Promise.all([
     TelemetryEvent.aggregate<Play>([{ $match: { ...filter, ...PLAY_START_MATCH } }, { $project: fields }]),
     TelemetryEvent.aggregate<Play>([{ $match: { ...filter, ...validEnd } }, { $project: fields }]),
     TelemetryEvent.exists({
@@ -84,16 +77,8 @@ async function player(slug: string, userId: string, offset: number) {
       ],
     }),
     distribution(slug),
+    sharedLaunches(userId,slug),
   ]);
-  const ids = [...new Set(starts.map((s) => s.party).filter((p) => typeof p === "string" && p.length))];
-  const parties = ids.length
-    ? await TelemetryEvent.distinct("properties.partyId", {
-        ...scope(slug),
-        event: "edition_launched",
-        userId: { $type: "string", $ne: userId },
-        "properties.partyId": { $in: ids },
-      })
-    : [];
   const stats = personal(starts, ends, Math.floor((Date.now() + offset * 60000) / DAY), offset);
   const percentile = await playtimeRank(slug, stats.total, totals);
   return { ...stats, percentile, parties: parties.length, saved: !!backup };

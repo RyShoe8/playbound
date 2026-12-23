@@ -29,6 +29,7 @@ export async function runEventsCron(now = new Date()): Promise<{
     .then(m=>m.sweepRecaps()).catch(()=>console.warn("[campaign] Recap delivery deferred"));
   const events = await PlatformEvent.find({
     managedCampaign: { $ne: true },
+    eventType: { $in: ["party", "tournament", "campaign"] },
     status: {
       $in: [
         "published",
@@ -124,18 +125,17 @@ export async function runEventsCron(now = new Date()): Promise<{
       reminders += going.length;
     }
 
-    if (event.generatedBy !== "game_night_planner" && !remindersSent.h24 && msToStart > 0 && msToStart <= 24 * 3600_000 + 60_000) {
+    if (!remindersSent.h24 && msToStart > 0 && msToStart <= 24 * 3600_000 + 60_000) {
       await notifyGoing("h24");
       event.set("remindersSent.h24", true);
       await event.save();
     }
-    if (event.generatedBy !== "game_night_planner" && !remindersSent.h1 && msToStart > 0 && msToStart <= 3600_000 + 60_000) {
+    if (!remindersSent.h1 && msToStart > 0 && msToStart <= 3600_000 + 60_000) {
       await notifyGoing("h1");
       event.set("remindersSent.h1", true);
       await event.save();
     }
     if (
-      event.generatedBy !== "game_night_planner" &&
       !remindersSent.start &&
       msToStart <= 60_000 &&
       now.getTime() <= endsAt.getTime()

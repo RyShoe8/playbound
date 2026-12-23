@@ -58,11 +58,11 @@ export const missions = [
   }
 ];
 
-export const campaignProgress = "PlayBound saves your progress automatically after each verified map. Return to Events with your group for the next chapter. Unfinished maps must be replayed.";
+export const campaignProgress = "No dates required. PlayBound saves your progress automatically after each verified map. Come back to Events whenever your group is ready. Unfinished maps must be replayed.";
 
 export function campaignFacts(card) {
   return [
-    [card.chapters + " maps", "One map per chapter. Your party leader schedules the first for today and the rest daily or weekly."],
+    [card.chapters + " maps", "Play back to back or come back another night. Your party leader can add dates for individual missions if you want."],
     ["Before you play", card.setup],
     ["Saved progress", campaignProgress],
   ];
@@ -135,4 +135,85 @@ export function campaignScores(players, et, totals, gameSlug) {
       values: columns.map(([key]) => typeof p[key] === "number" ? p[key].toLocaleString("en-US") : p[key] ?? "—"),
     })),
   };
+}
+
+// Opened only by the leader, once a campaign has been chosen.
+export function planWithGroup(card) {
+  return new Promise(resolve => {
+    const dialog = document.createElement("dialog");
+    dialog.className = "pb-group-plan";
+    dialog.setAttribute("aria-label", "Schedule " + card.title);
+    dialog.innerHTML = `<form>
+      <small>PLAN WITH YOUR PARTY</small><h2></h2>
+      <p><strong>Play whenever your group is ready.</strong> No dates required. We’ll save each completed map so you can pick up where you left off.</p>
+      <details>
+        <summary>Set mission dates <span>Optional</span></summary>
+        <p>Leave any mission blank to play it whenever you like. A date sets the earliest you can start that mission. Everyone sees their local time.</p>
+        <div class="pb-plan-times"></div>
+        <div class="pb-plan-tools"><button type="button">Fill daily</button><button type="button">Fill weekly</button><button type="button">Clear dates</button></div>
+      </details>
+      <p role="alert"></p>
+      <footer><button type="button">Cancel</button><button type="submit">Create campaign</button></footer>
+    </form>`;
+    const form=dialog.querySelector("form");
+    form.querySelector("h2").textContent=card.title;
+    const dates=form.querySelector("details");
+    const error=form.querySelector("[role=alert]");
+    const count=form.querySelector("summary span");
+    function updateCount(){
+      const n=fields.filter(field=>field.value).length;
+      count.textContent=n?n+" scheduled":"Optional";
+      error.textContent="";
+    }
+    form.noValidate=true;
+    const fields=Array.from({length:card.chapters},(_,index)=>{
+      const label=document.createElement("label");
+      label.textContent="Mission "+(index+1);
+      const input=document.createElement("input");
+      input.type="datetime-local";
+      input.oninput=updateCount;
+      label.append(input);
+      form.querySelector(".pb-plan-times").append(label);
+      return input;
+    });
+    function fill(days){
+      const start=fields[0].value ? new Date(fields[0].value) : new Date();
+      if(!Number.isFinite(+start))return;
+      fields.forEach((field,i)=>{
+        if(!i)return;
+        const d=new Date(start);
+        d.setDate(d.getDate()+i*days);
+        field.value=new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+      });
+    }
+    form.querySelectorAll(".pb-plan-tools button").forEach((button,i)=>button.onclick=()=>{
+      if(i===2)fields.forEach(field=>{field.value="";});
+      else fill(i?7:1);
+      updateCount();
+    });
+    let result=null;
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const schedule=[];
+      let previous=-Infinity;
+      for(const field of fields){
+        if(!field.value&&!field.validity.badInput){schedule.push(null);continue;}
+        const time=Date.parse(field.value);
+        if(!Number.isFinite(time)||time<Date.now()-60000||time<=previous){
+          dates.open=true;
+          error.textContent="Choose upcoming dates in mission order, or clear this date to play whenever.";
+          field.focus();
+          return;
+        }
+        previous=time;
+        schedule.push(new Date(time).toISOString());
+      }
+      result=schedule.some(Boolean)?{schedule}:{};
+      dialog.close();
+    };
+    form.querySelector("footer button").onclick=()=>dialog.close();
+    dialog.onclose=()=>{dialog.remove();resolve(result);};
+    document.body.append(dialog);
+    dialog.showModal();
+  });
 }

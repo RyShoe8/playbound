@@ -13,7 +13,6 @@ import Link from "next/link";
 import { toHomeCardGame } from "@/lib/discoverListing";
 import { cache } from "react";
 import { gamePageSession } from "./session";
-import { GameActivityDisplay } from "./GameLive";
 import { inPreview } from "@/lib/preview";
 import { hasChoosableEditions } from "@/lib/editionTypes";
 import { similarGamesFor } from "@/lib/recommendations/similarGames.server";
@@ -26,10 +25,7 @@ import { collectionsFeaturing, listGames } from "@/lib/catalog";
 import { getDiscoveryContext } from "@/lib/access/discover";
 import { filterGamesByMode } from "@/lib/access/discoveryMode";
 import { getDiscordPresence } from "@/lib/discordPresence";
-import {
-  getGameTopPlayers,
-  getEditionLiveStats,
-} from "@/lib/liveActivity";
+import { getEditionLiveStats } from "@/lib/liveActivity";
 import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
 import { issueForGame } from "@/lib/weekly";
 import { LocateGameButton } from "@/components/LocateGameButton";
@@ -316,15 +312,6 @@ export function GameSimilarFallback() {
       </div>
     </section>
   );
-}
-
-export async function GameActivityAside({ gameSlug }: { gameSlug: string }) {
-  const topPlayers = await getGameTopPlayers(gameSlug).catch(() => []);
-  return <GameActivityDisplay topPlayers={topPlayers} />;
-}
-
-export function GameActivityAsideFallback() {
-  return <Pulse className="h-48 w-full rounded-xl" />;
 }
 
 export async function GameCommunityAside({ game }: { game: Game }) {

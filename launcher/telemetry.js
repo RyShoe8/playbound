@@ -79,7 +79,7 @@ function createTelemetry({
     // Keep only bounded relative intervals, never input data.
     const breaks = pauses.length && pauses.length <= 32
       ? pauses.map(([a,b]) => [a - open.startedAt, b - open.startedAt]) : undefined;
-    return { ...editionProps(open.info), ...open.session, durationMs, elapsedMs, breaks };
+    return { ...editionProps(open.info), ...open.session, partyId: open.info.partyId || undefined, durationMs, elapsedMs, breaks };
   }
   let flushing = false;
 

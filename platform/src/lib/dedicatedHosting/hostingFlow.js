@@ -1,4 +1,4 @@
-import { packageOptions, licenses, paths } from "./planner.js";
+import { licenses, paths } from "./planner.js";
 import {
   AREAS,
   CLOUD_REGIONS,
@@ -13,8 +13,10 @@ import {
   levelOf,
   licensePrice,
   listNames,
-  machineCheck,
-  machineNeeds,
+  machineCatalog,
+  measuredChoices,
+  serverMix,
+  validMachine,
   missingAt,
   money,
   pingBetween,
@@ -58,10 +60,10 @@ const back = () => mark("M16 10H4M9 5l-5 5 5 5");
 const SAVE_KEY = "playbound.hosting.flow.v1";
 const STEPS = {
   arena: [["games", "Games and players"], ["place", "Server location"], ["plan", "Your plan"]],
-  forge: [["games", "Games and players"], ["place", "Your machine"], ["plan", "Your plan"]],
-  orbit: [["games", "Games and players"], ["place", "Cloud location"], ["plan", "Your plan"]],
+  forge: [["place", "Host setup"], ["games", "Game servers"], ["plan", "Your license"]],
+  orbit: [["system", "Cloud setup"], ["games", "Game servers"], ["place", "Region"], ["plan", "License"]],
 };
-const PLAYER_CHOICES = [4, 8, 16, 24, 32, 64];
+const firstStep = (option) => STEPS[option][0][0];
 const PITCH = {
   arena: {
     title: "Pick the games for your dedicated servers",
@@ -69,20 +71,19 @@ const PITCH = {
     points: ["Always on, even when you're not", "We bring the hardware and software", "Change games at any time"],
   },
   forge: {
-    title: "Pick the games you want to host",
-    copy: "Turn your own PC or rented server into dedicated game servers. They keep running after you close PlayBound, for as long as the machine is on.",
-    points: ["Dedicated servers on your machine", "PlayBound handles the setup", "Limited only by your hardware"],
+    title: "Build your server lineup",
+    copy: "Pick games and editions. Set the slots for each room and see the hardware you’ll need.",
+    points: ["Your own machine", "Change games any time", "Pay by machine"],
   },
   orbit: {
-    title: "Pick the games you want to host",
-    copy: "Run dedicated servers in your own Amazon cloud account. They stay on when you log off, and you own the servers.",
-    points: ["Always on, even when you’re not", "In your own cloud account", "Limited only by the server you choose"],
+    title: "Build your cloud server",
+    copy: "Choose rooms and set the slots for each one. We’ll check the mix against Lightsail.",
+    points: ["Ubuntu 24.04", "Use an existing server or rent one", "Amazon bills you separately"],
   },
 };
 
 /**
- * The hosting buying flow. Arena keeps all three steps together on one page:
- * games and players, where it runs, then the plan with its price.
+ * Arena builds the plan inline. Forge and Orbit start with the host system.
  *
  * config supplies what differs between the website and the launcher:
  *   icons, popular, boost, partyGames, places [{key,label,lat,lon,point}],
@@ -98,7 +99,9 @@ export function mountHostingFlow(root, data, config = {}) {
   const popular = config.popular || [];
   const places = config.places || [];
   const partyGames = config.partyGames || [];
-  const lists = Object.fromEntries(paths.map((p) => [p.key, gameList(data, p.key)]));
+  const lists = { arena: gameList(data, "arena"), forge: [], orbit: [] };
+  let catalog;
+  let connected = null;
   const byKey = new Map(data.games.map((g) => [g.key, g]));
   const onSale = { arena: data.plans.length > 0, ...data.software };
   const state = {
@@ -108,12 +111,11 @@ export function mountHostingFlow(root, data, config = {}) {
     tier: "",
     slots: 0,
     region: "",
-    players: 0,
     cloud: "",
-    os: "windows",
-    cores: "",
-    ram: "",
-    checked: false,
+    forge: { os: "", budget: false, cores: "", ram: "", disk: "" },
+    orbit: { os: "ubuntu", budget: false, cores: "", ram: "", disk: "" },
+    rooms: {},
+    simultaneous: true,
     machines: 1,
     yearly: true,
     sort: "popular",
@@ -127,7 +129,22 @@ export function mountHostingFlow(root, data, config = {}) {
   let stockFor = "";
   let arena = null; // Mounted game picker, location and review for the current Arena tab.
 
+  const isArena = () => state.option === "arena";
+  const forge = () => state.option === "forge";
+  const setup = () => forge() ? state.forge : state.orbit;
+  const machine = () => {
+    const { os, budget, cores, ram, disk } = setup();
+    if (!budget) return { os };
+    return { os, cores: +cores, ram: +ram, disk: disk === "" ? undefined : +disk,
+      ...(forge() && connected ? { games: connected.games, rooms: connected.rooms } : {}) };
+  };
+  function refreshMachine() {
+    if (isArena()) return;
+    catalog = machineCatalog(data, machine(), !forge());
+    lists[state.option] = catalog.list;
+  }
   restore();
+  refreshMachine();
   root.classList.add("hf");
   root.replaceChildren();
   const frame = h("div", { class: "hf-frame" });
@@ -162,7 +179,6 @@ export function mountHostingFlow(root, data, config = {}) {
   }
 
   // What is chosen that the open tab can run.
-  const isArena = () => state.option === "arena";
   const picks = () => state.keys.filter((key) => lists[state.option].some((g) => g.choices.some((c) => c.key === key)));
   const autoTier = () => levelFor(data, picks());
   const tier = () => state.tier || autoTier();
@@ -177,17 +193,38 @@ export function mountHostingFlow(root, data, config = {}) {
   }
   const names = (keys) => listNames(keys.map((key) => fullName(byKey.get(key))));
   const origin = () => AREAS.find((a) => a.name === state.area) || here;
+  const systemName = () => !forge() ? "Ubuntu 24.04" : setup().os === "windows" ? "Windows" : "Ubuntu";
+  const machineLabel = () => systemName() + (setup().budget ? " · " + plural(+setup().cores, forge() ? "core" : "vCPU") + " · " + setup().ram + " GB RAM" : "");
+  const validSetup = () => ["windows", "ubuntu"].includes(setup().os) &&
+    (!setup().budget || (validMachine(setup()) && (forge() || +setup().ram >= 4)));
+  function selection(key) {
+    const { pkg, through } = catalog.entries.get(key);
+    const saved = state.rooms[key] || {};
+    const players = Number.isInteger(saved.players) ? saved.players : Math.min(8, through || pkg.max);
+    const count = Number.isInteger(saved.count) ? saved.count : 1;
+    return { key, players: Math.max(pkg.min, Math.min(pkg.max, players)), count: Math.max(1, Math.min(pkg.rooms, count)) };
+  }
+  const summary = () => serverMix(catalog.entries, picks().map(selection), machine(), state.simultaneous, !forge());
   const ready = {
-    games: () => true,
-    place: () => picks().length > 0 && Boolean(isArena() ? size() : state.players),
-    plan: () => ready.place() && Boolean(isArena() ? place() : state.option === "orbit" ? state.cloud : state.checked),
+    system: () => true,
+    games: () => isArena() || (validSetup() && lists[state.option].length > 0),
+    place: () => forge() || (isArena() ? picks().length > 0 && Boolean(size()) : ready.games() && summary().allowed),
+    plan: () => isArena() ? ready.place() && Boolean(place()) :
+      forge() ? ready.games() && summary().allowed : ready.place() && CLOUD_REGIONS.some((r) => r.key === state.cloud),
   };
 
   function restore() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(SAVE_KEY) || "null");
       if (saved?.expires > Date.now() && Array.isArray(saved.keys))
-        for (const key of Object.keys(state)) if (typeof saved[key] === typeof state[key]) state[key] = saved[key];
+        for (const key of Object.keys(state)) {
+          if (key === "forge" || key === "orbit") {
+            for (const field of Object.keys(state[key])) {
+              if (typeof saved[key]?.[field] === typeof state[key][field]) state[key][field] = saved[key][field];
+            }
+          } else if (saved[key] != null && typeof saved[key] === typeof state[key]) state[key] = saved[key];
+        }
+      state.orbit.os = "ubuntu";
     } catch {
       /* Storage may be disabled or hold an old plan. */
     }
@@ -198,15 +235,16 @@ export function mountHostingFlow(root, data, config = {}) {
       state.tier = "";
     }
     for (const key of ["tier", "slots", "region", "option"]) if (start[key]) state[key] = start[key];
-    state.step = start.step || (config.resume ? state.step : "games");
+    if (!Object.hasOwn(STEPS, state.option)) state.option = "arena";
+    state.step = start.step || (config.resume ? state.step : firstStep(state.option));
     state.term = state.genre = "";
     state.keys = state.keys.filter((key) => byKey.has(key));
-    if (!lists[state.option]) state.option = "arena";
+    if (!licenses.some((l) => l.machines === state.machines)) state.machines = 1;
     if (state.region && !places.some((p) => p.key === state.region)) state.region = "";
   }
   function save() {
     try {
-      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, term: "", expires: Date.now() + 2 * 3600000 }));
+      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, ...(connected ? { forge: { ...state.forge, cores: "", ram: "", disk: "" } } : {}), term: "", expires: Date.now() + 2 * 3600000 }));
     } catch {
       /* Storage may be disabled. */
     }
@@ -229,7 +267,7 @@ export function mountHostingFlow(root, data, config = {}) {
   function go(step, { quiet = false } = {}) {
     if (isArena()) reconcileArena();
     const order = STEPS[state.option].map(([key]) => key);
-    let to = order.includes(step) ? step : "games";
+    let to = order.includes(step) ? step : order[0];
     while (!ready[to]()) to = order[order.indexOf(to) - 1];
     const inArena = isArena() && arena !== null;
     state.step = to;
@@ -256,11 +294,12 @@ export function mountHostingFlow(root, data, config = {}) {
     if (frame.getBoundingClientRect().top < 0) frame.scrollIntoView({ block: "start" });
     title?.focus({ preventScroll: true });
   }
-  function open(option, step = "games", quiet = false) {
-    if (!lists[option]) return;
+  function open(option, step, quiet = false) {
+    if (!Object.hasOwn(lists, option)) return;
     state.option = option;
+    refreshMachine();
     state.genre = state.term = "";
-    go(step, { quiet });
+    go(step || firstStep(option), { quiet });
   }
 
   function draw() {
@@ -278,7 +317,7 @@ export function mountHostingFlow(root, data, config = {}) {
     }
     if (isArena() || state.step === "games") drawGames();
     else if (state.step === "plan") drawSoftwarePlan();
-    else if (state.option === "forge") drawMachine();
+    else if (forge() || state.step === "system") drawMachine();
     else drawPlaces();
   }
 
@@ -350,7 +389,7 @@ export function mountHostingFlow(root, data, config = {}) {
   }
 
   /* ── Screen 1: games and players ── */
-  const badgeText = (support) => (isArena() ? levelName(support) : support === "Ubuntu with server files" ? "Ubuntu" : support);
+  const badgeText = (support) => (isArena() ? levelName(support) : support);
   const badge = (support) => h("span", { class: "hf-badge", "data-level": isArena() ? support : "machine" }, badgeText(support));
 
   function drawGames() {
@@ -373,13 +412,30 @@ export function mountHostingFlow(root, data, config = {}) {
       save();
       paint();
     };
-    const genres = genreCounts(list);
+    let minSlots = 0;
+    const slotFilter = h("select", { "aria-label": "Filter by measured slots" }, h("option", { value: "0" }, "All room sizes"));
+    if (!isArena()) {
+      const max = Math.max(0, ...list.flatMap((g) => g.choices.map((c) => catalog.entries.get(c.key).through)));
+      for (let n = 1; n <= max; n++) {
+        const count = measuredChoices(catalog, n).length;
+        if (count) slotFilter.append(h("option", { value: n }, plural(n, "slot") + " measured (" + count + ")"));
+      }
+      slotFilter.onchange = () => {
+        minSlots = Number(slotFilter.value);
+        state.genre = "";
+        paint();
+      };
+    }
     const chips = h("div", { class: "hf-genres", role: "group", "aria-label": "Filter by genre" });
 
     function toggle(game, key) {
       const chosen = key ? [key] : game.choices.map((c) => c.key).filter((k) => state.keys.includes(k));
       if (chosen.length && chosen.every((k) => state.keys.includes(k))) state.keys = state.keys.filter((k) => !chosen.includes(k));
-      else state.keys = [...state.keys, key || game.choices[0].key];
+      else {
+        const added = key || game.choices[0].key;
+        state.keys = [...state.keys, added];
+        if (minSlots) state.rooms[added] = { players: minSlots, count: 1 };
+      }
       // Picking games sets the level again. It can be changed on the plan.
       state.tier = "";
       record("hosting_planner_started");
@@ -393,7 +449,7 @@ export function mountHostingFlow(root, data, config = {}) {
       save();
       drawProgress();
       paintSide();
-      for (const card of grid.querySelectorAll('[data-slug="' + CSS.escape(game.slug) + '"]')) setOn(card, game);
+      for (const card of grid.querySelectorAll('[data-slug="' + CSS.escape(game.slug) + '"]')) setOn(card, visible.find((g) => g.slug === game.slug) || game);
     }
     function setOn(card, game) {
       const on = game.choices.some((c) => state.keys.includes(c.key));
@@ -402,6 +458,12 @@ export function mountHostingFlow(root, data, config = {}) {
       for (const chip of card.querySelectorAll("[data-key]")) chip.setAttribute("aria-pressed", String(state.keys.includes(chip.dataset.key)));
     }
     function card(game) {
+      const primary = isArena() ? null : catalog.entries.get(game.choices[0].key);
+      const tags = [
+        ...(primary?.pkg.files && game.support !== "Bring files" ? ["Bring files"] : []),
+        ...(game.choices.length > 1 ? [game.choices.length + " versions"] : primary && game.choices[0].name !== "Original" ? [game.choices[0].name] : []),
+        ...game.genres,
+      ];
       const node = h(
         "article",
         { class: "hf-card", "data-slug": game.slug },
@@ -411,9 +473,9 @@ export function mountHostingFlow(root, data, config = {}) {
           art(game),
           badge(game.support),
           h("span", { class: "hf-card-tick" }, tick()),
-          h("span", { class: "hf-card-copy" }, h("strong", {}, game.title), h("span", {}, [...(game.choices.length > 1 ? [game.choices.length + " versions"] : []), ...game.genres].slice(0, 2).join(" · "))),
+          h("span", { class: "hf-card-copy" }, h("strong", {}, game.title), h("span", {}, tags.slice(0, 2).join(" · "))),
         ),
-        game.choices.length > 1 &&
+        (game.choices.length > 1 || game.choices[0].name !== "Original") &&
           h(
             "div",
             { class: "hf-card-choices", role: "group", "aria-label": game.title + " versions" },
@@ -425,12 +487,14 @@ export function mountHostingFlow(root, data, config = {}) {
       setOn(node, game);
       return node;
     }
+    let visible = list;
     function paint() {
-      const groups = arrange(list, { ...state, popular });
+      visible = minSlots ? measuredChoices(catalog, minSlots) : list;
+      const groups = arrange(visible, { ...state, popular });
       const shown = new Set(groups.flatMap((g) => g.games.map((x) => x.slug))).size;
       status.textContent = shown === list.length ? list.length + " games to choose from" : shown + " of " + list.length + " games";
       chips.replaceChildren(
-        ...[["", list.length], ...genres].map(([name, count]) =>
+        ...[["", visible.length], ...genreCounts(visible)].map(([name, count]) =>
           h(
             "button",
             {
@@ -447,7 +511,7 @@ export function mountHostingFlow(root, data, config = {}) {
           ),
         ),
       );
-      const filtered = Boolean(state.term.trim() || state.genre || state.sort === "genre");
+      const filtered = Boolean(minSlots || state.term.trim() || state.genre || state.sort === "genre");
       grid.replaceChildren(
         ...groups.map((group) => h("section", {}, group.name && h("h3", {}, group.name, h("span", {}, String(group.games.length))), h("div", { class: "hf-grid", "data-short": String(!filtered) }, group.games.map(card)))),
       );
@@ -460,7 +524,7 @@ export function mountHostingFlow(root, data, config = {}) {
     }
     function paintSide() {
       const chosen = picks();
-      side.replaceChildren(...(isArena() ? arenaSide(chosen) : softwareSide(chosen)));
+      side.replaceChildren(...(isArena() ? arenaSide(chosen) : softwareSide(chosen)).filter(Boolean));
       const label = chosen.length ? plural(chosen.length, "game") : "No games yet";
       const pkg = isArena() && ready.place() && size();
       const title = paths.find((p) => p.key === state.option).name;
@@ -468,7 +532,7 @@ export function mountHostingFlow(root, data, config = {}) {
         h("span", {}, h("strong", {}, isArena() && chosen.length ? "Arena " + levelName(tier()) : title),
           h("span", {}, pkg ? pkg.slots + " players · " + money(pkg.price) + "/mo" : label)),
       );
-      if (!pkg) dock.append(h("button", { class: "hf-primary", disabled: !chosen.length, onclick: () => scrollToSection(side.querySelector(".hf-ask")) }, "Next: players", arrow()));
+      if (!pkg) dock.append(h("button", { class: "hf-primary", disabled: !chosen.length, onclick: () => scrollToSection(side.querySelector(".hf-ask")) }, isArena() ? "Next: players" : "Review rooms", arrow()));
       if (!arena) return;
 
       arena.place.hidden = !pkg;
@@ -510,13 +574,8 @@ export function mountHostingFlow(root, data, config = {}) {
       return h(
         "div",
         { class: "hf-players" },
-        h("h3", { class: "hf-ask", tabindex: "-1" }, isArena() ? "Players at once" : "How many people do you want to be able to play on your servers?"),
-        choices("Players", items, isArena() ? state.slots : state.players, (n) => {
-          if (!isArena()) {
-            state.players = n;
-            go(ready.plan() ? "plan" : "place");
-            return;
-          }
+        h("h3", { class: "hf-ask", tabindex: "-1" }, "Players at once"),
+        choices("Players", items, state.slots, (n) => {
           state.slots = n;
           if (!size() || !place() || state.step === "games") go("place");
           else redraw('.hf-sizes [data-key="' + n + '"]');
@@ -552,25 +611,59 @@ export function mountHostingFlow(root, data, config = {}) {
       ];
     }
     function softwareSide(chosen) {
-      const forge = state.option === "forge";
-      const systems = [...new Set(chosen.map((key) => lists[state.option].find((g) => g.slug === byKey.get(key).slug).choices.find((c) => c.key === key).support))];
-      const shared = ["Windows", "Ubuntu"].filter((os) => systems.every((s) => s.includes(os)));
+      const review = summary();
+      const blocked = state.keys.filter((key) => !chosen.includes(key));
+      const update = (label) => {
+        save();
+        drawProgress();
+        paintSide();
+        side.querySelector(label)?.focus({ preventScroll: true });
+      };
+      function roomRow(c) {
+        const game = byKey.get(c.key);
+        const title = fullName(game);
+        function picker(field, label, min, max) {
+          const id = label + " for " + title;
+          const select = h("select", { "aria-label": id }, Array.from({ length: max - min + 1 }, (_, i) =>
+            h("option", { value: String(min + i) }, String(min + i))));
+          select.value = String(c[field]);
+          select.onchange = () => {
+            state.rooms[c.key] = { ...selection(c.key), [field]: Number(select.value) };
+            update('[aria-label="' + CSS.escape(id) + '"]');
+          };
+          return h("label", {}, label, select);
+        }
+        const entry = list.find((g) => g.slug === game.slug);
+        return h("li", {},
+          h("div", { class: "hf-room-title" }, art(game, "hf-thumb"), h("strong", {}, title),
+            h("button", { "aria-label": "Remove " + title, onclick: () => { toggle(entry, c.key); side.querySelector("h3")?.focus(); } }, cross())),
+          h("div", { class: "hf-pair" }, picker("players", "Slots per room", c.pkg.min, c.pkg.max),
+            c.pkg.rooms > 1 ? picker("count", "Rooms", 1, c.pkg.rooms) : h("span", {}, "1 room max")),
+          h("p", { class: "hf-fine" }, checkNote(c)),
+        );
+      }
       return [
-        kicker("Your " + levelName(state.option) + " plan"),
-        h("div", { class: "hf-level", "aria-live": "polite" },
-          h("h3", { tabindex: "-1" }, !chosen.length ? "Not started yet" : plural(chosen.length, "game") + " picked"),
-          chosen.length > 0 && h("p", {}, forge ? (shared.length ? "All of them run on " + listNames(shared).replace(" and ", " or ") + "." : "These need both a Windows PC and an Ubuntu machine.") : "All of them run on one cloud server that PlayBound sets up for you."),
-        ),
-        chosenGames(chosen),
-        askPlayers(
-          PLAYER_CHOICES.map((n) => ({ key: n, name: String(n), note: "players", off: chosen.length ? "" : "Pick a game first" })),
-          chosen.length ? "This works out the " + (forge ? "machine" : "cloud server") + " you need. It isn’t a limit." : "Pick at least one game first.",
-        ),
+        kicker(forge() ? "Forge" : "Orbit"),
+        h("div", { class: "hf-level" },
+          h("h3", { class: "hf-ask", tabindex: "-1" }, machineLabel()),
+          h("button", { class: "hf-back", onclick: () => go(firstStep(state.option)) }, back(), "Change setup")),
+        blocked.length > 0 && h("p", { class: "hf-fine" }, "Excluded from this setup: " + names(blocked) + "."),
+        chosen.length ? h("ul", { class: "hf-rooms" }, review.checks.map(roomRow)) :
+          h("p", { class: "hf-none" }, "Pick a game to start. Each game can have a different number of slots."),
+        chosen.length > 1 && choices("When will these games run?", [
+          { key: true, name: "Together" }, { key: false, name: "One at a time" },
+        ], state.simultaneous, (v) => {
+          state.simultaneous = v;
+          update('.hf-timing [data-key="' + v + '"]');
+        }, "hf-timing"),
+        chosen.length > 0 && totals(review),
+        h("button", { class: "hf-primary", disabled: !review.allowed, onclick: () => go(forge() ? "plan" : "place") },
+          forge() ? "Review your plan" : "Choose region", arrow()),
       ];
     }
 
-    const games = h("header", { class: "hf-pitch" }, ...heading(pitch.title, !config.compact && pitch.copy), h("ul", { class: "hf-points" }, pitch.points.map((text) => h("li", {}, tick(), text))));
-    const build = h("div", { class: "hf-build" }, h("section", { class: "hf-pick", "aria-label": "Games" }, h("div", { class: "hf-tools" }, status, search, sort), chips, grid), side);
+    const games = h("header", { class: "hf-pitch" }, ...heading(pitch.title, (!config.compact || !isArena()) && pitch.copy), h("ul", { class: "hf-points" }, pitch.points.map((text) => h("li", {}, tick(), text))));
+    const build = h("div", { class: "hf-build" }, h("section", { class: "hf-pick", "aria-label": "Games" }, h("div", { class: "hf-tools" }, status, search, slotFilter.options.length > 1 && slotFilter, sort), chips, grid, !isArena() && dock), side);
     if (isArena()) {
       arena = {
         games, side, refresh: paintSide,
@@ -579,7 +672,8 @@ export function mountHostingFlow(root, data, config = {}) {
       };
       build.append(arena.place, arena.plan);
     }
-    screen.append(games, build, dock);
+    screen.append(games, build);
+    if (isArena()) screen.append(dock);
     paint();
     paintSide();
   }
@@ -628,7 +722,7 @@ export function mountHostingFlow(root, data, config = {}) {
             { class: "hf-place", "data-key": p.key, disabled: !available.includes(p), "aria-pressed": String(p.key === (cloud ? state.cloud : state.region)), onclick: () => { state[cloud ? "cloud" : "region"] = p.key; go("plan"); } },
             h("span", { class: "hf-place-name" }, h("strong", {}, p.label), best === p && options.length > 1 && h("em", {}, "Closest")),
             ping(p),
-            h("span", { class: "hf-place-go" }, !available.includes(p) ? "Unavailable for this size" : !cloud && state.region === p.key ? "Selected" : "Put my servers here", !cloud && state.region === p.key ? tick() : arrow()),
+            h("span", { class: "hf-place-go" }, cloud ? "Review license" : !available.includes(p) ? "Unavailable for this size" : state.region === p.key ? "Selected" : "Put my servers here", !cloud && state.region === p.key ? tick() : arrow()),
           ),
         ),
       );
@@ -639,9 +733,9 @@ export function mountHostingFlow(root, data, config = {}) {
     refreshPings = paint;
     const map = !cloud && config.statePaths?.length && options.some((p) => p.point) ? drawMap(options) : null;
     target.append(
-      h("header", { class: "hf-pitch" }, ...heading("Where do you want your servers?", options.length === 1 ? "We host in one location today. Check your ping, then choose it." : "Closer means less lag. Pick the one that’s best for most of your group.")),
-      h("div", { class: "hf-where", "data-map": String(Boolean(map)) },
-        map,
+      h("header", { class: "hf-pitch" }, ...heading(cloud ? "Choose your Lightsail region" : "Where do you want your servers?", options.length === 1 ? "We host in one location today. Check your ping, then choose it." : "Closer means less lag. Pick the one that’s best for most of your group.")),
+      h("div", { class: cloud ? "hf-where hf-cloud" : "hf-where", "data-map": String(Boolean(map)) },
+        cloud ? sizeReview(summary()) : map,
         h("div", { class: "hf-where-list" }, h("label", { class: "hf-from" }, "Estimate ping from", from), cards, status),
       ),
     );
@@ -671,45 +765,90 @@ export function mountHostingFlow(root, data, config = {}) {
   }
 
   function drawMachine() {
+    const spec = setup();
+    const next = h("button", { class: "hf-primary", disabled: true, onclick: () => go("games") }, "Choose games", arrow());
     const result = h("div", { class: "hf-verdict", "aria-live": "polite" });
     const note = h("p", { class: "hf-fine", role: "status" });
     const field = (label, key, max) => {
-      const input = h("input", { type: "number", min: "1", max: String(max), step: "0.5", inputmode: "decimal", placeholder: "e.g. " + (key === "cores" ? 6 : 16) });
-      input.value = state[key];
+      const input = h("input", { type: "number", min: "1", max: String(max), step: "any", inputmode: "decimal", placeholder: "e.g. " + ({ cores: 6, ram: 16, disk: 100 })[key] });
+      input.value = spec[key];
       input.oninput = () => {
-        state[key] = input.value;
+        spec[key] = input.value;
+        if (forge() && connected) note.textContent = "Using your machine’s games with the resources you entered.";
         save();
         paint();
       };
       return [h("label", {}, label, input), input];
     };
-    const [coresLabel, cores] = field("CPU cores", "cores", 1024);
+    const [coresLabel, cores] = field(forge() ? "CPU cores" : "vCPUs", "cores", 4096);
     const [ramLabel, ram] = field("Memory (GB)", "ram", 65536);
+    const [diskLabel, disk] = field("Free storage (GB, optional)", "disk", 1000000);
     const system = h("div", {});
-    const paintSystem = () =>
-      system.replaceChildren(choices("Operating system", [{ key: "windows", name: "Windows PC" }, { key: "ubuntu", name: "Ubuntu server" }], state.os, (os) => { state.os = os; save(); paintSystem(); paint(); system.querySelector('[data-key="' + os + '"]').focus(); }));
-    const fill = (spec, message) => {
-      for (const key of ["cores", "ram", "os"]) if (spec[key]) state[key] = String(spec[key]);
-      cores.value = state.cores;
-      ram.value = state.ram;
+    const modes = h("div", {});
+    const inputs = h("div", { class: "hf-specs" },
+      h("div", { class: "hf-pair" }, coresLabel, ramLabel), diskLabel,
+      h("p", { class: "hf-fine" }, forge() ? "Enter what you can spare after other apps. Leave room for the game if you also play here." :
+        "Use the resources on your Lightsail server. It needs at least 4 GB of RAM and a public IPv4 address."));
+    function paintSystem() {
+      system.replaceChildren(forge() ?
+        choices("Operating system", [{ key: "windows", name: "Windows PC" }, { key: "ubuntu", name: "Ubuntu server" }], spec.os, (os) => {
+          connected = null;
+          note.textContent = "";
+          spec.os = os;
+          save();
+          paintSystem();
+          paint();
+          system.querySelector('[data-key="' + os + '"]').focus();
+        }) :
+        h("div", { class: "hf-system" }, tick(), "Ubuntu 24.04 · Amazon Lightsail"));
+      modes.replaceChildren(choices("How to plan", [
+        { key: false, name: "Build from games", note: "What specs do I need?" },
+        { key: true, name: "Check my hardware", note: "What can I run?" },
+      ], spec.budget, (budget) => {
+        spec.budget = budget;
+        save();
+        paintSystem();
+        paint();
+        modes.querySelector('[data-key="' + budget + '"]').focus();
+      }));
+      inputs.hidden = !spec.budget;
+    }
+    const fill = (detected, message, caps = null) => {
+      if (!system.isConnected) return;
+      connected = caps;
+      spec.os = detected.os;
+      spec.budget = true;
+      for (const key of ["cores", "ram", "disk"]) spec[key] = detected[key] == null ? "" : String(detected[key]);
+      cores.value = spec.cores;
+      ram.value = spec.ram;
+      disk.value = spec.disk;
       note.textContent = message;
       save();
       paintSystem();
       paint();
     };
+    const gb = (mb) => mb == null ? undefined : Math.floor(mb / 102.4) / 10;
     const quick = h("div", { class: "hf-quick" });
-    if (config.scan)
+    if (forge() && connected) note.textContent = "Using your connected machine. Choose an operating system to start a manual plan.";
+    if (forge() && config.scan)
       quick.append(h("button", { class: "hf-second", onclick: async () => {
         note.textContent = "Reading this PC…";
         try {
           const { profile } = await config.scan();
           if (!profile?.memory?.totalMB || !profile.cpu?.cores) throw Error();
-          fill({ cores: profile.cpu.cores, ram: Math.floor((profile.memory.totalMB / 1024) * 10) / 10 }, "These are this PC’s totals. Lower them if you also play on it.");
+          const os = profile.os?.family === "windows" ? "windows" :
+            /ubuntu/i.test(profile.os?.name || "") ? "ubuntu" : "";
+          if (!os) {
+            fill({ os: "" }, "We couldn’t confirm a supported system on this computer. Enter the details of a Windows PC or Ubuntu server.");
+            return;
+          }
+          fill({ os, cores: profile.cpu.cores, ram: gb(profile.memory.availableMB ?? profile.memory.totalMB), disk: gb(profile.storage?.installDrive?.freeMB) },
+            "Check the cores you can spare and the drive you’ll use. " + (profile.memory.availableMB == null ? "Memory shows the total installed." : "Memory shows what’s free right now."));
         } catch {
           note.textContent = "Couldn’t read this PC. Enter the numbers below.";
         }
       } }, "Check this PC"));
-    if (config.hosts) {
+    if (forge() && config.hosts) {
       const find = h("button", { class: "hf-second", onclick: async () => {
         find.disabled = true;
         note.textContent = "Looking for your machines…";
@@ -718,7 +857,13 @@ export function mountHostingFlow(root, data, config = {}) {
           const live = machines.filter((m) => m.pairedAt && m.capabilities?.system && Date.now() - Date.parse(m.lastSeen) < 90000);
           note.textContent = live.length ? "" : "No connected machine is reporting right now.";
           for (const old of quick.querySelectorAll("[data-machine]")) old.remove();
-          for (const m of live) quick.append(h("button", { class: "hf-second", "data-machine": "", onclick: () => fill({ os: m.capabilities.system, cores: Math.floor((m.capabilities.idleCores || m.capabilities.cores || 0) * 10) / 10, ram: Math.floor((m.capabilities.availableMB || 0) / 102.4) / 10 }, "What " + m.name + " has free right now.") }, m.name));
+          for (const m of live) {
+            const caps = m.capabilities;
+            quick.append(h("button", { class: "hf-second", "data-machine": "", onclick: () => fill({
+              os: caps.system, cores: Math.floor((caps.idleCores ?? caps.cores ?? 0) * 10) / 10,
+              ram: gb(caps.availableMB), disk: gb(caps.free / 1048576),
+            }, "Showing the games and free resources reported by " + m.name + ". Select an operating system to plan a different machine.", caps) }, m.name));
+          }
         } catch {
           note.textContent = "Sign in with a connected machine, or enter the numbers below.";
         } finally {
@@ -728,45 +873,94 @@ export function mountHostingFlow(root, data, config = {}) {
       quick.append(find);
     }
     function paint() {
+      refreshMachine();
       const chosen = picks();
-      const checks = machineCheck(data, chosen, state.players, { cores: +state.cores, ram: +state.ram, os: state.os });
-      const needs = machineNeeds(data, chosen, state.players, state.os);
-      const entered = +state.cores > 0 && +state.ram > 0;
-      const ok = checks.filter((c) => c.state === "yes").length;
-      const unsure = checks.filter((c) => c.state === "unknown").length;
-      const verdict = !entered
-        ? "What your games need"
-        : ok === checks.length
-          ? "Your machine can run " + (ok === 1 ? "it" : "all of them")
-          : ok
-            ? "Your machine can run " + ok + " of " + checks.length + (unsure === checks.length - ok ? ", and we haven’t measured the rest" : "")
-            : unsure === checks.length
-              ? "We haven’t measured these yet"
-              : "Your machine may not be enough";
-      const words = {
-        yes: () => "Fits",
-        small: (c) => "Needs " + need(c.need),
-        system: (c) => "Needs " + c.support.replace("Ubuntu with server files", "Ubuntu"),
-        unknown: (c) => (c.need ? "Needs " + need(c.need) : "Not measured yet"),
-      };
-      result.replaceChildren(
-        h("h3", {}, verdict),
-        h("ul", { class: "hf-checks" }, checks.map((c) => h("li", { "data-state": c.state }, art(byKey.get(c.key), "hf-thumb"), h("span", {}, fullName(byKey.get(c.key))), h("em", {}, c.state === "yes" && tick(), words[c.state](c))))),
-        ...(needs.one ? [h("p", { class: "hf-fine" }, (checks.length > 1 ? "One game at a time needs " + need(needs.one) + ". All at once needs " + need(needs.all) + ". " : "") + (needs.exact ? "Measured on our own servers, with room to spare." : "A starting estimate. We haven’t measured this many players yet."))] : []),
-      );
+      drawProgress();
+      next.disabled = !ready.games();
+      const valid = validSetup();
+      const list = lists[state.option];
+      const blocked = data.games.filter((g) => !catalog.entries.get(g.key).pkg || catalog.entries.get(g.key).state === "small").map((g) => g.key);
+      const measured = list.filter((g) => g.choices.some((c) => {
+        const check = catalog.entries.get(c.key);
+        return check.through >= check.pkg.min;
+      })).length;
+      const message = !spec.os ? "Choose your operating system" : !valid ? "Enter your available hardware" :
+        !list.length ? "No matches on this machine" : plural(list.length, "game") + " to explore";
+      result.replaceChildren(...[
+        kicker(spec.budget ? "What can I run?" : "What do I need?"),
+        h("h3", {}, message),
+        !valid ? h("p", {}, !forge() && +spec.ram < 4 ? "Lightsail requires at least 4 GB of memory for this setup." :
+          "We’ll check the server software first, then the resources each game needs.") :
+          h("p", {}, "For " + systemName() + ". " + (measured ? plural(measured, "game") + " with measured slot counts. " : "") +
+            (list.length > measured ? "We’ll flag games where we still need measurements." : "Choose different slot counts for each game.")),
+        valid && list.length > 0 && h("div", { class: "hf-strip" }, arrange(list, { popular }).flatMap((g) => g.games).slice(0, 6).map((g) => h("span", { title: g.title }, art(g)))),
+        valid && chosen.length > 0 && h("p", {}, "From your picks: " + names(chosen) + "."),
+        valid && blocked.length > 0 && h("details", { class: "hf-blocked" },
+          h("summary", {}, "Unavailable on this machine (" + blocked.length + ")"),
+          h("ul", { class: "hf-checks" }, blocked.map((key) => {
+            const check = catalog.entries.get(key);
+            return h("li", { "data-state": check.state }, h("span", {}, fullName(byKey.get(key))),
+              h("em", {}, check.reasons?.length ? "Needs " + listNames(check.reasons) : forge() && connected ? "Missing on this machine" : "Unavailable for " + systemName()));
+          }))),
+        valid && !list.length && h("p", {}, "Check your settings or choose Arena to use PlayBound’s hardware."),
+        next,
+      ].filter(Boolean));
     }
     screen.append(
-      h("header", { class: "hf-pitch" }, ...heading("What will your servers run on?", "Tell us about your machine and we’ll check it against your games. You can change it later.")),
+      h("header", { class: "hf-pitch" }, ...heading(forge() ? "What will you host on?" : "Plan your Lightsail server",
+        forge() ? "Choose your server’s operating system. Start with the games you want or check a machine you already have." :
+          "Size a new Ubuntu server or check one you already rent. Amazon bills you for the machine separately.")),
       h("div", { class: "hf-machine" },
-        h("div", { class: "hf-box" }, quick.childElementCount > 0 && quick, note, system, h("div", { class: "hf-pair" }, coresLabel, ramLabel)),
+        h("div", { class: "hf-box" }, kicker("Operating system"), system,
+          quick.childElementCount > 0 && quick, note, kicker("How do you want to plan?"), modes, inputs),
         h("div", { class: "hf-box" }, result),
       ),
-      h("div", { class: "hf-next" }, h("button", { class: "hf-back", onclick: () => go("games") }, back(), "Back to games"), h("button", { class: "hf-primary", onclick: () => { state.checked = true; go("plan"); } }, "See your plan", arrow())),
     );
     paintSystem();
     paint();
   }
-  const need = (n) => plural(Math.ceil(n.cores), "CPU core") + " and " + Math.ceil(n.ram) + " GB of memory";
+  function checkNote(c) {
+    const files = c.pkg.files ? "Bring your server files. " : "";
+    if (!c.through) return files + "No current slot measurements.";
+    return files + (c.measured ? "Measured up to " : "Estimate only. Measured up to ") + plural(c.through, "slot") + ".";
+  }
+  function totals(review) {
+    const { required, missing, diskKnown, rooms, slots, errors } = review;
+    const budget = machine();
+    function metric(field, label) {
+      const value = required[field];
+      const limit = budget[field];
+      const unit = field === "cores" ? "" : " GB";
+      const partial = field === "disk" ? !diskKnown : !!missing.length;
+      return h("div", { class: "hf-stat" },
+        h("strong", {}, value ? value + (partial ? "+" : "") + unit : "Unknown"),
+        h("span", {}, label),
+        limit != null && h("small", {}, "of " + limit + unit));
+    }
+    return h("div", { class: "hf-totals", "aria-live": "polite" },
+      h("strong", {}, plural(rooms, "room") + " · " + plural(slots, "slot") + " at once"),
+      h("div", { class: "hf-requirements" }, metric("cores", forge() ? "CPU cores" : "vCPUs"), metric("ram", "Memory"), metric("disk", "Storage")),
+      errors.map((message) => h("p", { class: "hf-alert" }, message)),
+      !errors.length && setup().budget && review.exact && h("p", { class: "hf-fit" }, tick(), budget.disk ? "Fits your hardware" : "Fits CPU and memory. Check storage."),
+      missing.length > 0 && h("p", { class: "hf-fine" }, "Partial estimate. We don’t have measurements at this size for " + names(missing.map((c) => c.key)) + "."),
+      !diskKnown && h("p", { class: "hf-fine" }, "Some install sizes are unknown. Leave extra storage."),
+      h("p", { class: "hf-fine" }, state.simultaneous || review.checks.length === 1 ?
+        "Measured loads include 20% headroom." : "Uses the busiest game’s CPU and RAM, plus storage for every install."),
+    );
+  }
+  function sizeReview(review) {
+    return h("section", { class: "hf-box hf-review" },
+      kicker(machineLabel()),
+      h("h3", {}, forge() ? "Hardware for your servers" : "Your Lightsail requirements"),
+      totals(review),
+      h("ul", { class: "hf-checks" }, review.checks.map((c) =>
+        h("li", { "data-state": c.measured ? "yes" : "unknown" }, art(byKey.get(c.key), "hf-thumb"),
+          h("span", {}, fullName(byKey.get(c.key)), h("small", {}, checkNote(c))),
+          h("em", {}, plural(c.count, "room") + " × " + plural(c.players, "slot"))))),
+      h("p", { class: "hf-fine" }, forge() ? "Keep this machine online while friends play. Each machine on your license has its own limits." :
+        "Amazon bills separately. Use a running Ubuntu server with a public IPv4 address or compare monthly prices in the launcher. Lightsail plans start at 4 GB of memory."),
+    );
+  }
 
   /* ── Screen 3: the plan ── */
   const stat = (value, label, note) => h("div", { class: "hf-stat" }, h("strong", {}, value), h("span", {}, label), note && h("small", {}, note));
@@ -962,16 +1156,15 @@ export function mountHostingFlow(root, data, config = {}) {
     const chosen = picks();
     const list = lists[state.option];
     const cost = licensePrice(state.machines, state.yearly);
-    const needs = machineNeeds(data, chosen, state.players, forge ? state.os : "ubuntu");
+    const review = summary();
     const at = CLOUD_REGIONS.find((r) => r.key === state.cloud);
-    const together = !forge && chosen.length > 1 && packageOptions(data, chosen.map((key) => ({ key, players: 1, count: 1 })), true);
     const pilot = !onSale[state.option];
     const action = pilot
       ? h("div", { class: "hf-pilot" }, h("strong", {}, name + " isn’t on sale yet"), h("p", {}, "It’s in a private pilot. Want servers today? Arena runs them for you."), h("button", { class: "hf-primary", onclick: () => open("arena") }, "See this on Arena", arrow()))
       : config.license
         ? null
         : config.openServers
-          ? h("button", { class: "hf-primary hf-buy", onclick: () => config.openServers(state.option) }, "Continue in My Servers", arrow())
+          ? h("button", { class: "hf-primary hf-buy", onclick: () => config.openServers(state.option, { machines: state.machines, period: state.yearly ? "year" : "month" }) }, "Review license in My Servers", arrow())
           : config.signIn
             ? h("button", { class: "hf-primary hf-buy", onclick: () => config.signIn() }, "Sign in to continue", arrow())
             : h("p", { class: "hf-fine" }, "This license isn’t available on your account yet.");
@@ -987,27 +1180,21 @@ export function mountHostingFlow(root, data, config = {}) {
           h("div", { class: "hf-price" }, h("strong", {}, cost.price), h("span", {}, "per " + cost.per)),
         ),
         h("div", { class: "hf-stats" },
-          stat("Your hardware", "sets how many can play"),
-          stat("No set limit", "on servers at once"),
-          stat(String(list.length), "games you can host"),
-          forge ? stat(String(state.machines), state.machines === 1 ? "machine on your license" : "machines on your license") : pingStat(at),
+          stat(String(review.slots), "slots at once"),
+          stat(String(chosen.length), chosen.length === 1 ? "game picked" : "games and editions picked"),
+          stat(String(state.machines), state.machines === 1 ? "machine on your license" : "machines on your license"),
+          forge ? stat(systemName(), "operating system") : pingStat(at),
         ),
         h("div", { class: "hf-plan-body" },
           h("div", { class: "hf-plan-main" },
             h("section", { class: "hf-box hf-settings" },
-              setting("Players to plan for", choices("Players", PLAYER_CHOICES.map((n) => ({ key: n, name: String(n) })), state.players, (n) => { state.players = n; redraw('.hf-sizes [data-key="' + n + '"]'); }, "hf-sizes")),
+              h("button", { class: "hf-second", onclick: () => go("games") }, "Edit rooms and slots"),
               setting("Machines on your license", choices("Machines", licenses.map((l) => ({ key: l.machines, name: plural(l.machines, "machine"), note: "$" + (state.yearly ? l.annual + "/year" : l.monthly + "/month") })), state.machines, (n) => { state.machines = n; redraw('.hf-machines [data-key="' + n + '"]'); }, "hf-machines")),
               setting("Billing", choices("Billing", [{ key: true, name: "Yearly" }, { key: false, name: "Monthly" }], state.yearly, (v) => { state.yearly = v; redraw('.hf-billing [data-key="' + v + '"]'); }, "hf-billing"), cost.saving),
               !forge && setting("Cloud location", choices("Cloud location", CLOUD_REGIONS.map((r) => { const ms = pingBetween(origin(), r); return { key: r.key, name: r.label.split(" · ").at(-1), note: ms === null ? "" : "~" + ms + " ms" }; }), state.cloud, (key) => { state.cloud = key; redraw('.hf-spots [data-key="' + key + '"]'); }, "hf-spots")),
             ),
-            h("section", { class: "hf-box" }, h("h3", {}, forge ? "The machine you need" : "The cloud server you need"),
-              needs.one
-                ? h("div", { class: "hf-needs" }, stat(need(needs.one), chosen.length > 1 ? "to run one game at a time" : "for " + names(chosen)), chosen.length > 1 && stat(need(needs.all), "to run them all at once"))
-                : h("p", {}, "We haven’t measured these games yet, so we can’t suggest a size."),
-              needs.one && h("p", { class: "hf-fine" }, (needs.exact ? "For " + state.players + " players on each server, with room to spare." : "A starting estimate for " + state.players + " players on each server.") + (needs.unknown.length ? " Not measured yet: " + names(needs.unknown) + "." : "") + (forge ? "" : " Amazon bills you for the server.")),
-              together && !together.standard.includes("ubuntu") && h("p", { class: "hf-fine" }, "This mix may need more than one cloud server."),
-            ),
-            gameStrip(list, chosen, "Host any of these " + list.length + " games", "Your license isn’t tied to the ones you picked. Swap whenever you like.", () => showGames(list)),
+            sizeReview(review),
+            gameStrip(list, chosen, plural(list.length, "game") + " to choose from", "Swap games on the same machine. Some need your files or a performance check.", () => showGames(list)),
             panelBox(),
             partyBox(boost),
             form,
@@ -1015,8 +1202,9 @@ export function mountHostingFlow(root, data, config = {}) {
           ),
           h("aside", { class: "hf-order", "aria-label": "Order summary" },
             kicker("Your order"),
-            h("dl", {}, row("Plan", name), row("License", plural(state.machines, "machine")), row(forge ? "Machine" : "Cloud server", forge ? "Yours" : "Billed by Amazon"), !forge && row("Location", at.label.split(" · ").at(-1))),
-            h("p", { class: "hf-total" }, h("span", {}, state.yearly ? "Yearly total" : "Monthly total"), h("strong", {}, cost.price)),
+            h("dl", {}, row("Plan", name), row("License", plural(state.machines, "machine")), row(forge ? "Machine" : "Cloud server", forge ? systemName() : "Billed by Amazon"), !forge && row("Location", at.label.split(" · ").at(-1))),
+            h("p", { class: "hf-total" }, h("span", {}, state.yearly ? "Yearly license" : "Monthly license"), h("strong", {}, cost.price)),
+            !forge && h("p", { class: "hf-fine" }, "License only. Amazon bills you separately for Lightsail."),
             action,
             form && h("button", { class: "hf-primary hf-buy", onclick: () => form.scrollIntoView({ block: "center" }) }, "Continue to your license", arrow()),
           ),
@@ -1025,7 +1213,7 @@ export function mountHostingFlow(root, data, config = {}) {
       ),
     );
     if (form) config.license(form, { machines: state.machines, period: state.yearly ? "year" : "month" });
-    refreshPings = () => state.step === "plan" && draw();
+    refreshPings = () => state.option === "orbit" && state.step === "plan" && draw();
     if (!forge) void locate();
   }
 
@@ -1068,5 +1256,10 @@ export function mountHostingFlow(root, data, config = {}) {
 
   go(state.step, { quiet: true });
   if (config.start?.party && partyGames.length) showParty();
-  return { open, go: (step) => go(step, { quiet: true }), state };
+  function cloudPlan() {
+    if (state.option !== "orbit" || state.step !== "plan" || !ready.plan()) return null;
+    const { required, exact } = summary();
+    return { region: state.cloud, ...required, exact };
+  }
+  return { open, go: (step) => go(step, { quiet: true }), state, cloudPlan };
 }

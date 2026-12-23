@@ -14,6 +14,11 @@ const eq = (name, got, want) =>
   check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}`);
 
 const preview = createDeepLinks("playbound-preview");
+const partyId = "0123456789abcdef01234567";
+eq("web party play retains the receipt", parseDeepLink("playbound://play/openra?partyId="+partyId).receiptPartyId,partyId);
+eq("web party join retains the receipt", parseDeepLink("playbound://join/openra?host=localhost&port=1234&partyId="+partyId).receiptPartyId,partyId);
+eq("ignore malformed party",parseDeepLink("playbound://play/openra?partyId=invalid").receiptPartyId,undefined);
+eq("no party credit for install",parseDeepLink("playbound://install/openra?partyId="+partyId).receiptPartyId,undefined);
 check("preview join keeps the chosen edition",
   preview.parseDeepLink("playbound-preview://join/sample?host=example.com&port=1234&edition=release-2")?.editionSlug === "release-2");
 check("malformed join edition cannot fall through to the wrong build",

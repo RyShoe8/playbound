@@ -57,7 +57,7 @@ it("creates a normal unlisted event without publishing a public listing", async 
   const event = await createPlatformEvent({ title: "Friends Party", description: "", gameSlug: "openra", eventType: "party" as const, hostType: "community", visibility: "unlisted", startsAt: new Date(Date.now() + 3600_000).toISOString(), endsAt: new Date(Date.now() + 7200_000).toISOString(), timezone: "America/Chicago" }, owner);
   expect(event.visibility).toBe("unlisted");
   expect(String(event.organizerId)).toBe(owner);
-  expect(event.generatedBy).toBe(null);
+  expect(event).not.toHaveProperty("generatedBy");
   expect(await PlatformEvent.countDocuments({ visibility: { $ne: "unlisted" } })).toBe(0);
   expect(await User.countDocuments()).toBe(7);
 });
@@ -114,7 +114,7 @@ it("reuses a scheduled friends party when the organizer retries the same start t
   const second = await createPlatformEvent(input, owner);
   expect(String(first._id)).toBe(String(second._id));
   expect(first.visibility).toBe("unlisted");
-  expect(first.generatedBy).toBe(null);
+  expect(first).not.toHaveProperty("generatedBy");
   await expect(createPlatformEvent({ ...input, startsAt: new Date(start + 6 * 3600000).toISOString() }, owner)).rejects.toThrow("six hours");
 });
 

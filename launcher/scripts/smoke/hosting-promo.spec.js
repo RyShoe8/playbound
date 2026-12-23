@@ -1,7 +1,7 @@
 const { test, expect, _electron } = require('@playwright/test');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 
-test('My Servers walks from games to a plan, and Forge and Orbit follow the same steps',async ({},testInfo)=>{
+test('My Servers plans Arena by tier, Forge by machine and Orbit by cloud size',async ({},testInfo)=>{
   const root = fs.mkdtempSync(path.join(os.tmpdir(),'pb-hosting-promo-'));
   let app;
   try {
@@ -62,20 +62,42 @@ test('My Servers walks from games to a plan, and Forge and Orbit follow the same
     // Chosen games carry over to the other two options.
     await tab('Forge').click();
     await expect(page.locator('[data-forge-setup]')).toBeAttached();
-    await expect(side).toContainText('2 games picked');
-    await players(8);
+    await expect(flow.getByRole('button',{name:'Choose games'})).toBeDisabled();
+    await flow.getByRole('button',{name:'Windows PC'}).click();
+    await flow.getByRole('button',{name:/Check my hardware/}).click();
     await flow.getByLabel('CPU cores').fill('4');
     await flow.getByLabel('Memory (GB)').fill('8');
-    await expect(flow.locator('.hf-checks')).toContainText('Fits');
-    await flow.getByRole('button',{name:'See your plan'}).click();
+    await expect(flow.locator('.hf-verdict')).not.toContainText('false');
+    await flow.getByRole('button',{name:'Choose games'}).click();
+    await expect(side).not.toContainText('false');
+    await expect(side.locator('.hf-rooms li')).toHaveCount(2);
+    const setSlots = async (game, slots) => {
+      const field = side.locator('.premium-select').filter({has:page.getByLabel('Slots per room for ' + game)});
+      await field.locator('.premium-select-btn').click();
+      await field.getByRole('option',{name:String(slots),exact:true}).click();
+    };
+    await setSlots('OpenArena', 8);
+    await setSlots('Hedgewars', 16);
+    await expect(side).toContainText('24 slots at once');
+    await side.getByRole('button',{name:'One at a time'}).click();
+    await expect(side).toContainText('16 slots at once');
+    await side.getByRole('button',{name:'Together'}).click();
+    await side.getByRole('button',{name:'Review your plan'}).click();
+    await expect(flow.locator('.hf-checks')).toContainText('Measured up to 8 slots');
+    await expect(flow.locator('.hf-checks')).toContainText('No current slot measurements');
     await flow.getByRole('button',{name:/3 machines/}).click();
     await expect(flow.locator('.hf-price')).toContainText('$70');
     await flow.getByRole('button',{name:'Monthly'}).click();
     await expect(flow.locator('.hf-price')).toContainText('$9.99');
     await expect(flow.locator('.hf-order')).toContainText('private pilot');
     await tab('Orbit').click();
-    await players(8);
+    await expect(flow).toContainText('Ubuntu 24.04');
+    await flow.getByRole('button',{name:'Choose games'}).click();
+    await expect(side).toContainText('24 slots at once');
+    await side.getByRole('button',{name:'Choose region'}).click();
     await expect(flow.locator('.hf-place')).toHaveCount(6);
+    await expect(flow.locator('.hf-requirements')).toContainText('4+ GB');
+    await expect(flow.locator('.hf-totals')).toContainText('Partial estimate');
     await flow.locator('.hf-place').first().click();
     await expect(flow.locator('.hf-order')).toContainText('Billed by Amazon');
     await page.screenshot({path:testInfo.outputPath('orbit.png')});

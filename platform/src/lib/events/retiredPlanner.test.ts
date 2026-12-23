@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { GET, POST, PATCH } from "@/app/api/admin/events/nightly/route";
-import { scheduledKind, canOpenScheduled } from "./scheduled";
+import { canOpenScheduled } from "./scheduled";
 import { EVENT_TYPES } from "./types";
 import { validTimezone } from "./time";
 
 describe("Retired event planner",()=>{
-  it("keeps existing invitations usable as scheduled parties for every client",()=>{
+  it("only opens supported scheduled events",()=>{
     expect(EVENT_TYPES).toEqual(["party","tournament","campaign"]);
     for (const preview of [false,true]) {
-      expect(scheduledKind("game_night",preview)).toBe("party");
-      expect(canOpenScheduled({eventType:"game_night",status:"published",startsAt:new Date(0)},preview,100)).toBe(true);
+      expect(canOpenScheduled({eventType:"party",status:"published",startsAt:new Date(0)},preview,100)).toBe(true);
+      expect(canOpenScheduled({eventType:"game_night",status:"published",startsAt:new Date(0)},preview,100)).toBe(false);
     }
   });
   it("never starts or updates the old planner",async()=>{

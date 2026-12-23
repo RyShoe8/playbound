@@ -4,7 +4,7 @@ import { currentCampaign } from "@/lib/events/campaignStore";
 import { campaignArtwork } from "@/lib/events/campaignTemplates";
 import { campaignSummary } from "@/lib/events/campaign";
 import { CampaignProgress } from "@/components/events/CampaignProgress";
-import { canOpenScheduled,scheduledKind } from "@/lib/events/scheduled";
+import { canOpenScheduled } from "@/lib/events/scheduled";
 import { inPreview } from "@/lib/preview";
 import Party from "@/lib/models/Party";
 import { ScheduledPartyAction } from "@/components/events/ScheduledPartyAction";
@@ -26,7 +26,7 @@ import { authOptions } from "@/lib/auth";
 import { getRsvpCounts } from "@/lib/events/rsvpCounts";
 import { serializeEvent } from "@/lib/events/serialize";
 import { getEventPresenceAggregates } from "@/lib/events/presenceAgg";
-import { canRsvp } from "@/lib/events/types";
+import { EVENT_TYPES, canRsvp } from "@/lib/events/types";
 import { pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
 import { JsonLd, graph, breadcrumbSchema, ORGANIZATION_ID } from "@/components/JsonLd";
@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   if (!Types.ObjectId.isValid(id)) return { title: "Event" };
   await dbConnect();
-  const event = await PlatformEvent.findById(id)
+  const event = await PlatformEvent.findOne({ _id: id, eventType: { $in: EVENT_TYPES } })
     .select({ title: 1, description: 1, startsAt: 1, visibility: 1, gameSlug: 1 })
     .lean();
 
@@ -104,7 +104,7 @@ async function EventDetails({ params }: Props) {
   if (!Types.ObjectId.isValid(id)) notFound();
 
   await dbConnect();
-  const eventDoc = await PlatformEvent.findById(id).lean();
+  const eventDoc = await PlatformEvent.findOne({ _id: id, eventType: { $in: EVENT_TYPES } }).lean();
   if (!eventDoc) notFound();
 
   const [counts, presence, game, session, hostedServer] = await Promise.all([
@@ -321,7 +321,7 @@ async function EventDetails({ params }: Props) {
           <span>
             {event.eventType === "tournament"
               ? "Tournament"
-              : scheduledKind(event.eventType,inPreview("party")) === "party"
+              : event.eventType === "party"
                 ? "Party"
                 : "Scheduled party"}
           </span>

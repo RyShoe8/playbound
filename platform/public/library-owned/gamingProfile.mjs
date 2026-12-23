@@ -76,6 +76,7 @@ function overview(root,stats,options) {
   for(const [label,value] of [["Games",stats.games],["Sessions",stats.sessions],["Parties",stats.parties],["Best streak",stats.best+"d"]]){
     const cell=add(scores,"div",null);
     add(cell,"dt",label);add(cell,"dd",number(value));
+    if(label==="Parties")cell.title="Each party counts once when you and another signed-in player launch the same game together.";
   }
   // Filled in when Steam is linked, including right after an import on this page.
   const steamLine=add(summary,"div",null,"gp-steam");
@@ -88,6 +89,11 @@ function overview(root,stats,options) {
     glyph(tile,icons,tier,tier==="platinum"?"crown":tier==="gold"?"trophy":"medal");
     add(tile,"b",number(stats.tiers[tier]));
     add(tile,"small",tier);
+  }
+  if(options.recaps && !options.shared){
+    const recaps=add(root,"section",null,"gp-recaps");
+    recaps.setAttribute("aria-label","Mission recaps");
+    void mountMissionRecaps(recaps,options.recaps,true);
   }
   const sections=add(root,"div",null,"gp-sections");
   const games=add(sections,"section",null,"gp-panel");
@@ -570,5 +576,102 @@ export async function mountGamingProfile(root,options){
     if(!root.contains(status))return;
     status.textContent="Couldn't load gaming stats.";
     control(root,"Try again",()=>mountGamingProfile(root,options));
+  }
+}
+
+export async function mountMissionRecaps(root,request,own=false){
+  const generation=Symbol();
+  root.recapRequest=generation;
+  const refresh=()=>mountMissionRecaps(root,request,own);
+  const active=()=>root.recapRequest===generation && root.isConnected;
+  function stop(){
+    root.querySelectorAll("video").forEach(video=>{video.pause();video.removeAttribute("src");video.load();});
+  }
+  stop();
+  root.replaceChildren();
+  try{
+    const {clips}=await request({action:"list"});
+    if(!active())return;
+    if(!Array.isArray(clips))throw Error();
+    if(!clips.length)return;
+    root.classList.add("gp-panel","gp-recaps");
+    const heading=add(root,"header",null,"gp-heading");
+    add(heading,"h2","Mission recaps");
+    add(heading,"span",clips.length+" video"+(clips.length===1?"":"s"),"gp-earned");
+    if(own)add(root,"p","PlayBound makes these videos automatically after eligible missions. Each one stays here for 30 days. Everyone in the video has to agree before it appears on public profiles.","gp-hint");
+    const groups=new Map();
+    for(const clip of clips){
+      if(!groups.has(clip.group))groups.set(clip.group,[]);
+      groups.get(clip.group).push(clip);
+    }
+    let playing;
+    for(const list of groups.values()){
+      const group=add(root,"section",null,"gp-recap-group");
+      add(group,"h3",list[0].campaign);
+      const grid=add(group,"div",null,"gp-recap-grid");
+      for(const item of list){
+        const card=add(grid,"article",null,"gp-recap-card");
+        const frame=add(card,"div",null,"gp-recap-frame");
+        const caption=add(card,"div",null,"gp-recap-copy");
+        const date=new Date(item.readyAt).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+        add(caption,"small","Mission "+item.mission+" · "+date+" · "+(item.game==="openra"?"OpenRA":item.game));
+        add(caption,"strong",item.title);
+        const note=add(caption,"p","","gp-hint");
+        const play=control(frame,"",async()=>{
+          if(playing)playing();
+          const video=document.createElement("video");
+          const reset=()=>{
+            video.onerror=null;
+            video.pause();
+            video.removeAttribute("src");
+            video.load();
+            video.remove();
+            play.hidden=false;
+            play.disabled=false;
+            playing=null;
+          };
+          playing=reset;
+          play.disabled=true;
+          note.textContent="";
+          try{
+            const {url}=await request({action:"watch",clip:item.clip});
+            if(!active()||playing!==reset)return;
+            if(!url)throw Error();
+            video.controls=true;video.playsInline=true;video.autoplay=true;
+            video.setAttribute("aria-label",item.title+" recap");
+            video.onerror=()=>{reset();note.textContent="Couldn’t play this video. Try again.";};
+            video.onended=reset;
+            play.hidden=true;
+            frame.append(video);
+            video.src=url;
+          }catch{
+            if(playing===reset)reset();
+            note.textContent="Video unavailable. Refresh the gallery to try again.";
+          }
+        },"gp-recap-play");
+        play.setAttribute("aria-label","Watch "+item.title);
+        const img=add(play,"img",null);
+        img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.src=item.poster;
+        img.onerror=()=>img.remove();
+        add(play,"span","▶  Watch"+(item.seconds?" · "+Math.round(item.seconds)+"s":""));
+        if(!own)continue;
+        add(caption,"small",(item.shared?"Public":item.approved?"Waiting for teammates":"Private")+" · Expires "+new Date(item.expires).toLocaleDateString());
+        const toggle=control(caption,item.approved?"Withdraw sharing":"Share on profiles",async()=>{
+          if(!item.approved&&!window.confirm("Allow anyone to watch this video, including player names, on every participant’s public profile once everyone agrees? You can withdraw at any time."))return;
+          toggle.disabled=true;
+          try{
+            const data=await request({action:item.approved?"hide":"share",clip:item.clip});
+            if(!data.ok)throw Error();
+            if(active())await refresh();
+          }catch{
+            note.textContent="Couldn’t save this change. Try again.";
+            toggle.disabled=false;
+          }
+        });
+      }
+    }
+    if(own)control(heading,"Refresh",refresh);
+  }catch{
+    if(active()&&own)control(root,"Retry mission recaps",refresh);
   }
 }

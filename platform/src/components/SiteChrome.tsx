@@ -22,5 +22,6 @@ export function SiteChrome() {
     }
     if (!window.location.hash) window.scrollTo(0, 0);
   }, [pathname]);
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
   return <NewSiteShell />;
 }

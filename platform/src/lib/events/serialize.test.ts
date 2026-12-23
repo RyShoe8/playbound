@@ -24,3 +24,11 @@ describe("serializeEvent", () => {
     expect(serializeEvent({ ...baseEvent, coverImage }).coverImage).toBe(coverImage);
   });
 });
+
+it("leaves a saved campaign open until the last result arrives", () => {
+  const campaign={...baseEvent,startsAt:"2020-01-01T00:00:00Z",eventType:"campaign",managedCampaign:true};
+  expect(serializeEvent({...campaign,status:"live"})).toMatchObject({status:"live",endsAt:null});
+  expect(serializeEvent({...campaign,status:"published"}).status).toBe("published");
+  expect(serializeEvent({...campaign,status:"completed",endsAt:"2020-05-01T12:34:56Z"}))
+    .toMatchObject({status:"completed",endsAt:"2020-05-01T12:34:56.000Z"});
+});

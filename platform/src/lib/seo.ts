@@ -262,7 +262,7 @@ export function gameDescription(game: Game): string {
     lead,
     game.tagline,
     accessNote,
-    game.longDescription || game.description,
+    game.longDescription,
   ]);
 }
 

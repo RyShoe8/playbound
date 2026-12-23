@@ -48,11 +48,12 @@ describe("maskPresenceForOthers", () => {
   // The mask spreads presence and then nulls named fields, so any new field
   // is exposed by default rather than hidden. lookingForPlayersGameTitle was
   // added alongside the existing id and has to be cleared in both branches.
-  it("clears the looking-for-players game title under both privacy modes", () => {
+  it("clears the selected games and title under both privacy modes", () => {
     const presence = {
       status: "online",
       lookingForPlayers: true,
       lookingForPlayersGameId: "villagers-and-heroes",
+      lookingForPlayersGameIds: ["villagers-and-heroes", "openra"],
       lookingForPlayersGameTitle: "Villagers & Heroes",
     };
 
@@ -60,10 +61,12 @@ describe("maskPresenceForOthers", () => {
     expect(hidden.lookingForPlayers).toBe(false);
     expect(hidden.lookingForPlayersGameId).toBeNull();
     expect(hidden.lookingForPlayersGameTitle).toBeNull();
+    expect(hidden.lookingForPlayersGameIds).toEqual([]);
 
     const offline = maskPresenceForOthers(presence, true, false);
     expect(offline.status).toBe("offline");
     expect(offline.lookingForPlayersGameTitle).toBeNull();
+    expect(offline.lookingForPlayersGameIds).toEqual([]);
   });
 
   it("forces offline and clears game fields when appearOffline is true", () => {

@@ -35,9 +35,11 @@ async function main() {
     assert.equal(again.alreadyTracked, true);
     assert.equal(events.length, 1, "a successful install event is persisted once");
 
-    const edition = { gameSlug: "openra", editionSlug: "official" };
+    const edition = { gameSlug: "openra", editionSlug: "official", partyId: "0123456789abcdef01234567" };
     await telemetry.editionLaunched(edition);
     await telemetry.editionExited(edition);
+    assert.equal(events[1].properties.partyId, edition.partyId);
+    assert.equal(events[2].properties.partyId, edition.partyId);
     assert.deepEqual(
       events.map((item) => item.event),
       ["launcher_install", "edition_launched", "game_ended"],

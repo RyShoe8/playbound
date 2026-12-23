@@ -1,6 +1,6 @@
 import { expect,it } from "vitest";
 import { readFileSync } from "node:fs";
-import { scheduleMissions } from "./campaignMissions";
+import { applyMissionSchedule, scheduleMissions } from "./campaignMissions";
 import { planValorant } from "./valorant.server";
 import { missionBriefing,closingDispatch } from "./missionBriefing";
 import { campaignReview } from "./campaignReview";
@@ -47,4 +47,20 @@ it.each(["mindustry","factorio","valorant"])("delivers three distinct personaliz
 it.each(["sonic-robo-blast-2-kart","goldeneye-source"])("queues %s without upgrading its evidence",slug=>{
   expect(campaignReview(slug,{source:"Campaign setup",status:"todo",detail:"Online"}))
     .toMatchObject({queued:true,level:"Partial"});
+});
+
+it("keeps irregular mission times scoped to one party and rejects incomplete or out-of-order dates", () => {
+  const plan = (id: string) => scheduleMissions("openra", id, "0", players.slice(0, 2), start);
+  const selected = plan("one");
+  const other = plan("two");
+  const original = other.chapters.map(ch => ch.startsAt);
+  const times = [0, 2, 26, 122, 291].map(h => new Date(+start + h * 3600000).toISOString());
+  const submitted = new Date(+start + 3000);
+  expect(applyMissionSchedule(selected, times, submitted)).toBe(true);
+  for (const invalid of [times.slice(1), [...times].reverse(), times.with(2, times[1]),
+    times.with(0, new Date(+start - 60000).toISOString()), times.with(4, "invalid")]) {
+    expect(applyMissionSchedule(selected, invalid, submitted)).toBe(false);
+  }
+  expect(selected.chapters.map(ch => ch.startsAt)).toEqual(times);
+  expect(other.chapters.map(ch => ch.startsAt)).toEqual(original);
 });

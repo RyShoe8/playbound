@@ -23,6 +23,7 @@ it.each(missions)("embeds the public recap and each $title mission in order", ca
     expect(html).toContain("Blue · Ascent");
   }
   expect(html).toContain("saves your progress automatically after each verified map");
+  expect(html).toContain("No dates required");
   expect(html).toContain("Unfinished maps must be replayed");
   expect(html).not.toContain("Watch sample recap");
   expect(html).toContain(`data-route="${card.key}"`);

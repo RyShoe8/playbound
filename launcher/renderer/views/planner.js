@@ -193,25 +193,40 @@ const recipeKey = (game) =>
 const roomMax = (host, spec) =>
   (host?.os === "windows" && spec?.windowsMax) || (spec?.max ?? 16);
 export function agentCapacity(host, game, players) {
-  if (!host?.os || !game || players > 16) return 0;
+  if (!host?.os || !game || !Number.isInteger(players)) return 0;
   const key = recipeKey(game);
   if (
     players > roomMax(host, hostGames[key]) ||
     players < (hostGames[key]?.min ?? 1)
   )
     return 0;
-  const defaults = Object.keys(hostGames).filter(
-    (slug) =>
-      (host.os === "ubuntu" && (((!hostGames[slug].managed || hostGames[slug].ubuntuBundle) && !hostGames[slug].requiresData) || host.games?.includes(slug))) ||
-      (host.os === "windows" && (hostGames[slug].windows ||
-        (hostGames[slug].windowsPrepared && host.games?.includes(slug)))),
-  );
-  if (!defaults.includes(key) || !(host.games ?? defaults).includes(key))
-    return 0;
+  const spec = hostGames[key];
+  const installed = host.games?.includes(key);
+  if (!spec || (host.games && !installed)) return 0;
+  const available = host.os === "ubuntu"
+    ? installed || ((!spec.managed || spec.ubuntuBundle) && !spec.requiresData)
+    : host.os === "windows" && (spec.windows || (spec.windowsPrepared && installed));
+  if (!available) return 0;
   return Math.min(
     host.rooms ?? 10,
     host.os === "windows" ? 1 : (hostGames[key]?.rooms ?? 10),
   );
+}
+
+// A prepared installation may be usable in Forge even when a blank cloud
+// instance cannot install it. Ask the room allocator about the exact edition.
+export function machinePackage(game, host, allowImport) {
+  const key = recipeKey(game);
+  const spec = hostGames[key];
+  if (!spec || !["windows", "ubuntu"].includes(host.os)) return null;
+  const min = spec.min || 1;
+  const ready = agentCapacity(host, game, min);
+  const rooms = ready || (allowImport && !host.games && agentCapacity({ ...host, games: [key] }, game, min));
+  if (!rooms) return null;
+  return {
+    min, max: roomMax(host, spec), rooms,
+    files: !ready, ram: spec.steam?.memoryGB || 0, disk: spec.steam?.diskGB || 0,
+  };
 }
 export function agentCompatibility(data, selection, host, simultaneous) {
   const demand = new Map();
@@ -273,18 +288,13 @@ export function optionSupport(data, game, option) {
     const names = [...new Set(plans.map((p) => p.tier[0].toUpperCase() + p.tier.slice(1)))];
     return names.length ? "Arena " + names.join(", ") : "";
   }
-  const spec = hostGames[recipeKey(game)];
-  if (!spec) return "";
-  const { standard, prepared } = packageOptions(
-    data,
-    [{ key: game.key, players: spec.min || 1, count: 1 }],
-    true,
-  );
-  if (option === "orbit") return standard.includes("ubuntu") ? "Ubuntu" : "";
-  return [
-    ...standard.map((os) => (os === "ubuntu" ? "Ubuntu" : "Windows")),
-    ...(prepared ? ["Ubuntu with server files"] : []),
-  ].join(" or ");
+  if (option === "orbit") return machinePackage(game, { os: "ubuntu" }, false) ? "Ubuntu" : "";
+  return ["ubuntu", "windows"].flatMap((os) => {
+    const pkg = machinePackage(game, { os }, true);
+    if (!pkg) return [];
+    const label = os === "ubuntu" ? "Ubuntu" : "Windows";
+    return [label + (pkg.files ? " with server files" : "")];
+  }).join(" or ");
 }
 
 export function agentMix(data, selection, host, simultaneous) {

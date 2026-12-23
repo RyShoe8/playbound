@@ -43,12 +43,14 @@ export function launcherJoinUrl(
   name?: string,
   /** OpenRA engine variant (ra/cnc/d2k) when the server list knows it. See deepLinks.js. */
   gameMod?: string | null,
-  editionSlug?: string | null
+  editionSlug?: string | null,
+  partyId?: string
 ): string {
   const q = new URLSearchParams({ host, port: String(port) });
   if (name) q.set("name", name.slice(0, 80));
   if (gameMod) q.set("gameMod", gameMod);
   if (editionSlug) q.set("edition", editionSlug);
+  if (partyId) q.set("partyId", partyId);
   return `playbound://join/${slug}?${q.toString()}`;
 }
 
@@ -68,11 +70,11 @@ export function launcherLinkUrl(code: string): string {
 }
 
 /** Launch an installed game via the PlayBound Launcher. */
-export function launcherPlayUrl(slug: string, editionSlug?: string | null): string {
-  if (editionSlug) {
-    return `playbound://play/${slug}?edition=${encodeURIComponent(editionSlug)}`;
-  }
-  return `playbound://play/${slug}`;
+export function launcherPlayUrl(slug: string, editionSlug?: string | null, partyId?: string): string {
+  const q = new URLSearchParams();
+  if (editionSlug) q.set("edition", editionSlug);
+  if (partyId) q.set("partyId", partyId);
+  return `playbound://play/${slug}${q.size ? "?" + q.toString() : ""}`;
 }
 
 /** Launch an installed mod (portable client or its base game) via the launcher. */

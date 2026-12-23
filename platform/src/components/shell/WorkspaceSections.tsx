@@ -4,13 +4,13 @@ import {mountInputs} from "../../../public/library-owned/inputDevices.mjs";
 import {useSession} from "next-auth/react";
 import {useEffect, useState, useRef} from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, Gamepad2, Globe2, LockKeyhole, Monitor, ShieldCheck, Trophy, Users, UserRound } from "@/components/icons";
 import type { FormEvent, ReactNode } from "react";
 import { inPreview } from "@/lib/preview";
 
 const choices = {
-  friends:[["roster","Friends",Users],["schedule","Find a time",CalendarDays],["requests","Requests",UserRound],["privacy","Privacy",ShieldCheck]],
+  friends:[["roster","My friends",Users],["schedule","Find a time",CalendarDays],["requests","Requests",UserRound],["privacy","Privacy",ShieldCheck]],
   play:[["parties","Open parties",Gamepad2],["servers","Public servers",Globe2],["friends","Friends",Users],["schedule","Scheduled",CalendarDays]],
   hub:[["gaming","My profile",Gamepad2],["profile","Account",UserRound],["links","Connections",LockKeyhole],["activity","Activity",Trophy],["devices","Devices",Monitor]],
 } as const;
@@ -24,10 +24,14 @@ export function useWorkspaceSection(area: Area, initial?:string) {
   return choices[area].find(([id])=>id===active)?.[0] || choices[area][0][0];
 }
 export function WorkspaceSections({area,active,requests=0}:{area: Area;active:string;requests?:number}) {
+  const router = useRouter();
+  const path = usePathname();
   return <nav className="pb-section-nav" aria-label={{play:"Play together",friends:"Friends",hub:"Hub"}[area]}>
     {choices[area].map(([id,title,Icon])=>
       <button type="button" key={id} aria-pressed={active===id} onClick={()=>{
         if(active===id)return;
+        if(area==="play" && id==="friends"){router.push("/friends");return;}
+        if(area==="play" && path==="/friends"){router.push("/multiplayer?section="+id);return;}
         const url=new URL(location.href);
         url.searchParams.set("section",id);
         window.history.pushState(null,"",url.pathname+url.search+url.hash);

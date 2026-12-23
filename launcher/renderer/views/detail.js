@@ -449,7 +449,23 @@ function serverCapacityRow(capacity) {
   </div>`;
 }
 
-function buildOverviewSidebarHtml(detail, slug, liveStats = null, commerceHtml = "") {
+function multiplayerActivityHtml(activity, slug) {
+  if (!activity || activity.gameSlug !== slug) return "";
+  const rows = [
+    ["On multiplayer servers", activity.serverPlayerCount],
+    ["Servers online", activity.serversOnline],
+    ["Open parties", activity.openPartyCount],
+    ["Looking to party", activity.usersLookingCount],
+  ].filter(([, count]) => count > 0);
+  if (!rows.length) return "";
+  return `<section class="activity-panel">
+    <h2 class="activity-panel-title">Multiplayer Activity</h2>
+    <dl class="activity-rows">${rows.map(([label, count]) =>
+      `<div><dt>${label}</dt><dd>${formatStatNumber(count)}</dd></div>`).join("")}</dl>
+  </section>`;
+}
+
+function buildOverviewSidebarHtml(detail, slug, activity, fitHtml, commerceHtml = "") {
   const dev = detail.developer || detail.developerName || "Independent";
   const pub = detail.publisher || "—";
   const release = detail.releaseYear || detail.releaseDate || "—";
@@ -470,7 +486,8 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null, commerceHtml =
   return `
     <aside class="detail-overview-sidebar">
       ${buildCompletionTimesHtml(detail.completionTimes)}
-      <div id="detail-activity-slot">${liveStats ? buildActivityPanelHtml(liveStats) : ""}</div>
+      <div id="detail-activity-slot">${multiplayerActivityHtml(activity, slug)}</div>
+      ${fitHtml}
       <div data-play-stats></div>
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
@@ -887,15 +904,11 @@ async function renderGameDetailView(slug, opts = {}) {
    * screenshot, so either one would be the same content twice.
    */
 
-  /*
-   * Only editions gate the paint — the hero button depends on how many there
-   * are. Live stats used to be awaited alongside it, which meant a slow
-   * counting query held the whole page on "Loading game details…"; it is
-   * started here and folded in when it lands, the same way the games grid
-   * paints first and fills counts in after.
-   */
-  const livePromise = cacheInvoke(`live:${slug}`, CACHE_TTL.liveStatsGame, () =>
-    window.playbound.getLiveStats?.({ game: slug })
+  const multiplayer = detail.isMultiplayer ?? detail.multiplayer;
+  const activityKey = "game-activity:" + slug;
+  const activity = multiplayer ? cachePeek(activityKey, CACHE_TTL.multiplayerActivity)?.data : null;
+  const livePromise = multiplayer && cacheInvoke(activityKey, CACHE_TTL.multiplayerActivity, async () =>
+    (await window.playbound.getMultiplayerActivity?.({ slug }))?.activity
   ).catch(() => null);
 
   const editions = filterRealEditions(editionsRes?.editions);
@@ -912,10 +925,6 @@ async function renderGameDetailView(slug, opts = {}) {
   // Drives whether the Editions nav entry appears for this game.
   state.currentDetailEditionCount = editions.length;
   updateGamesFamilyNav();
-
-  // Cached stats paint immediately; anything still in flight arrives below.
-  const cachedLive = cachePeek(`live:${slug}`, CACHE_TTL.liveStatsGame)?.data || null;
-  const liveStats = cachedLive;
 
   const faqHtml = (detail.faq || [])
     .map(
@@ -986,10 +995,7 @@ async function renderGameDetailView(slug, opts = {}) {
   const featureChips = (detail.features || [])
     .map((f) => `<li><span aria-hidden="true">${getFeatureIcon(f)}</span>${escapeHtml(f)}</li>`)
     .join("");
-  // The short description introduces the game when there is a longer read to follow it.
   const longRead = detail.longDescription?.trim();
-  const shortRead = detail.description?.trim();
-  const intro = longRead && shortRead !== longRead && shortRead !== detail.blurb?.trim() ? shortRead : "";
 
   // A newer render started while this one was fetching — let it win rather
   // than painting stale state over it.
@@ -1031,8 +1037,9 @@ async function renderGameDetailView(slug, opts = {}) {
       <div class="detail-hero-inner">
         <p class="game-kicker">${[detail.developer || detail.developerName, detail.releaseYear].filter(Boolean).map((v) => escapeHtml(String(v))).join(" / ")}</p>
         <p class="detail-hero-sub">${escapeHtml(detail.blurb || "")}</p>
-        <div class="chip-row">${genreChips}${(detail.isMultiplayer ?? detail.multiplayer) ? '<span class="chip chip-accent">Multiplayer</span>' : ""}${detail.testing ? '<span class="chip chip-accent">Testing</span>' : ""}${detail.approxSize ? `<span class="chip">${escapeHtml(detail.approxSize)}</span>` : ""}<span id="detail-ratings-chip"></span></div>
+        <div class="chip-row">${genreChips}${multiplayer && !detail.features?.some(f => f.trim().toLowerCase() === "multiplayer") ? '<span class="chip chip-accent">Multiplayer</span>' : ""}${detail.testing ? '<span class="chip chip-accent">Testing</span>' : ""}${detail.approxSize ? `<span class="chip">${escapeHtml(detail.approxSize)}</span>` : ""}<span id="detail-ratings-chip"></span></div>
         <div class="detail-hero-actions" id="detail-actions"></div>
+        ${featureChips ? `<ul class="game-features" aria-label="Game features">${featureChips}</ul>` : ""}
       </div>
     </section>
 
@@ -1052,33 +1059,12 @@ async function renderGameDetailView(slug, opts = {}) {
                 : ""
             }
 
-            ${intro || featureChips ? `<section class="detail-section detail-about-card">
-              <h2 class="detail-section-title">${intro ? "About the game" : "Features"}</h2>
-              ${intro ? `<p class="detail-prose">${escapeHtml(intro)}</p>` : ""}
-              ${featureChips ? `<ul class="game-features">${featureChips}</ul>` : ""}
-            </section>` : ""}
-
             ${whyHtml}
-            ${fitHtml}
 
-            <section class="detail-section detail-about-card">
-              <h2 class="detail-section-title">${intro ? "The long read" : `About ${escapeHtml(detail.title)}`}</h2>
-              ${(() => {
-                const about =
-                  detail.longDescription || detail.description || detail.blurb || "";
-                if (!about) return `<p class="detail-prose"></p>`;
-                const paras = String(about)
-                  .split(/\n\n+/)
-                  .map((p) => p.trim())
-                  .filter(Boolean);
-                if (paras.length <= 1) {
-                  return `<p class="detail-prose">${escapeHtml(about)}</p>`;
-                }
-                return paras
-                  .map((p) => `<p class="detail-prose">${escapeHtml(p)}</p>`)
-                  .join("");
-              })()}
-            </section>
+            ${longRead ? `<section class="detail-section detail-about-card">
+              <h2 class="detail-section-title">The long read</h2>
+              ${longRead.split(/\r?\n\s*\r?\n/).map(p => `<p class="detail-prose">${escapeHtml(p.trim())}</p>`).join("")}
+            </section>` : ""}
 
             ${soundtrackHtml(detail.title, detail.soundtrack)}
 
@@ -1098,7 +1084,7 @@ async function renderGameDetailView(slug, opts = {}) {
 
           </div>
 
-          ${buildOverviewSidebarHtml(detail, slug, liveStats, commerceHtml)}
+          ${buildOverviewSidebarHtml(detail, slug, activity, fitHtml, commerceHtml)}
         </div>
       </div>
 
@@ -1410,10 +1396,10 @@ async function renderGameDetailView(slug, opts = {}) {
    * now, so a slow counting query costs a late-appearing number rather than a
    * page that never arrives.
    */
-  void livePromise.then((stats) => {
+  if (livePromise) void livePromise.then((stats) => {
     if (!stats || renderToken !== detailRenderToken) return;
     const slot = document.getElementById("detail-activity-slot");
-    if (slot) slot.innerHTML = buildActivityPanelHtml(stats);
+    if (slot) slot.innerHTML = multiplayerActivityHtml(stats, slug);
   });
 
   // Guides / news / discussion / reviews (lazy fill)

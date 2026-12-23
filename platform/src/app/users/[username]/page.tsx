@@ -1,4 +1,4 @@
-import { GamingProfile } from "@/components/GamingProfile";
+import { GamingProfile, PublicMissionRecaps } from "@/components/GamingProfile";
 import { profileSettings, readGamingProfile } from "@/lib/gameActivity/readProfile";
 import { canShareProfile } from "@/lib/gameActivity/profile";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
@@ -169,6 +169,7 @@ export default async function PublicUserProfilePage({ params }: Props) {
           viewerHasDiscord={Boolean(viewerDiscord)}
         />
       )}
+      {!isSelf && friendshipStatus!=="blocked" && <PublicMissionRecaps username={user.username} />}
       {isSelf ? <GamingProfile /> : shared ? <GamingProfile shared={shared} /> :
         <p className="gp-panel text-sm text-muted-foreground">This player’s stats are private.</p>}
     </div>

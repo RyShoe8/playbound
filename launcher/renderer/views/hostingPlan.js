@@ -1,4 +1,4 @@
-import { estimate, licenses, optionSupport } from "./planner.js";
+import { estimate, licenses, machinePackage, optionSupport } from "./planner.js";
 
 /**
  * What someone is putting together on the hosting page, worked out from live
@@ -68,10 +68,10 @@ export const fullName = (game) =>
       : game.title + " · " + game.name;
 
 /** One entry per game, holding every server choice the open tab can run. */
-export function gameList(data, option) {
+export function gameList(data, option, supportFor = (game) => option === "arena" ? levelOf(data, game.key) : optionSupport(data, game, option)) {
   const bySlug = new Map();
   for (const game of data.games) {
-    const support = option === "arena" ? levelOf(data, game.key) : optionSupport(data, game, option);
+    const support = supportFor(game);
     if (!support) continue;
     const entry = bySlug.get(game.slug) || {
       slug: game.slug,
@@ -167,52 +167,108 @@ export const CLOUD_REGIONS = [
   ["ap-southeast-2", "Australia · Sydney", -33.9, 151.2],
 ].map(([key, label, lat, lon]) => ({ key, label, lat, lon }));
 
-/** What chosen games need from a machine, one at a time and all together. */
-export function machineNeeds(data, keys, players, os = "") {
-  const hardware = os ? { cores: 0, ram: 0, os } : null;
-  const size = (key) => ({ key, players, count: 1 });
-  const measured = [];
-  const unknown = [];
-  let exact = true;
-  for (const key of keys) {
-    const need = estimate(data, [size(key)], true, hardware)?.hardware;
-    if (!need) unknown.push(key);
-    else {
-      measured.push({ key, cores: need.cores, ram: need.ram });
-      exact &&= need.observed;
-    }
-  }
-  if (!measured.length) return { measured, unknown, exact: false, one: null, all: null };
-  const total = (join) => ({ cores: join(measured.map((m) => m.cores)), ram: join(measured.map((m) => m.ram)) });
-  return {
-    measured,
-    unknown,
-    exact,
-    one: total((list) => Math.max(...list)),
-    all: total((list) => list.reduce((a, b) => a + b, 0)),
-  };
-}
-
 /**
- * Which chosen games one machine can run: "yes", "small", "system" or "unknown".
+ * Distinguish unmeasured games from missing packages and hardware shortfalls.
  * @param {any} data
  * @param {string[]} keys
  * @param {number} players
- * @param {{cores: number, ram: number, os: string}} machine
- * @returns {{key: string, state: string, support: string, need?: any}[]}
+ * @param {{cores: number, ram: number, os: string, disk?: number, games?:string[], rooms?:number}} machine
  */
-export function machineCheck(data, keys, players, { cores, ram, os }) {
-  const needs = machineNeeds(data, keys, players, os);
+export function machineCheck(data, keys, players, machine, orbit = false) {
+  const { cores, ram, disk } = machine;
+  const byKey = new Map(data.games.map((g) => [g.key, g]));
   return keys.map((key) => {
-    const game = data.games.find((g) => g.key === key);
-    const support = optionSupport(data, game, "forge");
-    const need = needs.measured.find((m) => m.key === key);
-    const system = os === "windows" ? "Windows" : "Ubuntu";
-    if (os && !support.includes(system)) return { key, state: "system", support };
-    if (!need) return { key, state: "unknown", support };
-    if (!(cores > 0) || !(ram > 0)) return { key, state: "unknown", support, need };
-    return { key, state: need.cores <= cores && need.ram <= ram ? "yes" : "small", support, need };
+    const game = byKey.get(key);
+    if (!game) return { key, state: "system" };
+    const pkg = machinePackage(game, machine, !orbit);
+    if (!pkg) return { key, state: "system" };
+    // Reuse the sizing reviews and headroom calculation without quoting Arena offers.
+    const need = estimate({ games: [game], plans: [] }, [{ key, players, count: 1 }], true, machine)?.hardware;
+    const required = {
+      cores: need?.cores || 0,
+      ram: Math.max(pkg.ram, need?.ram || 0),
+      disk: Math.max(pkg.disk, need?.extra?.disk || 0),
+    };
+    const reasons = [];
+    if (cores > 0 || ram > 0 || disk != null) {
+      if (cores > 0 && required.cores > cores) reasons.push(Math.ceil(required.cores) + " CPU cores");
+      if (ram > 0 && required.ram > ram) reasons.push(Math.ceil(required.ram) + " GB RAM");
+      if (disk != null && required.disk > disk) reasons.push(Math.ceil(required.disk) + " GB free");
+    }
+    // The observed player count bounds the estimate. Do not extrapolate from an idle server.
+    const measured = need?.samples[0];
+    const through = !measured?.stale && Number.isInteger(measured?.players) ? Math.min(pkg.max, measured.players) : 0;
+    const state = reasons.length ? "small" : players < pkg.min || players > pkg.max ? "players"
+      : !need?.observed || (!orbit && cores === 0) ? "unknown" : "yes";
+    return { key, state, pkg, required, need, reasons, through };
   });
+}
+
+export function validMachine({ os, cores, ram, disk }) {
+  const valid = (v, max) => Number.isFinite(+v) && +v > 0 && +v <= max;
+  return ["windows", "ubuntu"].includes(os) && valid(cores, 4096) && valid(ram, 65536) &&
+    (disk == null || disk === "" || valid(disk, 1000000));
+}
+
+/** OS and edition decide eligibility first. Hardware can only narrow it. */
+export function machineCatalog(data, host, orbit = false) {
+  const checks = machineCheck(data, data.games.map((g) => g.key), 2, host, orbit);
+  const entries = new Map(checks.map((c) => [c.key, c]));
+  const list = gameList(data, orbit ? "orbit" : "forge", (game) => {
+    const c = entries.get(game.key);
+    if (!c.pkg || c.state === "small") return "";
+    return c.through >= c.pkg.min ? "Up to " + plural(c.through, "slot") : c.pkg.files ? "Bring files" : "Check specs";
+  });
+  return { list, entries };
+}
+
+// Keep edition matches separate. A measured base game says nothing about an
+// unmeasured conversion, even if they share a cover and catalog slug.
+export function measuredChoices({ list, entries }, slots) {
+  if (!slots) return list;
+  return list.flatMap((game) => {
+    const choices = game.choices.filter(({ key }) => {
+      const c = entries.get(key);
+      return c.pkg.min <= slots && c.through >= slots;
+    });
+    return choices.length ? [{ ...game, choices, support: choices[0].support }] : [];
+  });
+}
+
+// Each row represents copies of one exact edition. Alternating rooms
+// share CPU and memory, but all installs still occupy storage.
+export function serverMix(entries, rows, host, simultaneous = true, orbit = false) {
+  const errors = [];
+  const checks = [];
+  const seen = new Set();
+  for (const { key, players, count } of rows) {
+    const c = entries.get(key);
+    if (!c?.pkg || seen.has(key) || !Number.isInteger(players) || players < c.pkg.min || players > c.pkg.max ||
+        !Number.isInteger(count) || count < 1 || count > c.pkg.rooms) {
+      errors.push("Check the game, room count and slot limits for this operating system.");
+      continue;
+    }
+    seen.add(key);
+    checks.push({ ...c, count, players, measured: players <= c.through });
+  }
+  const total = (values) => values.reduce((a, b) => a + b, 0);
+  const peak = (values) => simultaneous ? total(values) : Math.max(0, ...values);
+  const sum = (field) => (field === "disk" ? total : peak)(checks.map((c) => c.required[field] * c.count));
+  const rooms = peak(checks.map((c) => c.count));
+  const slots = peak(checks.map((c) => c.players * c.count));
+  const raw = { cores: sum("cores"), ram: Math.max(orbit ? 4 : 0, sum("ram")), disk: sum("disk") };
+  const required = { cores: Math.ceil(raw.cores), ram: Math.ceil(raw.ram), disk: Math.ceil(raw.disk) };
+  const missing = checks.filter((c) => !c.measured);
+  const diskKnown = checks.every((c) => c.required.disk > 0);
+  for (const [field, label] of [["cores", "CPU cores"], ["ram", "GB of memory"], ["disk", "GB of storage"]]) {
+    if (host[field] != null && raw[field] > host[field])
+      errors.push("Needs " + required[field] + " " + label + ". You have " + host[field] + ".");
+  }
+  return {
+    checks, rooms, slots, required, missing, diskKnown, errors,
+    exact: !!checks.length && !errors.length && !missing.length && diskKnown,
+    allowed: !!checks.length && !errors.length,
+  };
 }
 
 export function licensePrice(machines, yearly) {
@@ -273,7 +329,7 @@ export function planQuestions(option, { data, boost, name = "" }) {
       ? ["What do I need for Forge?", "A Windows PC or an Ubuntu machine, at home or rented. Some games only run on one of the two, and a few need your own game files. The game cards show which."]
       : ["What do I need for Orbit?", "An Amazon Lightsail account. PlayBound creates and sets up the server in it, and you own that server."],
     ["Do my servers stay on when I’m offline?", forge ? "They keep running after you close PlayBound, for as long as the machine is on. A home computer must stay awake. A rented server is always on." : "Yes. They run in the cloud, so your PC can be off. They stay on until you stop them."],
-    ["How many servers and players can I have?", "As many as your machines and games can handle. Your license counts the machines you connect, not the servers or players on them."],
+    ["How many servers and players can I have?", "The license covers the machines you connect. Each game and operating system has its own room and player limits. Add each game and set its slots. Choose whether the rooms run together or you switch between games."],
     forge
       ? ["Do I pay for anything else?", "Only what your machine costs you, such as power or your server rental. PlayBound charges for the license."]
       : ["What else do I pay for?", "Amazon bills you directly for the cloud server. PlayBound charges for the license."],

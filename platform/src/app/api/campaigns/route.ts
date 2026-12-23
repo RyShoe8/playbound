@@ -7,7 +7,7 @@ import User from "@/lib/models/User";
 import PlatformEvent from "@/lib/models/PlatformEvent";
 import EventRsvp from "@/lib/models/EventRsvp";
 import {campaignTable} from "@/lib/events/campaignStore";
-import {scheduleMissions} from "@/lib/events/campaignMissions";
+import {applyMissionSchedule, scheduleMissions} from "@/lib/events/campaignMissions";
 import {campaignTemplate} from "@/lib/events/campaignTemplates";
 import {newRunner} from "@/lib/events/campaignAutomation";
 import {syncMission} from "@/lib/events/campaignSession";
@@ -17,7 +17,7 @@ import {linkedRoster,planValorant,riotConfigured,shard} from "@/lib/events/valor
 import {factoryName} from "@/lib/events/campaignCoop";
 const game=z.enum(["wolfenstein-enemy-territory","openra","factorio","mindustry","valorant"]);
 const command=z.union([
-  z.object({action:z.literal("create"),game,region:shard.optional(),days:z.union([z.literal(1),z.literal(7)])}).strict(),
+  z.object({action:z.literal("create"),game,region:shard.optional(),days:z.union([z.literal(1),z.literal(7)]).optional(),schedule:z.array(z.string().datetime().nullable()).min(2).max(12).optional()}).strict(),
   z.object({action:z.enum(["ready","progress","join"]),id:z.string().regex(/^[0-9a-f]{24}$/),highlights:z.boolean().optional(),factoryName:z.string().trim().regex(factoryName).optional(),profile:z.number().int().positive().max(2147483647).optional()}).strict()
 ]);
 function respond(data:unknown,status=200){
@@ -77,7 +77,11 @@ export async function POST(req:Request){
   const players=ids.map(uid=>({id:uid,name:users.find(u=>String(u._id)===uid)?.username||""}));
   if(players.some(p=>!p.name))return respond({error:"Each player needs a PlayBound account."},409);
   const now=new Date();
-  const campaign=val?planValorant(key,id,players,now,input.days):scheduleMissions(input.game,key,id,players,now,input.days);
+  // Keep legacy day intervals. New campaigns only gate missions the party explicitly dated.
+  const campaign=val?planValorant(key,id,players,now,input.days??1):scheduleMissions(input.game,key,id,players,now,input.days??1);
+  if((input.days !== undefined && input.schedule !== undefined) ||
+     (input.days === undefined && !applyMissionSchedule(campaign,input.schedule,now)))
+    return respond({error:"Put any dates you choose in mission order. You can leave dates blank."},400);
   if(val&&!(await linkedRoster(campaign,+now)))return respond({error:"All ten players must link Riot accounts at /events/riot."},409);
   const runner=newRunner(key);
   if(val)runner.valorant={region:input.region!};
@@ -88,7 +92,7 @@ export async function POST(req:Request){
   await PlatformEvent.updateOne({_id:key,eventType:"campaign",organizerId:id},{$setOnInsert:{
     title:saved.name,eventType:"campaign",managedCampaign:true,description:template.summary,gameSlug:saved.gameSlug,editionSlug:saved.editionSlug,
     organizerId:id,hostType:"community",startsAt:new Date(saved.chapters[0].startsAt),
-    endsAt:new Date(Date.parse(saved.chapters[saved.chapters.length-1].startsAt)+86400000),publishedAt:now,
+    endsAt:null,publishedAt:now,
     visibility:"unlisted",status:"published",maxParticipants:limit
   }},{upsert:true});
   await Promise.all(saved.players.filter(p=>!p.bot).map(p=>EventRsvp.updateOne(

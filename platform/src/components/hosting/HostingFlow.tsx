@@ -20,14 +20,15 @@ type PartyGame = { slug: string; title: string; cover?: string; origin?: string 
 type Order = { tier: string; slots: number; price: number; region: string; keys: string[] };
 
 const OPTIONS = ["arena", "forge", "orbit"];
-const STEPS = ["games", "place", "plan"];
+const STEPS = ["games", "place", "plan", "system"];
+const startStep = (option: string) => option === "forge" ? "place" : option === "orbit" ? "system" : "games";
 
 /** The address keeps the open tab and screen, so Back and shared links work. */
 function readHash() {
-  const [option, step = "games"] = location.hash.slice(1).split("-");
-  return OPTIONS.includes(option) && STEPS.includes(step) ? { option, step } : null;
+  const [option, step = startStep(option)] = location.hash.slice(1).split("-");
+  return OPTIONS.includes(option) && STEPS.includes(step) && (step !== "system" || option === "orbit") ? { option, step } : null;
 }
-const writeHash = (option: string, step: string) => "#" + option + (step === "games" ? "" : "-" + step);
+const writeHash = (option: string, step: string) => "#" + option + (step === startStep(option) ? "" : "-" + step);
 
 const image = (src: string) =>
   getImageProps({ src, alt: "", width: 256, height: 342, unoptimized: !canOptimizeImage(src) }).props.src;
@@ -123,7 +124,11 @@ export function HostingFlow({
         if (!res.ok) throw Error();
         return res.json();
       },
-      openServers: () => router.push("/hosting/servers"),
+      openServers: (product: string, choice: { machines: number; period: string }) => {
+        if (demo) return;
+        const params = new URLSearchParams({ product, machines: String(choice.machines), period: choice.period });
+        router.push("/hosting/servers?" + params + "#software-license");
+      },
       tryPanel: () => panel.current?.open(),
       track: (event: string, props: Record<string, string>) => void telemetry.track(event, props),
       onChange: ({ option, step, quiet }: { option: string; step: string; quiet: boolean }) => {
@@ -133,7 +138,7 @@ export function HostingFlow({
     });
     const follow = () => {
       if (location.hash === "#panel-tour") return;
-      const at = readHash() || { option: flow.state.option, step: "games" };
+      const at = readHash() || { option: "arena", step: "games" };
       if (at.option !== flow.state.option || at.step !== flow.state.step) flow.open(at.option, at.step, true);
     };
     window.addEventListener("popstate", follow);

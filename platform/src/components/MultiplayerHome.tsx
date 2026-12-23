@@ -514,7 +514,7 @@ export function MultiplayerHome({
       <div data-play-view={redesign?section:undefined} className="new-multiplayer-layout space-y-8">
 
 
-        <aside hidden={redesign && section!=="friends"} className="new-multiplayer-friends space-y-4"><MultiplayerFriendsSection
+        {!redesign && <aside className="new-multiplayer-friends space-y-4"><MultiplayerFriendsSection
           signedIn={signedIn}
           onJoinLtpWithFriend={(friendSlugs) => {
             setLtpSelectedSlugs(friendSlugs);
@@ -523,7 +523,7 @@ export function MultiplayerHome({
         />
 
         {signedIn && <PlayAvailabilityPanel compact />}
-        </aside>
+        </aside>}
         <div hidden={redesign && section!=="parties"} className="new-multiplayer-parties"><MultiplayerOpenParties
           signedIn={signedIn}
           initialParties={initialParties}

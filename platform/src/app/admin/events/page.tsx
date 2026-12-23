@@ -1,3 +1,4 @@
+import { EVENT_TYPES } from "@/lib/events/types";
 import { canWriteAdmin, canViewAdmin } from "@/lib/adminAccess";
 import Link from "next/link";
 import { eventInventory } from "@/lib/events/hosting";
@@ -38,8 +39,10 @@ export default async function AdminEventsPage({
   );
   const now = new Date(),
     size = 25;
-  const query: Record<string, unknown>[] = [];
+  const currentTypes = { eventType: { $in: EVENT_TYPES } };
+  const query: Record<string, unknown>[] = [currentTypes];
   const upcoming = {
+    ...currentTypes,
     status: { $nin: ["cancelled", "draft", "completed"] },
     $or: [
       { endsAt: { $gte: now } },
@@ -91,6 +94,7 @@ export default async function AdminEventsPage({
   );
   const issues = new Map<string, string>();
   const bookedEvents = await PlatformEvent.find({
+    ...currentTypes,
     _id: { $in: reservations.map((r) => r.eventId) },
   })
     .select("hostingMode gameSlug editionSlug maxParticipants")

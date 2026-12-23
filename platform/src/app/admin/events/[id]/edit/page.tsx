@@ -49,10 +49,10 @@ export default async function EditEventPage({ params }: Props) {
           initialValues={{
             title: doc.title,
             description: doc.description || "",
-            eventType: doc.eventType === "game_night" ? "party" : doc.eventType || "party",
+            eventType: doc.eventType || "party",
             gameSlug: doc.gameSlug || "",
             editionSlug: doc.editionSlug || "",
-            hostingMode: doc.hostingMode || (doc.generatedBy ? "" : "event"),
+            hostingMode: doc.hostingMode || "event",
             additionalGames: (doc.additionalGames || []).map((game: { gameSlug: string; editionSlug?: string | null }) => ({ gameSlug: game.gameSlug, editionSlug: game.editionSlug || null })),
             coverImage: doc.coverImage || null,
             startsAt: doc.startsAt ? new Date(doc.startsAt).toISOString() : "",

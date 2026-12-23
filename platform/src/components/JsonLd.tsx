@@ -197,7 +197,7 @@ export function videoGameSchema(
     name: game.title,
     alternateName: game.tagline,
     url: absoluteUrl(`/games/${game.slug}`),
-    description: game.longDescription || game.description,
+    description: game.longDescription || game.tagline,
     abstract: game.tagline,
     genre: game.genres,
     keywords: game.tags.join(", "),

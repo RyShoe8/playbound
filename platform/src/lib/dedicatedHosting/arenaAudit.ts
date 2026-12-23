@@ -45,7 +45,7 @@ export async function arenaAudit() {
           { startsAt: { $gte: new Date() } },
         ],
       })
-        .select("hostingMode gameSlug editionSlug generatedBy")
+        .select("hostingMode gameSlug editionSlug")
         .lean(),
       CapacityReservation.find({
         state: { $in: ["active", "planned", "missed"] },

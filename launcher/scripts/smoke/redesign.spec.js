@@ -86,7 +86,9 @@ test("redesigned launcher keeps filters compact, all owned sources visible, and 
     await page.locator("#view-multiplayer .pb-tablist").getByText("Scheduled").click();
     await expect(page.getByRole("heading",{name:"Scheduled parties",exact:true})).toBeVisible();
     await expect(page.locator(".pb-next-event")).toBeVisible();
-    await nav("friends");
+    await expect(page.locator('#sidebar [data-view="friends"]')).toHaveCount(0);
+    await require("./openFriends")(page);
+    await expect(page.locator('#sidebar [data-view="multiplayer"]')).toHaveClass(/active/);
     await page.getByLabel("Select Taylor",{exact:true}).check();
     await page.getByLabel("Select Lou",{exact:true}).check();
     await page.locator("[data-common]").click();

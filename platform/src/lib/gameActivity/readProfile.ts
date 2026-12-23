@@ -5,7 +5,8 @@ import { listGames } from "../catalog";
 import TelemetryEvent from "../models/TelemetryEvent";
 import { PLAY_START_MATCH } from "../admin/gameplayEvents";
 import { fields, playerScope, validEnd } from "./read";
-import { buildProfile, type ProfileEvent, type ProfileGame, type PartyPair } from "./profile";
+import { sharedLaunches } from "./partyLaunches";
+import { buildProfile, type ProfileEvent, type ProfileGame } from "./profile";
 import { campaignTable } from "../events/campaignStore";
 import { profileSettings } from "../library/ownedSources";
 export { profileSettings };
@@ -32,7 +33,7 @@ export async function platformGamesForTitle(userId:string, title:string) {
 // one activity, percentile, and ownership request per game.
 export async function readGamingProfile(userId:string, offset=0, catalog?:ProfileGame[]) {
   await dbConnect();
-  const [games, plays, runs] = await Promise.all([
+  const [games, plays, runs, shared] = await Promise.all([
     catalog ?? listGames(),
     TelemetryEvent.aggregate<ProfileEvent>([
       {$match:{userId, ...playerScope, "properties.gameSlug":{$type:"string"}, $or:[
@@ -45,14 +46,7 @@ export async function readGamingProfile(userId:string, offset=0, catalog?:Profil
     campaignTable().then(table=> table.find({"campaign.players.id":userId, "campaign.next":{$gt:0},
       "campaign.source":{$in:["etlegacy-objective-v1","openra-server-replay-v1"]}},
       {projection:{campaign:1}}).toArray()),
+    sharedLaunches(userId),
   ]);
-  const ids = [...new Set(plays.map(p=>p.party).filter((s):s is string=>typeof s==="string" && !!s))];
-  const shared = ids.length ? await TelemetryEvent.aggregate<PartyPair>([
-    {$match:{...playerScope,event:"edition_launched",userId:{$type:"string",$ne:userId},
-      "properties.gameSlug":{$in:[...new Set(plays.filter(p=>p.party).map(p=>p.slug))]},
-      "properties.partyId":{$in:ids}}},
-    {$group:{_id:{slug:"$properties.gameSlug",party:"$properties.partyId"}}},
-    {$replaceWith:"$_id"},
-  ]) : [];
   return buildProfile(games,plays,shared,runs.map(r=>r.campaign),userId,offset);
 }

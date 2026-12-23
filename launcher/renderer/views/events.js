@@ -67,7 +67,6 @@ function formatEventDate(isoStr) {
 
 function eventTypeDisplay(type) {
   const map = {
-    game_night: "Scheduled party",
     tournament: "Tournament",
     campaign: "Campaign",
     party: "Party",
@@ -388,7 +387,7 @@ async function renderEventsView() {
     container.querySelectorAll('[data-event-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.eventFilter === filter)));
     if (!sorted) return;
     const visible = sorted.filter(event => scheduled
-      ? ["party","game_night"].includes(event.eventType)
+      ? event.eventType === "party"
       : ["campaign","tournament"].includes(event.eventType) && (filter==="all" || event.eventType===filter));
     const rows=visible.map(event=>createEventRow(event,gameCatalogMap));
     if(enabled("party") && rows.length){

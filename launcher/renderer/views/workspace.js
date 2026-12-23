@@ -130,7 +130,7 @@ function wireHostingPromo(root, promo, account = {}) {
   const page = root.querySelector('.hosting-promo-page');
   const site = promo.partyImage || 'https://playbound.club';
   page.querySelector('[data-open-panel]').onclick = () => void openPanelDemo(page);
-  mountHostingFlow(page.querySelector('[data-hosting-flow]'), promo.planner || {games:[],plans:[],online:false}, {
+  return mountHostingFlow(page.querySelector('[data-hosting-flow]'), promo.planner || {games:[],plans:[],online:false}, {
     ...plannerServices(),
     popular: (promo.plans || [promo]).flatMap(p => (p.games || []).map(g => g.slug)),
     boost: promo.boost,
@@ -224,11 +224,12 @@ async function fillMyServers(host) {
     // Same rule as the website's My Servers page: only an active or past-due plan gets the dashboard.
     // A canceled, expired or missing plan gets the hosting promo, with any servers shared with you below it.
     const runnable = ['active', 'past_due'].includes(data.subscription?.status);
+    let salesPlan;
     if (!runnable) {
       const promo = await window.playbound.getHostingPromo?.();
       if (promo && Array.isArray(promo.packages)) {
         host.innerHTML = `${hostingPromoHtml()}<div class="workspace-server-grid"></div>`;
-        wireHostingPromo(host, promo, data);
+        salesPlan = wireHostingPromo(host, promo, data);
       } else {
         host.innerHTML = `<section class="site-panel site-pad"><p class="site-eyebrow">PlayBound Dedicated</p><h2>Your games deserve a place to play.</h2><p>Host the games your people love. Give one game the whole room, or split your plan across several.</p><button class="btn-primary" id="hosting-fallback">Retry loading plans →</button></section><div class="workspace-server-grid"></div>`;
         host.querySelector('#hosting-fallback').onclick = renderMyServersView;
@@ -237,7 +238,7 @@ async function fillMyServers(host) {
       host.innerHTML = `<section class="site-panel site-pad"><h2>${escapeHtml(data.subscription?.tierName || 'PlayBound Dedicated')}</h2><p>${`${data.subscription.slotCapacity} player slots · Up to ${Math.ceil(data.subscription.slotCapacity/8)} running servers · ${escapeHtml(data.subscription.regionLabel)}`}</p></section><div class="workspace-server-grid"></div>`;
     }
     if(data.machinePilot){
-      if(window.playbound.hostingOrbit)void import("./lightsail.js").then(({mountOrbit})=>mountOrbit(host.querySelector('[data-orbit-setup]')||host,renderMyServersView)).catch(()=>{});
+      if(window.playbound.hostingOrbit)void import("./lightsail.js").then(({mountOrbit})=>mountOrbit(host.querySelector('[data-orbit-setup]')||host,renderMyServersView,salesPlan?.cloudPlan)).catch(()=>{});
       const panel=document.createElement("div");
       panel.className="pb-planner pb-machines";
       host.prepend(panel);

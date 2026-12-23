@@ -39,6 +39,7 @@ async function showStats(root) {
   await mountGamingProfile(root,{
     icons:ACHIEVEMENT_ICONS,
     request:change=>window.playbound.gamingProfile(change),
+    recaps:change=>window.playbound.campaigns({action:"profile-recaps",change}),
     downloadExtension:()=>window.playbound.openExternal("https://playbound.club/library-owned/PlayBoundLibrary.pext"),
     openGame:slug=>api.openGameDetail?.(slug,"settings"),
     openCampaign:()=>api.navigateTo("events"),

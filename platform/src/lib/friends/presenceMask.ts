@@ -9,6 +9,7 @@ export function applyPresenceFreshness<
     currentGameTitle?: string | null;
     currentEditionId?: string | null;
     lookingForPlayers?: boolean;
+    lookingForPlayersGameIds?: string[];
     lookingForPlayersGameId?: string | null;
     lookingForPlayersGameTitle?: string | null;
     lookingForPlayersUntil?: unknown;
@@ -30,6 +31,7 @@ export function applyPresenceFreshness<
     currentGameTitle: null,
     currentEditionId: null,
     lookingForPlayers: stillLooking,
+    lookingForPlayersGameIds: stillLooking ? presence.lookingForPlayersGameIds : [],
     lookingForPlayersGameId: stillLooking ? presence.lookingForPlayersGameId : null,
     lookingForPlayersGameTitle: stillLooking ? presence.lookingForPlayersGameTitle : null,
     lookingForPlayersUntil: stillLooking ? presence.lookingForPlayersUntil : null,
@@ -65,6 +67,7 @@ export function maskPresenceForOthers<
       currentEditionId: null,
       currentPage: null,
       lookingForPlayers: false,
+      lookingForPlayersGameIds: [],
       lookingForPlayersGameId: null,
       lookingForPlayersGameTitle: null,
       lookingForPlayersUntil: null,
@@ -79,6 +82,7 @@ export function maskPresenceForOthers<
     currentEditionId: null,
     currentPage: null,
     lookingForPlayers: false,
+    lookingForPlayersGameIds: [],
     lookingForPlayersGameId: null,
     lookingForPlayersGameTitle: null,
     lookingForPlayersUntil: null,

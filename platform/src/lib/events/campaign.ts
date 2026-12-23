@@ -6,7 +6,7 @@ import { z } from "zod";
 
 const key = z.string().trim().min(1).max(160);
 const member = z.object({id:key, name:z.string().trim().min(1).max(64), team:key,bot:z.boolean().optional()});
-const map = z.object({mapId:key, name:key, startsAt:z.string().datetime({offset:true}), briefing:z.string().max(2000).default("")});
+const map = z.object({mapId:key, name:key, flexible:z.boolean().optional(), startsAt:z.string().datetime({offset:true}), briefing:z.string().max(2000).default("")});
 const metric = z.number().int().min(0).max(1_000_000);
 const evidence = z.object({
   source:key, matchId:key, build:key, observedBuild:key.optional(), gameSlug:key, editionSlug:key, mapId:key, attempt:key,
@@ -162,7 +162,7 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
       }
     }
     return {
-      name:ch.name, startsAt:ch.startsAt, briefing:ch.briefing,
+      name:ch.name, startsAt:ch.startsAt, flexible:ch.flexible, briefing:ch.briefing,
       assignment:c.template.key==="dead-letter" ? c.players[i%2].team+" attack · "+c.players[1-i%2].team+" defend" : undefined,
       recap:ch.recap || notes.join(" "), generated:notes.join(" "), edited:!!ch.recap,
       mapScore:result ? [...standings].map(([team,wins])=>({team,wins})) : undefined,
