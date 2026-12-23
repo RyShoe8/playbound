@@ -105,6 +105,8 @@ class GameListTest(unittest.TestCase):
 
     def nft(self,*args,data=None):
         if 'list' in args:
+            # Any wider listing also loads every rental guard table.
+            self.assertEqual(args,('-j','-t','list','table','inet','pb_watch'))
             names=[line.split()[1] for line in self.applied[-1].splitlines() if line.startswith(' counter ') and '{ }' in line]
             return json.dumps(dict(nftables=[dict(counter=dict(table='pb_watch',family='inet',name=n,packets=0,bytes=0)) for n in names]))
         self.applied.append(data)

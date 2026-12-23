@@ -243,7 +243,7 @@ def open_assets(root=None, game='xonotic', cache_root=None):
             for part in parts:
                 children.setdefault(prefix,set()).add(part)
                 prefix+=part+'/'
-        for empty in ({'unturned':('Servers','Servers/PlayBound'),'battlefield-1942-anthology':('mods/bf1942/settings',)}.get(game) or SOURCE_EMPTY_DIRS.get(game,())):
+        for empty in ({'unturned':('Servers','Servers/PlayBound','Modules','Sandbox'),'battlefield-1942-anthology':('mods/bf1942/settings',)}.get(game) or SOURCE_EMPTY_DIRS.get(game,())):
             parts=empty.split('/');prefix=''
             for part in parts:
                 children.setdefault(prefix,set()).add(part);prefix+=part+'/'

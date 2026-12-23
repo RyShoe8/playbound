@@ -129,7 +129,7 @@ def promote(source, destination, manifest, game='xonotic'):
                 after=os.fstat(original.fileno())
                 if original.read(1) or (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns) or digest.hexdigest()!=row['sha256']:
                     raise ValueError('Xonotic assets differ from reviewed pins')
-        for empty in ({'unturned':('Servers','Servers/PlayBound'),'battlefield-1942-anthology':('mods/bf1942/settings',)}.get(game) or SOURCE_EMPTY_DIRS.get(game,())):(temporary/empty).mkdir(mode=0o755,parents=True,exist_ok=True)
+        for empty in ({'unturned':('Servers','Servers/PlayBound','Modules','Sandbox'),'battlefield-1942-anthology':('mods/bf1942/settings',)}.get(game) or SOURCE_EMPTY_DIRS.get(game,())):(temporary/empty).mkdir(mode=0o755,parents=True,exist_ok=True)
         if game=='core-keeper':
             for name in ('GameInfo.txt','GameID.txt'):
                 with (temporary/name).open('xb') as output:
