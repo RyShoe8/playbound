@@ -1,5 +1,5 @@
 import { S3Client } from "@aws-sdk/client-s3";
-import { beforeAll, afterAll, afterEach, it, expect, vi, onTestFinished } from "vitest";
+import { beforeAll, afterAll, afterEach, it, expect, vi } from "vitest";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import type Stripe from "stripe";
@@ -371,8 +371,6 @@ it("prepares only missing prices in the existing Stripe account without opening 
 });
 it("routes signed events through the shared webhook and enforces membership on private downloads", async () => {
   const visibility = await import("./visibility");
-  const launch = vi.spyOn(visibility, "multiPassPublic", "get").mockReturnValue(true);
-  onTestFinished(() => launch.mockRestore());
   const { POST: checkout, GET } = await import(
     "@/app/api/multi-pass/[action]/route"
   );
@@ -457,9 +455,10 @@ it("routes signed events through the shared webhook and enforces membership on p
   const rights = await account(new Request(origin + "/api/me/entitlements"));
   expect(await rights.json()).toMatchObject({
     showAds: false,
+    multiPassPublic: true,
     multiPass: { additionalPartySlots: 4 },
   });
-  launch.mockReturnValue(false);
+  vi.spyOn(visibility, "multiPassPublic", "get").mockReturnValue(false);
   const privateRights = await account(new Request(origin + "/api/me/entitlements"));
   const payload = await privateRights.json();
   expect(payload).not.toHaveProperty("multiPass");
@@ -567,7 +566,9 @@ it("allows a subscriber to keep a paid plan after new enrollments close", async 
   expect(benefits(await Passes.findById(uid)).nextSeats).toBeNull();
 });
 
-it("keeps public membership endpoints closed even when Stripe enrollment is ready", async () => {
+it("keeps membership endpoints closed when visibility is off even if enrollment is ready", async () => {
+  const visibility = await import("./visibility");
+  vi.spyOn(visibility, "multiPassPublic", "get").mockReturnValue(false);
   vi.stubEnv("MULTI_PASS_ENROLLMENT", "1");
   const { GET, POST } = await import("@/app/api/multi-pass/[action]/route");
   for (const action of ["plans", "me", "badges", "checkout", "reactivate", "change", "portal"]) {
