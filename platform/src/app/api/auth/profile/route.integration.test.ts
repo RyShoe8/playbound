@@ -8,6 +8,9 @@ import Notification from "@/lib/models/Notification";
 import ModeratorAuditLog from "@/lib/models/ModeratorAuditLog";
 import { GET as view } from "@/app/api/avatars/[userId]/route";
 import { DELETE as remove } from "@/app/api/admin/users/[id]/avatar/route";
+import { GET as account } from "@/app/api/library/token/route";
+import LauncherCredential from "@/lib/models/LauncherCredential";
+import { hashLauncherToken } from "@/lib/library";
 import { PATCH } from "./route";
 
 const login = vi.hoisted(() => ({ id: "" }));
@@ -130,6 +133,46 @@ it("allows self removal and username-only changes without screening or notifying
   expect((await PATCH(new Request(url, { method: "PATCH", body: JSON.stringify({ username: "Pilot" }) }))).status).toBe(200);
   expect(request).toHaveBeenCalledTimes(1);
   expect(await Notification.countDocuments()).toBe(0);
+});
+
+it("saves a crafted picture without screening and drops the old photo", async () => {
+  const { image: photo } = await (await upload()).json();
+  const choose = (preset: string, extra: Record<string, string> = {}, headers = {}) => {
+    const body = new FormData();
+    for (const [key, value] of Object.entries({ preset, ...extra })) body.set(key, value);
+    return PATCH(new Request(url, { method: "PATCH", body, headers }));
+  };
+  const response = await choose("fox");
+  expect(await response.json()).toMatchObject({ success: true, username: "Player", image: "/avatars/fox.svg" });
+  expect((await publicImage(photo)).status).toBe(404);
+  expect(await User.findById(owner).select("+avatarBytes").lean()).not.toHaveProperty("avatarBytes");
+  expect(request).toHaveBeenCalledTimes(1);
+  expect((await choose("../fox")).status).toBe(400);
+  expect((await choose("not-a-picture")).status).toBe(400);
+  expect((await choose("cat", { removePicture: "1" })).status).toBe(400);
+  expect((await choose("cat", {}, { origin: "https://other.test" })).status).toBe(403);
+  expect(await User.findById(owner).lean()).toMatchObject({ image: "/avatars/fox.svg" });
+});
+
+it("lets the launcher change only its own account's picture", async () => {
+  login.id = "";
+  const token = "launcher-token";
+  await LauncherCredential.create({ userId: owner, tokenHash: hashLauncherToken(token) });
+  await LauncherCredential.create({ userId: owner, tokenHash: hashLauncherToken("game-token"), client: "game:example" });
+  const send = (bearer: string, set: Record<string, string>) => {
+    const body = new FormData();
+    for (const [key, value] of Object.entries(set)) body.set(key, value);
+    return PATCH(new Request(url, { method: "PATCH", body, headers: { authorization: `Bearer ${bearer}` } }));
+  };
+  expect((await send("wrong", { preset: "fox" })).status).toBe(401);
+  expect((await send("game-token", { preset: "fox" })).status).toBe(401);
+  expect((await send(token, { preset: "fox" })).status).toBe(200);
+  expect(await User.findById(owner).lean()).toMatchObject({ username: "Player", image: "/avatars/fox.svg" });
+  expect(await (await account(new Request(url, { headers: { authorization: `Bearer ${token}` } }))).json())
+    .toMatchObject({ connected: true, image: "/avatars/fox.svg" });
+  expect((await send(token, { removePicture: "1" })).status).toBe(200);
+  expect((await User.findById(owner).lean())?.image ?? null).toBeNull();
+  expect((await send(token, {})).status).toBe(400);
 });
 
 it("cannot restore a picture removed during an in-flight scan", async () => {

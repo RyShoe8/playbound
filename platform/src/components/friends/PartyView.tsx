@@ -1,5 +1,6 @@
 "use client";
 
+import { PlayerPicture } from "@/components/ui/PlayerPicture";
 import { inPreview } from "@/lib/preview";
 import { useDevice } from "@/hooks/useDevice";
 import { SendToPC } from "@/components/launch/SendToPC";
@@ -1110,7 +1111,7 @@ export function PartyView({
             <li key={m.userId} data-ready={m.ready} className="flex items-center justify-between p-2 rounded-md hover:bg-secondary/40">
               <div className="flex items-center gap-3">
                 <div className={`size-8 rounded-full flex items-center justify-center font-bold text-xs ${m.ready ? 'bg-green-500/20 text-green-600' : 'bg-muted'}`}>
-                  {m.username.charAt(0).toUpperCase()}
+                  <PlayerPicture username={m.username} image={m.image} />
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-sm flex items-center gap-1.5">

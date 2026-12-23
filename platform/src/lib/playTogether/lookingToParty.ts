@@ -1,3 +1,4 @@
+import { avatarUrl } from "@/lib/avatarUrl";
 import dbConnect from "@/lib/db";
 import Presence from "@/lib/models/Presence";
 import LibraryEntry from "@/lib/models/LibraryEntry";
@@ -19,6 +20,7 @@ import { serializeAvailability } from "@/lib/friends/availabilityService";
 export type LookingToPartyEntry = {
   id: string;
   username: string;
+  image: string | null;
   /** Games they said they want to play. May be empty — "anything". */
   wantsToPlay: { slug: string; title: string }[];
   /** Games they actually have installed, so you can see what is realistic. */
@@ -54,7 +56,7 @@ async function visibleLookingPresences() {
 
   const userIds = presences.map((p) => String(p.userId));
   const users = await User.find({ _id: { $in: userIds }, disabled: { $ne: true } })
-    .select("username preferences")
+    .select("username image preferences")
     .lean();
 
   const visible = users.filter((u) => {
@@ -154,6 +156,7 @@ export async function listLookingToParty(limit = 100): Promise<LookingToPartyEnt
       return {
         id,
         username: String(user.username || "player"),
+        image: avatarUrl(user.image, id),
         wantsToPlay: wanted.map((slug) => named(String(slug))),
         installedGames: (installedByUser.get(id) || []).map(named),
         currentGame: p.currentGameId ? named(String(p.currentGameId)) : null,

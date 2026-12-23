@@ -124,6 +124,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Fifty small pictures open together in the profile picture chooser.
+      { source: "/avatars/:file", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       {
         source: "/sitemap.xml",
         // The index is static text; let the edge keep it for an hour.

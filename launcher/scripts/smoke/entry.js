@@ -45,6 +45,14 @@ global.fetch = async (raw,init) => {
   return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
 };
 app.whenReady().then(() => {
+  // Player pictures come from the checked-out site instead of the network.
+  if (process.env.PLAYBOUND_SMOKE_PICTURES === "1") {
+    require("electron").protocol.handle("https", request => {
+      const name = /^https:\/\/playbound\.test\/avatars\/([a-z0-9]+\.svg)$/.exec(request.url)?.[1];
+      return name ? new Response(fs.readFileSync(path.join(__dirname, "../../../platform/public/avatars", name)),
+        {headers:{"content-type":"image/svg+xml"}}) : new Response(null, {status:404});
+    });
+  }
   // Normal runs stay offline. The opt-in loopback integration checks only
   // its public OpenRA screenshot. No account, API or launcher requests.
   const asset = process.env.PB_TEST_LOCAL_CAMPAIGN === "1" && process.env.PLAYBOUND_SMOKE_CAMPAIGN === "1"
@@ -52,7 +60,7 @@ app.whenReady().then(() => {
   session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (request, done) => {
     const approved = asset && request.resourceType === "image" && request.method === "GET" &&
       request.url === asset && /^https:\/\/mt8u2b96lweefbpb\.public\.blob\.vercel-storage\.com\/games\/openra\/shot-[a-z0-9-]+\.webp$/.test(asset);
-    done({cancel:!approved});
+    done({cancel:!approved && !(process.env.PLAYBOUND_SMOKE_PICTURES === "1" && request.url.startsWith("https://playbound.test/avatars/"))});
   });
 });
 const fixture = {
@@ -67,7 +75,8 @@ if(process.env.PLAYBOUND_SMOKE_DISC){
   fixture.accessTier="VALUE";
   fixture.commerce={requiresPurchase:true,physicalCopies:[{title:"PC CD-ROM",priceCents:1495,url:"https://www.ebay.com/itm/123456789012"}]};
 }
-const account = process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' ? {connected:false} : { connected: true, userId: 'smoke-user', username: 'Smoke User' };
+const account = process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' ? {connected:false} : { connected: true, userId: 'smoke-user', username: 'Smoke User',
+  ...(process.env.PLAYBOUND_SMOKE_PICTURES === "1" ? {apiBase:"https://playbound.test"} : {}) };
 // Install is simulated (no download), but it leaves a real game on disk and a
 // real record in installed.json, so Uninstall runs the launcher's own removal
 // code against it.
@@ -127,6 +136,8 @@ const handlers = {
   'get-account': () => account,
   'get-multi-pass': () => ({multiPassPublic:process.env.PLAYBOUND_SMOKE_PASS==="1",multiPass:{active:false}}),
   'get-friends': () => ({ friends: [] }),
+  'profile-picture': (_event, change) => change.bytes ? {error: change.bytes.length + " bytes of " + change.type + " at " + change.position}
+    : {image: change.preset ? "https://playbound.test/avatars/" + change.preset + ".svg" : null},
   'get-friend-requests': () => ({ incoming: [], outgoing: [] }),
   'get-parties': () => ({ myParties: [], discoverable: [] }),
   'get-play-availability': () => ({

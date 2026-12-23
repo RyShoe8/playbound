@@ -136,3 +136,45 @@ button.gp-game:hover strong{color:#72d8ff}
 .gp-unlocks ul{list-style:disc;padding-left:22px;max-height:18rem;overflow:auto;overflow-wrap:anywhere}
 .gp-unlocks li{padding-block:4px}
 .gp-platforms>*{min-width:0}
+
+/* Profile picture chooser */
+dialog.pp-dialog{position:fixed;inset:0;margin:auto;width:min(720px,calc(100% - 22px));max-height:min(760px,92dvh);overflow:hidden;padding:22px;border:1px solid #34475b;border-radius:18px;background:#131e2b;color:#f4f8fd;box-shadow:0 20px 90px #0008;text-align:left;font-size:14px;line-height:1.45}
+dialog.pp-dialog[open]{display:flex;flex-direction:column;gap:14px}
+.pp-dialog::backdrop{background:#020912da}
+.pp-dialog *{box-sizing:border-box}
+.pp-dialog [hidden]{display:none!important}
+.pp-dialog h2{margin:0;font-size:22px;line-height:1.2;font-weight:750;letter-spacing:-.025em}
+.pp-dialog :is(button,input){font:inherit;color:inherit}
+.pp-dialog button{cursor:pointer}
+.pp-dialog :is(button,input):disabled{cursor:default;opacity:.55}
+.pp-dialog :is(button,input):focus-visible{outline:2px solid #58d9ff;outline-offset:2px}
+.pp-side{display:flex;gap:18px;align-items:center}
+.pp-face{flex:none;width:116px;height:116px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#0ea5e9,#38bdf8);color:#082f49;font-size:46px;font-weight:800;box-shadow:0 0 0 4px #24384d}
+.pp-face img{display:block;width:100%;height:100%;object-fit:cover;background:#152333}
+.pp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.pp-title{width:100%;font-size:17px}
+.pp-tools small{width:100%;color:#a4b7cb;font-size:12px}
+.pp-crop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%;font-size:13px}
+.pp-crop input{accent-color:#59caff;width:min(190px,100%)}
+.pp-dialog .pp-button{min-height:40px;padding:8px 16px;border:1px solid #3a536b;border-radius:999px;background:#1c3044;font-weight:700;font-size:13px}
+.pp-dialog .pp-button:not(:disabled):hover{background:#254360}
+.pp-dialog .pp-plain{border-color:transparent;background:none}
+.pp-dialog .pp-primary{background:#38bdf8;border-color:#38bdf8;color:#06283d}
+.pp-dialog .pp-primary:not(:disabled):hover{background:#6bcffb}
+.pp-filters{display:flex;flex-wrap:wrap;gap:6px}
+.pp-dialog .pp-chip{padding:6px 13px;min-height:34px;border:1px solid #2b3f54;border-radius:999px;background:none;font-weight:650;font-size:13px;color:#b8c8dc}
+.pp-dialog .pp-chip[aria-pressed=true]{background:#234766;border-color:#39719c;color:#c5efff}
+.pp-gallery{flex:1 1 auto;min-height:150px;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px;padding:10px;align-content:start}
+.pp-dialog .pp-tile{padding:0;border:0;background:none;border-radius:50%;aspect-ratio:1;transition:transform .12s}
+.pp-tile img{display:block;width:100%;height:100%;border-radius:50%}
+.pp-dialog .pp-tile:not(:disabled):hover{transform:scale(1.06)}
+.pp-dialog .pp-tile[aria-pressed=true]{box-shadow:0 0 0 3px #131e2b,0 0 0 6px #58d9ff}
+.pp-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid #2b3b50}
+.pp-error{flex:1;margin:0;color:#ffb4a9;font-size:13px;font-weight:600}
+@media(max-width:560px){
+  dialog.pp-dialog{padding:16px}
+  .pp-side{gap:14px}
+  .pp-face{width:84px;height:84px;font-size:34px}
+  .pp-gallery{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.pp-dialog .pp-tile{transition:none}}

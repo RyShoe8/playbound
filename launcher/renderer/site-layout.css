@@ -60,6 +60,16 @@
 .site-account-copy { min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:11px; }
 .site-account-copy small { display:block; color:var(--text-muted); font-size:10px; margin-top:3px; }
 .site-avatar { display:inline-flex; align-items:center; justify-content:center; width:33px; height:33px; border-radius:50%; background:#38bdf826; color:#b0e5fc; font-size:11px; font-weight:700; flex-shrink:0; }
+/* A player's picture covers the initials in any round slot. */
+:is(.site-avatar,.pb-friend-avatar,.party-member-avatar,.party-card-avatar,.friends-popout-avatar) { position:relative; }
+.player-picture { position:absolute; inset:0; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.pb-my-picture { display:inline-flex; align-items:center; gap:14px; padding:0; margin-bottom:12px; border:0; background:none; color:#a5e9ff; font:inherit; cursor:pointer; }
+.pb-my-picture[hidden] { display:none; }
+.pb-my-picture span { position:relative; display:grid; place-items:center; width:76px; height:76px; border-radius:50%; background:linear-gradient(135deg,#0ea5e9,#38bdf8); color:#082f49; font-size:30px; font-weight:800; box-shadow:0 0 0 3px #24384d; }
+.pb-my-picture b { font-size:13px; font-weight:650; }
+.pb-my-picture:hover span { box-shadow:0 0 0 3px #58d9ff; }
+.pb-my-picture:hover b { text-decoration:underline; }
+.pb-my-picture:focus-visible { outline:2px solid #58d9ff; outline-offset:4px; border-radius:12px; }
 .launcher-topbar { height:72px; margin:0 32px; padding:0; background:var(--bg-dark); backdrop-filter:none; justify-content:space-between; gap:18px; }
 .topbar-back-btn { position:static; transform:none; flex-shrink:0; }
 .global-search-form { flex:1; max-width:none; }

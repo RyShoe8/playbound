@@ -138,7 +138,8 @@ function launcherTokenExpired(createdAt: Date | null | undefined): boolean {
  * the desktop app keeps syncing long after the web session is cut off.
  * Also rejects tokens older than {@link LAUNCHER_TOKEN_TTL_MS}.
  */
-export async function userFromLauncherBearer(req: Request) {
+/** `launcherOnly` turns away the tokens we hand to games, which act for one game and not the account. */
+export async function userFromLauncherBearer(req: Request, { launcherOnly = false } = {}) {
   const match = /^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") || "");
   if (!match?.[1]) return null;
 
@@ -147,16 +148,17 @@ export async function userFromLauncherBearer(req: Request) {
   const credential = await LauncherCredential.findOne({
     tokenHash,
     revokedAt: null,
+    ...(launcherOnly ? { client: null } : {}),
   }).select("userId createdAt");
   if (credential) {
     if (launcherTokenExpired(credential.createdAt as Date | undefined)) return null;
-    const user = await User.findById(credential.userId).select("_id disabled email username role tester");
+    const user = await User.findById(credential.userId).select("_id disabled email username image role tester");
     return user && !user.disabled ? user : null;
   }
 
   // Legacy single-token bearer remains usable until it expires or is revoked.
   const legacyUser = await User.findOne({ launcherTokenHash: tokenHash })
-    .select("+launcherTokenHash +launcherTokenCreatedAt _id disabled email username role tester");
+    .select("+launcherTokenHash +launcherTokenCreatedAt _id disabled email username image role tester");
   if (!legacyUser || legacyUser.disabled) return null;
   if (launcherTokenExpired(legacyUser.launcherTokenCreatedAt as Date | undefined)) return null;
   return legacyUser;

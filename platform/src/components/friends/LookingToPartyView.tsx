@@ -15,6 +15,7 @@ const LFG_POLL_MS = 30_000;
 type LookingPlayer = {
   id: string;
   username: string;
+  image?: string | null;
   wantsToPlay: { slug: string; title: string }[];
   installedGames: { slug: string; title: string }[];
   currentGame: { slug: string; title: string } | null;
@@ -170,7 +171,7 @@ export function LookingToPartyView() {
                 className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5"
               >
                 <div className="flex min-w-0 items-center gap-4">
-                  <Avatar name={player.username} size="lg" />
+                  <Avatar name={player.username} image={player.image} size="lg" />
                   <div className="min-w-0">
                     <Link
                       href={`/users/${encodeURIComponent(player.username)}`}
