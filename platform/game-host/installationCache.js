@@ -44,7 +44,8 @@ function demandKeys(slug) {
  * installations by it. pb-rogly-master-cache does the releasing, because it
  * can see the disk and both kinds of cached files.
  */
-export function createInstallationCache({ stateDir, runningSlugs = () => [], now = Date.now }) {
+export function createInstallationCache({ stateDir, runningSlugs = () => [], now = Date.now,
+  campaignRooms = process.env.PLAYBOUND_CAMPAIGN_ROOMS === "1" }) {
   const filename = path.join(stateDir, "cache-demand.json");
   const needs = new Map();
   let state = { version: 1, games: {}, holds: [], subscribers: [], scheduleAt: 0 };
@@ -145,8 +146,13 @@ export function createInstallationCache({ stateDir, runningSlugs = () => [], now
       games: Object.fromEntries([...keys].map(key => [key, rank(key)])),
       items: items.map(item => {
         const { tier, lastUsedAt } = rank(item.key);
+        // The campaign picker verifies these two builds before a party can
+        // request a restore. Keep their small installed layouts available,
+        // while letting the cleaner release duplicate master volumes.
+        const required = campaignRooms && item.request.action === "evict-layout-assets" &&
+          (item.key === "openra" || item.key === "wolfenstein-enemy-territory");
         // Files that arrived before demand was recorded still have an age.
-        return { ...item, tier, lastUsedAt: Math.max(lastUsedAt, item.changedAt) };
+        return { ...item, tier: required ? CACHE_TIER.protected : tier, lastUsedAt: Math.max(lastUsedAt, item.changedAt) };
       }),
     };
   }
