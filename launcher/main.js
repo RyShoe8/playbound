@@ -14107,7 +14107,7 @@ ipcMain.handle("request-friend-party", async (_event, recipientId, gameSlug) => 
 });
 ipcMain.handle("campaign-mission",async (_event,input)=>{
   if(!input)return launcherJson("/api/campaigns");
-  if(input.action==="preview" && ["dead-letter","northline"].includes(input.key))
+  if(input.action==="preview" && ["dead-letter","northline","series-mindustry","series-factorio","series-valorant"].includes(input.key))
     return launcherJson("/api/campaigns?preview="+input.key);
   if(!["create","ready","join","progress"].includes(input.action) ||
     (input.action!=="create"&&!/^[0-9a-f]{24}$/.test(input.id)))throw Error("Invalid mission");

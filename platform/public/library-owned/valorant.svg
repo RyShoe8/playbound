@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="1080" viewBox="0 0 1200 1080">
+  <defs>
+    <linearGradient id="violet" x2="0" y2="1"><stop stop-color="#302052"/><stop offset=".6" stop-color="#fd869b"/><stop offset="1" stop-color="#fdd3a0"/></linearGradient>
+    <linearGradient id="dust" x2="0" y2="1"><stop stop-color="#41578a"/><stop offset=".65" stop-color="#ff9b6a"/><stop offset="1" stop-color="#ffeea6"/></linearGradient>
+    <linearGradient id="mountains" x2="0" y2="1"><stop stop-color="#224669"/><stop offset=".6" stop-color="#83e5e4"/><stop offset="1" stop-color="#ffcac2"/></linearGradient>
+    <pattern id="scan" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 1h5" stroke="#100d31" stroke-opacity=".14"/></pattern>
+    <g id="record">
+      <path stroke="#ffe4c8" stroke-width="2" opacity=".7" d="M673 86V44h42m237 0h42v42m0 126v42h-42m-237 0h-42v-42M823 149h22m-11-11v22" fill="none"/>
+      <circle cx="697" cy="68" r="6" fill="#ff435a"/><path d="M0 0h1200v360H0z" fill="url(#scan)"/>
+    </g>
+    <g id="tower">
+      <path fill="#2b2141" d="M-38 270V25L0-28 38 25v245z"/><path fill="#a75763" d="M-38 25L0-28l-9 53v245h-29z"/>
+      <path d="M-46 25h92M-46 96h92M0-28v-27" stroke="#231f3d" stroke-width="8"/>
+      <path d="M-23 81V51q0-17 14 0v30m13 0V51q0-17 14 0v30" fill="#fdb17d"/>
+    </g>
+    <g id="spire">
+      <path d="M-72 220V76h18V25h31L0-39l22 64h32v51h18v144z" fill="#26314a"/>
+      <path d="M-52 34h104v11H-52zM-68 91H68v8H-68z" fill="#ff9160"/>
+      <path d="M-88 6Q-72 28 0-11 72 28 88 6L65 30H-65zM-108 51q19 25 108-4 89 29 108 4L83 80H-83z" fill="#121e35"/>
+    </g>
+    <g id="arch">
+      <path d="M-82 0l-40 90v104h68V98l39-54h30l39 54v96h68V90L82 0z" fill="#312336"/>
+      <path d="M-97 194V95l31-71H66l31 71v99" stroke="#55eadb" stroke-width="7" fill="none"/>
+      <path d="M-47 194V99l35-48h24l35 48v95z" fill="#27d9d1"/>
+      <path d="M-43 187L-2 61l40 112L0 126z" fill="#e1fff0"/>
+    </g>
+  </defs>
+  <svg width="1200" height="360">
+    <path d="M0 0h1200v360H0z" fill="url(#violet)"/><circle cx="840" cy="145" r="90" fill="#ffdda5"/>
+    <path d="M0 140h265l51 31h81v-37l83 35h79l85 32h115l69-34 30 20h136l89-83 117 70v186H0z" fill="#a95673"/>
+    <use xlink:href="#tower" x="743" y="112"/><use xlink:href="#tower" transform="translate(1012 151) scale(.65)"/>
+    <path d="M0 168l269 12 51-37 113 44h170l130 64h136l83-50h87l99-39 62 30v168H0z" fill="#241e3d"/>
+    <path d="M587 27q246 190 577 26M561 37q246 220 577 37" stroke="#301c36" stroke-width="3" fill="none"/>
+    <path fill="#251e39" d="M880 95l17-11 10 9-14-2zm33-28 13-7 8 3-6 3z"/>
+    <use xlink:href="#record"/>
+  </svg>
+  <svg y="360" width="1200" height="360">
+    <path d="M0 0h1200v360H0z" fill="url(#dust)"/><circle cx="704" cy="126" r="64" fill="#ffe0a0"/>
+    <path fill="#b96454" d="M0 158l189 24 286-39 96 69 136-70 26 23 175-14 143-53 149 44v218H0z"/>
+    <path fill="#5f3540" d="M0 156h450v-35h148v78h144v45h246V111h41V58h8v53h99v60h64v189H0z"/>
+    <path d="M0 223h548v-46h108v51h399V131h145v229H0z" fill="#261c33"/>
+    <use xlink:href="#arch" x="837" y="83"/>
+    <path d="M790 277L510 360h350l24-83z" fill="#69fbdc" opacity=".4"/>
+    <path stroke="#ed8663" stroke-width="9" d="M558 193h93m411-43h137"/><use xlink:href="#record"/>
+  </svg>
+  <svg y="720" width="1200" height="360">
+    <path d="M0 0h1200v360H0z" fill="url(#mountains)"/>
+    <path d="M0 190L297 42l187 137L628 62l98 99L937 30l40 14 59 87 164-62v291H0z" fill="#527d8f"/>
+    <path d="M776 131L937 30l40 14 36 54-71-48-37 34-5-13z" fill="#dedfcc"/>
+    <path d="M0 239L251 119l79 43 86-72 164 131 154-55 198 40 268-98v252H0z" fill="#324862"/>
+    <circle cx="790" cy="129" r="72" fill="#ff926c"/>
+    <use xlink:href="#spire" transform="translate(622 189) scale(.67)"/><use xlink:href="#spire" transform="translate(1040 198) scale(.72)"/>
+    <use xlink:href="#spire" x="830" y="114"/>
+    <path d="M0 226l527-49 147 92 158-18 149 13 219-95v191H0z" fill="#15182f"/>
+    <path d="M563 20q123 171 461 23" stroke="#15213e" stroke-width="3" fill="none"/>
+    <path d="M602 63l12 39 12-21m19 10 8 37 16-25m229-24 15 29 9-35m19-5 18 29 4-35" fill="#f66567"/>
+    <use xlink:href="#record"/>
+  </svg>
+</svg>

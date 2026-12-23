@@ -15,7 +15,7 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
   const chapter = chapters[index];
   const mission = chapter.sides[side];
   const username = session?.user?.username;
-  const recipient = username ? (theme === "signals" ? username : "Commander " + username) : mission.recipient;
+  const recipient = username ? (card.slug === "openra" ? "Commander " + username : username) : mission.recipient;
   return <div className="pb-scenario">
     <div className="scenario-links">
       <Link href="/events"><ChevronLeft size={16}/> Events</Link>

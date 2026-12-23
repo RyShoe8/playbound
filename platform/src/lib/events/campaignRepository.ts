@@ -1,7 +1,7 @@
 import type { mongo } from "mongoose";
 import { applyFinal, beginChapter, planFromTemplate, type Campaign, type ResultReader } from "./campaign";
 
-export type CampaignDocument = { _id:string; campaign:Campaign; runner?:import("./campaignAutomation").Runner };
+export type CampaignDocument = { _id:string; campaign:Campaign; series?:{linkedAt?:number;verifiedAttempts?:string[];goals:(import("./campaignFormats").Goal|null)[];reservation?:import("./campaignSeries.server").Reservation}; runner?:import("./campaignAutomation").Runner };
 
 // Only the server running the match supplies a reader, never the event editor.
 // Keep the attempt id across process restarts so a replay can resume from disk.
@@ -9,7 +9,7 @@ export function campaignRepository(table:mongo.Collection<CampaignDocument>) {
   async function get(eventId:string) {
     return (await table.findOne({_id:eventId}))?.campaign ?? null;
   }
-  async function save(previous:Campaign|null,next:Campaign) {
+  async function save(previous:Campaign|null,next:Campaign,verifiedAttempt?:string) {
     if (previous===next) return;
     if (!previous) {
       if (next.revision || next.next) throw Error("Campaign must start at the first map");
@@ -18,7 +18,7 @@ export function campaignRepository(table:mongo.Collection<CampaignDocument>) {
     }
     if (next.eventId!==previous.eventId || next.revision!==previous.revision+1)
       throw Error("Unexpected campaign version");
-    const write=await table.updateOne({_id:previous.eventId,"campaign.revision":previous.revision},{$set:{campaign:next}});
+    const write=await table.updateOne({_id:previous.eventId,"campaign.revision":previous.revision},{$set:{campaign:next}, ...(verifiedAttempt ? {$addToSet:{"series.verifiedAttempts":verifiedAttempt}} : {})});
     if (!write.matchedCount) throw Error("Another session changed this campaign. Reload to continue.");
   }
   async function load(eventId:string) {
@@ -40,11 +40,11 @@ export function campaignRepository(table:mongo.Collection<CampaignDocument>) {
       await save(previous,next);
       return next;
     },
-    async finish(eventId:string,attempt:string,reader:ResultReader) {
+    async finish(eventId:string,attempt:string,reader:ResultReader,verifiedProvider=false) {
       const previous=await load(eventId);
       const next=await applyFinal(previous,reader,attempt);
       try {
-        await save(previous,next);
+        await save(previous,next,verifiedProvider ? attempt : undefined);
         return next;
       } catch (error) {
         // Another worker can win the same result while the reader is waiting.

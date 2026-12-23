@@ -20,6 +20,7 @@ Review **Campaign verification** in Integration Status for every game and multip
 - Confirm a party can repeat or sequence objectives on known maps with stable player identities and team assignments. Document structural or data limitations as a blocked check.
 - Identify a trusted final result from a server log, provider API or replay. Verify the match and attempt IDs, map, finish time, teams, human and bot attribution, and winner or draw. Presence and scores during a match are insufficient.
 - Register the result reader and authored chapters for the exact game, edition and build. Complete a match and check for an accepted result on that reader and template version. Verify dedicated builds against fresh server inventory. Campaign verification does not enable public campaign creation.
+- Record the actual multiplayer edition, candidate data source, campaign format, next test and reference in the [campaign review](../src/lib/events/campaignAudit.json). Use the [verification guide](campaign-review.md) to distinguish technical support from proof. Recheck on edition, route, reader or build changes. Never count a test fixture, setup success, occupancy or server ping as a completed match.
 
 For each dedicated server and edition, review **Dedicated server bots** in Integration Status. An unknown recipe stays open until reviewed. Record the result and follow the bot verification steps in the dedicated checklist. Additionally complete
 [`dedicated-server-game-checklist.md`](../../docs/dedicated-server-game-checklist.md).

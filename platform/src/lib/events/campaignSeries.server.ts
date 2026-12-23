@@ -1,0 +1,75 @@
+import type { mongo } from "mongoose";
+import { beginChapter, planFromTemplate, type Campaign, type ResultReader } from "./campaign";
+import { campaignRepository, type CampaignDocument } from "./campaignRepository";
+import { seriesReader, type Binding, type Recording } from "./campaignReaders";
+import { seriesTemplates, type SeriesGame, type Goal } from "./campaignFormats";
+import { fetchSeriesMatch } from "./campaignProvider.server";
+
+type Fixture = {mapId:string; startsAt:string; briefing:string; goal?:Goal};
+type Series = {
+  eventId:string; organizerId:string; gameSlug:SeriesGame; editionSlug:string; build:string;
+  players:Campaign["players"]; schedule:Fixture[];
+};
+export type Reservation = Omit<Binding,"goal"|"endedBy"> & { region?:string };
+function descriptor(c: Pick<Campaign,"gameSlug"|"editionSlug"|"build">):ResultReader{
+  return {gameSlug:c.gameSlug,editionSlug:c.editionSlug,build:c.build,source:"series-"+c.gameSlug+"-v1",
+    async readFinal(){throw Error("A reserved result is required");}};
+}
+
+// Trusted server callers only. No public endpoint accepts identities, scores
+// or a provider credential. Keep reservations out of player-facing responses.
+export function campaignSeries(table:mongo.Collection<CampaignDocument>,
+  resolveAccount?:(game:string,userId:string)=>Promise<string|null>){
+  const repo=campaignRepository(table);
+  async function load(id:string){
+    const d=await table.findOne({_id:id});
+    if(!d?.series||d.runner)throw Error("Unknown series");
+    return {c:d.campaign,series:d.series};
+  }
+  return {
+    async create(input:Series){
+      const t=seriesTemplates.find(t=>t.gameSlug===input.gameSlug&&t.editions.includes(input.editionSlug));
+      if(!t||!input.players.some(p=>p.id===input.organizerId&&!p.bot))throw Error("Unsupported series or organizer");
+      const reader=descriptor(input);
+      const c=planFromTemplate({...input,source:reader.source,template:{key:t.key,version:t.version}},reader);
+      await table.insertOne({_id:c.eventId,campaign:c,series:{goals:input.schedule.map(s=>s.goal??null)}});
+      return c;
+    },
+    async reserve(id:string,revision:number,b:Reservation){
+      const {c}=await load(id);
+      if(revision!==c.revision||b.build!==c.build||b.map!==c.chapters[c.next]?.mapId||
+        b.startedAfter<Date.parse(c.chapters[c.next].startsAt)||b.startedAfter>Date.now()||
+        c.chapters.some(ch=>ch.attempts.includes(b.attempt)||ch.evidence?.matchId===b.match))throw Error("Invalid reservation");
+      if(!b.match.trim()||!b.attempt.trim()||b.roster.some(p=>!p.account.trim()||!p.side.trim()))throw Error("Missing match or participant");
+      const next=beginChapter(c,b.attempt,descriptor(c));
+      // Record when the server established the roster. Backfilled reservations
+      // and supplied recordings may be evaluated but cannot establish live proof.
+      let linkedAt:number|undefined;
+      if(resolveAccount && !b.roster.some(p=>p.bot)){
+        const accounts=await Promise.all(b.roster.map(p=>resolveAccount(c.gameSlug,p.id)));
+        if(accounts.some((account,i)=>account!==b.roster[i].account))throw Error("Unlinked account");
+        linkedAt=Date.now();
+      }
+      seriesReader(next,{...b,endedBy:Date.now()+1},async()=>{throw Error("No result yet");});
+      const write=await table.updateOne({_id:id,"campaign.revision":revision},{
+        $set:{campaign:next,"series.reservation":b,...(linkedAt ? {"series.linkedAt":linkedAt} : {})},
+        ...(!linkedAt ? {$unset:{"series.linkedAt":""}} : {})
+      });
+      if(!write.matchedCount)throw Error("Campaign changed");
+      return next;
+    },
+    async finish(id:string,attempt:string,collect?:(match:string)=>Promise<Recording>){
+      const {c,series}=await load(id);
+      if(c.chapters.some(ch=>ch.evidence?.attempt===attempt))return c;
+      const b=series.reservation;
+      if(!b||b.attempt!==attempt)throw Error("Missing reservation");
+      const read=collect??(match=>fetchSeriesMatch(c.gameSlug,match,b.region));
+      // The League payload independently reports the game build. Other
+      // providers require an additional build witness before promotion.
+      const verified=!collect && !!series.linkedAt && c.gameSlug==="league-of-legends";
+      const startedAfter=verified ? Math.max(b.startedAfter,series.linkedAt!) : b.startedAfter;
+      const reader=seriesReader(c,{...b,startedAfter,goal:series.goals[c.next]??undefined,endedBy:Date.now()},read);
+      return repo.finish(id,attempt,reader,verified);
+    }
+  };
+}

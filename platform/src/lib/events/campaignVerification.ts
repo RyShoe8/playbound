@@ -1,3 +1,4 @@
+import { seriesTemplates, sharedObjective } from "./campaignFormats";
 import { campaignTemplate } from "./campaignTemplates";
 import { manifest } from "./campaignMissions";
 import type { ServerOption } from "../gameHost/catalogSnapshot";
@@ -9,6 +10,7 @@ export function hostedCampaign(slug: string, edition?: string | null) {
   const base = !edition || edition === "official";
   if (slug === "wolfenstein-enemy-territory" && (base || edition === "et-legacy")) return manifest(slug);
   if (slug === "openra" && (base || edition === "ra" || edition === "red-alert")) return manifest(slug);
+  if(base&&(slug==="mindustry"||slug==="factorio"))return manifest(slug);
   return null;
 }
 
@@ -43,7 +45,7 @@ export function verifyCampaign(plan: Plan, route: Route, reports: Record<string,
     return entry("blocked", "Register the exact campaign template and edition.");
   }
   if (!plan.source || plan.source === "local-demo" || !plan.build) return entry("blocked", "Register a trusted result reader for this build.");
-  if (plan.size < 2 || new Set(plan.teams).size < 2 || !plan.maps.length ||
+  if (plan.size < 2 || (sharedObjective(plan.gameSlug) ? new Set(plan.teams).size !== 1 : new Set(plan.teams).size < 2) || !plan.maps.length ||
       plan.maps.length !== template.chapters.length || plan.maps.some(id => !id.trim())) {
     return entry("blocked", "Check team assignments and map IDs for each campaign chapter.");
   }
@@ -76,6 +78,17 @@ export function campaignCheck(
   const checks = external.filter(p => p.plan.gameSlug === slug).map(({kind, plan}) =>
     verifyCampaign(plan, {kind, build: detectedBuild(plan.editionSlug)}, reports));
   if (hosted) checks.push(verifyCampaign(hosted, {kind: "Dedicated", hosts, stale}, reports));
+  if (!checks.length && reports) {
+    for (const t of seriesTemplates.filter(t=>t.gameSlug===slug)) {
+      for (const editionSlug of t.editions) {
+        const build = detectedBuild(editionSlug);
+        if (!build) continue;
+        const source = "series-"+slug+"-v1";
+        const date = reports[[slug,editionSlug,build,source,t.key,t.version].join("|")];
+        if (date) checks.push({status:"live",source,detail:t.name+" · "+editionSlug+" · "+build+" · accepted match "+date});
+      }
+    }
+  }
   if (!checks.length) return undefined;
   const result = checks.find(c => c.status === "blocked") ?? checks.find(c => c.status !== "live") ?? checks[0];
   return { ...result, detail: checks.map(c => c.detail).join(" / ") };

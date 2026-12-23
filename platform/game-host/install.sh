@@ -212,7 +212,7 @@ echo "==> copy agent"
 # it — and the agent then dies at startup importing a module that was never
 # copied. platform/src/lib/gameHost/chain.test.ts checks the two agree.
 cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/forgeControl.js" "$AGENT_SRC/forgeRuntime.js" "$AGENT_SRC/forgeGames.json" "$AGENT_SRC/stagingGames.json" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/firestormRooms.js" "$AGENT_SRC/roomNetwork.js" "$AGENT_SRC/masterHedgewars.js" "$AGENT_SRC/recipes.js" "$AGENT_SRC/ensureGame.js" \
-  "$AGENT_SRC/campaignRooms.js" "$AGENT_SRC/campaignSquads.json" "$AGENT_SRC/campaign-et.lua" \
+  "$AGENT_SRC/campaignRooms.js" "$AGENT_SRC/campaignCoop.js" "$AGENT_SRC/campaignCoop.json" "$AGENT_SRC/campaignSquads.json" "$AGENT_SRC/campaign-et.lua" \
   "$AGENT_SRC/deusExHx.js" \
   "$AGENT_SRC/hxRuntimeFiles.js" \
   "$AGENT_SRC/crystallizedNexusUpdates.js" \
@@ -226,7 +226,7 @@ cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/forgeControl.js" "$AGENT_SRC/forgeRuntim
   "$AGENT_SRC/hxUpdates.js" \
   "$AGENT_SRC/hxArchive.py" \
   "$AGENT_SRC/etLegacyInstall.js" "$AGENT_SRC/metrics.js" "$AGENT_SRC/spawnTests.js" \
-  "$AGENT_SRC/gameVersions.js" "$AGENT_SRC/rcon.js" "$AGENT_SRC/roomRestart.js" \
+  "$AGENT_SRC/campaignBuilds.js" "$AGENT_SRC/gameVersions.js" "$AGENT_SRC/rcon.js" "$AGENT_SRC/roomRestart.js" \
   "$AGENT_SRC/startLock.js" "$AGENT_SRC/downloadStream.js" "$AGENT_SRC/s3ArchiveTransfer.js" "$AGENT_SRC/s3ArchiveJobs.js" "$AGENT_SRC/s3ArchiveWorker.js" "$AGENT_SRC/moddbResolve.js" "$AGENT_SRC/moddbResolveWorker.cjs" \
   "$AGENT_SRC/managedRegistry.js" "$AGENT_SRC/managedLogs.js" "$AGENT_SRC/customerIsolation.js" "$AGENT_SRC/customerIdentityProfiles.js" "$AGENT_SRC/runtimeLaunchMode.js" "$AGENT_SRC/customerMigration.js" "$AGENT_SRC/customerRuntime.js" "$AGENT_SRC/customerResourceLimits.js" "$AGENT_SRC/portReadiness.js" "$AGENT_SRC/processMetrics.js" "$AGENT_SRC/a2sQuery.js" "$AGENT_SRC/playerQueries.js" \
   "$AGENT_SRC/communityHostingTick.js" "$AGENT_SRC/rvglDisplay.js" \

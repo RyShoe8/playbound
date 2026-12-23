@@ -1,0 +1,40 @@
+{
+  "game": "openarena",
+  "edition": "official",
+  "build": "example-build",
+  "map": "oa_dm1",
+  "attempt": "example-attempt",
+  "match": "example-1",
+  "startedAfter": 1700000000000,
+  "endedBy": 1700000120000,
+  "roster": [
+    {
+      "account": "account-0",
+      "id": "player-0",
+      "side": "red",
+      "team": "red",
+      "bot": false
+    },
+    {
+      "account": "account-1",
+      "id": "player-1",
+      "side": "blue",
+      "team": "blue",
+      "bot": false
+    }
+  ],
+  "record": {
+    "kind": "log",
+    "build": "example-build",
+    "attempt": "example-attempt",
+    "map": "oa_dm1",
+    "match": "example-1",
+    "started": 1700000000000,
+    "ended": 1700000120000,
+    "connections": {
+      "0": "account-0",
+      "1": "account-1"
+    },
+    "body": "Exit: Timelimit hit.\nred:5  blue:2\nscore: 5  ping: 22  client: 0 Me\nscore: 2  ping: 18  client: 1 Me"
+  }
+}

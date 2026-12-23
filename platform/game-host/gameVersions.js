@@ -5,6 +5,7 @@
  * Veloren Rust server, .NET hosts) are excluded — they hang at 100%+ CPU.
  */
 
+import { installedCampaignBuilds } from "./campaignBuilds.js";
 import { spawn } from "node:child_process";
 import { resolveRecipe } from "./recipes.js";
 
@@ -32,7 +33,6 @@ const PROBES = {
   xonotic: { args: ["+version"], pick: pickFirstVersion },
   openarena: { args: ["+version"], pick: pickFirstVersion },
   "0-ad": { args: ["-version"], pick: pickFirstVersion },
-  openra: { args: ["--version"], pick: pickFirstVersion },
   unvanquished: { args: ["-v"], pick: pickFirstVersion },
   "battle-for-wesnoth": { args: ["--version"], pick: pickFirstVersion },
   flightgear: { args: ["--version"], pick: pickFirstVersion },
@@ -121,7 +121,7 @@ async function probeBinary(slug, binary) {
 }
 
 async function refreshGameVersions() {
-  const out = {};
+  const out = installedCampaignBuilds();
   for (const slug of Object.keys(PROBES)) {
     const resolved = resolveRecipe(slug);
     const binary = resolved?.binary || null;

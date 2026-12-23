@@ -266,6 +266,15 @@ html[data-pb~="catalog"] #search-games-grid .game-card {
 .pb-campaign .pb-briefing[data-scene="3"]{--frame:50%}
 .pb-campaign .pb-briefing[data-scene="4"]{--frame:74.65%}
 .pb-campaign .pb-briefing[data-scene="5"]{--frame:99%}
+.pb-campaign .pb-briefing[data-mural="mindustry"]{background-image:url("./mindustry.svg")}
+.pb-campaign .pb-briefing[data-mural="factorio"]{background-image:url("./factorio.svg")}
+.pb-campaign .pb-briefing[data-mural="valorant"]{background-image:url("./valorant.svg")}
+.pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"]){
+  background-size:auto 300%;background-position:65% 0%;overflow-wrap:anywhere
+}
+.pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"])[data-scene="2"]{background-position-y:50%}
+.pb-campaign .pb-briefing:is([data-mural="mindustry"],[data-mural="factorio"],[data-mural="valorant"])[data-scene="3"]{background-position-y:100%}
+.pb-campaign :is(.pb-wire,.pb-objectives){overflow-wrap:anywhere}
 .pb-campaign .pb-briefing[data-mural]:after{background:linear-gradient(0deg,#080e16ee,transparent 78%),linear-gradient(90deg,#050d15b8,transparent 75%)}
 .pb-campaign .pb-briefing[data-mural] h1{font-size:clamp(1.85rem,5.65cqi,4rem);text-wrap:balance;max-width:22ch;letter-spacing:-.035em;margin:0;text-shadow:0 2px 14px #0008}
 .pb-campaign .pb-briefing[data-mural] h1 small{display:block;margin:clamp(14px,2cqi,24px) 0 5px;font:700 12px/1.4 ui-monospace,monospace;color:#f9f2db;letter-spacing:.14em;text-transform:uppercase}

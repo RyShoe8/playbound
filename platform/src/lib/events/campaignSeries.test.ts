@@ -1,0 +1,208 @@
+import { afterAll,beforeAll,it,expect,vi } from "vitest";
+import { mongo } from "mongoose";
+import { MongoMemoryServer } from "mongodb-memory-server";
+import { planValorant,scoreValorant } from "./valorant.server";
+import {beginChapter} from "./campaign";
+import { campaignSeries } from "./campaignSeries.server";
+import { campaignSummary } from "./campaign";
+import { campaignCheck } from "./campaignVerification";
+import { seriesGames, seriesTemplates, seriesDefinition, sharedObjective, type Round } from "./campaignFormats";
+import { fetchSeriesMatch } from "./campaignProvider.server";
+import type { CampaignDocument } from "./campaignRepository";
+import audit from "./campaignAudit.json";
+import { resultCapture, reviewEntry, campaignReview } from "./campaignReview";
+
+let db:MongoMemoryServer, client:mongo.MongoClient, table:mongo.Collection<CampaignDocument>;
+vi.mock("./campaignStore",()=>({campaignTable:async()=>table}));
+import {campaignReportDates} from "./campaignReports.server";
+beforeAll(async()=>{
+  db=await MongoMemoryServer.create();
+  client=new mongo.MongoClient(db.getUri());
+  await client.connect();
+  table=client.db("test").collection("event_campaigns");
+},60000);
+afterAll(async()=>{await client?.close();await db?.stop();});
+const start=1700000000000;
+const goal={objective:"launch",world:"map1",baseline:0,target:1};
+function fixture(game:typeof seriesGames[number],eventId:string, sides=["red","blue"]){
+  const roster=sides.map((side,i)=>({id:"user"+i,account:String(i+1),team:"team-"+side,bot:false,side}));
+  const editionSlug=seriesTemplates.find(t=>t.gameSlug===game)!.editions[0];
+  const build="v1";
+  const input={gameSlug:game,eventId,editionSlug,build,players:roster.map(p=>({...p,name:p.id})),organizerId:"user0",
+    schedule:[0,1,2].map(i=>({startsAt:new Date(start+i*10000).toISOString(),mapId:game==="dota-2"?"dota":"arena",briefing:"Capture "+i,goal}))};
+  const map=input.schedule[0].mapId;
+  const reservation={attempt:eventId+"-attempt",map,startedAfter:start,build,roster,match:"123"};
+  const body={match:"123",map,started:start,ended:start+5000,build,attempt:reservation.attempt,players:roster};
+  return {input,reservation,body};
+}
+it("keeps the catalog audit separate from live proof",()=>{
+  for(const game of seriesGames){
+    expect(Object.hasOwn(audit,game)).toBe(true);
+    expect(resultCapture(game)).not.toBe("No reader");
+  }
+  const entry={status:"todo",source:"Campaign setup",detail:"Online · Review"} as const;
+  expect(reviewEntry("factorio",entry).detail).toContain("Freeplay production counters");
+  expect(campaignReview("factorio",{...entry,status:"live"})?.level).toBe("Verified");
+  expect(campaignReview("factorio",{...entry,status:"na",detail:"No network multiplayer route for campaigns"})).toBeUndefined();
+  expect(reviewEntry("not-yet-investigated",entry)).toBe(entry);
+  for(const r of Object.values(audit)){
+    expect(r.next.length).toBeGreaterThan(20);
+    expect(r.level).not.toBe("Verified");
+    if("reference" in r)expect(new URL(r.reference).protocol).toBe("https:");
+  }
+});
+it.each(seriesGames)("stores an attributed result and refuses a reused match for %s",async game=>{
+  const series=campaignSeries(table);
+  const {input,reservation,body}=fixture(game,game,sharedObjective(game)?["red","red"]:["red","blue"]);
+  const kind=seriesDefinition(game)![0];
+  const result:Round["result"]=kind==="world"?{kind,world:"map1",objective:"launch",before:0,after:1}:
+    kind==="cooperative"?{kind,objective:"launch",cleared:true}:
+    kind==="territory"?{kind,tickets:[{side:"red",remaining:2},{side:"blue",remaining:0}]}:
+    kind==="racing"?{kind,finish:[{account:"1",position:1},{account:"2",position:2}]}:{kind,winner:"red"};
+  await series.create(input);
+  await series.reserve(game,0,reservation);
+  const next=await series.finish(game,reservation.attempt,async()=>({kind:"export",body:{...body,result}}));
+  expect(next.next).toBe(1);
+  const first=campaignSummary(next).chapters[0];
+  expect(first.winner).toBe("team-red");
+  if(kind==="world")expect(first.objective).toMatchObject({name:"launch",before:0,after:1,target:1,met:true});
+  if(kind==="cooperative")expect(first.objective?.met).toBe(true);
+  if(kind==="territory")expect(first.tickets?.[0]).toEqual({team:"team-red",remaining:2});
+  if(kind==="racing")expect(first.stats.map(p=>p.position)).toEqual([1,2]);
+  expect((await series.finish(game,reservation.attempt)).revision).toBe(2);
+  await expect(series.reserve(game,2,{...reservation,attempt:"next",startedAfter:start+15000})).rejects.toThrow("reservation");
+  const reports=await campaignReportDates();
+  for(const build of ["v1","v2"]){
+    const result=campaignCheck(game,[],false,reports,()=>build);
+    if(game==="factorio"||game==="mindustry")expect(result?.status).toBe("blocked");
+    else expect(result).toBeUndefined();
+  }
+});
+it.each(["openarena","team-fortress-2","counter-strike-source"] as const)("consumes the closed %s score log only",async game=>{
+  const oa=game==="openarena";
+  const sides=oa?["red","blue"]:game==="team-fortress-2"?["Red","Blue"]:["CT","TERRORIST"];
+  const id="logs-"+game;
+  const {input,reservation,body}=fixture(game,id,sides);
+  const series=campaignSeries(table);
+  await series.create(input);
+  await series.reserve(id,0,reservation);
+  const log=oa?"Exit: Timelimit hit.\nred:5  blue:2\nscore: 5  ping: 22  client: 0 Me\nscore: 2  ping: 18  client: 1 Me":
+    sides.map((side,i)=>'Team "' +side+'" scored "' +(2-i)+'" with "1" players').join("\n")+"\nLog file closed.";
+  const read=(text:string)=>series.finish(id,reservation.attempt,async()=>({...body,kind:"log",body:text,connections:new Map([["0","1"],["1","2"]])}));
+  await expect(read(log.split("\n").slice(0,-1).join("\n"))).rejects.toThrow();
+  expect((await read(log)).next).toBe(1);
+});
+it("reads Xonotic team sort keys and connection IDs without trusting nicknames or midgame dumps",async()=>{
+  const series=campaignSeries(table),id="event-log";
+  const {input,reservation,body}=fixture("xonotic",id,["5","14"]);
+  await series.create(input);
+  await series.reserve(id,0,reservation);
+  const log=[":scores:ctf_arena:5",":labels:player:score!!,deaths<",":player:see-labels:3,1:5:5:1:Same:name",
+    ":player:see-labels:8,0:5:14:2:Same:name",":labels:teamscores:caps!!,time<!",
+    ":teamscores:see-labels:3,5:5",":teamscores:see-labels:3,6:14",":end"].join("\n");
+  const read=(text:string)=>series.finish(id,reservation.attempt,async()=>({...body,kind:"log",body:text,connections:new Map([["1","1"],["2","2"]])}));
+  for(const invalid of [log.replace(":scores:",":status:"),log.replace("ctf_arena","ctf_other"),
+    log.replace("14:2:","14:1:"),log.replace("caps!!","caps"),log.replace(":end","")]){
+    await expect(read(invalid)).rejects.toThrow();
+  }
+  const evidence=(await read(log)).chapters[0].evidence;
+  expect(evidence?.winner).toBe("team-5");
+  expect(evidence?.players[1].score).toBe(8);
+});
+it("rejects wrong saves, swapped accounts, forged times and bot substitutions",async()=>{
+  const series=campaignSeries(table), id="reject";
+  const {input,reservation,body}=fixture("factorio",id,["red","red"]);
+  const result={kind:"world",world:"map1",objective:"launch",before:0,after:1};
+  await series.create(input);
+  await series.reserve(id,0,reservation);
+  for(const invalid of [{result:{...result,world:"bad"}},{result:{...result,before:1}},{ended:Date.now()+1000000},{attempt:"other"},{build:"v2"},
+    ...[{account:"3"},{account:"2"},{bot:true}].map(p=>({players:[{...body.players[0],...p},body.players[1]]}))]){
+    await expect(series.finish(id,reservation.attempt,async()=>({kind:"export",body:{...body,result,...invalid}}))).rejects.toThrow();
+  }
+  expect((await table.findOne({_id:id}))?.campaign.next).toBe(0);
+});
+it("binds VALORANT custom games to exactly ten players, map, time, sides and objectives",async()=>{
+  const players=Array.from({length:10},(_,i)=>({id:String(i),name:"Agent "+i}));
+  expect(()=>planValorant("event","0",players.slice(1),new Date(start),1)).toThrow();
+  const c=planValorant("event","0",players,new Date(start),1);
+  const ready=beginChapter(c,"attempt",{...c,async readFinal(){throw Error();}});
+  const seats=c.players.map(p=>({account:"p"+p.id,id:p.id,side:p.team,team:p.team,bot:false}));
+  const matchInfo={gameVersion:"v200",matchId:"123",mapId:c.chapters[0].mapId,gameStartMillis:start+200,gameLengthMillis:5000,isCompleted:true,
+    provisioningFlowId:"CustomGame",gameMode:"/Game/GameModes/Bomb/BombGameMode.BombGameMode_C",isRanked:false};
+  const body={matchInfo,teams:[{teamId:"Red",won:true},{teamId:"Blue",won:false}],
+    players:seats.map(p=>({teamId:p.team,puuid:p.account,stats:{kills:5,deaths:6}}))};
+  const run=(update:object,change:object={})=>scoreValorant(ready,seats,"123","na",start,start+6000,async()=>({kind:"provider",body:{...body,matchInfo:{...matchInfo,...update},...change}}));
+  for(const invalid of [{mapId:"elsewhere"},{isRanked:true},{isCompleted:false},{provisioningFlowId:"Matchmaking"},{gameStartMillis:start-1}]){
+    await expect(run(invalid)).rejects.toThrow();
+  }
+  await expect(run({},{players:body.players.slice(1)})).rejects.toThrow();
+  await expect(run({},{players:body.players.map((p,i)=>i?p:{...p,puuid:"unknown"})})).rejects.toThrow();
+  const scored=await run({});
+  expect(scored.chapters[0].evidence?.winner).toBe("Red");
+  expect(scored.chapters[0].evidence?.players).toHaveLength(10);
+  expect(scored.chapters[0].evidence?.observedBuild).toBe("v200");
+  expect((await run({gameVersion:null})).chapters[0].evidence?.observedBuild).toBeUndefined();
+});
+it("limits verification to the actual provider chapter with pre-linked accounts",async()=>{
+  const id="linked-match";
+  const game="league-of-legends";
+  const {input,reservation}=fixture(game,id,Array.from({length:10},(_,i)=>i<5?"100":"200"));
+  input.schedule.forEach(slot=>slot.mapId="11");
+  const b={...reservation,region:"americas",map:"11",match:"NA1_123"};
+  const series=campaignSeries(table,async(_,user)=>String(Number(user.slice(4))+1));
+  await series.create(input);
+  await expect(campaignSeries(table,async()=>null).reserve(id,0,b)).rejects.toThrow("Unlinked");
+  const clock=vi.spyOn(Date,"now").mockReturnValue(start);
+  const payload=(matchId:string,time:number)=>({metadata:{matchId},info:{gameVersion:"v1",mapId:11,
+    gameStartTimestamp:time,gameEndTimestamp:time+5000,
+    participants:b.roster.map(p=>({puuid:p.account,teamId:Number(p.side),win:p.side==="100",kills:1,deaths:0}))}});
+  try{
+    vi.stubEnv("RIOT_LOL_API_KEY","unit-test");
+    vi.stubGlobal("fetch",async()=>Response.json(payload(b.match,start)));
+    await series.reserve(id,0,b);
+    clock.mockReturnValue(start+25000);
+    await series.finish(id,b.attempt);
+    const second={...b,attempt:"followup",match:"NA1_456",startedAfter:start+10000};
+    await series.reserve(id,2,second);
+    clock.mockReturnValue(start+35000);
+    await series.finish(id,second.attempt,async()=>({kind:"provider",body:payload(second.match,start+26000)}));
+    const reports=await campaignReportDates();
+    const result=campaignCheck(game,[],false,reports,()=>"v1");
+    expect(result?.status).toBe("live");
+    expect(result?.detail).toContain(new Date(start+5000).toISOString());
+    expect(campaignCheck(game,[],false,reports,()=>"v2")).toBeUndefined();
+  }finally{
+    clock.mockRestore();vi.unstubAllEnvs();vi.unstubAllGlobals();
+  }
+});
+it("refuses arbitrary provider paths before making requests",async()=>{
+  await expect(fetchSeriesMatch("league-of-legends","EU_10","malicious.example")).rejects.toThrow();
+  await expect(fetchSeriesMatch("dota-2","../123")).rejects.toThrow();
+});
+it.each(["dota-2","league-of-legends","valorant","red-eclipse"] as const)("processes native %s results and rejects unlinked participants",async game=>{
+  const id="provider-"+game;
+  const teams=game==="dota-2"?["radiant","dire"]:game==="league-of-legends"?["100","200"]:["alpha","omega"];
+  const size=game==="red-eclipse"?2:10;
+  const {input,reservation}=fixture(game,id,Array.from({length:size},(_,i)=>teams[Number(i>=size/2)]));
+  const series=campaignSeries(table);
+  if(game==="league-of-legends"){reservation.map="11";input.schedule[0].mapId="11";}
+  if(game==="red-eclipse")reservation.match="arena-"+(start/1000+5);
+  await series.create(input);
+  await series.reserve(id,0,reservation);
+  const payload=(wrong:boolean)=>{
+    const players=reservation.roster.map(({side,account},i)=>({
+      account_id:wrong&&i===0?99:Number(account),player_slot:i<5?i:128+i-5,puuid:wrong&&i===0?"other":account,
+      teamId:game==="league-of-legends"?Number(side):side,win:i<5,kills:1,deaths:0,stats:{kills:1,deaths:0},
+      team:side,handle:wrong&&i===0?"other":account,frags:1
+    }));
+    if(game==="dota-2")return {match_id:123,start_time:start/1000,duration:5,radiant_win:true,players};
+    if(game==="league-of-legends")return {metadata:{matchId:"123"},info:{gameVersion:"v1",mapId:11,gameStartTimestamp:start,gameEndTimestamp:start+5000,participants:players}};
+    if(game==="valorant")return {matchInfo:{matchId:"123",mapId:"arena",gameStartMillis:start,gameLengthMillis:5000,isCompleted:true},
+      teams:teams.map((teamId,i)=>({teamId,won:i===0})),players};
+    return {ended:start/1000+5,map:"arena",duration:5,teams:teams.map((team,i)=>({team,score:2-i})),players};
+  };
+  const finish=(wrong:boolean)=>series.finish(id,reservation.attempt,async()=>({kind:"provider",body:payload(wrong)}));
+  await expect(finish(true)).rejects.toThrow();
+  const completed=await finish(false);
+  expect(completed.chapters[0].evidence?.winner).toBe("team-"+teams[0]);
+});

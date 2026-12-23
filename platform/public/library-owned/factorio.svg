@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="1080" viewBox="0 0 1200 1080">
+  <defs>
+    <linearGradient id="rust" x2="0" y2="1"><stop stop-color="#392838"/><stop offset=".6" stop-color="#f29759"/><stop offset="1" stop-color="#ffd581"/></linearGradient>
+    <linearGradient id="night" x2=".2" y2="1"><stop stop-color="#09102b"/><stop offset=".6" stop-color="#235476"/><stop offset="1" stop-color="#84babe"/></linearGradient>
+    <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#453353"/><stop offset=".49" stop-color="#ff7859"/><stop offset="1" stop-color="#ffe394"/></linearGradient>
+    <pattern id="windows" width="16" height="16" patternUnits="userSpaceOnUse"><path fill="#ffc56d" d="M0 0h10v8H0z"/></pattern>
+    <pattern id="truss" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 0l24 24L48 0" stroke="#171826" stroke-width="5" fill="none"/></pattern>
+    <g id="rail">
+      <path d="M0 4h620M0 28h620" stroke="#161321" stroke-width="8"/>
+      <path d="M0 4h620v24H0z" fill="url(#truss)"/>
+      <path d="M0 0h620" stroke="#feb56a" stroke-width="2"/>
+    </g>
+    <g id="silo">
+      <path fill="#201d28" d="M0 15L20 0h47l20 15v120H0z"/>
+      <path fill="#4c3840" d="M0 15h21v120H0z"/>
+      <path stroke="#ec955b" stroke-width="3" d="M0 15h87M0 22h87M0 100h87"/>
+      <path d="M59 0v130M71 0v130M59 6h12M59 17h12M59 28h12M59 39h12M59 50h12M59 61h12M59 72h12M59 83h12M59 94h12" stroke="#846466" stroke-width="3"/>
+    </g>
+    <g id="smelter">
+      <path d="M26 0C-3-30 75-65 89-55Q105-93 143-80Q178-124 266-88L118-49Q85-29 70-29Z" fill="#351f30" opacity=".48"/>
+      <path fill="#171625" d="M25 0h32l8 136 24 28v120H0V164l19-28z"/>
+      <path d="M29 8l-6 124M7 164l17-24" stroke="#c65e49" stroke-width="6"/>
+      <path d="M19 23h45M19 48h45M15 111h52M-5 166h98" stroke="#151321" stroke-width="9"/>
+      <path d="M22 23h39M21 48h40M16 111h50M4 166h80" stroke="#ffbb5e" stroke-width="3"/>
+      <path d="M12 184h63v34H12z" fill="url(#windows)"/>
+    </g>
+    <g id="valley">
+      <path fill="#272335" opacity=".6" d="M0 159l90 30 112-73 98 90 119-14 121 28 93-41 78 45 234 10 145-86 110-31v243H0z"/>
+      <path d="M0 230h167v-45h63v67h87v-94h8v94h21v-38h51v21h120v-68h17v68h154v-34h63v36h140v-86h12v68h205v-44h22v44h70v141H0z" fill="#251f2a"/>
+      <path d="M0 257h1200v15H0z" fill="url(#windows)"/>
+      <path d="M0 285h1200v75H0z" fill="#131321"/>
+    </g>
+    <g id="power" stroke="#171523" stroke-width="6" fill="none">
+      <path d="M0 0l-28 212M0 0l28 212M-41 32h82M-58 68H58M-12 72l29 57-45 74M12 72l-29 57 45 74"/>
+      <path stroke-width="2" d="M-41 32Q-220 160-500 24M41 32q180 110 420-15M58 68q145 128 420-11M-58 68q-250 112-470 10"/>
+    </g>
+  </defs>
+  <svg width="1200" height="360">
+    <path d="M0 0h1200v360H0z" fill="url(#rust)"/><circle cx="771" cy="155" r="95" fill="#ffe192"/>
+    <use xlink:href="#valley"/><use xlink:href="#power" x="616" y="71"/>
+    <use xlink:href="#smelter" x="918" y="59"/><use xlink:href="#silo" x="818" y="150"/>
+    <use xlink:href="#rail" transform="translate(329 265) rotate(-10)"/>
+    <path d="M824 10L712 77l-14 19 23-3z" fill="#ffe5a1"/><path d="M682 95l28-16 10 17-27 14-13-5z" fill="#392334"/>
+  </svg>
+  <svg y="360" width="1200" height="360">
+    <path d="M0 0h1200v360H0z" fill="url(#night)"/><circle cx="966" cy="83" r="44" fill="#ddeedc"/>
+    <use xlink:href="#valley"/><use xlink:href="#power" x="1041" y="47"/>
+    <use xlink:href="#rail" x="388" y="179"/>
+    <path d="M658 321V133l87-47h148v235z" fill="#141623"/>
+    <path d="M661 132l83-45h151M788 82V38m-13 16h26" fill="none" stroke="#7cdad9" stroke-width="4"/>
+    <path d="M690 144h175v40H690zM690 215h128v39H690z" fill="url(#windows)"/>
+    <circle cx="788" cy="35" r="5" fill="#ff7065"/>
+    <use xlink:href="#silo" x="878" y="162"/>
+  </svg>
+  <svg y="720" width="1200" height="360">
+    <path d="M0 0h1200v360H0z" fill="url(#dawn)"/><circle cx="780" cy="195" r="98" fill="#ffe59a"/>
+    <use xlink:href="#valley"/><use xlink:href="#smelter" x="550" y="48"/><use xlink:href="#smelter" x="663" y="85"/>
+    <use xlink:href="#silo" x="1011" y="191"/><use xlink:href="#rail" transform="translate(528 336) rotate(-27)"/>
+    <path d="M854 170v112m65-155v155m-65-2 65-120" stroke="#131321" stroke-width="10"/>
+    <path d="M920 103l97-52 33-2-21 22-105 38z" fill="#fff1a9"/><path d="M1013 49l39-18 25 2-19 18-38 14z" fill="#38223a"/>
+  </svg>
+</svg>

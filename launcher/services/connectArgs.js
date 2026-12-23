@@ -217,7 +217,7 @@ const CLIENT_CONNECT_ARGS = {
   "battlefield-1943": null,
   terraria: null,
   "core-keeper": null,
-  factorio: null,
+  factorio: ["--mp-connect","{host}:{port}"],
   necesse: null,
   barotrauma: null,
   "dota-2": ["+connect", "{host}:{port}"],

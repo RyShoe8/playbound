@@ -8,8 +8,9 @@ function campaignJoin(connect,editions,playable) {
     throw Error("Your campaign room is not ready yet.");
   const ra=gameSlug==="openra"&&mod==="ra"&&editionSlug==="official";
   const et=gameSlug==="wolfenstein-enemy-territory"&&editionSlug==="et-legacy"&&typeof ticket==="string"&&/^[a-f0-9]{32}$/.test(ticket);
-  if(!ra&&!et)throw Error("This campaign requires a supported game and edition.");
-  const choices=ra?["official","ra","red-alert"]:["et-legacy","official"];
+  const coop=["factorio","mindustry"].includes(gameSlug)&&editionSlug==="official";
+  if(!ra&&!et&&!coop)throw Error("This campaign requires a supported game and edition.");
+  const choices=coop?["official"]:ra?["official","ra","red-alert"]:["et-legacy","official"];
   const found=choices.find(key=>{
     const entry=editions?.[key];
     if(!entry||entry.pending)return false;
@@ -17,7 +18,7 @@ function campaignJoin(connect,editions,playable) {
     if(!exe)return false;
     return !et||key==="et-legacy"||/(?:^|[\\/])(?:etl(?:\.x86_64)?|etlegacy)(?:\.exe|\.app)?$/i.test(exe);
   });
-  if(!found)throw Error(ra?"Install OpenRA with Red Alert to join this campaign.":"Install ET: Legacy to join this campaign.");
+  if(!found)throw Error(coop?"Install the base game to join this campaign.":ra?"Install OpenRA with Red Alert to join this campaign.":"Install ET: Legacy to join this campaign.");
   return {gameSlug,join:ra?{host,port,mod:"ra"}:{host,port},edition:found,options:et?{missionSeat:ticket}:{}};
 }
 module.exports={campaignJoin};

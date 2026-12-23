@@ -19,7 +19,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
     if(preview){
       const mission=story.chapters[story.next].sides[squad];
       story.mission={...mission,recipient:data.username?
-        (story.template.theme==="signals" ? data.username : "Commander "+data.username) : mission.recipient};
+        (story.template.key==="northline" ? "Commander "+data.username : data.username) : mission.recipient};
       host.setAttribute("aria-label","Campaign preview");
     }
     host.replaceChildren();
@@ -43,7 +43,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
     const title=item(heading,"h1",mission?.title||story.name);
     if(mission){
       const prefix=document.createElement("small");
-      prefix.textContent=story.name+" · "+String(mission.chapter).padStart(2,"0")+" / 05";
+      prefix.textContent=story.name+" · "+String(mission.chapter).padStart(2,"0")+" / "+String(story.chapters.length).padStart(2,"0");
       title.prepend(prefix);
     }else item(heading,"p",data.event.description);
     const panel = item(host,"div",null,"pb-dispatch");
@@ -245,10 +245,34 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
     "game": "OpenRA",
     "label": "Red Alert · 1v1",
     "story": "Scout the route, protect your harvesters and push north. The same two commanders face off across five maps."
+  },
+  {
+    "slug": "mindustry",
+    "key": "series-mindustry",
+    "title": "Keep the core alive",
+    "game": "Mindustry",
+    "label": "Co-op · 2–6 players",
+    "story": "Hold Fork, Maze and Fortress for 5, 10 and 15 waves. Use your private /pb code in game to claim your seat."
+  },
+  {
+    "slug": "factorio",
+    "key": "series-factorio",
+    "title": "Launch window",
+    "game": "Factorio",
+    "label": "Co-op · 2–6 players",
+    "story": "Build three fresh factories together. Ship green circuits, red science and steel. Bring your Factorio username."
+  },
+  {
+    "slug": "valorant",
+    "key": "series-valorant",
+    "title": "After the buy round",
+    "game": "VALORANT",
+    "label": "5v5 · Custom games",
+    "story": "Play Ascent, Bind and Haven with the same two teams. All ten players must link their Riot accounts before starting."
   }
 ];
   host.className="pb-campaign-desk pb-campaign-catalog";
-  host.innerHTML=`<div class="pb-mission-intro"><div><p class="site-eyebrow">Campaigns</p><h2>Five maps. One score.</h2>
+  host.innerHTML=`<div class="pb-mission-intro"><div><p class="site-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
     <p>Keep your teams and return for the next chapter. Each result becomes part of your campaign story.</p></div>
     <label hidden>First map today · next map<select><option value="1">Every day</option><option value="7">Every week</option></select></label></div>
     <div class="pb-mission-saved"></div>
@@ -294,9 +318,21 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
   const data=await window.playbound.campaigns?.().catch(()=>null);
   if(!host.isConnected)return;
   const notice=host.querySelector("[role=status]");
+  const valorant=host.querySelector('[data-operation="series-valorant"]');
+  const region=document.createElement("select");
+  if(!data?.valorant)valorant.remove();
+  else{
+    const link=document.createElement("button");
+    link.textContent="Link Riot account";
+    link.onclick=()=>window.playbound.openExternal("https://playbound.club/events/riot");
+    region.setAttribute("aria-label","VALORANT region");
+    for(const name of ["na","eu","ap","kr","br","latam"])region.add(new Option(name.toUpperCase(),name));
+    valorant.append(link,region);
+    enhance?.(region);
+  }
   for(const row of data?.items||[]){
     const btn=document.createElement("button");
-    btn.textContent=row.name+" · "+row.next+"/5 →";
+    btn.textContent=row.name+" · "+row.next+"/"+(row.total||5)+" →";
     btn.onclick=()=>open(row.id);
     host.querySelector(".pb-mission-saved").append(btn);
   }
@@ -314,7 +350,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
     btn.onclick=async()=>{
       startButtons.forEach(b=>b.disabled=true);
       try{
-        const row=await window.playbound.campaigns({action:"create",game:btn.dataset.slug,days:Number(select.value)});
+        const row=await window.playbound.campaigns({action:"create",game:btn.dataset.slug,days:Number(select.value),...(btn.dataset.slug==="valorant"?{region:region.value}:{})});
         if(row?.id)open(row.id);
         else throw Error(row?.error||"Create a party for this game first.");
       }catch(err){notice.textContent=err.message;}
@@ -326,6 +362,10 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
 function watchMission(host,id,index,refresh){
   host.innerHTML='<label hidden>OpenRA profile number<input type="text" inputmode="numeric" maxlength="10"></label><button hidden type="button" class="btn-primary">Ready up</button><small role="status"></small>';
   const button=host.querySelector("button"),label=host.querySelector("label"),profile=host.querySelector("input"),notice=host.querySelector("small");
+  const factory=document.createElement("input");
+  factory.placeholder="Factorio username";factory.setAttribute("aria-label",factory.placeholder);
+  factory.hidden=true;factory.maxLength=32;host.prepend(factory);
+  const code=document.createElement("strong");host.prepend(code);
   let live=false, timer, pending=false, autoJoin=false, finished=false;
   async function poll(action="progress"){
     if(!host.isConnected||pending)return;
@@ -339,17 +379,19 @@ function watchMission(host,id,index,refresh){
     try{
       if(document.hidden&&action==="progress")return;
       if(action!=="progress")button.disabled=true;
-      const result=await window.playbound.campaigns({id,action,...(action==="ready"&&profile.value?{profile:Number(profile.value)}:{})});
+      const result=await window.playbound.campaigns({id,action,...(action==="ready"&&!factory.hidden?{factoryName:factory.value.trim()}:{}),...(action==="ready"&&profile.value?{profile:Number(profile.value)}:{})});
       if(!host.isConnected || !host.closest(".view.active"))return;
       if(result.next!==index && !host.closest(".pb-campaign").querySelector("textarea")){
         if(typeof result.next==="number"){finished=true;clearTimeout(timer);refresh?.();return;}
       }
       if(action==="join"){notice.textContent="Starting your game…";return;}
-      live=!!result.available;
+      live=!!result.available&&!result.online;
+      code.textContent=result.seatCode?"In Mindustry enter /pb "+result.seatCode+" to claim your seat.":"";
+      factory.hidden=!result.needsName||live||result.scheduled;
       label.hidden=!result.needsProfile||live||result.scheduled;
       finished=!!result.complete;
-      button.hidden=result.scheduled||result.starting||finished||!!result.ready&&!live;
-      button.textContent=live?"Join mission":"Ready up & launch";
+      button.hidden=(result.online&&result.available)||result.scheduled||result.starting||finished||!!result.ready&&!live;
+      button.textContent=live?"Join mission":result.online?"Ready up":"Ready up & launch";
       notice.textContent=result.message||(result.starting?"Starting the mission server…":result.scheduled?"":result.arrived?.length?result.arrived.join(", ")+" ready":"One player per team can open the room.");
       if(action==="ready")autoJoin=true;
       if(result.complete||result.scheduled||(!live&&!result.ready))autoJoin=false;

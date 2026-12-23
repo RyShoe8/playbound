@@ -1,3 +1,4 @@
+import {coopPlan} from "./campaignCoop";
 import callSigns from "../../../game-host/campaignSquads.json";
 import { z } from "zod";
 import {planFromTemplate,type Campaign,type ResultReader,type Evidence} from "./campaign";
@@ -15,6 +16,8 @@ export const etMaps=["oasis","battery","goldrush","radar","fueldump"] as const;
 export function manifest(game:string) {
   if(game===etBuild.gameSlug)return {...etBuild,maps:etMaps,template:{key:"dead-letter",version:1},teams:["Fox","Baker"],size:6};
   if(game===openRaBuild.gameSlug)return {...openRaBuild,maps:duelMaps,template:{key:"northline-duel",version:1},teams:["North","South"],size:2};
+  const coop=coopPlan(game);
+  if(coop)return coop;
   throw Error("Unsupported campaign");
 }
 
@@ -22,10 +25,11 @@ export function scheduleMissions(game:string,eventId:string,organizerId:string,p
   const plan=manifest(game);
   if(people.length<2 || people.length>plan.size || people.some(p=>p.id.startsWith("bot-")) ||
     !people.some(p=>p.id===organizerId) || ![1,7].includes(days))throw Error("Invalid campaign party or schedule");
-  const players=Array.from({length:plan.size},(_,i)=>({
-    ...(people[i]??{id:"bot-"+i,name:callSigns[i],bot:true}),team:plan.teams[i%2]
+  const coop=coopPlan(game);
+  const players=Array.from({length:coop?people.length:plan.size},(_,i)=>({
+    ...(people[i]??{id:"bot-"+i,name:callSigns[i],bot:true}),team:plan.teams[i%plan.teams.length]
   }));
-  const schedule=plan.maps.map((mapId,i)=>({mapId,startsAt:new Date(start.getTime()+i*days*86400000).toISOString()}));
+  const schedule=plan.maps.map((mapId,i)=>({mapId,briefing:coop?.stages[i].briefing,startsAt:new Date(start.getTime()+i*days*86400000).toISOString()}));
   return planFromTemplate({...plan,eventId,organizerId,players,schedule},missionReader(game));
 }
 export function missionReader(game:string):ResultReader{

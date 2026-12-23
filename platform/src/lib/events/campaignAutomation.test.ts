@@ -29,7 +29,7 @@ function fixture(count=2,slug=game as string){
     if(o.action===flags.fail)throw Error("Unavailable");
     const index=doc.campaign.next;
     return {host:"127.0.0.1",port:27960,running:flags.active,report:o.action!=="progress"||!flags.active?null:{
-      map:o.map,build:o.build,attempt:flags.wrong?"other":o.attempt,seconds:20,winner:"allies",
+      ...(o.gameSlug===game?{}:{seats:o.seats,value:250}),map:o.map,build:o.build,attempt:flags.wrong?"other":o.attempt,seconds:20,winner:"allies",
       players:o.seats.map((s,seat)=>({seat,side:seat%2===index%2?"allies":"axis",bot:!s||seat===flags.missing,
         kills:s?seat+1:200,deaths:2,assists:1,xp:18}))
     }};
@@ -39,6 +39,37 @@ function fixture(count=2,slug=game as string){
   return {doc,tick,calls,flags};
 }
 
+it.each(["mindustry","factorio"])("plays three %s stages with the full crew, no fill and private seats",async slug=>{
+  const {doc,tick,calls}=fixture(3,slug);
+  const signIn=(i:number)=>({...ready(i),factoryName:"factory"+i});
+  for(let i=0;i<3;i++){
+    const t=now+i*86400000;
+    await tick("event",t,signIn(0));
+    await tick("event",t,signIn(1));
+    expect(doc.runner.mission).toBeUndefined();
+    if(slug==="factorio")await expect(tick("event",t,{...ready(2),factoryName:"FACTORY0"})).rejects.toThrow("different");
+    const res=await tick("event",t,signIn(2));
+    const order=doc.runner.mission!.order;
+    expect(order.seats).toHaveLength(3);
+    expect(res.view?.seatCode).toBe(slug==="mindustry"?order.seats[2]:undefined);
+    expect(JSON.stringify(res)).not.toContain(order.seats[0]);
+    const join=await tick("event",t+1,{id:"p1",join:true});
+    expect(join.connect).toMatchObject({gameSlug:slug,host:"127.0.0.1",editionSlug:"official",port:27960});
+    expect(join.connect).not.toHaveProperty("ticket");
+    const finish=await tick("event",t+21000);
+    expect(finish.done).toBe(i===2);
+    expect(doc.campaign.next).toBe(i+1);
+    expect(doc.campaign.chapters[i].evidence?.objective?.met).toBe(true);
+  }
+  expect(calls.filter(s=>s.action==="stop")).toHaveLength(3);
+});
+it("fails closed on a co-op report from a different attempt",async()=>{
+  const {doc,tick,flags}=fixture(2,"mindustry");
+  flags.wrong=true;
+  await tick("event",now,ready(0));await tick("event",now,ready(1));await tick("event",now+21000);
+  expect(doc.campaign.next).toBe(0);
+  expect(doc.runner.mission).toBeUndefined();
+});
 it("plays five objectives as one human plus two bots per side, saves edits, and stops once per room",async()=>{
   const {doc,tick,calls}=fixture();
   for(let i=0;i<5;i++){

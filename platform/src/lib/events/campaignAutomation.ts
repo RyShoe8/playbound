@@ -1,3 +1,4 @@
+import {coopOrder,coopPlan,coopReader,factoryName} from "./campaignCoop";
 import {randomBytes} from "node:crypto";
 import type { mongo } from "mongoose";
 import {applyFinal,beginChapter,type Campaign} from "./campaign";
@@ -9,7 +10,7 @@ import type {campaignHost} from "../gameHost/client";
 type Host=typeof campaignHost;
 type Order=Omit<Parameters<Host>[0],"action">;
 export type Runner={
-  party:string;seq:number;profiles:Record<string,number>;ready:Record<string,number>;
+  party:string;valorant?:{region:string;start?:number};factoryNames?:Record<string,string>;seq:number;profiles:Record<string,number>;ready:Record<string,number>;
   mission?:{order:Order;began:number;host?:string;port?:number;stop?:boolean};
   pollAt:number;message?:string;ended?:boolean;completionPending?:boolean;
 };
@@ -19,6 +20,7 @@ function missions(c:Campaign,runner:Runner,now:number):Order|null {
   const plan=manifest(c.gameSlug);
   const ch=c.chapters[c.next];
   if(!ch || Date.parse(ch.startsAt)>now)return null;
+  if(coopPlan(c.gameSlug))return c.players.every(p=>runner.ready[p.id]>now)?coopOrder(c,runner.factoryNames??{}):null;
   if(ch.mapId!==plan.maps[c.next] || c.template.key!==plan.template.key || c.players.length!==plan.size ||
      c.players.some((p,i)=>p.team!==plan.teams[i%2]))throw Error("Campaign plan has changed");
   if(new Set(c.players.filter(p=>!p.bot && runner.ready[p.id]>now).map(p=>p.team)).size!==2)return null;
@@ -30,7 +32,9 @@ export function runnerView(c:Campaign,r:Runner,id:string,now:number){
   const me=c.players.findIndex(p=>p.id===id&&!p.bot);
   if(me===-1)throw Error("Campaign members only");
   const m=r.mission;
-  return {next:c.next,revision:c.revision,complete:r.ended||c.next===5,needsProfile:c.gameSlug==="openra"&&!r.profiles[id],
+  return {next:c.next,revision:c.revision,complete:r.ended||c.next===c.chapters.length,
+    needsName:c.gameSlug==="factorio"&&!r.factoryNames?.[id],
+    seatCode:c.gameSlug==="mindustry"&&m?.port&&!m.stop?m.order.seats[me]:undefined,needsProfile:c.gameSlug==="openra"&&!r.profiles[id],
     ready:r.ready[id]>now,starting:!!m&&!m.port&&!m.stop,available:!!m?.port&&!m.stop,
     scheduled:!!c.chapters[c.next]&&Date.parse(c.chapters[c.next].startsAt)>now,
     message:r.message,arrived:c.players.filter(p=>!p.bot&&r.ready[p.id]>now).map(p=>p.name)};
@@ -40,7 +44,7 @@ export function runnerView(c:Campaign,r:Runner,id:string,now:number){
 // the same key. A terminal result and the obligation to stop that room are
 // committed together, even if a web process exits during cleanup.
 export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
-  async function tick(eventId:string,now:number,actor?:{id:string;ready?:boolean;profile?:number;join?:boolean},cancel=false){
+  async function tick(eventId:string,now:number,actor?:{id:string;ready?:boolean;profile?:number;factoryName?:string;join?:boolean},cancel=false){
     async function load(){
       const d=await table.findOne({_id:eventId});
       if(!d?.runner)throw Error("Not a scheduled campaign");
@@ -66,6 +70,13 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
       await save();
     }
     if(actor?.ready && !r.mission && !r.ended && c.chapters[c.next] && Date.parse(c.chapters[c.next].startsAt)<=now){
+      if(c.gameSlug==="factorio"){
+        const names=r.factoryNames??={};
+        const name=actor.factoryName||names[actor.id];
+        if(!name||!factoryName.test(name)||Object.entries(names).some(([uid,n])=>uid!==actor.id&&name.toLowerCase()===n.toLowerCase()))
+          throw Error("Enter different Factorio usernames");
+        names[actor.id]=name;
+      }
       if(c.gameSlug==="openra"){
         const profile=actor.profile??r.profiles[actor.id];
         if(!Number.isSafeInteger(profile)||profile<=0||profile>2147483647||
@@ -109,7 +120,7 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
           if(snapshot.report){
             let next:Campaign|undefined;
             try{
-              const reader=c.gameSlug==="openra"?
+              const reader=coopPlan(c.gameSlug)?coopReader(c,order,snapshot.report,began,now):c.gameSlug==="openra"?
                 duelReader(snapshot.report,order.attempt,order.map,c.players.map(p=>({...p,profile:r.profiles[p.id]})),began,now):
                 etReader(c,snapshot.report,began,now);
               next=await applyFinal(c,reader,order.attempt);
@@ -139,6 +150,7 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
           delete r.mission;
           if(r.completionPending)r.pollAt=0;
           r.ready={};
+          delete r.factoryNames;
           await save();
         }
       }catch(error){
@@ -152,7 +164,7 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
     const seat=c.players.findIndex(p=>p.id===actor?.id);
     const connect=actor?.join&&seat>=0&&m?.port&&!m.stop&&!r.ended?{
       host:m.host,port:m.port,gameSlug:c.gameSlug,editionSlug:c.editionSlug,
-      ...(c.gameSlug==="openra"?{mod:"ra"}:{ticket:m.order.seats[seat]})
+      ...(coopPlan(c.gameSlug)?{}:c.gameSlug==="openra"?{mod:"ra"}:{ticket:m.order.seats[seat]})
     }:undefined;
     return {done:!!r.ended&&!r.mission,connect,view:actor?runnerView(c,r,actor.id,now):undefined};
   }
