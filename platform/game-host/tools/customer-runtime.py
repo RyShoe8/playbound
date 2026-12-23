@@ -659,8 +659,9 @@ def verify_supervisor_scope(scope):
 # the enforced per-UID AppArmor profile, which keeps Unix sockets to same-label peers.
 GUARDED_X86_GAMES = ('renegade-x','firestorm','unfortunate-spacemen','alien-swarm-reactive-drop','unreal-tournament','no-more-room-in-hell','counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
 # Native engines that need AF_UNIX stream sockets (Daemon's singleton socket), admitted
-# only inside the same enforced per-UID AppArmor profile.
-GUARDED_STREAM_GAMES = ('unvanquished',)
+# only inside the same enforced per-UID AppArmor profile. The 64-bit Wine worlds need
+# them too: wine64 reaches its own wineserver over a stream socket and exits without it.
+GUARDED_STREAM_GAMES = ('unvanquished','enshrouded','ark-survival-ascended')
 
 
 def private_display_handoff(arguments, uid, entry_fd, source_fd, guarded_x86=False, guarded_streams=False):
