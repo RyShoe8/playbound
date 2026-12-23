@@ -39,22 +39,32 @@ export const licenses = [
   { machines: 3, monthly: 9.99, annual: 70 },
   { machines: 10, monthly: 24.99, annual: 175 },
 ];
+/** The three ways to host. Each one is a tab that reshapes the buying page. */
 export const paths = [
-  [
-    "Arena",
-    "Hosted by PlayBound",
-    "Our servers. Your control panel. Invite your friends.",
-  ],
-  [
-    "Forge",
-    "Your PC or VPS",
-    "Bring a spare PC or rent a server. PlayBound handles setup.",
-  ],
-  [
-    "Orbit",
-    "Your cloud account",
-    "Start small. Grow your servers in your own cloud account.",
-  ],
+  {
+    key: "arena",
+    name: "Arena",
+    where: "Hosted by PlayBound",
+    title: "Rent a server from PlayBound",
+    copy: "We run the machine. You pick the games, choose a size and invite your friends.",
+    terms: "Hosting included",
+  },
+  {
+    key: "forge",
+    name: "Forge",
+    where: "On your PC or VPS",
+    title: "Host on your own machine",
+    copy: "Use a spare PC or a server you already rent. PlayBound handles setup.",
+    terms: "Software only. You supply the machine.",
+  },
+  {
+    key: "orbit",
+    name: "Orbit",
+    where: "In your cloud account",
+    title: "Host in your own cloud account",
+    copy: "Start small and grow in your own Amazon Lightsail account. You own the servers.",
+    terms: "Software only. Amazon bills you for the server.",
+  },
 ];
 /** @param {{cores:number,ram:number,os?:string,disk?:number,upload?:number,ports?:number}|null} [hardware] */
 export function estimate(
@@ -251,6 +261,30 @@ export function packageOptions(data, selection, simultaneous) {
   const prepared = !standard.includes("ubuntu") &&
     fits({ os: "ubuntu", games: Object.keys(hostGames) });
   return { standard, prepared };
+}
+
+// Where one game can run with each hosting option. An empty string means the
+// option can't host it today.
+export function optionSupport(data, game, option) {
+  if (option === "arena") {
+    const plans = data.plans.filter((plan) =>
+      plan.packages.some((p) => plan.sizes[game.key]?.some((n) => n <= p.slots)),
+    );
+    const names = [...new Set(plans.map((p) => p.tier[0].toUpperCase() + p.tier.slice(1)))];
+    return names.length ? "Arena " + names.join(", ") : "";
+  }
+  const spec = hostGames[recipeKey(game)];
+  if (!spec) return "";
+  const { standard, prepared } = packageOptions(
+    data,
+    [{ key: game.key, players: spec.min || 1, count: 1 }],
+    true,
+  );
+  if (option === "orbit") return standard.includes("ubuntu") ? "Ubuntu" : "";
+  return [
+    ...standard.map((os) => (os === "ubuntu" ? "Ubuntu" : "Windows")),
+    ...(prepared ? ["Ubuntu with server files"] : []),
+  ].join(" or ");
 }
 
 export function agentMix(data, selection, host, simultaneous) {
