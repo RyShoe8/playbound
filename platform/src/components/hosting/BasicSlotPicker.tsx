@@ -32,11 +32,11 @@ export function BasicSlotPicker({
     () => new URLSearchParams(location.search).get("region") ?? "",
     () => "",
   );
-  const selectedRegion = regions.find((r) => r.key === (picked || fromPlan));
+  const { slots: selected, region: planned, select: setSelected } = usePackage();
+  const selectedRegion = regions.find((r) => r.key === (picked || planned || fromPlan));
   const region = selectedRegion?.label || defaultLabel;
   const regionKey = selectedRegion?.key || defaultKey;
 
-  const { slots: selected, select: setSelected } = usePackage();
   useEffect(() => {
     const requested = Number(
       new URLSearchParams(window.location.search).get("slots"),
@@ -106,7 +106,7 @@ export function BasicSlotPicker({
       });
       if (res.status === 401) {
         router.push(
-          `/login?callbackUrl=${encodeURIComponent(window.location.pathname + "?slots=" + chosen.slots + "&region=" + encodeURIComponent(regionKey) + "#plans")}`,
+          `/login?callbackUrl=${encodeURIComponent("/hosting/" + tier + "?slots=" + chosen.slots + "&region=" + encodeURIComponent(regionKey) + "#plans")}`,
         );
         return;
       }

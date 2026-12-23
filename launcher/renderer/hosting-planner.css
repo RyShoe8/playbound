@@ -60,37 +60,25 @@
 .pb-planner [hidden] {
   display: none !important;
 }
-.pb-planner :is(.pbp-cards, .pbp-body, .pbp-pair) {
+.pb-planner :is(.pbp-body, .pbp-pair) {
   display: grid;
   gap: 16px;
 }
-.pb-planner :is(.pbp-cards article, .pbp-body, .pbp-license) {
-  background: var(--pbp-surface);
-  border: 1px solid var(--pbp-border);
-  border-radius: 18px;
-  padding: clamp(16px, 2.1cqw, 30px);
+/* One ink per hosting option, shared with the sections around the planner. */
+.pb-planner,
+[data-host-section] {
+  --ink: #ffbd48;
 }
-.pb-planner .pbp-cards article {
-  border-top: 3px solid var(--ink);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+:is(.pb-planner, [data-host-section])[data-host-option="forge"],
+.pb-planner .pbp-forge {
+  --ink: #b39aff;
 }
-.pb-planner .pbp-cards strong {
-  margin-top: auto;
-  padding-top: 14px;
+:is(.pb-planner, [data-host-section])[data-host-option="orbit"],
+.pb-planner .pbp-orbit {
+  --ink: #69cbff;
 }
-.pb-planner .pbp-cards button {
-  margin-top: 8px;
-}
-.pb-planner .pbp-Arena {
-  --ink: #f59e43;
-}
-.pb-planner .pbp-Forge {
-  --ink: #b183ff;
-}
-.pb-planner .pbp-Orbit {
-  --ink: #30c8df;
+.pb-planner .pbp-arena {
+  --ink: #ffbd48;
 }
 .pb-planner small {
   font-weight: 700;
@@ -128,12 +116,6 @@
 .pb-planner details > * + * {
   margin-top: 10px;
 }
-.pb-planner .pbp-body > div {
-  min-width: 0;
-}
-.pb-planner .pbp-body > div > * + * {
-  margin-top: 14px;
-}
 .pb-planner .pbp-pair {
   grid-template-columns: 1fr 1fr;
 }
@@ -145,26 +127,321 @@
   margin-top: 16px;
   padding-top: 16px;
 }
+/* The three options read as tabs: the open one joins the line underneath. */
+.pb-planner .pbp-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  border-bottom: 3px solid var(--ink);
+}
+.pb-planner .pbp-tab {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 14px;
+  padding: 16px 18px;
+  text-align: left;
+  border: 1px solid var(--pbp-border);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: color-mix(in srgb, var(--pbp-surface) 55%, transparent);
+}
+.pb-planner .pbp-tab:hover {
+  background: var(--pbp-surface);
+}
+.pb-planner .pbp-tab[aria-selected="true"] {
+  background: color-mix(in srgb, var(--ink) 17%, var(--pbp-surface));
+  border-color: var(--ink);
+  box-shadow: inset 0 3px 0 var(--ink);
+}
+.pb-planner .pbp-tab svg {
+  width: 44px;
+  height: 44px;
+  grid-row: 1 / 3;
+}
+.pb-planner .pbp-tab-copy {
+  display: grid;
+}
+.pb-planner .pbp-tab-copy strong {
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.pb-planner .pbp-tab-copy span {
+  font-weight: 500;
+  font-size: 0.92rem;
+  color: var(--text-muted, var(--muted-foreground));
+}
+.pb-planner .pbp-tab-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 0.95rem;
+}
+.pb-planner .pbp-tag {
+  padding: 1px 9px;
+  border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.pb-planner :is(.pbp-catalog, .pbp-allocation):not([hidden]) {
+  margin-top: 16px;
+}
+.pb-planner .pbp-result > button {
+  justify-self: start;
+}
+.pb-planner .pbp-intro {
+  margin: 28px 0 20px;
+}
+.pb-planner .pbp-intro h2 {
+  margin: 0 0 6px;
+}
+.pb-planner .pbp-steps {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.pb-planner :is(.pbp-step, aside, .pbp-catalog, .pbp-allocation) {
+  background: var(--pbp-surface);
+  border: 1px solid var(--pbp-border);
+  border-radius: 16px;
+  padding: clamp(16px, 2.1cqw, 26px);
+}
+.pb-planner :is(.pbp-step, .pbp-catalog, .pbp-allocation) > * + * {
+  margin-top: 16px;
+}
+.pbp-step-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.35rem;
+  font-weight: 750;
+  scroll-margin-top: 6rem;
+}
+.pbp-step-title > span:first-child {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #101b32;
+  font-size: 1rem;
+  font-weight: 800;
+}
 .pb-planner aside {
   align-self: start;
   display: grid;
+  gap: 12px;
+  border-color: color-mix(in srgb, var(--ink) 55%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, var(--pbp-surface));
+}
+.pb-planner .pbp-lines {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.pb-planner .pbp-lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--pbp-border);
+  font-size: 0.95rem;
+}
+.pb-planner .pbp-lines dt {
+  min-width: 0;
+  color: var(--text-muted, var(--muted-foreground));
+}
+.pb-planner .pbp-lines dd {
+  margin: 0;
+  flex: none;
+  text-align: right;
+  font-weight: 650;
+}
+.pb-planner .pbp-total {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.pb-planner .pbp-note {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: inherit;
+}
+.pb-planner .pbp-result:not(:empty) {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.pb-planner .pbp-result > strong {
+  font-size: 1.25rem;
+}
+.pb-planner :is(.pbp-status, .pbp-actions):empty {
+  display: none;
+}
+.pb-planner .pbp-actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
-  background: color-mix(in srgb, var(--pbp-accent) 9%, transparent);
-  padding: 20px;
-  border-radius: 14px;
 }
-.pb-planner .pbp-license {
-  margin-top: 16px;
-  padding-block: 12px;
+.pb-planner .pbp-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
-@container (min-width:720px) {
-  .pb-planner .pbp-cards {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.pb-planner .pbp-builds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+}
+.pb-planner .pbp-catalog .pbp-builds {
+  max-height: 62vh;
+  overflow-y: auto;
+  padding: 4px;
+  scrollbar-width: thin;
+}
+.pb-planner :is(.pbp-builds, .pbp-search) > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  text-align: left;
+}
+.pb-planner .pbp-art {
+  flex: none;
+  width: 64px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.pb-planner .pbp-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pb-planner .pbp-build-copy {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pb-planner .pbp-build-copy strong {
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+.pb-planner .pbp-build-copy small {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--text-muted, var(--muted-foreground));
+}
+.pb-planner .pbp-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--pbp-border);
+  border-radius: 12px;
+}
+.pb-planner .pbp-toggle button {
+  border-color: transparent;
+  background: transparent;
+}
+.pb-planner .pbp-licenses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 10px;
+}
+.pb-planner .pbp-licenses button {
+  display: grid;
+  gap: 2px;
+  padding: 14px;
+  text-align: left;
+}
+.pb-planner .pbp-licenses button span {
+  font-weight: 500;
+  color: var(--text-muted, var(--muted-foreground));
+}
+.pb-planner :is(.pbp-licenses, .pbp-toggle) button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 17%, var(--pbp-surface));
+  color: inherit;
+}
+.pb-planner .pbp-license-form > * + * {
+  margin-top: 12px;
+}
+.pb-planner fieldset {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--pbp-border);
+  border-radius: 12px;
+}
+@container (min-width:860px) {
   .pb-planner .pbp-body {
-    grid-template-columns: 1.1fr 1fr;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+    gap: 20px;
   }
+  .pb-planner aside {
+    position: sticky;
+    top: 84px;
+  }
+}
+@container (max-width:719px) {
+  .pb-planner .pbp-tabs {
+    gap: 5px;
+  }
+  .pb-planner .pbp-tab {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    padding: 12px 6px;
+    text-align: center;
+  }
+  .pb-planner .pbp-tab svg {
+    width: 34px;
+    height: 34px;
+    grid-row: auto;
+  }
+  .pb-planner .pbp-tab-copy strong {
+    font-size: 1.05rem;
+  }
+  .pb-planner .pbp-tab-copy span {
+    font-size: 0.78rem;
+    line-height: 1.3;
+  }
+  .pb-planner .pbp-tab-price {
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+}
+.pbp-choice {
+  padding: 16px 18px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+.pbp-choice:hover {
+  border-color: var(--ink);
+}
+.pbp-choice[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 17%, var(--card));
+}
+.pb-planner .pbp-step-title {
+  margin: 0;
+}
+/* Sections of the page around the planner follow the open tab. */
+[data-host-section][hidden] {
+  display: none !important;
 }
 
 .pb-planner .pbp-search {
@@ -273,25 +550,6 @@ dialog.pb-host-setup::backdrop {
   margin-top: 0;
 }
 
-.pb-planner .pbp-cards article > svg {
-  width: 34px;
-  height: 34px;
-  stroke: var(--ink);
-  fill: none;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.pb-planner .pbp-cards article button {
-  width: 100%;
-}
-.pb-planner .pbp-cards article > p:last-of-type {
-  min-height: 3em;
-}
-.pb-planner .pbp-cards article > strong {
-  font-size: 1.15rem;
-}
-
 .pb-machines > div:not(:empty) {
   display: grid;
   gap: 14px;
@@ -306,27 +564,9 @@ dialog.pb-host-setup::backdrop {
   align-items: center;
   gap: 12px;
 }
-.pb-planner .pbp-game-choice label {
+.pb-planner .pbp-game-choice > strong {
   flex: 1;
   min-width: 0;
-}
-.pb-planner .pbp-game-choice img {
-  width: clamp(48px, 8vw, 84px);
-  height: 52px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-.pb-planner .pbp-game-choice img[hidden] {
-  display: none;
-}
-.pb-planner .pbp-row .pbp-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.pb-planner .pbp-row .pbp-actions button {
-  flex: 1;
-  min-height: 44px;
 }
 
 .pb-machines .pbp-usage {

@@ -1944,9 +1944,6 @@ function buildSettingsPayload() {
     partyInviteTrayNotifications:
       settings.partyInviteTrayNotifications !== false,
     autoUpdates: settings.autoUpdates !== false,
-    javaRuntime: managedJava.status(),
-    dosBoxRuntime: managedDosBox.status(),
-    dotNetRuntime: managedDotNet.status(),
   };
 }
 
@@ -10367,7 +10364,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
           ...failureExtras,
         });
         const declinedErr = new Error(
-          "Java 17+ is required. Install it from Settings → Java runtime, then try again."
+          "Java 17+ is required. Install it from Settings → This PC, then try again."
         );
         declinedErr.__launchFailedReported = true;
         throw declinedErr;
@@ -14691,6 +14688,74 @@ ipcMain.handle("install-vigem", async (_event, opts) => {
     if (win && !win.isDestroyed()) win.webContents.send("progress", { phase: "prerequisite-error", message: err.message });
     return { ok: false, error: err.message };
   }
+});
+/** The software section of Settings › This PC (renderer/bundledSoftware.js). */
+const bundledSoftware = require("./services/bundledSoftware").createBundledSoftware({
+  java: managedJava,
+  resolveSystemJava: () => GameLauncher.resolveJavaBinary(),
+  dotnet: managedDotNet,
+  dosbox: managedDosBox,
+  retroarch: managedRetroArch,
+  steamcmd: managedSteamCmd,
+  virtualLan,
+  probeVigem: probeProvider,
+  ensureVigem,
+  releaseControllers: () => gamepadBridge.stopBridge(),
+  listUninstallEntries: listUninstallRegistryDump,
+  sevenZipBinary,
+  resourcesDir: app.isPackaged ? process.resourcesPath : path.join(__dirname, "resources"),
+  runtimesDir: path.join(app.getPath("userData"), "runtimes"),
+  graphics: require("./services/graphicsEnhancements"),
+  hasFlatpak: () => flatpakInstall.available(),
+  openWindowsApps: () => shell.openExternal("ms-settings:appsfeatures"),
+  busyReason: () => {
+    if (activeLaunches.size) return "Close the game you're playing first, then try again.";
+    if (activeInstallTask) return "Wait for the current game install to finish, then try again.";
+    if (couchHost.getState()?.active) return "End Couch Mode first, then try again.";
+    return null;
+  },
+  onProgress: (payload) => sendProgress(payload),
+});
+
+/** Extra warnings for programs other apps on the PC may rely on. */
+const SOFTWARE_REMOVAL_NOTES = {
+  vigem: "Other controller apps, such as DS4Windows, use this same driver and will stop working too. Windows asks for administrator approval.",
+  netbird: "If you use NetBird for anything besides PlayBound, that stops working too. Leave any party that is using it first. Windows asks for administrator approval.",
+  retroarch: "Your saves, save states, system files and settings are kept.",
+};
+
+ipcMain.handle("bundled-software-list", (event) => {
+  requireTrustedIpc(event);
+  return bundledSoftware.list();
+});
+ipcMain.handle("bundled-software-action", async (event, id, action) => {
+  requireTrustedIpc(event);
+  const component = promptComponent(String(id || ""));
+  if (action === "uninstall" && component) {
+    const { response } = await askBranded({
+      type: "warning", tone: "danger", eyebrow: "Uninstall", icon: "trash",
+      title: `Uninstall ${component.name}`,
+      message: `Uninstall ${component.name}?`,
+      detail: [
+        "Games that need it won't work until it is installed again.",
+        SOFTWARE_REMOVAL_NOTES[component.id],
+      ].filter(Boolean).join(" "),
+      buttons: ["Uninstall", "Cancel"], buttonStyles: ["danger", "ghost"], defaultId: 1, cancelId: 1,
+    });
+    if (response !== 0) return { ok: false, cancelled: true };
+  }
+  const result = await bundledSoftware.perform(String(id || ""), String(action || ""));
+  if (action !== "check") {
+    const event = { java: "java_runtime", vigem: "vigem", netbird: "netbird" }[component?.id];
+    if (event && action !== "uninstall" && !result.cancelled) {
+      void telemetry.track(`${event}_install_${result.ok ? "succeeded" : "failed"}`, { message: result.error || undefined, surface: "settings" });
+    }
+    // Clears the progress line the install steps left in the status bar.
+    sendProgress(result.ok
+      ? { phase: "prerequisite-done", message: result.message || (action === "uninstall" ? `${component.name} was uninstalled.` : `${component.name} is ready.`) }
+      : { phase: "prerequisite-error", message: result.error });
+  }
+  return result;
 });
 ipcMain.handle("get-app-version", () => ({
   version: app.getVersion(),

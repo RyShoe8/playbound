@@ -6,6 +6,7 @@ const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");
 const os = require("os");
+const { removeRuntimeFolder } = require("./removeRuntimeFolder");
 
 const JAVA_MAJOR = "17";
 
@@ -243,6 +244,15 @@ function createManagedJava(deps) {
     return installPromise;
   }
 
+  /** Remove PlayBound's private copy. Java installed elsewhere is never touched. */
+  async function uninstall() {
+    await removeRuntimeFolder(getRoot());
+    const settings = { ...loadSettings() };
+    delete settings.managedJavaHome;
+    delete settings.managedJavaBinary;
+    saveSettings(settings);
+  }
+
   function status() {
     const javaBin = findManagedJavaBinary();
     return {
@@ -258,6 +268,7 @@ function createManagedJava(deps) {
     getRoot,
     findManagedJavaBinary,
     ensureManagedJava,
+    uninstall,
     status,
     isUsableJavaBinary,
     adoptiumDownloadUrl,

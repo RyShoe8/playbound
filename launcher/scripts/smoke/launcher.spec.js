@@ -26,11 +26,11 @@ test('signed-out launcher keeps discovery usable and exposes account entry', asy
     await page.locator('[data-view="games"]').click();
     await expect(page.locator('#games-grid .card-title-text').filter({hasText:'Smoke Fixture Game'})).toBeVisible();
     await page.locator('#view-games .card-title-text').filter({hasText:'Smoke Fixture Game'}).first().click();
-    await expect(page.locator('.site-media-stage')).toBeVisible();
+    await expect(page.locator('.game-media-stage')).toBeVisible();
     // A local audio track in a video element exercises real Chromium playback offline.
     const trailer = await page.evaluateHandle(async () => {
       const video = document.createElement('video');
-      document.querySelector('.site-media-stage').append(video);
+      document.querySelector('.game-media-stage').append(video);
       const sampleRate = 8000;
       const pcm = new Uint8Array(44 + sampleRate * 2);
       const view = new DataView(pcm.buffer);
@@ -141,23 +141,48 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       await page.screenshot({ path: testInfo.outputPath('games-layout.png') });
       await page.locator('#view-games .card-title-text').filter({ hasText: 'Smoke Fixture Game' }).first().click();
       await expect(page.locator('#act-install')).toBeVisible();
-      await expect(page.locator('.site-media-stage')).toBeVisible();
+      await expect(page.locator('.game-media-stage')).toBeVisible();
       // Exercise the gallery with local-only artwork; no game download or remote media.
       await page.evaluate(async () => {
         const {mountHeroMedia} = await import('./heroMedia.js');
         const container = document.querySelector('#view-game-detail');
-        container.querySelector('.site-hero-media').remove();
+        container.querySelector('.game-media').remove();
         mountHeroMedia(container, {title:'Fixture', screenshots:[
           'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"/>',
           'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640"/>',
         ]}, () => ({}), () => false);
       });
       const before = await page.locator('#act-install').boundingBox();
-      await page.getByRole('button',{name:'Image 2',exact:true}).click();
+      await page.getByRole('button',{name:'Screenshot 2',exact:true}).click();
       const after = await page.locator('#act-install').boundingBox();
       expect(after.y).toBe(before.y);
       expect(after.x).toBe(before.x);
       await page.screenshot({ path: testInfo.outputPath('game-detail-layout.png') });
+      // A trailer waits for Play, runs with sound, and stops when another item is chosen.
+      await page.evaluate(async () => {
+        const {mountHeroMedia} = await import('./heroMedia.js');
+        const container = document.querySelector('#view-game-detail');
+        container.querySelector('.game-media').remove();
+        const rate = 8000, pcm = new Uint8Array(44 + rate * 8), view = new DataView(pcm.buffer);
+        for (const [offset, text] of [[0, 'RIFF'], [8, 'WAVEfmt '], [36, 'data']]) pcm.set(new TextEncoder().encode(text), offset);
+        for (const [offset, value] of [[4, pcm.length - 8], [16, 16], [24, rate], [28, rate * 2], [40, pcm.length - 44]]) view.setUint32(offset, value, true);
+        for (const [offset, value] of [[20, 1], [22, 1], [32, 2], [34, 16]]) view.setUint16(offset, value, true);
+        mountHeroMedia(container, {title:'Fixture', videos:[URL.createObjectURL(new Blob([pcm], {type:'audio/wav'})), 'data:video/mp4,broken'], screenshots:[
+          'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"/>',
+        ]}, src => ({kind:'direct', src}), () => true);
+      });
+      const media = page.locator('.game-media');
+      await expect(media.locator('video')).toHaveCount(0);
+      await media.getByRole('button',{name:'Play video',exact:true}).click();
+      await expect.poll(() => media.locator('video').evaluate(video => !video.paused && !video.muted && video.currentTime > 0)).toBe(true);
+      await media.getByRole('button',{name:'Turn video sound off',exact:true}).click();
+      expect(await media.locator('video').evaluate(video => video.muted)).toBe(true);
+      await media.getByRole('button',{name:'Next media',exact:true}).click();
+      await expect(media.locator('video')).toHaveCount(0);
+      await media.getByRole('button',{name:'Play video',exact:true}).click();
+      await expect(media.getByRole('alert')).toContainText('could not be played');
+      await media.getByRole('button',{name:'Screenshot 1',exact:true}).click();
+      await expect(media.locator('.game-media-count')).toHaveText('Screenshot 1 / 1');
       await page.locator('#act-install').click();
       await expect(page.locator('#act-play')).toBeVisible();
       const gameDir = path.join(root, 'games', 'smoke-fixture');

@@ -1,238 +1,299 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX } from "lucide-react";
-import { HeroEmbedVideo } from "@/components/HeroEmbedVideo";
+import Image from "next/image";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type TouchEvent } from "react";
+import { ChevronLeft, ChevronRight, ExternalLink, Maximize, Minimize, Play, Volume2, VolumeX } from "lucide-react";
 import { HlsVideo } from "@/components/HlsVideo";
+import { TrailerFrame } from "@/components/TrailerFrame";
+import { canOptimizeImage } from "@/lib/imageHosts";
+import { playingEmbedUrl, type HeroMediaItem } from "@/lib/mediaEmbed";
 
 /**
- * The game page hero, as a Steam-style reel of trailers and screenshots.
+ * The game page media panel: a stage, one row of controls and a strip of
+ * thumbnails. The launcher builds the same markup in renderer/heroMedia.js and
+ * both use the classes in app/game-media.css.
  *
- * Website only — the launcher renders its own hero and does not use this. The
- * Media tab is untouched: this is a second view of the same URLs, not a
- * replacement for the place people go to look through everything.
+ * Nothing plays until the visitor asks. A trailer shows as a still with a Play
+ * button, so opening a game page costs an image rather than a video stream,
+ * and pressing Play is the gesture that lets it start with sound.
  *
- * Two things shape the design.
- *
- * **The hero has words on it.** Title, tagline and the install buttons sit
- * above this, over a gradient. So a slide is a backdrop first and a video
- * player second: initially muted, looping, with an optional sound control,
- * nothing that competes with the
- * text or moves under someone's cursor while they aim for Install.
- *
- * Only the active slide mounts a player. All video types start muted and
- * expose explicit playback and sound controls.
+ * The Media tab is a second, complete view of the same URLs.
  */
-
-export type HeroMediaItem =
-  | { type: "image"; src: string }
-  | { type: "video"; kind: "direct" | "hls"; src: string }
-  | { type: "embed"; kind: "youtube" | "vimeo"; src: string; embedUrl: string; poster: string | null };
-
 export function GameHeroMedia({
   items,
   title,
-  poster,
+  cover,
 }: {
   items: HeroMediaItem[];
   title: string;
-  poster?: string | null;
+  cover?: string | null;
 }) {
   const [index, setIndex] = useState(0);
-  const frameRef = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [embedReady, setEmbedReady] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const { supported: canFullscreen, active: fullscreen } = useFullscreen(panelRef);
 
   const count = items.length;
-  const go = useCallback(
-    (delta: number) => {
-      if (count < 2) return;
-      // Wrapping is what makes the arrows always useful; a reel that dead-ends
-      // on the last screenshot just looks broken.
-      setIndex((i) => (i + delta + count) % count);
-    },
-    [count]
-  );
+  const shots = items.flatMap((entry) => (entry.type === "image" ? [entry.src] : []));
+  const videoCount = count - shots.length;
+  const item = items[index];
+
+  /** Stills for a trailer: a screenshot, then the provider's own frame, then the cover. */
+  function stillsFor(position: number): string[] {
+    const entry = items[position];
+    if (entry.type === "image") return [entry.src];
+    return [shots[position % (shots.length || 1)], entry.type === "embed" ? entry.poster : null, cover].filter(
+      (src): src is string => Boolean(src)
+    );
+  }
+
+  function show(next: number) {
+    const target = (next + count) % count;
+    setIndex(target);
+    setPlaying(false);
+    setFailed(false);
+    // Have the following screenshot ready, so stepping through is instant.
+    const following = items[(target + 1) % count];
+    if (following.type === "image") new window.Image().src = following.src;
+  }
+
+  function play() {
+    setFailed(false);
+    setEmbedReady(false);
+    setPlaying(true);
+    // The Play button is about to unmount; keep keyboard focus in the panel.
+    panelRef.current?.focus({ preventScroll: true });
+  }
 
   useEffect(() => {
-    if (count < 2) return;
-    function onKey(event: KeyboardEvent) {
-      /*
-       * Only when the reel has focus. These are the arrow keys — taking them
-       * globally would hijack scrolling for anyone reading further down the
-       * page, and this is decoration at the top of it.
-       */
-      if (!frameRef.current?.contains(document.activeElement)) return;
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        go(-1);
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        go(1);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [count, go]);
+    const strip = stripRef.current;
+    const thumb = strip?.children[index] as HTMLElement | undefined;
+    if (!strip || !thumb) return;
+    // Scrolls the strip alone. scrollIntoView would move the page as well.
+    const left = thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    strip.scrollTo({ left, behavior: reduced ? "auto" : "smooth" });
+  }, [index, fullscreen]);
 
-  const item = items[index];
   if (!item) return null;
+
+  function onKeyDown(event: KeyboardEvent) {
+    // The player's own arrow keys seek; leave them alone.
+    if (count < 2 || event.target instanceof HTMLVideoElement) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    show(index + (event.key === "ArrowLeft" ? -1 : 1));
+  }
+
+  function onTouchEnd(event: TouchEvent) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || playing || count < 2) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
+  }
+
+  const isImage = item.type === "image";
+  const label = isImage
+    ? `Screenshot ${index - videoCount + 1} / ${shots.length}`
+    : `Video ${index + 1} / ${videoCount}`;
 
   return (
     <div
-      ref={frameRef}
-      className="pb-reel absolute inset-0"
-      // Focusable so the arrow keys have somewhere to belong, and labelled so
-      // it is not an anonymous tab stop.
-      tabIndex={0}
+      ref={panelRef}
+      className="game-media"
+      tabIndex={-1}
       role="group"
       aria-roledescription="carousel"
       aria-label={`${title} media`}
+      onKeyDown={onKeyDown}
     >
-      {/* Media must not contribute its intrinsic dimensions to the preview grid row. */}
-      <div className="pb-reel-frame absolute inset-0 overflow-hidden">
-        <Slide item={item} title={title} poster={items.find(entry=>entry.type==="image")?.src || poster} position={index + 1} count={count} />
+      <div
+        className="game-media-stage"
+        style={cover ? { backgroundImage: `url(${JSON.stringify(cover)})` } : undefined}
+        onTouchStart={(event) => {
+          touchStart.current =
+            event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+        }}
+        onTouchEnd={onTouchEnd}
+      >
+        {isImage || !playing || failed || item.type === "embed" ? (
+          <Still
+            key={`${index}-${item.src}`}
+            sources={stillsFor(index)}
+            alt={isImage ? `${title} screenshot ${index - videoCount + 1} of ${shots.length}` : ""}
+          />
+        ) : (
+          <HlsVideo
+            key={item.src}
+            videoRef={videoRef}
+            src={item.src}
+            poster={stillsFor(index)[0]}
+            title={`${title} trailer`}
+            autoPlay
+            muted={muted}
+            onVolumeChange={(event) => setMuted(event.currentTarget.muted || event.currentTarget.volume === 0)}
+            onEnded={() => setPlaying(false)}
+            onError={() => setFailed(true)}
+          />
+        )}
+        {item.type === "embed" && playing ? (
+          // The still stays underneath until the provider's page is there.
+          <TrailerFrame
+            key={item.src}
+            src={playingEmbedUrl(item.embedUrl)}
+            title={`${title} trailer`}
+            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+            allowFullScreen
+            data-ready={embedReady}
+            onLoad={() => setEmbedReady(true)}
+          />
+        ) : null}
+        {!isImage && !playing ? (
+          <button type="button" className="game-media-play" onClick={play}>
+            <span>
+              <Play aria-hidden /> Play video
+            </span>
+          </button>
+        ) : null}
+        {failed ? (
+          <div className="game-media-message" role="alert">
+            <p>This video could not be played.</p>
+            <button type="button" onClick={play}>
+              Try again
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="game-media-bar">
+        {count > 1 ? (
+          <button type="button" aria-label="Previous media" onClick={() => show(index - 1)}>
+            <ChevronLeft aria-hidden />
+          </button>
+        ) : null}
+        <span className="game-media-count" aria-live="polite">
+          {label}
+        </span>
+        {item.type === "video" && playing && !failed ? (
+          <button
+            type="button"
+            className="game-media-sound"
+            aria-label={muted ? "Turn video sound on" : "Turn video sound off"}
+            onClick={() => {
+              const video = videoRef.current;
+              if (!video) return;
+              // Applied inside the click, which is what lets browsers allow sound.
+              if (muted && video.volume === 0) video.volume = 1;
+              video.muted = !muted;
+              setMuted(!muted);
+            }}
+          >
+            {muted ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
+            <span>{muted ? "Sound off" : "Sound on"}</span>
+          </button>
+        ) : null}
+        {item.type === "embed" && playing ? (
+          // For videos that cannot be embedded, and networks that block the player.
+          <a href={item.src} target="_blank" rel="noreferrer">
+            <ExternalLink aria-hidden /> {item.kind === "youtube" ? "YouTube" : "Vimeo"}
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        ) : null}
+        {canFullscreen ? (
+          <button
+            type="button"
+            aria-label={fullscreen ? "Exit full screen" : "Full screen"}
+            onClick={() => {
+              const change = fullscreen ? document.exitFullscreen() : panelRef.current?.requestFullscreen();
+              void change?.catch(() => {});
+            }}
+          >
+            {fullscreen ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
+          </button>
+        ) : null}
+        {count > 1 ? (
+          <button type="button" aria-label="Next media" onClick={() => show(index + 1)}>
+            <ChevronRight aria-hidden />
+          </button>
+        ) : null}
       </div>
 
       {count > 1 ? (
-        <>
-          <ReelButton side="left" label="Previous media" onClick={() => go(-1)} />
-          <label className="pb-reel-picker hidden">
-            <span aria-hidden="true">{index+1} / {count}</span>
-            <select aria-label="Choose media" value={index} onChange={event=>setIndex(Number(event.target.value))}>
-              {items.map((entry,i)=><option value={i} key={i}>{i+1}. {entry.type==="image"?"Screenshot":"Video"}</option>)}
-            </select>
-          </label>
-          <ReelButton side="right" label="Next media" onClick={() => go(1)} />
-
-          {/*
-            * Low and centred, clear of the title block on the left and the
-            * install buttons on the right.
-            */}
-          <div className="pb-reel-dots pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center">
-            <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-1.5 backdrop-blur-sm">
-              {items.map((entry, i) => (
-                <button
-                  key={`${entry.type}-${i}`}
-                  type="button"
-                  onClick={() => {
-                    setIndex(i);
-                  }}
-                  aria-label={`Show ${entry.type === "image" ? "screenshot" : "video"} ${i + 1} of ${count}`}
-                  aria-current={i === index}
-                  className={`h-1.5 rounded-full transition-all ${
-                    i === index ? "w-5 bg-white" : "w-1.5 bg-white/50 hover:bg-white/80"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-        </>
+        <div ref={stripRef} className="game-media-strip" role="group" aria-label="Videos and screenshots">
+          {items.map((entry, i) => (
+            <button
+              key={`${i}-${entry.src}`}
+              type="button"
+              aria-pressed={i === index}
+              aria-label={entry.type === "image" ? `Screenshot ${i - videoCount + 1}` : `Video ${i + 1}`}
+              onClick={() => show(i)}
+            >
+              <Thumb sources={stillsFor(i)} alt={entry.type === "image" ? `${title} screenshot` : `${title} trailer preview`} />
+              <span aria-hidden>
+                {entry.type === "image" ? (
+                  `Photo ${i - videoCount + 1}`
+                ) : (
+                  <>
+                    <Play fill="currentColor" /> {i + 1}
+                  </>
+                )}
+              </span>
+            </button>
+          ))}
+        </div>
       ) : null}
     </div>
   );
 }
 
-function ReelButton({
-  side,
-  label,
-  onClick,
-}: {
-  side: "left" | "right";
-  label: string;
-  onClick: () => void;
-}) {
+/** Full-size art that steps down its list when a file is gone, leaving the cover behind it. */
+function Still({ sources, alt }: { sources: string[]; alt: string }) {
+  const [attempt, setAttempt] = useState(0);
+  const src = sources[attempt];
+  if (!src) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt={alt} draggable={false} onError={() => setAttempt(attempt + 1)} />;
+}
+
+/** The same art through the image optimizer: a strip must not download full-size screenshots. */
+function Thumb({ sources, alt }: { sources: string[]; alt: string }) {
+  const [attempt, setAttempt] = useState(0);
+  const src = sources[attempt];
+  if (!src) return null;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className={`absolute top-1/2 z-10 rounded-full bg-black/40 p-2 text-white/90 backdrop-blur-sm transition hover:bg-black/70 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-        side === "left" ? "left-2 sm:left-4" : "right-2 sm:right-4"
-      }`}
-    >
-      {side === "left" ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}
-    </button>
+    <Image
+      src={src}
+      alt={alt}
+      width={128}
+      height={72}
+      unoptimized={!canOptimizeImage(src)}
+      draggable={false}
+      onError={() => setAttempt(attempt + 1)}
+    />
   );
 }
 
-function Slide({
-  item,
-  title,
-  poster,
-  position,
-  count,
-}: {
-  item: HeroMediaItem;
-  title: string;
-  poster?: string | null;
-  position: number;
-  count: number;
-}) {
-  if (item.type === "image") {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={item.src} alt={count > 1 ? `${title} screenshot ${position} of ${count}` : `${title} screenshot`} className="h-full w-full object-contain" />
-    );
-  }
-
-  if (item.type === "video") {
-    return <HeroVideo key={item.src} src={item.src} poster={poster} title={title} />;
-  }
-
-  return <HeroEmbedVideo key={item.src} item={item} title={title} poster={poster} />;
+function subscribeFullscreen(notify: () => void) {
+  document.addEventListener("fullscreenchange", notify);
+  return () => document.removeEventListener("fullscreenchange", notify);
 }
 
-function HeroVideo({ src, poster, title }: { src: string; poster?: string | null; title: string }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [muted, setMuted] = useState(true);
-  const [paused, setPaused] = useState(true);
-
-  function toggleSound() {
-    const video = videoRef.current;
-    if (!video) return;
-    const nextMuted = !(video.muted || video.volume === 0);
-    // Apply within the click gesture so browsers permit audible playback.
-    video.muted = nextMuted;
-    if (!nextMuted && video.volume === 0) video.volume = 1;
-    setMuted(nextMuted);
-    if (!nextMuted && video.paused) void video.play().catch(() => {});
-  }
-
-  return (
-    <>
-      <HlsVideo
-        videoRef={videoRef}
-        src={src}
-        poster={poster || undefined}
-        title={`${title} trailer`}
-        controls={false}
-        autoPlay
-        muted={muted}
-        onPlay={() => setPaused(false)}
-        onPause={() => setPaused(true)}
-        onVolumeChange={(event) => setMuted(event.currentTarget.muted || event.currentTarget.volume === 0)}
-        loop
-        className="h-full w-full object-contain"
-      />
-      <div className="pb-reel-playback absolute right-3 top-3 z-20 flex gap-2">
-      <button type="button" onClick={() => {
-        const video = videoRef.current;
-        if (!video) return;
-        if (video.paused) void video.play().catch(() => {});
-        else video.pause();
-      }} aria-label={paused ? "Play video" : "Pause video"} className="pointer-events-auto flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/75 px-3 text-white focus-visible:outline-2 focus-visible:outline-white">
-        {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
-      </button>
-      <button
-        type="button"
-        onClick={toggleSound}
-        aria-label={muted ? "Turn video sound on" : "Turn video sound off"}
-        aria-pressed={!muted}
-        className="pointer-events-auto flex min-h-11 min-w-11 items-center gap-2 rounded-full bg-black/75 px-3 text-sm font-semibold text-white shadow-sm backdrop-blur-sm transition hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        {muted ? <VolumeX className="size-5" aria-hidden="true" /> : <Volume2 className="size-5" aria-hidden="true" />}
-        <span>{muted ? "Sound off" : "Sound on"}</span>
-      </button>
-      </div>
-    </>
+/** iPhones cannot make an element full screen; their video player has its own button. */
+function useFullscreen(panel: { current: HTMLElement | null }) {
+  const supported = useSyncExternalStore(subscribeFullscreen, () => Boolean(document.fullscreenEnabled), () => false);
+  const active = useSyncExternalStore(
+    subscribeFullscreen,
+    () => document.fullscreenElement !== null && document.fullscreenElement === panel.current,
+    () => false
   );
+  return { supported, active };
 }

@@ -1,0 +1,218 @@
+/*
+ * Game page media panel: stage, control row and thumbnail strip.
+ * platform/src/app/game-media.css and launcher/renderer/gameMedia.css are
+ * identical copies; launcher/renderer/heroMedia.test.mjs keeps them so.
+ */
+.game-media {
+  --gm-line: #36506a;
+  --gm-accent: #65d1ff;
+  container: game-media / inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(12px, 1.6cqi, 22px);
+  color: #eaf6ff;
+  outline: none;
+}
+.game-media-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--gm-line);
+  border-radius: 15px;
+  background: #08101d center / cover no-repeat;
+  box-shadow: 0 10px 25px #0003;
+  touch-action: pan-y pinch-zoom;
+}
+/* The cover sits behind the media, dimmed, so letterboxed art never floats on black. */
+.game-media-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #0a121ddb;
+}
+.game-media-stage > :is(img, video, iframe) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border: 0;
+  object-fit: contain;
+}
+.game-media-stage > img { animation: game-media-in .22s ease-out; }
+/* A provider's page is blank white until it loads. */
+.game-media-stage > iframe { transition: opacity .2s; }
+.game-media-stage > iframe[data-ready="false"] { opacity: 0; }
+@keyframes game-media-in { from { opacity: 0; } }
+
+.game-media-play {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: inherit;
+  background: linear-gradient(#0c142012, #07101c66);
+  color: #fff;
+  cursor: pointer;
+}
+.game-media-play > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  max-width: 95%;
+  padding: 10px 20px;
+  border: 1px solid #ffffff48;
+  border-radius: 40px;
+  background: #08111edb;
+  box-shadow: 0 4px 20px #0005;
+  backdrop-filter: blur(8px);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: transform .2s, background .2s;
+}
+.game-media-play:hover > span { transform: scale(1.04); background: #072133; }
+
+.game-media-message {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: #0c1621e6;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+}
+.game-media-message p { margin: 0; }
+
+.game-media-bar { display: flex; align-items: center; gap: 6px; }
+.game-media-count {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 6px;
+  color: #b5c7d7;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.game-media :is(.game-media-bar, .game-media-message) :is(button, a) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 11px;
+  border: 1px solid #2d4257;
+  border-radius: 11px;
+  background: #172638;
+  color: #c5deef;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.game-media :is(.game-media-bar, .game-media-message) :is(button, a):hover { border-color: #68bdec; background: #1c3047; color: #fff; }
+.game-media-bar > [hidden] { display: none !important; }
+.game-media svg { flex: none; width: 18px; height: 18px; }
+
+.game-media-strip {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  /* Room for the selected ring and focus outline, which overflow would clip. */
+  margin: -4px;
+  padding: 4px 4px 9px;
+  overflow: auto hidden;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #4587ad #172434;
+}
+.game-media-strip > button {
+  position: relative;
+  flex: 0 0 104px;
+  height: 60px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #30435a;
+  border-radius: 9px;
+  background: linear-gradient(130deg, #24405a, #101d2c);
+  color: #fff;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color .15s;
+}
+.game-media-strip > button:hover { border-color: #5a86a8; }
+.game-media-strip > button[aria-pressed="true"] { border-color: var(--gm-accent); box-shadow: 0 0 0 1px var(--gm-accent); }
+.game-media-strip img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .76;
+  transition: opacity .15s;
+}
+.game-media-strip > button:is(:hover, [aria-pressed="true"]) img { opacity: 1; }
+.game-media-strip span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-top-right-radius: 7px;
+  background: #020916cc;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.game-media-strip span svg { width: 10px; height: 10px; }
+.game-media :is(button, a):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.game-media-play:focus-visible { outline-offset: -5px; }
+
+/* Full screen keeps the controls and thumbnails, so it doubles as a gallery viewer. */
+.game-media:fullscreen {
+  height: 100%;
+  padding: 16px clamp(16px, 2vw, 32px);
+  background: #050a12;
+}
+.game-media:fullscreen .game-media-stage { flex: 1 1 0; min-height: 0; aspect-ratio: auto; border-color: transparent; background-image: none !important; }
+.game-media:fullscreen .game-media-strip { flex: none; }
+.game-media:fullscreen .game-media-strip > button:first-child { margin-left: auto; }
+.game-media:fullscreen .game-media-strip > button:last-child { margin-right: auto; }
+
+@container game-media (max-width: 420px) {
+  .game-media-strip > button { flex-basis: 88px; height: 52px; }
+  .game-media-sound > span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-media *, .game-media *::before { animation: none !important; transition: none !important; }
+}
