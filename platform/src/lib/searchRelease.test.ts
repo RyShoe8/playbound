@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { HOSTING_TO_IMPROVE, OPEN_PATHS, isOpenToSearch } from "./searchRelease";
+import { GAME_HOSTING_COPY, PLAN_COPY } from "./dedicatedHosting/hostingCopy";
+import { OPEN_PATHS, isOpenToSearch } from "./searchRelease";
 import { pageMetadata } from "./seo";
 
 const robotsFor = (path: string) => pageMetadata({ title: "Page", description: "A page.", path }).robots;
@@ -10,7 +11,7 @@ describe("search release", () => {
       expect(isOpenToSearch(path)).toBe(true);
       expect(robotsFor(path)).toBeUndefined();
     }
-    for (const path of ["/games/a-new-game", "/games/openra/editions/combined-arms", "/mods/x", "/guides", "/hosting/basic"]) {
+    for (const path of ["/games/a-new-game", "/games/openra/editions/combined-arms", "/mods/x", "/guides", "/hosting/terraria"]) {
       expect(isOpenToSearch(path)).toBe(false);
       expect(robotsFor(path)).toEqual({ index: false, follow: true });
     }
@@ -25,7 +26,8 @@ describe("search release", () => {
     expect(pageMetadata({ title: "Page", description: "A page.", path: "/about", noIndex: true }).robots).toEqual({ index: false, follow: true });
   });
 
-  it("keeps hosting pages that need work out until they are moved", () => {
-    expect(HOSTING_TO_IMPROVE.filter((slug) => OPEN_PATHS.has(`/hosting/${slug}`))).toEqual([]);
+  it("opens exactly the hosting pages that have their own text", () => {
+    const open = [...OPEN_PATHS].filter((path) => path.startsWith("/hosting/")).map((path) => path.slice(9)).sort();
+    expect(open).toEqual([...Object.keys(PLAN_COPY), ...Object.keys(GAME_HOSTING_COPY)].sort());
   });
 });

@@ -48,11 +48,8 @@ const GAMES = [
   "quake-ii-enhanced", "shattered-pixel-dungeon", "firestorm", "factorio",
 ];
 
-/**
- * Batch 1 hosting pages that still need their own text. They stay held: move a
- * slug into OPEN_HOSTING once its page says something its neighbours do not.
- */
-export const HOSTING_TO_IMPROVE = [
+/** Batch 1: hosting plans and games whose pages have their own text (dedicatedHosting/hostingCopy.ts). */
+const HOSTING = [
   "basic", "pro", "extreme", "mindustry", "factorio", "openra", "luanti", "0ad", "openttd",
   "morrowind", "medal-of-honor-allied-assault", "battlefield-1942-anthology", "teeworlds",
   "space-station-14", "xonotic", "openarena", "veloren", "supertuxkart", "bombsquad",
@@ -60,12 +57,10 @@ export const HOSTING_TO_IMPROVE = [
   "hypersomnia", "unvanquished",
 ];
 
-const OPEN_HOSTING: string[] = [];
-
 export const OPEN_PATHS: ReadonlySet<string> = new Set([
   ...PAGES,
   ...GAMES.map((slug) => `/games/${slug}`),
-  ...OPEN_HOSTING.map((slug) => `/hosting/${slug}`),
+  ...HOSTING.map((slug) => `/hosting/${slug}`),
 ]);
 
 /** Takes a canonical path or a full URL. Query strings and trailing slashes are ignored. */

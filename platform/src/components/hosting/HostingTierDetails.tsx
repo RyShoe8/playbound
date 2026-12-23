@@ -11,10 +11,13 @@ import { HostingRegionMap } from "./HostingRegionMap";
 import { mostPopularGameSlugs } from "@/lib/catalog";
 import { hostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import { loadHostingInventory } from "@/lib/dedicatedHosting/inventory";
-import { lineupCounts, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
+import { addedOptions, lineupCounts, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
 import { packageLineup } from "@/lib/dedicatedHosting/packageLineup";
 import { loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
-import type { HostingTierKey } from "@/lib/dedicatedHosting/tier";
+import { lowerHostingTiers, type HostingTierKey } from "@/lib/dedicatedHosting/tier";
+import { GAME_HOSTING_COPY, PLAN_COPY } from "@/lib/dedicatedHosting/hostingCopy";
+import { CopyPoints, CopyQuestions } from "./HostingCopy";
+import { PlanAdds } from "./PlanAdds";
 
 const FEATURES = [
   "Switch games without buying another plan",
@@ -34,6 +37,13 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
   ]);
   const name = tierKey === "basic" ? "Basic" : tierKey === "pro" ? "Pro" : "Extreme";
   const games = rankedHostingGames(await packageLineup(tier, live), inventory, popular);
+  const copy = PLAN_COPY[tierKey];
+  // Basic has no plan below it, so it leads with the games that have a full page of their own.
+  const below = lowerHostingTiers(tierKey).at(-1);
+  const lower = below ? await loadPublicTier(below) : null;
+  const standout = lower
+    ? addedOptions(games, await packageLineup(lower.tier, lower.live))
+    : games.filter((game) => GAME_HOSTING_COPY[game.gameSlug]).slice(0, 12);
   const artBySlug = await hostingGameArt(games.map((game) => game.gameSlug));
   const packages = [...tier.packages].filter((pkg) => pkg.enabled !== false).sort((a, b) => a.order - b.order);
   const salesRegion = tier.regions.find((entry) => entry.salesEnabled);
@@ -51,9 +61,10 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
       <div className="absolute -right-12 -top-12 size-64 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
       <div className="relative max-w-3xl space-y-4">
         <p className="text-sm font-bold uppercase tracking-widest text-primary">PlayBound Arena · {name}</p>
-        <h1 className="text-4xl font-extrabold sm:text-5xl">Your server, your games, your people.</h1>
+        <h1 className="text-4xl font-extrabold sm:text-5xl">{copy.h1}</h1>
 
-        <p className="text-lg text-muted-foreground">Choose your games and switch between saved servers. Run one server per eight slots, rounded up. {tier.salesEnabled ? "" : "Sales are currently closed."}</p>
+        <p className="text-lg text-muted-foreground">{copy.intro}</p>
+        <p className="text-sm text-muted-foreground">Dedicated servers, one for every eight slots, rounded up. {tier.salesEnabled ? "" : "Sales are currently closed."}</p>
         <p className="text-sm font-semibold"><a href="#dedicated-games" className="hover:underline">{gameCount} games · {options} server options</a> · <a href="#party-games" className="text-primary hover:underline">{marketing.partyGameCount} party games{marketing.boost.enabled && " with Party Boost"}</a></p>
       </div>
     </header>
@@ -87,6 +98,10 @@ export async function HostingTierDetails({ tierKey }: { tierKey: HostingTierKey 
         <a href="#panel-tour" className="mt-4 block text-primary">Try the control panel →</a>
       </div>
     </section>
+
+    <CopyPoints heading={copy.heading} points={copy.points} />
+    <PlanAdds heading={copy.addsHeading} text={copy.addsText} games={standout} art={artBySlug} />
+    <CopyQuestions heading={`Questions about ${name}`} questions={copy.questions} />
 
     <PanelTour />
     <HostingCatalogs packages={packages} plan={name} games={games} art={artBySlug} partyGames={marketing.partyGames} boost={marketing.boost} />
