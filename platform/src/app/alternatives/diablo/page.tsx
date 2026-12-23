@@ -12,7 +12,7 @@ const DESCRIPTION =
   "Ten games like Diablo, ranked by what you miss most: combat, loot, friends or price. Includes free games, offline games and a free Diablo 4 alternative.";
 
 export const metadata = pageMetadata({
-  title: ["Games Like Diablo: 10 Picks for Combat, Loot and Co-op", "Games Like Diablo"],
+  title: "Games Like Diablo: 10 Picks, Free and Paid",
   description: DESCRIPTION,
   path: PATH,
   type: "article",

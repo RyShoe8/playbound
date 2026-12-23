@@ -219,7 +219,7 @@ export async function BestCouchCoop() {
                       <td>{game.runsOn}</td>
                       <td>
                         {listed && supportsLauncherParty(listed) ? (
-                          <GuideLink href={`/friends?game=${game.slug}`}>Start a {game.title} party</GuideLink>
+                          <GuideLink href={`/friends?game=${game.slug}`}>Play {game.title} in a party</GuideLink>
                         ) : (
                           "On the couch"
                         )}
