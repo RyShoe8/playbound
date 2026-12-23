@@ -60,7 +60,7 @@ export function Avatar({
       }}
     >
       {image && /^\/api\/avatars\/[a-f0-9]{24}\?v=[a-f0-9-]{36}$/.test(image)
-        ? <img src={image} alt="" className="size-full rounded-full object-cover"/>
+        ? <img src={image} alt={`Profile picture of ${name}`} className="size-full rounded-full object-cover"/>
         : name.charAt(0).toUpperCase()}
     </span>
   );

@@ -71,7 +71,7 @@ export default async function AdminUsersPage() {
                   {u.image && !u.disabled && (
                     <a href={u.image} target="_blank" rel="noopener noreferrer" className="float-left mr-2" aria-label={`View ${u.username}’s picture`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={u.image} alt="" width={40} height={40} loading="lazy" className="rounded-full" />
+                      <img src={u.image} alt={`Profile picture of ${u.username}`} width={40} height={40} loading="lazy" className="rounded-full" />
                     </a>
                   )}
                   <p className="font-semibold">{u.username}<MultiPassBadge name={u.username}/></p>

@@ -39,7 +39,7 @@ export function NewSiteShell() {
  const picture = session?.user && avatarUrl(session.user.image, session.user.id);
  const [missingPicture, setMissingPicture] = useState<string | null>(null);
  // eslint-disable-next-line @next/next/no-img-element
- const avatar = picture && picture !== missingPicture ? <img src={picture} onError={() => setMissingPicture(picture)} className="size-full rounded-full object-cover" alt="" /> : initials;
+ const avatar = picture && picture !== missingPicture ? <img src={picture} onError={() => setMissingPicture(picture)} className="size-full rounded-full object-cover" alt={`Profile picture of ${name}`} /> : initials;
  const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
  const nav=(href:string,label:string,icon:NavIconName,active = href==="/"?pathname==="/":pathname.startsWith(href))=><Link key={href} href={href} aria-current={active?"page":undefined}><NavIcon name={icon} size={21}/><span>{label}</span></Link>;
  const preview = inPreview("navigation");

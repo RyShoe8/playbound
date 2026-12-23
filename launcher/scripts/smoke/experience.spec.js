@@ -44,7 +44,7 @@ test("Control Center, startup preferences and TV library",async()=>{
       await expect(prefs.locator("#set-btn-dir")).toBeVisible();
     }
     await prefs.getByRole("button",{name:"Any time"}).click();
-    await prefs.getByRole("option",{name:/Midnight/}).click();
+    await prefs.getByRole("option",{name:"2 AM – 8 AM",exact:true}).click();
     if(grouped) await hub.getByText("Gameplay").click();
     const quiet=prefs.getByRole("button",{name:"Quiet launch"});
     await expect(quiet).toHaveText("On");

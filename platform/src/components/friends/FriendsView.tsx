@@ -530,7 +530,7 @@ export function FriendsView({
       <span className="fd-face">{f.username[0]}
         {/* Remote account images use a local initial when a provider fails. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {f.image && /^(https:|\/)/.test(f.image) && <img alt="" src={f.image} referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>}
+        {f.image && /^(https:|\/)/.test(f.image) && <img alt={`Profile picture of ${f.username}`} src={f.image} referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>}
       </span>
       <div className="fd-name">
         <Link href={"/users/"+encodeURIComponent(f.username)}>{f.username}<MultiPassBadge name={f.username}/></Link>
