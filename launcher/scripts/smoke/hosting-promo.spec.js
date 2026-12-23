@@ -126,10 +126,15 @@ test('owner sees the paired machine and can use existing slots',async()=>{
     await page.locator('#site-my-servers').click();
     const license=page.locator('.pb-machines').filter({hasText:'Stripe sandbox'});
     await expect(license).toContainText('$35 USD due today');
-    await license.locator('.premium-select-btn').first().click();
+    const picker = (label) => license.locator('label').filter({hasText:label}).locator('.premium-select-btn');
+    await expect(picker('Product')).toContainText('Forge');
+    await picker('Product').click();
+    await page.locator('.premium-select-item:visible').filter({hasText:'Orbit'}).click();
+    await expect(picker('Product')).toContainText('Orbit');
+    await picker('Machine allowance').click();
     await page.locator('.premium-select-item:visible').filter({hasText:'3 machines'}).click();
     await expect(license).toContainText('$70 USD due today');
-    await license.locator('.premium-select-btn').last().click();
+    await picker('Billing cycle').click();
     await page.locator('.premium-select-item:visible').filter({hasText:'Monthly'}).click();
     await expect(license).toContainText('$9.99 USD due today');
     await page.locator('.pb-machines').getByText("Check status",{exact:true}).click();
