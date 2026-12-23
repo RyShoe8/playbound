@@ -70,6 +70,7 @@ const folder="dist/preview-checks";
    const deviceId="preview-device-living-room";
    const register=async on=>expect((await ctx.request.post("/api/devices",{data:{deviceId,platform:"linux",name:"Living room PC",capabilities:{remotePlayHost:on,remotePlayClient:true}}})).ok()).toBeTruthy();
    await register(false);
+   expect((await ctx.request.patch("/api/devices",{data:{deviceId,streamingAllowed:true}})).ok()).toBe(true);
    const denied=await ctx.request.post("/api/remote-play/requests",{data:{hostDeviceId:deviceId,clientDeviceId:"preview-player",gameSlug:"openra"}});
    expect(denied.status()).toBe(409);
    await register(true);
@@ -81,6 +82,14 @@ const folder="dist/preview-checks";
        await expect(page.getByText("Living room PC").first()).toBeVisible();
        await expect(page.getByText("Controllers & flight sticks").first()).toBeVisible();
        await expect(page.getByText("Online · Streaming on").first()).toBeVisible();
+       const toggle=page.getByRole("switch",{name:"Allow streaming from Living room PC"});
+       await toggle.click();
+       await expect(toggle).not.toBeChecked();
+       await register(true);
+       await page.reload({waitUntil:"domcontentloaded"});
+       await expect(toggle).toHaveAttribute("aria-checked","false");
+       await toggle.press("Space");
+       await expect(toggle).toBeChecked();
      }
      if(key==="campaigns"){
        await expect(page.getByText("Dead Letter",{exact:true}).first()).toBeVisible();
