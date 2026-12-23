@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { estimate, currentFit, licenses } from "./planner";
+import { estimate, currentFit, licenses, optionSupport } from "./planner";
 import { plans } from "../selfHosted/registry";
 it("keeps pricing in sync with software entitlements", () => {
   expect(
@@ -92,6 +92,22 @@ it("reserves headroom and refuses to extrapolate above measured player loads", (
   expect(
     estimate({ ...data, games: [{ key: "a" }] }, [a])?.hardware,
   ).toBeUndefined();
+});
+it("says which hosting options can run a game", () => {
+  const openra = { key: "openra:base", slug: "openra", title: "OpenRA", edition: "", name: "Base game" };
+  const unknown = { ...openra, key: "nope:base", slug: "nope" };
+  const offer = {
+    games: [openra, unknown],
+    plans: [
+      { tier: "basic", packages: [{ slots: 4, price: 900 }], sizes: { "openra:base": [4, 8] } },
+      { tier: "pro", packages: [{ slots: 4, price: 1300 }], sizes: { "openra:base": [8] } },
+    ],
+  };
+  // Pro sells no package large enough for this game here.
+  expect(optionSupport(offer, openra, "arena")).toBe("Arena Basic");
+  expect(optionSupport(offer, openra, "forge")).toContain("Ubuntu");
+  expect(optionSupport(offer, openra, "orbit")).toBe("Ubuntu");
+  for (const option of ["arena", "forge", "orbit"]) expect(optionSupport(offer, unknown, option)).toBe("");
 });
 it("ships identical planner code and layout in Electron", () => {
   for (const file of [

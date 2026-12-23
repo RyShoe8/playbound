@@ -28,12 +28,12 @@ assert(email[0].endsWith("@example.invalid"));
      }
      if (process.argv.includes("--extras")) {
        await visit("/hosting");
-       for (const [name,key] of [["Check hardware","forge"],["Explore cloud setup","orbit"]]) {
-         await p.getByRole("button",{name,exact:true}).first().click();
+       for (const key of ["forge","orbit"]) {
+         await p.locator('.pbp-tab[data-option="'+key+'"]').click();
          await p.waitForTimeout(500);
          await record(key);
        }
-       await expect(p.locator(".pbp-license[open]").first()).toContainText("Lightsail");
+       await expect(p.locator(".pbp-intro")).toContainText("Lightsail");
        await visit("/events/688000000000000000000002");
        const progress=p.getByRole("region",{name:"Campaign progress"});
        await progress.getByText("Battle report",{exact:true}).click();
@@ -81,16 +81,17 @@ assert(email[0].endsWith("@example.invalid"));
      await p.locator(".pb-refine-bar").getByText("Clear filters").click();
      await expect(p.locator(".pb-refine-bar")).not.toContainText("Clear filters");
      await visit("/hosting");
-     await expect(p.locator(".pb-offers")).toHaveAttribute("data-offer","packages");
-     for(const id of ["dedicated-games","party-games","panel-tour","locations","help","packages"]){
-       await p.locator('.pb-offer-nav a[href="#'+id+'"]').click();
-       await expect(p.locator("#"+id)).toBeVisible();
-       await expect(p.locator(".pb-offer-nav [aria-current]")).toHaveCount(1);
-       await expect(p.locator("#dedicated-games:visible,#party-games:visible")).toHaveCount(id.endsWith("-games")?1:0);
+     for(const key of ["forge","orbit","arena"]){
+       await p.locator('.pbp-tab[data-option="'+key+'"]').click();
+       await expect(p.locator('.pbp-tab[aria-selected="true"]')).toHaveCount(1);
+       await expect(p.locator("#plans")).toBeVisible({visible:key==="arena"});
+       await record("host-"+key);
+     }
+     for(const id of ["party-games","dedicated-games"]){
+       await p.locator('#games [aria-controls="'+id+'"]').click();
+       await expect(p.locator("#dedicated-games:visible,#party-games:visible")).toHaveCount(1);
        await record(id);
      }
-     await p.goBack();
-     await expect(p.locator("#help")).toBeVisible();
      const section=async label=>{
        const btn=p.locator(".pb-section-nav").getByRole("button",{name:label,exact:true});
        await btn.click();
