@@ -1,4 +1,1259 @@
 {
-  "id": null,
-  "operations": []
+  "id": "who-its-for-20261223-07",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "freedoom/ashes-2063",
+      "expected": {
+        "bestFor": [
+          "Singleplayer fans looking for a full campaign"
+        ],
+        "notFor": [
+          "Players who want a quick arcade shooter"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to ride a motorcycle through the ruins of Atlanta looking for bullets",
+          "a real story with traders, towns and people who lie to you",
+          "a wasteland where Afterglow's choices lead to different endings"
+        ],
+        "notFor": [
+          "you want Freedoom's quick run through demons and keys",
+          "searching every corner for ammunition slows you down",
+          "grim places and grim people are not what you need tonight"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/ashes-2063-standalone",
+      "expected": {
+        "bestFor": [
+          "Players who want it to just run"
+        ],
+        "notFor": [
+          "Players who prefer to assemble their own GZDoom setup"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "four wasteland campaigns on one shelf, from short revenge to long journey",
+          "to start with a lone scavenger and end up in everyone's business",
+          "quick, heavy gunfights with room to explore in between"
+        ],
+        "notFor": [
+          "you came for demons, because the monsters here are mostly people",
+          "big maps with jobs to do lose you",
+          "you want one short, straight shooter"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/dsda-doom",
+      "expected": {
+        "bestFor": [
+          "Speedrunners and demo viewers",
+          "Purists"
+        ],
+        "notFor": [
+          "Players who want modern effects"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to finish a level, then finish it eleven seconds faster",
+          "to record a run, watch it and see your mistake",
+          "the stiff, exact feel of classic Doom"
+        ],
+        "notFor": [
+          "you want lights, effects and wild mods, which GZDoom does better",
+          "playing one level fifty times sounds mad",
+          "you want to play with a crowd"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/gzdoom",
+      "expected": {
+        "bestFor": [
+          "Singleplayer and mods",
+          "Modern displays"
+        ],
+        "notFor": [
+          "Competitive multiplayer - use the Zandronum edition"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "two full campaigns with mouse look, moody light and lots of demons",
+          "to try the strangest mods Doom fans have made",
+          "the best first visit if you just want to play"
+        ],
+        "notFor": [
+          "you want the flat, exact look of 1993",
+          "you want servers full of people, which is Zandronum's job",
+          "you mostly care about record times"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/pirate-doom",
+      "expected": {
+        "bestFor": [
+          "Players who like humour and total conversions"
+        ],
+        "notFor": [
+          "Players wanting a serious horror shooter"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "imps in tricorn hats and a Cyberdemon with a wooden leg",
+          "taverns, ships and treasure instead of tech bases and hell",
+          "a cannon as a perfectly normal weapon"
+        ],
+        "notFor": [
+          "you want Doom to be scary",
+          "jokes in every room wear you out",
+          "you want a short trip, because there is a lot of sea here"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/zandronum",
+      "expected": {
+        "bestFor": [
+          "Groups who want online deathmatch or co-op",
+          "Servers and community mods"
+        ],
+        "notFor": [
+          "Players who want uncapped singleplayer visuals - use the GZDoom edition"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to fight demons with a crowd, or fight the crowd",
+          "deathmatch, co-op and capture the flag in old-school halls",
+          "to end an argument with a double-barreled shotgun"
+        ],
+        "notFor": [
+          "you are playing alone tonight, where GZDoom fits better",
+          "waiting for others to join bores you",
+          "players who learned to run in 1994 will scare you off"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "gamebuddies-io/browser",
+      "expected": {
+        "bestFor": [
+          "Groups who want party games with no downloads"
+        ],
+        "notFor": [
+          "Players who want a single deep game"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "one room your friends stay in while the games change around them",
+          "to put the big screen in the middle and secrets on the phones",
+          "a party that starts in the time it takes to find snacks"
+        ],
+        "notFor": [
+          "you have no one to invite",
+          "you want one game with real depth",
+          "drawing badly in public is your worst fear"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "genshin-impact/genshin-pc-hoyoplay",
+      "expected": {
+        "bestFor": [
+          "Players who like exploration and story",
+          "Co-op with friends"
+        ],
+        "notFor": [
+          "Players who dislike gacha-style monetisation"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "the full trip through Teyvat, from the first cliff to the newest nation",
+          "to mix fire, water and lightning and look good doing it",
+          "to follow a lost twin across a very pretty world"
+        ],
+        "notFor": [
+          "waiting for one character to appear will cost you sleep or money",
+          "you want to fight other players",
+          "a story that takes years to finish sounds tiring"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "grand-theft-auto-v/fivem",
+      "expected": {
+        "bestFor": [
+          "GTA V Legacy owners on Windows",
+          "Improvisers who enjoy meeting strangers",
+          "Car clubs and racing groups"
+        ],
+        "notFor": [
+          "Console players",
+          "Groups expecting guaranteed seats",
+          "Players bringing GTA Online progress"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to be a cop, a mechanic or a taxi driver with real passengers",
+          "servers with their own laws, jobs and local legends",
+          "a city run by its players instead of by missions"
+        ],
+        "notFor": [
+          "you want Michael, Franklin and Trevor's story",
+          "staying in character for an evening sounds embarrassing",
+          "you like GTA Online's heists and its own way of making money"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "ground-control-2-operation-exodus/playbound-essentials",
+      "expected": {
+        "bestFor": [
+          "Owners of the GOG version",
+          "Fans of tactical, unit-focused strategy"
+        ],
+        "notFor": [
+          "Players without a legal copy of the game"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "Ground Control II with more of the battle on screen and people to fight",
+          "to call down reinforcements while a friend holds the hill",
+          "the same three-player campaign with fewer old annoyances"
+        ],
+        "notFor": [
+          "you want new units, maps or missions",
+          "you want to build a base between fights",
+          "you want a crowd online at any time of day"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "ground-control-anthology/playbound-connect",
+      "expected": {
+        "bestFor": [
+          "Groups who want LAN-style tactical matches over the internet"
+        ],
+        "notFor": [
+          "Players who need the public matchmaking service, which no longer exists"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to test your four squads against a real person",
+          "a battle without factories, where every lost tank stays lost",
+          "to beat a friend by finding the better hill"
+        ],
+        "notFor": [
+          "you want to play the story, which the main game does best",
+          "losing early and watching the end slowly arrive is no fun",
+          "you want strangers to play against at any hour"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heavy-gear-ii/world-studio",
+      "expected": {
+        "bestFor": [
+          "Mission designers and terrain tinkerers",
+          "Squads making their own challenges"
+        ],
+        "notFor": [
+          "Players looking for a new campaign to launch immediately",
+          "Anyone expecting a multiplayer editor"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to build a battlefield, then hide something nasty behind the hill",
+          "to shape the ground of Heavy Gear II with your own hands",
+          "to watch a friend walk into the exact spot you planned"
+        ],
+        "notFor": [
+          "you came to fight, because this is for making maps",
+          "testing one doorway twenty times sounds dull",
+          "you want ready-made missions to play tonight"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heavy-gear/world-studio",
+      "expected": {
+        "bestFor": [
+          "First-time map makers",
+          "Pilots who want to remix familiar missions"
+        ],
+        "notFor": [
+          "Players looking for a new campaign to launch immediately",
+          "Anyone expecting a multiplayer editor"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to open one of the first game's 36 maps and make it worse for everyone",
+          "to add a road, a wall or a very convincing parked tank",
+          "to learn why a level works by breaking it"
+        ],
+        "notFor": [
+          "you want to pilot a Gear, since the main game does that",
+          "you would rather start from an empty world",
+          "small changes and lots of testing bore you"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/hota",
+      "expected": {
+        "bestFor": [
+          "Heroes III veterans",
+          "Players who want new content"
+        ],
+        "notFor": [
+          "Players who want the untouched original balance"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "pirates, inventors and people of the frozen north as three whole new towns",
+          "new campaigns made with the care of the original",
+          "better random maps, for one more turn forever"
+        ],
+        "notFor": [
+          "you want only the nine towns you grew up with",
+          "a new army in every match sounds like too much to learn",
+          "you want wild changes to the rules, which is what Wake of Gods is for"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/playbound-hd-multiplayer",
+      "expected": {
+        "bestFor": [
+          "Fans returning to Heroes III",
+          "Friends who want to play together"
+        ],
+        "notFor": [
+          "Players who want new factions or content - see Horn of the Abyss"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "the classic game with more map on screen and fewer clicks",
+          "to swap armies between heroes without losing your mind",
+          "to meet a rival online for a very long evening"
+        ],
+        "notFor": [
+          "you want new towns, which Horn of the Abyss brings",
+          "you want the art redrawn",
+          "waiting through someone else's turn is hard for you"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/vcmi",
+      "expected": {
+        "bestFor": [
+          "Heroes III owners on Mac, Linux, Android or iOS",
+          "Friends who want an easy online lobby for Heroes III",
+          "Players who want to try community mods with one click"
+        ],
+        "notFor": [
+          "Competitive players who use HD Mod and Horn of the Abyss online",
+          "Anyone who owns only the Steam/Ubisoft HD Edition",
+          "Purists who want the original engine exactly"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to mix fan-made towns, heroes and creatures into one big game",
+          "an enemy that thinks in new ways",
+          "Heroes III as a box you can open and rebuild"
+        ],
+        "notFor": [
+          "you want every battle to work exactly as in 1999",
+          "choosing what to add sounds like more work than playing",
+          "you want one finished expansion, such as Horn of the Abyss"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/wog",
+      "expected": {
+        "bestFor": [
+          "Players who love experimenting with rules",
+          "Mod fans"
+        ],
+        "notFor": [
+          "Players who want the standard rules"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "a commander who fights beside your army and grows stronger",
+          "creatures that gain experience and monsters that should not be allowed",
+          "hundreds of rules to switch on when Heroes III gets too normal"
+        ],
+        "notFor": [
+          "you like the clean balance of the original",
+          "a long list of options makes you close the window",
+          "you want the polish of Horn of the Abyss"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "holocure/official",
+      "expected": {
+        "bestFor": [
+          "Solo players who enjoy experimenting with builds",
+          "Fans of short repeatable survival runs",
+          "Players wanting the unmodified game without a mod loader"
+        ],
+        "notFor": [
+          "Groups expecting built-in co-op in this edition",
+          "Players seeking an officially supported mobile version"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "HoloCure as its makers tuned it, one idol against thousands",
+          "to test a build that is all your own fault",
+          "quiet fishing and farming after the noise"
+        ],
+        "notFor": [
+          "you want friends in the same run, which the multiplayer mod adds",
+          "you want to aim every shot",
+          "the jokes need you to know the singers, and you do not"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "holocure/playbound",
+      "expected": {
+        "bestFor": [
+          "Friends who already enjoy HoloCure",
+          "Groups comfortable testing a community multiplayer mod",
+          "LAN or virtual-LAN sessions with matching builds"
+        ],
+        "notFor": [
+          "Players expecting official co-op support",
+          "Groups unwilling to troubleshoot experimental software"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to share the screen-filling mess with friends",
+          "builds that help each other, or at least get in the way together",
+          "to pick up a fallen friend while the crowd closes in"
+        ],
+        "notFor": [
+          "you want the difficulty exactly as it was designed",
+          "too much on screen was already a problem with one player",
+          "you like to pause, think and take your time"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "luanti/asuna",
+      "expected": {
+        "bestFor": [
+          "Explorers who enjoy finding a place to build",
+          "Groups that want configurable survival rules",
+          "Builders interested in earned item duplication"
+        ],
+        "notFor": [
+          "Players seeking a tightly directed campaign",
+          "Groups expecting every third-party Luanti mod to work unchanged"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "forests, deserts and odd places so pretty that you forget to build",
+          "old stone gates that can send you very far from home",
+          "to eat well because it helps, not because you will starve"
+        ],
+        "notFor": [
+          "you want to struggle to stay alive, which is Exile's thing",
+          "you want the familiar Minecraft-style climb to a final boss",
+          "you want fights at every corner"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "luanti/exile",
+      "expected": {
+        "bestFor": [
+          "Patient survival players",
+          "Groups that enjoy dividing practical camp tasks",
+          "Players who want shelter and weather to matter"
+        ],
+        "notFor": [
+          "Relaxed creative-building sessions",
+          "Players who dislike demanding survival systems"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to be proud of a roof, a dry bed and a jar of water",
+          "cold, thirst, sickness and tiredness that all talk to each other",
+          "to read the old ruins of people who did not make it"
+        ],
+        "notFor": [
+          "you want to build a castle on day two",
+          "dying from being cold and wet sounds unfair",
+          "you want monsters to be the problem"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "luanti/mineclonia",
+      "expected": {
+        "bestFor": [
+          "Players on lower-spec PCs"
+        ],
+        "notFor": [
+          "Players who prefer the VoxeLibre feature set"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "the block game you know, copied with care",
+          "redstone-style machines and farms that work the way you expect",
+          "a steady world to build in for years"
+        ],
+        "notFor": [
+          "you want surprises, as VoxeLibre goes its own way more often",
+          "you want a new idea of what a block game can be",
+          "you want the real thing, with its newest creatures"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "luanti/nodecore",
+      "expected": {
+        "bestFor": [
+          "Players who enjoy discovering rules through experiments",
+          "Friends who like comparing theories and building together",
+          "Builders interested in mechanical and optical systems"
+        ],
+        "notFor": [
+          "Players expecting familiar Minecraft crafting recipes",
+          "Groups that want immediate instructions for every objective"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to learn how to make an axe by laying the parts on the ground",
+          "to hit things and see what happens, like a small scientist",
+          "a block world with no menus to hide the magic"
+        ],
+        "notFor": [
+          "you want a recipe book",
+          "carrying only eight things would drive you mad",
+          "you want fights to break up the thinking"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "luanti/official",
+      "expected": {
+        "bestFor": [
+          "Players who want to try many voxel games",
+          "Server hosts and modders"
+        ],
+        "notFor": [
+          "Players who want one polished, single game out of the box"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "a door to thousands of games, with no single one in charge",
+          "to try a survival world, a maze and a race in one night",
+          "to build your own rules and share them"
+        ],
+        "notFor": [
+          "you want one good game now, where Mineclonia or VoxeLibre is a better start",
+          "choosing is not your favorite part",
+          "you want characters and a plot to follow"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "luanti/voxelibre",
+      "expected": {
+        "bestFor": [
+          "Players who want a free Minecraft-like experience"
+        ],
+        "notFor": [
+          "Players who want exact Minecraft parity"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "a block survival game that follows Minecraft, then wanders off happily",
+          "to win over a villager with a hamburger",
+          "strange portals and minecarts that jump the rails"
+        ],
+        "notFor": [
+          "you want it as close to Minecraft as possible, which is Mineclonia's aim",
+          "small differences in things you know will annoy you",
+          "you want a calm world with no monsters at night"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "marathon-2/marathon-1",
+      "expected": {
+        "bestFor": [
+          "New players starting the series"
+        ],
+        "notFor": [
+          "Players expecting later features"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to be alone on a huge ship with three computers, one of them going mad",
+          "where the story begins, before Durandal got his freedom",
+          "dark halls, strange doors and messages you should read twice"
+        ],
+        "notFor": [
+          "you want the open air and water levels of Marathon 2",
+          "a few mean puzzles about lifts and platforms will stop you",
+          "you want to be told clearly what is happening"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "marathon-2/marathon-infinity",
+      "expected": {
+        "bestFor": [
+          "Series completionists"
+        ],
+        "notFor": [
+          "Anyone new to the series"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "a story that keeps breaking and starting again",
+          "the hardest, strangest levels in the trilogy",
+          "to change sides and wonder if you ever had one"
+        ],
+        "notFor": [
+          "you have not played the first two, because it will not explain",
+          "you want a story you can follow on the first try",
+          "losing your way in the dark is not a mystery to you, only a pain"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "marathon-2/official",
+      "expected": {
+        "bestFor": [
+          "Story-driven shooter fans"
+        ],
+        "notFor": [
+          "Players wanting a fast arcade shooter"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to work for Durandal, who is clever, rude and probably using you",
+          "alien ruins with more light, water and space than the first game",
+          "the best place to start the trilogy if you want action first"
+        ],
+        "notFor": [
+          "you want to know how it began, which is Marathon 1",
+          "reading screens on walls is not your idea of a story",
+          "getting lost for ten minutes would end it"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "mechwarrior-3/unmech3",
+      "expected": {
+        "bestFor": [
+          "Pilots with an original PC copy",
+          "Groups willing to run the same community build"
+        ],
+        "notFor": [
+          "Players without the original game files",
+          "Anyone expecting a bundled copy of MechWarrior 3"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "MechWarrior 3's weight and heat in fights against real pilots",
+          "to twist, aim and fire without cooking yourself",
+          "new mechs and maps from people who never stopped loving it"
+        ],
+        "notFor": [
+          "you want the full campaign on Tranquil, which is in the original",
+          "you prefer quick, light mechs",
+          "you want a crowded server whenever you feel like it"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "medal-of-honor-allied-assault/openmohaa",
+      "expected": {
+        "bestFor": [
+          "Fans of WWII shooters"
+        ],
+        "notFor": [
+          "Players without the original game data"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "Omaha Beach, the sneaking and the train, just as you left them",
+          "all three campaigns with smoother movement and old bugs removed",
+          "to join a server without the old headaches"
+        ],
+        "notFor": [
+          "you want new missions",
+          "you want better graphics and new sounds",
+          "the snipers were too much for you last time"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "minecraft/bedrock",
+      "expected": {
+        "bestFor": [
+          "Windows, console and mobile groups",
+          "Families building together",
+          "PC players who prefer controllers"
+        ],
+        "notFor": [
+          "Two players sharing one PC screen",
+          "Friends on Java servers",
+          "Groups built around Java modpacks"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to play with friends who are on phones, tablets or a console",
+          "the same digging and building, wherever people are",
+          "skins, maps and little adventures made by creators, ready to jump into"
+        ],
+        "notFor": [
+          "you want the giant library of free mods made for Java",
+          "complex redstone machines you copied from Java will not behave the same",
+          "your friends all play Java, because the two do not mix"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "minecraft/java",
+      "expected": {
+        "bestFor": [
+          "PC groups across Windows, macOS and Linux",
+          "Modpack enthusiasts",
+          "Long-running survival towns"
+        ],
+        "notFor": [
+          "Console and mobile friends",
+          "Groups wanting automatic mod setup",
+          "Players expecting Bedrock Realms access"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "the version with the wildest mods and thousands of community servers",
+          "redstone that behaves the way the famous builds expect",
+          "early test versions and old ones, whenever you feel like it"
+        ],
+        "notFor": [
+          "your friends play on phones or consoles, which is Bedrock's home",
+          "choosing mods sounds like a second game",
+          "you only want a quick world to share with the family"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/classic-goty",
+      "expected": {
+        "bestFor": [
+          "Legacy-mod users"
+        ],
+        "notFor": [
+          "Most players - use OpenMW"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "Morrowind with every strange edge it had in 2002",
+          "Tribunal's city intrigue and Bloodmoon's frozen island, both included",
+          "the big old mods that were made for this version"
+        ],
+        "notFor": [
+          "you want a smoother, steadier world, which OpenMW gives you",
+          "short views and foggy hills spoil the mood",
+          "you want new places, since this is the original journey"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/openmw",
+      "expected": {
+        "bestFor": [
+          "Everyone who has Morrowind"
+        ],
+        "notFor": [
+          "Players without the data files"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "the same island and story, seen all the way to the horizon",
+          "to wander for hours without the old game falling over",
+          "the best first trip to Vvardenfell"
+        ],
+        "notFor": [
+          "you want the rules and world shaken up, which Rebirth does",
+          "a favorite old mod needs the original game",
+          "you hoped sword swings would stop missing"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/rebirth",
+      "expected": {
+        "bestFor": [
+          "Returning players"
+        ],
+        "notFor": [
+          "Purists"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to come home and find your favorite town rebuilt",
+          "tougher fights and gear that no longer makes you a god",
+          "a Morrowind that surprises people who know it by heart"
+        ],
+        "notFor": [
+          "this is your first visit, because the original comes first",
+          "your broken potion trick is a treasured memory",
+          "you want new lands beyond the island, as in Tamriel Rebuilt"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/tamriel-rebuilt",
+      "expected": {
+        "bestFor": [
+          "Morrowind players who want more of the mainland to explore"
+        ],
+        "notFor": [
+          "Players who want a short, finished-in-a-weekend add-on"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to sail past the edge of the old map and find a whole mainland",
+          "hundreds of new quests, great cities and local quarrels",
+          "more Morrowind, made by people who understand why it is good"
+        ],
+        "notFor": [
+          "you have not seen much of Vvardenfell yet",
+          "you want a finished land, because some borders are still being built",
+          "you want a new kind of game, not a much larger one"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/tes3mp",
+      "expected": {
+        "bestFor": [
+          "Groups"
+        ],
+        "notFor": [
+          "Solo players"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to get lost in the ashlands with a friend who also refused to read the directions",
+          "a shared world that remembers what you both did",
+          "to argue over who gets the good boots"
+        ],
+        "notFor": [
+          "you want to read every conversation in peace",
+          "you want the most polished solo trip, which is OpenMW",
+          "quests that act oddly with two people would annoy you"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "mrboom/retroarch",
+      "expected": {
+        "bestFor": [
+          "Party game groups"
+        ],
+        "notFor": [
+          "Players who dislike RetroArch menus"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "eight bombers, one maze and no rules of friendship",
+          "to play the same silly rounds with friends in other homes",
+          "a five-minute game that eats an hour"
+        ],
+        "notFor": [
+          "you want a solo adventure",
+          "you want new modes, since the fun is the same as in the main game",
+          "blowing yourself up would not make you laugh"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "old-school-runescape/official",
+      "expected": {
+        "bestFor": [
+          "Players with a Jagex account"
+        ],
+        "notFor": [
+          "Players who want plugins - use RuneLite"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "Gielinor as Jagex makes it, with a few gentle helpers",
+          "to chop, fish and fight toward a goal only you care about",
+          "a quiet start before you learn what all the plugins do"
+        ],
+        "notFor": [
+          "you want every number, timer and tile marked, which is RuneLite's talent",
+          "you want new quests or worlds, because all versions share the same one",
+          "clicking the same rock for an hour sounds like a dare"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "old-school-runescape/runelite",
+      "expected": {
+        "bestFor": [
+          "Every OSRS player"
+        ],
+        "notFor": [
+          "Players who want the vanilla client"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to see what dropped, what it is worth and where to stand",
+          "help with hard bosses, quests and an overfull bank",
+          "hundreds of small add-ons for one very long hobby"
+        ],
+        "notFor": [
+          "extra boxes and colors would spoil the old look",
+          "you like finding things out without hints",
+          "choosing settings would keep you from playing"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "old-school-runescape/steam",
+      "expected": {
+        "bestFor": [
+          "OSRS players who like Steam features"
+        ],
+        "notFor": [
+          "Players who need plugins - choose RuneLite"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "the same old world, with achievements for the milestones",
+          "to pick up your hero where you left off",
+          "a low-effort way to find out if you are a RuneScape person"
+        ],
+        "notFor": [
+          "you want RuneLite's deep set of helpers",
+          "you use many characters, because this one likes a single hero",
+          "you want something new inside the game"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openarena/omega",
+      "expected": {
+        "bestFor": [
+          "Arena shooter fans"
+        ],
+        "notFor": [
+          "Players wanting minimal setup"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "OpenArena with wall jumps, air control and other bad influences",
+          "to bend the rules until each arena feels new",
+          "far more maps to miss a rocket jump in"
+        ],
+        "notFor": [
+          "you want the plain, familiar movement of OpenArena",
+          "playing against people who learned the new tricks first sounds harsh",
+          "you want a character to level up as you play"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openra/combined-arms",
+      "expected": {
+        "bestFor": [
+          "Friends with different favourite C&C factions",
+          "Skirmish players who enjoy experimenting with army composition",
+          "Returning RTS players willing to relearn familiar units"
+        ],
+        "notFor": [
+          "Players seeking unchanged original C&C balance",
+          "Groups using mismatched clients or releases"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "the Allies, Soviets, GDI, Nod and aliens in one unreasonable war",
+          "to choose a branch of an army and win in a way nobody expects",
+          "a new campaign built around all of them"
+        ],
+        "notFor": [
+          "you want the simple, clean match-ups of standard OpenRA",
+          "hundreds of units make you tired before the war starts",
+          "mixing Red Alert with Tiberium offends you"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openra/crystallized-nexus",
+      "expected": {
+        "bestFor": [
+          "RTS players curious about changing terrain",
+          "Tiberian Sun fans willing to experiment",
+          "Groups comfortable with prerelease software"
+        ],
+        "notFor": [
+          "Players expecting a finished competitive ruleset",
+          "Sessions where crashes or changing mechanics would spoil the evening"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "hills that help you shoot farther and cliffs you can knock down",
+          "soldiers who hide in forests and suffer near Tiberium",
+          "the dark mood of Tiberian Sun with new ideas"
+        ],
+        "notFor": [
+          "you want the quick, flat battles of standard OpenRA",
+          "rules that are still changing would bother you",
+          "you want the Tiberian Sun story and its videos"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openra/official",
+      "expected": {
+        "bestFor": [
+          "Competitive and casual RTS players"
+        ],
+        "notFor": [
+          "Players wanting graphics beyond the originals"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "three classics to fight over: Red Alert, Tiberian Dawn and Dune 2000",
+          "matches where one good raid on a harvester decides everything",
+          "old armies that finally follow orders"
+        ],
+        "notFor": [
+          "you want the originals copied move by move",
+          "you want giant mixed armies, which Combined Arms brings",
+          "you want a calm hour of building"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openra/opene2140",
+      "expected": {
+        "bestFor": [],
+        "notFor": []
+      },
+      "set": {
+        "bestFor": [
+          "gray machines, dead cities and a forgotten war from 1997",
+          "computer enemies who build, plan and use big weapons",
+          "to haul crates of ore while somebody tries to stop you"
+        ],
+        "notFor": [
+          "you want tanks and heroes you know from Command & Conquer",
+          "the original's campaign is what you came for",
+          "you want a cheerful war"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openra/ra2",
+      "expected": {
+        "bestFor": [
+          "Red Alert 2 fans interested in community reinterpretations",
+          "Friends who enjoy learning changed multiplayer balance",
+          "Players comfortable with unfinished features"
+        ],
+        "notFor": [
+          "Players looking for a finished custom campaign",
+          "Anyone wanting exact original Red Alert 2 behaviour"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "giant squids, mind control and Tesla troopers with more bad ideas added",
+          "generals with powers and special armies to pick",
+          "fast, loud battles against friends or the computer"
+        ],
+        "notFor": [
+          "you want Red Alert 2 exactly as it was, with its story and videos",
+          "you like armies that are easy to read",
+          "a new balance for old favorites would upset you"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openra/tiberian-dawn-hd",
+      "expected": {
+        "bestFor": [
+          "Remastered Collection owners curious about OpenRA",
+          "Players who enjoy testing experimental presentation",
+          "Fans willing to follow platform-specific setup notes"
+        ],
+        "notFor": [
+          "Anyone without the required Remastered Collection assets",
+          "Low-fuss game nights or guaranteed performance targets"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "GDI against Nod with the sharp, beautiful art of the remaster",
+          "to run over infantry in a tank that finally looks like one",
+          "OpenRA's quick orders with much prettier explosions"
+        ],
+        "notFor": [
+          "you want new units, sides or a new story",
+          "you love the old, tiny pixels",
+          "you want Red Alert's armies"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openttd/jgrpp",
+      "expected": {
+        "bestFor": [
+          "Experienced OpenTTD players"
+        ],
+        "notFor": [
+          "Players who want vanilla compatibility online"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "trains that brake like trains and timetables that mean it",
+          "to tell one bus to wait, one train to skip and all of them to hurry",
+          "more tools for a network that has grown out of control"
+        ],
+        "notFor": [
+          "you are still learning what a signal does",
+          "more options would only give you more ways to fail",
+          "you want new goals, not finer control"
+        ]
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "pixreveal/browser",
+      "expected": {
+        "bestFor": [
+          "Quick daily puzzle breaks"
+        ],
+        "notFor": [
+          "Players who want long sessions"
+        ]
+      },
+      "set": {
+        "bestFor": [
+          "to guess the picture from nine squares and be right",
+          "a small daily puzzle and a loud party game in one",
+          "to lose to a friend who knows too many old games"
+        ],
+        "notFor": [
+          "a ticking clock spoils a puzzle for you",
+          "you hate trivia about films and games",
+          "you want a long solo challenge"
+        ]
+      }
+    }
+  ]
 }
