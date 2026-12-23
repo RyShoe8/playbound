@@ -55,16 +55,17 @@ def syscall(command, attribute):
 # reviewed game profile; HTTP callers cannot supply extra ports or bytecode.
 AUXILIARY_PROFILES = {
     'unreal-tournament': (27770,27788,2,((1,socket.IPPROTO_UDP),)),
-    "rust": (32950,32965,3,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
+    "rust": (32950,32965,3,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     "7-days-to-die": (32500,32516,4,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(3,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     "project-zomboid": (32801,32819,2,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     "satisfactory": (32777,32795,2,((1,socket.IPPROTO_TCP),(None,socket.IPPROTO_UDP))),
-    "palworld": (33010,33025,3,((2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
-    "ark-survival-evolved": (32970,32988,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
+    "palworld": (33010,33025,3,((2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
+    "ark-survival-evolved": (32970,32988,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     "ark-survival-ascended": (33100,33115,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
     "enshrouded": (33130,33144,2,((1,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
-    # Steam's networking also opens one UDP socket on a port the system picks.
-    'valheim': (32456,32483,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP))),
+    # Steam's networking also opens UDP and TCP sockets on ports the system picks,
+    # and Steam sign-in fails when the TCP one is refused.
+    'valheim': (32456,32483,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     "ddnet": (28460,28469,1,()),
     "openrct2": (11753,11762,1,()),
     'openspades': (32887,32905,2,((-1,socket.IPPROTO_TCP),)),
