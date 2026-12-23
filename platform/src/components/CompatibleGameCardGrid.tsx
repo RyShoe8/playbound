@@ -12,6 +12,7 @@ import {
 } from "@/components/compatibility/useFilteredGames";
 import { cn } from "@/lib/utils";
 import { useProgressiveList } from "@/hooks/useProgressiveList";
+import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 
 export function CompatibleGameCardGrid({
   games,
@@ -69,11 +70,13 @@ export function CompatibleMoreLikeThis({
   games,
   playingNowBySlug = {},
 }: {
-  games: CardGame[];
+  /** `reason` is what the game shares with the one being viewed. */
+  games: (CardGame & { reason?: string })[];
   playingNowBySlug?: Record<string, number>;
 }) {
   const hydrated = useHydratedDevice();
-  const filtered = useFilteredGames(games, { soft: true, limit: 6, ratio: 0.9 });
+  const { mode } = useCompatibilityFilter();
+  const filtered = useFilteredGames(games, { soft: mode === "compatible", limit: 6, ratio: 0.9 });
   const ordered = hydrated ? filtered : games.slice(0, 6);
   if (!ordered.length) return null;
   return (
@@ -82,10 +85,11 @@ export function CompatibleMoreLikeThis({
         {ordered.map((g, i) => (
           <div
             key={g.slug}
-            className="opacity-0 animate-[fadeIn_0.35s_ease_forwards]"
+            className="flex shrink-0 snap-start flex-col opacity-0 animate-[fadeIn_0.35s_ease_forwards]"
             style={{ animationDelay: `${i * 40}ms` }}
           >
-            <GameCard game={g} playingNow={playingNowBySlug[g.slug] ?? 0} />
+            <div className="flex-1"><GameCard game={g} playingNow={playingNowBySlug[g.slug] ?? 0} /></div>
+            {g.reason && <p className="mt-2 w-0 min-w-full truncate px-1 text-xs font-semibold text-muted-foreground">{g.reason}</p>}
           </div>
         ))}
       </div>

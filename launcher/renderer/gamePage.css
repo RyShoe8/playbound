@@ -26,6 +26,8 @@
   }
   .game-heading-tools, .game-heading-tools > .detail-hero-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; min-width: 0; }
   .game-heading-tools .detail-hero-actions > :is(p, span, div, small) { flex-basis: 100%; }
+  .detail-hero-actions > button > :is(.sale-was, .sale-badge) { flex: none; white-space: nowrap; }
+  .detail-hero-inner > .detail-hero-actions > button:has(> .sale-badge) { grid-column: 1 / -1; }
 
   /* Actions: one height and one corner radius */
   :is(.detail-hero-actions, .game-heading-tools) > :is(a, button) {
@@ -84,6 +86,7 @@
   /* Panels below */
   :is(.detail-tab-panels, .detail-tab-panel, .detail-overview-grid) { padding-inline: 0 !important; }
   .detail-overview-grid { grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr); gap: 20px; }
+  .detail-overview-sidebar .detail-commerce { max-width: none; margin: 0; }
   .detail-overview-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
   .detail-overview-main > * { margin-block: 0; }
   .detail-tab-panel :is(.detail-section, .detail-sidebar-card) { padding: clamp(16px, 1.7cqi, 22px); border: 1px solid #2a3b4e; border-radius: 15px; background: var(--panel); }

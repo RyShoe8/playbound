@@ -99,6 +99,21 @@ describe("media lives in its own tab, second after Overview", () => {
   });
 });
 
+describe("what sits beside the story (Ryan, Dec 23 2026)", () => {
+  it("runs buy card, launcher benefits, multiplayer activity, then store offers above Community", () => {
+    const tab = overviewTab();
+    const order = ["{summary}", "<GameEnhancementsSection", "<GameMultiplayerSection", "<GameCommerceSection", "<GameCommunityAside"]
+      .map((marker) => tab.indexOf(marker));
+    expect(order.every((at) => at > 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it("still accepts a play invite, without a friends box", () => {
+    expect(overviewTab()).toContain("<AcceptPlayInviteEffect gameSlug={game.slug} />");
+    expect(PAGE).not.toContain("GameFriendsWidget");
+  });
+});
+
 describe("controls on the game page", () => {
   it("the controls reference only renders in the Controls tab", () => {
     expect(overviewTab()).not.toMatch(/<section id="controls"/);

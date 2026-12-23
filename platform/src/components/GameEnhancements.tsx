@@ -112,43 +112,29 @@ export async function GameEnhancementsSection({ game, editions = [], edition }: 
   const list = await loadGameEnhancements(game, editions, edition);
   if (!list.length) return null;
   return (
-    <section
-      id="playbound-enhancements"
-      className="scroll-mt-24 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-5 sm:p-6"
-    >
-      <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">Only on PlayBound</p>
-      <h2 className="mt-1 text-xl font-extrabold tracking-tight">Better with the PlayBound launcher</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        What the free launcher adds to {edition?.name ?? game.title}, on top of installing it for you.
-      </p>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+    <section id="playbound-enhancements" className="game-panel game-launcher">
+      <p className="game-kicker">Only on PlayBound</p>
+      <h2>Better with the PlayBound launcher</h2>
+      <p>What the free launcher adds to {edition?.name ?? game.title}, on top of installing it for you.</p>
+      <ul className="game-perks">
         {list.map((e) => {
           const Icon = ENHANCEMENT_ICONS[e.key];
           const note = qualifier(e);
           return (
-            <li key={e.key} className="flex gap-3 rounded-xl border border-border bg-background/60 p-4">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                <Icon className="size-4" aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <h3 className="text-sm font-bold">{e.title}</h3>
-                {note ? <p className="mt-0.5 text-[11px] font-semibold text-primary">{note}</p> : null}
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{e.detail}</p>
+            <li key={e.key}>
+              <Icon aria-hidden />
+              <div>
+                <h3>{e.title}</h3>
+                {note ? <p className="game-perk-note">{note}</p> : null}
+                <p>{e.detail}</p>
               </div>
             </li>
           );
         })}
       </ul>
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <Link
-          href="/launcher"
-          className="inline-flex items-center rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground transition hover:opacity-90"
-        >
-          Get the free launcher
-        </Link>
-        <Link href="/launcher#enhancements" className="font-semibold text-primary hover:underline">
-          See everything the launcher does →
-        </Link>
+      <div className="game-links">
+        <Link href="/launcher" className="game-tool game-tool-main">Get the free launcher</Link>
+        <Link href="/launcher#enhancements" className="game-tool">See everything it does</Link>
       </div>
     </section>
   );

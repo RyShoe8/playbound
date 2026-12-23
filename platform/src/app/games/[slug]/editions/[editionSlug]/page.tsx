@@ -86,14 +86,12 @@ import {
   EditionInstallSteps,
 } from "@/components/editions/EditionInstallButton";
 import {
-  EditionPopulationBadge,
   EditionStatusBadge,
   EditionTypeBadge,
   VerificationBadge,
 } from "@/components/editions/EditionBadges";
 import { EditionCard } from "@/components/editions/EditionCard";
 import { getEditionLiveStats, type EntityLiveStats } from "@/lib/liveActivity";
-import { PlayingNowBadge } from "@/components/ActivityStats";
 import { ActivityStatsCard } from "@/components/ActivityStatsCard";
 import { ModCard } from "@/components/ModCard";
 import { LauncherInstallButton } from "@/components/LauncherInstallButton";
@@ -378,6 +376,57 @@ export default async function EditionPage({
     </>
   );
 
+  const media = heroMedia.length > 0 ? (
+    <GameHeroMedia
+      key={`${edition.id}-${tab}`}
+      items={heroMedia}
+      title={edition.name}
+      cover={heroImage || game.coverImage}
+    />
+  ) : (
+    <div className="game-showcase-art">
+      {heroImage ? (
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${heroImage})` }}
+          aria-hidden
+        />
+      ) : (
+        <GameArt game={game} showTitle={false} className="absolute inset-0" />
+      )}
+    </div>
+  );
+  const summary = (
+    <div className="game-summary">
+      <p className="game-kicker">
+        {[edition.developerName, edition.releaseYear ?? game.releaseYear].filter(Boolean).join(" / ")}
+      </p>
+      {edition.shortDescription && <p className="game-lead">{edition.shortDescription}</p>}
+      {edition.serverName && <p className="text-sm font-semibold">Server: {edition.serverName}</p>}
+      <div className="game-tags">
+        <EditionTypeBadge edition={edition} />
+        <VerificationBadge level={edition.verificationLevel} />
+        <EditionStatusBadge edition={edition} />
+        {game.genres.filter(Boolean).map(genre => <Badge key={genre} tone="outline">{genre}</Badge>)}
+      </div>
+      <div className="game-meta">
+        <RatingBadges ratings={ratings} href={`${pageBase}?tab=reviews`} />
+      </div>
+      {/* On Overview the full list sits right under this card. */}
+      {tab !== "overview" && <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />}
+      <div className="game-actions">
+        {actions}
+        <ShareButtons
+          url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
+          title={`${edition.name} · ${game.title}`}
+          text={edition.shortDescription || game.tagline}
+          kind="edition"
+          slug={`${game.slug}/${edition.slug}`}
+        />
+      </div>
+    </div>
+  );
+
   return (
     <div className="new-game-page game-studio">
       <TelemetryOnce event="edition_view" properties={telemetryProps} />
@@ -439,60 +488,11 @@ export default async function EditionPage({
         })} />
 
       {/* ── Media and summary ──────────────────────────────────── */}
-      {showcase && (
+      {/* Overview places these two itself, so its columns can run on below them. */}
+      {tab === "media" && (
         <section className="game-showcase">
-          {heroMedia.length > 0 ? (
-            <GameHeroMedia
-              key={`${edition.id}-${tab}`}
-              items={heroMedia}
-              title={edition.name}
-              cover={heroImage || game.coverImage}
-            />
-          ) : (
-            <div className="game-showcase-art">
-              {heroImage ? (
-                <div
-                  className="absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${heroImage})` }}
-                  aria-hidden
-                />
-              ) : (
-                <GameArt game={game} showTitle={false} className="absolute inset-0" />
-              )}
-            </div>
-          )}
-          <div className="game-summary">
-            <p className="game-kicker">
-              {[edition.developerName, edition.releaseYear ?? game.releaseYear].filter(Boolean).join(" / ")}
-            </p>
-            {edition.shortDescription && <p className="game-lead">{edition.shortDescription}</p>}
-            {edition.serverName && <p className="text-sm font-semibold">Server: {edition.serverName}</p>}
-            <div className="game-tags">
-              <EditionTypeBadge edition={edition} />
-              <VerificationBadge level={edition.verificationLevel} />
-              <EditionStatusBadge edition={edition} />
-              {game.genres.filter(Boolean).map(genre => <Badge key={genre} tone="outline">{genre}</Badge>)}
-            </div>
-            <div className="game-meta">
-              {liveStats && liveStats.playingNow > 0 ? (
-                <EditionPopulationBadge edition={edition} population={liveStats.playingNow} />
-              ) : liveStats ? (
-                <PlayingNowBadge count={liveStats.playingNow} />
-              ) : null}
-              <RatingBadges ratings={ratings} href={`${pageBase}?tab=reviews`} />
-            </div>
-            <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />
-            <div className="game-actions">
-              {actions}
-              <ShareButtons
-                url={`${SITE_URL}/games/${game.slug}/editions/${edition.slug}`}
-                title={`${edition.name} · ${game.title}`}
-                text={edition.shortDescription || game.tagline}
-                kind="edition"
-                slug={`${game.slug}/${edition.slug}`}
-              />
-            </div>
-          </div>
+          {media}
+          <div className="game-side">{summary}</div>
         </section>
       )}
 
@@ -504,6 +504,8 @@ export default async function EditionPage({
             liveStats={liveStats}
             communityLinks={communityLinks}
             siblings={siblings}
+            media={media}
+            summary={summary}
           />
         )}
 
@@ -612,12 +614,16 @@ function OverviewTab({
   liveStats,
   communityLinks,
   siblings,
+  media,
+  summary,
 }: {
   game: Game;
   edition: Edition;
   liveStats: EntityLiveStats | null;
   communityLinks: { href: string; label: string; icon: typeof Globe }[];
   siblings: Edition[];
+  media: React.ReactNode;
+  summary: React.ReactNode;
 }) {
   const size = downloadSize(edition.installConfig?.playbound_installer?.sizeMB ?? edition.installConfig?.official_download?.sizeMB ?? game.sizeMB);
   const sizeText = size
@@ -628,241 +634,247 @@ function OverviewTab({
 
   return (
     <div className="new-game-overview grid">
-      <div className="game-story min-w-0">
-        <GameEditorial game={game} edition={edition} />
-        <OverviewDescription
-          title={edition.name}
-          text={edition.longDescription || edition.description}
-          summaries={[edition.shortDescription, edition.whyWePickedIt, game.thatOneThing]}
-        />
+      <div className="game-main">
+        {media}
+        <div className="game-story min-w-0">
+          <GameEditorial game={game} edition={edition} />
+          <OverviewDescription
+            title={edition.name}
+            text={edition.longDescription || edition.description}
+            summaries={[edition.shortDescription, edition.whyWePickedIt, game.thatOneThing]}
+          />
 
-        {edition.features.length > 0 && (
-          <section className="game-panel">
-            <h2>What makes it different</h2>
-            <ul className="game-differences">
-              {edition.features.map((feature) => (
-                <li key={feature}><GameFeatureIcon feature={feature} /> <span>{feature}</span></li>
-              ))}
-            </ul>
-          </section>
-        )}
+          {edition.features.length > 0 && (
+            <section className="game-panel">
+              <h2>What makes it different</h2>
+              <ul className="game-differences">
+                {edition.features.map((feature) => (
+                  <li key={feature}><GameFeatureIcon feature={feature} /> <span>{feature}</span></li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-        {((edition.bestFor?.length ?? 0) > 0 || (edition.notFor?.length ?? 0) > 0) && (
-          <section className="game-panel game-fit">
-            <h2>Who it&apos;s for</h2>
-            {edition.bestFor?.length ? (
-              <>
-                <p className="game-kicker">Great if you want</p>
-                <ul>{edition.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
-              </>
-            ) : null}
-            {edition.notFor?.length ? (
-              <>
-                <p className="game-kicker">Look elsewhere if</p>
-                <ul>{edition.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
-              </>
-            ) : null}
-          </section>
-        )}
+          {((edition.bestFor?.length ?? 0) > 0 || (edition.notFor?.length ?? 0) > 0) && (
+            <section className="game-panel game-fit">
+              <h2>Who it&apos;s for</h2>
+              {edition.bestFor?.length ? (
+                <>
+                  <p className="game-kicker">Great if you want</p>
+                  <ul>{edition.bestFor.map((item) => <li key={item}>{item}</li>)}</ul>
+                </>
+              ) : null}
+              {edition.notFor?.length ? (
+                <>
+                  <p className="game-kicker">Look elsewhere if</p>
+                  <ul>{edition.notFor.map((item) => <li key={item}>{item}</li>)}</ul>
+                </>
+              ) : null}
+            </section>
+          )}
 
-        {panels && <EditionDecision game={game} edition={edition} siblings={siblings} />}
-        <SystemRequirements game={game} edition={edition} showDetails={panels} />
-        {!panels && edition.languages.length > 0 && (
+          {panels && <EditionDecision game={game} edition={edition} siblings={siblings} />}
+          <SystemRequirements game={game} edition={edition} showDetails={panels} />
+          {!panels && edition.languages.length > 0 && (
+            <section>
+              <SectionHeader title="Supported Languages" />
+              <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Languages className="size-4 text-primary" />
+                {edition.languages.join(", ")}
+              </p>
+            </section>
+          )}
+
+          {factsEnabled(game.slug) && <EditionControls game={game} edition={edition} />}
+          <ReviewedAnswers game={game} edition={edition} />
+          <GameSoundtrack title={edition.name} soundtrack={edition.soundtrack} />
+
+          {communityLinks.length > 0 && (
+            <section>
+              <SectionHeader title="Community & Links" />
+              <div className="mt-3 flex flex-wrap gap-2.5">
+                {communityLinks.map(({ href, label, icon: Icon }) => (
+                  <Link
+                    key={`${label}-${href}`}
+                    href={withOutboundUtm(href, {
+                      campaign: "edition_page",
+                      content: edition.slug,
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-secondary px-4 text-sm font-bold transition-colors hover:border-primary/50 hover:bg-secondary/80"
+                  >
+                    <Icon className="size-4 text-primary" />
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section>
-            <SectionHeader title="Supported Languages" />
-            <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Languages className="size-4 text-primary" />
-              {edition.languages.join(", ")}
-            </p>
-          </section>
-        )}
-
-        {factsEnabled(game.slug) && <EditionControls game={game} edition={edition} />}
-        <GameEnhancementsSection game={game} edition={edition} />
-        <ReviewedAnswers game={game} edition={edition} />
-        <GameSoundtrack title={edition.name} soundtrack={edition.soundtrack} />
-
-        {communityLinks.length > 0 && (
-          <section>
-            <SectionHeader title="Community & Links" />
-            <div className="mt-3 flex flex-wrap gap-2.5">
-              {communityLinks.map(({ href, label, icon: Icon }) => (
-                <Link
-                  key={`${label}-${href}`}
-                  href={withOutboundUtm(href, {
-                    campaign: "edition_page",
-                    content: edition.slug,
-                  })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-secondary px-4 text-sm font-bold transition-colors hover:border-primary/50 hover:bg-secondary/80"
-                >
-                  <Icon className="size-4 text-primary" />
-                  {label}
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section>
-          <SectionHeader title="PlayBound Certification" />
-          <div className="mt-3 rounded-xl border border-border bg-card p-5">
-            <div className="flex flex-wrap items-center gap-3">
-              {edition.verifiedAt && (
-                <span className="text-xs text-muted-foreground">
-                  Last checked {edition.verifiedAt.slice(0, 10)}
-                </span>
+            <SectionHeader title="PlayBound Certification" />
+            <div className="mt-3 rounded-xl border border-border bg-card p-5">
+              <div className="flex flex-wrap items-center gap-3">
+                {edition.verifiedAt && (
+                  <span className="text-xs text-muted-foreground">
+                    Last checked {edition.verifiedAt.slice(0, 10)}
+                  </span>
+                )}
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                {VERIFICATION_DESCRIPTIONS[edition.verificationLevel]}
+              </p>
+              {edition.verificationNote && (
+                <p className="mt-2 rounded-lg bg-secondary/50 p-3 text-sm leading-relaxed font-medium">{edition.verificationNote}</p>
               )}
             </div>
-            <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-              {VERIFICATION_DESCRIPTIONS[edition.verificationLevel]}
-            </p>
-            {edition.verificationNote && (
-              <p className="mt-2 rounded-lg bg-secondary/50 p-3 text-sm leading-relaxed font-medium">{edition.verificationNote}</p>
-            )}
-          </div>
-        </section>
-
-        {edition.faq.length > 0 && (
-          <section>
-            <SectionHeader title="Frequently Asked Questions" />
-            <div className="mt-3 space-y-2.5">
-              {edition.faq.map((item, i) => (
-                <details key={i} className="group rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
-                  <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-foreground">
-                    {item.q}
-                    <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
-                  </summary>
-                  <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
-                </details>
-              ))}
-            </div>
           </section>
-        )}
 
-        {siblings.length > 0 && (
-          <section>
-            <SectionHeader
-              title="Other editions"
-              href={`/games/${game.slug}?tab=editions`}
-              linkLabel="View all editions"
-            />
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {siblings.slice(0, 4).map((sibling) => (
-                <EditionCard key={sibling.id} game={game} edition={sibling} />
-              ))}
-            </div>
-          </section>
-        )}
-
-      </div>
-
-      <aside className="game-aside min-w-0">
-        <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
-        {liveStats && <ActivityStatsCard
-          rows={[
-            { label: "Players this month", value: liveStats.playersThisMonth },
-            { label: "Live servers", value: liveStats.serverCount },
-          ]}
-        />}
-        <GameActivity slug={game.slug} />
-
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-          <h2 className="text-sm font-extrabold tracking-wider text-muted-foreground uppercase">
-            Edition Facts
-          </h2>
-          <dl className="mt-3.5 space-y-3 text-sm [&>div:last-child]:border-b-0 [&>div:last-child]:pb-0">
-            <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
-              <dt className="text-muted-foreground">Base Game</dt>
-              <dd className="font-semibold text-right">
-                <Link href={`/games/${game.slug}`} className="text-primary hover:underline">
-                  {game.title}
-                </Link>
-              </dd>
-            </div>
-            {capacity && (
-              <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
-                <dt className="text-muted-foreground">Max players per server</dt>
-                <dd className="font-semibold text-right">{capacity.label}</dd>
+          {edition.faq.length > 0 && (
+            <section>
+              <SectionHeader title="Frequently Asked Questions" />
+              <div className="mt-3 space-y-2.5">
+                {edition.faq.map((item, i) => (
+                  <details key={i} className="group rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
+                    <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-foreground">
+                      {item.q}
+                      <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+                    </summary>
+                    <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+                  </details>
+                ))}
               </div>
-            )}
-            {!panels && <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
-              <dt className="text-muted-foreground">Install Method</dt>
-              <dd className="font-semibold text-right">{INSTALL_METHOD_LABELS[edition.installMethod]}</dd>
-            </div>}
-            <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
-              <dt className="text-muted-foreground">Approx. Size</dt>
-              <dd className="font-semibold text-right">{sizeText}</dd>
-            </div>
-            {edition.developerName && (
+            </section>
+          )}
+
+          {siblings.length > 0 && (
+            <section>
+              <SectionHeader
+                title="Other editions"
+                href={`/games/${game.slug}?tab=editions`}
+                linkLabel="View all editions"
+              />
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {siblings.slice(0, 4).map((sibling) => (
+                  <EditionCard key={sibling.id} game={game} edition={sibling} />
+                ))}
+              </div>
+            </section>
+          )}
+
+        </div>
+      </div>
+      <div className="game-side">
+        {summary}
+        <GameEnhancementsSection game={game} edition={edition} />
+        <aside className="game-aside min-w-0">
+          <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
+          {liveStats && <ActivityStatsCard
+            playingNow={liveStats.playingNow || undefined}
+            rows={[
+              { label: "Players this month", value: liveStats.playersThisMonth },
+              { label: "Live servers", value: liveStats.serverCount },
+            ]}
+          />}
+          <GameActivity slug={game.slug} />
+
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <h2 className="text-sm font-extrabold tracking-wider text-muted-foreground uppercase">
+              Edition Facts
+            </h2>
+            <dl className="mt-3.5 space-y-3 text-sm [&>div:last-child]:border-b-0 [&>div:last-child]:pb-0">
               <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
-                <dt className="text-muted-foreground">Developer</dt>
+                <dt className="text-muted-foreground">Base Game</dt>
                 <dd className="font-semibold text-right">
-                  {edition.developerSlug ? (
-                    <Link href={`/developers/${edition.developerSlug}`} className="text-primary hover:underline">
-                      {edition.developerName}
-                    </Link>
-                  ) : (
-                    edition.developerName
-                  )}
+                  <Link href={`/games/${game.slug}`} className="text-primary hover:underline">
+                    {game.title}
+                  </Link>
                 </dd>
               </div>
-            )}
-            {(edition.license || game.license) && (
+              {capacity && (
+                <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
+                  <dt className="text-muted-foreground">Max players per server</dt>
+                  <dd className="font-semibold text-right">{capacity.label}</dd>
+                </div>
+              )}
+              {!panels && <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
+                <dt className="text-muted-foreground">Install Method</dt>
+                <dd className="font-semibold text-right">{INSTALL_METHOD_LABELS[edition.installMethod]}</dd>
+              </div>}
               <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
-                <dt className="text-muted-foreground">License</dt>
-                <dd className="font-semibold text-right text-xs max-w-[160px]">{edition.license || game.license}</dd>
+                <dt className="text-muted-foreground">Approx. Size</dt>
+                <dd className="font-semibold text-right">{sizeText}</dd>
               </div>
-            )}
-            {edition.releaseYear && (
-              <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
-                <dt className="text-muted-foreground">First Released</dt>
-                <dd className="font-semibold text-right">{edition.releaseYear}</dd>
-              </div>
-            )}
-            {!panels && edition.version && (
-              <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
-                <dt className="shrink-0 text-muted-foreground">Version</dt>
-                <dd className="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">{edition.version}</dd>
-              </div>
-            )}
-          </dl>
-        </div>
-
-        {(edition.credits?.length ?? 0) > 0 && (
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <h2 className="text-sm font-extrabold tracking-wider text-muted-foreground uppercase">Credits</h2>
-            <ul className="mt-3.5 space-y-2 text-sm">
-              {edition.credits!.map((credit, i) => (
-                <li key={i}>
-                  {credit.url ? (
-                    <a href={credit.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
-                      {credit.name}
-                    </a>
-                  ) : (
-                    <span className="font-semibold">{credit.name}</span>
-                  )}
-                  {credit.role && <span className="block text-xs text-muted-foreground">{credit.role}</span>}
-                </li>
-              ))}
-            </ul>
+              {edition.developerName && (
+                <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
+                  <dt className="text-muted-foreground">Developer</dt>
+                  <dd className="font-semibold text-right">
+                    {edition.developerSlug ? (
+                      <Link href={`/developers/${edition.developerSlug}`} className="text-primary hover:underline">
+                        {edition.developerName}
+                      </Link>
+                    ) : (
+                      edition.developerName
+                    )}
+                  </dd>
+                </div>
+              )}
+              {(edition.license || game.license) && (
+                <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
+                  <dt className="text-muted-foreground">License</dt>
+                  <dd className="font-semibold text-right text-xs max-w-[160px]">{edition.license || game.license}</dd>
+                </div>
+              )}
+              {edition.releaseYear && (
+                <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
+                  <dt className="text-muted-foreground">First Released</dt>
+                  <dd className="font-semibold text-right">{edition.releaseYear}</dd>
+                </div>
+              )}
+              {!panels && edition.version && (
+                <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
+                  <dt className="shrink-0 text-muted-foreground">Version</dt>
+                  <dd className="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">{edition.version}</dd>
+                </div>
+              )}
+            </dl>
           </div>
-        )}
 
-        {liveStats && liveStats.serverCount > 0 && (
-          <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
-            <Link
-              href={serversHref(game.slug, edition.slug)}
-              className="inline-flex items-center gap-2 font-bold text-primary hover:underline"
-            >
-              <Server className="size-4" />
-              Browse {edition.name} Servers
-            </Link>
-          </div>
-        )}
+          {(edition.credits?.length ?? 0) > 0 && (
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <h2 className="text-sm font-extrabold tracking-wider text-muted-foreground uppercase">Credits</h2>
+              <ul className="mt-3.5 space-y-2 text-sm">
+                {edition.credits!.map((credit, i) => (
+                  <li key={i}>
+                    {credit.url ? (
+                      <a href={credit.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+                        {credit.name}
+                      </a>
+                    ) : (
+                      <span className="font-semibold">{credit.name}</span>
+                    )}
+                    {credit.role && <span className="block text-xs text-muted-foreground">{credit.role}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
-      </aside>
+          {liveStats && liveStats.serverCount > 0 && (
+            <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
+              <Link
+                href={serversHref(game.slug, edition.slug)}
+                className="inline-flex items-center gap-2 font-bold text-primary hover:underline"
+              >
+                <Server className="size-4" />
+                Browse {edition.name} Servers
+              </Link>
+            </div>
+          )}
+
+        </aside>
+      </div>
     </div>
   );
 }

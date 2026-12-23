@@ -57,6 +57,26 @@
 .game-differences svg { flex: none; width: 1rem; height: 1rem; margin-top: .15rem; }
 .game-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 
+/* What the launcher adds, and who is playing: one illustrated row each. */
+.game-perks { display: grid; gap: .55rem; margin-top: .85rem; }
+.game-perks > li { display: flex; align-items: flex-start; gap: .75rem; padding: .75rem; border: 1px solid #2b3948; border-radius: 11px; background: #101b27; }
+.game-perks svg { flex: none; width: 2.25rem; height: 2.25rem; }
+.game-perks > li > div { min-width: 0; }
+.game-perks h3, .game-perks strong { display: block; color: #f1f6fb; font-size: .9375rem; font-weight: 680; line-height: 1.35; }
+.game-perks p { color: #afbed0; font-size: .8125rem; line-height: 1.5; }
+.game-perks h3 ~ p { margin-top: .2rem; }
+.game-perks .game-perk-note { color: #82d8ff; font-size: .75rem; font-weight: 600; }
+.game-panel.game-launcher { border-color: #3a4a78; background: linear-gradient(150deg, #162a49, #1a2140 55%, #172230); }
+.game-launcher > h2 { margin: .2rem 0 .35rem; }
+.game-launcher > h2 + p { font-size: .875rem; line-height: 1.55; }
+.game-panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; }
+.game-panel-head > svg { flex: none; width: 1.9rem; height: 1.9rem; }
+.game-panel-head h2 { flex: 1 1 auto; color: #f1f6fb; font-size: 1.125rem; font-weight: 680; line-height: 1.3; letter-spacing: -.02em; }
+.game-panel-head a { display: inline-flex; align-items: center; gap: .3rem; color: #82d8ff; font-size: .8125rem; font-weight: 650; }
+.game-panel-head a:hover { color: #fff; }
+.game-panel-head a svg { width: .9rem; height: .9rem; }
+.game-activity .game-perks > li { align-items: center; padding-block: .55rem; }
+
 .game-tool {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   min-height: 2.5rem; padding: .5rem .9rem; border: 1px solid #33465c; border-radius: 10px;
@@ -64,6 +84,8 @@
   transition: background-color .16s, border-color .16s;
 }
 .game-tool:hover { border-color: #4b7294; background: #23374c; color: #fff; }
+.game-tool-main { border-color: #78d9ff; background: linear-gradient(170deg, #7cdcff, #3cbaf5); color: #031827; }
+.game-tool-main:hover { border-color: #b3ecff; background: #9fe6ff; color: #031827; }
 .game-tool svg { flex: none; width: 1.15rem; height: 1.15rem; }
 
 /* ── The page ── */
@@ -129,11 +151,16 @@ html[data-pb~="catalog"] .game-studio > nav[data-surface] > div > details[open] 
   background: #0a151e88; color: #b5cbdb; font-size: 11px; line-height: 1.3; font-variant-numeric: tabular-nums;
 }
 
-/* Media beside the summary. */
-.game-showcase {
-  display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(19.9rem, 1fr); gap: 1.15rem;
-  align-items: start; margin: 0 var(--inset) 1.4rem;
+/* Media beside the summary. On Overview each column carries on below them. */
+.game-showcase, html[data-warm-preview] .game-studio .new-game-overview {
+  display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(19.9rem, 1fr); gap: 1.15rem; align-items: start;
 }
+.game-showcase { margin: 0 var(--inset) 1.4rem; }
+.game-main, .game-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; align-content: start; }
+.game-main > .game-media { padding: 0; }
+.game-side > .border-b { border: 1px solid #2a3b4e; border-radius: 15px; }
+.game-side .game-aside { grid-template-columns: minmax(0, 1fr); }
+.game-aside > section { max-width: none; }
 .game-showcase > * { min-width: 0; }
 .game-showcase > .game-media { padding: 0; }
 .game-showcase-art { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid #36506a; border-radius: 15px; }
@@ -156,7 +183,6 @@ html[data-pb~="catalog"] .game-studio > nav[data-surface] > div > details[open] 
 
 /* Panels below. */
 html[data-warm-preview] .game-studio > .game-content { padding: 0 var(--inset); }
-html[data-warm-preview] .game-studio .new-game-overview { grid-template-columns: minmax(0, 1.85fr) minmax(17.5rem, 1fr); gap: 1.25rem; }
 .game-studio :is(.game-story, .game-depth) { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-content: start; }
 .game-studio .new-game-overview :is(.game-story, .game-depth) > :not(:last-child) { margin-block-end: 0; }
 .game-studio .game-aside > :is(.bg-card, a.bg-card, section, div:has(> *)):not(:empty) { border-radius: 15px; }
@@ -168,8 +194,13 @@ html[data-warm-preview] .game-studio .new-game-overview { grid-template-columns:
 .game-studio :is(.game-story, .game-depth) > section .bg-card { background: #101b27; border-color: #2b3948; }
 
 @container game (width < 60rem) {
-  .game-showcase { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
-  html[data-warm-preview] .game-studio .new-game-overview { grid-template-columns: minmax(0, 1fr); }
+  .game-showcase, html[data-warm-preview] .game-studio .new-game-overview { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  /* One column: media, buy card and what sits under it, then the story, facts and the rest. */
+  .new-game-overview > :is(.game-main, .game-side) { display: contents; }
+  .new-game-overview .game-side > * { order: 1; }
+  .new-game-overview .game-story { order: 2; }
+  .new-game-overview .game-side > .game-aside { order: 3; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .new-game-overview > .game-depth { order: 4; }
 }
 @container game (width < 40rem) {
   html[data-pb~="catalog"] .game-studio > nav[data-surface] > div > :is(a, details) { flex: 1 1 28%; }
