@@ -319,6 +319,8 @@ export const disco =
   '<path fill="none" stroke-width="3" d="M16 1v6"/><circle cx="16" cy="18" r="12.5" fill="#69cbff"/><path fill="#b39aff" stroke="none" d="M17 6.5q9 1 10.5 10H20q0-6-3-10ZM5 19h7q.5 6 3 10.3Q6.5 28 5 19Z"/><path fill="#ff7389" stroke="none" d="M20 19h7.3Q26 27.5 17.5 29.3 20 25 20 19Z"/><path fill="none" stroke-width="1.5" d="M4 18h24M16 6q-8 11 0 24M16 6q8 11 0 24"/><path fill="none" stroke="#fff8df" stroke-width="1.65" d="M8 13q1-3 4-4.5"/>';
 export const champagne =
   '<g transform="rotate(20 16 16)"><path fill="#fff8df" d="M12 1h8v9q4 3 4 8v10q0 3-3 3H11q-3 0-3-3V18q0-5 4-8Z"/><path fill="#46f4da" stroke="none" d="M9.5 18q0-4 4-7h5q4 3 4 7v9.7q0 1.8-1.5 1.8H11q-1.5 0-1.5-1.8Z"/><path fill="#ffbd48" d="M12 1h8v6h-8Z"/><path fill="#ff7389" d="M8 18h16v7H8Z"/></g>';
+export const camera =
+  '<path fill="#b39aff" d="M11 3h10l3 5h4q3 0 3 3v15q0 3-3 3H4q-3 0-3-3V11q0-3 3-3h4Z"/><path fill="#7352df" stroke="none" d="M2.5 23.5q18 1 27-11V26q0 1.5-1.5 1.5H4q-1.5 0-1.5-1.5Z"/><circle cx="16" cy="17.5" r="7" fill="#fff8df"/><circle cx="16" cy="17.5" r="4.5" fill="#3777ee" stroke="none"/><circle cx="15" cy="16" r="1.8" fill="#69cbff" stroke="none"/><circle cx="25.5" cy="12" r="1.5" fill="#ffbd48" stroke="none"/><path fill="none" stroke="#fff8df" stroke-width="1.65" d="M5 13v-1.5h3"/>';
 export const hourglassHigh =
   '<path fill="#69cbff" d="M7 3h18v5q0 4-6 8 6 4 6 8v5H7v-5q0-4 6-8-6-4-6-8Z"/><path fill="#fff8df" stroke="none" d="M9.5 4.5h13V8q0 3-6.5 7-6.5-4-6.5-7ZM9.5 27.5h13V24q0-3-6.5-7-6.5 4-6.5 7Z"/><path fill="#ff693b" stroke="none" d="M9.5 7h13v1q0 3-6.5 7-6.5-4-6.5-7Z"/><path fill="#ffbd48" d="M5 1h22v4H5ZM5 27h22v4H5Z"/>';
 export const hourglassMedium =
