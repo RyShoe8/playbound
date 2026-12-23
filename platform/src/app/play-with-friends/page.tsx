@@ -20,7 +20,7 @@ import { absoluteUrl } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "How to Play PC Games With Friends — Multiplayer Guides & Setup",
   description:
-    "Dedicated guides to playing 50+ PC games with friends: managed servers, virtual LAN without port forwarding, direct connect, and 1-click party launch.",
+    "Find your game, check which edition you need and see how to invite friends or join their match.",
   path: "/play-with-friends",
 });
 
@@ -29,7 +29,7 @@ function adapterLabel(type: string): { label: string; tone: "brand" | "play" | "
     case "managed-server":
       return { label: "Dedicated Server", tone: "play" };
     case "virtual-lan":
-      return { label: "Virtual LAN (CGNAT-Safe)", tone: "brand" };
+      return { label: "LAN over the internet", tone: "brand" };
     case "direct-ip":
       return { label: "Direct Connect", tone: "neutral" };
     case "playbound-native":
@@ -56,7 +56,7 @@ export default async function PlayWithFriendsIndexPage() {
             "@type": "CollectionPage",
             name: "How to Play PC Games With Friends — Multiplayer Guides & Setup",
             description:
-              "Dedicated guides to playing 50+ PC games with friends: managed servers, virtual LAN without port forwarding, direct connect, and 1-click party launch.",
+              "Find your game, check which edition you need and see how to invite friends or join their match.",
             url: absoluteUrl("/play-with-friends"),
             publisher: { "@id": ORGANIZATION_ID },
           },
@@ -95,11 +95,10 @@ export default async function PlayWithFriendsIndexPage() {
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 text-primary font-semibold text-sm">
-            <Wifi className="size-4" /> Virtual LAN (No Port Forwarding)
+            <Wifi className="size-4" /> Play LAN games from home
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Bypass CGNAT and strict NAT routers. Connect bridges everyone into one private network so
-            local-only LAN games work over the internet.
+            Your friend starts a game at home. Open the game’s LAN menu to find it, just like you’re sitting next to them.
           </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
@@ -107,17 +106,15 @@ export default async function PlayWithFriendsIndexPage() {
             <Server className="size-4" /> Dedicated Game Servers
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            1-click managed dedicated servers for supported games like Xonotic, Mindustry, and OpenRA.
-            Your party gets an instant private room.
+            Want a private OpenRA match? Pick a PlayBound server in your party and we’ll run the game for you.
           </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 text-primary font-semibold text-sm">
-            <Gamepad2 className="size-4" /> Couch Mode Phone Controllers
+            <Gamepad2 className="size-4" /> One controller short?
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Missing extra controllers for game night? Scan a QR code on your phone to use it as a
-            touchscreen gamepad instantly.
+            Scan the code on your screen to turn a phone into a spare controller for supported games.
           </p>
         </div>
       </div>
@@ -174,7 +171,7 @@ export default async function PlayWithFriendsIndexPage() {
                     href={`/play-with-friends/${game.slug}`}
                     className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
                   >
-                    Setup Guide <ArrowRight className="size-3" />
+                    How to join <ArrowRight className="size-3" />
                   </Link>
                 </div>
               </div>

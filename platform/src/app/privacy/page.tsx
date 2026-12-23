@@ -204,8 +204,10 @@ export default function PrivacyPage() {
             personal data associated with your account.
           </li>
           <li>
-            <strong className="text-foreground">Right to Deletion:</strong> Permanently delete your account,
-            reviews, hardware profiles, and library entries from our servers.
+            <strong className="text-foreground">Delete your account.</strong> Open{" "}
+            <Link className="font-semibold text-primary hover:underline" href="/profile?section=profile#delete-account">Account settings</Link>{" "}
+            and choose Delete my account. We’ll send a code to your email before removing your account, reviews, library, hardware profiles and cloud saves.
+            Shared game history can remain without your account. Contact us if you can’t sign in.
           </li>
           <li>
             <strong className="text-foreground">Right to Rectification:</strong> Update or modify your email,

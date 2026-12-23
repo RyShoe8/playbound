@@ -35,7 +35,8 @@ export async function PATCH(
     }
 
     await dbConnect();
-    const user = await User.findById(id);
+    const user = await User.findById(id).select("+deletionRequestedAt");
+    if (user?.deletionRequestedAt) return NextResponse.json({error:"Account deletion is already underway."},{status:409});
     if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     if (isFounderAdminEmail(user.email)) {
@@ -104,14 +105,16 @@ export async function DELETE(
     }
 
     await dbConnect();
-    const user = await User.findById(id);
+    const user = await User.findById(id).select("+deletionRequestedAt");
+    if (user?.deletionRequestedAt) return NextResponse.json({error:"Account deletion is already underway."},{status:409});
     if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
     if (isFounderAdminEmail(user.email)) {
       return NextResponse.json({ error: "Cannot delete the founder admin" }, { status: 403 });
     }
 
-    await User.findByIdAndDelete(id);
+    const removed = await User.deleteOne({_id:id,deletionRequestedAt:{$exists:false}});
+    if (!removed.deletedCount) return NextResponse.json({error:"Account changed. Refresh and try again."},{status:409});
     // UGC (reviews/guides/posts) keeps username snapshot; orphaned user refs remain as deleted user content.
     return NextResponse.json({ success: true });
   } catch (err) {

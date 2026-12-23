@@ -8,12 +8,12 @@ export function ObservedActivity({ slug }: { slug: string }) {
   const { start, end, installs, sessions, footprint } = result;
   const completed = installs?.completedSeconds;
   return <details className="rounded-xl border border-border p-4 text-sm leading-relaxed">
-    <summary className="cursor-pointer font-semibold">Observed PlayBound activity</summary>
-    <p>30 days from {start} until {end} (exclusive, UTC). Only consenting PlayBound installations are included.</p>
-    {installs && <p>First install attempts per installation · {installs.success} completed, {installs.failure} failed, {installs.cancelled} cancelled and {installs.unknown} unknown. Completion does not establish that the game launched.</p>}
-    {completed && <p>Time from start to completion across {completed.n} successful attempts · Median {completed.median} seconds, 90th percentile {completed.p90} seconds.</p>}
-    {footprint && <p>Installed game files for {footprint.edition} · {footprint.platform} build {footprint.build} · {footprint.n} installations. Median {footprint.medianMiB} MiB, 90th percentile {footprint.p90MiB} MiB. Excludes the download archive and player saves.</p>}
-    {sessions && <p>First completed session per installation across {sessions.n} installations · Median {sessions.median} seconds, 90th percentile {sessions.p90} seconds.</p>}
-    <Link className="underline" href="/standards#catalog-evidence">Sample limits and methodology</Link>
+    <summary className="cursor-pointer font-semibold">How did it go for other players?</summary>
+    <p>We counted players who opted in over the 30 days starting {start}, up to but excluding {end} (UTC).</p>
+    {installs && <p>On the first try, {installs.success} installs finished, {installs.failure} failed and {installs.cancelled} were cancelled. We don’t know how {installs.unknown} ended. These numbers only cover installation.</p>}
+    {completed && <p>Of {completed.n} completed installs, half took {completed.median} seconds or less. Nine in ten finished within {completed.p90} seconds.</p>}
+    {footprint && <p>Installed game files for {footprint.edition} · {footprint.platform} build {footprint.build} · {footprint.n} installations. Half used up to {footprint.medianMiB} MiB. Nine in ten used up to {footprint.p90MiB} MiB. We left out downloads and saves.</p>}
+    {sessions && <p>Of {sessions.n} first play sessions, half lasted up to {sessions.median} seconds. Nine in ten lasted up to {sessions.p90} seconds.</p>}
+    <Link className="underline" href="/standards#catalog-evidence">How we count these results</Link>
   </details>;
 }

@@ -28,17 +28,17 @@ function hasTechnicalData(game: Game, edition?: Edition) {
 
 // Use the same public, effective values for eligibility, the page and the coverage report.
 export function gameOptions(game: Game, editions: Edition[]) {
-  const ownership = needsPcDisc(game.slug) ? "The original PC disc is required for the base game." :
+  const ownership = needsPcDisc(game.slug) ? "You’ll need the original PC disc to play." :
     isBaseGameRequirement(game.access) ? "You need your own copy of the base game or its original files." : null;
   const controls = hasControls(game.controls) || !!(game.controls?.unlistedControllerSource && game.controls.notes?.trim());
   const online = multiplayerFacts({ game });
   const matrix = comparison(game, editions);
   const rows = entries({
-    "Listed platforms": game.platforms?.join(", "),
+    "Available on": game.platforms?.join(", "),
     "Play modes": game.features?.filter(f => /^(single[- ]?player|multiplayer|online multiplayer|local multiplayer|co-?op|split screen|lan support|dedicated servers)$/i.test(f)).join(", "),
-    "Listed player limit": !online && game.maxPlayers && game.maxPlayers > 1 ? String(game.maxPlayers) : undefined,
-    "Listed download": download(game.sizeMB),
-    "Listed build": game.launcherInstall?.enabled ? game.launcherInstall.versionLabel : undefined,
+    "Max players": !online && game.maxPlayers && game.maxPlayers > 1 ? String(game.maxPlayers) : undefined,
+    "Download size": download(game.sizeMB),
+    "Version": game.launcherInstall?.enabled ? game.launcherInstall.versionLabel : undefined,
   });
   const audience = !!entries({ best: game.bestFor?.[0], caution: game.notFor?.[0] }).length;
   const ready = !!(matrix || ownership || online || controls || hasTechnicalData(game) ||
@@ -52,13 +52,13 @@ function documentation(raw?: string | null) {
   if (url.protocol !== "https:" || url.username || url.password || !url.hostname.includes(".") ||
       url.hostname.endsWith(".local") || /^[\d.]+$/.test(url.hostname) ||
       (url.search && !/^\?t=\d+$/.test(url.search))) return;
-  return { href: url.href, label: /\.pdf$/i.test(url.pathname) ? "Documentation (PDF)" : "Documentation" };
+  return { href: url.href, label: /\.pdf$/i.test(url.pathname) ? "Read the guide (PDF)" : "Read the guide" };
 }
 
 export function editionOptions(game: Game, edition: Edition, siblings: Edition[]) {
   const { facts } = editionFacts(game, edition);
   const compare = comparison(game, [edition, ...siblings]);
-  const rows = entries(Object.fromEntries(["Best for", "Less suited to", "Base files", "Installation",
+  const rows = entries(Object.fromEntries(["Best for", "Less suited to", "Original game", "Installation",
     "Platforms", "Features", "Version", "Controller support", "Languages"].map(key => [key, facts[key]])));
   rows.push(...entries({ "Additional requirements": edition.requirements?.notes }));
   const reference = documentation(edition.links?.wiki);
@@ -77,12 +77,12 @@ export function modOptions(mod: CatalogModPublic, game?: Game, edition?: Edition
     const overlap = mod.platforms?.filter(os => platforms?.includes(os));
     const narrower = platforms?.length && mod.platforms?.length && overlap && overlap.length < mod.platforms.length;
     rows.push(...entries({
-      "Platforms listed for both": narrower ? overlap.join(", ") || "No shared platform listed. Check with the author before installing." : undefined,
+      "Where you can use both": narrower ? overlap.join(", ") || "We couldn’t find a platform they have in common. Ask the mod’s creator before installing." : undefined,
       "Required edition setup": edition?.installMethod === "playbound_installer" && edition.installConfig?.playbound_installer?.requiresBaseDir
-        ? "Requires an existing game folder" : undefined,
-      "Listed mod download": download(mod.sizeMB),
-      "Package source": mod.downloadKind === "external" ? "Managed outside PlayBound" :
-        mod.downloadKind === "github-zip" ? "GitHub archive" : mod.downloadKind === "direct-zip" ? "Direct archive" : undefined,
+        ? "Install the original game first." : undefined,
+      "Mod download size": download(mod.sizeMB),
+      "Where to get it": mod.downloadKind === "external" ? "Download from the creator’s site" :
+        mod.downloadKind === "github-zip" ? "GitHub archive" : mod.downloadKind === "direct-zip" ? "Direct download" : undefined,
     }));
   }
   return { ready, rows };

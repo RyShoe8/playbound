@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 export default async function DeveloperLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
-    return <main className="w-full px-4 py-10 sm:px-8">{children}</main>;
+    return <div className="w-full min-w-0 px-4 py-8 sm:px-6">{children}</div>;
   }
 
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className="min-h-screen w-full min-w-0 bg-background pb-16">
       <header className="border-b border-border bg-card/50 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href="/"
@@ -37,7 +37,7 @@ export default async function DeveloperLayout({ children }: { children: React.Re
             </div>
           </div>
 
-          <nav className="flex items-center gap-1 sm:gap-2">
+          <nav aria-label="Developer portal" className="flex flex-wrap items-center gap-1 sm:gap-2">
             <Link
               href="/developer"
               className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-foreground/80 transition-colors hover:bg-secondary hover:text-foreground"
@@ -63,7 +63,7 @@ export default async function DeveloperLayout({ children }: { children: React.Re
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+      <div className="w-full min-w-0 px-4 py-8 sm:px-6">{children}</div>
     </div>
   );
 }

@@ -88,9 +88,9 @@ it("uses safe explanations for scoped configurations and keeps selectors private
 it("marks inherited and estimated hardware evidence and never labels targets as measured", () => {
   const data = hardwareFacts({game:{...game,hardwareRequirements:{min:{ramMB:4096},provenance:{source:"developer"}}},
     edition:{hardwareRequirements:{min:{ramMB:8192},target:{fps:60}}} as Edition});
-  expect(data).toContainEqual(["Minimum","8192 MB RAM"]);
+  expect(data).toContainEqual(["Minimum","8 GB RAM"]);
   expect(data).toContainEqual(["Performance target","60 FPS"]);
-  expect(data).toContainEqual(["Sources","Game · Developer documented / Edition · Unverified"]);
+  expect(data).toContainEqual(["Sources","Game · From the developer / Edition · Unverified"]);
 });
 it("groups aliases and edition demand, excludes branded terms and avoids outputting queries", () => {
   const audit = {source:"fixtures",redirects:[],rows:[{game:"example",url:"/games/example",aliases:["/games/old"],guides:[],

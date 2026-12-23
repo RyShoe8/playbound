@@ -18,7 +18,7 @@ import { JsonLd, graph, itemListSchema, breadcrumbSchema } from "@/components/Js
 export const metadata: Metadata = pageMetadata({
   title: "Multiplayer — Open Parties, Live Servers & Looking to Play · PlayBound",
   description:
-    "Join open parties, discover live community game servers, and find players across every free and affordable multiplayer title on PlayBound.",
+    "See who’s playing, find a server with room for you, or start a party and send your friends the link.",
   path: "/multiplayer",
   images: ["/multiplayer/opengraph-image"],
 });

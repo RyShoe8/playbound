@@ -43,7 +43,7 @@ export default async function EventsPage() {
         { "@type": "CollectionPage", name: "PlayBound Events", url: absoluteUrl("/events"), description: "Tournaments and campaigns on PlayBound." },
         breadcrumbSchema([{ name: "Events", path: "/events" }])
       )} />
-      <header className="new-page-heading"><div><p className="new-eyebrow">Competition</p><h1>Events</h1><p>Enter a tournament or follow a campaign across five maps.</p></div>
+      <header className="new-page-heading"><div><p className="new-eyebrow">Competition</p><h1>Events</h1><p>Want to settle a rivalry tonight? Enter a tournament. For a longer run, bring your team back for each campaign mission and see how the story ends.</p></div>
         {<Link href="/events/create" className="new-button primary"><Plus className="size-4" /> Create event</Link>}
       </header>
       <div className="pb-event-index">

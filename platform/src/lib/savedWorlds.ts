@@ -52,7 +52,8 @@ export async function resolvePartyWorld(party: {
   const worldId = party.savedWorldId ? String(party.savedWorldId) : "";
   if (Types.ObjectId.isValid(worldId)) {
     const updated = await SavedWorld.findOneAndUpdate(
-      { _id: new Types.ObjectId(worldId), gameSlug },
+      // Account cleanup empties the last member list before removing the host files.
+      { _id: new Types.ObjectId(worldId), gameSlug, "memberIds.0": { $exists: true } },
       { $addToSet: { memberIds: { $each: memberIds } }, $set: { lastPlayedAt: now, ...(eventId ? { eventId } : {}) } },
       { new: true }
     ).select({ _id: 1 }).lean();

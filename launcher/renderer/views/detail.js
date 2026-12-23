@@ -284,13 +284,32 @@ function getFeatureIcon(featureText) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>`;
 }
 
-function formatHwRam(mb) {
-  if (mb == null) return null;
-  if (mb >= 1024) return `${Math.round(mb / 1024)} GB`;
-  return `${mb} MB`;
+function requirementsHtml(lines, base) {
+  const cards = ["min", "recommended"].map(key => {
+    const value = lines?.[key]?.trim() || base?.[key]?.trim();
+    if (!value) return "";
+    const parts = value.split(/[.;•·|\n]\s*(?=(?:experimental\s+)?(?:windows|macOS|Mac(?: OS X)?|linux)\b)/i);
+    const list = parts.map(text => {
+      const rows = text.split(/,\s+(?!\d{3}\b)/);
+      return rows.length < 3 ? `<p>${escapeHtml(text)}</p>` :
+        `<div class="req-platform"><strong>${escapeHtml(rows[0])}</strong><ul>${rows.slice(1).map(line=>`<li>${escapeHtml(line)}</li>`).join("")}</ul></div>`;
+    }).join("");
+    return `<div class="req-card"><div class="req-label">${key==="min"?"Minimum":"Recommended"}${!lines?.[key]?.trim()?" · Base game":""}</div>${list}</div>`;
+  }).join("");
+  return cards ? `<div class="req-grid">${cards}</div>` : "";
 }
 
-async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body") {
+function hardwareMeterHtml(row) {
+  const pct = value => Math.min(100,Math.max(0,Number(value)||0));
+  return `<div class="pc-meter" data-state="${escapeHtml(row.state)}">
+    <div><span>${escapeHtml(row.label)} <strong>${escapeHtml(row.have)}</strong></span><b>${escapeHtml(row.status)}</b></div>
+    <div aria-hidden="true" class="pc-track"><i style="width:${pct(row.percent)}%"></i>${row.mark != null && row.mark < 100 ? `<i style="left:${pct(row.mark)}%"></i>` : ""}</div>
+    <div>${row.min ? `<small>Minimum ${escapeHtml(row.min)}</small>` : ""}${row.rec ? `<small>Recommended ${escapeHtml(row.rec)}</small>` : ""}</div>
+    ${row.action ? `<p>${escapeHtml(row.action)}</p>` : ""}
+  </div>`;
+}
+
+async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", editionSlug) {
   const body = document.getElementById(targetId);
   if (!body) return;
   if (!state.accountState.connected) {
@@ -302,12 +321,12 @@ async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body") 
     return;
   }
   try {
-    const data = await window.playbound.getHardwareCompatibility?.(slug);
+    const data = await window.playbound.getHardwareCompatibility?.(slug, { editionSlug });
     if (!data || data.error) {
       body.textContent = data?.error || "Couldn’t check compatibility.";
       return;
     }
-    if (!data.hasProfile || !data.result || data.result.verdict === "unknown") {
+    if (!data.hasProfile || !data.result) {
       body.innerHTML = `
         <div class="hardware-compat-empty">
           <span class="hardware-compat-empty-icon" aria-hidden="true">⌁</span>
@@ -320,45 +339,25 @@ async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body") 
       document.getElementById("detail-hw-sync")?.addEventListener("click", async () => {
         body.textContent = "Syncing…";
         await window.playbound.syncHardwareProfile?.();
-        api.fillGameHardwareCompat(slug, targetId);
+        api.fillGameHardwareCompat(slug, targetId, editionSlug);
       });
       return;
     }
     const r = data.result;
-    const label = HW_VERDICT_LABEL[r.verdict] || "Unknown";
-    const rec = r.compared?.required?.recommended || r.compared?.required?.min || {};
-    const reasons = (r.reasons || [])
-      .slice(0, 5)
-      .map((x) => `<li><span aria-hidden="true">✓</span>${escapeHtml(x.message)}</li>`)
-      .join("");
-    const ram = formatHwRam(r.compared?.user?.ramMB);
+    const display = r.display;
+    const device = display?.device || [r.compared?.user?.gpu, r.compared?.user?.cpu].filter(Boolean);
+    const notes = display?.notes || [r.summary].filter(Boolean);
+    const symbol = ["limited", "unsupported"].includes(r.verdict) ? "!" : r.verdict === "unknown" ? "?" : "✓";
     body.innerHTML = `
       <div class="hardware-compat-card verdict-${escapeHtml(r.verdict || "unknown")}">
         <div class="hardware-compat-heading">
-          <span class="hardware-verdict-mark" aria-hidden="true">${r.verdict === "unsupported" ? "!" : "✓"}</span>
-          <div><span class="hardware-compat-kicker">PlayBound PC check</span><strong>${escapeHtml(label)}</strong></div>
+          <span class="hardware-verdict-mark" aria-hidden="true">${symbol}</span>
+          <div><span class="hardware-compat-kicker">PlayBound PC check</span><strong>${escapeHtml(display?.label || HW_VERDICT_LABEL[r.verdict] || "Unknown")}</strong></div>
         </div>
-        ${r.summary ? `<p class="hardware-compat-summary">${escapeHtml(r.summary)}</p>` : ""}
-        ${reasons ? `<ul class="hardware-compat-reasons">${reasons}</ul>` : ""}
-      </div>
-      <div class="req-grid hardware-spec-grid">
-        <div class="req-card hardware-spec-card">
-          <div class="req-label"><span aria-hidden="true">▣</span>Your PC</div>
-          <p>${escapeHtml([r.compared?.user?.gpu, r.compared?.user?.cpu, ram ? `${ram} RAM` : null].filter(Boolean).join(" · ") || "—")}</p>
-        </div>
-        <div class="req-card hardware-spec-card">
-          <div class="req-label"><span aria-hidden="true">◆</span>Game target</div>
-          <p>${escapeHtml(
-            [
-              rec.gpuText || rec.gpuTier ? `GPU: ${rec.gpuText || rec.gpuTier}` : null,
-              rec.ramMB ? `RAM: ${formatHwRam(rec.ramMB)}` : null,
-            ]
-              .filter(Boolean)
-              .join(" · ") || "Requirements not fully specified"
-          )}</p>
-        </div>
-      </div>
-    `;
+        ${device.length ? `<p class="hardware-compat-summary">${escapeHtml(device.join(" · "))}</p>` : ""}
+        ${notes.map(note=>`<p>${escapeHtml(note)}</p>`).join("")}
+        ${(display?.bars || []).map(hardwareMeterHtml).join("")}
+      </div>`;
   } catch (err) {
     body.textContent = err?.message || "Couldn’t check compatibility.";
   }
@@ -1003,12 +1002,7 @@ async function renderGameDetailView(slug, opts = {}) {
   const commerceHtml = detail.multiPassExclusive ? "" : buildGameCommerceHtml(detail, {
     owned: Boolean(detail.installed || detail.pendingInstaller) || inLibrary(slug),
   });
-  const reqGridHtml = detail.systemRequirements
-    ? `<div class="req-grid">
-        <div class="req-card"><div class="req-label">Minimum</div><p>${escapeHtml(detail.systemRequirements.min || "—")}</p></div>
-        <div class="req-card"><div class="req-label">Recommended</div><p>${escapeHtml(detail.systemRequirements.recommended || "—")}</p></div>
-      </div>`
-    : "";
+  const reqGridHtml = requirementsHtml(detail.systemRequirements);
   const featureItems = (detail.features || [])
     .map(
       (f) => `<li class="edition-feature-card">
@@ -2800,13 +2794,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     )
     .join("");
 
-  const reqGridHtml =
-    edition.requirements && (edition.requirements.min || edition.requirements.recommended)
-      ? `<div class="req-grid">
-          <div class="req-card"><div class="req-label">Minimum</div><p>${escapeHtml(edition.requirements.min || "—")}</p></div>
-          <div class="req-card"><div class="req-label">Recommended</div><p>${escapeHtml(edition.requirements.recommended || "—")}</p></div>
-        </div>`
-      : "";
+  const reqGridHtml = requirementsHtml(edition.requirements, gameDetail?.systemRequirements);
 
   const shots = (Array.isArray(edition.screenshots || gameDetail?.screenshots)
     ? edition.screenshots || gameDetail?.screenshots
@@ -3155,7 +3143,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   });
 
   // ── Hardware Compatibility ────────────────────────────────────────────────
-  void fillGameHardwareCompat(gameSlug, "edition-hw-compat-body");
+  void fillGameHardwareCompat(gameSlug, "edition-hw-compat-body", edition.slug);
   const graphicsPanel = document.createElement("section");
   graphicsPanel.className = "detail-section detail-about-card";
   graphicsPanel.hidden = true;

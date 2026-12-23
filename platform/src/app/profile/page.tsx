@@ -1,3 +1,4 @@
+import { DeleteAccount } from "@/components/DeleteAccount";
 import { ProfileSections, ConnectedDevices } from "@/components/shell/WorkspaceSections";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { GamingProfile } from "@/components/GamingProfile";
@@ -124,6 +125,7 @@ export default async function ProfilePage() {
         canDownloadUnsigned={canAccessTesting(session.user)}
         unsignedLauncherUrl={getAdminLauncherDownloadUrl()}
       />
+      <DeleteAccount />
         </>}
         links={<>
       <ConnectedAccounts

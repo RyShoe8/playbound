@@ -2,10 +2,6 @@ const {test,expect,_electron}=require("@playwright/test");
 const fs=require("node:fs"),os=require("node:os"),path=require("node:path");
 
 test("campaign shows the chosen template, persists the host story and preserves stats",async ({},info)=>{
-  // beforePack runs after smoke tests. Use the stylesheet that will actually ship.
-  const styles=path.resolve(__dirname,"../../renderer/library-owned");
-  fs.mkdirSync(styles,{recursive:true});
-  fs.copyFileSync(path.resolve(__dirname,"../../../platform/public/library-owned/preview.css"),path.join(styles,"preview.css"));
   const root=fs.mkdtempSync(path.join(os.tmpdir(),"pb-preview-story-"));
   const full=process.env.PB_TEST_LOCAL_CAMPAIGN==="1";
   if(full) {
@@ -17,7 +13,6 @@ test("campaign shows the chosen template, persists the host story and preserves 
     const cup=await (await fetch("http://127.0.0.1:3216/api/events/688000000000000000000003",{redirect:"error"})).json();
     expect(cup.tournament.board.referee).toBe(false);
     fs.writeFileSync(path.join(root,"local-cup.json"),JSON.stringify(cup));
-    fs.copyFileSync(path.resolve(__dirname,"../../../platform/public/library-owned/competition.mjs"),path.join(styles,"competition.mjs"));
   }
   const env={...process.env,PLAYBOUND_SMOKE_ROOT:root,PLAYBOUND_SMOKE_CAMPAIGN:"1",PLAYBOUND_PREVIEW:"1"};
   if(full) env.PB_TEST_CAMPAIGN_ART=JSON.parse(fs.readFileSync(path.join(root,"local-story.json"),"utf8")).campaignArt;

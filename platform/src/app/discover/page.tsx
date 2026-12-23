@@ -11,9 +11,9 @@ import { JsonLd, graph, breadcrumbSchema } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Games — Free and Affordable Catalog Worth Playing",
+  title: "Find a game to play tonight",
   description:
-    "Browse PlayBound's deliberately small catalog of exceptional free and affordable games. Every title is tested, played, and clears four published criteria.",
+    "Find free games, bargains and old favorites. See what makes each one fun, what it runs on and how to play with friends.",
   path: "/discover",
 });
 
@@ -50,9 +50,7 @@ export default async function DiscoverPage() {
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">Games</h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Free to play, or worth every cent — deep discounts and games with years of mods and
-            editions behind them. Every game is fun today, tested by PlayBound, and has That One
-            Thing worth telling a friend about.
+            Got an hour to yourself? Four friends waiting for you to pick something? Start with a genre, set your budget and see what runs on your computer. Look for That One Thing on each game page. It’s the reason we’d talk you into playing it.
           </p>
         </div>
       </div>
