@@ -76,6 +76,8 @@ function overview(root,stats,options) {
     const cell=add(scores,"div",null);
     add(cell,"dt",label);add(cell,"dd",number(value));
   }
+  // Filled in when Steam is linked, including right after an import on this page.
+  const steamLine=add(summary,"div",null,"gp-steam");
   const trophies=add(wall,"section",null,"gp-trophy");
   add(trophies,"small","Achievements unlocked");
   add(trophies,"strong",number(stats.medals.length));
@@ -92,10 +94,33 @@ function overview(root,stats,options) {
   add(gameHead,"h3","Games");
   const toggle=add(gameHead,"div",null,"gp-pick");
   const playList=add(games,"div",null,"gp-game-list");
-  let expanded=false;
-  function paintGames(recent=false){
+  let expanded=false, view="top", steam=null;
+  function paintSteam(){
+    const rows=steam.top;
+    rows.slice(0,expanded?rows.length:5).forEach((g,i)=>{
+      const item=add(playList,"div",null,"gp-game");
+      const plate=add(item,"span",String(i+1).padStart(2,"0"),"gp-cover");
+      if(Number.isSafeInteger(g.id)){
+        const art=add(plate,"img",null);
+        art.alt="";art.loading="lazy";art.referrerPolicy="no-referrer";art.onerror=()=>art.remove();
+        art.src="https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/"+g.id+"/header.jpg";
+      }
+      const copy=add(item,"div",null);
+      add(copy,"strong",g.title);
+      add(copy,"small","Steam");
+      const bar=add(copy,"div",null,"gp-bar");
+      add(bar,"i",null).style.width=100*g.minutes/(rows[0].minutes||1)+"%";
+      add(item,"b",time(g.minutes*60000));
+    });
+    if(!rows.length)add(playList,"p","Steam is hiding your playtime. Make Game details public in Steam’s privacy settings, then refresh.","gp-hint");
+    if(rows.length>5)control(playList,expanded?"Show fewer":"Top "+rows.length+" games",()=>{expanded=!expanded;paintGames()});
+  }
+  function paintGames(next=view){
+    view=next;
+    const recent=view==="recent";
     playList.replaceChildren();
-    for(const button of toggle.children)button.setAttribute("aria-pressed",String((button===latest)===recent));
+    for(const button of toggle.children)button.setAttribute("aria-pressed",String(button.dataset.view===view));
+    if(view==="steam")return paintSteam();
     const rows=recent?[...stats.library].sort((a,b)=>(b.last||0)-(a.last||0)):stats.library;
     rows.slice(0,expanded?rows.length:5).forEach((g,i)=>{
       const item=control(playList,"",()=>openGame(g.slug),"gp-game");
@@ -113,11 +138,32 @@ function overview(root,stats,options) {
       add(item,"b",time(g.total));
     });
     if(!rows.length)add(playList,"p","Game stats appear after the first session.","gp-hint");
-    if(rows.length>5)control(playList,expanded?"Show fewer":"All "+rows.length+" games",()=>{expanded=!expanded;paintGames(recent)});
+    if(rows.length>5)control(playList,expanded?"Show fewer":"All "+rows.length+" games",()=>{expanded=!expanded;paintGames()});
   }
-  control(toggle,"Most played",()=>paintGames(false));
-  const latest=control(toggle,"Recent",()=>paintGames(true));
-  paintGames();
+  control(toggle,"Most played",()=>paintGames("top")).dataset.view="top";
+  control(toggle,"Recent",()=>paintGames("recent")).dataset.view="recent";
+  const steamTab=control(toggle,"Steam",()=>paintGames("steam"));
+  steamTab.dataset.view="steam";
+  function showSteam(info,open=false){
+    steam=info || null;
+    steamTab.hidden=steamLine.hidden=!steam;
+    steamLine.replaceChildren();
+    if(steam){
+      add(steamLine,"small","Steam · Only you");
+      const cells=add(steamLine,"dl",null,"gp-metrics");
+      const hours=n=>typeof n==="number"?time(n*60000):"Hidden";
+      const facts=[["Time played",hours(steam.minutes)],["Games",number(steam.games)]];
+      if(typeof steam.played==="number" && steam.minutes!==null)facts.push(["Games played",number(steam.played)]);
+      if(typeof steam.recent==="number")facts.push(["Last 2 weeks",hours(steam.recent)]);
+      for(const [label,value] of facts){
+        const cell=add(cells,"div",null);
+        add(cell,"dt",label);add(cell,"dd",value);
+      }
+    }
+    paintGames(steam && open ? "steam" : !steam && view==="steam" ? "top" : view);
+    if(steam && open)wall.scrollIntoView({block:"center"});
+  }
+  showSteam(options.shared?null:options.steam);
   const cabinet=add(sections,"section",null,"gp-panel");
   const medalHead=add(cabinet,"div",null,"gp-heading");
   add(medalHead,"h3","Trophy case");
@@ -139,15 +185,16 @@ function overview(root,stats,options) {
   control(tabs,"All",()=>paintMedals(false));
   const campaigns=control(tabs,"Campaigns",()=>paintMedals(true));
   paintMedals();
+  return showSteam;
 }
 
-function connections(root,data,options){
+function connections(root,data,options,steamChanged){
   const settings=add(root,"section",null,"gp-panel gp-external");
   settings.tabIndex=-1;
   settings.setAttribute("aria-label","Other platforms");
   const header=add(settings,"div",null,"gp-heading");
   add(header,"h3","Other platforms");add(header,"small","Only you");
-  add(settings,"p","Imported stats stay separate from your PlayBound totals.","gp-hint");
+  add(settings,"p","Imported stats appear at the top of your profile, separate from your PlayBound totals.","gp-hint");
   const grid=add(settings,"div",null,"gp-connections");
   const steam=add(grid,"div",null,"gp-service");
   const retro=add(grid,"div",null,"gp-service");
@@ -159,7 +206,7 @@ function connections(root,data,options){
     if(info){
       add(form,"p",number(info.games)+" games"+(info.minutes===null?" · Playtime hidden":" · "+time(info.minutes*60000)));
       add(form,"small","SteamID "+info.steamId);
-      for(const game of info.top){
+      for(const game of info.top.slice(0,5)){
         const row=add(form,"div",null,"gp-external-row");
         add(row,"span",game.title);add(row,"b",time(game.minutes*60000));
       }
@@ -177,12 +224,14 @@ function connections(root,data,options){
     const notice=add(steam,"p","","gp-hint"); notice.setAttribute("role","status");
     async function run(body){
       form.inert=true;
+      notice.classList.remove("gp-error");
       notice.textContent="Updating…";
       try{
         const reply=await options.request(body);
         if(reply.error)throw new Error(reply.error);
         showSteam(reply.steam);
-      }catch(error){notice.textContent=error.message || "Unable to update Steam.";form.inert=false}
+        steamChanged(reply.steam,body.action==="steam");
+      }catch(error){notice.classList.add("gp-error");notice.textContent=error.message || "Unable to update Steam.";form.inert=false}
     }
   }
   showSteam(data.steam);
@@ -204,7 +253,7 @@ export async function mountGamingProfile(root,options){
     if(data.error || !data.stats)throw Error("Stats unavailable");
     if(!root.contains(status))return;
     status.remove();
-    overview(root,data.stats,options);
+    const steamChanged=overview(root,data.stats,{...options,steam:data.steam});
     if(!options.shared){
       const scope=add(root,"div",null,"gp-visibility");
       const label=add(scope,"label",null);
@@ -221,7 +270,7 @@ export async function mountGamingProfile(root,options){
         }catch{share.checked=!share.checked;note.textContent="Couldn’t save. Try again."}
         finally{share.disabled=false}
       };
-      connections(root,data,options);
+      connections(root,data,options,steamChanged);
     }
   }catch{
     if(!root.contains(status))return;

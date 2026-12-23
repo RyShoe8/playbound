@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
 import { profileSettings, readGamingProfile } from "@/lib/gameActivity/readProfile";
-import { importSteamProfile, steamIdentity } from "@/lib/gameActivity/steamProfile";
+import { importSteamProfile, steamIdentity, SteamProfileHidden } from "@/lib/gameActivity/steamProfile";
 import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
 import { ownedStoreKey } from "@/lib/ownedStoreGames";
 import mongoose from "mongoose";
@@ -68,7 +68,7 @@ export async function POST(req:Request) {
   }
   const profile=input.action==="steam" ? input.profile : (await table.findOne({_id:userId}))?.steam?.steamId;
   if(!profile || !steamIdentity(profile))return message("Paste a Steam Community profile link or SteamID64.",400);
-  const key=process.env.STEAM_WEB_API_KEY;
+  const key=process.env.STEAM_WEB_API_KEY?.trim();
   if(!key)return message("Steam import is unavailable right now.",503);
   if(!(await checkRateLimit("profile-steam:"+userId,{max:10,windowMs:3600000})).ok)return message("Try again later.",429);
   try {
@@ -80,7 +80,12 @@ export async function POST(req:Request) {
       await table.updateOne({_id:userId},{$set:{steam}},{upsert:true});
     }
     return reply({steam});
-  }catch{
+  }catch(error){
+    if(!(error instanceof SteamProfileHidden)){
+      // Never log the request: its URL carries the API key.
+      console.warn("[gaming-profile] Steam import failed: "+(error instanceof Error ? error.name : "unknown"));
+      return message("Steam isn’t responding right now. Try again in a few minutes.",502);
+    }
     return message("Steam returned no visible games. Check your link and Game details privacy, then try again.",422);
   }
 }

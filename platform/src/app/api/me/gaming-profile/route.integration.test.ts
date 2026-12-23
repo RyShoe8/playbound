@@ -66,6 +66,8 @@ it("imports a public Steam summary, preserves it on failed refresh and disconnec
   expect(await saved.json()).toMatchObject({steam:{steamId,minutes:125,games:1}});
   expect(mock.mock.calls[1][0].searchParams.get("steamid")).toBe(steamId);
   expect((await submit({action:"refreshSteam"})).status).toBe(422);
+  mock.mockResolvedValueOnce(new Response("",{status:503}));
+  expect((await submit({action:"refreshSteam"})).status).toBe(502);
   expect((await (await profileSettings()).findOne({_id}))?.steam?.minutes).toBe(125);
   expect((await submit({action:"disconnectSteam"})).status).toBe(200);
   expect(await (await GET(new Request(url))).json()).toMatchObject({
