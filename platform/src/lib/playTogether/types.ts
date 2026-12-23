@@ -201,6 +201,8 @@ export const PARTY_IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 export type PartyMemberPayload = {
   userId: string;
   username: string;
+  /** Their profile picture, when they have chosen one. */
+  image?: string | null;
   role: PartyMemberRole;
   ready: boolean;
   joinedAt: string;

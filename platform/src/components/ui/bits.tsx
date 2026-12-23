@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isProfilePicture } from "@/lib/avatarUrl";
 import { Users } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +60,7 @@ export function Avatar({
         color: hue == null ? "#082f49" : undefined,
       }}
     >
-      {image && /^\/api\/avatars\/[a-f0-9]{24}\?v=[a-f0-9-]{36}$/.test(image)
+      {isProfilePicture(image)
         ? <img src={image} alt={`Profile picture of ${name}`} className="size-full rounded-full object-cover"/>
         : name.charAt(0).toUpperCase()}
     </span>

@@ -1,5 +1,6 @@
 /** Membership bookkeeping: friends, usernames, the one-active-party rule and the leader's seat. */
 import { Types } from "mongoose";
+import { avatarUrl } from "@/lib/avatarUrl";
 import Party from "@/lib/models/Party";
 import Friend from "@/lib/models/Friend";
 import User from "@/lib/models/User";
@@ -78,12 +79,14 @@ export async function resolveUsernames(
  */
 export type PartyPeople = {
   nameById: Map<string, string>;
+  imageById: Map<string, string | null>;
   osById: Map<string, string>;
   partyIdById: Map<string, string | null>;
 };
 
 const EMPTY_PEOPLE: PartyPeople = {
   nameById: new Map(),
+  imageById: new Map(),
   osById: new Map(),
   partyIdById: new Map(),
 };
@@ -94,7 +97,7 @@ export async function resolvePartyPeople(ids: string[]): Promise<PartyPeople> {
 
   const [users, rows] = await Promise.all([
     User.find({ _id: { $in: unique } })
-      .select("username")
+      .select("username image")
       .lean(),
     Presence.find({ userId: { $in: unique } })
       .select("userId os lastSeenAt currentPartyId")
@@ -105,6 +108,7 @@ export async function resolvePartyPeople(ids: string[]): Promise<PartyPeople> {
   const nameById = new Map(
     users.map((u) => [String(u._id), String(u.username || "Player")])
   );
+  const imageById = new Map(users.map((u) => [String(u._id), avatarUrl(u.image, String(u._id))]));
   const osById = new Map<string, string>();
   const partyIdById = new Map<string, string | null>();
   for (const row of rows) {
@@ -115,7 +119,7 @@ export async function resolvePartyPeople(ids: string[]): Promise<PartyPeople> {
     const currentPartyId = (row as { currentPartyId?: unknown }).currentPartyId;
     partyIdById.set(key, currentPartyId ? String(currentPartyId) : null);
   }
-  return { nameById, osById, partyIdById };
+  return { nameById, imageById, osById, partyIdById };
 }
 
 export const SKIP_VOICE: PartyVoiceFollowup = {

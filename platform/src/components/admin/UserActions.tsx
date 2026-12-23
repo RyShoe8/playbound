@@ -1,5 +1,6 @@
 "use client";
 
+import { isUploadedPicture } from "@/lib/avatarUrl";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -96,7 +97,7 @@ export function UserActions({
   return (
     <div className="space-y-1">
       <div className="flex flex-wrap gap-1.5">
-        {user.image && removed !== user.image && !isSelf && (
+        {isUploadedPicture(user.image) && removed !== user.image && !isSelf && (
           <button type="button" disabled={busy} onClick={removePicture}
             className="rounded-full border border-destructive/40 px-2.5 py-1 text-[11px] font-bold text-destructive disabled:opacity-60">
             Remove picture

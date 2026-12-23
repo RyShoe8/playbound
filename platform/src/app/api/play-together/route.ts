@@ -1,3 +1,4 @@
+import { avatarUrl } from "@/lib/avatarUrl";
 import { NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
 import { listSharedPlayGames } from "@/lib/playTogether/sharedGames";
@@ -15,6 +16,7 @@ import { scheduledLookingEnd } from "@/lib/friends/availability";
 type PopulatedFriendUser = {
   _id: unknown;
   username?: string;
+  image?: string | null;
   preferences?: {
     appearOffline?: boolean;
     hideActivityFromFriends?: boolean;
@@ -39,8 +41,8 @@ export async function GET(req: Request) {
       $or: [{ requesterId: userId }, { recipientId: userId }],
       status: "accepted",
     })
-      .populate({ path: "requesterId", select: "username preferences" })
-      .populate({ path: "recipientId", select: "username preferences" })
+      .populate({ path: "requesterId", select: "username image preferences" })
+      .populate({ path: "recipientId", select: "username image preferences" })
       .lean()) as unknown as FriendshipLean[];
 
     const friendUsers = friendships
@@ -50,6 +52,7 @@ export async function GET(req: Request) {
         return {
           id: String(friendUser._id),
           username: String(friendUser.username || "Player"),
+          image: avatarUrl(friendUser.image, String(friendUser._id)),
           appearOffline: Boolean(friendUser.preferences?.appearOffline),
           hideActivity: Boolean(friendUser.preferences?.hideActivityFromFriends),
         };
@@ -115,6 +118,7 @@ export async function GET(req: Request) {
         friendsPlaying.push({
           id: user.id,
           username: user.username,
+          image: user.image,
           gameSlug: presence.currentGameId,
           gameTitle: presence.currentGameTitle,
           join,
@@ -124,6 +128,7 @@ export async function GET(req: Request) {
         friendsLooking.push({
           id: user.id,
           username: user.username,
+          image: user.image,
           gameSlug: presence.lookingForPlayersGameId || null,
           gameTitle: presence.lookingForPlayersGameId
             ? titleBySlug.get(String(presence.lookingForPlayersGameId)) || presence.lookingForPlayersGameId

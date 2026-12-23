@@ -29,6 +29,7 @@ import {
   editionsContextSlug,
   enhanceSelect,
   escapeHtml,
+  playerPictureHtml,
   executableNoun,
   filterByCompatibility,
   filterCatalogGames,
@@ -1236,7 +1237,6 @@ async function refreshFriendsData({partyId} = {}) {
       content.querySelectorAll("[data-profile]").forEach(btn => {
         btn.onclick = () => openFriendProfile(btn.dataset.profile);
       });
-      content.querySelectorAll(".pb-friend-avatar img").forEach(img=>img.onerror=()=>img.remove());
 
       content.querySelectorAll("[data-invite-person]").forEach(btn => {
         btn.onclick = async () => {
@@ -1422,7 +1422,7 @@ function buildFriendCardHtml(f) {
         ${'<label class="pb-pick-person"><input type="checkbox" aria-label="Select '+escapeHtml(f.username)+'" data-pick-friend="'+escapeHtml(f.id)+'"></label>'}
         <div class="pb-friend-user-group">
           <div class="pb-friend-avatar-wrap">
-            <div class="pb-friend-avatar">${escapeHtml(f.username.charAt(0).toUpperCase())}${/^https:\/\//i.test(f.image || "") ? `<img alt="" referrerpolicy="no-referrer" src="${escapeHtml(f.image)}">` : ""}</div>
+            <div class="pb-friend-avatar">${playerPictureHtml(f.image, f.username.charAt(0).toUpperCase())}</div>
             ${statusDot}
           </div>
           <div class="pb-friend-info">
@@ -2269,9 +2269,7 @@ function buildPartyViewHtml(party) {
       return `
         <li class="party-member" data-ready="${m.ready?"true":"false"}">
           <div class="party-member-main">
-            <div class="party-member-avatar${m.ready ? " is-ready" : ""}">${escapeHtml(
-              m.username.charAt(0).toUpperCase()
-            )}</div>
+            <div class="party-member-avatar${m.ready ? " is-ready" : ""}">${playerPictureHtml(m.image, m.username.charAt(0).toUpperCase())}</div>
             <div>
               <p class="party-member-name">
                 ${escapeHtml(m.username)}
@@ -2685,7 +2683,7 @@ function buildPartyConfigSyncCardHtml(party, userId) {
         showInstall && !m.hasGame && sync.referenceSource === "party" && !installEdition;
       return `<li class="party-sync-row">
         <div class="party-sync-row-main">
-          <div class="party-member-avatar">${escapeHtml((m.username || "?").charAt(0).toUpperCase())}</div>
+          <div class="party-member-avatar">${playerPictureHtml(party.members?.find(p => String(p.userId) === String(m.userId))?.image, (m.username || "?").charAt(0).toUpperCase())}</div>
           <span class="party-sync-who">${escapeHtml(isYou ? "You" : m.username)}</span>
           <span class="party-member-sub">${escapeHtml(
             waitingOnHost
@@ -2835,9 +2833,7 @@ function buildPartyCardHtml(party) {
           ${shown
             .map(
               (m) =>
-                `<div class="party-card-avatar" title="${escapeHtml(m.username)}">${escapeHtml(
-                  m.username.charAt(0).toUpperCase()
-                )}</div>`
+                `<div class="party-card-avatar" title="${escapeHtml(m.username)}">${playerPictureHtml(m.image, m.username.charAt(0).toUpperCase())}</div>`
             )
             .join("")}
           ${extra > 0 ? `<div class="party-card-avatar party-card-avatar-more">+${extra}</div>` : ""}

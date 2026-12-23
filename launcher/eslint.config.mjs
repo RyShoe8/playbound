@@ -33,6 +33,8 @@ const nodeGlobals = {
   AbortSignal: "readonly",
   DOMException: "readonly",
   fetch: "readonly",
+  FormData: "readonly",
+  Blob: "readonly",
   Response: "readonly",
   Request: "readonly",
   Headers: "readonly",

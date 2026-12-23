@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { openPicturePicker } from "../../public/library-owned/picturePicker.mjs";
 import { MultiPassBadge } from "./MultiPassBadge";
 import { SignOutButton } from "./SignOutButton";
 import { Avatar } from "./ui/bits";
@@ -18,41 +19,45 @@ export function ProfileIdentity({ username, image, role, tester }: Identity & { 
   const router = useRouter();
   const params = useSearchParams();
   const { update } = useSession();
-  const picker = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const [editingHere, setEditing] = useState(false);
   const editing = editingHere || params.get("edit") === "1";
   const [name, setName] = useState(username);
-  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
-  const [position, setPosition] = useState(50);
-  const [axis, setAxis] = useState("");
-  const [remove, setRemove] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
-  const changed = photo || remove || name.trim() !== username;
+  const changed = name.trim() !== username;
 
-  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
+  useEffect(() => () => dialog.current?.close(), []);
 
-  function choose(file?: File) {
-    if (!file) return;
-    if (!editing) setName(username);
+  async function send(body: FormData): Promise<{ error?: string }> {
+    const response = await fetch("/api/auth/profile", { method: "PATCH", body });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data?.success) return { error: data?.error ?? "Couldn’t save your profile. Try again." };
+    await update({ username: data.username }).catch(() => null);
+    setSaved(true);
+    router.refresh();
+    return {};
+  }
+
+  function choosePicture() {
     setSaved(false);
-    setEditing(true);
-    setError("");
-    setRemove(false);
-    if (file.size > 4_000_000 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setPhoto(null);
-      setError("Choose a JPEG, PNG or WebP up to 4 MB.");
-      return;
-    }
-    setPhoto({ file, url: URL.createObjectURL(file) });
-    setPosition(50);
-    setAxis("");
+    dialog.current = openPicturePicker({
+      username, current: image,
+      save: (change) => {
+        const body = new FormData();
+        if ("preset" in change) body.set("preset", change.preset);
+        else if ("remove" in change) body.set("removePicture", "1");
+        else {
+          body.set("picture", change.file);
+          body.set("position", String(change.position));
+        }
+        return send(body);
+      },
+    });
   }
 
   function close() {
-    setPhoto(null);
-    setRemove(false);
     setEditing(false);
     setError("");
     if (params.has("edit")) {
@@ -69,22 +74,10 @@ export function ProfileIdentity({ username, image, role, tester }: Identity & { 
     setError("");
     const body = new FormData();
     body.set("username", name.trim());
-    if (photo) {
-      body.set("picture", photo.file);
-      body.set("position", String(position));
-    }
-    if (remove) body.set("removePicture", "1");
     try {
-      const response = await fetch("/api/auth/profile", { method: "PATCH", body });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data?.success) {
-        setError(data?.error ?? "Couldn’t save your profile. Try again.");
-        return;
-      }
-      await update({ username: data.username }).catch(() => null);
-      close();
-      setSaved(true);
-      router.refresh();
+      const result = await send(body);
+      if (result.error) setError(result.error);
+      else close();
     } catch {
       setError("Couldn’t reach PlayBound. Try again.");
     } finally {
@@ -95,19 +88,10 @@ export function ProfileIdentity({ username, image, role, tester }: Identity & { 
   return (
     <section className="gp-identity" aria-label="Player profile">
       <form onSubmit={save} className="flex flex-wrap items-center gap-4">
-        <input ref={picker} type="file" hidden accept="image/png,image/jpeg,image/webp" disabled={busy}
-          onChange={e => { choose(e.target.files?.[0]); e.target.value = ""; }} />
         <button type="button" aria-label="Choose profile picture" disabled={busy}
           className="relative size-20 shrink-0 rounded-full ring-4 ring-card hover:ring-primary"
-          onClick={() => picker.current?.click()}>
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo.url} alt="Picture preview" className="size-full rounded-full bg-[#152333] object-cover"
-              style={{ objectPosition: `${position}% ${position}%` }}
-              onError={() => { setPhoto(null); setError("Couldn’t open this picture. Choose another file."); }}
-              onLoad={({ currentTarget: img }) => setAxis(img.naturalHeight === img.naturalWidth ? "" :
-                img.naturalHeight > img.naturalWidth ? "vertical" : "horizontal")} />
-          ) : <Avatar name={(editing && name.trim()) || username} image={remove ? null : image} hue={265} size="xl" />}
+          onClick={choosePicture}>
+          <Avatar name={(editing && name.trim()) || username} image={image} hue={265} size="xl" />
           <span className="absolute -right-1 bottom-0 grid size-7 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-card"><Camera size={15} /></span>
         </button>
         {editing ? (
@@ -118,25 +102,13 @@ export function ProfileIdentity({ username, image, role, tester }: Identity & { 
                 minLength={3} maxLength={20} required pattern="[a-zA-Z0-9_]{3,20}" title="3–20 letters, numbers or underscores"
                 className="mt-1 h-10 w-full rounded-lg border border-border bg-card px-3 text-base" />
             </label>
-            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-              <button type="button" className={secondary} disabled={busy} onClick={() => picker.current?.click()}>
-                {photo || (image && !remove) ? "Change picture" : "Add picture"}
-              </button>
-              {(photo || image) && <button type="button" className="min-h-10 text-sm font-semibold hover:underline" disabled={busy}
-                onClick={() => { setError(""); if (photo) setPhoto(null); else setRemove(!remove); }}>
-                {photo ? "Discard upload" : remove ? "Undo removal" : "Remove picture"}
-              </button>}
-            </div>
-            {photo && axis && <label className="flex w-full items-center gap-3 text-sm">
-              Adjust {axis} crop
-              <input type="range" min={0} max={100} value={position} disabled={busy}
-                onChange={e => setPosition(Number(e.target.value))} className="min-w-0 max-w-48 flex-1 accent-primary" />
-            </label>}
-            <p className="w-full text-xs text-muted-foreground">JPEG, PNG or WebP up to 4 MB. We automatically check pictures before they go public.</p>
+            <button type="button" className={secondary} disabled={busy} onClick={choosePicture}>
+              {image ? "Change picture" : "Choose picture"}
+            </button>
             {error && <p role="alert" className="w-full text-sm text-red-300">{error}</p>}
             <div className="flex w-full items-center gap-2">
               <button type="submit" disabled={busy || !changed} className={primary}>
-                {busy ? photo ? "Checking picture…" : "Saving…" : "Save changes"}
+                {busy ? "Saving…" : "Save changes"}
               </button>
               <button type="button" disabled={busy} className={button} onClick={() => { setName(username); close(); }}>Cancel</button>
             </div>

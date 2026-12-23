@@ -1099,6 +1099,17 @@ export async function refreshMultiPass(){
   document.dispatchEvent(new Event("pass-access"));
 }
 if(typeof window!=="undefined" && window.addEventListener)window.addEventListener("focus",refreshMultiPass);
+/** Initials with the player's picture over them, so a failed image still names them. */
+export function playerPictureHtml(image, initials) {
+  return escapeHtml(initials) + (/^https?:\/\//i.test(image || "")
+    ? `<img class="player-picture" alt="" referrerpolicy="no-referrer" src="${escapeHtml(image)}">` : "");
+}
+// Image errors do not bubble, so listen on the way down.
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("error", event => {
+    if (event.target?.classList?.contains("player-picture")) event.target.remove();
+  }, true);
+}
 export function applyAccountToSidebar(acc) {
   const oldAccount=state.accountState?.userId;
   state.accountState = acc || { connected: false };
@@ -1117,7 +1128,10 @@ export function applyAccountToSidebar(acc) {
   const accountAvatar = document.getElementById("site-account-avatar");
   const accountDescription = document.getElementById("site-account-description");
   if (accountName) accountName.textContent = acc?.connected ? acc.username || "Your account" : "Sign in to PlayBound";
-  if (accountAvatar) accountAvatar.textContent = acc?.connected ? (acc.username || "PB").slice(0, 2).toUpperCase() : "PB";
+  if (accountAvatar) {
+    accountAvatar.innerHTML = playerPictureHtml(acc?.connected ? acc.image : null,
+      acc?.connected ? (acc.username || "PB").slice(0, 2).toUpperCase() : "PB");
+  }
   if (accountDescription) accountDescription.textContent = acc?.connected ? "My profile" : "Your account";
   const guestSettings = document.querySelector(".site-account-menu [data-view=settings]");
   if (guestSettings) guestSettings.hidden = !!acc?.connected;

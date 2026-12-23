@@ -106,7 +106,7 @@ function serializeParty(
   gameTitle: string | null,
   capacity: PartyPayload["capacity"]
 ): PartyPayload {
-  const { nameById, osById } = people;
+  const { nameById, imageById, osById } = people;
   const members = (doc.members as Array<Record<string, unknown>>) || [];
   const leaderId = String(doc.leaderId);
   const discord = (doc.discord as Record<string, unknown>) || {};
@@ -139,6 +139,7 @@ function serializeParty(
       (m): PartyMemberPayload => ({
         userId: String(m.userId),
         username: nameById.get(String(m.userId)) || "Player",
+        image: imageById.get(String(m.userId)) ?? null,
         role: (m.role as "leader" | "member") || "member",
         ready: Boolean(m.ready),
         joinedAt: (m.joinedAt as Date)?.toISOString() || new Date().toISOString(),

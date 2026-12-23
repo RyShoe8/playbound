@@ -9,6 +9,8 @@ import {
   editionsContextSlug,
   enhanceSelect,
   escapeHtml,
+  playerPictureHtml,
+  applyAccountToSidebar,
   formatAccelerator,
   executableNoun,
   filterByCompatibility,
@@ -45,6 +47,44 @@ async function showStats(root) {
   });
 }
 
+async function choosePicture() {
+  const {openPicturePicker}=await import("../library-owned/picturePicker.mjs")
+    .catch(()=>import("../../../platform/public/library-owned/picturePicker.mjs"));
+  const account=state.accountState;
+  openPicturePicker({
+    username:account.username || "Player",
+    current:account.image || null,
+    base:account.apiBase || "https://playbound.club",
+    save:async change=>{
+      const result=await window.playbound.setProfilePicture(change.file
+        ? {bytes:new Uint8Array(await change.file.arrayBuffer()),type:change.file.type,position:change.position}
+        : change);
+      if(result?.error)return result;
+      applyAccountToSidebar({...state.accountState,image:result.image});
+      document.dispatchEvent(new Event("profile-picture"));
+    },
+  });
+}
+
+/** The round picture beside your name on My profile. Choosing one starts here. */
+function pictureButton() {
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="pb-my-picture";
+  button.setAttribute("aria-label","Choose profile picture");
+  const paint=()=>{
+    button.innerHTML='<span>'+playerPictureHtml(state.accountState.image,(state.accountState.username||"P").charAt(0).toUpperCase())
+      +'</span><b>'+(state.accountState.image ? "Change" : "Choose")+' picture</b>';
+  };
+  button.onclick=()=>void choosePicture();
+  document.addEventListener("profile-picture",function update(){
+    if(button.isConnected)paint();
+    else document.removeEventListener("profile-picture",update);
+  });
+  paint();
+  return button;
+}
+
 function mountHub(container, requested) {
   const heading = container.querySelector(".view-title");
   const description = container.querySelector(".view-sub");
@@ -57,6 +97,8 @@ function mountHub(container, requested) {
   live.dataset.controlCenter="";
   live.innerHTML=navIconSvg("settings")+"Live controls <kbd>F9</kbd>";
   live.title="Playing now, downloads and quick changes";
+  const picture=pictureButton();
+  heading.before(picture);
   description.after(live,menu);
   const body=document.createElement("div");
   body.className="pb-hub-grid";
@@ -73,6 +115,7 @@ function mountHub(container, requested) {
     heading.textContent=gaming ? state.accountState.username || "My profile" : "Account & settings";
     description.textContent=gaming ? "Play history, achievements and linked platforms." : "Manage your account and launcher.";
     live.hidden=gaming;
+    picture.hidden=!gaming;
     if(section==="gaming" && !profile.childElementCount) void showStats(profile).catch(()=>{
       profile.textContent="Couldn't load your profile.";
     });

@@ -1,3 +1,4 @@
+import { PlayerPicture } from "@/components/ui/PlayerPicture";
 import Link from "next/link";
 import { Users, Crown } from "@/components/icons";
 import { partyDisplayName, type PartyPayload } from "@/lib/playTogether/types";
@@ -43,7 +44,7 @@ export function PartyCard({ party }: { party: PartyCardParty }) {
               className="flex size-6 items-center justify-center rounded-full border-2 border-card bg-muted text-[10px] font-bold"
               title={m.username}
             >
-              {m.username.charAt(0).toUpperCase()}
+              <PlayerPicture username={m.username} image={m.image} />
             </div>
           ))}
           {members.length > 5 && (

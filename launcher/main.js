@@ -145,7 +145,7 @@ const editionGate = require("./services/editionGate");
 const daggerfallBaseFirst = require("./services/daggerfallBaseFirst");
 const gamepadBridge = require("./services/gamepadBridge");
 const { resolveControlsForGame, resolveQuitHint } = require("./services/gameControls");
-const { CATALOG_LIVE_STATS_TTL_MS, CATALOG_TTL_MS, DEFAULT_API_BASE, DEFAULT_EDITION_SLUG, DEFAULT_GAMES_DIR, INSTALLED_SLUG_ALIASES, PROTOCOL, UPDATER_FEED_URL, apiFetch, assertDownloadUrl, assertOpenExternalUrl, catalogEntryFromEdition, cloudSaves, collectHardwareProfile, configureYoutubeEmbedIdentity, editionInstallDir, ensureGameInstallRecord, ensureUnixExecutable, exeOnDisk, expandWinPath, extract7z, extractDmg, extractLinkHandoff, extractPkg, extractZip, fetchCatalogLiveStats, fetchControlProfile, fetchLauncherEditions, findExecutable, findInstallerInDir, findNamedPortableExe, findYSoccerOnlineJar, gamesRoot, getApiBase, getAvailableDiskSpace, getRemoteDeviceId, getRemoteDeviceName, httpStatusFromInstallError, installErrorCode, installQueue, isAllowedApiBase, launcherApiHeaders, launcherJson, listEditionEntries, listFixedDriveRoots, liveStatsDisk, loadCachedCatalog, loadCachedCatalogFile, loadSettings, loadState, normalizeFsPath, normalizeProcessImageName, parseDeepLink, pathUnderRoot, playableExePath, probeServerLatency, takeRollbackDir, setCarryPlayerFiles, promoteStagingDir, pullCompatibilityPreference, pushCompatibilityPreference, pushDiscoveryPreference, registerCatalogEntryHosts, registerDownloadHostFromUrl, rememberLocatedRoot, repairUnixExtractedBinaries, reportInstall, resolveDownload, resolveEditionForInstall, resolveEventMedia, resolveMediaUrl, resolveModDownload, runLibrarySync, safeOpenExternal, saveCatalogCache, saveData, saveLiveStatsDiskCache, saveSettings, saveState, sevenZipBinary, shouldSkipScanDir, shouldSyncHardwareProfile, steamAppIdForEntry, stripRegQuotes, syncGameInstallSummary, uninstallExeCache, unpackNestedArchives, unwrapSingleRootDirectory, verifyChecksumMd5, verifyChecksumSha256, writeJarLauncher } = require("./services/main/core");
+const { CATALOG_LIVE_STATS_TTL_MS, CATALOG_TTL_MS, DEFAULT_API_BASE, DEFAULT_EDITION_SLUG, DEFAULT_GAMES_DIR, INSTALLED_SLUG_ALIASES, PROTOCOL, UPDATER_FEED_URL, apiFetch, assertDownloadUrl, assertOpenExternalUrl, catalogEntryFromEdition, cloudSaves, collectHardwareProfile, configureYoutubeEmbedIdentity, editionInstallDir, ensureGameInstallRecord, ensureUnixExecutable, exeOnDisk, expandWinPath, extract7z, extractDmg, extractLinkHandoff, extractPkg, extractZip, fetchCatalogLiveStats, fetchControlProfile, fetchLauncherEditions, findExecutable, findInstallerInDir, findNamedPortableExe, findYSoccerOnlineJar, gamesRoot, getApiBase, getAvailableDiskSpace, getRemoteDeviceId, getRemoteDeviceName, httpStatusFromInstallError, installErrorCode, installQueue, isAllowedApiBase, launcherApiHeaders, launcherJson, listEditionEntries, listFixedDriveRoots, liveStatsDisk, loadCachedCatalog, loadCachedCatalogFile, loadSettings, loadState, normalizeFsPath, normalizeProcessImageName, parseDeepLink, pathUnderRoot, playableExePath, probeServerLatency, takeRollbackDir, setCarryPlayerFiles, promoteStagingDir, pullCompatibilityPreference, pushCompatibilityPreference, pushDiscoveryPreference, registerCatalogEntryHosts, registerDownloadHostFromUrl, rememberLocatedRoot, repairUnixExtractedBinaries, reportInstall, resolveDownload, resolveEditionForInstall, resolveEventMedia, resolveMediaUrl, resolvePlayerPictures, resolveModDownload, runLibrarySync, safeOpenExternal, saveCatalogCache, saveData, saveLiveStatsDiskCache, saveSettings, saveState, sevenZipBinary, shouldSkipScanDir, shouldSyncHardwareProfile, steamAppIdForEntry, stripRegQuotes, syncGameInstallSummary, uninstallExeCache, unpackNestedArchives, unwrapSingleRootDirectory, verifyChecksumMd5, verifyChecksumSha256, writeJarLauncher } = require("./services/main/core");
 const { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamAppIdFor, steamBaseDir } = require("./services/main/steam");
 const { epicStoreOpenUrl } = require("./services/epicLauncher");
 const { SOLARUS_REPAIR_SLUGS, elevationRemembered, findDirContainingFile, flattenWadFiles, flightGearAddonLaunchArgs, isAuriePatched, isBaseGameReady, isExecutableLocked, isFlightGearAircraftMod, listUninstallRegistryDump, looksLikeElevationRefusal, maybeRepairWolfensteinEtInstall, maybeRepairZeldaMudoraInstall, modUsesUserDataFolder, persistEditionExe, prepareClassicDosInstall, rememberElevation, removeEditionModPatch, resolveInsideGameDir, resolveModTargetDir, runAuriePatcher } = require("./services/main/gameFixes");
@@ -923,6 +923,7 @@ async function validateLauncherToken(token) {
       userId: data.userId || null,
       email: data.email || null,
       username: data.username || null,
+      image: resolveMediaUrl(data.image),
       canUseAdminChannel: Boolean(data.canUseAdminChannel === true || data.isAdmin === true || data.isTester === true || data.role === "admin"),
     };
   } catch {
@@ -13830,6 +13831,7 @@ ipcMain.handle("get-account", async () => {
     email: check.email || null,
     // A timed-out check has no name. Keep the known one on screen.
     username: check.username || loadSettings().cachedUsername || null,
+    image: check.image || null,
     canUseAdminChannel: linkedCanUseAdminChannel,
   };
 });
@@ -15198,6 +15200,14 @@ ipcMain.handle("gaming-profile", async (event, change) => {
   return profile;
 });
 
+ipcMain.handle("profile-picture", async (event, change) => {
+  requireTrustedIpc(event);
+  if (!loadSettings().launcherToken) return { error: "Sign in to choose a picture." };
+  return require("./services/profilePicture").saveProfilePicture(change, {
+    url: getApiBase() + "/api/auth/profile", headers: launcherApiHeaders(), send: apiFetch, resolve: resolveMediaUrl,
+  });
+});
+
 ipcMain.handle("get-game-activity", async (event, slug) => {
   requireTrustedIpc(event);
   const query = new URLSearchParams({
@@ -15405,7 +15415,7 @@ ipcMain.handle("get-friends", async () => {
     // Same deal — one of the seven calls the home page blocks on.
     const res = await apiFetch(`${getApiBase()}/api/friends`, { headers: launcherApiHeaders() });
     if (!res.ok) throw new Error("Failed to fetch friends");
-    return await res.json();
+    return resolvePlayerPictures(await res.json());
   } catch (err) {
     return { error: err.message };
   }
@@ -16089,7 +16099,7 @@ ipcMain.handle("get-friend-requests", async () => {
   try {
     const res = await apiFetch(`${getApiBase()}/api/friends/requests`, { headers: launcherApiHeaders() });
     if (!res.ok) throw new Error("Failed to fetch friend requests");
-    return await res.json();
+    return resolvePlayerPictures(await res.json());
   } catch (err) {
     return { error: err.message };
   }
@@ -16572,7 +16582,7 @@ ipcMain.handle("search-users", async (_event, query) => {
       const data = await res.json().catch(() => null);
       throw new Error(data?.error || "Failed to search users");
     }
-    return await res.json();
+    return resolvePlayerPictures(await res.json());
   } catch (err) {
     return { error: err.message };
   }
@@ -16586,7 +16596,7 @@ ipcMain.handle("discover-players", async (_event, params) => {
       const data = await res.json().catch(() => null);
       throw new Error(data?.error || "Failed to discover players");
     }
-    return await res.json();
+    return resolvePlayerPictures(await res.json());
   } catch (err) {
     return { error: err.message };
   }
