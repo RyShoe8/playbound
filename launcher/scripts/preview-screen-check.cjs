@@ -41,13 +41,13 @@ if(extended) routes.push(
       if(key==="compat") await page.locator("#system-requirements").scrollIntoViewIfNeeded();
       if(key==="achievements") await page.getByText("Semi Newb",{exact:true}).first().waitFor();
       if (key==="panel"){
-        await page.locator(".pbp-popular button").first().click();
+        await page.locator(".hf-card-main").first().click();
       }
       const widths=[];
       for (const width of [320,390,430,640,768,1187,1440]){
         await page.setViewportSize({width,height:width===1187?793:900});
         await page.waitForTimeout(160);
-        if(key==="panel")await page.locator(".pb-planner aside").evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
+        if(key==="panel")await page.locator(".hf-side").evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
         if (key==="compat") await page.locator("#system-requirements").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
         if (key==="achievements") {
           const label=page.locator('nav[data-surface] summary span').filter({hasText:/achievements/i});

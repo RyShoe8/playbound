@@ -1,0 +1,275 @@
+import { estimate, licenses, optionSupport } from "./planner.js";
+
+/**
+ * What someone is putting together on the hosting page, worked out from live
+ * offers. Shared by the website and Electron, and free of page code so both
+ * can test it. The server still checks every order.
+ */
+export const LEVELS = ["basic", "pro", "extreme"];
+export const levelName = (key) => (key ? key[0].toUpperCase() + key.slice(1) : "");
+export const money = (cents) => "$" + (cents / 100).toFixed(2).replace(/\.00$/, "");
+export const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+/** Arena runs one server for every eight player slots, rounded up. */
+export const serversAtOnce = (slots) => Math.ceil(slots / 8);
+export const listNames = (names) =>
+  names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names.at(-1);
+
+const plansIn = (data, region) => data.plans.filter((p) => !region || p.region === region);
+const fitsPlan = (plan, key) => {
+  const most = Math.max(0, ...plan.packages.map((p) => p.slots));
+  return Boolean(plan.sizes[key]?.some((n) => n <= most));
+};
+
+/** The lowest Arena level that can run one game, or "" when none can. */
+export function levelOf(data, key, region = "") {
+  return LEVELS.find((tier) => plansIn(data, region).some((p) => p.tier === tier && fitsPlan(p, key))) || "";
+}
+
+/** The lowest Arena level that covers every chosen game. */
+export function levelFor(data, keys, region = "") {
+  const levels = keys.map((key) => LEVELS.indexOf(levelOf(data, key, region)));
+  return LEVELS[Math.max(0, ...levels)];
+}
+
+/** Chosen games a level can't run. */
+export function missingAt(data, tier, keys, region = "") {
+  return keys.filter((key) => !plansIn(data, region).some((p) => p.tier === tier && fitsPlan(p, key)));
+}
+
+/** Sizes on sale for a level. `needs` names games that are too big for a size. */
+export function sizesFor(data, tier, keys = [], region = "") {
+  const plans = plansIn(data, region).filter((p) => p.tier === tier);
+  const bySlots = new Map();
+  for (const plan of plans)
+    for (const pkg of plan.packages) {
+      const needs = keys.filter((key) => {
+        const sizes = plan.sizes[key];
+        return sizes?.length && Math.min(...sizes) > pkg.slots;
+      });
+      const known = bySlots.get(pkg.slots);
+      if (!known || pkg.price < known.price) bySlots.set(pkg.slots, { slots: pkg.slots, price: pkg.price, needs });
+    }
+  return [...bySlots.values()].sort((a, b) => a.slots - b.slots);
+}
+
+/** Fewest and most players one server of this game takes on a plan. */
+export function playerRange(data, tier, key, slots = Infinity, region = "") {
+  const sizes = plansIn(data, region).find((p) => p.tier === tier && p.sizes[key])?.sizes[key].filter((n) => n <= slots);
+  return sizes?.length ? { min: Math.min(...sizes), max: Math.max(...sizes) } : null;
+}
+
+export const optionName = (game) => (game.name === "Base game" ? "Original" : game.name);
+/** The name of one server choice, on its own. */
+export const fullName = (game) =>
+  game.name === "Base game"
+    ? game.title
+    : game.name.toLowerCase().startsWith(game.title.toLowerCase())
+      ? game.name
+      : game.title + " · " + game.name;
+
+/** One entry per game, holding every server choice the open tab can run. */
+export function gameList(data, option) {
+  const bySlug = new Map();
+  for (const game of data.games) {
+    const support = option === "arena" ? levelOf(data, game.key) : optionSupport(data, game, option);
+    if (!support) continue;
+    const entry = bySlug.get(game.slug) || {
+      slug: game.slug,
+      title: game.title,
+      cover: game.cover,
+      genres: game.genres || [],
+      words: [game.title, game.slug, ...(game.aliases || [])],
+      choices: [],
+    };
+    entry.choices.push({ key: game.key, name: optionName(game), support });
+    entry.words.push(game.name, game.edition);
+    bySlug.set(game.slug, entry);
+  }
+  const order = (c) => (option === "arena" ? LEVELS.indexOf(c.support) : 0);
+  return [...bySlug.values()].map((entry) => {
+    const choices = entry.choices.sort((a, b) => order(a) - order(b));
+    return { ...entry, choices, support: choices[0].support, words: entry.words.join(" ").toLowerCase() };
+  });
+}
+
+/** Genres with the number of games in each, biggest first. */
+export function genreCounts(list) {
+  const counts = new Map();
+  for (const game of list) for (const genre of new Set(game.genres)) counts.set(genre, (counts.get(genre) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+export const SORTS = [
+  ["popular", "Most popular"],
+  ["name", "A to Z"],
+  ["genre", "Genre"],
+];
+/** Filter and order the list. Sorting by genre returns one group per genre. */
+export function arrange(list, { term = "", genre = "", sort = "popular", popular = [] } = {}) {
+  const query = term.trim().toLowerCase();
+  const rank = (g) => popular.indexOf(g.slug) + 1 || popular.length + 1;
+  const byName = (a, b) => a.title.localeCompare(b.title);
+  const shown = list
+    .filter((g) => (!query || g.words.includes(query)) && (!genre || g.genres.includes(genre)))
+    .sort((a, b) => (sort === "popular" ? rank(a) - rank(b) : 0) || byName(a, b));
+  if (sort !== "genre") return shown.length ? [{ name: "", games: shown }] : [];
+  const groups = new Map();
+  for (const game of shown) {
+    const name = genre || game.genres[0] || "Other";
+    groups.set(name, [...(groups.get(name) || []), game]);
+  }
+  return [...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([name, games]) => ({ name, games }));
+}
+
+/** Round trip guessed from distance, the way the server browser does it. Not a real ping. */
+export function pingBetween(from, to) {
+  if (![from?.lat, from?.lon, to?.lat, to?.lon].every(Number.isFinite)) return null;
+  const rad = (d) => (d * Math.PI) / 180;
+  const a =
+    Math.sin(rad(to.lat - from.lat) / 2) ** 2 +
+    Math.cos(rad(from.lat)) * Math.cos(rad(to.lat)) * Math.sin(rad(to.lon - from.lon) / 2) ** 2;
+  return Math.max(15, Math.round(15 + 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a))) * 0.04));
+}
+export const pingWord = (ms) => (ms <= 45 ? "Excellent" : ms <= 80 ? "Great" : ms <= 130 ? "Playable" : "Far away");
+
+/** Places to estimate from, for friends elsewhere or when we can't place you. */
+export const AREAS = [
+  ["US West", 37.8, -122.3],
+  ["US Mountain", 39.7, -105],
+  ["US Central", 41.9, -87.6],
+  ["US South", 32.8, -96.8],
+  ["US East", 40.7, -74],
+  ["Canada", 43.7, -79.4],
+  ["Mexico", 19.4, -99.1],
+  ["Brazil", -23.6, -46.6],
+  ["UK and Ireland", 51.5, -0.1],
+  ["Western Europe", 48.9, 2.4],
+  ["Eastern Europe", 52.2, 21],
+  ["Middle East", 25.2, 55.3],
+  ["India", 19.1, 72.9],
+  ["Southeast Asia", 1.35, 103.8],
+  ["Japan and Korea", 35.7, 139.7],
+  ["Australia", -33.9, 151.2],
+].map(([name, lat, lon]) => ({ name, lat, lon }));
+
+/** Amazon Lightsail locations Orbit can set up. */
+export const CLOUD_REGIONS = [
+  ["us-east-1", "US East · Virginia", 38.9, -77.4],
+  ["us-east-2", "US East · Ohio", 40, -83],
+  ["us-west-2", "US West · Oregon", 45.8, -119.7],
+  ["eu-west-2", "Europe · London", 51.5, -0.1],
+  ["eu-central-1", "Europe · Frankfurt", 50.1, 8.7],
+  ["ap-southeast-2", "Australia · Sydney", -33.9, 151.2],
+].map(([key, label, lat, lon]) => ({ key, label, lat, lon }));
+
+/** What chosen games need from a machine, one at a time and all together. */
+export function machineNeeds(data, keys, players, os = "") {
+  const hardware = os ? { cores: 0, ram: 0, os } : null;
+  const size = (key) => ({ key, players, count: 1 });
+  const measured = [];
+  const unknown = [];
+  let exact = true;
+  for (const key of keys) {
+    const need = estimate(data, [size(key)], true, hardware)?.hardware;
+    if (!need) unknown.push(key);
+    else {
+      measured.push({ key, cores: need.cores, ram: need.ram });
+      exact &&= need.observed;
+    }
+  }
+  if (!measured.length) return { measured, unknown, exact: false, one: null, all: null };
+  const total = (join) => ({ cores: join(measured.map((m) => m.cores)), ram: join(measured.map((m) => m.ram)) });
+  return {
+    measured,
+    unknown,
+    exact,
+    one: total((list) => Math.max(...list)),
+    all: total((list) => list.reduce((a, b) => a + b, 0)),
+  };
+}
+
+/** Which chosen games one machine can run: "yes", "small", "system" or "unknown". */
+export function machineCheck(data, keys, players, { cores, ram, os }) {
+  const needs = machineNeeds(data, keys, players, os);
+  return keys.map((key) => {
+    const game = data.games.find((g) => g.key === key);
+    const support = optionSupport(data, game, "forge");
+    const need = needs.measured.find((m) => m.key === key);
+    const system = os === "windows" ? "Windows" : "Ubuntu";
+    if (os && !support.includes(system)) return { key, state: "system", support };
+    if (!need) return { key, state: "unknown", support };
+    if (!(cores > 0) || !(ram > 0)) return { key, state: "unknown", support, need };
+    return { key, state: need.cores <= cores && need.ram <= ram ? "yes" : "small", support, need };
+  });
+}
+
+export function licensePrice(machines, yearly) {
+  const offer = licenses.find((l) => l.machines === machines) || licenses[0];
+  return {
+    price: "$" + (yearly ? offer.annual : offer.monthly),
+    per: yearly ? "year" : "month",
+    saving: yearly ? "Saves $" + (offer.monthly * 12 - offer.annual).toFixed(2) + " a year over paying monthly" : "",
+  };
+}
+
+/** A plan as address parameters, so it survives signing in and can be shared. */
+export function planQuery({ keys, tier, slots, region }) {
+  const query = new URLSearchParams();
+  if (keys.length) query.set("games", keys.join(","));
+  if (tier) query.set("tier", tier);
+  if (slots) query.set("slots", String(slots));
+  if (region) query.set("region", region);
+  return query.toString();
+}
+export function readPlan(data, search) {
+  const query = new URLSearchParams(search);
+  const known = new Set(data.games.map((g) => g.key));
+  const tier = query.get("tier") || "";
+  const region = query.get("region") || "";
+  const slots = Number(query.get("slots"));
+  return {
+    keys: [...new Set((query.get("games") || "").split(","))].filter((key) => known.has(key)),
+    tier: LEVELS.includes(tier) ? tier : "",
+    slots: data.plans.some((p) => p.packages.some((pkg) => pkg.slots === slots)) ? slots : 0,
+    region: data.plans.some((p) => p.region === region) ? region : "",
+  };
+}
+
+/** The questions people ask before they buy, answered from live settings. */
+export function planQuestions(option, { data, boost, name = "" }) {
+  if (option === "arena") {
+    const idle = [...new Set(data.games.filter((g) => g.uncapped && levelOf(data, g.key)).map((g) => g.title))].sort();
+    return [
+      ["How long does it take to set up a server?", "You can create a server as soon as your payment goes through. Most games are ready within a couple of minutes. Very large games download first and can take 10 to 15 minutes the first time. My Servers shows the progress."],
+      ["Do my servers really stay on when I’m offline?", "Yes. They run on our machines, so your PC can be off and your friends can keep playing. They stay on until you stop them." + (idle.length ? " The exception is games that can’t enforce a player limit. Those servers stop after 30 minutes with nobody on them, and you start them again from My Servers: " + listNames(idle) + "." : "")],
+      ["How do I get support?", "Open a request in My Servers, or ask in the hosting support room on our Discord. Both are linked from this page."],
+      ["How many servers can I run at once?", "One for every eight players on your plan, rounded up. A plan for 16 players runs two servers at the same time, and you split the players between them. You can save up to 10 servers and swap which ones are running."],
+      ["Can I switch games later?", "Yes, as often as you like and at no charge. Stop one server and start another. You can play every game on your plan level, not just the ones you picked here."],
+      ["Do my friends need to pay or sign up for a plan?", "No. Only the person renting the servers needs a plan. Everyone still needs their own copy of the game."],
+      ["How do my friends join?", "Send them the address from My Servers. Most servers are also listed on PlayBound’s Multiplayer page, where they can join in one click."],
+      ["What can I control?", "Start, stop and restart servers, change settings and maps, manage players, and make backups, all from My Servers on the website or in the launcher. You can add up to three people as admins. The controls vary by game."],
+      ["Are my worlds and settings saved?", "Yes. Stopped servers keep their files, and you can keep 3 backups per server on games that support them. If you end your plan, we hold your files for 14 days."],
+      ["Can I change or cancel my plan?", "Yes. Move to more players whenever you like, or to fewer at your next renewal. Cancel any time and your servers keep running until the end of the period you’ve paid for. To move between Basic, Pro and Extreme, contact hosting support."],
+    ];
+  }
+  const forge = option === "forge";
+  const own = forge ? "your PC or server" : "your cloud account";
+  const open = Boolean(data.software?.[option]);
+  return [
+    ...(open ? [] : [["Can I buy " + name + " today?", "Not yet. " + name + " is in a private pilot. You can plan your setup here now."]]),
+    forge
+      ? ["What do I need for Forge?", "A Windows PC or an Ubuntu machine, at home or rented. Some games only run on one of the two, and a few need your own game files. The game cards show which."]
+      : ["What do I need for Orbit?", "An Amazon Lightsail account. PlayBound creates and sets up the server in it, and you own that server."],
+    ["Do my servers stay on when I’m offline?", forge ? "They keep running after you close PlayBound, for as long as the machine is on. A home computer must stay awake. A rented server is always on." : "Yes. They run in the cloud, so your PC can be off. They stay on until you stop them."],
+    ["How many servers and players can I have?", "As many as your machines and games can handle. Your license counts the machines you connect, not the servers or players on them."],
+    forge
+      ? ["Do I pay for anything else?", "Only what your machine costs you, such as power or your server rental. PlayBound charges for the license."]
+      : ["What else do I pay for?", "Amazon bills you directly for the cloud server. PlayBound charges for the license."],
+    ...(forge ? [] : [["How do I stop the cloud charges?", "Delete the server in your cloud account. Closing PlayBound, stopping a game or canceling your license doesn’t stop Amazon’s charges."]]),
+    ["How long does setup take?", "It depends on your connection and the games you pick, because each game downloads to " + (forge ? "your machine" : "your cloud server") + " first. My Servers shows the progress."],
+    ["Can I use one license for Forge and Orbit?", "Yes. One license covers your PCs, rented servers and cloud servers, up to the number of machines you choose."],
+    ["Can I switch games later?", "Yes. Add, stop and swap games on " + own + " whenever you like."],
+    ["Is Party Boost included?", boost?.enabled ? "No. Party Boost comes with Arena plans. You can still use parties with " + name + "." : "No. You can still use parties with " + name + "."],
+    ["How do I get support?", "Open My Servers, or ask in the hosting support room on our Discord."],
+  ].slice(0, 10);
+}

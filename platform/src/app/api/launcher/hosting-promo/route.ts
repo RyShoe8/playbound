@@ -9,6 +9,7 @@ import { loadHostingInventory } from "@/lib/dedicatedHosting/inventory";
 import { loadHostingMarketing } from "@/lib/dedicatedHosting/marketing";
 import { hostingChoices, featuredServers, lineupCounts, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
 import { packageLineup } from "@/lib/dedicatedHosting/packageLineup";
+import { hostingPlaces } from "@/lib/dedicatedHosting/hostingPlaces";
 import { loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
 
 /**
@@ -51,7 +52,7 @@ export async function GET(req: Request) {
     };
   });
   return NextResponse.json({
-    ...plans[0],plans,planner,panelTour,boost:marketing.boost,statePaths:CONTIGUOUS_US_STATE_PATHS,partyImage:origin+"/hosting-party.png",
+    ...plans[0],plans,planner,places:hostingPlaces(tiers,planner.plans),panelTour,boost:marketing.boost,statePaths:CONTIGUOUS_US_STATE_PATHS,partyImage:origin+"/hosting-party.png",
     partyGames:marketing.partyGames.map(({slug,title,coverImage,origin,editions})=>({slug,title,cover:absolute(coverImage),origin,editions})),
   },{headers:{"Cache-Control":"public, s-maxage=120, stale-while-revalidate=60","Access-Control-Allow-Origin":"*"}});
 }

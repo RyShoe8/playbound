@@ -32,8 +32,8 @@ export function BasicSlotPicker({
     () => new URLSearchParams(location.search).get("region") ?? "",
     () => "",
   );
-  const { slots: selected, region: planned, select: setSelected } = usePackage();
-  const selectedRegion = regions.find((r) => r.key === (picked || planned || fromPlan));
+  const { slots: selected, select: setSelected } = usePackage();
+  const selectedRegion = regions.find((r) => r.key === (picked || fromPlan));
   const region = selectedRegion?.label || defaultLabel;
   const regionKey = selectedRegion?.key || defaultKey;
 

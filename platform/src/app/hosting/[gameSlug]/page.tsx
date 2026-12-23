@@ -1,7 +1,8 @@
 import { getServerSettingProfile, CONTROL_FEATURE_LABELS } from "@/lib/serverControl/settings";
 import { JsonLd, breadcrumbSchema, graph } from "@/components/JsonLd";
-import { plannerData } from "@/lib/dedicatedHosting/plannerData";
-import { ServerPlanner } from "@/components/hosting/ServerPlanner";
+import { plannerData, type PlannerData } from "@/lib/dedicatedHosting/plannerData";
+import { HostingFlow } from "@/components/hosting/HostingFlow";
+import { hostingPlaces } from "@/lib/dedicatedHosting/hostingPlaces";
 
 import { hostingChoices } from "@/lib/dedicatedHosting/publicLineup";
 import type { Metadata } from "next";
@@ -40,7 +41,7 @@ async function load(gameSlug: string) {
   const index=planner.online?lineups.findIndex((games,i)=>games.some(g=>g.gameSlug===gameSlug)&&planner.plans.some(p=>p.tier===TIER_KEYS[i]&&profiles.some(g=>p.sizes[g.key]))):listed;
   if (index < 0 && !profiles.length) return null;
   if(index<0){
-    return {guide:true as const,title:profiles[0].title,profiles,planner};
+    return {guide:true as const,title:profiles[0].title,profiles,planner,plans};
   }
   const tierKey = TIER_KEYS[index];
   const { tier } = plans[index];
@@ -56,7 +57,13 @@ async function load(gameSlug: string) {
     ),
   ].sort((a, b) => a - b);
   const cheapest = [...tier.packages].filter((p) => p.enabled !== false && p.stripePriceId && p.slots >= (sizes[0] ?? 1)).sort((a, b) => a.priceCents - b.priceCents)[0];
-  return { guide:false as const,planner,profiles,tier, tierKey, game, sizes, catalog, cheapest, lineup: lineups[index] };
+  return { guide:false as const,planner,plans,profiles,tier, tierKey, game, sizes, catalog, cheapest, lineup: lineups[index] };
+}
+
+async function Flow({ planner, plans, slug }: { planner: PlannerData; plans: Awaited<ReturnType<typeof loadPublicTier>>[]; slug: string }) {
+  const { partyGames, boost } = await loadHostingMarketing();
+  return <HostingFlow data={planner} slug={slug} places={hostingPlaces(plans, planner.plans)} boost={boost}
+    partyGames={partyGames.map(({ slug, title, coverImage, origin }) => ({ slug, title, cover: coverImage, origin }))} />;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -89,7 +96,7 @@ export default async function GameHostingPage({ params }: Props) {
         {catalog && <GameArt game={catalog} className="aspect-video w-full rounded-xl" showTitle={false}/>}
       </section>
       <HostingEditions profiles={data.profiles} planner={data.planner}/>
-      <ServerPlanner data={data.planner} slug={gameSlug}/>
+      <Flow planner={data.planner} plans={data.plans} slug={gameSlug}/>
     </main>
   }
   const { tier, tierKey, game, sizes, catalog, cheapest } = data;
@@ -159,7 +166,7 @@ export default async function GameHostingPage({ params }: Props) {
 
 
       <HostingEditions profiles={data.profiles} planner={data.planner}/>
-      <ServerPlanner data={data.planner} slug={gameSlug}/>
+      <Flow planner={data.planner} plans={data.plans} slug={gameSlug}/>
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">Hosting options for {game.title}</h2>
         <div className={`grid gap-4 ${ways.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
