@@ -315,7 +315,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
     btn.onclick=()=>open(row.id);
     host.querySelector(".pb-mission-saved").append(btn);
   }
-  if(!data?.enabled){
+  if(!data?.enabled || !Array.isArray(data.startable) || !data.startable.length){
     notice.textContent="Campaign rooms are currently unavailable. Explore the games while you wait.";
     return;
   }
@@ -325,6 +325,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
   notice.textContent="Lead a party in the matching game to start a campaign.";
   const startButtons=host.querySelectorAll("[data-slug]");
   for(const btn of startButtons){
+    if(!data.startable.includes(btn.dataset.slug))continue;
     btn.hidden=false;
     btn.onclick=async()=>{
       startButtons.forEach(b=>b.disabled=true);

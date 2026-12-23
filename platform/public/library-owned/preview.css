@@ -352,6 +352,7 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-mission-list article p {max-width:46ch;margin:8px 0 18px;color:#d0dfee}
 .pb-mission-list article>div,.pb-mission-saved {display:flex;gap:9px;flex-wrap:wrap}
 .pb-mission-saved:empty{display:none}
+.pb-campaign-desk .pb-mission-list [hidden],.pb-campaign-desk .pb-mission-intro [hidden] {display:none!important}
 .pb-campaign-desk .pb-mission-list :is(button,a) {display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;border-radius:10px;font-size:14px;padding:9px 15px;background:#182738;border:1px solid #ffffff33;color:#eff9ff;cursor:pointer;text-decoration:none;font-weight:700}
 .pb-campaign-desk .pb-mission-list button:not([data-game]) {background:var(--tone);color:#071425}
 .pb-mission-list :is(button,a):hover {filter:brightness(1.14)}
