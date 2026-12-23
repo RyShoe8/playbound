@@ -3,7 +3,7 @@ export const primaryLinks = [
   ["/", "Home", "home"],
   ["/discover", "Games", "games"],
   ["/library", "Library", "library"],
-  ["/multiplayer", "Play together", "multiplayer"],
+  ["/multiplayer", "Play Together", "multiplayer"],
   ["/events", "Events", "events"],
 ] as const satisfies readonly (readonly [string, string, NavIconName])[];
 export function activeDestination(path: string) {

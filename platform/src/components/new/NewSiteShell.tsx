@@ -19,7 +19,7 @@ import { GameCompatibilityToggle } from "@/components/GameCompatibilityToggle";
 import { openDiscordInvite } from "@/lib/openPlayboundDeepLink";
 import { SITE_DISCORD_INVITE } from "@/lib/site";
 import { NewWordmark } from "./NewWordmark";
-const links = [["/", "Home", "home"], ["/discover", "Games", "games"], ["/mods", "Mods", "mods"], ["/multiplayer", "Multiplayer", "multiplayer"], ["/events", "Events", "events"], ["/library", "Library", "library"], ["/deals", "Game deals", "deals"]] as const;
+const links = [["/", "Home", "home"], ["/discover", "Games", "games"], ["/mods", "Mods", "mods"], ["/multiplayer", "Multiplayer", "multiplayer"], ["/events", "Events", "events"], ["/library", "Library", "library"], ["/deals", "Game Deals", "deals"]] as const;
 function CatalogScope() {
   return <section className="pb-scope" aria-label="Catalog preferences">
     <DiscoveryModeToggle />
@@ -43,10 +43,10 @@ export function NewSiteShell() {
  const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
  const nav=(href:string,label:string,icon:NavIconName,active = href==="/"?pathname==="/":pathname.startsWith(href))=><Link key={href} href={href} aria-current={active?"page":undefined}><NavIcon name={icon} size={21}/><span>{label}</span></Link>;
  const preview = inPreview("navigation");
- const extra = preview && nav("/devices","Devices","devices",pathname==="/devices" || (pathname==="/profile" && section==="devices"));
  const feedback = nav("/feedback","Feedback","feedback");
+ const workspaceLinks = <>{multiPassPublic && nav("/multi-pass","Multi Pass","multiPass")}{nav("/hosting/servers","My Servers","servers")}{preview && nav("/devices","Devices","devices",pathname==="/devices" || (pathname==="/profile" && section==="devices"))}{nav("/developer","Developer Tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</>;
  const mainLinks = (preview ? primaryLinks : links).map(([href,label,icon]) => {
-   if (href === "/discover") return <div key={href}>{nav(href,label,icon)}{(gamesOpen || preview) && <div className="pl-6">{nav("/editions","Editions","editions")}{preview && <>{nav("/mods","Mods","mods")}{nav("/deals","Game deals","deals")}</>}</div>}</div>;
+   if (href === "/discover") return <div key={href}>{nav(href,label,icon)}{(gamesOpen || preview) && <div className="pl-6">{nav("/editions","Editions","editions")}{preview && <>{nav("/mods","Mods","mods")}{nav("/deals","Game Deals","deals")}</>}</div>}</div>;
    if (href === "/library" && pathname === href) return <div key={href}>{nav(href,label,icon,false)}
      <div className="pl-6">{nav("/library","Installed","installed",!owned&&scope!=="favorites"&&scope!=="collections")}{nav("/library?view=owned","Owned","owned",owned)}{nav("/library?view=favorites","Favorites","favorites",scope==="favorites")}</div>
    </div>;
@@ -57,19 +57,19 @@ export function NewSiteShell() {
  <aside className="new-sidebar">
  <NewWordmark />
  <nav aria-label="Main navigation">{mainLinks}</nav>
- <p className="new-nav-label">Your workspace</p><nav aria-label="Workspace">{extra}{multiPassPublic && nav("/multi-pass","Multi Pass","multiPass")}{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}</nav>
+ <p className="new-nav-label">Your workspace</p><nav aria-label="Workspace">{workspaceLinks}</nav>
  <button className="new-discord" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}><NavIcon name="discord" size={20}/>Join Discord ↗</button>
  <nav aria-label="Support" className="new-support">{feedback}</nav>
- <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{avatar}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>My profile</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile?section=profile">Account settings</Link><SignOutButton/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
+ <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{avatar}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>My Profile</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile?section=profile">Account Settings</Link><SignOutButton label="Sign Out"/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
  </aside>
  <header className="new-topbar">
  <details key={pathname + (scope||"")} className="new-mobile-menu">
  <summary aria-label="Open navigation menu"><NavIcon name="menu" size={22}/></summary>
  <div className="new-mobile-menu-panel">
  <NewWordmark />
- <nav aria-label="Mobile navigation">{mainLinks}{extra}{multiPassPublic && nav("/multi-pass","Multi Pass","multiPass")}{nav("/hosting/servers","My servers","servers")}{nav("/developer","Developer tools","developer")}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration","admin")}{feedback}</nav>
+ <nav aria-label="Mobile navigation">{mainLinks}{workspaceLinks}{feedback}</nav>
  <button type="button" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}><NavIcon name="discord" size={20}/>Join Discord ↗</button>
- {session?.user?<><Link href="/profile">My profile</Link><Link href="/profile?section=profile">Account settings</Link><SignOutButton/></>:<><Link href="/login?callbackUrl=/">Sign in</Link><Link href="/signup">Create a free account</Link></>}
+ {session?.user?<><Link href="/profile">My Profile</Link><Link href="/profile?section=profile">Account Settings</Link><SignOutButton label="Sign Out"/></>:<><Link href="/login?callbackUrl=/">Sign In</Link><Link href="/signup">Create a Free Account</Link></>}
  </div>
  </details>
  <button type="button" aria-label="Go back" className="pb-global-back" title="Back" onClick={() => {

@@ -20,7 +20,7 @@ async function measure(size,preview) {
    if(packaged) await expect(page.locator("html[data-pb]")).toHaveCount(1);
    if(preview) {
      await expect(page.locator('#sidebar-discovery input[value="PAID"]')).toHaveCount(1);
-     await expect(page.locator('#nav-multiplayer')).toContainText("Play together");
+     await expect(page.locator('#nav-multiplayer')).toContainText("Play Together");
      await page.screenshot({path:"dist/preview-checks/home.png"});
    }
    await page.evaluate(()=>{

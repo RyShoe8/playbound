@@ -328,13 +328,14 @@ async function renderSettingsView(requested) {
     </div>
 
     <div class="settings-group" data-preference="help">
-      <label class="settings-label">Report a bug</label>
-      <p class="settings-hint">Send a problem report to the PlayBound team. If you are signed in, it is linked to your account.</p>
+      <h2 class="settings-label">Feedback</h2>
+      <p class="settings-hint">Report a bug or send a suggestion to the PlayBound team. If you are signed in, it is linked to your account.</p>
+      <div style="margin-bottom: 8px;"><select id="set-bug-kind" aria-label="Kind of feedback"><option value="bug">Bug report</option><option value="suggestion">Suggestion</option></select></div>
       <input type="text" class="input-text" id="set-bug-title" placeholder="Short title" maxlength="160" />
-      <textarea class="input-text" id="set-bug-msg" rows="4" placeholder="What happened? Steps to reproduce…" maxlength="8000"></textarea>
+      <textarea class="input-text" id="set-bug-msg" rows="4" placeholder="What happened, or what would you like to see?" maxlength="8000"></textarea>
       <input type="email" class="input-text" id="set-bug-email" placeholder="Email (optional)" value="${escapeHtml(state.accountState.email || "")}" />
       <div style="margin-top: 10px;">
-        <button class="btn-secondary btn-sm" id="set-btn-bug">Send report</button>
+        <button class="btn-secondary btn-sm" id="set-btn-bug">Send feedback</button>
       </div>
     </div>
   `;
@@ -360,6 +361,7 @@ async function renderSettingsView(requested) {
       api.renderSettingsView();
     }
   });
+  enhanceSelect(container.querySelector("#set-bug-kind"));
   if (enabled("navigation")) mountHub(container, requested);
   const gameplay=container.querySelector("#set-gameplay"), transfers=container.querySelector("#set-transfer-prefs");
   void import("../experience.js").then(async m=>{
@@ -563,13 +565,13 @@ async function renderSettingsView(requested) {
       setStatus("Update the app to report bugs from Settings.", true);
       return;
     }
-    setStatus("Sending bug report…");
-    const res = await window.playbound.reportBug({ title, description, contactEmail });
+    setStatus("Sending feedback…");
+    const res = await window.playbound.reportBug({ title, description, contactEmail, kind: document.getElementById("set-bug-kind")?.value });
     if (!res?.ok) {
       setStatus(res?.error || "Couldn't send report", true);
       return;
     }
-    setStatus("Thanks — bug report sent.");
+    setStatus("Thanks, your feedback was sent.");
     const titleEl = document.getElementById("set-bug-title");
     const msgEl = document.getElementById("set-bug-msg");
     if (titleEl) titleEl.value = "";
