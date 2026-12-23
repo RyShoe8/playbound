@@ -1,3 +1,4 @@
+import { uniqueGames } from "./catalogCounts";
 /**
  * What the PlayBound launcher adds to a specific game, for game pages and the
  * marketing pages that count them.
@@ -563,7 +564,7 @@ export function summarizeCatalogEnhancements(
   examplesPerKey = 4
 ): EnhancementSummary[] {
   const perKey = new Map<EnhancementKey, { slug: string; title: string }[]>();
-  for (const game of games) {
+  for (const game of uniqueGames(games)) {
     const list = deriveGameEnhancements({
       game,
       editions: editionsByGame.get(game.slug) ?? [],

@@ -1,4 +1,5 @@
 "use client";
+import { countGames } from "@/lib/catalogCounts";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -98,7 +99,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
             <option key={s} value={s}>{INTEGRATION_STATUS_LABELS[s]}</option>
           ))}
         </select>
-        <span className="text-xs text-muted-foreground">{rows.length} games</span>
+        <span className="text-xs text-muted-foreground">{countGames(rows)} games</span>
         {reviewing && (level || capture || query || status!=="any") && <button type="button" className="text-sm underline" onClick={()=>{
           setCapture("");setLevel("");setQuery("");setStatus("any");
         }}>Clear filters</button>}

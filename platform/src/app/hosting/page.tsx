@@ -20,7 +20,7 @@ import { packageLineup } from "@/lib/dedicatedHosting/packageLineup";
 import { loadPublicTier } from "@/lib/dedicatedHosting/publicTier";
 import { hostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import { loadHostingInventory } from "@/lib/dedicatedHosting/inventory";
-import { serverChoiceCount, featuredServers, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
+import { lineupCounts, featuredServers, rankedHostingGames } from "@/lib/dedicatedHosting/publicLineup";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -52,7 +52,7 @@ export default async function HostingPage() {
   const packages = [...basic.tier.packages].filter((pkg) => pkg.enabled !== false).sort((a, b) => a.order - b.order);
   const salesRegion = basic.tier.regions.find((r) => r.salesEnabled);
   const region = salesRegion?.label || "US Central";
-  const options = serverChoiceCount(games);
+  const {gameCount, serverChoiceCount: options} = lineupCounts(games);
   // Offline review only. Never write invented offers or price ids to a tier.
   const sample = process.env.PLAYBOUND_LOCAL_PREVIEW==="1" && !available.plans.length;
   const planner = sample ? {...available, plans:[{
@@ -94,7 +94,7 @@ export default async function HostingPage() {
         <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">Who gets to keep playing when the host logs off?</h1>
         <p className="text-lg text-muted-foreground">Everyone, if you have a dedicated server. Pick your games and group size to compare renting one from PlayBound, using your own computer or running one in your cloud account.</p>
         <dl className="grid max-w-xl grid-cols-2 gap-4 sm:grid-cols-4">
-          <Stat value={games.length} label="games to host" />
+          <Stat value={gameCount} label="Arena Basic games" />
           <Stat value={marketing.partyGameCount} label="party games" />
           <Stat value={options} label="server options" />
           {boost.enabled && <div><dt className="text-xs font-semibold text-primary">Party Boost</dt><dd className="text-3xl font-bold">+{boost.seats} slots</dd></div>}
@@ -110,7 +110,7 @@ export default async function HostingPage() {
 
     {sample && <p className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm"><strong>Local planner demo.</strong> Arena shows sample games, prices and slot sizes. No purchases or servers will be created.</p>}
     <ServerPlanner data={planner} demo={sample} />
-    <HostingSections dedicated={games.length} party={marketing.partyGameCount}>
+    <HostingSections dedicated={gameCount} party={marketing.partyGameCount}>
       <div id="packages" className="space-y-7">
         <section className="space-y-5"><h2 className="text-3xl font-bold">PlayBound Arena</h2><PlanLinks current="basic" /></section>
     <SlotPlanner freePartySize={marketing.freePartySize} packages={packages} boostSeats={boost.seats} boostEnabled={boost.enabled} />

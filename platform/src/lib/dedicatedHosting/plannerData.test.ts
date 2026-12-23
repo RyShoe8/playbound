@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const f = vi.hoisted(() => ({
   offers: vi.fn(),
+  revision: "",
   games: vi.fn(),
   editions: vi.fn(),
   profiles: vi.fn(),
@@ -20,6 +21,7 @@ vi.mock("./publicTier", () => ({
     live: true,
     tier: {
       key: "basic",
+      arenaRevision: f.revision,
       maxSlotsSold: 32,
       salesEnabled: true,
       games: [],
@@ -36,6 +38,7 @@ function query(rows: unknown[]) {
   return { select: () => ({ lean: async () => rows }) };
 }
 beforeEach(() => {
+  f.revision = "";
   f.games.mockReturnValue(
     query(
       [
@@ -57,6 +60,8 @@ beforeEach(() => {
       {
         slug: "original",
         gameSlug: "quake-ii-enhanced",
+        status: "active",
+        visibility: "public",
         name: "Original",
         features: ["Dedicated Servers"],
       },
@@ -108,7 +113,8 @@ it("keeps measured public games, excludes aliases, hidden editions and testing t
   expect(result.plans[0].packages).toEqual([{ slots: 8, price: 1299 }]);
   expect(Object.keys(result.plans[0].sizes)).toEqual(["openarena:base"]);
 });
-it("does not sell a blocked profile", async () => {
+it("does not sell a blocked profile without an explicit rental offer", async () => {
+  f.offers.mockResolvedValue([]);
   f.profiles.mockReturnValue(
     query([
       { key: "openarena:base", gameSlug: "openarena", verification: "blocked" },
@@ -120,11 +126,50 @@ it("does not sell a blocked profile", async () => {
 });
 
 it("includes published private-host editions without creating an Arena offer", async () => {
-  f.editions.mockReturnValue(query([
-    {slug:"original", gameSlug:"quake-ii-enhanced", name:"Original", features:[]},
-  ]));
+  f.editions.mockReturnValue(
+    query([
+      {
+        slug: "original",
+        gameSlug: "quake-ii-enhanced",
+        status: "active",
+        visibility: "public",
+        name: "Original",
+        features: [],
+      },
+    ]),
+  );
   const result = await plannerData();
-  expect(result.games.map(g => g.key)).toContain("quake-ii-enhanced:original");
-  expect(result.games.map(g => g.key)).not.toContain("quake-ii-enhanced:base");
-  expect(result.plans[0].sizes).not.toHaveProperty("quake-ii-enhanced:original");
+  expect(result.games.map((g) => g.key)).toContain(
+    "quake-ii-enhanced:original",
+  );
+  expect(result.games.map((g) => g.key)).not.toContain(
+    "quake-ii-enhanced:base",
+  );
+  expect(result.plans[0].sizes).not.toHaveProperty(
+    "quake-ii-enhanced:original",
+  );
 });
+
+it.each(["", "active"])(
+  "keeps Arena offers independent of rotation without leaking hidden entries (revision %s)",
+  async (revision) => {
+    f.revision = revision;
+    f.profiles.mockReturnValue(
+      query([
+        {
+          key: "openarena:base",
+          gameSlug: "openarena",
+          verification: "blocked",
+        },
+      ]),
+    );
+    f.offers.mockResolvedValue(
+      (await f.offers()).filter((o: { profileKey: string }) =>
+        ["openarena:base", "openra:missing", "0ad:base"].includes(o.profileKey),
+      ),
+    );
+    const result = await plannerData();
+    expect(Object.keys(result.plans[0].sizes)).toEqual(["openarena:base"]);
+    expect(f.offers).toHaveBeenCalledWith(expect.anything(), "central", 16);
+  },
+);

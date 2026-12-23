@@ -17,7 +17,7 @@ export const HOSTING_TIER_TAG = "hosting-tier";
 export async function loadPublicTier(key: HostingTierKey = "basic"): Promise<{ tier: HostingTier; live: boolean }> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(HOSTING_TIER_TAG, "hosting-inventory", "games", "editions");
+  cacheTag(HOSTING_TIER_TAG, "hosting-inventory", "catalog", "games", "editions");
   try {
     return { tier: await getTier(key), live: true };
   } catch {

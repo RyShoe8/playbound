@@ -1,4 +1,5 @@
 "use client";
+import { countGames } from "@/lib/catalogCounts";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -9,7 +10,7 @@ import type { HostingMarketing } from "@/lib/dedicatedHosting/marketing";
 import type { HostingGameArt } from "@/lib/dedicatedHosting/publicGameArt";
 import type { PublicHostingGame } from "@/lib/dedicatedHosting/publicTier";
 import { usePackage } from "./PackageScope";
-import { forPackage, serverChoiceCount } from "@/lib/dedicatedHosting/publicLineup";
+import { forPackage, lineupCounts } from "@/lib/dedicatedHosting/publicLineup";
 import { HostingGameGrid } from "./HostingGameGrid";
 
 type Props = {
@@ -24,6 +25,7 @@ type Props = {
 export function HostingCatalogs({ games: lineup, art, partyGames, boost, plan, packages }: Props) {
   const { slots, select } = usePackage();
   const games = forPackage(lineup, slots);
+  const {gameCount,serverChoiceCount} = lineupCounts(games);
   const [search, setSearch] = useState("");
 
   const [mode, setMode] = useState("");
@@ -33,22 +35,22 @@ export function HostingCatalogs({ games: lineup, art, partyGames, boost, plan, p
 
   return <div id="games" className="space-y-12 scroll-mt-24">
     <section id="dedicated-games" className="scroll-mt-24 space-y-5">
-      <h2 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><Server aria-hidden className="shrink-0 text-primary" />Dedicated servers · {games.length}</h2>
+      <h2 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><Server aria-hidden className="shrink-0 text-primary" />Games · {gameCount}</h2>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter dedicated games by package">
         {[{slots:0,priceCents:0}, ...packages].map(pkg => <button type="button" key={pkg.slots} aria-pressed={slots === pkg.slots} onClick={()=>select(pkg.slots)}
           className="rounded-xl border border-border bg-card px-4 py-2 text-left text-sm font-semibold hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary">
           {pkg.slots ? pkg.slots+" slots" : "All packages"}
-          <span className="block text-xs font-normal text-muted-foreground">{pkg.slots ? "$"+(pkg.priceCents/100).toFixed(2)+"/mo · " : ""}{forPackage(lineup,pkg.slots).length} games</span>
+          <span className="block text-xs font-normal text-muted-foreground">{pkg.slots ? "$"+(pkg.priceCents/100).toFixed(2)+"/mo · " : ""}{lineupCounts(forPackage(lineup,pkg.slots)).gameCount} games</span>
         </button>)}
       </div>
-      <p aria-live="polite" className="max-w-3xl text-muted-foreground">{plan}{slots ? " · "+slots+" slots" : ""} has {serverChoiceCount(games)} server options across {games.length} games. Choose a game to see the versions you can run, player limits and admin controls. Your server can stay up after you log off.</p>
+      <p aria-live="polite" className="max-w-3xl text-muted-foreground">{plan}{slots ? " · "+slots+" slots" : ""} has {serverChoiceCount} server options across {gameCount} games. Choose a game to see the versions you can run, player limits and admin controls. Your server can stay up after you log off.</p>
       <HostingGameGrid games={games} art={art} slots={slots} />
       <a href="#plans" className="inline-block font-semibold text-primary hover:underline">{slots ? "Choose "+slots+" slots" : "Compare prices"} →</a>
     </section>
 
     <section id="party-games" className="scroll-mt-24 space-y-5 rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card p-4 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><Users aria-hidden className="shrink-0 text-primary" />Party games · {partyGames.length}</h2>
+        <h2 className="flex items-center gap-3 text-2xl font-bold sm:text-3xl"><Users aria-hidden className="shrink-0 text-primary" />Party games · {countGames(partyGames)}</h2>
         <Link href="/multiplayer?startParty=1" className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Start a party</Link>
       </div>
       <p className="max-w-3xl text-muted-foreground">Every dedicated server game is a party game. You can also play together through virtual LAN, remote couch co-op and the game’s own online modes. Each player still needs access to the game where required.</p>

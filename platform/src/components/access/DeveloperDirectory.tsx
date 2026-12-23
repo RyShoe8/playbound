@@ -1,4 +1,5 @@
 "use client";
+import { countGames } from "@/lib/catalogCounts";
 
 import Link from "next/link";
 import { Avatar } from "@/components/ui/bits";
@@ -42,8 +43,8 @@ export function DeveloperDirectory({ developers }: { developers: DirectoryDevelo
       dev,
       count:
         mode !== "ALL"
-          ? filterBySlugAccess(dev.gameSlugs, mode, tiers, (s) => s).length
-          : dev.gameSlugs.length,
+          ? countGames(filterBySlugAccess(dev.gameSlugs, mode, tiers, (s) => s))
+          : countGames(dev.gameSlugs),
     }))
     // Same gate the server used: a developer with nothing to show is an empty
     // profile page, so it stays out of the directory.

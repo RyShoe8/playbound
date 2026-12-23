@@ -1,3 +1,4 @@
+import { serverEditionIndex } from "../gameHost/serverEditions";
 import { requiresRentalToken, sealToken } from "./rentalToken";
 import { privateRuntimeFor } from "./privateRuntimes";
 import { MIN_RENTAL_PLAYERS, rentalPlayerLimit } from "@/lib/gameHost/playerLimits";
@@ -93,7 +94,7 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
   const catalog = await CatalogGame.find({ slug: { $in: games.map((g) => g.profileKey.split(":")[0]) } })
     .select("slug title maxPlayers").lean() as Array<{ slug: string; title?: string; maxPlayers?: number | null }>;
   const editions = await Edition.find({ gameSlug: { $in: catalog.map(g => g.slug) } }).select("gameSlug slug name").lean();
-  const editionNames = new Map(editions.map(e => [`${e.gameSlug}:${e.slug}`, e.name]));
+  const editionNames = serverEditionIndex(editions);
   const gameNames = new Map(catalog.map(g => [g.slug, g.title]));
   const gameCaps = new Map(catalog.map((row) => [row.slug, row.maxPlayers]));
   return games.map((g) => {
@@ -104,7 +105,7 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
       profileKey: g.profileKey,
       gameSlug: slug,
       gameTitle: gameNames.get(slug) || getHostableGame(slug)?.title || slug.replace(/-/g, " "),
-      editionTitle: editionNames.get(`${slug}:${profile?.editionSlug ?? edition}`) || (edition === "base" ? null : edition?.replace(/-/g, " ")),
+      editionTitle: editionNames.get(`${slug}:${profile?.editionSlug ?? edition}`)?.name || (edition === "base" ? null : edition?.replace(/-/g, " ")),
       editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition),
       capEnforced: slotCapEnforced(profileRecipeSlug({ gameSlug: slug, editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition), recipeSlug: profile?.recipeSlug })),
       sizes: allowedSlotSizes(tier, g, purchasedSlots, gameCaps.get(slug)),

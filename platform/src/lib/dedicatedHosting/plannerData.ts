@@ -1,4 +1,8 @@
 import {
+  serverEditionIndex,
+  publicServerEdition,
+} from "../gameHost/serverEditions";
+import {
   billingLive,
   forgeEnrollment,
   orbitEnrollment,
@@ -14,7 +18,7 @@ import CatalogGame from "@/lib/models/CatalogGame";
 import Edition from "@/lib/models/Edition";
 import { HOSTING_TIER_TAG, loadPublicTier } from "./publicTier";
 import { HOSTING_TIER_KEYS } from "./tier";
-import { offeredGames } from "./servers";
+import { regionalOffers } from "./regionalOffers";
 import { hostingChoices } from "./publicLineup";
 import { isNonDedicatedCatalogGame } from "@/lib/gameHost/nonDedicatedCatalog";
 import {
@@ -63,14 +67,20 @@ export type PlannerData = {
 export async function plannerData(): Promise<PlannerData> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(HOSTING_TIER_TAG, "hosting-inventory", "games", "editions");
+  cacheTag(
+    HOSTING_TIER_TAG,
+    "hosting-inventory",
+    "catalog",
+    "games",
+    "editions",
+  );
   try {
     await dbConnect();
     const tiers = await Promise.all(
       HOSTING_TIER_KEYS.map((key) => loadPublicTier(key)),
     );
     const regions = await Promise.all(
-      tiers.flatMap(({ tier, live }) => {
+      tiers.map(async ({ tier, live }) => {
         const packages = tier.packages.filter(
           (p) =>
             p.enabled !== false &&
@@ -79,20 +89,15 @@ export async function plannerData(): Promise<PlannerData> {
             p.currency?.toLowerCase() === "usd",
         );
         if (!live) return [];
-        return tier.regions
-          .filter((r) => r.salesEnabled)
-          .map(async (region) => ({
-            tier: tier.key,
-            region,
-            packages: tier.salesEnabled && !tier.startsDisabled ? packages : [],
-            offers: await offeredGames(
-              tier,
-              region.key,
-              Math.max(tier.maxSlotsSold, ...packages.map((p) => p.slots)),
-            ),
-          }));
+        return (await regionalOffers(tier)).map(({ region, offers }) => ({
+          tier: tier.key,
+          region,
+          offers,
+          reviewed: Boolean(tier.arenaRevision),
+          packages: tier.salesEnabled && !tier.startsDisabled ? packages : [],
+        }));
       }),
-    );
+    ).then((batches) => batches.flat());
     const profiles = await CommunityServerProfile.find({})
       .select(
         "key gameSlug editionSlug recipeSlug verification envelope sampleCount lastSampleAt sizingReviews serverVersion baselineVersion",
@@ -113,26 +118,35 @@ export async function plannerData(): Promise<PlannerData> {
     const catalog = await CatalogGame.find({
       $or: [{ slug: { $in: slugs } }, { features: "Dedicated Servers" }],
     })
-      .select("slug title status published coverImage")
+      .select("slug title status published coverImage playboundSupported")
       .lean();
-    const titles = catalog.filter((g) => normalizeStatus(g) === "published");
-    const editions = await Edition.find({
+    const titles = catalog.filter(
+      (g) =>
+        normalizeStatus(g) === "published" && g.playboundSupported !== false,
+    );
+    const records = await Edition.find({
       gameSlug: { $in: titles.map((g) => g.slug) },
-      status: "active",
-      visibility: "public",
-      suppressesSeed: { $ne: true },
     })
-      .select("gameSlug slug name features")
+      .select("gameSlug slug name features status visibility suppressesSeed")
       .lean();
+    const editionIndex = serverEditionIndex(records);
+    const editions = records.filter(publicServerEdition);
     const games = new Map<string, Workload>();
-    const add = (key: string, slug: string, edition: string) => {
+    const add = (
+      key: string,
+      slug: string,
+      edition: string,
+      source: "guide" | "reviewed" | "offer" = "guide",
+    ) => {
       if (games.has(key)) return true;
       const title = titles.find((g) => g.slug === slug)?.title;
-      const ed = editions.find(
-        (e) => e.gameSlug === slug && e.slug === edition,
-      );
+      const ed =
+        source !== "guide"
+          ? editionIndex.get(key)
+          : editions.find((e) => e.gameSlug === slug && e.slug === edition);
       const profile = profiles.find((p) => p.key === key);
       if (
+        source !== "reviewed" &&
         !edition &&
         [
           "alien-swarm",
@@ -147,10 +161,14 @@ export async function plannerData(): Promise<PlannerData> {
         return false;
       if (
         !title ||
-        isNonDedicatedCatalogGame(slug, title) ||
-        (edition && !ed) ||
-        profile?.verification === "blocked" ||
-        HOSTABLE_SLUG_ALIASES[slug]
+        (edition && !publicServerEdition(ed)) ||
+        // A rotation block can disqualify a guide-only profile. An explicit
+        // rental offer uses Create server's eligibility, including on legacy plans.
+        // Reviewed plans also validate the exact recipe and VPS startup.
+        (source !== "reviewed" &&
+          (isNonDedicatedCatalogGame(slug, title) ||
+            (source === "guide" && profile?.verification === "blocked") ||
+            HOSTABLE_SLUG_ALIASES[slug]))
       )
         return false;
       const m = profile?.envelope;
@@ -203,10 +221,17 @@ export async function plannerData(): Promise<PlannerData> {
       return true;
     };
     const plans: ArenaPlan[] = [];
-    for (const { tier, region, packages, offers } of regions) {
+    for (const { tier, region, packages, offers, reviewed } of regions) {
       const sizes: Record<string, number[]> = {};
       for (const o of offers)
-        if (add(o.profileKey, o.gameSlug, o.editionSlug || "")) {
+        if (
+          add(
+            o.profileKey,
+            o.gameSlug,
+            o.editionSlug || "",
+            reviewed ? "reviewed" : "offer",
+          )
+        ) {
           sizes[o.profileKey] = o.sizes;
           games.get(o.profileKey)!.uncapped = !o.capEnforced;
         }
@@ -250,7 +275,7 @@ export async function plannerData(): Promise<PlannerData> {
       ),
       plans,
       online: true,
-      ...(billingLive() && await softwareCheckoutEnabled()
+      ...(billingLive() && (await softwareCheckoutEnabled())
         ? { software: { forge: forgeEnrollment(), orbit: orbitEnrollment() } }
         : {}),
     };
