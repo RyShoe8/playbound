@@ -162,12 +162,17 @@ export function showCampaign(host, data, changed, openGame, refresh) {
       row.open=index===(focusChapter ?? Math.max(0,story.next-1));
       const result=chapter.complete ? (chapter.winner?chapter.winner+" won":"Draw") : when(chapter);
       const rowHead=item(row,"summary",(index+1)+". "+chapter.name+" · "+result);
-      if(focusChapter===index) rowHead.focus();
+      if(focusChapter===index)requestAnimationFrame(()=>{
+        rowHead.focus({preventScroll:true});
+        rowHead.scrollIntoView({block:"center"});
+      });
       if(chapter.briefing)item(row,"p",chapter.briefing);
       if(chapter.durationSeconds)item(row,"small",Math.floor(chapter.durationSeconds/60)+"m "+chapter.durationSeconds%60+"s played");
       if(chapter.mapScore?.length)item(row,"p","Campaign after this map · "+chapter.mapScore.map(t=>t.team+" "+t.wins).join(" – "),"pb-standing");
       if(chapter.assignment)item(row,"p",chapter.assignment);
       if(chapter.complete)item(row,"p",chapter.recap);
+      if(chapter.complete&&!preview&&!data.sampleCampaign&&story.template.key==="northline-duel"&&story.teams.some(t=>t.mine))
+        watchHighlights(row,data.event.id,index);
       if(chapter.edited && chapter.generated) {
         const report=item(row,"details");
         item(report,"summary","Original match report");
@@ -224,7 +229,10 @@ export function showCampaign(host, data, changed, openGame, refresh) {
       };
     });
   }
-  render();
+  const key="pb:highlight:"+data.event.id;
+  const chapter=sessionStorage.getItem(key);
+  if(chapter!==null)sessionStorage.removeItem(key);
+  render(chapter===null?undefined:Number(chapter));
 }
 
 export async function showMissionDesk(host,open,enhance,viewGame,username){
@@ -359,6 +367,79 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
   }
 }
 
+function watchHighlights(row,id,index){
+  const host=document.createElement("div");
+  host.className="pb-recap";
+  row.append(host);
+  const request=operation=>window.playbound.campaigns({id,index,action:"highlights",operation});
+  function button(title,click){
+    const btn=document.createElement("button");
+    btn.type="button";btn.textContent=title;btn.onclick=click;host.append(btn);
+    return btn;
+  }
+  let timer, loading=false;
+  async function load(){
+    clearTimeout(timer);
+    if(loading||!row.open||!host.isConnected)return;
+    loading=true;
+    try{
+      const info=await request("status");
+      if(!host.isConnected||!row.open)return;
+      host.replaceChildren();
+      if(!info?.state)return;
+      if(info.state==="preparing"){
+        host.textContent="Making highlights…";
+        timer=setTimeout(load,30000);
+      }else{
+        const play=button("Watch highlights · "+Math.round(info.seconds)+"s",async()=>{
+          play.disabled=true;
+          try{
+            const media=await request("watch");
+            if(!media?.url?.startsWith("https://")||!row.open||!host.isConnected)throw Error();
+            const v=document.createElement("video");
+            v.controls=true;v.playsInline=true;v.src=media.url;v.poster=info.poster;
+            v.setAttribute("aria-label","Chapter "+(index+1)+" highlights");
+            v.onerror=()=>{v.replaceWith(play);play.disabled=false;};
+            play.replaceWith(v);
+            const monitor=new MutationObserver(()=>{
+              if(!v.isConnected||!row.open||!v.closest(".view.active")){
+                monitor.disconnect();v.pause();v.removeAttribute("src");v.load();
+                if(v.isConnected){play.disabled=false;v.replaceWith(play);}
+              }
+            });
+            const view=row.closest(".view");
+            if(view){
+              monitor.observe(view,{attributes:true,attributeFilter:["class"],childList:true});
+              for(let p=v.parentElement;p&&p!==view;p=p.parentElement)monitor.observe(p,{childList:true});
+            }
+            if(v.closest(".view.active"))await v.play().catch(()=>{});
+          }catch{play.textContent="Retry highlights";play.disabled=false;}
+        });
+        play.className="pb-recap-watch";
+        const art=document.createElement("img");
+        art.alt="";art.src=info.poster;play.prepend(art);
+      }
+      const note=document.createElement("small");
+      note.textContent="Campaign members only · 30 days";host.append(note);
+      let confirm=false;
+      const remove=button("Remove video",async()=>{
+        if(!confirm){confirm=true;remove.textContent="Remove for everyone?";button("Cancel",load);return;}
+        try{
+          const result=await request("remove");
+          if(result?.error)throw Error();
+          clearTimeout(timer);host.replaceChildren();
+        }catch{remove.textContent="Retry removal";}
+      });
+    }catch{/* Leave the written report available. */}
+    finally{loading=false;}
+  }
+  if(row.open)queueMicrotask(load);
+  row.addEventListener("toggle",()=>{
+    if(!row.open){clearTimeout(timer);host.querySelector("video")?.pause();host.replaceChildren();}
+    else void load();
+  });
+}
+
 function watchMission(host,id,index,refresh){
   host.innerHTML='<label hidden>OpenRA profile number<input type="text" inputmode="numeric" maxlength="10"></label><button hidden type="button" class="btn-primary">Ready up</button><small role="status"></small>';
   const button=host.querySelector("button"),label=host.querySelector("label"),profile=host.querySelector("input"),notice=host.querySelector("small");
@@ -366,6 +447,9 @@ function watchMission(host,id,index,refresh){
   factory.placeholder="Factorio username";factory.setAttribute("aria-label",factory.placeholder);
   factory.hidden=true;factory.maxLength=32;host.prepend(factory);
   const code=document.createElement("strong");host.prepend(code);
+  const consent=document.createElement("label"), highlights=document.createElement("input");
+  highlights.type="checkbox";consent.className="pb-recap-consent";consent.hidden=true;
+  consent.append(highlights,"Save this replay for highlights if both players agree. Both of you can watch for 30 days. The video shows names and gameplay, with no voice or chat.");host.insertBefore(consent,button);
   let live=false, timer, pending=false, autoJoin=false, finished=false;
   async function poll(action="progress"){
     if(!host.isConnected||pending)return;
@@ -379,7 +463,9 @@ function watchMission(host,id,index,refresh){
     try{
       if(document.hidden&&action==="progress")return;
       if(action!=="progress")button.disabled=true;
-      const result=await window.playbound.campaigns({id,action,...(action==="ready"&&!factory.hidden?{factoryName:factory.value.trim()}:{}),...(action==="ready"&&profile.value?{profile:Number(profile.value)}:{})});
+      const result=await window.playbound.campaigns({id,action,...(action==="ready"&&!consent.hidden?{highlights:highlights.checked}:{}),
+        ...(action==="ready"&&!factory.hidden?{factoryName:factory.value.trim()}:{}),...(action==="ready"&&profile.value?{profile:Number(profile.value)}:{})});
+      consent.hidden=!result.offerHighlights||result.scheduled||result.available||result.starting||result.ready||result.complete;
       if(!host.isConnected || !host.closest(".view.active"))return;
       if(result.next!==index && !host.closest(".pb-campaign").querySelector("textarea")){
         if(typeof result.next==="number"){finished=true;clearTimeout(timer);refresh?.();return;}

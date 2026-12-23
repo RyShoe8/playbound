@@ -6,7 +6,7 @@ import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
 type List={enabled:boolean;valorant?:boolean;items:{id:string;name:string;total:number;next:number}[]};
-type Progress={needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean};
+type Progress={offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean};
 async function send(body:object) {
   const res=await fetch("/api/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   const data=await res.json();
@@ -60,6 +60,7 @@ export function MissionReady({id,next,onAdvance}:{id:string;next:number;onAdvanc
   const [progress,update]=useState<Progress>();
   const [factoryName,setFactoryName]=useState("");
   const [profile,choose]=useState("");
+  const [highlights,allow]=useState(false);
   const [notice,message]=useState("");
   const [busy,wait]=useState(false);
   const version=useRef(0);
@@ -99,7 +100,7 @@ export function MissionReady({id,next,onAdvance}:{id:string;next:number;onAdvanc
   async function ready(){
     wait(true);
     version.current++;
-    try{update(await send({id,action:"ready",...(progress?.needsName?{factoryName:factoryName.trim()}:{}),...(profile?{profile:Number(profile)}:{})}));message("");reconnect(false);}
+    try{update(await send({id,action:"ready",...(progress?.offerHighlights?{highlights}:{}),...(progress?.needsName?{factoryName:factoryName.trim()}:{}),...(profile?{profile:Number(profile)}:{})}));message("");reconnect(false);}
     catch(e){message((e as Error).message);}
     finally{version.current++;wait(false);}
   }
@@ -111,6 +112,8 @@ export function MissionReady({id,next,onAdvance}:{id:string;next:number;onAdvanc
       progress.ready?<strong>Waiting for players</strong>:<>
       {progress.needsName&&<label>Factorio username<input autoComplete="off" maxLength={32} value={factoryName} onChange={e=>setFactoryName(e.target.value)}/></label>}
       {progress.needsProfile&&<label>OpenRA profile number<input inputMode="numeric" value={profile} onChange={e=>choose(e.target.value.replace(/\D/g,"").slice(0,10))}/></label>}
+      {progress.offerHighlights&&<label className="pb-recap-consent"><input type="checkbox" checked={highlights}
+        onChange={e=>allow(e.target.checked)}/>Save this replay for highlights if both players agree. Both of you can watch for 30 days. The video shows names and gameplay, with no voice or chat.</label>}
       <button className="new-button primary" type="button" disabled={busy||(progress.needsName&&!factoryName.trim())||(progress.needsProfile&&!profile)} onClick={()=>void ready()}>Ready up</button></>}
     <small role="status">{notice||(reconnecting?"Reconnecting to your mission…":progress.message)||(progress.arrived.length?progress.arrived.join(", ")+" ready":"One player per team can open the room.")}</small>
   </div>;

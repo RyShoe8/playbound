@@ -122,6 +122,31 @@ function plainFile(file,max) {
   if(!stat.isFile()||stat.nlink!==1||stat.size>max||fs.realpathSync(file)!==file)throw Error("Unsafe campaign data");
   return true;
 }
+/** An atomic reference survives mission cleanup. Never copy or hash a large replay on the host event loop. */
+export function retainReplay(spec,file,spool=process.env.PLAYBOUND_RECAP_SPOOL){
+  if(!spool || !path.isAbsolute(spool) || spec.gameSlug!=="openra" ||
+     !/^[0-9a-f]{24}$/.test(spec.recapEvent??"") || !/^[0-9a-f]{32}$/.test(spec.attempt))return false;
+  try {
+    fs.mkdirSync(spool,{recursive:true,mode:0o700});
+    const size=fs.lstatSync(file).size;
+    if(fs.realpathSync(spool)!==spool || !plainFile(file,64*1024*1024) || !size)return false;
+    const names=fs.readdirSync(spool);
+    if(names.length>=32)return false;
+    const target=path.join(spool,spec.recapEvent+"-"+spec.attempt+".orarep");
+    fs.linkSync(file,target);
+    return true;
+  } catch {return false;}
+}
+function heldRecording(spec,file){
+  const spool=process.env.PLAYBOUND_RECAP_SPOOL;
+  if(!spool||!(/^[a-f0-9]{24}$/.test(spec.recapEvent??"")))return false;
+  try {
+    const target=path.join(spool,spec.recapEvent+"-"+spec.attempt+".orarep");
+    const a=fs.lstatSync(file),b=fs.lstatSync(target);
+    return a.isFile()&&a.nlink===2&&a.size<=64*1024**2&&fs.realpathSync(file)===file&&
+      b.isFile()&&a.dev===b.dev&&a.ino===b.ino;
+  }catch{return false;}
+}
 export function campaignResult(spec){
   checkMission(spec);
   if(coopGame(spec.gameSlug))return coopResult(spec,plainFile);
@@ -135,7 +160,7 @@ export function campaignResult(spec){
   const log=path.join(home,"Logs","dedicated-server.log");
   for(const name of fs.readdirSync(folder).sort()){
     const file=path.join(folder,name);
-    if(!name.endsWith(".orarep")||!plainFile(file,1024**3))continue;
+    if(!name.endsWith(".orarep")||(!heldRecording(spec,file)&&!plainFile(file,1024**3)))continue;
     const size=fs.statSync(file).size;
     if(size<=20)continue;
     const fd=fs.openSync(file,"r");
@@ -144,6 +169,7 @@ export function campaignResult(spec){
       if(fs.readSync(fd,tail,0,tail.length,size-tail.length)!==tail.length||tail.readInt32LE(tail.length-4)!==-2)continue;
       if(!plainFile(log,8*1024**2))continue;
       const players=authenticatedPlayers(fs.readFileSync(log,"utf8")).filter(p=>spec.seats.includes(p.profile));
+      retainReplay(spec,file);
       return {tail:tail.toString("base64"),players};
     } finally { fs.closeSync(fd); }
   }

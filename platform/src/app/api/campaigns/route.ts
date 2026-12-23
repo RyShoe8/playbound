@@ -17,7 +17,7 @@ import {factoryName} from "@/lib/events/campaignCoop";
 const game=z.enum(["wolfenstein-enemy-territory","openra","factorio","mindustry","valorant"]);
 const command=z.union([
   z.object({action:z.literal("create"),game,region:shard.optional(),days:z.union([z.literal(1),z.literal(7)])}).strict(),
-  z.object({action:z.enum(["ready","progress","join"]),id:z.string().regex(/^[0-9a-f]{24}$/),factoryName:z.string().trim().regex(factoryName).optional(),profile:z.number().int().positive().max(2147483647).optional()}).strict()
+  z.object({action:z.enum(["ready","progress","join"]),id:z.string().regex(/^[0-9a-f]{24}$/),highlights:z.boolean().optional(),factoryName:z.string().trim().regex(factoryName).optional(),profile:z.number().int().positive().max(2147483647).optional()}).strict()
 ]);
 function respond(data:unknown,status=200){
   return Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -50,7 +50,7 @@ export async function POST(req:Request){
     if(!await table.findOne({_id:input.id,"campaign.players.id":id,"runner.party":{$exists:true}},{projection:{_id:1}}))
       return respond({error:"This mission is for the original squads."},403);
     try{
-      const result=await syncMission(input.id,{id,profile:input.profile,factoryName:input.factoryName,ready:input.action==="ready",join:input.action==="join"});
+      const result=await syncMission(input.id,{id,profile:input.profile,highlights:input.highlights,factoryName:input.factoryName,ready:input.action==="ready",join:input.action==="join"});
       return respond({...result.view,connect:result.connect});
     }catch(err){
       const msg=(err as Error).message;

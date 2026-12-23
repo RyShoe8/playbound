@@ -1,5 +1,6 @@
 import {coopOrder,coopPlan,coopReader,factoryName} from "./campaignCoop";
 import {randomBytes} from "node:crypto";
+import {pilot,eligible,type RecapTicket} from "./recapPolicy";
 import type { mongo } from "mongoose";
 import {applyFinal,beginChapter,type Campaign} from "./campaign";
 import type {CampaignDocument} from "./campaignRepository";
@@ -12,6 +13,7 @@ type Order=Omit<Parameters<Host>[0],"action">;
 export type Runner={
   party:string;valorant?:{region:string;start?:number};factoryNames?:Record<string,string>;seq:number;profiles:Record<string,number>;ready:Record<string,number>;
   mission?:{order:Order;began:number;host?:string;port?:number;stop?:boolean};
+  highlights?:Record<string,boolean>;
   pollAt:number;message?:string;ended?:boolean;completionPending?:boolean;
 };
 export function newRunner(party:string):Runner{return {party,seq:0,profiles:{},ready:{},pollAt:0};}
@@ -26,13 +28,15 @@ function missions(c:Campaign,runner:Runner,now:number):Order|null {
   if(new Set(c.players.filter(p=>!p.bot && runner.ready[p.id]>now).map(p=>p.team)).size!==2)return null;
   const seats=c.players.map(p=>plan.size===2?runner.profiles[p.id]:p.bot?null:randomBytes(16).toString("hex"));
   if(plan.size===2 && (!seats.every(Number.isSafeInteger)||seats[0]===seats[1]))throw Error("Use two different OpenRA profiles");
-  return {gameSlug:c.gameSlug,attempt:randomBytes(16).toString("hex"),map:ch.mapId,build:c.build,seats};
+  return {gameSlug:c.gameSlug,attempt:randomBytes(16).toString("hex"),map:ch.mapId,build:c.build,seats,
+    ...(eligible(c,runner.highlights)?{recapEvent:c.eventId}:{})};
 }
 export function runnerView(c:Campaign,r:Runner,id:string,now:number){
   const me=c.players.findIndex(p=>p.id===id&&!p.bot);
   if(me===-1)throw Error("Campaign members only");
   const m=r.mission;
   return {next:c.next,revision:c.revision,complete:r.ended||c.next===c.chapters.length,
+    ...(pilot(c)?{offerHighlights:true}:{}),
     needsName:c.gameSlug==="factorio"&&!r.factoryNames?.[id],
     seatCode:c.gameSlug==="mindustry"&&m?.port&&!m.stop?m.order.seats[me]:undefined,needsProfile:c.gameSlug==="openra"&&!r.profiles[id],
     ready:r.ready[id]>now,starting:!!m&&!m.port&&!m.stop,available:!!m?.port&&!m.stop,
@@ -44,7 +48,7 @@ export function runnerView(c:Campaign,r:Runner,id:string,now:number){
 // the same key. A terminal result and the obligation to stop that room are
 // committed together, even if a web process exits during cleanup.
 export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
-  async function tick(eventId:string,now:number,actor?:{id:string;ready?:boolean;profile?:number;factoryName?:string;join?:boolean},cancel=false){
+  async function tick(eventId:string,now:number,actor?:{id:string;ready?:boolean;profile?:number;factoryName?:string;join?:boolean;highlights?:boolean},cancel=false){
     async function load(){
       const d=await table.findOne({_id:eventId});
       if(!d?.runner)throw Error("Not a scheduled campaign");
@@ -52,12 +56,12 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
     }
     const {c:initial,r}=await load();
     let c=initial;
-    async function save(next=c,readyWrite=false) {
+    async function save(next=c,readyWrite=false,ticket?:RecapTicket) {
       const seq=r.seq++;
       // A disconnected writer cannot tell whether Mongo already committed.
       // Re-read on the next tick instead of overwriting a possibly newer score.
       const change=await table.updateOne({_id:eventId,"campaign.revision":c.revision,"runner.seq":seq},
-        {$set:{runner:r,campaign:next}}).catch(()=>null);
+        {$set:{runner:r,campaign:next,...(ticket?{["videoRequests."+ticket.chapter]:ticket}:{})}}).catch(()=>null);
       if(!change?.matchedCount)throw Object.assign(Error("Campaign changed"),{readyWrite});
       c=next;
     }
@@ -83,6 +87,7 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
           Object.entries(r.profiles).some(([id,p])=>p===profile&&id!==actor.id))throw Error("Use two different OpenRA profiles");
         r.profiles[actor.id]=profile;
       }
+      if(pilot(c))(r.highlights??={})[actor.id]=actor.highlights===true;
       r.ready[actor.id]=now+15*60000;
       r.message=undefined;
     }
@@ -132,7 +137,12 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
               r.ended=next.next===next.chapters.length;
               r.completionPending=r.ended;
               r.message=undefined;
-              await save(next);
+              const evidence=next.chapters[c.next]?.evidence;
+              // A durable request in the same compare-and-set as the score. No media I/O here.
+              const ticket:RecapTicket|undefined=order.recapEvent===eventId && evidence && eligible(c,r.highlights)
+                ? {event:eventId,chapter:c.next,attempt:order.attempt,match:evidence.matchId,created:now,version:1}
+                : undefined;
+              await save(next,false,ticket);
             }
           } else if(!snapshot.running || expired){
             mission.stop=true;
@@ -150,6 +160,7 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
           delete r.mission;
           if(r.completionPending)r.pollAt=0;
           r.ready={};
+          delete r.highlights;
           delete r.factoryNames;
           await save();
         }

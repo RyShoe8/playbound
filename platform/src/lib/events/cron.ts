@@ -25,6 +25,8 @@ export async function runEventsCron(now = new Date()): Promise<{
 }> {
   await dbConnect();
   await (await import("./campaignSession")).sweepMissions();
+  if(process.env.RECAP_RENDER_TOKEN)await import("./recapJobs.server")
+    .then(m=>m.sweepRecaps()).catch(()=>console.warn("[campaign] Recap delivery deferred"));
   const events = await PlatformEvent.find({
     managedCampaign: { $ne: true },
     status: {

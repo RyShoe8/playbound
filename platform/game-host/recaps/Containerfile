@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0-bookworm-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends git python3
+WORKDIR /engine
+RUN git clone --depth 1 -b release-20250330 https://github.com/OpenRA/OpenRA.git .
+COPY patch_engine.py Capture.cs.inc /patch/
+RUN python3 /patch/patch_engine.py . && sed -i 's/net6.0/net8.0/g' Directory.Build.props && \
+    . ./packaging/functions.sh && set_engine_version release-20250330 . && \
+    set_mod_version release-20250330 mods/*/mod.yaml && dotnet build -c Release -p:TargetPlatform=linux-x64
+
+FROM mcr.microsoft.com/dotnet/runtime:8.0-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends python3 ffmpeg xvfb xauth libgl1-mesa-dri libgl1 libopenal1 libsdl2-2.0-0 fonts-dejavu-core python3-gi-cairo gir1.2-pango-1.0 fonts-noto-core
+WORKDIR /opt/recap/engine
+COPY --from=build /engine/bin ./bin
+COPY --from=build /engine/mods ./mods
+COPY --from=build /engine/glsl ./glsl
+COPY --from=build ["/engine/VERSION", "/engine/AUTHORS", "/engine/COPYING", "/engine/global mix database.dat", "./"]
+COPY --from=brand /warm-fonts /opt/recap/brand/warm-fonts
+COPY --from=brand /playbound-arcade-on-dark-1200.png /opt/recap/brand/
+COPY director.py render.py graphics.py brief.py framing.py soundtrack.py /opt/recap/
+ENV HOME=/tmp DOTNET_EnableDiagnostics=0
+ENTRYPOINT ["python3","-B","/opt/recap/render.py"]
