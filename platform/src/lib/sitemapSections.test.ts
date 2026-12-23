@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 // The section builders read the database; only the pure XML helpers run here.
-import { SITEMAP_SECTIONS, isSitemapSection, renderSitemapIndex, renderUrlset } from "./sitemapSections";
+import { OPEN_SITEMAP_SECTIONS, SITEMAP_SECTIONS, isSitemapSection, renderSitemapIndex, renderUrlset } from "./sitemapSections";
 
 describe("sitemap sections", () => {
-  it("lists every section in the index and recognises only those", () => {
+  it("lists the sections with open pages and recognises every section", () => {
     const index = renderSitemapIndex();
     for (const section of SITEMAP_SECTIONS) {
-      expect(index).toContain(`/sitemaps/${section}.xml</loc>`);
+      expect(index.includes(`/sitemaps/${section}.xml</loc>`)).toBe(OPEN_SITEMAP_SECTIONS.includes(section));
       expect(isSitemapSection(section)).toBe(true);
     }
     expect(isSitemapSection("admin")).toBe(false);

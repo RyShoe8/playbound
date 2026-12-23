@@ -21,9 +21,16 @@ vi.mock("@/lib/gear", () => ({ listPublishedGear: async () => [
   { slug: "example-controller", category: "Controllers" },
 ] }));
 
-import { buildSitemapSection } from "./sitemapSections";
+import { buildReleasedSitemapSection, buildSitemapSection } from "./sitemapSections";
 
 describe("catalog sitemap boundaries", () => {
+  it("gives crawlers only the pages open to search", async () => {
+    const paths = async (section: "games" | "editions" | "mods") =>
+      (await buildReleasedSitemapSection(section)).map((entry) => new URL(entry.url).pathname);
+    expect(await paths("editions")).toEqual([]);
+    expect(await paths("mods")).toEqual([]);
+  });
+
   it("indexes real editions, including a stored Official, but never generated copies", async () => {
     const entries = await buildSitemapSection("editions");
     expect(entries.map((entry) => new URL(entry.url).pathname).filter((path) => path.startsWith("/games/")))

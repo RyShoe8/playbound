@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { EDITION_TYPE_LABELS } from "@/lib/editionTypes";
+import { isOpenToSearch } from "@/lib/searchRelease";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
@@ -193,12 +194,15 @@ export function pageMetadata(opts: {
     description,
     alternates: { canonical: canonicalPath },
     /*
-     * follow stays true on purpose. This flag is for pages too thin to deserve
-     * their own search result, not for pages we want crawlers to avoid — they
+     * Pages outside the current search release are held the same way as pages a
+     * route marks noIndex (see searchRelease.ts).
+     *
+     * follow stays true on purpose. This is for pages that should not have their
+     * own search result, not for pages we want crawlers to avoid — they
      * still link to games we very much want crawled, and nofollow would strip
      * those internal paths for no benefit.
      */
-    ...(opts.noIndex ? { robots: { index: false, follow: true } } : {}),
+    ...(opts.noIndex || !isOpenToSearch(canonicalPath) ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: opts.type ?? "website",
       url: canonicalPath,

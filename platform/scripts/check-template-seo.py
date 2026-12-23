@@ -131,17 +131,16 @@ def main():
             if policy.startswith("public"):
                 if "[" not in template:
                     example = template
-                    if policy == "public" and template not in paths:
-                        issues.append("missing from sitemap")
                 else:
                     example = next((p for p in samples + candidates if matches(p)), "")
             if options.strict and policy.startswith("public") and not example:
                 issues.append("no public sample")
             count, title = "", ""
             if example:
+                # Pages held out of the search release carry noindex and are not in the sitemap.
                 page = context.new_page()
                 try:
-                    errors, count, title = inspect(page, origin, example, options.preview, options.canonical.rstrip("/"))
+                    errors, count, title = inspect(page, origin, example, options.preview or example not in paths, options.canonical.rstrip("/"))
                     issues.extend(errors)
                 except Exception as error:
                     issues.append(str(error).splitlines()[0][:150])

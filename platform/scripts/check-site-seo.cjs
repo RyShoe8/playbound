@@ -37,7 +37,7 @@ async function sitemapUrls(url, seen = new Set()) {
   for (const location of locations) urls.push(...await sitemapUrls(location, seen));
   return urls;
 }
-async function check(path) {
+async function check(path, open) {
   const [page, legacy] = await Promise.all([
     fetch(origin + path, { signal: AbortSignal.timeout(90000) }),
     fetch(origin + '/new' + (path === '/' ? '' : path), { redirect: 'manual', signal: AbortSignal.timeout(90000) }),
@@ -53,7 +53,9 @@ async function check(path) {
   const robots = tags.find(t => t.name === 'robots')?.content || '';
   if (privatePages.has(path)) assert.match(robots, /noindex/, `${path}: private page must stay noindex`);
   else {
-    assert.doesNotMatch(robots, /noindex/, `${path}: public page blocked`);
+    // The sitemap lists exactly the pages open to search (src/lib/searchRelease.ts).
+    if (open) assert.doesNotMatch(robots, /noindex/, `${path}: open page blocked`);
+    else assert.match(robots, /noindex/, `${path}: page outside the sitemap must stay noindex`);
     const canonical = tags.find(t => t.rel === 'canonical')?.href;
     assert.ok(canonical, `${path}: missing canonical`);
     assert.equal(new URL(canonical).href, origin + path, `${path}: canonical changed`);
@@ -67,23 +69,21 @@ async function check(path) {
   console.log(`PASS ${path}`);
 }
 (async () => {
-  for (const path of pages) await check(path);
+  const sitemap = await sitemapUrls(origin + '/sitemap.xml');
+  assert.equal(new Set(sitemap).size, sitemap.length, 'Sitemap URLs must be unique');
+  const paths = sitemap.map(url => new URL(url).pathname);
+  for (const path of pages) await check(path, paths.includes(path));
   await checkRedirect('/games/openra/editions/official?tab=install', '/games/openra?tab=install');
   await checkRedirect('/servers?game=openra', '/multiplayer?tab=servers&game=openra');
   const llms = await (await fetch(origin + '/llms.txt')).text();
   assert.match(llms, /weekly newsletter/i);
   assert.match(llms, /free games/i);
   assert.ok(!llms.includes('/new/'), 'AI citation links must remain canonical');
-  const sitemap = await sitemapUrls(origin + '/sitemap.xml');
-  assert.equal(new Set(sitemap).size, sitemap.length, 'Sitemap URLs must be unique');
-  const paths = sitemap.map(url => new URL(url).pathname);
   assert.ok(!paths.some(path => path.startsWith('/new/')), 'Sitemap must not contain retired preview URLs');
   assert.ok(!paths.includes('/games/openra/editions/official'), 'Generated Official copies must not enter the sitemap');
-  assert.ok(paths.includes('/games/openra/editions/combined-arms'), 'Real editions must retain their own pages');
-  assert.ok(paths.includes('/mods/openra-combined-arms'), 'Mods must retain their own section');
   const eventUrls = paths.filter(path => path.startsWith('/events/'));
   assert.deepEqual(eventUrls, [], 'Event forms and short-lived events stay out of the sitemap');
-  for (const path of ['/hosting/basic','/hosting/pro','/hosting/extreme','/controls','/editions','/guides/retroarch-netplay']) {
+  for (const path of ['/','/discover','/hosting','/launcher','/games/openra']) {
     assert.ok(paths.includes(path), 'Missing sitemap entry ' + path);
   }
   assert.ok(!paths.some(path => /^\/admin(?:\/|$)/.test(path)), 'Private event creation/admin must stay out of the sitemap');

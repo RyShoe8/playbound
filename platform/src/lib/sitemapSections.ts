@@ -33,6 +33,7 @@ import { gearPagePath } from "@/lib/pagePaths";
  * standalone value that would compete with the game page itself.
  */
 import type { SitemapSection } from "./sitemapIndex";
+import { isOpenToSearch } from "@/lib/searchRelease";
 export * from "./sitemapIndex";
 
 type Entries = MetadataRoute.Sitemap;
@@ -261,8 +262,14 @@ const BUILDERS: Record<SitemapSection, () => Promise<Entries>> = {
   developers: developersSection,
 };
 
+/** Every eligible page in a section, including ones still held out of search. */
 export function buildSitemapSection(section: SitemapSection): Promise<Entries> {
   return BUILDERS[section]();
+}
+
+/** What crawlers get: the section's eligible pages, limited to those open to search. */
+export async function buildReleasedSitemapSection(section: SitemapSection): Promise<Entries> {
+  return (await buildSitemapSection(section)).filter((entry) => isOpenToSearch(entry.url));
 }
 
 const escapeXml = (value: string) =>

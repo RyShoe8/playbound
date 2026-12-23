@@ -1,12 +1,17 @@
 import {Suspense} from "react";
 import Link from "next/link";
+import {pageMetadata} from "@/lib/seo";
 import {getFriendsUserId} from "@/lib/friendsAuth";
 import {riotConfigured,riotLinks} from "@/lib/events/valorant.server";
 import {siteRoomsEnabled} from "@/lib/events/campaignAvailability.server";
 import {ValorantWalkthrough} from "./ValorantWalkthrough";
 
 type Props={searchParams:Promise<{status?:string}>};
-export const metadata={title:"VALORANT campaign and Riot account setup"};
+export const metadata=pageMetadata({
+  title:"VALORANT campaign and Riot account setup",
+  description:"Two teams play Ascent, Bind and Haven on VALORANT. Link your Riot account and PlayBound saves each confirmed result.",
+  path:"/events/riot",
+});
 export default function Page(props:Props){
   return <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
     <Link className="text-sm font-semibold text-primary" href="/events?filter=campaign">← Campaigns</Link>

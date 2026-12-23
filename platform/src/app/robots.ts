@@ -1,5 +1,5 @@
 import { AI_CRAWLERS } from "@/lib/crawlerAgents";
-import { SITEMAP_SECTIONS } from "@/lib/sitemapIndex";
+import { OPEN_SITEMAP_SECTIONS } from "@/lib/sitemapIndex";
 import type { MetadataRoute } from "next";
 import { SITE_URL, IS_PRODUCTION } from "@/lib/site";
 
@@ -61,7 +61,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOWED,
       })),
     ],
-    sitemap: [`${SITE_URL}/sitemap.xml`, ...SITEMAP_SECTIONS.map(name => `${SITE_URL}/sitemaps/${name}.xml`)],
+    sitemap: [`${SITE_URL}/sitemap.xml`, ...OPEN_SITEMAP_SECTIONS.map(name => `${SITE_URL}/sitemaps/${name}.xml`)],
     host: SITE_URL,
   };
 }
