@@ -430,11 +430,11 @@ function classifyMediaUrl(src) {
 
 export function buildCompletionTimesHtml(times) {
   if (!Array.isArray(times?.rows) || !times.rows.length) return "";
-  return `<section class="detail-sidebar-card">
-    <div class="detail-sidebar-title"><span>How long to beat</span></div>
+  return `<section class="detail-sidebar-card game-completion">
+    <h2 class="detail-sidebar-title">${uiIcon("clock", "", 24)} How long to beat</h2>
     ${times.scope ? `<p class="detail-commerce-note">${escapeHtml(times.scope)}</p>` : ""}
-    ${times.rows.map(row => `<div class="detail-sidebar-row" title="${escapeHtml(row.sample || String(row.reports) + " player reports")}">
-      <span class="detail-sidebar-label">${escapeHtml(row.label)}${row.sample || (enabled("catalog") && row.reports>0) ? `<br><small>${escapeHtml(row.sample || row.reports+" player reports")}</small>` : ""}</span>
+    ${times.rows.map(row => `<div class="detail-sidebar-row">
+      <span class="detail-sidebar-label">${escapeHtml(row.label)}${row.sample || row.reports > 0 ? `<br><small>${escapeHtml(row.sample || row.reports + " player reports")}</small>` : ""}</span>
       <strong class="detail-sidebar-val">${escapeHtml(row.duration)}</strong>
     </div>`).join("")}
     <p class="detail-commerce-note">Player estimates from HowLongToBeat</p>
@@ -469,10 +469,8 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null, commerceHtml =
 
   return `
     <aside class="detail-overview-sidebar">
-      <!-- Activity leads the sidebar: it is the only part that changes while
-           you are looking at the page, and it fills in after the paint. -->
-      <div id="detail-activity-slot">${liveStats ? buildActivityPanelHtml(liveStats) : ""}</div>
       ${buildCompletionTimesHtml(detail.completionTimes)}
+      <div id="detail-activity-slot">${liveStats ? buildActivityPanelHtml(liveStats) : ""}</div>
       <div data-play-stats></div>
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">

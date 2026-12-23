@@ -87,6 +87,10 @@
   :is(.detail-tab-panels, .detail-tab-panel, .detail-overview-grid) { padding-inline: 0 !important; }
   .detail-overview-grid { grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr); gap: 20px; }
   .detail-overview-sidebar .detail-commerce { max-width: none; margin: 0; }
+  .game-completion .detail-sidebar-title { margin: 0 0 10px; font-size: 20px; font-weight: 680; }
+  .game-completion .detail-sidebar-label { flex: 1; min-width: 0; overflow-wrap: anywhere; color: #c3d0df; font-size: 14px; }
+  .game-completion small { font-size: 12px; color: var(--text-muted); }
+  .game-completion .detail-sidebar-val { flex: none; white-space: nowrap; color: #82d8ff; font-size: 18px; font-variant-numeric: tabular-nums; }
   .detail-overview-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
   .detail-overview-main > * { margin-block: 0; }
   .detail-tab-panel :is(.detail-section, .detail-sidebar-card) { padding: clamp(16px, 1.7cqi, 22px); border: 1px solid #2a3b4e; border-radius: 15px; background: var(--panel); }
@@ -151,6 +155,9 @@
   /* Keep the actions beside the media, so Install stays in view in a small window. */
   #app #content .game-studio .detail-hero { grid-template-columns: minmax(0, 1.3fr) minmax(270px, 1fr); gap: 14px; }
   #app #content .game-studio .detail-overview-grid { grid-template-columns: minmax(0, 1fr); }
+  /* Keep the time estimate above the long read when the sidebar stacks. */
+  #app #content .game-studio .detail-overview-sidebar:has(> .game-completion) { display: contents; }
+  #app #content .game-studio .game-completion { order: -1; }
 }
 @container launcher-content (max-width: 680px) {
   #app #content .game-studio .detail-hero { grid-template-columns: minmax(0, 1fr); }

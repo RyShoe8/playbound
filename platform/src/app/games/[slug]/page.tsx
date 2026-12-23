@@ -657,6 +657,7 @@ async function OverviewTab({
       </div>
       <div className="game-side">
         {summary}
+        <CompletionTimes gameSlug={game.slug} />
         {/* What the launcher adds to this game: cloud saves, Connect, fixes,
             controller setup. Each claim comes from the data the launcher acts
             on (see lib/launcherEnhancements.ts); renders nothing when the
@@ -706,7 +707,6 @@ async function OverviewTab({
           </div>
           <ObservedActivity slug={game.slug} />
           {hasCheckins(game.slug) && <GameCheckin key={game.slug} slug={game.slug} />}
-          <CompletionTimes gameSlug={game.slug} />
           <Suspense fallback={<GameActivityAsideFallback />}>
             <GameActivityAside gameSlug={game.slug} />
           </Suspense>

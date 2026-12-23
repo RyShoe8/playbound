@@ -1,4 +1,3 @@
-import { inPreview } from "@/lib/preview";
 import { Clock3 } from "@/components/icons";
 import { completionTimes } from "@/lib/completionTimes";
 
@@ -6,23 +5,21 @@ export function CompletionTimes({ gameSlug, editionSlug }: { gameSlug: string; e
   const times = completionTimes(gameSlug, editionSlug);
   if (!times) return null;
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-      <h2 className="flex items-center gap-2 font-bold">
-        <Clock3 aria-hidden className="size-4 text-primary" /> How long to beat
+    <section className="game-panel game-completion" aria-labelledby="game-completion-title">
+      <h2 id="game-completion-title" className="flex items-center gap-2">
+        <Clock3 aria-hidden className="size-6 shrink-0" /> How long to beat
       </h2>
       {times.scope && <p className="mt-2 text-xs text-muted-foreground">{times.scope}</p>}
-      <dl className="mt-3 divide-y divide-border/50 text-sm">
+      <dl className="divide-y divide-border/50 text-sm">
         {times.rows.map(row => (
-          <div key={row.label} className="flex items-baseline justify-between gap-2 py-2" title={row.sample ?? row.reports + " player reports"}>
-            <dt>
+          <div key={row.label} className="flex items-center justify-between gap-3 py-2">
+            <dt className="min-w-0">
               <span>{row.label}</span>
-              {(row.sample || inPreview("catalog")) && (
-                <span className="block text-xs text-muted-foreground">
-                  {row.sample ?? row.reports+" player reports"}
-                </span>
-              )}
+              <span className="block text-xs text-muted-foreground">
+                {row.sample ?? row.reports + " player reports"}
+              </span>
             </dt>
-            <dd className="font-bold whitespace-nowrap tabular-nums">{row.duration}</dd>
+            <dd className="text-lg font-bold whitespace-nowrap text-[#82d8ff] tabular-nums">{row.duration}</dd>
           </div>
         ))}
       </dl>

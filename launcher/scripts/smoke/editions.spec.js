@@ -21,6 +21,10 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await expect(page.locator('#games-count')).toHaveText('1 edition');
   await page.locator('#view-editions .card-title-text').click();
   await expect(page.locator('#view-edition-detail')).toHaveClass(/active/);
+  const editionTimes = page.locator('#view-edition-detail .detail-overview-sidebar > .game-completion:first-child');
+  await expect(editionTimes).toBeVisible();
+  await expect(editionTimes).toContainText('45 min');
+  await expect(editionTimes).not.toContainText('23 h');
   await expect(page.locator('#view-edition-detail .edition-prerequisite').first()).toContainText('Smoke Fixture Game is required');
   await expect(page.locator('#edition-install,#install-tab-install-btn')).toHaveCount(0);
   await page.locator('[data-open-required-base]').first().click();
@@ -31,6 +35,10 @@ test('Games reveals Editions and the shared browse page keeps edition identity',
   await page.locator('#view-games .card-title-text').click();
   // Overview shows the media and summary; other tabs keep the actions beside the title.
   const gamePage = page.locator('#view-game-detail');
+  const gameTimes = gamePage.locator('.detail-overview-sidebar > .game-completion:first-child');
+  await expect(gameTimes).toBeVisible();
+  await expect(gameTimes).toContainText('23 h');
+  await expect(gameTimes).toContainText('333 player reports');
   await expect(gamePage.locator('.detail-hero #detail-actions')).toBeVisible();
   await gamePage.locator('.game-tab-more').click();
   for (const [tab,body] of [['guides','Full guide <text>'],['discussion','Full topic text']]) {

@@ -750,9 +750,9 @@ function OverviewTab({
       </div>
       <div className="game-side">
         {summary}
+        <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
         <GameEnhancementsSection game={game} edition={edition} />
         <aside className="game-aside min-w-0">
-          <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
           {liveStats && <ActivityStatsCard
             playingNow={liveStats.playingNow || undefined}
             rows={[

@@ -126,11 +126,14 @@ const handlers = {
     }
     return {released:['smoke-fixture'],popular:['smoke-fixture'],editions:[{gameSlug:'smoke-fixture',edition:{slug:'fixture-edition',name:'Fixture Edition'}}],mods:[{slug:'fixture-mod',title:'Fixture Mod',baseGameSlug:'smoke-fixture'}]};
   },
-  'get-game-detail': () => detail(),
+  'get-game-detail': () => process.env.PLAYBOUND_SMOKE_EDITIONS
+    ? { ...detail(), completionTimes: { rows: [{label:'Main story', duration:'23 h', reports:333}] } }
+    : detail(),
   'get-game-guides': () => ({ guides: [{title:'Guide fixture', excerpt:'Excerpt', body:'Full guide <text>'}] }),
   'get-game-discussions': () => ({ topics: [{title:'Discussion fixture', body:'Full topic text'}] }),
   'get-editions': () => ({ editions: process.env.PLAYBOUND_SMOKE_EDITIONS ? [
-    {gameSlug:fixture.slug,editionSlug:'community',editionName:'Community Fixture',requiresBaseGame:true,baseInstalled:installed(),editionId:'fixture-edition',platforms:['Windows','macOS','Linux'],genres:['Action'],features:[],tags:[],installMethod:'official_download'},
+    {gameSlug:fixture.slug,editionSlug:'community',editionName:'Community Fixture',requiresBaseGame:true,baseInstalled:installed(),editionId:'fixture-edition',platforms:['Windows','macOS','Linux'],genres:['Action'],features:[],tags:[],installMethod:'official_download',
+      completionTimes:{rows:[{label:'Main story',duration:'45 min',reports:2,sample:'2 reports'}]}},
     {gameSlug:fixture.slug,editionSlug:'official',editionName:'Virtual Official',virtual:true,editionId:'virtual:fixture'}
   ] : [] }),
   'get-account': () => account,
