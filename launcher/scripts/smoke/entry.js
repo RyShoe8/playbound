@@ -161,9 +161,11 @@ if (process.env.PLAYBOUND_SMOKE_SETUP_OS) {
   const os = process.env.PLAYBOUND_SMOKE_SETUP_OS;
   handlers['get-first-run-setup'] = () => ({ show: true, os, components: firstRunComponents(os).map(c => ({ ...c, installed: false })) });
   handlers['complete-first-run-setup'] = () => true;
-  const slowOk = () => new Promise(resolve => setTimeout(() => resolve({ ok: true }), 900));
-  handlers['install-vigem'] = slowOk;
-  handlers['install-netbird'] = slowOk;
+  // Keep the simulation in progress until the test has captured that state.
+  // Slow screenshot encoding must not race the overlay's auto-dismiss timer.
+  const installed = new Promise(resolve => app.once('smoke:finish-driver-install', () => resolve({ ok: true })));
+  handlers['install-vigem'] = () => installed;
+  handlers['install-netbird'] = () => ({ ok: true });
 }
 if (process.env.PLAYBOUND_HOSTING_PROMO) {
   let savedPlan;

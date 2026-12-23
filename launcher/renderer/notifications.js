@@ -184,7 +184,6 @@ function showNotificationToast(n) {
     dismissToast(toast);
     void markRead(n.id);
     await api.navigateTo?.("friends");
-    if (url.searchParams.get("section") === "requests") document.querySelector('#view-friends [data-pane="requests"]')?.click();
     if (api.refreshFriendsData) void api.refreshFriendsData();
   });
 
@@ -424,7 +423,6 @@ async function onListClick(e) {
     if (item && !item.readAt) await markRead(id);
     setPanelOpen(false);
     await api.navigateTo?.("friends");
-    if (url.searchParams.get("section") === "requests") document.querySelector('#view-friends [data-pane="requests"]')?.click();
     if (api.refreshFriendsData) void api.refreshFriendsData();
     return;
   }

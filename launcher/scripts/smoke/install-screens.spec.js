@@ -41,6 +41,8 @@ for (const setupOs of ['windows', 'macos']) {
         await setup.getByRole('button', { name: 'Install selected and continue' }).click();
         await expect(setup.locator('[data-pb-status="vigem"]')).toContainText('Installing');
         await page.screenshot({ path: testInfo.outputPath('first-run-windows-installing.png') });
+        await ctx.application.evaluate(({ app }) => app.emit('smoke:finish-driver-install'));
+        await expect(setup.locator('[data-pb-status="vigem"]')).toContainText('Ready');
         await expect(setup.locator('[data-pb-status="netbird"]')).toContainText('Ready', { timeout: 10000 });
         await page.screenshot({ path: testInfo.outputPath('first-run-windows-done.png') });
         await expect(setup).toHaveCount(0, { timeout: 5000 });
