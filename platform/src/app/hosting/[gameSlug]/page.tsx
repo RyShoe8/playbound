@@ -74,7 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return { title: "Not Found" };
   const title=data.guide?data.title:data.game.title;
   return pageMetadata({
-    title: `${title} Server Hosting | PlayBound`,
+    title: `${title} Server Hosting`,
     description: GAME_HOSTING_COPY[gameSlug]?.description ?? `Explore ${title} dedicated server support, compatible editions, hardware estimates and current hosting availability on PlayBound.`,
 
     path: `/hosting/${gameSlug}`,
@@ -87,11 +87,12 @@ export default async function GameHostingPage({ params }: Props) {
   if (!data) notFound();
   if(data.guide){
     const catalog=await getGame(gameSlug).catch(()=>null);
+    const copy=GAME_HOSTING_COPY[gameSlug];
     return <main className="space-y-8 px-4 py-10 lg:px-8">
       <Link className="text-primary" href="/hosting">← Hosting</Link>
       <section className="grid gap-6 rounded-2xl border border-border bg-card p-6 md:grid-cols-[1fr_35%]">
         <div className="space-y-4"><h1 className="text-4xl font-bold">{data.title} server hosting</h1>
-        {catalog?.tagline && <p>{catalog.tagline}</p>}
+        {copy ? <p>{copy.intro}</p> : catalog?.tagline && <p>{catalog.tagline}</p>}
         <p>Dedicated server support · {data.profiles.map(p=>p.name).join(", ")}</p>
         <p className="text-muted-foreground">No Arena packages are currently available for this game. Check server details for other hosting options.</p>
         <Link className="inline-flex text-primary" href={`/games/${gameSlug}`}>View {data.title} →</Link></div>
@@ -99,6 +100,7 @@ export default async function GameHostingPage({ params }: Props) {
       </section>
       <HostingEditions profiles={data.profiles} planner={data.planner}/>
       <Flow planner={data.planner} plans={data.plans} slug={gameSlug}/>
+      {copy && <><CopyPoints heading={copy.heading} points={copy.points}/><CopyQuestions heading={`${data.title} server questions`} questions={copy.questions} read={copy.read}/></>}
     </main>
   }
   const { tier, tierKey, game, sizes, catalog, cheapest } = data;

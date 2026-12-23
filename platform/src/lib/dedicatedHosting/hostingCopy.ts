@@ -437,7 +437,7 @@ export type PlanCopy = {
 
 export const PLAN_COPY: Record<HostingTierKey, PlanCopy> = {
   basic: {
-    title: "PlayBound Basic Hosting",
+    title: "Basic Game Server Hosting",
     description: "PlayBound Basic is our cheapest dedicated server plan: one pool of player slots for sandboxes, strategy, party games and classic shooters.",
     h1: "PlayBound Basic hosting",
     intro: "The plan for games that were written to run on almost anything. Most groups start here, and a good number of them never need to leave.",
@@ -457,7 +457,7 @@ export const PLAN_COPY: Record<HostingTierKey, PlanCopy> = {
     ],
   },
   pro: {
-    title: "PlayBound Pro Hosting",
+    title: "Pro Game Server Hosting",
     description: "PlayBound Pro runs everything in Basic plus the heavier games: OpenRA and its mods, Space Station 14, Counter-Strike 2, Unturned and more.",
     h1: "PlayBound Pro hosting",
     intro: "For the games that load a whole simulation before anybody has said hello. Pro sets aside more memory and processor for each slot, and still runs everything on Basic.",
@@ -477,7 +477,7 @@ export const PLAN_COPY: Record<HostingTierKey, PlanCopy> = {
     ],
   },
   extreme: {
-    title: "PlayBound Extreme Hosting",
+    title: "Extreme Game Server Hosting",
     description: "PlayBound Extreme is dedicated hosting for the hungriest games, with every Basic and Pro game included and your data kept longer if you cancel.",
     h1: "PlayBound Extreme hosting",
     intro: "The whole catalog on one plan. Extreme is here for the few games that take a processor core and keep it, whether or not anybody is winning.",
