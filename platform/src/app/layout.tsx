@@ -9,6 +9,7 @@ import "../../public/library-owned/profile.css";
 import "./achievements.css";
 import "./game-media.css";
 import { previewAreas } from "@/lib/preview";
+import { WELCOME_START_SCRIPT } from "@/lib/welcomeAnimation";
 import { SiteChrome } from "@/components/SiteChrome";
 import { MobileNav } from "@/components/shell/MobileNav";
 import { Footer } from "@/components/shell/Footer";
@@ -141,6 +142,8 @@ export default async function RootLayout({
               'document.head.insertAdjacentHTML("afterbegin",\'<meta name="impact-site-verification" value="32cad13b-3ac1-453f-b345-41c04db444ae">\');',
           }}
         />
+        {/* Notes when the server-rendered home greeting starts, before React runs. */}
+        <script dangerouslySetInnerHTML={{ __html: WELCOME_START_SCRIPT }} />
         {/* CMP before telemetry scripts so consent can gate tags.
             beforeInteractive is only allowed in the root layout. */}
         {IS_PRODUCTION && process.env.PLAYBOUND_LOCAL_PREVIEW!=="1" ? (

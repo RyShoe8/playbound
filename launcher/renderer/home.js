@@ -54,6 +54,7 @@ async function localHome(current, catalogReady){
   }
 }
 let generation = 0;
+let greetingStart = null;
 function ensureHomeShell() {
   if (views.home.querySelector('.site-home-layout')) return;
   views.home.innerHTML = `<div class="site-page-heading"><p class="site-eyebrow">YOUR GAMEROOM</p><h1 class="view-title">Good to see you, Commander</h1><p class="view-sub">Great games, Good Company. One place to play.</p></div>
@@ -170,6 +171,14 @@ function syncHomeAccount() {
       letter.textContent=character;
       return letter;
     }));
+    // A name that arrives late joins the running animation, or shows at once
+    // when it has finished. Replaying it looked like a glitch.
+    if(greetingStart!==null){
+      for(const animation of heading.getAnimations?.({subtree:true}) || [])animation.startTime=greetingStart;
+    }else heading.addEventListener("animationstart",event=>{
+      if(event.target===heading.firstElementChild)
+        greetingStart=event.target.getAnimations()[0]?.startTime ?? document.timeline.currentTime;
+    });
   }
   const availabilityHost = document.getElementById('home-availability');
   if (!availabilityHost) return;
