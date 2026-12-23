@@ -279,6 +279,7 @@ html[data-pb~="catalog"] .detail-tab-panel :is(.detail-section,.detail-sidebar-c
 .pb-kit-panel #pb-pc-host[aria-checked=true] {border-color:#34796b;background:#123536;color:#86f6d3}
 .pb-kit-panel.pb-stream-host {background:radial-gradient(ellipse at top right,#154463,#172636 72%)}
 .pb-kit-panel .pb-input-row>span {color:#b5c8db;font-size:14px}
+.pb-kit-panel .pb-input-row>.pb-pc-actions {flex:0 1 auto;justify-content:flex-start}
 
 /* The scroll track already occupies its own space on Windows. */
 @media (min-width:1400px) {
