@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Wifi, ArrowRight, Sparkles } from "lucide-react";
+import { Wifi, ArrowRight, Sparkles } from "@/components/icons";
 import { pageMetadata } from "@/lib/seo";
 import { Badge } from "@/components/ui/bits";
 import {

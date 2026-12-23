@@ -1,4 +1,4 @@
-import { Users } from "lucide-react";
+import { Users } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /** Compact hero chip for live player counts. */

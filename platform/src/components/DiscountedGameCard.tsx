@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, Tag, Clock } from "lucide-react";
+import { ExternalLink, Tag, Clock } from "@/components/icons";
 import type { DiscountedGame } from "@/lib/dealsShared";
 import {
   formatCents,

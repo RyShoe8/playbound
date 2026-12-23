@@ -11,7 +11,7 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getServerSession } from "next-auth/next";
-import { LibraryBig, LogIn, Plus } from "lucide-react";
+import { LibraryBig, LogIn, Plus } from "@/components/icons";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import LibraryEntry from "@/lib/models/LibraryEntry";

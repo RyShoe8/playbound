@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "@/components/icons";
 import { PlayboundCertifiedBadge } from "./PlayboundCertifiedBadge";
 import type { GearItem } from "@/lib/gear";
 

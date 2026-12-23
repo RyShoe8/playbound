@@ -1,5 +1,6 @@
 import { BrandLogoSvg } from "@/components/brand/BrandLogoSvg";
 import { ImageResponse } from "next/og";
+import { ShareIcon } from "@/components/icons/ShareIcon";
 import { SITE_NAME, SITE_PUBLIC_HOST } from "@/lib/site";
 
 export const alt = `${SITE_NAME} Gear — Tested PC Handhelds, Controllers & Hardware`;
@@ -135,7 +136,8 @@ export default function GearOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              🕹️ Handheld Compatibility
+              <ShareIcon name="controllers" />
+              Handheld Compatibility
             </div>
             <div
               style={{
@@ -150,7 +152,8 @@ export default function GearOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              🎮 Tested Controllers
+              <ShareIcon name="games" />
+              Tested Controllers
             </div>
             <div
               style={{
@@ -165,7 +168,8 @@ export default function GearOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              📊 Performance Benchmarks
+              <ShareIcon name="barChart" />
+              Performance Benchmarks
             </div>
           </div>
         </div>

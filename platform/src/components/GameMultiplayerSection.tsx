@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { FirestormRoom } from "@/lib/servers/providers/firestorm";
 import Link from "next/link";
-import { Swords, Users, Server, Radio, ArrowRight, Plus } from "lucide-react";
+import { Swords, Users, Server, Radio, ArrowRight, Plus } from "@/components/icons";
 import type { GameMultiplayerActivity } from "@/app/api/multiplayer/activity/route";
 
 type Props = {

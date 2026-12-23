@@ -8,7 +8,7 @@ import { BlogShare } from "@/components/BlogShare";
 import { JsonLd, ORGANIZATION_ID } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
-import { ArrowLeft, CalendarDays, PenLine } from "lucide-react";
+import { ArrowLeft, CalendarDays, PenLine } from "@/components/icons";
 
 type Props = { params: Promise<{ slug: string }> };
 

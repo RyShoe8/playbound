@@ -3,7 +3,7 @@ import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 import { useMemo, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Link2, Plus, X } from "lucide-react";
+import { Link2, Plus, X } from "@/components/icons";
 import { GENRES, GEAR_PLATFORMS, slugifyTitle } from "@/lib/gamePayload";
 import { GEAR_CATEGORIES } from "@/lib/amazonGear";
 import { uploadAdminMediaFile } from "@/lib/adminUploadHelper";

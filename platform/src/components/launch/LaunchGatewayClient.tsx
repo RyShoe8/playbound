@@ -20,7 +20,7 @@ import {
   RotateCw,
   Server,
   Sparkles,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   launcherDownloadUrlForOs,
   launcherOsLabel,

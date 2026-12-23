@@ -11,7 +11,7 @@ import {
   Sparkles,
   Tag,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 import type { ModClassificationFlat, ModClassificationNode } from "@/lib/modClassifications";
 import { ModClassificationModal } from "./ModClassificationModal";
 

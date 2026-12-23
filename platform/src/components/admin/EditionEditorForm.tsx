@@ -4,7 +4,7 @@ import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
-import { Plus, X } from "lucide-react";
+import { Plus, X, Lightbulb } from "@/components/icons";
 import {
   EDITION_STATUSES,
   EDITION_STATUS_LABELS,
@@ -977,7 +977,7 @@ export function EditionEditorForm({
             />
           ) : (
             <p className="rounded-lg border border-border/70 bg-secondary/30 p-3 text-xs text-muted-foreground">
-              💡 <strong>Note:</strong> Save this edition first to enable the <strong>Upload installer or package</strong> tool (ZIP, 7z, EXE, or MSI files are mirrored to the VPS), or configure a direct URL below.
+              <Lightbulb className="mr-1 inline-block size-4 align-[-0.2em]" /> <strong>Note:</strong> Save this edition first to enable the <strong>Upload installer or package</strong> tool (ZIP, 7z, EXE, or MSI files are mirrored to the VPS), or configure a direct URL below.
             </p>
           )}
           <InstallMethodFields

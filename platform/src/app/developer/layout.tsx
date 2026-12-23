@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import { Code2, Gamepad2, Building2, ShieldAlert, ArrowLeft } from "lucide-react";
+import { Code2, Gamepad2, Building2, ShieldAlert, ArrowLeft } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "Developer Portal — PlayBound",

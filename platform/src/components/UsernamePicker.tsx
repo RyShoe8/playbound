@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Check, CircleAlert, Loader2, UserPlus } from "lucide-react";
+import { Check, CircleAlert, Loader2, UserPlus } from "@/components/icons";
 
 type Status =
   | { kind: "idle" }

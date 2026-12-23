@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { listPublicEvents } from "@/lib/events/service";
-import { CalendarDays, Users } from "lucide-react";
+import { CalendarDays, Users, PartyPopper, Trophy } from "@/components/icons";
 import { EventLocalWhen } from "@/components/LocalTime";
 
 export async function GameUpcomingEvents({ gameSlug }: { gameSlug: string }) {
@@ -27,7 +27,11 @@ export async function GameUpcomingEvents({ gameSlug }: { gameSlug: string }) {
                 href={`/events/${e.id}`}
                 className="font-semibold hover:text-primary hover:underline"
               >
-                {e.eventType === "tournament" ? "🏆 " : e.eventType === "party" ? "🎉 " : "🎉 "}
+                {e.eventType === "tournament" ? (
+                  <Trophy className="mr-1 inline-block size-4 align-[-0.15em]" />
+                ) : (
+                  <PartyPopper className="mr-1 inline-block size-4 align-[-0.15em]" />
+                )}
                 {e.title}
               </Link>
               <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">

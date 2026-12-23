@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft, Mail } from "@/components/icons";
 import { getGame } from "@/lib/catalog";
 import { getDeveloper } from "@/lib/developers";
 import { getWeeklyIssue, listWeeklyIssues } from "@/lib/weekly";

@@ -3,7 +3,7 @@ import { originalMultiplayer } from "@/lib/launcherEnhancements";
 import Link from "next/link";
 import { getGame, listGames } from "@/lib/catalog";
 import { notFound } from "next/navigation";
-import { Users, Gamepad2, Wifi } from "lucide-react";
+import { Users, Gamepad2, Wifi } from "@/components/icons";
 import {
   getMultiplayerAdapter,
   getOfficialPartySteps,

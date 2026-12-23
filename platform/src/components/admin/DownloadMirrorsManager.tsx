@@ -25,7 +25,8 @@ import {
   Flame,
   Archive,
   Network,
-} from "lucide-react";
+  X,
+} from "@/components/icons";
 
 function formatDataVolume(bytes: number) {
   if (!bytes || bytes <= 0) return "0 B";
@@ -812,7 +813,7 @@ export function DownloadMirrorsManager() {
         >
           <span className="text-sm font-medium">{message.text}</span>
           <button onClick={() => setMessage(null)} className="text-xs opacity-70 hover:opacity-100">
-            ✕
+            <X className="size-3.5" />
           </button>
         </div>
       )}
@@ -1706,7 +1707,7 @@ export function DownloadMirrorsManager() {
                 }}
                 className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary"
               >
-                ✕
+                <X className="size-3.5" />
               </button>
             </div>
 

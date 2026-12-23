@@ -1,3 +1,4 @@
+import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
 import {partyAllowed,watchPartyAccess,bindExclusiveAccess} from "../passAccess.mjs";
 import { downloadSize } from "../downloadSize.mjs";
@@ -103,7 +104,7 @@ function showRemoteDevicePickerModal(devices, onSelect) {
     <div class="modal-card">
       <div class="modal-header">
         <h2 class="modal-title">Play Remotely</h2>
-        <button type="button" class="modal-close" id="btn-close-remote-pick">✕</button>
+        <button type="button" class="modal-close" id="btn-close-remote-pick">${uiIcon("x")}</button>
       </div>
       <div class="modal-body">
         <p class="view-sub" style="margin:0 0 14px">Select a PlayBound PC on your account to stream this game from:</p>
@@ -235,54 +236,59 @@ function controlsPanelHtml(detail) {
   return `${overall}${sections}<p class="view-sub">These are the game's own defaults — anything you have remapped will differ.</p>`;
 }
 
+function ratingStars(rating) {
+  const full = Math.round(Number(rating) || 0);
+  return [1, 2, 3, 4, 5].map((n) => uiIcon("ratingStar", n <= full ? "" : "is-empty")).join("");
+}
+
 function getFeatureIcon(featureText) {
   const text = String(featureText || "").toLowerCase();
   // Singleplayer / Campaign / Solo / Story
   if (text.includes("singleplayer") || text.includes("single player") || text.includes("single-player") || text.includes("solo") || text.includes("campaign") || text.includes("story")) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+    return uiIcon("user");
   }
   // Multiplayer / Co-op / Online / PvP / Teams
   if (text.includes("multiplayer") || text.includes("multi-player") || text.includes("co-op") || text.includes("coop") || text.includes("online") || text.includes("pvp")) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+    return uiIcon("friends");
   }
   // Dedicated Servers / Server Browser / Server / Hosting / Network / LAN
   if (text.includes("server") || text.includes("host") || text.includes("lan") || text.includes("network") || text.includes("lobby")) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>`;
+    return uiIcon("servers");
   }
   // 64-bit Engine / Engine / CPU / Architecture / Performance / Framerate / 60fps / 120fps
   if (text.includes("64-bit") || text.includes("32-bit") || text.includes("engine") || text.includes("cpu") || text.includes("fps") || text.includes("performance") || text.includes("speed") || text.includes("optimized") || text.includes("fast")) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>`;
+    return uiIcon("cpu");
   }
   // Widescreen Support / Resolution / 4K / HD / Display / Graphics / Visuals / Ultrawide / FOV
   if (text.includes("widescreen") || text.includes("resolution") || text.includes("display") || text.includes("graphics") || text.includes("visual") || text.includes("ultrawide") || text.includes("4k") || text.includes("hd") || text.includes("fov") || text.includes("monitor") || text.includes("texture")) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>`;
+    return uiIcon("monitor");
   }
   // Cross-Platform / Linux / macOS / Windows / Steam Deck / Platform / Port
   if (text.includes("cross-platform") || text.includes("crossplatform") || text.includes("platform") || text.includes("linux") || text.includes("mac") || text.includes("windows") || text.includes("deck") || text.includes("steam deck") || text.includes("portable")) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`;
+    return uiIcon("globe");
   }
   // Controller Support / Gamepad / Keyboard / Mouse / Controls
   if (text.includes("controller") || text.includes("gamepad") || text.includes("input") || text.includes("keyboard") || text.includes("mouse") || text.includes("control")) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>`;
+    return uiIcon("games");
   }
   // Audio / Sound / Music / Soundtrack / Voice / Speech
   if (text.includes("audio") || text.includes("sound") || text.includes("music") || text.includes("ost") || text.includes("voice") || text.includes("speech") || text.includes("stereo")) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+    return uiIcon("volume");
   }
   // Mods / Modding / Addon / Add-on / Community / Workshop / Custom Content
   if (text.includes("mod") || text.includes("addon") || text.includes("pack") || text.includes("workshop") || text.includes("custom") || text.includes("editor") || text.includes("tool")) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>`;
+    return uiIcon("mods");
   }
   // Save / Cloud / Cloud Saves / Backup / Checkpoint
   if (text.includes("save") || text.includes("cloud") || text.includes("backup") || text.includes("sync")) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`;
+    return uiIcon("cloud");
   }
   // Bugfixes / QoL / Patch / Fixes / Stability / Quality
   if (text.includes("fix") || text.includes("patch") || text.includes("qol") || text.includes("stability") || text.includes("quality")) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+    return uiIcon("shieldCheck");
   }
   // Default: Sparkles
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>`;
+  return uiIcon("sparkles");
 }
 
 function requirementsHtml(lines, base) {
@@ -316,7 +322,7 @@ async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", 
   if (!state.accountState.connected) {
     body.innerHTML = `
       <div class="hardware-compat-empty">
-        <span class="hardware-compat-empty-icon" aria-hidden="true">⌁</span>
+        <span class="hardware-compat-empty-icon" aria-hidden="true">${uiIcon("activity")}</span>
         <div><strong>Sign in to check your PC</strong><p>Sync hardware from Settings after signing in to see how this game will run.</p></div>
       </div>`;
     return;
@@ -330,7 +336,7 @@ async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", 
     if (!data.hasProfile || !data.result) {
       body.innerHTML = `
         <div class="hardware-compat-empty">
-          <span class="hardware-compat-empty-icon" aria-hidden="true">⌁</span>
+          <span class="hardware-compat-empty-icon" aria-hidden="true">${uiIcon("activity")}</span>
           <div><strong>Set up your hardware profile</strong><p>${escapeHtml(
             data.result?.summary ||
               "Sync your hardware from Settings (Your Gaming PC) to see whether this game will run well."
@@ -348,7 +354,7 @@ async function fillGameHardwareCompat(slug, targetId = "detail-hw-compat-body", 
     const display = r.display;
     const device = display?.device || [r.compared?.user?.gpu, r.compared?.user?.cpu].filter(Boolean);
     const notes = display?.notes || [r.summary].filter(Boolean);
-    const symbol = ["limited", "unsupported"].includes(r.verdict) ? "!" : r.verdict === "unknown" ? "?" : "✓";
+    const symbol = ["limited", "unsupported"].includes(r.verdict) ? "!" : r.verdict === "unknown" ? "?" : uiIcon("check");
     body.innerHTML = `
       <div class="hardware-compat-card verdict-${escapeHtml(r.verdict || "unknown")}">
         <div class="hardware-compat-heading">
@@ -467,7 +473,7 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
       <div data-play-stats></div>
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-light)"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
+          ${uiIcon("info", "", 18)}
           <span>Game Details</span>
         </div>
         <div class="detail-sidebar-row">
@@ -514,23 +520,23 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
       ${detail.website || detail.discord || detail.discordInvite || detail.githubRepo ? `
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-light)"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          ${uiIcon("link", "", 18)}
           <span>Links & Community</span>
         </div>
         <div class="detail-sidebar-links">
           ${detail.website ? `
           <button class="detail-sidebar-link-btn" type="button" id="sidebar-link-website">
-            <span>🌐 Official Website</span>
+            <span>${uiIcon("globe")} Official Website</span>
             <span>↗</span>
           </button>` : ""}
           ${detail.discord || detail.discordInvite ? `
           <button class="detail-sidebar-link-btn" type="button" id="sidebar-link-discord">
-            <span>💬 Discord Community</span>
+            <span>${uiIcon("discord")} Discord Community</span>
             <span>↗</span>
           </button>` : ""}
           ${detail.githubRepo ? `
           <button class="detail-sidebar-link-btn" type="button" id="sidebar-link-github">
-            <span>💻 GitHub Repository</span>
+            <span>${uiIcon("developer")} GitHub Repository</span>
             <span>↗</span>
           </button>` : ""}
         </div>
@@ -962,7 +968,7 @@ async function renderGameDetailView(slug, opts = {}) {
   const thatOneThingHtml = detail.thatOneThing
     ? `<section class="detail-section">
         <div class="detail-one-thing-card">
-          <div class="detail-one-thing-mark" aria-hidden="true">✦</div>
+          <div class="detail-one-thing-mark" aria-hidden="true">${uiIcon("sparkles")}</div>
           <div>
             <div class="detail-one-thing-kicker">That One Thing</div>
             <h2>Why ${escapeHtml(detail.title)} sticks with us</h2>
@@ -985,12 +991,12 @@ async function renderGameDetailView(slug, opts = {}) {
           <div class="fit-grid">
             ${
               bestForItems
-                ? `<div class="fit-card great"><div class="fit-card-label">✓ Great when…</div><ul>${bestForItems}</ul></div>`
+                ? `<div class="fit-card great"><div class="fit-card-label">${uiIcon("check")} Great when…</div><ul>${bestForItems}</ul></div>`
                 : ""
             }
             ${
               notForItems
-                ? `<div class="fit-card skip"><div class="fit-card-label">✕ Skip if…</div><ul>${notForItems}</ul></div>`
+                ? `<div class="fit-card skip"><div class="fit-card-label">${uiIcon("x")} Skip if…</div><ul>${notForItems}</ul></div>`
                 : ""
             }
           </div>
@@ -1231,7 +1237,7 @@ async function renderGameDetailView(slug, opts = {}) {
              <div class="modal-card">
                <div class="modal-header">
                  <h2 class="modal-title">Choose an edition</h2>
-                 <button type="button" class="modal-close" id="btn-close-edition-pick">✕</button>
+                 <button type="button" class="modal-close" id="btn-close-edition-pick">${uiIcon("x")}</button>
                </div>
                <div class="modal-body">
                  <p class="view-sub" style="margin:0 0 14px">
@@ -1502,7 +1508,7 @@ async function renderGameDetailView(slug, opts = {}) {
         guidesSec.innerHTML = `
           <div class="tab-panel-header"><h2>Community Guides</h2></div>
           <div class="tab-empty">
-            <div class="tab-empty-icon">📖</div>
+            <div class="tab-empty-icon">${uiIcon("book")}</div>
             <h3>No guides published yet</h3>
           </div>
         `;
@@ -1515,7 +1521,7 @@ async function renderGameDetailView(slug, opts = {}) {
             .map(
               (g) =>
                 `<details class="guide-full-card"><summary>
-                  <div class="guide-card-title">📖 ${escapeHtml(g.title)}</div>
+                  <div class="guide-card-title">${uiIcon("book")} ${escapeHtml(g.title)}</div>
                   <div class="guide-card-excerpt">${escapeHtml(g.excerpt || "")}</div>
                   <div class="guide-card-footer">
                     <span>${escapeHtml(g.username || "Community")} · ${escapeHtml(
@@ -1533,7 +1539,7 @@ async function renderGameDetailView(slug, opts = {}) {
         newsSec.innerHTML = `
           <div class="tab-panel-header"><h2>Updates &amp; Changelogs</h2></div>
           <div class="tab-empty">
-            <div class="tab-empty-icon">📰</div>
+            <div class="tab-empty-icon">${uiIcon("newspaper")}</div>
             <h3>No GitHub release notes found</h3>
             <p>Check the official project website for development news and update history.</p>
             ${
@@ -1600,7 +1606,7 @@ async function renderGameDetailView(slug, opts = {}) {
         discussionSec.innerHTML = `
           <div class="tab-panel-header"><h2>Community Discussion</h2></div>
           <div class="tab-empty">
-            <div class="tab-empty-icon">💬</div>
+            <div class="tab-empty-icon">${uiIcon("feedback")}</div>
             <h3>No discussions yet</h3>
           </div>
         `;
@@ -1615,7 +1621,7 @@ async function renderGameDetailView(slug, opts = {}) {
                 `<details class="discussion-full-card"><summary>
                   <div class="discussion-main">
                     <div style="display:flex;align-items:center;gap:8px">
-                      ${t.isPinned ? '<span style="font-size:12px">📌</span>' : ""}
+                      ${t.isPinned ? uiIcon("pin") : ""}
                       ${t.category ? `<span class="chip" style="font-size:10px;padding:2px 6px">${escapeHtml(t.category)}</span>` : ""}
                       <span class="discussion-title">${escapeHtml(t.title)}</span>
                     </div>
@@ -1639,7 +1645,7 @@ async function renderGameDetailView(slug, opts = {}) {
           ${ratingsPanelHtml(ratingsRes, { subject: detail.title || "this game" })}
           <div class="tab-panel-header"><h2>Player Reviews</h2></div>
           <div class="tab-empty">
-            <div class="tab-empty-icon">⭐</div>
+            <div class="tab-empty-icon">${uiIcon("favorites")}</div>
             <h3>No reviews written yet</h3>
           </div>
         `;
@@ -1652,7 +1658,7 @@ async function renderGameDetailView(slug, opts = {}) {
           </div>
           <div class="reviews-summary-card">
             <div class="reviews-summary-score">
-              <span>★ ${avgScore}</span>
+              <span>${uiIcon("favorites")} ${avgScore}</span>
               <span class="reviews-summary-outof">/ 5.0 (${reviews.length} ${reviews.length === 1 ? "review" : "reviews"})</span>
             </div>
           </div>
@@ -1662,9 +1668,7 @@ async function renderGameDetailView(slug, opts = {}) {
                 `<div class="review-full-card">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
                     <div style="display:flex;align-items:center;gap:8px">
-                      <span class="review-rating-stars">${"★".repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)))}${"☆".repeat(
-                        Math.max(0, 5 - (Number(r.rating) || 0))
-                      )}</span>
+                      <span class="review-rating-stars">${ratingStars(r.rating)}</span>
                       <strong style="font-size:15px">${escapeHtml(r.title || "Review")}</strong>
                     </div>
                     <span style="font-size:11.5px;color:var(--text-dim)">${
@@ -1700,11 +1704,11 @@ async function renderGameDetailView(slug, opts = {}) {
           <details open class="media-details-group" id="media-videos">
             <summary class="media-details-summary">
               <span class="media-details-summary-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="2.18" ry="2.18"/><line x1="7" x2="7" y1="2" y2="22"/><line x1="17" x2="17" y1="2" y2="22"/><line x1="2" x2="22" y1="12" y2="12"/><line x1="2" x2="7" y1="7" y2="7"/><line x1="2" x2="7" y1="17" y2="17"/><line x1="17" x2="22" y1="17" y2="17"/><line x1="17" x2="22" y1="7" y2="7"/></svg>
+                ${uiIcon("film")}
                 <span>Videos</span>
                 <span class="media-details-count-badge">${vids.length}</span>
               </span>
-              <svg class="media-details-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              ${uiIcon("chevronDown", "media-details-chevron")}
             </summary>
             <div class="media-grid-videos">
               ${vids
@@ -1738,11 +1742,11 @@ async function renderGameDetailView(slug, opts = {}) {
           <details open class="media-details-group" id="media-screenshots">
             <summary class="media-details-summary">
               <span class="media-details-summary-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                ${uiIcon("image")}
                 <span>Screenshots</span>
                 <span class="media-details-count-badge">${shots.length}</span>
               </span>
-              <svg class="media-details-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              ${uiIcon("chevronDown", "media-details-chevron")}
             </summary>
             <div class="media-grid-screenshots">
               ${shots
@@ -1759,7 +1763,7 @@ async function renderGameDetailView(slug, opts = {}) {
       } else if (vids.length === 0) {
         screenshotsHtml = `
           <div class="tab-empty">
-            <div class="tab-empty-icon">🖼️</div>
+            <div class="tab-empty-icon">${uiIcon("image")}</div>
             <h3>No media yet</h3>
             <p>No screenshots or trailers have been uploaded for ${escapeHtml(detail.title || "this game")}.</p>
           </div>
@@ -1857,7 +1861,7 @@ async function renderGameDetailView(slug, opts = {}) {
       ${outcast ? '<button class="btn-secondary" id="act-jk2-mp">Multiplayer</button>' : ""}
       <button class="btn-secondary" id="act-folder">${window.playbound.platform.getOS() === "macos" ? "Open in Finder" : "Open Folder"}</button>
       ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
+      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">${uiIcon("radio")} Play Remotely</button>` : ""}
       <button class="btn-danger" id="act-uninstall">Uninstall</button>
       ${gamePlayHintHtml(slug)}
     `;
@@ -1914,7 +1918,7 @@ async function renderGameDetailView(slug, opts = {}) {
       <button class="btn-secondary" id="act-dismiss-pending">Dismiss</button>
       <button class="btn-secondary" id="act-install">Re-run installer</button>
       ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
+      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">${uiIcon("radio")} Play Remotely</button>` : ""}
     `;
     setStatus(
       detail.scanning
@@ -1988,10 +1992,10 @@ async function renderGameDetailView(slug, opts = {}) {
           : activeInstall.phase === "resolving"
           ? "Preparing"
           : "Installing";
-      installBtnLabel = `⚡ ${verb}${activeInstall.pct ? ` (${activeInstall.pct}%)` : "…"}`;
+      installBtnLabel = `${uiIcon("zap")} ${verb}${activeInstall.pct ? ` (${activeInstall.pct}%)` : "…"}`;
       installBtnClass = "btn-primary btn-install-active";
     } else if (queuedInstall) {
-      installBtnLabel = `⚡ Queued (#${queuedInstall.queuePosition || 1} in queue)`;
+      installBtnLabel = `${uiIcon("zap")} Queued (#${queuedInstall.queuePosition || 1} in queue)`;
       installBtnClass = "btn-secondary btn-install-queued";
     }
 
@@ -2025,13 +2029,13 @@ async function renderGameDetailView(slug, opts = {}) {
       ${noStoreNoteHtml}
       ${libraryButtonHtml("act-library")}
       ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
+      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">${uiIcon("radio")} Play Remotely</button>` : ""}
     `
       : `
       <button class="${installBtnClass}" id="act-install" title="${inQueue ? "Click to view queue" : ""}">${installBtnLabel}</button>
       ${libraryButtonHtml("act-library")}
       ${canParty ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
-      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
+      ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">${uiIcon("radio")} Play Remotely</button>` : ""}
     `;
     document.getElementById("act-get-game")?.addEventListener("click", () => openStoreUrl(buy?.url));
     bindAccountLibraryButton(document.getElementById("act-library"), {
@@ -2243,7 +2247,7 @@ async function renderGameDetailView(slug, opts = {}) {
     modsSec.innerHTML = `
       <div class="tab-panel-header"><h2>Available Mods &amp; Addons</h2></div>
       <div class="tab-empty">
-        <div class="tab-empty-icon">🔧</div>
+        <div class="tab-empty-icon">${uiIcon("wrench")}</div>
         <h3>No mods listed yet</h3>
         <p>Community mods, maps, and texture packs for ${escapeHtml(detail.title || "this game")} will appear here.</p>
       </div>
@@ -2362,7 +2366,7 @@ async function renderGameDetailView(slug, opts = {}) {
           <button class="btn-secondary btn-sm" id="detail-servers-refresh" type="button">Refresh</button>
         </div>
         <div class="tab-empty">
-          <div class="tab-empty-icon">🛰️</div>
+          <div class="tab-empty-icon">${uiIcon("radar")}</div>
           <h3>No live servers listed right now</h3>
           <p>Community servers come and go. Refresh in a moment, or start a party and let PlayBound host one.</p>
         </div>
@@ -2821,7 +2825,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   const thatOneThingHtml = gameDetail?.thatOneThing
     ? `<section class="detail-section">
         <div class="detail-one-thing-card">
-          <div class="detail-one-thing-mark" aria-hidden="true">✦</div>
+          <div class="detail-one-thing-mark" aria-hidden="true">${uiIcon("sparkles")}</div>
           <div>
             <div class="detail-one-thing-kicker">That One Thing</div>
             <h2>Why ${escapeHtml(edition.editionName || gameDetail?.title || "")} sticks with us</h2>
@@ -2979,7 +2983,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
             <div class="detail-sidebar-card">
               <div class="detail-sidebar-title">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-light)"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
+                ${uiIcon("info", "", 18)}
                 <span>Edition Facts</span>
               </div>
               <div class="detail-sidebar-row">
@@ -3035,7 +3039,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
               siblings.length > 0
                 ? `<div class="detail-sidebar-card">
                      <div class="detail-sidebar-title">
-                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-light)"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                       ${uiIcon("grid", "", 18)}
                        <span>Other Editions (${siblings.length})</span>
                      </div>
                      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
@@ -3058,7 +3062,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
               linkButtons
                 ? `<div class="detail-sidebar-card">
                      <div class="detail-sidebar-title">
-                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-light)"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                       ${uiIcon("link", "", 18)}
                        <span>Links & Community</span>
                      </div>
                      <div class="detail-web-tabs" style="margin-top:10px">${linkButtons}</div>
@@ -3345,7 +3349,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
         guidesSec.innerHTML = `
           <div class="tab-panel-header"><h2>Community Guides for ${escapeHtml(edition.editionName)}</h2></div>
           <div class="tab-empty">
-            <div class="tab-empty-icon">📖</div>
+            <div class="tab-empty-icon">${uiIcon("book")}</div>
             <h3>No guides published yet</h3>
           </div>
         `;
@@ -3356,7 +3360,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
             .map(
               (g) =>
                 `<details class="guide-full-card"><summary>
-                  <div class="guide-card-title">📖 ${escapeHtml(g.title)}</div>
+                  <div class="guide-card-title">${uiIcon("book")} ${escapeHtml(g.title)}</div>
                   <div class="guide-card-excerpt">${escapeHtml(g.excerpt || "")}</div>
                   <div class="guide-card-footer">
                     <span>${escapeHtml(g.username || "Community")} · ${escapeHtml(
@@ -3375,7 +3379,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
         newsSec.innerHTML = `
           <div class="tab-panel-header"><h2>Updates &amp; Changelogs</h2></div>
           <div class="tab-empty">
-            <div class="tab-empty-icon">📰</div>
+            <div class="tab-empty-icon">${uiIcon("newspaper")}</div>
             <h3>No release notes found</h3>
             <p>Check the project website or repository for development updates.</p>
           </div>
@@ -3404,7 +3408,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
         discussionSec.innerHTML = `
           <div class="tab-panel-header"><h2>Community Discussion</h2></div>
           <div class="tab-empty">
-            <div class="tab-empty-icon">💬</div>
+            <div class="tab-empty-icon">${uiIcon("feedback")}</div>
             <h3>No topics yet</h3>
           </div>
         `;
@@ -3430,7 +3434,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
           ${ratingsPanelHtml(ratingsRes, { subject: `the ${edition.editionName} edition` })}
           <div class="tab-panel-header"><h2>Reviews for ${escapeHtml(edition.editionName)}</h2></div>
           <div class="tab-empty">
-            <div class="tab-empty-icon">⭐</div>
+            <div class="tab-empty-icon">${uiIcon("favorites")}</div>
             <h3>No reviews yet</h3>
           </div>
         `;
@@ -3444,7 +3448,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 `<div class="review-full-card">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
                     <div style="display:flex;align-items:center;gap:8px">
-                      <span class="review-rating-stars">${"★".repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)))}${"☆".repeat(Math.max(0, 5 - (Number(r.rating) || 0)))}</span>
+                      <span class="review-rating-stars">${ratingStars(r.rating)}</span>
                       <strong style="font-size:15px">${escapeHtml(r.title || "Review")}</strong>
                     </div>
                     <span style="font-size:11.5px;color:var(--text-dim)">${r.createdAt ? escapeHtml(new Date(r.createdAt).toLocaleDateString()) : ""}</span>

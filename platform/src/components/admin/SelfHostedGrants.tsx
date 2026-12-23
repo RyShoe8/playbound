@@ -1,7 +1,7 @@
 "use client";
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useState, useEffect } from "react";
-import { ChevronDown, RefreshCw, Search, Plus } from "lucide-react";
+import { ChevronDown, RefreshCw, Search, Plus } from "@/components/icons";
 
 type Machine = {
   id: string;

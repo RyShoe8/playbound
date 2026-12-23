@@ -1,4 +1,5 @@
 import { navIconSvg } from "./navIcons.js";
+import { uiIcon } from "./uiIcons.js";
 /**
  * The in-game overlay — the one in-game helper, opened with Ctrl+P.
  *
@@ -194,7 +195,7 @@ function tes3mpPlayersHtml(tes3mp) {
     .map((a) => {
       let action;
       if (a.isAdmin) action = `<span class="help">You</span>`;
-      else if (a.ally) action = `<span class="help">Ally ✓</span>`;
+      else if (a.ally) action = `<span class="help">Ally ${uiIcon("check")}</span>`;
       else if (a.invitePending) action = `<span class="help">Invite sent — they type /join</span>`;
       else {
         const busy = state.tes3mpCommandBusy === `invite:${a.pid}`;

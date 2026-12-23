@@ -1,5 +1,6 @@
 import { BrandLogoSvg } from "@/components/brand/BrandLogoSvg";
 import { ImageResponse } from "next/og";
+import { ShareIcon } from "@/components/icons/ShareIcon";
 import { SITE_NAME, SITE_PUBLIC_HOST } from "@/lib/site";
 
 export const alt = `${SITE_NAME} Deals — Top PC Game Deals & Live Free Giveaways`;
@@ -137,7 +138,8 @@ export default function DealsOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              🔥 75%+ Off or Deeper
+              <ShareIcon name="flame" />
+              75%+ Off or Deeper
             </div>
             <div
               style={{
@@ -152,7 +154,8 @@ export default function DealsOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              🎁 100% Free to Keep
+              <ShareIcon name="gift" />
+              100% Free to Keep
             </div>
             <div
               style={{
@@ -167,7 +170,8 @@ export default function DealsOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              ⚡ Verified Daily
+              <ShareIcon name="zap" />
+              Verified Daily
             </div>
           </div>
         </div>

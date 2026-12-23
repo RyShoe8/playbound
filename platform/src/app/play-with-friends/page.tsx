@@ -1,7 +1,7 @@
 import { countGames } from "@/lib/catalogCounts";
 import { FeatureStory } from "@/components/FeatureStory";
 import Link from "next/link";
-import { Users, Wifi, Server, Sparkles, Gamepad2, ArrowRight } from "lucide-react";
+import { Users, Wifi, Server, Sparkles, Gamepad2, ArrowRight } from "@/components/icons";
 import { listGames } from "@/lib/catalog";
 import {
   MULTIPLAYER_ADAPTERS,

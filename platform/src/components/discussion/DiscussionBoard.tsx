@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Pin, MessagesSquare } from "lucide-react";
+import { Pin, MessagesSquare } from "@/components/icons";
 import type { CategoryMeta, DiscussionCategory } from "@/lib/discussion/categories";
 import { CATEGORY_META } from "@/lib/discussion/categories";
 import { formatRelative } from "@/lib/discussion/formatRelative";

@@ -4,7 +4,7 @@ import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Gamepad2, Users } from "lucide-react";
+import { Gamepad2, Users } from "@/components/icons";
 import { telemetry } from "@/lib/telemetry";
 
 type PlayingFriend = {

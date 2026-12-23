@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Gamepad2, PartyPopper, Trophy, Users } from "lucide-react";
+import { CalendarDays, Gamepad2, PartyPopper, Trophy, Users } from "@/components/icons";
 import type { SerializedEvent } from "@/lib/events/serialize";
 import { eventTypeLabel } from "@/lib/events/types";
 import { EventLocalWhen } from "@/components/LocalTime";

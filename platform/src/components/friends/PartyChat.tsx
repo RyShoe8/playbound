@@ -2,7 +2,7 @@
 
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MessageCircle, Send } from "lucide-react";
+import { MessageCircle, Send } from "@/components/icons";
 import { CADENCE } from "@/lib/realtime/cadence";
 import { useVisiblePolling } from "@/hooks/useVisiblePolling";
 import { DiscordLinkPrompt } from "@/components/friends/DiscordLinkPrompt";

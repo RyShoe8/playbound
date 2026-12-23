@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, LibraryBig } from "lucide-react";
+import { Check, LibraryBig } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { LocateGameButton } from "@/components/LocateGameButton";
 import { useLauncherKnown } from "@/components/LauncherKnownContext";

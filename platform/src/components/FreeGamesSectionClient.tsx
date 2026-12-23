@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Gift } from "lucide-react";
+import { Gift } from "@/components/icons";
 import type { FreeOfferRecord } from "@/lib/freeOffers/types";
 import { FreeGameCard, FreeGameCardRow } from "@/components/FreeGameCard";
 import { Badge } from "@/components/ui/bits";
@@ -32,7 +32,7 @@ export function FreeGamesSectionClient({ offers, diversifyStores = false }: { of
             <Gift className="size-3" /> Free Games
           </Badge>
           <h2 className="text-xl font-bold tracking-tight">
-            🎁 Free Games This Week
+            Free Games This Week
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
             Claim these games before their free offers expire.

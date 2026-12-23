@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Bug, Lightbulb } from "lucide-react";
+import { Bug, Lightbulb } from "@/components/icons";
 import { getRecaptchaToken } from "@/lib/recaptchaClient";
 import { cn } from "@/lib/utils";
 import type { BugReportKind } from "@/lib/bugReports";

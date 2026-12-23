@@ -3,7 +3,7 @@
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Users } from "lucide-react";
+import { Users, Medal1, Medal2, Medal3 } from "@/components/icons";
 import type { CatalogLiveStats } from "@/lib/liveActivity";
 import { Avatar } from "@/components/ui/bits";
 import { useDiscoveryMode } from "@/hooks/useDiscoveryMode";
@@ -86,7 +86,16 @@ export function ActivityStatsCard({
   );
 }
 
-const PODIUM_MEDALS = ["🥇", "🥈", "🥉"] as const;
+const PODIUM_MEDALS = [Medal1, Medal2, Medal3] as const;
+
+function PodiumPlace({ index }: { index: number }) {
+  const Medal = PODIUM_MEDALS[index];
+  return (
+    <span className="mr-1.5" aria-hidden>
+      {Medal ? <Medal className="inline-block size-4 align-[-0.2em]" /> : `${index + 1}.`}
+    </span>
+  );
+}
 
 export function CatalogStatsCard({
   live,
@@ -193,9 +202,7 @@ export function CatalogStatsCard({
           <ol className="mt-1.5 space-y-1">
             {mostPopular.map((game, i) => (
               <li key={game.slug} className="text-sm leading-snug">
-                <span className="mr-1.5" aria-hidden>
-                  {PODIUM_MEDALS[i] ?? `${i + 1}.`}
-                </span>
+                <PodiumPlace index={i} />
                 <Link
                   href={`/games/${game.slug}`}
                   className="font-medium hover:text-primary hover:underline"

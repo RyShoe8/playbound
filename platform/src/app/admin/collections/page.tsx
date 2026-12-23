@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons";
 import { listAllCollections } from "@/lib/collections";
 import { listGames } from "@/lib/catalog";
 import { catalogMembers } from "@/lib/catalogCounts";

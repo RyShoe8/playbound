@@ -1,3 +1,4 @@
+import { uiIcon } from "../uiIcons.js";
 import { enabled } from "../preview.js";
 import { navIconSvg } from "../navIcons.js";
 import { createGameCard } from "../cards.js";
@@ -73,7 +74,7 @@ function updateActivity(grid, counts) {
   }
 }
 
-const CHECK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const CHECK_ICON = uiIcon("check");
 
 function selectedGenres() {
   const {genre,genres} = state.gamesFilters;

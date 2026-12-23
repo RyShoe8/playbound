@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "@/components/icons";
 import dbConnect from "@/lib/db";
 import StoreDiscount from "@/lib/models/StoreDiscount";
 import IngestionLog from "@/lib/models/IngestionLog";

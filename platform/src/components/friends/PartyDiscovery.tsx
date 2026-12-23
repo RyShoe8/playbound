@@ -2,7 +2,7 @@
 
 import { usePartyStore } from "@/stores/partyStore";
 import { PartyCard } from "./PartyCard";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/icons";
 
 export function PartyDiscovery() {
   const { discoverableParties, loading } = usePartyStore();

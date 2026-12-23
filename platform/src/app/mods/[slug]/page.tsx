@@ -11,7 +11,7 @@ import { SITE_URL } from "@/lib/site";
 import { modNounFor } from "@/lib/modNoun";
 import { notFound } from "next/navigation";
 import { getServerSession } from "next-auth/next";
-import { Monitor, Play, Puzzle, Terminal } from "lucide-react";
+import { Monitor, Play, Puzzle, Terminal } from "@/components/icons";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import LibraryModEntry from "@/lib/models/LibraryModEntry";
@@ -364,7 +364,7 @@ export default async function ModPage({
                       href={launcherPlayModUrl(mod.slug)}
                       className="inline-flex items-center justify-center gap-1.5 rounded-full bg-play px-4 py-2 text-sm font-bold text-play-foreground hover:brightness-110"
                     >
-                      <Play className="size-4 fill-current" /> Play {base}
+                      <Play className="size-4" /> Play {base}
                     </a>
                   ) : sourceNotice ? null : mod.downloadKind === "external" ? (
                     <ModManualDownloadLink

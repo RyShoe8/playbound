@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink, Scale } from "lucide-react";
+import { ExternalLink, Scale } from "@/components/icons";
 import { getGame } from "@/lib/catalog";
 import { comparisonsBySlug } from "@/lib/data/comparisons";
 import { availableComparisons } from "@/lib/comparisonsAvailable";

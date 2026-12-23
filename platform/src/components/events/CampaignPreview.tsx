@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 import type { CampaignPreviewData } from "@/lib/events/campaignPreview";
 import { CampaignAchievements } from "../GamingProfile";
 import { watchSample } from "../../../public/library-owned/campaignSamples.mjs";

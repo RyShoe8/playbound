@@ -2,7 +2,7 @@
 
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useState } from "react";
-import { CheckCircle2, Gamepad2, ShieldAlert } from "lucide-react";
+import { CheckCircle2, Gamepad2, ShieldAlert } from "@/components/icons";
 
 type Props = {
   username: string;

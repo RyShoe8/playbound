@@ -3,7 +3,7 @@
 import { useLauncherOs } from "@/hooks/useLauncherOs";
 
 import { useState } from "react";
-import { Download } from "lucide-react";
+import { Download } from "@/components/icons";
 import {
   launcherDownloadUrlForOs,
   launcherOsLabel,

@@ -1,4 +1,4 @@
-import { Shield } from "lucide-react";
+import { Shield } from "@/components/icons";
 
 export default function AdminLoading() {
   return (

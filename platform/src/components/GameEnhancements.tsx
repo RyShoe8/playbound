@@ -5,14 +5,14 @@ import { combinePlayDetails, playTogetherItems } from "@/lib/integrations/playTo
 import { gameOptions, editionOptions } from "@/lib/publicFacts/readiness";
 import { factsEnabled } from "@/lib/publicFacts";
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
-import { Cloud, Cpu, Gamepad2, Globe, Laptop, MonitorCheck, Puzzle, Server, Sparkles, Users, Wrench, Joystick } from "lucide-react";
+import type { IconType } from "@/components/icons";
+import { Cloud, Cpu, Gamepad2, Globe, Laptop, MonitorCheck, Puzzle, Server, Sparkles, Users, Wrench, Joystick } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { deriveGameEnhancements, deriveEditionEnhancements, type EnhancementKey, type GameEnhancement } from "@/lib/launcherEnhancements";
 import { activatableControlProfileCoverage } from "@/lib/controlProfiles/service";
 
-export const ENHANCEMENT_ICONS: Record<EnhancementKey, LucideIcon> = {
+export const ENHANCEMENT_ICONS: Record<EnhancementKey, IconType> = {
   party: Users,
   dedicated_servers: Server,
   multiplayer_connect: Globe,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass, Gamepad2 } from "lucide-react";
+import { Compass, Gamepad2 } from "@/components/icons";
 
 export default function NotFound() {
   return (

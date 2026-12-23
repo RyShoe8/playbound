@@ -4,7 +4,7 @@ import { inPreview } from "@/lib/preview";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Bell } from "lucide-react";
+import { Bell } from "@/components/icons";
 import { CADENCE } from "@/lib/realtime/cadence";
 import { useVisiblePolling } from "@/hooks/useVisiblePolling";
 import { useFriendsStore } from "@/stores/friendsStore";

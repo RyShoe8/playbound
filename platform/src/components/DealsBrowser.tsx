@@ -2,7 +2,7 @@
 
 import { useProgressiveList } from "@/hooks/useProgressiveList";
 import { useEffect, useMemo, useState } from "react";
-import { Gift, Tag } from "lucide-react";
+import { Gift, Tag } from "@/components/icons";
 import type { FreeOfferRecord } from "@/lib/freeOffers/types";
 import { storeShortName } from "@/lib/freeOffers/labels";
 import type { DealContentType, DiscountedGame } from "@/lib/dealsShared";

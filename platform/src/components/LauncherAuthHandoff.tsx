@@ -2,7 +2,7 @@
 
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useRef, useState } from "react";
-import { KeyRound, MonitorPlay } from "lucide-react";
+import { KeyRound, MonitorPlay } from "@/components/icons";
 import { launcherLinkUrl } from "@/lib/launcher";
 
 type Props = {

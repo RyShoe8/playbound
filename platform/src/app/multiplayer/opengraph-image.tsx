@@ -1,5 +1,6 @@
 import { BrandLogoSvg } from "@/components/brand/BrandLogoSvg";
 import { ImageResponse } from "next/og";
+import { ShareIcon } from "@/components/icons/ShareIcon";
 import { SITE_NAME, SITE_PUBLIC_HOST } from "@/lib/site";
 
 export const alt = `${SITE_NAME} Multiplayer — Live PC Game Server Browser & Matchmaking`;
@@ -135,7 +136,8 @@ export default function MultiplayerOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              🌐 Live Server Directory
+              <ShareIcon name="globe" />
+              Live Server Directory
             </div>
             <div
               style={{
@@ -150,7 +152,8 @@ export default function MultiplayerOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              🎮 1-Click Join Multiplayer
+              <ShareIcon name="games" />
+              1-Click Join Multiplayer
             </div>
             <div
               style={{
@@ -165,7 +168,8 @@ export default function MultiplayerOpenGraphImage() {
                 borderRadius: 12,
               }}
             >
-              👥 Party Matchmaking
+              <ShareIcon name="friends" />
+              Party Matchmaking
             </div>
           </div>
         </div>

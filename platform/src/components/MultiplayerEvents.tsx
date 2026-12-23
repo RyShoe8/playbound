@@ -5,7 +5,7 @@ import { scheduledKind } from "@/lib/events/scheduled";
 import { eventTypeLabel } from "@/lib/events/types";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Radio, Users, Trophy, Sparkles, ArrowRight } from "lucide-react";
+import { Radio, Users, Trophy, Sparkles, ArrowRight } from "@/components/icons";
 
 export type PlatformEvent = {
   id: string;

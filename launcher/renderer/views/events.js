@@ -1,3 +1,4 @@
+import { uiIcon } from "../uiIcons.js";
 import { showCampaign, showMissionDesk } from "../campaign.js";
 import { enabled } from "../preview.js";
 import {
@@ -56,7 +57,7 @@ function createEventRow(ev, gameCatalogMap) {
   const game = gameCatalogMap.get(ev.gameSlug);
   const artwork = ev.coverImage || game?.coverImage;
   row.innerHTML = `<span class="site-event-time">${escapeHtml(formatEventDate(ev.startsAt))}</span>
-    ${artwork ? `<img class="site-event-thumb" src="${escapeHtml(artwork)}" alt="" loading="lazy">` : '<span class="site-event-thumb site-event-placeholder">▶</span>'}
+    ${artwork ? `<img class="site-event-thumb" src="${escapeHtml(artwork)}" alt="" loading="lazy">` : `<span class="site-event-thumb site-event-placeholder">${uiIcon("events")}</span>`}
     <span class="site-event-summary"><span class="site-eyebrow">${ev.status === 'live' ? '● Live now · ' : ''}${escapeHtml(eventTypeDisplay(ev.eventType))}</span><strong>${escapeHtml(ev.title)}</strong><span>${escapeHtml(game?.title || ev.gameTitle || 'PlayBound community')}</span>${ev.description ? `<span class="site-event-description">${escapeHtml(ev.description)}</span>` : ''}</span>
     <span class="site-event-attendance"><span>${Number(ev.counts?.going || 0)} going</span><strong>View event →</strong></span>`;
   row.addEventListener('click', () => api.openEventDetail(ev.id, 'events'));
@@ -99,7 +100,7 @@ async function renderEventsView() {
       <div class="modal-card">
         <div class="modal-header">
           <h2 class="modal-title">Create Event</h2>
-          <button type="button" class="modal-close" id="btn-close-create-event">✕</button>
+          <button type="button" class="modal-close" id="btn-close-create-event">${uiIcon("x")}</button>
         </div>
         <form id="form-create-event" class="modal-body">
           <div class="form-group">
@@ -143,7 +144,7 @@ async function renderEventsView() {
               <img id="event-cover-preview-img" style="width:100%; height:100%; object-fit:cover;" />
               <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);"></div>
               <span id="event-cover-preview-label" style="position:absolute; bottom:6px; left:8px; font-size:11px; font-weight:700; color:#fff;"></span>
-              <button type="button" id="btn-remove-event-cover" style="position:absolute; top:6px; right:6px; background:rgba(239,68,68,0.85); color:#fff; border:none; border-radius:5px; padding:3px 8px; font-size:11px; cursor:pointer; font-weight:700;">✕ Remove</button>
+              <button type="button" id="btn-remove-event-cover" style="position:absolute; top:6px; right:6px; background:rgba(239,68,68,0.85); color:#fff; border:none; border-radius:5px; padding:3px 8px; font-size:11px; cursor:pointer; font-weight:700;">${uiIcon("x")} Remove</button>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <input type="file" id="event-cover-file" accept="image/*" style="display:none;" />
@@ -581,13 +582,13 @@ async function renderEventDetailView(eventId) {
         }
 
         <p class="pb-event-time" style="font-size: 13px;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          ${uiIcon("events", "", 16)}
           ${escapeHtml(whenStr)}
         </p>
 
         <div class="event-detail-stats">
           <span class="event-stat-pill">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            ${uiIcon("friends", "", 14)}
             ${counts.going || 0} going${event.maxParticipants ? ` / ${event.maxParticipants}` : ""}
           </span>
           <span class="event-stat-pill online">● ${presence.online || 0} online</span>
@@ -602,7 +603,7 @@ async function renderEventDetailView(eventId) {
           ${
             event.discordInviteUrl
               ? `<button class="btn-primary btn-sm" id="btn-event-detail-discord" type="button">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+                  ${uiIcon("discord", "", 16)}
                   Join Discord
                 </button>`
               : ""
@@ -610,7 +611,7 @@ async function renderEventDetailView(eventId) {
           ${
             game
               ? `<button class="btn-secondary btn-sm" id="btn-event-detail-play" type="button">
-                  ${isLive ? "▶ Play Now" : "View Game"}
+                  ${isLive ? `${uiIcon("play")} Play Now` : "View Game"}
                 </button>`
               : ""
           }
@@ -624,9 +625,9 @@ async function renderEventDetailView(eventId) {
         <!-- RSVP Buttons -->
         ${rosterLocked ? '<span class="view-sub">Registration closed</span>' : `
         <div class="event-rsvp-container" id="event-rsvp-group">
-          <button type="button" class="event-rsvp-btn ${myRsvp === "going" ? "active-going" : ""}" data-rsvp="going">✓ Going</button>
+          <button type="button" class="event-rsvp-btn ${myRsvp === "going" ? "active-going" : ""}" data-rsvp="going">${uiIcon("check")} Going</button>
           <button type="button" class="event-rsvp-btn ${myRsvp === "maybe" ? "active-maybe" : ""}" data-rsvp="maybe">? Maybe</button>
-          <button type="button" class="event-rsvp-btn ${myRsvp === "not_going" ? "active-not_going" : ""}" data-rsvp="not_going">✕ Can't Go</button>
+          <button type="button" class="event-rsvp-btn ${myRsvp === "not_going" ? "active-not_going" : ""}" data-rsvp="not_going">${uiIcon("x")} Can't Go</button>
         </div>`}
 
         ${

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { DeveloperClaimForm } from "./DeveloperClaimForm";
-import { ShieldAlert, ArrowLeft } from "lucide-react";
+import { ShieldAlert, ArrowLeft } from "@/components/icons";
 
 export default async function ClaimPage() {
   const session = await getServerSession(authOptions);

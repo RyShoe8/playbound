@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import type { EventOption } from "@/lib/events/hosting";
 import { MAX_ADDITIONAL_GAMES, type EventGame } from "@/lib/events/types";

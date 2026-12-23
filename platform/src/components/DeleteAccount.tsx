@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { signOut } from "next-auth/react";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/components/icons";
 
 type Feedback = {error?:string; label?:string; href?:string; sent?:boolean; queued?:boolean};
 

@@ -1,7 +1,7 @@
 import { countGames } from "@/lib/catalogCounts";
 import { FeatureStory, StoryImage } from "@/components/FeatureStory";
 import Link from "next/link";
-import { ArrowRight, Check, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, ShieldCheck } from "@/components/icons";
 import { listGames } from "@/lib/catalog";
 import { QUALITY_BAR } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";

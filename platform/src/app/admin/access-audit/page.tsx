@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { ArrowLeft, ShieldCheck, AlertTriangle } from "lucide-react";
+import { ArrowLeft, ShieldCheck, AlertTriangle } from "@/components/icons";
 import { loadAccessGraph } from "@/lib/access/graph";
 import { auditAccessGraph, formatCents, resolveAccess } from "@/lib/access/resolver";
 

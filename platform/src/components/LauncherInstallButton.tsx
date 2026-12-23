@@ -4,7 +4,7 @@ import { useLauncherKnown } from "@/components/LauncherKnownContext";
 import { useLauncherOs } from "@/hooks/useLauncherOs";
 
 import { useState } from "react";
-import { Download, Loader2, MonitorPlay } from "lucide-react";
+import { Download, Loader2, MonitorPlay } from "@/components/icons";
 import { launcherInstallUrl, launcherInstallModUrl } from "@/lib/launcher";
 import {
   launcherDownloadUrlForOs,

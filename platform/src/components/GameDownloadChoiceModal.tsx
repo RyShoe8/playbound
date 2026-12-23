@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Download, ExternalLink, MonitorPlay, X } from "lucide-react";
+import { Download, ExternalLink, MonitorPlay, X } from "@/components/icons";
 import type { LauncherOs } from "@/lib/launcherDownload";
 import { useTelemetry } from "@/lib/telemetry";
 

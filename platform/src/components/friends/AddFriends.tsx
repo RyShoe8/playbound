@@ -4,7 +4,7 @@ import { PremiumSelect } from "@/components/ui/PremiumSelect";
 
 import { mountUsername } from "../../../public/library-owned/friendDirectory.mjs";
 import { useState, useEffect, useRef } from "react";
-import { Check, Clock, Gamepad2, Mail, UserPlus } from "lucide-react";
+import { Check, Clock, Gamepad2, Mail, UserPlus } from "@/components/icons";
 import { useFriendsStore } from "@/stores/friendsStore";
 
 type Result = {

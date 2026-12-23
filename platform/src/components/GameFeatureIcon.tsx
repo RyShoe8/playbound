@@ -2,10 +2,10 @@ import {
   Blocks, BookOpen, Clapperboard, Columns2, Eye, Flag, Gamepad, Gamepad2,
   Handshake, Heart, Joystick, ListOrdered, Map, MapPinned, Network,
   Puzzle, Repeat2, Server, Shapes, Shuffle, Sofa, Sparkles, User, Users,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "@/components/icons";
 
-const FEATURE_ICONS: Record<string, LucideIcon> = {
+const FEATURE_ICONS: Record<string, IconType> = {
   multiplayer: Users,
   singleplayer: User,
   "co-op": Handshake,

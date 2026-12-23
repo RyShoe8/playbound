@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons";
 import { listAllGames } from "@/lib/catalog";
 import { editionCountsByGame, editionControllerSupportByGame } from "@/lib/editions";
 import { modCountsByGame } from "@/lib/mods";

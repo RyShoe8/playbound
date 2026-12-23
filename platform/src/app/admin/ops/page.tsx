@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, Activity } from "lucide-react";
+import { ArrowLeft, Activity } from "@/components/icons";
 import { AdminOpsConsole } from "@/components/admin/AdminOpsConsole";
 import { FailureRateCard } from "@/components/admin/FailureRateCard";
 import { familyForArea, type OpsFamily } from "@/lib/admin/opsEvents";

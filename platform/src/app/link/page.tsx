@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth/next";
-import { Gamepad2, LogIn } from "lucide-react";
+import { Gamepad2, LogIn } from "@/components/icons";
 import { authOptions } from "@/lib/auth";
 import { getGame } from "@/lib/catalog";
 import { findPendingGameLink, formatLinkCode, normalizeLinkCode, titleFromSlug } from "@/lib/gameAuth";

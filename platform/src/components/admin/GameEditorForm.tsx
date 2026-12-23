@@ -4,7 +4,7 @@ import { LaunchFixesField } from "@/components/admin/LaunchFixesField";
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Plus, Sparkles } from "@/components/icons";
 import { upload } from "@vercel/blob/client";
 import {
   FEATURES,
@@ -942,7 +942,7 @@ export function GameEditorForm({
                     Slug: <code className="font-mono text-primary font-bold">{form.developerSlug || "…"}</code>
                   </span>
                   <span className="font-semibold text-primary text-[10px]">
-                    ✨ Added to developer list on save
+                    <Sparkles className="mr-1 inline-block size-3.5 align-[-0.2em]" />Added to developer list on save
                   </span>
                 </div>
               </div>

@@ -8,7 +8,7 @@ import { useLauncherKnown } from "@/components/LauncherKnownContext";
 
 import { useState } from "react";
 import Link from "next/link";
-import { Download, Loader2, MonitorPlay, Play } from "lucide-react";
+import { Download, Loader2, MonitorPlay, Play } from "@/components/icons";
 import type { Game } from "@/lib/data/types";
 import type { DiscoverListingGame } from "@/lib/discoverListing";
 import { isBrowserGame } from "@/lib/gameLaunch";
@@ -218,7 +218,7 @@ export function PlayCta({
           </>
         ) : isInstalled ? (
           <>
-            <Play className={cn(iconClass, "fill-current")} />
+            <Play className={iconClass} />
             Play
           </>
         ) : (

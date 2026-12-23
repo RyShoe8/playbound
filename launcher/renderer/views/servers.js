@@ -1,3 +1,4 @@
+import { uiIcon } from "../uiIcons.js";
 import { createFreeOfferCard, createGameCard } from "../cards.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
 import { maybeOfferPhoneControllerThenPlay } from "../phoneController.js";
@@ -61,11 +62,7 @@ export function buildServersBrowserHtml(hintText = "Pick a game to see who&apos;
         </div>
         <div class="servers-header-actions">
           <button class="btn-secondary btn-sm" id="servers-refresh">
-            <svg class="refresh-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -2px; margin-right: 4px;">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <polyline points="1 20 1 14 7 14"></polyline>
-              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-            </svg>
+            ${uiIcon("refresh", "refresh-icon", 16)}
             Refresh Servers
           </button>
           <label class="mp-global-filter-toggle" title="Only show games you have installed">

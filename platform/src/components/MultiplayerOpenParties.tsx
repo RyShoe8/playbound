@@ -3,7 +3,7 @@
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Users, Crown, Gamepad2, Sparkles, Plus } from "lucide-react";
+import { Users, Crown, Gamepad2, Sparkles, Plus } from "@/components/icons";
 import type { PublicPartyPayload } from "@/lib/playTogether/party";
 import { partyDisplayName } from "@/lib/playTogether/types";
 import { usePartyStore } from "@/stores/partyStore";
