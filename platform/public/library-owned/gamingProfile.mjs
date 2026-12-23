@@ -232,7 +232,7 @@ export function heroicGogProgress(library,cache) {
 
 function platformImports(root,initial,options) {
   const box=add(root,"section",null,"gp-service gp-platforms");
-  add(box,"strong","Platform achievements");
+  if(window.playbound)add(box,"strong","Platform achievements");
   if(window.playbound?.gogAwards)control(box,"Sync GOG achievements from Heroic",async()=>{
     try{
       const data=await window.playbound.gogAwards();
@@ -244,7 +244,7 @@ function platformImports(root,initial,options) {
     }catch(e){status.textContent=e.message}
   });
   const advanced=add(box,"details",null);
-  add(advanced,"summary","Advanced · Import from Playnite or Heroic");
+  add(advanced,"summary",window.playbound?"Advanced · Import from Playnite or Heroic":"Import achievements");
   const help=add(advanced,"details",null);
   add(help,"summary","How to export achievements");
   add(help,"p","Install SuccessStory and the PlayBound Library extension 1.2 or later in Playnite. Refresh SuccessStory, then choose PlayBound → Export achievements for PlayBound. Only games with cached platform achievements are included.");
@@ -267,7 +267,10 @@ function platformImports(root,initial,options) {
     clear.hidden=!data;
     if(!data)return;
     const total=data.games.reduce((n,g)=>n+g.earned,0);
-    control(jump,number(total)+" imported unlocks ↓",()=>view.scrollIntoView({block:"center"}),"gp-import");
+    control(jump,number(total)+" imported unlocks ↓",()=>{
+      if(root.tagName==="DETAILS")root.open=true;
+      view.scrollIntoView({block:"center"});
+    },"gp-import");
     add(view,"small","Imported "+new Date(data.updated).toLocaleDateString()+" · Only you");
     const byStore=new Map();
     for(const game of data.games){
@@ -340,12 +343,99 @@ function platformImports(root,initial,options) {
   paint(initial);
 }
 
+function galaxyProgress(summary,accounts,linkedProgress,options){
+  for(const {connectionId,games} of linkedProgress){
+    const group=add(summary,"details",null,"gp-provider");
+    const account=accounts.find(a=>a.id===connectionId);
+    add(group,"summary","GOG Galaxy · "+games.reduce((n,g)=>n+g.earned,0)+" unlocked"+(account?.hint?" · "+account.hint:""));
+    for(const game of games){
+      const block=add(group,"details",null,"gp-unlocks");
+      add(block,"summary",game.title+" · "+game.earned+" / "+game.total);
+      block.ontoggle=async()=>{
+        if(!block.open||block.childElementCount>1)return;
+        const content=add(block,"div","Loading…");
+        try{
+          const reply=await options.request({action:"platformGame",id:game.id,connectionId});
+          if(!reply.game)throw Error();
+          content.replaceChildren();platformAwards(content,reply.game);
+        }catch{content.textContent="Couldn’t load progress. Refresh to try again."}
+      };
+    }
+  }
+}
+
+// Keep the profile compact. Only request achievement names when a player
+// opens a game, and discard the old controls when the selected account changes.
+function webProgress(box,item,main,data,options){
+  if(!item.achievements)return;
+  if(item.source==="galaxy"){
+    const linked=(data.linkedProgress||[]).filter(g=>g.connectionId===item.id);
+    galaxyProgress(box,[item],linked,options);
+  }
+  if(!item.steamId || item!==main)return;
+  const games=data.steam?.top?.filter(g=>g.id).slice(0,3);
+  if(!games?.length)return;
+  const section=add(box,"details",null,"gp-steam-awards");
+  add(section,"summary","Steam achievements");
+  for(const game of games){
+    const group=add(section,"details",null,"gp-provider");
+    const label=add(group,"summary",game.title);
+    group.ontoggle=async function load(){
+      if(!group.open || group.childElementCount>1)return;
+      const panel=add(group,"div","Loading…");
+      try{
+        const response=await fetch("/api/library/steam-achievements",{
+          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({appId:String(game.id)})
+        });
+        const {awards}=await response.json();
+        if(!response.ok)throw Error();
+        if(!awards?.length){panel.textContent="No achievements available for this game.";return;}
+        const earned=awards.filter(a=>a.earned).map(a=>a.name);
+        label.textContent=game.title+" · "+earned.length+" of "+awards.length+" unlocked";
+        panel.replaceChildren();
+        platformAwards(panel,{earned,locked:awards.filter(a=>!a.earned).map(a=>a.name)});
+      }catch{
+        panel.textContent="Couldn’t load achievements. ";
+        control(panel,"Try again",()=>{panel.remove();void load()});
+      }
+    };
+  }
+}
+
+function webConnections(settings,header,data,options,steamChanged){
+  settings.classList.add("gp-web-accounts");
+  control(header,"View owned games",options.openStores);
+  add(settings,"p","Only you can see your connected accounts. Imported stats stay separate from your PlayBound totals.","gp-hint");
+  const css=add(settings,"link",null);
+  css.rel="stylesheet";
+  css.href="/library-owned/owned.css";
+  void mountOwned(add(settings,"div",null),null,null,null,{
+    profile:options.request,initial:data,
+    formatMinutes:minutes=>typeof minutes==="number"?time(minutes*60000):"",
+    accountProgress:(box,item,main,next)=>webProgress(box,item,main,next,options),
+    setupWeb:({tools,drawer})=>{
+      const retro=drawer("RetroAchievements");
+      tools.before(retro);
+      options.retro(add(retro,"div",null));
+      platformImports(tools,data.platformSummary,options);
+    },
+    reload:async()=>{
+      const next=await options.request();
+      if(next.error)throw Error(next.error);
+      steamChanged(next.steam);
+      return next;
+    },
+  });
+}
+
 function connections(root,data,options,steamChanged){
   const settings=add(root,"section",null,"gp-panel gp-external");
   settings.tabIndex=-1;
   settings.setAttribute("aria-label","Connected accounts");
   const header=add(settings,"div",null,"gp-heading");
-  add(header,"h3","Connected accounts");add(header,"small","Only you");
+  add(header,"h3","Connected accounts");
+  if(!window.playbound)return webConnections(settings,header,data,options,steamChanged);
+  add(header,"small","Only you");
   add(settings,"p","Imported stats appear at the top of your profile, separate from your PlayBound totals.","gp-hint");
   const grid=add(settings,"div",null,"gp-connections");
   const steam=add(grid,"div",null,"gp-service");
@@ -381,24 +471,7 @@ function connections(root,data,options,steamChanged){
           }
         }
       }
-      for(const {connectionId,games} of linkedProgress){
-        const group=add(summary,"details",null,"gp-provider");
-        const account=accounts.find(a=>a.id===connectionId);
-        add(group,"summary","GOG Galaxy · "+games.reduce((n,g)=>n+g.earned,0)+" unlocked"+(account?.hint?" · "+account.hint:""));
-        for(const game of games){
-          const block=add(group,"details",null,"gp-unlocks");
-          add(block,"summary",game.title+" · "+game.earned+" / "+game.total);
-          block.ontoggle=async()=>{
-            if(!block.open||block.childElementCount>1)return;
-            const content=add(block,"div","Loading…");
-            try{
-              const reply=await options.request({action:"platformGame",id:game.id,connectionId});
-              if(!reply.game)throw Error();
-              content.replaceChildren();platformAwards(content,reply.game);
-            }catch{content.textContent="Couldn’t load progress. Refresh to try again."}
-          };
-        }
-      }
+      galaxyProgress(summary,accounts,linkedProgress,options);
     };
     update(data);
     void mountOwned(add(steam,"div",null),null,null,null,{profile:options.request,initial:data,reload:async()=>{
