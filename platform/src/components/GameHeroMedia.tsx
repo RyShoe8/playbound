@@ -16,7 +16,7 @@ import { autoplayEmbedUrl, type HeroMediaItem } from "@/lib/mediaEmbed";
  * A trailer starts by itself, always with the sound off, and loops until the
  * visitor moves on. Choosing another trailer starts that one muted as well.
  *
- * The Media tab is a second, complete view of the same URLs.
+ * This is the whole gallery: game and edition pages have no Media tab.
  */
 export function GameHeroMedia({
   items,

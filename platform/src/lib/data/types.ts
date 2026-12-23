@@ -167,9 +167,9 @@ export interface Game {
   art: GameArt;
   /** Local cover under /public, e.g. /games/openra/cover.webp */
   coverImage?: string;
-  /** Local or absolute screenshot URLs for the Media tab */
+  /** Local or absolute screenshot URLs for the page hero */
   screenshots?: string[];
-  /** Video URLs (trailers, gameplay clips) for the Media tab */
+  /** Video URLs (trailers, gameplay clips) for the page hero */
   videos?: string[];
   systemRequirements: { min: string; recommended: string };
   /** Optional structured requirements for compatibility (additive to free-text). */

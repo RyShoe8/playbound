@@ -152,17 +152,14 @@ html[data-pb~="catalog"] .game-studio > nav[data-surface] > div > details[open] 
 }
 
 /* Media beside the summary. On Overview each column carries on below them. */
-.game-showcase, html[data-warm-preview] .game-studio .new-game-overview {
+html[data-warm-preview] .game-studio .new-game-overview {
   display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(19.9rem, 1fr); gap: 1.15rem; align-items: start;
 }
-.game-showcase { margin: 0 var(--inset) 1.4rem; }
 .game-main, .game-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; align-content: start; }
 .game-main > .game-media { padding: 0; }
 .game-side > .border-b { border: 1px solid #2a3b4e; border-radius: 15px; }
 .game-side .game-aside { grid-template-columns: minmax(0, 1fr); }
 .game-aside > section { max-width: none; }
-.game-showcase > * { min-width: 0; }
-.game-showcase > .game-media { padding: 0; }
 .game-showcase-art { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid #36506a; border-radius: 15px; }
 .game-summary {
   display: flex; flex-direction: column; align-items: stretch; gap: .8rem; padding: clamp(1rem, 2.1cqi, 1.5rem);
@@ -194,7 +191,7 @@ html[data-warm-preview] .game-studio > .game-content { padding: 0 var(--inset); 
 .game-studio :is(.game-story, .game-depth) > section .bg-card { background: #101b27; border-color: #2b3948; }
 
 @container game (width < 60rem) {
-  .game-showcase, html[data-warm-preview] .game-studio .new-game-overview { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  html[data-warm-preview] .game-studio .new-game-overview { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
   /* One column: media, buy card and what sits under it, then the story, facts and the rest. */
   .new-game-overview > :is(.game-main, .game-side) { display: contents; }
   .new-game-overview .game-side > * { order: 1; }
@@ -211,6 +208,43 @@ html[data-warm-preview] .game-studio > .game-content { padding: 0 var(--inset); 
   .game-heading > :first-child { flex-basis: 9rem; }
   .game-heading .game-actions > .game-tool:last-child:not(:only-child) { display: none; }
   .game-heading .game-actions > .game-tool:only-child { min-height: 2.5rem; padding: .5rem .7rem; font-size: .75rem; }
+}
+
+/* ── Editions ── */
+#editions > h2 + p { font-size: .9375rem; line-height: 1.55; }
+.edition-list { container: editions / inline-size; display: grid; gap: .75rem; margin-top: 1rem; }
+.edition-card {
+  display: grid; grid-template-columns: 13.5rem minmax(0, 1fr) 11.5rem; align-items: center; gap: 1.15rem;
+  padding: .75rem; border: 1px solid #2b3948; border-radius: 13px; background: #101b27; transition: border-color .16s;
+}
+.edition-card:hover { border-color: #4b7294; }
+.edition-art { position: relative; overflow: hidden; align-self: start; aspect-ratio: 16 / 9; border-radius: 9px; background: #0b131d; }
+.edition-art img { object-fit: cover; }
+.edition-info { min-width: 0; }
+.edition-info h3 { color: #f1f6fb; font-size: 1.125rem; font-weight: 680; line-height: 1.3; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.edition-info h3 a:hover { text-decoration: underline; }
+.edition-game { color: #afbed0; font-size: .8125rem; }
+.edition-facts { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .4rem; color: #afbed0; font-size: .75rem; }
+.edition-about {
+  display: -webkit-box; overflow: hidden; max-width: 68ch; margin-top: .5rem; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  color: #c3d0df; font-size: .875rem; line-height: 1.55;
+}
+.edition-info .game-features { margin-top: .6rem; }
+.edition-actions { display: grid; gap: .45rem; }
+.edition-actions > :is(a, button) { width: 100%; min-height: 2.5rem; border-radius: 10px; }
+.edition-note { color: #afbed0; font-size: .75rem; line-height: 1.4; text-align: center; }
+@container editions (width < 46rem) {
+  .edition-card { grid-template-columns: 10.5rem minmax(0, 1fr); gap: .8rem 1rem; }
+  .edition-actions { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; }
+  .edition-actions > :is(a, button) { flex: none; width: auto; min-width: 9rem; }
+  .edition-note { text-align: left; }
+}
+@container editions (width < 28rem) {
+  .edition-card { grid-template-columns: minmax(0, 1fr); }
+  .edition-info { padding-inline: .25rem; }
+  .edition-actions { grid-column: 1; }
+  .edition-actions > :is(a, button) { flex: 1 1 9rem; min-height: 44px; }
+  .edition-note { flex-basis: 100%; }
 }
 
 /* ── The frame ── */

@@ -1,12 +1,11 @@
 /*
  * Behaviour of the framed game and edition pages: the section tabs with their
- * More row, and the actions, which sit in the summary on Overview and Media and
- * next to the title everywhere else. Styles: gamePage.css.
+ * More row, and the actions, which sit in the summary on Overview and next
+ * to the title everywhere else. Styles: gamePage.css.
  */
 import { uiIcon } from "./uiIcons.js";
 
-const CORE_TABS = ["overview", "editions", "mods", "media", "controls", "achievements", "servers"];
-const SHOWCASE_TABS = ["overview", "media"];
+const CORE_TABS = ["overview", "editions", "mods", "controls", "achievements", "servers"];
 
 /** A hidden trailer must not keep playing or downloading. */
 function pauseTrailer(hero) {
@@ -64,7 +63,7 @@ export function mountGamePage(container) {
   actions.before(home);
   let showing = true;
   const arrange = tab => {
-    const show = SHOWCASE_TABS.includes(tab);
+    const show = tab === "overview";
     if (show === showing) return;
     showing = show;
     if (show) {

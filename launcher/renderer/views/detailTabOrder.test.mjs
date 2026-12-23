@@ -1,6 +1,6 @@
 // The game and edition page subnavs keep one fixed order, matching the web
 // game page (platform/src/app/games/[slug]/page.tsx, GAME_NAV_ORDER):
-// Overview, Editions, Mods, Media, Controls, Install, Reviews, Achievements,
+// Overview, Editions, Mods, Controls, Install, Reviews, Achievements,
 // then the rest.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -17,14 +17,14 @@ function tabOrder(navId) {
 
 test("game page subnav order", () => {
   assert.deepEqual(tabOrder("detail-tabs"), [
-    "overview", "editions", "mods", "media", "controls", "install", "reviews", "achievements",
+    "overview", "editions", "mods", "controls", "install", "reviews", "achievements",
     "servers", "guides", "news", "discussion",
   ]);
 });
 
 test("edition page subnav keeps the same order", () => {
   assert.deepEqual(tabOrder("edition-detail-tabs"), [
-    "overview", "mods", "media", "install", "reviews", "achievements",
+    "overview", "mods", "install", "reviews", "achievements",
     "servers", "guides", "news", "discussion",
   ]);
 });
