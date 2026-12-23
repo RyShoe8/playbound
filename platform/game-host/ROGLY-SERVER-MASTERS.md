@@ -72,3 +72,5 @@ The update needs a receipt for the installed build, so it can only follow a comp
 ### Install progress
 
 While `pb-rogly-master-volume` restores an on-demand folder it writes the bytes unpacked so far to `/var/cache/playbound-master-volumes/.progress/<name>.json`, and removes the file when it ends. The agent combines that with its own downloads and reports `install` (phase, bytes and an approximate ready time) for pending servers in `GET /managed` and `GET /rooms`. These are display estimates only. The agent opens a customer server's on-demand folders before the start timer begins, so a long download does not count against the game's startup limit.
+
+An installation in `games/` can be only a link to the game's published folder. The agent reads the link itself (`volumeLinks.js`), never a path through it, so status checks cannot start a download. Such games are updated by publishing a new package, not from the update list.

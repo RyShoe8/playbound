@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { linkedVolume } from "./volumeLinks.js";
 import { INSTALLATION_TARGETS, installationDependencies } from "./installationTargets.js";
 
 const DAY = 24 * 3600_000;
@@ -175,7 +176,7 @@ export function releasableInstallations(games, {
   const read = (directory, name) => { try { return JSON.parse(fs.readFileSync(path.join(directory, name), "utf8")); } catch { return null; } };
   for (const name of records(registry)) {
     const record = read(registry, name);
-    if (!Object.hasOwn(INSTALLATION_TARGETS, record?.slug || "") || typeof record.relative !== "string") continue;
+    if (!Object.hasOwn(INSTALLATION_TARGETS, record?.slug || "") || typeof record.relative !== "string" || linkedVolume(games, record.slug)) continue;
     const stat = fs.lstatSync(path.join(games, record.slug, record.relative), { throwIfNoEntry: false });
     if (stat?.isFile()) items.push({ key: record.slug, changedAt: stat.ctimeMs, request: { action: "evict-cached-master", key: record.slug } });
   }
@@ -184,14 +185,14 @@ export function releasableInstallations(games, {
     const backup = folder.match(/^\.pb-rollback-([a-z0-9-]+)-([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/);
     const key = backup?.[1] || folder;
     const dir = path.join(games, folder);
-    if (!Object.hasOwn(INSTALLATION_TARGETS, key) || !fs.existsSync(dir) || fs.existsSync(path.join(dir, ".pb-rogly-depot.json"))) continue;
+    if (!Object.hasOwn(INSTALLATION_TARGETS, key) || linkedVolume(games, folder) || !fs.existsSync(dir) || fs.existsSync(path.join(dir, ".pb-rogly-depot.json"))) continue;
     const assets = read(receipts, name)?.files?.filter(row => dataFile.test(row.path));
     const stat = assets?.length ? fs.lstatSync(path.join(dir, assets[0].path), { throwIfNoEntry: false }) : null;
     if (stat?.isFile()) items.push({ key, changedAt: stat.ctimeMs, request: { action: "evict-depot-assets", key, rollbackId: backup?.[2] } });
   }
   for (const name of records(layouts)) {
     const key = name.slice(0, -5), dir = path.join(games, key);
-    if (!/^[a-z0-9-]+$/.test(key) || !fs.existsSync(dir) || fs.existsSync(path.join(dir, ".pb-rogly-layout.json"))) continue;
+    if (!/^[a-z0-9-]+$/.test(key) || linkedVolume(games, key) || !fs.existsSync(dir) || fs.existsSync(path.join(dir, ".pb-rogly-layout.json"))) continue;
     const first = read(layouts, name)?.files?.[0];
     const stat = first && fs.lstatSync(path.join(dir, first.path), { throwIfNoEntry: false });
     if (stat?.isFile()) items.push({ key, changedAt: stat.ctimeMs, request: { action: "evict-layout-assets", key } });

@@ -11,6 +11,10 @@ ROOT=Path("/opt/playbound-host/games")
 DEPOTS=Path("/var/lib/playbound-host/Steam/depotcache")
 
 
+DIRECTORY=64
+EMPTY=hashlib.sha1().digest()
+
+
 def varint(buf, offset):
     n=0
     for shift in range(0,70,7):
@@ -51,9 +55,15 @@ def read_manifest(path):
     for number,mapping in fields(payload):
         if number!=1:
             continue
-        info=dict((k,v) for k,v in fields(mapping) if k<=5)
-        if not isinstance(info.get(5),bytes) or len(info[5])!=20 or info[5]==bytes(20):
+        info=dict((k,v) for k,v in fields(mapping) if k<=7)
+        if not isinstance(info.get(5),bytes) or len(info[5])!=20:
             continue
+        if info[5]==bytes(20):
+            # Folders and links have no content hash. Neither do empty files, and
+            # some servers refuse to start without theirs.
+            if info.get(2,0) or info.get(3,0) & DIRECTORY or info.get(7):
+                continue
+            info[5]=EMPTY
         rel=info[1].decode().replace("\\","/")
         if ".." in PurePosixPath(rel).parts or rel.startswith("/") or any(ord(c)<32 for c in rel):
             raise ValueError("Invalid depot path")
@@ -102,6 +112,9 @@ def plan(folder, cached=None):
     discrepancy=0
     for rel,known in sorted(content.items()):
         f=folder/rel
+        if (0,EMPTY.hex()) in known and not f.exists():
+            # Installations restored from an older archive never got their empty files.
+            continue
         if f.resolve()!=f or not f.is_file() or f.stat().st_size not in {n for n,_ in known}:
             discrepancy+=1;continue
         with f.open("rb") as stream:

@@ -6,7 +6,8 @@
  */
 
 import { spawn } from "node:child_process";
-import { resolveRecipe } from "./recipes.js";
+import { recipes, resolveRecipe } from "./recipes.js";
+import { inventoryProbe } from "./provisionPrivateMaster.js";
 
 const CACHE_MS = 10 * 60 * 1000;
 /** @type {Record<string, string | null>} */
@@ -122,7 +123,10 @@ async function probeBinary(slug, binary) {
 
 async function refreshGameVersions() {
   const out = {};
+  const onDemand = inventoryProbe();
   for (const slug of Object.keys(PROBES)) {
+    // Asking a sleeping installation its version would download all of it.
+    if (onDemand(recipes[slug]?.binaries)) { out[slug] = cache[slug] ?? null; continue; }
     const resolved = resolveRecipe(slug);
     const binary = resolved?.binary || null;
     out[slug] = binary ? await probeBinary(slug, binary) : null;

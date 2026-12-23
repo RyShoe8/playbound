@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import { createHash, randomUUID } from "node:crypto";
 import { missingSteamAssetBytes, restoreSteamAssets } from "./steamMasterCache.js";
 import { installationKey } from "./installationTargets.js";
+import { linkedVolume } from "./volumeLinks.js";
 
 // These targets run as the agent and can restore their executable/JAR without
 // changing ownership requirements. Additional files and worlds stay in place.
@@ -19,7 +20,7 @@ const directory="/etc/playbound-server-masters";
 const inFlight = new Map();
 const worker=promisify(execFile);
 export function coldLayout(root,slug) {
-  if (root!=="/opt/playbound-host/games" || !/^[a-z0-9-]+$/.test(slug))return null;
+  if (root!=="/opt/playbound-host/games" || !/^[a-z0-9-]+$/.test(slug) || linkedVolume(root,slug))return null;
   try {
     const record=JSON.parse(fs.readFileSync(path.join(root,slug,".pb-rogly-layout.json"),"utf8"));
     return typeof record.build==="string" ? record : null;
@@ -91,7 +92,7 @@ export function coldMaster(root,slug) {
 /** Bytes a restore of this installation would download. Zero means it is all local. */
 export function archivedBytes(root,slug) {
   const key=installationKey(slug);
-  if(!key)return 0;
+  if(!key || linkedVolume(root,key))return 0;
   let bytes=(coldMaster(root,key)?.bytes ?? 0)+missingSteamAssetBytes(path.join(root,key));
   const layout=coldLayout(root,key);
   if(layout)try{
@@ -113,7 +114,7 @@ export function remainingBytes(root,slug) {
 }
 export async function restoreMaster(root,slug) {
   const key=installationKey(slug);
-  if(!key || !/^[a-z0-9-]+$/.test(key))return false;
+  if(!key || !/^[a-z0-9-]+$/.test(key) || linkedVolume(root,key))return false;
   const directory = path.resolve(root, key);
   if (inFlight.has(directory)) return inFlight.get(directory);
   const task = restoreInstallation(root, key);

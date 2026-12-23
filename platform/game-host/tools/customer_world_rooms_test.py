@@ -49,6 +49,9 @@ class WorldTests(unittest.TestCase):
                 (root/'ProjectZomboid64.json').write_text(json.dumps(dict(
                     vmArgs=['-Xmx16g'],classpath=['game.jar'],mainClass='zombie/GameServer')))
                 (root/'serverconfig.xml').write_text('<ServerSettings/>')
+                if slug == 'ark-survival-evolved':
+                    (root/'Engine/Config').mkdir(parents=True)
+                    (root/'Engine/Config/BaseEngine.ini').write_text('packaged')
                 port,end,stride,slots = rooms['LIMITS'][slug]
                 self.assertEqual((port,end+stride-1,stride), tuple(ports[slug][x] for x in ('first','last','stride')))
                 config = dict(name='My World',map='default',maxPlayers=slots)
@@ -77,6 +80,12 @@ class WorldTests(unittest.TestCase):
                 elif slug == 'palworld' or slug.startswith('ark-'):
                     project = 'Pal' if slug == 'palworld' else 'ShooterGame'
                     self.assertEqual((work/'runtime'/project/'Saved').resolve(),home/project/'Saved')
+                    if slug == 'ark-survival-evolved':
+                        settings = work/'runtime/Engine/Config'
+                        self.assertEqual((settings/'Base.ini').read_text(),'')
+                        self.assertEqual((settings/'BaseEditorLayout.ini').read_text(),'')
+                        self.assertEqual((settings/'BaseEngine.ini').read_text(),'packaged')
+                        self.assertFalse((root/'Engine/Config/Base.ini').exists())
                 elif slug == 'rust':
                     self.assertEqual((work/'runtime/server').resolve(),home/'server')
                 else:
