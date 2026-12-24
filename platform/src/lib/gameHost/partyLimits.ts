@@ -9,6 +9,7 @@ export function hostedPartyLimit(doc: {
   const game = typeof doc.gameSlug === "string" ? doc.gameSlug : "";
   if (!game) return undefined;
   if (game === "stalker-anomaly") return 5;
+  if (game === "star-wars-dark-forces-remaster") return 8;
   const edition = typeof doc.editionSlug === "string" ? doc.editionSlug : null;
   const hosted = doc.hosted as { roomId?: string | null } | undefined;
   const mode = typeof doc.hostMode === "string" ? doc.hostMode : null;

@@ -33,6 +33,10 @@ export interface HostLaunchConfig {
   argsTemplate?: string[];
   configFile?: string;
   configKeys?: string[];
+  /** Fixed values written to configFile before every start, e.g. a bind address. */
+  configValues?: Record<string, string>;
+  /** The leader's own game joins this local server as soon as it is listening. */
+  leaderJoins?: boolean;
   scriptConfigFile?: string;
   scriptConfigKeys?: string[];
 }
@@ -877,6 +881,33 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       "is the room and there is nothing for the VPS to run. Joins go over the party's overlay " +
       "address because a bare home connection will not accept inbound on 34219. Upstream marks " +
       "--connect Experimental; up to 4 players, co-op and deathmatch.",
+  },
+
+  // Co-op Edition only; the Remaster itself is single-player (see hostModes.ts).
+  // One exe is both client and headless server. Every client joins by address,
+  // the leader included, so nobody opens the mod's own lobby menus.
+  "star-wars-dark-forces-remaster": {
+    gameSlug: "star-wars-dark-forces-remaster",
+    title: "Dark Forces Co-op Edition",
+    tier: "tier1_improved",
+    adapterType: "direct-ip",
+    protocol: "tcp",
+    client: {
+      launchArguments: ["-gDark", "--coop-join", "{host}:{port}", "--coop-ready-as", "{shortName}"],
+    },
+    host: {
+      port: 33101,
+      protocol: "tcp",
+      binaryHint: "DarkForcesCoop.exe",
+      argsTemplate: ["-gDark", "--coop-dedicated", "DedicatedCampaign.cfg"],
+      configFile: "DedicatedCampaign.cfg",
+      configKeys: ["port", "bind", "mission", "difficulty", "lives", "friendly_fire"],
+      // The shipped file listens on 127.0.0.1, which friends cannot reach.
+      configValues: { bind: "0.0.0.0" },
+      leaderJoins: true,
+    },
+    virtualLan: { requiresBroadcast: false, hostPort: 33101 },
+    notes: "Launch options and config keys read from the v0.2.0 source. The server starts the mission when two players are ready; others can join while it runs.",
   },
 
   morrowind: {

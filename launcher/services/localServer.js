@@ -41,6 +41,8 @@ function writeServerConfig(cwd, hostLaunch, port, settings, serverName) {
     port,
     hostname: defaultHostname,
     ...(settings || {}),
+    // Last, so a party setting can never replace a value the server depends on.
+    ...(hostLaunch.configValues || {}),
   };
   const allowed = new Set(hostLaunch.configKeys || []);
   for (const [key, raw] of Object.entries(values)) {

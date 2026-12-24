@@ -117,3 +117,26 @@ test("prepareTes3mpAdmin injects party-host allowlist into server/", () => {
   );
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test("Dark Forces Co-op: writes the shipped server config and keeps it reachable", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-dfcoop-"));
+  const hostLaunch = {
+    binaryHint: "DarkForcesCoop.exe",
+    argsTemplate: ["-gDark", "--coop-dedicated", "DedicatedCampaign.cfg"],
+    configFile: "DedicatedCampaign.cfg",
+    configKeys: ["port", "bind", "mission", "difficulty", "lives", "friendly_fire"],
+    configValues: { bind: "0.0.0.0" },
+  };
+  const file = path.join(dir, "DedicatedCampaign.cfg");
+  fs.writeFileSync(file, "# Comment\nbind=127.0.0.1\nport=33101\nminimum_players=2\nmission=1\ndifficulty=1\nlives=unlimited\nfriendly_fire=0\n");
+  const settings = { mission: "4", lives: "three" };
+  writeServerConfig(dir, hostLaunch, 33101, { ...settings, bind: "10.0.0.1" }, "Party");
+  assert.equal(
+    fs.readFileSync(file, "utf8"),
+    "# Comment\nbind = 0.0.0.0\nport = 33101\nminimum_players=2\nmission = 4\ndifficulty=1\nlives = three\nfriendly_fire=0\n"
+  );
+  // The parser rejects unknown arguments, so settings must not reach the command line.
+  assert.deepEqual(buildServerArgs({ hostLaunch, port: 33101, settings }), hostLaunch.argsTemplate);
+  assert.throws(() => buildServerArgs({ hostLaunch, port: 33101, settings: { nope: "1" } }));
+  fs.rmSync(dir, { recursive: true, force: true });
+});

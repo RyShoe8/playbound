@@ -1600,6 +1600,35 @@ const HURRY_CURRY: ServerSettingProfile = {
   settings: [],
 };
 
+/** DedicatedCampaign.cfg keys, from the Co-op Edition's v0.2.0 parser. */
+const DARK_FORCES_COOP: ServerSettingProfile = {
+  slug: "star-wars-dark-forces-remaster",
+  settings: [
+    {
+      key: "mission", label: "Starting mission", feature: "map", type: "enum", default: "1",
+      options: ["Secret Base", "Talay", "Anoat City", "Research Facility", "Gromas Mines", "Detention Center", "Ramsees Hed",
+        "Robotics Facility", "Nar Shaddaa", "Jabba's Ship", "Imperial City", "Fuel Station", "Executor", "Arc Hammer"]
+        .map((label, index) => ({ value: String(index + 1), label: `${index + 1}. ${label}` })),
+      apply: "restart", backend: "config-file", help: "Pick up the campaign where your group left off.",
+    },
+    {
+      key: "difficulty", label: "Difficulty", type: "enum", default: "1",
+      options: [{ value: "0", label: "Easy" }, { value: "1", label: "Medium" }, { value: "2", label: "Hard" }],
+      apply: "restart", backend: "config-file",
+    },
+    {
+      key: "lives", label: "Lives", type: "enum", default: "unlimited",
+      options: [{ value: "unlimited", label: "Unlimited" }, { value: "three", label: "Three each" }],
+      apply: "restart", backend: "config-file",
+    },
+    {
+      key: "friendly_fire", label: "Friendly fire", feature: "friendlyFire", type: "enum", default: "0",
+      options: [{ value: "0", label: "Off" }, { value: "1", label: "On" }],
+      apply: "restart", backend: "config-file",
+    },
+  ],
+};
+
 const TES3MP: ServerSettingProfile = {
   slug: "morrowind",
   settings: [
@@ -1818,6 +1847,7 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
       { key: "botSkill", label: "Bot skill", feature: "bots", type: "number", default: 75, min: 1, max: 100, apply: "restart", backend: "config-file", help: "Applies in Cooperative mode." },
     ],
   },
+  "star-wars-dark-forces-remaster": DARK_FORCES_COOP,
   morrowind: TES3MP,
   tes3mp: TES3MP,
   "warzone-2100": WARZONE_2100,

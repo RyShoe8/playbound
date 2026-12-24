@@ -30,6 +30,8 @@ export const multiplayerConfigSchema = z.object({
       argsTemplate: z.array(z.string().max(200)).max(40).optional(),
       configFile: z.string().max(200).optional(),
       configKeys: z.array(z.string().max(200)).max(40).optional(),
+      configValues: z.record(z.string().max(200), z.string().max(200)).optional(),
+      leaderJoins: z.boolean().optional(),
     })
     .strict()
     .optional(),
