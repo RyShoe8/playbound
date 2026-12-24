@@ -40,6 +40,13 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
       router.push("/events/"+data.id);
     }catch(e){message((e as Error).message);wait(false);}
   }
+  async function find(game:string){
+    wait(true);
+    try{
+      const {partyId}=await send({action:"room",game});
+      router.push("/party/"+partyId);
+    }catch(e){message((e as Error).message);wait(false);}
+  }
   return <section className="pb-campaign-desk pb-campaign-catalog" aria-label="Campaigns">
     <div className="pb-mission-intro"><div><p className="new-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
     <p>{campaignProgress()}</p></div>
@@ -54,6 +61,7 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
       {m.slug==="openra" && <p className="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>}
       <div>{list?.solo?.includes(m.slug)&&<PlayFirst card={m} guest={!!list.signIn}/>}
       {list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m)}>Start with your party</button>}
+      {list?.enabled&&list.startable?.includes(m.slug)&&m.slug!=="valorant"&&<button type="button" disabled={pending} onClick={()=>void find(m.slug)}>{campaignWait(m.slug).status.includes("opponent")?"Find an Opponent":"Find a Teammate"}</button>}
       <Link href={"/games/"+m.slug}>View game</Link>
       <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link></div>
     </article>)}</div>
@@ -89,7 +97,7 @@ export function PlayFirstWhenOpen({card,heading}:{card:{key:string;slug:string};
     <small>Free, on your own, on a computer. Your progress is saved after each {campaignPart(card.slug).one}.</small></div>;
   return heading?<section className="game-panel"><h2>{heading}</h2>{play}</section>:play;
 }
-export function MissionReady({id,gameSlug,next,onAdvance}:{id:string;gameSlug:string;next:number;onAdvance:()=>void}){
+export function MissionReady({id,gameSlug,next,onAdvance,invites=true}:{id:string;gameSlug:string;next:number;onAdvance:()=>void;invites?:boolean}){
   const [progress,update]=useState<Progress>();
   const [factoryName,setFactoryName]=useState("");
   const [profile,choose]=useState("");
@@ -155,7 +163,7 @@ export function MissionReady({id,gameSlug,next,onAdvance}:{id:string;gameSlug:st
       {progress.offerHighlights&&<label className="pb-recap-consent"><input type="checkbox" checked={highlights}
         onChange={e=>allow(e.target.checked)}/>Make an automatic recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.</label>}
       <button className="new-button primary" type="button" disabled={busy||(progress.needsName&&!factoryName.trim())||(progress.needsProfile&&!profile)} onClick={()=>void ready()}>{progress.solo?"Start "+part:"Ready up"}</button></>}
-    {progress.canInvite&&<InvitePlayers id={id} part={part}/>}
+    {invites&&progress.canInvite&&<InvitePlayers id={id} part={part}/>}
     <small role="status">{notice||(reconnecting?"Reconnecting…":progress.message)||(progress.arrived.length?progress.arrived.join(", ")+" ready":progress.solo?"Start when you’re at your computer. The launcher opens the game for you.":needed.hint)}</small>
   </div>;
 }

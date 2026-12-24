@@ -6,6 +6,8 @@ export async function createEventReminderNotification(opts: {
   userId: string;
   eventId: string;
   eventTitle: string;
+  /** A planned mission opens its campaign, where the party room and the mission are. */
+  campaignId?: string | null;
   kind: "h24" | "h1" | "start";
 }): Promise<void> {
   try {
@@ -15,7 +17,7 @@ export async function createEventReminderNotification(opts: {
         ? {
             type: "event_starting" as const,
             title: `${opts.eventTitle} is starting now`,
-            body: "Jump in and play with the group.",
+            body: opts.campaignId ? "Open the party room and play when you’re ready." : "Jump in and play with the group.",
           }
         : {
             type: "event_reminder" as const,
@@ -23,14 +25,14 @@ export async function createEventReminderNotification(opts: {
               opts.kind === "h24"
                 ? `${opts.eventTitle} is tomorrow`
                 : `${opts.eventTitle} starts in 1 hour`,
-            body: "Open the event to join Discord or play.",
+            body: opts.campaignId ? "Open it to see who is coming or change the time." : "Open the event to join Discord or play.",
           };
     await Notification.create({
       userId: opts.userId,
       type: copy.type,
       title: copy.title,
       body: copy.body,
-      href: `/events/${opts.eventId}`,
+      href: `/events/${opts.campaignId || opts.eventId}`,
       meta: { eventId: opts.eventId, kind: opts.kind },
     });
   } catch (err) {

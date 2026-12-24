@@ -17,9 +17,18 @@ import {linkedRoster,planValorant,riotConfigured,shard} from "@/lib/events/valor
 import {factoryName} from "@/lib/events/campaignCoop";
 import {startSolo} from "@/lib/events/campaignSolo.server";
 import {campaignInvite,enterCampaign} from "@/lib/events/campaignJoin.server";
+import {campaignNext,openRoom,openSearchRoom,planMission,planSearch,recordChoice} from "@/lib/events/campaignNext.server";
+import {validTimezone} from "@/lib/events/time";
 const campaignId=z.string().regex(/^[0-9a-f]{24}$/);
 const game=z.enum(["wolfenstein-enemy-territory","openra","factorio","mindustry","valorant"]);
+const usual=z.object({timezone:z.string().max(80).refine(validTimezone),day:z.number().int().min(0).max(6),startMinute:z.number().int().min(0).max(1439)}).strict().optional();
 const command=z.union([
+  z.object({action:z.literal("next"),id:campaignId}).strict(),
+  z.object({action:z.literal("plan"),id:campaignId,startsAt:z.string().datetime(),usual}).strict(),
+  z.object({action:z.literal("plan"),game,startsAt:z.string().datetime(),usual}).strict(),
+  z.object({action:z.literal("room"),id:campaignId}).strict(),
+  z.object({action:z.literal("room"),game}).strict(),
+  z.object({action:z.literal("go"),id:campaignId}).strict(),
   z.object({action:z.literal("solo"),game}).strict(),
   z.object({action:z.literal("create"),game,region:shard.optional(),days:z.union([z.literal(1),z.literal(7)]).optional(),schedule:z.array(z.string().datetime().nullable()).min(2).max(12).optional()}).strict(),
   z.object({action:z.literal("invite"),id:campaignId,friendId:campaignId.optional()}).strict(),
@@ -63,6 +72,19 @@ export async function POST(req:Request){
   if(input.action==="invite"||input.action==="enter"){
     const done=input.action==="invite"?await campaignInvite(input.id,id,input.friendId):await enterCampaign(input.id,input.code,id);
     return "error" in done?respond({error:done.error},done.status):respond(done);
+  }
+  if(input.action==="next"||input.action==="plan"||input.action==="room"||input.action==="go"){
+    if(!("id" in input)&&!(await startableGames()).includes(input.game))
+      return respond({error:"This campaign isn’t accepting new groups right now."},409);
+    if(input.action==="go"){
+      await recordChoice(input.id,id,"go");
+      return respond({ok:true});
+    }
+    const done=input.action==="next"?await campaignNext(input.id,id):
+      input.action==="plan"?await ("id" in input?planMission(input.id,id,input.startsAt,input.usual):planSearch(input.game,id,input.startsAt,input.usual)):
+      await ("id" in input?openRoom(input.id,id):openSearchRoom(input.game,id));
+    if("error" in done)return respond({error:done.error},done.status);
+    return respond("party" in done?{partyId:done.party.id}:done);
   }
   if(input.action!=="create"){
     const mine=await table.findOne({_id:input.id,"campaign.players.id":id,"runner.party":{$exists:true}},{projection:{"campaign.gameSlug":1}});
@@ -116,5 +138,7 @@ export async function POST(req:Request){
   }},{upsert:true});
   await Promise.all(saved.players.filter(p=>!p.bot).map(p=>EventRsvp.updateOne(
     {eventId:key,userId:p.id},{$setOnInsert:{status:"going"}},{upsert:true})));
+  // The room the group is in follows its new campaign.
+  await Party.updateOne({_id:party._id,campaign:{$exists:true}},{$set:{campaign:{id:key}}});
   return respond({id:key});
 }

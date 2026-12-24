@@ -548,3 +548,19 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 .pb-auto-recaps strong{display:block;color:#80e4ff;margin-bottom:3px}
 .pb-campaign-invite{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border:1px solid var(--border,#354151);border-radius:12px}
 .pb-campaign-invite p{flex:1 0 100%;margin:0;font-size:14px;line-height:1.5}
+/* After a mission: when to play the next one, and the campaign inside its party room. */
+.pb-next,.pb-campaign-room{display:grid;gap:12px;min-width:0}
+.pb-next h3,.pb-campaign-room h3{margin:0;font-size:18px;font-weight:750;line-height:1.35}
+.pb-mission-actions.pb-next button,.pb-campaign-room button,.pb-campaign-room a{display:block;width:100%;height:auto;min-height:48px;padding:11px 14px;border-radius:10px;text-align:left;line-height:1.4;white-space:normal;font-weight:600}
+.pb-mission-actions.pb-next button:not(.primary,.btn-primary){background:#0c1722d9;color:#f4f7fb;border:1px solid #ffffff38}
+.pb-next>button strong,.pb-next>button span{display:block}
+.pb-next>button strong{font-size:15px}
+.pb-next>button span{font-size:13px;font-weight:500;opacity:.85;line-height:1.45}
+.pb-next-planned{margin:0;padding:12px 14px;border-radius:10px;border:1px solid var(--campaign-tone,#52caff)}
+.pb-next-time{display:grid;gap:12px;min-width:0}
+.pb-next-time p{margin:0}
+.pb-next-times{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+.pb-mission-actions .pb-next-times button[aria-pressed="true"]{border-color:var(--campaign-tone,#52caff);background:#1d4a63;box-shadow:inset 0 0 0 1px var(--campaign-tone,#52caff);font-weight:750}
+.pb-campaign-room{padding:16px;border-bottom:1px solid var(--border)}
+.pb-campaign-room .new-eyebrow{margin:0}
+.party-lobby[data-campaign] :is(.pb-ready,.party-setup,.party-settings-toggle,.party-settings,.party-primary-actions){display:none}

@@ -4,7 +4,7 @@ import { campaignPart, campaignScores, countParts } from "../../../public/librar
 import Link from "next/link";
 import { CampaignAchievements } from "../GamingProfile";
 import { MissionOrders } from "./MissionOrders";
-import { MissionReady } from "./CampaignDesk";
+import { NextMission } from "./NextMission";
 import { CampaignHighlights } from "./CampaignHighlights";
 import { useState,useCallback } from "react";
 import { CheckCircle2, Flag, Pencil, Trophy } from "@/components/icons";
@@ -95,7 +95,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
         </div>}
         {mission&&<MissionOrders mission={mission} part={part.one}/>}
         {story.ending&&<div className="pb-wire"><p className="pb-call">Final dispatch</p><p>{story.ending}</p></div>}
-        {next&&!sample&&<MissionReady id={eventId} gameSlug={gameSlug} next={story.next} onAdvance={advance}/>}
+        {next&&!sample&&<NextMission id={eventId} gameSlug={gameSlug} next={story.next} member={story.teams.some(t=>t.mine)} onAdvance={advance}/>}
         {story.standing && <p className="pb-standing">{story.standing}</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           {story.teams.map(t=><div key={t.team} data-mine={t.mine} className="min-w-0 space-y-1 rounded-xl border border-border bg-background/60 p-3 [overflow-wrap:anywhere]">

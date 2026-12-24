@@ -22,7 +22,7 @@ vi.mock("@/lib/requireAdmin", () => ({
   requireAdminSession: async () => admin ? { session: { user: { id: String(leader) } } } : { error: new Response(null, {status: 403}) },
 }));
 vi.mock("@/lib/friendsAuth", () => ({ getFriendsUserId: async () => String(leader) }));
-vi.mock("@/lib/gameHost/client", () => ({ fetchGameHostHealth: vi.fn(), campaignHost: vi.fn() }));
+vi.mock("@/lib/gameHost/client", async original => ({ ...(await original<object>()), fetchGameHostHealth: vi.fn(), campaignHost: vi.fn() }));
 
 let database: MongoMemoryServer;
 const et = etBuild.gameSlug;

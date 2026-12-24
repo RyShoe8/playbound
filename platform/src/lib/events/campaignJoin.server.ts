@@ -11,7 +11,7 @@ import type { CampaignDocument } from "./campaignRepository";
 import { coopPlan } from "./campaignCoop";
 import { campaignTable } from "./campaignStore";
 
-type Failure = { error: string; status: number };
+export type Failure = { error: string; status: number };
 const fail = (error: string, status = 409): Failure => ({ error, status });
 
 /** Why nobody can be added, or null. Two-sided campaigns keep the players they started with. */
@@ -97,6 +97,9 @@ export async function enterCampaign(id: string, code: string, userId: string): P
       if (!joined.matchedCount) continue;
     }
     await EventRsvp.updateOne({ eventId: id, userId }, { $set: { status: "going" } }, { upsert: true });
+    // They are expected at the time already planned for the next mission, and get its reminders.
+    const planned = await PlatformEvent.find({ "campaign.id": id, "campaign.mission": c.next, status: { $nin: ["cancelled", "completed"] } }).select("_id").lean<{ _id: unknown }[]>();
+    await Promise.all(planned.map(event => EventRsvp.updateOne({ eventId: event._id, userId }, { $set: { status: "going" } }, { upsert: true })));
     await PlatformEvent.updateOne({ _id: id }, { $max: { maxParticipants: coopPlan(c.gameSlug)?.size ?? 0 } });
     return { id };
   }

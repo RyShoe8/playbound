@@ -1,4 +1,6 @@
 import { campaignTable } from "@/lib/events/campaignStore";
+import Party from "@/lib/models/Party";
+import PlatformEvent from "@/lib/models/PlatformEvent";
 
 type Summary = { _id: string; groups: number; due: number; finished: number };
 type Chapter = { _id: { game: string; index: number }; name: string; due: number; finished: number };
@@ -7,6 +9,48 @@ type Counts = {
   chapters: Chapter[];
   players: { _id: string; count: number }[];
 };
+
+export type NextSteps = {
+  time: number; room: number; go: number;
+  /** Planned times that have passed, and how many were played within a few hours of the time. */
+  times: number; played: number;
+  /** Party rooms that were opened, and how many a second person came into. */
+  rooms: number; joined: number;
+};
+
+/** What people pick after a mission, and whether anyone turns up. */
+export async function campaignNextSteps(from: Date | null, now: Date): Promise<NextSteps> {
+  const since = from ? { $gte: from } : { $exists: true };
+  const table = await campaignTable();
+  const [choices, planned, rooms] = await Promise.all([
+    table.aggregate<{ _id: "time" | "room" | "go"; count: number }>([
+      { $match: { choices: { $exists: true }, "campaign.source": { $ne: "local-demo" },
+        ...(from ? { "campaign.chapters.0.startsAt": { $gte: from.toISOString() } } : {}) } },
+      { $project: { mission: { $objectToArray: "$choices" } } }, { $unwind: "$mission" },
+      { $project: { pick: { $objectToArray: "$mission.v" } } }, { $unwind: "$pick" },
+      { $group: { _id: "$pick.v", count: { $sum: 1 } } },
+    ], { maxTimeMS: 5000 }).toArray(),
+    PlatformEvent.find({ "campaign.id": { $type: "string" }, status: { $ne: "cancelled" }, startsAt: { ...(from ? { $gte: from } : {}), $lte: now } })
+      .select("campaign startsAt").limit(5000).lean<{ campaign: { id: string; mission: number }; startsAt: Date }[]>(),
+    Party.aggregate<{ rooms: number; joined: number }>([
+      { $match: { campaign: { $exists: true }, createdAt: since } },
+      { $group: { _id: null, rooms: { $sum: 1 }, joined: { $sum: { $cond: [{ $gt: [{ $size: { $setUnion: [{ $ifNull: ["$historicalMembers.userId", []] }, []] } }, 1] }, 1, 0] } } } },
+    ]).option({ maxTimeMS: 5000 }),
+  ]);
+  const runs = planned.length ? await table.find({ _id: { $in: [...new Set(planned.map(event => event.campaign.id))] } },
+    { projection: { "campaign.chapters.evidence.finishedAt": 1 } }).toArray() : [];
+  const finished = new Map(runs.map(run => [run._id, run.campaign.chapters.map(chapter => chapter.evidence?.finishedAt)]));
+  const count = (choice: string) => choices.find(row => row._id === choice)?.count ?? 0;
+  return {
+    time: count("time"), room: count("room"), go: count("go"),
+    times: planned.length,
+    played: planned.filter(({ campaign, startsAt }) => {
+      const at = Date.parse(finished.get(campaign.id)?.[campaign.mission] ?? "") - +startsAt;
+      return at > -3600_000 && at < 6 * 3600_000;
+    }).length,
+    rooms: rooms[0]?.rooms ?? 0, joined: rooms[0]?.joined ?? 0,
+  };
+}
 
 // A cohort is defined by its first scheduled chapter. All chapters of those
 // runs stay together, even when the group returns outside the selected dates.

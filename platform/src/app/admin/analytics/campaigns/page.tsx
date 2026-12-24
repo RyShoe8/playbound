@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { campaignAnalytics } from "@/lib/admin/campaignAnalytics";
+import { campaignAnalytics, campaignNextSteps } from "@/lib/admin/campaignAnalytics";
 import { ADMIN_TZ_COOKIE, normalizeTimeZone, zonedDaysAgo } from "@/lib/admin/zonedTime";
 import { StatTile } from "@/components/ui/bits";
 import { campaignPart, missions } from "../../../../../public/library-owned/campaignSamples.mjs";
@@ -20,7 +20,8 @@ export default async function CampaignAnalyticsPage({ searchParams }: {
   const zone = (await cookies()).get(ADMIN_TZ_COOKIE)?.value;
   const tz = normalizeTimeZone(zone ? decodeURIComponent(zone) : null);
   const now = new Date();
-  const results = await campaignAnalytics(days ? zonedDaysAgo(days - 1, now, tz) : null, now).catch(() => null);
+  const from = days ? zonedDaysAgo(days - 1, now, tz) : null;
+  const [results, steps] = await Promise.all([campaignAnalytics(from, now).catch(() => null), campaignNextSteps(from, now).catch(() => null)]);
   const rows = results?.campaigns ?? [];
   const groups = rows.reduce((sum, r) => sum + r.groups, 0);
   const due = rows.reduce((sum, r) => sum + r.due, 0);
@@ -47,6 +48,16 @@ export default async function CampaignAnalyticsPage({ searchParams }: {
         <StatTile label="Campaign finished" value={rate(finished, due)} hint={finished + " of " + due + " groups due to finish"}/>
       </div>
       <p className="text-sm text-muted-foreground">Each mission, race or match counts only groups whose scheduled date has arrived. Results update as groups play. Previews and bots are excluded.</p>
+      {steps && <section>
+        <h2 className="mb-3 text-lg font-bold">After a mission</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <StatTile label="Picked a time" value={steps.time.toLocaleString()} hint="Counted once per player and mission"/>
+          <StatTile label="Used the party room" value={steps.room.toLocaleString()} hint="Opened it or came in"/>
+          <StatTile label="Kept going" value={steps.go.toLocaleString()} hint="Went straight to the next one"/>
+          <StatTile label="Planned times played" value={rate(steps.played, steps.times)} hint={steps.played + " of " + steps.times + " planned times so far"}/>
+          <StatTile label="Rooms where someone came" value={rate(steps.joined, steps.rooms)} hint={steps.joined + " of " + steps.rooms + " party rooms"}/>
+        </div>
+      </section>}
       {!groups && <p className="rounded-2xl border border-border bg-card p-5">No groups started a campaign in this period.</p>}
       <div className="grid items-start gap-4 xl:grid-cols-2">
         {rows.map(row => {

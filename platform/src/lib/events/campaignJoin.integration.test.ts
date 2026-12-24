@@ -18,7 +18,7 @@ let viewer = ana;
 let alone = true;
 vi.mock("@/lib/db", () => ({ default: async () => { if (!mongoose.connection.db) throw Error("Test database disconnected"); } }));
 vi.mock("@/lib/friendsAuth", () => ({ getFriendsUserId: async () => viewer }));
-vi.mock("@/lib/gameHost/client", () => ({ campaignHost: vi.fn() }));
+vi.mock("@/lib/gameHost/client", async original => ({ ...(await original<object>()), campaignHost: vi.fn() }));
 vi.mock("./campaignAvailability.server", () => ({
   siteRoomsEnabled: () => true, startableGames: async () => ["mindustry"],
   openCampaigns: async () => ({ startable: ["mindustry"], solo: ["mindustry"] }), guestSoloGames: async () => alone ? ["mindustry"] : [],
