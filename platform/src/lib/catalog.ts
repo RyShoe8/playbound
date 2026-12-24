@@ -214,7 +214,24 @@ function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
     if (!merged.needsDotNetMajor && seed?.needsDotNetMajor) {
       merged.needsDotNetMajor = seed.needsDotNetMajor;
     }
-    if (!merged.urlMac && seed?.urlMac) merged.urlMac = seed.urlMac;
+    if (game.slug === "unknown-horizons") {
+      // Only the exact upstream Inno installer has a known Wine layout.
+      if (seed?.urlMac && merged.kind === "direct-installer" && merged.url === seed.url &&
+          (!merged.urlMac || merged.urlMac === seed.urlMac) && !merged.urlMacX64) {
+        merged.urlMac = seed.urlMac;
+        const prefixPaths = seed.knownExePaths?.filter(p => p.startsWith("%COMPAT_PREFIXES%/")) ?? [];
+        merged.knownExePaths = [...new Set([...(merged.knownExePaths ?? []), ...prefixPaths])];
+        if (seed.note && !merged.note?.includes(seed.note)) {
+          merged.note = [merged.note, seed.note].filter(Boolean).join(" ");
+        }
+        const defaults = seed.fixes?.compatibility;
+        const current = merged.fixes?.compatibility;
+        if (defaults && "darwin" in defaults && defaults.darwin &&
+            (!current || (!("preferredRunners" in current) && !current.darwin && !current.default))) {
+          merged.fixes = { ...merged.fixes, compatibility: { ...current, darwin: defaults.darwin } };
+        }
+      }
+    } else if (!merged.urlMac && seed?.urlMac) merged.urlMac = seed.urlMac;
     if (!merged.urlLinux && seed?.urlLinux) merged.urlLinux = seed.urlLinux;
     if (!merged.launchArgs?.length && seed?.launchArgs?.length) merged.launchArgs = seed.launchArgs;
     // ET: Legacy has no GitHub release assets and the former database recipe

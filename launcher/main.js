@@ -6038,21 +6038,26 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
     return;
   }
 
-  if (isUnknownHorizonsSlug(gameSlug) && process.platform === "win32") {
+  if (isUnknownHorizonsSlug(gameSlug) && (process.platform === "win32" ||
+      (process.platform === "darwin" && /\.exe$/i.test(installerPath)))) {
+    const flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"];
+    const runner = process.platform === "darwin"
+      ? buildRunnerLaunchSpec(installerPath, flags, {gameSlug, fixes: opts.fixes})
+      : null;
     await new Promise((resolve, reject) => {
       const child = spawn(
-        installerPath,
-        ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"],
+        runner?.command || installerPath,
+        runner?.args || flags,
         {
+          ...(runner ? {env: runner.env, cwd: runner.cwd} : {}),
           windowsHide: true,
           stdio: "ignore",
         }
       );
       child.on("error", reject);
-      child.on("exit", (code) => {
-        // Inno returns 0 on success; also accept null for odd detach cases.
-        if (code === 0 || code == null) resolve();
-        else reject(new Error(`Unknown Horizons setup exited with code ${code}`));
+      child.on("exit", (code, signal) => {
+        if (code === 0) resolve();
+        else reject(new Error(`Unknown Horizons setup stopped (${signal || code}).`));
       });
     });
     return;

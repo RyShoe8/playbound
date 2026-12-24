@@ -23,7 +23,7 @@ function isUnknownHorizonsSlug(slug) {
  * @param {string | null | undefined} [installDir]
  * @returns {{ exe: string, args: string[], cwd: string, env?: Record<string, string> } | null}
  */
-function resolveUnknownHorizonsLaunch(launchPath, installDir) {
+function resolveUnknownHorizonsLaunch(launchPath, installDir, platform = process.platform) {
   const p = String(launchPath || "");
   if (!p) return null;
 
@@ -43,7 +43,7 @@ function resolveUnknownHorizonsLaunch(launchPath, installDir) {
   if (/[\\/]python$/i.test(path.dirname(p))) {
     pushRoot(path.dirname(path.dirname(p)));
   }
-  pushRoot("C:\\Unknown-Horizons");
+  if (platform === "win32") pushRoot("C:\\Unknown-Horizons");
 
   for (const root of candidates) {
     const gameDir = path.join(root, "unknown-horizons");
@@ -65,6 +65,16 @@ function resolveUnknownHorizonsLaunch(launchPath, installDir) {
      * the process dies during engine init — even though the DLL is installed.
      */
     const fifeDir = path.join(pythonDir, "Lib", "site-packages", "fife");
+    // Wine runs a Windows Python. Use the game working directory for the
+    // script and extend the Windows DLL search path, never the host PATH.
+    if (platform === "darwin") {
+      return {
+        exe,
+        args: ["run_uh.py", "--debug-log-only"],
+        cwd: gameDir,
+        env: { WINEPATH: "..\\python\\Lib\\site-packages\\fife;..\\python" },
+      };
+    }
     const pathPrefix = [fifeDir, pythonDir].filter((dir) => fs.existsSync(dir));
     const env =
       pathPrefix.length > 0
