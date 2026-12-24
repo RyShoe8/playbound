@@ -393,6 +393,8 @@ export async function setPartyEdition(
   const slug = typeof editionSlug === "string" ? editionSlug.trim() : "";
   if (doc.gameSlug === "stalker-anomaly" && slug !== "xrrazom-slim")
     return { error: "Choose xrRazom Slim for an Anomaly party.", status: 400 };
+  if (doc.gameSlug === "star-wars-dark-forces-remaster" && slug !== "co-op-edition")
+    return { error: "Choose the Co-op Edition for a Dark Forces party.", status: 400 };
   if (slug) {
     const editions = await listEditionsForGame(game);
     if (!editions.some((edition) => edition.slug === slug)) {

@@ -267,6 +267,7 @@ export function hostModesFor(gameSlug: string, editionSlug?: string | null): Par
   if (gameSlug === "battlefield-1943") return editionSlug === "reborn" ? ["dedicated"] : [];
   if (gameSlug === "quake-ii-enhanced" && editionSlug === "original") return ["dedicated"];
   if (gameSlug === "stalker-anomaly") return editionSlug === "xrrazom-slim" ? ["self"] : [];
+  if (gameSlug === "star-wars-dark-forces-remaster") return editionSlug === "co-op-edition" ? ["self"] : [];
   if (gameSlug === "rimworld" && editionSlug !== "rimworld-together") return [];
   // The Deus Ex adapter describes HX. Vanilla and GMDX do not have that
   // network protocol, even though they share the parent catalog slug.

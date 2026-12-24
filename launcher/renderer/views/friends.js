@@ -4935,6 +4935,13 @@ async function launchPartyGame(party) {
             name: state.accountState?.username || "",
           };
           localServerStarted = true;
+        } else if (catalogGame?.hostLaunch?.leaderJoins && isLeader && party.hostMode === "self") {
+          // The server is headless, so the leader plays by joining it like everyone else.
+          setStatus("Starting the server on this PC…");
+          const local = await window.playbound.startSelfHostServer(party.id, slug, { editionSlug: edition, waitForListener: true });
+          if (!local?.ok) throw new Error(local?.reason || "Could not start the server on this PC.");
+          launchConnect = { host: "127.0.0.1", port: local.port, name: state.accountState?.username || "" };
+          localServerStarted = true;
         }
         const res = await window.playbound.play(
           slug,

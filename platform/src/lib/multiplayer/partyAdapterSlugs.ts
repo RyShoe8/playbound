@@ -59,6 +59,7 @@ export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
   "unvanquished",
   "luanti",
   "freedoom",
+  "star-wars-dark-forces-remaster",
   "freeciv",
   "supertuxkart",
   "0ad",

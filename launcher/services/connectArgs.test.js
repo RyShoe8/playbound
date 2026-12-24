@@ -303,3 +303,16 @@ test("the launcher selects the room join method only for the matching edition", 
     assert.equal(joinsFromInGameMenu(slug), true);
   }
 });
+
+test("Dark Forces Co-op Edition joins by address with a name its server accepts", () => {
+  const slug = "star-wars-dark-forces-remaster";
+  const join = (name) =>
+    applyConnectTemplates(clientConnectArgs(slug, "co-op-edition"), { host: "100.64.0.3", port: 33101, name });
+  assert.deepEqual(join("Kyle"), ["-gDark", "--coop-join", "100.64.0.3:33101", "--coop-ready-as", "Kyle"]);
+  assert.equal(join("  Zoë $& a-very-long-player-name ").at(-1), "Zo $& a-very-long-player");
+  assert.match(join("Кайл").at(-1), /^Player \d{4}$/);
+  assert.equal(defaultGamePort(slug), 33101);
+  // Playing alone, and the single-player Remaster, get no join flags.
+  assert.deepEqual(staticLaunchArgs(clientConnectArgs(slug, "co-op-edition")), []);
+  assert.equal(clientConnectArgs(slug, "original"), undefined);
+});

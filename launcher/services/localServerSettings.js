@@ -9,6 +9,7 @@ function localSettingsEngine(hostLaunch) {
   if (/^bzfs(?:\.exe)?$/.test(binary)) return "bzflag";
   if (/tes3mp/.test(binary) || /tes3mp/.test(String(hostLaunch?.configFile || ""))) return "tes3mp";
   if (/^(openarena-server|oa_ded|oa_ded\.x86_64|etlded|omohaaded)(?:\.exe)?$/.test(binary)) return "quake3";
+  if (/^darkforcescoop(?:\.exe)?$/.test(binary)) return "config-file";
   if (/^xonotic.*dedicated(?:\.exe)?$/.test(binary)) return "darkplaces";
   return null;
 }
@@ -46,6 +47,14 @@ function buildLocalSettingsArgs({ hostLaunch, args, settings = {}, serverName })
     const allowed = new Set([...(hostLaunch.configKeys || []), ...(hostLaunch.scriptConfigKeys || [])]);
     if (entries.some(([key]) => !allowed.has(key))) throw new Error("This TES3MP setting has no declared config delivery");
     return args; // Config-file settings must not be appended as +set arguments.
+  }
+  if (engine === "config-file") {
+    const allowed = new Set(hostLaunch.configKeys || []);
+    for (const [key, value] of entries) {
+      if (!allowed.has(key)) throw new Error("This setting has no declared config delivery");
+      safeValue(value);
+    }
+    return args; // writeServerConfig delivers these before the server starts.
   }
   if (engine === "openra") {
     const allowed = new Set(["Server.EnableSingleplayer", "Server.LockBots"]);

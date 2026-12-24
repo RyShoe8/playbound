@@ -93,6 +93,27 @@ function hintProcessNames(exeHint) {
 }
 
 /**
+ * Pids of the dedicated servers PlayBound itself started.
+ *
+ * Some games use one executable for both the client and the server. Without
+ * this, a leader who quits the game still looks like they are playing for as
+ * long as the party's server runs.
+ */
+let localServerPids = () => [];
+function setLocalServerPids(provider) {
+  localServerPids = provider;
+}
+
+/** Pids in `tasklist /FO CSV /NH` output for one image. */
+function tasklistPids(out, image) {
+  const prefix = `"${image.toLowerCase()}","`;
+  return String(out)
+    .split(/\r?\n/)
+    .filter((line) => line.toLowerCase().startsWith(prefix))
+    .map((line) => line.slice(prefix.length).split('"')[0]);
+}
+
+/**
  * Is any of these process images running, and do we actually know?
  *
  * The distinction matters. This used to collapse "the probe failed" into "the
@@ -110,6 +131,7 @@ function hintProcessNames(exeHint) {
 function probeImagesRunning(imageNames) {
   const names = (imageNames || []).filter(Boolean);
   if (!names.length) return { running: false, certain: true };
+  const serverPids = new Set(localServerPids().filter(Boolean).map(String));
 
   let probeFailed = false;
 
@@ -121,7 +143,7 @@ function probeImagesRunning(imageNames) {
           ["/FI", `IMAGENAME eq ${image}`, "/FO", "CSV", "/NH"],
           { encoding: "utf8", windowsHide: true, timeout: 5000 }
         );
-        if (out.toLowerCase().startsWith('"' + image.toLowerCase() + '",')) {
+        if (tasklistPids(out, image).some((pid) => !serverPids.has(pid))) {
           return { running: true, certain: true };
         }
       } catch {
@@ -136,12 +158,12 @@ function probeImagesRunning(imageNames) {
   for (const image of names) {
     const procName = image.replace(/\.exe$/i, "");
     try {
-      execFileSync("pgrep", ["-x", procName], {
+      const out = execFileSync("pgrep", ["-x", procName], {
         encoding: "utf8",
         timeout: 5000,
         stdio: ["ignore", "pipe", "ignore"],
       });
-      return { running: true, certain: true };
+      if (String(out).split(/\s+/).some((pid) => pid && !serverPids.has(pid))) return { running: true, certain: true };
     } catch (err) {
       // pgrep exits 1 for "no process matched" — a definitive answer. Any
       // other status (spawn failure, timeout, pgrep missing) is not.
@@ -220,4 +242,4 @@ Get-CimInstance Win32_Process | ForEach-Object {
   }
 }
 
-module.exports = { saveContextFor, snapshotSavesAfterPlay, hintProcessNames, probeImagesRunning, isAnyImageRunning, killGameImageNames, killProcessesUnderDirs };
+module.exports = { saveContextFor, snapshotSavesAfterPlay, hintProcessNames, probeImagesRunning, setLocalServerPids, tasklistPids, isAnyImageRunning, killGameImageNames, killProcessesUnderDirs };

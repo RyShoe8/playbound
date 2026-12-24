@@ -150,10 +150,11 @@ const { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamAppIdFor,
 const { epicStoreOpenUrl } = require("./services/epicLauncher");
 const { SOLARUS_REPAIR_SLUGS, elevationRemembered, findDirContainingFile, flattenWadFiles, flightGearAddonLaunchArgs, isAuriePatched, isBaseGameReady, isExecutableLocked, isFlightGearAircraftMod, listUninstallRegistryDump, looksLikeElevationRefusal, maybeRepairWolfensteinEtInstall, maybeRepairZeldaMudoraInstall, modUsesUserDataFolder, persistEditionExe, prepareClassicDosInstall, rememberElevation, removeEditionModPatch, resolveInsideGameDir, resolveModTargetDir, runAuriePatcher } = require("./services/main/gameFixes");
 const { clientTargets, confirmedStoreProcess, createStorePresence, gameImages, presenceGame, presenceFields } = require("./services/main/gameplayPresence");
-const { hintProcessNames, isAnyImageRunning, killGameImageNames, killProcessesUnderDirs, probeImagesRunning, saveContextFor: buildSaveContext, snapshotSavesAfterPlay } = require("./services/main/processes");
+const { hintProcessNames, isAnyImageRunning, killGameImageNames, killProcessesUnderDirs, probeImagesRunning, setLocalServerPids, saveContextFor: buildSaveContext, snapshotSavesAfterPlay } = require("./services/main/processes");
 const { collectGameUninstallDirs, findUninstallerBinary, healFormerGamesDirsFromInstalls, isBaseGameInstallDir, isCatalogKnownInstallDir, isPlayBoundManagedInstallDir, isPlayBoundManagedModDir, isProtectedSaveDirectory, isUnsafeUninstallDir, listModSlugsForBaseGame, playBoundGamesRoots, rememberFormerGamesDir, removeDirWithRetries, removeFileWithRetries, resolveEditionUninstallDir, sameFsPath } = require("./services/main/uninstall");
 const { MANUAL_DOWNLOAD_URL, UPDATE_FAILURE_LIMIT, clearStaleUpdaterCache, clearUpdateFailures, isCacheCorruptionError, manualDownloadMessage, recordUpdateFailure, updateBreakerTripped } = require("./services/main/updater");
 const { localServers, reportSelfHostState, resolveLocalServerBinary, selfHostReconcilers, waitForLocalListener } = require("./services/main/localServers");
+setLocalServerPids(() => [...localServers.running.values()].map((server) => server.child?.pid));
 const { getTrayIcon, resolveAssetPath, testDeepLink } = require("./services/main/appShell");
 
 /** Mutable catalog: bundled fallback, overlaid with cached/remote entries from the site API. */
@@ -17143,16 +17144,21 @@ function stopSelfHostReconciler(partyId) {
   selfHostReconcilers.delete(String(partyId));
 }
 
-ipcMain.handle("start-self-host-server", (_event, partyId, slug) => {
+ipcMain.handle("start-self-host-server", async (_event, partyId, slug, opts) => {
   if (!partyId) return { ok: false, reason: "No party" };
   /*
    * Answered before anything starts, so the renderer can fall back to the
    * menu-hosted path immediately instead of watching a reconciler fail.
    */
-  const resolved = localDedicatedServerFor(String(slug || ""));
+  const resolved = localDedicatedServerFor(String(slug || ""), opts?.editionSlug ? String(opts.editionSlug) : null);
   if (!resolved.ok) return { ok: false, reason: resolved.reason };
   startSelfHostReconciler(partyId);
-  return { ok: true };
+  const port = Number(resolved.hostLaunch?.port) || defaultGamePort(slug) || 0;
+  // A leader who joins their own server must not dial it before it listens.
+  if (opts?.waitForListener && !(await waitForLocalListener(port, 30_000))) {
+    return { ok: false, reason: "The server on this PC did not start. Try Join Game again." };
+  }
+  return { ok: true, port };
 });
 ipcMain.handle("stop-self-host-server", (_event, partyId) => {
   localServers.stop(partyId);

@@ -69,6 +69,9 @@ function openRaModName(editionSlug) {
 
 const CLIENT_CONNECT_ARGS = {
   "arma-cold-war-assault-remastered": ["--connect", "{host}", "--connect-port", "{port}"],
+  // Co-op Edition of The Force Engine. --coop-ready-as names the player and
+  // marks them ready, which the dedicated server needs to start the mission.
+  "star-wars-dark-forces-remaster": ["-gDark", "--coop-join", "{host}:{port}", "--coop-ready-as", "{shortName}"],
   // F.E.A.R. Platinum launches FEARMP.exe for parties; its Direct IP shortcut
   // takes +join followed by host:port. The leader opens the LAN host in-game.
   "f-e-a-r-platinum": ["+join", "{host}:{port}"],
@@ -327,6 +330,7 @@ function hasArbiterLaunch(slug) {
 const DEFAULT_GAME_PORTS = {
   "arma-cold-war-assault-remastered": 1985,
   "f-e-a-r-platinum": 27888,
+  "star-wars-dark-forces-remaster": 33101,
   // RetroArch FBNeo netplay hosts on TCP 55435. The party's self-host probe
   // must see this listener before guests try to join over NetBird.
   "baseball-stars": 55435,
@@ -445,6 +449,8 @@ function clientConnectArgs(slug, editionSlug) {
   if (slug === "rollercoaster-tycoon" && editionSlug === "openrct2") return CLIENT_CONNECT_ARGS.openrct2;
   if (slug === "teeworlds" && editionSlug === "ddnet") return CLIENT_CONNECT_ARGS.ddnet;
   if (slug === "team-fortress-2" && editionSlug === "tf2-classified") return CLIENT_CONNECT_ARGS["tf2-classified"];
+  // The Remaster itself is single-player and does not know these flags.
+  if (slug === "star-wars-dark-forces-remaster" && editionSlug !== "co-op-edition") return undefined;
   const key = String(slug || "");
   if (!Object.prototype.hasOwnProperty.call(CLIENT_CONNECT_ARGS, key)) return undefined;
   return CLIENT_CONNECT_ARGS[key];
@@ -503,6 +509,15 @@ function doomColorset(join) {
   return h % 8;
 }
 
+/**
+ * At most 24 printable ASCII characters, for clients that refuse any other name.
+ * The fallback is numbered because those servers also refuse two equal names.
+ */
+function shortPlayerName(name) {
+  const clean = String(name || "").replace(/[^\x20-\x7e]/g, "").trim().slice(0, 24).trim();
+  return clean || `Player ${1000 + Math.floor(Math.random() * 9000)}`;
+}
+
 function applyConnectTemplates(templates, join, editionSlug) {
   const mod = join?.mod || openRaModName(editionSlug || join?.edition);
   const iwad = freedoomIwadName(editionSlug || join?.edition);
@@ -512,6 +527,7 @@ function applyConnectTemplates(templates, join, editionSlug) {
       .replaceAll("{host}", join?.host || "")
       .replaceAll("{port}", String(join?.port || ""))
       .replaceAll("{name}", join?.name || "")
+      .replaceAll("{shortName}", () => shortPlayerName(join?.name))
       // OpenRA needs the mod named or it joins with whatever it last had open.
       .replaceAll("{mod}", mod || "ra")
       .replaceAll("{iwad}", iwad)
@@ -532,7 +548,7 @@ function applyConnectTemplates(templates, join, editionSlug) {
   );
 }
 
-const TEMPLATE_TOKEN = /\{(host|port|name|mod|playerNumber|iwad|nodes|colorset)\}/;
+const TEMPLATE_TOKEN = /\{(host|port|name|shortName|mod|playerNumber|iwad|nodes|colorset)\}/;
 
 /**
  * Args to pass on a plain launch — one with no server to join.

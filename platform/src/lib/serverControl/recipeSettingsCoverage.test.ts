@@ -16,6 +16,7 @@ vi.hoisted(()=>{
   vi.stubEnv("PLAYBOUND_OPENSPADES_STAGING", "1");
   vi.stubEnv("PLAYBOUND_SOURCE_STAGING", "1");
 });
+import { getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
 import { SERVER_SETTING_PROFILES, type ServerSettingDefinition } from "./settings";
 import {anivSettings} from "../../../game-host/anivControl.js";
 import {managedConfig} from "../../../game-host/managedRooms.js";
@@ -28,6 +29,10 @@ const { recipes, acceptedSettingsFor } = recipesModule as {
 
 // Profiles that share another recipe.
 const RECIPE_FOR: Record<string, string> = { tes3mp: "morrowind", openhv: "openra", "0ad": "0-ad" };
+
+// Servers that only ever run on the leader's PC. The launcher writes their
+// settings to the config file its host entry declares; there is no VPS recipe.
+const LOCAL_ONLY = new Set(["star-wars-dark-forces-remaster"]);
 
 function otherValue(def: ServerSettingDefinition) {
   if (def.type === "boolean") return !def.default;
@@ -43,6 +48,14 @@ describe("declared server settings reach the server", () => {
   for (const [slug, profile] of Object.entries(SERVER_SETTING_PROFILES)) {
     const defs = profile.settings.filter((s) => s.backend !== "rcon");
     if (!defs.length) continue;
+    if (LOCAL_ONLY.has(slug)) {
+      it(`${slug}: every startup setting is written to the local server's config`, () => {
+        const host = getMultiplayerAdapter(slug).host;
+        expect(host?.configFile).toBeTruthy();
+        expect(host?.configKeys).toEqual(expect.arrayContaining(defs.map((def) => def.key)));
+      });
+      continue;
+    }
     const recipeSlug = RECIPE_FOR[slug] || slug;
     it(`${slug}: every startup setting is accepted and used`, () => {
       const recipe = recipes[recipeSlug];
