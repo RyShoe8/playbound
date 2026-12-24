@@ -121,18 +121,15 @@ def game_process(pid):
     return found
 
 
-def stop_game(child, console, log, timeout=120):
+def stop_game(child, log, timeout=120):
     """Let the game save and exit, then remove anything that is left."""
     game = game_process(child.pid)
     try:
-        if console:
-            child.stdin.write(b'quit\n')
-            child.stdin.flush()
-        elif game:
+        if game:
             os.kill(game, signal.SIGINT)
         else:
             os.killpg(child.pid, signal.SIGINT)
-    except (BrokenPipeError, ProcessLookupError):
+    except ProcessLookupError:
         pass
     deadline = time.monotonic() + timeout
     while child.poll() is None and time.monotonic() < deadline:
@@ -146,6 +143,16 @@ def stop_game(child, console, log, timeout=120):
     if child.poll() is None:
         os.killpg(child.pid, signal.SIGKILL)
         child.wait()
+
+
+def grant_owner(child, owner):
+    """Version 21 dropped the owner setting. Its console gives the highest rank,
+    which the world keeps, so repeating this on every start is harmless."""
+    try:
+        child.stdin.write(f'setrank {owner} community.admin\n'.encode())
+        child.stdin.flush()
+    except BrokenPipeError:
+        pass
 
 
 def answers_query(slot, server_id):
@@ -590,6 +597,8 @@ def supervise(slot, server_id, config):
                 # Version 21 prints this line before the map accepts players.
                 loaded = answers_query(slot, server_id)
                 asked = time.monotonic()
+                if loaded:
+                    grant_owner(child, owner)
             state['ready'] = authenticated and loaded and started
             if time.monotonic()-last >= 2:
                 emit(state)
@@ -600,7 +609,7 @@ def supervise(slot, server_id, config):
         log_guard.close()
         if child and child.poll() is None:
             if log:
-                stop_game(child, current, log)
+                stop_game(child, log)
             else:
                 os.killpg(child.pid, signal.SIGKILL)
                 child.wait()
