@@ -1,3 +1,4 @@
+import { DraftSubmissionDetails } from "@/components/submissions/SubmittedDetails";
 import {DedicatedReadiness} from "@/components/admin/DedicatedReadiness";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -124,6 +125,7 @@ export async function GameEditorPage({ slug, focus }: { slug: string; focus: Gam
           <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap text-xs">{JSON.stringify(guide, null, 2)}</pre>
         </details>
       )}
+      {doc?.submissionId && <DraftSubmissionDetails draftId={String(doc._id)} />}
       <GameEditorForm
         mode="edit"
         initial={initial}

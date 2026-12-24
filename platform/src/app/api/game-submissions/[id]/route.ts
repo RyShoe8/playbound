@@ -1,52 +1,28 @@
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
-import { getServerSession } from "next-auth/next";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
-import dbConnect from "@/lib/db";
-import GameSubmission from "@/lib/models/GameSubmission";
+import { requireAdminSession } from "@/lib/requireAdmin";
+import { decideSubmission, retryDecisionEmail, ReviewError, reviewSchema } from "@/lib/submissionReview";
 
-const patchSchema = z.object({
-  status: z.enum(["approved", "rejected"]),
-  adminNotes: z.string().trim().max(2000).optional(),
-});
-
-export async function PATCH(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession(authOptions);
-    if (session?.user?.role !== "admin") {
-      return NextResponse.json({ error: "Admin only" }, { status: 403 });
-    }
-
+    const { error } = await requireAdminSession();
+    if (error) return error;
     const { id } = await params;
-    const body = patchSchema.parse(await req.json());
-
-    await dbConnect();
-    const item = await GameSubmission.findByIdAndUpdate(
-      id,
-      {
-        status: body.status,
-        adminNotes: body.adminNotes || null,
-        decidedAt: new Date(),
-      },
-      { returnDocument: "after" }
-    );
-
-    if (!item) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
-    }
-
-    return NextResponse.json({ success: true, item });
+    if (!/^[a-f0-9]{24}$/i.test(id)) return NextResponse.json({ error: "Invalid submission." }, { status: 400 });
+    const body = await req.json().catch(() => null);
+    if (body?.decision === "retry-email") return NextResponse.json(await retryDecisionEmail(id));
+    return NextResponse.json(await decideSubmission(id, reviewSchema.parse(body)));
   } catch (error) {
-    // Let Next's own control-flow errors through — see unstable_rethrow.
     unstable_rethrow(error);
+    if (error instanceof ReviewError) return NextResponse.json({ error: error.message }, { status: error.status });
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.issues[0].message }, { status: 400 });
     }
-    console.error("Submission patch error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    if ((error as { code?: number })?.code === 11000) {
+      return NextResponse.json({ error: "That address is taken. Choose another slug or approve as an edition." }, { status: 409 });
+    }
+    console.error("Submission review failed", error);
+    return NextResponse.json({ error: "Could not confirm the decision. Refresh before trying again." }, { status: 500 });
   }
 }

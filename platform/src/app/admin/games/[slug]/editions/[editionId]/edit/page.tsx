@@ -1,3 +1,4 @@
+import { DraftSubmissionDetails } from "@/components/submissions/SubmittedDetails";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -58,6 +59,7 @@ export default async function EditEditionPage({
           </Link>
         </p>
       </div>
+      {stored && <DraftSubmissionDetails draftId={String(stored._id)} />}
       <EditionEditorForm
         mode="edit"
         initial={editionToDraft({ ...edition, ownerUserId: stored?.ownerUserId ? String(stored.ownerUserId) : null })}

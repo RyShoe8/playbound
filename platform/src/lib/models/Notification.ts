@@ -1,6 +1,7 @@
 import { Schema, model, models } from "mongoose";
 
 export const NOTIFICATION_TYPES = [
+  "submission_decision",
   "profile_picture_removed",
   "friend_message",
   "friend_request",

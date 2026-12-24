@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { availableSubmissionDrafts, claimSubmissionDraft } from "@/lib/submissionClaim";
 import { countGames } from "@/lib/catalogCounts";
 import Link from "next/link";
 import { DeveloperPromo } from "@/components/developer/DeveloperPromo";
@@ -7,20 +9,36 @@ import { listManageableGames, listManageableDevelopers, listManageableEditions, 
 import { Gamepad2, Building2, ExternalLink, Edit3, ShieldCheck, Sparkles } from "@/components/icons";
 import { CoverImage } from "@/components/CoverImage";
 
+async function claimPage(data: FormData) {
+  "use server";
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) redirect("/login?next=/developer");
+  const href = await claimSubmissionDraft(session.user.id, String(data.get("submissionId")));
+  redirect(href || "/developer");
+}
+
 export default async function DeveloperDashboard() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return <DeveloperPromo />;
   const userId = session.user.id;
 
-  const [games, developers, editions, mods] = await Promise.all([
+  const [games, developers, editions, mods, drafts] = await Promise.all([
     listManageableGames(userId),
     listManageableDevelopers(userId),
     listManageableEditions(userId),
     listManageableMods(userId),
+    availableSubmissionDrafts(userId),
   ]);
 
   return (
     <div className="w-full min-w-0 space-y-8">
+      {drafts.map(draft => (
+        <form key={String(draft._id)} action={claimPage} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-card p-4">
+          <input type="hidden" name="submissionId" value={String(draft._id)} />
+          <p>Your submission <strong>{draft.title}</strong> is approved. Claim the page to start editing.</p>
+          <button className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Claim page</button>
+        </form>
+      ))}
       {/* Editorial boundary notice */}
       <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
         <div className="flex items-start gap-3">

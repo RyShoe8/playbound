@@ -10,12 +10,24 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 import { canViewAdmin } from "@/lib/adminAccess";
 import { sendMail } from "@/lib/mailer";
 import { escapeHtml } from "@/lib/newsletterEmail";
+import { GENRES } from "@/lib/gamePayload";
+import { featureLabels, submissionFeatures, submissionUrlLabels } from "@/lib/submissionFields";
+
+const projectUrl = z.string().trim().max(500).url().regex(/^https?:\/\//i, "Enter an HTTP or HTTPS project link")
+  .refine(value => {
+    const parsed = URL.parse(value);
+    return !!parsed && !parsed.username && !parsed.password;
+  }, "Use a project link without embedded credentials.");
+const unique = (values: string[]) => new Set(values).size === values.length;
 
 const submitSchema = z.object({
   kind: z.enum(["game", "mod", "edition"]).default("game"),
   baseGameSlug: z.string().trim().max(200).optional(),
   title: z.string().trim().min(2).max(120),
-  website: z.string().trim().url().regex(/^https?:\/\//i, "Enter an HTTP or HTTPS project link").max(500),
+  gameUrl: projectUrl,
+  website: z.union([projectUrl, z.literal("")]).optional(),
+  genres: z.array(z.enum(GENRES)).max(2, "Choose up to two genres.").refine(unique, "Choose different genres.").default([]),
+  features: z.array(z.enum(submissionFeatures)).max(submissionFeatures.length).refine(unique, "Choose each feature once.").default([]),
   githubRepo: z.string().trim().max(200).optional().or(z.literal("")),
   description: z.string().trim().min(20).max(4000),
   license: z.string().trim().max(120).optional().or(z.literal("")),
@@ -51,7 +63,10 @@ export async function POST(req: Request) {
       baseGameSlug: baseGame?.slug,
       baseGameTitle: baseGame?.title,
       title: data.title,
-      website: data.website,
+      gameUrl: data.gameUrl,
+      website: data.website || data.gameUrl,
+      genres: data.genres,
+      features: data.features,
       githubRepo: data.githubRepo || null,
       description: data.description,
       license: data.license || null,
@@ -66,7 +81,10 @@ export async function POST(req: Request) {
         CONTACT_EMAIL,
         `New ${data.kind} submission: ${data.title}`,
         `<p><strong>${escapeHtml(data.title)}</strong> was submitted as a ${data.kind}${baseGame ? ` for ${escapeHtml(baseGame.title)}` : ""}.</p>
-           <p>${escapeHtml(String(data.website ?? ""))}</p>
+           <p>${submissionUrlLabels[data.kind]} · ${escapeHtml(data.gameUrl)}</p>
+           ${data.website && data.website !== data.gameUrl ? `<p>Official website · ${escapeHtml(data.website)}</p>` : ""}
+           ${data.genres.length ? `<p>Genres · ${data.genres.join(", ")}</p>` : ""}
+           ${data.features.length ? `<p>Features · ${data.features.map(feature => featureLabels[feature]).join(", ")}</p>` : ""}
            <p>From: ${escapeHtml(data.contactEmail)}</p>
            <p>${escapeHtml(data.description.slice(0, 500))}</p>
            <p>Review in Admin → Submissions.</p>`,

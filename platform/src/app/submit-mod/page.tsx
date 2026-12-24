@@ -1,3 +1,4 @@
+import { GENRES } from "@/lib/gamePayload";
 import { SubmitGameForm } from "@/components/SubmitGameForm";
 import { listGames } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/seo";
@@ -12,11 +13,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
   // Only preselect a slug that is really in the list; anything else falls back to "Choose a game".
   const initialBaseGameSlug = typeof game === "string" && games.some((g) => g.slug === game) ? game : "";
   return (
-    <div className="mx-auto max-w-lg space-y-6 px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-2xl space-y-6 px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-extrabold tracking-tight">Submit a mod</h1>
       <p className="text-sm text-muted-foreground">{description}</p>
       <FreeHostingNote noun="mod" />
-      <SubmitGameForm kind="mod" games={games} initialBaseGameSlug={initialBaseGameSlug} />
+      <SubmitGameForm genreOptions={[...GENRES].sort()} kind="mod" games={games} initialBaseGameSlug={initialBaseGameSlug} />
     </div>
   );
 }

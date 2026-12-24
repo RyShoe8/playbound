@@ -1,4 +1,10 @@
-import { canViewAdmin } from "@/lib/adminAccess";
+import { SubmittedDetails } from "@/components/submissions/SubmittedDetails";
+import type { SubmittedDetails as Details } from "@/lib/submissionFields";
+import CatalogGame from "@/lib/models/CatalogGame";
+import { slugifyTitle } from "@/lib/gamePayload";
+import { mongoVisibleFilter } from "@/lib/catalogStatus";
+import { draftEditor, type DraftRef } from "@/lib/submissionDecision";
+import { canViewAdmin, canWriteAdmin } from "@/lib/adminAccess";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
@@ -20,13 +26,18 @@ export default async function AdminSubmissionsPage() {
   const session = await getServerSession(authOptions);
   if (!canViewAdmin(session?.user?.role)) redirect("/");
 
-  let items: {
+  const writable = canWriteAdmin(session?.user?.role);
+  let games: { slug: string; title: string }[] = [];
+  let items: (DraftRef & Details & {
+    submittedBy?: unknown;
+    ownerUserId?: unknown;
+    parentTitle?: string;
+    emailStatus?: string;
+    emailAttemptAt?: Date;
     _id: { toString(): string };
-    kind?: "game" | "edition" | "mod";
     baseGameSlug?: string;
     baseGameTitle?: string;
     title: string;
-    website: string;
     githubRepo?: string | null;
     description: string;
     license?: string | null;
@@ -35,15 +46,24 @@ export default async function AdminSubmissionsPage() {
     status: "pending" | "approved" | "rejected";
     adminNotes?: string | null;
     createdAt: Date;
-  }[] = [];
+  })[] = [];
 
   try {
     await dbConnect();
-    items = await GameSubmission.find().sort({ createdAt: -1 }).limit(100).lean();
+    const [queue, reviewed] = await Promise.all([
+      GameSubmission.find({ status: "pending" }).sort({ createdAt: 1 }).lean<typeof items>(),
+      GameSubmission.find({ status: { $in: ["approved", "rejected"] } }).sort({ decidedAt: -1 }).limit(100).lean<typeof items>(),
+    ]);
+    items = [...queue, ...reviewed];
+    if (writable && items.some(i => i.status === "pending")) {
+      games = await CatalogGame.find(mongoVisibleFilter()).sort({ title: 1 }).select("slug title -_id").lean<typeof games>();
+    }
   } catch (err) {
     console.error("Failed to load submissions:", err);
+    return <p role="alert">Couldn’t load submissions. Please refresh to try again.</p>;
   }
 
+  const retryBefore = new Date().getTime() - 300_000;
   const pending = items.filter((i) => i.status === "pending");
 
   return (
@@ -56,7 +76,7 @@ export default async function AdminSubmissionsPage() {
           <Inbox className="size-7 text-primary" /> Catalog submissions
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {pending.length} pending · {items.length} total
+          {pending.length} pending · {items.length - pending.length} recently reviewed
         </p>
       </div>
 
@@ -65,22 +85,15 @@ export default async function AdminSubmissionsPage() {
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
-            <article key={String(item._id)} className="rounded-xl border border-border bg-card p-4">
+            <article key={String(item._id)} className="min-w-0 break-words rounded-xl border border-border bg-card p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs capitalize">{item.kind ?? "game"}{item.baseGameSlug && ` · ${item.baseGameTitle ?? item.baseGameSlug}`}</p>
                   <h2 className="font-bold">{item.title}</h2>
-                  <a
-                    href={item.website}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-semibold text-primary hover:underline"
-                  >
-                    {item.website}
-                  </a>
+                  <SubmittedDetails item={item} />
                 </div>
                 <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide">
-                  {item.status}
+                  {item.status}{item.status === "approved" && item.decision ? ` · ${item.decision}${item.parentTitle ? " · " + item.parentTitle : ""}` : ""}
                 </span>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
@@ -92,20 +105,22 @@ export default async function AdminSubmissionsPage() {
                 <LocalTime value={new Date(item.createdAt).toISOString()} />
               </p>
               <SubmissionActions
+                writable={writable}
+                games={item.status === "pending" ? games : []}
                 item={{
-                  _id: String(item._id),
-                  kind: item.kind,
+                  id: String(item._id),
+                  kind: item.kind || "game",
                   baseGameSlug: item.baseGameSlug,
-                  title: item.title,
-                  website: item.website,
-                  githubRepo: item.githubRepo,
-                  description: item.description,
-                  license: item.license,
+                  slug: slugifyTitle(item.title).replace(/-$/, ""),
                   contactEmail: item.contactEmail,
-                  submitterName: item.submitterName,
+                  signedIn: !!item.submittedBy,
                   status: item.status,
+                  decision: item.decision,
                   adminNotes: item.adminNotes,
-                  createdAt: new Date(item.createdAt).toISOString(),
+                  editor: draftEditor(item, true),
+                  awaitingClaim: !!item.draftId && !item.ownerUserId,
+                  emailStatus: item.emailStatus,
+                  canRetry: !!item.emailAttemptAt && item.emailAttemptAt.getTime() < retryBefore,
                 }}
               />
             </article>

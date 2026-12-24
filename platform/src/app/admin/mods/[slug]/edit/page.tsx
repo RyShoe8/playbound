@@ -1,3 +1,4 @@
+import { DraftSubmissionDetails } from "@/components/submissions/SubmittedDetails";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -80,6 +81,7 @@ export default async function AdminEditModPage({ params }: { params: Promise<{ s
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Edit {initial.title}</h1>
         <p className="mt-1 text-muted-foreground">Published mods appear on the base game&apos;s Mods tab.</p>
       </div>
+      <DraftSubmissionDetails draftId={String(doc._id)} />
       <ModEditorForm
         mode="edit"
         initial={initial}
