@@ -151,8 +151,12 @@ if game == 'ark-survival-ascended':
     pathlib.Path('../../Saved/Logs/ShooterGame.log').write_text('Server has completed startup and is now advertising for join. (9.1)\n')
     password = re.search('ServerAdminPassword=(.*)', (base / 'Config/WindowsServer/GameUserSettings.ini').read_text())[1]
     console = socket.create_server(('127.0.0.1', port + 2))
+    # Python handles the stop signal between calls. One that lands just before
+    # a wait without a time limit would never be handled.
+    console.settimeout(.2)
     while True:
-        client, known = console.accept()[0], False
+        try: client, known = console.accept()[0], False
+        except TimeoutError: continue
         while size := client.recv(4, socket.MSG_WAITALL):
             data = client.recv(struct.unpack('<i', size)[0], socket.MSG_WAITALL)
             number, kind = struct.unpack('<ii', data[:8])
