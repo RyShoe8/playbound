@@ -93,7 +93,9 @@ test("the executable is looked for where each platform's package puts it", () =>
   assert.ok(win.some((c) => c.includes("RetroArch-Win64")));
 
   const linux = runtimeBinaryCandidates(path.join("/tmp/ra", "current"), "linux");
-  assert.ok(linux.length > 0);
+  assert.ok(linux.includes(path.join("/tmp/ra", "current", "RetroArch-Linux-x86_64", "RetroArch-Linux-x86_64.AppImage")));
+  assert.ok(linux.includes(path.join("/tmp/ra", "current", "RetroArch-Linux-x86_64.AppImage")));
+  assert.ok(linux.includes(path.join("/tmp/ra", "current", "retroarch")));
   assert.ok(!linux.some((c) => c.endsWith(".exe")), "Linux must not look for a .exe");
 });
 

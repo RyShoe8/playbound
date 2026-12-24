@@ -2183,30 +2183,23 @@ One last suggestion. If you recruit an AI companion, agree on who’s giving the
     name: "Mr. Boom (Portable Standalone Edition)",
     shortDescription: "Portable DRM-free open-source build for PC with zero install footprint.",
     description:
-      "The lightweight standalone open-source release of Mr. Boom. Provides instant portable 8-player party action with native gamepad support and zero installation dependencies.\n\nNo longer downloadable: the author's host stopped serving this build, and upstream now publishes source only. Install the RetroArch edition instead — same game, from the libretro core that is still maintained.",
+      "The portable Windows build is available from the base game. Choose RetroArch if you want to play over netplay.",
     type: "official",
-    /*
-     * Archived because the download is gone, not because the edition was
-     * retired on purpose. mrboom.mumble.info answers every request with 421 —
-     * the parent domain is alive but this vhost has been removed — which is
-     * what the catalog version probe reports as "broken — HTTP 421". Kept
-     * listed rather than deleted so the history is visible, but it can no
-     * longer be the default install route.
-     */
+    // Keep the old standalone record archived. The base game now covers it.
     status: "archived",
     visibility: "public",
     isDefault: false,
     sortOrder: 30,
     links: {
-      website: "http://mrboom.mumble.info/",
+      website: "https://mrboom.mumblecore.org/",
       github: "https://github.com/Javanaise/mrboom-libretro",
     },
     installMethod: "playbound_installer",
     installConfig: {
       playbound_installer: {
         kind: "direct-zip",
-        url: "http://mrboom.mumble.info/",
-        fileName: "mrboom_win64.zip",
+        url: "https://github.com/Javanaise/mrboom-libretro/releases/download/5.2/MrBoom-win64-5.2.zip",
+        fileName: "MrBoom-win64-5.2.zip",
         exeHint: "mrboom",
         note: "Standalone open-source portable 8-player Bomberman package.",
       },
@@ -2234,7 +2227,7 @@ One last suggestion. If you recruit an AI companion, agree on who’s giving the
     isDefault: false,
     sortOrder: 20,
     links: {
-      website: "http://mrboom.mumble.info/",
+      website: "https://mrboom.mumblecore.org/",
     },
     installMethod: "steam",
     installConfig: {
@@ -4050,7 +4043,7 @@ One last suggestion. If you recruit an AI companion, agree on who’s giving the
     shortDescription:
       "The libretro build, bundled with RetroArch so it installs and plays in one click.",
     description:
-      "Mr. Boom's standalone Windows download is gone — the author's site no longer serves it, and upstream publishes source only. What is still maintained is the libretro core, which needs RetroArch to run it.\n\nThis edition installs RetroArch from its official buildbot, drops the Mr. Boom core beside it, and launches straight into the game. Nothing is redistributed by PlayBound: both downloads come from the projects' own servers.\n\nThe core carries its own game data, so there is no ROM to supply. Up to eight players locally.",
+      "Eight bombers, one maze, and somebody always kicks a bomb back the way it came. Bring a few friends or let the bots fill the empty seats.\n\nPlayBound installs RetroArch and the Mr. Boom core from Libretro and starts the game for you. The core includes the game data. You don’t need a separate ROM.",
     type: "community",
     status: "active",
     visibility: "public",

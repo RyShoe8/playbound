@@ -51,6 +51,8 @@ export type InstallCheckGame = {
 };
 
 export type InstallCheckEdition = {
+  slug?: string;
+  visibility?: string;
   name: string;
   isDefault?: boolean;
   virtual?: boolean;
@@ -224,6 +226,19 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
 
     if (browserOnly) return { platform, status: "live", detail: "Browser play; no desktop installation required", source: "browserPlayable / launchMethods" };
     const candidates: Array<Verdict & { source: string }> = [];
+    // These use the launcher's own file picker and managed cores. The legacy
+    // Windows DLL in the edition metadata isn't downloaded on macOS or Linux.
+    if (game.slug === "hindstrike-homebrew-retroarch" && platform === "windows" &&
+        game.launcherInstall?.enabled && game.launcherInstall.kind === "external" && !game.launcherInstall.url) {
+      return { platform, status: "live", detail: "Locate your own Hind Strike .sfc or .smc. PlayBound checks the filename and sets up Snes9x through RetroArch. No cartridge download.", source: "launcher arcadeContent" };
+    }
+    if (game.slug === "mrboom" && editionsFor(platform).some(e =>
+      e.slug === "retroarch" && e.status === "active" && e.visibility === "public" &&
+      e.installMethod === "playbound_installer" && e.installConfig?.playbound_installer?.kind &&
+      e.installConfig.playbound_installer.enabled !== false
+    )) {
+      candidates.push({ status: "live", detail: "Choose the RetroArch edition. PlayBound installs the runtime and Mr. Boom core for this platform. Uses x86-64 builds.", source: "launcher ManagedRetroArch" });
+    }
     // The install endpoint falls back to an external publisher/store handoff.
     // Keep explicit disabled recipes disabled, just as the endpoint does.
     const effectiveRecipe = game.launcherInstall ?? (hasDestination(game.website)

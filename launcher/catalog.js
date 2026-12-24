@@ -9239,10 +9239,10 @@ module.exports = [
     "isMultiplayer": true,
     "coverImage": "https://playbound.club/games/mrboom/cover.webp",
     "exeHint": "mrboom",
-    "url": "http://mrboom.mumble.info/",
-    "fileName": "mrboom_win64.zip",
-    "versionLabel": "v5.5",
-    "note": "Installs Mr. Boom standalone or via Steam with full 8-player controller support.",
+    "url": "https://github.com/Javanaise/mrboom-libretro/releases/download/5.2/MrBoom-win64-5.2.zip",
+    "fileName": "MrBoom-win64-5.2.zip",
+    "versionLabel": "5.2",
+    "note": "Portable Windows build. Choose the RetroArch edition on Mac or Linux.",
     "fixes": null,
     "searchAliases": [
       "Mr. Boom",
@@ -18932,6 +18932,7 @@ module.exports = [
     "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/unknown-horizons/shot-1789109791577-lrty2.jpg",
     "exeHint": "run_uh",
     "url": "https://github.com/unknown-horizons/unknown-horizons/releases/download/2019.1/Unknown-Horizons-2019.1.214-Setup-VC15-x86.exe",
+    "urlMac": "https://github.com/unknown-horizons/unknown-horizons/releases/download/2019.1/Unknown-Horizons-2019.1.214-Setup-VC15-x86.exe",
     "urlLinux": "https://packages.debian.org/stable/unknown-horizons",
     "fileName": "Unknown-Horizons-2019.1.214-Setup-VC15-x86.exe",
     "versionLabel": "2019.1",
@@ -18946,8 +18947,9 @@ module.exports = [
       "Unknown Horizons",
       "Unknown-Horizons"
     ],
-    "note": "Official 2019.1 Windows setup (FIFE). PlayBound runs the installer silently; Play starts run_uh via the bundled Python (not a missing .exe).",
+    "note": "On Mac, first install Wine or CrossOver with 32-bit Windows support. Keep the default installation folder.",
     "fixes": {
+      "compatibility": { "darwin": { "preferredRunners": ["crossover", "wine"] } },
       "extraExePaths": {
         "win32": [
           "C:\\Unknown-Horizons\\unknown-horizons\\run_uh.bat",

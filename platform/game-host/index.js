@@ -1582,6 +1582,8 @@ async function testGameLifecycle(gameSlug) {
     }
   }
   // Skip resource and credential conflicts before any automatic archive restore.
+  const prerequisite = recipes[gameSlug]?.startupTestBlocker?.(partyId);
+  if (prerequisite) return {ok:false, skipped:true, error:prerequisite, durationMs:0};
   const unavailable = worldMemoryError(gameSlug, rooms.values(), pendingWorldMiB);
   if (unavailable) return {ok:false, skipped:true, error:unavailable, durationMs:0};
   if (gameSlug === "aneurism-iv" && [...rooms.values()].some(r => r.gameSlug === gameSlug && !r.customerOwned)) {

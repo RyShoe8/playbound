@@ -86,6 +86,20 @@ test("Necesse uses the bundled Java and keeps its world in the customer's data d
   assert.equal(recipes.necesse.shutdownCommand, "stop\n");
 });
 
+test("DST skips startup before restore unless its own test cluster has a token", () => {
+  const id = "pb-admin-test-dont-starve-together";
+  const dir = path.join(home, "dont-starve-together-servers-rooms", "pb-" + id.slice(-24), "PlayBound", "Cluster_1");
+  const check = recipes["dont-starve-together"].startupTestBlocker;
+  assert.match(check(id), /Klei/);
+  fs.mkdirSync(dir, {recursive:true});
+  const file = path.join(dir, "cluster_token.txt");
+  fs.writeFileSync(file, "");
+  assert.match(check(id), /Klei/);
+  fs.writeFileSync(file, "test-token");
+  assert.equal(check(id), null);
+  assert.match(check("different"), /Klei/);
+});
+
 test("Don't Starve Together needs a private token and uses unique Steam ports", async () => {
   const ctx = context("two", 8);
   await assert.rejects(recipes["dont-starve-together"].prepareSpawn(11020, ctx), /cluster token/);

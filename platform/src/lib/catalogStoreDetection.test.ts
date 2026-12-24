@@ -8,6 +8,17 @@ const read = (slug: string, overrides = {}) =>
   toGame({ slug, title: slug, launcherInstall: { ...recipe, ...overrides } }).launcherInstall;
 
 describe("store detection on external catalog records", () => {
+  it("routes only the known Unknown Horizons installer through Wine and retains stored fixes", () => {
+    const url = "https://github.com/unknown-horizons/unknown-horizons/releases/download/2019.1/Unknown-Horizons-2019.1.214-Setup-VC15-x86.exe";
+    const settings = {kind:"direct-installer",url,fixes:{ configs:[{writer:"unknown-horizons-display"}] }};
+    const launcherInstall = read("unknown-horizons", settings);
+    expect(launcherInstall?.urlMac).toBe(url);
+    expect(launcherInstall?.fixes?.configs).toEqual(settings.fixes.configs);
+    const route = checkInstallPlatforms({platforms:["macOS"],launcherInstall})[0];
+    expect(route.detail).toContain("crossover / wine");
+    expect(read("unknown-horizons", {...settings,url:"https://example.org/other.exe"})?.urlMac).toBeFalsy();
+    expect(read("unknown-horizons", {...settings,urlMac:"https://example.org/native.dmg"})?.urlMac).toBe("https://example.org/native.dmg");
+  });
   it("routes StarCraft on Linux without changing custom destinations or other titles", () => {
     const url = "https://download.battle.net/en-us/desktop";
     const launcherInstall = read("starcraft", {url});

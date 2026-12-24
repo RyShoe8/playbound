@@ -1343,7 +1343,7 @@ export const developers: Developer[] = [
       "Independent open-source developers behind the cross-platform 8-player Bomberman clone Mr. Boom.",
     founded: 1999,
     location: "Worldwide",
-    website: "http://mrboom.mumble.info/",
+    website: "https://mrboom.mumblecore.org/",
     artHue: 0,
   },
   {

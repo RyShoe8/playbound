@@ -6,6 +6,7 @@ import { normalizeStatus } from "@/lib/catalogStatus";
 import { listAllEditions, listAllEditionsForGame } from "@/lib/editions";
 import { modCountsByGame } from "@/lib/mods";
 import { loadServerInventory } from "@/lib/gameHost/catalogSnapshot";
+import { serverIntegrationDetail } from "./serverIntegrationDetail";
 import { isDoneStatus } from "./types";
 import type { Edition } from "@/lib/editionTypes";
 import { campaignReportDates } from "../events/campaignReports.server";
@@ -88,10 +89,7 @@ export async function loadIntegrationReports(
           : options.some((r) => !r.ready)
             ? "blocked"
             : "todo",
-        detail:
-          options
-            .map((r) => r.name + " · " + r.reason + " · " + r.testLabel)
-            .join(" / ") || "No matching server inventory. Review the recipe.",
+        detail: serverIntegrationDetail(options),
         source: "VPS installation and startup checks",
       };
       report.done = Object.values(report.systems).filter((s) =>

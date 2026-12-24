@@ -1015,6 +1015,13 @@ export function createDedicatedRecipes(deps) {
       binaries: gameBin("dont-starve-together", ["bin64/dontstarve_dedicated_server_nullrenderer_x64"]),
       cwd: () => path.join(GAMES_ROOT, "dont-starve-together", "bin64"),
       startupReadyTimeoutMs: 180_000,
+      startupTestBlocker: (partyId) => {
+        const dir = serverDir("dont-starve-together-servers", {partyId});
+        const token = path.join(dir, "PlayBound", "Cluster_1", "cluster_token.txt");
+        const file = fs.lstatSync(token, {throwIfNoEntry: false});
+        return file?.isFile() && file.size > 0 ? null :
+          "A Klei cluster token is required in the private test server's cluster_token.txt";
+      },
       spawnEnv: (port,ctx)=>ctx?.identityProfile==="dont-starve-together-unix-v1"?{}:isolatedHomeEnv("dont-starve-together-servers")(port,ctx),
       prepareSpawn: async (port, ctx) => {
         const root = path.join(serverDir("dont-starve-together-servers", ctx), "PlayBound", "Cluster_1");

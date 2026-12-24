@@ -215,7 +215,7 @@ class GameLauncher {
         env,
       });
       return spawn(runnerSpec.command, runnerSpec.args, {
-        cwd: runnerSpec.cwd,
+        cwd: isUnknownHorizonsSlug(opts.gameSlug) && opts.cwd ? opts.cwd : runnerSpec.cwd,
         detached: true,
         stdio: "ignore",
         env: runnerSpec.env,

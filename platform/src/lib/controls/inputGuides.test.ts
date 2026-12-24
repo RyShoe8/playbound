@@ -11,6 +11,15 @@ function game(slug: string, ...extra: ControlSchemeBlock[]) {
 }
 
 describe("catalog input guidance", () => {
+  it("does not translate a touch guide into a negative native controller claim", () => {
+    const original = game("super-nova-strike", { scheme: "touch", supported: true, bindings: [{ action: "Steer", input: "Drag" }] });
+    original.controls!.unlistedControllerSource = "https://borgmobile.com/apps/super-nova-strike";
+    original.hasControllerSupport = undefined;
+    const result = withInputGuide(original);
+    expect(result.hasControllerSupport).toBeUndefined();
+    expect(result.controls?.guideMode).toBe("touch");
+    expect(result.controls?.schemes).toEqual(original.controls?.schemes);
+  });
   it.each(Object.entries(inputGuides))("%s keeps saved controls and separates recommendations from hardware checks", (slug, guide) => {
     const player: ControlSchemeBlock = { scheme: "controller", supported: true, bindings: [{action: "My action", input: "X"}] };
     const original = game(slug, player);

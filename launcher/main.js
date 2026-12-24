@@ -6032,12 +6032,17 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
     return;
   }
 
-  if (isUnknownHorizonsSlug(gameSlug) && process.platform === "win32") {
+  if (isUnknownHorizonsSlug(gameSlug) && ["win32", "darwin"].includes(process.platform)) {
+    const flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"];
+    const runner = process.platform === "darwin"
+      ? buildRunnerLaunchSpec(installerPath, flags, {gameSlug, fixes: opts.fixes})
+      : null;
     await new Promise((resolve, reject) => {
       const child = spawn(
-        installerPath,
-        ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"],
+        runner?.command || installerPath,
+        runner?.args || flags,
         {
+          ...(runner ? {env: runner.env, cwd: runner.cwd} : {}),
           windowsHide: true,
           stdio: "ignore",
         }
@@ -6145,6 +6150,11 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
   if (editionGate.needsBase(editionMeta)) {
     if (!editionSlug) editionMeta = null;
     else assertEditionBase(editionMeta, slug);
+  }
+  // The default can resolve to the managed edition even with no edition
+  // argument. Never apply the legacy Windows DLL overlay on a Mac or Linux.
+  if (slug === "mrboom" && editionMeta?.editionSlug === "retroarch") {
+    return installSharedMrBoom("retroarch");
   }
 
   // An edition can go directly to a store without a PlayBound download.
@@ -6287,6 +6297,9 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     return {status:"installer-opened", editionSlug:route.editionSlug};
   }
   if (entry.kind === "external") {
+    if (slug === "hindstrike-homebrew-retroarch" && process.platform === "win32" && !entry.url) {
+      return locateGameExecutable(slug);
+    }
     sendProgress({ phase: "external-handoff", slug, title: entry.title || slug,
       message: `Opening the store for ${entry.title || slug}… PlayBound will watch for the completed install.` });
     await openExternalInstallHandoff(selectDownloadUrl(entry), slug);

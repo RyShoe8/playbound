@@ -378,8 +378,8 @@ export function toEdition(doc: LeanEdition): Edition {
     patchNotes: (doc.patchNotes as Edition["patchNotes"]) ?? [],
     faq: (doc.faq as Edition["faq"]) ?? [],
 
-    // Everything listed has been tested by the PlayBound team.
-    verified: normalizeVerificationLevel(doc.verificationLevel) !== "deprecated",
+    // Keep an explicit opt-out when an admin reopens a work in progress.
+    verified: doc.verified !== false && normalizeVerificationLevel(doc.verificationLevel) !== "deprecated",
     verificationLevel: normalizeVerificationLevel(doc.verificationLevel),
     verifiedAt: doc.verifiedAt ? new Date(doc.verifiedAt as Date).toISOString() : undefined,
     verifiedBy: (doc.verifiedBy as string) || undefined,

@@ -1,4 +1,5 @@
 import type { LauncherInstall } from "@/lib/launcherInstall";
+import { unknownHorizonsLauncherInstall } from "./unknownHorizonsCatalog";
 import {
   ARENA_GAMEFILES_FILE,
   ARENA_GAMEFILES_URL,
@@ -187,9 +188,8 @@ export const launcherInstallBySlug: Record<string, LauncherInstall> = {
   },
   "hindstrike-homebrew-retroarch": {
     enabled: true,
-    kind: "direct-zip",
-    exeHint: "hindstrike|hind_strike|hind",
-    note: "Portable Hind Strike release with controller and local co-op support.",
+    kind: "external",
+    note: "Choose your own Hind Strike .sfc or .smc on Windows. PlayBound sets up RetroArch and Snes9x.",
   },
   "c-dogs-sdl": {
     enabled: true,
@@ -1522,23 +1522,7 @@ export const launcherInstallBySlug: Record<string, LauncherInstall> = {
     ],
     note: "Installs Ubisoft Connect (no Steam). Sign in, then install Trackmania Starter Access from your Connect library.",
   },
-  "unknown-horizons": {
-    enabled: true,
-    kind: "direct-installer",
-    url: "https://github.com/unknown-horizons/unknown-horizons/releases/download/2019.1/Unknown-Horizons-2019.1.214-Setup-VC15-x86.exe",
-    fileName: "Unknown-Horizons-2019.1.214-Setup-VC15-x86.exe",
-    versionLabel: "2019.1",
-    exeHint: "run_uh",
-    registryTitles: ["Unknown Horizons", "Unknown-Horizons"],
-    knownExePaths: [
-      "C:\\Unknown-Horizons\\unknown-horizons\\run_uh.bat",
-      "C:\\Unknown-Horizons\\unknown-horizons\\run_uh.py",
-      "%COMPAT_PREFIXES%/unknown-horizons/drive_c/Unknown-Horizons/unknown-horizons/run_uh.bat",
-      "run_uh.bat",
-      "run_uh.py",
-    ],
-    note: "Official 2019.1 Windows setup. PlayBound runs it silently; Play starts run_uh via bundled Python.",
-  },
+  "unknown-horizons": unknownHorizonsLauncherInstall,
   "the-spike-cross": {
     enabled: true,
     kind: "external",

@@ -2,6 +2,22 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("only credits a selectable managed Mr. Boom edition on listed platforms", () => {
+    const game = {slug:"mrboom", platforms:["macOS", "Linux"]};
+    const edition = {slug:"retroarch", name:"RetroArch", status:"active", visibility:"public", installMethod:"playbound_installer", installConfig:{playbound_installer:{kind:"direct-7z"}}};
+    expect(checkInstallPlatforms(game, [edition]).map(row => row.status)).toEqual(["live", "live"]);
+    for (const edit of [{status:"archived"}, {visibility:"hidden"}, {slug:"other"}, {platforms:["Windows"]}]) {
+      expect(checkInstallPlatforms(game, [{...edition, ...edit}]).every(row => row.status !== "live")).toBe(true);
+    }
+  });
+
+  it("qualifies only the Windows Hind Strike local picker and respects disabled recipes", () => {
+    const game = {slug:"hindstrike-homebrew-retroarch", platforms:["Windows","macOS"], launcherInstall:{enabled:true,kind:"external"}};
+    expect(checkInstallPlatforms(game).map(row => row.status)).toEqual(["live","failed"]);
+    expect(checkInstallPlatforms({...game,slug:"other"})[0].status).toBe("failed");
+    game.launcherInstall.enabled = false;
+    expect(checkInstallPlatforms(game)[0].status).toBe("failed");
+  });
   it("distinguishes supported source layouts from general repository links",()=>{
     for(const [slug,url] of [["openage","https://github.com/SFTtech/openage/blob/v0.6.0/doc/building.md"],["carnage3d","https://github.com/codenamecpp/carnage3d/releases/tag/test_4"]]) {
       const game={slug,platforms:["Linux","macOS"],launcherInstall:{enabled:true,kind:"external",url}};

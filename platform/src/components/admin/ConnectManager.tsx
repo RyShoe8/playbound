@@ -309,9 +309,11 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
         message?: string;
         samplesRecorded?: number;
         sampleWarning?: string;
-        result?: { ok?: boolean; error?: string };
+        result?: { ok?: boolean; error?: string; skipped?: boolean };
       };
-      if (!json.ok) {
+      if (json.result?.skipped) {
+        setTestStatus(`${gameSlug} startup check skipped. ${json.result.error || json.message || "Try again later."}`);
+      } else if (!json.ok) {
         setTestStatus(json.message || json.result?.error || `Spawn test failed for ${gameSlug}`);
         setError(json.message || json.result?.error || `Spawn test failed for ${gameSlug}`);
       } else {
@@ -772,14 +774,14 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
                     <button
                       type="button"
                       onClick={() => void runTestSpawn(game.slug)}
-                      title={game.slug === "aneurism-iv" ? "Test through its persistent community server; this game uses a private Steam token" : undefined}
-                      disabled={ensureBusy || testBusy || testAllBusy || !game.hasRecipe || (!game.installed && !game.archived) || isTesting || game.slug === "aneurism-iv"}
+                      title={game.slug === "aneurism-iv" ? "The host skips this check if the community Steam account is in use." : undefined}
+                      disabled={ensureBusy || testBusy || testAllBusy || !game.hasRecipe || (!game.installed && !game.archived) || isTesting}
                       className="shrink-0 rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-secondary disabled:opacity-50"
                     >
                       {isTesting ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
-                        game.slug === "aneurism-iv" ? "Community only" : !game.hasRecipe || (!game.installed && !game.archived) ? "Unavailable" : game.archived ? "Restore & test" : "Test"
+                        !game.hasRecipe || (!game.installed && !game.archived) ? "Unavailable" : game.archived ? "Restore & test" : "Test"
                       )}
                     </button>
                   </div>

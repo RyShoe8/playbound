@@ -26,13 +26,20 @@ fs.writeFileSync(python, "");
 fs.writeFileSync(pythonw, "");
 fs.writeFileSync(path.join(fifeDir, "libpng16-16.dll"), "");
 
-const fromBat = resolveUnknownHorizonsLaunch(bat);
+const fromBat = resolveUnknownHorizonsLaunch(bat, undefined, "win32");
 assert.ok(fromBat);
 assert.strictEqual(fromBat.exe, python, "prefer python.exe (matches run_uh.bat)");
 assert.deepStrictEqual(fromBat.args, [script, "--debug-log-only"]);
 assert.strictEqual(fromBat.cwd, gameDir);
 assert.ok(fromBat.env?.PATH?.startsWith(fifeDir), "FIFE DLL dir must lead PATH");
 assert.ok(fromBat.env.PATH.includes(pyDir));
+
+const mac = resolveUnknownHorizonsLaunch(bat, undefined, "darwin");
+assert.strictEqual(mac.cwd, gameDir);
+assert.strictEqual(mac.exe, python);
+assert.deepStrictEqual(mac.args, ["run_uh.py", "--debug-log-only"]);
+assert.ok(mac.env.WINEPATH.includes("\\site-packages\\fife"));
+assert.strictEqual(mac.env.PATH, undefined);
 
 const fromPy = resolveUnknownHorizonsLaunch(script, root);
 assert.ok(fromPy);

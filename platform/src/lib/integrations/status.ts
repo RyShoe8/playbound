@@ -217,7 +217,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   } else if (mapped) {
     systems.controls = e("live", "PlayBound Controls mapping available on Windows via keyboard and mouse.", "ControlProfile");
   } else if (game.controls?.guideMode === "manual" && game.controls.manualLayout?.some(b => b.input && b.action)) {
-    systems.controls = e("live", "Keyboard controls and manual remapping guide. No automatic gamepad mapping.", "controls / manualLayout");
+    systems.controls = e("live", "Keyboard and mouse controls with a manual layout. Native gamepad support is unverified.", "controls / manualLayout");
   } else if (["flightstick", "wheel", "touch"].includes(game.controls?.guideMode || "")) {
     const device = game.controls?.guideMode;
     const documented = game.controls?.schemes.some(s => s.scheme === device && s.supported && s.bindings?.some(b => b.action && b.input));
