@@ -5,8 +5,8 @@ import { missions, campaignPart, campaignProgress, campaignWait, countParts, sav
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
-type List={enabled:boolean;signIn?:boolean;startable?:string[];valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
-type Progress={offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean};
+type List={enabled:boolean;solo?:string[];signIn?:boolean;startable?:string[];valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
+type Progress={solo?:boolean;offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean};
 async function send(body:object) {
   const res=await fetch("/api/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   const data=await res.json();
@@ -50,7 +50,8 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
         <label> Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
           {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></>}
       {m.slug==="openra" && <p className="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>}
-      <div>{list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m)}>Create {m.title}</button>}
+      <div>{list?.solo?.includes(m.slug)&&<PlayFirst card={m} guest={!!list.signIn}/>}
+      {list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m)}>Start with your party</button>}
       <Link href={"/games/"+m.slug}>View game</Link>
       <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link></div>
     </article>)}</div>
@@ -59,6 +60,31 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
       "Open a campaign to see what happens in it."+(list?" Live rooms are currently unavailable.":"")}</p>
     {notice&&<p role="status">{notice}</p>}
   </section>;
+}
+/** Mission 1 needs nobody else. A saved solo run opens where it stopped. */
+export function PlayFirst({card,guest}:{card:{key:string;slug:string};guest:boolean}){
+  const router=useRouter();
+  const [busy,wait]=useState(false);
+  const [error,fail]=useState("");
+  const label="Play "+campaignPart(card.slug).title+" 1";
+  if(guest)return <Link className="new-button primary" href={"/login?callbackUrl="+encodeURIComponent("/events/campaigns/"+card.key)}>{label}</Link>;
+  return <><button type="button" className="new-button primary" disabled={busy} onClick={()=>{
+    wait(true);fail("");
+    void send({action:"solo",game:card.slug}).then(data=>router.push("/events/"+data.id))
+      .catch(e=>{fail((e as Error).message);wait(false);});
+  }}>{busy?"Opening…":label}</button>{error&&<small role="alert">{error}</small>}</>;
+}
+/** The same button on a campaign's own page, once the rooms are known to be open. */
+export function PlayFirstWhenOpen({card}:{card:{key:string;slug:string}}){
+  const [list,setList]=useState<List>();
+  useEffect(()=>{
+    const controller=new AbortController();
+    void fetch("/api/campaigns",{signal:controller.signal}).then(async r=>{if(r.ok)setList(await r.json());}).catch(()=>{});
+    return ()=>controller.abort();
+  },[]);
+  if(!list?.solo?.includes(card.slug))return null;
+  return <div className="pb-mission-actions p-4 sm:px-6"><PlayFirst card={card} guest={!!list.signIn}/>
+    <small>Free, on your own, on a computer. Your progress is saved after each {campaignPart(card.slug).one}.</small></div>;
 }
 export function MissionReady({id,gameSlug,next,onAdvance}:{id:string;gameSlug:string;next:number;onAdvance:()=>void}){
   const [progress,update]=useState<Progress>();
@@ -115,12 +141,12 @@ export function MissionReady({id,gameSlug,next,onAdvance}:{id:string;gameSlug:st
     {progress.online&&<Link href="/events/riot">Manage Riot link</Link>}
     {progress.online&&progress.available?<strong>Play your custom game in VALORANT</strong>:progress.available?<a className="new-button primary" href={`${launcherScheme}://campaign/${id}`}>Open {part} in launcher</a>:
       progress.starting?<strong>Starting the {part} server…</strong>:
-      progress.ready?<strong>{needed.status}</strong>:<>
+      progress.ready?<strong>{progress.solo?"Getting your room ready…":needed.status}</strong>:<>
       {progress.needsName&&<label>Factorio username<input autoComplete="off" maxLength={32} value={factoryName} onChange={e=>setFactoryName(e.target.value)}/></label>}
       {progress.needsProfile&&<label>OpenRA profile number<input inputMode="numeric" value={profile} onChange={e=>choose(e.target.value.replace(/\D/g,"").slice(0,10))}/></label>}
       {progress.offerHighlights&&<label className="pb-recap-consent"><input type="checkbox" checked={highlights}
         onChange={e=>allow(e.target.checked)}/>Make an automatic recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.</label>}
-      <button className="new-button primary" type="button" disabled={busy||(progress.needsName&&!factoryName.trim())||(progress.needsProfile&&!profile)} onClick={()=>void ready()}>Ready up</button></>}
-    <small role="status">{notice||(reconnecting?"Reconnecting…":progress.message)||(progress.arrived.length?progress.arrived.join(", ")+" ready":needed.hint)}</small>
+      <button className="new-button primary" type="button" disabled={busy||(progress.needsName&&!factoryName.trim())||(progress.needsProfile&&!profile)} onClick={()=>void ready()}>{progress.solo?"Start "+part:"Ready up"}</button></>}
+    <small role="status">{notice||(reconnecting?"Reconnecting…":progress.message)||(progress.arrived.length?progress.arrived.join(", ")+" ready":progress.solo?"Start when you’re at your computer. The launcher opens the game for you.":needed.hint)}</small>
   </div>;
 }

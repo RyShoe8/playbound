@@ -10,7 +10,7 @@ export function coopStage({gameSlug,build,map,seats,attempt}){
   const stage=coopGame(gameSlug)&&plans[gameSlug].find(s=>s.map===map);
   const user=gameSlug==="factorio"?/^[a-zA-Z0-9_-]{1,32}$/:/^[0-9a-f]{12}$/;
   if(!stage||!/^\d+\.\d+(\.\d+)?$/.test(build)||typeof build!=="string"||!/^([a-f0-9]{32})$/.test(attempt)||
-      !Array.isArray(seats)||seats.length<2||seats.length>6||!seats.every(s=>typeof s==="string"&&user.test(s))||
+      !Array.isArray(seats)||seats.length<1||seats.length>6||!seats.every(s=>typeof s==="string"&&user.test(s))||
       new Set(seats.map(s=>s.toLowerCase())).size!==seats.length)throw Error("Invalid co-op mission");
   return stage;
 }
@@ -58,7 +58,7 @@ script.on_nth_tick(120,function()
   if n-storage.pb_base>=${stage.target} then
     helpers.write_file("pb-final.json",helpers.table_to_json({attempt="${spec.attempt}",map="${stage.map}",value=n-storage.pb_base,seats=players,seconds=math.ceil(game.tick/60)}),false,0)
     storage.pb_done=true
-    game.print("Shipment complete. Return to PlayBound for the next chapter.")
+    game.print("Shipment complete. Return to PlayBound for the next mission.")
   end
 end)
 `;
@@ -74,7 +74,7 @@ export function mindustryInput(spec,port){
       if(done)return;
       Core.files.local("pb-final.json").writeString(JSON.stringify({attempt:"${spec.attempt}",map:"${stage.map}",seats:codes,value:n,seconds:Math.max(1,Math.ceil((Date.now()-started)/1000))}));
       done=true;
-      Call.sendMessage("Chapter complete. Return to PlayBound.");
+      Call.sendMessage("Mission complete. Return to PlayBound.");
     }
     function full(){
       var ids=[];

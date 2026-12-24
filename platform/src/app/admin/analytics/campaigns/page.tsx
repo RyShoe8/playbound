@@ -41,7 +41,7 @@ export default async function CampaignAnalyticsPage({ searchParams }: {
     </nav>
     {!results ? <p role="alert">Campaign results are unavailable. Refresh to try again.</p> : <>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Groups started" value={groups.toLocaleString()} hint="One run per party"/>
+        <StatTile label="Groups started" value={groups.toLocaleString()} hint="One run per party or solo player"/>
         <StatTile label="Players" value={results.players.toLocaleString()} hint="Unique people in recorded results"/>
         <StatTile label="First mission finished" value={rate(first, groups)} hint={first + " of " + groups + " groups"}/>
         <StatTile label="Campaign finished" value={rate(finished, due)} hint={finished + " of " + due + " groups due to finish"}/>

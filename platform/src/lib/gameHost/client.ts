@@ -300,6 +300,8 @@ export type GameHostHealth = {
   games?: Record<string, boolean>;
   occupancyQueries?: string[];
   campaignRooms?: boolean;
+  /** Missing on hosts that still need two players for a co-op mission. */
+  campaignSolo?: boolean;
   gameStatus?: Record<string, { installed: boolean; ready: boolean; revision?: string|null; storage?: "rogly" }>;
   gameVersions?: Record<string, string | null>;
   gameVersionsCachedAt?: number | null;

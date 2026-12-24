@@ -45,9 +45,10 @@ export function manifest(game:string) {
 
 export function scheduleMissions(game:string,eventId:string,organizerId:string,people:{id:string;name:string}[],start:Date,days=1){
   const plan=manifest(game);
-  if(people.length<2 || people.length>plan.size || people.some(p=>p.id.startsWith("bot-")) ||
-    !people.some(p=>p.id===organizerId) || ![1,7].includes(days))throw Error("Invalid campaign party or schedule");
   const coop=coopPlan(game);
+  // One player can take a co-op campaign. Two sides always need two people.
+  if(people.length<(coop?1:2) || people.length>plan.size || people.some(p=>p.id.startsWith("bot-")) ||
+    !people.some(p=>p.id===organizerId) || ![1,7].includes(days))throw Error("Invalid campaign party or schedule");
   const players=Array.from({length:coop?people.length:plan.size},(_,i)=>({
     ...(people[i]??{id:"bot-"+i,name:callSigns[i],bot:true}),team:plan.teams[i%plan.teams.length]
   }));

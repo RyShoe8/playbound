@@ -1725,6 +1725,8 @@ const server = http.createServer(async (req, res) => {
       gameStatus: listGameHostStatus(),
       occupancyQueries:[...LOCAL_QUERY_GAMES],
       campaignRooms:process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1",
+      // This build accepts a co-op mission with one seat.
+      campaignSolo:process.env.PLAYBOUND_CAMPAIGN_ROOMS==="1",
       lastSpawnTest: getLastSpawnTests(),
       gameVersions,
       gameVersionsCachedAt,
