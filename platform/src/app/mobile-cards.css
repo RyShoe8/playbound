@@ -67,3 +67,11 @@
   /* Too narrow for two giveaway cards with their badges and key counts. */
   html[data-warm-preview] .phone-card-grid:has(.free-game-card) { grid-template-columns:minmax(0,1fr); }
 }
+
+/*
+ * Phones open Home on games, not on shortcuts to sales. Both links are still
+ * on the page: the free games row, and "Free games & deals" in Discover more.
+ */
+@media (max-width:800px) {
+  html[data-warm-preview] .new-home-highlights { display:none; }
+}
