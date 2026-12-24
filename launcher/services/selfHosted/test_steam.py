@@ -122,12 +122,19 @@ if game == 'dont-starve-together':
     for line in sys.stdin:
         if line == 'c_shutdown(true)\n': quit()
 if game == 'aneurism-iv':
-    print('Launched with', *args, '\nSteam GameServer authenticated. Steam ID: 90000000000000000\nMap nm_nightmare has been loaded successfully.\nServer started.', flush=True)
+    print('Launched with', *args, '\nSteam GameServer authenticated. Steam ID: 90000000000000000\nServer started.', flush=True)
     assert os.environ['ANIV_DATA_ROOT'] == str(world)
     assert value('--data-dir') == str(world)
     (room / 'aniv.json').write_text(json.dumps({k: v for k, v in os.environ.items() if k.startswith('ANIV_')}))
     signal.signal(signal.SIGINT, wrong)
+    def answer():
+        while True:
+            data, sender = udp.recvfrom(100)
+            if (room / 'closed').exists(): continue
+            udp.sendto(b'\xff\xff\xff\xffI\x11PlayBound\0nm_nightmare\0dir\0Game\0' + struct.pack('<H', 440) + bytes([0, 5, 0]) + b'dl\0\1', sender)
+    threading.Thread(target=answer, daemon=True).start()
     for line in sys.stdin:
+        if line.startswith('setrank '): (room / 'owner').write_text(line)
         if line == 'quit\n': quit()
 if game == 'palworld':
     class Api(http.server.BaseHTTPRequestHandler):
@@ -370,7 +377,20 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
         port = self.port('aneurism-iv')
         world = agent.ROOT / str(port) / 'world'
         self.call(port, 'configure', limit=5)
-        self.until(port, 'online', 'start')
+        # The game says it started a few seconds before its map opens.
+        closed = agent.ROOT / str(port) / 'closed'
+        closed.parent.mkdir(exist_ok=True)
+        closed.touch()
+        self.call(port, 'start')
+        log = agent.room_log(port, agent.ROOMS[port])
+        for _ in range(100):
+            if log.exists() and b'Server started.' in log.read_bytes(): break
+            time.sleep(.1)
+        else:
+            self.fail('The game did not start')
+        self.assertEqual(self.call(port, 'status')[1]['state'], 'starting')
+        closed.unlink()
+        self.until(port, 'online')
         config = world / 'config/server.d/playbound.cfg'
         self.assertEqual(config.read_text(), f'hostname "PlayBound {port}"\nmaxplayers 5\nmap "nm_nightmare"\n')
         self.assertFalse(agent.world_file(world).exists())
@@ -510,7 +530,7 @@ os.execv('/usr/bin/python3', ['/usr/bin/python3', '-I', *sys.argv[1:]])''',
                 self.assertIn('TotalPlayers=16', (room / 'Saved/Config/WindowsServer/Game.ini').read_text())
             if game == 'aneurism-iv':
                 self.assertEqual(args[args.index('-gslt') + 1], TOKEN)
-                self.assertEqual(json.loads((agent.ROOT / str(port) / 'aniv.json').read_text())['ANIV_COMMUNITY_OWNER_STEAM_ID'], OWNER)
+                self.assertEqual((agent.ROOT / str(port) / 'owner').read_text(), f'setrank {OWNER} community.admin\n')
             if game == 'satisfactory':
                 self.assertEqual(self.launch(port)['config'], str(agent.ROOT / str(port) / '.config'))
                 self.assertIn(f'-ReliablePort={port + 1}', args)

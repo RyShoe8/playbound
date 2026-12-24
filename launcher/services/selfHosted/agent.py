@@ -53,7 +53,7 @@ STEAM_READY = {
     '7-days-to-die': [rb'INF StartGame done\r?$', rb'GameServer\.LogOn successful'],
     'unturned': [rb'Loading level: 100%'],
     'dont-starve-together': [rb'Sim paused\r?$'],
-    'aneurism-iv': [rb'Steam GameServer authenticated\. Steam ID:', rb'has been loaded successfully\.', rb'Server started\.'],
+    'aneurism-iv': [rb'Steam GameServer authenticated\. Steam ID:', rb'Server started\.'],
 }
 # Lines that mean the publisher refused the owner's key.
 KEY_REFUSED = {
@@ -831,6 +831,16 @@ def claim_factory(port, args, cwd, env):
                 proc.wait()
 
 
+def make_aneurism_owner(port):
+    # The game has no owner setting. The world keeps this rank, so repeating it is harmless.
+    owner = saved_key(port).split(':')[0]
+    try:
+        ROOMS[port].stdin.write(f'setrank {owner} community.admin\n'.encode())
+        ROOMS[port].stdin.flush()
+    except OSError:
+        pass  # The game just exited.
+
+
 def steam_info(port):
     game = game_for(port)
     players = bots = None
@@ -871,6 +881,13 @@ def steam_info(port):
             return None
         if not all(re.search(line, log, re.M) for line in STEAM_READY[game]):
             return None
+        if game == 'aneurism-iv':
+            # It prints its last line before the map accepts players.
+            try:
+                source_info(port)
+            except (OSError, ValueError, IndexError):
+                return None
+            make_aneurism_owner(port)
         LOADED.add(port)
     return {'map': level, 'players': players, 'bots': bots}
 
@@ -1587,7 +1604,7 @@ def steam_command(port, level):
                 '-multihome=0.0.0.0', f'-SetSteamAccount={key}']
         return args, cwd, env
     elif game == 'aneurism-iv':
-        owner, token = key.split(':')
+        token = key.split(':')[1]
         # Keep existing room and backup IDs. The current Linux server reads
         # these settings from config/server.d after the owner's server.cfg.
         initial_map = {'aneurismiv': 'nm_nightmare', 'misery': 'nm_misery'}[level]
@@ -1595,7 +1612,7 @@ def steam_command(port, level):
         config.mkdir(parents=True, exist_ok=True)
         write_config(config / 'playbound.cfg',
                      f'hostname "{name}"\nmaxplayers {limit}\nmap "{initial_map}"\n')
-        env = {'LD_LIBRARY_PATH': str(install / 'linux64'), 'ANIV_COMMUNITY_OWNER_STEAM_ID': owner, 'ANIV_SERVER_NAME': name,
+        env = {'LD_LIBRARY_PATH': str(install / 'linux64'), 'ANIV_SERVER_NAME': name,
                'ANIV_MAX_PLAYERS': str(limit), 'ANIV_MAP': initial_map, 'ANIV_ROTATION': 'persistent-world',
                'ANIV_SERVER_PASSWORD': '', 'ANIV_DATA_ROOT': str(world)}
         args = [exe, '-batchmode', '-nographics', '-logFile', '-', '--data-dir', str(world), '-gslt', token]

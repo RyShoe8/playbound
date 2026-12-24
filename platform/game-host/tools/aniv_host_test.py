@@ -1,6 +1,8 @@
 import importlib.util
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -35,6 +37,54 @@ class Boundaries(unittest.TestCase):
             for bad, ident in [(blob, 'b'*24), (blob[:-2]+'==', room), (None,room), (token,room)]:
                 with self.assertRaisesRegex(ValueError, 'Invalid private ANEURISM registration'):
                     module.customer_credentials(bad, ident, pem)
+
+    def test_engine_version_comes_from_the_installed_build(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = Path(directory) / module.MANIFEST
+            manifest.parent.mkdir(parents=True)
+            for version, current in ((1, False), (19, True), (20, True)):
+                manifest.write_text(module.json.dumps({'gameId': 'aneurism-iv', 'databaseSchemaVersion': version}))
+                self.assertIs(module.current_engine(Path(directory)), current)
+            for bad in ({'gameId': 'other', 'databaseSchemaVersion': 19}, {'gameId': 'aneurism-iv'}):
+                manifest.write_text(module.json.dumps(bad))
+                with self.assertRaises(ValueError): module.current_engine(Path(directory))
+        self.assertEqual({module.CURRENT_MAPS[module.settings({'map': name})['map']] for name in ('aneurismiv', 'misery')}, {'nm_nightmare', 'nm_misery'})
+
+    def stop_fixture(self, script):
+        """A stand-in for bubblewrap: a parent that dies at once when signaled."""
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryFile('w+b') as log:
+            saved = Path(directory) / 'saved'
+            game = Path(directory) / 'aniv_server.x86_64'
+            game.symlink_to(sys.executable)
+            wrapper = 'import subprocess,sys; p=subprocess.Popen(sys.argv[1:]); print("up", flush=True); sys.exit(p.wait())'
+            child = subprocess.Popen([sys.executable, '-c', wrapper, str(game), '-c', script, str(saved)], stdin=subprocess.PIPE,
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+            try:
+                seen = b''
+                while b'GAME' not in seen: seen += os.read(child.stdout.fileno(), 100)
+                module.stop_game(child, log, timeout=5)
+                return saved.exists(), child.returncode
+            finally:
+                if child.poll() is None: os.killpg(child.pid, 9)
+                child.stdin.close(); child.stdout.close(); child.wait()
+
+    def test_owner_rank_is_one_console_line(self):
+        import io, types
+        console = io.BytesIO()
+        module.grant_owner(types.SimpleNamespace(stdin=console), '76561198000000000')
+        self.assertEqual(console.getvalue(), b'setrank 76561198000000000 community.admin\n')
+
+    def test_the_game_itself_gets_the_stop_signal_and_can_save(self):
+        script = ('import signal,sys,time,pathlib\n'
+                  'def stop(*_): print("x"*300000, flush=True); time.sleep(.3); pathlib.Path(sys.argv[1]).touch(); sys.exit(0)\n'
+                  'signal.signal(signal.SIGINT, stop); print("GAME", flush=True)\nwhile True: time.sleep(.1)')
+        self.assertEqual(self.stop_fixture(script), (True, 0))
+
+    def test_a_game_that_ignores_the_stop_is_removed(self):
+        script = 'import signal,time; signal.signal(signal.SIGINT, signal.SIG_IGN); print("GAME", flush=True); time.sleep(60)'
+        with patch.object(module.time, 'monotonic', side_effect=[0, 0, 6, 6, 6]):
+            saved, code = self.stop_fixture(script)
+        self.assertEqual((saved, code), (False, -9))
 
     def test_customer_limits_require_bounded_explicit_allocation(self):
         self.assertEqual(module.private_limits({'cpuMillis': 1500, 'memoryMiB': 768}), (1500, 768))

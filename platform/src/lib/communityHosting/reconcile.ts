@@ -32,7 +32,7 @@ const HEAVY_GAME_ENVELOPES: Record<string, ResourceEnvelope> = {
   firestorm: { cpuCores: 2, ramBytes: 6144 * 1024 * 1024 },
   "arma-3": { cpuCores: 2, ramBytes: 4096 * 1024 * 1024 },
   // Live-test reservation, including the observed Unity startup peak and headroom.
-  "aneurism-iv": { cpuCores: 3, ramBytes: 2048 * 1024 * 1024 },
+  "aneurism-iv": { cpuCores: 3, ramBytes: 3072 * 1024 * 1024 },
   "counter-strike-2": { cpuCores: 2.0, ramBytes: 2560 * 1024 * 1024 },
   "morrowind": { cpuCores: 1.5, ramBytes: 2048 * 1024 * 1024 },
   "veloren": { cpuCores: 1.5, ramBytes: 2048 * 1024 * 1024 },

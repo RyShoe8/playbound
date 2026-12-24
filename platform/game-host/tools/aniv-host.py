@@ -22,6 +22,9 @@ BINARY = Path('/opt/playbound-host/games/aneurism-iv/aniv_server.x86_64')
 LOG_READ_BYTES = 65536
 LOG_RETAIN_BYTES = 8 * 1024 * 1024
 SEALED = Path('/usr/local/libexec/playbound-isolated-aniv-data-v1')
+MANIFEST = 'aniv_server_Data/StreamingAssets/aneurism-build-manifest.json'
+# Game version 21 renamed its maps. Saved PlayBound settings keep the old names.
+CURRENT_MAPS = {'aneurismiv': 'nm_nightmare', 'misery': 'nm_misery'}
 
 
 def private_account(digest):
@@ -90,6 +93,76 @@ def sealed_assets():
     if not (SEALED / 'aniv_server.x86_64').is_file():
         raise ValueError('Private ANEURISM engine is not published')
     return os.open(SEALED, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+
+
+def current_engine(directory):
+    """Version 21 and later: renamed maps, new ready output and console commands."""
+    build = json.loads((directory / MANIFEST).read_text())
+    if build.get('gameId') != 'aneurism-iv' or type(build.get('databaseSchemaVersion')) is not int:
+        raise ValueError('ANEURISM build manifest is invalid')
+    return build['databaseSchemaVersion'] >= 19
+
+
+def game_process(pid):
+    """Find the game below ip, setpriv and bubblewrap.
+
+    A signal to bubblewrap kills the game at once, so it can never save.
+    """
+    found, pending = None, [pid]
+    while pending:
+        current = pending.pop()
+        try:
+            name = Path(f'/proc/{current}/cmdline').read_bytes().split(b'\0')[0]
+            pending += [int(child) for child in Path(f'/proc/{current}/task/{current}/children').read_text().split()]
+        except OSError:
+            continue
+        if name.endswith(b'/aniv_server.x86_64'):
+            found = current
+    return found
+
+
+def stop_game(child, log, timeout=120):
+    """Let the game save and exit, then remove anything that is left."""
+    game = game_process(child.pid)
+    try:
+        if game:
+            os.kill(game, signal.SIGINT)
+        else:
+            os.killpg(child.pid, signal.SIGINT)
+    except ProcessLookupError:
+        pass
+    deadline = time.monotonic() + timeout
+    while child.poll() is None and time.monotonic() < deadline:
+        # Keep reading: a full pipe would block the game while it saves.
+        if select.select([child.stdout], [], [], 0.25)[0]:
+            chunk = os.read(child.stdout.fileno(), 65536)
+            if chunk:
+                write_bounded_log(log, chunk)
+            else:
+                time.sleep(0.05)
+    if child.poll() is None:
+        os.killpg(child.pid, signal.SIGKILL)
+        child.wait()
+
+
+def grant_owner(child, owner):
+    """Version 21 dropped the owner setting. Its console gives the highest rank,
+    which the world keeps, so repeating this on every start is harmless."""
+    try:
+        child.stdin.write(f'setrank {owner} community.admin\n'.encode())
+        child.stdin.flush()
+    except BrokenPipeError:
+        pass
+
+
+def answers_query(slot, server_id):
+    # Entering the network namespace is permanent, so a separate process asks.
+    try:
+        reply = subprocess.run([sys.executable, '-I', __file__, 'query', str(slot), server_id], stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=8, check=True)
+        return json.loads(reply.stdout) is not None
+    except (subprocess.SubprocessError, ValueError):
+        return False
 
 
 def private_command(account, home_fd, world_fd, assets_fd, gate_fd, namespace, env, token):
@@ -426,7 +499,9 @@ def supervise(slot, server_id, config):
         rules += [['INPUT', '-i', host, '-j', 'DROP']]
     manifest = CONTROL / f'slot-{slot}.json'
     resolv = Path('/etc/netns') / ns
-    added, child, created, linked = [], None, False, False
+    current = current_engine(SEALED if customer else BINARY.parent)
+    game_map = CURRENT_MAPS[config['map']] if current else config['map']
+    added, child, created, linked, log = [], None, False, False, None
     stopping = False
 
     def request_stop(_signal, _frame):
@@ -460,7 +535,7 @@ def supervise(slot, server_id, config):
             added.append(rule)
         env = {'PATH':'/usr/bin:/bin', 'HOME':str(data/'home'), 'USER':'playbound', 'LD_LIBRARY_PATH':str(BINARY.parent/'linux64'),
                'ANIV_COMMUNITY_OWNER_STEAM_ID':owner, 'ANIV_SERVER_NAME':config['name'], 'ANIV_MAX_PLAYERS':str(config['maxPlayers']),
-               'ANIV_MAP':config['map'], 'ANIV_ROTATION':'persistent-world', 'ANIV_SERVER_PASSWORD':'', 'ANIV_DATA_ROOT':str(data/'data')}
+               'ANIV_MAP':game_map, 'ANIV_ROTATION':'persistent-world', 'ANIV_SERVER_PASSWORD':'', 'ANIV_DATA_ROOT':str(data/'data')}
         if customer:
             descriptors = []
             try:
@@ -485,7 +560,7 @@ def supervise(slot, server_id, config):
                 gate, release = os.pipe()
                 descriptors += [assets_fd, gate, release]
                 child = subprocess.Popen(private_command(runtime_account, *private_fds, assets_fd, gate, ns, env, token),
-                    cwd=SEALED, env={'PATH': '/usr/bin:/bin'}, pass_fds=(*private_fds, assets_fd, gate),
+                    cwd=SEALED, env={'PATH': '/usr/bin:/bin'}, pass_fds=(*private_fds, assets_fd, gate), stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
                 place_private_scope(digest, child.pid, limits)
                 os.write(release, b'1')
@@ -494,45 +569,52 @@ def supervise(slot, server_id, config):
                     os.close(fd)
         else:
             child = subprocess.Popen(['/usr/sbin/ip','netns','exec',ns,'/usr/bin/setpriv',f'--reuid={account.pw_uid}',f'--regid={account.pw_gid}','--init-groups',str(BINARY),'-batchmode','-nographics','-logFile','-','-gslt',token], cwd=BINARY.parent,
-                                     env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+                                     env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
         state = {'ready':False, 'steamServerId':None, 'gamePid':child.pid, 'gameIdentity':process_identity(child.pid), 'namespace':ns, 'maxPlayers':config['maxPlayers'], 'privateRuntime':customer, 'runtimeUid':runtime_account.pw_uid}
-        authenticated, loaded, started, pending, last = False, False, False, '', 0
+        authenticated, loaded, started, pending, last, asked = False, False, False, '', 0, 0
         logfd = os.open(CONTROL / ('startup-'+digest+'.log'), os.O_RDWR|os.O_CREAT|os.O_TRUNC|os.O_NOFOLLOW, 0o600)
         log_guard.close()
-        with os.fdopen(logfd, 'w+b', buffering=0) as log:
-            while not stopping and child.poll() is None:
-                readable, _, _ = select.select([child.stdout], [], [], 0.25)
-                if readable:
-                    chunk = os.read(child.stdout.fileno(), 65536)
-                    write_bounded_log(log, chunk)
-                    pending += chunk.decode(errors='replace')
-                    lines = pending.split('\n')
-                    pending = lines.pop()[-65536:]
-                    for line in lines:
-                        match = re.search(r'Steam GameServer authenticated\. Steam ID:\s*(\d{17})', line)
-                        if match:
-                            state['steamServerId'] = match[1]
-                            authenticated = True
-                        if re.search(r'Steam server disconnected|Steam GameServer.*authentication failed', line, re.I):
-                            authenticated = False
-                            state['steamServerId'] = None
-                        loaded |= f'Map {config["map"]} has been loaded successfully.' in line
-                        started |= 'Server started.' in line
-                state['ready'] = authenticated and loaded and started
-                if time.monotonic()-last >= 2:
-                    emit(state)
-                    last = time.monotonic()
-            if not stopping:
-                emit({'ready':False, 'error':f'ANEURISM process exited (code {child.poll()})'})
+        log = os.fdopen(logfd, 'w+b', buffering=0)
+        while not stopping and child.poll() is None:
+            readable, _, _ = select.select([child.stdout], [], [], 0.25)
+            if readable:
+                chunk = os.read(child.stdout.fileno(), 65536)
+                write_bounded_log(log, chunk)
+                pending += chunk.decode(errors='replace')
+                lines = pending.split('\n')
+                pending = lines.pop()[-65536:]
+                for line in lines:
+                    match = re.search(r'Steam GameServer authenticated\. Steam ID:\s*(\d{17})', line)
+                    if match:
+                        state['steamServerId'] = match[1]
+                        authenticated = True
+                    if re.search(r'Steam server disconnected|Steam GameServer.*authentication failed', line, re.I):
+                        authenticated = False
+                        state['steamServerId'] = None
+                    loaded |= f'Map {game_map} has been loaded successfully.' in line
+                    started |= 'Server started.' in line
+            if current and authenticated and started and not loaded and time.monotonic()-asked >= 2:
+                # Version 21 prints this line before the map accepts players.
+                loaded = answers_query(slot, server_id)
+                asked = time.monotonic()
+                if loaded:
+                    grant_owner(child, owner)
+            state['ready'] = authenticated and loaded and started
+            if time.monotonic()-last >= 2:
+                emit(state)
+                last = time.monotonic()
+        if not stopping:
+            emit({'ready':False, 'error':f'ANEURISM process exited (code {child.poll()})'})
     finally:
         log_guard.close()
         if child and child.poll() is None:
-            os.killpg(child.pid, signal.SIGINT)
-            try:
-                child.wait(timeout=120)
-            except subprocess.TimeoutExpired:
+            if log:
+                stop_game(child, log)
+            else:
                 os.killpg(child.pid, signal.SIGKILL)
                 child.wait()
+        if log:
+            log.close()
         for rule in reversed(added):
             prefix, rest = (rule[:2], rule[2:]) if rule[0] == '-t' else ([], rule)
             call('iptables', *prefix, '-D', *rest, check=False)

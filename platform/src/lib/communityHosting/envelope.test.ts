@@ -16,7 +16,7 @@ describe("getEffectiveEnvelope", () => {
     expect(communityRuntimeReservation({...profile,sampleCount:1},room,0,now).cpuCores).toBe(2.4);
   });
   it("reserves startup headroom for ANEURISM even with a smaller idle reading", () => {
-    expect(getEffectiveEnvelope({ cpuCores: 1, ramBytes: 1536 * MB }, "aneurism-iv")).toEqual({cpuCores: 3, ramBytes: 2048 * MB});
+    expect(getEffectiveEnvelope({ cpuCores: 1, ramBytes: 1536 * MB }, "aneurism-iv")).toEqual({cpuCores: 3, ramBytes: 3072 * MB});
     expect(getEffectiveEnvelope({ cpuCores: 4, ramBytes: 4096 * MB }, "aneurism-iv")).toEqual({cpuCores: 4, ramBytes: 4096 * MB});
   });
   it("permits only enabled ANEURISM base enrollment with its registered live query", () => {
