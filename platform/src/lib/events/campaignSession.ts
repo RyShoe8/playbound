@@ -1,5 +1,6 @@
 import {campaignHost} from "@/lib/gameHost/client";
 import PlatformEvent from "@/lib/models/PlatformEvent";
+import Party from "@/lib/models/Party";
 import {campaignTable} from "./campaignStore";
 import {valorantTick} from "./valorant.server";
 import {automation} from "./campaignAutomation";
@@ -11,6 +12,8 @@ export async function syncMission(eventId:string,actor?:{id:string;ready?:boolea
   const cancel=event.status==="cancelled";
   const online=await table.findOne({_id:eventId,"campaign.gameSlug":"valorant","runner.valorant":{$exists:true}});
   const update=online?.runner?await valorantTick(table,online.campaign,online.runner,Date.now(),actor,cancel):await automation(table,campaignHost).tick(eventId,Date.now(),actor,cancel);
+  // The room goes back to being an ordinary party once there is nothing left to play.
+  if(update.done)await Party.updateMany({"campaign.id":eventId},{$unset:{campaign:""}});
   if(!cancel){
     if(update.done){
       await PlatformEvent.updateOne({_id:eventId,status:{$nin:["completed","cancelled"]}},

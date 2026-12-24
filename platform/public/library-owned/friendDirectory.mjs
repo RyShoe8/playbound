@@ -211,7 +211,7 @@ export function leadAction(friends, party, rooms, free, next, count, invite) {
     const members = party.members || [];
     const ready = members.filter(m=>m.ready).length;
     return { title: party.gameTitle || party.name || "Your party",
-      info: [party.editionSlug, ready + " of " + members.length + " ready"].filter(Boolean).join(" · "),
+      info: [party.editionSlug, party.campaign ? members.length + " in the campaign room" : ready + " of " + members.length + " ready"].filter(Boolean).join(" · "),
       action:"Return to party", type:"party" };
   }
   if (invite && friends.some(f=>f.id===invite.senderId)) {

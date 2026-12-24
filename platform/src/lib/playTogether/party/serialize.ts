@@ -205,6 +205,7 @@ function serializeParty(
     selfHostReady:
       hostMode === "self" && doc.status === "playing" && Boolean(doc.selfHostReady),
     eventId: doc.eventId ? String(doc.eventId) : null,
+    ...(doc.campaign ? { campaign: { id: (doc.campaign as { id?: string | null }).id || null } } : {}),
     discord: {
       voiceChannelId: (discord.voiceChannelId as string) || null,
       textChannelId: (discord.textChannelId as string) || null,

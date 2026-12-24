@@ -14,7 +14,7 @@ import Link from "next/link";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SITE_URL } from "@/lib/site";
 import { connection } from "next/server";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Types } from "mongoose";
 import { CalendarDays, Users } from "@/components/icons";
@@ -133,6 +133,10 @@ async function EventDetails({ params, searchParams }: Props) {
     }).lean();
     myRsvp = r?.status || null;
   }
+
+  // A planned mission lives on its campaign's page, with the party room and the time.
+  if (eventDoc.campaign?.id && session?.user?.id && (await currentCampaign(eventDoc.campaign.id))?.players.some(p => p.id === session.user.id))
+    redirect("/events/" + eventDoc.campaign.id);
 
   let organizerName: string | null = null;
   const orgId = eventDoc.organizerId || eventDoc.createdBy;

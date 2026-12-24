@@ -7,6 +7,8 @@ const PlatformEventSchema = new Schema(
     description: { type: String, default: "", maxlength: 4000 },
     // The mission runner owns these events. Manually scheduled campaigns use the normal event lifecycle.
     managedCampaign: { type: Boolean },
+    /** A planned time for one campaign mission. The id is missing while the group looks for its first opponent. */
+    campaign: { type: new Schema({ id: { type: String, default: null }, mission: { type: Number, default: 0 } }, { _id: false }), default: undefined },
     eventType: {
       type: String,
       default: "party",
