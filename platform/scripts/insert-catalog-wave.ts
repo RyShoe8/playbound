@@ -229,17 +229,46 @@ export function catalogFieldUpdate(fields: Fields) {
   };
 }
 
+export async function parsePendingWave(raw: unknown) {
+  if (isRecord(raw) && raw.mode === "insert-only") {
+    if (!safeValue(raw)) throw new Error("Unsafe insert-only catalog input");
+    return (await import("./catalog-wave-additions")).parseAdditions(raw);
+  }
+  return parseWave(raw);
+}
+
 async function main() {
   const command = process.argv[2];
   if ((command !== "--check" && command !== "--apply") || process.argv.length !== 3) {
     throw new Error("Use --check or --apply. The pending file is the only catalog wave input.");
   }
-  const wave = parseWave(JSON.parse(readFileSync(PENDING_PATH, "utf8")));
+  const wave = await parsePendingWave(JSON.parse(readFileSync(PENDING_PATH, "utf8")));
   if (wave.operations.length === 0) {
     console.log("Catalog wave empty: no updates pending.");
     return;
   }
   console.log(`Catalog wave ${wave.id}: ${wave.operations.length} named record(s)`);
+  if ("mode" in wave) {
+    const { prepareAdditions, insertAdditions } = await import("./catalog-wave-additions");
+    const batch = await prepareAdditions(wave);
+    for (const op of wave.operations) console.log("expected absent", op.kind, op.key);
+    if (command === "--check") return;
+    const uri = process.env.MONGODB_URI;
+    if (process.env.GITHUB_ACTIONS !== "true" || process.env.GITHUB_REF !== "refs/heads/main" ||
+        process.env.GITHUB_EVENT_NAME !== "push" || process.env.GITHUB_WORKFLOW !== "Apply catalog wave" ||
+        !uri || !/^mongodb(\+srv)?:\/\//.test(uri)) {
+      throw new Error("Insert-only apply requires the catalog wave Action on main");
+    }
+    const mongoose = (await import("mongoose")).default;
+    try {
+      await mongoose.connect(uri, { autoCreate: false, autoIndex: false });
+      const result = await insertAdditions(batch);
+      console.log(wave.id, result, batch.games.length, "games and", batch.editions.length, "editions");
+    } finally {
+      await mongoose.disconnect();
+    }
+    return;
+  }
   await validateWaveValues(wave);
   if (command === "--check") return;
   if (process.env.GITHUB_ACTIONS !== "true" || !/^mongodb(\+srv)?:\/\//.test(process.env.MONGODB_URI ?? "")) {

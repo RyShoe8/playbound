@@ -41,6 +41,25 @@ Production Mongo credentials are not for local shells, `vercel env pull`, or
 5. Never `POST /api/admin/games/sync` to “fix” an existing SoC/CoP (or any
    curated) row from seed. Never `DELETE` catalog games.
 
+### Reviewed insert-only wave
+
+For an explicitly requested batch of new private records, use the same one-use
+Action with top-level `"mode": "insert-only"`. Each operation has exactly
+`kind`, `key`, `expected: null` and `insert`. The key supplies the game slug
+or the edition’s `parent/child` pair. Each parent must be a game in the
+same batch. A game must start as `draft` or `playtest`. Editions start
+hidden, coming soon, unverified and non-default. The normal admin review
+and playtesting steps still apply.
+
+Run `npm run insert:catalog-wave -- --check` and
+`npm test -- src/lib/catalogWaveAdditions.integration.test.ts` to check the
+actual pending file against an isolated local replica set. The production
+Action requires existing unique indexes and a transaction. It checks for
+overlap, inserts only new documents, verifies their state and parent links,
+and commits as one unit. A fully present batch can be retried after a
+cleanup failure. Partial overlap or conflicting identities stop the batch.
+This mode cannot mix inserts with field patches.
+
 The wave contains no standing targets. Seed and editorial changes alone do
 not trigger catalog writes. The script rejects arbitrary command-line scopes.
 `npm run build` still writes nothing to the database — that stays intentional.

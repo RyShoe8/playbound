@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { controlsPatch, hardwarePatch, catalogFieldUpdate, expectedFilter, isEmptyValue, parseWave, validateWaveValues } from "../../scripts/insert-catalog-wave";
+import { controlsPatch, hardwarePatch, catalogFieldUpdate, expectedFilter, isEmptyValue, parseWave, parsePendingWave, validateWaveValues } from "../../scripts/insert-catalog-wave";
 
 it("keeps exact array equality when Mongoose casts nested Mixed fields", async () => {
   const Game=(await import("./models/CatalogGame")).default;
@@ -76,8 +76,8 @@ describe("one-use catalog wave", () => {
   });
 
   // A push carrying a reviewed wave runs this before the wave's Action clears the file.
-  it("keeps the pending file valid, with an id exactly when it has operations", () => {
-    const wave = parseWave(JSON.parse(readFileSync(pendingPath, "utf8")));
+  it("keeps the pending file valid, with an id exactly when it has operations", async () => {
+    const wave = await parsePendingWave(JSON.parse(readFileSync(pendingPath, "utf8")));
     expect(wave.id === null).toBe(wave.operations.length === 0);
   });
 
