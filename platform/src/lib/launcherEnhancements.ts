@@ -319,18 +319,19 @@ function pulsePlatforms(game: EnhancementGameInput, edition?: EnhancementEdition
   if (edition?.status && edition.status !== "active") return [];
   const platforms = edition?.platforms?.length ? edition.platforms : game.platforms;
   const ownInstall = edition && !edition.virtual;
-  if (ownInstall) {
+  const managedCore = game.slug === "mrboom" && edition?.slug === "retroarch";
+  if (ownInstall && !managedCore) {
     if (edition.installMethod !== "playbound_installer" && edition.installMethod !== "steam") return [];
     if (edition.installMethod === "playbound_installer" && !INSTALL_KINDS.has(edition.installConfig?.playbound_installer?.kind ?? "")) return [];
-  } else {
+  } else if (!ownInstall) {
     if (!game.launcherInstall?.enabled || !INSTALL_KINDS.has(game.launcherInstall.kind)) return [];
     if ((game.browserPlayable || game.launchMethods) && !game.launchMethods?.includes("install")) return [];
   }
   const routes = ownInstall
-    ? checkInstallPlatforms({ platforms }, [edition])
+    ? checkInstallPlatforms({ slug: game.slug, platforms }, [edition])
     : checkInstallPlatforms({ slug: game.slug, platforms, launcherInstall: game.launcherInstall });
-  return routes.flatMap(({ platform, status }) =>
-    status === "live" && (platform === "windows" || platform === "linux" || platform === "macos")
+  return routes.flatMap(({ platform, status, locateOnly }) =>
+    status === "live" && !locateOnly && (platform === "windows" || platform === "linux" || platform === "macos")
       ? [INSTALL_PLATFORM_LABELS[platform]] : []);
 }
 

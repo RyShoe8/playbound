@@ -102,7 +102,11 @@ function runtimeBinaryCandidates(current, platform = process.platform) {
     ];
   }
   if (platform === "linux") {
-    return [path.join(current, "RetroArch"), path.join(current, "retroarch")];
+    return [
+      path.join(current, "RetroArch"),
+      path.join(current, "retroarch"),
+      path.join(current, "RetroArch-Linux-x86_64", "RetroArch-Linux-x86_64.AppImage"),
+    ];
   }
   return [
     path.join(current, "retroarch.exe"),
@@ -113,14 +117,15 @@ function runtimeBinaryCandidates(current, platform = process.platform) {
 function runtimeBinary(root, platform = process.platform) {
   const current = path.join(root, "current");
   const candidates = runtimeBinaryCandidates(current, platform);
-  return candidates.find((c) => fs.existsSync(c)) || candidates[0];
+  return candidates.find((c) => fs.statSync(c, { throwIfNoEntry: false })?.isFile()) || candidates[0];
 }
 
 function coreBinary(root, core, platform = process.platform) {
   if (!CORES.includes(core)) return null;
   const { coreExt } = retroPlatform(platform);
   return path.join(
-    path.dirname(runtimeBinary(root, platform)),
+    // Keep downloaded cores outside the signed macOS app bundle.
+    platform === "darwin" ? path.join(root, "current") : path.dirname(runtimeBinary(root, platform)),
     "cores",
     `${core}_libretro.${coreExt}`
   );
@@ -128,7 +133,7 @@ function coreBinary(root, core, platform = process.platform) {
 
 /** Player data, at each place a platform's RetroArch keeps it. */
 const PLAYER_DATA_RE =
-  /^(?:RetroArch-Win64\/|RetroArch\.app\/Contents\/(?:MacOS|Resources)\/)?(?:saves|states|system|config|screenshots|playlists|recordings|logs|retroarch[^/]*\.cfg)$/i;
+  /^(?:RetroArch-Win64\/|RetroArch\.app\/Contents\/(?:MacOS|Resources)\/|RetroArch-Linux-x86_64\/(?:RetroArch-Linux-x86_64\.AppImage\.home\/\.config\/retroarch\/)?)?(?:saves|states|system|config|screenshots|playlists|recordings|logs|retroarch[^/]*\.cfg)$/i;
 
 /** Delete everything under dir except player data; returns whether dir is now empty. */
 async function removeProgramFiles(dir, prefix) {
@@ -153,10 +158,21 @@ function createManagedRetroArch({ userDataPath, downloadTo, extractArchive, onPr
   let runtimeJob = null;
   const coreJobs = new Map();
 
+  async function prepareBinary(binary) {
+    // An older extraction may already be present without the execute bit.
+    if (process.platform !== "linux" || !binary.endsWith(".AppImage")) return;
+    const file = await fsp.lstat(binary);
+    if (!file.isFile()) throw new Error("Expected a regular RetroArch AppImage.");
+    if (!(file.mode & 0o100)) await fsp.chmod(binary, (file.mode & 0o777) | 0o100);
+  }
+
   /** @param {{ force?: boolean, confirmed?: boolean }} [opts] */
   async function ensureRuntime(opts = {}) {
     let binary = runtimeBinary(root);
-    if (!opts.force && fs.existsSync(binary)) return { ok: true, binary, shared: true, alreadyPresent: true };
+    if (!opts.force && fs.existsSync(binary)) {
+      await prepareBinary(binary);
+      return { ok: true, binary, shared: true, alreadyPresent: true };
+    }
     if (runtimeJob) return runtimeJob;
     runtimeJob = (async () => {
       /*
@@ -180,6 +196,7 @@ function createManagedRetroArch({ userDataPath, downloadTo, extractArchive, onPr
         if (!fs.existsSync(binary)) {
           throw new Error(`RetroArch installed but its executable was not found at ${binary}`);
         }
+        await prepareBinary(binary);
         return { ok: true, binary, shared: true };
       } catch (error) {
         return { ok: false, error: error?.message || String(error) };
@@ -195,26 +212,27 @@ function createManagedRetroArch({ userDataPath, downloadTo, extractArchive, onPr
     let target = coreBinary(root, core);
     const url = CORE_URLS[core];
     if (!target || !url) return { ok: false, error: `Unsupported RetroArch core: ${core}` };
-    if (!opts.force && fs.existsSync(target)) return { ok: true, corePath: target, binary: runtimeBinary(root), alreadyPresent: true };
     if (coreJobs.has(core)) return coreJobs.get(core);
     const job = (async () => {
-      const runtime = await ensureRuntime();
-      if (!runtime.ok) return runtime;
-      target = coreBinary(root, core);
-      const { coreExt } = retroPlatform();
-      const temp = path.join(root, ".downloads", `${core}_libretro.${coreExt}.zip`);
+      let temp;
       try {
+        const runtime = await ensureRuntime();
+        if (!runtime.ok) return runtime;
+        target = coreBinary(root, core);
+        if (!opts.force && fs.existsSync(target)) return { ok: true, corePath: target, binary: runtime.binary, alreadyPresent: true };
+        const { coreExt } = retroPlatform();
+        temp = path.join(root, ".downloads", `${core}_libretro.${coreExt}.zip`);
         onProgress?.({ phase: "retroarch", message: `Installing ${core.toUpperCase()} core…` });
         await fsp.mkdir(path.dirname(temp), { recursive: true });
         await downloadTo(url, temp);
         await fsp.mkdir(path.dirname(target), { recursive: true });
         await extractArchive(temp, path.dirname(target));
-        if (!fs.existsSync(target)) throw new Error(`${core} core archive did not contain the expected DLL`);
+        if (!fs.existsSync(target)) throw new Error(`${core} core archive did not contain ${path.basename(target)}`);
         return { ok: true, corePath: target, binary: runtime.binary, shared: true };
       } catch (error) {
         return { ok: false, error: error?.message || String(error) };
       } finally {
-        await fsp.rm(temp, { force: true }).catch(() => {});
+        if (temp) await fsp.rm(temp, { force: true }).catch(() => {});
         coreJobs.delete(core);
       }
     })();

@@ -51,6 +51,7 @@ export type InstallCheckGame = {
 };
 
 export type InstallCheckEdition = {
+  slug?: string;
   name: string;
   isDefault?: boolean;
   virtual?: boolean;
@@ -223,6 +224,13 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     }
 
     if (browserOnly) return { platform, status: "live", detail: "Browser play; no desktop installation required", source: "browserPlayable / launchMethods" };
+    if (platform === "windows" && game.slug === "hindstrike-homebrew-retroarch" &&
+        game.launcherInstall?.enabled !== false && (!game.launcherInstall || game.launcherInstall.kind === "external")) {
+      // arcadeContent.locateFilter accepts the player's cartridge. This
+      // configures detection only and must not count as a one-click download.
+      return { platform, status: "live", locateOnly: true, source: "arcadeContent.locateFilter",
+        detail: "Locate your own Hind Strike.sfc or Hind Strike.smc on Windows. PlayBound prepares RetroArch and Snes9x on first launch. No cartridge download." };
+    }
     const candidates: Array<Verdict & { source: string }> = [];
     // The install endpoint falls back to an external publisher/store handoff.
     // Keep explicit disabled recipes disabled, just as the endpoint does.
@@ -244,6 +252,15 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
       : desktopRecipeVerdict(effectiveRecipe, platform);
     if (fromGame) candidates.push({ ...fromGame, source: game.launcherInstall ? "launcherInstall" : "website install fallback" });
     for (const edition of editionsFor(platform)) {
+      // installGameInner handles this exact edition before resolving any
+      // standalone download. It needs only the runtime and the libretro core.
+      if (game.slug === "mrboom" && edition.slug === "retroarch" && !edition.virtual && edition.status === "active") {
+        candidates.push({
+          status: "live",
+          detail: "RetroArch edition with the Mr. Boom core (x86-64). No game file required.",
+          source: "ManagedRetroArch",
+        });
+      }
       if (edition.installMethod === "steam" && /^\d+$/.test(edition.installConfig?.steam?.appId ?? "")) {
         candidates.push({ status: "live", detail: `Steam install and library detection (${edition.name} edition; purchase if required)`, source: "edition installConfig.steam" });
       }
@@ -262,6 +279,13 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
       }
     }
     const pick = best(candidates);
+    if (game.slug === "unknown-horizons" && platform === "macos" &&
+        effectiveRecipe?.kind === "direct-installer" && !effectiveRecipe.urlMac && !effectiveRecipe.urlMacX64 &&
+        effectiveRecipe.url?.startsWith("https://github.com/unknown-horizons/unknown-horizons/releases/download/2019.1/") &&
+        pick?.status === "failed") {
+      return { platform, status: "blocked", source: "https://unknown-horizons.org/downloads/",
+        detail: "The publisher has no Mac build of 2019.1. Its last Mac release was 2014.1." };
+    }
     if (pick) return { platform, ...pick };
     return {
       platform,

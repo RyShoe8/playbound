@@ -11,6 +11,89 @@ type Guide = {
 // Recommendations are PlayBound assignments, never publisher defaults or hardware tests.
 // PC action names follow the respective game's catalog controls and the launcher config writers.
 export const inputGuides: Readonly<Record<string, Guide>> = {
+  "pixreveal": {
+    mode: "manual",
+    notes: "Use a slow pointer to pick a single square. Once the answers appear, use the D-pad to move between choices and A to submit.",
+    bindings: [
+      { action: "Point at a pixel (mouse)", input: "Right stick" },
+      { action: "Reveal a pixel (left click)", input: "RT" },
+      { action: "Move between answers (arrow keys)", input: "D-pad" },
+      { action: "Confirm (Enter)", input: "A" },
+      { action: "Close a dialog (Esc)", input: "B" },
+    ],
+  },
+  "world-of-sea-battle": {
+    mode: "manual",
+    notes: "Start with steering and a single cannon shot. Keep the number keys handy for changing ammunition and the keyboard nearby for chat.",
+    bindings: [
+      { action: "Sail and steer (WASD)", input: "Left stick" },
+      { action: "Look around (mouse)", input: "Right stick" },
+      { action: "Fire one cannon (right click)", input: "RT" },
+      { action: "Spyglass (E)", input: "LT" },
+      { action: "Interact (Space)", input: "A" },
+      { action: "Repair at sea (R)", input: "X" },
+      { action: "World map (M)", input: "View" },
+    ],
+  },
+  "eden-daoc-net-fight-for-your-realm": {
+    mode: "manual",
+    notes: "Type /keyboard to check your character's bindings first. Hold LT while moving the right stick to steer. Keep your quickbars and chat on the keyboard.",
+    bindings: [
+      { action: "Move and turn (WASD)", input: "Left stick" },
+      { action: "Pointer (mouse)", input: "Right stick" },
+      { action: "Steer with the mouse (hold right click)", input: "LT" },
+      { action: "Select (left click)", input: "RT" },
+      { action: "Face target (F)", input: "X" },
+      { action: "Jump (Space)", input: "A" },
+      { action: "Sprint (V)", input: "B" },
+    ],
+  },
+  "steel-legions": {
+    mode: "manual",
+    notes: "Point at a destination and squeeze RT to send your tank there. To pick up a mission, hover over HQ and select Start Mission.",
+    bindings: [
+      { action: "Move the pointer (mouse)", input: "Right stick" },
+      { action: "Drive or select (left click)", input: "RT" },
+      { action: "Show map and mission objectives (M)", input: "Y" },
+    ],
+  },
+  "grand-prix-racing-online-a-free-online-f1-manager-game": {
+    mode: "manual",
+    notes: "In a desktop browser, scroll between the setup and strategy sections with the bumpers. Keep the keyboard handy for entering fuel amounts and setup values.",
+    bindings: [
+      { action: "Point at a strategy field (mouse)", input: "Right stick" },
+      { action: "Select a field (left click)", input: "RT" },
+      { action: "Scroll up (wheel up)", input: "LB" },
+      { action: "Scroll down (wheel down)", input: "RB" },
+      { action: "Advance to the next field (Tab)", input: "A" },
+    ],
+  },
+  "tribes-games": {
+    mode: "manual",
+    notes: "For Starsiege: Tribes, put jump and jets on separate buttons so you can aim through takeoff. Bind movement to the keys in your own player configuration. Keep text chat on the keyboard.",
+    bindings: [
+      { action: "Aim (mouse)", input: "Right stick" },
+      { action: "Jetpack (right click)", input: "LT" },
+      { action: "Jump (Space)", input: "LB" },
+      { action: "Voice menu (V)", input: "Y" },
+      { action: "Observer options (Tab)", input: "View" },
+    ],
+  },
+  "mekorama": {
+    mode: "touch",
+    notes: "Tap the tile where you want the robot to walk. Drag the scenery to see around a corner, then pinch to zoom in before dragging a puzzle piece.",
+    bindings: [],
+  },
+  "super-nova-strike": {
+    mode: "touch",
+    notes: "Try Relative steering if your finger covers the ship. Drag from an empty part of the screen to move it. In Flight Options, switch to Direct to steer toward your fingertip instead.",
+    bindings: [],
+  },
+  "top-eleven-be-a-football-manager": {
+    mode: "touch",
+    notes: "Open Squad and drag a player to a new position on the pitch. During a live match, open Formation and drag a substitute onto the player you want to take off.",
+    bindings: [],
+  },
   "heavy-gear-ii": {
     mode: "setup",
     sourceUrl: "https://studiographene.dev/hg2-redux-release-notes",
@@ -893,7 +976,9 @@ export function withInputGuide(game: Game): Game {
   }
   return {
     ...game,
-    hasControllerSupport: mode === "manual" ? undefined : !external,
+    hasControllerSupport: mode === "manual" || mode === "touch"
+      ? (game.hasControllerSupport === false ? false : undefined)
+      : !external,
     features: external ? (game.features ?? []).filter(f => !/^(?:playbound )?controller support$/i.test(f)) : game.features,
     controls: { ...game.controls, schemes, notes: overall, guideMode: mode, manualLayout: mode === "manual" ? bindings : undefined },
   };

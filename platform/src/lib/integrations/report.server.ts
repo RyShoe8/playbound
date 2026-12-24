@@ -90,7 +90,9 @@ export async function loadIntegrationReports(
             : "todo",
         detail:
           options
-            .map((r) => r.name + " · " + r.reason + " · " + r.testLabel)
+            .map((r) => r.reason === "Startup test failed"
+              ? r.name + " · " + r.reason
+              : r.name + " · " + r.reason + " · " + r.testLabel)
             .join(" / ") || "No matching server inventory. Review the recipe.",
         source: "VPS installation and startup checks",
       };

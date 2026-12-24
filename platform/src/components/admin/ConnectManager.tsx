@@ -1,5 +1,6 @@
 "use client";
 import { countGames } from "@/lib/catalogCounts";
+import { startupBlock } from "@/lib/gameHost/readiness";
 
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -153,13 +154,14 @@ function SpawnStatusDot({
       />
     );
   }
-  const title = entry.ok
+  const block = startupBlock(entry);
+  const title = block ? `Startup blocked · ${formatWhen(entry.at)} · ${block}` : entry.ok
     ? `Last spawn OK · ${formatWhen(entry.at)}${entry.durationMs ? ` · ${entry.durationMs}ms` : ""}`
     : `Last spawn failed · ${formatWhen(entry.at)}${entry.error ? ` · ${entry.error}` : ""}`;
   return (
     <span
       className={`inline-block size-2.5 shrink-0 rounded-full ${
-        entry.ok ? "bg-emerald-500" : "bg-red-500"
+        entry.ok ? "bg-emerald-500" : block ? "bg-amber-500" : "bg-red-500"
       }`}
       title={title}
     />
@@ -309,9 +311,12 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
         message?: string;
         samplesRecorded?: number;
         sampleWarning?: string;
-        result?: { ok?: boolean; error?: string };
+        result?: { ok?: boolean; error?: string; skipped?: boolean };
       };
-      if (!json.ok) {
+      const block = startupBlock(json.result);
+      if (block || json.result?.skipped) {
+        setTestStatus(`Startup blocked · ${block || json.result?.error || "Retry later"}`);
+      } else if (!json.ok) {
         setTestStatus(json.message || json.result?.error || `Spawn test failed for ${gameSlug}`);
         setError(json.message || json.result?.error || `Spawn test failed for ${gameSlug}`);
       } else {
@@ -383,10 +388,17 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
     totalPlayers: 0,
   };
 
-  const visibleGames = (data?.games ?? []).filter(game =>
-    (game.title + " " + game.slug).toLowerCase().includes(search.trim().toLowerCase()) &&
-    (filter === "all" || (filter === "ready" ? game.ready : filter === "failed" ? data?.lastSpawnTest?.[game.slug]?.ok === false : !game.ready))
-  ).sort((a,b) => a.title.localeCompare(b.title));
+  const visibleGames = (data?.games ?? []).filter(game => {
+    if (!(game.title + " " + game.slug).toLowerCase().includes(search.trim().toLowerCase())) return false;
+    const test = data?.lastSpawnTest?.[game.slug];
+    switch (filter) {
+      case "ready": return game.ready;
+      case "missing": return !game.ready;
+      case "blocked": return Boolean(startupBlock(test));
+      case "failed": return test?.ok === false && !startupBlock(test);
+      default: return true;
+    }
+  }).sort((a,b) => a.title.localeCompare(b.title));
   return (
     <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -720,7 +732,7 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
             <div className="mb-4 flex flex-wrap gap-2">
               <input type="search" aria-label="Search dedicated games" placeholder="Search games…" className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm" value={search} onChange={e => setSearch(e.target.value)} />
               <select aria-label="Server file status" value={filter} onChange={e => setFilter(e.target.value)} className="rounded-lg border bg-background px-3 py-2 text-sm">
-                <option value="all">All games</option><option value="ready">Ready</option><option value="missing">Needs setup</option><option value="failed">Failed test</option>
+                <option value="all">All games</option><option value="ready">Files ready</option><option value="missing">Needs setup</option><option value="blocked">Test blocked</option><option value="failed">Failed test</option>
               </select>
             </div>
             {!visibleGames.length && <p>No games match these filters.</p>}
@@ -748,7 +760,7 @@ export function ConnectManager({ view = "game-servers", games = false, occupancy
                       </p>
                       {game.requirement && <p className="text-xs text-muted-foreground">{game.requirement}</p>}
                       {lastTest === game.slug && testStatus && <p role="status" className="text-sm break-words">{testStatus}</p>}
-                      {lastTest !== game.slug && spawnEntry && <p className="text-xs">{spawnEntry.ok ? "Test passed" : spawnEntry.error || "Test failed"}</p>}
+                      {lastTest !== game.slug && spawnEntry && <p className="text-xs">{spawnEntry.ok ? "Test passed" : startupBlock(spawnEntry) || spawnEntry.error || "Test failed"}</p>}
                       {spawnEntry?.ok && Number.isFinite(spawnEntry.resources?.rssBytes) && (spawnEntry.resources?.rssBytes ?? 0) > 0 &&
                         Number.isFinite(spawnEntry.resources?.cpuCores) && (
                         <p className="text-xs text-muted-foreground" title="Short startup observation; not a settled resource baseline">

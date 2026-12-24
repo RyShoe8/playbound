@@ -2,6 +2,33 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("counts only the explicit Windows cartridge locator for Hind Strike", () => {
+    const game = {slug:"hindstrike-homebrew-retroarch", platforms:["Windows","Linux"], launcherInstall:{enabled:true,kind:"external"}};
+    const [win, linux] = checkInstallPlatforms(game);
+    expect(win).toMatchObject({status:"live",locateOnly:true,detail:expect.stringContaining("Snes9x")});
+    expect(linux.status).not.toBe("live");
+    expect(checkInstallPlatforms({...game,launcherInstall:{enabled:false,kind:"external"}})[0].status).not.toBe("live");
+  });
+
+  it("explains the missing Unknown Horizons Mac release until a Mac build is configured", () => {
+    const game = {slug:"unknown-horizons",platforms:["macOS"],launcherInstall:{
+      enabled:true,kind:"direct-installer",url:"https://github.com/unknown-horizons/unknown-horizons/releases/download/2019.1/setup.exe"
+    }};
+    expect(checkInstallPlatforms(game)[0]).toMatchObject({status:"blocked",detail:expect.stringContaining("2014.1")});
+    expect(checkInstallPlatforms({...game,launcherInstall:{...game.launcherInstall,urlMac:"https://download.test/game.dmg"}})[0].status).toBe("live");
+  });
+  it("counts Mr. Boom's active managed core on the edition's desktop platforms only", () => {
+    const game = {slug:"mrboom",platforms:["macOS","Linux","Windows"]};
+    const ed = {name:"Mr. Boom",slug:"retroarch",status:"active"};
+    const routes = checkInstallPlatforms(game,[ed]);
+    expect(routes.map(r => r.status)).toEqual(["live","live","live"]);
+    expect(routes.every(r => r.source === "ManagedRetroArch")).toBe(true);
+    for (const other of [{...ed,slug:"official"},{...ed,status:"archived"},{...ed,virtual:true}]) {
+      expect(checkInstallPlatforms(game,[other]).some(r=>r.status==="live")).toBe(false);
+    }
+    expect(checkInstallPlatforms({...game,slug:"other"},[ed]).some(r=>r.status==="live")).toBe(false);
+    expect(checkInstallPlatforms(game,[{...ed,platforms:["Windows"]}]).filter(r=>r.status==="live").map(r=>r.platform)).toEqual(["windows"]);
+  });
   it("distinguishes supported source layouts from general repository links",()=>{
     for(const [slug,url] of [["openage","https://github.com/SFTtech/openage/blob/v0.6.0/doc/building.md"],["carnage3d","https://github.com/codenamecpp/carnage3d/releases/tag/test_4"]]) {
       const game={slug,platforms:["Linux","macOS"],launcherInstall:{enabled:true,kind:"external",url}};

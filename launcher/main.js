@@ -5647,6 +5647,12 @@ function assertEditionBase(edition, slug) {
 }
 
 async function installGame(slug, targetDir, editionSlug, selectedAddons, opts) {
+  // The standalone package is Windows-only. Use the catalog's default
+  // no-ROM edition for unqualified desktop installs on Mac and Linux.
+  if (slug === "mrboom" && !editionSlug && ["linux", "darwin"].includes(process.platform)) {
+    const editions = catalogEntry(slug)?.editions;
+    if (Array.isArray(editions) && editions.some(ed => ed.slug === "retroarch" && ed.isDefault)) editionSlug = "retroarch";
+  }
   if (["crimson-skies","mechwarrior-3"].includes(slug) && (!editionSlug || ["official","base","default"].includes(editionSlug))) {
     throw new Error("Original PC disc required. Install from the disc, then choose Add to Library to locate your copy.");
   }

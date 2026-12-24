@@ -15,7 +15,11 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const path = require("node:path");
+const fs = require("node:fs");
+const os = require("node:os");
 const {
+  createManagedRetroArch,
+  runtimeBinary,
   CORES,
   coreBinary,
   coreForExtension,
@@ -95,6 +99,38 @@ test("the executable is looked for where each platform's package puts it", () =>
   const linux = runtimeBinaryCandidates(path.join("/tmp/ra", "current"), "linux");
   assert.ok(linux.length > 0);
   assert.ok(!linux.some((c) => c.endsWith(".exe")), "Linux must not look for a .exe");
+});
+
+test("finds the packaged Linux AppImage and preserves its portable player files", async t => {
+  const userDataPath = fs.mkdtempSync(path.join(os.tmpdir(), "pb-mrboom-"));
+  t.after(() => fs.rmSync(userDataPath, {recursive:true,force:true}));
+  const ra = createManagedRetroArch({userDataPath});
+  const dir = path.join(ra.root(), "current", "RetroArch-Linux-x86_64");
+  const app = path.join(dir, "RetroArch-Linux-x86_64.AppImage");
+  const home = path.join(app + ".home", ".config", "retroarch");
+  fs.mkdirSync(path.join(home, "saves"), {recursive:true});
+  fs.writeFileSync(app, "");
+  fs.writeFileSync(path.join(home, "saves", "game.srm"), "data");
+  fs.writeFileSync(path.join(home, "retroarch.cfg"), "settings");
+  assert.equal(runtimeBinary(ra.root(),"linux"), app);
+  assert.equal(coreBinary(ra.root(),"mrboom","linux"), path.join(dir,"cores","mrboom_libretro.so"));
+  assert.equal(coreBinary(ra.root(),"mrboom","darwin"), path.join(ra.root(),"current","cores","mrboom_libretro.dylib"));
+  await ra.uninstall();
+  assert.equal(fs.existsSync(app),false);
+  assert.equal(fs.readFileSync(path.join(home, "saves", "game.srm"), "utf8"),"data");
+  assert.equal(fs.readFileSync(path.join(home, "retroarch.cfg"), "utf8"),"settings");
+});
+
+test("a cancelled runtime install can be retried even when a cached core exists", async t => {
+  const userDataPath = fs.mkdtempSync(path.join(os.tmpdir(), "pb-mrboom-"));
+  t.after(() => fs.rmSync(userDataPath, {recursive:true,force:true}));
+  let prompts = 0;
+  const ra = createManagedRetroArch({userDataPath,onBeforeInstall:async () => {prompts++; return false;}});
+  const core = ra.coreBinary("mrboom");
+  fs.mkdirSync(path.dirname(core), {recursive:true});
+  fs.writeFileSync(core, "");
+  for (let i=0; i<2; i++) assert.equal((await ra.ensureCore("mrboom")).ok,false);
+  assert.equal(prompts,2);
 });
 
 test("ROM extensions still pick the core they always did", () => {

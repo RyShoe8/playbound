@@ -130,7 +130,7 @@ export type IntegrationEntry = {
   source?: string;
 };
 
-export type PlatformInstallEntry = IntegrationEntry & { platform: InstallPlatform };
+export type PlatformInstallEntry = IntegrationEntry & { platform: InstallPlatform; locateOnly?: boolean };
 
 export const campaignLevels = ["Verified","Supported","Partial","Unsupported","Not applicable","Needs review"] as const;
 export type GameIntegrationReport = {

@@ -115,7 +115,10 @@ export async function catalogSnapshot() {
       recipeSlug: profile?.recipeSlug,
     });
     const recipe = trial?.slug || entry?.recipeSlug || runtimeRecipe;
-    const state = inspectRecipe(probe.health, recipe, probe.stale);
+    // Pending editions that share the parent executable need their own
+    // startup evidence. The host reports only one test per recipe.
+    const baseOnly = pendingEditions.has(key) && recipe === slug;
+    const state = inspectRecipe(probe.health, recipe, probe.stale, baseOnly ? "base-only" : "recipe");
     const publication = game ? normalizeStatus(game) : "missing";
     const visible = !edition || publicServerEdition(ed);
     const ports = Object.hasOwn(boundaries, recipe)

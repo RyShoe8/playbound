@@ -1,13 +1,28 @@
 import type { GameHostHealth } from "./client";
 
+// Older agents saved preflight blocks as failed starts. Keep the gate closed
+// without copying raw host diagnostics (which can contain paths) to the report.
+export function startupBlock(test?: { ok?: boolean; error?: string | null }) {
+  if (!test || test.ok !== false) return null;
+  if (test.error === "Shared installation maintenance is queued or running; new starts are paused") {
+    return "Retry after the shared installation update finishes";
+  }
+  if (test.error?.endsWith("A Klei cluster token is required at this server's private cluster_token.txt")) {
+    return "Add a private Klei cluster token to the test room and retry";
+  }
+  return null;
+}
+
 export function inspectRecipe(
   health: GameHostHealth | undefined,
   recipe: string,
   stale = false,
+  scope: "recipe" | "base-only" = "recipe",
 ) {
   const state = health?.gameStatus?.[recipe],
-    test = health?.lastSpawnTest?.[recipe];
+    test = scope === "base-only" ? undefined : health?.lastSpawnTest?.[recipe];
   const version = health?.gameVersions?.[recipe] ?? null;
+  const block = startupBlock(test);
   const reason =
     !health || stale
       ? "VPS check unavailable"
@@ -18,7 +33,7 @@ export function inspectRecipe(
           : !state.ready
             ? "Server unavailable"
             : test?.ok === false
-              ? "Startup test failed"
+              ? block ?? "Startup test failed"
               : (test?.revision &&
                     state.revision &&
                     test.revision !== state.revision) ||
@@ -38,15 +53,14 @@ export function inspectRecipe(
     ready: reason === "Ready",
     installed: state?.installed ?? null,
     testedAt: test?.at ?? null,
-    testPassed: test?.ok ?? null,
+    testPassed: block ? null : test?.ok ?? null,
     verified,
-    testLabel: !test
-      ? "No startup test"
-      : !test.ok
-        ? "Startup failed"
-        : verified
-          ? "Startup verified"
-          : "Passed · version unconfirmed",
+    testLabel: scope === "base-only" ? "No edition startup test"
+      : !test ? "No startup test"
+      : block ? "Startup blocked"
+      : !test.ok ? "Startup failed"
+      : verified ? "Startup verified"
+      : "Passed · version unconfirmed",
   };
 }
 export function readyRecipes(health?: GameHostHealth) {

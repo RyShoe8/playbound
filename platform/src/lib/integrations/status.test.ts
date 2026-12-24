@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Edition } from "@/lib/editionTypes";
 import type { Game } from "@/lib/data/types";
 import { computeGameIntegrations, type RegistryLookups } from "./status";
+import { withInputGuide } from "../controls/inputGuides";
 
 const none: RegistryLookups = {
   adapter: () => ({ registered: false, adapterType: "official" }),
@@ -41,6 +42,23 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it("explains disabled parties without treating them as operational", () => {
+    const g = { ...game({slug:"dune-2000"}), integrations: {
+      party:{enabled:false}, multiplayer:{adapterType:"official" as const, notes:"Use separate lobbies."},
+    }};
+    const r = computeGameIntegrations({ game:g, editions:[], modCount:0 }, none);
+    expect(r.systems.party).toMatchObject({status:"blocked",detail:expect.stringContaining("separate lobbies")});
+  });
+
+  it.each(["pixreveal","world-of-sea-battle","steel-legions","eden-daoc-net-fight-for-your-realm","grand-prix-racing-online-a-free-online-f1-manager-game","tribes-games","super-nova-strike","mekorama","top-eleven-be-a-football-manager"])("shows input guidance for %s without inventing pad support", slug => {
+    const touch = ["super-nova-strike","mekorama","top-eleven-be-a-football-manager"].includes(slug);
+    const g = withInputGuide(game({slug,controls:{schemes:[{
+      scheme:touch?"touch":"keyboard",supported:true,bindings:[{action:"Select",input:touch?"Tap":"Click"}],
+    }],unlistedControllerSource:"https://store.test/game"}}));
+    const r = computeGameIntegrations({game:g,editions:[],modCount:0},none);
+    expect(g.hasControllerSupport).toBeUndefined();
+    expect(r.systems.controls).toMatchObject({status:"live",detail:expect.stringContaining(touch?"touch":"manual")});
+  });
   it("reviews online, dedicated, edition and direct IP games without inferring results from player counts", () => {
     const check = (features: string[], reg = none, editions: Edition[] = []) =>
       computeGameIntegrations({ game: game({ features }), editions, modCount: 0 }, reg).systems.campaigns;

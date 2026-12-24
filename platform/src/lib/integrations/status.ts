@@ -142,12 +142,21 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     systems.install = e("todo", "No platforms listed", "platforms");
   } else {
     const status = worstStatus(installPlatforms.map((p) => p.status));
-    const bad = installPlatforms.filter((p) => p.status !== "live").map((p) => p.platform);
+    const bad = installPlatforms.filter((p) => p.status !== "live");
+    const byReason = new Map<string, string[]>();
+    for (const route of bad) {
+      const platforms = byReason.get(route.detail) ?? [];
+      platforms.push(route.platform);
+      byReason.set(route.detail, platforms);
+    }
+    const reasons = Array.from(byReason, ([detail, platforms]) => platforms.join(", ") + " · " + detail);
     systems.install = e(
       status,
       bad.length
-        ? `${installPlatforms.length - bad.length} of ${installPlatforms.length} platforms configured; review ${bad.join(", ")}`
-        : `Install or play route configured for all ${installPlatforms.length} listed platform${installPlatforms.length === 1 ? "" : "s"}`,
+        ? `${installPlatforms.length - bad.length} of ${installPlatforms.length} platforms configured · ${reasons.join(" / ")}`
+        : installPlatforms.length === 1 && installPlatforms[0].locateOnly
+          ? installPlatforms[0].detail
+          : `Install or play route configured for all ${installPlatforms.length} listed platform${installPlatforms.length === 1 ? "" : "s"}`,
       "launcherInstall / editions"
     );
   }
@@ -270,7 +279,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
 
   // Party
   if (game.integrations?.party?.enabled === false) {
-    systems.party = e("blocked", "Party disabled by catalog configuration", "catalog integrations");
+    const notes = game.integrations.multiplayer?.notes?.trim();
+    systems.party = e("blocked", notes ? "Party disabled · " + notes : "Party disabled by catalog configuration", "catalog integrations");
   } else if (reg.inPartyList(slug) || managed || couch) {
     systems.party = e("live", couch && !managed ? "Party via couch streaming" : "Start Party available", "PARTY_ADAPTER_SLUGS (code)");
   } else if (multiplayer) {
