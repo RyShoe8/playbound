@@ -247,16 +247,18 @@ html[data-warm-preview] .game-studio > .game-content { padding: 0 var(--inset); 
   .edition-note { flex-basis: 100%; }
 }
 
-/* ── The frame ── */
-body:has(.game-studio) { background: radial-gradient(ellipse at 83% -10%, #12243a, transparent 52%) fixed, #080d14; }
-body:has(.game-studio) .shell-main {
+/* ── The frame ──
+   Next keeps the page you just left in the document, hidden, so finding .game-studio
+   is not enough. SiteChrome turns the frame off on every route that has none. */
+:where(html:not([data-game-frame="off"])) body:has(.game-studio) { background: radial-gradient(ellipse at 83% -10%, #12243a, transparent 52%) fixed, #080d14; }
+:where(html:not([data-game-frame="off"])) body:has(.game-studio) .shell-main {
   --frame: #2b3a4d;
   background: radial-gradient(ellipse 58rem 32rem at 56% 0, #13293b77, transparent 77%), #0d141e;
 }
-body:has(.game-studio) .new-topbar form { height: 40px; padding-inline: .8rem; border: 1px solid #334356; border-radius: 10px; background: #0c141f; }
-body:has(.game-studio) .new-topbar form:focus-within { border-color: #4b9cc6; }
+:where(html:not([data-game-frame="off"])) body:has(.game-studio) .new-topbar form { height: 40px; padding-inline: .8rem; border: 1px solid #334356; border-radius: 10px; background: #0c141f; }
+:where(html:not([data-game-frame="off"])) body:has(.game-studio) .new-topbar form:focus-within { border-color: #4b9cc6; }
 @media (min-width: 1024px) {
-  html[data-warm-preview] body:has(.game-studio) .shell-main {
+  html[data-warm-preview]:where(:not([data-game-frame="off"])) body:has(.game-studio) .shell-main {
     --gap: 14px;
     min-height: calc(100vh - 2 * var(--gap));
     margin: var(--gap);
@@ -269,5 +271,5 @@ body:has(.game-studio) .new-topbar form:focus-within { border-color: #4b9cc6; }
       linear-gradient(162deg, #141e2b, #0d141d 78%) 0 0 / 206px 100% no-repeat,
       radial-gradient(ellipse 58rem 32rem at 56% 0, #13293b77, transparent 77%), #0d141e;
   }
-  html[data-pb~="navigation"] body:has(.game-studio) :is(#sidebar, .new-sidebar) { inset: 15px auto 15px 15px; border: 0; background: none; }
+  html[data-pb~="navigation"]:where(:not([data-game-frame="off"])) body:has(.game-studio) :is(#sidebar, .new-sidebar) { inset: 15px auto 15px 15px; border: 0; background: none; }
 }
