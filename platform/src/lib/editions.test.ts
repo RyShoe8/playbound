@@ -119,6 +119,13 @@ describe("listedEditionsFromStored", () => {
     expect(listed[0]?.slug).toBe("official");
     expect(listed[0]?.virtual).toBe(true);
   });
+
+  it("keeps the required Steam runtime on GoldenEye's generated installer", () => {
+    const edition = deriveVirtualEdition({ slug: "goldeneye-source", title: "GoldenEye: Source" } as Game);
+    expect(edition.installConfig.playbound_installer?.steamPrerequisites).toEqual([
+      { appId: "218", name: "Source SDK Base 2007" },
+    ]);
+  });
 });
 
 describe("the base game beside its editions", () => {

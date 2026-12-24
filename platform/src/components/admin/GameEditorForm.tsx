@@ -158,6 +158,12 @@ export function GameEditorForm({
   const shotFileRef = useRef<HTMLInputElement>(null);
   const videoFileRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<GamePayload>(initial);
+  // Keep partial lines visible while typing, but reject incomplete pairs on save.
+  const [steamDraft, setSteamDraft] = useState<string | null>(null);
+  const components = form.launcherInstall?.steamPrerequisites ?? [];
+  const steamError = components.length > 10 || components.some(item =>
+    !/^\d{1,20}$/.test(item.appId) || !item.name || item.name.length > 120)
+    ? "Enter up to 10 Steam components, one per line, using app ID | name." : "";
   const [importUrl, setImportUrl] = useState(initial.website || "");
   const [busy, setBusy] = useState(false);
   const [launcherSaving, setLauncherSaving] = useState(false);
@@ -255,6 +261,7 @@ export function GameEditorForm({
   /** Save operational install data without submitting the surrounding game form. */
   async function saveLauncherInstallOnly() {
     if (mode !== "edit" || !form.launcherInstall) return;
+    if (steamError) return setError(steamError);
     setLauncherSaving(true);
     setError("");
     try {
@@ -669,6 +676,7 @@ export function GameEditorForm({
 
   async function save(e?: React.FormEvent, opts?: { forcePublish?: boolean; status?: CatalogStatus }) {
     e?.preventDefault();
+    if (steamError) return setError(steamError);
     setBusy(true);
     setError("");
     const force = Boolean(opts?.forcePublish || forcePublishNext);
@@ -2223,28 +2231,29 @@ export function GameEditorForm({
                   <input id="game-overlay-dest" className={field} placeholder="data" value={form.launcherInstall?.overlayDest ?? ""} onChange={(e) => patchLauncher({ overlayDest: e.target.value || null })} />
                 </details>
                 <div>
-                  <label className={label}>Steam prerequisites (app ID | name, one per line)</label>
+                  <label htmlFor="steam-components" className={label}>Required Steam components</label>
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    For a required SDK or runtime, enter its Steam app ID and name on one line. Leave blank for ordinary Steam games.
+                  </p>
                   <textarea
-                    value={(form.launcherInstall?.steamPrerequisites ?? [])
-                      .map((item) => `${item.appId} | ${item.name}`)
-                      .join("\n")}
-                    onChange={(e) =>
-                      patchLauncher({
-                        steamPrerequisites: e.target.value
-                          .split("\n")
-                          .map((line) => {
-                            const [rawAppId, ...rawName] = line.split("|");
-                            const appId = rawAppId.replace(/\D/g, "").slice(0, 20);
-                            const name = rawName.join("|").trim();
-                            return appId && name ? { appId, name } : null;
-                          })
-                          .filter((item): item is { appId: string; name: string } => Boolean(item)),
-                      })
-                    }
+                    id="steam-components"
+                    value={steamDraft ?? components.map((item) => `${item.appId} | ${item.name}`).join("\n")}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setSteamDraft(raw);
+                      const steamPrerequisites = raw.split("\n").filter(line => line.trim()).map(line => {
+                        const [id, ...name] = line.split("|");
+                        return { appId: id.trim(), name: name.join("|").trim() };
+                      });
+                      patchLauncher({ steamPrerequisites });
+                    }}
+                    onBlur={() => { if (!steamError) setSteamDraft(null); }}
+                    aria-invalid={!!steamError}
                     rows={2}
                     className={area}
                     placeholder="218 | Source SDK Base 2007"
                   />
+                  {steamError && <p className="text-xs text-destructive">{steamError}</p>}
                 </div>
                 <div>
                   <label className={label}>Known exe paths (one per line, optional)</label>

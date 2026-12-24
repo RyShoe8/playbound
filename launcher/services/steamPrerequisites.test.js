@@ -17,8 +17,8 @@ function fakeIo(files, dirs = []) {
 }
 
 const root = "C:\\SteamLibrary";
-const manifest = `${root}\\steamapps\\appmanifest_218.acf`;
-const contentDir = `${root}\\steamapps\\common\\Source SDK Base 2007`;
+const manifest = path.join(root, "steamapps", "appmanifest_218.acf");
+const contentDir = path.join(root, "steamapps", "common", "Source SDK Base 2007");
 
 {
   const io = fakeIo(

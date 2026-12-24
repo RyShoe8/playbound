@@ -56,6 +56,18 @@ describe("Steam prerequisites", () => {
     expect(entry.steamPrerequisites).toEqual(prerequisites);
   });
 
+  it("sends explicit clears so past requirements do not survive a refresh", () => {
+    const entry = toLauncherCatalogEntry({
+      ...base,
+      launcherInstall: {
+        enabled: true, kind: "direct-zip", url: "https://x.test/game.zip",
+        steamPrerequisites: [], fixes: {},
+      },
+    });
+    expect(entry.steamPrerequisites).toEqual([]);
+    expect(entry.fixes).toEqual({});
+  });
+
   it("configures GoldenEye: Source to wait for SDK Base 2007", () => {
     expect(launcherInstallBySlug["goldeneye-source"].steamPrerequisites).toEqual([
       { appId: "218", name: "Source SDK Base 2007" },

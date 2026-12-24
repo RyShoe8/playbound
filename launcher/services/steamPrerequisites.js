@@ -2,6 +2,42 @@
 
 const fs = require("fs");
 const path = require("path");
+const { platformSteamRoute } = require("./downloadSelection");
+const { forPlatform } = require("./launchFixes/catalogFixes");
+
+/** Shared by the installer and the read-only catalog audit. */
+function steamInstallPlan(entry, platform = process.platform, arch = process.arch) {
+  const route = platformSteamRoute(entry, platform, arch);
+  const prerequisites = Array.isArray(entry?.steamPrerequisites)
+    ? entry.steamPrerequisites.filter(
+        item => /^\d+$/.test(String(item?.appId || "")) && String(item?.name || "").trim()
+      )
+    : [];
+  const client = forPlatform(entry?.fixes?.requiresSteam, platform) === true;
+  if (!route && !prerequisites.length && !client) return null;
+  return { route, prerequisites };
+}
+
+function steamSetupPrompt(title, { route, prerequisites }) {
+  const game = title || "This game";
+  const reason = prerequisites.length
+    ? `${game} needs Steam to install ${prerequisites.map(item => item.name).join(", ")}.`
+    : route ? `Steam handles the installation of ${game}.` : `${game} requires the Steam desktop app.`;
+  return {
+    eyebrow: "Before you download",
+    icon: "download",
+    message: "Install Steam first",
+    detail: `${reason} New to Steam? Create a free account first.\n\nOnce you’ve installed Steam and signed in, choose Install again in PlayBound.`,
+    // Keep the store accessible for anyone who needs to claim or buy the game.
+    component: route && {
+      name: "Steam Store", icon: "link", urlLabel: "View game",
+      url: `https://store.steampowered.com/app/${route.appId}/`,
+    },
+    buttons: ["Install Steam", "Create a Steam account", "Cancel"],
+    defaultId: 0,
+    cancelId: 2,
+  };
+}
 
 function acfValue(text, key) {
   const match = String(text || "").match(new RegExp(`"${key}"\\s+"([^"]*)"`, "i"));
@@ -81,4 +117,4 @@ function steamAppIdFromLibraryPath(launchPath, io = fs) {
   return null;
 }
 
-module.exports = { acfValue, steamAppState, steamRuntimeForLaunch, steamAppIdFromLibraryPath };
+module.exports = { acfValue, steamAppState, steamRuntimeForLaunch, steamAppIdFromLibraryPath, steamInstallPlan, steamSetupPrompt };

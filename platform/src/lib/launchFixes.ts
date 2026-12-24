@@ -356,6 +356,9 @@ const launchOption = z
 
 export const launchFixesSchema = z
   .object({
+    // For independently downloaded packages that still require the desktop
+    // client. Steam store installs and Steam SDK dependencies are automatic.
+    requiresSteam: perPlatform(z.boolean()).optional(),
     macUnrealAssets: z.object({
       appName: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,116}\.app$/),
       binaryName: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,120}$/).refine(v => !v.endsWith(".")),

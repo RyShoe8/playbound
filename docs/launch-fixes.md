@@ -19,6 +19,7 @@ Every key is optional.
 | Key | What it does | Example |
 | --- | --- | --- |
 | `amigaKickstart` | Prompt once for a player-supplied A500 ROM before launching a PUAE disk. Use `"aros"` to remove the requirement on an edition. | `"1.3"` |
+| `requiresSteam` | Check for the Steam desktop app before a separate download, globally or by platform | `{ "win32": true }` |
 | `exeHint` | Which binary to pick at install, once or per platform | `{ "win32": "Game.exe" }` |
 | `extraExePaths` | Extra places to find an existing install | `["%ProgramFiles(x86)%\\7kaa\\7kaa.exe"]` |
 | `storeFolderNames` | Extra store folder names to search (GOG "Collection" folders) | `["fearplatinumcollection"]` |
@@ -34,6 +35,31 @@ Every key is optional.
 `exeHint` holds file names separated by `|`, never a regular expression:
 write `solarus-run.exe`, not `solarus-run\.exe` or `^solarus-run\.exe$`. The
 launcher reads a pattern as the name it means, but older launchers cannot.
+
+### Steam before installation
+
+The launcher checks for Steam automatically when the selected install URL opens
+a Steam app, or when the recipe lists required Steam components. A Steam app ID
+used only for library detection does not trigger the check. SteamCMD
+does not require the desktop client.
+
+For a separate installer that still depends on Steam, open **Launch fixes** in
+the game editor and select the affected platforms under **Require Steam for a
+separate download**. Clear the boxes to remove that requirement. An edition can
+set `"requiresSteam": false` in its own fixes to override the game setting.
+Actual Steam destinations and required components still trigger the check.
+
+For a required SDK, use **Required Steam components** (for example,
+`218 | Source SDK Base 2007`). The launcher waits for the component before
+downloading the game. The player can install Steam or create an account, then
+choose Install again after signing in. Existing installations and settings are
+unchanged.
+
+Run `node launcher/scripts/audit-steam-installs.js` to list the affected bundled
+game recipes, or pass a saved `/api/launcher/catalog` JSON file as the final
+argument to check a catalog snapshot. This reads game recipes only. Check
+separate edition destinations in the edition editor. Ship the launcher with
+this capability before relying on the new field.
 
 ### How the Add to Library scan finds a game
 

@@ -132,15 +132,12 @@ function steamBaseDir() {
       return candidates.find((p) => p && fs.existsSync(path.join(p, "steam.exe"))) || null;
     }
     const home = process.env.HOME || "";
-    if (process.platform === "darwin") {
-      const mac = path.join(home, "Library", "Application Support", "Steam");
-      return fs.existsSync(mac) ? mac : null;
+    const { unixLibraryLocations } = require("../unixLibraryLocations");
+    const { steam } = unixLibraryLocations(home, process.platform);
+    if (process.platform === "linux") {
+      steam.push(path.join(home, ".var", "app", "com.valvesoftware.Steam", "data", "Steam"));
     }
-    return (
-      [path.join(home, ".local", "share", "Steam"), path.join(home, ".steam", "steam"), path.join(home, ".var", "app", "com.valvesoftware.Steam", "data", "Steam")].find((p) =>
-        fs.existsSync(p)
-      ) || null
-    );
+    return steam.find(dir => fs.existsSync(dir)) || null;
   } catch {
     return null;
   }

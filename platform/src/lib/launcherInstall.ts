@@ -438,7 +438,8 @@ export function toLauncherCatalogEntry(input: {
   if (li.knownExePaths?.length) entry.knownExePaths = li.knownExePaths;
   if (li.launchArgs?.length) entry.launchArgs = li.launchArgs;
   if (li.steamAppId) entry.steamAppId = li.steamAppId;
-  if (li.steamPrerequisites?.length) entry.steamPrerequisites = li.steamPrerequisites;
+  // Explicit clears must override components in an older launcher cache.
+  if (Array.isArray(li.steamPrerequisites)) entry.steamPrerequisites = li.steamPrerequisites;
   if (li.checksumMd5) entry.checksumMd5 = li.checksumMd5;
   if (li.registryTitles?.length) entry.registryTitles = li.registryTitles;
   if (li.installRoot) entry.installRoot = li.installRoot;

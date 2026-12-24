@@ -722,7 +722,7 @@ async function fetchLauncherEditions(gameSlug) {
 }
 
 /** Map a launcher edition row onto the catalog entry shape installGame understands. */
-function catalogEntryFromEdition(edition) {
+function catalogEntryFromEdition(edition, baseEntry) {
   if (!edition?.gameSlug) return null;
   const cfg = edition.installConfig?.playbound_installer;
   if (cfg?.kind) {
@@ -764,7 +764,11 @@ function catalogEntryFromEdition(edition) {
       needsDotNetMajor: Number.isFinite(cfg.needsDotNetMajor) && cfg.needsDotNetMajor > 0 ? cfg.needsDotNetMajor : undefined,
       versionLabel: cfg.versionLabel || undefined,
       gameJoltBuildId: cfg.gameJoltBuildId || undefined,
-      steamPrerequisites: Array.isArray(cfg.steamPrerequisites) ? cfg.steamPrerequisites : undefined,
+      // Older generated editions omitted the game's Steam requirements. A
+      // separate edition owns its requirements, including an explicit [].
+      steamPrerequisites: Array.isArray(cfg.steamPrerequisites)
+        ? cfg.steamPrerequisites
+        : edition.virtual ? baseEntry?.steamPrerequisites : undefined,
       knownExePaths: Array.isArray(cfg.knownExePaths) ? cfg.knownExePaths : undefined,
       launchArgs: Array.isArray(cfg.launchArgs) ? cfg.launchArgs : undefined,
       registryTitles: Array.isArray(cfg.registryTitles) ? cfg.registryTitles : undefined,

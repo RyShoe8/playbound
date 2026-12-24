@@ -20,7 +20,7 @@ app.commandLine.appendSwitch(
 const sourceBuilds = require("./services/sourceBuilds");
 const baseballNine = require("./services/baseballNine");
 const starcraftLutris = require("./services/starcraftLutris");
-const { selectDownloadUrl, isPortableArchive } = require("./services/downloadSelection");
+const { selectDownloadUrl, isPortableArchive, steamStoreRoute } = require("./services/downloadSelection");
 const { sourceForgeRedirect } = require("./services/sourceForgeDownload");
 const flatpakInstall = require("./services/flatpakInstall");
 const { spawn, exec, execFile, execFileSync } = require("child_process");
@@ -64,7 +64,7 @@ const { createManagedDotNet, requiredDotNetMajor } = require("./services/Managed
 const { createDirectDrawWrapper } = require("./services/directDrawWrapper");
 const { createManagedRetroArch } = require("./services/ManagedRetroArch");
 const { createSteamCmdInstaller } = require("./services/steamCmd");
-const { steamAppState, steamRuntimeForLaunch, steamAppIdFromLibraryPath } = require("./services/steamPrerequisites");
+const { steamAppState, steamRuntimeForLaunch, steamAppIdFromLibraryPath, steamInstallPlan, steamSetupPrompt } = require("./services/steamPrerequisites");
 const steamEditions = require("./services/steamEditions");
 const { createSaveData } = require("./services/SaveData");
 const saveLocations = require("./services/saveLocations");
@@ -235,44 +235,9 @@ function catalogEntryByTitle(title) {
 }
 
 /**
- * Whether Steam is installed on this machine.
- *
- * Checked so a steam:// deep link is only ever handed to an OS that can
- * actually resolve it — without Steam, the protocol is unregistered and the
- * user gets a "no app associated" dialog instead of a page they can read.
- * Cached because the answer cannot change while the app is running.
- */
-let _steamInstalled = null;
-function isSteamInstalled() {
-  if (_steamInstalled !== null) return _steamInstalled;
-  _steamInstalled = false;
-  try {
-    if (process.platform === "win32") {
-      const candidates = [
-        path.join(process.env["ProgramFiles(x86)"] || "", "Steam", "steam.exe"),
-        path.join(process.env.PROGRAMFILES || "", "Steam", "steam.exe"),
-      ];
-      _steamInstalled = candidates.some((p) => p && fs.existsSync(p));
-    } else if (process.platform === "darwin") {
-      _steamInstalled = fs.existsSync("/Applications/Steam.app");
-    } else {
-      const home = process.env.HOME || "";
-      _steamInstalled = [
-        path.join(home, ".steam"),
-        path.join(home, ".local", "share", "Steam"),
-        path.join(home, ".var", "app", "com.valvesoftware.Steam", "data", "Steam"),
-      ].some((p) => p && fs.existsSync(p));
-    }
-  } catch {
-    _steamInstalled = false;
-  }
-  return _steamInstalled;
-}
-
-/**
  * Whether the Discord desktop app is installed.
  *
- * Same reasoning as isSteamInstalled: `discord://` is only worth handing to the
+ * `discord://` is only worth handing to the
  * OS when something is registered to answer it, otherwise the user gets a "no
  * app associated with this link" dialog instead of their party's voice channel.
  * Cached — this cannot change while the launcher is running.
@@ -359,46 +324,6 @@ function steamLibraryDirs(drives) {
 /** `<library>/steamapps/common` for every library, where games actually land. */
 function steamCommonDirs() {
   return steamLibraryDirs().map((d) => path.join(d, "steamapps", "common"));
-}
-
-/**
- * Turn a Steam *store page* URL into a Steam client deep link.
- *
- * Steam depots can only be fetched by the Steam client, so these titles can
- * never be a true PlayBound one-click install. The next best thing is to skip
- * the web browser entirely and land the user inside Steam.
- *
- * The verb is "store", not "install", because steam://install/<appid> requires
- * an existing license: Steam looks the app up in the user's library and, when
- * it isn't there, does nothing at all — no dialog, no error. Every Steam title
- * PlayBound lists is free-to-play, and a free game confers no license until it
- * has been added to the library, so for the common case (player has never
- * claimed it) the install verb is silently inert. HoloCure's multiplayer
- * edition is where this surfaced: the button appeared to do nothing.
- *
- * steam://store/<appid> works either way — it opens the in-client store page,
- * whose button reads "Play Game" for an unclaimed free title (which claims and
- * installs it) and "Install" for one already owned.
- *
- * Returns null when Steam is absent or the URL is not a Steam store link, in
- * which case the caller falls back to opening the page normally.
- */
-function steamDeepLinkFor(rawUrl) {
-  if (!isSteamInstalled()) return null;
-  try {
-    const u = new URL(String(rawUrl || ""));
-    if (!/(^|\.)steampowered\.com$/i.test(u.hostname)) return null;
-    const m = u.pathname.match(/\/app\/(\d+)/);
-    if (!m) return null;
-    // steam://store/<id> only opens the store page inside Steam, leaving the
-    // user to click Install themselves — indistinguishable from opening the
-    // plain https:// store URL. steam://install/<id> is the actual one-click
-    // deep link: Steam launches straight into installing (or running, if
-    // already owned and installed) that app.
-    return `steam://install/${m[1]}`;
-  } catch {
-    return null;
-  }
 }
 
 /** Roots where catalog knownExePaths / located installs may live. */
@@ -518,29 +443,39 @@ function steamLibraryRoots(registeredRoot) {
   return roots;
 }
 
-async function ensureSteamPrerequisites(entry) {
-  const prerequisites = Array.isArray(entry?.steamPrerequisites)
-    ? entry.steamPrerequisites.filter(
-        (item) => /^\d+$/.test(String(item?.appId || "")) && String(item?.name || "").trim()
-      )
-    : [];
-  if (!prerequisites.length) return;
-  if (!isSteamInstalled()) {
-    throw new Error(
-      `${entry?.title || "This game"} requires ${prerequisites.map((item) => item.name).join(", ")}, ` +
-        "which must be installed through the Steam desktop client. Install Steam, then try again."
-    );
+async function ensureSteamPrerequisites(entry, signal) {
+  const plan = steamInstallPlan(entry);
+  if (!plan) return;
+  const { prerequisites } = plan;
+  const cancelled = { status: "cancelled", note: "Install cancelled." };
+  if (signal?.aborted) return cancelled;
+  // Use the same client location as the installer, including custom Windows
+  // installations registered on another drive.
+  const base = steamBaseDir();
+  const missingMacApp = process.platform === "darwin" &&
+    !fs.existsSync("/Applications/Steam.app") && !fs.existsSync(path.join(process.env.HOME || "", "Applications", "Steam.app"));
+  if (!base || missingMacApp) {
+    const { response } = await askBranded(steamSetupPrompt(entry.title, plan));
+    if (signal?.aborted || (response !== 0 && response !== 1)) return cancelled;
+    const url = response === 0 ? "https://store.steampowered.com/about/" : "https://store.steampowered.com/join/";
+    await safeOpenExternal(url, { skipUtm: true });
+    return { status: "cancelled", note: "Install Steam and sign in, then choose Install again in PlayBound." };
   }
 
+  // A scan before Steam was installed may have cached an empty library list.
+  _steamLibraryRoots = null;
+  _steamLibraryDirs = null;
+  if (!prerequisites.length) return;
+  const roots = steamLibraryRoots(base);
   for (const prerequisite of prerequisites) {
     const appId = String(prerequisite.appId);
     const name = String(prerequisite.name).trim();
-    if (steamAppState(appId, steamLibraryRoots()).installed) continue;
+    if (steamAppState(appId, roots).installed) continue;
 
     sendProgress({
       phase: "prerequisite",
       slug: entry.slug,
-      message: `Installing required Steam component: ${name}…`,
+      message: `Waiting for Steam to install ${name}…`,
     });
     if (win && !win.isDestroyed()) {
       win.webContents.send("install-scan", {
@@ -549,9 +484,8 @@ async function ensureSteamPrerequisites(entry) {
         message: `Waiting for Steam to finish installing ${name}…`,
       });
     }
-    const base = steamBaseDir();
     const steamExe =
-      base && process.platform === "win32" && fs.existsSync(path.join(base, "steam.exe"))
+      process.platform === "win32" && fs.existsSync(path.join(base, "steam.exe"))
         ? path.join(base, "steam.exe")
         : null;
     if (steamExe) {
@@ -568,7 +502,8 @@ async function ensureSteamPrerequisites(entry) {
     const maxMs = 45 * 60 * 1000;
     while (Date.now() - started < maxMs) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
-      const state = steamAppState(appId, steamLibraryRoots());
+      if (signal?.aborted) return cancelled;
+      const state = steamAppState(appId, roots);
       if (state.installed) break;
       const percent = state.progress == null ? null : Math.round(state.progress * 100);
       sendProgress({
@@ -578,7 +513,7 @@ async function ensureSteamPrerequisites(entry) {
         message: percent == null ? `Waiting for Steam to install ${name}…` : `Installing ${name}… ${percent}%`,
       });
     }
-    if (!steamAppState(appId, steamLibraryRoots()).installed) {
+    if (!steamAppState(appId, roots).installed) {
       throw new Error(
         `Steam did not finish installing ${name} within 45 minutes. Finish it in Steam, then try again.`
       );
@@ -5869,7 +5804,14 @@ async function installGame(slug, targetDir, editionSlug, selectedAddons, opts) {
     });
 
     try {
-      const result = await installGameInner(slug, targetDir, editionSlug, selectedAddons, requestedEdition);
+      const result = await installGameInner(slug, targetDir, editionSlug, selectedAddons, requestedEdition, abortController.signal);
+      if (result?.status === "cancelled") {
+        if (!task.cancelled) {
+          task.status = "cancelled";
+          sendProgress({ phase: "cancelled", slug, title, message: result.note });
+        }
+        return result;
+      }
       if (requestedEdition?.multiPassExclusive || catalogEntry(slug)?.multiPassExclusive) {
         const installed = loadState();
         if (installed[slug]) {
@@ -6169,8 +6111,9 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
  */
 async function openExternalInstallHandoff(rawUrl, slug) {
   // An Epic store page opens in the Epic Games Launcher when it is installed.
-  const openUrl = steamDeepLinkFor(rawUrl) || (await epicStoreOpenUrl(rawUrl).catch(() => null)) || rawUrl;
-  if (String(openUrl || "").startsWith("steam://")) {
+  const store = steamStoreRoute(rawUrl);
+  const openUrl = store ? `steam://install/${store.appId}` : (await epicStoreOpenUrl(rawUrl).catch(() => null)) || rawUrl;
+  if (/^steam:\/\//i.test(openUrl)) {
     await ensureSteamRunning();
   }
   await safeOpenExternal(openUrl, {
@@ -6180,7 +6123,7 @@ async function openExternalInstallHandoff(rawUrl, slug) {
   return openUrl;
 }
 
-async function installGameInner(slug, targetDir, editionSlug, selectedAddons, requestedEdition) {
+async function installGameInner(slug, targetDir, editionSlug, selectedAddons, requestedEdition, signal) {
   editionSlug = require("./services/editionAliases").currentEditionSlug(slug, editionSlug);
   if (slug === "mrboom" && editionSlug === "retroarch") {
     return installSharedMrBoom(editionSlug);
@@ -6203,30 +6146,36 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     else assertEditionBase(editionMeta, slug);
   }
 
-  // Steam installs on its own schedule; record the edition whenever it lands.
-  if (editionSlug && editionMeta) watchSteamEditionInstall(slug, editionMeta);
+  // An edition can go directly to a store without a PlayBound download.
+  // Check that destination before opening the client or starting any watches.
+  async function handoffEdition(url) {
+    const title = editionMeta.gameTitle || entry?.title || slug;
+    const stopped = await ensureSteamPrerequisites({ kind: "external", title, url }, signal);
+    if (stopped) return stopped;
+    await openExternalInstallHandoff(url, slug);
+    watchSteamEditionInstall(slug, editionMeta);
+    return { status: "external", editionSlug: editionMeta.editionSlug };
+  }
 
   // A store or fan-server edition is its own destination, even when the parent
   // game has an installer: choosing it must never install the parent instead.
-  if (editionSlug && ["steam", "gog", "epic", "browser", "manual"].includes(editionMeta?.installMethod)) {
+  if ((editionSlug || !entry?.kind) && ["steam", "gog", "epic", "browser", "manual"].includes(editionMeta?.installMethod)) {
     // The launcher only opens Epic store pages, never Epic's launch commands.
     const epicSlug = editionMeta.installMethod === "epic" && editionMeta.installConfig?.epic?.productSlug;
+    const steamId = editionMeta.installMethod === "steam" && steamEditions.editionSteamAppId(editionMeta);
     const url = epicSlug
       ? `https://store.epicgames.com/p/${encodeURIComponent(epicSlug)}`
-      : editionMeta.installAction?.href || editionMeta.links?.website;
-    if (url) {
-      await openExternalInstallHandoff(url, slug);
-      return { status: "external", editionSlug: editionMeta.editionSlug };
-    }
+      : editionMeta.installAction?.href || (steamId ? `steam://install/${steamId}` : editionMeta.links?.website);
+    if (url) return handoffEdition(url);
   }
 
   if (editionMeta) {
-    const fromEdition = catalogEntryFromEdition(editionMeta);
+    const fromEdition = catalogEntryFromEdition(editionMeta, entry);
     if (fromEdition) {
       const baseLutris = starcraftLutris.applies(entry) && editionMeta.editionSlug === DEFAULT_EDITION_SLUG;
       entry = { ...(entry || {}), ...fromEdition };
       if (baseLutris && entry.kind === "external" && !entry.urlLinux) entry.urlLinux = "https://lutris.net/games/starcraft/";
-    } else if (!entry?.kind || (entry.kind === "external" && !entry.knownExePaths?.length)) {
+    } else if (!entry?.kind || (entry.kind === "external" && !entry.knownExePaths?.length && !editionMeta.virtual)) {
       // Use an edition's own hand-off only when its parent game has no
       // installable or detectable PlayBound recipe. A game-level package is the one
       // canonical Daggerfall installation, even though its historical edition
@@ -6236,22 +6185,12 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
           editionMeta.installConfig?.official_download?.url ||
           editionMeta.links?.website ||
           editionMeta.installAction?.href;
-        if (url) {
-          await openExternalInstallHandoff(url, slug);
-          return { status: "external", editionSlug: editionMeta.editionSlug };
-        }
+        if (url) return handoffEdition(url);
       } else if (editionMeta.installMethod === "external_installer") {
         const url = editionMeta.installConfig?.external_installer?.url || editionMeta.installAction?.href;
-        if (url) {
-          await openExternalInstallHandoff(url, slug);
-          return { status: "external", editionSlug: editionMeta.editionSlug };
-        }
-      } else if (editionMeta.installAction?.kind === "link" && editionMeta.installAction.href) {
-        await openExternalInstallHandoff(editionMeta.installAction.href, slug);
-        return { status: "external", editionSlug: editionMeta.editionSlug };
-      } else if (editionMeta.installAction?.kind === "browser" && editionMeta.installAction.href) {
-        await openExternalInstallHandoff(editionMeta.installAction.href, slug);
-        return { status: "external", editionSlug: editionMeta.editionSlug };
+        if (url) return handoffEdition(url);
+      } else if (["link", "browser"].includes(editionMeta.installAction?.kind) && editionMeta.installAction.href) {
+        return handoffEdition(editionMeta.installAction.href);
       } else {
         const bundled = bundledCatalog.find((e) => e.slug === slug);
         if (bundled && bundled.kind && bundled.kind !== "external") {
@@ -6306,7 +6245,8 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     entry.url = "https://www.projectquarm.com/";
   }
 
-  await ensureSteamPrerequisites(entry);
+  const stopped = await ensureSteamPrerequisites({ ...entry, fixes: fixesForEntry(entry) }, signal);
+  if (stopped) return stopped;
 
   require("./services/installAddons").assertRequiredArchitecture(entry);
 
@@ -6349,6 +6289,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons, re
     sendProgress({ phase: "external-handoff", slug, title: entry.title || slug,
       message: `Opening the store for ${entry.title || slug}… PlayBound will watch for the completed install.` });
     await openExternalInstallHandoff(selectDownloadUrl(entry), slug);
+    if (editionSlug && editionMeta) watchSteamEditionInstall(slug, editionMeta);
     /*
      * Watch for the game to appear, whatever the store does next.
      *

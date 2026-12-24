@@ -24,6 +24,18 @@ export function LaunchFixesField({
 }) {
   const [text, setText] = useState(() => (value && Object.keys(value).length ? JSON.stringify(value, null, 2) : ""));
   const [error, setError] = useState<string | null>(null);
+  const platforms = [["win32", "Windows"], ["darwin", "macOS"], ["linux", "Linux"]] as const;
+  const steam = value?.requiresSteam;
+  const requiresSteam = (os: typeof platforms[number][0]) =>
+    typeof steam === "boolean" ? steam : steam?.[os] ?? steam?.default ?? false;
+
+  function toggleSteam(os: typeof platforms[number][0], checked: boolean) {
+    const next = { ...value };
+    const enabled = platforms.filter(([key]) => key === os ? checked : requiresSteam(key));
+    if (enabled.length) next.requiresSteam = Object.fromEntries(enabled.map(([key]) => [key, true]));
+    else delete next.requiresSteam;
+    commit(Object.keys(next).length ? JSON.stringify(next, null, 2) : "");
+  }
 
   function commit(raw: string) {
     setText(raw);
@@ -51,6 +63,22 @@ export function LaunchFixesField({
 
   return (
     <div>
+      <fieldset className="mb-4" disabled={!!error}>
+        <legend className={labelClassName}>Require Steam for a separate download</legend>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Steam installs and games with a required Steam component already check automatically.
+          Only select platforms where the separate download also needs Steam.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-4">
+          {platforms.map(([key, name]) => (
+            <label key={key} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={requiresSteam(key)}
+                onChange={event => toggleSteam(key, event.target.checked)} />
+              {name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <label className={labelClassName}>Launch fixes (JSON, optional)</label>
       <p className="mt-1 text-xs text-muted-foreground">
         What the launcher does for this game: preferred exe, extra args or env, config writers, window size, mods folder.

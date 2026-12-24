@@ -443,6 +443,7 @@ function deriveInstallMethod(game: Game): { method: InstallMethod; config: Editi
           fileNameMac: recipe.fileNameMac ?? null,
           fileNameLinux: recipe.fileNameLinux ?? null,
           versionLabel: recipe.versionLabel ?? null,
+          steamPrerequisites: recipe.steamPrerequisites ?? [],
           knownExePaths: recipe.knownExePaths ?? [],
           installRoot: recipe.installRoot ?? null,
           connectArgs: recipe.connectArgs ?? [],

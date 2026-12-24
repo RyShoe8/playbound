@@ -12,6 +12,17 @@ const migrated: Record<string, unknown> = JSON.parse(
 );
 
 describe("launch fixes", () => {
+  it("round-trips a Steam client requirement only on selected platforms", () => {
+    const fixes = { requiresSteam: { win32: true, linux: false }, exeHint: "Game.exe" };
+    const launcherInstall = { enabled: true, kind: "direct-zip", fixes } as const;
+    const input = { slug: "sample", title: "Sample", tagline: "", sizeMB: 1, art: { from: "#000", to: "#fff" } };
+    expect(toLauncherCatalogEntry({ ...input, launcherInstall }).fixes).toEqual(fixes);
+    expect(launchFixesSchema.parse(fixes)).toEqual(fixes);
+    expect(launchFixesSchema.parse({ requiresSteam: false })).toEqual({ requiresSteam: false });
+    for (const invalid of ["yes", { windows: true }, { linux: "false" }]) {
+      expect(launchFixesSchema.safeParse({ requiresSteam: invalid }).success).toBe(false);
+    }
+  });
   it("requests Kickstart only for the Amiga disk and respects catalog overrides", () => {
     const input = { title: "1942", tagline: "", sizeMB: 1, art: { from: "#000", to: "#fff" } };
     const recipe = { enabled: true, kind: "direct-zip" } as const;

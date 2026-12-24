@@ -29,10 +29,23 @@ function selectDownloadUrl(entry, platform = process.platform, arch = process.ar
   return entry.url;
 }
 
-/** A platform-specific Steam route is a store handoff, never a downloadable archive. */
-function platformSteamRoute(entry, platform = process.platform) {
-  const raw = platform === "linux" ? entry?.urlLinux : platform === "darwin" ? entry?.urlMac : null;
+/** Only the selected install destination determines the store. A standalone
+ * build can also list a Steam app ID for detection or store information. */
+function platformSteamRoute(entry, platform = process.platform, arch = process.arch) {
+  if (!entry || entry.kind === "steamcmd" || entry.multiPassExclusive) return null;
+  const raw = selectDownloadUrl(entry, platform, arch);
   if (!raw) return null;
+  // Repository and build-based installers resolve their own downloads. Their
+  // default URL can be a product page, even when Steam is optional.
+  if (raw === entry.url && entry.kind && entry.kind !== "external" && !entry.kind.startsWith("direct-")) return null;
+  if (entry.kind === "external") {
+    const id = require("./steamEditions").steamAppIdFromLink(raw);
+    if (id) return { url: raw, appId: id };
+  }
+  return steamStoreRoute(raw);
+}
+
+function steamStoreRoute(raw) {
   try {
     const url = new URL(raw);
     if (url.protocol !== "https:" || url.hostname !== "store.steampowered.com" || url.username || url.password || url.port) return null;
@@ -126,4 +139,4 @@ function nativePackageRoute(entry, platform = process.platform, arch = process.a
   return { ...entry, kind: "direct-zip", exeHint, checksumMd5: undefined, knownExePaths: [exeHint] };
 }
 
-module.exports = { nativePackageRoute, selectDownloadUrl, platformSteamRoute, assertInstallableOnPlatform, downloadFileName, isPortableArchive };
+module.exports = { nativePackageRoute, selectDownloadUrl, platformSteamRoute, steamStoreRoute, assertInstallableOnPlatform, downloadFileName, isPortableArchive };

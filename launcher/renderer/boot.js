@@ -891,6 +891,9 @@ function wireMainEvents() {
     } else if (phase === "netbird" || phase === "vigem") {
       setStatus(message || (phase === "netbird" ? "Preparing NetBird Virtual LAN…" : "Preparing ViGEmBus controller driver…"));
       setProgress("indeterminate");
+    } else if (phase === "prerequisite") {
+      setStatus(message || "Waiting for Steam…");
+      setProgress(data.percent ?? "indeterminate");
     } else if (phase === "prerequisite-done") {
       setStatus(message || "PlayBound setup is ready.");
       setProgress(null);
