@@ -2305,8 +2305,14 @@ function buildPartyViewHtml(party) {
     })
     .join("");
 
+  // A campaign room starts its missions from the campaign, not from the party's own game buttons.
+  const campaignHtml = !party.campaign || ended ? "" : party.campaign.id
+    ? '<button type="button" id="btn-party-campaign" class="party-btn btn-primary">Open the campaign</button>'
+    : isLeader && (party.members || []).length > 1
+      ? '<button type="button" id="btn-party-campaign" class="party-btn btn-primary">Start the campaign</button>'
+      : `<p class="view-sub party-inline-note">${isLeader ? "Invite someone to start the campaign." : "The party leader starts the campaign."}</p>`;
   const readyHtml =
-    actions && actions.ready.visible
+    !party.campaign && actions && actions.ready.visible
       ? `<button type="button" id="btn-party-ready" class="party-btn ${
           PARTY_TONE[actions.ready.tone] || "btn-primary"
         }"${actions.ready.enabled ? "" : ` disabled title="${escapeHtml(actions.ready.title)}"`}>
@@ -2328,7 +2334,7 @@ function buildPartyViewHtml(party) {
   const autoRequested=nextJoin.armed(party,userId);
   const autoJoinArmed = pendingJoin?.partyId === party.id && !ended;
   const joinBtn = actions ? (autoJoinArmed ? actions.joinArmed : actions.join) : null;
-  const joinGameHtml = joinBtn && joinBtn.visible
+  const joinGameHtml = !party.campaign && joinBtn && joinBtn.visible
     ? `<div class="party-join-wrap">
          <button type="button" id="btn-party-join-game" class="party-btn ${
            PARTY_TONE[joinBtn.tone] || "btn-primary"
@@ -2542,6 +2548,7 @@ function buildPartyViewHtml(party) {
 
         <div class="party-actions">
           <div class="party-actions-group">
+            ${campaignHtml}
             ${readyHtml}
             ${joinGameHtml}
             ${(autoRequested||(!inFlight&&joinKey(party,userId)))?'<button type="button" class="btn-secondary party-btn" id="pb-next-join">'+(autoRequested?'Cancel automatic join':'Join when host starts · 15 min')+'</button>':""}
@@ -3756,6 +3763,19 @@ function wirePartyView(slot, party) {
         "Couldn't remove that member."
       );
     });
+  });
+
+  slot.querySelector("#btn-party-campaign")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const id = party.campaign.id || (await window.playbound.campaigns({ action: "create", game: party.gameSlug })).id;
+      await api.openEventDetail(id, "friends");
+    } catch (error) {
+      setStatus(String(error?.message || "Couldn't open the campaign. Try again."));
+    } finally {
+      button.disabled = false;
+    }
   });
 
   const readyBtn = slot.querySelector("#btn-party-ready");

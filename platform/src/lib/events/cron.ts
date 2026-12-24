@@ -9,6 +9,7 @@ import {
   cleanupEventDiscordVoice,
   provisionEventDiscordVoiceWithRetry,
 } from "@/lib/events/discordEventProvision";
+import { missionStillAhead } from "@/lib/events/campaignNext.server";
 import {
   channelCleanupDue,
   channelProvisionDue,
@@ -47,6 +48,14 @@ export async function runEventsCron(now = new Date()): Promise<{
 
   for (const event of events) {
     if (event.status === "cancelled") continue;
+
+    // Someone may have played this mission early. Its planned time is then over.
+    if (event.campaign?.id && !(await missionStillAhead(event.campaign))) {
+      event.status = "completed";
+      await event.save();
+      statusUpdates++;
+      continue;
+    }
 
     const startsAt = new Date(event.startsAt);
     const endsAt = event.endsAt ? new Date(event.endsAt) : defaultEndsAt(startsAt);
@@ -118,6 +127,7 @@ export async function runEventsCron(now = new Date()): Promise<{
             userId: String(r.userId),
             eventId: String(event._id),
             eventTitle: event.title,
+            campaignId: event.campaign?.id || null,
             kind,
           })
         )

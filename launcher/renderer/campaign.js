@@ -196,7 +196,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         if(next.briefing)item(panel,"p",next.briefing);
       }
       if(!preview&&!data.sampleCampaign&&window.playbound.campaigns)
-        watchMission(item(panel,"div",null,"pb-mission-actions"),data.event.id,data.event.gameSlug,story.next,refresh);
+        (story.next && story.teams.some(t=>t.mine) ? nextMission : watchMission)(item(panel,"div",null,"pb-mission-actions"),data.event.id,data.event.gameSlug,story.next,refresh);
     }
     if(story.ending){
       const end=item(panel,"div",null,"pb-wire");
@@ -484,6 +484,91 @@ function watchHighlights(row,id,index){
     if(!row.open){clearTimeout(timer);host.querySelector("video")?.pause();host.replaceChildren();}
     else void load();
   });
+}
+
+const eventTime=iso=>new Date(iso).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+/** Three evenings in local time, for when nobody saved their usual play times. */
+function evenings(skip){
+  const now=new Date(), taken=new Set(skip.map(time=>new Date(time).toDateString())), times=[];
+  for(let ahead=0;times.length<3-skip.length&&ahead<10;ahead++){
+    const evening=new Date(now.getFullYear(),now.getMonth(),now.getDate()+ahead,20);
+    if(+evening<+now+3600000||taken.has(evening.toDateString()))continue;
+    times.push(evening.toISOString());
+  }
+  return times;
+}
+/** After a mission: pick a time, wait for people in the party room, or keep going. */
+async function nextMission(host,id,slug,index,refresh){
+  const play=()=>{host.replaceChildren();host.classList.remove("pb-next");watchMission(host,id,slug,index,refresh)};
+  const info=await window.playbound.campaigns({action:"next",id}).catch(()=>null);
+  if(!host.isConnected)return;
+  if(!info?.open)return play();
+  host.classList.add("pb-next");
+  const add=(parent,tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(tag==="button")node.type="button";parent.append(node);return node;};
+  let notice;
+  const choice=(label,hint,click)=>{
+    const button=add(host,"button");
+    add(button,"strong",label);add(button,"span",hint);
+    button.onclick=async()=>{
+      button.disabled=true;
+      try{await click();}catch(e){notice.textContent=String(e.message||"Try again.");}
+      button.disabled=false;
+    };
+  };
+  function start(){
+    host.replaceChildren();
+    add(host,"h3","Your progress is saved. When do you want to play "+info.title+"?");
+    if(info.planned)add(host,"p",info.title+" is planned for "+eventTime(info.planned.startsAt)+".").className="pb-next-planned";
+    choice(info.planned?"Change the time":"Pick a time","Everyone gets a reminder.",pickTime);
+    choice(info.room?.here?"You’re in the party room":info.room?"Join the party room":"Play now with others",
+      info.room&&!info.room.here&&info.room.people.length?info.room.people.join(" and ")+(info.room.people.length===1?" is":" are")+" waiting.":"Wait in a party room while people join.",
+      async()=>{await window.playbound.campaigns({action:"room",id});if(host.isConnected)play();});
+    choice("Keep going",info.mode==="solo"?"Play "+info.title+" on your own.":info.mode==="coop"?"Ready up. Start with whoever is here.":"Ready up. It starts when your opponent is ready too.",()=>{
+      void window.playbound.campaigns({action:"go",id}).catch(()=>{});
+      play();
+    });
+    notice=add(host,"small");notice.setAttribute("role","status");
+  }
+  function pickTime(){
+    host.replaceChildren();
+    add(host,"h3","Pick a time for "+info.title);
+    let picked="";
+    const list=add(host,"div");list.className="pb-next-times";
+    const save=document.createElement("button");
+    const choose=(time,button)=>{
+      picked=time;save.disabled=!time;
+      for(const other of list.children)other.setAttribute("aria-pressed",String(other===button));
+    };
+    for(const time of [...info.times,...evenings(info.times)].sort()){
+      const button=add(list,"button",eventTime(time));
+      button.setAttribute("aria-pressed","false");
+      button.onclick=()=>{other.value="";choose(time,button);};
+    }
+    const label=add(host,"label","Another time"), other=add(label,"input");
+    other.type="datetime-local";
+    other.onchange=()=>choose(other.value?new Date(other.value).toISOString():"");
+    const usual=document.createElement("input");
+    if(!info.hasUsualTimes){
+      const box=add(host,"label");box.className="pb-recap-consent";usual.type="checkbox";
+      box.append(usual,"Make this my usual time. Friends see it as a time you like to play.");
+    }
+    save.type="button";save.className="btn-primary";save.textContent="Plan "+info.title;save.disabled=true;host.append(save);
+    add(host,"button","Back").onclick=start;
+    notice=add(host,"small",info.others.length?info.others.join(" and ")+" will be told, and you’ll all be reminded.":"We’ll remind you the day before, an hour before and when it starts.");
+    notice.setAttribute("role","status");
+    save.onclick=async()=>{
+      save.disabled=true;
+      const at=new Date(picked);
+      try{
+        const done=await window.playbound.campaigns({action:"plan",id,startsAt:picked,...(usual.checked?{usual:{
+          timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",day:at.getDay(),startMinute:at.getHours()*60+at.getMinutes()}}:{})});
+        info.planned={startsAt:done.startsAt,mine:true};
+        info.hasUsualTimes||=usual.checked;
+        if(host.isConnected)start();
+      }catch(e){notice.textContent=String(e.message||"Try again.");save.disabled=false;}
+    };
+  }
+  start();
 }
 
 function watchMission(host,id,slug,index,refresh){

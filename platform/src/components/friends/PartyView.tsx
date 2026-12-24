@@ -1,5 +1,6 @@
 "use client";
 
+import { CampaignRoom } from "@/components/events/NextMission";
 import { PlayerPicture } from "@/components/ui/PlayerPicture";
 import { inPreview } from "@/lib/preview";
 import { useDevice } from "@/hooks/useDevice";
@@ -458,8 +459,9 @@ export function PartyView({
   };
 
   return (
-    <div className="party-lobby rounded-xl border border-border bg-card overflow-hidden">
+    <div data-campaign={party.campaign ? "" : undefined} className="party-lobby rounded-xl border border-border bg-card overflow-hidden">
       {party.importedSlug && party.status !== "ended" && <a className="inline-flex rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground" href={`playbound://play/${encodeURIComponent(party.importedSlug)}`}>Launch my installed copy</a>}
+      {party.campaign && party.status !== "ended" && <CampaignRoom party={party} userId={userId} isLeader={isLeader} />}
       <div className="pb-ready">
         {catalogGame?.coverImage&&<img alt={(party.gameTitle || "Party game") + " cover art"} src={catalogGame.coverImage}/>}
         <div><small>Party lobby</small><strong>{party.gameTitle||"Choose a game"}</strong></div>
@@ -647,7 +649,7 @@ export function PartyView({
           * dropdowns, which is what made the panel read as three unrelated
           * widths.
           */}
-        <div className="grid gap-4 border-t border-border p-4 md:grid-cols-2">
+        <div className="party-setup grid gap-4 border-t border-border p-4 md:grid-cols-2">
           <div className="min-w-0">
             {isLeader && party.status !== "ended" && !settingsOpen && <div className="party-mobile-game-summary">
               <small>Playing together</small><strong>{party.gameTitle || "Choose a game in party settings"}</strong>
@@ -823,7 +825,7 @@ export function PartyView({
           * stays absent for self-hosted, public and non-hostable parties.
           */}
         {party.gameSlug ? (
-          <div className="border-t border-border p-4 space-y-2">
+          <div className="party-setup border-t border-border p-4 space-y-2">
             {/*
               The prompt the launcher shows. A host who has not started the room
               has no reason to guess that now is the moment to set the map and
@@ -1119,7 +1121,7 @@ export function PartyView({
                     {m.role === "leader" && <Crown className="size-3.5 text-primary" />}
                     {m.userId === userId && <span className="text-xs text-muted-foreground font-normal">(You)</span>}
                   </p>
-                  <p className="pb-member-state">{m.ready ? "Ready" : "Not ready"}</p>
+                  {!party.campaign && <p className="pb-member-state">{m.ready ? "Ready" : "Not ready"}</p>}
                   {fileStatus.get(m.userId)&&<p className="pb-member-files">{fileStatus.get(m.userId)}</p>}
                 </div>
               </div>

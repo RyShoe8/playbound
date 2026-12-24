@@ -29,6 +29,9 @@ import { preloadPartyGame } from "./connect";
 import { SKIP_VOICE, acceptedFriendIds, ensureLeaderMembership, findActiveLeaderParty, isMongoDuplicateKey, leaveOtherActiveParties, releaseActiveMembership, releasePartyMemberships, reserveActiveMembership, toRuleParty } from "./people";
 import { hashPartyPassword, partyPayloadForDoc } from "./serialize";
 
+/** How long a campaign room keeps the place of someone whose device went quiet. */
+const CAMPAIGN_WAIT_MS = 15 * 60_000;
+
 /* ─── create (4B) ────────────────────────────────────────────────────────── */
 
 export async function createParty(opts: {
@@ -44,6 +47,8 @@ export async function createParty(opts: {
   visibility?: PartyVisibility;
   maxSize?: number;
   eventId?: string | null;
+  /** Only the campaign service opens a room for a campaign. */
+  campaign?: { id: string | null };
   /** Only the tournament endpoint supplies a checked match and roster. */
   tournamentMatchId?: string;
   password?: string | null;
@@ -120,13 +125,14 @@ export async function createParty(opts: {
       return { error: "A valid event is required for an event party", status: 400 };
     }
     const event = await PlatformEvent.findById(opts.eventId)
-      .select("organizerId createdBy status")
+      .select("organizerId createdBy status campaign")
       .lean();
     if (!event) return { error: "Event not found", status: 404 };
     const organizerId = String(event.organizerId || event.createdBy || "");
     if (organizerId !== opts.userId && !opts.tournamentMatchId) {
       return { error: "Only the event organizer can create its party", status: 400 };
     }
+    if (event.campaign) opts = { ...opts, campaign: { id: event.campaign.id || null } };
   } else if (opts.eventId) {
     return { error: "eventId is only valid for event parties", status: 400 };
   }
@@ -230,6 +236,7 @@ export async function createParty(opts: {
       hostMode,
       ...(opts.machineServer ? { publicServer: opts.machineServer } : {}),
       eventId: opts.eventId || null,
+      ...(opts.campaign ? { campaign: opts.campaign } : {}),
       tournamentMatchId:opts.tournamentMatchId || null,
       lastActivity: now,
     });
@@ -363,6 +370,13 @@ export async function joinParty(
     if(!allowed.includes(userId))return {error:"This match is restricted to its active players.",status:403};
     eventEligible=true;
   }
+  // Everyone already in the campaign can enter its room, friends or not.
+  let teammate = false;
+  if (doc.campaign?.id && !isFriend) {
+    const { campaignTable } = await import("@/lib/events/campaignStore");
+    teammate = Boolean(await (await campaignTable()).findOne(
+      { _id: doc.campaign.id, "campaign.players.id": userId }, { projection: { _id: 1 } }));
+  }
   let passwordOk = false;
   if (doc.visibility === "password") {
     const salt = String(doc.passwordSalt || "");
@@ -404,7 +418,7 @@ export async function joinParty(
   const check = canJoinParty(
     {...rp,maxSize:seatCtx.multiPassSeats ? limit : rp.maxSize},
     userId,
-    isFriend || hasInvite,
+    isFriend || hasInvite || teammate,
     passwordOk,
     hasInvite,
     eventEligible
@@ -732,10 +746,18 @@ export async function dropOfflinePartyMembers(now = new Date()): Promise<{ dropp
   })
     .select("userId")
     .lean();
-  const liveSet = new Set(live.map((row) => String(row.userId)));
+  const online = new Set(live.map((row) => String(row.userId)));
+  // A campaign room is where people wait, often on a phone with its screen off.
+  const waiting = active.some((doc) => doc.campaign)
+    ? new Set((await Presence.find({
+        userId: { $in: memberIds },
+        lastHeartbeat: { $gte: new Date(now.getTime() - CAMPAIGN_WAIT_MS) },
+      }).select("userId").lean()).map((row) => String(row.userId)))
+    : online;
 
   let dropped = 0;
   for (const doc of active) {
+    const liveSet = doc.campaign ? waiting : online;
     const isSession = doc.status === "launching" || doc.status === "playing";
     const leaderGone = !liveSet.has(String(doc.leaderId));
 
