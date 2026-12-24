@@ -12,11 +12,13 @@ import {campaignTemplate} from "@/lib/events/campaignTemplates";
 import {newRunner} from "@/lib/events/campaignAutomation";
 import {syncMission} from "@/lib/events/campaignSession";
 
-import {siteRoomsEnabled, startableGames} from "@/lib/events/campaignAvailability.server";
+import {guestSoloGames, openCampaigns, siteRoomsEnabled, startableGames} from "@/lib/events/campaignAvailability.server";
 import {linkedRoster,planValorant,riotConfigured,shard} from "@/lib/events/valorant.server";
 import {factoryName} from "@/lib/events/campaignCoop";
+import {startSolo} from "@/lib/events/campaignSolo.server";
 const game=z.enum(["wolfenstein-enemy-territory","openra","factorio","mindustry","valorant"]);
 const command=z.union([
+  z.object({action:z.literal("solo"),game}).strict(),
   z.object({action:z.literal("create"),game,region:shard.optional(),days:z.union([z.literal(1),z.literal(7)]).optional(),schedule:z.array(z.string().datetime().nullable()).min(2).max(12).optional()}).strict(),
   z.object({action:z.enum(["ready","progress","join"]),id:z.string().regex(/^[0-9a-f]{24}$/),highlights:z.boolean().optional(),factoryName:z.string().trim().regex(factoryName).optional(),profile:z.number().int().positive().max(2147483647).optional()}).strict()
 ]);
@@ -32,12 +34,12 @@ export async function GET(req:Request){
   if(!inPreview("party"))return respond({enabled:false});
   const id=await getFriendsUserId(req);
   // Tell a guest that signing in is what is missing, not the rooms.
-  if(!id)return respond({enabled:false,signIn:siteRoomsEnabled()});
+  if(!id)return respond({enabled:false,signIn:siteRoomsEnabled(),solo:await guestSoloGames()});
   const table=await campaignTable();
   const rows=await table.find({"campaign.players.id":id,$or:[{"runner.party":{$exists:true}},{"campaign.source":"local-demo"}]},
     {projection:{"campaign.name":1,"campaign.gameSlug":1,"campaign.next":1,"campaign.template.key":1,"campaign.chapters.mapId":1}}).sort({_id:-1}).limit(30).toArray();
-  const startable=await startableGames();
-  return respond({enabled:startable.length>0,startable,valorant:startable.includes("valorant"),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next,game:row.campaign.gameSlug}))});
+  const {startable,solo}=await openCampaigns();
+  return respond({enabled:startable.length>0,startable,solo,valorant:startable.includes("valorant"),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next,game:row.campaign.gameSlug}))});
 }
 export async function POST(req:Request){
   if(!siteRoomsEnabled())return respond({error:"Campaign rooms are offline."},404);
@@ -48,6 +50,12 @@ export async function POST(req:Request){
   if(!parsed.success)return respond({error:"Invalid mission request."},400);
   const input=parsed.data;
   const table=await campaignTable();
+  if(input.action==="solo"){
+    if(!(await openCampaigns()).solo.includes(input.game))
+      return respond({error:"This campaign isn’t open for one player right now."},409);
+    const run=await startSolo(input.game,id);
+    return respond(run,"error" in run?409:200);
+  }
   if(input.action!=="create"){
     if(!await table.findOne({_id:input.id,"campaign.players.id":id,"runner.party":{$exists:true}},{projection:{_id:1}}))
       return respond({error:"This campaign is for the players who started it."},403);

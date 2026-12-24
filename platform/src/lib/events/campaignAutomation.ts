@@ -11,7 +11,10 @@ import type {campaignHost} from "../gameHost/client";
 type Host=typeof campaignHost;
 type Order=Omit<Parameters<Host>[0],"action">;
 export type Runner={
-  party:string;valorant?:{region:string;start?:number};factoryNames?:Record<string,string>;seq:number;profiles:Record<string,number>;ready:Record<string,number>;
+  party:string;
+  /** The one player of a solo run. */
+  solo?:string;
+  valorant?:{region:string;start?:number};factoryNames?:Record<string,string>;seq:number;profiles:Record<string,number>;ready:Record<string,number>;
   mission?:{order:Order;began:number;host?:string;port?:number;stop?:boolean};
   highlights?:Record<string,boolean>;
   pollAt:number;message?:string;ended?:boolean;completionPending?:boolean;
@@ -35,7 +38,7 @@ export function runnerView(c:Campaign,r:Runner,id:string,now:number){
   const me=c.players.findIndex(p=>p.id===id&&!p.bot);
   if(me===-1)throw Error("Campaign members only");
   const m=r.mission;
-  return {next:c.next,revision:c.revision,complete:r.ended||c.next===c.chapters.length,
+  return {next:c.next,solo:c.players.length===1,revision:c.revision,complete:r.ended||c.next===c.chapters.length,
     ...(pilot(c)?{offerHighlights:true}:{}),
     needsName:c.gameSlug==="factorio"&&!r.factoryNames?.[id],
     seatCode:c.gameSlug==="mindustry"&&m?.port&&!m.stop?m.order.seats[me]:undefined,needsProfile:c.gameSlug==="openra"&&!r.profiles[id],
@@ -107,7 +110,7 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
       r.pollAt=now+(!mission.port&&!mission.stop?310000:60000);
       await save();
       try {
-        const expired=now-began>3*3600000;
+        const expired=now-began>(c.players.length===1?90*60000:3*3600000);
         if(!mission.stop && !mission.port && expired){
           mission.stop=true;
           r.message="The room timed out. Ready up again to replay this mission.";

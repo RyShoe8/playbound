@@ -22,14 +22,20 @@ const plans=JSON.parse(fs.readFileSync(new URL("./campaignCoop.json",import.meta
 
 // Exercise the real /pb handler and spawn each wave. The test seats have no
 // network clients. Remove enemies programmatically once the engine counts them.
-function waveFixture(target){
+function waveFixture(target,seats){
   const setup=[
     'function seat(n){var p=Player.create();p.name="PB"+n;p.con=new JavaAdapter(Packages.mindustry.net.NetConnection,{send:function(){},close:function(){}},"127.0.0.1");p.con.uuid="pb"+n;p.con.player=p;p.team(Team.sharded);p.add();return p;}',
-    'var a=seat(1),b=seat(2)',
-    'Vars.netServer.clientCommands.handleMessage("/pb aaaaaaaaaaaa",a)',
-    'Vars.netServer.clientCommands.handleMessage("/pb aaaaaaaaaaaa",b)',
-    'print("PB partial "+Vars.state.rules.waveTimer)',
-    'Vars.netServer.clientCommands.handleMessage("/pb bbbbbbbbbbbb",b)',
+    ...(seats===1?[
+      'var a=seat(1)',
+      'print("PB partial "+Vars.state.rules.waveTimer)',
+      'Vars.netServer.clientCommands.handleMessage("/pb aaaaaaaaaaaa",a)',
+    ]:[
+      'var a=seat(1),b=seat(2)',
+      'Vars.netServer.clientCommands.handleMessage("/pb aaaaaaaaaaaa",a)',
+      'Vars.netServer.clientCommands.handleMessage("/pb aaaaaaaaaaaa",b)',
+      'print("PB partial "+Vars.state.rules.waveTimer)',
+      'Vars.netServer.clientCommands.handleMessage("/pb bbbbbbbbbbbb",b)',
+    ]),
     'print("PB full "+Vars.state.rules.waveTimer)',
     `var check=0,seen=0;
     Events.run(Trigger.update,run(function(){
@@ -101,9 +107,11 @@ for(const [gameSlug,stages] of Object.entries(plans)){
   if(process.argv.length>2&&!process.argv.slice(2).includes(gameSlug))continue;
   const mine=gameSlug==="mindustry";
   results[gameSlug]=[];
-  for(const {map,target} of stages){
+  // Mindustry can also be played by one person. Check the first mission that way too.
+  const runs=[...stages.map(stage=>({...stage,seats:2})),...(mine?[{...stages[0],seats:1}]:[])];
+  for(const {map,target,seats} of runs){
     const spec={gameSlug,map,attempt:randomBytes(16).toString("hex"),build:mine?"160.9":"2.1.28",
-      seats:mine?["aaaaaaaaaaaa","bbbbbbbbbbbb"]:["Alice","Bob"]};
+      seats:(mine?["aaaaaaaaaaaa","bbbbbbbbbbbb"]:["Alice","Bob"]).slice(0,seats)};
     const dir=coopFolder(spec);
     assert.ok(dir.startsWith(root+"/")&&!fs.existsSync(dir));
     const ctx={partyId:"campaign-"+spec.attempt,name:"PlayBound isolated check",editionSlug:"official"};
@@ -128,7 +136,7 @@ for(const [gameSlug,stages] of Object.entries(plans)){
       if(mine){
         child.stdin.write(mindustryInput(spec,port));
         await until(()=>log.includes("Opened a server on port")&&fs.existsSync(path.join(dir,"pb-ready")));
-        child.stdin.write(waveFixture(target));
+        child.stdin.write(waveFixture(target,seats));
       }
       await until(()=>campaignResult(spec));
       if(mine){
@@ -140,8 +148,8 @@ for(const [gameSlug,stages] of Object.entries(plans)){
       const {map:actual,value,build,seconds}=campaignResult(spec);
       assert.equal(actual,map);
       assert.equal(value,target);
-      results[gameSlug].push({map,value,build,seconds});
-      console.log(gameSlug,build,map,value,"passed");
+      if(seats===2)results[gameSlug].push({map,value,build,seconds});
+      console.log(gameSlug,build,map,value,seats===1?"solo passed":"passed");
     }finally{
       if(child.exitCode===null){
         if(mine)child.stdin.end("exit\n");

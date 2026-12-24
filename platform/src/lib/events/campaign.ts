@@ -17,12 +17,12 @@ const evidence = z.object({
   players:z.array(z.object({
     id:key,team:key,position:z.number().int().min(1).max(128).optional(),kills:metric.optional(),losses:metric.optional(),score:metric.optional(),
     assists:metric.optional(), bot:z.boolean().optional(), outcome:z.enum(["Won","Lost"]).optional(),decisionSeconds:z.number().int().min(0).max(86400).optional()
-  })).min(2).max(128)
+  })).min(1).max(128)
 });
 const season = z.object({
   eventId:key, organizerId:key, name:key, gameSlug:key, editionSlug:key, build:key, source:key,
   template:z.object({key,version:z.number().int().positive()}),
-  players:z.array(member).min(2).max(128), chapters:z.array(map).min(1).max(64)
+  players:z.array(member).min(1).max(128), chapters:z.array(map).min(1).max(64)
 });
 export type Evidence = z.infer<typeof evidence>;
 export type Campaign = Omit<z.infer<typeof season>,"chapters"> & {

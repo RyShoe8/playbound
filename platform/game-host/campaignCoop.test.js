@@ -13,12 +13,13 @@ const seats=["0123456789ab","111111111111"];
 const mine={gameSlug:"mindustry",attempt:"a".repeat(32),map:"Maze",build:"160.9",seats};
 const factory={gameSlug:"factorio",attempt:"b".repeat(32),map:"foundry",build:"2.1.28",seats:["Amy","Ben"]};
 test("fixed stage and seat validation keeps console commands and Lua out of mission input",()=>{
-  for(const invalid of [{map:"Maze\nexit"},{attempt:"../outside"},{seats:[seats[0],seats[0]]},{seats:["\"","bad"]}]){
+  for(const invalid of [{map:"Maze\nexit"},{attempt:"../outside"},{seats:[seats[0],seats[0]]},{seats:["\"","bad"]},{seats:[]}]){
     assert.throws(()=>mindustryInput({...mine,...invalid},6567));
   }
   assert.throws(()=>factorioControl({...factory,seats:["Amy","amy"]}));
   assert.throws(()=>factorioControl({...factory,seats:["Amy","malicious\n"]}));
   assert.match(mindustryInput(mine,6567),/host Maze survival/);
+  assert.match(mindustryInput({...mine,seats:[seats[0]]},6567),/playerlimit 1\n/);
   assert.match(factorioControl(factory),/steel-plate/);
   assert.match(factorioControl(factory),/p.controller_type==defines.controllers.spectator/);
   assert.equal(dupes([mine,factory].map(coopFolder)),false);

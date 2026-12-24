@@ -4,7 +4,7 @@ import mongoose, { Types } from "mongoose";
 import { campaignAnalytics } from "@/lib/admin/campaignAnalytics";
 import { GET, POST } from "@/app/api/campaigns/route";
 import { PATCH } from "@/app/api/admin/events/campaigns/route";
-import { fetchGameHostHealth } from "@/lib/gameHost/client";
+import { campaignHost, fetchGameHostHealth } from "@/lib/gameHost/client";
 import Party from "@/lib/models/Party";
 import User from "@/lib/models/User";
 import { campaignAvailability, startableGames } from "./campaignAvailability.server";
@@ -144,6 +144,47 @@ it("starts a real party record for each launch game and keeps existing runs acce
   const list = await (await GET(new Request("https://playbound.club/api/campaigns"))).json();
   expect(list.enabled).toBe(false);
   expect(list.items).toHaveLength(2);
+});
+
+it("lets one player finish a co-op campaign without a party, in one run at a time", async () => {
+  await User.collection.updateOne({_id:leader}, {$set:{username:"Leader",email:"leader@example.test"}}, {upsert:true});
+  const solo = () => POST(request({action:"solo",game:"mindustry"}));
+  const list = async () => (await GET(new Request("https://playbound.club/api/campaigns"))).json();
+  await change("series-mindustry", true);
+  // An older game host still needs two seats, so the site must not offer this.
+  expect((await list()).solo).toEqual([]);
+  expect((await solo()).status).toBe(409);
+  const host = {...health(), campaignSolo: true};
+  vi.mocked(fetchGameHostHealth).mockResolvedValue({configured: true, health: host});
+  expect((await list()).solo).toEqual(["mindustry"]);
+  expect((await POST(request({action:"solo",game:"openra"}))).status).toBe(409);
+
+  const started = await Promise.all((await Promise.all([solo(), solo(), solo()])).map(r => r.json()));
+  expect(new Set(started.map(r => r.id)).size).toBe(1);
+  const id = started[0].id as string;
+  const runs = mongoose.connection.db!.collection<{_id:string;runner:{ended?:boolean;pollAt:number}}>("event_campaigns");
+  expect(await runs.countDocuments()).toBe(1);
+
+  let order: {attempt:string;map:string;seats:unknown[]} | undefined;
+  vi.mocked(campaignHost).mockImplementation((async (input: Parameters<typeof campaignHost>[0]) => {
+    if (input.action === "start") { order = input; return {host:"192.0.2.1",port:6567}; }
+    if (input.action === "progress") return {running:true,report:{build:input.build,map:input.map,attempt:input.attempt,
+      seats:input.seats,seconds:1,value:{Fork:5,Maze:10,Fortress:15}[input.map]}};
+    return {};
+  }) as typeof campaignHost);
+  for (let mission = 1; mission <= 3; mission++) {
+    expect(await (await solo()).json()).toEqual({id});
+    const ready = await (await POST(request({action:"ready",id}))).json();
+    expect(ready).toMatchObject({solo:true,available:true});
+    expect(ready.seatCode).toMatch(/^[0-9a-f]{12}$/);
+    expect(order!.seats).toHaveLength(1);
+    await runs.updateOne({_id:id},{$set:{"runner.pollAt":0}});
+    expect(await (await POST(request({action:"progress",id}))).json()).toMatchObject({next:mission,complete:mission===3});
+  }
+  const again = await (await solo()).json();
+  expect(again.id).not.toBe(id);
+  await mongoose.connection.db!.collection("platformevents").updateOne({_id:new Types.ObjectId(again.id as string)},{$set:{status:"cancelled"}});
+  expect((await (await solo()).json()).id).not.toBe(again.id);
 });
 
 it("counts runs once, excludes demos, deduplicates humans and separates chapters not yet due", async () => {

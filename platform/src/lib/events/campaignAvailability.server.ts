@@ -9,6 +9,7 @@ import { riotSetupIssue } from "./valorant.server";
 
 type Setting = { _id: string; active: boolean; updatedBy: string; updatedAt: Date };
 const initial = new Set(["dead-letter", "northline"]);
+const soloGames = new Set(["mindustry"]);
 
 async function settings() {
   await dbConnect();
@@ -50,12 +51,26 @@ export async function campaignAvailability() {
   return missions.map(({ key, slug, title, game }) => {
     const active = overrides.find(row => row._id === key)?.active ?? initial.has(key);
     const issue = site ? roomIssue(slug, host?.configured ? host.health : undefined) : "Rooms are off on the site";
-    return { key, slug, title, game, active, issue };
+    const solo = soloGames.has(slug) && !!host?.configured && host.health.campaignSolo === true;
+    return { key, slug, title, game, active, issue, solo };
   });
 }
 
+export async function openCampaigns(): Promise<{ startable: string[]; solo: string[] }> {
+  if (!siteRoomsEnabled()) return { startable: [], solo: [] };
+  const rows = (await campaignAvailability()).filter(row => row.active && !row.issue);
+  return { startable: rows.map(row => row.slug), solo: rows.filter(row => row.solo).map(row => row.slug) };
+}
+
 export async function startableGames() {
-  if (!siteRoomsEnabled()) return [];
-  const rows = await campaignAvailability();
-  return rows.filter(row => row.active && !row.issue).map(row => row.slug);
+  return (await openCampaigns()).startable;
+}
+
+// Signed-out visitors only need to know what they could play. One check a
+// minute is enough, however many of them open the page.
+let guestView: { at: number; solo: Promise<string[]> } | undefined;
+export function guestSoloGames(now = Date.now()) {
+  if (!guestView || now - guestView.at > 60_000)
+    guestView = { at: now, solo: openCampaigns().then(open => open.solo).catch(() => []) };
+  return guestView.solo;
 }

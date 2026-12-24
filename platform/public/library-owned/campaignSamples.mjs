@@ -28,7 +28,7 @@ export const missions = [
     "key": "series-mindustry",
     "title": "Keep the core alive",
     "game": "Mindustry",
-    "label": "Co-op · 2–6 players",
+    "label": "Co-op · 1–6 players",
     "story": "Defend the core together. Survive 5 waves on Fork, 10 on Maze and 15 on Fortress. Each defense counts as one team objective.",
     "chapters": 3,
     "sample": "Fork",

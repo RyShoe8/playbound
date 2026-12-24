@@ -7,6 +7,7 @@ import type { CampaignPreviewData } from "@/lib/events/campaignPreview";
 import { CampaignAchievements } from "../GamingProfile";
 import { campaignFacts, campaignPart, missionMap, recapSample } from "../../../public/library-owned/campaignSamples.mjs";
 import { MissionOrders } from "./MissionOrders";
+import { PlayFirstWhenOpen } from "./CampaignDesk";
 
 export function CampaignPreview({data}: {data:CampaignPreviewData}) {
   const [index, select] = useState(0);
@@ -35,6 +36,7 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
           <p>{card.story}</p>
         </div>
       </header>
+      <PlayFirstWhenOpen card={card}/>
       <dl className="pb-campaign-facts">
         {campaignFacts(card).map(([label,text])=><div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}
       </dl>
