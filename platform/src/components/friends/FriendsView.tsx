@@ -231,6 +231,7 @@ export function FriendsView({
   const [hideActivity, setHideActivity] = useState(false);
   const [allowPlayInvites, setAllowPlayInvites] = useState(true);
   const [notifyFriendActivity, setNotifyFriendActivity] = useState(true);
+  const [findable, setFindable] = useState(false);
   const section = useWorkspaceSection("friends");
   const [more, setMore] = useState(false);
   const [query, setQuery] = useState("");
@@ -303,6 +304,7 @@ export function FriendsView({
           setHideActivity(Boolean(data.hideActivityFromFriends));
           setAllowPlayInvites(data.allowPlayInvites !== false);
           setNotifyFriendActivity(data.notifyFriendActivity !== false);
+          setFindable(Boolean(data.findableByGames));
         })
         .catch(() => {});
       void fetch("/api/play-together")
@@ -370,6 +372,9 @@ export function FriendsView({
       }
       if (patch.notifyFriendActivity !== undefined) {
         setNotifyFriendActivity(patch.notifyFriendActivity);
+      }
+      if (patch.findableByGames !== undefined) {
+        setFindable(patch.findableByGames);
       }
       return true;
     } finally {
@@ -576,7 +581,8 @@ export function FriendsView({
           <button className="fd-button fd-menu" aria-label="More friend actions" aria-expanded={more} onClick={()=>setMore(!more)}>•••</button>
         </div>
       </header>
-      {addOpen && <AddDialog close={()=>setAddOpen(false)}><AddFriends games={games} genres={genres}/></AddDialog>}
+      {addOpen && <AddDialog close={()=>setAddOpen(false)}><AddFriends games={games} genres={genres} findable={findable}
+        onFindable={() => patchVisibility({ findableByGames: true })}/></AddDialog>}
       {createOpen && !activeParty && <div id="friend-create">
         <div className="fd-line"><strong>{games.find(g=>g.slug===createGameSlug)?.title || "Review party"} {edition}</strong><button className="fd-button" onClick={()=>setCreateOpen(false)}>Cancel</button></div>
         <CreatePartyPanel key={[createGameSlug,edition,...invitees].join(":")} initialFriends={invitees} playerLimit={Math.min(8,games.find(g=>g.slug===createGameSlug)?.maxPlayers || 8)} gameSlug={createGameSlug} editionSlug={edition}
@@ -641,6 +647,17 @@ export function FriendsView({
               onChange={() =>
                 void patchVisibility({ notifyFriendActivity: !notifyFriendActivity })
               }
+            />
+            <PrivacyToggle
+              label="Let players find me by game"
+              description={
+                findable && (appearOffline || hideActivity)
+                  ? "Paused while you appear offline or hide what you're playing"
+                  : "Signed-in players can find you by the games in your library"
+              }
+              checked={findable}
+              disabled={appearBusy}
+              onChange={() => void patchVisibility({ findableByGames: !findable })}
             />
           </div>
       </div>

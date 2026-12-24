@@ -10,6 +10,7 @@ const schema = z.object({
   hideActivityFromFriends: z.boolean().optional(),
   allowPlayInvites: z.boolean().optional(),
   notifyFriendActivity: z.boolean().optional(),
+  findableByGames: z.boolean().optional(),
 });
 
 /** GET /api/presence/visibility — current social privacy preferences. */
@@ -27,6 +28,7 @@ export async function GET(req: Request) {
     hideActivityFromFriends: Boolean(prefs.hideActivityFromFriends),
     allowPlayInvites: prefs.allowPlayInvites !== false,
     notifyFriendActivity: prefs.notifyFriendActivity !== false,
+    findableByGames: Boolean(prefs.findableByGames),
   });
 }
 
@@ -43,7 +45,8 @@ export async function PATCH(req: Request) {
       body.appearOffline === undefined &&
       body.hideActivityFromFriends === undefined &&
       body.allowPlayInvites === undefined &&
-      body.notifyFriendActivity === undefined
+      body.notifyFriendActivity === undefined &&
+      body.findableByGames === undefined
     ) {
       return NextResponse.json({ error: "No fields to update" }, { status: 400 });
     }
@@ -59,6 +62,9 @@ export async function PATCH(req: Request) {
     }
     if (body.notifyFriendActivity !== undefined) {
       $set["preferences.notifyFriendActivity"] = body.notifyFriendActivity;
+    }
+    if (body.findableByGames !== undefined) {
+      $set["preferences.findableByGames"] = body.findableByGames;
     }
 
     await User.findByIdAndUpdate(userId, { $set });
@@ -77,6 +83,7 @@ export async function PATCH(req: Request) {
       hideActivityFromFriends: Boolean(prefs.hideActivityFromFriends),
       allowPlayInvites: prefs.allowPlayInvites !== false,
       notifyFriendActivity: prefs.notifyFriendActivity !== false,
+      findableByGames: Boolean(prefs.findableByGames),
     });
   } catch (err) {
     if (err instanceof z.ZodError) {

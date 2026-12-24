@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Types } from "mongoose";
 import dbConnect from "@/lib/db";
 import User from "@/lib/models/User";
 import Friend from "@/lib/models/Friend";
@@ -10,7 +11,8 @@ import { getFriendsUserId } from "@/lib/friendsAuth";
  * GET /api/friends/discover?game=<slug>  |  ?genre=<Genre>
  *
  * Find players by what they have in their library, which the username search
- * cannot answer — that only matches on username.
+ * cannot answer — that only matches on username. Only players who turned on
+ * "Let players find me by game" are listed.
  *
  * Only the games shared with the requester are returned, never a person's full
  * library: the question being answered is "who else plays this", so the rest of
@@ -44,46 +46,20 @@ export async function GET(req: Request) {
       if (slugs.length === 0) return NextResponse.json({ users: [] });
     }
 
-    const entries = await LibraryEntry.find({
-      gameSlug: { $in: slugs },
-      userId: { $ne: userId },
-      $or: [{ installed: true }, { saved: true }],
+    const me = new Types.ObjectId(userId);
+    const friendships = await Friend.find({
+      $or: [{ requesterId: me }, { recipientId: me }],
     })
-      .select("userId gameSlug")
-      .limit(500)
+      .select("requesterId recipientId status")
       .lean();
-
-    if (entries.length === 0) return NextResponse.json({ users: [] });
-
-    // Collapse to one row per person, remembering which titles matched.
-    const sharedByUser = new Map<string, Set<string>>();
-    for (const e of entries) {
-      const key = String(e.userId);
-      if (!sharedByUser.has(key)) sharedByUser.set(key, new Set());
-      sharedByUser.get(key)!.add(String(e.gameSlug));
-    }
-
-    const userIds = [...sharedByUser.keys()].slice(0, 40);
-    const [users, friendships, catalog] = await Promise.all([
-      User.find({ _id: { $in: userIds } })
-        .select("username image connectedAccounts")
-        .lean(),
-      Friend.find({
-        $or: [
-          { requesterId: userId, recipientId: { $in: userIds } },
-          { requesterId: { $in: userIds }, recipientId: userId },
-        ],
-      }).lean(),
-      listGames(),
-    ]);
 
     // Mirrors the shape and status vocabulary of /api/friends/search so the
     // client can render both result sets with one component.
     const statusById = new Map<string, string>();
     for (const f of friendships) {
-      const other =
-        String(f.requesterId) === userId ? String(f.recipientId) : String(f.requesterId);
       const isRequester = String(f.requesterId) === userId;
+      const other = isRequester ? String(f.recipientId) : String(f.requesterId);
+      if (statusById.get(other) === "blocked") continue;
       statusById.set(
         other,
         f.status === "accepted"
@@ -95,31 +71,71 @@ export async function GET(req: Request) {
               : "incoming_request"
       );
     }
+    const hidden = [...statusById].filter(([, status]) => status === "blocked").map(([id]) => new Types.ObjectId(id));
+
+    // Only people who turned this on. The check runs before the limit, so a
+    // popular game cannot fill the page with players who must stay hidden.
+    const [users, catalog] = await Promise.all([
+      LibraryEntry.aggregate<{
+        _id: Types.ObjectId;
+        slugs: string[];
+        user: {
+          username: string;
+          image?: string;
+          connectedAccounts?: { discord?: { discordUserId?: string } };
+        };
+      }>([
+        {
+          $match: {
+            gameSlug: { $in: slugs },
+            userId: { $nin: [me, ...hidden] },
+            $or: [{ installed: true }, { saved: true }],
+          },
+        },
+        { $group: { _id: "$userId", slugs: { $addToSet: "$gameSlug" } } },
+        {
+          $lookup: {
+            from: User.collection.name,
+            localField: "_id",
+            foreignField: "_id",
+            pipeline: [
+              {
+                $match: {
+                  "preferences.findableByGames": true,
+                  "preferences.appearOffline": { $ne: true },
+                  "preferences.hideActivityFromFriends": { $ne: true },
+                  disabled: { $ne: true },
+                  needsUsername: { $ne: true },
+                },
+              },
+              { $project: { username: 1, image: 1, "connectedAccounts.discord.discordUserId": 1 } },
+            ],
+            as: "user",
+          },
+        },
+        { $unwind: "$user" },
+        // Most overlap first: the strongest reason to connect.
+        { $set: { overlap: { $size: "$slugs" } } },
+        { $sort: { overlap: -1, _id: 1 } },
+        { $limit: 40 },
+      ]),
+      listGames(),
+    ]);
 
     const titleBySlug = new Map(catalog.map((g) => [g.slug, g.title]));
 
-    const results = users
-      .map((u) => {
-        const id = String(u._id);
-        const shared = [...(sharedByUser.get(id) ?? [])].map(
-          (slug) => titleBySlug.get(slug) ?? slug
-        );
-        return {
-          id: u._id,
-          username: u.username,
-          image: u.image,
-          discordLinked: Boolean(
-            (u as { connectedAccounts?: { discord?: { discordUserId?: string } } })
-              .connectedAccounts?.discord?.discordUserId
-          ),
-          friendStatus: statusById.get(id) ?? "none",
-          sharedGames: shared.slice(0, 4),
-          sharedCount: shared.length,
-        };
-      })
-      .filter((u) => u.friendStatus !== "blocked")
-      // Most overlap first — the strongest reason to connect.
-      .sort((a, b) => b.sharedCount - a.sharedCount);
+    const results = users.map(({ _id, slugs: matched, user }) => {
+      const shared = matched.map((slug) => titleBySlug.get(slug) ?? slug);
+      return {
+        id: _id,
+        username: user.username,
+        image: user.image,
+        discordLinked: Boolean(user.connectedAccounts?.discord?.discordUserId),
+        friendStatus: statusById.get(String(_id)) ?? "none",
+        sharedGames: shared.slice(0, 4),
+        sharedCount: shared.length,
+      };
+    });
 
     return NextResponse.json({ users: results });
   } catch (error) {

@@ -93,6 +93,11 @@ const UserSchema = new Schema({
     /** When false, skip friend-started-playing / LFG notifications. */
     notifyFriendActivity: { type: Boolean, default: true },
     /**
+     * When true, any signed-in player can find this user by a game in their
+     * library. Opt-in: a library is private until its owner says otherwise.
+     */
+    findableByGames: { type: Boolean, default: false },
+    /**
      * Global discovery mode. ALL is the default — a first visit must not look
      * secretly filtered. Cookie is what the request reads; this persists it
      * across devices.
