@@ -93,7 +93,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
     await application.context().tracing.start({ screenshots: true, snapshots: true });
     try {
       await expect(page.locator('[data-view="home"]')).toHaveClass(/active/);
-      await expect(page.getByRole('heading', { name: 'Good to see you, Smoke User' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Welcome back, Smoke User' })).toBeVisible();
       await expect(page.locator('#home-next-night .site-night-title')).toHaveText('Fixture Cup');
       await expect(page.locator('#home-next-night .site-night-game')).toHaveText('Smoke Fixture Game');
       await expect(page.locator('#home-next-night .site-night-details')).toHaveText('View details →');

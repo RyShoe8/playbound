@@ -167,7 +167,7 @@ function syncHomeAccount() {
   const connected = Boolean(state.accountState?.connected);
   const username = connected ? state.accountState.username : null;
   const heading=views.home?.querySelector(".site-page-heading h1");
-  const label="Good to see you, "+(username || "Commander");
+  const label=username ? "Welcome back, "+username : "Good to see you, Commander";
   if(heading && heading.getAttribute("aria-label")!==label){
     heading.classList.add("pb-welcome");
     heading.setAttribute("aria-label",label);

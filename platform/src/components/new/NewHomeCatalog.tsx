@@ -10,7 +10,7 @@ import { GameCard } from "@/components/GameCard";
 import { GameArt } from "@/components/GameArt";
 
 export function NewHomeHeading({username}:{username?:string|null}) {
-  const greeting="Good to see you, "+(username || "Commander");
+  const greeting=username ? "Welcome back, "+username : "Good to see you, Commander";
   const heading=useRef<HTMLHeadingElement>(null);
   useLayoutEffect(()=>{if(heading.current)continueWelcome(heading.current)},[]);
   return <header className="new-page-heading"><div><p className="new-eyebrow">YOUR GAMEROOM</p><h1 ref={heading} className="pb-welcome" aria-label={greeting}>{Array.from(greeting,(letter,i)=><span aria-hidden="true" key={i} style={{animationDelay:Math.min(1600,42*i)+"ms"}}>{letter}</span>)}</h1>{!inPreview("navigation") && <p>Great games, Good Company. One place to play.</p>}</div>{inPreview("navigation") && <nav className="flex flex-wrap gap-2" aria-label="Highlights"><Link className="new-button primary" href="/deals">Game deals</Link><a className="new-button" href="#this-week">This week</a></nav>}</header>;
