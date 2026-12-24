@@ -48,7 +48,7 @@ class NativeSourceContract(unittest.TestCase):
             self.assertIn('bot_quota 4', (root/'private-cfg/gamemode_competitive_server.cfg').read_text())
             command = module.arguments(self.value, 27030, 'counter-strike-2')
             self.assertNotIn(self.value['rconPassword'], command)
-            self.assertEqual(command[0], '/game-data/game/bin/linuxsteamrt64/cs2')
+            self.assertEqual(command[0], '/runtime/game/bin/linuxsteamrt64/cs2')
             self.assertIn('/runtime/game', command)
 
     def test_css_uses_fixed_i386_engine_private_rules_and_fenced_client_port(self):

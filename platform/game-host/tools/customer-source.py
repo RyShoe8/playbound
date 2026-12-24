@@ -146,7 +146,9 @@ def arguments(value, port, game):
                 '-ip', '0.0.0.0', '-port', str(port), '+clientport', str(port+1000),
                 '+maxplayers', str(value['maxPlayers']), '+exec', 'playbound.cfg',
                 '+map', value['map']]
-    return ['/game-data/game/bin/linuxsteamrt64/cs2', '-dedicated', '-usercon',
+    # Source 2 finds its content next to its own program, not through -basedir.
+    # Only /runtime has the private cfg folder with the default settings.
+    return ['/runtime/game/bin/linuxsteamrt64/cs2', '-dedicated', '-usercon',
             '-basedir', '/runtime/game', '+ip', '0.0.0.0', '-port', str(port),
             '-maxplayers', str(value['maxPlayers']), '+exec', 'playbound.cfg',
             '+map', value['map']]
