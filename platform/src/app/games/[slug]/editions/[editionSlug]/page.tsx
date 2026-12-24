@@ -952,7 +952,7 @@ async function ModsTab({
           Mods tagged specifically for this edition.
         </p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="phone-card-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {mods.map((mod) => {
           const isExternal = mod.downloadKind === "external";
           const showPlay = installedModSlugs.has(mod.slug) && !isExternal;

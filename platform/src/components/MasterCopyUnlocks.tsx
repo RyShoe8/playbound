@@ -83,7 +83,7 @@ export function MasterCopyUnlocks({
             {unlocks.mods.length > 0 ? (
               <div className="space-y-4">
                 <h3 className="text-base font-bold">Mods ({unlocks.mods.length})</h3>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="phone-card-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {unlocks.mods.map((mod) => {
                     const parent = baseBySlug.get(mod.baseGameSlug);
                     const isExternal = mod.downloadKind === "external";

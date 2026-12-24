@@ -1,0 +1,69 @@
+/*
+ * Phone card sizes, in one place. Loaded after the other sheets.
+ *
+ * Rows that scroll sideways ("shelves") all use one card width, with the next
+ * card showing at the edge. Lists that scroll down use two equal columns.
+ * All card art is 16:9, so covers line up from one section to the next.
+ */
+@media (max-width:640px) {
+  html[data-warm-preview] { --phone-card:clamp(200px,62vw,250px); --phone-gutter:14px; }
+
+  /* Shelves */
+  html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid),
+  html[data-warm-preview] .phone-shelf {
+    display:flex; align-items:stretch; gap:12px;
+    overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scrollbar-width:none;
+  }
+  html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid,.phone-shelf) {
+    margin-inline:calc(-1 * var(--phone-gutter)); padding:4px var(--phone-gutter) 8px;
+    scroll-padding-inline:var(--phone-gutter);
+  }
+  html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid)::-webkit-scrollbar { display:none; }
+  html[data-warm-preview] .new-home :is(.new-card-grid,.new-mod-grid) > *,
+  html[data-warm-preview] .phone-shelf .free-game-card,
+  html[data-warm-preview] .new-game-card,
+  html[data-warm-preview]:is([data-preview-page="discover"],[data-preview-page="editions"]) .genre-game-slide .new-game-card {
+    flex:none; width:var(--phone-card); min-width:0; max-width:none; scroll-snap-align:start;
+  }
+  /* Direct children stretch to the tallest card in the row. */
+  html[data-warm-preview] :is(.new-card-grid,.new-mod-grid,.phone-shelf) > * { height:auto; align-self:stretch; }
+  /* The next card already shows there is more; a fade over it looks cut off. */
+  .genre-row-fade { display:none; }
+
+  /* Two-column lists */
+  html[data-warm-preview] :is(.phone-card-grid,.search-card-grid),
+  html[data-warm-preview]:is([data-preview-page="discover"],[data-preview-page="editions"]) .genre-game-grid {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+  }
+  html[data-warm-preview] :is(.phone-card-grid,.search-card-grid) > *,
+  html[data-warm-preview] :is(.phone-card-grid,.search-card-grid) :is(.new-game-card,.preview-mod-card,.free-game-card,.deal-card),
+  html[data-warm-preview]:is([data-preview-page="discover"],[data-preview-page="editions"]) .genre-game-grid .new-game-card {
+    width:100%; min-width:0; max-width:100%;
+  }
+
+  /* Card contents, sized for the narrower card */
+  html[data-warm-preview] .free-game-art { aspect-ratio:16/9; }
+  html[data-warm-preview] .new-card-grid .new-pad { padding:12px; }
+  html[data-warm-preview] .new-card-grid .new-eyebrow {
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:4px;
+  }
+  html[data-warm-preview] .preview-mod-card .mod-card-body { padding:12px; }
+  html[data-warm-preview] .preview-mod-card .mod-card-title {
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal;
+    font-size:15px; line-height:1.3;
+  }
+  /* Never grows: a stretched clamp shows a stray third line. */
+  html[data-warm-preview] .preview-mod-card .mod-card-tagline { flex:none; margin-bottom:auto; font-size:13px; line-height:1.45; }
+  html[data-warm-preview] .phone-card-grid .mod-card-view { display:none; }
+  html[data-warm-preview] .phone-card-grid .mod-card-actions { padding:10px 12px; }
+  html[data-warm-preview] .phone-card-grid .deal-card-body { min-height:0; }
+
+  /* Two badges do not fit side by side along the top of a half-width card. */
+  html[data-warm-preview] .phone-card-grid .free-offer-badge { top:auto; bottom:8px; }
+  html[data-warm-preview] .phone-card-grid .free-key-count { padding:2px 6px; font-size:12px; }
+  html[data-warm-preview] :is(.phone-card-grid,.search-card-grid,.genre-game-grid) .card-tag-label { display:none; }
+}
+@media (max-width:359px) {
+  /* Too narrow for two giveaway cards with their badges and key counts. */
+  html[data-warm-preview] .phone-card-grid:has(.free-game-card) { grid-template-columns:minmax(0,1fr); }
+}

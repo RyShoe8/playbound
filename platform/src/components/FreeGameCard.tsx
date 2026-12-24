@@ -90,13 +90,13 @@ export function FreeGameCard({
   return (
     <div
       className={cn(
-        "group flex h-full shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)]",
+        "free-game-card group flex h-full shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)]",
         landscape ? "w-full" : "w-[250px] sm:w-[276px]",
         className
       )}
     >
       {/* ── 3:4 Poster Art ─────────────────────────────────────────── */}
-      <div className={cn("relative w-full shrink-0 overflow-hidden bg-secondary", landscape ? "aspect-[16/9]" : "aspect-[3/4]")}>
+      <div className={cn("free-game-art relative w-full shrink-0 overflow-hidden bg-secondary", landscape ? "aspect-[16/9]" : "aspect-[3/4]")}>
         {coverImage && !imgFailed ? (
           <Image
             src={coverImage}
@@ -127,7 +127,7 @@ export function FreeGameCard({
         </div>
 
         {/* Top-right Offer badge */}
-        <div className="absolute top-2 right-2 z-20">
+        <div className="free-offer-badge absolute top-2 right-2 z-20">
           <span className="rounded-md bg-play/90 px-2 py-0.5 text-[10px] font-bold text-play-foreground shadow-sm backdrop-blur-sm">
             {typeLabel}
           </span>
@@ -180,7 +180,7 @@ export function FreeGameCard({
                 {remaining.map(({label, count}) => (
                   <span
                     key={label}
-                    className="inline-flex items-center gap-1 rounded-md border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-sm font-bold text-amber-200"
+                    className="free-key-count inline-flex items-center gap-1 rounded-md border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-sm font-bold text-amber-200"
                   >
                     {label} <span>{count.toLocaleString()}</span>
                   </span>
@@ -209,7 +209,7 @@ export function FreeGameCard({
 /** Horizontally scrolling row for free game cards. */
 export function FreeGameCardRow({ children }: { children: React.ReactNode }) {
   return (
-    <div className="no-scrollbar -mx-1 flex snap-x items-stretch gap-4 overflow-x-auto px-1 pt-1 pb-2">
+    <div className="phone-shelf no-scrollbar -mx-1 flex snap-x items-stretch gap-4 overflow-x-auto px-1 pt-1 pb-2">
       {children}
     </div>
   );

@@ -140,7 +140,7 @@ export default async function CommunityPage() {
         </p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-3">
         <section className="lg:col-span-2">
           <SectionHeader
             title="Recent Activity"
