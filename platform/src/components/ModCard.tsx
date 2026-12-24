@@ -43,16 +43,16 @@ export function ModCard({
   const body = (
     <>
       <ModArt mod={mod} baseGame={baseGame} className="preview-mod-art h-[152px] w-full" />
-      <div className="flex flex-1 flex-col p-4">
-        <p className="truncate text-[19px] font-bold leading-tight">{mod.title}</p>
-        <p className="mt-1 flex-1 text-[14px] leading-relaxed text-muted-foreground line-clamp-2">
+      <div className="mod-card-body flex flex-1 flex-col p-4">
+        <p className="mod-card-title truncate text-[19px] font-bold leading-tight">{mod.title}</p>
+        <p className="mod-card-tagline mt-1 flex-1 text-[14px] leading-relaxed text-muted-foreground line-clamp-2">
           {mod.tagline}
         </p>
         <div className="mt-3.5 flex items-center justify-between gap-2">
           <span className="min-w-0 truncate text-xs text-muted-foreground/70">
             {footer || "\u00a0"}
           </span>
-          <span className="shrink-0 rounded-full border border-border bg-secondary/50 px-3 py-1 text-[13px] font-semibold text-secondary-foreground transition-colors group-hover:border-primary/30 group-hover:bg-secondary">
+          <span className="mod-card-view shrink-0 rounded-full border border-border bg-secondary/50 px-3 py-1 text-[13px] font-semibold text-secondary-foreground transition-colors group-hover:border-primary/30 group-hover:bg-secondary">
             View
           </span>
         </div>
@@ -71,7 +71,7 @@ export function ModCard({
         <Link href={link} className="flex min-h-0 flex-1 flex-col">
           {body}
         </Link>
-        <div className="flex flex-wrap items-start gap-2 border-t border-border px-4 py-3">{actions}</div>
+        <div className="mod-card-actions flex flex-wrap items-start gap-2 border-t border-border px-4 py-3">{actions}</div>
       </div>
     );
   }

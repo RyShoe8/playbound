@@ -41,7 +41,7 @@ export function ActiveOffersGrid({ offers, landscape = false }: { offers: FreeOf
 
   return (
     <>
-      <div className={landscape ? "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" : "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"}>
+      <div className={landscape ? "phone-card-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" : "phone-card-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"}>
         {shownOffers.map((offer) => (
           <div key={`${offer.store}-${offer.externalId}`} className="cv-card">
             <FreeGameCard offer={offer} landscape={landscape} className="w-full" />

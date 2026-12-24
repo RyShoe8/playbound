@@ -50,13 +50,13 @@ export function CardCategoryTags({
     <div className={cn("space-y-1.5", className)}>
       {genreLabels.length > 0 && (
         <div className="flex flex-wrap items-center gap-1">
-          <span className="mr-0.5 text-xs font-bold text-muted-foreground md:text-[10px]">Genre</span>
+          <span className="card-tag-label mr-0.5 text-xs font-bold text-muted-foreground md:text-[10px]">Genre</span>
           {genreLabels.map((label) => <span key={label} className={chipClass}>{label}</span>)}
         </div>
       )}
       {featureLabels.length > 0 && (
         <div className="flex flex-wrap items-center gap-1">
-          <span className="mr-0.5 text-xs font-bold text-muted-foreground md:text-[10px]">Features</span>
+          <span className="card-tag-label mr-0.5 text-xs font-bold text-muted-foreground md:text-[10px]">Features</span>
           {featureLabels.map((label) => <span key={label} className={chipClass}>{label}</span>)}
         </div>
       )}

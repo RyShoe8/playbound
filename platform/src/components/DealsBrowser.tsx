@@ -254,7 +254,7 @@ export function DealsBrowser({
               at {minPercentOff}% off or more, found across the stores.
             </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="phone-card-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {shownDiscounted.map((game, i) => (
               <div key={game.slug || `${game.storeKey || "deal"}-${game.title}-${game.currentPriceCents}-${i}`} className="cv-card">
                 <DiscountedGameCard game={game} />

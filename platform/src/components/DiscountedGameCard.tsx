@@ -49,7 +49,7 @@ export function DiscountedGameCard({
   return (
     <div
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)]",
+        "deal-card group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)]",
         className
       )}
     >
@@ -77,7 +77,7 @@ export function DiscountedGameCard({
         </div>
       </div>
 
-      <div className="flex min-h-36 flex-1 flex-col gap-2 p-3">
+      <div className="deal-card-body flex min-h-36 flex-1 flex-col gap-2 p-3">
         <p className="font-bold leading-tight">{title}</p>
         {genres.length > 0 && (
           <p className="line-clamp-1 text-xs leading-relaxed text-muted-foreground">
