@@ -14230,7 +14230,7 @@ ipcMain.handle("campaign-mission",async (_event,input)=>{
     return launcherJson("/api/campaigns/highlights",{method:"POST",body:{id:input.id,index:input.index,action:input.operation}});
   if(input.action==="preview" && ["dead-letter","northline","series-mindustry","series-factorio","series-valorant"].includes(input.key))
     return launcherJson("/api/campaigns?preview="+input.key);
-  if(!["create","ready","join","progress"].includes(input.action) ||
+  if(!["create","ready","join","progress","invite"].includes(input.action) ||
     (input.action!=="create"&&!/^[0-9a-f]{24}$/.test(input.id)))throw Error("Invalid mission");
   const data=await launcherJson("/api/campaigns",{method:"POST",body:input});
   if(data?.error)throw Error(data.error);

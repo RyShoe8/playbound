@@ -1,12 +1,14 @@
 "use client";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
+import {InvitePlayers} from "./CampaignInvite";
 import { missions, campaignPart, campaignProgress, campaignWait, countParts, savedCampaignLabel, planWithGroup } from "../../../public/library-owned/campaignSamples.mjs";
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
 type List={enabled:boolean;solo?:string[];signIn?:boolean;startable?:string[];valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
-type Progress={solo?:boolean;offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean};
+type Progress={solo?:boolean;offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean;
+  sittingOut?:boolean;waiting?:string[];canInvite?:boolean;people?:number};
 async function send(body:object) {
   const res=await fetch("/api/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
   const data=await res.json();
@@ -95,6 +97,7 @@ export function MissionReady({id,gameSlug,next,onAdvance}:{id:string;gameSlug:st
   const [notice,message]=useState("");
   const [busy,wait]=useState(false);
   const version=useRef(0);
+  const people=useRef<number>(undefined);
   const [reconnecting,reconnect]=useState(false);
   useEffect(()=>{
     let stopped=false;
@@ -110,7 +113,9 @@ export function MissionReady({id,gameSlug,next,onAdvance}:{id:string;gameSlug:st
         if(stopped||previous!==version.current)return;
         reconnect(false);
         update(data);
-        if(data.next!==next)onAdvance();
+        const joined=people.current!==undefined&&data.people!==people.current;
+        people.current=data.people;
+        if(data.next!==next||joined)onAdvance();
         else if(data.complete)stopped=true;
       }catch(error){
         // Public readers and disabled campaigns have no controls to poll.
@@ -128,10 +133,10 @@ export function MissionReady({id,gameSlug,next,onAdvance}:{id:string;gameSlug:st
     return ()=>{stopped=true;clearTimeout(timer);document.removeEventListener("visibilitychange",poll);};
   },[id,next,onAdvance]);
   if(!progress||progress.complete||progress.scheduled)return null;
-  async function ready(){
+  async function ready(go=false){
     wait(true);
     version.current++;
-    try{update(await send({id,action:"ready",...(progress?.offerHighlights?{highlights}:{}),...(progress?.needsName?{factoryName:factoryName.trim()}:{}),...(profile?{profile:Number(profile)}:{})}));message("");reconnect(false);}
+    try{update(await send({id,action:"ready",...(go?{go}:{}),...(progress?.offerHighlights?{highlights}:{}),...(progress?.needsName?{factoryName:factoryName.trim()}:{}),...(profile?{profile:Number(profile)}:{})}));message("");reconnect(false);}
     catch(e){message((e as Error).message);}
     finally{version.current++;wait(false);}
   }
@@ -141,13 +146,16 @@ export function MissionReady({id,gameSlug,next,onAdvance}:{id:string;gameSlug:st
     {progress.seatCode&&<p>In Mindustry, enter <code>/pb {progress.seatCode}</code> privately to join your teammates.</p>}
     {progress.online&&<Link href="/events/riot">Manage Riot link</Link>}
     {progress.online&&progress.available?<strong>Play your custom game in VALORANT</strong>:progress.available?<a className="new-button primary" href={`${launcherScheme}://campaign/${id}`}>Open {part} in launcher</a>:
+      progress.sittingOut?<strong>Your group is playing this {part}. You’re in the next one.</strong>:
       progress.starting?<strong>Starting the {part} server…</strong>:
-      progress.ready?<strong>{progress.solo?"Getting your room ready…":needed.status}</strong>:<>
+      progress.ready?<><strong>{progress.solo?"Getting your room ready…":progress.waiting?"Waiting for "+progress.waiting.join(", "):needed.status}</strong>
+        {!!progress.waiting?.length&&<button type="button" disabled={busy} onClick={()=>void ready(true)}>{progress.arrived.length>1?"Start with the "+progress.arrived.length+" ready":"Start without them"}</button>}</>:<>
       {progress.needsName&&<label>Factorio username<input autoComplete="off" maxLength={32} value={factoryName} onChange={e=>setFactoryName(e.target.value)}/></label>}
       {progress.needsProfile&&<label>OpenRA profile number<input inputMode="numeric" value={profile} onChange={e=>choose(e.target.value.replace(/\D/g,"").slice(0,10))}/></label>}
       {progress.offerHighlights&&<label className="pb-recap-consent"><input type="checkbox" checked={highlights}
         onChange={e=>allow(e.target.checked)}/>Make an automatic recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.</label>}
       <button className="new-button primary" type="button" disabled={busy||(progress.needsName&&!factoryName.trim())||(progress.needsProfile&&!profile)} onClick={()=>void ready()}>{progress.solo?"Start "+part:"Ready up"}</button></>}
+    {progress.canInvite&&<InvitePlayers id={id} part={part}/>}
     <small role="status">{notice||(reconnecting?"Reconnecting…":progress.message)||(progress.arrived.length?progress.arrived.join(", ")+" ready":progress.solo?"Start when you’re at your computer. The launcher opens the game for you.":needed.hint)}</small>
   </div>;
 }

@@ -498,7 +498,9 @@ function watchMission(host,id,slug,index,refresh){
   const consent=document.createElement("label"), highlights=document.createElement("input");
   highlights.type="checkbox";consent.className="pb-recap-consent";consent.hidden=true;
   consent.append(highlights,"Make an automatic recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.");host.insertBefore(consent,button);
-  let live=false, timer, pending=false, autoJoin=false, finished=false;
+  const go=document.createElement("button"), invite=document.createElement("button");
+  go.type=invite.type="button";go.hidden=invite.hidden=true;invite.textContent="Copy invite link";button.after(go,invite);
+  let live=false, timer, pending=false, autoJoin=false, finished=false, people;
   async function poll(action="progress"){
     if(!host.isConnected||pending)return;
     if(!host.closest(".view.active")){
@@ -511,11 +513,13 @@ function watchMission(host,id,slug,index,refresh){
     try{
       if(document.hidden&&action==="progress")return;
       if(action!=="progress")button.disabled=true;
-      const result=await window.playbound.campaigns({id,action,...(action==="ready"&&!consent.hidden?{highlights:highlights.checked}:{}),
+      const result=await window.playbound.campaigns({id,action:action==="go"?"ready":action,...(action==="go"?{go:true}:{}),...(action==="ready"&&!consent.hidden?{highlights:highlights.checked}:{}),
         ...(action==="ready"&&!factory.hidden?{factoryName:factory.value.trim()}:{}),...(action==="ready"&&profile.value?{profile:Number(profile.value)}:{})});
       consent.hidden=!result.offerHighlights||result.scheduled||result.available||result.starting||result.ready||result.complete;
       if(!host.isConnected || !host.closest(".view.active"))return;
-      if(result.next!==index && !host.closest(".pb-campaign").querySelector("textarea")){
+      const joined=people!==undefined&&result.people!==people;
+      people=result.people;
+      if((result.next!==index||joined) && !host.closest(".pb-campaign").querySelector("textarea")){
         if(typeof result.next==="number"){finished=true;clearTimeout(timer);refresh?.();return;}
       }
       if(action==="join"){notice.textContent="Starting your game…";return;}
@@ -525,9 +529,13 @@ function watchMission(host,id,slug,index,refresh){
       label.hidden=!result.needsProfile||live||result.scheduled;
       finished=!!result.complete;
       button.hidden=(result.online&&result.available)||result.scheduled||result.starting||finished||!!result.ready&&!live;
+      go.hidden=!result.ready||!result.waiting?.length;
+      go.textContent=result.arrived?.length>1?"Start with the "+result.arrived.length+" ready":"Start without them";
+      invite.hidden=!result.canInvite;
+      if(result.sittingOut)button.hidden=true;
       button.textContent=live?"Join":result.online?"Ready up":"Ready up & launch";
-      notice.textContent=result.message||(result.starting?"Starting the server…":result.scheduled?"":result.arrived?.length?result.arrived.join(", ")+" ready":(needed?.hint||""));
-      if(action==="ready")autoJoin=true;
+      notice.textContent=result.message||(result.sittingOut?"Your group is playing this one. You’re in the next one.":result.starting?"Starting the server…":result.scheduled?"":result.arrived?.length?result.arrived.join(", ")+" ready":(needed?.hint||""));
+      if(action==="ready"||action==="go")autoJoin=true;
       if(result.complete||result.scheduled||(!live&&!result.ready))autoJoin=false;
       if(live&&autoJoin&&!document.hidden){
         autoJoin=false;
@@ -542,5 +550,13 @@ function watchMission(host,id,slug,index,refresh){
     }
   }
   button.onclick=()=>void poll(live?"join":"ready");
+  go.onclick=()=>void poll("go");
+  invite.onclick=async()=>{
+    try{
+      const {path}=await window.playbound.campaigns({id,action:"invite"});
+      await navigator.clipboard.writeText("https://playbound.club"+path);
+      notice.textContent="Link copied. Send it to someone you want in the next one.";
+    }catch(e){notice.textContent=String(e.message||"Try again.");}
+  };
   void poll();
 }

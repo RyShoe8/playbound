@@ -3,6 +3,8 @@ import { competitionView } from "@/lib/events/competition";
 import { currentCampaign } from "@/lib/events/campaignStore";
 import { campaignArtwork } from "@/lib/events/campaignTemplates";
 import { campaignSummary } from "@/lib/events/campaign";
+import { JoinCampaign } from "@/components/events/CampaignInvite";
+import { campaignOffer } from "@/lib/events/campaignJoin.server";
 import { CampaignProgress } from "@/components/events/CampaignProgress";
 import { canOpenScheduled } from "@/lib/events/scheduled";
 import { inPreview } from "@/lib/preview";
@@ -50,7 +52,7 @@ import {
   TournamentTeam,
 } from "@/lib/models/Tournament";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ join?: string | string[] }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -95,7 +97,7 @@ export default function EventDetailPage(props:Props) {
   }><EventDetails {...props}/></Suspense>;
 }
 
-async function EventDetails({ params }: Props) {
+async function EventDetails({ params, searchParams }: Props) {
   // Per-request by nature: live data, the signed-in viewer, or both.
   // Reads the database before it reads anything request-scoped, which
   // Cache Components will not allow during a prerender.
@@ -242,6 +244,10 @@ async function EventDetails({ params }: Props) {
   const campaign = inPreview("party") && event.eventType === "campaign" &&
     (event.visibility === "public" || myRsvp || isAdmin || String(orgId)===session?.user?.id)
     ? await currentCampaign(event.id) : null;
+  const {join}=await searchParams;
+  const member=campaign?.players.some(p=>p.id===session?.user?.id);
+  const code=!member && event.eventType==="campaign" && typeof join==="string" && /^[0-9a-f]{24}$/.test(join) ? join : null;
+  const offer=code ? await campaignOffer(event.id,code) : null;
   const progress=campaign ? campaignSummary(campaign,session?.user?.id) : null;
   const isLive = event.status === "live";
   const rosterLocked=Boolean(board?.rounds.length || campaign);
@@ -297,6 +303,7 @@ async function EventDetails({ params }: Props) {
         gameSlug={event.gameSlug}
       />
 
+      {code && <JoinCampaign id={event.id} code={code} offer={offer} signedIn={!!session?.user}/>}
       {campaign && progress ? <CampaignProgress initial={progress} eventId={event.id}
         art={campaignArtwork(progress.template,game?.screenshots,game?.coverImage)}
         description={event.description} gameName={game?.title||campaign.gameSlug} gameSlug={campaign.gameSlug}

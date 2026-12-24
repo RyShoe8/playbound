@@ -16,11 +16,15 @@ import {guestSoloGames, openCampaigns, siteRoomsEnabled, startableGames} from "@
 import {linkedRoster,planValorant,riotConfigured,shard} from "@/lib/events/valorant.server";
 import {factoryName} from "@/lib/events/campaignCoop";
 import {startSolo} from "@/lib/events/campaignSolo.server";
+import {campaignInvite,enterCampaign} from "@/lib/events/campaignJoin.server";
+const campaignId=z.string().regex(/^[0-9a-f]{24}$/);
 const game=z.enum(["wolfenstein-enemy-territory","openra","factorio","mindustry","valorant"]);
 const command=z.union([
   z.object({action:z.literal("solo"),game}).strict(),
   z.object({action:z.literal("create"),game,region:shard.optional(),days:z.union([z.literal(1),z.literal(7)]).optional(),schedule:z.array(z.string().datetime().nullable()).min(2).max(12).optional()}).strict(),
-  z.object({action:z.enum(["ready","progress","join"]),id:z.string().regex(/^[0-9a-f]{24}$/),highlights:z.boolean().optional(),factoryName:z.string().trim().regex(factoryName).optional(),profile:z.number().int().positive().max(2147483647).optional()}).strict()
+  z.object({action:z.literal("invite"),id:campaignId,friendId:campaignId.optional()}).strict(),
+  z.object({action:z.literal("enter"),id:campaignId,code:z.string().regex(/^[0-9a-f]{24}$/)}).strict(),
+  z.object({action:z.enum(["ready","progress","join"]),id:campaignId,/** Start with whoever is ready. */go:z.boolean().optional(),highlights:z.boolean().optional(),factoryName:z.string().trim().regex(factoryName).optional(),profile:z.number().int().positive().max(2147483647).optional()}).strict()
 ]);
 function respond(data:unknown,status=200){
   return Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -56,14 +60,20 @@ export async function POST(req:Request){
     const run=await startSolo(input.game,id);
     return respond(run,"error" in run?409:200);
   }
+  if(input.action==="invite"||input.action==="enter"){
+    const done=input.action==="invite"?await campaignInvite(input.id,id,input.friendId):await enterCampaign(input.id,input.code,id);
+    return "error" in done?respond({error:done.error},done.status):respond(done);
+  }
   if(input.action!=="create"){
-    if(!await table.findOne({_id:input.id,"campaign.players.id":id,"runner.party":{$exists:true}},{projection:{_id:1}}))
+    const mine=await table.findOne({_id:input.id,"campaign.players.id":id,"runner.party":{$exists:true}},{projection:{"campaign.gameSlug":1}});
+    if(!mine)
       return respond({error:"This campaign is for the players who started it."},403);
     try{
-      const result=await syncMission(input.id,{id,profile:input.profile,highlights:input.highlights,factoryName:input.factoryName,ready:input.action==="ready",join:input.action==="join"});
+      const result=await syncMission(input.id,{id,profile:input.profile,highlights:input.highlights,factoryName:input.factoryName,ready:input.action==="ready",go:input.action==="ready"&&input.go===true,alone:input.go===true&&(await guestSoloGames()).includes(mine.campaign.gameSlug),join:input.action==="join"});
       return respond({...result.view,connect:result.connect});
     }catch(err){
       const msg=(err as Error).message;
+      if(msg==="Needs a teammate")return respond({error:"This one needs at least two people ready."},409);
       if(msg==="Riot links required")return respond({error:"All ten players must link their Riot accounts first."},409);
       if(msg==="Enter different Factorio usernames")return respond({error:"Use the exact Factorio username for each player, with no duplicates."},409);
       return respond({error:msg==="Use two different OpenRA profiles"?

@@ -546,3 +546,5 @@ html[data-pb] :is(.pb-shelf,#pb-refine) :focus-visible {outline:2px solid #77dff
 
 .pb-mission-list article p.pb-auto-recaps{background:#08172ad9;color:#d9eafa;padding:12px 14px;border-radius:10px;border-left:3px solid #58d4ff;font-size:14px;line-height:1.45}
 .pb-auto-recaps strong{display:block;color:#80e4ff;margin-bottom:3px}
+.pb-campaign-invite{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border:1px solid var(--border,#354151);border-radius:12px}
+.pb-campaign-invite p{flex:1 0 100%;margin:0;font-size:14px;line-height:1.5}
