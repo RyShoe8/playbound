@@ -19,8 +19,8 @@ export default function Page(props:Props){
       style={{backgroundImage:"linear-gradient(95deg,#0d1124 0%,#111329eb 38%,#16172c22 100%),url('/library-owned/valorant.svg')"}}>
       <p className="text-xs font-bold tracking-widest text-rose-200">VALORANT · 5v5 CUSTOM GAMES</p>
       <h1 className="my-3 text-3xl font-extrabold sm:text-4xl">After the buy round</h1>
-      <p className="mb-5 max-w-sm text-sm leading-relaxed">Two teams play Ascent, Bind and Haven. PlayBound saves each confirmed result. The team with the most map wins takes the series.</p>
-      <Link href="/events/campaigns/series-valorant" className="text-sm font-bold underline underline-offset-4">Explore all three maps and the sample recap →</Link>
+      <p className="mb-5 max-w-sm text-sm leading-relaxed">Two teams play Ascent, Bind and Haven. PlayBound saves each confirmed result. The team with the most match wins takes the campaign.</p>
+      <Link href="/events/campaigns/series-valorant" className="text-sm font-bold underline underline-offset-4">Explore all three matches and the sample recap →</Link>
     </header>
     <div className="grid items-start gap-5 md:grid-cols-[2fr_3fr]">
       <section className="space-y-4 rounded-2xl border border-border bg-card p-5 text-sm leading-relaxed">

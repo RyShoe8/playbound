@@ -39,12 +39,12 @@ export function campaignHonors(c: Campaign, viewer?: string | null): Badge[] {
     value:Math.min(goal,count), goal, unlocked:count >= goal,
   });
   return [
-    badge("first", et ? "Mail call" : "All aboard", "Finish your first map.", "rocket", "bronze", results.length, 1),
+    badge("first", et ? "Mail call" : "All aboard", "Finish your first mission.", "rocket", "bronze", results.length, 1),
     et ? badge("roles", "Special delivery", "Win on both attack and defense in one campaign.", "medal", "silver", roles.size, 2)
        : badge("rally", "Back on track", "Win the duel immediately after a loss.", "fire", "silver", Number(recovered), 1),
-    badge("majority", et ? "Signed and sealed" : "Right of way", "Win three maps in one campaign.", "trophy", "gold", wins, 3),
-    badge("finish", et ? "Return receipt" : "End of the line", "Play all five maps in one campaign.", "star", "gold", results.length, 5),
-    badge("sweep", et ? "No loose ends" : "Express service", "Win all five maps in one campaign.", "crown", "platinum", wins, 5),
+    badge("majority", et ? "Signed and sealed" : "Right of way", "Win three missions in one campaign.", "trophy", "gold", wins, 3),
+    badge("finish", et ? "Return receipt" : "End of the line", "Play all five missions in one campaign.", "star", "gold", results.length, 5),
+    badge("sweep", et ? "No loose ends" : "Express service", "Win all five missions in one campaign.", "crown", "platinum", wins, 5),
   ];
 }
 

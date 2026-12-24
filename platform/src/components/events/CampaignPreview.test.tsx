@@ -1,8 +1,9 @@
 import { readFileSync, statSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
+import { seriesDefinition, seriesGames } from "@/lib/events/campaignFormats";
 import { previewCampaign } from "@/lib/events/campaignPreview";
-import { missions, missionMap, campaignScores, savedCampaignLabel } from "../../../public/library-owned/campaignSamples.mjs";
+import { missions, missionMap, campaignPart, campaignScores, countParts, savedCampaignLabel } from "../../../public/library-owned/campaignSamples.mjs";
 import { CampaignPreview } from "./CampaignPreview";
 
 vi.mock("next-auth/react", () => ({ useSession: () => ({data:null}) }));
@@ -15,16 +16,18 @@ it.each(missions)("embeds the public recap and each $title mission in order", ca
   expect(html).toContain('poster="/library-owned/recaps/'+card.key+'.jpg"');
   for(const ext of ["mp4","jpg"])expect(statSync("public/library-owned/recaps/"+card.key+"."+ext).size).toBeGreaterThan(0);
   expect(html).toContain("Sample recap · "+card.sample);
-  expect(html).toContain(data.chapters.length+" maps");
+  const part = campaignPart(card.slug);
+  expect(html).toContain(countParts(card.slug,data.chapters.length));
+  expect(html).not.toMatch(/chapter \d|this chapter|next chapter/i);
   expect(html).toContain(card.setup);
   if(card.slug==="valorant"){
     expect(html).toContain('href="/events/riot"');
     expect(html).toContain("Red · Ascent");
     expect(html).toContain("Blue · Ascent");
   }
-  expect(html).toContain("saves your progress automatically after each verified map");
+  expect(html).toContain("saves your progress automatically after each finished "+part.one);
   expect(html).toContain("No dates required");
-  expect(html).toContain("Unfinished maps must be replayed");
+  expect(html).toContain("Unfinished "+part.many+" must be replayed");
   expect(html).not.toContain("Watch sample recap");
   expect(html).toContain(`data-route="${card.key}"`);
   const art = data.chapters[0].sides[0].art + "-route.svg";
@@ -32,14 +35,25 @@ it.each(missions)("embeds the public recap and each $title mission in order", ca
   expect(readFileSync("public/library-owned/preview.css","utf8")).toContain(`[data-route="${card.key}"] {background-image:url("./${art}")`);
   expect(readFileSync("../launcher/scripts/sync-shared-ui.js","utf8")).toContain(art);
   for (const [i,chapter] of data.chapters.entries()) {
-    expect(html).toContain(`aria-label="Mission ${i+1}: ${chapter.name}" aria-pressed="${i===0}"`);
+    expect(html).toContain(`aria-label="${part.title} ${i+1}: ${chapter.name}" aria-pressed="${i===0}"`);
   }
 });
 
-it("shows the next chapter until the last map is complete",()=>{
+it("names the parts of a campaign by how the game is played",()=>{
+  for(const slug of seriesGames){
+    const [format]=seriesDefinition(slug)!;
+    expect(campaignPart(slug).one).toBe(format==="racing"?"race":format==="teams"?"match":"mission");
+  }
+  expect(countParts("librecorsa",1)).toBe("1 race");
+  expect(countParts("valorant",3)).toBe("3 matches");
+  expect(countParts("openra",5)).toBe("5 missions");
+});
+
+it("shows the next mission until the last one is complete",()=>{
   const row={name:"Dead Letter",total:5};
-  expect(savedCampaignLabel({...row,next:0})).toContain("Continue to chapter 1");
-  expect(savedCampaignLabel({...row,next:2})).toBe("Dead Letter · 2 of 5 complete · Continue to chapter 3");
+  expect(savedCampaignLabel({...row,next:0})).toContain("Continue to Mission 1");
+  expect(savedCampaignLabel({...row,next:2})).toBe("Dead Letter · 2 of 5 complete · Continue to Mission 3");
+  expect(savedCampaignLabel({...row,next:0,game:"valorant"})).toContain("Continue to Match 1");
   expect(savedCampaignLabel({...row,next:5})).toBe("Dead Letter · 5 of 5 complete · View results");
 });
 

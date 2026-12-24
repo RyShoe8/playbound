@@ -202,7 +202,7 @@ export function missionBriefing(c:Campaign,viewer?:string|null){
     note:chapter.briefing!==defaults.briefing?chapter.briefing:undefined,
     voice:botNames.length?botNames[i%botNames.length]:undefined,
     orders,
-    rule:et?"Squads switch sides each map. The objective decides the winner.":"Win the Red Alert match to take the map. The train is part of the story.",
+    rule:et?"Squads switch sides each mission. The objective decides the winner.":"Win the Red Alert match to win the mission. The train is part of the story.",
   };
 }
 

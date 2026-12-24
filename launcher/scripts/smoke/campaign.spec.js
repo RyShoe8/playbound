@@ -52,8 +52,8 @@ test("campaign shows the chosen template, persists the host story and preserves 
     await page.locator('[data-event-filter="campaign"]').click();
     await expect(tournament).toBeHidden();
     await expect(desk).toBeVisible();
-    await expect(desk.locator('[data-operation="series-factorio"]')).toContainText("3 maps");
-    await expect(desk.locator('[data-operation="dead-letter"]')).toContainText("5 maps");
+    await expect(desk.locator('[data-operation="series-factorio"]')).toContainText("3 missions");
+    await expect(desk.locator('[data-operation="dead-letter"]')).toContainText("5 missions");
     await expect(desk.getByText(/saves your progress automatically after each verified map/)).toBeVisible();
     await expect(desk.locator('[data-preview="dead-letter"]')).toBeVisible();
     await expect(desk.locator("[data-sample],video")).toHaveCount(0);

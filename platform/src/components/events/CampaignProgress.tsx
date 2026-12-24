@@ -1,6 +1,6 @@
 "use client";
 
-import { campaignScores } from "../../../public/library-owned/campaignSamples.mjs";
+import { campaignPart, campaignScores, countParts } from "../../../public/library-owned/campaignSamples.mjs";
 import Link from "next/link";
 import { CampaignAchievements } from "../GamingProfile";
 import { MissionOrders } from "./MissionOrders";
@@ -66,6 +66,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
     } finally { setPending(false); }
   }
   const action="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border px-3 text-sm font-semibold hover:bg-muted disabled:opacity-50";
+  const part=campaignPart(gameSlug);
   const copy="whitespace-pre-line text-sm leading-relaxed [overflow-wrap:anywhere]";
   return (
     <section aria-label="Campaign progress" data-campaign={story.template.theme} className="pb-campaign min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
@@ -81,7 +82,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
       <div className="space-y-4 bg-gradient-to-br from-primary/10 to-transparent p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
           <span className="flex items-center gap-2 uppercase tracking-wider text-primary"><Flag size={15}/> {next?story.template.next:"Campaign complete"}</span>
-          <span>{story.next} of {story.chapters.length} chapters complete</span>
+          <span>{story.next} of {countParts(gameSlug,story.chapters.length)} complete</span>
         </div>
         <div className="flex gap-1.5" aria-hidden="true">{story.chapters.map((chapter,i)=>
           <span key={i} className={"h-1.5 flex-1 rounded-full "+(chapter.complete?"bg-emerald-400":i===story.next?"bg-primary":"bg-muted")}/>
@@ -92,9 +93,9 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
           {!mission&&next.assignment&&<p className="font-semibold">{next.assignment}</p>}
           {!mission&&next.briefing && <p className={copy}>{next.briefing}</p>}
         </div>}
-        {mission&&<MissionOrders mission={mission}/>}
+        {mission&&<MissionOrders mission={mission} part={part.one}/>}
         {story.ending&&<div className="pb-wire"><p className="pb-call">Final dispatch</p><p>{story.ending}</p></div>}
-        {next&&!sample&&<MissionReady id={eventId} next={story.next} onAdvance={advance}/>}
+        {next&&!sample&&<MissionReady id={eventId} gameSlug={gameSlug} next={story.next} onAdvance={advance}/>}
         {story.standing && <p className="pb-standing">{story.standing}</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           {story.teams.map(t=><div key={t.team} data-mine={t.mine} className="min-w-0 space-y-1 rounded-xl border border-border bg-background/60 p-3 [overflow-wrap:anywhere]">
@@ -113,7 +114,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
         {sample && <p className="text-xs text-muted-foreground">Local demo with simulated teams and results. Live result tracking is off.</p>}
       </div>
       {!!story.totals?.length&&<div className="px-4 sm:px-6">
-        <Scoreboard players={story.totals} gameSlug={gameSlug} totals title={"Player totals · "+story.next+(story.next===1?" map":" maps")}/>
+        <Scoreboard players={story.totals} gameSlug={gameSlug} totals title={"Player totals · "+countParts(gameSlug,story.next)}/>
       </div>}
       {story.achievements?.length>0 && <CampaignAchievements badges={story.achievements} preview={sample || !story.teams.some(t=>t.mine)}/>}
       <h3 className="px-4 pb-2 font-bold sm:px-6">{story.template.log}</h3>
@@ -123,13 +124,13 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
           <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 text-sm">
             {ch.complete?<CheckCircle2 size={17} className="shrink-0 text-emerald-400"/>:<span className="w-4 shrink-0 text-center text-muted-foreground">{i+1}</span>}
             <strong className="min-w-0 flex-1 [overflow-wrap:anywhere]">{ch.name}</strong>
-            <span className="max-w-[42%] text-right text-xs text-muted-foreground [overflow-wrap:anywhere]">{ch.complete?(ch.winner?ch.winner+" won":"Draw"):i===story.next?"Next chapter":ch.flexible?"Play whenever":"Scheduled"}</span>
+            <span className="max-w-[42%] text-right text-xs text-muted-foreground [overflow-wrap:anywhere]">{ch.complete?(ch.winner?ch.winner+" won":"Draw"):i===story.next?"Next "+part.one:ch.flexible?"Play whenever":"Scheduled"}</span>
             <span aria-hidden="true" className="text-lg group-open:rotate-45">+</span>
           </summary>
           <div className="space-y-3 pb-4">
             <p className="text-xs text-muted-foreground">{ch.flexible ? (ch.complete ? "Completed" : "No date needed") : <EventLocalWhen startsAt={ch.startsAt}/>}{ch.durationSeconds && " · "+Math.floor(ch.durationSeconds/60)+"m "+(ch.durationSeconds%60)+"s played"}</p>
             {ch.briefing && <p data-kind="briefing" className={copy}>{ch.briefing}</p>}
-            {ch.mapScore && <p className="text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">Campaign after this map · {ch.mapScore.map(t=>t.team+" "+t.wins).join(" – ")}</p>}
+            {ch.mapScore && <p className="text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">Campaign after this {part.one} · {ch.mapScore.map(t=>t.team+" "+t.wins).join(" – ")}</p>}
             {ch.complete && <p className={copy}>{ch.recap}</p>}
             {ch.complete && !sample && story.template.key==="northline-duel" && story.teams.some(t=>t.mine) &&
               <CampaignHighlights id={eventId} index={i}/>}
@@ -137,7 +138,7 @@ export function CampaignProgress({ initial,eventId,organizer,sample,art,gameName
             {!!ch.stats.length && <Scoreboard players={ch.stats} gameSlug={gameSlug} title={story.template.stats}/>}
             {organizer && draft?.index!==i && <button type="button" disabled={!!draft} className={action} onClick={()=>{setNotice("");setDraft({index:i,field,text:ch[field]});}}><Pencil size={14}/>Edit {field}</button>}
             {draft?.index===i && <form className="space-y-2" onSubmit={e=>{e.preventDefault();void save();}}>
-              <label className="block text-sm font-semibold">Chapter {i+1} {draft.field}
+              <label className="block text-sm font-semibold">{part.title} {i+1} {draft.field}
                 <textarea value={draft.text} maxLength={2000} rows={4} disabled={pending} onChange={e=>setDraft({...draft,text:e.target.value})} className="mt-2 block w-full rounded-lg border border-border bg-background p-3 text-base font-normal"/>
               </label>
               {ch.complete && <p className="text-xs text-muted-foreground">Clear the recap to use the automatic summary. Match results stay unchanged.</p>}

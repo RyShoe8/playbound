@@ -11,9 +11,12 @@ export type MissionCard = {
   gameplay?: boolean;
 };
 export const missions: readonly MissionCard[];
-export const campaignProgress: string;
+export function campaignPart(slug?: string): {one:string;many:string;title:string};
+export function countParts(slug: string, count: number): string;
+export function campaignWait(slug: string): {status:string;hint:string};
+export function campaignProgress(slug?: string): string;
 export function campaignFacts(card: MissionCard): [string,string][];
-export function savedCampaignLabel(row: {name:string;next:number;total:number}): string;
+export function savedCampaignLabel(row: {name:string;next:number;total:number;game?:string}): string;
 export function recapSample(card: MissionCard): {path:string;poster:string;label:string;note:string};
 export function missionMap(card: MissionCard, chapters: readonly {name:string}[]): {
   caption: string;

@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { campaignAnalytics } from "@/lib/admin/campaignAnalytics";
 import { ADMIN_TZ_COOKIE, normalizeTimeZone, zonedDaysAgo } from "@/lib/admin/zonedTime";
 import { StatTile } from "@/components/ui/bits";
-import { missions } from "../../../../../public/library-owned/campaignSamples.mjs";
+import { campaignPart, missions } from "../../../../../public/library-owned/campaignSamples.mjs";
 
 function rate(count: number, eligible: number) {
   return eligible ? Math.round(100 * count / eligible) + "%" : "—";
@@ -43,10 +43,10 @@ export default async function CampaignAnalyticsPage({ searchParams }: {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Groups started" value={groups.toLocaleString()} hint="One run per party"/>
         <StatTile label="Players" value={results.players.toLocaleString()} hint="Unique people in recorded results"/>
-        <StatTile label="First chapter finished" value={rate(first, groups)} hint={first + " of " + groups + " groups"}/>
+        <StatTile label="First mission finished" value={rate(first, groups)} hint={first + " of " + groups + " groups"}/>
         <StatTile label="Campaign finished" value={rate(finished, due)} hint={finished + " of " + due + " groups due to finish"}/>
       </div>
-      <p className="text-sm text-muted-foreground">Each chapter counts only groups whose scheduled date has arrived. Results update as groups play. Previews and bots are excluded.</p>
+      <p className="text-sm text-muted-foreground">Each mission, race or match counts only groups whose scheduled date has arrived. Results update as groups play. Previews and bots are excluded.</p>
       {!groups && <p className="rounded-2xl border border-border bg-card p-5">No groups started a campaign in this period.</p>}
       <div className="grid items-start gap-4 xl:grid-cols-2">
         {rows.map(row => {
@@ -55,7 +55,7 @@ export default async function CampaignAnalyticsPage({ searchParams }: {
             <p className="text-xs font-semibold text-muted-foreground">{card?.game}</p>
             <h2 className="mt-1 text-xl font-bold">{card?.title ?? row.slug}</h2>
             <p className="mb-5 mt-1 text-sm">{row.groups} {row.groups === 1 ? "group" : "groups"} · {row.players} players · {row.finished} finished</p>
-            <h3 className="mb-3 text-sm font-semibold">Groups that finished each chapter</h3>
+            <h3 className="mb-3 text-sm font-semibold">Groups that finished each {campaignPart(row.slug).one}</h3>
             <ol className="space-y-3">
               {row.chapters.map(ch => <li key={ch._id.index}>
                 <div className="flex items-baseline justify-between gap-2 text-sm">

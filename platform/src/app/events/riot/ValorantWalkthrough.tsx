@@ -19,7 +19,7 @@ export function ValorantWalkthrough(){
         className="min-h-10 flex-1 rounded-lg text-xs font-bold aria-pressed:bg-background aria-pressed:text-primary sm:text-sm">{name}</button>)}
     </div>
     <div className="space-y-4" aria-live="polite">
-      {step===0?<p>Form a VALORANT party with room for ten linked players. The leader chooses the region and daily or weekly schedule. Keep the same teams for all three maps.</p>:
+      {step===0?<p>Form a VALORANT party with room for ten linked players. The leader chooses the region and daily or weekly schedule. Keep the same teams for all three matches.</p>:
         step===1?<><p className="font-semibold">Ascent · NA · 10 of 10 ready</p>
           <p>Everyone readies up in PlayBound within 15 minutes. Once all ten are ready, the leader creates a Standard custom game in VALORANT. Match the teams below before starting.</p></>:
         <><p className="font-semibold">Red won Ascent · Red leads 1–0</p>
@@ -37,7 +37,7 @@ export function ValorantWalkthrough(){
           </table>
         </div>)}
       </div>
-      {step===2&&<p className="text-xs text-muted-foreground">K = kills · D = deaths. One of three maps saved. Return to Events for Bind.</p>}
+      {step===2&&<p className="text-xs text-muted-foreground">K = kills · D = deaths. One of three matches saved. Return to Events for Bind.</p>}
     </div>
     <button type="button" className="new-button" onClick={()=>setStep((step+1)%steps.length)}>
       {["See lobby setup →","See sample results →","Restart example"][step]}

@@ -34,7 +34,7 @@ const dispatches = {
         steps: ["Find the shortest route to the core. Put a fallback line across it while the rest of the crew sets up drills.",
           "Cover the feed belts with walls and leave room to replace broken sections.",
           "Call out a dry turret as soon as you see one. Keep someone on repairs through the last wave."],
-        tip: "If the front collapses, rebuild from the core outward. You can lose a lot of expensive machinery and still clear the stage."
+        tip: "If the front collapses, rebuild from the core outward. You can lose a lot of expensive machinery and still clear the mission."
       }
     ],
     ending: ["The hatch opened. The first person up handed us a dented wrench. Five little marks on the handle.", "The signal faded. Then, very faintly, five knocks came back up the line."]
@@ -77,7 +77,7 @@ const dispatches = {
         story: "The night desk just got a recording of your opening round on Ascent. We can hear the buys, a call for mid and a rifle hitting the tiles. According to the clock on the recorder, you’re still a minute away from loading in.\n\nGet all ten linked players into the Standard custom lobby and check the two lineups. Give one teammate the first call through mid and another the job of catching a late flank. When a door comes down, tell the team whose sightline it cut.\n\nPlay Ascent to the final score. We’ll run the tape back afterward and find out who dropped that rifle.",
         steps: ["Set up a Standard custom game on Ascent. Match the listed teams before starting.",
           "Agree who calls the first move through mid and who watches the route behind you.",
-          "Play the match to its final result. Keep the same five players together for the next map."],
+          "Play the match to its final result. Keep the same five players together for the next match."],
         tip: "When a door closes, call which side you’re on. Your teammate on the other side just lost a sightline."
       },
       {
@@ -138,9 +138,9 @@ export function seriesBriefing(c: Campaign, viewer?: string|null) {
     note: chapter.briefing !== goal && (chapter.edit || chapter.briefing !== chapter.name) ? chapter.briefing : undefined,
     orders: [{ team: me?.team ?? (game === "valorant" ? "Both teams" : "Crew"),
       role: chapter.name, goal, steps: scene.steps, tip: scene.tip }],
-    rule: game === "valorant" ? "Each match win counts once. Play all three maps with your linked accounts."
+    rule: game === "valorant" ? "Each match win counts once. Play all three matches with your linked accounts."
       : game === "mindustry" ? "Use /pb followed by your own code. Keep the code private. Everyone shares the result when the core falls or the crew survives the target wave."
-      : "Use your registered Factorio name. Each stage starts fresh and counts production across the whole crew."
+      : "Use your registered Factorio name. Each mission starts fresh and counts production across the whole crew."
   };
 }
 

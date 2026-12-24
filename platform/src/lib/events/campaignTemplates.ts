@@ -29,7 +29,7 @@ const authored:readonly CampaignTemplate[]=[
   {
     key:"northline",version:1,gameSlug:"openra",editions:["official"],
     name:"Northline",summary:"Five nights. One rail line through the mountains. Keep the trains moving, or make sure they never leave the yard.",
-    presentation:{theme:"operations",section:"Operations desk",next:"Next operation",log:"Field reports",stats:"Battle report",art:"screenshot",screenshotIndex:0},
+    presentation:{theme:"operations",section:"Operations desk",next:"Next mission",log:"Field reports",stats:"Battle report",art:"screenshot",screenshotIndex:0},
     chapters:[
       {name:"Beacon Hill",briefing:"The ridge overlooks the rail yard. Get eyes on it before the first train arrives."},
       {name:"The rail crossing",briefing:"The road crosses the line just south of the bridge. Leave enough armor in reserve to get back across."},

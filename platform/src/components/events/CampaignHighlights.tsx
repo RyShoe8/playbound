@@ -66,13 +66,13 @@ export function CampaignHighlights({id,index}:{id:string;index:number}){
       {clip.state==="preparing"?<p className="flex items-center gap-2 p-3 text-sm">
         <LoaderCircle size={16} className="motion-safe:animate-spin"/>Making highlights</p>:
         clip.url?<video ref={media} controls playsInline autoPlay preload="metadata" className="aspect-video w-full"
-          aria-label={"Chapter "+(index+1)+" highlights"} src={clip.url} poster={clip.poster}
+          aria-label={"Mission "+(index+1)+" highlights"} src={clip.url} poster={clip.poster}
           onError={()=>{show({...clip,url:undefined});message("Video unavailable. Try reopening it.");}}/>:
         <button disabled={busy} type="button" onClick={()=>void act("watch")}
           className="relative flex aspect-video w-full items-end overflow-hidden bg-black text-white">
           {/* Private signed images must never enter the shared optimizer. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={clip.poster} referrerPolicy="no-referrer" alt={`Campaign chapter ${index+1} preview`} className="absolute inset-0 size-full object-cover"/>
+          <img src={clip.poster} referrerPolicy="no-referrer" alt={`Campaign mission ${index+1} preview`} className="absolute inset-0 size-full object-cover"/>
           <span className="relative flex w-full flex-wrap items-center gap-2 bg-gradient-to-t from-black to-transparent p-4 pt-10 text-sm font-bold">
             <Play size={18} fill="currentColor"/>Watch highlights · {Math.round(clip.seconds??0)}s</span>
         </button>}

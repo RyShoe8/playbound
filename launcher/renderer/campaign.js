@@ -8,6 +8,7 @@ function campaignUI() {
 export function showCampaign(host, data, changed, openGame, refresh) {
   let story = data.campaign;
   const preview=data.preview;
+  let part=data.part||{one:"mission",many:"missions",title:"Mission"};
   let squad=0;
   const item = (parent, tag, text, cls) => {
     const node = document.createElement(tag);
@@ -51,14 +52,14 @@ export function showCampaign(host, data, changed, openGame, refresh) {
     const row=item(host,"div",null,"pb-mission-media");
     if(map){
       const chart=item(row,"figure");
-      item(item(chart,"figcaption","Mission map"),"span");
+      item(item(chart,"figcaption",part.title+" map"),"span");
       const route=item(chart,"nav",null,"pb-route");
       route.dataset.route=story.template.key;
-      route.setAttribute("aria-label","Select a mission on the map");
+      route.setAttribute("aria-label","Select a "+part.one+" on the map");
       map.stops.forEach(({name,x,y},i)=>{
         const pin=item(route,"button");
         pin.type="button";
-        pin.setAttribute("aria-label","Mission "+(i+1)+": "+name);
+        pin.setAttribute("aria-label",part.title+" "+(i+1)+": "+name);
         pin.style.left=x+"%";
         pin.style.top=y+"%";
         item(pin,"b",i+1);
@@ -134,7 +135,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
     const next = story.chapters[story.next];
     if(preview){
       const picker=item(panel,"nav",null,"pb-map-picker");
-      picker.setAttribute("aria-label","Preview a chapter");
+      picker.setAttribute("aria-label","Preview a "+part.one);
       const choice=(group,label,active,change)=>{
         const index=group.childElementCount;
         const button=item(group,"button",label);
@@ -156,7 +157,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
     }else{
     const progress=item(panel,"div",null,"pb-map-status");
     item(progress,"strong",next ? story.template.next : "Campaign complete");
-    item(progress,"span",story.next+" of "+story.chapters.length+" chapters complete");
+    item(progress,"span",story.next+" of "+story.chapters.length+" "+part.many+" complete");
     const track=item(panel,"div",null,"pb-map-track");
     track.setAttribute("aria-hidden","true");
     story.chapters.forEach((chapter,i)=>item(track,"span",null,chapter.complete?"won":i===story.next?"current":"pending"));
@@ -182,7 +183,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
           item(card,"p",order.team+" · "+order.role,"pb-call");
           item(card,"h3",order.goal);
           const guide=item(card,"details");
-          item(guide,"summary","How to play this chapter");
+          item(guide,"summary","How to play this "+part.one);
           const steps=item(guide,"ol");
           for(const step of order.steps)item(steps,"li",step);
           const tip=item(guide,"p",null,"pb-note");
@@ -195,7 +196,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         if(next.briefing)item(panel,"p",next.briefing);
       }
       if(!preview&&!data.sampleCampaign&&window.playbound.campaigns)
-        watchMission(item(panel,"div",null,"pb-mission-actions"),data.event.id,story.next,refresh);
+        watchMission(item(panel,"div",null,"pb-mission-actions"),data.event.id,data.event.gameSlug,story.next,refresh);
     }
     if(story.ending){
       const end=item(panel,"div",null,"pb-wire");
@@ -236,7 +237,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         });
       }
     }
-    if(story.totals?.length)scoreboard(panel,"Player totals · "+story.next+(story.next===1?" map":" maps"),story.totals,et,true);
+    if(story.totals?.length)scoreboard(panel,"Player totals · "+story.next+" "+(story.next===1?part.one:part.many),story.totals,et,true);
     if(data.sampleCampaign)item(panel,"small","Local demo with simulated teams and results.");
     item(panel,"h2",story.template.log);
     let editing = false;
@@ -251,7 +252,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
       });
       if(chapter.briefing)item(row,"p",chapter.briefing);
       if(chapter.durationSeconds)item(row,"small",Math.floor(chapter.durationSeconds/60)+"m "+chapter.durationSeconds%60+"s played");
-      if(chapter.mapScore?.length)item(row,"p","Campaign after this map · "+chapter.mapScore.map(t=>t.team+" "+t.wins).join(" – "),"pb-standing");
+      if(chapter.mapScore?.length)item(row,"p","Campaign after this "+part.one+" · "+chapter.mapScore.map(t=>t.team+" "+t.wins).join(" – "),"pb-standing");
       if(chapter.assignment)item(row,"p",chapter.assignment);
       if(chapter.complete)item(row,"p",chapter.recap);
       if(chapter.complete&&!preview&&!data.sampleCampaign&&story.template.key==="northline-duel"&&story.teams.some(t=>t.mine))
@@ -303,20 +304,28 @@ export function showCampaign(host, data, changed, openGame, refresh) {
   const key="pb:highlight:"+data.event.id;
   const chapter=sessionStorage.getItem(key);
   if(chapter!==null)sessionStorage.removeItem(key);
-  render(chapter===null?undefined:Number(chapter));
+  const focus=chapter===null?undefined:Number(chapter);
+  render(focus);
+  // Racing and match campaigns name their parts differently.
+  if(!data.part)void campaignUI().then(({campaignPart})=>{
+    const named=campaignPart(data.event.gameSlug);
+    if(named.one===part.one||!host.isConnected||host.querySelector("textarea"))return;
+    part=named;
+    render(focus);
+  }).catch(()=>{});
 }
 
 export async function showMissionDesk(host,open,enhance,viewGame,username){
   if(!host)return;
-  const {missions, missionMap, recapSample, campaignFacts, campaignProgress, savedCampaignLabel, planWithGroup} = await campaignUI();
+  const {missions, missionMap, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, planWithGroup} = await campaignUI();
   if (!host.isConnected) return;
   host.className="pb-campaign-desk pb-campaign-catalog";
   host.innerHTML=`<div class="pb-mission-intro"><div><p class="site-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
-    <p>${campaignProgress}</p></div>
+    <p>${campaignProgress()}</p></div>
     </div>
     <div class="pb-mission-saved"></div>
     <div class="pb-mission-list">${missions.map(m=>`<article data-operation="${m.key}">
-      <small>${m.game}</small><h3>${m.title}</h3><strong>${m.chapters} maps · ${m.label}</strong><p>${m.story}</p>
+      <small>${m.game}</small><h3>${m.title}</h3><strong>${countParts(m.slug,m.chapters)} · ${m.label}</strong><p>${m.story}</p>
       ${m.slug==="openra" ? '<p class="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>' : ''}
       <div><button type="button" hidden data-slug="${m.slug}">Create ${m.title}</button>
       <button type="button" data-game="${m.slug}">View game</button>
@@ -341,7 +350,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
       region.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close.click()}};
       host.append(region);
       showCampaign(region.querySelector("article"),{
-        preview:true,username,card,facts:campaignFacts(card),map:missionMap(card,preview.chapters),sample:recapSample(card),
+        preview:true,username,card,facts:campaignFacts(card),part:campaignPart(card.slug),map:missionMap(card,preview.chapters),sample:recapSample(card),
         game:{title:card.game},event:{gameSlug:card.slug,description:card.story},
         campaign:{name:card.title,next:0,chapters:preview.chapters,achievements:preview.achievements,
           template:{section:card.label,theme:preview.theme,key:card.key}},
@@ -477,16 +486,18 @@ function watchHighlights(row,id,index){
   });
 }
 
-function watchMission(host,id,index,refresh){
+function watchMission(host,id,slug,index,refresh){
   host.innerHTML='<label hidden>OpenRA profile number<input type="text" inputmode="numeric" maxlength="10"></label><button hidden type="button" class="btn-primary">Ready up</button><small role="status"></small>';
   const button=host.querySelector("button"),label=host.querySelector("label"),profile=host.querySelector("input"),notice=host.querySelector("small");
   const factory=document.createElement("input");
   factory.placeholder="Factorio username";factory.setAttribute("aria-label",factory.placeholder);
   factory.hidden=true;factory.maxLength=32;host.prepend(factory);
   const code=document.createElement("strong");host.prepend(code);
+  let needed;
+  void campaignUI().then(({campaignWait})=>{needed=campaignWait(slug)}).catch(()=>{});
   const consent=document.createElement("label"), highlights=document.createElement("input");
   highlights.type="checkbox";consent.className="pb-recap-consent";consent.hidden=true;
-  consent.append(highlights,"Make an automatic mission recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.");host.insertBefore(consent,button);
+  consent.append(highlights,"Make an automatic recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.");host.insertBefore(consent,button);
   let live=false, timer, pending=false, autoJoin=false, finished=false;
   async function poll(action="progress"){
     if(!host.isConnected||pending)return;
@@ -514,8 +525,8 @@ function watchMission(host,id,index,refresh){
       label.hidden=!result.needsProfile||live||result.scheduled;
       finished=!!result.complete;
       button.hidden=(result.online&&result.available)||result.scheduled||result.starting||finished||!!result.ready&&!live;
-      button.textContent=live?"Join mission":result.online?"Ready up":"Ready up & launch";
-      notice.textContent=result.message||(result.starting?"Starting the mission server…":result.scheduled?"":result.arrived?.length?result.arrived.join(", ")+" ready":"One player per team can open the room.");
+      button.textContent=live?"Join":result.online?"Ready up":"Ready up & launch";
+      notice.textContent=result.message||(result.starting?"Starting the server…":result.scheduled?"":result.arrived?.length?result.arrived.join(", ")+" ready":(needed?.hint||""));
       if(action==="ready")autoJoin=true;
       if(result.complete||result.scheduled||(!live&&!result.ready))autoJoin=false;
       if(live&&autoJoin&&!document.hidden){
