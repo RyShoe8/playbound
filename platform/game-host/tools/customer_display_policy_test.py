@@ -27,6 +27,8 @@ class DisplayPolicyContract(unittest.TestCase):
             self.assertFalse(any(line.strip().startswith('/** rw') for line in policy.splitlines()))
             self.assertIn('/bindfile?????? rw,', policy)
             self.assertNotIn('change_profile', policy)
+            self.assertIn('  /{game-data,runtime}/Servers/PlayBound/** rwkl,', policy)
+            self.assertIn('  deny /{game-data,runtime}/Servers/PlayBound/** mx,', policy)
             self.assertNotIn('complain', policy)
         self.assertEqual(len(names), 256)
         self.assertEqual(len(displays), 256)
