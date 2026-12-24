@@ -10,6 +10,8 @@ import {ebaySearchLink} from "@/lib/commerce/marketplaceSearch";
 import {TelemetryAnchor} from "@/components/TelemetryAnchor";
 import { physicalCopies, physicalCopiesByPlatform } from "@/lib/commerce/physicalCopies";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { SaveGameButton } from "@/components/SaveGameButton";
 import { toHomeCardGame } from "@/lib/discoverListing";
 import { cache } from "react";
 import { gamePageSession } from "./session";
@@ -48,13 +50,14 @@ import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { supportsOnlineMultiplayer } from "@/lib/multiplayer/support";
 
-async function GameHeroPartyButton({ game }: { game: Game }) {
+/** Sits with the main actions on a computer. On phones it moves below them, beside the multiplayer details. */
+export async function GameHeroPartyButton({ game, phone }: { game: Game; phone?: boolean }) {
   if (!supportsOnlineMultiplayer(game)) return null;
   return (
     <PartyAccess game={game} tier={tierFor(await gameAccessTiers(),game.slug)}>
     <Link
       href={`/friends?game=${encodeURIComponent(game.slug)}`}
-      className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-secondary px-7 text-base font-bold text-foreground transition hover:bg-secondary/80"
+      className={cn("inline-flex h-12 items-center gap-2 rounded-full border border-border bg-secondary px-7 text-base font-bold text-foreground transition hover:bg-secondary/80", phone ? "phone-only" : "phone-hide")}
     >
       <Users className="size-5" aria-hidden />
       Start Party
@@ -164,6 +167,7 @@ export async function GameHeroActions({
         </TelemetryAnchor> : <GetGameStoreButtons game={game} size="lg" affiliates={affiliates} />
       ) : null}
       {!initiallyInLibrary && <LocateGameButton slug={game.slug} size="lg" label="Add to Library" />}
+      <SaveGameButton key={String(initiallyInLibrary)} slug={game.slug} signedIn={signedIn} inLibrary={initiallyInLibrary} />
       <GameHeroPartyButton game={game} />
       {inPreview("navigation") && (await gamePageSession())?.user?.id && <SendToPC target={{gameSlug:game.slug}} title={game.title} />}
     </>

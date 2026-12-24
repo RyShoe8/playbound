@@ -679,7 +679,8 @@ export function FriendsView({
       ) : null}
 
       {section==="roster" && refreshError && <div role="alert" className="fd-line">Couldn’t refresh your friends. <button className="fd-button" onClick={()=>void fetchFriends()}>Retry</button></div>}
-      {section==="roster" && <section className="fd-lead"><div><small>PLAY TOGETHER</small><h2>{lead.title}</h2><p>{lead.info}</p></div><button className="fd-primary" onClick={takeLead}>{lead.action}</button></section>}
+      {section==="roster" && !!incomingRequests.length && <div className="phone-only"><RequestList /></div>}
+      {section==="roster" && <section className={"fd-lead"+(activeParty||invite||lead.type==="add"?"":" phone-hide")}><div><small>PLAY TOGETHER</small><h2>{lead.title}</h2><p>{lead.info}</p></div><button className="fd-primary" onClick={takeLead}>{lead.action}</button></section>}
       {activeParty && (
         <div hidden={section!=="roster"} id="active-party" tabIndex={-1} aria-label="Your party" className="new-friends-active-party space-y-3">
           <PartyView party={activeParty} games={games} />
@@ -712,7 +713,7 @@ export function FriendsView({
             <button className="fd-button" onClick={()=>navigate("schedule")}>Find a time →</button>
           </div>
           <FriendsUpcomingEvents />
-          {!activeParty && <PartyDiscovery />}
+          {!activeParty && <div className="phone-hide"><PartyDiscovery /></div>}
         </aside>
       </div>}
       {section==="schedule" && <FriendsUpcomingEvents />}

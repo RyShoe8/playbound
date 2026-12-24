@@ -1,6 +1,9 @@
 import {MultiPassBadge} from "@/components/MultiPassBadge";
 import { GameEditorial } from "@/components/catalog/GameEditorial";
 import { OverviewDescription } from "@/components/catalog/OverviewDescription";
+import { PhoneFold } from "@/components/PhoneFold";
+import { missions } from "../../../../public/library-owned/campaignSamples.mjs";
+import { PlayFirstWhenOpen } from "@/components/events/CampaignDesk";
 import { answersFor } from "@/lib/publicFacts/store";
 import { isBaseGameRequirement } from "@/lib/access/resolver";
 import { ObservedActivity } from "@/components/catalog/ObservedActivity";
@@ -104,6 +107,7 @@ import {
   GameEditionsBlock,
   GameFeaturingAside,
   GameHeroActions,
+  GameHeroPartyButton,
   GameHeroActionsFallback,
   GameHeroInLibraryBadge,
   GameIncompatibilityBannerAsync,
@@ -406,7 +410,7 @@ async function GamePageFrame({
       >
         {/* The summary carries the actions on Overview and Media. The other tabs keep them up here. */}
         {!showcase && actions}
-        <Link href="/discover" className="game-tool"><LayoutGrid aria-hidden /> Browse games</Link>
+        <Link href="/discover" className="game-tool phone-hide"><LayoutGrid aria-hidden /> Browse games</Link>
       </GameHeading>
       <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
       <CatalogNav surface="Game" active={tab} grouped={grouped} items={[...sections, ...extras]} />
@@ -554,6 +558,7 @@ async function OverviewTab({
 }) {
   if (!game) return null;
   const capacity = gameServerCapacity(game.slug, editions);
+  const campaign = missions.find(card => card.slug === game.slug);
   const [affiliates, unlocks, relatedComparisons] = await Promise.all([
     getStoreAffiliateMap(),
     game.masterCopy ? listUnlockedByMaster(game.slug, { includeTesting }) : Promise.resolve(null),
@@ -600,26 +605,28 @@ async function OverviewTab({
             game={game}
             weeklyLink={<Suspense fallback={null}><GameWhyIssueLink gameSlug={game.slug} /></Suspense>}
           >
-            <OverviewDescription
+            <PhoneFold label="Read more"><OverviewDescription
               title={game.title}
               heading="The long read"
               text={game.longDescription}
               summaries={[game.description, game.tagline, game.whyWePickedIt, game.thatOneThing, game.qualityBar?.verdict, game.verdictHighlight]}
-            />
+            /></PhoneFold>
           </GameEditorial>
         </div>
       </div>
       <div className="game-side">
         {summary}
+        {campaign && <PlayFirstWhenOpen card={campaign} heading={campaign.title + " campaign"} />}
         <CompletionTimes gameSlug={game.slug} />
         {/* What the launcher adds to this game: cloud saves, Connect, fixes,
             controller setup. Each claim comes from the data the launcher acts
             on (see lib/launcherEnhancements.ts); renders nothing when the
             launcher does nothing special for this game. */}
         <Suspense fallback={null}>
-          <GameEnhancementsSection game={game} editions={editions} />
+          <PhoneFold label="Show what it adds"><GameEnhancementsSection game={game} editions={editions} /></PhoneFold>
         </Suspense>
         {supportsMultiplayer(game) && <GameMultiplayerSection gameSlug={game.slug} />}
+        <Suspense fallback={null}><GameHeroPartyButton game={game} phone /></Suspense>
         {(!!game.bestFor?.length || !!game.notFor?.length) && (
           <section id="player-fit" className="game-panel game-fit scroll-mt-24">
             <h2>Who it&apos;s for</h2>

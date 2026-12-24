@@ -1,7 +1,8 @@
 import { countGames } from "@/lib/catalogCounts";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { listGames } from "@/lib/catalog";
+import { listGames, listGamesNewestFirst } from "@/lib/catalog";
+import { weeklyPopular } from "@/lib/weeklyPopular";
 import { viewerCanSeeTesting } from "@/lib/requestIncludesTesting";
 import { DiscoverFilters } from "@/components/DiscoverFilters";
 import DiscoverLoading from "./loading";
@@ -20,7 +21,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function DiscoverPage() {
   const includeTesting = await viewerCanSeeTesting();
-  const games = await listGames({ includeTesting });
+  const [games, popular, newest] = await Promise.all([listGames({ includeTesting }), weeklyPopular(), listGamesNewestFirst()]);
 
   return (
     <div className="space-y-4 px-4 py-6 sm:px-6 lg:px-8">
@@ -50,7 +51,7 @@ export default async function DiscoverPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">Games</h1>
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          <p className="phone-hide mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Got an hour to yourself? Four friends waiting for you to pick something? Start with a genre, set your budget and see what runs on your computer. Look for That One Thing on each game page. It’s the reason we’d talk you into playing it.
           </p>
         </div>
@@ -58,7 +59,8 @@ export default async function DiscoverPage() {
 
       {/* Client-side filters + grid */}
       <Suspense fallback={<DiscoverLoading />}>
-        <DiscoverFilters games={games.map(toDiscoverListingGame)} />
+        <DiscoverFilters games={games.map(toDiscoverListingGame)}
+          popular={[...new Set(popular.map(({ game }) => game.slug))]} newest={newest.slice(0, 30).map(game => game.slug)} />
       </Suspense>
 
       <CatalogDirectory title="All games by name" entries={games.map((game) => ({

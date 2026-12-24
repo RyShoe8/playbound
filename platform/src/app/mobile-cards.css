@@ -75,3 +75,51 @@
 @media (max-width:800px) {
   html[data-warm-preview] .new-home-highlights { display:none; }
 }
+
+/* ── Phones: one header row, wide search, content first ── */
+.phone-only { display:none !important; }
+.phone-fold, .phone-fold-body { display:contents; }
+.phone-fold > button { display:none; }
+.new-topbar form { position:relative; }
+.pb-suggest {
+  position:absolute; inset:calc(100% + 6px) 0 auto; z-index:60; max-height:min(60dvh,26rem); overflow-y:auto; padding:6px;
+  border:1px solid var(--border); border-radius:12px; background:var(--popover); box-shadow:0 12px 30px #0008;
+}
+.pb-suggest a { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:8px 10px; border-radius:8px; font-size:14px; }
+.pb-suggest :is(a:hover,a:focus-visible) { background:var(--accent); }
+.pb-suggest small { flex:none; color:var(--muted-foreground); font-size:12px; }
+
+@media (max-width:799px) {
+  .phone-only { display:revert !important; }
+  .phone-only:is(a,button) { display:inline-flex !important; }
+  .phone-hide { display:none !important; }
+
+  .new-topbar { padding:8px 0; }
+  .new-topbar .pb-global-back, .new-topbar :is(.pb-top-profile,.pb-top-signin) { display:none; }
+  .new-topbar:not([data-lists]) .pb-scope { display:none; }
+  .new-topbar form { height:44px; padding-inline:12px; border:1px solid #334356; border-radius:12px; background:#0c141f; }
+  body:has(.game-studio) .new-topbar form { height:44px; }
+  /* Every menu entry is its own tile, sub-pages included. */
+  .new-mobile-menu-panel nav > div, .new-mobile-menu-panel nav > div > .pl-6 { display:contents; }
+
+  /* Home: a pick, this week's free games, then the catalog. */
+  html[data-warm-preview] .new-home-layout > .new-main-stack { grid-row:auto; }
+  html[data-warm-preview] .new-main-stack > .new-home-feature { order:-2; }
+  html[data-warm-preview] .new-main-stack > #this-week { order:-1; }
+  html[data-warm-preview] .new-main-stack > .new-home-event { order:1; }
+  html[data-warm-preview] .new-home-rail > :not(:last-child) { display:none !important; }
+
+  .phone-fold, .phone-fold-body { display:block; }
+  .phone-fold:not([data-open]) > .phone-fold-body { max-height:15rem; overflow:hidden; mask-image:linear-gradient(#000 60%,transparent); }
+  .phone-fold:not(:has(> .phone-fold-body > *)) { display:none; }
+  .phone-fold > button { display:block; width:100%; min-height:44px; margin-top:6px; border:1px solid #33465c; border-radius:10px; background:#1a2737; font-size:14px; font-weight:680; }
+
+  .game-studio .game-tab-count, .game-studio .game-media-strip { display:none; }
+  /* Game page: trailer, one line, then what to press. */
+  .game-studio > .game-heading { margin-block:.7rem .4rem; }
+  html[data-pb~="catalog"] .game-studio > nav[data-surface] > div > :is(a,details) { flex:1 1 auto; }
+  html[data-pb~="catalog"] .game-studio > nav[data-surface] { margin-block:.3rem .7rem; }
+  .game-side > .game-summary > .game-kicker { display:none; }
+  .game-side > .game-summary > .game-actions { order:-1; padding-top:0; border-top:0; }
+  .game-side > .game-summary > .game-lead { order:-2; }
+}

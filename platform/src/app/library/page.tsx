@@ -26,7 +26,7 @@ import { AddGameButton } from "@/components/AddGameButton";
 import { EmptyHint } from "@/components/ui/bits";
 import {
   isLibraryPlatform,
-  LIBRARY_PLATFORM_LABELS,
+  type LibraryPlatform,
   platformFromUserAgent,
   visiblePlatformsFor,
 } from "@/lib/libraryPlatform";
@@ -99,10 +99,17 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   let resolveImport = (slug: string, _title?: string) => slug;
   let hiddenElsewhereCount = 0;
   let ownedStoreGames: OwnedStoreGame[] = [];
+  const places = new Map<string, Set<string>>();
+  const onDevice = (slug: string, platform: LibraryPlatform) =>
+    places.set(slug, (places.get(slug) ?? new Set()).add({ desktop: "On your computer", android: "On Android", ios: "On iPhone or iPad", web: "Plays in the browser" }[platform]));
   let storeWarning: string | undefined;
 
   const userAgent = (await headers()).get("user-agent") || "";
   const viewerPlatform = platformFromUserAgent(userAgent);
+  // A phone shows the whole library, not only what is installed on it.
+  const whole = !view && (viewerPlatform === "ios" || viewerPlatform === "android");
+  /** Slugs saved for later, and where each installed game lives, for the whole-library view. */
+  const later = new Set<string>();
   const offerLauncherDownload = shouldOfferLauncherFromUa(userAgent);
   const downloadUrl = launcherDownloadUrlForOs(detectLauncherOsFromUa(userAgent));
 
@@ -158,7 +165,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     if (installCounts) installCounts.games = new Set([...installedGames].map(slug => allInstalledOwners(slug, importedTitles.get(slug)))).size;
     const visiblePlatforms = visiblePlatformsFor(viewerPlatform);
     const localCatalog = new Set(rows.filter(row => row.installed && row.source !== "store_redirect" && visiblePlatforms.includes(isLibraryPlatform(row.platform) ? row.platform : "desktop")).map(row => row.gameSlug));
-    const owner = accountView ? allInstalledOwners : installedGameOwner(catalogGames.filter(game => localCatalog.has(game.slug)));
+    const owner = accountView || whole ? allInstalledOwners : installedGameOwner(catalogGames.filter(game => localCatalog.has(game.slug)));
     resolveImport = (slug, title) => owner(slug, title || importedTitles.get(slug));
     for (const slug of importedTitles.keys()) installedAnywhere.add(resolveImport(slug));
     for (const row of rows) {
@@ -180,10 +187,13 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       })),
       gamesBySlug,
       viewerPlatform,
-      accountView ? "account" : "playable"
+      accountView || whole ? "account" : "playable"
     );
     entries = union.entries;
     hiddenElsewhereCount = union.hiddenElsewhereCount;
+    for (const row of rows) if (row.saved && !row.installed) later.add(resolveImport(String(row.gameSlug)));
+    for (const row of rows) if (row.installed && row.source !== "store_redirect") onDevice(resolveImport(String(row.gameSlug)), isLibraryPlatform(row.platform) ? row.platform : "desktop");
+    for (const slug of importedTitles.keys()) onDevice(resolveImport(slug), "desktop");
 
     modEntries = modRows.map((r) => ({
       modSlug: String(r.modSlug),
@@ -335,7 +345,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     String(a.gameSlug).localeCompare(String(b.gameSlug))
   );
 
-  const inView = (slug:string, local:boolean) => personal ? true :
+  const inView = (slug:string, local:boolean) => personal || whole ? true :
     ownedView ? owned.has(slug) : savedView ? !owned.has(slug) && !installedAnywhere.has(slug) : local;
   const visibleGames = libraryGames.filter(g=>inView(g.slug,localSlugs.has(g.slug)));
   const visibleOrphans = libraryOrphans.filter(e=>inView(e.gameSlug, e.installed || imported.has(e.gameSlug)));
@@ -398,7 +408,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         </p>}
       </div>}
       {inPreview("library") && <nav aria-label="Library views" className="grid grid-cols-3 rounded-xl border border-border bg-card p-1 lg:hidden">
-        {([["Installed",""],["Owned","owned"],["Favorites","favorites"]] as const).map(([name,tab])=>
+        {([[whole ? "All" : "Installed",""],["Owned","owned"],["Favorites","favorites"]] as const).map(([name,tab])=>
           <Link key={tab} href={tab?"/library?view="+tab:"/library"}
             aria-current={(view||"")===tab?"page":undefined}
             className="flex min-h-11 items-center justify-center rounded-lg text-sm font-bold text-muted-foreground hover:bg-muted aria-[current=page]:bg-primary/15 aria-[current=page]:text-primary">
@@ -419,10 +429,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         <div className="space-y-4">
           <EmptyHint icon={LibraryBig}>
             {hiddenElsewhereCount > 0
-              ? `Nothing playable on ${LIBRARY_PLATFORM_LABELS[viewerPlatform]} yet — your ${hiddenElsewhereCount} game${hiddenElsewhereCount === 1 ? "" : "s"} stay on another device.`
+              ? `Your ${hiddenElsewhereCount === 1 ? "game is" : hiddenElsewhereCount + " games are"} on another device.`
               : ownedView
               ? "Connect a store or import a library to see your games here. Your installed games are still in Installed."
-              : "Your library is empty. Install with the PlayBound app, or open a game page and add one you already own."}
+              : whole ? "Your library is empty. Open a game and tap Save to keep it here." : "Your library is empty. Install with the PlayBound app, or open a game page and add one you already own."}
           </EmptyHint>
           <div className="flex flex-wrap justify-center gap-2">
             <Link
@@ -446,7 +456,9 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           games={visibleGames}
           entries={entries}
           orphans={visibleOrphans}
-          accountView={accountView}
+          accountView={accountView || whole}
+          first={whole ? [...later] : undefined}
+          notes={whole ? Object.fromEntries([...visibleKeys].map(slug => [slug, [...(places.get(slug) ?? (later.has(slug) ? ["Saved"] : []))].join(" · ")])) : undefined}
           ownedInstalls={ownedView ? confirmed : undefined}
           storeProducts={ownedView ? Object.fromEntries([...requests].map(([slug,ids])=>[slug,[...ids]])) : undefined}
           storeCopies={ownedView ? Object.fromEntries(storeCards.filter(e=>existingCards.has(e.gameSlug)).map(e=>[e.gameSlug,e])) : undefined}

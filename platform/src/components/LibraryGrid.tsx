@@ -954,7 +954,7 @@ function DesktopLibraryRow({
 }
 
 export function LibraryGrid({
-  owner,scope,linkedGame,accountView=false,ownedInstalls,storeProducts={},storeCopies={},sourceNames=[],sourceKeys={},
+  owner,scope,linkedGame,accountView=false,first,notes,ownedInstalls,storeProducts={},storeCopies={},sourceNames=[],sourceKeys={},
   games,
   entries,
   orphans,
@@ -965,6 +965,10 @@ export function LibraryGrid({
 }: {
   linkedGame?:string;
   accountView?:boolean;
+  /** Slugs that lead the default order. */
+  first?:string[];
+  /** A short line under a game, such as the device it is on. */
+  notes?:Record<string,string>;
   ownedInstalls?:string[];
   storeProducts?:Record<string,string[]>;
   storeCopies?:Record<string,LibraryOrphan>;
@@ -1102,6 +1106,10 @@ export function LibraryGrid({
   ].filter(item=>include(item.slug));
   const ordered = nameFilter ? rankGames(candidates, nameFilter, { titlesOnly:true }) : candidates.sort((a,b) => a.title.localeCompare(b.title));
   if(reverse)ordered.reverse();
+  if(first?.length&&!nameFilter){
+    const lead=new Set(first);
+    ordered.sort((a,b)=>Number(lead.has(b.slug))-Number(lead.has(a.slug)));
+  }
   const selectedIndex=selected?ordered.findIndex(item=>item.slug===selected):-1;
   const rank = new Map(ordered.map((entry, index) => [entry.slug, index]));
   const visibleGames = matchingGames.filter(game => rank.has(game.slug)).sort((a,b) => rank.get(a.slug)! - rank.get(b.slug)!);
@@ -1239,7 +1247,7 @@ export function LibraryGrid({
               }}>
                 <span className="pb-art">{game?<GameArt game={game} showTitle={false} className="size-full"/>:entry?<ImportedCover entry={entry} title={title}/>:title[0]}</span>
                 <strong>{mark?.star&&<Star aria-label="Favorite" className="mr-1 inline-block size-4 align-[-0.15em]" />}{title}</strong>
-                <small>{[count ? count + (count === 1 ? " edition" : " editions") : "", ownedInstalls ? installed.has(slug) ? "Installed" : "Not installed" : ""].filter(Boolean).join(" · ")}</small>
+                <small>{[count ? count + (count === 1 ? " edition" : " editions") : "", ownedInstalls ? installed.has(slug) ? "Installed" : "Not installed" : "", notes?.[slug]].filter(Boolean).join(" · ")}</small>
               </button>
               {!current&&<div className="pb-fast">
                 {play&&<LibraryLauncherAction href={launcherPlayUrl(slug,preferredInstall(bySlug.get(slug)))} label="Play" className=""/>}

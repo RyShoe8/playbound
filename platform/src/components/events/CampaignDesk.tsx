@@ -75,7 +75,7 @@ export function PlayFirst({card,guest}:{card:{key:string;slug:string};guest:bool
   }}>{busy?"Opening…":label}</button>{error&&<small role="alert">{error}</small>}</>;
 }
 /** The same button on a campaign's own page, once the rooms are known to be open. */
-export function PlayFirstWhenOpen({card}:{card:{key:string;slug:string}}){
+export function PlayFirstWhenOpen({card,heading}:{card:{key:string;slug:string};heading?:string}){
   const [list,setList]=useState<List>();
   useEffect(()=>{
     const controller=new AbortController();
@@ -83,8 +83,9 @@ export function PlayFirstWhenOpen({card}:{card:{key:string;slug:string}}){
     return ()=>controller.abort();
   },[]);
   if(!list?.solo?.includes(card.slug))return null;
-  return <div className="pb-mission-actions p-4 sm:px-6"><PlayFirst card={card} guest={!!list.signIn}/>
+  const play=<div className={"pb-mission-actions"+(heading?"":" p-4 sm:px-6")}><PlayFirst card={card} guest={!!list.signIn}/>
     <small>Free, on your own, on a computer. Your progress is saved after each {campaignPart(card.slug).one}.</small></div>;
+  return heading?<section className="game-panel"><h2>{heading}</h2>{play}</section>:play;
 }
 export function MissionReady({id,gameSlug,next,onAdvance}:{id:string;gameSlug:string;next:number;onAdvance:()=>void}){
   const [progress,update]=useState<Progress>();

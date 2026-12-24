@@ -1,7 +1,9 @@
 "use client";
 
 import { inPreview } from "@/lib/preview";
-import { primaryLinks, activeDestination } from "./previewLinks";
+import { UserRound } from "@/components/icons";
+import { AccountAvatar } from "./AccountAvatar";
+import { phoneLinks, phoneDestination } from "./previewLinks";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -10,7 +12,7 @@ import { NavIcon } from "@/components/shell/NavIcon";
 import type { NavIconName } from "@/components/shell/navIcons";
 import { cn } from "@/lib/utils";
 
-const items: { href: string; label: string; icon: NavIconName }[] = [
+const items: { href: string; label: string; icon?: NavIconName }[] = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/discover", label: "Games", icon: "games" },
   { href: "/mods", label: "Mods", icon: "mods" },
@@ -22,7 +24,7 @@ export function MobileNav() {
   const pathname = usePathname().replace(/^\/new(?=\/|$)/, "") || "/";
   const { data: session } = useSession();
   const preview = inPreview("navigation");
-  const isActive = (href: string) => preview ? activeDestination(pathname) === href : (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => preview ? phoneDestination(pathname) === href : (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
   const owned = useSearchParams().get("view") === "owned";
   const isAdmin = !preview && canViewAdmin(session?.user?.role);
@@ -31,7 +33,10 @@ export function MobileNav() {
    * Admin is part of the list rather than a sibling appended after it, so the
    * column count and the items it has to fit can never disagree.
    */
-  const navItems = preview ? primaryLinks.map(([href, label, icon]) => ({ href, label, icon })) : isAdmin
+  const navItems: typeof items = preview ? [
+    ...phoneLinks.map(([href, label, icon]) => ({ href, label, icon })),
+    session?.user ? { href: "/profile", label: "Profile" } : { href: "/login?callbackUrl=/profile", label: "Sign in" },
+  ] : isAdmin
     ? [...items, { href: "/admin", label: "Admin", icon: "admin" as const }]
     : items;
 
@@ -72,9 +77,11 @@ export function MobileNav() {
             isActive(href) ? "text-primary" : "text-muted-foreground"
           )}
         >
-          <NavIcon name={icon} size={20} className="size-5 shrink-0" />
+          {icon ? <NavIcon name={icon} size={20} className="size-5 shrink-0" />
+            : session?.user ? <span aria-hidden className="flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-[10px] font-bold"><AccountAvatar user={session.user} /></span>
+            : <UserRound aria-hidden size={20} className="size-5 shrink-0" />}
           {/* Ellipsis rather than overflow if a label still outgrows its column. */}
-          <span className="max-w-full truncate">{preview && href === "/multiplayer" ? "Play" : label}</span>
+          <span className="max-w-full truncate">{label}</span>
         </Link>
         {!preview && href === "/discover" && gamesOpen && <Link href="/editions" aria-current={pathname === "/editions" ? "page" : undefined} className="block pb-2 text-center text-xs font-semibold text-primary">Editions</Link>}
         {!preview && href === "/library" && pathname === href && [["/library", "Installed"], ["/library?view=owned", "Owned"]].map(([url, name]) =>
