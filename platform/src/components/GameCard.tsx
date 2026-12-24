@@ -419,7 +419,7 @@ export function GameCard({
         <PartyAccess game={{...game, slug: partySlug}} tier={tier} standalone={game.standaloneParty}>
         <Link
           href={`/friends?${partyQuery}`}
-          className="m-2.5 mt-0 rounded-lg bg-primary px-3 py-2 text-center text-sm font-bold text-primary-foreground transition hover:opacity-90 md:text-xs"
+          className="phone-hide m-2.5 mt-0 rounded-lg bg-primary px-3 py-2 text-center text-sm font-bold text-primary-foreground transition hover:opacity-90 md:text-xs"
         >
           Start Party
         </Link></PartyAccess>

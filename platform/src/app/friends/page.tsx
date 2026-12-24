@@ -33,7 +33,7 @@ export default async function FriendsPage() {
   const editions = await listEditionsForGames(games, { includeInactive: false });
   return (
     <div className="w-full space-y-4 px-4 py-8 sm:px-6 lg:px-8">
-      <WorkspaceSections area="play" active="friends" />
+      <div className="phone-hide"><WorkspaceSections area="play" active="friends" /></div>
       <FriendsView
         games={games.map((g) => ({
           slug: g.slug,

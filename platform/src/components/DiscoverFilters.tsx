@@ -1,4 +1,5 @@
 "use client";
+import { isGameCompatible } from "@/lib/compatibility/compatibility";
 import { countGames, gameCountsBy } from "@/lib/catalogCounts";
 
 import { useSession } from "next-auth/react";
@@ -48,7 +49,7 @@ const CANONICAL_FEATURES = new Set<string>(FEATURES);
 
 /* ── Types ─────────────────────────────────────────────────── */
 
-type SortOption = "name" | "players";
+type SortOption = "name" | "players" | "popular";
 type HwFilter = "" | "great" | "playable";
 
 /* ── Main component ─────────────────────────────────────────── */
@@ -56,9 +57,14 @@ type HwFilter = "" | "great" | "playable";
 export function DiscoverFilters({
   games,
   noun = "game",
+  popular = [],
+  newest = [],
 }: {
   games: DiscoverListingGame[];
   noun?: "game" | "edition";
+  /** Slugs, best first. Phones open on these instead of the alphabet. */
+  popular?: string[];
+  newest?: string[];
 }) {
   const [playingNowBySlug, setPlayingNowBySlug] = useState<Record<string, number>>({});
   const { track } = useTelemetry();
@@ -117,7 +123,9 @@ export function DiscoverFilters({
       .catch(() => { if (!controller.signal.aborted) setLibraryError(true); });
     return () => controller.abort();
   }, [session?.user?.id, excludeLibrary]);
-  const [sort, setSort] = useState<SortOption>("name");
+  const [pickedSort, setSort] = useState<SortOption>();
+  const phone = device.isMobile;
+  const sort: SortOption = pickedSort ?? (phone && popular.length ? "popular" : "name");
   const [multiplayerOnly, setMultiplayerOnly] = useState(false);
   /** Only games with someone in them right now, per the shared live snapshot. */
   const [hasPlayersOnly, setHasPlayersOnly] = useState(false);
@@ -259,6 +267,11 @@ export function DiscoverFilters({
       list.sort(
         (a, b) => (playingNowBySlug[b.slug] ?? 0) - (playingNowBySlug[a.slug] ?? 0) || a.title.localeCompare(b.title)
       );
+    } else if (sort === "popular") {
+      const rank = new Map(popular.map((slug, index) => [slug, index]));
+      const place = (slug: string) => rank.get(slug) ?? popular.length;
+      list.sort((a, b) => place(a.slug) - place(b.slug)
+        || (playingNowBySlug[b.slug] ?? 0) - (playingNowBySlug[a.slug] ?? 0) || a.title.localeCompare(b.title));
     } else {
       list.sort((a, b) => a.title.localeCompare(b.title));
     }
@@ -282,6 +295,7 @@ export function DiscoverFilters({
     mode,
     device.type,
     sort,
+    popular,
     playingNowBySlug,
   ]);
 
@@ -503,6 +517,15 @@ export function DiscoverFilters({
   });
 
   const chosen = [...activeGenres,...selectedTags,...selectedFeatures];
+  const plain = !chosen.length && !multiplayerOnly && !hasPlayersOnly && !excludeLibrary;
+  const shown = new Map(baseFiltered.map(game => [game.slug, game]));
+  const pick = (slugs: string[]) => slugs.flatMap(slug => shown.get(slug) ?? []).slice(0, 12);
+  const playable = mode === "all" ? baseFiltered.filter(game => isGameCompatible(game, device.type)) : [];
+  const picks = phone && plain ? [
+    { title: "Popular now", games: pick(popular) },
+    { title: "Plays on this phone", games: playable.slice(0, 12) },
+    { title: "New on PlayBound", games: pick(newest) },
+  ].filter(row => row.games.length) : [];
   return (
     <div className="discover-filters space-y-5">
       {redesign && <div className="pb-refine-bar">
@@ -510,7 +533,7 @@ export function DiscoverFilters({
           <SlidersHorizontal size={17} />
           Filters{chosen.length ? " ("+chosen.length+")" : ""}
         </button>
-        <span>{chosen.length ? chosen.join(" · ") : "Genres, tags and features"}</span>
+        <span>{chosen.length ? chosen.join(" · ") : phone ? "Genres, sorting and more" : "Genres, tags and features"}</span>
         {!!chosen.length && <button type="button" onClick={()=>{
           setSelectedGenre("");setSelectedTags([]);setSelectedFeatures([]);
           syncUrl({genre:"",tags:[],features:[]});
@@ -653,7 +676,7 @@ export function DiscoverFilters({
       {redesign && <button type="button" className="rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground" onClick={()=>{setRefine(false);document.querySelector<HTMLButtonElement>(".pb-refine-bar button")?.focus()}}>Show {totalDisplayCount} {totalDisplayCount===1?noun:noun+"s"}</button>}
       </div>
       {/* ── 2. Unified Filter Rows (Stacked in 2 Rows) ── */}
-      <div className="relative z-30 flex flex-col gap-2.5 rounded-xl border border-border/70 bg-card/60 p-3 backdrop-blur-sm">
+      <div className={(redesign && !refine ? "phone-hide " : "")+"relative z-30 flex flex-col gap-2.5 rounded-xl border border-border/70 bg-card/60 p-3 backdrop-blur-sm"}>
         {/* Row 1: Sort + Performance + Game Count */}
         <div className="flex flex-wrap items-center justify-between gap-3.5">
           <div className="flex flex-wrap items-center gap-3.5">
@@ -667,6 +690,7 @@ export function DiscoverFilters({
                 onChange={(e) => setSort(e.target.value as SortOption)}
                 className="!w-auto h-9 min-w-[130px] rounded-lg border border-border/80 bg-secondary/50 px-2.5 text-sm font-semibold outline-none transition-colors hover:border-border focus:border-ring md:h-8 md:text-xs"
               >
+                {popular.length > 0 && <option value="popular">Popular First</option>}
                 <option value="name">Name (A-Z)</option>
                 <option value="players">Most Players</option>
               </PremiumSelect>
@@ -753,6 +777,7 @@ export function DiscoverFilters({
       ) : (
         <CompatibleGamesFade animKey={animKey}>
           <div className="space-y-8">
+            {picks.map(row => <GenreGameRow key={row.title} genre={row.title} games={row.games} playingNowBySlug={playingNowBySlug} layout="carousel" />)}
             {visibleSections.map(({ genre, games: rowGames }) => (
               <div key={genre} className="cv-row">
                 <GenreGameRow

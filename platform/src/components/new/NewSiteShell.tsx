@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { avatarUrl } from "@/lib/avatarUrl";
+import { AccountAvatar, accountName } from "@/components/shell/AccountAvatar";
+import { SiteSearch } from "@/components/shell/SiteSearch";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { MultiPassBadge } from "@/components/MultiPassBadge";
 import { inPreview } from "@/lib/preview";
@@ -8,7 +8,7 @@ import { primaryLinks } from "../shell/previewLinks";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ArrowLeft, Search } from "@/components/icons";
+import { ArrowLeft } from "@/components/icons";
 import { NavIcon } from "@/components/shell/NavIcon";
 import type { NavIconName } from "@/components/shell/navIcons";
 import { canViewAdmin } from "@/lib/adminAccess";
@@ -34,12 +34,8 @@ export function NewSiteShell() {
  const section=searchParams.get("section");
  const owned=scope==="owned";
  const {data:session}=useSession();
- const name=session?.user?.username || session?.user?.name || "Your account";
- const initials=name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
- const picture = session?.user && avatarUrl(session.user.image, session.user.id);
- const [missingPicture, setMissingPicture] = useState<string | null>(null);
- // eslint-disable-next-line @next/next/no-img-element
- const avatar = picture && picture !== missingPicture ? <img src={picture} onError={() => setMissingPicture(picture)} className="size-full rounded-full object-cover" alt={`Profile picture of ${name}`} /> : initials;
+ const name=accountName(session?.user);
+ const avatar=<AccountAvatar user={session?.user}/>;
  const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
  const nav=(href:string,label:string,icon:NavIconName,active = href==="/"?pathname==="/":pathname.startsWith(href))=><Link key={href} href={href} aria-current={active?"page":undefined}><NavIcon name={icon} size={21}/><span>{label}</span></Link>;
  const preview = inPreview("navigation");
@@ -62,7 +58,8 @@ export function NewSiteShell() {
  <nav aria-label="Support" className="new-support">{feedback}</nav>
  <div className="new-account">{session?.user?<><Link href="/profile" className="new-account-profile"><span className="new-avatar">{avatar}</span><span>{name}<MultiPassBadge name={session.user.username}/><small>My Profile</small></span></Link><details><summary aria-label="Account menu">•••</summary><div><Link href="/profile?section=profile">Account Settings</Link><SignOutButton label="Sign Out"/></div></details></>:<><Link href="/signup" className="new-button primary new-signup">Create a free account</Link><Link href="/login?callbackUrl=/">Sign in to PlayBound →</Link></>}</div>
  </aside>
- <header className="new-topbar">
+ {/* On phones the list preferences appear only above the lists they change. */}
+ <header className="new-topbar" data-lists={/^\/(discover|editions|mods|search)$/.test(pathname) || undefined}>
  <details key={pathname + (scope||"")} className="new-mobile-menu">
  <summary aria-label="Open navigation menu"><NavIcon name="menu" size={22}/></summary>
  <div className="new-mobile-menu-panel">
@@ -77,6 +74,6 @@ export function NewSiteShell() {
    else router.push(pathname === "/" ? "/discover" : "/");
  }}><ArrowLeft size={19} aria-hidden/></button>
  {/* /search has its own box that keeps the filters; two boxes, one empty, was confusing. */}
- {pathname!=="/search"&&<form action="/search" role="search"><Search size={17}/><input name="q" type="search" aria-label="Search all of PlayBound" placeholder={preview?"Search…":"Search all of PlayBound"}/></form>}<CatalogScope/><div className="pb-top-actions">{session?.user?<><NotificationBell/><Link href="/profile" className="new-avatar" aria-label="Your profile">{avatar}</Link></>:<><Link href="/login?callbackUrl=/">Sign in</Link><Link href="/signup" className="new-button primary new-signup">Sign up</Link></>}</div></header>
+ {pathname!=="/search"&&<SiteSearch key={"search:"+pathname} placeholder={preview?"Search…":"Search all of PlayBound"}/>}<CatalogScope/><div className="pb-top-actions">{session?.user?<><NotificationBell/><Link href="/profile" className="new-avatar pb-top-profile" aria-label="Your profile">{avatar}</Link></>:<><Link href="/login?callbackUrl=/" className="pb-top-signin">Sign in</Link><Link href="/signup" className="new-button primary new-signup">Sign up</Link></>}</div></header>
  </div>;
 }
