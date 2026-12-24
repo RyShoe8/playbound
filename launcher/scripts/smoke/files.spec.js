@@ -1,4 +1,5 @@
 const {test,expect,_electron} = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 test('native file browser edits with a version check and shows recoverable history',async ({},testInfo) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(),'playbound-files-smoke-'));
@@ -31,7 +32,7 @@ test('native file browser edits with a version check and shows recoverable histo
     expect(transfers.some(item => item.body?.action === 'upload-commit')).toBe(true);
     await page.setViewportSize({width:900,height:700});
     expect(await page.locator('#content').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
-    await page.screenshot({path:testInfo.outputPath('saved-files.png')});
+    await page.screenshot(picture(testInfo.outputPath('saved-files.png')));
   } finally {
     if (application) await application.close();
     fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});

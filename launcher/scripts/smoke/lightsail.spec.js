@@ -1,4 +1,5 @@
 const { test, expect, _electron } = require("@playwright/test");
+const picture = require('./picture');
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
@@ -48,7 +49,7 @@ test("preview Windows and Ubuntu without credentials or cloud actions", async ({
         os === "ubuntu" ? "$24" : "$44",
       );
       await panel.getByText("Simulate deployment", { exact: true }).scrollIntoViewIfNeeded();
-      await page.screenshot({path:info.outputPath("orbit-"+os+".png")});
+      await page.screenshot(picture(info.outputPath("orbit-"+os+".png")));
       await panel.getByText("Simulate deployment", { exact: true }).click();
       await expect(panel.getByText("Manage simulated server")).toBeVisible();
       if (os === "ubuntu") await panel.getByText("Reset simulation").click();

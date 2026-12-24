@@ -1,4 +1,5 @@
 const { test, expect, _electron } = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -62,11 +63,11 @@ test('signed-out launcher keeps discovery usable and exposes account entry', asy
     await expect(page.locator('#deals-discount-grid')).toContainText('Fixture Deal');
     await page.locator('#sidebar .site-wordmark').click();
     await expect(page.getByRole('heading',{name:'Good to see you, Commander'})).toBeVisible();
-    await page.screenshot({path:testInfo.outputPath('signed-out-home.png')});
+    await page.screenshot(picture(testInfo.outputPath('signed-out-home.png')));
     await page.setViewportSize({width:900,height:700});
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(page.locator('#site-account')).toBeVisible();
-    await page.screenshot({path:testInfo.outputPath('compact-home.png')});
+    await page.screenshot(picture(testInfo.outputPath('compact-home.png')));
   } finally {
     if (application) await application.close();
     fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});
@@ -111,25 +112,25 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       await expect(page.locator('.site-wordmark small')).toHaveText('Discover. Play. Connect.');
       await expect(page.locator('#site-account-name')).toHaveText('Smoke User');
       expect(await page.locator('#sidebar').evaluate(element => Math.round(element.getBoundingClientRect().width))).toBe(206);
-      await page.screenshot({ path: testInfo.outputPath('home-layout.png') });
+      await page.screenshot(picture(testInfo.outputPath('home-layout.png')));
       await expect(page.locator('.card-title-text').filter({ hasText: 'Smoke Fixture Game' }).first()).toBeVisible();
       await expect(page.getByRole('heading',{name:'Most Popular · Last 14 Days',exact:true})).toBeVisible();
       await require('./openFriends')(page);
       await expect(page.locator('#friends-content-area')).toBeVisible();
       await expect(page.getByRole('button', { name: '+ Add friends', exact: true })).toBeVisible();
-      await page.screenshot({ path: testInfo.outputPath('friends-layout.png') });
+      await page.screenshot(picture(testInfo.outputPath('friends-layout.png')));
       await page.locator('[data-view="events"]').click();
       await expect(page.getByRole('heading', {name:'Events', exact:true})).toBeVisible();
       await expect(page.locator('.site-event-row')).toContainText('Fixture Cup');
       await page.getByRole('button', {name:'Tournaments',exact:true}).click();
       await expect(page.locator('[data-event-filter="party"],[data-event-filter="game_night"]')).toHaveCount(0);
       await expect(page.locator('.site-event-row')).toContainText('Fixture Cup');
-      await page.screenshot({ path: testInfo.outputPath('events-layout.png') });
+      await page.screenshot(picture(testInfo.outputPath('events-layout.png')));
       await page.locator('[data-view="multiplayer"]').click();
       await expect(page.getByRole('heading',{name:await page.locator('html[data-pb~="party"]').count()?"Play together":"Multiplayer",exact:true})).toBeVisible();
       await expect(page.locator('#mp-hub-stat-grid')).toBeVisible();
       expect(await page.locator('.mp-hub-container').evaluate(element => element.getBoundingClientRect().width > element.parentElement.clientWidth - 80)).toBe(true);
-      await page.screenshot({ path: testInfo.outputPath('multiplayer-layout.png') });
+      await page.screenshot(picture(testInfo.outputPath('multiplayer-layout.png')));
       // Same items and order as the website's NewSiteShell, without Administration.
       await expect(page.locator('.site-workspace > .nav-btn')).toHaveText(['Multi Pass','My Servers','Devices','Developer Tools']);
       await expect(page.locator('#site-feedback')).toHaveText('Feedback');
@@ -144,7 +145,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       await expect(page.locator('#deals-discount-grid')).toContainText('Fixture Deal');
       await expect(page.getByRole('button',{name:'Refresh deals',exact:true})).toBeVisible();
       await page.locator('[data-view="games"]').click();
-      await page.screenshot({ path: testInfo.outputPath('games-layout.png') });
+      await page.screenshot(picture(testInfo.outputPath('games-layout.png')));
       await page.locator('#view-games .card-title-text').filter({ hasText: 'Smoke Fixture Game' }).first().click();
       await expect(page.locator('#act-install')).toBeVisible();
       await expect(page.locator('.game-media-stage')).toBeVisible();
@@ -170,7 +171,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       // floating-point noise. Still fail if the button moves by 0.005 CSS px.
       expect(after.y).toBeCloseTo(before.y, 2);
       expect(after.x).toBe(before.x);
-      await page.screenshot({ path: testInfo.outputPath('game-detail-layout.png') });
+      await page.screenshot(picture(testInfo.outputPath('game-detail-layout.png')));
       // A trailer starts by itself without sound, and stops when another item is chosen.
       await page.evaluate(async () => {
         const {mountHeroMedia} = await import('./heroMedia.js');
@@ -203,7 +204,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       // Uninstall asks in PlayBound's own prompt, not a native dialog.
       const prompt = page.locator('.pb-prompt-overlay');
       await expect(prompt.getByRole('heading', { name: /^Uninstall / })).toBeVisible();
-      await page.screenshot({ path: testInfo.outputPath('uninstall-prompt.png') });
+      await page.screenshot(picture(testInfo.outputPath('uninstall-prompt.png')));
       await prompt.getByRole('button', { name: 'Uninstall', exact: true }).click();
       await expect(page.locator('#act-install')).toBeVisible();
       await expect.poll(() => fs.existsSync(gameDir), { timeout: 15000 }).toBe(false);
@@ -218,7 +219,7 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       })));
       fs.writeFileSync(testInfo.outputPath('electron.log'), log.join('') + '\nErrors: ' + JSON.stringify(errors));
       await testInfo.attach('renderer-errors', { body: JSON.stringify(errors), contentType: 'application/json' });
-      await page.screenshot({ path: testInfo.outputPath('launcher.png') });
+      await page.screenshot(picture(testInfo.outputPath('launcher.png')));
       await application.context().tracing.stop({ path: testInfo.outputPath('trace.zip') });
       await testInfo.attach('electron-stderr', { body: log.join(''), contentType: 'text/plain' });
     }

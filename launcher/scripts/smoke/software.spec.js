@@ -1,5 +1,6 @@
 // Settings › This PC and Help: bundled software controls and Discord.
 const { test, expect, _electron } = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -31,7 +32,7 @@ test('This PC lists bundled software and Help connects Discord', async ({}, test
       const view = await settings.elementHandle();
       await page.evaluate(() => document.querySelector('#toast, .toast')?.remove());
       await page.setViewportSize({ width: 1280, height: await view.evaluate(el => Math.min(2400, el.scrollHeight + 160)) });
-      await page.screenshot({ path: testInfo.outputPath(name) });
+      await page.screenshot(picture(testInfo.outputPath(name)));
       await page.setViewportSize({ width: 1280, height: 800 });
     };
     await shot('this-pc.png');
@@ -44,7 +45,7 @@ test('This PC lists bundled software and Help connects Discord', async ({}, test
 
     await page.setViewportSize({ width: 900, height: 700 });
     expect(await settings.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath('this-pc-narrow.png') });
+    await page.screenshot(picture(testInfo.outputPath('this-pc-narrow.png')));
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await settings.getByRole('navigation', { name: 'Hub sections' }).getByText('Help').click();
@@ -52,7 +53,7 @@ test('This PC lists bundled software and Help connects Discord', async ({}, test
     await expect(settings.getByText('Not connected yet.')).toBeVisible();
     await expect(settings.getByRole('button', { name: 'Connect Discord' })).toBeEnabled();
     await expect(settings.getByRole('button', { name: 'Join our server' })).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath('help.png') });
+    await page.screenshot(picture(testInfo.outputPath('help.png')));
   } finally {
     if (app) await app.close();
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

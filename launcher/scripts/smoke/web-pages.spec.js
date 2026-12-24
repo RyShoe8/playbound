@@ -1,4 +1,5 @@
 const { _electron, expect, test } = require('@playwright/test');
+const picture = require('./picture');
 const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
@@ -45,12 +46,12 @@ test('Multi Pass and other web pages open inside the launcher', async ({}, testI
     expect(seen.filter((r) => r.auth).every((r) => r.path.startsWith('/api/'))).toBe(true);
     const box = await page.locator('#view-multi-pass webview').boundingBox();
     expect(box.height).toBeGreaterThan(500);
-    await page.screenshot({ path: testInfo.outputPath('multi-pass.png') });
+    await page.screenshot(picture(testInfo.outputPath('multi-pass.png')));
 
     // Any other page covers the launcher and closes back to the same place.
     expect(await page.evaluate((url) => window.playbound.openExternal(url), base + '/standards')).toBe(true);
     await expect(page.locator('.web-panel strong')).toHaveText('Fixture /standards');
-    await page.screenshot({ path: testInfo.outputPath('web-panel.png') });
+    await page.screenshot(picture(testInfo.outputPath('web-panel.png')));
     await page.locator('.web-panel [data-web="close"]').click();
     await expect(page.locator('.web-panel')).toHaveCount(0);
     await expect(page.locator('#view-multi-pass')).toHaveClass(/active/);
