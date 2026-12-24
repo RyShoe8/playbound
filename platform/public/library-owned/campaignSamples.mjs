@@ -80,7 +80,7 @@ export function countParts(slug, count) {
 export function campaignWait(slug) {
   if (slug === "openra") return {status:"Waiting for an opponent", hint:"Both players must ready up to open the room."};
   if (slug === "wolfenstein-enemy-territory") return {status:"Waiting for an opponent", hint:"One player from each squad opens the room."};
-  if (slug === "mindustry" || slug === "factorio") return {status:"Waiting for a teammate", hint:"Everyone must ready up to open the room."};
+  if (slug === "mindustry" || slug === "factorio") return {status:"Waiting for a teammate", hint:"Ready up when you’re at your computer."};
   return {status:"Waiting for players", hint:"Everyone must ready up."};
 }
 

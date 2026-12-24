@@ -79,7 +79,8 @@ export function beginChapter(current:Campaign,attempt:string,reader:ResultReader
   next.revision++;
   return next;
 }
-export async function applyFinal(current:Campaign,reader:ResultReader,attempt:string):Promise<Campaign>{
+/** `crew` is who took part in this mission. Without it, every player must be in the result. */
+export async function applyFinal(current:Campaign,reader:ResultReader,attempt:string,crew=current.players.map(p=>p.id)):Promise<Campaign>{
   const source=checkBuild(current,reader);
   if(current.chapters.some(ch=>ch.evidence?.attempt===attempt))return current;
   const chapter=current.chapters[current.next];
@@ -90,7 +91,7 @@ export async function applyFinal(current:Campaign,reader:ResultReader,attempt:st
     current.chapters.some(c=>c.evidence?.matchId===result.matchId) ||
     Date.parse(result.finishedAt)<Date.parse(chapter.startsAt))throw Error("Wrong match");
   const ids=new Set(result.players.map(p=>p.id));
-  if(ids.size!==result.players.length || ids.size!==current.players.length ||
+  if(ids.size!==result.players.length || ids.size!==crew.length || crew.some(id=>!ids.has(id)) ||
       result.players.some(p=>!current.players.some(m=>m.id===p.id && m.team===p.team)) ||
       (result.winner!==null && !current.players.some(p=>p.team===result.winner)))throw Error("Roster or result mismatch");
   const next=structuredClone(current);
