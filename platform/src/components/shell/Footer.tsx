@@ -3,6 +3,7 @@ import Link from "next/link";
 import { withOutboundUtm } from "@/lib/utm";
 import { multiPassPublic } from "@/lib/multiPass/visibility";
 import { SITE_DISCORD_INVITE } from "@/lib/site";
+import { ChevronDown } from "@/components/icons";
 import { NewWordmark } from "@/components/new/NewWordmark";
 
 const year = new Date().getFullYear();
@@ -100,11 +101,28 @@ function FooterAnchor({ href, label }: FooterLink) {
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-background/80 px-4 py-10 sm:px-6 lg:px-8">
+    <footer className="border-t border-border bg-background/80 px-4 py-6 sm:px-6 md:py-10 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <NewWordmark className="new-footer-wordmark" />
 
-        <nav aria-label="Footer" className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 xl:grid-cols-6">
+        {/* Phones get one short row per group; tapping a row opens its links. */}
+        <nav aria-label="Footer" className="mt-4 divide-y divide-border/60 border-y border-border/60 md:hidden">
+          {footerSections.map((section) => (
+            <details key={section.title} name="footer" className="group">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-semibold text-foreground/80 [&::-webkit-details-marker]:hidden">
+                {section.title}
+                <ChevronDown size={16} aria-hidden className="transition-transform group-open:rotate-180" />
+              </summary>
+              <ul className="grid grid-cols-2 gap-x-6 pb-3">
+                {section.links.filter((link) => !link.desktopOnly).map((link) => (
+                  <li key={link.href}><FooterAnchor {...link} /></li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </nav>
+
+        <nav aria-label="Footer" className="mt-8 hidden gap-x-6 gap-y-8 md:grid md:grid-cols-3 xl:grid-cols-6">
           {footerSections.map((section) => (
             <div key={section.title}>
               <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-foreground/70">
@@ -121,7 +139,7 @@ export function Footer() {
           ))}
         </nav>
 
-        <div className="mt-10 border-t border-border/60 pt-6">
+        <div className="mt-4 md:mt-10 md:border-t md:border-border/60 md:pt-6">
           <p className="mb-2 text-sm text-muted-foreground">
             PlayBound earns a commission when you buy games or hardware through our affiliate links at participating stores.
           </p>
