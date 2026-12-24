@@ -54,7 +54,7 @@ test("campaign shows the chosen template, persists the host story and preserves 
     await expect(desk).toBeVisible();
     await expect(desk.locator('[data-operation="series-factorio"]')).toContainText("3 missions");
     await expect(desk.locator('[data-operation="dead-letter"]')).toContainText("5 missions");
-    await expect(desk.getByText(/saves your progress automatically after each verified map/)).toBeVisible();
+    await expect(desk.getByText(/saves your progress automatically after each finished mission/)).toBeVisible();
     await expect(desk.locator('[data-preview="dead-letter"]')).toBeVisible();
     await expect(desk.locator("[data-sample],video")).toHaveCount(0);
     await expect(page.locator("#btn-create-event")).toBeHidden();
