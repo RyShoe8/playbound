@@ -40,7 +40,7 @@ test("the Home greeting does not restart when the player's name arrives", async(
         after:[...h.children].map(letter=>getComputedStyle(letter).opacity)};
     });
     expect(result.during).toBe(result.original);
-    expect(result.label).toBe("Good to see you, Renamed");
+    expect(result.label).toBe("Welcome back, Renamed");
     expect(result.after.every(opacity=>opacity==="1")).toBe(true);
   }finally{
     await app?.close();

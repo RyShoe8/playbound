@@ -22,7 +22,7 @@ test("imports a large external Steam library, filters all games and undoes witho
     app = await _electron.launch({args,env});
     const page = await app.firstWindow();
     page.on("pageerror", error => console.error(error.message));
-    await expect(page.getByRole("heading",{name:"Good to see you, Smoke User"})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Welcome back, Smoke User"})).toBeVisible();
     await page.locator('[data-view="library"]').first().click();
     await page.locator("#sidebar").getByRole("button", {name:"Owned", exact:true}).click();
     const addGames = page.locator(".pb-add-menu summary");
