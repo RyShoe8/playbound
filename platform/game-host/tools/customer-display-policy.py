@@ -44,6 +44,9 @@ profile '''+name+''' flags=(attach_disconnected,mediate_deleted) {
   /runtime/*/{cfg,logs}/** rwklm,
   /runtime/*/*/{cfg,logs}/** rwklm,
   /game-data/{GameInfo.txt,GameID.txt} rwk,
+  # Unturned's saves: bind mounts of the rental's own data, never executable.
+  /{game-data,runtime}/Servers/PlayBound/** rwkl,
+  deny /{game-data,runtime}/Servers/PlayBound/** mx,
   /python/** mrix,
   /server/** rwklm,
   /server/runtime/rvgl.64 ix,

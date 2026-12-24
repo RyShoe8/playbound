@@ -17,7 +17,7 @@ ROOM_PINS = {
     "firestorm": "58e415c2c0215fe1264bbe522a65c2af59bd343c228d38272437e7d2cd7e9a2e",
     "unfortunate-spacemen": "a9dc6c7fbb8061b27f7d6faa0be0ef2849d3cdc33dece18bbd19cfa6cbf6593b",
     "alien-swarm-reactive-drop": "86b67430e49d44958c2dffafd323357c77e28079cef7acc68f5cbece1e71e960",
-    "tf2-classified": "b6542a1fad9e00eeebee912863166da27824a52dcf62390f20a1d48f3422fe65",
+    "tf2-classified": "e37f14cfcb709352f84f0c4f4f782afc9ea615c42324c2e8c6b4b0fcb570cf53",
     "ddnet": "797456a3432b8eb3f780985d3fc4c1c027b55a4c1f1fb33d4f1668eac570922c",
     "openrct2": "e989ab767bb6d1b241f3e7b85d646b75b50c573aa545d562b52bcca10a659c0e",
     "palworld": "7dc64c0aea4217f5c520267be03f626d44f20eb08d3b229b2d16795e19b2f449",
@@ -33,7 +33,7 @@ ROOM_PINS = {
     "sonic-robo-blast-2-kart": "f5909527090687d8498e21a7f4b58af898c304b0ec211b034cd9344d5e0099eb",
     "openspades": "da1d526035480d0c8681dd62fc25b56e63df15300d7ffec0c478a51f3e76a5d8",
     "unreal-tournament": "5f6c2c7c8f9da40a3a7eb9aeaf862c68458320844f59c6be9ad69e143630ae1c",
-    "fistful-of-frags": "68cce7e2391a62eac99454533faac0cce9d29903ae08de688ebb26a3d1d71a1f",
+    "fistful-of-frags": "99bea62754397067b323431fba8c4e3aee8dd11eb0bc8c89e554fdd1139a608c",
     "no-more-room-in-hell": "18479753bf1fc2467d710058178ea09323c3390b5bf9ced9342f6f114d5bf43f"
 }
 CACHED_FAMILIES = frozenset((*ROOM_PINS,'counter-strike-2','red-eclipse', 'open-fortress', 'team-fortress-2', 'goldeneye-source', 'arma-cold-war-assault-remastered'))

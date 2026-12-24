@@ -90,6 +90,7 @@ AUXILIARY_PROFILES = {
     'unturned': (27075,27099,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     'dont-starve-together': (11020,11041,3,((1,socket.IPPROTO_UDP),(2,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     'counter-strike-source': (27060,27070,1,((1000,socket.IPPROTO_UDP),)),
+    'counter-strike-2': (27030,27040,1,((None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     'team-fortress-2': (27015,27025,1,((1000,socket.IPPROTO_UDP),(None,socket.IPPROTO_UDP),(None,socket.IPPROTO_TCP))),
     'open-fortress': (27150,27169,1,((1000,socket.IPPROTO_UDP),)),
     'goldeneye-source': (27120,27139,1,((1000,socket.IPPROTO_UDP),)),
