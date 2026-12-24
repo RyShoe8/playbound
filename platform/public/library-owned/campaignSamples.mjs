@@ -5,7 +5,7 @@ export const missions = [
     "title": "Dead Letter",
     "game": "Wolfenstein: Enemy Territory",
     "label": "ET: Legacy · 2–6 players",
-    "story": "Follow the forged orders from Oasis to Fuel Dump. Two squads of three swap attack and defense each map. The squad with the most map wins takes the campaign.",
+    "story": "Follow the forged orders from Oasis to Fuel Dump. Two squads of three swap attack and defense each mission. The squad with the most mission wins takes the campaign.",
     "chapters": 5,
     "sample": "Oasis",
     "gameplay": true,
@@ -51,27 +51,57 @@ export const missions = [
     "title": "After the buy round",
     "game": "VALORANT",
     "label": "5v5 · Custom games",
-    "story": "Play Standard custom games on Ascent, Bind and Haven with the same two teams. The team with the most map wins takes the series.",
+    "story": "Play Standard custom games on Ascent, Bind and Haven with the same two teams. The team with the most match wins takes the campaign.",
     "chapters": 3,
     "sample": "Ascent",
     "setup": "All ten players must link their Riot accounts before starting and ready up for each match."
   }
 ];
 
-export const campaignProgress = "No dates required. PlayBound saves your progress automatically after each verified map. Come back to Events whenever your group is ready. Unfinished maps must be replayed.";
+// It is a campaign in every genre. What one part of it is called depends on
+// how the game is played. Stored data keeps the neutral name "chapters".
+const parts = {
+  mission: {one:"mission", many:"missions", title:"Mission"},
+  race: {one:"race", many:"races", title:"Race"},
+  match: {one:"match", many:"matches", title:"Match"},
+};
+const races = ["librecorsa","re-volt-rvgl"];
+const matches = ["dota-2","league-of-legends","valorant","red-eclipse","team-fortress-2","counter-strike-source","openarena","xonotic"];
+
+export function campaignPart(slug) {
+  return parts[races.includes(slug) ? "race" : matches.includes(slug) ? "match" : "mission"];
+}
+export function countParts(slug, count) {
+  const part = campaignPart(slug);
+  return count + " " + (count === 1 ? part.one : part.many);
+}
+
+// Who a player still needs, and what opens the room.
+export function campaignWait(slug) {
+  if (slug === "openra") return {status:"Waiting for an opponent", hint:"Both players must ready up to open the room."};
+  if (slug === "wolfenstein-enemy-territory") return {status:"Waiting for an opponent", hint:"One player from each squad opens the room."};
+  if (slug === "mindustry" || slug === "factorio") return {status:"Waiting for a teammate", hint:"Everyone must ready up to open the room."};
+  return {status:"Waiting for players", hint:"Everyone must ready up."};
+}
+
+export function campaignProgress(slug) {
+  const {one, many} = campaignPart(slug);
+  return "No dates required. PlayBound saves your progress automatically after each finished " + one +
+    ". Come back to Events whenever your group is ready. Unfinished " + many + " must be replayed.";
+}
 
 export function campaignFacts(card) {
   return [
-    [card.chapters + " maps", "Play back to back or come back another night. Your party leader can add dates for individual missions if you want."],
+    [countParts(card.slug, card.chapters), "Play back to back or come back another night. Your party leader can add dates for individual " + campaignPart(card.slug).many + " if you want."],
     ["Before you play", card.setup],
-    ["Saved progress", campaignProgress],
+    ["Saved progress", campaignProgress(card.slug)],
   ];
 }
 
-export function savedCampaignLabel({name, next, total}) {
+export function savedCampaignLabel({name, next, total, game}) {
   if (!total) return name + " · " + next + " complete";
   return name + " · " + next + " of " + total + " complete · " +
-    (next >= total ? "View results" : "Continue to chapter " + (next + 1));
+    (next >= total ? "View results" : "Continue to " + campaignPart(game).title + " " + (next + 1));
 }
 
 // Pin centres in % of the 16:9 artwork. Match by map name so reordered
@@ -139,16 +169,17 @@ export function campaignScores(players, et, totals, gameSlug) {
 
 // Opened only by the leader, once a campaign has been chosen.
 export function planWithGroup(card) {
+  const part = campaignPart(card.slug);
   return new Promise(resolve => {
     const dialog = document.createElement("dialog");
     dialog.className = "pb-group-plan";
     dialog.setAttribute("aria-label", "Schedule " + card.title);
     dialog.innerHTML = `<form>
       <small>PLAN WITH YOUR PARTY</small><h2></h2>
-      <p><strong>Play whenever your group is ready.</strong> No dates required. We’ll save each completed map so you can pick up where you left off.</p>
+      <p><strong>Play whenever your group is ready.</strong> No dates required. We’ll save each finished ${part.one} so you can pick up where you left off.</p>
       <details>
-        <summary>Set mission dates <span>Optional</span></summary>
-        <p>Leave any mission blank to play it whenever you like. A date sets the earliest you can start that mission. Everyone sees their local time.</p>
+        <summary>Set ${part.one} dates <span>Optional</span></summary>
+        <p>Leave any ${part.one} blank to play it whenever you like. A date sets the earliest you can start that ${part.one}. Everyone sees their local time.</p>
         <div class="pb-plan-times"></div>
         <div class="pb-plan-tools"><button type="button">Fill daily</button><button type="button">Fill weekly</button><button type="button">Clear dates</button></div>
       </details>
@@ -168,7 +199,7 @@ export function planWithGroup(card) {
     form.noValidate=true;
     const fields=Array.from({length:card.chapters},(_,index)=>{
       const label=document.createElement("label");
-      label.textContent="Mission "+(index+1);
+      label.textContent=part.title+" "+(index+1);
       const input=document.createElement("input");
       input.type="datetime-local";
       input.oninput=updateCount;
@@ -201,7 +232,7 @@ export function planWithGroup(card) {
         const time=Date.parse(field.value);
         if(!Number.isFinite(time)||time<Date.now()-60000||time<=previous){
           dates.open=true;
-          error.textContent="Choose upcoming dates in mission order, or clear this date to play whenever.";
+          error.textContent="Choose upcoming dates in "+part.one+" order, or clear this date to play whenever.";
           field.focus();
           return;
         }

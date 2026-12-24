@@ -33,7 +33,7 @@ it("distinguishes an empty bracket list from available campaign previews", () =>
   expect(empty()).not.toContain("#tournament-schedule");
   query.set("filter", "campaign");
   expect(empty()).not.toContain("No events scheduled");
-  expect(empty()).toContain("3 maps");
-  expect(empty()).toContain("5 maps");
-  expect(empty()).toContain("saves your progress automatically after each verified map");
+  expect(empty()).toContain("3 missions");
+  expect(empty()).toContain("5 missions");
+  expect(empty()).toContain("saves your progress automatically after each finished mission");
 });

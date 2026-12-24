@@ -33,7 +33,7 @@ export function NewEventsSchedule({ events, titles }: {
       <div><p className="new-eyebrow">Competition</p>
         <h1>{tournaments ? "Tournaments" : campaigns ? "Campaigns" : "Events"}</h1>
         <p>{tournaments ? "Enter a tournament or host one for your community." : campaigns
-          ? "Choose a campaign to explore its chapters and see your orders."
+          ? "Choose a campaign to see its missions, races or matches."
           : "Want to settle a rivalry tonight? Enter a tournament. For a longer run, bring your team back for each campaign mission and see how the story ends."}</p>
       </div>
       {tournaments && visible.length>0 && <a className="new-button" href="#tournament-schedule">View schedule ↓</a>}

@@ -110,7 +110,7 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
         const expired=now-began>3*3600000;
         if(!mission.stop && !mission.port && expired){
           mission.stop=true;
-          r.message="The room timed out. Ready up again to replay this map.";
+          r.message="The room timed out. Ready up again to replay this mission.";
         }
         if(!mission.stop && !mission.port){
           const room=await host({...order,action:"start"});
@@ -130,7 +130,7 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
                 etReader(c,snapshot.report,began,now);
               next=await applyFinal(c,reader,order.attempt);
             }catch{
-              r.message="Couldn’t verify this result. The score is unchanged. Replay this map.";
+              r.message="Couldn’t verify this result. The score is unchanged. Replay this mission.";
             }
             mission.stop=true;
             if(next){
@@ -146,8 +146,8 @@ export function automation(table:mongo.Collection<CampaignDocument>,host:Host){
             }
           } else if(!snapshot.running || expired){
             mission.stop=true;
-            r.message=expired?"The room timed out. Ready up again to replay this map.":
-              "The room closed before the match finished. Replay this map.";
+            r.message=expired?"The room timed out. Ready up again to replay this mission.":
+              "The room closed before the match finished. Replay this mission.";
           } else {
             r.message=undefined;
             r.pollAt=now+10000;

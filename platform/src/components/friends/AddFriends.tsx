@@ -24,9 +24,14 @@ type Mode = "username" | "players" | "email";
 export function AddFriends({
   games,
   genres,
+  findable,
+  onFindable,
 }: {
   games: { slug: string; title: string }[];
   genres: string[];
+  /** Whether this player can be found by game, and how to turn that on. */
+  findable: boolean;
+  onFindable: () => Promise<boolean>;
 }) {
   const sendFriendRequest = useFriendsStore((s) => s.sendRequest);
   const [mode, setMode] = useState<Mode>("username");
@@ -179,7 +184,8 @@ export function AddFriends({
       ) : mode === "players" ? (
         <form onSubmit={findPlayers} className="mt-3 space-y-2">
           <p className="text-xs text-muted-foreground">
-            Find people with a game in their library, or anyone playing a genre.
+            Find players by a game in their library, or by a genre. Only people who chose to be found
+            are listed.
           </p>
           <div className="flex flex-wrap gap-2">
             <PremiumSelect
@@ -259,8 +265,30 @@ export function AddFriends({
 
       {!busy && results?.length === 0 && mode === "players" && (
         <p className="mt-3 text-sm text-muted-foreground">
-          Nobody else has that in their library yet.
+          Nobody with that in their library has chosen to be found yet.
         </p>
+      )}
+
+      {!busy && results && mode === "players" && !findable && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
+          <p className="min-w-0 flex-1 basis-56 text-sm">
+            Want to be found too? Signed-in players will see your name when they look for a game in your
+            library. You can turn this off under Privacy.
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              void onFindable()
+                .catch(() => false)
+                .then((ok) => {
+                  if (!ok) setError("Couldn't save that. Try again.");
+                })
+            }
+            className="inline-flex min-h-9 items-center rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground"
+          >
+            Let players find me
+          </button>
+        </div>
       )}
 
       {!busy && results && results.length > 0 && mode === "players" && (

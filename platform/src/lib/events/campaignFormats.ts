@@ -40,7 +40,7 @@ export const seriesTemplates: CampaignTemplate[] = seriesGames.map(gameSlug=>{
     key:"series-"+gameSlug,version:1,gameSlug,editions:[gameSlug==="re-volt-rvgl"?"rvgl-online":gameSlug==="minecraft"?"java":"official"],name,
     summary:authored.join(" · "),
     chapters:authored.map(stage=>({name:stage,briefing:stage})),
-    presentation:{theme:"standard",section:"Stages",next:"Up next",log:"Results",stats:"Standings",art:"cover"},
+    presentation:{theme:"standard",section:"Campaign",next:"Up next",log:"Results",stats:"Standings",art:"cover"},
     dispatch:(stage,winner)=>shared ? stage+(winner?" completed.":" missed.") :
       stage+(winner?" went to "+winner+".":" finished level."),
     leader:(player,n)=>player+" led with "+n+" kills.",

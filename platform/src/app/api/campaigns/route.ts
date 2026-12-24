@@ -31,12 +31,13 @@ export async function GET(req:Request){
   }
   if(!inPreview("party"))return respond({enabled:false});
   const id=await getFriendsUserId(req);
-  if(!id)return respond({enabled:false});
+  // Tell a guest that signing in is what is missing, not the rooms.
+  if(!id)return respond({enabled:false,signIn:siteRoomsEnabled()});
   const table=await campaignTable();
   const rows=await table.find({"campaign.players.id":id,$or:[{"runner.party":{$exists:true}},{"campaign.source":"local-demo"}]},
-    {projection:{"campaign.name":1,"campaign.next":1,"campaign.template.key":1,"campaign.chapters.mapId":1}}).sort({_id:-1}).limit(30).toArray();
+    {projection:{"campaign.name":1,"campaign.gameSlug":1,"campaign.next":1,"campaign.template.key":1,"campaign.chapters.mapId":1}}).sort({_id:-1}).limit(30).toArray();
   const startable=await startableGames();
-  return respond({enabled:startable.length>0,startable,valorant:startable.includes("valorant"),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next}))});
+  return respond({enabled:startable.length>0,startable,valorant:startable.includes("valorant"),items:rows.map(row=>({id:row._id,total:row.campaign.chapters.length,name:row.campaign.name+(row.campaign.template?.key==="northline-duel"?" · Duel":""),next:row.campaign.next,game:row.campaign.gameSlug}))});
 }
 export async function POST(req:Request){
   if(!siteRoomsEnabled())return respond({error:"Campaign rooms are offline."},404);
@@ -49,7 +50,7 @@ export async function POST(req:Request){
   const table=await campaignTable();
   if(input.action!=="create"){
     if(!await table.findOne({_id:input.id,"campaign.players.id":id,"runner.party":{$exists:true}},{projection:{_id:1}}))
-      return respond({error:"This mission is for the original squads."},403);
+      return respond({error:"This campaign is for the players who started it."},403);
     try{
       const result=await syncMission(input.id,{id,profile:input.profile,highlights:input.highlights,factoryName:input.factoryName,ready:input.action==="ready",join:input.action==="join"});
       return respond({...result.view,connect:result.connect});
@@ -58,7 +59,7 @@ export async function POST(req:Request){
       if(msg==="Riot links required")return respond({error:"All ten players must link their Riot accounts first."},409);
       if(msg==="Enter different Factorio usernames")return respond({error:"Use the exact Factorio username for each player, with no duplicates."},409);
       return respond({error:msg==="Use two different OpenRA profiles"?
-        "Each commander needs their own OpenRA profile number.":"Campaign changed. Refreshing…"},409);
+        "Each player needs their own OpenRA profile number.":"Campaign changed. Refreshing…"},409);
     }
   }
   if(!(await startableGames()).includes(input.game))
@@ -81,7 +82,7 @@ export async function POST(req:Request){
   const campaign=val?planValorant(key,id,players,now,input.days??1):scheduleMissions(input.game,key,id,players,now,input.days??1);
   if((input.days !== undefined && input.schedule !== undefined) ||
      (input.days === undefined && !applyMissionSchedule(campaign,input.schedule,now)))
-    return respond({error:"Put any dates you choose in mission order. You can leave dates blank."},400);
+    return respond({error:"Put any dates you choose in order. You can leave dates blank."},400);
   if(val&&!(await linkedRoster(campaign,+now)))return respond({error:"All ten players must link Riot accounts at /events/riot."},409);
   const runner=newRunner(key);
   if(val)runner.valorant={region:input.region!};

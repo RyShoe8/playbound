@@ -242,7 +242,7 @@ function currentUserId(party) {
 }
 
 /*
- * Activity privacy — the site's four switches, in the same order and words.
+ * Activity privacy — the site's five switches, in the same order and words.
  * Replaces a separate "Appear offline" header button that duplicated the
  * first of them.
  */
@@ -251,6 +251,7 @@ const PRIVACY_TOGGLES = [
   { key: "hideActivityFromFriends", label: "Hide what I'm playing", description: "Stay online without sharing game activity", fallback: false },
   { key: "allowPlayInvites", label: "Allow play invites", description: "Friends can invite you to play", fallback: true },
   { key: "notifyFriendActivity", label: "Play activity notifications", description: "Friendsâ€™ activity and Play Together matches", fallback: true },
+  { key: "findableByGames", label: "Let players find me by game", description: "Signed-in players can find you by the games in your library", fallback: false },
 ];
 
 function wireActivityPrivacy() {
@@ -1590,7 +1591,7 @@ async function initAddFriendsPanel() {
 
   const renderResults = (users) => {
     if (!users || users.length === 0) {
-      msg.textContent = state._addFriendsMode === "username" ? "Nobody matched that." : "Nobody else has that in their library yet.";
+      msg.textContent = state._addFriendsMode === "username" ? "Nobody matched that." : "Nobody with that in their library has chosen to be found yet.";
       msg.style.display = "block";
       resultsDiv.innerHTML = "";
       return;

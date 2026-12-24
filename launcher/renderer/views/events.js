@@ -381,7 +381,7 @@ async function renderEventsView() {
       openBtn.hidden=campaigns || (tournaments && !!guide);
       openBtn.textContent=tournaments?"+ Create tournament":"+ Create Event";
       container.querySelector(".events-header-row .view-sub").textContent=scheduled?"Your next chance to play together.":
-        tournaments?"Enter a tournament or host one for your community.":campaigns?"Choose a campaign to explore its chapters and see your orders.":
+        tournaments?"Enter a tournament or host one for your community.":campaigns?"Choose a campaign to see its missions, races or matches.":
         "Want to settle a rivalry tonight? Enter a tournament. For a longer run, bring your team back for each campaign mission and see how the story ends.";
     }
     container.querySelectorAll('[data-event-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.eventFilter === filter)));

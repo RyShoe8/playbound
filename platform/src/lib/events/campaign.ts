@@ -3,6 +3,7 @@ import {sharedObjective} from "./campaignFormats";
 import {botName,missionBriefing,closingDispatch} from "./missionBriefing";
 import {campaignTemplate} from "./campaignTemplates";
 import { z } from "zod";
+import { countParts } from "../../../public/library-owned/campaignSamples.mjs";
 
 const key = z.string().trim().min(1).max(160);
 const member = z.object({id:key, name:z.string().trim().min(1).max(64), team:key,bot:z.boolean().optional()});
@@ -118,7 +119,7 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
     if(!lead) return last ? "The campaign ends in a tie." : "The teams are level.";
     if(last) return first[0]+" won the campaign.";
     if(lead>c.chapters.length-games) return first[0]+" secured the campaign with "+(c.chapters.length-games)+" to play.";
-    return first[0]+" leads by "+lead+" "+(lead===1?"map.":"maps.");
+    return first[0]+" leads by "+countParts(c.gameSlug,lead)+".";
   }
   const template=campaignTemplate(c.gameSlug,c.editionSlug,c.template);
   const standings=new Map(c.players.map(p=>[p.team,0]));

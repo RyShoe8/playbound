@@ -1,11 +1,11 @@
 "use client";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
-import { missions, campaignProgress, savedCampaignLabel, planWithGroup } from "../../../public/library-owned/campaignSamples.mjs";
+import { missions, campaignPart, campaignProgress, campaignWait, countParts, savedCampaignLabel, planWithGroup } from "../../../public/library-owned/campaignSamples.mjs";
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
-type List={enabled:boolean;startable?:string[];valorant?:boolean;items:{id:string;name:string;total:number;next:number}[]};
+type List={enabled:boolean;signIn?:boolean;startable?:string[];valorant?:boolean;items?:{id:string;name:string;total:number;next:number;game:string}[]};
 type Progress={offerHighlights?:boolean;needsName?:boolean;online?:boolean;seatCode?:string;next:number;starting:boolean;ready:boolean;needsProfile:boolean;available:boolean;scheduled:boolean;message?:string;arrived:string[];complete:boolean};
 async function send(body:object) {
   const res=await fetch("/api/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -40,11 +40,11 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
   }
   return <section className="pb-campaign-desk pb-campaign-catalog" aria-label="Campaigns">
     <div className="pb-mission-intro"><div><p className="new-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
-    <p>{campaignProgress}</p></div>
+    <p>{campaignProgress()}</p></div>
     </div>
     {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{savedCampaignLabel(row)} →</Link>)}
     <div className="pb-mission-list">{missions.map(m=><article key={m.key} data-operation={m.key}>
-      <small>{m.game}</small><h3>{m.title}</h3><strong>{m.chapters} maps · {m.label}</strong><p>{m.story}</p>
+      <small>{m.game}</small><h3>{m.title}</h3><strong>{countParts(m.slug,m.chapters)} · {m.label}</strong><p>{m.story}</p>
       {m.slug==="valorant"&&!list?.valorant&&<small>Preview only · Live signups closed</small>}
       {m.slug==="valorant"&&list?.valorant&&<><Link className="underline" href="/events/riot">Link Riot account</Link>
         <label> Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
@@ -54,11 +54,13 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
       <Link href={"/games/"+m.slug}>View game</Link>
       <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link></div>
     </article>)}</div>
-    <p>{list?.enabled?"Lead a party in the matching game to start a campaign.":"Select a campaign to explore its chapters. Live rooms are currently unavailable."}</p>
+    <p>{list?.enabled?"Lead a party in the matching game to start a campaign.":
+      list?.signIn?<><Link className="underline" href="/login?callbackUrl=%2Fevents%3Ffilter%3Dcampaign">Sign in</Link> to start a campaign with friends, or open one to see what happens in it.</>:
+      "Open a campaign to see what happens in it."+(list?" Live rooms are currently unavailable.":"")}</p>
     {notice&&<p role="status">{notice}</p>}
   </section>;
 }
-export function MissionReady({id,next,onAdvance}:{id:string;next:number;onAdvance:()=>void}){
+export function MissionReady({id,gameSlug,next,onAdvance}:{id:string;gameSlug:string;next:number;onAdvance:()=>void}){
   const [progress,update]=useState<Progress>();
   const [factoryName,setFactoryName]=useState("");
   const [profile,choose]=useState("");
@@ -106,17 +108,19 @@ export function MissionReady({id,next,onAdvance}:{id:string;next:number;onAdvanc
     catch(e){message((e as Error).message);}
     finally{version.current++;wait(false);}
   }
+  const part=campaignPart(gameSlug).one;
+  const needed=campaignWait(gameSlug);
   return <div className="pb-mission-actions">
-    {progress.seatCode&&<p>In Mindustry, enter <code>/pb {progress.seatCode}</code> privately to join the crew.</p>}
+    {progress.seatCode&&<p>In Mindustry, enter <code>/pb {progress.seatCode}</code> privately to join your teammates.</p>}
     {progress.online&&<Link href="/events/riot">Manage Riot link</Link>}
-    {progress.online&&progress.available?<strong>Play your custom game in VALORANT</strong>:progress.available?<a className="new-button primary" href={`${launcherScheme}://campaign/${id}`}>Open mission in launcher</a>:
-      progress.starting?<strong>Starting the mission server…</strong>:
-      progress.ready?<strong>Waiting for players</strong>:<>
+    {progress.online&&progress.available?<strong>Play your custom game in VALORANT</strong>:progress.available?<a className="new-button primary" href={`${launcherScheme}://campaign/${id}`}>Open {part} in launcher</a>:
+      progress.starting?<strong>Starting the {part} server…</strong>:
+      progress.ready?<strong>{needed.status}</strong>:<>
       {progress.needsName&&<label>Factorio username<input autoComplete="off" maxLength={32} value={factoryName} onChange={e=>setFactoryName(e.target.value)}/></label>}
       {progress.needsProfile&&<label>OpenRA profile number<input inputMode="numeric" value={profile} onChange={e=>choose(e.target.value.replace(/\D/g,"").slice(0,10))}/></label>}
       {progress.offerHighlights&&<label className="pb-recap-consent"><input type="checkbox" checked={highlights}
-        onChange={e=>allow(e.target.checked)}/>Make an automatic mission recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.</label>}
+        onChange={e=>allow(e.target.checked)}/>Make an automatic recap. If you both agree, it appears privately in My profile for 30 days. Includes names and gameplay, no voice or chat. Public sharing needs separate approval.</label>}
       <button className="new-button primary" type="button" disabled={busy||(progress.needsName&&!factoryName.trim())||(progress.needsProfile&&!profile)} onClick={()=>void ready()}>Ready up</button></>}
-    <small role="status">{notice||(reconnecting?"Reconnecting to your mission…":progress.message)||(progress.arrived.length?progress.arrived.join(", ")+" ready":"One player per team can open the room.")}</small>
+    <small role="status">{notice||(reconnecting?"Reconnecting…":progress.message)||(progress.arrived.length?progress.arrived.join(", ")+" ready":needed.hint)}</small>
   </div>;
 }

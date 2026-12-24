@@ -16416,6 +16416,7 @@ const VISIBILITY_KEYS = [
   "hideActivityFromFriends",
   "allowPlayInvites",
   "notifyFriendActivity",
+  "findableByGames",
 ];
 
 ipcMain.handle("set-presence-visibility", async (_event, patch = {}) => {
