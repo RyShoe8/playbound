@@ -57,7 +57,9 @@ actual pending file against an isolated local replica set. The production
 Action requires existing unique indexes and a transaction. It checks for
 overlap, inserts only new documents, verifies their state and parent links,
 and commits as one unit. A fully present batch can be retried after a
-cleanup failure. Partial overlap or conflicting identities stop the batch.
+cleanup failure. Existing private games with matching slug, title, source
+and status are preserved, including their admin edits. A new edition can
+link to that matched parent. Conflicts and orphaned editions stop the batch.
 This mode cannot mix inserts with field patches.
 
 The wave contains no standing targets. Seed and editorial changes alone do

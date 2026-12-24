@@ -85,7 +85,9 @@ describe("insert-only waves", () => {
   it("adds only the named private records, binds parents and leaves a replay byte-identical", async () => {
     const before = await contents();
     const batch = await prepareAdditions(wave);
-    expect(await insertAdditions(batch)).toBe("inserted and verified");
+    const result = await insertAdditions(batch);
+    expect(result.insertedGames).toHaveLength(batch.games.length);
+    expect(result.insertedEditions).toHaveLength(batch.editions.length);
     expect(await CatalogGame.countDocuments()).toBe(1 + batch.games.length);
     expect(await Edition.countDocuments()).toBe(1 + batch.editions.length);
     for (const op of wave.operations) {
@@ -108,7 +110,31 @@ describe("insert-only waves", () => {
     });
     expect(originals).toEqual(before);
     const after = await contents();
-    expect(await insertAdditions(await prepareAdditions(wave))).toBe("already present");
+    expect(await insertAdditions(await prepareAdditions(wave))).toMatchObject({ insertedGames: [], insertedEditions: [] });
     expect(await contents()).toEqual(after);
+  });
+
+  it("keeps a matching admin draft intact and links the new child to its real ID", async () => {
+    const parent = { ...newGame, key: "other-game", insert: { ...newGame.insert,
+      status: "draft", title: "Other Game", website: "https://example.org/other" } };
+    const side = { ...newGame, key: "side-game", insert: { ...newGame.insert,
+      title: "Side Game", website: "https://example.org/side" } };
+    const child = { ...newEdition, key: "other-game/engine" };
+    const partial = parseAdditions({ ...example, operations: [parent, side, child] });
+    const { insertedId } = await CatalogGame.collection.insertOne({
+      ...parent.insert, slug: parent.key, published: false, description: "Do not replace this edited description",
+    });
+    const snapshot = async () => mongoose.mongo.BSON.serialize((await CatalogGame.collection.findOne({ _id: insertedId }))!);
+    const before = await snapshot();
+    expect(await insertAdditions(await prepareAdditions(partial))).toMatchObject({
+      existingGames: [parent.key], insertedGames: [side.key], insertedEditions: [child.key],
+    });
+    const stored = await Edition.findOne({ gameSlug: parent.key });
+    expect(String(stored.gameId)).toBe(String(insertedId));
+    expect(await snapshot()).toEqual(before);
+    await Edition.collection.updateOne({ _id: stored._id }, { $set: { visibility: "public" } });
+    const changed = await contents();
+    await expect(insertAdditions(await prepareAdditions(partial))).rejects.toThrow("Edition identity conflict");
+    expect(await contents()).toEqual(changed);
   });
 });

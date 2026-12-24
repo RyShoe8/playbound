@@ -118,8 +118,8 @@ export async function insertAdditions({ games, editions }: Batch) {
       "slug previousSlugs title aliases website gogStoreUrl androidStoreUrl steamAppId status published"
     ).session(session).lean();
     const existing = await Edition.find({ gameSlug: { $in: games.map(g => g.slug) } },
-      "gameSlug gameId slug name visibility isStandalone verified isDefault").session(session).lean();
-    const already = new Set<string>();
+      "gameSlug gameId slug name status visibility isStandalone verified isDefault links.github").session(session).lean();
+    const already = new Map<string, mongoose.Types.ObjectId>();
     for (const row of games) {
       const names = new Set([row.title, row.slug, ...row.aliases].map(normalize).filter(Boolean));
       const url = urlKey(row.website);
@@ -128,7 +128,7 @@ export async function insertAdditions({ games, editions }: Batch) {
           try { return v && urlKey(v) === url; } catch { return false; }
         });
         if (old.slug === row.slug && old.title === row.title && sameUrl && old.status === row.status && old.published === false) {
-          already.add(row.slug);
+          already.set(row.slug, old._id);
           continue;
         }
         if (sameUrl || (row.steamAppId && row.steamAppId === old.steamAppId) ||
@@ -137,26 +137,47 @@ export async function insertAdditions({ games, editions }: Batch) {
         }
       }
     }
-    // A fully committed batch may be retried if GitHub failed to clear the
-    // pending file. Never attach new children to a pre-existing game.
-    if (already.size === games.length && editions.every(row => existing.some(old =>
-      old.gameSlug === row.gameSlug && old.slug === row.slug && old.name === row.name &&
-      old.visibility === "hidden" && !old.verified && !old.isDefault && old.isStandalone === row.isStandalone &&
-      String(old.gameId) === String(previous.find(g => g.slug === row.gameSlug)?._id)))) return "already present";
-    if (already.size || existing.length) throw new Error("Existing catalog records overlap this batch. No inserts allowed.");
+    // Matching private parents are read-only. Require the exact parent ID
+    // before skipping an existing edition. Never adopt orphaned children.
+    const newGames = games.filter(row => !already.has(row.slug));
+    const unmatched = existing.filter(old => !already.has(old.gameSlug) ||
+      String(already.get(old.gameSlug)) !== String(old.gameId));
+    if (unmatched.length) {
+      throw new Error("Unmatched existing edition " + unmatched.map(old => old.gameSlug + "/" + old.slug).join(", "));
+    }
+    const newEditions = editions.filter(row => {
+      const old = existing.find(e => e.gameSlug === row.gameSlug &&
+        (e.slug === row.slug || e.name === row.name || (e.links?.github && e.links.github === row.links.github)));
+      if (!old) return true;
+      if (old.slug !== row.slug || old.name !== row.name || old.links?.github !== row.links.github ||
+          old.visibility !== "hidden" || old.status !== "coming_soon" || old.verified || old.isDefault ||
+          old.isStandalone !== row.isStandalone) {
+        throw new Error("Edition identity conflict for " + row.gameSlug + "/" + row.slug);
+      }
+      return false;
+    });
+    for (const row of newEditions) {
+      const parentId = already.get(row.gameSlug);
+      if (parentId) row.gameId = parentId;
+    }
 
-    await CatalogGame.insertMany(games, { session, ordered: true });
-    if (editions.length) await Edition.insertMany(editions, { session, ordered: true });
-    for (const row of games) {
+    if (newGames.length) await CatalogGame.insertMany(newGames, { session, ordered: true });
+    if (newEditions.length) await Edition.insertMany(newEditions, { session, ordered: true });
+    for (const row of newGames) {
       if (!await CatalogGame.exists({ _id: row._id, slug: row.slug, title: row.title, status: row.status, published: false, complete: false }).session(session))
         throw new Error("Game read-back failed for " + row.slug);
     }
-    for (const row of editions) {
+    for (const row of newEditions) {
       if (!await Edition.exists({ _id: row._id, gameSlug: row.gameSlug, gameId: row.gameId, slug: row.slug,
         status: "coming_soon", visibility: "hidden", verified: false, isDefault: false, isStandalone: row.isStandalone,
         "installConfig.playbound_installer.kind": row.installConfig.playbound_installer.kind }).session(session))
         throw new Error("Edition read-back failed for " + row.slug);
     }
-    return "inserted and verified";
+    return {
+      insertedGames: newGames.map(row => row.slug),
+      insertedEditions: newEditions.map(row => row.gameSlug + "/" + row.slug),
+      existingGames: [...already.keys()],
+      existingEditions: editions.filter(row => !newEditions.includes(row)).map(row => row.gameSlug + "/" + row.slug),
+    };
   }, { readConcern: { level: "snapshot" }, writeConcern: { w: "majority" } });
 }

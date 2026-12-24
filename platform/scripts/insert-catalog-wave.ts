@@ -263,7 +263,9 @@ async function main() {
     try {
       await mongoose.connect(uri, { autoCreate: false, autoIndex: false });
       const result = await insertAdditions(batch);
-      console.log(wave.id, result, batch.games.length, "games and", batch.editions.length, "editions");
+      console.log(wave.id, "inserted and verified", result.insertedGames.length, "games and", result.insertedEditions.length, "editions");
+      for (const slug of result.existingGames) console.log("preserved game", slug);
+      for (const key of result.existingEditions) console.log("preserved edition", key);
     } finally {
       await mongoose.disconnect();
     }
