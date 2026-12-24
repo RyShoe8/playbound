@@ -281,7 +281,7 @@ class RuntimeBoundaries(unittest.TestCase):
             self.assertIn('counter-strike-source', module.GUARDED_X86_GAMES)
             streams = module.private_display_handoff(args, 40000, 20, 21, guarded_streams=True)
             self.assertEqual(streams[7:13], ['/usr/bin/python3', '-I', '/proc/self/fd/20', '21', '--guarded-streams', '--unshare-user'])
-            self.assertEqual(module.PRIVATE_DISPLAY_GAMES, ('core-keeper', 're-volt-rvgl', 'valheim', 'ark-survival-evolved', 'rust', 'palworld', 'unturned'))
+            self.assertEqual(module.PRIVATE_DISPLAY_GAMES, ('core-keeper', 're-volt-rvgl', 'valheim', 'ark-survival-evolved', 'rust', 'palworld', 'unturned', 'counter-strike-2'))
             self.assertEqual(module.GUARDED_STREAM_GAMES, ('unvanquished', 'enshrouded', 'ark-survival-ascended'))
             with self.assertRaises(ValueError):
                 module.private_display_handoff(['/usr/bin/bwrap', '--seccomp', '22', '--', '/fixed'], 40000, 20, 21)
@@ -370,6 +370,9 @@ class RuntimeBoundaries(unittest.TestCase):
                     self.assertIn('/game-data/Servers/PlayBound',command)
                 if game=='trackmania':self.assertIn('/server/runtime/Packs',command)
                 self.assertEqual('/cs2-defaults' in command, game == 'counter-strike-2')
+                if game in ('team-fortress-2','counter-strike-2'):
+                    client=command.index('/server/.steam/sdk64/steamclient.so')
+                    self.assertGreater(client,command.index('/server'))
                 if helper=='source':self.assertIn('/fixture/data/private-cfg',command)
 
     def test_dst_keeps_private_cluster_and_fixed_port_triple(self):

@@ -639,7 +639,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *world_mounts(GAME, asset_directory),
             *([*barotrauma_binds(asset_directory,data),'--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='barotrauma' else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/runtime','--bind',str(data/'private-cfg'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/cfg','--bind',str(data/'private-logs'),'/runtime/'+('tf' if GAME=='team-fortress-2' else 'cstrike' if GAME=='counter-strike-source' else 'game/csgo')+'/logs'] if GAME in ('team-fortress-2','counter-strike-2','counter-strike-source') else []),
-            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME in ('tf2-classified','team-fortress-2') else []),
+            *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME in ('tf2-classified','team-fortress-2','counter-strike-2') else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory)+'/Packs','/server/runtime/Packs','--tmpfs','/server/runtime/package','--ro-bind','/proc/self/fd/'+str(asset_directory)+'/Packs','/server/runtime/package/Packs','--ro-bind','/proc/self/fd/'+str(asset_directory)+'/TrackmaniaServer','/server/runtime/package/TrackmaniaServer','--symlink','../UserData','/server/runtime/package/UserData','--symlink','../Logs','/server/runtime/package/Logs','--symlink','../CommonData','/server/runtime/package/CommonData'] if GAME=='trackmania' else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/runtime','--bind',str(data),'/runtime/Servers/PlayBound','--bind',str(data),'/game-data/Servers/PlayBound','--ro-bind','/proc/self/fd/'+str(asset_directory)+'/linux64/steamclient.so','/server/.steam/sdk64/steamclient.so'] if GAME=='unturned' else []),
             *(trusted_module('pb_rvgl','playbound-customer-rvgl').mounts(asset_directory) if GAME=='re-volt-rvgl' else []),
@@ -690,7 +690,7 @@ GUARDED_X86_GAMES = ('renegade-x','firestorm','unfortunate-spacemen','alien-swar
 # Games that use the private-display profile. It admits AF_UNIX stream sockets and
 # datagram pairs inside the enforced per-UID AppArmor profile. Valheim, ARK,
 # Rust and Palworld need the pairs for Steam networking without a display.
-PRIVATE_DISPLAY_GAMES = ('core-keeper','re-volt-rvgl','valheim','ark-survival-evolved','rust','palworld','unturned')
+PRIVATE_DISPLAY_GAMES = ('core-keeper','re-volt-rvgl','valheim','ark-survival-evolved','rust','palworld','unturned','counter-strike-2')
 # Native engines that need AF_UNIX stream sockets (Daemon's singleton socket), admitted
 # only inside the same enforced per-UID AppArmor profile. The 64-bit Wine worlds need
 # them too: wine64 reaches its own wineserver over a stream socket and exits without it.
@@ -1126,7 +1126,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             host_guard.install(account['uid'], self_udp=self_test_port(GAME, port))
             guard_installed = True
             binder = trusted_module('pb_bind', 'playbound-customer-bind-policy')
-            bind_programs = binder.apply_current(port,stk_discovery=True) if GAME == 'supertuxkart' else binder.apply_current(port,flightgear_status=True) if GAME == 'flightgear' else binder.apply_current(port,assaultcube_query=True) if GAME == 'assaultcube' else binder.apply_current(port,auxiliary_profile=GAME) if (GAME in MANAGED_ROOMS and GAME != 'sonic-robo-blast-2-kart') or GAME in ('veloren','barotrauma','dont-starve-together','team-fortress-2','trackmania','unturned','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','core-keeper','arma-cold-war-assault-remastered','arma-3','red-eclipse') else binder.apply_current(port)
+            bind_programs = binder.apply_current(port,stk_discovery=True) if GAME == 'supertuxkart' else binder.apply_current(port,flightgear_status=True) if GAME == 'flightgear' else binder.apply_current(port,assaultcube_query=True) if GAME == 'assaultcube' else binder.apply_current(port,auxiliary_profile=GAME) if (GAME in MANAGED_ROOMS and GAME != 'sonic-robo-blast-2-kart') or GAME in ('veloren','barotrauma','dont-starve-together','team-fortress-2','counter-strike-2','trackmania','unturned','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','core-keeper','arma-cold-war-assault-remastered','arma-3','red-eclipse') else binder.apply_current(port)
             dns_fd = os.memfd_create('pb-public-dns',os.MFD_CLOEXEC|os.MFD_ALLOW_SEALING)
             os.write(dns_fd,b'nameserver 1.1.1.1\nnameserver 1.0.0.1\noptions timeout:2 attempts:2\n')
             os.lseek(dns_fd,0,os.SEEK_SET)
