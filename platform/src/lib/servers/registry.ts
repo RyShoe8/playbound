@@ -149,6 +149,14 @@ const providers: Record<string, ServerProvider> = {
     slug: "far-cry",
     fetchServers: () => fetchSteamConcurrentPlayers(13520, { label: "Far Cry" }),
   },
+  "freespace-2": {
+    slug: "freespace-2",
+    fetchServers: () => fetchSteamConcurrentPlayers(273620, { label: "FreeSpace 2" }),
+  },
+  "hotline-miami": {
+    slug: "hotline-miami",
+    fetchServers: () => fetchSteamConcurrentPlayers(219150, { label: "Hotline Miami" }),
+  },
   "iron-commando": {
     slug: "iron-commando",
     fetchServers: () => fetchSteamConcurrentPlayers(418640, { label: "Iron Commando" }),

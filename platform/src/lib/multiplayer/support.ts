@@ -222,6 +222,11 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
       install.knownExePaths?.some((file) => /(?:^|[\\/])fear\.exe$/i.test(file))
     ) return true;
     if (install.url?.startsWith("steam://")) return true;
+    // The Galaxy shortcut only opens the store. Require the matching
+    // Battlegrounds game binary before offering this DirectPlay path.
+    if (game.slug === "star-wars-galactic-battlegrounds-saga" &&
+        /^goggalaxy:\/\/openGameView\/1421404646$/i.test(install.url || "") &&
+        install.knownExePaths?.some(file => /(?:^|[\\/])battlegrounds(?:_x1)?\.exe$/i.test(file))) return true;
     // GOG Galaxy is only the acquisition step for these ROMs. Once owned,
     // PlayBound locates the ZIP and runs RetroArch netplay for the party.
     return Boolean(

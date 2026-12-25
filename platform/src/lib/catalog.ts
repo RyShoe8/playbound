@@ -50,6 +50,8 @@ type LeanGame = Record<string, unknown>;
 // Client app IDs only. Never infer an install ID from a population counter:
 // a mobile title can reference its desktop sibling there.
 const externalSteamClients = new Map([
+  ["star-wars-jedi-knight-jedi-academy", "6020"],
+  ["star-wars-galactic-battlegrounds-saga", "356500"],
   ["ballisticng", "473770"],
   ["barotrauma", "602960"],
   ["factorio", "427520"],
@@ -116,6 +118,10 @@ const windowsStoreHandoffs = new Map([
 ]);
 
 const desktopHints = new Map<string, string[]>([
+  ["star-wars-jedi-knight-jedi-academy", ["GameData\\jamp.exe", "GameData\\jasp.exe"]],
+  ["swat-4-gold-edition", ["Content\\System\\Swat4.exe", "ContentExpansion\\System\\Swat4X.exe"]],
+  ["supreme-commander-gold-edition", ["bin\\SupremeCommander.exe", "bin\\ForgedAlliance.exe"]],
+  ["s-t-a-l-k-e-r-call-of-pripyat", ["Stalker-COP.exe", "C:\\GOG Games\\S.T.A.L.K.E.R. Call of Pripyat\\Stalker-COP.exe"]],
   // Steam launch configuration and Windows retail manifests.
   ["arcane-merchant", ["Arcane Merchant.exe"]],
   ["smith-and-winston", ["SmithAndWinston.exe"]],

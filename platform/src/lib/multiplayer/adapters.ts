@@ -121,6 +121,7 @@ export interface GameMultiplayerAdapter {
 /** Native services still need join guidance, without pretending a server was provisioned. */
 // Keep the label and the native join instructions together. These never provision a room.
 const nativeLobbies: Record<string, [string, ...string[]]> = {
+  "dune-2000": ["Dune 2000", "Open CnCNet from the Dune 2000 folder and choose Dune 2000. Use the same map and game version.", "Leader: create a game in the CnCNet lobby. Share the room name and password in party chat. Friends: join that room and ready up."],
   "offroad-recomp": ["Offroad Recomp", "Use the same revision and mods. In Options > Online Play, choose Host a Game and share Your Code privately.", "Choose Code or Address, enter the code and select Join. The arcade version seats three, NES four and SNES two."],
   "bfme-arena": ["BFME Arena","Sign in to Arena and select the same game and patch. Have one player host a private match from the multiplayer lobby.","Share the room name in your party and join it in Arena. Confirm the map and team slots together."],
   "arcane-merchant": ["Arcane Merchant","Choose the same build and have the shop owner load their game with online co-op enabled.","Accept the owner’s co-op invitation and check that everyone is in the same shop before opening for business."],

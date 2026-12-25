@@ -11,6 +11,13 @@ const game = {
 } as Game;
 
 describe("catalog party eligibility", () => {
+  it("requires the Galactic Battlegrounds client behind the matching GOG shortcut", () => {
+    const party = (id: string, exe: string) => supportsLauncherParty({ ...game, slug: "star-wars-galactic-battlegrounds-saga",
+      launcherInstall: { enabled: true, kind: "external", url: "goggalaxy://openGameView/" + id, knownExePaths: [exe] } });
+    expect(party("1421404646", "Game\\battlegrounds_x1.exe")).toBe(true);
+    expect(party("1421404646", "GalaxyClient.exe")).toBe(false);
+    expect(party("123", "battlegrounds.exe")).toBe(false);
+  });
   it("accepts playable public network builds on a store parent without exposing hidden or malformed builds", () => {
     const parent = { ...game, launcherInstall: { enabled: true, kind: "external" as const, url: "https://example.org" } };
     const edition = { slug: "coop", status: "active", visibility: "public", features: ["Multiplayer"],

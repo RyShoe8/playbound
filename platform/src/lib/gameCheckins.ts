@@ -9,6 +9,7 @@ const manualSessions = [
   "resident-evil", "stalker-anomaly", "crossed-swords",
   "kizuna-encounter-super-tag-battle", "mutation-nation", "ninja-commando",
   "mechwarrior-2-mercenaries", "hindstrike-homebrew-retroarch",
+  "formula-max", "medieval-lands",
   "mechwarrior-3",
   "bfme-arena",
   "gartic-phone-the-telephone-game",
