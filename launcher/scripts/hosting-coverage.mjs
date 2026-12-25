@@ -26,6 +26,9 @@ const locallyChecked = new Set([
   "earth-2140-trilogy:opene2140", "openra:combined-arms", "openra:tiberian-dawn-hd",
   "openra:ra2", "openra:crystallized-nexus",
 ]);
+// Recipes still waiting for their first live PlayBound host check. Forge and Orbit
+// have no installer for them, so remove an entry when its machine profile is added.
+export const awaitingHost = new Set(["mechwarrior-living-legends"]);
 const prerequisites = {
   "arma-cold-war-assault-remastered": "Match the Cold War Assault Remastered server and edition files",
   "deus-ex-goty-edition": "Verify the HX co-op package and licensed Deus Ex data",
@@ -49,6 +52,7 @@ const prerequisites = {
 export function coverage(root) {
   const groups = new Map();
   for (const [slug, recipe] of Object.entries(recipes)) {
+    if (awaitingHost.has(slug)) continue;
     if (!groups.has(recipe)) groups.set(recipe, { names: [], ubuntu: [], windows: [], optional: [] });
     groups.get(recipe).names.push(slug);
   }

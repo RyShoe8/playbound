@@ -21,6 +21,7 @@ test("Pending feeds compare asset hashes, isolate failures and detect a newly po
       patch_path: "Patch18038", instructions_hash: "876df509541f9c90fc5e86083350545f35967d140ed378b0ecfb23efbc0cb778",
     }});
     if (url.includes("Erupe")) throw Error("upstream unavailable");
+    if (url.includes("mechlivinglegends")) return new Response("/Bin64/new.dll:AA:1\n");
     return Response.json({tag_name:"latest", assets:[{name:"OpenJK-linux-x86_64.tar.gz",digest:"sha256:" + "a".repeat(64)}]});
   };
   for (const [size, status] of [["0","empty_depot"],["200","review_required"],["invalid","check_failed"]]) {
@@ -31,6 +32,7 @@ test("Pending feeds compare asset hashes, isolate failures and detect a newly po
     assert.deepEqual(Object.fromEntries(rows.map(row => [row.key, row.status])), {
       "renegade-x": "unchanged", firestorm: "unchanged", "monster-hunter-frontier": "check_failed",
       "star-wars-jedi-knight-jedi-academy": "review_required", "risk-of-rain-2": status,
+      "mechwarrior-living-legends": "review_required",
     });
   }
 });
