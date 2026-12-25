@@ -193,7 +193,9 @@ function sandboxPlan({ gameSlug, binary, gameArgs, data, mounts = [], resourceLi
     args: [`--as=${Math.max(1073741824, resourceLimits.memoryMiB * 2 * 1024 ** 2)}`, "--nofile=1024", "--core=0", "--", "/usr/bin/bwrap",
       "--unshare-user", "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--unshare-cgroup",
       "--disable-userns", "--cap-drop", "ALL",
-      "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin",
+      // Not all of /usr: see the same mounts in tools/customer-runtime.py.
+      ...["/usr/bin", "/usr/lib", "/usr/lib64", "/usr/share", "/usr/games"].flatMap(folder => ["--ro-bind", folder, folder]),
+      "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin",
       ...(engineMount ? ["--ro-bind", engineMount, binary] : []),
       "--proc", "/proc", "--dev", "/dev", "--size", "67108864", "--tmpfs", "/tmp",
       "--bind", data, "/server", ...mounts.flatMap(([source, target]) => ["--ro-bind", source, target]),
