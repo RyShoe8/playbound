@@ -58,6 +58,42 @@ export const missions = [
   }
 ];
 
+// Keep previews out of the startable catalog and admin activation controls.
+export const previewCards = [...missions, {
+  "slug": "project-reality-bf2",
+  "key": "series-project-reality-bf2",
+  "title": "Last Convoy",
+  "game": "Project Reality: BF2",
+  "label": "Conquest · Two factions",
+  "story": "A truck missed its last check-in. Fight for the supply route across three rounds of conquest, where a well-timed revive can save the last ticket.",
+  "chapters": 3,
+  "sample": "The missing truck",
+  "setup": "Two factions fight over the active flags. The side with the most tickets left wins the mission.",
+  "previewOnly": true
+}, {
+  "slug": "dune-2000",
+  "key": "series-dune-2000",
+  "title": "The Second Claim",
+  "game": "Dune 2000",
+  "label": "Strategy · 1v1",
+  "story": "Two commanders, one disputed spice field and three duels. Protect the harvesters or watch your rival buy an army with your share of the spice.",
+  "chapters": 3,
+  "sample": "The survey crew",
+  "setup": "Both commanders play the same private CnCNet duel. Each victory or confirmed surrender decides a mission.",
+  "previewOnly": true
+}, {
+  "slug": "no-more-room-in-hell",
+  "key": "series-no-more-room-in-hell",
+  "title": "Emergency Frequency",
+  "game": "No More Room in Hell",
+  "label": "Co-op · 2–8 players",
+  "story": "A voice on the radio knows your street. Follow the signal across three pickups. One survivor aboard earns the mission for the whole crew.",
+  "chapters": 3,
+  "sample": "Is anybody there?",
+  "setup": "Work through the map objectives together. At least one player must escape before the rescue window closes.",
+  "previewOnly": true
+}];
+
 // It is a campaign in every genre. What one part of it is called depends on
 // how the game is played. Stored data keeps the neutral name "chapters".
 const parts = {
@@ -91,6 +127,7 @@ export function campaignProgress(slug) {
 }
 
 export function campaignFacts(card) {
+  if(card.previewOnly)return [[countParts(card.slug,card.chapters),"Explore each mission on the map."],["How to win",card.setup],["Preview only","Read the orders and see example results. Signups are closed."]];
   return [
     [countParts(card.slug, card.chapters), "Play back to back or come back another night. Your party leader can add dates for individual " + campaignPart(card.slug).many + " if you want."],
     ["Before you play", card.setup],
@@ -107,6 +144,9 @@ export function savedCampaignLabel({name, next, total, game}) {
 // Pin centres in % of the 16:9 artwork. Match by map name so reordered
 // chapters still open the right orders. Unknown routes keep the text picker.
 const maps = {
+  "series-project-reality-bf2": {caption:"Convoy route · Field sketch", pins:{"The missing truck":[22,60],"A very short detour":[51,24],"Last vehicle out":[79,59]}},
+  "series-dune-2000": {caption:"Spice basin · Survey sketch", pins:{"The survey crew":[23,29],"Freight charges":[49,66],"Transfer of power":[76,28]}},
+  "series-no-more-room-in-hell": {caption:"Rescue frequency · Evacuation sketch", pins:{"Is anybody there?":[21,60],"Please hold":[50,25],"One more stop":[79,61]}},
   "dead-letter": {
     caption: "North Africa & Europe · Approximate positions",
     pins: { Oasis:[84,69], Battery:[31,69], "Gold Rush":[59,56], Radar:[28,20], "Fuel Dump":[66,19] },

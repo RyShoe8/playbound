@@ -28,7 +28,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
   const [level, setLevel] = useState("");
   const [capture, setCapture] = useState("");
   const reviewing = system === "campaigns";
-  const assessment = (r: GameIntegrationReport) => r.campaignReview?.level ??
+  const assessment = (r: GameIntegrationReport) => r.campaignReview?.declined ? "Declined" : r.campaignReview?.level ??
     (r.systems.campaigns.status === "na" ? "Not applicable" : "Needs review");
 
   const captures = [...new Set(reports.flatMap(r => r.campaignReview ? [r.campaignReview.capture] : []))].sort();
@@ -37,7 +37,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
     const systems = system === "any" ? INTEGRATION_SYSTEMS : [system];
     const matches = (s: IntegrationStatus) =>
       status === "any" ? true : status === "gaps" ? s === "todo" || s === "failed" || s === "blocked" : s === status;
-    return reports.filter(
+    const filtered = reports.filter(
       (r) =>
         (catalogStatus === "all" || r.catalogStatus === catalogStatus ||
           (catalogStatus === "campaign scope" && ["published","ready","testing"].includes(r.catalogStatus))) &&
@@ -46,6 +46,10 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
         (!q || r.title.toLowerCase().includes(q) || r.slug.includes(q)) &&
         (status === "any" || systems.some((s) => matches(r.systems[s].status)))
     );
+    if (reviewing && level === "queued") {
+      filtered.sort((a, b) => (a.campaignReview?.priority ?? Number.MAX_SAFE_INTEGER) - (b.campaignReview?.priority ?? Number.MAX_SAFE_INTEGER));
+    }
+    return filtered;
   }, [reports, query, catalogStatus, system, status, reviewing, level, capture]);
 
   const totals = useMemo(() => {
@@ -83,9 +87,14 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
             <option key={s} value={s}>{INTEGRATION_SYSTEM_LABELS[s]}</option>
           ))}
         </select>
-        {reviewing && <select className={select} aria-label="Campaign assessment" value={level} onChange={e=>setLevel(e.target.value)}>
+        {reviewing && <select className={select} aria-label="Campaign assessment" value={level} onChange={e => {
+          const value = e.target.value;
+          if ((value === "queued" || value === "Declined") && catalogStatus === "campaign scope") setCatalogStatus("all");
+          setLevel(value);
+        }}>
           <option value="">All assessments</option>
           <option value="queued">Queued for implementation</option>
+          <option value="Declined">Declined</option>
           {campaignLevels.map(label=><option key={label}>{label}</option>)}
         </select>}
         {reviewing && <select className={select} aria-label="Campaign result capture" value={capture} onChange={e=>setCapture(e.target.value)}>
@@ -139,6 +148,15 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
                     <IntegrationStatusBadge status={r.systems.campaigns.status} title={r.systems.campaigns.detail} />
                     <span className="ml-2">{r.systems.campaigns.detail}</span>
                     {r.campaignReview?.finding&&<p className="mt-1 text-sm">{r.campaignReview.finding}</p>}
+                    {r.campaignReview?.preview && <details className="my-2 max-w-2xl rounded-lg border border-border px-3 py-2 text-sm">
+                      <summary className="cursor-pointer font-semibold text-primary">Preview {r.campaignReview.preview.name}</summary>
+                      <p className="my-2">{r.campaignReview.preview.summary}</p>
+                      <ol className="list-decimal space-y-2 pl-5">
+                        {r.campaignReview.preview.chapters.map(chapter=><li key={chapter.name}>
+                          <strong>{chapter.name}</strong><p className="leading-relaxed">{chapter.briefing}</p>
+                        </li>)}
+                      </ol>
+                    </details>}
                     {r.campaignReview && <div className="mt-1 text-xs text-muted-foreground">
                       Reviewed {r.campaignReview.reviewed} · {r.campaignReview.reference
                         ? <a className="underline" href={r.campaignReview.reference} target="_blank" rel="noreferrer">Reference</a>

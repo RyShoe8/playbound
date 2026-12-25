@@ -1,3 +1,4 @@
+import { hasOperation } from "./campaignOperations";
 import { campaignHonors } from "./campaignHonors";
 import {sharedObjective} from "./campaignFormats";
 import {botName,missionBriefing,closingDispatch} from "./missionBriefing";
@@ -15,7 +16,7 @@ const evidence = z.object({
   objective:z.object({name:key,before:metric.optional(),after:metric.optional(),target:metric.optional(),met:z.boolean()}).optional(),
   tickets:z.array(z.object({team:key,remaining:metric})).length(2).optional(),
   players:z.array(z.object({
-    id:key,team:key,position:z.number().int().min(1).max(128).optional(),kills:metric.optional(),losses:metric.optional(),score:metric.optional(),
+    id:key,team:key,extracted:z.boolean().optional(),position:z.number().int().min(1).max(128).optional(),kills:metric.optional(),losses:metric.optional(),score:metric.optional(),
     assists:metric.optional(), bot:z.boolean().optional(), outcome:z.enum(["Won","Lost"]).optional(),decisionSeconds:z.number().int().min(0).max(86400).optional()
   })).min(1).max(128)
 });
@@ -46,8 +47,13 @@ export function planCampaign(input:unknown,reader?:ResultReader):Campaign {
   checkBuild(c,reader);
   campaignTemplate(c.gameSlug,c.editionSlug,c.template);
   const sides=new Set(c.players.map(p=>p.team)).size;
+  if (hasOperation(c.gameSlug) && c.players.some(p=>p.bot)) throw Error("Reserve human campaign seats only");
   if(new Set(c.players.map(p=>p.id)).size!==c.players.length || (sharedObjective(c.gameSlug)?sides!==1:sides<2))
     throw Error("Assign each player once and check the team count for this campaign");
+  if (c.gameSlug==="project-reality-bf2" && (sides!==2 || c.players.length>100) ||
+      c.gameSlug==="dune-2000" && c.players.length!==2 ||
+      c.gameSlug==="no-more-room-in-hell" && (c.players.length<2 || c.players.length>8))
+    throw Error("Invalid player count or sides for this operation");
   if(c.chapters.some((ch,i)=>i && Date.parse(ch.startsAt)<=Date.parse(c.chapters[i-1].startsAt)))
     throw Error("Chapters must be scheduled in order");
   return {...c,next:0,revision:0,chapters:c.chapters.map(ch=>({...ch,attempts:[]}))};
@@ -131,7 +137,10 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
     if(result){
       notes.push(template.dispatch(ch.name,result.winner));
       if(result.tickets)notes.push("Remaining tickets • "+result.tickets.map(t=>t.team+" "+t.remaining).join(" / ")+".");
-      if(result.objective){
+      if(c.gameSlug==="no-more-room-in-hell"){
+        const rescued=result.players.filter(p=>p.extracted).map(p=>c.players.find(m=>m.id===p.id)!.name);
+        if(rescued.length)notes.push("Rescued "+rescued.join(", ")+".");
+      }else if(result.objective){
         const o=result.objective;
         if(o.before!=null && o.after!=null && o.target!=null)
           notes.push(o.name+" went from "+o.before+" to "+o.after+" against a target of "+o.target+".");
@@ -171,10 +180,12 @@ export function campaignSummary(c:Campaign,viewer?:string|null){
       durationSeconds:result?.durationSeconds,
       complete:!!result, winner:result?.winner ?? null,
       tickets:result?.tickets, objective:result?.objective,
-      stats:result?.players.map(({id,team,position,kills,losses,score,assists,bot,outcome,decisionSeconds})=>({
+      stats:result?.players.map(({id,team,position,kills,losses,score,assists,bot,outcome,decisionSeconds,extracted})=>({
         name:bot ? botName(c,id)+" (bot)" : c.players.find(p=>p.id===id)!.name,team,position,kills,losses,score,assists,bot,
         decision:outcome && decisionSeconds!=null
-          ? outcome+" at "+Math.floor(decisionSeconds/60)+":"+String(decisionSeconds%60).padStart(2,"0") : undefined
+          ? outcome+" at "+Math.floor(decisionSeconds/60)+":"+String(decisionSeconds%60).padStart(2,"0")
+          : c.gameSlug==="no-more-room-in-hell" ? (extracted?"Rescued":"Left behind")
+          : hasOperation(c.gameSlug) ? outcome??"Draw" : undefined
       })) ?? [],
     };
   });

@@ -9,7 +9,9 @@ export type MissionCard = {
   chapters: number;
   sample: string;
   gameplay?: boolean;
+  previewOnly?:boolean;
 };
+export const previewCards: readonly MissionCard[];
 export const missions: readonly MissionCard[];
 export function campaignPart(slug?: string): {one:string;many:string;title:string};
 export function countParts(slug: string, count: number): string;

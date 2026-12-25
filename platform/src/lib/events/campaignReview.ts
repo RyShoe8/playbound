@@ -1,9 +1,13 @@
+import { hasOperation } from "./campaignOperations";
 import audit from "./campaignAudit.json";
 import { seriesTemplates } from "./campaignFormats";
 import type { IntegrationEntry, campaignLevels } from "../integrations/types";
 
 export function resultCapture(slug:string) {
   if(slug==="factorio" || slug==="mindustry" || slug==="openra" || slug==="wolfenstein-enemy-territory") return "Hosted pilot";
+  if(slug==="project-reality-bf2")return "Tracker replay";
+  if(slug==="dune-2000")return "Paired CnCNet reports";
+  if(slug==="no-more-room-in-hell")return "Source extraction events";
   if(slug==="valorant")return "Riot Sign On and match API";
   if(["dota-2","league-of-legends"].includes(slug))return "Match API";
   if(slug==="red-eclipse")return "Match history file";
@@ -15,8 +19,11 @@ export type CampaignReview = {
   level: typeof campaignLevels[number];
   format: string;
   capture: string;
+  preview?: Pick<typeof seriesTemplates[number],"name"|"summary"|"chapters">;
   data: string;
   queued?: boolean;
+  priority?: number;
+  declined?: boolean;
   finding?: string;
   next: string;
   reference?: string;
@@ -34,8 +41,10 @@ export function campaignReview(slug: string, entry: IntegrationEntry): CampaignR
     const reviewed = entry.source === "Technical review " + row.reviewed && entry.detail.startsWith("Unsupported · Online · ");
     if (!scoped && !reviewed) return undefined;
   }
+  const story = hasOperation(slug) ? seriesTemplates.find(t=>t.gameSlug===slug) : undefined;
   return {
     ...row,
+    ...(story ? {preview:{name:story.name,summary:story.summary,chapters:story.chapters}} : {}),
     capture: resultCapture(slug),
     level: entry.status === "live" ? "Verified" : row.level as CampaignReview["level"],
   };
@@ -44,6 +53,11 @@ export function campaignReview(slug: string, entry: IntegrationEntry): CampaignR
 export function reviewEntry(slug: string, entry: IntegrationEntry): IntegrationEntry {
   const assessment = campaignReview(slug, entry);
   if (!assessment || entry.source !== "Campaign setup" || entry.status !== "todo") return entry;
+
+  if (assessment.declined) {
+    // Product selection is separate from technical evidence and completion.
+    return { ...entry, detail: "Declined for campaigns · " + assessment.level + " · " + assessment.data };
+  }
   const transport = entry.detail.split(" · ")[0];
   return {
     status: assessment.level === "Unsupported" ? "na" : "todo",

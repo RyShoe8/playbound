@@ -1,7 +1,12 @@
 import { z } from "zod";
 import type { CampaignTemplate } from "./campaignTemplates";
 
+import { hasOperation, operations } from "./campaignOperations";
+
 const definitions = {
+  "project-reality-bf2": ["territory","PR Tracker","Last Convoy"],
+  "dune-2000": ["strategy","CnCNet","The Second Claim"],
+  "no-more-room-in-hell": ["cooperative","Source extraction events","Emergency Frequency"],
   "dota-2": ["teams","OpenDota","Ancient rivals"],
   "league-of-legends": ["teams","Match V5","Three cracks at the Nexus"],
   valorant: ["teams","VAL match","After the buy round"],
@@ -38,11 +43,13 @@ export const seriesTemplates: CampaignTemplate[] = seriesGames.map(gameSlug=>{
   const authored=gameSlug==="factorio"?["Copper line","Night shift","Foundry"]:gameSlug==="mindustry"?["Fork","Maze","Fortress"]:gameSlug==="valorant"?["Ascent","Bind","Haven"]:stages[format];
   return {
     key:"series-"+gameSlug,version:1,gameSlug,editions:[gameSlug==="re-volt-rvgl"?"rvgl-online":gameSlug==="minecraft"?"java":"official"],name,
+    ...(hasOperation(gameSlug)?operations[gameSlug]:{
     summary:authored.join(" · "),
     chapters:authored.map(stage=>({name:stage,briefing:stage})),
-    presentation:{theme:"standard",section:"Campaign",next:"Up next",log:"Results",stats:"Standings",art:"cover"},
-    dispatch:(stage,winner)=>shared ? stage+(winner?" completed.":" missed.") :
+    presentation:{theme:"standard" as const,section:"Campaign",next:"Up next",log:"Results",stats:"Standings",art:"cover" as const},
+    dispatch:(stage:string,winner:string|null)=>shared ? stage+(winner?" completed.":" missed.") :
       stage+(winner?" went to "+winner+".":" finished level."),
+    }),
     leader:(player,n)=>player+" led with "+n+" kills.",
     losses:(player,n)=>gameSlug==="valorant"?player+" recorded "+n+(n===1?" death.":" deaths."):player+" took "+n+" losses."
   };
@@ -57,7 +64,7 @@ export function sharedObjective(game:string) {
 // without a trusted session binding is never a source.
 const id=z.string().trim().min(1).max(160);
 const n=z.number().int().nonnegative().max(1_000_000);
-export const playerResult=z.object({account:id,side:id,bot:z.boolean(),kills:n.optional(),deaths:n.optional(),score:n.optional()});
+export const playerResult=z.object({account:id,side:id,bot:z.boolean(),extracted:z.boolean().optional(),kills:n.optional(),deaths:n.optional(),score:n.optional()});
 export const completedRound=z.object({
   match:id,map:id,build:id,attempt:id,started:z.number().int().positive(),ended:z.number().int().positive(),
   players:z.array(playerResult).min(2).max(128),

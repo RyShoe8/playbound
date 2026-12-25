@@ -9,6 +9,20 @@ import { campaignFacts, campaignPart, missionMap, recapSample } from "../../../p
 import { MissionOrders } from "./MissionOrders";
 import { PlayFirstWhenOpen } from "./CampaignDesk";
 
+function ExampleBoard({title,board}:{title:string;board:CampaignPreviewData["stats"]["total"]}) {
+  return <div className="pb-example-board">
+    <div><h3>{title}</h3><strong>{board.headline}</strong></div>
+    <div className="pb-example-scroll" tabIndex={0} role="region" aria-label={title}>
+      <table aria-label={title}>
+        <thead><tr>{board.columns.map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
+        <tbody>{board.rows.map(([name,...cells])=><tr key={name}>
+          <th scope="row">{name}</th>{cells.map((cell,i)=><td key={board.columns[i+1]}>{cell}</td>)}
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </div>;
+}
+
 export function CampaignPreview({data}: {data:CampaignPreviewData}) {
   const [index, select] = useState(0);
   const [side, switchSide] = useState(0);
@@ -36,7 +50,7 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
           <p>{card.story}</p>
         </div>
       </header>
-      <PlayFirstWhenOpen card={card}/>
+      {!card.previewOnly && <PlayFirstWhenOpen card={card}/>}
       <dl className="pb-campaign-facts">
         {campaignFacts(card).map(([label,text])=><div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}
       </dl>
@@ -66,11 +80,22 @@ export function CampaignPreview({data}: {data:CampaignPreviewData}) {
         </nav>
         <div className="scenario-roles">
           <h2 aria-live="polite">{chapter.name}</h2>
-          {(theme === "signals" || card.slug === "valorant") && <div role="group" aria-label="Squad">
+          {(chapter.sides[0].orders[0].team !== chapter.sides[1].orders[0].team && card.slug !== "openra") && <div role="group" aria-label="Squad">
             {chapter.sides.map(({orders:[o]}, i)=><button type="button" key={o.team} aria-pressed={i===side} onClick={()=>switchSide(i)}>{o.team} · {o.role.split(" · ").at(-1)}</button>)}
           </div>}
         </div>
         <MissionOrders key={index+"-"+side} part={part.one} mission={{...mission, recipient}}/>
+        <section className="pb-example-stats" aria-label="Example stats">
+          <h2>Example stats</h2>
+          <p>Sample results for all {chapters.length} {part.many}. Choose a {part.one} to compare it with the full campaign.</p>
+          <div className="pb-example-picks" role="group" aria-label="Show example results">
+            {chapters.map((ch,i)=><button type="button" key={ch.name} aria-pressed={index===i} onClick={()=>select(i)}>{i+1}. {ch.name}</button>)}
+          </div>
+          <div className="pb-example-pair">
+            <ExampleBoard title={chapter.name} board={data.stats.missions[index]}/>
+            <ExampleBoard title="Campaign totals" board={data.stats.total}/>
+          </div>
+        </section>
         <CampaignAchievements badges={data.achievements} preview/>
         <div className="scenario-controls">
           <button type="button" disabled={!index} onClick={()=>select(index-1)}><ChevronLeft size={16}/> Previous</button>

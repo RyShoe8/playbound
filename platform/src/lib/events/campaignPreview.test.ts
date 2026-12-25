@@ -44,3 +44,27 @@ it.each(missions)("matches the chapter count, sample and dispatches for $title",
     }
   }
 });
+
+it.each(missions)("computes $title totals from all its missions without changing the example roster",card=>{
+  const {stats,chapters}=previewCampaign(card.key)!;
+  expect(stats.missions.length).toBe(chapters.length);
+  for(const board of [...stats.missions,stats.total]){
+    expect(board.rows.length).toBeGreaterThan(0);
+    for(const row of board.rows)expect(row).toHaveLength(board.columns.length);
+  }
+  for(const metric of ["Kills","Deaths","Assists","XP","Final hits","Losses"]){
+    const col=stats.total.columns.indexOf(metric);
+    if(col<0 || !stats.missions[0].columns.includes(metric))continue;
+    for(const row of stats.total.rows){
+      const sum=stats.missions.reduce((v,m)=>v+Number(m.rows.find(other=>other[0]===row[0])![m.columns.indexOf(metric)]),0);
+      expect(row[col]).toBe(sum);
+    }
+  }
+});
+it("keeps the rescue, duel and conquest recaps aligned with the sample boards",()=>{
+  const rescue=previewCampaign("series-no-more-room-in-hell")!;
+  expect(rescue.stats.missions[0].headline).toBe("2 of 4 rescued");
+  expect(rescue.stats.total.headline).toContain("5 rescues");
+  expect(previewCampaign("series-dune-2000")!.stats.missions[0].headline).toContain("Ace wins");
+  expect(previewCampaign("series-project-reality-bf2")!.stats.missions[0].headline).toContain("12–0 tickets");
+});

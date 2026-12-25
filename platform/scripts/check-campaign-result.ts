@@ -14,6 +14,7 @@ const input=z.object({
   roster:z.array(z.object({account:key,id:key,team:key,side:key,bot:z.boolean()})).min(2).max(128),
   goal:z.object({objective:key,world:key.optional(),baseline:z.number().int().optional(),target:z.number().int().optional()}).optional(),
   record:z.discriminatedUnion("kind",[
+    z.object({kind:z.literal("capture"),body:z.unknown()}),
     z.object({kind:z.literal("provider"),body:z.unknown()}),
     z.object({kind:z.literal("export"),body:z.unknown()}),
     z.object({kind:z.literal("log"),body:z.string(),started:time,ended:time,attempt:key,match:key,build:key,map:key,connections:z.record(key,key)})
@@ -23,7 +24,7 @@ const input=z.object({
 async function check(){
   const [, ,file,option,...rest]=process.argv;
   if(!file || rest.length || (option && option!=="--lookup"))throw Error("Usage: tsx scripts/check-campaign-result.ts file.json [--lookup]");
-  if(!statSync(file).isFile() || statSync(file).size>4*1024*1024)throw Error("Use a JSON file under 4 MiB");
+  if(!statSync(file).isFile() || statSync(file).size>25*1024*1024)throw Error("Use a JSON file under 25 MiB");
   const b=input.parse(JSON.parse(readFileSync(file,"utf8").replace(/^\uFEFF/,"")));
   if (!!b.record === !!option)throw Error("Choose one of record or --lookup");
   const t=seriesTemplates.find(t=>t.gameSlug===b.game&&t.editions.includes(b.edition));
@@ -46,7 +47,7 @@ async function check(){
   const next=await applyFinal(c,reader,b.attempt);
   const result=next.chapters[0].evidence!;
   console.log(JSON.stringify({mode:"review only",game:b.game,edition:b.edition,matchedSeats:result.players.length,
-    winner:result.winner,durationSeconds:result.durationSeconds,stored:false}));
+    winner:result.winner,tickets:result.tickets,objective:result.objective,durationSeconds:result.durationSeconds,stored:false}));
 }
 check().catch(error=>{
   console.error(error instanceof z.ZodError ? "Invalid fields: "+error.issues.map(i=>i.path.join(".")).join(", ") :

@@ -14342,7 +14342,7 @@ ipcMain.handle("campaign-mission",async (_event,input)=>{
   if(input.action==="highlights" && /^[a-f0-9]{24}$/.test(input.id) && Number.isInteger(input.index)
     && input.index>=0 && input.index<5 && ["status","watch","remove"].includes(input.operation))
     return launcherJson("/api/campaigns/highlights",{method:"POST",body:{id:input.id,index:input.index,action:input.operation}});
-  if(input.action==="preview" && ["dead-letter","northline","series-mindustry","series-factorio","series-valorant"].includes(input.key))
+  if(input.action==="preview" && ["dead-letter","northline","series-mindustry","series-factorio","series-valorant","series-project-reality-bf2","series-dune-2000","series-no-more-room-in-hell"].includes(input.key))
     return launcherJson("/api/campaigns?preview="+input.key);
   if(!["create","ready","join","progress","invite","next","plan","room","go"].includes(input.action) ||
     (input.action!=="create"&&!/^[0-9a-f]{24}$/.test(input.id)))throw Error("Invalid mission");
