@@ -49,6 +49,11 @@ separate download**. Clear the boxes to remove that requirement. An edition can
 set `"requiresSteam": false` in its own fixes to override the game setting.
 Actual Steam destinations and required components still trigger the check.
 
+On an edition that copies the player's own game (`locate-then-zip`), the same
+setting also keeps a copy made from a Steam library running as that Steam game:
+the launcher writes `steam_appid.txt` beside the copied program and starts Steam
+first. Without it the game can restart itself as the unmodded Steam copy.
+
 For a required SDK, use **Required Steam components** (for example,
 `218 | Source SDK Base 2007`). The launcher waits for the component before
 downloading the game. The player can install Steam or create an account, then
@@ -81,7 +86,8 @@ Path tokens: `%APPDATA%`, `%LOCALAPPDATA%`, `%DOCUMENTS%`, `%USERPROFILE%`,
 `%ProgramFiles%`, `%ProgramFiles(x86)%`, `{exeDir}`, `{installDir}`, `{steamLibrary}`.
 
 Writers (`configs[].writer`): `seed-file`, `copy-file` (keeps a copy of
-one install-folder file at another, `params.from`), `json-merge`, `openbor-cfg`,
+one install-folder file at another, `params.from`), `json-merge`, `text-line` (one
+line in a mod list; `whilePlaying` removes it when the game closes), `openbor-cfg`,
 `openbor-pak-replace`, and four named writers for logic that reads the game's
 own state (`openciv3-display`, `unknown-horizons-display`, `outrun-window-size`,
 `renegade-x-prepare`).

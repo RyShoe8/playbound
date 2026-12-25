@@ -262,6 +262,14 @@ async function runConfigs(fixes, ctx) {
   return { ok };
 }
 
+/** Take back what a rule marked `whilePlaying` added, once the game has closed. */
+async function undoAfterPlay(fixes, ctx) {
+  const configs = asList(fixes?.configs)
+    .filter((rule) => rule?.writer === "text-line" && rule.params?.whilePlaying && !rule.params.remove)
+    .map((rule) => ({ ...rule, params: { ...rule.params, remove: true } }));
+  return configs.length ? runConfigs({ configs }, ctx) : { ok: true };
+}
+
 module.exports = {
   applies,
   applyArgs,
@@ -276,6 +284,7 @@ module.exports = {
   modsDir,
   resolvePreferredExe,
   runConfigs,
+  undoAfterPlay,
   storeFolderNames,
   uninstallSettleMs,
   windowFixes,

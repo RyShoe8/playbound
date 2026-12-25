@@ -184,6 +184,53 @@ async function iniSet(rule, ctx) {
   await fsp.rename(tmp, file);
 }
 
+const UTF16_BOM = Buffer.from([0xff, 0xfe]);
+
+/** Text and encoding of a script file. A file's own byte-order mark wins over the rule. */
+function decodeText(buf, fallback) {
+  if (buf.subarray(0, 2).equals(UTF16_BOM)) return { text: buf.toString("utf16le", 2), utf16: true };
+  return { text: buf.toString("utf8"), utf16: !buf.length && fallback === "utf16le" };
+}
+
+/**
+ * Make sure a plain text file has one line, or does not.
+ * params: { line: "mod my_mod.pack;", encoding?: "utf8" | "utf16le",
+ *           remove?: boolean, whilePlaying?: boolean }
+ *
+ * For games that load mods from a list in the player's profile, which every
+ * copy of the game shares. `whilePlaying` takes the line out again when the
+ * game closes, so the unmodded copy does not look for a mod it lacks. The line
+ * goes first, all other lines stay as they are, `encoding` only applies to a
+ * file created here, and a file left with nothing in it is deleted.
+ */
+async function textLine(rule, ctx) {
+  const file = firstTarget(rule, ctx);
+  const p = rule.params || {};
+  const line = typeof p.line === "string" ? p.line.trim() : "";
+  if (!file || !line || /[\r\n]/.test(line)) return;
+  const existed = fs.existsSync(file);
+  if (!existed && p.remove) return;
+  const before = existed ? await fsp.readFile(file) : Buffer.alloc(0);
+  const { text, utf16 } = decodeText(before, p.encoding);
+  const lines = text.split(/\r?\n/);
+  const has = lines.some((l) => l.trim() === line);
+  if (has !== Boolean(p.remove)) return;
+  if (p.remove) {
+    const kept = lines.filter((l) => l.trim() !== line).join("\r\n");
+    if (!kept.trim()) return void (await fsp.rm(file, { force: true }));
+    await writeText(file, kept, utf16);
+    return;
+  }
+  await fsp.mkdir(path.dirname(file), { recursive: true });
+  await writeText(file, `${line}\r\n${text}`, utf16);
+}
+
+async function writeText(file, text, utf16) {
+  const tmp = `${file}.${process.pid}.tmp`;
+  await fsp.writeFile(tmp, utf16 ? Buffer.concat([UTF16_BOM, Buffer.from(text, "utf16le")]) : text);
+  await fsp.rename(tmp, file);
+}
+
 /**
  * OpenBOR binary save config (Saves/*.cfg).
  * params: {
@@ -262,6 +309,7 @@ const WRITERS = new Map([
   ["copy-file", copyFile],
   ["json-merge", jsonMerge],
   ["ini-set", iniSet],
+  ["text-line", textLine],
   ["openbor-cfg", openborCfg],
   ["openbor-pak-replace", openborPakReplace],
   ["openciv3-display", openciv3Display],

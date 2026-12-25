@@ -104,6 +104,7 @@ function runInstall(t, entry, { state = {}, knownExe = null, picked = null, extr
   const under = (full, root) => !path.relative(root, full).startsWith("..");
   const installed = [];
   const downloaded = [];
+  const marked = [];
   const findExecutable = (root, hint) => {
     const hit = fs.readdirSync(root, { recursive: true }).find((f) => path.basename(f).toLowerCase() === String(hint).toLowerCase());
     return hit ? path.join(root, hit) : null;
@@ -131,6 +132,7 @@ function runInstall(t, entry, { state = {}, knownExe = null, picked = null, extr
     extractArchive, sevenZipBinary: () => null,
     removeFileWithRetries: (f) => fsp.rm(f, { force: true }),
     markInstalled: (slug, info) => installed.push(info),
+    markSteamCopy: (fixes, from, to) => marked.push([fixes, from, to]),
     reportInstall: () => {}, telemetry: { editionInstalled: () => {} }, editionInfoFor: () => ({}),
     require: (id) => require(id.replace("./services/", "./")),
     installLocatedNsis: () => assert.fail("only GMDX uses its own installer path"),
@@ -143,7 +145,7 @@ function runInstall(t, entry, { state = {}, knownExe = null, picked = null, extr
   };
   for (const file of ["Far Cry/Bin32/FarCry.exe", "Far Cry/FCData/data.pak", "Far Cry/system.cfg"]) write(file);
   return {
-    dir, write, installed, downloaded,
+    dir, write, installed, downloaded, marked,
     game: path.join(dir, "games", "far-cry", "a-mod"),
     run: () => install("far-cry", entry, { editionSlug: "a-mod" }),
   };
@@ -171,6 +173,7 @@ test("a game whose program sits in a subfolder is copied whole, then patched in 
   assert.ok(fs.existsSync(path.join(job.game, "system.cfg")));
   assert.equal(fs.readFileSync(path.join(job.game, "Mods", "AMod", "ModDesc.txt"), "utf8"), "1.1");
   assert.equal(job.installed[0].exe, path.join(job.game, "Bin32", "FarCry.exe"));
+  assert.deepEqual(job.marked, [[undefined, path.join(job.dir, "Far Cry/Bin32/FarCry.exe"), path.join(job.game, "Bin32/FarCry.exe")]]);
   assert.ok(!fs.existsSync(path.join(job.dir, "Far Cry", "Mods")), "the player's own install is untouched");
 });
 

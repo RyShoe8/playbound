@@ -2,7 +2,7 @@
 
 const assert = require("assert");
 const path = require("path");
-const { steamAppState, steamRuntimeForLaunch, steamAppIdFromLibraryPath } = require("./steamPrerequisites");
+const { markSteamCopy, steamCopyAppId, steamAppState, steamRuntimeForLaunch, steamAppIdFromLibraryPath } = require("./steamPrerequisites");
 
 function fakeIo(files, dirs = []) {
   return {
@@ -91,4 +91,34 @@ for (const [id, dir] of [["999", "Game"], ["218", "../another"], ["218", ".."], 
   const io = fakeIo({ [manifest]: `"appid" "${id}" "StateFlags" "4" "installdir" "${dir}"` },
     [path.join(root, "steamapps", "common", dir)]);
   assert.strictEqual(steamAppState("218", [root], io).installed, false);
+}
+
+{
+  // A modded copy of a Steam game must run as that game, not bounce back to Steam's own copy.
+  const files = {};
+  const steamapps = path.join("D:", "SteamLibrary", "steamapps");
+  const io = {
+    readdirSync: () => ["appmanifest_10500.acf"],
+    readFileSync: (file) => {
+      if (file.endsWith(".acf")) return '"AppState"\n{\n  "installdir" "Empire Total War"\n}';
+      if (!(file in files)) throw new Error("ENOENT");
+      return files[file];
+    },
+    writeFileSync: (file, text) => { files[file] = text; },
+  };
+  const source = path.join(steamapps, "common", "Empire Total War", "Empire.exe");
+  const dir = path.join("D:", "Games", "empire", "mod");
+  const copy = path.join(dir, "Empire.exe");
+  const fixes = { requiresSteam: { win32: true } };
+  assert.equal(markSteamCopy({}, source, copy, io, "win32"), null);
+  assert.equal(markSteamCopy(fixes, path.join("D:", "GOG", "Empire.exe"), copy, io, "win32"), null);
+  assert.deepStrictEqual(files, {});
+  assert.equal(steamCopyAppId(fixes, dir, io, "win32"), null);
+  assert.equal(markSteamCopy(fixes, source, copy, io, "win32"), "10500");
+  assert.equal(steamCopyAppId(fixes, dir, io, "win32"), "10500");
+  assert.equal(steamCopyAppId({}, dir, io, "win32"), null);
+  assert.deepStrictEqual(
+    steamRuntimeForLaunch("locate-then-zip", path.join(dir, "Mod", "Play.exe"), null, "10500"),
+    { needsSteam: true, appId: "10500" }
+  );
 }

@@ -76,8 +76,35 @@ function steamAppState(appId, libraryRoots, io = fs) {
   return { installed: false, progress: bestProgress };
 }
 
+const STEAM_APPID_FILE = "steam_appid.txt";
+
+/**
+ * Leave the owned game's Steam id beside its program in our modded copy.
+ * Outside a Steam library a Steamworks game otherwise restarts itself as the
+ * player's unmodded Steam copy. Only for recipes that set requiresSteam, and
+ * only when the copy really came from a Steam library.
+ */
+function markSteamCopy(fixes, sourceExe, copiedExe, io = fs, platform = process.platform) {
+  if (forPlatform(fixes?.requiresSteam, platform) !== true || !copiedExe) return null;
+  const appId = steamAppIdFromLibraryPath(sourceExe, io);
+  if (appId) io.writeFileSync(path.join(path.dirname(copiedExe), STEAM_APPID_FILE), appId, "utf8");
+  return appId;
+}
+
+/** The id markSteamCopy left in an edition's folder, or null. */
+function steamCopyAppId(fixes, installDir, io = fs, platform = process.platform) {
+  if (forPlatform(fixes?.requiresSteam, platform) !== true || !installDir) return null;
+  try {
+    const id = io.readFileSync(path.join(installDir, STEAM_APPID_FILE), "utf8").trim();
+    return /^\d+$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Catalog store metadata is not proof that the installed copy uses Steam. */
-function steamRuntimeForLaunch(kind, launchPath, appId) {
+function steamRuntimeForLaunch(kind, launchPath, appId, copyAppId = null) {
+  if (copyAppId) return { needsSteam: true, appId: copyAppId };
   const inSteamLibrary = /[\\/]steamapps[\\/]common[\\/]/i.test(String(launchPath || ""));
   const steamManaged = inSteamLibrary || kind === "steam" || (kind === "external" && Boolean(appId));
   return {
@@ -117,4 +144,4 @@ function steamAppIdFromLibraryPath(launchPath, io = fs) {
   return null;
 }
 
-module.exports = { acfValue, steamAppState, steamRuntimeForLaunch, steamAppIdFromLibraryPath, steamInstallPlan, steamSetupPrompt };
+module.exports = { markSteamCopy, steamCopyAppId, acfValue, steamAppState, steamRuntimeForLaunch, steamAppIdFromLibraryPath, steamInstallPlan, steamSetupPrompt };

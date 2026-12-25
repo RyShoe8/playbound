@@ -64,7 +64,7 @@ const { createManagedDotNet, requiredDotNetMajor } = require("./services/Managed
 const { createDirectDrawWrapper } = require("./services/directDrawWrapper");
 const { createManagedRetroArch } = require("./services/ManagedRetroArch");
 const { createSteamCmdInstaller } = require("./services/steamCmd");
-const { steamAppState, steamRuntimeForLaunch, steamAppIdFromLibraryPath, steamInstallPlan, steamSetupPrompt } = require("./services/steamPrerequisites");
+const { markSteamCopy, steamCopyAppId, steamAppState, steamRuntimeForLaunch, steamAppIdFromLibraryPath, steamInstallPlan, steamSetupPrompt } = require("./services/steamPrerequisites");
 const steamEditions = require("./services/steamEditions");
 const { createSaveData } = require("./services/SaveData");
 const saveLocations = require("./services/saveLocations");
@@ -7992,6 +7992,8 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     exe = path.join(gameDir, "FEAR-EVO.exe");
   }
 
+  markSteamCopy(entry.fixes, findExecutable(sourceDir, baseExeHint), findExecutable(gameDir, baseExeHint));
+
   const version = entry.versionLabel || overlay.version || "located+overlay";
   markInstalled(slug, {
     version,
@@ -8869,6 +8871,7 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
   } catch (err) {
     experience.send({slug,phase:"dismiss"});
     require("./services/openborSession").restore(slug);
+    undoPlayConfigs(slug, editionSlug);
     gamepadBridge.deactivatePlayBoundControls();
     notifyPlayBoundControlsState(false);
     if (!err || !err.__launchFailedReported) {
@@ -10120,7 +10123,8 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     // A Steam copy of a game the catalog installs from elsewhere (HoloCure)
     // has its id only in Steam's manifest; without it the game restarts
     // itself through Steam instead of running.
-    steamAppIdFor(info) || steamAppIdFor(entry) || steamAppIdFromLibraryPath(launchPath)
+    steamAppIdFor(info) || steamAppIdFor(entry) || steamAppIdFromLibraryPath(launchPath),
+    steamCopyAppId(launchCatalogFixes, info.dir)
   );
   const targetSteamAppId = steamRuntime.appId;
 
@@ -10554,9 +10558,20 @@ const saveOperationGuard = require("./services/saveOperationGuard").createSaveOp
 const GAME_EXIT_DEBOUNCE_MS = 3000;
 const GAME_RUNNING_POLL_MS = 10000;
 
+/** Take back the catalog settings that only apply while a game is open. */
+function undoPlayConfigs(slug, editionSlug) {
+  const game = loadState()[slug];
+  const edition = editionSlug || game?.editionSlug || DEFAULT_EDITION_SLUG;
+  const info = game?.editions?.[edition];
+  void catalogFixes.undoAfterPlay(catalogFixes.mergeFixes(catalogEntry(slug)?.fixes, info?.editionFixes), {
+    slug, editionSlug: edition, info, platform: process.platform,
+  });
+}
+
 function sendGameExited(slug, editionSlug, child) {
   experience.end(slug);
   require("./services/openborSession").restore(slug);
+  undoPlayConfigs(slug, editionSlug);
   // Stale crop data from this game must not leak into the next one's stream.
   lastCropRect = null;
   cropMeasuredForSlug = null;
