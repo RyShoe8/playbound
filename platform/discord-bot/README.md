@@ -59,7 +59,8 @@ If slash-command registration logs `Missing Access`, the bot is missing `applica
 The bot used to keep a channel for every published game and edition. It no longer
 creates any, and party voice stays under **PlayBound Parties**. To remove the old
 rooms, use `retire-game-rooms.js`: `plan` lists them, `export` saves their
-messages, and `delete` removes only the rooms in the saved file.
+messages, and `delete` removes only the rooms in the saved file. The room behind the public
+invite is kept as `#welcome`; never delete that one, or the invite dies.
 
 ## Dedicated server support
 

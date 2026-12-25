@@ -7,6 +7,10 @@
  *   node retire-game-rooms.js export            every message in those rooms, as JSON
  *   node retire-game-rooms.js delete < plan.json
  *
+ * The public PlayBound invite was created in a game room, and deleting that room
+ * would break the link on the site, in installed launchers and in sent emails. So
+ * that room is kept and becomes #welcome, minus the bot's old game card.
+ *
  * Run it in the bot container after the bot version without provisioning is
  * live; the older bot recreates the rooms. Uses the bot's own env.
  */
@@ -14,6 +18,8 @@ import { MongoClient } from "mongodb";
 import { selectGameRooms } from "./gameRooms.js";
 
 const { DISCORD_BOT_TOKEN: TOKEN, DISCORD_GUILD_ID: GUILD, MONGODB_URI } = process.env;
+/** SITE_DISCORD_INVITE on the site and DISCORD_INVITE in the launcher. */
+const PUBLIC_INVITE = "yc7WdxATar";
 const mode = process.argv[2];
 if (!["plan", "export", "delete"].includes(mode) || !TOKEN || !GUILD || !MONGODB_URI) {
   console.error("usage: node retire-game-rooms.js plan|export|delete (needs the bot's env)");
@@ -62,8 +68,11 @@ const editions = mongo.db().collection("editions");
 
 try {
   const channels = await api(`/guilds/${GUILD}/channels`);
+  const invite = await api(`/invites/${PUBLIC_INVITE}`);
+  if (!invite?.channel?.id) throw new Error("Could not find the room behind the public invite");
   const selected = selectGameRooms({
     channels,
+    keepId: invite.channel.id,
     games: await games.find({}).project({ slug: 1, title: 1, "communityLinks.playboundDiscord.channelId": 1 }).toArray(),
     editions: await editions.find({}).project({ slug: 1, "playboundDiscord.channelId": 1 }).toArray(),
   });
@@ -93,7 +102,7 @@ try {
           : {}),
       });
     }
-    console.log(JSON.stringify({ startedAt, rooms, categories: selected.categories, voice: selected.voice, leftAlone: selected.leftAlone }, null, 1));
+    console.log(JSON.stringify({ startedAt, rooms, categories: selected.categories, voice: selected.voice, kept: selected.kept, leftAlone: selected.leftAlone }, null, 1));
   } else {
     let raw = "";
     for await (const chunk of process.stdin) raw += chunk;
@@ -101,7 +110,21 @@ try {
     const since = new Date(plan.startedAt).getTime();
     if (!Array.isArray(plan.rooms) || !Number.isFinite(since)) throw new Error("stdin must be the output of plan or export");
     const current = new Map(selected.rooms.map((room) => [room.id, room]));
-    const report = { deleted: [], skipped: [], movedVoice: [], categoriesDeleted: [] };
+    const report = { deleted: [], skipped: [], movedVoice: [], categoriesDeleted: [], welcome: null };
+
+    const inGameArea = selected.categories.some((c) => c.name === selected.kept?.category);
+    if (inGameArea) {
+      const id = selected.kept.id;
+      const general = channels.find((c) => c.type === 0 && c.name === "general" && !selected.rooms.some((r) => r.id === c.id));
+      if (!general) throw new Error("Could not find #general to put #welcome beside");
+      await api(`/channels/${id}`, "PATCH", { name: "welcome", parent_id: general.parent_id, topic: "" });
+      for (const m of await allMessages(id)) {
+        if (m.author?.bot && m.embeds?.length) await api(`/channels/${id}/messages/${m.id}`, "DELETE");
+      }
+      await games.updateMany({ "communityLinks.playboundDiscord.channelId": id }, { $unset: { "communityLinks.playboundDiscord": "" } });
+      await editions.updateMany({ "playboundDiscord.channelId": id }, { $unset: { playboundDiscord: "" } });
+      report.welcome = selected.kept.name;
+    }
 
     // A party in progress must not lose its category from under it.
     const parties = channels.find((c) => c.type === 4 && c.name === "PlayBound Parties");
@@ -147,6 +170,8 @@ try {
     await games.updateMany({ "communityLinks.playboundDiscord.channelId": { $in: gameIds } }, { $unset: { "communityLinks.playboundDiscord": "" } });
     await editions.updateMany({ "playboundDiscord.channelId": { $in: editionIds } }, { $unset: { playboundDiscord: "" } });
     report.clearedDeadLinks = gameIds.length + editionIds.length;
+    const stillWorks = await api(`/invites/${PUBLIC_INVITE}`);
+    report.publicInviteOpens = stillWorks.channel?.name;
     console.log(JSON.stringify(report, null, 1));
   }
 } finally {
