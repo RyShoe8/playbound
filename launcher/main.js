@@ -4255,7 +4255,11 @@ function matchUninstallDump(entry, dump) {
     const loc = stripRegQuotes(row.InstallLocation);
     // A shared executable name or title prefix must not claim a sequel or tool.
     const normalize = (value) => value.replace(/[^\p{L}\p{N}]/gu, "");
-    if (!titles.some((t) => normalize(name) === normalize(t))) continue;
+    // Some installers register "Name 1.2.3". Drop that only when it is the
+    // row's own version, so a numbered sequel still never matches.
+    const version = String(row.DisplayVersion || "").trim().toLowerCase();
+    const unversioned = version && name.trim().endsWith(` ${version}`) ? name.trim().slice(0, -version.length) : name;
+    if (!titles.some((t) => normalize(name) === normalize(t) || normalize(unversioned) === normalize(t))) continue;
     if (
       icon &&
       /\.exe$/i.test(icon) &&
@@ -4278,6 +4282,19 @@ function matchUninstallDump(entry, dump) {
       if (exe) {
         rememberLocatedRoot(exe);
         return exe;
+      }
+    }
+    // Others record no install folder, only an uninstaller beside the game.
+    // Accept just the program names the catalog lists there.
+    const uninstaller = /^\s*(?:"([^"]+\.exe)"|(.+?\.exe)(?=\s|$))/i.exec(String(row.UninstallString || ""));
+    const uninstallerPath = uninstaller?.[1] || uninstaller?.[2];
+    if (!loc && uninstallerPath && path.isAbsolute(uninstallerPath)) {
+      for (const raw of knownExecutablePathsFor(entry)) {
+        const c = path.join(path.dirname(uninstallerPath), path.basename(expandWinPath(raw)));
+        if (fs.existsSync(c) && !isUninstallerExe(c)) {
+          rememberLocatedRoot(c);
+          return c;
+        }
       }
     }
   }

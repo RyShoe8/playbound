@@ -1,4 +1,192 @@
 {
-  "id": null,
-  "operations": []
+  "id": "blackthorn-daoc-draft-dec-2026",
+  "mode": "insert-only",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "blackthorn-dark-age-of-camelot",
+      "expected": null,
+      "insert": {
+        "title": "Blackthorn: Dark Age of Camelot",
+        "tagline": "Three realms, one old frontier, and nobody is going to Atlantis.",
+        "description": "A free, volunteer-run Dark Age of Camelot server built around the original frontier. Choose Albion, Hibernia or Midgard, level through quests, battlegrounds and crafting, then fight the other two realms over keeps. Classic rules with modern conveniences, no Trials of Atlantis and no seasons.",
+        "developerSlug": "blackthorn-daoc",
+        "developerName": "Blackthorn Team",
+        "genres": [
+          "MMO",
+          "RPG",
+          "Fantasy"
+        ],
+        "tags": [
+          "Classic",
+          "Fantasy",
+          "PvP",
+          "Open World",
+          "Retro"
+        ],
+        "aliases": [
+          "Blackthorn DAoC",
+          "Blackthorn",
+          "Blackthorn Launcher",
+          "DAoC Blackthorn",
+          "Dark Age of Camelot Blackthorn"
+        ],
+        "license": "Free community server (unofficial). Dark Age of Camelot belongs to Broadsword Online Games.",
+        "releaseYear": 2026,
+        "platforms": [
+          "Windows",
+          "Linux"
+        ],
+        "features": [
+          "Multiplayer",
+          "Co-op",
+          "Team Play"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "website": "https://blackthorn-daoc.com/",
+        "access": {
+          "priceType": "FREE",
+          "purchaseRequired": false,
+          "offers": []
+        },
+        "coverImage": "/games/blackthorn-dark-age-of-camelot/cover.webp",
+        "screenshots": [
+          "/games/blackthorn-dark-age-of-camelot/screenshot-1.webp",
+          "/games/blackthorn-dark-age-of-camelot/screenshot-2.webp",
+          "/games/blackthorn-dark-age-of-camelot/screenshot-3.webp",
+          "/games/blackthorn-dark-age-of-camelot/screenshot-4.webp",
+          "/games/blackthorn-dark-age-of-camelot/screenshot-5.webp"
+        ],
+        "videos": [],
+        "systemRequirements": {
+          "min": "Windows with the .NET 8.0 Desktop Runtime, or 64-bit Linux. The Blackthorn team does not publish processor, memory, graphics or disk figures. The launcher alone takes about 410 MB, and it downloads the game separately.",
+          "recommended": "Not published."
+        },
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows",
+              "linux"
+            ],
+            "arch": [
+              "x64"
+            ]
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://blackthorn-daoc.com/download",
+            "verifiedAt": "2026-12-25"
+          }
+        },
+        "launcherInstall": {
+          "enabled": true,
+          "kind": "direct-installer",
+          "url": "https://patch.blackthorn-daoc.com/setup/BlackthornSetup.exe",
+          "fileName": "BlackthornSetup.exe",
+          "exeHint": "Blackthorn Launcher",
+          "knownExePaths": [
+            "%LOCALAPPDATA%\\Programs\\Blackthorn Launcher\\Blackthorn Launcher.exe",
+            "%LOCALAPPDATA%\\Programs\\bt-launcher\\Blackthorn Launcher.exe",
+            "C:\\Games\\Blackthorn Launcher\\Blackthorn Launcher.exe",
+            "C:\\Blackthorn Launcher\\Blackthorn Launcher.exe",
+            "%PROGRAMFILES%\\Blackthorn Launcher\\Blackthorn Launcher.exe"
+          ],
+          "registryTitles": [
+            "Blackthorn Launcher"
+          ],
+          "note": "Runs the official Blackthorn setup. The launcher then downloads and updates the game. A free Blackthorn account is needed to play. The team advises against installing in Program Files.",
+          "fixes": {
+            "storeFolderNames": [
+              "Blackthorn Launcher"
+            ]
+          }
+        },
+        "status": "draft",
+        "qualityBar": {
+          "genuinelyFree": true,
+          "finished": true,
+          "activelyMaintained": true,
+          "standsAlone": true,
+          "highQuality": false,
+          "verdict": "A free way back to the original frontier, with much of the old waiting trimmed off. Bring a group, and be nice to whoever agrees to heal.",
+          "lastVerified": "2026-12-25"
+        },
+        "thatOneThing": "There are three armies, so any battle you are winning can be ruined by people you had forgotten about.",
+        "longDescription": "The keep is under attack and somebody has to run across an open field to reach it. That sentence describes Dark Age of Camelot in 2001, and it describes Blackthorn now. This is a free server run by volunteers who prefer the old map, the old monsters and the old argument about which realm deserves to win.\n\nThere are three sides to that argument. Albion has knights and castles. Midgard has frost, axes and a low opinion of knights. Hibernia has magic, tall trees and a grudge against both. You pick one, make a character, and spend your evenings with people who picked the same. When you head for the frontier you will meet people who chose badly.\n\nThe frontier here is the original one. Dark Age of Camelot later replaced it, and later still sent everybody to Atlantis to collect powerful equipment. Blackthorn leaves Atlantis out completely. Its classes start from patch 1.65, adjusted so the unpopular ones have a reason to get out of bed, and the classes added in Shrouded Isles are included even though those islands are not.\n\nGetting to the front is meant to be kinder than it was. Self-cast buffs cover your whole group. There are teleporters, buff potions and personal bind stones. Crafting skill is shared between your characters in the same realm. A command called /dig lets you search what is left of a monster to learn what it might have been carrying, which is undignified but useful.\n\nYou do not have to reach the top level before the war starts either. Thidranki, the classic battleground, lifts characters between levels 10 and 35 so they can fight together. Levels also come from quests, crafting and exploring, so a quiet evening still counts. The server says it has no seasons, so the character you build is not on a countdown.\n\nThe interface has had more work than the scenery. A custom panel tracks quests, exploration and groups on a map, and another compares an item in your bag with the one you are wearing. Doublebind and weapon set tools are built in. Outside scripts are banned, and so is playing two characters at once.\n\nIt is still an old game. Fights turn on positioning, crowd control and whether your healer is looking the right way. Nobody will draw a glowing line to your objective. Travelling takes time, death is inconvenient, and the best stories come from the eight people you were standing next to.\n\nThe three-sided war is what makes it worth gathering friends for. Two sides settle into a queue. Three sides produce ambushes, betrayals of common sense and the special joy of arriving at a battle just as both of your enemies run out of breath.",
+        "whyWePickedIt": "We picked Blackthorn because three-sided war is a rare and wonderful thing, and this server gets you to it sooner. It keeps the original frontier, drops the expansion that split the player base, and removes a good deal of the old waiting around. It is free, and it gives a group of friends a side to be on.",
+        "bestFor": [
+          "a realm to belong to and two others to resent",
+          "big, messy fights over a castle on a hill",
+          "the old Camelot with less waiting around"
+        ],
+        "notFor": [
+          "you want to play mostly alone",
+          "dated graphics will bother you every time you look at a tree",
+          "losing a fight to twice your number would spoil the evening"
+        ],
+        "comparableTo": [
+          "Eden",
+          "Return of Reckoning",
+          "Albion Online"
+        ],
+        "installSteps": [
+          {
+            "platform": "windows",
+            "text": "Press Install. PlayBound runs the official Blackthorn setup, then adds the launcher to your library."
+          },
+          {
+            "platform": "windows",
+            "text": "Pick a folder outside Program Files. If the launcher does not open, install Microsoft's .NET 8.0 Desktop Runtime."
+          },
+          {
+            "platform": "windows",
+            "text": "Sign in with a free Blackthorn account, choose a game folder and select Install Game. When patching ends, select Enter the Realm."
+          },
+          {
+            "platform": "linux",
+            "text": "Download the AppImage or Flatpak from the Blackthorn download page. PlayBound does not install the Linux version for you."
+          }
+        ],
+        "firstPlaySteps": [
+          {
+            "platform": "all",
+            "text": "Agree on a realm with your friends before anyone makes a character. You cannot group across realms."
+          },
+          {
+            "platform": "all",
+            "text": "Head for Thidranki from level 10. It raises lower characters so your group can fight together."
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does Blackthorn have multiplayer?",
+            "a": "Yes. It is an online world where three realms of players fight each other. Friends need to choose the same realm to group together."
+          },
+          {
+            "q": "Is Blackthorn free?",
+            "a": "Yes. You need a free Blackthorn account, and no Dark Age of Camelot subscription."
+          },
+          {
+            "q": "Is it official?",
+            "a": "No. It is an unofficial server run by volunteers. Dark Age of Camelot belongs to Broadsword Online Games."
+          },
+          {
+            "q": "Does it include Trials of Atlantis?",
+            "a": "No. Blackthorn leaves that expansion out. It includes the Shrouded Isles classes and races, but not the islands."
+          },
+          {
+            "q": "Does it reset each season?",
+            "a": "The team lists \"No seasons\" among the server's features."
+          },
+          {
+            "q": "How is it different from Eden?",
+            "a": "They are separate servers with separate launchers and accounts. Eden runs in seasons and includes its own version of Atlantis. Blackthorn has neither."
+          }
+        ],
+        "sizeMB": 0
+      }
+    }
+  ]
 }

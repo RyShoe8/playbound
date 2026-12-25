@@ -93,6 +93,27 @@ test("catalog registry discovery trusts exact custom-folder matches but never a 
   assert.deepEqual(remembered, [exe]);
 });
 
+test("registry discovery reads versioned names and installs that record only their uninstaller", () => {
+  const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
+  const body = source.slice(source.indexOf("function matchUninstallDump("), source.indexOf("let reviewedLibraryCandidates"));
+  const dir = path.resolve("chosen by the player");
+  const exe = path.join(dir, "Server Launcher.exe");
+  const context = { fs: { existsSync: (p) => p === exe }, path, expandWinPath: (p) => p,
+    knownExecutablePathsFor: (entry) => entry.knownExePaths || [], stripRegQuotes: (s) => String(s || ""),
+    isUninstallerExe: () => false, rememberLocatedRoot: () => {}, findExecutable: () => null, exeHintFor: () => null };
+  vm.createContext(context);
+  vm.runInContext(body, context);
+  const entry = { title: "Server: A Revival", registryTitles: ["Server Launcher"], knownExePaths: ["Server Launcher.exe"] };
+  const row = { DisplayName: "Server Launcher 4.0.11", DisplayVersion: "4.0.11", DisplayIcon: path.join(dir, "uninstallerIcon.ico"),
+    UninstallString: `"${path.join(dir, "Uninstall Server Launcher.exe")}" /allusers` };
+  assert.equal(context.matchUninstallDump(entry, [row]), exe);
+  // A number that is not the row's own version belongs to a different product.
+  assert.equal(context.matchUninstallDump(entry, [{ ...row, DisplayName: "Server Launcher 2" }]), null);
+  // Windows Installer rows name no folder, and an unlisted program is never guessed.
+  assert.equal(context.matchUninstallDump(entry, [{ ...row, UninstallString: "MsiExec.exe /X{0}" }]), null);
+  assert.equal(context.matchUninstallDump({ ...entry, knownExePaths: [] }, [row]), null);
+});
+
 function prepareScanContext(source, context) {
   context.totemArts = require("./totemArts");
   vm.createContext(context);
