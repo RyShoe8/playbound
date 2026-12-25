@@ -149,7 +149,7 @@ const { setOpenInside, CATALOG_LIVE_STATS_TTL_MS, CATALOG_TTL_MS, DEFAULT_API_BA
 const { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamAppIdFor, steamBaseDir } = require("./services/main/steam");
 const { epicStoreOpenUrl } = require("./services/epicLauncher");
 const { SOLARUS_REPAIR_SLUGS, elevationRemembered, findDirContainingFile, flattenWadFiles, flightGearAddonLaunchArgs, isAuriePatched, isBaseGameReady, isExecutableLocked, isFlightGearAircraftMod, listUninstallRegistryDump, looksLikeElevationRefusal, maybeRepairWolfensteinEtInstall, maybeRepairZeldaMudoraInstall, modUsesUserDataFolder, persistEditionExe, prepareClassicDosInstall, rememberElevation, removeEditionModPatch, resolveInsideGameDir, resolveModTargetDir, runAuriePatcher } = require("./services/main/gameFixes");
-const { clientTargets, confirmedStoreProcess, createStorePresence, gameImages, presenceGame, presenceFields } = require("./services/main/gameplayPresence");
+const { clientTargets, confirmedStoreProcess, createStorePresence, gameImages, gameplayWindowPath, presenceGame, presenceFields } = require("./services/main/gameplayPresence");
 const { hintProcessNames, isAnyImageRunning, killGameImageNames, killProcessesUnderDirs, probeImagesRunning, setLocalServerPids, saveContextFor: buildSaveContext, snapshotSavesAfterPlay } = require("./services/main/processes");
 const { collectGameUninstallDirs, findUninstallerBinary, healFormerGamesDirsFromInstalls, isBaseGameInstallDir, isCatalogKnownInstallDir, isPlayBoundManagedInstallDir, isPlayBoundManagedModDir, isProtectedSaveDirectory, isUnsafeUninstallDir, listModSlugsForBaseGame, playBoundGamesRoots, rememberFormerGamesDir, removeDirWithRetries, removeFileWithRetries, resolveEditionUninstallDir, sameFsPath } = require("./services/main/uninstall");
 const { MANUAL_DOWNLOAD_URL, UPDATE_FAILURE_LIMIT, clearStaleUpdaterCache, clearUpdateFailures, isCacheCorruptionError, manualDownloadMessage, recordUpdateFailure, updateBreakerTripped } = require("./services/main/updater");
@@ -9427,13 +9427,14 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       editionSlug: info.editionSlug || edSlug,
     });
     const targets = process.platform === "win32" && !info.custom ? clientTargets(slug, entry?.gameplayClients) : undefined;
-    const storeExe = (targets && gameImages(slug, targets, entry?.probeGameplayClient)[0]) || info.exe;
+    const storeImage = targets && gameImages(slug, targets, entry?.probeGameplayClient)[0];
+    const storeExe = storeImage || info.exe;
     const tracked = targets ? storePresence.watch(slug, targets, storeExe) : null;
     const stop = require("./services/storeLaunchWatch").watchStoreLaunch({
       isRunning: () => !!storeExe && confirmedStoreProcess(probeImagesRunning([normalizeProcessImageName(storeExe)])),
       onStart: () => {
         tracked?.start();
-        experience.start(slug,info.editionSlug||edSlug,true,storeExe);
+        experience.start(slug,info.editionSlug||edSlug,true,gameplayWindowPath(info.exe, storeImage));
         void telemetry.editionLaunched(storeInfo);
       },
       onEnd: (seen) => {

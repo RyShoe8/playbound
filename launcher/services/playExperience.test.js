@@ -1,6 +1,54 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
-const {createExperience,key,preferences,profile}=require("./playExperience");
+const {createExperience,key,preferences,profile,windowTarget}=require("./playExperience");
+const {gameplayWindowPath}=require("./main/gameplayPresence");
+const fs=require("node:fs"), path=require("node:path"), os=require("node:os");
+
+test("all reviewed handoffs preserve the game path for store windows and the PID for direct starts",()=>{
+  const handoffs=require("../../platform/src/lib/data/gameplayHandoffs.json");
+  for(const [slug,image] of Object.entries(handoffs)){
+    const executable=path.resolve("Game folder",image.toUpperCase());
+    const launch={child:{pid:42},executable,probeGameplayClient:true,gameplayClients:[image]};
+    const storePath=gameplayWindowPath(executable,image);
+    assert.deepEqual(windowTarget(slug,null,storePath),{pid:0,exe:executable});
+    assert.deepEqual(windowTarget(slug,launch),{pid:42,exe:executable});
+    assert.equal(gameplayWindowPath(image,image),null);
+  }
+});
+
+test("a sibling client can own the window but the sign-in process cannot",t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"playbound-window-"));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const executable=path.join(root,"Sign In.exe");
+  const image="Reviewed Game.exe", client=path.join(root,image);
+  const launch={child:{pid:17},executable,gameplayClients:[image],probeGameplayClient:true};
+  fs.writeFileSync(executable,"fixture");
+  assert.deepEqual(windowTarget("demo",launch),{pid:0,exe:null});
+  fs.writeFileSync(client,"fixture");
+  assert.equal(gameplayWindowPath(executable,image),client);
+  assert.deepEqual(windowTarget("demo",launch),{pid:0,exe:client});
+  for (const unsafe of ["../Reviewed Game.exe",client,"*.exe","game.exe -flag"]) {
+    assert.equal(gameplayWindowPath(executable,unsafe),null);
+  }
+  assert.deepEqual(windowTarget("demo",{...launch,probeGameplayClient:false}),{pid:17,exe:executable});
+  assert.deepEqual(windowTarget("demo",{...launch,custom:true}),{pid:17,exe:executable});
+  fs.unlinkSync(client);
+  fs.mkdirSync(client);
+  assert.deepEqual(windowTarget("demo",launch),{pid:0,exe:null});
+});
+test("a missing game client never exposes the patcher in the switcher, preview or FPS meter",async()=>{
+  const launch={child:{pid:23},executable:path.resolve("Patcher.exe"),gameplayClients:["UninstalledFixture.exe"],probeGameplayClient:true};
+  const xp=createExperience({loadSettings:()=>({}),saveSettings:()=>{},entry:()=>null,installed:()=>({}),
+    windowForGame:()=>null,queue:()=>[],screen:()=>null,launches:()=>new Map([["demo",launch]])});
+  xp.start("demo","official");
+  assert.equal((await xp.command("status")).sessions[0].focus,false);
+  assert.equal(await xp.command("focus",{slug:"demo"}),false);
+  assert.equal(await xp.command("fps",{slug:"demo"}),null);
+  assert.ok(!await xp.command("preview",{slug:"demo"}));
+  xp.end("demo");
+  assert.deepEqual((await xp.command("status")).sessions,[]);
+});
+
 test("defaults and invalid profiles fail back to native display",()=>{
   assert.equal(preferences().quiet,true);
   assert.equal(preferences().hold,false);
