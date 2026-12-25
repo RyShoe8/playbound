@@ -5,7 +5,7 @@ import { seriesReader, type Binding, type Recording } from "./campaignReaders";
 import { seriesTemplates, type SeriesGame, type Goal } from "./campaignFormats";
 import { fetchSeriesMatch } from "./campaignProvider.server";
 
-type Fixture = {mapId:string; startsAt:string; briefing:string; goal?:Goal};
+type Fixture = {mapId:string; startsAt:string; briefing?:string; goal?:Goal};
 type Series = {
   eventId:string; organizerId:string; gameSlug:SeriesGame; editionSlug:string; build:string;
   players:Campaign["players"]; schedule:Fixture[];
@@ -30,9 +30,11 @@ export function campaignSeries(table:mongo.Collection<CampaignDocument>,
     async create(input:Series){
       const t=seriesTemplates.find(t=>t.gameSlug===input.gameSlug&&t.editions.includes(input.editionSlug));
       if(!t||!input.players.some(p=>p.id===input.organizerId&&!p.bot))throw Error("Unsupported series or organizer");
+      if(input.gameSlug==="no-more-room-in-hell" && input.schedule.some(s=>!/^nmo_[a-z0-9_-]+$/i.test(s.mapId) || (s.goal && s.goal.objective!=="extract")))
+        throw Error("Choose objective maps with extraction for this series");
       const reader=descriptor(input);
       const c=planFromTemplate({...input,source:reader.source,template:{key:t.key,version:t.version}},reader);
-      await table.insertOne({_id:c.eventId,campaign:c,series:{goals:input.schedule.map(s=>s.goal??null)}});
+      await table.insertOne({_id:c.eventId,campaign:c,series:{goals:input.schedule.map(s=>s.goal??(input.gameSlug==="no-more-room-in-hell"?{objective:"extract"}:null))}});
       return c;
     },
     async reserve(id:string,revision:number,b:Reservation){

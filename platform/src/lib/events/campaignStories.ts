@@ -1,3 +1,4 @@
+import { hasOperation,operationMission,operationEnding } from "./campaignOperations";
 import type { Campaign } from "./campaign";
 import stages from "../../../game-host/campaignCoop.json";
 
@@ -112,6 +113,7 @@ function storyGame(c: Campaign) {
 }
 
 export function seriesBriefing(c: Campaign, viewer?: string|null) {
+  if(hasOperation(c.gameSlug))return operationMission(c,viewer);
   const game = storyGame(c);
   const i = c.next;
   const chapter = c.chapters[i];
@@ -145,6 +147,7 @@ export function seriesBriefing(c: Campaign, viewer?: string|null) {
 }
 
 export function seriesEnding(c: Campaign, viewer?: string|null) {
+  if(hasOperation(c.gameSlug))return operationEnding(c,viewer);
   const game = storyGame(c);
   if (!game || c.next !== c.chapters.length || !c.chapters.every(ch => ch.evidence)) return;
   const me = c.players.find(p => !p.bot && p.id === viewer);

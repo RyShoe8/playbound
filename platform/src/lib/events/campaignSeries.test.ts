@@ -1,3 +1,5 @@
+import { demo,report,rescue } from "./campaignCaptureFixtures";
+import { hasOperation } from "./campaignOperations";
 import { afterAll,beforeAll,it,expect,vi } from "vitest";
 import { mongo } from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -51,7 +53,7 @@ it("keeps the catalog audit separate from live proof",()=>{
     if("reference" in r)expect(new URL(r.reference).protocol).toBe("https:");
   }
 });
-it.each(seriesGames)("stores an attributed result and refuses a reused match for %s",async game=>{
+it.each(seriesGames.filter(game=>!hasOperation(game)))("stores an attributed result and refuses a reused match for %s",async game=>{
   const series=campaignSeries(table);
   const {input,reservation,body}=fixture(game,game,sharedObjective(game)?["red","red"]:["red","blue"]);
   const kind=seriesDefinition(game)![0];
@@ -224,4 +226,67 @@ it("reopens an online-only assessment for a new host and preserves trusted resul
   expect(campaignReview(slug, { ...entry, status: "live", source: "accepted" })?.level).toBe("Verified");
   expect(reviewEntry("project-reality-bf2",entry)).toMatchObject({status:"todo",detail:expect.stringContaining("Tracker")});
   expect(reviewEntry("mass-effect-legendary-edition",entry).detail).toContain("ME-Coop");
+});
+
+it("keeps the campaign shortlist separate from technical verification", () => {
+  const entry = { status: "todo", source: "Campaign setup", detail: "Online · Review" } as const;
+  const picks = ["project-reality-bf2", "dune-2000", "no-more-room-in-hell"];
+  for (const [i, slug] of picks.entries()) {
+    expect(campaignReview(slug, entry)?.preview?.chapters).toHaveLength(3);
+    expect(campaignReview(slug, entry)).toMatchObject({ queued: true, priority: i + 1, level: "Partial" });
+    expect(reviewEntry(slug, entry).status).toBe("todo");
+  }
+  for (const slug of ["sonic-robo-blast-2-kart", "goldeneye-source"]) {
+    expect(campaignReview(slug, entry)?.queued).toBe(true);
+  }
+  for (const slug of ["asherons-call", "bzflag", "cube-2-sauerbraten", "sven-co-op"]) {
+    const assessment = campaignReview(slug, entry);
+    expect(assessment?.declined).toBe(true);
+    expect(assessment?.queued).toBeFalsy();
+    expect(reviewEntry(slug, entry)).toMatchObject({ status: "todo", detail: expect.stringContaining("Declined") });
+  }
+  for (const row of Object.values(audit)) {
+    if ("declined" in row && row.declined) expect("queued" in row && row.queued).toBe(false);
+  }
+});
+
+it.each(["project-reality-bf2","dune-2000","no-more-room-in-hell"] as const)("plays three bound chapters of %s without granting live verification", async game=>{
+  const pr=game==="project-reality-bf2", coop=game==="no-more-room-in-hell";
+  const {input,reservation}=fixture(game,game,pr?["1","2"]:coop?["red","red"]:["red","blue"]);
+  const map=pr?"black_gold:gpm_cq:64":coop?"nmo_broadway":"arena";
+  const schedule=input.schedule.map(s=>({mapId:map,startsAt:s.startsAt}));
+  const series=campaignSeries(table);
+  await expect(series.create({...input,schedule,players:input.players.map((p,i)=>({...p,bot:i===1}))})).rejects.toThrow("human");
+  const setup=await series.create({...input,schedule});
+  expect(campaignSummary(setup,"user0").mission?.lead).toContain("user1");
+  for(let i=0;i<3;i++){
+    const started=start+i*10000, attempt=game+"-try-"+i, match=game+"-match-"+i;
+    const b={...reservation,attempt,map,match,startedAfter:started};
+    const running=await series.reserve(game,i*2,b);
+    const meta={attempt,match,map,build:b.build,started,ended:started+5000};
+    const good=pr?{source:"tracker",demo:demo(started)}:coop?rescue(i!==1):{source:"cncnet",reports:[report("1"),report("2")]};
+    const bad=pr?{source:"tracker",demo:demo(started,false)}:coop?{...rescue(),events:rescue().events.slice(0,-1)}:
+      {source:"cncnet",reports:[report("1"),report("2",0,0)]};
+    const finish=(payload:object)=>series.finish(game,attempt,async()=>({kind:"capture",body:{...meta,...payload}}));
+    await expect(finish(bad)).rejects.toThrow();
+    await expect(finish({...good,match:"another"})).rejects.toThrow("Unrelated match");
+    await expect(series.finish(game,attempt,async()=>({kind:"export",body:{}}))).rejects.toThrow("game-specific");
+    const after=await finish(good);
+    expect(after.next).toBe(i+1);
+    expect(after.revision).toBe(running.revision+1);
+    expect((await series.finish(game,attempt)).revision).toBe(after.revision);
+    const story=campaignSummary(after,"user0");
+    const ch=story.chapters[i];
+    expect(ch.winner).toBe(coop&&i===1?null:pr?"team-1":"team-red");
+    if(pr){
+      expect(ch.tickets).toEqual([{team:"team-1",remaining:2},{team:"team-2",remaining:0}]);
+      expect(ch.recap).toContain("user0 led with 5 kills");
+    }
+    expect(ch.stats.find(p=>p.name==="user1")?.decision).toBe(coop?(i===1?"Left behind":"Rescued"):"Lost");
+    if(coop)expect(ch.recap).toContain(i===1?"Nobody made":"Rescued user1");
+    if(i===2)expect(story.ending).toContain("user0");
+    else expect(story.mission?.lead).toContain(ch.name);
+    await expect(series.reserve(game,after.revision,{...b,attempt:attempt+"-reused",startedAfter:started+12000})).rejects.toThrow("reservation");
+  }
+  expect(campaignCheck(game,[],false,await campaignReportDates(),()=>"v1")).toBeUndefined();
 });

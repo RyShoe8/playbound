@@ -17,6 +17,54 @@ export function showCampaign(host, data, changed, openGame, refresh) {
     parent.append(node);
     return node;
   };
+  function sampleBoard(parent,title,board){
+    const box=item(parent,"div",null,"pb-example-board");
+    const heading=item(box,"div");
+    item(heading,"h3",title);
+    item(heading,"strong",board.headline);
+    const scroll=item(box,"div",null,"pb-example-scroll");
+    scroll.tabIndex=0;
+    scroll.setAttribute("role","region");
+    scroll.setAttribute("aria-label",title);
+    const table=item(scroll,"table");
+    table.setAttribute("aria-label",title);
+    const header=item(item(table,"thead"),"tr");
+    for(const label of board.columns)item(header,"th",label).scope="col";
+    const body=item(table,"tbody");
+    for(const [name,...cells] of board.rows){
+      const row=item(body,"tr");
+      item(row,"th",name).scope="row";
+      for(const value of cells)item(row,"td",value);
+    }
+  }
+  function exampleStats(panel){
+    const stats=data.stats;
+    if(!stats?.total || stats.missions?.length!==story.chapters.length)return;
+    const section=item(panel,"section",null,"pb-example-stats");
+    section.setAttribute("aria-label","Example stats");
+    item(section,"h2","Example stats");
+    item(section,"p","Sample results for all "+story.chapters.length+" "+part.many+". Choose a "+part.one+" to compare it with the full campaign.");
+    const picks=item(section,"div",null,"pb-example-picks");
+    picks.setAttribute("role","group");
+    picks.setAttribute("aria-label","Show example results");
+    story.chapters.forEach((ch,i)=>{
+      const button=item(picks,"button",(i+1)+". "+ch.name);
+      button.type="button";
+      button.setAttribute("aria-pressed",String(i===story.next));
+      button.onclick=()=>{
+        const y=button.getBoundingClientRect().top;
+        story.next=i;
+        render();
+        const active=host.querySelectorAll(".pb-example-picks button")[i];
+        active.focus({preventScroll:true});
+        const region=host.parentElement;
+        region.scrollTop+=active.getBoundingClientRect().top-y;
+      };
+    });
+    const pair=item(section,"div",null,"pb-example-pair");
+    sampleBoard(pair,story.chapters[story.next].name,stats.missions[story.next]);
+    sampleBoard(pair,"Campaign totals",stats.total);
+  }
   function scoreboard(parent,title,players,et,totals=false) {
     const host=item(parent,"div",null,"pb-scoreboard");
     void campaignUI().then(({campaignScores})=>{
@@ -148,7 +196,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
         };
       };
       story.chapters.forEach((chapter,i)=>choice(picker,(i+1)+". "+chapter.name,i===story.next,()=>{story.next=i}));
-      if(story.template.theme==="signals"||story.template.key==="series-valorant"){
+      if(next.sides[0].orders[0].team!==next.sides[1].orders[0].team && data.card.slug!=="openra"){
         const roles=item(panel,"div",null,"pb-squad-picker");
         roles.setAttribute("role","group");
         roles.setAttribute("aria-label","Squad");
@@ -198,6 +246,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
       if(!preview&&!data.sampleCampaign&&window.playbound.campaigns)
         (story.next && story.teams.some(t=>t.mine) ? nextMission : watchMission)(item(panel,"div",null,"pb-mission-actions"),data.event.id,data.event.gameSlug,story.next,refresh);
     }
+    if(preview)exampleStats(panel);
     if(story.ending){
       const end=item(panel,"div",null,"pb-wire");
       item(end,"p","Final dispatch","pb-call");
@@ -317,7 +366,7 @@ export function showCampaign(host, data, changed, openGame, refresh) {
 
 export async function showMissionDesk(host,open,enhance,viewGame,username){
   if(!host)return;
-  const {missions, missionMap, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, planWithGroup} = await campaignUI();
+  const {previewCards:missions, missionMap, recapSample, campaignFacts, campaignPart, campaignProgress, countParts, savedCampaignLabel, planWithGroup} = await campaignUI();
   if (!host.isConnected) return;
   host.className="pb-campaign-desk pb-campaign-catalog";
   host.innerHTML=`<div class="pb-mission-intro"><div><p class="site-eyebrow">Campaigns</p><h2>One crew. One campaign.</h2>
@@ -326,6 +375,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
     <div class="pb-mission-saved"></div>
     <div class="pb-mission-list">${missions.map(m=>`<article data-operation="${m.key}">
       <small>${m.game}</small><h3>${m.title}</h3><strong>${countParts(m.slug,m.chapters)} · ${m.label}</strong><p>${m.story}</p>
+      ${m.previewOnly ? "<small>Preview only · Signups closed</small>" : ""}
       ${m.slug==="openra" ? '<p class="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>' : ''}
       <div><button type="button" hidden data-slug="${m.slug}">Create ${m.title}</button>
       <button type="button" data-game="${m.slug}">View game</button>
@@ -350,7 +400,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
       region.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close.click()}};
       host.append(region);
       showCampaign(region.querySelector("article"),{
-        preview:true,username,card,facts:campaignFacts(card),part:campaignPart(card.slug),map:missionMap(card,preview.chapters),sample:recapSample(card),
+        preview:true,username,card,stats:preview.stats,facts:campaignFacts(card),part:campaignPart(card.slug),map:missionMap(card,preview.chapters),sample:recapSample(card),
         game:{title:card.game},event:{gameSlug:card.slug,description:card.story},
         campaign:{name:card.title,next:0,chapters:preview.chapters,achievements:preview.achievements,
           template:{section:card.label,theme:preview.theme,key:card.key}},
@@ -397,7 +447,7 @@ export async function showMissionDesk(host,open,enhance,viewGame,username){
   notice.textContent="Lead a party in the matching game to start a campaign.";
   const startButtons=host.querySelectorAll("[data-slug]");
   for(const btn of startButtons){
-    if(!data.startable.includes(btn.dataset.slug))continue;
+    if(!data.startable.includes(btn.dataset.slug)||missions.find(m=>m.slug===btn.dataset.slug)?.previewOnly)continue;
     btn.hidden=false;
     btn.onclick=async()=>{
       const plan=await planWithGroup(missions.find(m=>m.slug===btn.dataset.slug));

@@ -3,12 +3,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { seriesDefinition, seriesGames } from "@/lib/events/campaignFormats";
 import { previewCampaign } from "@/lib/events/campaignPreview";
-import { missions, missionMap, campaignPart, campaignScores, countParts, savedCampaignLabel } from "../../../public/library-owned/campaignSamples.mjs";
+import { missions, previewCards, missionMap, campaignPart, campaignScores, countParts, savedCampaignLabel } from "../../../public/library-owned/campaignSamples.mjs";
 import { CampaignPreview } from "./CampaignPreview";
 
 vi.mock("next-auth/react", () => ({ useSession: () => ({data:null}) }));
 
-it.each(missions)("embeds the public recap and each $title mission in order", card => {
+it.each(previewCards)("embeds the public recap and each $title mission in order", card => {
   const data = previewCampaign(card.key)!;
   const html = renderToStaticMarkup(<CampaignPreview data={data}/>);
   expect(html.match(/<video /g)).toHaveLength(1);
@@ -25,9 +25,22 @@ it.each(missions)("embeds the public recap and each $title mission in order", ca
     expect(html).toContain("Red · Ascent");
     expect(html).toContain("Blue · Ascent");
   }
+  expect(html).toContain("Example stats");
+  expect(html).toContain("Campaign totals");
+  expect(html).toContain(data.stats.total.headline);
+  expect(html).toContain(data.stats.missions[0].headline);
+  expect(data.stats.missions).toHaveLength(data.chapters.length);
+  expect(html).toContain('aria-label="Show example results"');
+  if(card.previewOnly){
+    expect(html).toContain("Preview only");
+    expect(missions.some(m=>m.slug===card.slug)).toBe(false);
+    expect(html).not.toContain("Start with your party");
+    expect(html).not.toContain("No dates required");
+  }else{
   expect(html).toContain("saves your progress automatically after each finished "+part.one);
   expect(html).toContain("No dates required");
   expect(html).toContain("Unfinished "+part.many+" must be replayed");
+  }
   expect(html).not.toContain("Watch sample recap");
   expect(html).toContain(`data-route="${card.key}"`);
   const art = data.chapters[0].sides[0].art + "-route.svg";

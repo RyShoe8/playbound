@@ -16,6 +16,7 @@ const files = [
   "mindustry.svg", "factorio.svg", "valorant.svg",
   "dead-letter-route.svg", "northline-route.svg", "mindustry-route.svg",
   "factorio-route.svg", "valorant-route.svg",
+  "project-reality-bf2-route.svg", "dune-2000-route.svg", "no-more-room-in-hell-route.svg",
 ];
 
 module.exports = async function syncSharedUI() {

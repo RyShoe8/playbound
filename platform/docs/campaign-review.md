@@ -6,8 +6,16 @@ In [Integration status](https://playbound.club/admin/games/integrations), choose
 
 Choose **Queued for implementation** in the assessment filter. A queued game keeps its technical assessment until the evidence changes. Remove its `queued` flag from the audit once implemented.
 
+1. **Project Reality: BF2 — Last Convoy**. Play three conquest rounds. The offline reader matched two sample seats and recovered the 189–0 result from the [Black Gold recording](https://github.com/yossizap/realitytracker/tree/HEAD/examples). Verify live party identities on a private server.
+2. **Dune 2000 — The Second Claim**. Compare both commanders’ CnCNet reports for each duel. Collect a matching pair of real private game files and confirm the identity, match and tick fields.
+3. **No More Room in Hell — Emergency Frequency**. Extract at least one player on each objective map. Verify the server event sequence, survivor identities and pickup expiration in a live session. Survival maps need separate scoring.
+
+Also queued
+
 1. **SRB2Kart**. Capture the full final order once per race, bind each kart to its signed-in player, handle disconnects and exclude spectators and bots. Test duplicate results ticks and rematches.
 2. **GoldenEye: Source**. Confirm the game mode exposes final team scores and stable Steam IDs. Aggregate completed rounds by map and test warmups, restarts and team changes.
+
+The **Declined** filter keeps Asheron’s Call, BZFlag, Cube 2 and Sven Co-op outside the campaign shortlist. Their technical findings and integration scores remain intact. Remove both the queued flag and priority when a queued game ships.
 
 ## How to make a decision
 
@@ -38,7 +46,7 @@ Keep one research record per catalog slug in [campaignAudit.json](../src/lib/eve
 - **Provider records** cover [OpenDota](https://docs.opendota.com/), [League](https://developer.riotgames.com/docs/lol) and [VALORANT](https://developer.riotgames.com/docs/valorant). Keep approved provider keys on the server in RIOT_LOL_API_KEY or RIOT_VAL_API_KEY. Red Eclipse takes a completed match history record from the server. Never infer player identity from a display name.
 - **Normalized exports** are required for Battlefield 1942, LibreCorsa, RVGL online, Minecraft Java, Luanti and Wesnoth. [campaignFormats.ts](../src/lib/events/campaignFormats.ts) describes the expected data. These templates still need game-specific collection.
 
-The general [series service](../src/lib/events/campaignSeries.server.ts) can test all 16 three-stage templates. A custom callback can evaluate recordings but cannot grant verification. The party flow uses dedicated room reports for Mindustry and Factorio and a separate Riot reader for VALORANT. Confirm each game’s build, edition and template against the stored results. A successful server boot is a smoke test only.
+The general [series service](../src/lib/events/campaignSeries.server.ts) can test all 19 three-stage templates. A custom callback can evaluate recordings but cannot grant verification. The party flow uses dedicated room reports for Mindustry and Factorio and a separate Riot reader for VALORANT. Confirm each game’s build, edition and template against the stored results. A successful server boot is a smoke test only.
 
 ## Rollout and VALORANT
 
@@ -56,3 +64,17 @@ node node_modules/tsx/dist/cli.mjs scripts/check-campaign-result.ts docs/campaig
 ```
 
 Use a private copy of [the example](campaign-review-example.json) for other games. Times are Unix milliseconds. Use `kind` of `log` with a connection map, `provider` with the provider JSON as body, or `export` with a normalized round as body. To request a supported provider match directly, omit record and append `--lookup`. Riot also needs the region. The checker prints a summary without player names, writes no campaign and awards no credit. Keep real account IDs and recordings out of source control.
+
+### Review the three queued campaigns
+
+In Campaign verification, expand the preview in a game's row to read the chapters. These campaigns remain in technical review. Their stories and readers work offline. Public starts require trusted collectors and live validation. A supplied capture can never grant verification.
+
+Start with the example above and use the official edition. Replace the entire record with `{"kind":"capture","body":{...}}`. The body must contain the reservation's `attempt`, `match`, `map`, `build`, the recorded `started` and `ended` in Unix milliseconds, and the fields below. The outer roster must contain only the reserved human accounts. Keep private files local. The review file limit is 25 MiB.
+
+| Game | Capture fields and binding |
+| --- | --- |
+| Project Reality | Use `source: "tracker"` and a base64-encoded zlib .PRdemo in `demo`. Name the exact layer, for example `black_gold:gpm_cq:64`. Use Tracker hashes as accounts and sides `1` and `2`. Only the two factions' reserved players count. Require the recorded start second and a terminal RoundEnd. The recording does not establish the PlayBound game build or the server reservation. |
+| Dune 2000 | Use `source: "cncnet"` and two base64-encoded stats.dmp files in `reports`. Collect one from each player before the next game starts. Reserve two distinct CnCNet account names on opposing sides. Compare reporter identity, both players, tick count, spectators, disconnects, defeat and reciprocal surrender. Check the map and game ID when present. Without an independent session witness these files cannot prove which private party played the match. |
+| No More Room in Hell | Use `source: "nmrih"` with 2–8 players on one side and an `nmo_` map. Set the outer `goal` to `{"objective":"extract"}`. Supply `connections` as an array of `{player_id,account}` from a stable server-side Steam binding. Supply ordered `events` containing only `{name:"nmrih_round_begin"}`, `{name:"extraction_begin"}`, zero or more `{name:"player_extracted",player_id:7}`, then `extraction_complete` after a rescue or `extraction_expire` without one. A missing or conflicting terminal event leaves the chapter pending. |
+
+Protocol references include [prdemos](https://github.com/bonvious/prdemos), [Dune spawner](https://github.com/CnCNet/d2k-patches/blob/HEAD/src/spawner/stats-func.c), [Dune scoring](https://github.com/CnCNet/cncnet-ladder-api/blob/HEAD/cncnet-api/app/Http/Services/DuneGameService.php) and [Source extraction events](https://wiki.alliedmods.net/No_More_Room_in_Hell_Events).

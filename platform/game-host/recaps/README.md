@@ -71,3 +71,13 @@ A local game on Blitz with the normal and rush bots produced a full minute at 72
 Compare creation to readyAt in milliseconds, including both passes, verification and storage. Inspect tries, status, seconds, metrics.queueMs, metrics.analysis, metrics.capture, metrics.assembly, metrics.cpu, metrics.peakProcessKiB, metrics.bytes and plays. Stage and CPU times are seconds. Peak RSS is the largest child process, not total concurrent memory. Plays counts playback authorizations, not completed views. Multiply measured worker-hours per delivered recap by the actual host rate. Include failed attempts and storage in the monthly calculation.
 
 A 38m 13s Red Alert skirmish on an Intel i3-10100F with Mesa llvmpipe and four software rendering threads took 73.56 s to analyze, 96.59 s to capture and 8.85 s to finish at 720p30. It used 293.6 CPU seconds and produced 10,212,646 bytes in 179.0 s, about 0.050 worker-hours for this run. The 1080p30 encode was 19,189,328 bytes and took 304.5 s after analysis. The two short repeat captures measured 0.975 SSIM. Verify real queue delay and end-to-end delivery over ten consenting duels spread across all five maps before changing the allowlist. Do not count bot exercises as human pilot results.
+
+## Illustrated campaign previews
+
+Last Convoy, The Second Claim and Emergency Frequency each use a 24-second animated route sketch and fictional first-mission result. Rebuild with Node, FFmpeg on PATH (or set FFMPEG), @napi-rs/canvas 0.1.80 and the campaign's original 24-second instrumental WAV from Sound. Run from this directory, for example
+
+```sh
+node operation-previews.cjs dune-2000 /path/to/score.wav
+```
+
+The other slugs are `project-reality-bf2` and `no-more-room-in-hell`. The script writes the route SVG, JPEG poster and MP4 into public/library-owned. Verify the ending against the first mission in `src/lib/events/campaignExampleStats.ts` and keep private recordings out of this directory. The website and launcher both read example stats from the preview response. A preview card never opts a game into live rooms.

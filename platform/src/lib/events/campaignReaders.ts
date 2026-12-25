@@ -1,3 +1,5 @@
+import { hasOperation } from "./campaignOperations";
+import { captureRound } from "./campaignCaptures.server";
 import { logRound, type LogSegment } from "./campaignLogs";
 import { z } from "zod";
 import type { Campaign, Evidence, ResultReader } from "./campaign";
@@ -32,7 +34,7 @@ export type Binding={
   roster:readonly {account:string; id:string; side:string; team:string; bot:boolean}[];
   goal?:Goal;
 };
-export type Recording=LogSegment | {kind:"export";body:unknown} | {kind:"provider";body:unknown};
+export type Recording=LogSegment | {kind:"capture";body:unknown} | {kind:"export";body:unknown} | {kind:"provider";body:unknown};
 
 function provider(slug:string,b:Binding,body:unknown):Round{
   const common={attempt:b.attempt,build:b.build};
@@ -84,10 +86,13 @@ export function seriesReader(c:Campaign,b:Binding,read:(match:string)=>Promise<R
   if(seats.size!==c.players.length||b.roster.length!==seats.size||new Set(b.roster.map(p=>p.id)).size!==seats.size||
     teams.size!==new Set(teams.values()).size||b.roster.some(p=>teams.get(p.side)!==p.team||
       !c.players.some(m=>m.id===p.id&&m.team===p.team&&!!m.bot===p.bot)))throw Error("Unbound roster");
+  if(c.gameSlug==="project-reality-bf2" && (!teams.has("1") || !teams.has("2") || !/^[a-z0-9_-]+:gpm_cq:[1-9]\d*$/i.test(b.map)) ||
+     c.gameSlug==="no-more-room-in-hell" && !/^nmo_[a-z0-9_-]+$/i.test(b.map))throw Error("Unexpected campaign mode or side");
   return {gameSlug:c.gameSlug,editionSlug:c.editionSlug,source:c.source,build:c.build,async readFinal(attempt:string):Promise<Evidence>{
     if(attempt!==b.attempt||attempt!==c.chapters[c.next]?.attempts.at(-1))throw Error("Wrong attempt");
     const record=await read(b.match);
-    const m=completedRound.parse(record.kind==="log"?logRound(c.gameSlug,b,record):record.kind==="provider"?provider(c.gameSlug,b,record.body):record.body);
+    if(hasOperation(c.gameSlug) && record.kind!=="capture")throw Error("Expected a game-specific capture");
+    const m=completedRound.parse(record.kind==="capture"?captureRound(c.gameSlug,b,record.body):record.kind==="log"?logRound(c.gameSlug,b,record):record.kind==="provider"?provider(c.gameSlug,b,record.body):record.body);
     if(m.match!==b.match||m.build!==b.build||m.map!==b.map||m.attempt!==attempt||m.result.kind!==def[0]||
       m.started<b.startedAfter||m.ended>b.endedBy||m.ended<=m.started||m.players.length!==seats.size||
       new Set(m.players.map(p=>p.account)).size!==seats.size)throw Error("Unrelated match");
@@ -104,7 +109,7 @@ export function seriesReader(c:Campaign,b:Binding,read:(match:string)=>Promise<R
       players:m.players.map(p=>{
         const seat=seats.get(p.account);
         if(!seat||seat.side!==p.side||seat.bot!==p.bot)throw Error("Wrong participant");
-        return {id:seat.id,team:seat.team,position:places.get(p.account),kills:p.kills,losses:p.deaths,score:p.score,bot:p.bot,
+        return {id:seat.id,team:seat.team,extracted:p.extracted,position:places.get(p.account),kills:p.kills,losses:p.deaths,score:p.score,bot:p.bot,
           outcome:winner===null?undefined:winner===p.side?"Won":"Lost"};
       })};
   }};

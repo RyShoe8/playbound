@@ -2,7 +2,7 @@
 import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {InvitePlayers} from "./CampaignInvite";
-import { missions, campaignPart, campaignProgress, campaignWait, countParts, savedCampaignLabel, planWithGroup } from "../../../public/library-owned/campaignSamples.mjs";
+import { missions, previewCards, campaignPart, campaignProgress, campaignWait, countParts, savedCampaignLabel, planWithGroup } from "../../../public/library-owned/campaignSamples.mjs";
 import {launcherScheme} from "@/lib/preview";
 import {useEffect,useRef,useState} from "react";
 
@@ -52,16 +52,17 @@ export function CampaignDesk({showControls=true}:{showControls?:boolean}){
     <p>{campaignProgress()}</p></div>
     </div>
     {list?.items?.map(row=><Link key={row.id} href={"/events/"+row.id}>{savedCampaignLabel(row)} →</Link>)}
-    <div className="pb-mission-list">{missions.map(m=><article key={m.key} data-operation={m.key}>
+    <div className="pb-mission-list">{previewCards.map(m=><article key={m.key} data-operation={m.key}>
       <small>{m.game}</small><h3>{m.title}</h3><strong>{countParts(m.slug,m.chapters)} · {m.label}</strong><p>{m.story}</p>
+      {m.previewOnly&&<small>Preview only · Signups closed</small>}
       {m.slug==="valorant"&&!list?.valorant&&<small>Preview only · Live signups closed</small>}
       {m.slug==="valorant"&&list?.valorant&&<><Link className="underline" href="/events/riot">Link Riot account</Link>
         <label> Region <select aria-label="VALORANT region" value={region} onChange={e=>setRegion(e.target.value)}>
           {["na","eu","ap","kr","br","latam"].map(v=><option key={v} value={v}>{v.toUpperCase()}</option>)}</select></label></>}
       {m.slug==="openra" && <p className="pb-auto-recaps"><strong>Automatic mission recaps</strong> In eligible duels, both players can opt in. Watch the highlights on your profile for 30 days.</p>}
-      <div>{list?.solo?.includes(m.slug)&&<PlayFirst card={m} guest={!!list.signIn}/>}
-      {list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m)}>Start with your party</button>}
-      {list?.enabled&&list.startable?.includes(m.slug)&&m.slug!=="valorant"&&<button type="button" disabled={pending} onClick={()=>void find(m.slug)}>{campaignWait(m.slug).status.includes("opponent")?"Find an Opponent":"Find a Teammate"}</button>}
+      <div>{!m.previewOnly&&list?.solo?.includes(m.slug)&&<PlayFirst card={m} guest={!!list.signIn}/>}
+      {!m.previewOnly&&list?.enabled&&list.startable?.includes(m.slug)&&<button type="button" disabled={pending} onClick={()=>void start(m)}>Start with your party</button>}
+      {!m.previewOnly&&list?.enabled&&list.startable?.includes(m.slug)&&m.slug!=="valorant"&&<button type="button" disabled={pending} onClick={()=>void find(m.slug)}>{campaignWait(m.slug).status.includes("opponent")?"Find an Opponent":"Find a Teammate"}</button>}
       <Link href={"/games/"+m.slug}>View game</Link>
       <Link className="campaign-preview-link" href={"/events/campaigns/"+m.key}>View campaign</Link></div>
     </article>)}</div>
